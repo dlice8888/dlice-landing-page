@@ -437,7 +437,7 @@ end $$;
 create or replace function public.list_approval_decision_history(
  p_actor_user_id uuid,p_tenant_id uuid,p_branch_ids uuid[],p_approval_id uuid
 ) returns jsonb language plpgsql security definer set search_path=''
-as $
+as $$
 declare a public.executive_approval_requests%rowtype;v_role text;v_rows jsonb;v_effective_role text;
 begin
  if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception using errcode='42501',message='APPROVAL_SERVICE_ROLE_REQUIRED';end if;
@@ -463,7 +463,7 @@ begin
   'source_version',d.source_version,'delegated_by',d.delegated_by,'created_at',d.created_at) order by d.created_at),'[]'::jsonb)
  into v_rows from public.executive_approval_decisions d where d.tenant_id=p_tenant_id and d.approval_id=p_approval_id;
  return v_rows;
-end $;
+end $$;
 
 create or replace function public.create_approval_delegation(
  p_actor_user_id uuid,p_tenant_id uuid,p_branch_ids uuid[],p_delegate_user_id uuid,p_category text,p_branch_id uuid,p_starts_at timestamptz,p_ends_at timestamptz
