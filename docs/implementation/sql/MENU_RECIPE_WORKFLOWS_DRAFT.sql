@@ -321,7 +321,104 @@ do $policy$ declare t text; begin
  grant select,insert on public.tenant_product_catalog_mapping_events to service_role;
  revoke update,delete on public.tenant_inventory_catalog_mapping_events from service_role;
  grant select,insert on public.tenant_inventory_catalog_mapping_events to service_role;
+ revoke update,delete on public.recipe_bom_lines from service_role;
+ grant select,insert on public.recipe_bom_lines to service_role;
 end $policy$;
+
+create or replace function public.save_recipe_bom(
+ p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_recipe_id uuid,p_version integer,p_lines jsonb,p_expected_version integer
+) returns jsonb language plpgsql security invoker set search_path=''
+as $save_bom$
+declare
+ v_latest integer;v_existing public.recipe_bom_versions%rowtype;v_line jsonb;
+ v_inventory_item_id uuid;v_child_recipe_id uuid;v_quantity numeric;v_unit text;v_position integer;
+ v_payload_sha256 text;v_line_count integer:=0;v_cycle boolean;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then
+  raise exception using errcode='42501',message='RECIPE_BOM_SERVICE_ROLE_REQUIRED';
+ end if;
+ if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then
+  raise exception using errcode='42501',message='RECIPE_BOM_BRANCH_SCOPE_DENIED';
+ end if;
+ if p_version is null or p_version<1 or p_expected_version is null or p_expected_version<0
+  or p_version<>p_expected_version+1 or coalesce(jsonb_typeof(p_lines),'')<>'array'
+  or jsonb_array_length(p_lines)<1 or jsonb_array_length(p_lines)>200 then
+  raise exception using errcode='22023',message='RECIPE_BOM_INPUT_INVALID';
+ end if;
+ if not exists(select 1 from public.tenant_recipe_scopes s
+  join public.tenant_product_catalog c on c.tenant_id=s.tenant_id and c.product_id=s.product_id and c.is_active
+  where s.tenant_id=p_tenant_id and s.recipe_id=p_recipe_id and s.is_active) then
+  raise exception using errcode='42501',message='RECIPE_BOM_TENANT_RECIPE_SCOPE_DENIED';
+ end if;
+ perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||p_recipe_id::text||':recipe-bom',0));
+ v_payload_sha256:=encode(extensions.digest(p_lines::text,'sha256'),'hex');
+ select * into v_existing from public.recipe_bom_versions
+ where tenant_id=p_tenant_id and recipe_id=p_recipe_id and version=p_version for update;
+ if found then
+  if v_existing.payload_sha256<>v_payload_sha256 then
+   raise exception using errcode='23505',message='RECIPE_BOM_VERSION_PAYLOAD_MISMATCH';
+  end if;
+  select count(*)::integer into v_line_count from public.recipe_bom_lines
+   where tenant_id=p_tenant_id and recipe_id=p_recipe_id and version=p_version;
+  return jsonb_build_object('recipeId',p_recipe_id,'version',p_version,'status',v_existing.status,
+   'lineCount',v_line_count,'payloadSha256',v_payload_sha256,'replayed',true);
+ end if;
+ select coalesce(max(version),0) into v_latest from public.recipe_bom_versions
+ where tenant_id=p_tenant_id and recipe_id=p_recipe_id;
+ if v_latest<>p_expected_version then
+  raise exception using errcode='40001',message='RECIPE_BOM_STALE_VERSION';
+ end if;
+ insert into public.recipe_bom_versions(tenant_id,recipe_id,version,status,payload_sha256,created_by)
+ values(p_tenant_id,p_recipe_id,p_version,'draft',v_payload_sha256,p_actor_user_id);
+ for v_line in select value from jsonb_array_elements(p_lines) loop
+  v_inventory_item_id:=nullif(v_line->>'inventoryItemId','')::uuid;
+  v_child_recipe_id:=nullif(v_line->>'childRecipeId','')::uuid;
+  v_quantity:=nullif(v_line->>'quantity','')::numeric;
+  v_unit:=nullif(left(btrim(coalesce(v_line->>'unit','')),32),'');
+  v_position:=coalesce(nullif(v_line->>'position','')::integer,0);
+  if num_nonnulls(v_inventory_item_id,v_child_recipe_id)<>1 or v_quantity is null or v_quantity<=0
+   or v_unit is null or v_position<0 then
+   raise exception using errcode='22023',message='RECIPE_BOM_LINE_INVALID';
+  end if;
+  if v_inventory_item_id is not null and not exists(select 1 from public.tenant_inventory_catalog ic
+   where ic.tenant_id=p_tenant_id and ic.inventory_item_id=v_inventory_item_id and ic.is_active) then
+   raise exception using errcode='42501',message='RECIPE_BOM_INVENTORY_SCOPE_DENIED';
+  end if;
+  if v_child_recipe_id is not null then
+   if not exists(select 1 from public.tenant_recipe_scopes s where s.tenant_id=p_tenant_id
+    and s.recipe_id=v_child_recipe_id and s.is_active) then
+    raise exception using errcode='42501',message='RECIPE_BOM_CHILD_RECIPE_SCOPE_DENIED';
+   end if;
+   if not exists(select 1 from public.recipe_bom_versions v where v.tenant_id=p_tenant_id
+    and v.recipe_id=v_child_recipe_id and v.status='active') then
+    raise exception using errcode='23503',message='RECIPE_BOM_CHILD_RECIPE_NOT_ACTIVE';
+   end if;
+   with recursive recipe_tree(recipe_id) as (
+    select v_child_recipe_id
+    union
+    select l.child_recipe_id
+    from recipe_tree t
+    join public.recipe_bom_versions v on v.tenant_id=p_tenant_id and v.recipe_id=t.recipe_id and v.status='active'
+    join public.recipe_bom_lines l on l.tenant_id=v.tenant_id and l.recipe_id=v.recipe_id and l.version=v.version
+    where l.child_recipe_id is not null
+   )
+   select exists(select 1 from recipe_tree where recipe_id=p_recipe_id) into v_cycle;
+   if v_cycle then raise exception using errcode='23514',message='RECIPE_BOM_CYCLE_DETECTED';end if;
+  end if;
+  insert into public.recipe_bom_lines(tenant_id,recipe_id,version,inventory_item_id,child_recipe_id,quantity,unit,position)
+  values(p_tenant_id,p_recipe_id,p_version,v_inventory_item_id,v_child_recipe_id,v_quantity,v_unit,v_position);
+  v_line_count:=v_line_count+1;
+ end loop;
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'recipe_bom_draft_saved','recipe_bom_version',p_recipe_id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'version',p_version,
+   'expected_version',p_expected_version,'line_count',v_line_count,'payload_sha256',v_payload_sha256));
+ return jsonb_build_object('recipeId',p_recipe_id,'version',p_version,'status','draft',
+  'lineCount',v_line_count,'payloadSha256',v_payload_sha256,'replayed',false);
+end;
+$save_bom$;
+revoke all on function public.save_recipe_bom(uuid,uuid,uuid,uuid,integer,jsonb,integer) from public,anon,authenticated;
+grant execute on function public.save_recipe_bom(uuid,uuid,uuid,uuid,integer,jsonb,integer) to service_role;
 
 drop function if exists public.resolve_effective_product_price(uuid,uuid,uuid,timestamptz);
 create or replace function public.resolve_effective_product_price(
