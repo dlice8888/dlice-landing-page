@@ -57,7 +57,7 @@ begin
   'capacity',coalesce(v_capacity,0),'reservedCount',coalesce(v_reserved,0),'alternatives','[]'::jsonb);
 end $$;
 revoke all on function public.quote_order_availability(uuid,uuid,uuid,date,time,jsonb) from public,anon,authenticated;
-grant execute on function public.quote_order_availability(uuid,uuid,date,time,jsonb) to service_role;
+grant execute on function public.quote_order_availability(uuid,uuid,uuid,date,time,jsonb) to service_role;
 
 create or replace function public.reserve_order_branch(
  p_tenant_id uuid,p_order_id uuid,p_actor_user_id uuid,p_postal_code text,p_service_date date,p_idempotency_key text,p_items jsonb
@@ -138,7 +138,7 @@ begin
  raise exception using errcode='P0001',message='NO_ELIGIBLE_BRANCH_CAPACITY';
 end $$;
 revoke all on function public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb) from public,anon,authenticated;
-grant execute on function public.reserve_order_branch(uuid,uuid,text,date,text,jsonb) to service_role;
+grant execute on function public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb) to service_role;
 
 create or replace function public.release_order_branch_capacity(
  p_tenant_id uuid,p_order_id uuid,p_actor_user_id uuid,p_reservation_id uuid,p_reason text
@@ -150,6 +150,7 @@ begin
  if p_actor_user_id is null or not exists(select 1 from public.tenant_memberships m where m.tenant_id=p_tenant_id and m.user_id=p_actor_user_id and m.status='active') then raise exception using errcode='42501',message='ORDER_TENANT_SCOPE_DENIED';end if;
  select * into v_decision from public.order_branch_routing_decisions where tenant_id=p_tenant_id and order_id=p_order_id and id=p_reservation_id for update;
  if not found then return jsonb_build_object('tenantId',p_tenant_id,'reservationId',p_reservation_id,'released',false,'reason','not_found');end if;
+ if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,v_decision.branch_id) then raise exception using errcode='42501',message='ORDER_BRANCH_SCOPE_DENIED';end if;
  for v_res in select * from public.order_reservations where order_id=p_order_id and branch_id=v_decision.branch_id and status in ('active','held_for_verification') for update loop
   update public.branch_product_capacity set reserved_quantity=greatest(0,reserved_quantity-v_res.quantity),updated_at=now()
    where branch_id=v_res.branch_id and product_id=v_res.product_id and service_date=v_res.service_date;
@@ -164,6 +165,6 @@ begin
  return jsonb_build_object('tenantId',p_tenant_id,'reservationId',p_reservation_id,'released',true,'reservationCount',v_count);
 end $$;
 revoke all on function public.release_order_branch_capacity(uuid,uuid,uuid,uuid,text) from public,anon,authenticated;
-grant execute on function public.release_order_branch_capacity(uuid,uuid,uuid,text) to service_role;
+grant execute on function public.release_order_branch_capacity(uuid,uuid,uuid,uuid,text) to service_role;
 
 rollback;
