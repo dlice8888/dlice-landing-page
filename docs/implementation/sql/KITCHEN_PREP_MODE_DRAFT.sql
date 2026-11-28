@@ -104,6 +104,9 @@ begin
   select b.tenant_id,r.product_id into v_tenant,v_product from public.branches b join public.recipes r on r.id=new.recipe_id
    where b.id=new.branch_id;
   if v_tenant is null or v_product is null then raise exception 'production_batch_tenant_or_product_missing';end if;
+  if not exists(select 1 from public.tenant_product_catalog tpc where tpc.tenant_id=v_tenant and tpc.product_id=v_product and tpc.is_active) then
+   raise exception using errcode='42501',message='PRODUCTION_OUTPUT_PRODUCT_NOT_IN_TENANT_CATALOG';
+  end if;
   insert into public.production_batch_outputs(tenant_id,branch_id,batch_id,product_id,available_quantity)
   values(v_tenant,new.branch_id,new.id,v_product,new.actual_good_quantity)
   on conflict(batch_id) do nothing;
@@ -123,6 +126,9 @@ begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='PRODUCTION_SERVICE_ROLE_REQUIRED';end if;
  if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='PRODUCTION_BRANCH_SCOPE_DENIED';end if;
  if p_quantity<=0 then raise exception 'production_quantity_invalid';end if;
+ if not exists(select 1 from public.tenant_product_catalog tpc where tpc.tenant_id=p_tenant_id and tpc.product_id=p_product_id and tpc.is_active) then
+  raise exception using errcode='42501',message='PRODUCTION_PRODUCT_NOT_IN_TENANT_CATALOG';
+ end if;
  select * into v_policy from public.production_mode_policies where tenant_id=p_tenant_id and branch_id=p_branch_id and product_id=p_product_id and is_active;
  if not found then raise exception 'production_mode_policy_missing';end if;
  if v_policy.mode='made_to_order' then
