@@ -4,6 +4,33 @@ const req=(v,k)=>{if(typeof v!=="string"||!v.trim())fail("POS_PAYMENT_INPUT_REQU
 const amount=(v,k)=>{if(!Number.isSafeInteger(v)||v<=0)fail("POS_PAYMENT_AMOUNT_INVALID",k);return v;};
 const fn=(d,k)=>{if(typeof d?.[k]!=="function")fail("POS_PAYMENT_ADAPTER_REQUIRED",k);return d[k];};
 const METHODS=new Set(["cash","qris","bank_transfer","card","split"]);
+
+const hex=(bytes)=>[...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,"0")).join("");
+const constantTimeHexEqual=(a,b)=>{
+ if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;
+ let mismatch=0;for(let i=0;i<a.length;i++)mismatch|=a.charCodeAt(i)^b.charCodeAt(i);return mismatch===0;
+};
+/**
+ * Provider-neutral HMAC-SHA256 verifier for providers whose documented webhook
+ * contract signs the exact raw request body with a shared secret. Keep secret
+ * server-side (Edge Function environment/secret manager); never pass it to a client.
+ * Providers using a different signature scheme must supply a separate verifier.
+ */
+export async function verifyHmacSha256ProviderSignature({secret,signature,rawBody}){
+ const keyBytes=secret instanceof Uint8Array?secret:new TextEncoder().encode(typeof secret==="string"?secret:"");
+ if(keyBytes.byteLength<32||typeof rawBody!=="string"||typeof signature!=="string")
+  return {valid:false,payloadHash:null};
+ const supplied=signature.trim().replace(/^sha256=/i,"").toLowerCase();
+ if(!/^[0-9a-f]{64}$/.test(supplied))return {valid:false,payloadHash:null};
+ const encoder=new TextEncoder(),cryptoApi=globalThis.crypto;
+ if(!cryptoApi?.subtle)return {valid:false,payloadHash:null};
+ const key=await cryptoApi.subtle.importKey("raw",keyBytes,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ const mac=await cryptoApi.subtle.sign("HMAC",key,encoder.encode(rawBody));
+ const bodyDigest=await cryptoApi.subtle.digest("SHA-256",encoder.encode(rawBody));
+ return {valid:constantTimeHexEqual(hex(mac),supplied),payloadHash:hex(bodyDigest)};
+}
+export const createHmacSha256ProviderVerifier=(secret)=>async({signature,rawBody})=>
+ verifyHmacSha256ProviderSignature({secret,signature,rawBody});
 export async function createPosPaymentIntent(input,deps){
  const payload={tenantId:req(input?.tenantId,"tenantId"),branchId:req(input?.branchId,"branchId"),actorId:req(input?.actorId,"actorId"),
   saleId:req(input?.saleId,"saleId"),idempotencyKey:req(input?.idempotencyKey,"idempotencyKey"),paymentMethod:input.paymentMethod,providerId:input.providerId??null};
