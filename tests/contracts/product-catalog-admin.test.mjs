@@ -1,4 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import {publishProductCatalog} from "../../src/product-catalog-admin.mjs";
+import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import {publishProductCatalog} from "../../src/product-catalog-admin.mjs";
 const product={productId:"p1",sku:"KOPI-01",name:"Kopi",mappingEvidence:{source:"owner_approved_explicit",reference:"catalog-approval-001"}};
 const input={tenantId:"t1",actorId:"u1",version:2,products:[product],categories:[],branchIds:["b1"]};
 const published=x=>({tenantId:x.tenantId,catalogVersion:x.version,publishedBranches:x.branchIds,exceptions:[],mappedProductIds:x.products.map(p=>p.productId)});
