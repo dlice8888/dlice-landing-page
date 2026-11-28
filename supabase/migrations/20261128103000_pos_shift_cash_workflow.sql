@@ -124,6 +124,10 @@ begin
  if not found then raise exception using errcode='42501',message='pos_branch_access_denied';end if;
  select * into v_shift from public.pos_shifts where id=p_shift_id and branch_id=p_branch_id and status='open' for update;
  if not found then raise exception 'open_shift_required'; end if;
+ if exists(select 1 from public.refund_records rr join public.pos_sales s on s.id=rr.pos_sale_id
+  where s.shift_id=p_shift_id and s.payment_method='split' and rr.status='processed') then
+  raise exception 'pos_split_tender_refund_requires_allocation';
+ end if;
  select (
   exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true)
   or exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id and tm.tenant_id=p_tenant_id
