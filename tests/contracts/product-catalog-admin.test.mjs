@@ -19,7 +19,7 @@ test("rejects incomplete mapping and rollout results",async()=>{
 
 test("catalog SQL draft requires explicit owner-approved mapping and records immutable evidence",()=>{
  const sql=readFileSync("docs/implementation/sql/MENU_RECIPE_WORKFLOWS_DRAFT.sql","utf8");
- assert.match(sql,/mapping_source text not null check\\(mapping_source in/);
+ assert.match(sql,/mapping_source text not null check\(mapping_source in/);
  assert.match(sql,/CATALOG_TENANT_OWNER_REQUIRED/);
  assert.match(sql,/CATALOG_MAPPING_EVIDENCE_REQUIRED/);
  assert.match(sql,/CATALOG_GLOBAL_PRODUCT_MISMATCH/);
