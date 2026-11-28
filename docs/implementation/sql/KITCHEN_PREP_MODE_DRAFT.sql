@@ -12,7 +12,7 @@ as $prep_plan$
 declare
  v_plan public.production_prep_plans%rowtype;v_item jsonb;v_recipe public.recipes%rowtype;v_bom_version integer;
  v_plan_item public.production_prep_plan_items%rowtype;v_ing record;v_factor numeric;v_required numeric;
- v_on_hand numeric;v_reserved numeric;v_reservation jsonb:='[]'::jsonb;v_shift public.pos_shifts%rowtype;
+ v_on_hand numeric;v_reserved numeric;v_reservation jsonb:='[]'::jsonb;v_shift public.pos_shifts%rowtype;v_fingerprint text;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='PRODUCTION_SERVICE_ROLE_REQUIRED';end if;
  if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='PRODUCTION_BRANCH_SCOPE_DENIED';end if;
@@ -20,11 +20,14 @@ begin
   or length(coalesce(p_idempotency_key,''))<8 then raise exception 'prep_plan_items_required';end if;
  select * into v_shift from public.pos_shifts where id=p_shift_id and branch_id=p_branch_id and status='open' for share;
  if not found then raise exception 'prep_plan_open_shift_required';end if;
- insert into public.production_prep_plans(tenant_id,branch_id,service_date,shift_id,demand_reference,status,idempotency_key,created_by)
- values(p_tenant_id,p_branch_id,p_service_date,p_shift_id,left(p_demand_reference,120),'planned',p_idempotency_key,p_actor_user_id)
+ v_fingerprint:=encode(extensions.digest(jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,
+  'service_date',p_service_date,'shift_id',p_shift_id,'demand_reference',p_demand_reference,'items',p_items)::text,'sha256'),'hex');
+ insert into public.production_prep_plans(tenant_id,branch_id,service_date,shift_id,demand_reference,status,idempotency_key,payload_fingerprint,created_by)
+ values(p_tenant_id,p_branch_id,p_service_date,p_shift_id,left(p_demand_reference,120),'planned',p_idempotency_key,v_fingerprint,p_actor_user_id)
  on conflict(tenant_id,idempotency_key) do nothing returning * into v_plan;
  if not found then
   select * into v_plan from public.production_prep_plans where tenant_id=p_tenant_id and idempotency_key=p_idempotency_key;
+  if v_plan.payload_fingerprint<>v_fingerprint then raise exception using errcode='23505',message='PREP_PLAN_IDEMPOTENCY_PAYLOAD_MISMATCH';end if;
   return jsonb_build_object('planId',v_plan.id,'tenantId',p_tenant_id,'branchId',p_branch_id,'status',v_plan.status,'ingredientReservations','[]'::jsonb,'replayed',true);
  end if;
  for v_item in select value from jsonb_array_elements(p_items) order by value->>'productId' loop
