@@ -11,6 +11,9 @@ test("T01 migration versions KPI, derives branch business date and records trace
  assert.ok(sql.includes("select m.role into v_actor_role from public.tenant_memberships"));
  assert.ok(sql.includes("ba.user_id=p_actor_user_id and ba.branch_id=requested.branch_id"));
  assert.ok(sql.includes("jp.code in ('branch_manager','area_manager')"));
+ assert.ok(sql.includes("EXECUTIVE_CUTOFF_READ_DENIED")&&sql.includes("EXECUTIVE_CUTOFF_UPDATE_DENIED"));
+ assert.ok((sql.match(/ba.user_id=p_actor_user_id and ba.branch_id=p_branch_id/g)||[]).length>=2,
+  "cutoff read/write must independently verify the actor's assigned branch");
  assert.ok(sql.includes("EXECUTIVE_BRANCH_SCOPE_DENIED"),"client-supplied branch filters must not grant branch access");
 });
 test("T02 migration persists inbox, delegation, expiry and atomic source transitions",async()=>{
