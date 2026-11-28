@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
 import {listPendingApprovals,claimApproval,decideApproval,listApprovalHistory} from "../../src/executive-approval-center.mjs";
 const approval={tenantId:"t1",id:"a1",branchId:"b1",category:"procurement",entityType:"purchase_order",entityId:"po1",status:"pending",version:2,sourceVersion:4,createdBy:"creator",expiresAt:"2999-01-01T00:00:00Z",amountIdr:1000,requiredRoles:["finance_approver"],policy:{allowSelfApproval:false}};
 const actor={tenantId:"t1",branchIds:["b1"],categories:["procurement"],roles:["finance_approver"],maxApprovalAmountIdr:10000};
@@ -76,4 +77,16 @@ test("tenant-wide approvals are visible only to tenant owners",async()=>{
  await assert.rejects(listApprovalHistory({tenantId:"t1",actorId:"branch-manager",approvalId:"a1"},{
   ...base,lockApproval:async()=>tenantWide
  }),{code:"APPROVAL_SCOPE_DENIED"});
+});
+
+
+test("approval decision history RPC uses balanced dollar-quoted PL/pgSQL body",async()=>{
+ const sql=await readFile(new URL("../../supabase/migrations/20261128102000_executive_approval_center.sql",import.meta.url),"utf8");
+ const start=sql.indexOf("create or replace function public.list_approval_decision_history");
+ const end=sql.indexOf("create or replace function public.create_approval_delegation",start);
+ assert.ok(start>=0&&end>start,"approval history RPC must exist before delegation RPC");
+ const body=sql.slice(start,end);
+ assert.match(body,/as \\\$\\\\\\$\\s*declare/);
+ assert.match(body,/end \\\$\\\\\\$;/);
+ assert.doesNotMatch(body,/as \\\$\\s*declare/);
 });
