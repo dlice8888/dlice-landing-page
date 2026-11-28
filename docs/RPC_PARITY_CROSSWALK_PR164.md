@@ -127,3 +127,24 @@ These results validate the current repository migration chain and listed contrac
 
 Read-only Supabase Advisor results report one security warning (`auth_leaked_password_protection`: disabled) and 168 performance findings for unindexed foreign keys. These are staging findings to triage by constraint and workload; do not add indiscriminate indexes. No database mutation was performed during this inspection.
 
+
+
+## Explicit tenant product mapping implementation (2026-11-29)
+
+Source-level changes on the PR branch:
+
+- `publishProductCatalog` now requires an existing global `productId`, matching SKU/name, and per-product mapping evidence with source `owner_approved_explicit` plus an evidence reference. It rejects duplicate product IDs, SKUs, branch IDs, missing evidence, and incomplete server mapping results.
+- The Menu/Recipe SQL design draft now defines `publish_product_catalog` as a service-role-only RPC. It requires an active tenant-level owner/admin/HQ membership (or active platform owner), validates that the global product ID matches its stored slug/name, requires explicit mapping evidence, validates every branch against the same tenant, and records mapping events in an append-only evidence table. Existing branch availability is not overwritten by catalog republishing.
+- Tenant category parent links now use a composite `(tenant_id,parent_id)` FK so a category cannot parent to another tenant's category.
+- No automatic product-to-tenant backfill is included. Historical `order_items` and `pos_sale_items` are intentionally not used as catalog ownership evidence.
+
+Read-only staging data sample:
+- `products`: 4 rows.
+- `branch_product_capacity`: 1 row / 1 distinct product, joined to a branch in tenant `00000000-0000-4000-8000-000000000001`.
+- `order_items`: 21 rows / 3 distinct product IDs; historical sales/order lines are not accepted as catalog claim evidence.
+- `pos_sale_items`: 6 rows / 1 distinct product ID.
+- `recipes`: 1 row / 1 distinct product ID.
+- `branch_inventory`: two tenant partitions each have two distinct inventory items. Legacy inventory items are also global, so a tenant-scoped inventory catalog/approval relation is required before BOM lines may reference them.
+
+The mapping module, its tests, and the SQL design draft are source-level implementation only. The RPC is not in an official migration and has not been applied to staging. The SQL draft still requires full disposable database replay and review before promotion.
+
