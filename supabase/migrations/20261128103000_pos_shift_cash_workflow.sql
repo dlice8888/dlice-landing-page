@@ -124,9 +124,18 @@ begin
  if not found then raise exception using errcode='42501',message='pos_branch_access_denied';end if;
  select * into v_shift from public.pos_shifts where id=p_shift_id and branch_id=p_branch_id and status='open' for update;
  if not found then raise exception 'open_shift_required'; end if;
- select (ap.role='owner' or exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id and tm.tenant_id=p_tenant_id and tm.status='active' and tm.role='tenant_owner') or exists(select 1 from public.branch_assignments ba join public.job_positions jp on jp.id=ba.job_position_id
-  where ba.user_id=p_actor_user_id and ba.branch_id=p_branch_id and ba.employment_status='active' and jp.code in ('branch_manager','supervisor','finance_manager')))
- into v_supervisor from public.admin_profiles ap where ap.user_id=p_actor_user_id and ap.is_active=true;
+ select (
+  exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true)
+  or exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id and tm.tenant_id=p_tenant_id
+   and tm.status='active' and tm.role in ('tenant_owner','tenant_admin','group_hq','head_ops'))
+  or exists(select 1 from public.branch_assignments ba
+   join public.branches assigned_branch on assigned_branch.id=ba.branch_id and assigned_branch.tenant_id=p_tenant_id
+   join public.job_positions jp on jp.id=ba.job_position_id
+   where ba.user_id=p_actor_user_id and ba.branch_id=p_branch_id
+    and ba.employment_status='active' and ba.starts_on<=current_date
+    and (ba.ends_on is null or ba.ends_on>=current_date)
+    and jp.code in ('branch_manager','area_manager','shift_lead','finance_controller','head_ops'))
+ ) into v_supervisor;
  if v_shift.opened_by<>p_actor_user_id and not coalesce(v_supervisor,false) then raise exception using errcode='42501',message='pos_shift_actor_scope_denied'; end if;
  v_fingerprint:=encode(extensions.digest(jsonb_build_object('movement_type',p_movement_type,'amount_idr',p_amount_idr,'reason',p_reason)::text,'sha256'),'hex');
  select * into v_prior from public.pos_shift_cash_movements where tenant_id=p_tenant_id and branch_id=p_branch_id and shift_id=p_shift_id and idempotency_key=p_idempotency_key;
@@ -170,9 +179,18 @@ begin
  select * into v_branch from public.branches where id=p_branch_id and tenant_id=p_tenant_id for share;
  select * into v_shift from public.pos_shifts where id=p_shift_id and branch_id=p_branch_id for update;
  if not found or v_shift.status<>'open' then raise exception 'pos_shift_not_open'; end if;
- select (ap.role='owner' or exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id and tm.tenant_id=p_tenant_id and tm.status='active' and tm.role='tenant_owner') or exists(select 1 from public.branch_assignments ba join public.job_positions jp on jp.id=ba.job_position_id
-  where ba.user_id=p_actor_user_id and ba.branch_id=p_branch_id and ba.employment_status='active' and jp.code in ('branch_manager','supervisor','finance_manager')))
- into v_supervisor from public.admin_profiles ap where ap.user_id=p_actor_user_id and ap.is_active=true;
+ select (
+  exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true)
+  or exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id and tm.tenant_id=p_tenant_id
+   and tm.status='active' and tm.role in ('tenant_owner','tenant_admin','group_hq','head_ops'))
+  or exists(select 1 from public.branch_assignments ba
+   join public.branches assigned_branch on assigned_branch.id=ba.branch_id and assigned_branch.tenant_id=p_tenant_id
+   join public.job_positions jp on jp.id=ba.job_position_id
+   where ba.user_id=p_actor_user_id and ba.branch_id=p_branch_id
+    and ba.employment_status='active' and ba.starts_on<=current_date
+    and (ba.ends_on is null or ba.ends_on>=current_date)
+    and jp.code in ('branch_manager','area_manager','shift_lead','finance_controller','head_ops'))
+ ) into v_supervisor;
  if v_shift.opened_by<>p_actor_user_id and not coalesce(v_supervisor,false) then raise exception using errcode='42501',message='pos_shift_actor_scope_denied'; end if;
  select count(*)::integer into v_pending from public.pos_sales where shift_id=p_shift_id and payment_status='pending';
  select count(*)::integer into v_pending_orders from public.pos_held_orders where shift_id=p_shift_id and status='held' and expires_at>now();
@@ -228,9 +246,18 @@ begin
  if not found then raise exception using errcode='42501',message='pos_branch_access_denied';end if;
  select * into v_shift from public.pos_shifts where id=p_shift_id and branch_id=p_branch_id and status='open' for update;
  if not found then raise exception 'open_shift_required'; end if;
- select (ap.role='owner' or exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id and tm.tenant_id=p_tenant_id and tm.status='active' and tm.role='tenant_owner') or exists(select 1 from public.branch_assignments ba join public.job_positions jp on jp.id=ba.job_position_id
-  where ba.user_id=p_actor_user_id and ba.branch_id=p_branch_id and ba.employment_status='active' and jp.code in ('branch_manager','supervisor','finance_manager')))
- into v_supervisor from public.admin_profiles ap where ap.user_id=p_actor_user_id and ap.is_active=true;
+ select (
+  exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true)
+  or exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id and tm.tenant_id=p_tenant_id
+   and tm.status='active' and tm.role in ('tenant_owner','tenant_admin','group_hq','head_ops'))
+  or exists(select 1 from public.branch_assignments ba
+   join public.branches assigned_branch on assigned_branch.id=ba.branch_id and assigned_branch.tenant_id=p_tenant_id
+   join public.job_positions jp on jp.id=ba.job_position_id
+   where ba.user_id=p_actor_user_id and ba.branch_id=p_branch_id
+    and ba.employment_status='active' and ba.starts_on<=current_date
+    and (ba.ends_on is null or ba.ends_on>=current_date)
+    and jp.code in ('branch_manager','area_manager','shift_lead','finance_controller','head_ops'))
+ ) into v_supervisor;
  if v_shift.opened_by<>p_actor_user_id and not coalesce(v_supervisor,false) then raise exception using errcode='42501',message='pos_shift_actor_scope_denied'; end if;
  select count(*)::integer into v_pending from public.pos_sales where shift_id=p_shift_id and payment_status='pending';
  select count(*)::integer into v_pending_orders from public.pos_held_orders where shift_id=p_shift_id and status='held' and expires_at>now();
