@@ -28,9 +28,9 @@ create table if not exists public.tenant_product_catalog_mapping_events (
  product_id uuid not null,
  catalog_version integer not null check(catalog_version>0),
  event_type text not null check(event_type in ('source_discovered','mapped','approved','republished')),
- mapping_source text not null check(mapping_source='owner_approved_explicit'),
+ mapping_source text not null check(mapping_source in ('owner_approved_explicit','existing_branch_product_capacity')),
  evidence_reference text not null check(length(btrim(evidence_reference)) between 1 and 240),
- actor_user_id uuid not null references auth.users(id) on delete restrict,
+ actor_user_id uuid references auth.users(id) on delete restrict,
  created_at timestamptz not null default now(),
  foreign key(tenant_id,product_id) references public.tenant_product_catalog(tenant_id,product_id) on delete restrict
 );
@@ -56,8 +56,10 @@ from discovered;
 
 create table if not exists public.tenant_product_categories (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
- category_code text not null,name text not null,parent_id uuid references public.tenant_product_categories(id) on delete restrict,
- sort_order integer not null default 0,is_active boolean not null default true,unique(tenant_id,category_code)
+ category_code text not null,name text not null,parent_id uuid,
+ sort_order integer not null default 0,is_active boolean not null default true,
+ unique(tenant_id,category_code),unique(tenant_id,id),
+ foreign key(tenant_id,parent_id) references public.tenant_product_categories(tenant_id,id) on delete restrict
 );
 create table if not exists public.tenant_product_modifier_options (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
@@ -192,9 +194,9 @@ begin
   select tpc.mapping_status into v_prior_status from public.tenant_product_catalog tpc
    where tpc.tenant_id=p_tenant_id and tpc.product_id=v_product_id for update;
   v_was_mapped:=found;
-  insert into public.tenant_product_catalog(tenant_id,product_id,catalog_version,is_active,mapping_source,
-   mapping_evidence_reference,mapped_by,published_by)
-  values(p_tenant_id,v_product_id,p_version,true,'owner_approved_explicit',v_evidence,p_actor_user_id,p_actor_user_id)
+  insert into public.tenant_product_catalog(tenant_id,product_id,catalog_version,is_active,mapping_status,mapping_source,
+   mapping_evidence_reference,mapped_by,approved_by,approved_at,published_by,published_at)
+  values(p_tenant_id,v_product_id,p_version,true,'approved','owner_approved_explicit',v_evidence,p_actor_user_id,p_actor_user_id,now(),p_actor_user_id,now())
   on conflict(tenant_id,product_id) do update set catalog_version=excluded.catalog_version,is_active=true,
    mapping_status='approved',mapping_source=excluded.mapping_source,mapping_evidence_reference=excluded.mapping_evidence_reference,
    mapped_by=coalesce(public.tenant_product_catalog.mapped_by,excluded.mapped_by),mapped_at=coalesce(public.tenant_product_catalog.mapped_at,now()),
@@ -221,11 +223,11 @@ begin
  return jsonb_build_object('tenantId',p_tenant_id,'catalogVersion',p_version,
   'mappedProductIds',to_jsonb(v_product_ids),'publishedBranches',to_jsonb(v_branch_ids),
   'exceptions','[]'::jsonb,'mappingSource','owner_approved_explicit');
-end $;
+end $catalog$;
 revoke all on function public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[]) from public,anon,authenticated;
 grant execute on function public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[]) to service_role;
 
-do $ declare t text; begin
+do $policy$ declare t text; begin
  foreach t in array array['tenant_product_catalog','tenant_product_catalog_mapping_events','tenant_product_categories','tenant_product_modifier_options','branch_product_availability',
   'tenant_regions','pricing_policies','recipe_bom_lines','tenant_recipe_scopes','recipe_change_requests','recipe_change_rollout_branches'] loop
   execute format('alter table public.%I enable row level security',t);
