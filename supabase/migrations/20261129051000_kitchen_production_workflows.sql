@@ -85,7 +85,7 @@ create table if not exists public.production_prep_plans (
  created_at timestamptz not null default now(),updated_at timestamptz not null default now(),
  foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
  foreign key(shift_id,branch_id) references public.pos_shifts(id,branch_id) on delete restrict,
- unique(tenant_id,idempotency_key),unique(tenant_id,id),unique(tenant_id,branch_id,id)
+ unique(tenant_id,branch_id,idempotency_key),unique(tenant_id,id),unique(tenant_id,branch_id,id)
 );
 create table if not exists public.production_prep_plan_items (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null,branch_id uuid not null,plan_id uuid not null,
@@ -124,7 +124,7 @@ create table if not exists public.production_jobs (
  status text not null default 'queued' check(status in ('queued','in_progress','completed','cancelled')),
  idempotency_key text not null,created_by uuid not null references auth.users(id) on delete restrict,created_at timestamptz not null default now(),
  foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
- foreign key(tenant_id,product_id) references public.tenant_product_catalog(tenant_id,product_id) on delete restrict,unique(tenant_id,idempotency_key)
+ foreign key(tenant_id,product_id) references public.tenant_product_catalog(tenant_id,product_id) on delete restrict,unique(tenant_id,branch_id,idempotency_key)
 );
 create table if not exists public.production_batch_outputs (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
@@ -193,7 +193,7 @@ begin
     where i.kitchen_ticket_id=t.id and a.station_id=s.id)) order by t.priority desc,t.created_at),'[]'::jsonb)
    from public.kitchen_tickets t where t.branch_id=p_branch_id and t.status not in ('served','cancelled')
     and exists(select 1 from public.kitchen_ticket_station_assignments a join public.kitchen_ticket_items i on i.id=a.kitchen_ticket_item_id
-     where a.station_id=s.id and i.kitchen_ticket_id=t.id)) order by s.priority,s.code),'[]'::jsonb) into v_rows
+     where a.station_id=s.id and i.kitchen_ticket_id=t.id)) order by s.priority,s.code),'[]'::jsonb)) into v_rows
  from public.kitchen_stations s where s.tenant_id=p_tenant_id and s.branch_id=p_branch_id and s.is_active
   and (p_station_id is null or s.id=p_station_id)
   and exists(select 1 from public.kitchen_station_assignments a where a.station_id=s.id and a.user_id=p_actor_user_id and a.is_active);
@@ -259,7 +259,9 @@ declare v public.kitchen_tickets%rowtype;v_event public.kitchen_ticket_events%ro
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='KDS_SERVICE_ROLE_REQUIRED';end if;
  if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='KDS_BRANCH_SCOPE_DENIED';end if;
- if not exists(select 1 from public.kitchen_station_assignments where tenant_id=p_tenant_id and station_id=p_station_id and user_id=p_actor_user_id and is_active)
+ if not exists(select 1 from public.kitchen_station_assignments a
+  join public.kitchen_stations s on s.tenant_id=a.tenant_id and s.id=a.station_id
+  where a.tenant_id=p_tenant_id and a.station_id=p_station_id and a.user_id=p_actor_user_id and a.is_active and s.branch_id=p_branch_id)
   then raise exception using errcode='42501',message='KDS_STATION_ASSIGNMENT_REQUIRED';end if;
  select * into v from public.kitchen_tickets where id=p_ticket_id and branch_id=p_branch_id for update;
  if not found then raise exception 'kitchen_ticket_not_found';end if;
@@ -443,9 +445,9 @@ begin
   'service_date',p_service_date,'shift_id',p_shift_id,'demand_reference',p_demand_reference,'items',p_items)::text,'sha256'),'hex');
  insert into public.production_prep_plans(tenant_id,branch_id,service_date,shift_id,demand_reference,status,idempotency_key,payload_fingerprint,created_by)
  values(p_tenant_id,p_branch_id,p_service_date,p_shift_id,left(p_demand_reference,120),'planned',p_idempotency_key,v_fingerprint,p_actor_user_id)
- on conflict(tenant_id,idempotency_key) do nothing returning * into v_plan;
+ on conflict(tenant_id,branch_id,idempotency_key) do nothing returning * into v_plan;
  if not found then
-  select * into v_plan from public.production_prep_plans where tenant_id=p_tenant_id and idempotency_key=p_idempotency_key;
+  select * into v_plan from public.production_prep_plans where tenant_id=p_tenant_id and branch_id=p_branch_id and idempotency_key=p_idempotency_key;
   if v_plan.payload_fingerprint<>v_fingerprint then raise exception using errcode='23505',message='PREP_PLAN_IDEMPOTENCY_PAYLOAD_MISMATCH';end if;
   return jsonb_build_object('planId',v_plan.id,'tenantId',p_tenant_id,'branchId',p_branch_id,'status',v_plan.status,'ingredientReservations','[]'::jsonb,'replayed',true);
  end if;
@@ -553,8 +555,8 @@ begin
  if v_policy.mode='made_to_order' then
   insert into public.production_jobs(tenant_id,branch_id,product_id,order_id,quantity,status,idempotency_key,created_by)
   values(p_tenant_id,p_branch_id,p_product_id,p_order_id,p_quantity,'queued',p_idempotency_key,p_actor_user_id)
-  on conflict(tenant_id,idempotency_key) do nothing returning * into v_job;
-  if not found then select * into v_job from public.production_jobs where tenant_id=p_tenant_id and idempotency_key=p_idempotency_key;end if;
+  on conflict(tenant_id,branch_id,idempotency_key) do nothing returning * into v_job;
+  if not found then select * into v_job from public.production_jobs where tenant_id=p_tenant_id and branch_id=p_branch_id and idempotency_key=p_idempotency_key;end if;
   return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'mode','made_to_order','productionJobId',v_job.id,'reason','policy_made_to_order');
  end if;
  select * into v_output from public.production_batch_outputs where tenant_id=p_tenant_id and branch_id=p_branch_id and product_id=p_product_id
@@ -566,8 +568,8 @@ begin
  if v_policy.allow_made_to_order_fallback then
   insert into public.production_jobs(tenant_id,branch_id,product_id,order_id,quantity,status,idempotency_key,created_by)
   values(p_tenant_id,p_branch_id,p_product_id,p_order_id,p_quantity,'queued',p_idempotency_key,p_actor_user_id)
-  on conflict(tenant_id,idempotency_key) do nothing returning * into v_job;
-  if not found then select * into v_job from public.production_jobs where tenant_id=p_tenant_id and idempotency_key=p_idempotency_key;end if;
+  on conflict(tenant_id,branch_id,idempotency_key) do nothing returning * into v_job;
+  if not found then select * into v_job from public.production_jobs where tenant_id=p_tenant_id and branch_id=p_branch_id and idempotency_key=p_idempotency_key;end if;
   return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'mode','made_to_order','productionJobId',v_job.id,'reason','batch_depleted_fallback');
  end if;
  raise exception 'batch_output_insufficient';
@@ -619,9 +621,9 @@ begin
  if v_policy.mode='made_to_order' then
   insert into public.production_jobs(tenant_id,branch_id,product_id,order_id,quantity,status,idempotency_key,created_by,payload_fingerprint)
   values(p_tenant_id,p_branch_id,p_product_id,p_order_id,p_quantity,'queued',p_idempotency_key,p_actor_user_id,v_hash)
-  on conflict(tenant_id,idempotency_key) do nothing returning * into v_job;
+  on conflict(tenant_id,branch_id,idempotency_key) do nothing returning * into v_job;
   if not found then
-   v_replayed:=true;select * into v_job from public.production_jobs where tenant_id=p_tenant_id and idempotency_key=p_idempotency_key for share;
+   v_replayed:=true;select * into v_job from public.production_jobs where tenant_id=p_tenant_id and branch_id=p_branch_id and idempotency_key=p_idempotency_key for share;
    if v_job.payload_fingerprint is distinct from v_hash then raise exception using errcode='23505',message='PRODUCTION_JOB_IDEMPOTENCY_MISMATCH';end if;
   end if;
   return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'mode','made_to_order','productionJobId',v_job.id,'replayed',v_replayed);
@@ -643,9 +645,9 @@ begin
  if v_policy.allow_made_to_order_fallback then
   insert into public.production_jobs(tenant_id,branch_id,product_id,order_id,quantity,status,idempotency_key,created_by,payload_fingerprint)
   values(p_tenant_id,p_branch_id,p_product_id,p_order_id,p_quantity,'queued',p_idempotency_key,p_actor_user_id,v_hash)
-  on conflict(tenant_id,idempotency_key) do nothing returning * into v_job;
+  on conflict(tenant_id,branch_id,idempotency_key) do nothing returning * into v_job;
   if not found then
-   v_replayed:=true;select * into v_job from public.production_jobs where tenant_id=p_tenant_id and idempotency_key=p_idempotency_key for share;
+   v_replayed:=true;select * into v_job from public.production_jobs where tenant_id=p_tenant_id and branch_id=p_branch_id and idempotency_key=p_idempotency_key for share;
    if v_job.payload_fingerprint is distinct from v_hash then raise exception using errcode='23505',message='PRODUCTION_JOB_IDEMPOTENCY_MISMATCH';end if;
   end if;
   return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'mode','made_to_order','productionJobId',v_job.id,'reason','batch_depleted_fallback','replayed',v_replayed);
