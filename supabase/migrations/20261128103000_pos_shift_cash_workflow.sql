@@ -76,7 +76,7 @@ as $$
  select exists(select 1 from public.branches b where b.id=p_branch and b.tenant_id=p_tenant)
  and exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor and tm.tenant_id=p_tenant and tm.status='active')
  and (
-  exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor and tm.tenant_id=p_tenant and tm.status='active' and tm.role in ('tenant_owner','tenant_admin','group_hq','head_ops'))
+  exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor and tm.tenant_id=p_tenant and tm.status='active' and tm.role in ('tenant_owner','tenant_admin'))
   or exists(select 1 from public.branch_assignments ba join public.branches b on b.id=ba.branch_id
    where ba.user_id=p_actor and ba.branch_id=p_branch and b.tenant_id=p_tenant and ba.employment_status='active'
     and ba.starts_on<=current_date and (ba.ends_on is null or ba.ends_on>=current_date))
@@ -131,7 +131,7 @@ begin
  select (
   exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true)
   or exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id and tm.tenant_id=p_tenant_id
-   and tm.status='active' and tm.role in ('tenant_owner','tenant_admin','group_hq','head_ops'))
+   and tm.status='active' and tm.role in ('tenant_owner','tenant_admin'))
   or exists(select 1 from public.branch_assignments ba
    join public.branches assigned_branch on assigned_branch.id=ba.branch_id and assigned_branch.tenant_id=p_tenant_id
    join public.job_positions jp on jp.id=ba.job_position_id
@@ -186,7 +186,7 @@ begin
  select (
   exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true)
   or exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id and tm.tenant_id=p_tenant_id
-   and tm.status='active' and tm.role in ('tenant_owner','tenant_admin','group_hq','head_ops'))
+   and tm.status='active' and tm.role in ('tenant_owner','tenant_admin'))
   or exists(select 1 from public.branch_assignments ba
    join public.branches assigned_branch on assigned_branch.id=ba.branch_id and assigned_branch.tenant_id=p_tenant_id
    join public.job_positions jp on jp.id=ba.job_position_id
@@ -253,7 +253,7 @@ begin
  select (
   exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true)
   or exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id and tm.tenant_id=p_tenant_id
-   and tm.status='active' and tm.role in ('tenant_owner','tenant_admin','group_hq','head_ops'))
+   and tm.status='active' and tm.role in ('tenant_owner','tenant_admin'))
   or exists(select 1 from public.branch_assignments ba
    join public.branches assigned_branch on assigned_branch.id=ba.branch_id and assigned_branch.tenant_id=p_tenant_id
    join public.job_positions jp on jp.id=ba.job_position_id
