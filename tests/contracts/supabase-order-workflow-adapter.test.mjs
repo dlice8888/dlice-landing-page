@@ -11,7 +11,7 @@ test("routing SQL RPC signatures match adapter actor arguments and service-only 
  for(const name of ["quote_order_availability","reserve_order_branch","release_order_branch_capacity"]){
   const match=sql.match(new RegExp("function\\s+public\\."+name+"\\s*\\(([\\s\\S]*?)\\)\\s*returns","i"));
   assert.ok(match, name+" SQL function declaration exists");
-  assert.match(match[1],/p_actor_user_id\\s+uuid/i,name+" accepts the actor passed by the adapter");
+  assert.match(match[1],/p_actor_user_id\s+uuid/i,name+" accepts the actor passed by the adapter");
   assert.match(sql,new RegExp("revoke all on function public\\."+name+"\\([^;]+ from public,anon,authenticated","i"),name+" revokes client execute");
   assert.match(sql,new RegExp("grant execute on function public\\."+name+"\\([^;]+ to service_role","i"),name+" grants service-only execute");
  }
