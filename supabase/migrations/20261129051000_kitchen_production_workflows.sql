@@ -539,6 +539,7 @@ begin
  end if;
  return new;
 end; $$;
+revoke all on function public.record_production_batch_output() from public,anon,authenticated;
 drop trigger if exists trg_record_production_batch_output on public.production_batches;
 create trigger trg_record_production_batch_output after update of status on public.production_batches
 for each row execute function public.record_production_batch_output();
