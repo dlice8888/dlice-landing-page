@@ -148,3 +148,22 @@ Read-only staging data sample:
 
 The mapping module, its tests, and the SQL design draft are source-level implementation only. The RPC is not in an official migration and has not been applied to staging. The SQL draft still requires full disposable database replay and review before promotion.
 
+
+
+## Tenant catalog and BOM foundation implementation (2026-11-29)
+
+Additional source-level implementation now on the PR branch:
+
+- The product catalog mapping relation distinguishes `pending_approval` from `approved`. Existing `branch_product_capacity` rows are backfilled only as `pending_approval`, with source/evidence reference `branch_product_capacity:<branch_id>:<service_date>`; they are not activated by discovery.
+- `publish_product_catalog` is the explicit tenant-owner approval/publication RPC. It validates tenant-level membership, global product ID/slug/name parity, explicit owner-approved evidence, branch-to-tenant membership, and preserves existing branch availability on conflict. Mapping history is append-only; source-discovery and approval are separate events.
+- Legacy `inventory_items` are also global. The draft creates `tenant_inventory_catalog` and backfills only item IDs already connected to a tenant through `branch_inventory` joined to `branches`. It does not assign every global inventory item to every tenant.
+- `tenant_recipe_scopes` ties a legacy recipe to its tenant catalog product with composite FKs.
+- `recipe_bom_versions` and `recipe_bom_lines` provide tenant-scoped, versioned BOM storage. Lines must reference either an active tenant inventory item or an active tenant child recipe. Composite FKs prevent cross-tenant recipe/inventory references; a partial unique index permits one active BOM version; line rows are immutable to service_role after insert.
+- `save_recipe_bom` now checks branch authorization, tenant recipe/catalog scope, optimistic version sequence, stable payload hash/idempotent replay, active child recipe scope, and recursive BOM cycle detection. It records an audit event.
+
+### Important limits
+
+These are still design-draft SQL and source/test changes, not official migrations. They have not been applied to staging. `activate_recipe_version`, price-change request, stock availability quote, recipe-change request/approval/rollout, and full Kitchen/Production integration with the new BOM tables remain unfinished. Kitchen's current draft costing/prep routines still need to consume the tenant BOM model rather than relying on legacy global `recipe_ingredients`.
+
+The exact-head Actions status for commit `5ed902c55c3c9ec0b71c2c5ee96f65fa7fb448ec` is not yet available from the PR-associated workflow query. A prior static-check run on `947304138a4ba7c18cc5ddc20f7c58c1a9c9199c` failed one newly added SQL assertion because its regex expected a single-source mapping constraint; that assertion was corrected in later commits. Do not treat later unexecuted tests as PASS. Vercel continues to report the external `build-rate-limit` failure.
+
