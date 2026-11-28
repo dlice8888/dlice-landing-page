@@ -119,7 +119,7 @@ declare
  v_item jsonb;v_category jsonb;v_product_id uuid;v_product public.products%rowtype;
  v_product_ids uuid[]:='{}'::uuid[];v_skus text[]:='{}'::text[];
  v_branch_ids uuid[]:='{}'::uuid[];v_branch_id uuid;v_category_code text;v_category_name text;
- v_evidence text;v_mapped_count integer:=0;
+ v_evidence text;v_mapped_count integer:=0;v_was_mapped boolean;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then
   raise exception using errcode='42501',message='CATALOG_SERVICE_ROLE_REQUIRED';
@@ -168,6 +168,8 @@ begin
    raise exception using errcode='23503',message='CATALOG_GLOBAL_PRODUCT_MISMATCH';
   end if;
   if v_product.slug=any(v_skus) then raise exception using errcode='22023',message='CATALOG_DUPLICATE_SKU';end if;
+  select exists(select 1 from public.tenant_product_catalog tpc where tpc.tenant_id=p_tenant_id and tpc.product_id=v_product_id)
+   into v_was_mapped;
   insert into public.tenant_product_catalog(tenant_id,product_id,catalog_version,is_active,mapping_source,
    mapping_evidence_reference,mapped_by,published_by)
   values(p_tenant_id,v_product_id,p_version,true,'owner_approved_explicit',v_evidence,p_actor_user_id,p_actor_user_id)
@@ -176,8 +178,7 @@ begin
    mapped_by=excluded.mapped_by,mapped_at=now(),published_by=excluded.published_by,published_at=now();
   insert into public.tenant_product_catalog_mapping_events(tenant_id,product_id,catalog_version,event_type,
    mapping_source,evidence_reference,actor_user_id)
-  values(p_tenant_id,v_product_id,p_version,
-   case when exists(select 1 from public.tenant_product_catalog tpc where tpc.tenant_id=p_tenant_id and tpc.product_id=v_product_id and tpc.catalog_version<>p_version) then 'republished' else 'mapped' end,
+  values(p_tenant_id,v_product_id,p_version,case when v_was_mapped then 'republished' else 'mapped' end,
    'owner_approved_explicit',v_evidence,p_actor_user_id);
   v_product_ids:=array_append(v_product_ids,v_product_id);v_skus:=array_append(v_skus,v_product.slug);
   v_mapped_count:=v_mapped_count+1;
