@@ -3,11 +3,21 @@
 -- Product master is currently global; tenant_product_catalog is required before tenant-specific rollout.
 begin;
 
+-- The legacy product master is global. Tenant membership is established only by an explicit
+-- tenant-owner-approved mapping; transaction history is never used as an implicit catalog claim.
 create table if not exists public.tenant_product_catalog (
- tenant_id uuid not null references public.tenants(id) on delete restrict,product_id uuid not null references public.products(id) on delete restrict,
- catalog_version integer not null check(catalog_version>0),is_active boolean not null default true,
- published_by uuid not null references auth.users(id) on delete restrict,published_at timestamptz not null default now(),
- primary key(tenant_id,product_id)
+ tenant_id uuid not null references public.tenants(id) on delete restrict,
+ product_id uuid not null references public.products(id) on delete restrict,
+ catalog_version integer not null check(catalog_version>0),
+ is_active boolean not null default true,
+ mapping_source text not null check(mapping_source='owner_approved_explicit'),
+ mapping_evidence_reference text not null check(length(btrim(mapping_evidence_reference)) between 1 and 240),
+ mapped_by uuid not null references auth.users(id) on delete restrict,
+ mapped_at timestamptz not null default now(),
+ published_by uuid not null references auth.users(id) on delete restrict,
+ published_at timestamptz not null default now(),
+ primary key(tenant_id,product_id),
+ unique(tenant_id,product_id,catalog_version)
 );
 create table if not exists public.tenant_product_categories (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
@@ -86,7 +96,92 @@ create table if not exists public.recipe_change_rollout_branches (
  unique(request_id,branch_id)
 );
 
-do $$ declare t text; begin
+
+create or replace function public.publish_product_catalog(
+ p_tenant_id uuid,p_actor_user_id uuid,p_version integer,p_products jsonb,p_categories jsonb,p_branch_ids uuid[]
+) returns jsonb language plpgsql security invoker set search_path=''
+as $
+declare
+ v_item jsonb;v_category jsonb;v_product_id uuid;v_product public.products%rowtype;
+ v_product_ids uuid[]:='{}'::uuid[];v_skus text[]:='{}'::text[];
+ v_branch_ids uuid[]:='{}'::uuid[];v_branch_id uuid;v_category_code text;v_category_name text;
+ v_evidence text;v_mapped_count integer:=0;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then
+  raise exception using errcode='42501',message='CATALOG_SERVICE_ROLE_REQUIRED';
+ end if;
+ if p_version is null or p_version<1 or jsonb_typeof(p_products)<>'array'
+  or jsonb_array_length(p_products)<1 or jsonb_array_length(p_products)>500
+  or coalesce(jsonb_typeof(p_categories),'array')<>'array'
+  or coalesce(cardinality(p_branch_ids),0)>500 then
+  raise exception using errcode='22023',message='CATALOG_INPUT_INVALID';
+ end if;
+ if not exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id
+  and tm.tenant_id=p_tenant_id and tm.status='active'
+  and tm.role in ('tenant_owner','tenant_admin','group_hq','head_ops'))
+  and not exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true) then
+  raise exception using errcode='42501',message='CATALOG_TENANT_OWNER_REQUIRED';
+ end if;
+ for v_category in select value from jsonb_array_elements(coalesce(p_categories,'[]'::jsonb)) loop
+  v_category_code:=nullif(left(btrim(coalesce(v_category->>'code','')),80),'');
+  v_category_name:=nullif(left(btrim(coalesce(v_category->>'name','')),120),'');
+  if v_category_code is null or v_category_name is null then
+   raise exception using errcode='22023',message='CATALOG_CATEGORY_INVALID';
+  end if;
+  insert into public.tenant_product_categories(tenant_id,category_code,name,parent_id,sort_order,is_active)
+  values(p_tenant_id,v_category_code,v_category_name,nullif(v_category->>'parentId','')::uuid,
+   coalesce((v_category->>'sortOrder')::integer,0),true)
+  on conflict(tenant_id,category_code) do update set name=excluded.name,parent_id=excluded.parent_id,
+   sort_order=excluded.sort_order,is_active=true;
+ end loop;
+ foreach v_branch_id in array coalesce(p_branch_ids,'{}'::uuid[]) loop
+  if v_branch_id=any(v_branch_ids) then raise exception using errcode='22023',message='CATALOG_DUPLICATE_BRANCH';end if;
+  if not exists(select 1 from public.branches b where b.id=v_branch_id and b.tenant_id=p_tenant_id) then
+   raise exception using errcode='42501',message='CATALOG_BRANCH_SCOPE_DENIED';
+  end if;
+  v_branch_ids:=array_append(v_branch_ids,v_branch_id);
+ end loop;
+ for v_item in select value from jsonb_array_elements(p_products) loop
+  v_product_id:=nullif(v_item->>'productId','')::uuid;
+  v_evidence:=nullif(left(btrim(coalesce(v_item#>>'{mappingEvidence,reference}','')),240),'');
+  if v_product_id is null or v_evidence is null
+   or coalesce(v_item#>>'{mappingEvidence,source}','')<>'owner_approved_explicit' then
+   raise exception using errcode='22023',message='CATALOG_MAPPING_EVIDENCE_REQUIRED';
+  end if;
+  if v_product_id=any(v_product_ids) then raise exception using errcode='22023',message='CATALOG_DUPLICATE_PRODUCT';end if;
+  select * into v_product from public.products where id=v_product_id for share;
+  if not found or v_product.slug<>v_item->>'sku' or v_product.name<>v_item->>'name' then
+   raise exception using errcode='23503',message='CATALOG_GLOBAL_PRODUCT_MISMATCH';
+  end if;
+  if v_product.slug=any(v_skus) then raise exception using errcode='22023',message='CATALOG_DUPLICATE_SKU';end if;
+  insert into public.tenant_product_catalog(tenant_id,product_id,catalog_version,is_active,mapping_source,
+   mapping_evidence_reference,mapped_by,published_by)
+  values(p_tenant_id,v_product_id,p_version,true,'owner_approved_explicit',v_evidence,p_actor_user_id,p_actor_user_id)
+  on conflict(tenant_id,product_id) do update set catalog_version=excluded.catalog_version,is_active=true,
+   mapping_source=excluded.mapping_source,mapping_evidence_reference=excluded.mapping_evidence_reference,
+   mapped_by=excluded.mapped_by,mapped_at=now(),published_by=excluded.published_by,published_at=now();
+  v_product_ids:=array_append(v_product_ids,v_product_id);v_skus:=array_append(v_skus,v_product.slug);
+  v_mapped_count:=v_mapped_count+1;
+ end loop;
+ foreach v_branch_id in array v_branch_ids loop
+  foreach v_product_id in array v_product_ids loop
+   insert into public.branch_product_availability(tenant_id,branch_id,product_id,is_available,reason,version,updated_by)
+   values(p_tenant_id,v_branch_id,v_product_id,true,'catalog_published',1,p_actor_user_id)
+   on conflict(tenant_id,branch_id,product_id) do nothing;
+  end loop;
+ end loop;
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'tenant_product_catalog_published','tenant_product_catalog',p_tenant_id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'catalog_version',p_version,'product_ids',to_jsonb(v_product_ids),
+   'branch_ids',to_jsonb(v_branch_ids),'mapping_count',v_mapped_count));
+ return jsonb_build_object('tenantId',p_tenant_id,'catalogVersion',p_version,
+  'mappedProductIds',to_jsonb(v_product_ids),'publishedBranches',to_jsonb(v_branch_ids),
+  'exceptions','[]'::jsonb,'mappingSource','owner_approved_explicit');
+end $;
+revoke all on function public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[]) from public,anon,authenticated;
+grant execute on function public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[]) to service_role;
+
+do $ declare t text; begin
  foreach t in array array['tenant_product_catalog','tenant_product_categories','tenant_product_modifier_options','branch_product_availability',
   'tenant_regions','pricing_policies','recipe_bom_lines','tenant_recipe_scopes','recipe_change_requests','recipe_change_rollout_branches'] loop
   execute format('alter table public.%I enable row level security',t);
