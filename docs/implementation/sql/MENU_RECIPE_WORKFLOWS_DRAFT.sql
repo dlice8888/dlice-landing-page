@@ -50,6 +50,19 @@ create table if not exists public.pricing_policies (
  foreign key(tenant_id,product_id) references public.tenant_product_catalog(tenant_id,product_id) on delete restrict
 );
 create index if not exists pricing_policy_resolution_idx on public.pricing_policies(tenant_id,product_id,effective_from desc);
+-- Legacy recipes/products are global. Tenant ownership is established through the tenant catalog association,
+-- while this composite FK proves the scoped recipe belongs to exactly that catalog product.
+create unique index if not exists recipes_id_product_id_scope_uidx on public.recipes(id,product_id);
+create table if not exists public.tenant_recipe_scopes (
+ tenant_id uuid not null references public.tenants(id) on delete restrict,
+ recipe_id uuid not null,product_id uuid not null,
+ is_active boolean not null default true,
+ approved_by uuid not null references auth.users(id) on delete restrict,
+ approved_at timestamptz not null default now(),
+ primary key(tenant_id,recipe_id),
+ foreign key(recipe_id,product_id) references public.recipes(id,product_id) on delete restrict,
+ foreign key(tenant_id,product_id) references public.tenant_product_catalog(tenant_id,product_id) on delete restrict
+);
 create table if not exists public.recipe_bom_lines (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
  recipe_id uuid not null references public.recipes(id) on delete restrict,parent_line_id uuid references public.recipe_bom_lines(id) on delete restrict,
@@ -75,7 +88,7 @@ create table if not exists public.recipe_change_rollout_branches (
 
 do $$ declare t text; begin
  foreach t in array array['tenant_product_catalog','tenant_product_categories','tenant_product_modifier_options','branch_product_availability',
-  'tenant_regions','pricing_policies','recipe_bom_lines','recipe_change_requests','recipe_change_rollout_branches'] loop
+  'tenant_regions','pricing_policies','recipe_bom_lines','tenant_recipe_scopes','recipe_change_requests','recipe_change_rollout_branches'] loop
   execute format('alter table public.%I enable row level security',t);
   execute format('alter table public.%I force row level security',t);
   execute format('drop policy if exists service_role_only on public.%I',t);

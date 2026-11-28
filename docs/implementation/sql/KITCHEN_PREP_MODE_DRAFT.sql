@@ -1,20 +1,9 @@
 -- DESIGN DRAFT ONLY — NOT A MIGRATION.
 -- D04-F06/F07/F09: prep reservations, batch output and production-mode routing.
--- Depends on KITCHEN_PRODUCTION_WORKFLOWS_DRAFT.sql.
+-- Depends on KITCHEN_PRODUCTION_WORKFLOWS_DRAFT.sql and MENU_RECIPE_WORKFLOWS_DRAFT.sql (tenant_recipe_scopes).
 begin;
 
-create table if not exists public.tenant_recipe_scopes (
- tenant_id uuid not null references public.tenants(id) on delete restrict,
- recipe_id uuid not null references public.recipes(id) on delete restrict,
- is_active boolean not null default true,approved_by uuid not null references auth.users(id) on delete restrict,
- approved_at timestamptz not null default now(),primary key(tenant_id,recipe_id)
-);
 alter table public.production_mode_policies add column if not exists allow_made_to_order_fallback boolean not null default false;
-alter table public.tenant_recipe_scopes enable row level security;
-alter table public.tenant_recipe_scopes force row level security;
-create policy service_role_only on public.tenant_recipe_scopes for all to service_role using(true) with check(true);
-revoke all on public.tenant_recipe_scopes from public,anon,authenticated;
-grant select,insert,update on public.tenant_recipe_scopes to service_role;
 
 create or replace function public.create_production_prep_plan(
  p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_service_date date,p_shift_id uuid,p_demand_reference text,p_items jsonb,p_idempotency_key text
@@ -36,7 +25,8 @@ begin
   return jsonb_build_object('planId',v_plan.id,'tenantId',p_tenant_id,'branchId',p_branch_id,'status',v_plan.status,'ingredientReservations','[]'::jsonb,'replayed',true);
  end if;
  for v_item in select value from jsonb_array_elements(p_items) order by value->>'productId' loop
-  select r.* into v_recipe from public.recipes r join public.tenant_recipe_scopes ts on ts.recipe_id=r.id and ts.tenant_id=p_tenant_id and ts.is_active
+  select r.* into v_recipe from public.recipes r join public.tenant_recipe_scopes ts on ts.recipe_id=r.id and ts.product_id=r.product_id and ts.tenant_id=p_tenant_id and ts.is_active
+  join public.tenant_product_catalog tpc on tpc.tenant_id=ts.tenant_id and tpc.product_id=ts.product_id and tpc.is_active
   where r.product_id=(v_item->>'productId')::uuid and r.status='active' and r.effective_from<=p_service_date
    and (r.effective_to is null or r.effective_to>=p_service_date) order by r.version desc limit 1;
   if not found then raise exception 'active_tenant_recipe_not_found';end if;
