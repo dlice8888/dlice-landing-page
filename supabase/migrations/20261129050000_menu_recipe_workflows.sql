@@ -1037,7 +1037,7 @@ create or replace function public.request_product_price_change(
  p_tenant_id uuid,p_actor_user_id uuid,p_scope text,p_branch_id uuid,p_region_id uuid,p_product_id uuid,
  p_price_idr bigint,p_effective_from date,p_reason text,p_idempotency_key text
 ) returns jsonb language plpgsql security invoker set search_path=''
-as $
+as $$
 declare v_row public.pricing_change_requests%rowtype;v_role text;v_hash text;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='PRICING_SERVICE_ROLE_REQUIRED';end if;
@@ -1070,7 +1070,7 @@ begin
  values(p_actor_user_id,'pricing.change.requested','pricing_change_request',v_row.id::text,
   jsonb_build_object('tenant_id',p_tenant_id,'scope',p_scope,'branch_id',p_branch_id,'region_id',p_region_id,'product_id',p_product_id,'price_idr',p_price_idr));
  return jsonb_build_object('requestId',v_row.id,'tenantId',p_tenant_id,'status','pending_approval','replayed',false);
-end $;
+end $$;
 revoke all on function public.request_product_price_change(uuid,uuid,text,uuid,uuid,uuid,bigint,date,text,text) from public,anon,authenticated;
 grant execute on function public.request_product_price_change(uuid,uuid,text,uuid,uuid,uuid,bigint,date,text,text) to service_role;
 
@@ -1078,7 +1078,7 @@ create or replace function public.activate_recipe_version(
  p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_recipe_id uuid,p_version integer,p_effective_from date,
  p_expected_active_version integer,p_approval_id uuid
 ) returns jsonb language plpgsql security invoker set search_path=''
-as $
+as $$
 declare v_req public.recipe_change_requests%rowtype;v_active integer;v_target public.recipe_bom_versions%rowtype;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='RECIPE_ACTIVATION_SERVICE_ROLE_REQUIRED';end if;
@@ -1100,14 +1100,14 @@ begin
  values(p_actor_user_id,'recipe.version.activated','recipe_bom_version',p_recipe_id::text,
   jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'version',p_version,'previous_active_version',v_active,'effective_from',p_effective_from,'approval_id',p_approval_id));
  return jsonb_build_object('recipeId',p_recipe_id,'activeVersion',p_version,'effectiveFrom',p_effective_from,'historicalVersionsImmutable',true);
-end $;
+end $$;
 revoke all on function public.activate_recipe_version(uuid,uuid,uuid,uuid,integer,date,integer,uuid) from public,anon,authenticated;
 grant execute on function public.activate_recipe_version(uuid,uuid,uuid,uuid,integer,date,integer,uuid) to service_role;
 
 create or replace function public.quote_menu_stock_availability(
  p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_service_date date,p_items jsonb,p_idempotency_key text
 ) returns jsonb language plpgsql security invoker set search_path=''
-as $
+as $$
 declare v_item jsonb;v_product uuid;v_qty integer;v_recipe uuid;v_bom integer;v_capacity numeric;
  v_rows jsonb:='[]'::jsonb;v_available boolean:=true;v_hash text;v_saved public.menu_stock_availability_quotes%rowtype;v_result jsonb;
 begin
@@ -1172,14 +1172,14 @@ begin
   values(p_tenant_id,p_branch_id,p_idempotency_key,v_hash,v_result,p_actor_user_id) on conflict(tenant_id,branch_id,idempotency_key) do nothing;
  end if;
  return v_result;
-end $;
+end $$;
 revoke all on function public.quote_menu_stock_availability(uuid,uuid,uuid,date,jsonb,text) from public,anon,authenticated;
 grant execute on function public.quote_menu_stock_availability(uuid,uuid,uuid,date,jsonb,text) to service_role;
 
 create or replace function public.request_recipe_change(
  p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_recipe_id uuid,p_change_set jsonb,p_reason text,p_idempotency_key text
 ) returns jsonb language plpgsql security invoker set search_path=''
-as $
+as $$
 declare v_row public.recipe_change_requests%rowtype;v_lines jsonb;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='RECIPE_CHANGE_SERVICE_ROLE_REQUIRED';end if;
@@ -1206,14 +1206,14 @@ begin
  values(p_actor_user_id,'recipe.change.requested','recipe_change_request',v_row.id::text,
   jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'recipe_id',p_recipe_id,'reason',p_reason));
  return jsonb_build_object('requestId',v_row.id,'tenantId',p_tenant_id,'status','draft','version',1,'replayed',false);
-end $;
+end $$;
 revoke all on function public.request_recipe_change(uuid,uuid,uuid,uuid,jsonb,text,text) from public,anon,authenticated;
 grant execute on function public.request_recipe_change(uuid,uuid,uuid,uuid,jsonb,text,text) to service_role;
 
 create or replace function public.approve_and_rollout_recipe_change(
  p_tenant_id uuid,p_actor_user_id uuid,p_request_id uuid,p_decision text,p_reason text,p_expected_version integer
 ) returns jsonb language plpgsql security invoker set search_path=''
-as $
+as $$
 declare v_req public.recipe_change_requests%rowtype;v_role text;v_lines jsonb;v_latest integer;v_active integer;v_new integer;v_ack jsonb;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='RECIPE_ROLLOUT_SERVICE_ROLE_REQUIRED';end if;
@@ -1252,7 +1252,7 @@ begin
   jsonb_build_object('tenant_id',p_tenant_id,'bom_version',v_new,'branch_acknowledgements',v_ack));
  return jsonb_build_object('requestId',p_request_id,'status','rolling_out','version',v_req.version,
   'bomVersion',v_new,'branchAcknowledgements',v_ack,'replayed',false);
-end $;
+end $$;
 revoke all on function public.approve_and_rollout_recipe_change(uuid,uuid,uuid,text,text,integer) from public,anon,authenticated;
 grant execute on function public.approve_and_rollout_recipe_change(uuid,uuid,uuid,text,text,integer) to service_role;
 
