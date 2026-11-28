@@ -1,0 +1,82 @@
+# PR #164 RPC parity crosswalk
+
+**Audited ref:** `feat/executive-pos-order-workflows-20261128`  
+**Audited head:** `bc3f60fcfe533c93059a3124e384d08cd6b6a2c0`  
+**Scope:** source/adapter/design-draft parity only. This document does not certify a migration, staging deployment, or E6 workflow.
+
+## Executive result
+
+| Area | Adapter calls | SQL draft declarations | Result |
+|---|---:|---:|---|
+| Kitchen/Production | 9 | 9 across `KITCHEN_PRODUCTION_WORKFLOWS_DRAFT.sql` + `KITCHEN_PREP_MODE_DRAFT.sql` | Names/signatures broadly align; still design drafts, dependencies and runtime semantics require review |
+| Menu/Recipe | 9 | 2 in `MENU_RECIPE_WORKFLOWS_DRAFT.sql` | 7 RPC declarations absent; one existing RPC signature mismatch |
+| POS payment/card | 7 payment/refund/settlement calls in POS adapter | 0 in `POS_PAYMENT_METHODS_DRAFT.sql` | Draft only expands CHECK constraints; no provider/payment RPC implementation |
+
+## Kitchen/Production
+
+Adapter: `src/supabase-kitchen-production-adapter.mjs`  
+SQL drafts: `docs/implementation/sql/KITCHEN_PRODUCTION_WORKFLOWS_DRAFT.sql`, `docs/implementation/sql/KITCHEN_PREP_MODE_DRAFT.sql`
+
+| RPC | SQL identity arguments | Return | Principal relations referenced by function body | Adapter caller |
+|---|---|---|---|---|
+| `list_kitchen_station_board` | `p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_station_id uuid` | jsonb | kitchen_stations, kitchen_station_assignments, kitchen_tickets, kitchen_ticket_items, kitchen_ticket_station_assignments | `listKitchenStationBoardReadOnly` |
+| `dispatch_kitchen_ticket_atomic` | `p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_source_type text, p_source_id uuid, p_idempotency_key text` | jsonb | pos_sales, orders, kitchen_tickets, kitchen_ticket_items, kitchen_stations, kitchen_station_product_categories, products, kitchen_ticket_station_assignments, kitchen_ticket_events | `dispatchKitchenTicketAtomically` |
+| `evaluate_kitchen_prep_sla_atomic` | `p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_evaluated_at timestamptz, p_limit integer` | jsonb | kitchen_tickets, kitchen_ticket_items, kitchen_ticket_station_assignments, kitchen_sla_policies, kitchen_sla_escalations, admin_audit_logs | `evaluateKitchenPrepSlaAtomically` |
+| `transition_kitchen_ticket_scoped` | `p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_ticket_id uuid, p_station_id uuid, p_next_status text, p_expected_version integer, p_handover_receiver text, p_notes text, p_idempotency_key text` | jsonb | kitchen_station_assignments, kitchen_tickets, kitchen_ticket_events, kitchen_ticket_items, orders, order_status_history, admin_audit_logs | `transitionKitchenTicketAtomically` |
+| `calculate_recipe_yield_cost` | `p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_recipe_id uuid, p_recipe_version integer, p_desired_good_quantity numeric, p_waste_tolerance_percent numeric` | jsonb | recipes, products, inventory_uom_conversions, inventory_item_costs, recipe_ingredients, inventory_items | `calculateRecipeYieldCostAtomically` |
+| `create_production_prep_plan` | `p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_service_date date, p_shift_id uuid, p_demand_reference text, p_items jsonb, p_idempotency_key text` | jsonb | pos_shifts, production_prep_plans, recipes, tenant_recipe_scopes, production_prep_plan_items, recipe_ingredients, inventory_items, inventory_uom_conversions, branch_inventory, production_prep_plan_reservations, admin_audit_logs | `createProductionPrepPlanAtomically` |
+| `complete_production_batch_scoped` | `p_tenant_id uuid, p_branch_id uuid, p_batch_id uuid, p_actual_good_quantity numeric, p_waste_quantity numeric, p_actual_consumptions jsonb, p_actor_user_id uuid` | jsonb | production_batches, production_consumptions, stock_movements | `completeProductionBatchAtomically` |
+| `reconcile_production_batch_ledger` | `p_tenant_id uuid, p_branch_id uuid, p_batch_id uuid` | jsonb | production_batches, branches, production_consumptions, stock_movements | `reconcileProductionBatchReadOnly` |
+| `route_production_mode` | `p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_product_id uuid, p_quantity numeric, p_order_id uuid, p_idempotency_key text` | jsonb | production_mode_policies, production_jobs, production_batch_outputs | `routeProductionModeAtomically` |
+
+**Review notes:** The 9 declarations are distributed across two rollback-terminated design drafts, not official migrations. Verify the dependency `pos_actor_can_access_branch()`, tenant/branch ownership through every source row, and composite tenant-aware relations. Existing `recipes`, `production_batches`, and `production_consumptions` do not all carry direct `tenant_id`; scope must be proven through product/branch joins, not assumed. Review `production_prep_plan_items` and reservations for tenant consistency across plan, recipe, product and inventory item. Review idempotency conflict behavior and whether repeated dispatch/transition calls return the original result without duplicate side effects.
+
+**Callers:** `src/kds-station-board.mjs`, `src/kds-lifecycle.mjs`, `src/kds-prep-sla.mjs`, `src/recipe-yield-costing.mjs`, `src/production-prep-planner.mjs`, `src/production-consumption-reconciliation.mjs`, `src/production-mode-router.mjs`; exact UI/route reachability still needs runtime proof.
+
+## Menu/Recipe
+
+Adapter: `src/supabase-menu-recipe-adapter.mjs`  
+SQL draft: `docs/implementation/sql/MENU_RECIPE_WORKFLOWS_DRAFT.sql`
+
+| RPC | Adapter parameter keys | SQL declaration | Result / SQL dependencies |
+|---|---|---|---|
+| `publish_product_catalog` | tenant, actor, version, products, categories, branch_ids | **MISSING** | No SQL return type or dependency map; requires catalog publication transaction and tenant product membership |
+| `set_branch_product_availability` | tenant, branch, actor, product, available, starts_at, ends_at, reason, expected_version | Present; args: tenant uuid, branch uuid, actor uuid, product uuid, available bool, starts/ends timestamptz, reason text, expected_version integer | jsonb; tenant_product_catalog, branch_product_availability, admin_audit_logs |
+| `resolve_effective_product_price` | tenant, branch, actor, product, business_at | Present but **actor argument absent in SQL** | SQL is jsonb; branches, tenant_product_catalog, pricing_policies. Adapter sends `p_actor_user_id`, so PostgREST signature/argument parity fails until reconciled |
+| `request_product_price_change` | tenant, actor, scope, branch, region, product, price, effective_from, reason, idempotency_key | **MISSING** | No SQL return type/dependency map; must enforce tenant-scoped product and branch/region scope, approval, versioning and idempotency |
+| `save_recipe_bom` | tenant, branch, actor, recipe, version, lines, expected_version | **MISSING** | No SQL return type/dependency map; must validate recipe ownership via tenant product/branch scope and ingredient/child-recipe scope |
+| `activate_recipe_version` | tenant, branch, actor, recipe, version, effective_from, expected_active_version, approval_id | **MISSING** | No SQL return type/dependency map; must enforce immutable version/effective-date and approval transition |
+| `quote_menu_stock_availability` | tenant, branch, actor, service_date, items, idempotency_key | **MISSING** | No SQL return type/dependency map; must read branch stock, BOM/version and reservations without cross-tenant leakage |
+| `request_recipe_change` | tenant, branch, actor, recipe, change_set, reason, idempotency_key | **MISSING** | No SQL return type/dependency map; should use recipe_change_requests and audited versioning |
+| `approve_and_rollout_recipe_change` | tenant, actor, request, decision, reason, expected_version | **MISSING** | No SQL return type/dependency map; should use recipe_change_requests and recipe_change_rollout_branches with authorized approver scope |
+
+**Callers:** `src/product-catalog-admin.mjs`, `src/branch-product-availability.mjs`, `src/pricing-policy-engine.mjs`, `src/recipe-bom-editor.mjs`, `src/recipe-version-lifecycle.mjs`, `src/menu-stock-availability.mjs`, `src/recipe-change-workflow.mjs`.
+
+**Scope design constraint:** staging schema has no direct `tenant_id` on `recipes` and `production_batches`; `recipe_bom_lines` does carry tenant_id. Before adding or using a tenant scope, prove it through `products.tenant_id`, branch membership and the recipe-to-product relationship. Do not introduce a speculative tenant column or assume a recipe belongs to a tenant based only on caller input.
+
+## POS payment/card and settlement
+
+Adapter: `src/supabase-pos-workflow-adapter.mjs`; domain policy: `src/pos-payment-methods.mjs`; SQL: `docs/implementation/sql/POS_PAYMENT_METHODS_DRAFT.sql`.
+
+| RPC | Adapter parameter keys | SQL draft implementation |
+|---|---|---|
+| `pos_create_payment_intent_atomic` | tenant, branch, actor, sale, idempotency_key, payment_method, provider_id | **MISSING** |
+| `pos_record_tender_atomic` | tenant, branch, actor, sale, idempotency_key, payment_method, amount, verified_provider_event_id, reference | **MISSING** |
+| `pos_apply_provider_event_atomic` | tenant, branch, provider, event_id, timestamp, signature_verified, payload_hash, sale, amount | **MISSING** |
+| `pos_reconcile_settlement_atomic` | tenant, actor, settlement_id | **MISSING** |
+| `pos_request_refund_atomic` | tenant, branch, actor, sale, idempotency_key, amount, reason, items | Not implemented in payment-method draft |
+| `pos_decide_refund_atomic` | tenant, branch, actor, refund, decision, reason, expected_version | Not implemented in payment-method draft |
+| `pos_process_refund_atomic` | tenant, branch, actor, refund, idempotency_key, provider_reference | Not implemented in payment-method draft |
+
+The POS payment SQL draft only replaces payment-method CHECK constraints to include `card`; it explicitly says the server RPCs must be updated in the same reviewed migration. It has no provider/terminal configuration, payment-intent persistence, webhook event table, signature verification, deduplication/replay constraint, gross/fee/net settlement matching, refund reversal linkage, or migration rollback block. The adapter's verifier hook and five-minute timestamp window are not a substitute for provider-side cryptographic verification and durable server-side event deduplication.
+
+## Promotion gates
+
+1. Convert each design draft to a dependency-ordered official migration; no `ROLLBACK` terminator in the promoted migration.
+2. Verify every referenced table/column/constraint/function exists at that point in the migration chain. Add composite tenant-aware FKs where supported by real unique keys; do not retrofit `tenant_id` onto legacy tables without a data backfill and verified ownership mapping.
+3. Add RLS policies and table grants deliberately. Verify `SECURITY INVOKER`/definer behavior, pinned empty search path for any definer function, explicit `REVOKE` from PUBLIC/anon/authenticated, and narrowly scoped grants. Service-role-only tables must not become client writable.
+4. Add unique idempotency constraints and transactionally enforce replay-safe return values for every mutation RPC.
+5. Add SQL tests for positive and negative tenant/branch access, FK violations, ACL matrix, stale versions, duplicate provider events, amount mismatch, rollback and migration replay.
+6. Run complete disposable migration replay to success before any staging migration window.
+7. Only then run authenticated staging tenant A/B and branch A/B E2E; only after that run per-ticket E6 reconciliation.
+8. Keep PR #164 Draft/unmerged until independent review and all gates pass. No staging or production mutation is implied by this crosswalk.
