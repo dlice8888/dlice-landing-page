@@ -11,4 +11,8 @@ test("supervisor approval scope resolves independently of admin_profiles row pre
  assert.ok(!sql.includes("into v_supervisor from public.admin_profiles"),"a missing admin_profiles row must not suppress tenant/branch supervisor authorization");
 });
 
-test("cash close blocks held orders and split-tender refunds until allocated",()=>{for(const x of ["pos_shift_pending_orders","pos_split_tender_refund_requires_allocation","pendingOrderCount',v_pending_orders","s.payment_method='split' and rr.status='processed'"])assert.ok(sql.includes(x),"missing "+x);});
+test("cash movement, reconciliation and shift close block split-tender refunds until allocated",()=>{
+ for(const x of ["pos_shift_pending_orders","pos_split_tender_refund_requires_allocation","pendingOrderCount',v_pending_orders","s.payment_method='split' and rr.status='processed'"])assert.ok(sql.includes(x),"missing "+x);
+ assert.ok((sql.match(/pos_split_tender_refund_requires_allocation/g)||[]).length>=3,
+  "cash movement, cash reconciliation and shift close must share the split-refund safety guard");
+});
