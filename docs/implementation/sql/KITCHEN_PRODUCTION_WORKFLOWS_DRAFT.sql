@@ -73,22 +73,29 @@ create table if not exists public.production_prep_plans (
  idempotency_key text not null,created_by uuid not null references auth.users(id) on delete restrict,
  created_at timestamptz not null default now(),updated_at timestamptz not null default now(),
  foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
- unique(tenant_id,idempotency_key)
+ foreign key(shift_id,branch_id) references public.pos_shifts(id,branch_id) on delete restrict,
+ unique(tenant_id,idempotency_key),unique(tenant_id,id)
 );
 create table if not exists public.production_prep_plan_items (
- id uuid primary key default gen_random_uuid(),plan_id uuid not null references public.production_prep_plans(id) on delete cascade,
- product_id uuid not null references public.products(id) on delete restrict,recipe_id uuid not null references public.recipes(id) on delete restrict,
- recipe_version integer not null,planned_quantity numeric(14,3) not null check(planned_quantity>0),
- created_at timestamptz not null default now(),unique(plan_id,product_id)
+ id uuid primary key default gen_random_uuid(),tenant_id uuid not null,plan_id uuid not null,
+ product_id uuid not null,recipe_id uuid not null,bom_version integer not null,
+ planned_quantity numeric(14,3) not null check(planned_quantity>0),
+ created_at timestamptz not null default now(),
+ foreign key(tenant_id,plan_id) references public.production_prep_plans(tenant_id,id) on delete cascade,
+ foreign key(tenant_id,product_id) references public.tenant_product_catalog(tenant_id,product_id) on delete restrict,
+ foreign key(tenant_id,recipe_id) references public.tenant_recipe_scopes(tenant_id,recipe_id) on delete restrict,
+ foreign key(tenant_id,recipe_id,bom_version) references public.recipe_bom_versions(tenant_id,recipe_id,version) on delete restrict,
+ unique(tenant_id,id),unique(plan_id,product_id)
 );
 create table if not exists public.production_prep_plan_reservations (
- id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
- branch_id uuid not null,plan_item_id uuid not null references public.production_prep_plan_items(id) on delete cascade,
- inventory_item_id uuid not null references public.inventory_items(id) on delete restrict,
+ id uuid primary key default gen_random_uuid(),tenant_id uuid not null,branch_id uuid not null,
+ plan_item_id uuid not null,inventory_item_id uuid not null,
  planned_quantity numeric(14,3) not null check(planned_quantity>0),unit text not null,
  status text not null default 'reserved' check(status in ('reserved','released','consumed')),
  created_at timestamptz not null default now(),
- foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict
+ foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
+ foreign key(tenant_id,plan_item_id) references public.production_prep_plan_items(tenant_id,id) on delete cascade,
+ foreign key(tenant_id,inventory_item_id) references public.tenant_inventory_catalog(tenant_id,inventory_item_id) on delete restrict
 );
 create table if not exists public.production_mode_policies (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
