@@ -327,8 +327,15 @@ as $fn$ declare v_role text;v_platform_owner boolean;v_branch public.branches%ro
  if v_role is null and not v_platform_owner then raise exception using errcode='42501',message='EXECUTIVE_TENANT_MEMBERSHIP_REQUIRED';end if;
  select * into v_branch from public.branches where tenant_id=p_tenant_id and id=p_branch_id;
  if not found then raise exception using errcode='42501',message='EXECUTIVE_BRANCH_SCOPE_DENIED';end if;
- if not v_platform_owner and v_role<>'tenant_owner' and (v_role<>'branch_manager' or not p_branch_id=any(coalesce(p_branch_ids,'{}'::uuid[]))) then
-  raise exception using errcode='42501',message='EXECUTIVE_CUTOFF_READ_DENIED';end if;
+ if not v_platform_owner and v_role<>'tenant_owner' and not exists(
+  select 1 from public.branch_assignments ba
+  join public.branches assigned_branch on assigned_branch.id=ba.branch_id and assigned_branch.tenant_id=p_tenant_id
+  join public.job_positions jp on jp.id=ba.job_position_id
+  where ba.user_id=p_actor_user_id and ba.branch_id=p_branch_id
+   and jp.code in ('branch_manager','area_manager')
+   and ba.employment_status='active' and ba.starts_on<=current_date
+   and (ba.ends_on is null or ba.ends_on>=current_date)
+ ) then raise exception using errcode='42501',message='EXECUTIVE_CUTOFF_READ_DENIED';end if;
  select cutoff_time,policy_version into v_cutoff,v_version from public.branch_business_day_policies where tenant_id=p_tenant_id and branch_id=p_branch_id;
  return jsonb_build_object('branch_id',p_branch_id,'timezone',v_branch.timezone,'cutoff_time',coalesce(v_cutoff,time '00:00'),'policy_version',coalesce(v_version,0));
 end $fn$;
@@ -342,8 +349,15 @@ as $fn$ declare v_role text;v_platform_owner boolean;v_version integer;begin
  select coalesce((select u.raw_app_meta_data->'platform_owner'='true'::jsonb from auth.users u where u.id=p_actor_user_id),false) into v_platform_owner;
  if v_role is null and not v_platform_owner then raise exception using errcode='42501',message='EXECUTIVE_TENANT_MEMBERSHIP_REQUIRED';end if;
  if not exists(select 1 from public.branches where tenant_id=p_tenant_id and id=p_branch_id) then raise exception using errcode='42501',message='EXECUTIVE_BRANCH_SCOPE_DENIED';end if;
- if not v_platform_owner and v_role<>'tenant_owner' and (v_role<>'branch_manager' or not p_branch_id=any(coalesce(p_branch_ids,'{}'::uuid[]))) then
-  raise exception using errcode='42501',message='EXECUTIVE_CUTOFF_UPDATE_DENIED';end if;
+ if not v_platform_owner and v_role<>'tenant_owner' and not exists(
+  select 1 from public.branch_assignments ba
+  join public.branches assigned_branch on assigned_branch.id=ba.branch_id and assigned_branch.tenant_id=p_tenant_id
+  join public.job_positions jp on jp.id=ba.job_position_id
+  where ba.user_id=p_actor_user_id and ba.branch_id=p_branch_id
+   and jp.code in ('branch_manager','area_manager')
+   and ba.employment_status='active' and ba.starts_on<=current_date
+   and (ba.ends_on is null or ba.ends_on>=current_date)
+ ) then raise exception using errcode='42501',message='EXECUTIVE_CUTOFF_UPDATE_DENIED';end if;
  perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||p_branch_id::text,0));
  select policy_version into v_version from public.branch_business_day_policies where tenant_id=p_tenant_id and branch_id=p_branch_id for update;
  if not found then v_version:=0;end if;
