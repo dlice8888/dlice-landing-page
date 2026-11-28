@@ -36,10 +36,17 @@ export async function ingestPosProviderCallback(input,deps){
  const now=typeof deps?.nowMs==="function"?Number(deps.nowMs()):Date.now(),maxSkew=300000;
  if(!Number.isSafeInteger(now)||Math.abs(now-timestamp)>maxSkew)
   fail("POS_PAYMENT_REPLAY_WINDOW_EXCEEDED","Provider callback is outside the five-minute replay window");
- const rawBody=req(input.rawBody,"rawBody");
- const verified=await fn(deps,"verifyProviderSignature")({providerId,eventId,timestamp,signature:req(input.signature,"signature"),rawBody});
- if(verified!==true&&(!verified||verified.valid!==true||typeof verified.payloadHash!=="string"))
-  fail("POS_PAYMENT_SIGNATURE_INVALID","Provider signature verification failed");
+ // Preserve the exact byte-for-byte body used by the provider's signature scheme.
+ const rawBody=input?.rawBody;
+ if(typeof rawBody!=="string"||rawBody.length===0||rawBody.length>1_000_000)
+  fail("POS_PAYMENT_EVENT_INVALID","Raw provider body is missing or exceeds the signed payload limit");
+ const signature=req(input.signature,"signature");
+ const verified=await fn(deps,"verifyProviderSignature")({providerId,eventId,timestamp,signature,rawBody});
+ // A boolean verifier result is insufficient: persist a deterministic digest of the exact
+ // signed body so the durable webhook inbox can detect altered/replayed payloads.
+ if(!verified||verified.valid!==true||typeof verified.payloadHash!=="string"||
+  !/^[0-9a-f]{64}$/i.test(verified.payloadHash))
+  fail("POS_PAYMENT_SIGNATURE_INVALID","Provider signature verification must return a valid SHA-256 payload digest");
  let event;try{event=JSON.parse(rawBody);}catch{fail("POS_PAYMENT_EVENT_INVALID","Signed provider event is not valid JSON");}
  if(event.id!==eventId||!event.saleId||!Number.isSafeInteger(event.amountIdr)||event.amountIdr<=0)
   fail("POS_PAYMENT_EVENT_INVALID","Signed provider event payload is invalid");
