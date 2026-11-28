@@ -12,7 +12,9 @@ test("routing SQL RPC signatures match adapter actor arguments and service-only 
   const match=sql.match(new RegExp("function\\s+public\\."+name+"\\s*\\(([\\s\\S]*?)\\)\\s*returns","i"));
   assert.ok(match, name+" SQL function declaration exists");
   assert.match(match[1],/p_actor_user_id\s+uuid/i,name+" accepts the actor passed by the adapter");
-  assert.match(sql,new RegExp("revoke all on function public\\."+name+"\\([^;]+ from public,anon,authenticated","i"),name+" revokes client execute");
-  assert.match(sql,new RegExp("grant execute on function public\\."+name+"\\([^;]+ to service_role","i"),name+" grants service-only execute");
+  const revoke=sql.match(new RegExp("revoke all on function public\\."+name+"\\(([^;]+) from public,anon,authenticated","i"))?.[1];
+  const grant=sql.match(new RegExp("grant execute on function public\\."+name+"\\(([^;]+) to service_role","i"))?.[1];
+  assert.ok(revoke,name+" revokes client execute");
+  assert.equal(grant,revoke,name+" grants service-only execute on the exact same signature");
  }
 });
