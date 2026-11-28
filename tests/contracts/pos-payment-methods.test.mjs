@@ -5,7 +5,7 @@ import {createPosPaymentIntent,recordPosTender,ingestPosProviderCallback,reconci
 const scope={tenantId:"t1",branchId:"b1",actorId:"u1",saleId:"s1",idempotencyKey:"payment-key"};
 const base=()=>({nowMs:()=>1000000,createPaymentIntentAtomically:async x=>({intentId:"i1",tenantId:x.tenantId,branchId:x.branchId,amountIdr:10000,status:"pending"}),
  recordTenderAtomically:async x=>({tenderId:"t1",tenantId:x.tenantId,branchId:x.branchId,paymentStatus:"paid",allocatedTotalIdr:x.amountIdr,remainingIdr:0}),
- verifyProviderSignature:async()=>({valid:true,payloadHash:"sha256:abc"}),
+ verifyProviderSignature:async({rawBody})=>({valid:true,payloadHash:"a".repeat(64)}),
  applyVerifiedProviderEventAtomically:async x=>({status:"applied",eventId:x.eventId,paymentStatus:"paid"}),
  reconcileSettlementAtomically:async x=>({tenantId:x.tenantId,matched:true,varianceIdr:0})});
 test("payment intent is created by server with source sale amount",async()=>{const r=await createPosPaymentIntent({...scope,paymentMethod:"qris"},base());assert.equal(r.amountIdr,10000);});
@@ -15,7 +15,22 @@ test("rejects unsupported method and unverified non-cash tender",async()=>{await
  await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"card"},base()),{code:"POS_PAYMENT_PROVIDER_REQUIRED"});const cardIntent=await createPosPaymentIntent({...scope,paymentMethod:"card",providerId:"terminal-1"},base());assert.equal(cardIntent.status,"pending");await assert.rejects(recordPosTender({...scope,paymentMethod:"qris",amountIdr:10000},base()),{code:"POS_PAYMENT_PROVIDER_PROOF_REQUIRED"});
  await assert.rejects(recordPosTender({...scope,paymentMethod:"card",amountIdr:10000},base()),{code:"POS_PAYMENT_PROVIDER_PROOF_REQUIRED"});
  const cardTender=await recordPosTender({...scope,paymentMethod:"card",amountIdr:10000,verifiedProviderEventId:"terminal-event-1"},base());assert.equal(cardTender.paymentStatus,"paid");});
-test("provider callback verifies signature, replay window and exact event identity",async()=>{const rawBody=JSON.stringify({id:"evt1",saleId:"s1",amountIdr:10000});const r=await ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt1",timestamp:1000000,signature:"sig",rawBody},base());assert.equal(r.status,"applied");await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt1",timestamp:1,signature:"sig",rawBody,nowMs:1000000},base()),{code:"POS_PAYMENT_REPLAY_WINDOW_EXCEEDED"});await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt2",timestamp:1000000,signature:"sig",rawBody,nowMs:1000000},base()),{code:"POS_PAYMENT_EVENT_INVALID"});});
+test("provider callback verifies signature, replay window and exact event identity",async()=>{
+ const rawBody=JSON.stringify({id:"evt1",saleId:"s1",amountIdr:10000});
+ const r=await ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt1",timestamp:1000000,signature:"sig",rawBody},base());
+ assert.equal(r.status,"applied");
+ await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt1",timestamp:1,signature:"sig",rawBody,nowMs:1000000},base()),{code:"POS_PAYMENT_REPLAY_WINDOW_EXCEEDED"});
+ await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt2",timestamp:1000000,signature:"sig",rawBody,nowMs:1000000},base()),{code:"POS_PAYMENT_EVENT_INVALID"});
+});
+test("provider signature verifier must return a SHA-256 digest and receives exact raw bytes",async()=>{
+ const rawBody=' { "id":"evt1","saleId":"s1","amountIdr":10000 } ';
+ let seen="";
+ const deps={...base(),verifyProviderSignature:async({rawBody:received})=>{seen=received;return {valid:true,payloadHash:"b".repeat(64)};}};
+ await ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt1",timestamp:1000000,signature:"sig",rawBody},deps);
+ assert.equal(seen,rawBody,"signature verification must receive the exact untrimmed body");
+ await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt1",timestamp:1000000,signature:"sig",rawBody}, {...base(),verifyProviderSignature:async()=>true}),{code:"POS_PAYMENT_SIGNATURE_INVALID"});
+ await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt1",timestamp:1000000,signature:"sig",rawBody}, {...base(),verifyProviderSignature:async()=>({valid:true,payloadHash:"sha256:abc"})}),{code:"POS_PAYMENT_SIGNATURE_INVALID"});
+});
 test("settlement reconciliation requires exact match",async()=>{const r=await reconcilePosSettlement({tenantId:"t1",actorId:"u1",settlementId:"set1"},base());assert.equal(r.matched,true);await assert.rejects(reconcilePosSettlement({tenantId:"t1",actorId:"u1",settlementId:"set1"},{...base(),reconcileSettlementAtomically:async x=>({tenantId:x.tenantId,matched:false,varianceIdr:1})}),{code:"POS_PAYMENT_SETTLEMENT_MISMATCH"});});
 
 
