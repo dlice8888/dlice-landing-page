@@ -21,3 +21,11 @@ test("Kitchen costing and prep reservations consume tenant-scoped BOM rather tha
  assert.match(kitchen,/foreign key\(tenant_id,recipe_id,bom_version\) references public\.recipe_bom_versions/);
  assert.match(kitchen,/foreign key\(tenant_id,inventory_item_id\) references public\.tenant_inventory_catalog/);
 });
+
+test("KDS and production routing fail closed for products outside tenant catalog",()=>{
+ const kitchen=readFileSync("docs/implementation/sql/KITCHEN_PRODUCTION_WORKFLOWS_DRAFT.sql","utf8");
+ const prep=readFileSync("docs/implementation/sql/KITCHEN_PREP_MODE_DRAFT.sql","utf8");
+ assert.match(kitchen,/KDS_PRODUCT_NOT_IN_TENANT_CATALOG/);
+ assert.match(prep,/PRODUCTION_PRODUCT_NOT_IN_TENANT_CATALOG/);
+ assert.match(prep,/PRODUCTION_OUTPUT_PRODUCT_NOT_IN_TENANT_CATALOG/);
+});
