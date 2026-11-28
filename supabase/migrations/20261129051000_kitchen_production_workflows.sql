@@ -177,7 +177,7 @@ do $$ declare t text; begin
   execute format('revoke all on public.%I from public,anon,authenticated',t);
   execute format('grant select,insert,update on public.%I to service_role',t);
  end loop;
-end $$;
+end; $$;
 
 create or replace function public.list_kitchen_station_board(p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_station_id uuid)
 returns jsonb language plpgsql security invoker set search_path=''
@@ -198,7 +198,7 @@ begin
   and (p_station_id is null or s.id=p_station_id)
   and exists(select 1 from public.kitchen_station_assignments a where a.station_id=s.id and a.user_id=p_actor_user_id and a.is_active);
  return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'stations',v_rows);
-end $$;
+end; $$;
 revoke all on function public.list_kitchen_station_board(uuid,uuid,uuid,uuid) from public,anon,authenticated;
 grant execute on function public.list_kitchen_station_board(uuid,uuid,uuid,uuid) to service_role;
 
@@ -246,7 +246,7 @@ begin
  return jsonb_build_object('ticketId',v_ticket.id,'tenantId',p_tenant_id,'branchId',p_branch_id,'stationId',v_first,
   'items',(select coalesce(jsonb_agg(to_jsonb(i)),'[]'::jsonb) from public.kitchen_ticket_items i where i.kitchen_ticket_id=v_ticket.id),
   'assignedItemCount',v_count);
-end $$;
+end; $$;
 revoke all on function public.dispatch_kitchen_ticket_atomic(uuid,uuid,uuid,text,uuid,text) from public,anon,authenticated;
 grant execute on function public.dispatch_kitchen_ticket_atomic(uuid,uuid,uuid,text,uuid,text) to service_role;
 
@@ -297,7 +297,7 @@ begin
  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
  values(p_actor_user_id,'kitchen_ticket_transition','kitchen_ticket',p_ticket_id::text,jsonb_build_object('branch_id',p_branch_id,'from',v.status,'to',p_next_status,'version',v.version));
  return jsonb_build_object('ticketId',v.id,'tenantId',p_tenant_id,'branchId',p_branch_id,'status',v.status,'version',v.version,'eventId',v_event.id,'handoverReceiver',p_handover_receiver);
-end $$;
+end; $$;
 revoke all on function public.transition_kitchen_ticket_scoped(uuid,uuid,uuid,uuid,uuid,text,integer,text,text,text) from public,anon,authenticated;
 grant execute on function public.transition_kitchen_ticket_scoped(uuid,uuid,uuid,uuid,uuid,text,integer,text,text,text) to service_role;
 
@@ -334,7 +334,7 @@ begin
   v_count:=v_count+1;if v_count>=p_limit then exit;end if;
  end loop;
  return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'tickets',v_tickets,'escalations',v_escalations);
-end $$;
+end; $$;
 revoke all on function public.evaluate_kitchen_prep_sla_atomic(uuid,uuid,uuid,timestamptz,integer) from public,anon,authenticated;
 grant execute on function public.evaluate_kitchen_prep_sla_atomic(uuid,uuid,uuid,timestamptz,integer) to service_role;
 
@@ -415,7 +415,7 @@ begin
  if coalesce(v_bad,0)>0 then raise exception 'production_stock_ledger_mismatch';end if;
  return jsonb_build_object('ok',true,'status','completed','batchId',p_batch_id,'tenantId',p_tenant_id,'branchId',p_branch_id,
   'consumptions',v_rows,'consumptionCount',jsonb_array_length(v_rows));
-end $$;
+end; $$;
 revoke all on function public.complete_production_batch_scoped(uuid,uuid,uuid,numeric,numeric,jsonb,uuid) from public,anon,authenticated;
 grant execute on function public.complete_production_batch_scoped(uuid,uuid,uuid,numeric,numeric,jsonb,uuid) to service_role;
 
@@ -531,7 +531,7 @@ begin
   on conflict(batch_id) do nothing;
  end if;
  return new;
-end $$;
+end; $$;
 drop trigger if exists trg_record_production_batch_output on public.production_batches;
 create trigger trg_record_production_batch_output after update of status on public.production_batches
 for each row execute function public.record_production_batch_output();
@@ -571,7 +571,7 @@ begin
   return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'mode','made_to_order','productionJobId',v_job.id,'reason','batch_depleted_fallback');
  end if;
  raise exception 'batch_output_insufficient';
-end $$;
+end; $$;
 revoke all on function public.route_production_mode(uuid,uuid,uuid,uuid,numeric,uuid,text) from public,anon,authenticated;
 grant execute on function public.route_production_mode(uuid,uuid,uuid,uuid,numeric,uuid,text) to service_role;
 
@@ -590,7 +590,7 @@ begin
  where pc.batch_id=p_batch_id;
  if coalesce(v_bad,0)>0 then raise exception 'production_stock_ledger_mismatch';end if;
  return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'ingredients',v_rows);
-end $$;
+end; $$;
 revoke all on function public.reconcile_production_batch_ledger(uuid,uuid,uuid) from public,anon,authenticated;
 grant execute on function public.reconcile_production_batch_ledger(uuid,uuid,uuid) to service_role;
 
@@ -651,7 +651,7 @@ begin
   return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'mode','made_to_order','productionJobId',v_job.id,'reason','batch_depleted_fallback','replayed',v_replayed);
  end if;
  raise exception using errcode='23514',message='BATCH_OUTPUT_INSUFFICIENT';
-end $$;
+end; $$;
 revoke all on function public.route_production_mode(uuid,uuid,uuid,uuid,numeric,uuid,text) from public,anon,authenticated;
 grant execute on function public.route_production_mode(uuid,uuid,uuid,uuid,numeric,uuid,text) to service_role;
 
@@ -672,7 +672,7 @@ begin
  where pc.batch_id=p_batch_id;
  if coalesce(v_bad,0)>0 then raise exception using errcode='23514',message='PRODUCTION_STOCK_LEDGER_MISMATCH';end if;
  return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'batchId',p_batch_id,'ingredients',v_rows,'reconciled',true);
-end $$;
+end; $$;
 revoke all on function public.reconcile_production_batch_ledger(uuid,uuid,uuid) from public,anon,authenticated;
 grant execute on function public.reconcile_production_batch_ledger(uuid,uuid,uuid) to service_role;
 
@@ -699,7 +699,7 @@ begin
  v_result:=public.erp_complete_production_batch(p_batch_id,p_actual_good_quantity,p_waste_quantity,p_actual_consumptions,p_actor_user_id);
  v_reconciled:=public.reconcile_production_batch_ledger(p_tenant_id,p_branch_id,p_batch_id);
  return jsonb_build_object('ok',true,'status','completed','batchId',p_batch_id,'tenantId',p_tenant_id,'branchId',p_branch_id,'replayed',false,'result',v_result,'ledger',v_reconciled);
-end $$;
+end; $$;
 revoke all on function public.complete_production_batch_scoped(uuid,uuid,uuid,numeric,numeric,jsonb,uuid) from public,anon,authenticated;
 grant execute on function public.complete_production_batch_scoped(uuid,uuid,uuid,numeric,numeric,jsonb,uuid) to service_role;
 
