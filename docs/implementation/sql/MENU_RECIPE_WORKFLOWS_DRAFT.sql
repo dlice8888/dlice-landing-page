@@ -19,6 +19,20 @@ create table if not exists public.tenant_product_catalog (
  primary key(tenant_id,product_id),
  unique(tenant_id,product_id,catalog_version)
 );
+create table if not exists public.tenant_product_catalog_mapping_events (
+ id uuid primary key default gen_random_uuid(),
+ tenant_id uuid not null,
+ product_id uuid not null,
+ catalog_version integer not null check(catalog_version>0),
+ event_type text not null check(event_type in ('mapped','republished')),
+ mapping_source text not null check(mapping_source='owner_approved_explicit'),
+ evidence_reference text not null check(length(btrim(evidence_reference)) between 1 and 240),
+ actor_user_id uuid not null references auth.users(id) on delete restrict,
+ created_at timestamptz not null default now(),
+ foreign key(tenant_id,product_id) references public.tenant_product_catalog(tenant_id,product_id) on delete restrict
+);
+create index if not exists tenant_product_catalog_mapping_events_history_idx
+ on public.tenant_product_catalog_mapping_events(tenant_id,product_id,created_at desc);
 create table if not exists public.tenant_product_categories (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
  category_code text not null,name text not null,parent_id uuid references public.tenant_product_categories(id) on delete restrict,
@@ -110,7 +124,7 @@ begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then
   raise exception using errcode='42501',message='CATALOG_SERVICE_ROLE_REQUIRED';
  end if;
- if p_version is null or p_version<1 or jsonb_typeof(p_products)<>'array'
+ if p_version is null or p_version<1 or coalesce(jsonb_typeof(p_products),'')<>'array'
   or jsonb_array_length(p_products)<1 or jsonb_array_length(p_products)>500
   or coalesce(jsonb_typeof(p_categories),'array')<>'array'
   or coalesce(cardinality(p_branch_ids),0)>500 then
@@ -160,6 +174,11 @@ begin
   on conflict(tenant_id,product_id) do update set catalog_version=excluded.catalog_version,is_active=true,
    mapping_source=excluded.mapping_source,mapping_evidence_reference=excluded.mapping_evidence_reference,
    mapped_by=excluded.mapped_by,mapped_at=now(),published_by=excluded.published_by,published_at=now();
+  insert into public.tenant_product_catalog_mapping_events(tenant_id,product_id,catalog_version,event_type,
+   mapping_source,evidence_reference,actor_user_id)
+  values(p_tenant_id,v_product_id,p_version,
+   case when exists(select 1 from public.tenant_product_catalog tpc where tpc.tenant_id=p_tenant_id and tpc.product_id=v_product_id and tpc.catalog_version<>p_version) then 'republished' else 'mapped' end,
+   'owner_approved_explicit',v_evidence,p_actor_user_id);
   v_product_ids:=array_append(v_product_ids,v_product_id);v_skus:=array_append(v_skus,v_product.slug);
   v_mapped_count:=v_mapped_count+1;
  end loop;
@@ -182,7 +201,7 @@ revoke all on function public.publish_product_catalog(uuid,uuid,integer,jsonb,js
 grant execute on function public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[]) to service_role;
 
 do $ declare t text; begin
- foreach t in array array['tenant_product_catalog','tenant_product_categories','tenant_product_modifier_options','branch_product_availability',
+ foreach t in array array['tenant_product_catalog','tenant_product_catalog_mapping_events','tenant_product_categories','tenant_product_modifier_options','branch_product_availability',
   'tenant_regions','pricing_policies','recipe_bom_lines','tenant_recipe_scopes','recipe_change_requests','recipe_change_rollout_branches'] loop
   execute format('alter table public.%I enable row level security',t);
   execute format('alter table public.%I force row level security',t);
@@ -191,7 +210,9 @@ do $ declare t text; begin
   execute format('revoke all on public.%I from public,anon,authenticated',t);
   execute format('grant select,insert,update on public.%I to service_role',t);
  end loop;
-end $$;
+ revoke update,delete on public.tenant_product_catalog_mapping_events from service_role;
+ grant select,insert on public.tenant_product_catalog_mapping_events to service_role;
+end $;
 
 drop function if exists public.resolve_effective_product_price(uuid,uuid,uuid,timestamptz);
 create or replace function public.resolve_effective_product_price(
