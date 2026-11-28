@@ -89,7 +89,7 @@ drop function if exists public.resolve_effective_product_price(uuid,uuid,uuid,ti
 create or replace function public.resolve_effective_product_price(
  p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_product_id uuid,p_business_at timestamptz
 ) returns jsonb language plpgsql security invoker set search_path=''
-as $
+as $$
 declare v_branch public.branches%rowtype;v_price public.pricing_policies%rowtype;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='PRICING_SERVICE_ROLE_REQUIRED';end if;
