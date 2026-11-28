@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {createPosPaymentIntent,recordPosTender,ingestPosProviderCallback,reconcilePosSettlement} from "../../src/pos-payment-methods.mjs";
+import {createHmac} from "node:crypto";
+import {createPosPaymentIntent,recordPosTender,ingestPosProviderCallback,reconcilePosSettlement,verifyHmacSha256ProviderSignature,createHmacSha256ProviderVerifier} from "../../src/pos-payment-methods.mjs";
 const scope={tenantId:"t1",branchId:"b1",actorId:"u1",saleId:"s1",idempotencyKey:"payment-key"};
 const base=()=>({nowMs:()=>1000000,createPaymentIntentAtomically:async x=>({intentId:"i1",tenantId:x.tenantId,branchId:x.branchId,amountIdr:10000,status:"pending"}),
  recordTenderAtomically:async x=>({tenderId:"t1",tenantId:x.tenantId,branchId:x.branchId,paymentStatus:"paid",allocatedTotalIdr:x.amountIdr,remainingIdr:0}),
@@ -62,4 +63,16 @@ test("provider replay window cannot be widened or time-shifted by client input",
  await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt1",
   timestamp:1,signature:"sig",rawBody,nowMs:1,maxSkewMs:999999999},base()),
   {code:"POS_PAYMENT_REPLAY_WINDOW_EXCEEDED"});
+});
+
+
+test("HMAC-SHA256 verifier validates exact provider body with server-only secret",async()=>{
+ const secret="server-only-provider-secret-with-at-least-32-bytes";const rawBody='{"id":"evt-1","amount":10000}';
+ const signature=createHmac("sha256",secret).update(rawBody,"utf8").digest("hex");
+ const verify=createHmacSha256ProviderVerifier(secret);
+ const accepted=await verify({signature:"sha256="+signature,rawBody});
+ assert.equal(accepted.valid,true);assert.match(accepted.payloadHash,/^[0-9a-f]{64}$/);
+ assert.equal((await verify({signature,rawBody:rawBody+" "})).valid,false);
+ assert.equal((await verify({signature:"0".repeat(64),rawBody})).valid,false);
+ assert.equal((await verifyHmacSha256ProviderSignature({secret:"short",signature,rawBody})).valid,false);
 });
