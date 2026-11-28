@@ -283,34 +283,59 @@ grant execute on function public.evaluate_kitchen_prep_sla_atomic(uuid,uuid,uuid
 create or replace function public.calculate_recipe_yield_cost(
  p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_recipe_id uuid,p_recipe_version integer,p_desired_good_quantity numeric,p_waste_tolerance_percent numeric
 ) returns jsonb language plpgsql security invoker set search_path=''
-as $$
+as $recipe_cost$
 declare v_recipe public.recipes%rowtype;v_item record;v_qty numeric;v_cost bigint;v_total bigint:=0;v_rows jsonb:='[]'::jsonb;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='RECIPE_SERVICE_ROLE_REQUIRED';end if;
  if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='RECIPE_BRANCH_SCOPE_DENIED';end if;
- if p_desired_good_quantity<=0 or p_waste_tolerance_percent<0 or p_waste_tolerance_percent>100 then raise exception 'invalid_recipe_yield_input';end if;
- select r.* into v_recipe from public.recipes r join public.products p on p.id=r.product_id
- where r.id=p_recipe_id and r.version=p_recipe_version and p.is_active and r.status in ('draft','active');
- if not found then raise exception 'recipe_version_not_found';end if;
- for v_item in select ri.inventory_item_id,ri.quantity_per_yield,ri.unit,ii.unit base_unit,
-  (select c.factor from public.inventory_uom_conversions c where c.tenant_id=p_tenant_id and c.inventory_item_id=ri.inventory_item_id
-   and c.from_unit=ri.unit and c.to_unit=ii.unit and c.effective_from<=current_date
-   and (c.effective_to is null or c.effective_to>=current_date) order by c.effective_from desc limit 1) conversion_factor,
-  (select c.cost_per_base_unit_idr from public.inventory_item_costs c where c.tenant_id=p_tenant_id and c.inventory_item_id=ri.inventory_item_id
-   and c.effective_from<=current_date and (c.effective_to is null or c.effective_to>=current_date)
-   order by c.effective_from desc limit 1) cost_per_base_unit
-  from public.recipe_ingredients ri join public.inventory_items ii on ii.id=ri.inventory_item_id where ri.recipe_id=p_recipe_id
-  order by ri.inventory_item_id loop
+ if p_desired_good_quantity<=0 or p_waste_tolerance_percent<0 or p_waste_tolerance_percent>100
+  or p_recipe_version<1 then raise exception 'invalid_recipe_yield_input';end if;
+ select r.* into v_recipe from public.recipes r
+ join public.tenant_recipe_scopes s on s.recipe_id=r.id and s.product_id=r.product_id and s.tenant_id=p_tenant_id and s.is_active
+ join public.tenant_product_catalog c on c.tenant_id=s.tenant_id and c.product_id=s.product_id and c.is_active
+ join public.recipe_bom_versions bv on bv.tenant_id=s.tenant_id and bv.recipe_id=s.recipe_id
+ where r.id=p_recipe_id and r.status in ('draft','active') and bv.version=p_recipe_version and bv.status in ('draft','active');
+ if not found then raise exception 'tenant_recipe_bom_version_not_found';end if;
+ for v_item in
+  with recursive exploded(recipe_id,bom_version,output_quantity,depth,path) as (
+   select p_recipe_id,p_recipe_version,p_desired_good_quantity,0,array[p_recipe_id]::uuid[]
+   union all
+   select l.child_recipe_id,child_bom.version,
+    (e.output_quantity*l.quantity/parent_recipe.yield_quantity)::numeric,e.depth+1,e.path||l.child_recipe_id
+   from exploded e
+   join public.recipes parent_recipe on parent_recipe.id=e.recipe_id
+   join public.recipe_bom_lines l on l.tenant_id=p_tenant_id and l.recipe_id=e.recipe_id and l.version=e.bom_version
+   join public.recipe_bom_versions child_bom on child_bom.tenant_id=p_tenant_id and child_bom.recipe_id=l.child_recipe_id and child_bom.status='active'
+   where l.child_recipe_id is not null and e.depth<16 and not l.child_recipe_id=any(e.path)
+  )
+  select l.inventory_item_id,sum(e.output_quantity*l.quantity/r.yield_quantity)::numeric required_quantity,
+   l.unit,ii.unit base_unit,
+   (select cv.factor from public.inventory_uom_conversions cv where cv.tenant_id=p_tenant_id
+    and cv.inventory_item_id=l.inventory_item_id and cv.from_unit=l.unit and cv.to_unit=ii.unit
+    and cv.effective_from<=current_date and (cv.effective_to is null or cv.effective_to>=current_date)
+    order by cv.effective_from desc limit 1) conversion_factor,
+   (select ic.cost_per_base_unit_idr from public.inventory_item_costs ic where ic.tenant_id=p_tenant_id
+    and ic.inventory_item_id=l.inventory_item_id and ic.effective_from<=current_date
+    and (ic.effective_to is null or ic.effective_to>=current_date) order by ic.effective_from desc limit 1) cost_per_base_unit
+  from exploded e
+  join public.recipes r on r.id=e.recipe_id
+  join public.recipe_bom_lines l on l.tenant_id=p_tenant_id and l.recipe_id=e.recipe_id and l.version=e.bom_version
+  join public.inventory_items ii on ii.id=l.inventory_item_id
+  where l.inventory_item_id is not null
+  group by l.inventory_item_id,l.unit,ii.unit
+  order by l.inventory_item_id,l.unit
+ loop
   if v_item.unit<>v_item.base_unit and v_item.conversion_factor is null then raise exception 'recipe_uom_conversion_missing';end if;
   if v_item.cost_per_base_unit is null then raise exception 'inventory_cost_snapshot_missing';end if;
-  v_qty:=round(v_item.quantity_per_yield*p_desired_good_quantity/v_recipe.yield_quantity*coalesce(v_item.conversion_factor,1),3);
+  v_qty:=round(v_item.required_quantity*coalesce(v_item.conversion_factor,1),3);
   v_cost:=round(v_qty*v_item.cost_per_base_unit)::bigint;v_total:=v_total+v_cost;
   v_rows:=v_rows||jsonb_build_array(jsonb_build_object('inventoryItemId',v_item.inventory_item_id,'quantity',v_qty,
    'unit',v_item.base_unit,'costIdr',v_cost,'wasteTolerancePercent',p_waste_tolerance_percent));
  end loop;
  return jsonb_build_object('recipeId',p_recipe_id,'recipeVersion',p_recipe_version,'expectedOutputQuantity',p_desired_good_quantity,
-  'totalCostIdr',v_total,'ingredients',v_rows);
-end $$;
+  'totalCostIdr',v_total,'ingredients',v_rows,'bomSource','tenant_recipe_bom');
+end;
+$recipe_cost$;
 revoke all on function public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric) from public,anon,authenticated;
 grant execute on function public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric) to service_role;
 
