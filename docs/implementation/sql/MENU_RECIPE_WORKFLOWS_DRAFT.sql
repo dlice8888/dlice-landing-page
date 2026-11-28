@@ -8,14 +8,17 @@ begin;
 create table if not exists public.tenant_product_catalog (
  tenant_id uuid not null references public.tenants(id) on delete restrict,
  product_id uuid not null references public.products(id) on delete restrict,
- catalog_version integer not null check(catalog_version>0),
- is_active boolean not null default true,
- mapping_source text not null check(mapping_source='owner_approved_explicit'),
+ catalog_version integer not null default 1 check(catalog_version>0),
+ is_active boolean not null default false,
+ mapping_status text not null default 'pending_approval' check(mapping_status in ('pending_approval','approved','rejected')),
+ mapping_source text not null check(mapping_source in ('owner_approved_explicit','existing_branch_product_capacity')),
  mapping_evidence_reference text not null check(length(btrim(mapping_evidence_reference)) between 1 and 240),
- mapped_by uuid not null references auth.users(id) on delete restrict,
+ mapped_by uuid references auth.users(id) on delete restrict,
  mapped_at timestamptz not null default now(),
- published_by uuid not null references auth.users(id) on delete restrict,
- published_at timestamptz not null default now(),
+ approved_by uuid references auth.users(id) on delete restrict,
+ approved_at timestamptz,
+ published_by uuid references auth.users(id) on delete restrict,
+ published_at timestamptz,
  primary key(tenant_id,product_id),
  unique(tenant_id,product_id,catalog_version)
 );
@@ -24,7 +27,7 @@ create table if not exists public.tenant_product_catalog_mapping_events (
  tenant_id uuid not null,
  product_id uuid not null,
  catalog_version integer not null check(catalog_version>0),
- event_type text not null check(event_type in ('mapped','republished')),
+ event_type text not null check(event_type in ('source_discovered','mapped','approved','republished')),
  mapping_source text not null check(mapping_source='owner_approved_explicit'),
  evidence_reference text not null check(length(btrim(evidence_reference)) between 1 and 240),
  actor_user_id uuid not null references auth.users(id) on delete restrict,
@@ -33,6 +36,24 @@ create table if not exists public.tenant_product_catalog_mapping_events (
 );
 create index if not exists tenant_product_catalog_mapping_events_history_idx
  on public.tenant_product_catalog_mapping_events(tenant_id,product_id,created_at desc);
+
+-- Safe source discovery only: a branch capacity row proves a branch/tenant association,
+-- but it does not grant catalog publication. Keep the discovered mapping pending owner approval.
+with discovered as (
+ insert into public.tenant_product_catalog(tenant_id,product_id,catalog_version,is_active,mapping_status,
+  mapping_source,mapping_evidence_reference)
+ select distinct b.tenant_id,c.product_id,1,false,'pending_approval','existing_branch_product_capacity',
+  'branch_product_capacity:'||c.branch_id::text||':'||c.service_date::text
+ from public.branch_product_capacity c
+ join public.branches b on b.id=c.branch_id
+ on conflict(tenant_id,product_id) do nothing
+ returning tenant_id,product_id,catalog_version,mapping_source,mapping_evidence_reference
+)
+insert into public.tenant_product_catalog_mapping_events(tenant_id,product_id,catalog_version,event_type,
+ mapping_source,evidence_reference,actor_user_id)
+select tenant_id,product_id,catalog_version,'source_discovered',mapping_source,mapping_evidence_reference,null
+from discovered;
+
 create table if not exists public.tenant_product_categories (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
  category_code text not null,name text not null,parent_id uuid references public.tenant_product_categories(id) on delete restrict,
@@ -119,7 +140,7 @@ declare
  v_item jsonb;v_category jsonb;v_product_id uuid;v_product public.products%rowtype;
  v_product_ids uuid[]:='{}'::uuid[];v_skus text[]:='{}'::text[];
  v_branch_ids uuid[]:='{}'::uuid[];v_branch_id uuid;v_category_code text;v_category_name text;
- v_evidence text;v_mapped_count integer:=0;v_was_mapped boolean;
+ v_evidence text;v_mapped_count integer:=0;v_was_mapped boolean;v_prior_status text;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then
   raise exception using errcode='42501',message='CATALOG_SERVICE_ROLE_REQUIRED';
@@ -168,17 +189,20 @@ begin
    raise exception using errcode='23503',message='CATALOG_GLOBAL_PRODUCT_MISMATCH';
   end if;
   if v_product.slug=any(v_skus) then raise exception using errcode='22023',message='CATALOG_DUPLICATE_SKU';end if;
-  select exists(select 1 from public.tenant_product_catalog tpc where tpc.tenant_id=p_tenant_id and tpc.product_id=v_product_id)
-   into v_was_mapped;
+  select tpc.mapping_status into v_prior_status from public.tenant_product_catalog tpc
+   where tpc.tenant_id=p_tenant_id and tpc.product_id=v_product_id for update;
+  v_was_mapped:=found;
   insert into public.tenant_product_catalog(tenant_id,product_id,catalog_version,is_active,mapping_source,
    mapping_evidence_reference,mapped_by,published_by)
   values(p_tenant_id,v_product_id,p_version,true,'owner_approved_explicit',v_evidence,p_actor_user_id,p_actor_user_id)
   on conflict(tenant_id,product_id) do update set catalog_version=excluded.catalog_version,is_active=true,
-   mapping_source=excluded.mapping_source,mapping_evidence_reference=excluded.mapping_evidence_reference,
-   mapped_by=excluded.mapped_by,mapped_at=now(),published_by=excluded.published_by,published_at=now();
+   mapping_status='approved',mapping_source=excluded.mapping_source,mapping_evidence_reference=excluded.mapping_evidence_reference,
+   mapped_by=coalesce(public.tenant_product_catalog.mapped_by,excluded.mapped_by),mapped_at=coalesce(public.tenant_product_catalog.mapped_at,now()),
+   approved_by=excluded.mapped_by,approved_at=now(),published_by=excluded.published_by,published_at=now();
   insert into public.tenant_product_catalog_mapping_events(tenant_id,product_id,catalog_version,event_type,
    mapping_source,evidence_reference,actor_user_id)
-  values(p_tenant_id,v_product_id,p_version,case when v_was_mapped then 'republished' else 'mapped' end,
+  values(p_tenant_id,v_product_id,p_version,
+   case when not v_was_mapped then 'mapped' when v_prior_status='pending_approval' then 'approved' else 'republished' end,
    'owner_approved_explicit',v_evidence,p_actor_user_id);
   v_product_ids:=array_append(v_product_ids,v_product_id);v_skus:=array_append(v_skus,v_product.slug);
   v_mapped_count:=v_mapped_count+1;
