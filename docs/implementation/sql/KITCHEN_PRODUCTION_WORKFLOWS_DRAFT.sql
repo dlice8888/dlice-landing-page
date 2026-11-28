@@ -181,6 +181,10 @@ begin
  else raise exception 'kds_source_type_invalid';end if;
  if not found then raise exception 'kds_ticket_not_dispatched_by_source_trigger';end if;
  for v_item in select * from public.kitchen_ticket_items where kitchen_ticket_id=v_ticket.id order by product_id,id for update loop
+  if not exists(select 1 from public.tenant_product_catalog tpc where tpc.tenant_id=p_tenant_id
+   and tpc.product_id=v_item.product_id and tpc.is_active) then
+   raise exception using errcode='42501',message='KDS_PRODUCT_NOT_IN_TENANT_CATALOG';
+  end if;
   select s.* into v_station from public.kitchen_stations s
    left join public.kitchen_station_product_categories c on c.station_id=s.id
    left join public.products p on p.id=v_item.product_id
