@@ -573,8 +573,10 @@ begin
  select * into v_req from public.recipe_change_requests where id=p_approval_id and tenant_id=p_tenant_id and recipe_id=p_recipe_id
   and branch_id=p_branch_id and status='rolling_out' and approved_by=p_actor_user_id and proposed_bom_version=p_version for update;
  if not found then raise exception using errcode='42501',message='RECIPE_ACTIVATION_APPROVAL_REQUIRED';end if;
+ if p_effective_from is null or p_expected_active_version is null or p_expected_active_version<0 then raise exception using errcode='22023',message='RECIPE_ACTIVATION_INPUT_INVALID';end if;
  perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||p_recipe_id::text||':recipe-activate',0));
- select coalesce(max(version),0) into v_active from public.recipe_bom_versions where tenant_id=p_tenant_id and recipe_id=p_recipe_id and status='active' for update;
+ select version into v_active from public.recipe_bom_versions where tenant_id=p_tenant_id and recipe_id=p_recipe_id and status='active' for update;
+ v_active:=coalesce(v_active,0);
  if v_active<>p_expected_active_version then raise exception using errcode='40001',message='RECIPE_ACTIVE_VERSION_STALE';end if;
  select * into v_target from public.recipe_bom_versions where tenant_id=p_tenant_id and recipe_id=p_recipe_id and version=p_version for update;
  if not found or v_target.status<>'draft' then raise exception using errcode='55000',message='RECIPE_DRAFT_VERSION_NOT_FOUND';end if;
@@ -704,10 +706,17 @@ as $$
 declare v_req public.recipe_change_requests%rowtype;v_role text;v_lines jsonb;v_latest integer;v_active integer;v_new integer;v_ack jsonb;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='RECIPE_ROLLOUT_SERVICE_ROLE_REQUIRED';end if;
- if p_decision not in ('approve','reject') or length(btrim(coalesce(p_reason,'')))<8 or p_expected_version<1 then
+ if p_decision is null or p_decision not in ('approve','reject') or length(btrim(coalesce(p_reason,'')))<8 or p_expected_version<1 then
   raise exception using errcode='22023',message='RECIPE_ROLLOUT_INPUT_INVALID';end if;
  select * into v_req from public.recipe_change_requests where id=p_request_id and tenant_id=p_tenant_id for update;
  if not found then raise exception using errcode='P0002',message='RECIPE_CHANGE_REQUEST_NOT_FOUND';end if;
+ if (v_req.status='rolling_out' and p_decision='approve' and v_req.approved_by=p_actor_user_id)
+  or (v_req.status='rejected' and p_decision='reject' and v_req.approved_by=p_actor_user_id) then
+  select coalesce(jsonb_agg(jsonb_build_object('branchId',branch_id,'status',status) order by branch_id),'[]'::jsonb)
+   into v_ack from public.recipe_change_rollout_branches where tenant_id=p_tenant_id and request_id=p_request_id;
+  return jsonb_build_object('requestId',p_request_id,'status',v_req.status,'version',v_req.version,
+   'bomVersion',v_req.proposed_bom_version,'branchAcknowledgements',coalesce(v_ack,'[]'::jsonb),'replayed',true);
+ end if;
  if v_req.version<>p_expected_version then raise exception using errcode='40001',message='RECIPE_CHANGE_STALE_VERSION';end if;
  if v_req.status<>'draft' then raise exception using errcode='55000',message='RECIPE_CHANGE_NOT_PENDING';end if;
  select role into v_role from public.tenant_memberships where tenant_id=p_tenant_id and user_id=p_actor_user_id and status='active';
