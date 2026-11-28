@@ -1,7 +1,7 @@
 # PR #164 RPC parity crosswalk
 
 **Audited ref:** `feat/executive-pos-order-workflows-20261128`  
-**Audited head:** `bc3f60fcfe533c93059a3124e384d08cd6b6a2c0`  
+**Audited head:** `d84ba70d86cf1f2657c0d5e2eebc2300487944ad` (amended 2026-11-29)  
 **Scope:** source/adapter/design-draft parity only. This document does not certify a migration, staging deployment, or E6 workflow.
 
 ## Executive result
@@ -70,7 +70,7 @@ Adapter: `src/supabase-pos-workflow-adapter.mjs`; domain policy: `src/pos-paymen
 
 The POS payment SQL draft only replaces payment-method CHECK constraints to include `card`; it explicitly says the server RPCs must be updated in the same reviewed migration. It has no provider/terminal configuration, payment-intent persistence, webhook event table, signature verification, deduplication/replay constraint, gross/fee/net settlement matching, refund reversal linkage, or migration rollback block. The adapter's verifier hook and five-minute timestamp window are not a substitute for provider-side cryptographic verification and durable server-side event deduplication.
 
-## Promotion gates
+## Latest source corrections (2026-11-29)\n\n- `resolve_effective_product_price` draft signature now accepts `p_actor_user_id`, validates `pos_actor_can_access_branch()`, and revokes EXECUTE using the matching five-argument identity signature. The adapter contract asserts the exact argument keys.\n- `tenant_recipe_scopes` was moved to the Menu/Recipe catalog draft and now maps `(tenant_id, recipe_id, product_id)` through composite foreign keys to `recipes(id, product_id)` and `tenant_product_catalog(tenant_id, product_id)`. The prep-plan selector also joins an active tenant catalog entry. The Kitchen draft no longer creates a weaker recipe-only scope table.\n- Staging confirms `products` and `recipes` are global tables without `tenant_id`; tenant ownership must come from `tenant_product_catalog`, not a nonexistent `products.tenant_id`. These remain design-draft changes pending migration/replay validation.\n\n## Promotion gates
 
 1. Convert each design draft to a dependency-ordered official migration; no `ROLLBACK` terminator in the promoted migration.
 2. Verify every referenced table/column/constraint/function exists at that point in the migration chain. Add composite tenant-aware FKs where supported by real unique keys; do not retrofit `tenant_id` onto legacy tables without a data backfill and verified ownership mapping.
