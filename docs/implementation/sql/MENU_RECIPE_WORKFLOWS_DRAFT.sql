@@ -137,7 +137,7 @@ create table if not exists public.recipe_change_rollout_branches (
 create or replace function public.publish_product_catalog(
  p_tenant_id uuid,p_actor_user_id uuid,p_version integer,p_products jsonb,p_categories jsonb,p_branch_ids uuid[]
 ) returns jsonb language plpgsql security invoker set search_path=''
-as $
+as $catalog$
 declare
  v_item jsonb;v_category jsonb;v_product_id uuid;v_product public.products%rowtype;
  v_product_ids uuid[]:='{}'::uuid[];v_skus text[]:='{}'::text[];
@@ -239,7 +239,7 @@ do $policy$ declare t text; begin
  end loop;
  revoke update,delete on public.tenant_product_catalog_mapping_events from service_role;
  grant select,insert on public.tenant_product_catalog_mapping_events to service_role;
-end $;
+end $policy$;
 
 drop function if exists public.resolve_effective_product_price(uuid,uuid,uuid,timestamptz);
 create or replace function public.resolve_effective_product_price(
