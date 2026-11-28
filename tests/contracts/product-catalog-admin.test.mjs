@@ -25,7 +25,7 @@ test("catalog SQL draft requires explicit owner-approved mapping and records imm
  assert.match(sql,/CATALOG_GLOBAL_PRODUCT_MISMATCH/);
  assert.match(sql,/tenant_product_catalog_mapping_events/);
  assert.match(sql,/revoke update,delete on public\.tenant_product_catalog_mapping_events from service_role/i);
- assert.match(sql,/foreign key\(tenant_id,parent_id\) references public\.tenant_product_categories\(tenant_id,id\)/i);
+ assert.match(sql,/foreign key\\s*\\(tenant_id,parent_id\\) references public\\.tenant_product_categories\\(tenant_id,id\\)/i);
  assert.match(sql,/revoke all on function public\.publish_product_catalog\(uuid,uuid,integer,jsonb,jsonb,uuid\[\]\) from public,anon,authenticated/i);
  assert.match(sql,/grant execute on function public\.publish_product_catalog\(uuid,uuid,integer,jsonb,jsonb,uuid\[\]\) to service_role/i);
  assert.match(sql,/rollback;/i);
