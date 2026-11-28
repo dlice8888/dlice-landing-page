@@ -70,7 +70,9 @@ create table if not exists public.production_prep_plans (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
  branch_id uuid not null,service_date date not null,shift_id uuid not null,demand_reference text not null,
  status text not null default 'planned' check(status in ('planned','reserved','released','completed','cancelled')),
- idempotency_key text not null,payload_fingerprint text not null check(payload_fingerprint ~ '^[0-9a-f]{64}
+ idempotency_key text not null,
+ payload_fingerprint text not null check(length(payload_fingerprint)=64 and payload_fingerprint ~ '^[0-9a-f]{64}$'),
+ created_by uuid not null references auth.users(id) on delete restrict,
  created_at timestamptz not null default now(),updated_at timestamptz not null default now(),
  foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
  foreign key(shift_id,branch_id) references public.pos_shifts(id,branch_id) on delete restrict,
