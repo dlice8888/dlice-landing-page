@@ -26,4 +26,6 @@ test("T02 delegation approval and revocation fail closed when actor membership i
  assert.ok(sql.includes("v_role is distinct from 'tenant_owner'"));
  assert.ok(sql.includes("v_row.delegator_user_id<>p_actor_user_id and v_role is distinct from 'tenant_owner'"));
  assert.ok(sql.includes("APPROVAL_DELEGATION_SELF_APPROVAL_DENIED"));
+ assert.ok(sql.includes("v_effective_role:=public.executive_approval_actor_role(p_actor_user_id,p_tenant_id,a.branch_id,a.required_roles)"));
+ assert.ok(sql.includes("APPROVAL_HISTORY_SCOPE_DENIED"),"approval history must enforce branch approver role or approved delegation");
 });
