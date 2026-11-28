@@ -23,6 +23,10 @@ test("catalog SQL draft requires explicit owner-approved mapping and records imm
  assert.match(sql,/CATALOG_TENANT_OWNER_REQUIRED/);
  assert.match(sql,/CATALOG_MAPPING_EVIDENCE_REQUIRED/);
  assert.match(sql,/CATALOG_GLOBAL_PRODUCT_MISMATCH/);
+ assert.match(sql,/existing_branch_product_capacity/);
+ assert.match(sql,/pending_approval/);
+ assert.match(sql,/from public\.branch_product_capacity c\s+join public\.branches b on b\.id=c\.branch_id/i);
+ assert.doesNotMatch(sql,/from public\.order_items|from public\.pos_sale_items/i);
  assert.match(sql,/tenant_product_catalog_mapping_events/);
  assert.match(sql,/revoke update,delete on public\.tenant_product_catalog_mapping_events from service_role/i);
  assert.match(sql,/foreign key\s*\(tenant_id,parent_id\) references public\.tenant_product_categories\(tenant_id,id\)/i);
