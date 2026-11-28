@@ -8,13 +8,16 @@ alter table public.production_mode_policies add column if not exists allow_made_
 create or replace function public.create_production_prep_plan(
  p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_service_date date,p_shift_id uuid,p_demand_reference text,p_items jsonb,p_idempotency_key text
 ) returns jsonb language plpgsql security invoker set search_path=''
-as $$
-declare v_plan public.production_prep_plans%rowtype;v_item jsonb;v_recipe public.recipes%rowtype;v_plan_item public.production_prep_plan_items%rowtype;
- v_ing record;v_factor numeric;v_required numeric;v_on_hand numeric;v_reserved numeric;v_reservation jsonb:='[]'::jsonb;v_shift public.pos_shifts%rowtype;
+as $prep_plan$
+declare
+ v_plan public.production_prep_plans%rowtype;v_item jsonb;v_recipe public.recipes%rowtype;v_bom_version integer;
+ v_plan_item public.production_prep_plan_items%rowtype;v_ing record;v_factor numeric;v_required numeric;
+ v_on_hand numeric;v_reserved numeric;v_reservation jsonb:='[]'::jsonb;v_shift public.pos_shifts%rowtype;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='PRODUCTION_SERVICE_ROLE_REQUIRED';end if;
  if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='PRODUCTION_BRANCH_SCOPE_DENIED';end if;
- if p_items is null or jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 then raise exception 'prep_plan_items_required';end if;
+ if p_items is null or jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 or jsonb_array_length(p_items)>100
+  or length(coalesce(p_idempotency_key,''))<8 then raise exception 'prep_plan_items_required';end if;
  select * into v_shift from public.pos_shifts where id=p_shift_id and branch_id=p_branch_id and status='open' for share;
  if not found then raise exception 'prep_plan_open_shift_required';end if;
  insert into public.production_prep_plans(tenant_id,branch_id,service_date,shift_id,demand_reference,status,idempotency_key,created_by)
@@ -25,23 +28,50 @@ begin
   return jsonb_build_object('planId',v_plan.id,'tenantId',p_tenant_id,'branchId',p_branch_id,'status',v_plan.status,'ingredientReservations','[]'::jsonb,'replayed',true);
  end if;
  for v_item in select value from jsonb_array_elements(p_items) order by value->>'productId' loop
-  select r.* into v_recipe from public.recipes r join public.tenant_recipe_scopes ts on ts.recipe_id=r.id and ts.product_id=r.product_id and ts.tenant_id=p_tenant_id and ts.is_active
+  if coalesce((v_item->>'quantity')::numeric,0)<=0 then raise exception 'prep_plan_quantity_invalid';end if;
+  select r,bv.version into v_recipe,v_bom_version
+  from public.recipes r
+  join public.tenant_recipe_scopes ts on ts.recipe_id=r.id and ts.product_id=r.product_id and ts.tenant_id=p_tenant_id and ts.is_active
   join public.tenant_product_catalog tpc on tpc.tenant_id=ts.tenant_id and tpc.product_id=ts.product_id and tpc.is_active
+  join public.recipe_bom_versions bv on bv.tenant_id=ts.tenant_id and bv.recipe_id=ts.recipe_id and bv.status='active'
+   and bv.effective_from<=p_service_date and (bv.effective_to is null or bv.effective_to>=p_service_date)
   where r.product_id=(v_item->>'productId')::uuid and r.status='active' and r.effective_from<=p_service_date
-   and (r.effective_to is null or r.effective_to>=p_service_date) order by r.version desc limit 1;
-  if not found then raise exception 'active_tenant_recipe_not_found';end if;
-  insert into public.production_prep_plan_items(plan_id,product_id,recipe_id,recipe_version,planned_quantity)
-  values(v_plan.id,(v_item->>'productId')::uuid,v_recipe.id,v_recipe.version,(v_item->>'quantity')::numeric)
+   and (r.effective_to is null or r.effective_to>=p_service_date)
+  order by r.version desc,bv.version desc limit 1;
+  if not found then raise exception 'active_tenant_recipe_bom_not_found';end if;
+  insert into public.production_prep_plan_items(tenant_id,plan_id,product_id,recipe_id,bom_version,planned_quantity)
+  values(p_tenant_id,v_plan.id,(v_item->>'productId')::uuid,v_recipe.id,v_bom_version,(v_item->>'quantity')::numeric)
   returning * into v_plan_item;
-  for v_ing in select ri.inventory_item_id,ri.quantity_per_yield,ri.unit,ii.unit base_unit
-   from public.recipe_ingredients ri join public.inventory_items ii on ii.id=ri.inventory_item_id
-   where ri.recipe_id=v_recipe.id order by ri.inventory_item_id loop
+  for v_ing in
+   with recursive expanded(recipe_id,bom_version,output_quantity,depth,path) as (
+    select v_recipe.id,v_bom_version,(v_item->>'quantity')::numeric,0,array[v_recipe.id]::uuid[]
+    union all
+    select l.child_recipe_id,child_bom.version,
+     (e.output_quantity*l.quantity/parent_recipe.yield_quantity)::numeric,e.depth+1,e.path||l.child_recipe_id
+    from expanded e
+    join public.recipes parent_recipe on parent_recipe.id=e.recipe_id
+    join public.recipe_bom_lines l on l.tenant_id=p_tenant_id and l.recipe_id=e.recipe_id and l.version=e.bom_version
+    join public.recipe_bom_versions child_bom on child_bom.tenant_id=p_tenant_id and child_bom.recipe_id=l.child_recipe_id
+     and child_bom.status='active' and child_bom.effective_from<=p_service_date
+     and (child_bom.effective_to is null or child_bom.effective_to>=p_service_date)
+    where l.child_recipe_id is not null and e.depth<16 and not l.child_recipe_id=any(e.path)
+   )
+   select l.inventory_item_id,sum(e.output_quantity*l.quantity/r.yield_quantity)::numeric required_quantity,
+    l.unit,ii.unit base_unit
+   from expanded e
+   join public.recipes r on r.id=e.recipe_id
+   join public.recipe_bom_lines l on l.tenant_id=p_tenant_id and l.recipe_id=e.recipe_id and l.version=e.bom_version
+   join public.inventory_items ii on ii.id=l.inventory_item_id
+   where l.inventory_item_id is not null
+   group by l.inventory_item_id,l.unit,ii.unit
+   order by l.inventory_item_id,l.unit
+  loop
    select c.factor into v_factor from public.inventory_uom_conversions c where c.tenant_id=p_tenant_id
     and c.inventory_item_id=v_ing.inventory_item_id and c.from_unit=v_ing.unit and c.to_unit=v_ing.base_unit
     and c.effective_from<=p_service_date and (c.effective_to is null or c.effective_to>=p_service_date)
     order by c.effective_from desc limit 1;
    if v_ing.unit<>v_ing.base_unit and v_factor is null then raise exception 'prep_plan_uom_conversion_missing';end if;
-   v_required:=round(v_ing.quantity_per_yield*(v_item->>'quantity')::numeric/v_recipe.yield_quantity*coalesce(v_factor,1),3);
+   v_required:=round(v_ing.required_quantity*coalesce(v_factor,1),3);
    select on_hand into v_on_hand from public.branch_inventory where branch_id=p_branch_id and inventory_item_id=v_ing.inventory_item_id for update;
    if not found then raise exception 'prep_plan_inventory_balance_missing';end if;
    select coalesce(sum(planned_quantity),0) into v_reserved from public.production_prep_plan_reservations
@@ -54,9 +84,11 @@ begin
  end loop;
  update public.production_prep_plans set status='reserved',updated_at=now() where id=v_plan.id;
  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
- values(p_actor_user_id,'production_prep_plan_reserved','production_prep_plan',v_plan.id::text,jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'demand_reference',p_demand_reference));
- return jsonb_build_object('planId',v_plan.id,'tenantId',p_tenant_id,'branchId',p_branch_id,'status','planned','ingredientReservations',v_reservation,'replayed',false);
-end $$;
+ values(p_actor_user_id,'production_prep_plan_reserved','production_prep_plan',v_plan.id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'demand_reference',p_demand_reference));
+ return jsonb_build_object('planId',v_plan.id,'tenantId',p_tenant_id,'branchId',p_branch_id,'status','reserved','ingredientReservations',v_reservation,'replayed',false);
+end;
+$prep_plan$;
 revoke all on function public.create_production_prep_plan(uuid,uuid,uuid,date,uuid,text,jsonb,text) from public,anon,authenticated;
 grant execute on function public.create_production_prep_plan(uuid,uuid,uuid,date,uuid,text,jsonb,text) to service_role;
 
