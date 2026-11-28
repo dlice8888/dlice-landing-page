@@ -9,7 +9,7 @@ alter table public.order_branch_routing_decisions
  add column if not exists capacity_slot_id uuid references public.branch_capacity_slots(id) on delete restrict;
 
 create or replace function public.quote_order_availability(
- p_tenant_id uuid,p_branch_id uuid,p_service_date date,p_requested_time time,p_items jsonb
+ p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_service_date date,p_requested_time time,p_items jsonb
 ) returns jsonb language plpgsql security invoker set search_path=''
 as $$
 declare v_branch public.branches%rowtype;v_hours public.branch_operating_hours%rowtype;v_exception public.branch_operating_exceptions%rowtype;
@@ -17,6 +17,7 @@ declare v_branch public.branches%rowtype;v_hours public.branch_operating_hours%r
  v_available integer;v_items jsonb:='[]'::jsonb;v_ok boolean:=true;v_reason text:='available';
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='ORDER_SERVICE_ROLE_REQUIRED';end if;
+ if p_actor_user_id is null or not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='ORDER_BRANCH_SCOPE_DENIED';end if;
  if p_items is null or jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 then raise exception 'order_items_required';end if;
  select * into v_branch from public.branches where id=p_branch_id and tenant_id=p_tenant_id and status='active';
  if not found then raise exception using errcode='42501',message='ORDER_BRANCH_SCOPE_DENIED';end if;
@@ -55,11 +56,11 @@ begin
   'serviceDate',p_service_date,'requestedTime',p_requested_time,'reason',v_reason,'items',v_items,
   'capacity',coalesce(v_capacity,0),'reservedCount',coalesce(v_reserved,0),'alternatives','[]'::jsonb);
 end $$;
-revoke all on function public.quote_order_availability(uuid,uuid,date,time,jsonb) from public,anon,authenticated;
+revoke all on function public.quote_order_availability(uuid,uuid,uuid,date,time,jsonb) from public,anon,authenticated;
 grant execute on function public.quote_order_availability(uuid,uuid,date,time,jsonb) to service_role;
 
 create or replace function public.reserve_order_branch(
- p_tenant_id uuid,p_order_id uuid,p_postal_code text,p_service_date date,p_idempotency_key text,p_items jsonb
+ p_tenant_id uuid,p_order_id uuid,p_actor_user_id uuid,p_postal_code text,p_service_date date,p_idempotency_key text,p_items jsonb
 ) returns jsonb language plpgsql security invoker set search_path=''
 as $$
 declare v_order public.orders%rowtype;v_area record;v_branch public.branches%rowtype;v_hours public.branch_operating_hours%rowtype;
@@ -67,6 +68,7 @@ declare v_order public.orders%rowtype;v_area record;v_branch public.branches%row
  v_ok boolean;v_total integer:=0;v_reservation_id uuid;v_decision public.order_branch_routing_decisions%rowtype;v_time time;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='ORDER_SERVICE_ROLE_REQUIRED';end if;
+ if p_actor_user_id is null or not exists(select 1 from public.tenant_memberships m where m.tenant_id=p_tenant_id and m.user_id=p_actor_user_id and m.status='active') then raise exception using errcode='42501',message='ORDER_TENANT_SCOPE_DENIED';end if;
  if length(coalesce(p_postal_code,''))<4 or p_items is null or jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 then raise exception 'invalid_order_route_request';end if;
  perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||p_order_id::text||':'||p_idempotency_key,0));
  select * into v_decision from public.order_branch_routing_decisions where tenant_id=p_tenant_id and order_id=p_order_id;
@@ -129,22 +131,23 @@ begin
   values(p_tenant_id,p_order_id,v_area.branch_id,p_postal_code,null,'postal_code_match_capacity_reserved',v_total,p_idempotency_key,p_service_date,v_time,v_slot.id)
   returning * into v_decision;
   insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
-  values(null,'order_branch_routed','order',p_order_id::text,jsonb_build_object('tenant_id',p_tenant_id,'branch_id',v_area.branch_id,'postal_code',p_postal_code,'reserved_capacity',v_total));
+  values(p_actor_user_id,'order_branch_routed','order',p_order_id::text,jsonb_build_object('tenant_id',p_tenant_id,'branch_id',v_area.branch_id,'postal_code',p_postal_code,'reserved_capacity',v_total));
   return jsonb_build_object('tenantId',p_tenant_id,'orderId',p_order_id,'branchId',v_area.branch_id,
    'reservationId',v_decision.id,'reservedCapacity',v_total,'reason',v_decision.reason,'overCapacity',false,'replayed',false);
  end loop;
  raise exception using errcode='P0001',message='NO_ELIGIBLE_BRANCH_CAPACITY';
 end $$;
-revoke all on function public.reserve_order_branch(uuid,uuid,text,date,text,jsonb) from public,anon,authenticated;
+revoke all on function public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb) from public,anon,authenticated;
 grant execute on function public.reserve_order_branch(uuid,uuid,text,date,text,jsonb) to service_role;
 
 create or replace function public.release_order_branch_capacity(
- p_tenant_id uuid,p_order_id uuid,p_reservation_id uuid,p_reason text
+ p_tenant_id uuid,p_order_id uuid,p_actor_user_id uuid,p_reservation_id uuid,p_reason text
 ) returns jsonb language plpgsql security invoker set search_path=''
 as $$
 declare v_decision public.order_branch_routing_decisions%rowtype;v_res public.order_reservations%rowtype;v_count integer:=0;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='ORDER_SERVICE_ROLE_REQUIRED';end if;
+ if p_actor_user_id is null or not exists(select 1 from public.tenant_memberships m where m.tenant_id=p_tenant_id and m.user_id=p_actor_user_id and m.status='active') then raise exception using errcode='42501',message='ORDER_TENANT_SCOPE_DENIED';end if;
  select * into v_decision from public.order_branch_routing_decisions where tenant_id=p_tenant_id and order_id=p_order_id and id=p_reservation_id for update;
  if not found then return jsonb_build_object('tenantId',p_tenant_id,'reservationId',p_reservation_id,'released',false,'reason','not_found');end if;
  for v_res in select * from public.order_reservations where order_id=p_order_id and branch_id=v_decision.branch_id and status in ('active','held_for_verification') for update loop
@@ -157,10 +160,10 @@ begin
   update public.branch_capacity_slots set reserved_count=greatest(0,reserved_count-1),updated_at=now() where id=v_decision.capacity_slot_id;
  end if;
  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
- values(null,'order_branch_capacity_released','order',p_order_id::text,jsonb_build_object('tenant_id',p_tenant_id,'reason',p_reason,'reservation_count',v_count));
+ values(p_actor_user_id,'order_branch_capacity_released','order',p_order_id::text,jsonb_build_object('tenant_id',p_tenant_id,'reason',p_reason,'reservation_count',v_count));
  return jsonb_build_object('tenantId',p_tenant_id,'reservationId',p_reservation_id,'released',true,'reservationCount',v_count);
 end $$;
-revoke all on function public.release_order_branch_capacity(uuid,uuid,uuid,text) from public,anon,authenticated;
+revoke all on function public.release_order_branch_capacity(uuid,uuid,uuid,uuid,text) from public,anon,authenticated;
 grant execute on function public.release_order_branch_capacity(uuid,uuid,uuid,text) to service_role;
 
 rollback;
