@@ -86,7 +86,7 @@ test("approval decision history RPC uses balanced dollar-quoted PL/pgSQL body",a
  const end=sql.indexOf("create or replace function public.create_approval_delegation",start);
  assert.ok(start>=0&&end>start,"approval history RPC must exist before delegation RPC");
  const body=sql.slice(start,end);
- assert.match(body,/as \\\$\\\\\\$\\s*declare/);
- assert.match(body,/end \\\$\\\\\\$;/);
- assert.doesNotMatch(body,/as \\\$\\s*declare/);
+ assert.ok(body.includes("as $\ndeclare"),"function body must open with $");
+ assert.ok(body.includes("end $;"),"function body must close with $");
+ assert.ok(!body.includes("as $\ndeclare"),"single-dollar delimiter is invalid here");
 });
