@@ -437,18 +437,33 @@ end $$;
 create or replace function public.list_approval_decision_history(
  p_actor_user_id uuid,p_tenant_id uuid,p_branch_ids uuid[],p_approval_id uuid
 ) returns jsonb language plpgsql security definer set search_path=''
-as $$
-declare a public.executive_approval_requests%rowtype;v_role text;v_rows jsonb;
+as $
+declare a public.executive_approval_requests%rowtype;v_role text;v_rows jsonb;v_effective_role text;
 begin
  if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception using errcode='42501',message='APPROVAL_SERVICE_ROLE_REQUIRED';end if;
  select role into v_role from public.tenant_memberships where tenant_id=p_tenant_id and user_id=p_actor_user_id and status='active';
  select * into a from public.executive_approval_requests where id=p_approval_id and tenant_id=p_tenant_id;
- if v_role is null or not found or (a.branch_id is not null and not a.branch_id=any(coalesce(p_branch_ids,'{}'::uuid[]))) then raise exception using errcode='42501',message='APPROVAL_HISTORY_SCOPE_DENIED';end if;
+ if v_role is null or not found then raise exception using errcode='42501',message='APPROVAL_HISTORY_SCOPE_DENIED';end if;
+ if a.branch_id is null then
+  if v_role is distinct from 'tenant_owner' then raise exception using errcode='42501',message='APPROVAL_HISTORY_SCOPE_DENIED';end if;
+ else
+  if not a.branch_id=any(coalesce(p_branch_ids,'{}'::uuid[])) then
+   raise exception using errcode='42501',message='APPROVAL_HISTORY_SCOPE_DENIED';
+  end if;
+  v_effective_role:=public.executive_approval_actor_role(p_actor_user_id,p_tenant_id,a.branch_id,a.required_roles);
+  if v_effective_role is null and not exists(
+   select 1 from public.executive_approval_delegations d
+   where d.tenant_id=a.tenant_id and d.delegate_user_id=p_actor_user_id and d.category=a.category
+    and (d.branch_id is null or d.branch_id is not distinct from a.branch_id)
+    and d.approved_at is not null and d.revoked_at is null and now() between d.starts_at and d.ends_at
+    and public.executive_approval_actor_role(d.delegator_user_id,p_tenant_id,a.branch_id,a.required_roles) is not null
+  ) then raise exception using errcode='42501',message='APPROVAL_HISTORY_SCOPE_DENIED';end if;
+ end if;
  select coalesce(jsonb_agg(jsonb_build_object('id',d.id,'decision',d.decision,'reason',d.reason,'actor_user_id',d.actor_user_id,
   'source_version',d.source_version,'delegated_by',d.delegated_by,'created_at',d.created_at) order by d.created_at),'[]'::jsonb)
  into v_rows from public.executive_approval_decisions d where d.tenant_id=p_tenant_id and d.approval_id=p_approval_id;
  return v_rows;
-end $$;
+end $;
 
 create or replace function public.create_approval_delegation(
  p_actor_user_id uuid,p_tenant_id uuid,p_branch_ids uuid[],p_delegate_user_id uuid,p_category text,p_branch_id uuid,p_starts_at timestamptz,p_ends_at timestamptz
