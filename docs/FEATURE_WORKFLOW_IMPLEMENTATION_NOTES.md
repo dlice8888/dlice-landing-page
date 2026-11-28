@@ -12,6 +12,14 @@ These changes are **not a staging release**. No production mutation, staging mig
 - `20261128102000_executive_approval_center.sql`: tenant/branch-scoped approval inbox, claims, decisions, history, and delegation primitives.
 - Existing POS shift/cash and checkout migrations are extended only in source to enforce held-order and split-tender refund reconciliation guards.
 
+## Latest source hardening — routing RPC parity
+
+- The Order routing/availability SQL design draft now declares the `p_actor_user_id` argument consumed by `src/supabase-order-workflow-adapter.mjs` for `quote_order_availability`, `reserve_order_branch`, and `release_order_branch_capacity`.
+- The three RPC ACL signatures were aligned exactly between `REVOKE` and service-role `GRANT`; quote/release enforce branch scope and reserve/release require an active tenant membership. Audit events now attribute the acting user rather than a null actor.
+- Added a contract test that compares SQL function arguments and exact client-revocation/service-grant signatures. This is source-level contract evidence only; the SQL file intentionally remains a design draft ending in `ROLLBACK`, not an official migration.
+- Candidate head after this change: `3498b047635c0fd56da0c5aeb5018748cc9bd9c4`. CI has not yet run for this new head. The only combined status currently visible is the external Vercel `build-rate-limit` failure; it is not a successful preview or deployment.
+- Staging migration history still does not include the candidate Order routing RPCs. No staging mutation was performed.
+
 ## Required validation before any release
 
 1. Disposable migration replay across the complete migration chain.
