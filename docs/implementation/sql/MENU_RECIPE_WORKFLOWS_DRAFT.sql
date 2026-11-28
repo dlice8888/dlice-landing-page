@@ -85,13 +85,17 @@ do $$ declare t text; begin
  end loop;
 end $$;
 
+drop function if exists public.resolve_effective_product_price(uuid,uuid,uuid,timestamptz);
 create or replace function public.resolve_effective_product_price(
- p_tenant_id uuid,p_branch_id uuid,p_product_id uuid,p_business_at timestamptz
+ p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_product_id uuid,p_business_at timestamptz
 ) returns jsonb language plpgsql security invoker set search_path=''
-as $$
+as $
 declare v_branch public.branches%rowtype;v_price public.pricing_policies%rowtype;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='PRICING_SERVICE_ROLE_REQUIRED';end if;
+ if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then
+  raise exception using errcode='42501',message='PRICING_BRANCH_SCOPE_DENIED';
+ end if;
  select * into v_branch from public.branches where id=p_branch_id and tenant_id=p_tenant_id;
  if not found or not exists(select 1 from public.tenant_product_catalog where tenant_id=p_tenant_id and product_id=p_product_id and is_active)
   then raise exception using errcode='42501',message='PRICING_PRODUCT_SCOPE_DENIED';end if;
@@ -103,8 +107,8 @@ begin
  return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'productId',p_product_id,'priceIdr',v_price.price_idr,
   'scope',v_price.scope,'policyVersion',v_price.version,'effectiveFrom',v_price.effective_from);
 end $$;
-revoke all on function public.resolve_effective_product_price(uuid,uuid,uuid,timestamptz) from public,anon,authenticated;
-grant execute on function public.resolve_effective_product_price(uuid,uuid,uuid,timestamptz) to service_role;
+revoke all on function public.resolve_effective_product_price(uuid,uuid,uuid,uuid,timestamptz) from public,anon,authenticated;
+grant execute on function public.resolve_effective_product_price(uuid,uuid,uuid,uuid,timestamptz) to service_role;
 
 create or replace function public.set_branch_product_availability(
  p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_product_id uuid,p_available boolean,p_starts_at timestamptz,p_ends_at timestamptz,p_reason text,p_expected_version integer

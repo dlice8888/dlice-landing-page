@@ -9,7 +9,7 @@
 | Area | Adapter calls | SQL draft declarations | Result |
 |---|---:|---:|---|
 | Kitchen/Production | 9 | 9 across `KITCHEN_PRODUCTION_WORKFLOWS_DRAFT.sql` + `KITCHEN_PREP_MODE_DRAFT.sql` | Names/signatures broadly align; still design drafts, dependencies and runtime semantics require review |
-| Menu/Recipe | 9 | 2 in `MENU_RECIPE_WORKFLOWS_DRAFT.sql` | 7 RPC declarations absent; one existing RPC signature mismatch |
+| Menu/Recipe | 9 | 2 in `MENU_RECIPE_WORKFLOWS_DRAFT.sql` | 7 RPC declarations absent; one existing RPC signature mismatch, now corrected in the SQL draft and contract test |
 | POS payment/card | 7 payment/refund/settlement calls in POS adapter | 0 in `POS_PAYMENT_METHODS_DRAFT.sql` | Draft only expands CHECK constraints; no provider/payment RPC implementation |
 
 ## Kitchen/Production
@@ -42,7 +42,7 @@ SQL draft: `docs/implementation/sql/MENU_RECIPE_WORKFLOWS_DRAFT.sql`
 |---|---|---|---|
 | `publish_product_catalog` | tenant, actor, version, products, categories, branch_ids | **MISSING** | No SQL return type or dependency map; requires catalog publication transaction and tenant product membership |
 | `set_branch_product_availability` | tenant, branch, actor, product, available, starts_at, ends_at, reason, expected_version | Present; args: tenant uuid, branch uuid, actor uuid, product uuid, available bool, starts/ends timestamptz, reason text, expected_version integer | jsonb; tenant_product_catalog, branch_product_availability, admin_audit_logs |
-| `resolve_effective_product_price` | tenant, branch, actor, product, business_at | Present but **actor argument absent in SQL** | SQL is jsonb; branches, tenant_product_catalog, pricing_policies. Adapter sends `p_actor_user_id`, so PostgREST signature/argument parity fails until reconciled |
+| `resolve_effective_product_price` | tenant, branch, actor, product, business_at | Present; corrected in the current draft to include `p_actor_user_id uuid` and call `pos_actor_can_access_branch()` before reading tenant catalog/pricing | jsonb; branches, tenant_product_catalog, pricing_policies, pos_actor_can_access_branch. Contract test now asserts exact adapter argument keys. This is draft-level parity only, not a migration/runtime proof |
 | `request_product_price_change` | tenant, actor, scope, branch, region, product, price, effective_from, reason, idempotency_key | **MISSING** | No SQL return type/dependency map; must enforce tenant-scoped product and branch/region scope, approval, versioning and idempotency |
 | `save_recipe_bom` | tenant, branch, actor, recipe, version, lines, expected_version | **MISSING** | No SQL return type/dependency map; must validate recipe ownership via tenant product/branch scope and ingredient/child-recipe scope |
 | `activate_recipe_version` | tenant, branch, actor, recipe, version, effective_from, expected_active_version, approval_id | **MISSING** | No SQL return type/dependency map; must enforce immutable version/effective-date and approval transition |
