@@ -70,7 +70,13 @@ Adapter: `src/supabase-pos-workflow-adapter.mjs`; domain policy: `src/pos-paymen
 
 The POS payment SQL draft only replaces payment-method CHECK constraints to include `card`; it explicitly says the server RPCs must be updated in the same reviewed migration. It has no provider/terminal configuration, payment-intent persistence, webhook event table, signature verification, deduplication/replay constraint, gross/fee/net settlement matching, refund reversal linkage, or migration rollback block. The adapter's verifier hook and five-minute timestamp window are not a substitute for provider-side cryptographic verification and durable server-side event deduplication.
 
-## Latest source corrections (2026-11-29)\n\n- `resolve_effective_product_price` draft signature now accepts `p_actor_user_id`, validates `pos_actor_can_access_branch()`, and revokes EXECUTE using the matching five-argument identity signature. The adapter contract asserts the exact argument keys.\n- `tenant_recipe_scopes` was moved to the Menu/Recipe catalog draft and now maps `(tenant_id, recipe_id, product_id)` through composite foreign keys to `recipes(id, product_id)` and `tenant_product_catalog(tenant_id, product_id)`. The prep-plan selector also joins an active tenant catalog entry. The Kitchen draft no longer creates a weaker recipe-only scope table.\n- Staging confirms `products` and `recipes` are global tables without `tenant_id`; tenant ownership must come from `tenant_product_catalog`, not a nonexistent `products.tenant_id`. These remain design-draft changes pending migration/replay validation.\n\n## Promotion gates
+## Latest source corrections (2026-11-29)
+
+- `resolve_effective_product_price` draft signature now accepts `p_actor_user_id`, validates `pos_actor_can_access_branch()`, and revokes EXECUTE using the matching five-argument identity signature. The adapter contract asserts the exact argument keys.
+- `tenant_recipe_scopes` was moved to the Menu/Recipe catalog draft and now maps `(tenant_id, recipe_id, product_id)` through composite foreign keys to `recipes(id, product_id)` and `tenant_product_catalog(tenant_id, product_id)`. The prep-plan selector also joins an active tenant catalog entry. The Kitchen draft no longer creates a weaker recipe-only scope table.
+- Staging confirms `products` and `recipes` are global tables without `tenant_id`; tenant ownership must come from `tenant_product_catalog`, not a nonexistent `products.tenant_id`. These remain design-draft changes pending migration/replay validation.
+
+## Promotion gates
 
 1. Convert each design draft to a dependency-ordered official migration; no `ROLLBACK` terminator in the promoted migration.
 2. Verify every referenced table/column/constraint/function exists at that point in the migration chain. Add composite tenant-aware FKs where supported by real unique keys; do not retrofit `tenant_id` onto legacy tables without a data backfill and verified ownership mapping.
@@ -80,3 +86,44 @@ The POS payment SQL draft only replaces payment-method CHECK constraints to incl
 6. Run complete disposable migration replay to success before any staging migration window.
 7. Only then run authenticated staging tenant A/B and branch A/B E2E; only after that run per-ticket E6 reconciliation.
 8. Keep PR #164 Draft/unmerged until independent review and all gates pass. No staging or production mutation is implied by this crosswalk.
+
+
+## Staging schema verification delta (2026-11-29)
+
+Read-only inspection of staging project `higoadrzxnhzbbwhdbmh` confirmed:
+
+- `public.products` is global: primary key `id`, unique `slug`; no `tenant_id`.
+- `public.recipes` is global: primary key `id`, unique `(product_id, version)`; `product_id` references `products(id)`; no `tenant_id`.
+- `public.recipe_ingredients` references `recipes(id)` and `inventory_items(id)`; it has no tenant discriminator.
+- `public.branches` has primary key `id`, unique `(tenant_id,id)`, and `tenant_id` references `tenants(id)`.
+- `public.branch_inventory` has unique `(branch_id,inventory_item_id)`; it references branch and inventory item, but no tenant discriminator.
+- The staging schema query returned no rows for `tenant_product_catalog`, `tenant_recipe_scopes`, `recipe_bom_lines`, `branch_product_availability`, or the proposed prep-plan/BOM workflow tables.
+
+### Consequence for tenant catalog and recipe scope
+
+The draft's composite reference to `tenant_product_catalog(tenant_id,product_id)` cannot be promoted until the catalog table exists and its ownership model is proven. Existing global `products` and `recipes` cannot be assigned to tenants by inference. A backfill that maps every product to every tenant would be unsafe. Before creating the official catalog migration, determine an authoritative product-to-tenant assignment source (or define an explicit reviewed onboarding/claim workflow); preserve existing product/recipe IDs and require explicit mapping. Add the required unique keys and composite foreign keys only after that mapping is reviewed.
+
+The recipe scope must prove all three links: tenant catalog membership, `recipes.product_id`, and branch membership. Do not add `tenant_id` to legacy `recipes` or `recipe_ingredients` without an explicit data migration and verified ownership source.
+
+### POS/payment schema baseline
+
+Staging currently has POS sale/tender, payment record, settlement/item, and refund records. Existing payment methods do not include `card` across all relevant constraints. The draft `POS_PAYMENT_METHODS_DRAFT.sql` only expands checks; it is not a provider integration. Provider/terminal configuration, durable payment intents, signed webhook verification, provider event deduplication, gross/fee/net settlement matching, and refund reversal linkage remain required before card can be enabled.
+
+### Exact-head CI evidence
+
+On candidate head `892cb04d5061e498f1bdb35699e068585af454c7`, these PR-associated workflows completed successfully:
+- Disposable local Supabase migration replay (run 46185844901).
+- Free CRM disposable database replay (run 46185845864).
+- Free quality checks (run 46185844907).
+- Procurement receiving contract (run 46185844902).
+- Procurement requisition contract (run 46185844989).
+- Staging runtime CORS probes (run 46185844987).
+- Staging Kitchen KDS offline contract (run 46185844898).
+- Stock transfer same-tenant boundary (run 46185844903).
+
+These results validate the current repository migration chain and listed contracts only. They do not validate absent Kitchen/Production or Menu/Recipe migrations, authenticated tenant A/B E2E, or any E6 transaction reconciliation.
+
+### Staging Advisor baseline
+
+Read-only Supabase Advisor results report one security warning (`auth_leaked_password_protection`: disabled) and 168 performance findings for unindexed foreign keys. These are staging findings to triage by constraint and workload; do not add indiscriminate indexes. No database mutation was performed during this inspection.
+
