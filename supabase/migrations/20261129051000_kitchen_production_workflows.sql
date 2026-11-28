@@ -453,15 +453,20 @@ begin
  end if;
  for v_item in select value from jsonb_array_elements(p_items) order by value->>'productId' loop
   if coalesce((v_item->>'quantity')::numeric,0)<=0 then raise exception 'prep_plan_quantity_invalid';end if;
-  select r,bv.version into v_recipe,v_bom_version
+  select r.* into v_recipe
   from public.recipes r
   join public.tenant_recipe_scopes ts on ts.recipe_id=r.id and ts.product_id=r.product_id and ts.tenant_id=p_tenant_id and ts.is_active
   join public.tenant_product_catalog tpc on tpc.tenant_id=ts.tenant_id and tpc.product_id=ts.product_id and tpc.is_active
-  join public.recipe_bom_versions bv on bv.tenant_id=ts.tenant_id and bv.recipe_id=ts.recipe_id and bv.status='active'
-   and bv.effective_from<=p_service_date and (bv.effective_to is null or bv.effective_to>=p_service_date)
   where r.product_id=(v_item->>'productId')::uuid and r.status='active' and r.effective_from<=p_service_date
    and (r.effective_to is null or r.effective_to>=p_service_date)
-  order by r.version desc,bv.version desc limit 1;
+   and exists(select 1 from public.recipe_bom_versions bv where bv.tenant_id=ts.tenant_id and bv.recipe_id=ts.recipe_id
+    and bv.status='active' and bv.effective_from<=p_service_date and (bv.effective_to is null or bv.effective_to>=p_service_date))
+  order by r.version desc limit 1;
+  if not found then raise exception 'active_tenant_recipe_bom_not_found';end if;
+  select bv.version into v_bom_version from public.recipe_bom_versions bv
+   where bv.tenant_id=p_tenant_id and bv.recipe_id=v_recipe.id and bv.status='active'
+    and bv.effective_from<=p_service_date and (bv.effective_to is null or bv.effective_to>=p_service_date)
+   order by bv.version desc limit 1;
   if not found then raise exception 'active_tenant_recipe_bom_not_found';end if;
   insert into public.production_prep_plan_items(tenant_id,branch_id,plan_id,product_id,recipe_id,bom_version,planned_quantity)
   values(p_tenant_id,p_branch_id,v_plan.id,(v_item->>'productId')::uuid,v_recipe.id,v_bom_version,(v_item->>'quantity')::numeric)
