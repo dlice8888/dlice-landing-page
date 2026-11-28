@@ -110,26 +110,105 @@ create table if not exists public.tenant_recipe_scopes (
  foreign key(recipe_id,product_id) references public.recipes(id,product_id) on delete restrict,
  foreign key(tenant_id,product_id) references public.tenant_product_catalog(tenant_id,product_id) on delete restrict
 );
-create table if not exists public.recipe_bom_lines (
- id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
- recipe_id uuid not null references public.recipes(id) on delete restrict,parent_line_id uuid references public.recipe_bom_lines(id) on delete restrict,
- inventory_item_id uuid references public.inventory_items(id) on delete restrict,child_recipe_id uuid references public.recipes(id) on delete restrict,
- quantity numeric(14,4) not null check(quantity>0),unit text not null,position integer not null default 0,
- created_at timestamptz not null default now(),check(num_nonnulls(inventory_item_id,child_recipe_id)=1)
+-- Legacy inventory_items are global; tenant ownership is derived only from existing branch stock
+-- relations or an explicit owner-approved mapping. Branch balances remain branch-scoped.
+create table if not exists public.tenant_inventory_catalog (
+ tenant_id uuid not null references public.tenants(id) on delete restrict,
+ inventory_item_id uuid not null references public.inventory_items(id) on delete restrict,
+ is_active boolean not null default true,
+ mapping_source text not null check(mapping_source in ('existing_branch_inventory','owner_approved_explicit')),
+ mapping_evidence_reference text not null check(length(btrim(mapping_evidence_reference)) between 1 and 240),
+ mapped_by uuid references auth.users(id) on delete restrict,
+ mapped_at timestamptz not null default now(),
+ primary key(tenant_id,inventory_item_id)
 );
+create table if not exists public.tenant_inventory_catalog_mapping_events (
+ id uuid primary key default gen_random_uuid(),
+ tenant_id uuid not null,
+ inventory_item_id uuid not null,
+ event_type text not null check(event_type in ('source_discovered','mapped','disabled','enabled')),
+ mapping_source text not null check(mapping_source in ('existing_branch_inventory','owner_approved_explicit')),
+ evidence_reference text not null check(length(btrim(evidence_reference)) between 1 and 240),
+ actor_user_id uuid references auth.users(id) on delete restrict,
+ created_at timestamptz not null default now(),
+ foreign key(tenant_id,inventory_item_id) references public.tenant_inventory_catalog(tenant_id,inventory_item_id) on delete restrict
+);
+create index if not exists tenant_inventory_catalog_mapping_events_history_idx
+ on public.tenant_inventory_catalog_mapping_events(tenant_id,inventory_item_id,created_at desc);
+
+-- Existing branch_inventory rows are an authoritative branch-to-tenant inventory relationship.
+-- Backfill only those observed relations; never assign all global inventory items to every tenant.
+with discovered as (
+ insert into public.tenant_inventory_catalog(tenant_id,inventory_item_id,is_active,mapping_source,mapping_evidence_reference)
+ select distinct b.tenant_id,bi.inventory_item_id,true,'existing_branch_inventory','branch_inventory:'||bi.branch_id::text
+ from public.branch_inventory bi join public.branches b on b.id=bi.branch_id
+ on conflict(tenant_id,inventory_item_id) do nothing
+ returning tenant_id,inventory_item_id,mapping_source,mapping_evidence_reference
+)
+insert into public.tenant_inventory_catalog_mapping_events(tenant_id,inventory_item_id,event_type,mapping_source,evidence_reference,actor_user_id)
+select tenant_id,inventory_item_id,'source_discovered',mapping_source,mapping_evidence_reference,null
+from discovered;
+
+create table if not exists public.recipe_bom_versions (
+ tenant_id uuid not null,
+ recipe_id uuid not null,
+ version integer not null check(version>0),
+ status text not null default 'draft' check(status in ('draft','active','retired')),
+ effective_from date,
+ effective_to date,
+ payload_sha256 text not null check(payload_sha256 ~ '^[0-9a-f]{64}$'),
+ created_by uuid not null references auth.users(id) on delete restrict,
+ approved_by uuid references auth.users(id) on delete restrict,
+ approved_at timestamptz,
+ created_at timestamptz not null default now(),
+ primary key(tenant_id,recipe_id,version),
+ foreign key(tenant_id,recipe_id) references public.tenant_recipe_scopes(tenant_id,recipe_id) on delete restrict,
+ check(effective_to is null or effective_from is null or effective_to>=effective_from),
+ check((status='active' and approved_by is not null and approved_at is not null and effective_from is not null)
+    or status<>'active')
+);
+create unique index if not exists recipe_bom_one_active_version_uidx
+ on public.recipe_bom_versions(tenant_id,recipe_id) where status='active';
+create table if not exists public.recipe_bom_lines (
+ id uuid primary key default gen_random_uuid(),
+ tenant_id uuid not null,
+ recipe_id uuid not null,
+ version integer not null,
+ inventory_item_id uuid,
+ child_recipe_id uuid,
+ quantity numeric(14,4) not null check(quantity>0),
+ unit text not null check(length(btrim(unit)) between 1 and 32),
+ position integer not null default 0,
+ created_at timestamptz not null default now(),
+ foreign key(tenant_id,recipe_id,version) references public.recipe_bom_versions(tenant_id,recipe_id,version) on delete restrict,
+ foreign key(tenant_id,inventory_item_id) references public.tenant_inventory_catalog(tenant_id,inventory_item_id) on delete restrict,
+ foreign key(tenant_id,child_recipe_id) references public.tenant_recipe_scopes(tenant_id,recipe_id) on delete restrict,
+ check(num_nonnulls(inventory_item_id,child_recipe_id)=1),
+ check(child_recipe_id is null or child_recipe_id<>recipe_id)
+);
+create unique index if not exists recipe_bom_inventory_component_uidx
+ on public.recipe_bom_lines(tenant_id,recipe_id,version,inventory_item_id) where inventory_item_id is not null;
+create unique index if not exists recipe_bom_child_recipe_component_uidx
+ on public.recipe_bom_lines(tenant_id,recipe_id,version,child_recipe_id) where child_recipe_id is not null;
+create index if not exists recipe_bom_lines_version_position_idx
+ on public.recipe_bom_lines(tenant_id,recipe_id,version,position,id);
+
 create table if not exists public.recipe_change_requests (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
- branch_id uuid not null,recipe_id uuid not null references public.recipes(id) on delete restrict,
+ branch_id uuid not null,recipe_id uuid not null,
  created_by uuid not null references auth.users(id) on delete restrict,change_set jsonb not null check(jsonb_typeof(change_set)='object'),
  costing_snapshot jsonb,status text not null default 'draft' check(status in ('draft','pending_approval','approved','rejected','rolling_out','completed','failed')),
  version integer not null default 1,idempotency_key text not null,created_at timestamptz not null default now(),
- foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,unique(tenant_id,idempotency_key)
+ foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
+ foreign key(tenant_id,recipe_id) references public.tenant_recipe_scopes(tenant_id,recipe_id) on delete restrict,
+ unique(tenant_id,idempotency_key),unique(tenant_id,id)
 );
 create table if not exists public.recipe_change_rollout_branches (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
- request_id uuid not null references public.recipe_change_requests(id) on delete cascade,branch_id uuid not null,
+ request_id uuid not null,branch_id uuid not null,
  status text not null default 'pending' check(status in ('pending','published','acknowledged','failed')),
  error text,updated_at timestamptz not null default now(),foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
+ foreign key(tenant_id,request_id) references public.recipe_change_requests(tenant_id,id) on delete cascade,
  unique(request_id,branch_id)
 );
 
@@ -229,7 +308,8 @@ grant execute on function public.publish_product_catalog(uuid,uuid,integer,jsonb
 
 do $policy$ declare t text; begin
  foreach t in array array['tenant_product_catalog','tenant_product_catalog_mapping_events','tenant_product_categories','tenant_product_modifier_options','branch_product_availability',
-  'tenant_regions','pricing_policies','recipe_bom_lines','tenant_recipe_scopes','recipe_change_requests','recipe_change_rollout_branches'] loop
+  'tenant_regions','pricing_policies','tenant_recipe_scopes','tenant_inventory_catalog','tenant_inventory_catalog_mapping_events',
+  'recipe_bom_versions','recipe_bom_lines','recipe_change_requests','recipe_change_rollout_branches'] loop
   execute format('alter table public.%I enable row level security',t);
   execute format('alter table public.%I force row level security',t);
   execute format('drop policy if exists service_role_only on public.%I',t);
@@ -239,6 +319,8 @@ do $policy$ declare t text; begin
  end loop;
  revoke update,delete on public.tenant_product_catalog_mapping_events from service_role;
  grant select,insert on public.tenant_product_catalog_mapping_events to service_role;
+ revoke update,delete on public.tenant_inventory_catalog_mapping_events from service_role;
+ grant select,insert on public.tenant_inventory_catalog_mapping_events to service_role;
 end $policy$;
 
 drop function if exists public.resolve_effective_product_price(uuid,uuid,uuid,timestamptz);
