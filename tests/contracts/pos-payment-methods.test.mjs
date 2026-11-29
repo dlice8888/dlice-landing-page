@@ -128,3 +128,14 @@ test("manual reseller settlement requires approved proof-backed tender and posts
  assert.match(settlement,/POS_SETTLEMENT_SALE_HAS_NO_VERIFIED_MIDTRANS_EVENT/);
  assert.match(authGuard,/coalesce\(v_role,''\) not in/i);
 });
+
+test("ERP Finance settlement UI binds tenant and Edge API routes POS matches through guarded RPC",async()=>{
+ const ui=await readFile(new URL("../../erp.html",import.meta.url),"utf8");
+ const edge=await readFile(new URL("../../supabase/functions/dlice-orders/index.ts",import.meta.url),"utf8");
+ assert.match(ui,/tenant_id:activeBranch\(\)\?\.tenant_id/);
+ assert.match(ui,/<option value="midtrans">Midtrans<\/option>/);
+ assert.match(edge,/pos_reconcile_settlement_atomic/);
+ assert.match(edge,/p_tenant_id:settlement\.tenant_id/);
+ assert.match(edge,/POS_MANUAL_SETTLEMENT_REQUIRES_APPROVED_TENDER/);
+ assert.match(edge,/tenant\.account_type!=="reseller"/);
+});
