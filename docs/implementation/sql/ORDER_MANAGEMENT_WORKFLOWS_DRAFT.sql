@@ -670,6 +670,10 @@ begin
    where id=v_request.cancellation_request_id and status='approved';
  elsif new.status='approved' then
   update public.order_refund_requests set status='approved',updated_at=now() where id=v_request.id;
+ elsif new.status='requested' then
+  update public.order_refund_requests set status='submitted',updated_at=now() where id=v_request.id;
+  update public.order_cancellation_requests set refund_status='refund_requested'
+   where id=v_request.cancellation_request_id and status='approved';
  end if;
  return new;
 end $$;
