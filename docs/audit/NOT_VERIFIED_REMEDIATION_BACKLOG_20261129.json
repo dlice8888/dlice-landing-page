@@ -67,10 +67,11 @@
           "RLS enabled; service_role-only policies/grants; direct-client access revoked in mapped migration source. Runtime negative tests pending."
         ],
         "test_runs": [
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (PR #164 Free quality checks PASS at head f3262; full repository contract suite). Exact latest head checks are being rerun."
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006023 (Free quality checks PASS; full repository contract suite)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006088 (disposable local Supabase migration replay PASS)"
         ],
         "runtime_ids": [],
-        "reconciliation_artifact": "No authenticated staging E2E or feature-specific reconciliation artifact linked yet."
+        "reconciliation_artifact": "No authenticated shared-staging POS transaction or feature-specific runtime E6 artifact. Read-only staging POS baseline remains 0 tender rows, 0 receipts, 0 cash reconciliation snapshots, 0 settlements, 0 refunds and 0 Finance journals."
       },
       "implementation_started_at": "2026-11-29",
       "implementation_progress_note": "Feature-specific source, applied migration, service-role ACL/RLS and contract-test references are linked; authenticated staging E2E and E6 remain pending."
@@ -123,10 +124,11 @@
           "RLS enabled; service_role-only policies/grants; direct-client access revoked in mapped migration source. Runtime negative tests pending."
         ],
         "test_runs": [
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (PR #164 Free quality checks PASS at head f3262; full repository contract suite). Exact latest head checks are being rerun."
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006023 (Free quality checks PASS; full repository contract suite)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006088 (disposable local Supabase migration replay PASS)"
         ],
         "runtime_ids": [],
-        "reconciliation_artifact": "No authenticated staging E2E or feature-specific reconciliation artifact linked yet."
+        "reconciliation_artifact": "No authenticated shared-staging POS transaction or feature-specific runtime E6 artifact. Read-only staging POS baseline remains 0 tender rows, 0 receipts, 0 cash reconciliation snapshots, 0 settlements, 0 refunds and 0 Finance journals."
       },
       "implementation_started_at": "2026-11-29",
       "implementation_progress_note": "Feature-specific source, applied migration, service-role ACL/RLS and contract-test references are linked; authenticated staging E2E and E6 remain pending."
@@ -187,11 +189,11 @@
           "Service-role-only RPC grants, tenant/branch actor scope and direct-client deny policies in mapped POS migrations; runtime negative tests pending."
         ],
         "test_runs": [
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (Free quality checks PASS on PR #164 head f3262f126072d38651df2b2c03eabf9141f7f5f7)",
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006640 (disposable migration replay IN_PROGRESS at snapshot)"
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006023 (Free quality checks PASS; full repository contract suite)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006088 (disposable local Supabase migration replay PASS)"
         ],
         "runtime_ids": [],
-        "reconciliation_artifact": "Read-only staging baseline: 7 sales, 7 items, 8 shifts, 7 KDS tickets, 30 stock movements; 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds, 0 Finance journals. E6 not proven."
+        "reconciliation_artifact": "No authenticated shared-staging POS transaction or feature-specific runtime E6 artifact. Read-only staging POS baseline remains 0 tender rows, 0 receipts, 0 cash reconciliation snapshots, 0 settlements, 0 refunds and 0 Finance journals."
       },
       "implementation_started_at": "2026-11-29",
       "implementation_progress_note": "Source-to-database mapping and POS atomic receipt implementation started. Exact UI/adapter/Edge paths, applied migration source blobs, RPC/ACL references and contract tests are linked. Authenticated staging E2E and E6 remain pending."
@@ -265,11 +267,11 @@
           "Service-role-only RPC grants, tenant/branch actor scope and direct-client deny policies in mapped POS migrations; runtime negative tests pending."
         ],
         "test_runs": [
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (Free quality checks PASS on PR #164 head f3262f126072d38651df2b2c03eabf9141f7f5f7)",
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006640 (disposable migration replay IN_PROGRESS at snapshot)"
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006023 (Free quality checks PASS; full repository contract suite)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006088 (disposable local Supabase migration replay PASS)"
         ],
         "runtime_ids": [],
-        "reconciliation_artifact": "Read-only staging baseline: 7 sales, 7 items, 8 shifts, 7 KDS tickets, 30 stock movements; 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds, 0 Finance journals. E6 not proven."
+        "reconciliation_artifact": "No authenticated shared-staging POS transaction or feature-specific runtime E6 artifact. Read-only staging POS baseline remains 0 tender rows, 0 receipts, 0 cash reconciliation snapshots, 0 settlements, 0 refunds and 0 Finance journals."
       },
       "implementation_started_at": "2026-11-29",
       "implementation_progress_note": "Source-to-database mapping and POS atomic receipt implementation started. Exact UI/adapter/Edge paths, applied migration source blobs, RPC/ACL references and contract tests are linked. Authenticated staging E2E and E6 remain pending."
@@ -322,11 +324,11 @@
           "Service-role-only RPC grants, tenant/branch actor scope and direct-client deny policies in mapped POS migrations; runtime negative tests pending."
         ],
         "test_runs": [
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (Free quality checks PASS on PR #164 head f3262f126072d38651df2b2c03eabf9141f7f5f7)",
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006640 (disposable migration replay IN_PROGRESS at snapshot)"
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006023 (Free quality checks PASS; full repository contract suite)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006088 (disposable local Supabase migration replay PASS)"
         ],
         "runtime_ids": [],
-        "reconciliation_artifact": "Read-only staging baseline: 7 sales, 7 items, 8 shifts, 7 KDS tickets, 30 stock movements; 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds, 0 Finance journals. E6 not proven."
+        "reconciliation_artifact": "No authenticated shared-staging POS transaction or feature-specific runtime E6 artifact. Read-only staging POS baseline remains 0 tender rows, 0 receipts, 0 cash reconciliation snapshots, 0 settlements, 0 refunds and 0 Finance journals."
       },
       "implementation_started_at": "2026-11-29",
       "implementation_progress_note": "Source-to-database mapping and POS atomic receipt implementation started. Exact UI/adapter/Edge paths, applied migration source blobs, RPC/ACL references and contract tests are linked. Authenticated staging E2E and E6 remain pending."
@@ -409,11 +411,11 @@
           "Service-role-only RPC grants, tenant/branch actor scope and direct-client deny policies in mapped POS migrations; runtime negative tests pending."
         ],
         "test_runs": [
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (Free quality checks PASS on PR #164 head f3262f126072d38651df2b2c03eabf9141f7f5f7)",
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006640 (disposable migration replay IN_PROGRESS at snapshot)"
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006023 (Free quality checks PASS; full repository contract suite)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006088 (disposable local Supabase migration replay PASS)"
         ],
         "runtime_ids": [],
-        "reconciliation_artifact": "Read-only staging baseline: 7 sales, 7 items, 8 shifts, 7 KDS tickets, 30 stock movements; 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds, 0 Finance journals. E6 not proven."
+        "reconciliation_artifact": "No authenticated shared-staging POS transaction or feature-specific runtime E6 artifact. Read-only staging POS baseline remains 0 tender rows, 0 receipts, 0 cash reconciliation snapshots, 0 settlements, 0 refunds and 0 Finance journals."
       },
       "implementation_started_at": "2026-11-29",
       "implementation_progress_note": "Source-to-database mapping and POS atomic receipt implementation started. Exact UI/adapter/Edge paths, applied migration source blobs, RPC/ACL references and contract tests are linked. Authenticated staging E2E and E6 remain pending."
@@ -481,11 +483,11 @@
           "Service-role-only RPC grants, tenant/branch actor scope and direct-client deny policies in mapped POS migrations; runtime negative tests pending."
         ],
         "test_runs": [
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (Free quality checks PASS on PR #164 head f3262f126072d38651df2b2c03eabf9141f7f5f7)",
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006640 (disposable migration replay IN_PROGRESS at snapshot)"
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006023 (Free quality checks PASS; full repository contract suite)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006088 (disposable local Supabase migration replay PASS)"
         ],
         "runtime_ids": [],
-        "reconciliation_artifact": "Read-only staging baseline: 7 sales, 7 items, 8 shifts, 7 KDS tickets, 30 stock movements; 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds, 0 Finance journals. E6 not proven."
+        "reconciliation_artifact": "No authenticated shared-staging POS transaction or feature-specific runtime E6 artifact. Read-only staging POS baseline remains 0 tender rows, 0 receipts, 0 cash reconciliation snapshots, 0 settlements, 0 refunds and 0 Finance journals."
       },
       "implementation_started_at": "2026-11-29",
       "implementation_progress_note": "Source-to-database mapping and POS atomic receipt implementation started. Exact UI/adapter/Edge paths, applied migration source blobs, RPC/ACL references and contract tests are linked. Authenticated staging E2E and E6 remain pending."
@@ -545,11 +547,11 @@
           "Service-role-only RPC grants, tenant/branch actor scope and direct-client deny policies in mapped POS migrations; runtime negative tests pending."
         ],
         "test_runs": [
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (Free quality checks PASS on PR #164 head f3262f126072d38651df2b2c03eabf9141f7f5f7)",
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006640 (disposable migration replay IN_PROGRESS at snapshot)"
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006023 (Free quality checks PASS; full repository contract suite)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006088 (disposable local Supabase migration replay PASS)"
         ],
         "runtime_ids": [],
-        "reconciliation_artifact": "Read-only staging baseline: 7 sales, 7 items, 8 shifts, 7 KDS tickets, 30 stock movements; 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds, 0 Finance journals. E6 not proven."
+        "reconciliation_artifact": "No authenticated shared-staging POS transaction or feature-specific runtime E6 artifact. Read-only staging POS baseline remains 0 tender rows, 0 receipts, 0 cash reconciliation snapshots, 0 settlements, 0 refunds and 0 Finance journals."
       },
       "implementation_started_at": "2026-11-29",
       "implementation_progress_note": "Source-to-database mapping and POS atomic receipt implementation started. Exact UI/adapter/Edge paths, applied migration source blobs, RPC/ACL references and contract tests are linked. Authenticated staging E2E and E6 remain pending."
@@ -608,11 +610,11 @@
           "Service-role-only RPC grants, tenant/branch actor scope and direct-client deny policies in mapped POS migrations; runtime negative tests pending."
         ],
         "test_runs": [
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (Free quality checks PASS on PR #164 head f3262f126072d38651df2b2c03eabf9141f7f5f7)",
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006640 (disposable migration replay IN_PROGRESS at snapshot)"
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006023 (Free quality checks PASS; full repository contract suite)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006088 (disposable local Supabase migration replay PASS)"
         ],
         "runtime_ids": [],
-        "reconciliation_artifact": "Read-only staging baseline: 7 sales, 7 items, 8 shifts, 7 KDS tickets, 30 stock movements; 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds, 0 Finance journals. E6 not proven."
+        "reconciliation_artifact": "No authenticated shared-staging POS transaction or feature-specific runtime E6 artifact. Read-only staging POS baseline remains 0 tender rows, 0 receipts, 0 cash reconciliation snapshots, 0 settlements, 0 refunds and 0 Finance journals."
       },
       "implementation_started_at": "2026-11-29",
       "implementation_progress_note": "Source-to-database mapping and POS atomic receipt implementation started. Exact UI/adapter/Edge paths, applied migration source blobs, RPC/ACL references and contract tests are linked. Authenticated staging E2E and E6 remain pending."
@@ -2359,10 +2361,11 @@
           "RLS enabled; service_role-only policies/grants; direct-client access revoked in mapped migration source. Runtime negative tests pending."
         ],
         "test_runs": [
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (PR #164 Free quality checks PASS at head f3262; full repository contract suite). Exact latest head checks are being rerun."
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006023 (Free quality checks PASS; full repository contract suite)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006088 (disposable local Supabase migration replay PASS)"
         ],
         "runtime_ids": [],
-        "reconciliation_artifact": "No authenticated staging E2E or feature-specific reconciliation artifact linked yet."
+        "reconciliation_artifact": "No authenticated shared-staging POS transaction or feature-specific runtime E6 artifact. Read-only staging POS baseline remains 0 tender rows, 0 receipts, 0 cash reconciliation snapshots, 0 settlements, 0 refunds and 0 Finance journals."
       },
       "implementation_started_at": "2026-11-29",
       "implementation_progress_note": "Feature-specific source, applied migration, service-role ACL/RLS and contract-test references are linked; authenticated staging E2E and E6 remain pending."
@@ -2585,10 +2588,11 @@
           "RLS enabled; service_role-only policies/grants; direct-client access revoked in mapped migration source. Runtime negative tests pending."
         ],
         "test_runs": [
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (PR #164 Free quality checks PASS at head f3262; full repository contract suite). Exact latest head checks are being rerun."
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006023 (Free quality checks PASS; full repository contract suite)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006088 (disposable local Supabase migration replay PASS)"
         ],
         "runtime_ids": [],
-        "reconciliation_artifact": "No authenticated staging E2E or feature-specific reconciliation artifact linked yet."
+        "reconciliation_artifact": "No authenticated shared-staging POS transaction or feature-specific runtime E6 artifact. Read-only staging POS baseline remains 0 tender rows, 0 receipts, 0 cash reconciliation snapshots, 0 settlements, 0 refunds and 0 Finance journals."
       },
       "implementation_started_at": "2026-11-29",
       "implementation_progress_note": "Feature-specific source, applied migration, service-role ACL/RLS and contract-test references are linked; authenticated staging E2E and E6 remain pending."
@@ -2691,10 +2695,11 @@
           "RLS enabled; service_role-only policies/grants; direct-client access revoked in mapped migration source. Runtime negative tests pending."
         ],
         "test_runs": [
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (PR #164 Free quality checks PASS at head f3262; full repository contract suite). Exact latest head checks are being rerun."
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006023 (Free quality checks PASS; full repository contract suite)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006088 (disposable local Supabase migration replay PASS)"
         ],
         "runtime_ids": [],
-        "reconciliation_artifact": "No authenticated staging E2E or feature-specific reconciliation artifact linked yet."
+        "reconciliation_artifact": "No authenticated shared-staging POS transaction or feature-specific runtime E6 artifact. Read-only staging POS baseline remains 0 tender rows, 0 receipts, 0 cash reconciliation snapshots, 0 settlements, 0 refunds and 0 Finance journals."
       },
       "implementation_started_at": "2026-11-29",
       "implementation_progress_note": "Feature-specific source, applied migration, service-role ACL/RLS and contract-test references are linked; authenticated staging E2E and E6 remain pending."
@@ -2790,10 +2795,12 @@
           "RLS enabled; service_role-only policies/grants; direct-client access revoked in mapped migration source. Runtime negative tests pending."
         ],
         "test_runs": [
-          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (PR #164 Free quality checks PASS at head f3262; full repository contract suite). Exact latest head checks are being rerun."
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006023 (Free quality checks PASS; full repository contract suite)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006088 (disposable local Supabase migration replay PASS)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46262006056 (CRM disposable database replay PASS)"
         ],
         "runtime_ids": [],
-        "reconciliation_artifact": "No authenticated staging E2E or feature-specific reconciliation artifact linked yet."
+        "reconciliation_artifact": "No authenticated shared-staging POS transaction or feature-specific runtime E6 artifact. Read-only staging POS baseline remains 0 tender rows, 0 receipts, 0 cash reconciliation snapshots, 0 settlements, 0 refunds and 0 Finance journals."
       },
       "implementation_started_at": "2026-11-29",
       "implementation_progress_note": "Feature-specific source, applied migration, service-role ACL/RLS and contract-test references are linked; authenticated staging E2E and E6 remain pending."
@@ -3816,5 +3823,14 @@
     "features_with_applied_migration_lineage": 118,
     "source_only_migrations": 3,
     "rule": "Migration lineage is not feature completion; each remaining NOT VERIFIED item still needs source/UI/RPC/RLS/test/runtime evidence."
+  },
+  "validation": {
+    "pr164_exact_head": "ecb53604b879ed28dc70ec4c121487eaf126f0ab",
+    "quality_checks": "PASS",
+    "disposable_migration_replay": "PASS",
+    "crm_disposable_replay": "PASS",
+    "authenticated_staging_e2e": "NOT_RUN",
+    "pos_e6": "NOT_PROVEN",
+    "staging_mutations": "NONE"
   }
 }
