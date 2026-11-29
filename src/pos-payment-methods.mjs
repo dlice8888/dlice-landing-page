@@ -1,5 +1,5 @@
 /** D02-F06: server-verified payment intents, split tender and settlement parity. */
-import { resolvePosPaymentPolicy } from "./pos-payment-policy.mjs";
+import { resolvePosPaymentPolicy } from "./pos-payment-policy.mjs";\nimport { normalizeMidtransNotification, verifyMidtransNotificationSignature } from "./midtrans-provider.mjs";
 const fail=(code,message)=>{throw Object.assign(new Error(message),{code});};
 const req=(v,k)=>{if(typeof v!=="string"||!v.trim())fail("POS_PAYMENT_INPUT_REQUIRED",k);return v.trim();};
 const amount=(v,k)=>{if(!Number.isSafeInteger(v)||v<=0)fail("POS_PAYMENT_AMOUNT_INVALID",k);return v;};
@@ -98,4 +98,36 @@ export async function reconcilePosSettlement(input,deps){
  if(!result?.matched||result.varianceIdr!==0||result.tenantId!==payload.tenantId)
   fail("POS_PAYMENT_SETTLEMENT_MISMATCH","Settlement did not reconcile exactly");
  return Object.freeze(result);
+}
+
+/** Midtrans webhook path: verify SHA-512 signature, fetch authoritative status, then atomically persist event/tender/receipt. */
+export async function ingestMidtransPosNotification(input,deps){
+ const tenantId=req(input?.tenantId,"tenantId"),branchId=req(input?.branchId,"branchId"),saleId=req(input?.saleId,"saleId");
+ const rawBody=input?.rawBody;
+ if(typeof rawBody!=="string"||rawBody.length===0||rawBody.length>1_000_000)
+  fail("MIDTRANS_NOTIFICATION_BODY_INVALID","Raw Midtrans notification body is missing or too large");
+ let notification;try{notification=JSON.parse(rawBody);}catch{fail("MIDTRANS_NOTIFICATION_INVALID","Midtrans notification must be valid JSON");}
+ const intent=await fn(deps,"resolvePaymentIntent")({tenantId,branchId,saleId});
+ if(!intent||intent.tenantId!==tenantId||intent.branchId!==branchId||intent.saleId!==saleId||
+  intent.status!=="pending"||!intent.providerOrderId||!Number.isSafeInteger(intent.amountIdr))
+  fail("MIDTRANS_PAYMENT_INTENT_INVALID","Pending Midtrans intent could not be resolved in tenant/branch scope");
+ const keys=await fn(deps,"getMidtransSignatureSecretKeys")();
+ const signatureResult=await verifyMidtransNotificationSignature(notification,keys);
+ if(!signatureResult.valid)fail("MIDTRANS_SIGNATURE_INVALID","Midtrans notification signature verification failed");
+ const received=normalizeMidtransNotification(notification,{orderId:intent.providerOrderId,amountIdr:intent.amountIdr});
+ const status=await fn(deps,"getMidtransTransactionStatus")(intent.providerOrderId);
+ const authoritative=normalizeMidtransNotification(status,{orderId:intent.providerOrderId,amountIdr:intent.amountIdr});
+ if(authoritative.transactionId!==received.transactionId||authoritative.amountIdr!==received.amountIdr)
+  fail("MIDTRANS_STATUS_MISMATCH","Authoritative Midtrans status does not match the signed notification");
+ const digest=await globalThis.crypto.subtle.digest("SHA-256",new TextEncoder().encode(rawBody));
+ const payloadHash=hex(digest);
+ const result=await fn(deps,"applyVerifiedProviderEventAtomically")({
+  tenantId,branchId,providerId:"midtrans",eventId:authoritative.eventId,timestamp:new Date().toISOString(),
+  signatureVerified:true,payloadHash,saleId,amountIdr:authoritative.amountIdr,providerOrderId:intent.providerOrderId,
+  providerTransactionId:authoritative.transactionId,transactionStatus:authoritative.transactionStatus,
+  statusCode:authoritative.statusCode,fraudStatus:authoritative.fraudStatus
+ });
+ if(!result||!["applied","duplicate","recorded"].includes(result.status)||result.eventId!==authoritative.eventId)
+  fail("MIDTRANS_EVENT_APPLY_FAILED","Verified Midtrans event was not durably applied");
+ return Object.freeze({...result,successful:authoritative.successful,terminal:authoritative.terminal});
 }
