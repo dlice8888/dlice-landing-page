@@ -69,3 +69,15 @@ test("Order draft dynamic RLS block uses a valid matching dollar-quote delimiter
  assert.match(base,/do \$\$ declare t text; begin[\s\S]*?end \$\$;/);
  assert.doesNotMatch(base,/end \$;/);
 });
+
+test("cancellation retry returns its original compensation before terminal-state rejection",()=>{
+ const cancel=base.slice(base.indexOf("create or replace function public.cancel_order_with_compensations"),base.indexOf("create or replace function public.claim_order_notification_outbox"));
+ const replay=cancel.indexOf("select * into v_existing from public.order_cancellation_requests");
+ const terminal=cancel.indexOf("ORDER_CANCELLATION_NOT_ALLOWED");
+ const effects=cancel.indexOf("insert into public.order_status_history");
+ assert.ok(replay>=0&&terminal>replay&&effects>terminal);
+ assert.match(cancel,/idempotency_key=p_idempotency_key/);
+ assert.match(cancel,/idempotentReplay',true/);
+ assert.match(cancel,/case when v_order\.payment_status='paid' then 'requested' else 'completed' end/);
+ assert.match(cancel,/ORDER_CANCEL_INPUT_INVALID/);
+});
