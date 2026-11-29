@@ -22,3 +22,9 @@ test("customer request retry reflects an already approved cancellation",async()=
  const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>({tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"cancelled",cancellationStatus:"approved",compensation:{refundStatus:"refund_requested"},idempotentReplay:true})});
  assert.equal(r.operationalStatus,"cancelled");assert.equal(r.cancellationStatus,"approved");
 });
+
+test("authorized staff may open a cancellation request without a customer token",async()=>{
+ const input={tenantId:"t1",orderId:"o1",reason:"Branch manager requested cancellation",idempotencyKey:"staff-request-1",action:"request",actorId:"u1"};
+ let sent;const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>(sent=x,{tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"cancellation_pending",cancellationStatus:"requested",compensation:{refundStatus:"not_required"}})});
+ assert.equal(sent.actorId,"u1");assert.equal(sent.trackingToken,null);assert.equal(r.cancellationStatus,"requested");
+});
