@@ -1,5 +1,5 @@
 begin;
-select plan(64);
+select plan(65);
 
 select ok(to_regprocedure('public.list_unified_order_queue(uuid,uuid,uuid[],text[],timestamptz,integer,text[])') is not null,'Order RPC exists: list_unified_order_queue');
 select ok(to_regprocedure('public.generate_business_order_number(uuid,uuid,uuid,uuid,text)') is not null,'Order RPC exists: generate_business_order_number');
@@ -82,6 +82,9 @@ select ok(position('pos_transition_order_state_atomic' in pg_get_functiondef('pu
 
 
 select ok(position('business_day_cutoff' in pg_get_functiondef('public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure))>0,'online checkout reads the branch-local business-day cutoff');
+
+
+select ok(position('state_version=state_version+1' in pg_get_functiondef('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text)'::regprocedure))>0,'compensated cancellation advances canonical state version');
 
 select * from finish();
 rollback;
