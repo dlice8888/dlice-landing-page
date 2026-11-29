@@ -209,3 +209,23 @@ This patch is source-only. Exact-head CI/disposable replay and pgTAP must pass b
 ## POS provider/card dependency disposition
 
 The seven adapter RPCs still have no matching declaration in the eight PR #164 batch migrations. The existing base schema has `payment_records`, `payment_settlements`, `payment_settlement_items`, `refund_records`, and `pos_sales`; their current relationships are legacy/global rather than a complete tenant-scoped provider lifecycle. The legacy settlement matcher compares payment-record or paid-sale amounts to settlement gross and does not implement provider intent, webhook deduplication, card tender, refund compensation or tenant-scoped provider event lineage. A new migration must not be drafted until its tenant/branch binding and source-payment lifecycle are designed against these exact columns and the relevant current migrations.
+
+
+## 2026-11-29 — POS payment safety gate
+
+The POS checkout path was inspected end-to-end across the UI, Edge Function and database RPC. The current database checkout RPC creates a paid sale and the legacy tender path could accept bank transfer/QRIS split allocations without a verified provider event. The payment-provider RPC family is not yet deployed. This was a false-paid risk.
+
+An interim fail-closed guard is now applied at all three layers:
+- Edge Function `erp-create-pos-sale`: rejects non-cash and any split tender before calling `pos_create_order_with_fulfillment_atomic`.
+- Edge Function `erp-sync-offline-operation`: rejects non-cash and split tender before calling the same RPC.
+- SQL `pos_create_order_with_fulfillment_atomic`: independently rejects non-cash and split tender, so a direct service-role RPC call cannot bypass the Edge Function.
+- POS UI: QRIS, card and bank-transfer options are disabled; split tender is disabled. Cash remains available.
+
+Stable rejection codes:
+- `POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED`
+- `POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED`
+
+This is a safety gate, **not** a completed card/provider integration. The provider-neutral adapter methods exist, but the official SQL RPCs are still missing:
+`pos_create_payment_intent_atomic`, `pos_record_tender_atomic`, `pos_apply_provider_event_atomic`, `pos_reconcile_settlement_atomic`, `pos_request_refund_atomic`, `pos_decide_refund_atomic`, `pos_process_refund_atomic`, `pos_void_sale_atomic`.
+
+The selected provider for POS card/QRIS has not been specified. Do not assume the Xendit payroll payout adapter is also the POS payment gateway. Provider-specific intent creation, callback signature verification, settlement ingestion and refund execution remain blocked on an explicit provider decision. No credentials or provider configuration were added.
