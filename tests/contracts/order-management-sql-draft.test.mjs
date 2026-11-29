@@ -133,23 +133,23 @@ test("customer cancellation is a token-scoped request and cannot mutate order st
  assert.match(cancel,/decision_idempotency_key=p_idempotency_key/);
  assert.match(cancel,/decision_result=v_result/);
  assert.match(cancel,/cancellation_pending/);
- assert.doesNotMatch(cancel,/update public\\.orders set operational_status=/);
- assert.doesNotMatch(cancel,/insert into public\\.order_status_history/);
+ assert.doesNotMatch(cancel,/update public\.orders set operational_status=/);
+ assert.doesNotMatch(cancel,/insert into public\.order_status_history/);
 });
 test("staff approval delegates operational and fulfillment transitions to canonical state machine",()=>{
  const cancel=base.slice(base.indexOf("create or replace function public.cancel_order_with_compensations"),base.indexOf("create or replace function public.claim_order_notification_outbox"));
- assert.match(cancel,/pos_actor_can_access_branch\\(p_actor_user_id,p_tenant_id,v_order\\.branch_id\\)/);
- assert.match(cancel,/public\\.pos_transition_order_state_atomic\\([\\s\\S]*?'order','cancelled'/);
- assert.match(cancel,/public\\.pos_transition_order_state_atomic\\([\\s\\S]*?'fulfillment','cancelled'/);
- assert.match(cancel,/p_expected_version\\+1/);
+ assert.match(cancel,/pos_actor_can_access_branch\(p_actor_user_id,p_tenant_id,v_order\.branch_id\)/);
+ assert.match(cancel,/public\.pos_transition_order_state_atomic\([\s\S]*?'order','cancelled'/);
+ assert.match(cancel,/public\.pos_transition_order_state_atomic\([\s\S]*?'fulfillment','cancelled'/);
+ assert.match(cancel,/p_expected_version\+1/);
  assert.match(cancel,/ORDER_CANCEL_DECISION_IDEMPOTENCY_MISMATCH/);
 });
 test("refund compensation uses remaining paid balance and creates one amount-bound request",()=>{
  const cancel=base.slice(base.indexOf("create or replace function public.cancel_order_with_compensations"),base.indexOf("create or replace function public.claim_order_notification_outbox"));
- assert.match(cancel,/payment_status in \\('paid','partially_refunded'\\)/);
- assert.match(cancel,/r\\.status in \\('requested','approved','processed'\\)/);
- assert.match(cancel,/rr\\.status in \\('requested','approved','submitted'\\)/);
- assert.match(cancel,/v_refund_amount:=greatest\\(v_paid_amount-v_already_refunded,0\\)/);
+ assert.match(cancel,/payment_status in \('paid','partially_refunded'\)/);
+ assert.match(cancel,/r\.status in \('requested','approved','processed'\)/);
+ assert.match(cancel,/rr\.status in \('requested','approved','submitted'\)/);
+ assert.match(cancel,/v_refund_amount:=greatest\(v_paid_amount-v_already_refunded,0\)/);
  assert.match(cancel,/release_order_branch_capacity/);
  assert.match(cancel,/order_reservations set status='released'/);
 });
@@ -157,6 +157,6 @@ test("cancellation is optimistic-locked and auditable without bypassing canonica
  const cancel=base.slice(base.indexOf("create or replace function public.cancel_order_with_compensations"),base.indexOf("create or replace function public.claim_order_notification_outbox"));
  assert.match(cancel,/ORDER_CANCEL_EXPECTED_VERSION_REQUIRED/);
  assert.match(cancel,/ORDER_CANCEL_STALE_VERSION/);
- assert.match(cancel,/order\\.cancellation\\.requested/);
- assert.doesNotMatch(cancel,/state_version=state_version\\+1/);
+ assert.match(cancel,/order\.cancellation\.requested/);
+ assert.doesNotMatch(cancel,/state_version=state_version\+1/);
 });
