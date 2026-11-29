@@ -45,10 +45,10 @@ test("timeline persists caller idempotency key and rejects collisions across sou
 const adapter=await readFile(new URL("../../src/supabase-order-workflow-adapter.mjs",import.meta.url),"utf8");
 const posShift=await readFile(new URL("../../supabase/migrations/20261128103000_pos_shift_cash_workflow.sql",import.meta.url),"utf8");
 test("all Order adapter RPCs have one exact SQL declaration and service-role grant across both drafts",()=>{
- const sql=base+"\\n"+routing;
- const adapterCalls=[...new Set([...adapter.matchAll(/call\\("([a-z0-9_]+)"/g)].map(m=>m[1]))].sort();
- const declarations=[...sql.matchAll(/create or replace function public\\.([a-z0-9_]+)\\s*\\(([\\s\\S]*?)\\)\\s*returns/gi)].map(m=>({name:m[1],args:m[2].split(",").filter(x=>x.trim()).length}));
- const grants=[...sql.matchAll(/grant execute on function public\\.([a-z0-9_]+)\\(([^)]*)\\) to service_role/gi)].map(m=>({name:m[1],args:m[2].split(",").filter(x=>x.trim()).length}));
+ const sql=base+"\n"+routing;
+ const adapterCalls=[...new Set([...adapter.matchAll(/call\("([a-z0-9_]+)"/g)].map(m=>m[1]))].sort();
+ const declarations=[...sql.matchAll(/create or replace function public\.([a-z0-9_]+)\s*\(([\s\S]*?)\)\s*returns/gi)].map(m=>({name:m[1],args:m[2].split(",").filter(x=>x.trim()).length}));
+ const grants=[...sql.matchAll(/grant execute on function public\.([a-z0-9_]+)\(([^)]*)\) to service_role/gi)].map(m=>({name:m[1],args:m[2].split(",").filter(x=>x.trim()).length}));
  assert.equal(adapterCalls.length,12);
  for(const name of adapterCalls){
   const matches=declarations.filter(x=>x.name===name);
@@ -59,8 +59,8 @@ test("all Order adapter RPCs have one exact SQL declaration and service-role gra
  }
 });
 test("Order draft dependency on branch authorization is supplied by the preceding POS shift migration",()=>{
- assert.match(base,/pos_actor_can_access_branch\\(p_actor_user_id,p_tenant_id,p_branch_id\\)/);
- assert.match(posShift,/create or replace function public\\.pos_actor_can_access_branch\\(p_actor_user_id uuid,p_tenant_id uuid,p_branch_id uuid\\)/);
- assert.match(posShift,/revoke all on function public\\.pos_actor_can_access_branch\\(uuid,uuid,uuid\\) from public,anon,authenticated/);
- assert.match(posShift,/grant execute on function public\\.pos_actor_can_access_branch\\(uuid,uuid,uuid\\) to service_role/);
+ assert.match(base,/pos_actor_can_access_branch\(p_actor_user_id,p_tenant_id,p_branch_id\)/);
+ assert.match(posShift,/create or replace function public\.pos_actor_can_access_branch\(p_actor_user_id uuid,p_tenant_id uuid,p_branch_id uuid\)/);
+ assert.match(posShift,/revoke all on function public\.pos_actor_can_access_branch\(uuid,uuid,uuid\) from public,anon,authenticated/);
+ assert.match(posShift,/grant execute on function public\.pos_actor_can_access_branch\(uuid,uuid,uuid\) to service_role/);
 });
