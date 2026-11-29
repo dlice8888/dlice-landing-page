@@ -71,7 +71,7 @@ async function transition(input,deps,action){
   fail("PROCUREMENT_PO_TRANSITION_INVALID","Atomic PO transition did not return complete scoped state and audit evidence");
  if(action==="issue"&&(!result.poNumber||!result.issuedAt))
   fail("PROCUREMENT_PO_ISSUE_INCOMPLETE","Ordered PO must return its immutable number and issue timestamp");
- if(action==="approve"&&(!Number.isInteger(result.approvalCount)||result.approvalCount<1||
+ if(action==="approve"&&(!Number.isInteger(result.approvalCount)||result.approvalCount<1||result.approvalCount>2||
    typeof result.policySnapshotVersion!=="string"||!result.policySnapshotVersion))
   fail("PROCUREMENT_PO_APPROVAL_EVIDENCE_MISSING","Approval must return policy snapshot and approval count");
  return Object.freeze(result);
