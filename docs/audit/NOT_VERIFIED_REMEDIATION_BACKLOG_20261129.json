@@ -2714,11 +2714,13 @@
         "line": 164
       },
       "prior_source_status": "NOT EVIDENCED",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
-      "known_gap": "Segment rules and refresh jobs missing.",
+      "candidate_prs": [
+        173
+      ],
+      "known_gap": "Domain rule evaluation and tenant-transaction refresh orchestration now exist with passing contract tests; persistent segment/rule/membership/snapshot schema, Supabase RPC/repository adapter, UI wiring, RLS/ACL, disposable SQL tests and authenticated E6 remain missing.",
       "implementation_definition": {
         "vertical_workflow_required": true,
         "source_ui_and_server_adapter": "Trace and implement the end-to-end UI/action and server adapter for this exact Feature ID.",
@@ -2731,21 +2733,29 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
+        "source_blob": "2b0082ffa6e564294713f27c258ca534d9507617",
         "migration_versions": [],
         "rpc_signatures": [],
         "rls_acl": [],
-        "test_runs": [],
+        "test_runs": [
+          {
+            "run_id": 46264754181,
+            "commit": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f",
+            "workflow": "Free quality checks",
+            "conclusion": "PASS",
+            "scope": "domain segmentation module syntax and full repository contract suite"
+          }
+        ],
         "runtime_ids": [],
         "reconciliation_artifact": null
       },
       "priority_rank": 1,
       "priority_lane": "POS_ORDER_FINANCE_CUSTOMER_LEDGER",
       "dependency_gate": "POS/Order transaction IDs, consented customer identity, settled/refunded Finance source rows",
-      "next_implementation_step": "Complete customer identity and consent linkage, then points/rewards ledger with expiry/reversal and POS/Order/Finance adapters.",
+      "next_implementation_step": "Add tenant-scoped segment/rule/membership/snapshot persistence and service-role refresh RPC, then connect the CRM UI and prove RLS/ACL, idempotency, tenant A/B and source reconciliation.",
       "applied_migration_lineage": [],
-      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
-      "next_action": "Complete customer identity and consent linkage, then points/rewards ledger with expiry/reversal and POS/Order/Finance adapters."
+      "migration_join_status": "NO_SEGMENT_PERSISTENCE_MIGRATION_YET",
+      "next_action": "Implement segment persistence schema, refresh RPC, Supabase adapter and UI; retain PARTIAL until authenticated E6."
     },
     {
       "sequence": 48,
@@ -3710,8 +3720,8 @@
   "current_status": {
     "as_of": "2026-11-29",
     "counts": {
-      "PARTIAL": 136,
-      "NOT VERIFIED": 52,
+      "PARTIAL": 137,
+      "NOT VERIFIED": 51,
       "BLOCKED": 1,
       "DONE": 0,
       "TOTAL": 189
@@ -3729,9 +3739,10 @@
       "D10-F05",
       "D07-F03",
       "D08-F02",
-      "D08-F06"
+      "D08-F06",
+      "D10-F03"
     ],
-    "remaining_ready_for_implementation": 52
+    "remaining_ready_for_implementation": 51
   },
   "priority_policy": "Priority ranks follow the user's highest-unproven domain order, while dependency_gate prevents downstream work from being marked complete before its source ledgers, tenant/branch scope, provider verification or Finance reconciliation are ready. Sort by priority_rank, then dependency readiness, then Feature ID.",
   "priority_order": [
@@ -3831,6 +3842,9 @@
     "crm_disposable_replay": "PASS",
     "authenticated_staging_e2e": "NOT_RUN",
     "pos_e6": "NOT_PROVEN",
-    "staging_mutations": "NONE"
+    "staging_mutations": "NONE",
+    "crm_segmentation_domain_layer": "PASS",
+    "crm_segmentation_pr": 173,
+    "crm_segmentation_commit": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f"
   }
 }
