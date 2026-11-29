@@ -127,7 +127,7 @@ test("automatic branch reservation enforces the same branch-local cutoff lead ti
 test("customer cancellation is a token-scoped request and cannot mutate order state",()=>{
  const cancel=base.slice(base.indexOf("create or replace function public.cancel_order_with_compensations"),base.indexOf("create or replace function public.claim_order_notification_outbox"));
  assert.match(cancel,/p_action text,p_expected_version integer,p_cancellation_request_id uuid/);
- assert.match(cancel,/ORDER_CANCEL_CUSTOMER_TOKEN_REQUIRED/);
+ assert.match(cancel,/ORDER_CANCEL_IDENTITY_AMBIGUOUS/);
  assert.match(cancel,/ORDER_CANCEL_STALE_VERSION/);
  assert.match(cancel,/ORDER_CANCEL_IDEMPOTENCY_PAYLOAD_MISMATCH/);
  assert.match(cancel,/decision_idempotency_key=p_idempotency_key/);
