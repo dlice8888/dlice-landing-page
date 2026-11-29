@@ -1,5 +1,5 @@
 begin;
-select plan(42);
+select plan(49);
 
 select ok(to_regprocedure('public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[])') is not null,'Menu RPC: publish_product_catalog');
 select ok(to_regprocedure('public.set_branch_product_availability(uuid,uuid,uuid,uuid,boolean,timestamp with time zone,timestamp with time zone,text,integer)') is not null,'Menu RPC: set_branch_product_availability');
@@ -130,6 +130,22 @@ select ok(pg_get_functiondef(to_regprocedure('public.create_production_prep_plan
  'prep planning rejects child recipes without an effective BOM version');
 select ok(pg_get_functiondef(to_regprocedure('public.record_production_batch_output()')) ilike '%tenant_recipe_scopes%',
  'production output requires tenant-scoped recipe membership');
+
+
+select ok(not exists(
+ select 1 from pg_policies
+ where schemaname='public' and tablename='products' and cmd in ('SELECT','ALL')
+  and roles && array['public','anon','authenticated']::name[]
+),'legacy global products have no direct public/anon/authenticated read policy');
+select ok(not has_table_privilege('anon','public.products','SELECT'),'anon cannot read global products directly');
+select ok(not (has_table_privilege('anon','public.products','INSERT') or has_table_privilege('anon','public.products','UPDATE') or has_table_privilege('anon','public.products','DELETE')),'anon cannot mutate global products directly');
+select ok(not has_table_privilege('authenticated','public.products','SELECT'),'authenticated cannot read global products directly');
+select ok(not (has_table_privilege('authenticated','public.products','INSERT') or has_table_privilege('authenticated','public.products','UPDATE') or has_table_privilege('authenticated','public.products','DELETE')),'authenticated cannot mutate global products directly');
+select ok(not exists(
+ select 1 from information_schema.column_privileges
+ where table_schema='public' and table_name='products' and grantee in ('PUBLIC','anon','authenticated')
+),'global products have no residual public column-level privileges');
+select ok(has_table_privilege('service_role','public.products','SELECT'),'service_role retains backend product catalog access');
 
 select * from finish();
 rollback;
