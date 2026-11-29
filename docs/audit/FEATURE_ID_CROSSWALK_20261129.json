@@ -15576,7 +15576,7 @@
     "base_ref": "staging",
     "base_sha": "692e209ccdf8e0853f17e53769e32cb33c5035a4",
     "head_ref": "feat/executive-pos-order-workflows-20261128",
-    "head_sha": "d13b405c3dabd21c2289cfdd6a86acd167583dd3",
+    "head_sha": "db906bf262306a898bf3372bccce4c5401aacc0c",
     "state": "open",
     "draft": true,
     "merged": false,
@@ -15830,7 +15830,7 @@
       },
       {
         "file": "docs/RPC_PARITY_CROSSWALK_PR164.md",
-        "blob_sha": "ff36bd21d31cc6c1d9fc1a1546efb35264bbb609",
+        "blob_sha": "547d88fb2b1b2ec8e999df19bd7d86f50b2e4f4e",
         "role": "audit_doc",
         "verified_at_head": true
       },
@@ -15959,48 +15959,48 @@
       "disposable_replay": "19 pgTAP files / 1,685 assertions PASS"
     },
     "current_head_ci": {
-      "head_sha": "d13b405c3dabd21c2289cfdd6a86acd167583dd3",
-      "status": "IN_PROGRESS_AT_LAST_CHECK; migration replay rerun requested after prior cancellation",
+      "head_sha": "db906bf262306a898bf3372bccce4c5401aacc0c",
+      "status": "6_SUCCESS_2_IN_PROGRESS_AT_LAST_POLL",
       "runs": [
         {
           "name": "Disposable local Supabase migration replay",
-          "run_id": 46236117835,
+          "run_id": 46236548466,
           "status": "in_progress"
         },
         {
           "name": "Free quality checks",
-          "run_id": 46236117920,
-          "status": "in_progress"
-        },
-        {
-          "name": "Staging Kitchen KDS Offline Contract Tests",
-          "run_id": 46236117859,
-          "status": "in_progress"
+          "run_id": 46236548422,
+          "conclusion": "success"
         },
         {
           "name": "Free CRM disposable database replay",
-          "run_id": 46236117845,
+          "run_id": 46236548399,
           "status": "in_progress"
         },
         {
           "name": "Procurement requisition contract",
-          "run_id": 46236117842,
+          "run_id": 46236548481,
           "conclusion": "success"
         },
         {
           "name": "Procurement receiving contract",
-          "run_id": 46236117836,
+          "run_id": 46236548467,
+          "conclusion": "success"
+        },
+        {
+          "name": "Staging Kitchen KDS Offline Contract Tests",
+          "run_id": 46236548433,
           "conclusion": "success"
         },
         {
           "name": "Staging runtime CORS probes",
-          "run_id": 46236117837,
+          "run_id": 46236548455,
           "conclusion": "success"
         },
         {
           "name": "Stock transfer same-tenant boundary",
-          "run_id": 46236117846,
-          "status": "in_progress"
+          "run_id": 46236548480,
+          "conclusion": "success"
         }
       ]
     },
