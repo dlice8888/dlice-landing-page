@@ -6,8 +6,8 @@
   "prd_feature_count": 189,
   "status": "POS_AND_SECONDARY_DOMAIN_IMPLEMENTATION_INCREMENT_RECONCILED; 52_NOT_VERIFIED_REMAIN",
   "source_counts": {
-    "PARTIAL": 137,
-    "NOT VERIFIED": 51,
+    "PARTIAL": 139,
+    "NOT VERIFIED": 49,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -4828,9 +4828,9 @@
       "domain": "Procurement & Supplier",
       "requirement": "Purchase order draft, submit, approval, ordered",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
-      "evidence_or_gap": "PO state transitions exist; positive-path test still needed.",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
+      "evidence_or_gap": "PO approval policy preview and submit/approve/reject/issue/cancel state-machine domain module implemented in PR #175 with 685 passing contract tests. Live purchase_orders and purchase_order_items lack tenant_id, and the atomic PO transition RPC, policy persistence, composite tenant/branch FKs, RLS/ACL, UI wiring, authenticated E2E and PO→GRN→AP E6 remain unproven.",
       "source": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 126
@@ -4840,8 +4840,12 @@
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/procurement-po-approval-workflow.mjs",
+            "src/supabase-purchase-order-adapter.mjs",
+            "PR #175; PO UI not wired"
+          ]
         },
         "database": {
           "weight": 20,
@@ -4855,8 +4859,11 @@
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/procurement-po-approval-workflow.test.mjs",
+            "Free quality checks run 46266980724 PASS, 685/685"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -4869,13 +4876,24 @@
           "evidence": []
         }
       },
-      "deduplication": "PENDING_ACTIVE_PR_CROSSWALK",
+      "deduplication": "ACTIVE_PR_SOURCE_IMPLEMENTATION_MAPPED",
       "crosswalk": {
-        "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-        "matched_prs": [],
+        "status": "OPEN_PR_SOURCE_IMPLEMENTATION",
+        "matched_prs": [
+          175
+        ],
         "audit_pr": 147,
-        "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until code/schema/auth/tests/workflow evidence is linked.",
-        "pr_evidence": []
+        "notes": "Policy preview and atomic adapter contract are implemented; authoritative policy tables/RPC, tenant-scoped PO persistence, UI, RLS/ACL and runtime E6 remain unproven.",
+        "pr_evidence": [
+          {
+            "pr_number": 175,
+            "head_sha": "680949d3f05ee784c8e3e0681debd056008c8838",
+            "test_run_id": 46266980724,
+            "quality": "PASS",
+            "url": "https://github.com/dlice8888/dlice-landing-page/pull/175"
+          }
+        ],
+        "latest_implementation_commit": "680949d3f05ee784c8e3e0681debd056008c8838"
       }
     },
     {
@@ -4883,9 +4901,9 @@
       "domain": "Procurement & Supplier",
       "requirement": "Approval limits by value/category",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
-      "evidence_or_gap": "Approval actions exist; configurable thresholds/delegation not proven.",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
+      "evidence_or_gap": "PO approval policy preview and submit/approve/reject/issue/cancel state-machine domain module implemented in PR #175 with 685 passing contract tests. Live purchase_orders and purchase_order_items lack tenant_id, and the atomic PO transition RPC, policy persistence, composite tenant/branch FKs, RLS/ACL, UI wiring, authenticated E2E and PO→GRN→AP E6 remain unproven.",
       "source": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 127
@@ -4895,8 +4913,12 @@
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/procurement-po-approval-workflow.mjs",
+            "src/supabase-purchase-order-adapter.mjs",
+            "PR #175; PO UI not wired"
+          ]
         },
         "database": {
           "weight": 20,
@@ -4910,8 +4932,11 @@
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/procurement-po-approval-workflow.test.mjs",
+            "Free quality checks run 46266980724 PASS, 685/685"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -4924,13 +4949,24 @@
           "evidence": []
         }
       },
-      "deduplication": "PENDING_ACTIVE_PR_CROSSWALK",
+      "deduplication": "ACTIVE_PR_SOURCE_IMPLEMENTATION_MAPPED",
       "crosswalk": {
-        "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-        "matched_prs": [],
+        "status": "OPEN_PR_SOURCE_IMPLEMENTATION",
+        "matched_prs": [
+          175
+        ],
         "audit_pr": 147,
-        "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until code/schema/auth/tests/workflow evidence is linked.",
-        "pr_evidence": []
+        "notes": "Policy preview and atomic adapter contract are implemented; authoritative policy tables/RPC, tenant-scoped PO persistence, UI, RLS/ACL and runtime E6 remain unproven.",
+        "pr_evidence": [
+          {
+            "pr_number": 175,
+            "head_sha": "680949d3f05ee784c8e3e0681debd056008c8838",
+            "test_run_id": 46266980724,
+            "quality": "PASS",
+            "url": "https://github.com/dlice8888/dlice-landing-page/pull/175"
+          }
+        ],
+        "latest_implementation_commit": "680949d3f05ee784c8e3e0681debd056008c8838"
       }
     },
     {
@@ -13578,8 +13614,8 @@
     "source_matrix_commit": "530d46bccc955976bfd6383e18de2d5f98e4c00b"
   },
   "current_audit_status_counts": {
-    "PARTIAL": 137,
-    "NOT VERIFIED": 51,
+    "PARTIAL": 139,
+    "NOT VERIFIED": 49,
     "BLOCKED": 1,
     "DONE": 0
   },
@@ -13782,6 +13818,24 @@
     "concrete_supabase_adapter": "NOT_IMPLEMENTED",
     "ui_wiring": "NOT_IMPLEMENTED",
     "rls_acl_sql_tests": "NOT_IMPLEMENTED",
+    "authenticated_e2e": "NOT_RUN",
+    "e6": "NOT_PROVEN"
+  },
+  "procurement_po_approval_increment": {
+    "pr": 175,
+    "head_sha": "680949d3f05ee784c8e3e0681debd056008c8838",
+    "source_files": [
+      "src/procurement-po-approval-workflow.mjs",
+      "src/supabase-purchase-order-adapter.mjs"
+    ],
+    "test_file": "tests/contracts/procurement-po-approval-workflow.test.mjs",
+    "quality_run_id": 46266980724,
+    "quality": "PASS",
+    "contract_tests": 685,
+    "failures": 0,
+    "database_rpc_and_policy_tables": "NOT_IMPLEMENTED",
+    "tenant_scoped_po_schema": "NOT_IMPLEMENTED",
+    "ui_wiring": "NOT_IMPLEMENTED",
     "authenticated_e2e": "NOT_RUN",
     "e6": "NOT_PROVEN"
   }
