@@ -13,15 +13,15 @@ test("payment intent is created by server with source sale amount",async()=>{con
 test("record tender rejects split as an individual tender method",async()=>{await assert.rejects(recordPosTender({...scope,paymentMethod:"split",amountIdr:100,verifiedProviderEventId:"evt1"},base()),{code:"POS_PAYMENT_METHOD_INVALID"});});
 test("split tender record uses server atomic allocation result",async()=>{const r=await recordPosTender({...scope,paymentMethod:"cash",amountIdr:6000},base());assert.equal(r.paymentStatus,"paid");});
 test("rejects unsupported method and unverified non-cash tender",async()=>{await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"crypto"},base()),{code:"POS_PAYMENT_METHOD_INVALID"});
- await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"card",providerId:"midtrans"},base()),{code:"POS_PAYMENT_PROVIDER_REQUIRED"});const cardIntent=await createPosPaymentIntent({...scope,paymentMethod:"card",providerId:"midtrans"},base());assert.equal(cardIntent.status,"pending");await assert.rejects(recordPosTender({...scope,paymentMethod:"qris",amountIdr:10000},base()),{code:"POS_PAYMENT_PROVIDER_PROOF_REQUIRED"});
+ await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"card"},base()),{code:"POS_PAYMENT_PROVIDER_REQUIRED"});const cardIntent=await createPosPaymentIntent({...scope,paymentMethod:"card",providerId:"midtrans"},base());assert.equal(cardIntent.status,"pending");await assert.rejects(recordPosTender({...scope,paymentMethod:"qris",amountIdr:10000},base("reseller")),{code:"POS_MANUAL_PAYMENT_APPROVAL_REQUIRED"});
  await assert.rejects(recordPosTender({...scope,paymentMethod:"card",amountIdr:10000},base()),{code:"POS_PAYMENT_PROVIDER_PROOF_REQUIRED"});
  const cardTender=await recordPosTender({...scope,paymentMethod:"card",amountIdr:10000,verifiedProviderEventId:"terminal-event-1"},base());assert.equal(cardTender.paymentStatus,"paid");});
 test("provider callback verifies signature, replay window and exact event identity",async()=>{
  const rawBody=JSON.stringify({id:"evt1",saleId:"s1",amountIdr:10000});
  const r=await ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"midtrans",eventId:"evt1",timestamp:1000000,signature:"sig",rawBody},base());
  assert.equal(r.status,"applied");
- await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt1",timestamp:1,signature:"sig",rawBody,nowMs:1000000},base()),{code:"POS_PAYMENT_REPLAY_WINDOW_EXCEEDED"});
- await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt2",timestamp:1000000,signature:"sig",rawBody,nowMs:1000000},base()),{code:"POS_PAYMENT_EVENT_INVALID"});
+ await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"midtrans",eventId:"evt1",timestamp:1,signature:"sig",rawBody,nowMs:1000000},base()),{code:"POS_PAYMENT_REPLAY_WINDOW_EXCEEDED"});
+ await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"midtrans",eventId:"evt2",timestamp:1000000,signature:"sig",rawBody,nowMs:1000000},base()),{code:"POS_PAYMENT_EVENT_INVALID"});
 });
 test("provider signature verifier must return a SHA-256 digest and receives exact raw bytes",async()=>{
  const rawBody=' { "id":"evt1","saleId":"s1","amountIdr":10000 } ';
