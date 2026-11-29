@@ -650,41 +650,59 @@ grant execute on function public.materialize_order_cancellation_refund(uuid,uuid
 create or replace function public.sync_order_cancellation_refund_from_ledger()
 returns trigger language plpgsql security definer set search_path=''
 as $fn$
-declare v_request public.order_refund_requests%rowtype;v_order public.orders%rowtype;
- v_tenant_id uuid;v_processed_total bigint;v_next_payment_status text;v_transition_key text;
+declare
+ v_request public.order_refund_requests%rowtype;
+ v_order public.orders%rowtype;
+ v_tenant_id uuid;
+ v_paid_total bigint;
+ v_processed_total bigint;
+ v_next_payment_status text;
+ v_transition_key text;
 begin
  if new.order_id is null or new.status is not distinct from old.status then return new;end if;
  select * into v_request from public.order_refund_requests where refund_record_id=new.id for update;
- if not found then return new;end if;
+
  if new.status='processed' then
   if new.processed_by is null then raise exception using errcode='23514',message='ORDER_REFUND_PROCESSED_ACTOR_REQUIRED';end if;
-  update public.order_refund_requests set status='refunded',updated_at=now() where id=v_request.id;
-  update public.order_cancellation_requests set status='completed',refund_status='refunded'
-   where id=v_request.cancellation_request_id and status='approved';
+  if v_request.id is not null then
+   update public.order_refund_requests set status='refunded',updated_at=now() where id=v_request.id;
+   update public.order_cancellation_requests set status='completed',refund_status='refunded'
+    where id=v_request.cancellation_request_id and status='approved';
+  end if;
   select * into v_order from public.orders where id=new.order_id for update;
   select b.tenant_id into v_tenant_id from public.branches b where b.id=v_order.branch_id;
   if v_tenant_id is null then raise exception using errcode='23503',message='ORDER_REFUND_BRANCH_TENANT_REQUIRED';end if;
-  select coalesce(sum(amount_idr),0)::bigint into v_processed_total from public.refund_records
-   where order_id=new.order_id and status='processed';
-  v_next_payment_status:=case when v_processed_total>=v_order.product_subtotal_idr then 'refunded' else 'partially_refunded' end;
+  select coalesce(sum(p.amount_idr),0)::bigint into v_paid_total from public.payment_records p
+   where p.order_id=new.order_id and p.status in ('paid','refunded');
+  if v_paid_total<=0 then raise exception using errcode='55000',message='ORDER_REFUND_PAID_PAYMENT_TOTAL_REQUIRED';end if;
+  select coalesce(sum(r.amount_idr),0)::bigint into v_processed_total from public.refund_records r
+   where r.order_id=new.order_id and r.status='processed';
+  v_next_payment_status:=case when v_processed_total>=v_paid_total then 'refunded' else 'partially_refunded' end;
   if v_order.payment_status in ('paid','partially_refunded') and v_order.payment_status<>v_next_payment_status then
    v_transition_key:='order-refund-processed:'||new.id::text;
    perform public.pos_transition_order_state_atomic(v_tenant_id,v_order.branch_id,new.processed_by,
-    new.order_id,'payment',v_next_payment_status,v_order.state_version,v_transition_key,null,null,'Order cancellation refund processed');
+    new.order_id,'payment',v_next_payment_status,v_order.state_version,v_transition_key,null,null,'Order refund processed');
   end if;
  elsif new.status in ('failed','rejected') then
-  update public.order_refund_requests set status='failed',updated_at=now() where id=v_request.id;
-  update public.order_cancellation_requests set refund_status='failed'
-   where id=v_request.cancellation_request_id and status='approved';
+  if v_request.id is not null then
+   update public.order_refund_requests set status='failed',updated_at=now() where id=v_request.id;
+   update public.order_cancellation_requests set refund_status='failed'
+    where id=v_request.cancellation_request_id and status='approved';
+  end if;
  elsif new.status='approved' then
-  update public.order_refund_requests set status='approved',updated_at=now() where id=v_request.id;
+  if v_request.id is not null then
+   update public.order_refund_requests set status='approved',updated_at=now() where id=v_request.id;
+  end if;
  elsif new.status='requested' then
-  update public.order_refund_requests set status='submitted',updated_at=now() where id=v_request.id;
-  update public.order_cancellation_requests set refund_status='refund_requested'
-   where id=v_request.cancellation_request_id and status='approved';
+  if v_request.id is not null then
+   update public.order_refund_requests set status='submitted',updated_at=now() where id=v_request.id;
+   update public.order_cancellation_requests set refund_status='refund_requested'
+    where id=v_request.cancellation_request_id and status='approved';
+  end if;
  end if;
  return new;
 end $fn$;
+
 revoke all on function public.sync_order_cancellation_refund_from_ledger() from public,anon,authenticated;
 drop trigger if exists trg_sync_order_cancellation_refund_from_ledger on public.refund_records;
 create trigger trg_sync_order_cancellation_refund_from_ledger after update of status on public.refund_records
