@@ -21,6 +21,20 @@ select b.tenant_id,b.id,time '00:00',1
 from public.branches b
 on conflict(tenant_id,branch_id) do nothing;
 
+create or replace function public.trg_seed_branch_business_day_policy()
+returns trigger language plpgsql security definer set search_path=''
+as $fn$
+begin
+ insert into public.branch_business_day_policies(tenant_id,branch_id,cutoff_time,policy_version)
+ values(new.tenant_id,new.id,time '00:00',1)
+ on conflict(tenant_id,branch_id) do nothing;
+ return new;
+end $fn$;
+drop trigger if exists seed_branch_business_day_policy on public.branches;
+create trigger seed_branch_business_day_policy after insert on public.branches
+for each row execute function public.trg_seed_branch_business_day_policy();
+revoke all on function public.trg_seed_branch_business_day_policy() from public,anon,authenticated;
+
 -- Payment recognition is immutable and server-timestamped. Existing paid rows are
 -- explicitly marked as estimates because the original payment timestamp is absent.
 alter table public.pos_sales
@@ -33,7 +47,7 @@ alter table public.pos_sales
 update public.pos_sales s
 set paid_at=s.created_at,
  business_day_cutoff=coalesce(p.cutoff_time,time '00:00'),
- business_day_policy_version=coalesce(p.policy_version,0),
+ business_day_policy_version=coalesce(p.policy_version,1),
  business_date=(s.created_at at time zone b.timezone-coalesce(p.cutoff_time,time '00:00'))::date,
  paid_at_source='legacy_created_at_backfill'
 from public.branches b
