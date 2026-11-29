@@ -25,6 +25,7 @@ declare
   v_pos_sale_id uuid;
   v_source_amount bigint;
   v_source_branch uuid;
+  v_remaining bigint;
   v_refund public.refund_records%rowtype;
   v_fingerprint text;
 begin
@@ -94,7 +95,12 @@ begin
     if v_refund.payload_fingerprint is distinct from v_fingerprint then
       raise exception using errcode='23505',message='REFUND_IDEMPOTENCY_PAYLOAD_MISMATCH';
     end if;
-    return jsonb_build_object('refund',to_jsonb(v_refund),'idempotentReplay',true);
+    select greatest(v_source_amount-coalesce(sum(r.amount_idr),0),0) into v_remaining
+    from public.refund_records r
+    where (v_payment_id is not null and r.payment_record_id=v_payment_id)
+       or (v_pos_sale_id is not null and r.pos_sale_id=v_pos_sale_id)
+       or (v_order_id is not null and r.order_id=v_order_id);
+    return jsonb_build_object('refund',to_jsonb(v_refund),'remainingRefundableIdr',v_remaining,'idempotentReplay',true);
   end if;
 
   insert into public.refund_records(
@@ -106,7 +112,12 @@ begin
     btrim(p_reason),'requested',p_actor_user_id,p_idempotency_key,v_fingerprint
   ) returning * into v_refund;
 
-  return jsonb_build_object('refund',to_jsonb(v_refund),'idempotentReplay',false);
+  select greatest(v_source_amount-coalesce(sum(r.amount_idr),0),0) into v_remaining
+  from public.refund_records r
+  where (v_payment_id is not null and r.payment_record_id=v_payment_id)
+     or (v_pos_sale_id is not null and r.pos_sale_id=v_pos_sale_id)
+     or (v_order_id is not null and r.order_id=v_order_id);
+  return jsonb_build_object('refund',to_jsonb(v_refund),'remainingRefundableIdr',v_remaining,'idempotentReplay',false);
 end;
 $fn$;
 
