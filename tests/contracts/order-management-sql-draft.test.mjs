@@ -131,7 +131,10 @@ test("timeline status changes delegate to canonical state machine and carry paym
 });
 
 test("online checkout uses branch-local cutoff rather than a fixed global cutoff",()=>{
- const checkout=base.slice(base.indexOf("create or replace function public.create_order_with_reservations"),base.indexOf("alter table public.orders drop constraint"));
+ const lower=base.toLowerCase();
+ const start=lower.indexOf("create or replace function public.create_order_with_reservations");
+ const end=lower.indexOf("alter table public.orders drop constraint",start);
+ const checkout=base.slice(start,end);
  assert.match(checkout,/business_day_cutoff/);
  assert.match(checkout,/v_now_local::time>=coalesce\(v_branch\.business_day_cutoff,time '18:00'\)/);
 });
