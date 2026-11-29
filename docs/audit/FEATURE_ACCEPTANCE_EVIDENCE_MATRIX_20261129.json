@@ -4707,7 +4707,7 @@
           "verified_commit": "df0aa3a9e6131f1599f00c60b21de6596c37ebc4"
         }
       },
-      "completion_status": "PARTIAL",
+      "completion_status": "NOT_DONE",
       "blockers": [
         "CRM segment UI/runtime workflow and authenticated user E2E are not yet proven.",
         "Segment metrics reconciliation against actual POS financial-close, loyalty ledger and complete consent history remains pending."
