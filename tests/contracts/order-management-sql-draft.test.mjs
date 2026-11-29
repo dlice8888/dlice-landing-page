@@ -143,3 +143,9 @@ test("compensated cancellation advances the canonical state version",()=>{
  const cancel=base.slice(base.indexOf("create or replace function public.cancel_order_with_compensations"),base.indexOf("create or replace function public.claim_order_notification_outbox"));
  assert.match(cancel,/state_version=state_version\+1/);
 });
+
+test("automatic branch reservation enforces the same branch-local cutoff lead time as availability quotes",()=>{
+ assert.match(routing,/v_cutoff:=v_hours\.cutoff_minutes/);
+ assert.match(routing,/v_service_at<now\(\)\+make_interval\(mins=>coalesce\(v_cutoff,0\)\)/);
+ assert.match(routing,/v_cutoff:=0;v_hours:=null;v_exception:=null/);
+});
