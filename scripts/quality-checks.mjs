@@ -83,7 +83,8 @@ for (const file of [
   "supabase/migrations/20261019185240_atomic_payment_verification.sql",
   "supabase/migrations/20261019185629_atomic_operational_status_changes.sql",
   "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql",
-  "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql",\n  "supabase/migrations/20261129170000_catalog_publication_active_product_guard.sql"
+  "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql", 
+  "supabase/migrations/20261129170000_catalog_publication_active_product_guard.sql"
 ]) {
   try {
     const sql = read(file);
