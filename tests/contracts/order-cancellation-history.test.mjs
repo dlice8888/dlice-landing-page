@@ -41,7 +41,15 @@ test("pending cancellation is a request state and does not invent an operational
  const input={tenantId:"t1",orderId:"o1",reason:"Customer requested cancellation",idempotencyKey:"customer-cancel-2",trackingToken:"secret-token"};
  const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>({tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"confirmed",cancellationStatus:"requested",compensation:{refundStatus:"awaiting_approval"}})});
  assert.equal(r.cancellationStatus,"requested");assert.equal(r.operationalStatus,"confirmed");
- await assert.rejects(requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>({tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"cancelled",cancellationStatus:"requested",compensation:{refundStatus:"awaiting_approval"}}}),{code:"ORDER_CANCEL_REQUEST_STATE_INVALID"});
+ await assert.rejects(
+  requestOrderCancellation(input,{
+   cancelOrderWithCompensationsAtomically:async x=>({
+    tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"cancelled",
+    cancellationStatus:"requested",compensation:{refundStatus:"awaiting_approval"}
+   })
+  }),
+  {code:"ORDER_CANCEL_REQUEST_STATE_INVALID"}
+ );
 });
 test("cancellation approval enforces separation of duties for staff-originated requests",async()=>{
  const sql=await readFile(new URL("../../supabase/migrations/20261129100000_order_management_workflows.sql",import.meta.url),"utf8");
