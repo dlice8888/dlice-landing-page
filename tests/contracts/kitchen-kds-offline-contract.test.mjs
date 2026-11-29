@@ -87,12 +87,12 @@ test("ERP UI exposes KDS, offline replay, modifiers, substitutions, waste and ha
   assert.match(ui, /indexedDB\.open\(OFFLINE_DB/);
   assert.match(ui, /TRANSAKSI BELUM DIKONFIRMASI SERVER/);
   assert.match(ui, /erp-sync-offline-operation/);
-  assert.match(ui, /actor_user_id:session\\.user\\.id/);
-  assert.match(ui, /item\\.actor_user_id!==session\\.user\\.id/);
-  const offlineSync = ui.slice(ui.indexOf("async function syncOfflineSales"), ui.indexOf("\\n$('syncOfflineSales').onclick"));
-  assert.match(offlineSync, /\\[401,403,409\\]\\.includes\\(e\\.status\\)/);
+  assert.match(ui, /actor_user_id:session\.user\.id/);
+  assert.match(ui, /item\.actor_user_id!==session\.user\.id/);
+  const offlineSync = ui.slice(ui.indexOf("async function syncOfflineSales"), ui.indexOf("\n$('syncOfflineSales').onclick"));
+  assert.match(offlineSync, /\[401,403,409\]\.includes\(e\.status\)/);
   assert.match(offlineSync, /antrean tidak dihapus|tidak dihapus otomatis/);
-  assert.doesNotMatch(offlineSync, /offlineQueueDelete\\(item\\.client_operation_id\\);note/);
+  assert.doesNotMatch(offlineSync, /offlineQueueDelete\(item\.client_operation_id\);note/);
 });
 
 test("tenant migration has balanced SQL dollar quotes and no duplicated table declarations", () => {
