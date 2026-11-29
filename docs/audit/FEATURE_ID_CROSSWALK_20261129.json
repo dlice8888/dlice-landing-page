@@ -4,10 +4,10 @@
   "repository": "dlice8888/dlice-landing-page",
   "source_branch": "staging",
   "source_file": "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
-  "source_blob_sha": "4c04af66825c4f56ba531d5d9888ba4cabc17219",
+  "source_blob_sha": "d84f5e7bfc4f4e1130cc06454871e0c0fb232bad",
   "source_generated_at": "2026-11-28",
-  "source_matrix_commit": "5cd77aa5eb927485d69fa8c5d601dca244fadb92",
-  "status": "POS_AND_SECONDARY_DOMAIN_IMPLEMENTATION_INCREMENT_RECONCILED; 52_NOT_VERIFIED_REMAIN",
+  "source_matrix_commit": "29de6de8c231893a493de04b4e58bd4ef335b402",
+  "status": "POS_AND_SECONDARY_DOMAIN_IMPLEMENTATION_INCREMENT_RECONCILED; 51_NOT_VERIFIED_REMAIN",
   "canonical_row_level_counts": {
     "PARTIAL": 137,
     "NOT VERIFIED": 51,
@@ -26,14 +26,14 @@
     "unique_feature_ids": 189,
     "duplicate_feature_ids": [],
     "missing_feature_ids": 0,
-    "matrix_row_level_alignment": "PASS; 189/189 IDs and audit_status values match in staging matrix",
-    "candidate_pr_mapping": 124,
-    "no_candidate_pr_mapping": 65,
+    "matrix_row_level_alignment": "PASS; 189/189 IDs and audit_status values match the updated feature evidence ledger at source_matrix_commit 29de6de8c231893a493de04b4e58bd4ef335b402",
+    "candidate_pr_mapping": 125,
+    "no_candidate_pr_mapping": 64,
     "dimension_evidence_rows": {
-      "code_ui": 51,
+      "code_ui": 52,
       "database": 8,
       "authorization": 51,
-      "automated_tests": 51,
+      "automated_tests": 52,
       "e2e_workflow": 5,
       "reconciliation_observability": 49
     }
@@ -17266,9 +17266,9 @@
   ],
   "crosswalk_execution": {
     "generated_at": "2026-11-29",
-    "candidate_feature_rows": 124,
-    "candidate_pr_occurrences": 159,
-    "unique_candidate_prs": 16,
+    "candidate_feature_rows": 125,
+    "candidate_pr_occurrences": 160,
+    "unique_candidate_prs": 17,
     "blob_manifest_method": "GitHub fetch_file at each PR head SHA; blob_sha is the exact content blob SHA",
     "completion": "PARTIAL: exact PR heads and representative migration/source/test blobs are recorded; remaining changed files and per-feature file lineage are not claimed complete",
     "pos_feature_rows_mapped": 13,
@@ -17282,7 +17282,8 @@
       "D10-F05",
       "D07-F03",
       "D08-F02",
-      "D08-F06"
+      "D08-F06",
+      "D10-F03"
     ],
     "applied_migrations_with_exact_feature_ids": 82,
     "features_with_applied_migration_lineage": 118,
