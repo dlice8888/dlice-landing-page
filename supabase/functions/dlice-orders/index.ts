@@ -4099,7 +4099,7 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-create-refund") {
-    if(!hasPerm("finance"))return fail("Izin Finance diperlukan.",403,origin);
+    if(!hasPerm("finance")&&!hasPerm("orders")&&!hasPerm("pos"))return fail("Izin Order atau Finance diperlukan.",403,origin);
     const orderId=safeText(body.order_id,80)||null,paymentId=safeText(body.payment_record_id,80)||null,
       posId=safeText(body.pos_sale_id,80)||null,amount=Number(body.amount_idr),
       reason=safeText(body.reason,500),idempotencyKey=safeText(body.idempotency_key,120);
