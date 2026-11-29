@@ -15576,7 +15576,7 @@
     "base_ref": "staging",
     "base_sha": "692e209ccdf8e0853f17e53769e32cb33c5035a4",
     "head_ref": "feat/executive-pos-order-workflows-20261128",
-    "head_sha": "836880c65e0615a211630d872753064cb84f71ca",
+    "head_sha": "f04cfd7dba690f2feec0c92e95be2050a2077ff5",
     "state": "open",
     "draft": true,
     "merged": false,
@@ -15881,6 +15881,18 @@
         "blob_sha": "f2162d50b8504026dbbbcfc9912a7d96339bc467",
         "role": "contract_test",
         "verified_at_head": true
+      },
+      {
+        "file": "supabase/functions/dlice-orders/tenant-permissions.ts",
+        "blob_sha": "a167265c75ad54f8b0b2253002a05b812e195a3e",
+        "role": "edge_function_module",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/functions/dlice-orders/tenant-permissions_test.ts",
+        "blob_sha": "bfb9a3cfec7b57f764b1cf13bea32a5233f9f88d",
+        "role": "contract_test",
+        "verified_at_head": true
       }
     ],
     "source_parity_summary": {
@@ -15977,62 +15989,26 @@
     "status": "SOURCE_CROSSWALK_AND_PARITY_AUDIT; NOT_STAGING_ACCEPTANCE; NOT_RELEASED",
     "mergeable": true,
     "previous_head_ci": {
-      "head_sha": "5f19331fb499f33cf55009e543313198e937d939",
+      "head_sha": "836880c65e0615a211630d872753064cb84f71ca",
       "workflow_count": 8,
       "all_workflows": "SUCCESS",
-      "disposable_replay": "19 pgTAP files / 1,685 assertions PASS"
-    },
-    "current_head_ci": {
-      "head_sha": "836880c65e0615a211630d872753064cb84f71ca",
-      "status": "8_OF_8_SUCCESS",
-      "workflow_count": 8,
-      "workflows": [
-        {
-          "name": "Free CRM disposable database replay",
-          "run_id": 46236663509,
-          "conclusion": "success"
-        },
-        {
-          "name": "Staging runtime CORS probes",
-          "run_id": 46236663673,
-          "conclusion": "success"
-        },
-        {
-          "name": "Disposable local Supabase migration replay",
-          "run_id": 46236663567,
-          "conclusion": "success"
-        },
-        {
-          "name": "Procurement requisition contract",
-          "run_id": 46236663557,
-          "conclusion": "success"
-        },
-        {
-          "name": "Procurement receiving contract",
-          "run_id": 46236663520,
-          "conclusion": "success"
-        },
-        {
-          "name": "Staging Kitchen KDS Offline Contract Tests",
-          "run_id": 46236663579,
-          "conclusion": "success"
-        },
-        {
-          "name": "Stock transfer same-tenant boundary",
-          "run_id": 46236663631,
-          "conclusion": "success"
-        },
-        {
-          "name": "Free quality checks",
-          "run_id": 46236663566,
-          "conclusion": "success"
-        }
-      ],
       "disposable_migration_replay": {
         "files": 19,
         "assertions": 1692,
         "result": "PASS"
       }
+    },
+    "current_head_ci": {
+      "head_sha": "f04cfd7dba690f2feec0c92e95be2050a2077ff5",
+      "status": "IN_PROGRESS; only migration replay observed at last poll",
+      "runs": [
+        {
+          "name": "Disposable local Supabase migration replay",
+          "run_id": 46237002975,
+          "status": "pending"
+        }
+      ],
+      "note": "The current head adds tenant-permissions source/tests. Do not attribute the prior 8/8 result to this newer head."
     },
     "domain_source_manifest": [
       {
