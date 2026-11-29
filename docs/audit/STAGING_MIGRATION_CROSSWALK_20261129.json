@@ -1736,7 +1736,6 @@
       ],
       "exact_feature_ids": [
         "D07-F01",
-        "D07-F06",
         "D07-F08"
       ],
       "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
@@ -1909,7 +1908,6 @@
       "exact_feature_ids": [
         "D01-F07",
         "D02-F09",
-        "D07-F06",
         "D12-F06",
         "D08-F10"
       ],
