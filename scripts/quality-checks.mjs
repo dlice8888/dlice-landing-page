@@ -58,9 +58,9 @@ for (const [label, pattern] of [
   ["atomic initial owner bootstrap RPC", /admin\.rpc\("dlice_bootstrap_initial_owner"/],
   ["atomic tenant creation RPC", /admin\.rpc\("dlice_create_tenant_with_owner"/],
   ["Owner-authenticated tenant catalog publication action", /action === "erp-publish-product-catalog"/],
-  ["catalog publication derives actor from verified session", /p_actor_user_id: actor\\.user\\.id/],
-  ["catalog publication requires tenant owner membership", /membership\\?\\.role !== "tenant_owner"/],
-  ["catalog publication uses atomic RPC", /admin\\.rpc\\("publish_product_catalog"/],
+  ["catalog publication derives actor from verified session", /p_actor_user_id: actor\.user\.id/],
+  ["catalog publication requires tenant owner membership", /membership\?\.role !== "tenant_owner"/],
+  ["catalog publication uses atomic RPC", /admin\.rpc\\("publish_product_catalog"/],
 ]) {
   if (pattern.test(edge)) pass(label); else fail(label);
 }
