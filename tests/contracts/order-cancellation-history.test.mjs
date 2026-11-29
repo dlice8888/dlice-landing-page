@@ -1,4 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import {getCustomerOrderHistory,requestOrderCancellation} from "../../src/order-cancellation-history.mjs";
+import test from "node:test";import assert from "node:assert/strict";import {getCustomerOrderHistory,requestOrderCancellation,materializeOrderCancellationRefund} from "../../src/order-cancellation-history.mjs";
 test("customer history requires token-resolved ownership",async()=>{const r=await getCustomerOrderHistory({trackingToken:"secret-token"},{loadCustomerOrderHistoryByToken:async()=>({orders:[{id:"o1",customerScopeVerified:true}]})});assert.equal(r.orders.length,1);await assert.rejects(getCustomerOrderHistory({trackingToken:"wrong"},{loadCustomerOrderHistoryByToken:async()=>({orders:[{id:"o2",customerScopeVerified:false}]})}),{code:"ORDER_HISTORY_CUSTOMER_SCOPE_DENIED"});});
 test("customer cancellation creates a pending request and does not impersonate staff",async()=>{
  const input={tenantId:"t1",orderId:"o1",reason:"Customer requested cancellation",idempotencyKey:"customer-cancel-1",trackingToken:"secret-token"};
@@ -27,4 +27,11 @@ test("authorized staff may open a cancellation request without a customer token"
  const input={tenantId:"t1",orderId:"o1",reason:"Branch manager requested cancellation",idempotencyKey:"staff-request-1",action:"request",actorId:"u1"};
  let sent;const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>(sent=x,{tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"cancellation_pending",cancellationStatus:"requested",compensation:{refundStatus:"not_required"}})});
  assert.equal(sent.actorId,"u1");assert.equal(sent.trackingToken,null);assert.equal(r.cancellationStatus,"requested");
+});
+
+test("Finance materializes an approved cancellation refund into the canonical refund ledger",async()=>{
+ const input={tenantId:"t1",orderId:"o1",actorId:"finance1",refundRequestId:"rr1",expectedVersion:6,idempotencyKey:"materialize-refund-1"};
+ let sent;const r=await materializeOrderCancellationRefund(input,{materializeOrderCancellationRefundAtomically:async x=>(sent=x,{tenantId:x.tenantId,orderId:x.orderId,refundRequestId:x.refundRequestId,refundRecordId:"rf1",amountIdr:120000,status:"submitted"})});
+ assert.equal(sent.expectedVersion,6);assert.equal(r.refundRecordId,"rf1");
+ await assert.rejects(materializeOrderCancellationRefund({...input,expectedVersion:null},{materializeOrderCancellationRefundAtomically:async()=>({})}),{code:"ORDER_REFUND_VERSION_REQUIRED"});
 });
