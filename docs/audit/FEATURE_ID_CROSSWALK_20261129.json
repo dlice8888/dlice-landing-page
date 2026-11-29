@@ -19813,5 +19813,84 @@
       "next_acceptance": "Create a new authenticated QA transaction using the supported POS checkout workflow, then reconcile tender allocation, immutable receipt, cash drawer, settlement/refund, stock, KDS, Finance journal and audit provenance."
     },
     "not_verified_remediation_artifact": "docs/audit/NOT_VERIFIED_REMEDIATION_BACKLOG_20261129.json"
+  },
+  "secondary_domain_staging_snapshot": {
+    "inspected_at": "2026-11-29",
+    "project": "higoadrzxnhzbbwhdbmh",
+    "note": "Read-only schema/function inventory; estimated row counts are pg_stat_user_tables estimates, not transaction-level reconciliation.",
+    "domains": {
+      "CRM": {
+        "tables": 17,
+        "rls_enabled": 17,
+        "rpcs": 21,
+        "service_role_only_rpcs": 21,
+        "estimated_rows": 0,
+        "segment_rule_membership_snapshot_tables": "NOT_PRESENT",
+        "segment_refresh_rpc": "NOT_PRESENT"
+      },
+      "HR": {
+        "tables": 17,
+        "rls_enabled": 17,
+        "rpcs": 26,
+        "service_role_only_rpcs": 26,
+        "estimated_rows": 0,
+        "payout_rpcs": [
+          "hr_approve_payroll_beneficiary_profile",
+          "hr_approve_payroll_payment_batch",
+          "hr_approve_payroll_payment_provider",
+          "hr_apply_payroll_provider_event",
+          "hr_prepare_payroll_payment_batch",
+          "hr_reconcile_payroll_payment_batch"
+        ],
+        "payout_rpc_acl": "service_role_only",
+        "provider_configs": 0,
+        "payment_batches": 0,
+        "payment_items": 0,
+        "provider_events": 0,
+        "conclusion": "Six payout RPCs are already present in staging; no provider configuration or payout data exists to execute a real payout."
+      },
+      "Delivery": {
+        "tables": 8,
+        "rls_enabled": 8,
+        "rpcs": 15,
+        "service_role_only_rpcs": 15,
+        "estimated_rows": 0
+      },
+      "Franchise": {
+        "tables": 8,
+        "rls_enabled": 8,
+        "rpcs": 13,
+        "service_role_only_rpcs": 13,
+        "estimated_rows": 0
+      },
+      "BI": {
+        "tables": 5,
+        "rls_enabled": 5,
+        "rpcs": 7,
+        "service_role_only_rpcs": 7,
+        "estimated_rows": 0
+      },
+      "SaaS": {
+        "tables": 7,
+        "rls_enabled": 7,
+        "rpcs": 10,
+        "service_role_only_rpcs": 9,
+        "estimated_rows": 0,
+        "note": "The remaining overload has no EXECUTE grant for anon, authenticated or service_role; no client execution was observed."
+      },
+      "Procurement": {
+        "tables": 3,
+        "rls_enabled": 3,
+        "rpcs": 3,
+        "service_role_only_rpcs": 3,
+        "estimated_rows": 0
+      },
+      "Supplier": {
+        "tables": 2,
+        "rls_enabled": 2,
+        "estimated_rows": 1
+      }
+    },
+    "runtime_e6": "NOT_PROVEN; no operational rows in these domain workflow tables"
   }
 }
