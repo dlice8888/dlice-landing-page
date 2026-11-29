@@ -133,3 +133,32 @@ Schema implications:
 - RLS is enabled on the inspected transaction tables. This inspection performed no mutation.
 
 The absence of staging settlement, refund and finance-journal rows means no POS financial E6 reconciliation can be claimed from this dataset. The next source step is a tenant-scoped transaction/payment schema and verified provider event lifecycle, followed by an explicit provider choice. Shared staging acceptance remains deferred until the source is ready.
+
+
+## Cross-domain RPC and RLS parity — 2026-11-29
+
+The canonical renamed PR153 migrations were located in the current source branch and matched to the Edge Function and server adapters. This resolves the earlier false alarm caused by looking up the original pre-rename migration filenames.
+
+- 56 unique CRM/HR/Franchise/Procurement/Delivery/SaaS/BI Edge Function RPC names: **56/56 declared** in the official migration set.
+- BI adapter: 6/6 RPCs matched.
+- Delivery adapter: 10/10 RPCs matched.
+- SaaS adapter: 9/9 RPCs matched.
+- Branch Operations repository adapter: 11/11 RPCs matched; it injects tenant, branch and actor scope arguments.
+- A read-only signature probe checked 148 RPC call occurrences / 130 unique names against the shared staging database. 115 existing functions were found with **zero required-argument name mismatches**. The 15 absent functions are new PR164 Executive/POS functions whose migrations have not been applied to shared staging.
+
+Migration declaration counts: CRM 21, HR 26, Delivery 15, Franchise 13, Procurement Supplier 3, BI 7, SaaS 9, Executive 3, Branch Operations 14. The Edge Function directly calls 12 CRM, 16 HR, 11 Franchise, 3 Procurement Supplier, 5 Delivery, 6 SaaS and 3 BI RPCs. Branch Operations uses its dedicated 11-RPC repository.
+
+### Remaining domain gaps
+
+- **HR payroll payout extension:** PR #146's adapter calls six bank-statement/payment-clearing RPC names; none are in the official HR migration, and PR #146 has no SQL migration. This remains draft-only; do not enable real payouts.
+- **Finance:** HR payroll finance posting and CRM financial-close projection exist, but the finance budget/consolidation source module has no dedicated Supabase adapter/RPC lineage in this source set.
+- **Quality:** PR #150 contains design-draft SQL/pgTAP only; no official migration or persisted adapter.
+- **Inventory/Warehouse T31–T39:** source modules/tests exist, but no dedicated Supabase adapter and no new official migration in PR #164.
+- **Order Management T10–T16:** 12 RPCs remain draft-only and are not official migrations.
+- **POS payment/card/refund/settlement:** eight RPCs remain missing from official migrations; noncash/split tender is now fail-closed.
+
+### RLS and function ACL snapshot
+
+Read-only inspection found 72 domain tables with RLS enabled and one policy per table; **0/72 have FORCE ROW LEVEL SECURITY**. The inspected domain RPCs are SECURITY INVOKER, and adapter-called functions are not executable by anon/authenticated; service_role is the intended execution role. Branch Operations functions use `search_path=public, pg_temp`, while the other inspected domain functions use an empty search_path. Treat FORCE RLS and Branch Operations search_path as hardening review items; no shared staging schema mutation was performed.
+
+PR #164 current head is now `d13b405c3dabd21c2289cfdd6a86acd167583dd3`. Its latest eight workflow checks were still in progress at the last poll; previous PASS results must not be attributed to this newer head.
