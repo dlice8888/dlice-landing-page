@@ -21,11 +21,12 @@ The staging ledger `docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json` contai
 | Snapshot | PARTIAL | NOT VERIFIED | BLOCKED | DONE | Disposition |
 |---|---:|---:|---:|---:|---|
 | Historical nested matrix checkpoint | 145 | 39 | 5 | 0 | Historical; superseded by later row-level ledger |
-| Ledger row-level | 123 | 65 | 1 | 0 | **Canonical current row-level baseline** |
-| Matrix row-level | 123 | 65 | 1 | 0 | Matches ledger |
-| Matrix `snapshot_at` narrative | 188 | 0 | 1 | 0 | **Rejected: contradicts its own 189 feature rows** |
+| Ledger row-level (2026-11-28 checkpoint) | 123 | 65 | 1 | 0 | Prior canonical checkpoint; superseded by POS implementation increment |
+| Matrix row-level (2026-11-28 checkpoint) | 123 | 65 | 1 | 0 | Matched prior ledger checkpoint |
+| Current ledger + matrix row-level (2026-11-29) | 130 | 58 | 1 | 0 | **Current canonical counts after seven POS features entered PARTIAL** |
+| Matrix `snapshot_at` historical narrative | 188 | 0 | 1 | 0 | **Rejected: contradicts its own 189 feature rows** |
 
-The matrix also contains an older `audit_reconciliation` narrative with 95/88/6. That narrative is not the row-level count currently stored in the same matrix. These nested historical summaries must not be treated as live totals.
+The matrix also contains older nested `audit_reconciliation` / `current_reaudit` snapshots with 95/88/6. Those are historical checkpoints, not the current row-level count. These nested historical summaries must not be treated as live totals.
 
 ## Crosswalk coverage
 
