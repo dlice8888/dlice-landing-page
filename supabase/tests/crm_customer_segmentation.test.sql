@@ -64,13 +64,9 @@ select is((select count(*)::text from public.crm_customer_segment_snapshots
  where tenant_id='d2000000-0000-4000-8000-000000000001'
   and idempotency_key='crm-segment-refresh-qa-0001'),
  '1','idempotent replay stores exactly one snapshot');
-select throws_ok($select public.crm_refresh_customer_segment_atomic(
- 'd2000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000001',
- 'd1000000-0000-4000-8000-000000000002','crm-segment-unauth-0001')$,
+select throws_ok('select public.crm_refresh_customer_segment_atomic(''d2000000-0000-4000-8000-000000000001'',''d5000000-0000-4000-8000-000000000001'',''d1000000-0000-4000-8000-000000000002'',''crm-segment-unauth-0001'')',
  '42501','CRM_SEGMENT_ACTOR_NOT_AUTHORIZED','non-member actor cannot refresh tenant segment');
-select throws_ok($select public.crm_refresh_customer_segment_atomic(
- 'd2000000-0000-4000-8000-000000000001','d5000000-0000-4000-8000-000000000002',
- 'd1000000-0000-4000-8000-000000000001','crm-segment-refresh-qa-0001')$,
+select throws_ok('select public.crm_refresh_customer_segment_atomic(''d2000000-0000-4000-8000-000000000001'',''d5000000-0000-4000-8000-000000000002'',''d1000000-0000-4000-8000-000000000001'',''crm-segment-refresh-qa-0001'')',
  '23505','CRM_SEGMENT_IDEMPOTENCY_COLLISION','idempotency key cannot be reused across segments');
 
 select * from finish();
