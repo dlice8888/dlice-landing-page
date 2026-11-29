@@ -318,7 +318,7 @@ begin
  if found then
   return jsonb_build_object('tenantId',p_tenant_id,'orderId',p_order_id,'operationalStatus',v_order.operational_status,
    'compensation',jsonb_build_object('refundStatus',v_existing.refund_status,'refundRequestId',v_existing.id,
-    'reservationsReleased',v_existing.status in ('approved','completed')),'idempotentReplay',true);
+    'reservationsReleased',v_order.operational_status='cancelled'),'idempotentReplay',true);
  end if;
  if v_order.operational_status in ('completed','cancelled') or v_order.fulfillment_status in ('fulfilled','dispatched')
   then raise exception 'ORDER_CANCELLATION_NOT_ALLOWED';end if;
