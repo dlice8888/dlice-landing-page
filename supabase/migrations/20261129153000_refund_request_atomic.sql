@@ -1,5 +1,9 @@
 begin;
 
+alter table public.pos_sales drop constraint if exists pos_sales_payment_status_check;
+alter table public.pos_sales add constraint pos_sales_payment_status_check
+ check(payment_status in ('paid','pending','partially_refunded','refunded','voided'));
+
 alter table public.refund_records
   add column if not exists idempotency_key text,
   add column if not exists payload_fingerprint text;
