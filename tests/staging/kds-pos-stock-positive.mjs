@@ -241,7 +241,7 @@ async function main() {
   const mappingEvidence = "Owner-approved fixed QA-DLICE-A POS acceptance fixture";
   await rpc("publish_product_catalog", {
     p_tenant_id: tenantId, p_actor_user_id: ownerUserId, p_version: 1,
-    p_products: [{ productId, sku: productSlug, name: fixtureProduct.name,
+    p_products: [{ productId, sku: productSlug, name: "[TEST ONLY] Staging QA Fixture Product",
       mappingEvidence: { source: "owner_approved_explicit", reference: mappingEvidence } }],
     p_categories: [], p_branch_ids: [branchId],
   });
@@ -255,9 +255,10 @@ async function main() {
     p_tenant_id: tenantId, p_branch_id: branchId, p_actor_user_id: ownerUserId,
     p_recipe_id: recipeId, p_product_id: productId, p_evidence_reference: mappingEvidence,
   });
-  const businessDate = new Intl.DateTimeFormat("en-CA", {
+  const businessDateParts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit",
-  }).format(new Date());
+  }).formatToParts(new Date());
+  const businessDate = `${businessDateParts.find(x => x.type === "year")?.value}-${businessDateParts.find(x => x.type === "month")?.value}-${businessDateParts.find(x => x.type === "day")?.value}`;
   const activeBoms = await restRows("recipe_bom_versions", {
     select: "version,effective_from,effective_to", tenant_id: `eq.${tenantId}`,
     recipe_id: `eq.${recipeId}`, status: "eq.active",
