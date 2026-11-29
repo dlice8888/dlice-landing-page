@@ -15576,7 +15576,7 @@
     "base_ref": "staging",
     "base_sha": "692e209ccdf8e0853f17e53769e32cb33c5035a4",
     "head_ref": "feat/executive-pos-order-workflows-20261128",
-    "head_sha": "f04cfd7dba690f2feec0c92e95be2050a2077ff5",
+    "head_sha": "90548ce860e7adc7628b32e13dae996811ac4b0e",
     "state": "open",
     "draft": true,
     "merged": false,
@@ -15999,16 +15999,9 @@
       }
     },
     "current_head_ci": {
-      "head_sha": "f04cfd7dba690f2feec0c92e95be2050a2077ff5",
-      "status": "IN_PROGRESS; only migration replay observed at last poll",
-      "runs": [
-        {
-          "name": "Disposable local Supabase migration replay",
-          "run_id": 46237002975,
-          "status": "pending"
-        }
-      ],
-      "note": "The current head adds tenant-permissions source/tests. Do not attribute the prior 8/8 result to this newer head."
+      "head_sha": "90548ce860e7adc7628b32e13dae996811ac4b0e",
+      "status": "NOT_YET_OBSERVED_AFTER_HEAD_ADVANCE",
+      "note": "Current source blobs for POS fail-closed guard, order drafts and tenant-permissions files match the previously inspected versions; do not claim current-head CI pass until new runs complete."
     },
     "domain_source_manifest": [
       {
@@ -16095,7 +16088,13 @@
         "role": "edge_function",
         "verified_at_head": true
       }
-    ]
+    ],
+    "last_observed_intermediate_head_ci": {
+      "head_sha": "f04cfd7dba690f2feec0c92e95be2050a2077ff5",
+      "completed_success": 5,
+      "cancelled": 3,
+      "note": "Branch advanced while workflows were running; cancelled jobs are not acceptance evidence."
+    }
   },
   "staging_schema_snapshot": {
     "project_ref": "higoadrzxnhzbbwhdbmh",
