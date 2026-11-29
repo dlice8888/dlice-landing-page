@@ -118,3 +118,14 @@ test("trusted cancellation capacity release remains service-role-only when actor
  const reserve=routing.slice(routing.indexOf("create or replace function public.reserve_order_branch"),routing.indexOf("create or replace function public.release_order_branch_capacity"));
  assert.match(reserve,/p_actor_user_id is null or not exists/);
 });
+
+test("timeline status changes delegate to canonical state machine and carry payment/handover evidence",()=>{
+ const timeline=base.slice(base.indexOf("create or replace function public.append_order_timeline_event"),base.indexOf("create or replace function public.list_order_timeline"));
+ assert.match(timeline,/public\.pos_transition_order_state_atomic/);
+ assert.match(timeline,/v_order\.state_version/);
+ assert.doesNotMatch(timeline,/update public\.orders set payment_status=/);
+ assert.doesNotMatch(timeline,/update public\.orders set operational_status=/);
+ assert.doesNotMatch(timeline,/update public\.orders set fulfillment_status=/);
+ assert.match(adapter,/p_payment_evidence_type:i\.paymentEvidenceType/);
+ assert.match(adapter,/p_handover_acknowledgement:i\.handoverAcknowledgement/);
+});
