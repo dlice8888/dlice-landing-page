@@ -278,3 +278,10 @@ Source commit containing the migration and contract-test change: `15f93e1b9e73b5
 The read-only staging baseline still contains 7 POS sales, 7 items, 8 shifts, 7 KDS tickets and 30 stock movements, but 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries. Historical sales must not be backfilled with fabricated financial rows. A new authenticated QA sale is required for positive E6, with exact sale/tender/receipt/cash/stock/KDS/settlement/refund/Finance/audit reconciliation.
 
 No staging migration, shared business-data mutation, production mutation, merge, deployment or release action was performed. `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
+
+
+### Migration immutability correction — 2026-11-29
+
+The already-applied POS migration `20261129104914_20261128104000_pos_sale_fulfillment_types.sql` is restored to its original blob SHA `499ac1ec9480dad0f89967ceacfe3b1e0e31a2c1`. The atomic receipt enhancement is isolated in the new source-only migration `20261129180000_pos_atomic_receipt_persistence.sql`, separately inventoried with blob SHA `93c52efdc9fe52a3a993d3dd552d6e1bf5b608c2`. It is **not applied to shared staging** and does not change the 82-migration applied count.
+
+The three source-only candidates are now inventoried separately: `20261129133000_pos_single_cash_tender_allocation.sql`, `20261129170000_catalog_publication_active_product_guard.sql`, and `20261129180000_pos_atomic_receipt_persistence.sql`. They must not be counted as deployed staging schema. The prior PR #164 head `007ffc7df71f3e209325f72f8d30e48cce87efe2` passed eight workflows before this correction; the additive migration and updated test introduced afterward require a fresh exact-head CI and disposable replay. No shared staging migration has been applied.
