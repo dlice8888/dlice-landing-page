@@ -1,5 +1,5 @@
 begin;
-select plan(22);
+select plan(25);
 
 select ok(to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid)') is not null,
  'cancellation request/decision RPC exists with explicit action and optimistic version');
@@ -86,6 +86,25 @@ select ok(position('ORDER_REFUND_BRANCH_SCOPE_DENIED' in pg_get_functiondef(
  and position('sales_admin' in pg_get_functiondef(
  to_regprocedure('public.materialize_order_cancellation_refund(uuid,uuid,uuid,uuid,integer,text)'))) = 0,
  'Finance materialization uses tenant/branch authorization without a legacy global role gate');
+
+
+select ok(position('v_paid_total' in pg_get_functiondef(
+ to_regprocedure('public.pos_transition_order_state_atomic(uuid,uuid,uuid,uuid,text,text,integer,text,text,text,text)'))) > 0
+ and position('p.status in (''paid'',''refunded'')' in pg_get_functiondef(
+ to_regprocedure('public.pos_transition_order_state_atomic(uuid,uuid,uuid,uuid,text,text,integer,text,text,text,text)'))) > 0,
+ 'order payment transitions reconcile refunds against verified paid payment totals');
+
+select ok(position('ORDER_REFUND_PAID_PAYMENT_TOTAL_REQUIRED' in pg_get_functiondef(
+ to_regprocedure('public.sync_order_cancellation_refund_from_ledger()'))) > 0
+ and position('order refund processed' in lower(pg_get_functiondef(
+ to_regprocedure('public.sync_order_cancellation_refund_from_ledger()'))) ) > 0,
+ 'all processed order refunds update the canonical payment state, including non-cancellation refunds');
+
+select ok(position('v_paid_total' in pg_get_functiondef(
+ to_regprocedure('public.erp_guard_refund_amount()'))) > 0
+ and position('refund_exceeds_remaining_balance' in pg_get_functiondef(
+ to_regprocedure('public.erp_guard_refund_amount()'))) > 0,
+ 'refund guard caps cumulative order refunds by verified paid amount');
 
 select * from finish();
 rollback;
