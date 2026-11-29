@@ -16,6 +16,7 @@ const decodeBase64 = (value: string) => {
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
   return bytes;
 };
+const sha256 = async (bytes: Uint8Array) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((v) => v.toString(16).padStart(2, "0")).join("");
 const validMagic = (bytes: Uint8Array, mime: string) => {
   if (mime === "image/jpeg") return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   if (mime === "image/png") return bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
@@ -67,11 +68,19 @@ Deno.serve(async (req: Request) => {
     if (bytes.byteLength < 64 || bytes.byteLength > 5_000_000 || !validMagic(bytes, mime)) return fail("proof_file_type_or_size_invalid");
     const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" } as Record<string, string>)[mime];
     if (!extension) return fail("proof_mime_not_allowed");
-    const path = tenantId + "/" + branchId + "/" + saleId + "/" + crypto.randomUUID() + "." + extension;
-    const { error: uploadError } = await admin.storage.from("dlice-payment-proofs").upload(path, bytes, {
-      contentType: mime, upsert: false, cacheControl: "3600",
-    });
-    if (uploadError) return fail("proof_upload_failed", 500);
+    const keyDigest = await sha256(new TextEncoder().encode(idempotencyKey));
+    const path = tenantId + "/" + branchId + "/" + saleId + "/" + keyDigest + "." + extension;
+    const bucket = admin.storage.from("dlice-payment-proofs");
+    const existing = await bucket.download(path);
+    if (existing.data) {
+      const existingBytes = new Uint8Array(await existing.data.arrayBuffer());
+      if (await sha256(existingBytes) !== await sha256(bytes)) return fail("idempotency_key_reused_with_different_proof", 409);
+    } else {
+      const { error: uploadError } = await bucket.upload(path, bytes, {
+        contentType: mime, upsert: false, cacheControl: "3600",
+      });
+      if (uploadError) return fail("proof_upload_failed", 500);
+    }
     const { data, error } = await admin.rpc("pos_submit_manual_payment_atomic", {
       p_tenant_id: tenantId, p_branch_id: branchId, p_actor_user_id: actorId, p_sale_id: saleId,
       p_payment_method: method, p_amount_idr: amountIdr, p_reference: reference.trim(),
