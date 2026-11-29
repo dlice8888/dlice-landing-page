@@ -4019,9 +4019,14 @@ if(action==="erp-executive-branch-kpis"){
 
   if (action === "erp-create-settlement") {
     if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
-    const code=safeText(body.settlement_code,60),method=safeText(body.payment_method,30),date=safeText(body.settlement_date,10),gross=Number(body.gross_amount_idr),fee=Number(body.fee_amount_idr||0);
-    if(!code||!["bank_transfer","qris"].includes(method)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isSafeInteger(gross)||gross<0||!Number.isSafeInteger(fee)||fee<0||fee>gross)return fail("Data settlement tidak valid.",422,origin);
-    const {data,error}=await admin.from("payment_settlements").insert({settlement_code:code,payment_method:method,provider_reference:safeText(body.provider_reference,120)||null,settlement_date:date,gross_amount_idr:gross,fee_amount_idr:fee,received_amount_idr:body.received_amount_idr==null?null:Number(body.received_amount_idr),notes:safeText(body.notes,500)||null}).select("*").single();
+    const tenantId=safeText(body.tenant_id,80),code=safeText(body.settlement_code,60),method=safeText(body.payment_method,30),date=safeText(body.settlement_date,10),gross=Number(body.gross_amount_idr),fee=Number(body.fee_amount_idr||0);
+    if(!tenantId||!code||!["bank_transfer","qris","midtrans"].includes(method)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isSafeInteger(gross)||gross<=0||!Number.isSafeInteger(fee)||fee<0||fee>gross)return fail("Data settlement tidak valid.",422,origin);
+    const {data:tenant,error:tenantError}=await admin.from("tenants").select("id,account_type").eq("id",tenantId).maybeSingle();
+    if(tenantError||!tenant)return fail("Tenant settlement tidak ditemukan.",404,origin);
+    if(["bank_transfer","qris"].includes(method)&&tenant.account_type!=="reseller")return fail("Transfer bank dan QRIS statis hanya tersedia untuk akun Reseller.",403,origin);
+    const received=body.received_amount_idr==null?null:Number(body.received_amount_idr);
+    if(received!==null&&(!Number.isSafeInteger(received)||received<0))return fail("Nominal dana diterima tidak valid.",422,origin);
+    const {data,error}=await admin.from("payment_settlements").insert({tenant_id:tenantId,settlement_code:code,payment_method:method,provider_reference:safeText(body.provider_reference,120)||null,settlement_date:date,gross_amount_idr:gross,fee_amount_idr:fee,net_amount_idr:gross-fee,received_amount_idr:received,notes:safeText(body.notes,500)||null}).select("*").single();
     if(error||!data)return fail("Settlement gagal dibuat; kode mungkin sudah digunakan.",409,origin);
     return json({ok:true,settlement:data},201,origin);
   }
@@ -4029,9 +4034,20 @@ if(action==="erp-executive-branch-kpis"){
   if (action === "erp-match-settlement") {
     if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
     const id=safeText(body.settlement_id,80),items=body.items;
-    if(!Array.isArray(items)||!items.length||items.length>500)return fail("Pilih transaksi untuk dicocokkan.",422,origin);
-    const {data,error}=await admin.rpc("erp_match_payment_settlement",{p_settlement_id:id,p_items:items,p_actor_user_id:actor.user.id});
-    if(error){const msg=error.message||"";return fail(msg.includes("settlement_gross_mismatch")?"Total transaksi tidak sama dengan bruto settlement.":msg.includes("settlement_amount_mismatch")?"Nominal transaksi berbeda dari catatan sumber.":msg.includes("payment_not_verified")?"Pembayaran online belum terverifikasi.":msg.includes("pos_sale_not_paid")?"Penjualan POS belum berstatus lunas.":msg.includes("duplicate key")?"Transaksi sudah dicocokkan di settlement lain.":"Pencocokan settlement gagal. Periksa transaksi dan statusnya.",409,origin);}
+    if(!id||!Array.isArray(items)||!items.length||items.length>500)return fail("Pilih transaksi untuk dicocokkan.",422,origin);
+    const {data:settlement,error:settlementError}=await admin.from("payment_settlements").select("id,tenant_id,payment_method").eq("id",id).maybeSingle();
+    if(settlementError||!settlement)return fail("Settlement tidak ditemukan.",404,origin);
+    const hasPos=items.some(item=>item&&typeof item.pos_sale_id==="string");
+    const hasPaymentRecords=items.some(item=>item&&typeof item.payment_record_id==="string");
+    if(hasPos&&hasPaymentRecords)return fail("Satu settlement tidak boleh mencampur POS sale dan payment record.",422,origin);
+    let data,error;
+    if(hasPos){
+      if(!settlement.tenant_id||!items.every(item=>item&&typeof item.pos_sale_id==="string"&&Number.isSafeInteger(item.amount_idr)&&item.amount_idr>0))return fail("Item POS atau tenant settlement tidak valid.",422,origin);
+      ({data,error}=await admin.rpc("pos_reconcile_settlement_atomic",{p_tenant_id:settlement.tenant_id,p_actor_user_id:actor.user.id,p_settlement_id:id,p_items:items}));
+    }else{
+      ({data,error}=await admin.rpc("erp_match_payment_settlement",{p_settlement_id:id,p_items:items,p_actor_user_id:actor.user.id}));
+    }
+    if(error){const msg=error.message||"";return fail(msg.includes("POS_MANUAL_SETTLEMENT_RESELLER_ONLY")?"Settlement transfer/QRIS hanya tersedia untuk akun Reseller.":msg.includes("POS_MANUAL_SETTLEMENT_REQUIRES_APPROVED_TENDER")?"Settlement manual memerlukan bukti dan approval yang sudah sah.":msg.includes("POS_SETTLEMENT_SALE_HAS_NO_VERIFIED_MIDTRANS_EVENT")?"Settlement Midtrans memerlukan event provider yang sudah terverifikasi.":msg.includes("POS_SETTLEMENT_GROSS_TOTAL_MISMATCH")?"Total transaksi POS tidak sama dengan bruto settlement.":msg.includes("POS_SETTLEMENT_SALE_AMOUNT_OR_METHOD_OR_TENANT_MISMATCH")?"Nominal, metode, atau tenant transaksi tidak cocok dengan settlement.":msg.includes("settlement_gross_mismatch")?"Total transaksi tidak sama dengan bruto settlement.":msg.includes("settlement_amount_mismatch")?"Nominal transaksi berbeda dari catatan sumber.":msg.includes("payment_not_verified")?"Pembayaran online belum terverifikasi.":msg.includes("pos_sale_not_paid")?"Penjualan POS belum berstatus lunas.":msg.includes("duplicate key")?"Transaksi sudah dicocokkan di settlement lain.":"Pencocokan settlement gagal. Periksa transaksi dan statusnya.",409,origin);}
     return json(data,200,origin);
   }
 
