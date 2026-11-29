@@ -3205,7 +3205,7 @@ if(action==="erp-executive-branch-kpis"){
       if(intentResult.error||!intentResult.data)return fail("POS_MIDTRANS_PAYMENT_INTENT_FAILED",409,origin);
       paymentIntent=intentResult.data;
     }
-    return json({...data,tender,receipt,payment_intent:paymentIntent,idempotency_key:idempotencyKey},data?.idempotent_replay?200:201,origin);
+    return json({...data,tenant_id:tenantId,branch_id:branchId,tender,receipt,payment_intent:paymentIntent,idempotency_key:idempotencyKey},data?.idempotent_replay?200:201,origin);
   }
 
 
