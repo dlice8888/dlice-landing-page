@@ -79,3 +79,16 @@ test("Midtrans event adapter sends signed payload metadata and authoritative sta
  assert.equal(call.args.p_provider_transaction_id,"txn-1");
  assert.equal(call.args.p_transaction_status,"settlement");
 });
+
+test("Midtrans POS order creates a pending intent and obtains Snap token through authenticated Edge Function",async()=>{
+ const f=fake();
+ f.client.functions={invoke:async(name,options)=>({data:{ok:true,snap:{token:"snap-token-123",redirect_url:"https://app.sandbox.midtrans.com/snap/v2/vtweb/snap-token-123"},clientKey:"SB-Midtrans-Client"},error:null})};
+ const adapter=createSupabasePosWorkflowAdapter(f.client);
+ const result=await adapter.createPosOrderAtomically({tenantId:"t1",branchId:"b1",actorId:"u1",shiftId:"shift-1",
+  idempotencyKey:"midtrans-order-0001",paymentMethod:"midtrans",items:[{product_id:"p1",quantity:1}],
+  fulfillment:{orderType:"takeaway"}});
+ assert.equal(result.paymentStatus,"pending");
+ assert.equal(result.paymentIntent.snap.token,"snap-token-123");
+ assert.equal(result.paymentIntent.clientKey,"SB-Midtrans-Client");
+ assert.deepEqual(f.calls.map(x=>x.name),["pos_create_order_with_fulfillment_atomic","pos_create_payment_intent_atomic"]);
+});
