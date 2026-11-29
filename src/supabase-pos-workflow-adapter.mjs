@@ -27,7 +27,7 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
    if(readError||!row)throw Object.assign(new Error("Created sale could not be verified in branch scope"),{code:"POS_CART_SALE_READBACK_FAILED"});
    let paymentIntent=null;
    if(i.paymentMethod==="midtrans"){
-    paymentIntent=await call("pos_create_payment_intent_atomic",{p_tenant_id:tenantId,p_branch_id:branchId,p_actor_user_id:actorId,p_sale_id:saleId,p_idempotency_key:idempotencyKey+"-payment",p_payment_method:"midtrans",p_provider_id:"midtrans"},"POS_PAYMENT_INTENT_RPC_FAILED");
+    paymentIntent=await call("pos_create_payment_intent_atomic",{p_tenant_id:tenantId,p_branch_id:branchId,p_actor_user_id:actorId,p_sale_id:saleId,p_idempotency_key:idempotencyKey.slice(0,108)+"-payment",p_payment_method:"midtrans",p_provider_id:"midtrans"},"POS_PAYMENT_INTENT_RPC_FAILED");
    }
    let receiptId=null,receiptImmutable=false;
    if(row.payment_status==="paid"){
@@ -53,7 +53,7 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
    const saleId=required(result?.sale_id,"sale_id");
    let paymentIntent=null;
    if(i.paymentMethod==="midtrans"){
-    paymentIntent=await call("pos_create_payment_intent_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:saleId,p_idempotency_key:required(i.idempotencyKey,"idempotencyKey")+"-payment",p_payment_method:"midtrans",p_provider_id:"midtrans"},"POS_PAYMENT_INTENT_RPC_FAILED");
+    paymentIntent=await call("pos_create_payment_intent_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:saleId,p_idempotency_key:required(i.idempotencyKey,"idempotencyKey").slice(0,108)+"-payment",p_payment_method:"midtrans",p_provider_id:"midtrans"},"POS_PAYMENT_INTENT_RPC_FAILED");
    }
    return {tenantId:i.tenantId,branchId:i.branchId,orderId:result?.order_id,fulfillmentId:result?.fulfillment_id,
     orderType:result?.order_type,paymentStatus:result?.payment_status,fulfillmentStatus:result?.fulfillment_status,
