@@ -13,10 +13,10 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
    const shiftId=required(i.shiftId,"shiftId"),idempotencyKey=required(i.idempotencyKey,"idempotencyKey");
    const {data:branch,error:branchError}=await db.from("branches").select("id").eq("id",branchId).eq("tenant_id",tenantId).maybeSingle();
    if(branchError||!branch)throw Object.assign(new Error("POS branch is outside tenant scope"),{code:"POS_BRANCH_SCOPE_DENIED"});
+   if(i.paymentMethod==="split"||i.tenders?.length)throw Object.assign(new Error("Split tender requires verified provider events and the atomic tender allocation workflow."),{code:"POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED"});
+   if(i.paymentMethod!=="cash")throw Object.assign(new Error("Non-cash tender requires a verified provider event and settlement workflow."),{code:"POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED"});
    const pItems=i.items.map(x=>({slug:x.slug,quantity:String(x.quantity),modifiers:x.modifiers,substitutions:x.substitutions}));
-   const sale=i.tenders?.length
-    ? await call("erp_create_pos_sale_split_tender_idempotent",{p_branch_id:branchId,p_shift_id:shiftId,p_items:pItems,p_discount_idr:i.discountIdr,p_customer_reference:i.customerReference,p_notes:i.notes,p_actor_user_id:actorId,p_idempotency_key:idempotencyKey,p_tenders:i.tenders},"POS_CART_CHECKOUT_RPC_FAILED")
-    : await call("erp_create_pos_sale_idempotent",{p_branch_id:branchId,p_shift_id:shiftId,p_items:pItems,p_payment_method:i.paymentMethod,p_discount_idr:i.discountIdr,p_customer_reference:i.customerReference,p_notes:i.notes,p_actor_user_id:actorId,p_idempotency_key:idempotencyKey},"POS_CART_CHECKOUT_RPC_FAILED");
+   const sale=await call("erp_create_pos_sale_idempotent",{p_branch_id:branchId,p_shift_id:shiftId,p_items:pItems,p_payment_method:i.paymentMethod,p_discount_idr:i.discountIdr,p_customer_reference:i.customerReference,p_notes:i.notes,p_actor_user_id:actorId,p_idempotency_key:idempotencyKey},"POS_CART_CHECKOUT_RPC_FAILED");
    const saleId=required(sale?.sale_id??sale?.saleId,"sale_id");
    const {data:row,error:readError}=await db.from("pos_sales").select("id,branch_id,total_idr,payment_status").eq("id",saleId).eq("branch_id",branchId).maybeSingle();
    if(readError||!row)throw Object.assign(new Error("Created sale could not be verified in branch scope"),{code:"POS_CART_SALE_READBACK_FAILED"});
@@ -29,6 +29,8 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
     receiptId,receiptImmutable,transactionCode:sale?.transaction_code??null,idempotentReplay:sale?.idempotent_replay===true};
   },
   createPosOrderAtomically:async i=>{
+   if(i.paymentMethod==="split"||Array.isArray(i.tenders)&&i.tenders.length)throw Object.assign(new Error("Split tender requires verified provider events and the atomic tender allocation workflow."),{code:"POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED"});
+   if(i.paymentMethod!=="cash")throw Object.assign(new Error("Non-cash tender requires a verified provider event and settlement workflow."),{code:"POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED"});
    const result=await call("pos_create_order_with_fulfillment_atomic",{
     p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),
     p_actor_user_id:required(i.actorId,"actorId"),p_shift_id:required(i.shiftId,"shiftId"),
