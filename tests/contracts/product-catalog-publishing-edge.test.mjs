@@ -31,6 +31,9 @@ test("catalog publication validates tenant, products, evidence, and verifies the
  assert.match(block,/mappedProductIds/);
  assert.match(block,/publishedBranches/);
  assert.match(block,/exceptions/);
+ assert.match(block,/from\("products"\)/);
+ assert.match(block,/activeProductsError/);
+ assert.match(block,/!product\.is_active/);
 });
 
 test("catalog adapter calls the same atomic owner publication RPC",()=>{
