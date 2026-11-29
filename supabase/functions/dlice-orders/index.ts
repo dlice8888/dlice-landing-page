@@ -3161,9 +3161,9 @@ if(action==="erp-executive-branch-kpis"){
     // Non-cash and split tender must not be marked paid until a signed provider event,
     // verified tender allocation and settlement lineage are available. Fail closed here.
     if(Array.isArray(body.tenders)&&body.tenders.length>0)
-      return fail("Split tender dinonaktifkan sampai verifikasi provider dan alokasi tender atomik tersedia.",409,origin);
+      return fail("POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED: split tender dinonaktifkan sampai verifikasi provider dan alokasi tender atomik tersedia.",409,origin);
     if(method!=="cash")
-      return fail("Pembayaran non-tunai belum aktif. Transaksi POS saat ini hanya menerima tunai sampai provider callback dan settlement terverifikasi.",409,origin);
+      return fail("POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED: transaksi POS saat ini hanya menerima tunai sampai provider callback dan settlement terverifikasi.",409,origin);
     const idempotencyKey=safeText(body.idempotency_key,120)||crypto.randomUUID();
     let data:any=null,error:any=null;
     const fulfillmentInput=(body.fulfillment&&typeof body.fulfillment==="object"?body.fulfillment:{}) as Record<string,unknown>;
@@ -3240,9 +3240,9 @@ if(action==="erp-executive-branch-kpis"){
       amount_idr:Number(t?.amount_idr),reference:safeText(t?.reference,120)})):null;
     const method=offlineTenders?.length?"split":safeText(operation.payment_method,20);
     if(offlineTenders?.length)
-      return fail("Sinkronisasi split tender dinonaktifkan sampai provider event terverifikasi tersedia.",409,origin);
+      return fail("POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED: sinkronisasi split tender menunggu provider event terverifikasi.",409,origin);
     if(method!=="cash")
-      return fail("Sinkronisasi offline saat ini hanya menerima tunai. Pembayaran non-tunai harus melalui provider callback terverifikasi.",409,origin);
+      return fail("POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED: sinkronisasi offline saat ini hanya menerima tunai.",409,origin);
     const {data:result,error}=await admin.rpc("pos_create_order_with_fulfillment_atomic",{
       p_tenant_id:branchMeta.tenant_id,p_branch_id:branchId,p_actor_user_id:actor.user.id,p_shift_id:shiftId,
       p_idempotency_key:key,p_items:items,p_payment_method:method,p_discount_idr:Math.round(Number(operation.discount_idr||0)),
