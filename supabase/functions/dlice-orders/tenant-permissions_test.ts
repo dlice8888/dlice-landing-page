@@ -1,5 +1,6 @@
 import {
   hasTenantScopedHeadOfficePermission,
+  isPlatformOwnerIdentity,
   isTenantSensitiveAction,
   resolveTenantScopedBranchIds,
   resolveTenantScopedPermissions,
@@ -173,4 +174,29 @@ Deno.test("missing tenant membership or malformed branch scope fails closed", ()
     [{ id: "branch-a-1", tenant_id: "tenant-a" }],
   );
   if (ids.length !== 0) throw new Error("Inactive membership must produce an empty branch scope");
+});
+
+Deno.test("Platform Owner bypass requires active owner profile, exact UUID allowlist, and boolean app_metadata claim", () => {
+  const valid = { userId: "owner-1", profileRole: "owner", profileIsActive: true, appMetadata: { platform_owner: true }, allowlistedUserIds: new Set(["owner-1"]) };
+  if (!isPlatformOwnerIdentity(valid)) throw new Error("Expected a fully verified Platform Owner identity");
+  const denied = [
+    { ...valid, profileRole: "sales_admin" },
+    { ...valid, profileIsActive: false },
+    { ...valid, allowlistedUserIds: new Set(["another-user"]) },
+    { ...valid, appMetadata: { platform_owner: false } },
+    { ...valid, appMetadata: { platform_owner: "true" } },
+    { ...valid, appMetadata: {} },
+  ];
+  if (denied.some((identity) => isPlatformOwnerIdentity(identity))) throw new Error("A missing or invalid Owner trust condition must fail closed");
+});
+
+
+Deno.test("Platform Owner allowlist accepts both readonly arrays and readonly sets", () => {
+  const base = { userId: "owner-1", profileRole: "owner", profileIsActive: true, appMetadata: { platform_owner: true } };
+  const arrayAllowed = isPlatformOwnerIdentity({ ...base, allowlistedUserIds: ["owner-1"] as const });
+  const setAllowed = isPlatformOwnerIdentity({ ...base, allowlistedUserIds: new Set<string>(["owner-1"]) as ReadonlySet<string> });
+  const arrayDenied = isPlatformOwnerIdentity({ ...base, allowlistedUserIds: ["owner-2"] as const });
+  if (!arrayAllowed || !setAllowed || arrayDenied) {
+    throw new Error("Readonly allowlist inputs must preserve exact-match semantics");
+  }
 });

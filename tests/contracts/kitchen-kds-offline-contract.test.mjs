@@ -33,7 +33,7 @@ test("POS retry key returns the original result and rejects changed payloads", (
   assert.match(migration, /payload_fingerprint/i);
   assert.match(migration, /create or replace function public\.erp_create_pos_sale_idempotent/i);
   assert.match(edge, /erp-create-pos-sale/);
-  assert.match(edge, /erp_create_pos_sale_idempotent/);
+  assert.match(edge, /pos_create_order_with_fulfillment_atomic/);
   assert.match(edge, /idempotency_key/);
 });
 
@@ -87,6 +87,13 @@ test("ERP UI exposes KDS, offline replay, modifiers, substitutions, waste and ha
   assert.match(ui, /indexedDB\.open\(OFFLINE_DB/);
   assert.match(ui, /TRANSAKSI BELUM DIKONFIRMASI SERVER/);
   assert.match(ui, /erp-sync-offline-operation/);
+  assert.match(ui, /actor_user_id:session\.user\.id/);
+  assert.match(ui, /item\.actor_user_id!==session\.user\.id/);
+  assert.match(ui, /if\(\[401,403,409\]\.includes\(e\.status\)\)/);
+  const offlineSync = ui.slice(ui.indexOf("async function syncOfflineSales"), ui.indexOf("\n$('syncOfflineSales').onclick"));
+  assert.match(offlineSync, /if\(e\.status&&e\.status<500\)\{note\(/);
+  assert.match(offlineSync, /antrean tidak dihapus|tidak dihapus otomatis/);
+  assert.doesNotMatch(offlineSync, /if\(e\.status&&e\.status<500\)\{await offlineQueueDelete/);
 });
 
 test("tenant migration has balanced SQL dollar quotes and no duplicated table declarations", () => {
