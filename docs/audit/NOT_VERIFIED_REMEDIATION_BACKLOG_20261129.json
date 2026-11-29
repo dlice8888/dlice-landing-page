@@ -655,7 +655,29 @@
       "priority_rank": 9,
       "priority_lane": "TENANT_BRANCH_ORDER_STATE_CAPACITY",
       "dependency_gate": "Tenant/branch ownership, idempotent order state transitions, refund and capacity compensation",
-      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
+      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261017183506",
+          "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "4e3845519222a225503a8671d6b10f63327feb83"
+        },
+        {
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
+          "version": "20261129104922",
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
     },
     {
       "sequence": 11,
@@ -695,7 +717,35 @@
       "priority_rank": 9,
       "priority_lane": "TENANT_BRANCH_ORDER_STATE_CAPACITY",
       "dependency_gate": "Tenant/branch ownership, idempotent order state transitions, refund and capacity compensation",
-      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
+      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261017183506",
+          "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "4e3845519222a225503a8671d6b10f63327feb83"
+        },
+        {
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
+          "version": "20261020194817",
+          "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "ce0e70333e4de5cecd8eed68533969f81f1e91e3"
+        },
+        {
+          "version": "20261129104922",
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
     },
     {
       "sequence": 12,
@@ -735,7 +785,23 @@
       "priority_rank": 9,
       "priority_lane": "TENANT_BRANCH_ORDER_STATE_CAPACITY",
       "dependency_gate": "Tenant/branch ownership, idempotent order state transitions, refund and capacity compensation",
-      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
+      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261020194817",
+          "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "ce0e70333e4de5cecd8eed68533969f81f1e91e3"
+        },
+        {
+          "version": "20261129104922",
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
     },
     {
       "sequence": 13,
@@ -775,7 +841,23 @@
       "priority_rank": 9,
       "priority_lane": "TENANT_BRANCH_ORDER_STATE_CAPACITY",
       "dependency_gate": "Tenant/branch ownership, idempotent order state transitions, refund and capacity compensation",
-      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
+      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261017183506",
+          "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "4e3845519222a225503a8671d6b10f63327feb83"
+        },
+        {
+          "version": "20261129104922",
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
     },
     {
       "sequence": 14,
@@ -815,7 +897,41 @@
       "priority_rank": 9,
       "priority_lane": "TENANT_BRANCH_ORDER_STATE_CAPACITY",
       "dependency_gate": "Tenant/branch ownership, idempotent order state transitions, refund and capacity compensation",
-      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
+      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261017183506",
+          "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "4e3845519222a225503a8671d6b10f63327feb83"
+        },
+        {
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
+          "version": "20261019185629",
+          "path": "supabase/migrations/20261019185629_atomic_operational_status_changes.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "af8259a093d1d312742df8169f97cad8ae43aa9e"
+        },
+        {
+          "version": "20261129104911",
+          "path": "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d"
+        },
+        {
+          "version": "20261129104922",
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
     },
     {
       "sequence": 15,
@@ -855,7 +971,23 @@
       "priority_rank": 9,
       "priority_lane": "TENANT_BRANCH_ORDER_STATE_CAPACITY",
       "dependency_gate": "Tenant/branch ownership, idempotent order state transitions, refund and capacity compensation",
-      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
+      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261129104911",
+          "path": "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d"
+        },
+        {
+          "version": "20261129104922",
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
     },
     {
       "sequence": 16,
@@ -895,7 +1027,17 @@
       "priority_rank": 9,
       "priority_lane": "TENANT_BRANCH_ORDER_STATE_CAPACITY",
       "dependency_gate": "Tenant/branch ownership, idempotent order state transitions, refund and capacity compensation",
-      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
+      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261129104922",
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
     },
     {
       "sequence": 17,
@@ -935,7 +1077,29 @@
       "priority_rank": 11,
       "priority_lane": "MENU_RECIPE_BOM_INVENTORY",
       "dependency_gate": "Effective-dated tenant BOM, inventory UOM and stock reservation/consumption",
-      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
+      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261023175347",
+          "path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "2c7bca9a98c99463e838d8011912e256c64afdb7"
+        },
+        {
+          "version": "20261023180455",
+          "path": "supabase/migrations/20261023180455_kds_pos_deferred_dispatch.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "9038001cdbcb354d4db9b0e1e64405d63e2487ff"
+        },
+        {
+          "version": "20261129104919",
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
     },
     {
       "sequence": 18,
@@ -975,7 +1139,17 @@
       "priority_rank": 11,
       "priority_lane": "MENU_RECIPE_BOM_INVENTORY",
       "dependency_gate": "Effective-dated tenant BOM, inventory UOM and stock reservation/consumption",
-      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
+      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261129104919",
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
     },
     {
       "sequence": 19,
@@ -1015,7 +1189,29 @@
       "priority_rank": 11,
       "priority_lane": "MENU_RECIPE_BOM_INVENTORY",
       "dependency_gate": "Effective-dated tenant BOM, inventory UOM and stock reservation/consumption",
-      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
+      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261023175347",
+          "path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "2c7bca9a98c99463e838d8011912e256c64afdb7"
+        },
+        {
+          "version": "20261023180455",
+          "path": "supabase/migrations/20261023180455_kds_pos_deferred_dispatch.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "9038001cdbcb354d4db9b0e1e64405d63e2487ff"
+        },
+        {
+          "version": "20261129104919",
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
     },
     {
       "sequence": 20,
@@ -1055,7 +1251,17 @@
       "priority_rank": 11,
       "priority_lane": "MENU_RECIPE_BOM_INVENTORY",
       "dependency_gate": "Effective-dated tenant BOM, inventory UOM and stock reservation/consumption",
-      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
+      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261129104919",
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
     },
     {
       "sequence": 21,
@@ -1095,7 +1301,17 @@
       "priority_rank": 11,
       "priority_lane": "MENU_RECIPE_BOM_INVENTORY",
       "dependency_gate": "Effective-dated tenant BOM, inventory UOM and stock reservation/consumption",
-      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
+      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261129104919",
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
     },
     {
       "sequence": 22,
@@ -1135,7 +1351,29 @@
       "priority_rank": 11,
       "priority_lane": "MENU_RECIPE_BOM_INVENTORY",
       "dependency_gate": "Effective-dated tenant BOM, inventory UOM and stock reservation/consumption",
-      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
+      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261020194817",
+          "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "ce0e70333e4de5cecd8eed68533969f81f1e91e3"
+        },
+        {
+          "version": "20261020202841",
+          "path": "supabase/migrations/20261020202841_deterministic_production_stock_lock_order.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "2a1db436ca7b1415ce062873975f37398d9dbff8"
+        },
+        {
+          "version": "20261129104919",
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
     },
     {
       "sequence": 23,
@@ -1175,7 +1413,17 @@
       "priority_rank": 11,
       "priority_lane": "MENU_RECIPE_BOM_INVENTORY",
       "dependency_gate": "Effective-dated tenant BOM, inventory UOM and stock reservation/consumption",
-      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
+      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261129104919",
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
     },
     {
       "sequence": 24,
@@ -1215,7 +1463,35 @@
       "priority_rank": 12,
       "priority_lane": "TENANT_CATALOG_EFFECTIVE_RECIPE",
       "dependency_gate": "Tenant product catalog and effective-dated recipe/BOM versions",
-      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
+      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261017183537",
+          "path": "supabase/migrations/20261017183537_seed_dlice_catalog.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "be2610386c29ec49f0f244cdd7cc43be942d12dd"
+        },
+        {
+          "version": "20261017183542",
+          "path": "supabase/migrations/20261017183542_product_catalog_storage.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "cb17e408a5e50a18faf3fdb78492551a909d62ab"
+        },
+        {
+          "version": "20261020185740",
+          "path": "supabase/migrations/20261020185740_align_product_copy_and_prices.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "de0e6d18c2f8605a3e7302eeb23b4a5dac915d81"
+        },
+        {
+          "version": "20261129104916",
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
     },
     {
       "sequence": 25,
@@ -1255,7 +1531,23 @@
       "priority_rank": 12,
       "priority_lane": "TENANT_CATALOG_EFFECTIVE_RECIPE",
       "dependency_gate": "Tenant product catalog and effective-dated recipe/BOM versions",
-      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
+      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261017183542",
+          "path": "supabase/migrations/20261017183542_product_catalog_storage.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "cb17e408a5e50a18faf3fdb78492551a909d62ab"
+        },
+        {
+          "version": "20261129104916",
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
     },
     {
       "sequence": 26,
@@ -1295,7 +1587,23 @@
       "priority_rank": 12,
       "priority_lane": "TENANT_CATALOG_EFFECTIVE_RECIPE",
       "dependency_gate": "Tenant product catalog and effective-dated recipe/BOM versions",
-      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
+      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261020185740",
+          "path": "supabase/migrations/20261020185740_align_product_copy_and_prices.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "de0e6d18c2f8605a3e7302eeb23b4a5dac915d81"
+        },
+        {
+          "version": "20261129104916",
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
     },
     {
       "sequence": 27,
@@ -1335,7 +1643,35 @@
       "priority_rank": 12,
       "priority_lane": "TENANT_CATALOG_EFFECTIVE_RECIPE",
       "dependency_gate": "Tenant product catalog and effective-dated recipe/BOM versions",
-      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
+      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261020194817",
+          "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "ce0e70333e4de5cecd8eed68533969f81f1e91e3"
+        },
+        {
+          "version": "20261021151524",
+          "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "6a71ecbe6dd5f5444d06934340495a678739758b"
+        },
+        {
+          "version": "20261023175347",
+          "path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "2c7bca9a98c99463e838d8011912e256c64afdb7"
+        },
+        {
+          "version": "20261129104916",
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
     },
     {
       "sequence": 28,
@@ -1375,7 +1711,23 @@
       "priority_rank": 12,
       "priority_lane": "TENANT_CATALOG_EFFECTIVE_RECIPE",
       "dependency_gate": "Tenant product catalog and effective-dated recipe/BOM versions",
-      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
+      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261020202830",
+          "path": "supabase/migrations/20261020202830_atomic_recipe_version_activation.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "a24065edc9e7f15d7e70ad48c75e4b2fc1deed5a"
+        },
+        {
+          "version": "20261129104916",
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
     },
     {
       "sequence": 29,
@@ -1415,7 +1767,17 @@
       "priority_rank": 12,
       "priority_lane": "TENANT_CATALOG_EFFECTIVE_RECIPE",
       "dependency_gate": "Tenant product catalog and effective-dated recipe/BOM versions",
-      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
+      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261129104916",
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
     },
     {
       "sequence": 30,
@@ -1455,7 +1817,23 @@
       "priority_rank": 12,
       "priority_lane": "TENANT_CATALOG_EFFECTIVE_RECIPE",
       "dependency_gate": "Tenant product catalog and effective-dated recipe/BOM versions",
-      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
+      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261020202830",
+          "path": "supabase/migrations/20261020202830_atomic_recipe_version_activation.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "a24065edc9e7f15d7e70ad48c75e4b2fc1deed5a"
+        },
+        {
+          "version": "20261129104916",
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
     },
     {
       "sequence": 31,
@@ -1495,7 +1873,17 @@
       "priority_rank": 10,
       "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
       "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
-      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261020193920",
+          "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 32,
@@ -1535,7 +1923,29 @@
       "priority_rank": 10,
       "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
       "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
-      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261020193920",
+          "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
+        },
+        {
+          "version": "20261020202841",
+          "path": "supabase/migrations/20261020202841_deterministic_production_stock_lock_order.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "2a1db436ca7b1415ce062873975f37398d9dbff8"
+        },
+        {
+          "version": "20261021151524",
+          "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "6a71ecbe6dd5f5444d06934340495a678739758b"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 33,
@@ -1575,7 +1985,10 @@
       "priority_rank": 10,
       "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
       "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
-      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation.",
+      "applied_migration_lineage": [],
+      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
+      "next_action": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 34,
@@ -1615,7 +2028,10 @@
       "priority_rank": 10,
       "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
       "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
-      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation.",
+      "applied_migration_lineage": [],
+      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
+      "next_action": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 35,
@@ -1655,7 +2071,17 @@
       "priority_rank": 10,
       "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
       "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
-      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261020194817",
+          "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "ce0e70333e4de5cecd8eed68533969f81f1e91e3"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 36,
@@ -1695,7 +2121,10 @@
       "priority_rank": 10,
       "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
       "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
-      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation.",
+      "applied_migration_lineage": [],
+      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
+      "next_action": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 37,
@@ -1735,7 +2164,47 @@
       "priority_rank": 10,
       "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
       "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
-      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261022124132",
+          "path": "supabase/migrations/20261022124132_stock_transfers_and_counts.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "3a7e31b55d109d2fc53f5346c09a61d7fc0d36f4"
+        },
+        {
+          "version": "20261022140302",
+          "path": "supabase/migrations/20261022140302_add_missing_fk_supporting_indexes.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "bf3fa4bd0f0709156a44a60a9184a5b0742adefa"
+        },
+        {
+          "version": "20261023003006",
+          "path": "supabase/migrations/20261023003006_revoke_direct_client_access_stock_workflows.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "1a2f93f560b35d1cf66632748ff1d6ed1f5d7852"
+        },
+        {
+          "version": "20261118165519",
+          "path": "supabase/migrations/20261118165519_20261118193000_revoke_public_stock_workflow_rpc_execute.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "1ccd71f1df67eccae42e43e260fe601e9e8c36a5"
+        },
+        {
+          "version": "20261124121059",
+          "path": "supabase/migrations/20261124121059_add_fk_covering_indexes.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "218db345468c9e26fa67966b5261cc4803f28cd4"
+        },
+        {
+          "version": "20261124121111",
+          "path": "supabase/migrations/20261124121111_remove_redundant_zero_scan_indexes.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "51dd306c3da674326bf12ef1b0edec5f13ab7963"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 38,
@@ -1775,7 +2244,23 @@
       "priority_rank": 10,
       "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
       "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
-      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261022124132",
+          "path": "supabase/migrations/20261022124132_stock_transfers_and_counts.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "3a7e31b55d109d2fc53f5346c09a61d7fc0d36f4"
+        },
+        {
+          "version": "20261022130135",
+          "path": "supabase/migrations/20261022130135_stock_transfer_approval_pick_reconcile.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "dbf1ceab58d41f7f2c6a110acd4a2037a6c307f8"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 39,
@@ -1815,7 +2300,17 @@
       "priority_rank": 10,
       "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
       "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
-      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261020194817",
+          "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "ce0e70333e4de5cecd8eed68533969f81f1e91e3"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 40,
@@ -1910,7 +2405,29 @@
       "priority_rank": 7,
       "priority_lane": "SUPPLIER_REQUISITION_RECEIVING_AP",
       "dependency_gate": "Tenant-scoped supplier links, inventory item catalog, PO/requisition approvals and receiving ledger",
-      "next_implementation_step": "Complete supplier terms→demand→requisition/PO→GRN→three-way match→AP/return reconciliation."
+      "next_implementation_step": "Complete supplier terms→demand→requisition/PO→GRN→three-way match→AP/return reconciliation.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261020193920",
+          "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
+        },
+        {
+          "version": "20261020195004",
+          "path": "supabase/migrations/20261020195004_atomic_purchase_receiving_and_production_consumption.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "fa1ae70ed73611c1dedf8d4c13d1d925df6aa166"
+        },
+        {
+          "version": "20261023160440",
+          "path": "supabase/migrations/20261023160440_purchase_requisition_conversion_index.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "1c3063d0d4221c99e620ff425e8e150a47ad875e"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete supplier terms→demand→requisition/PO→GRN→three-way match→AP/return reconciliation."
     },
     {
       "sequence": 42,
@@ -1950,7 +2467,10 @@
       "priority_rank": 7,
       "priority_lane": "SUPPLIER_REQUISITION_RECEIVING_AP",
       "dependency_gate": "Tenant-scoped supplier links, inventory item catalog, PO/requisition approvals and receiving ledger",
-      "next_implementation_step": "Complete supplier terms→demand→requisition/PO→GRN→three-way match→AP/return reconciliation."
+      "next_implementation_step": "Complete supplier terms→demand→requisition/PO→GRN→three-way match→AP/return reconciliation.",
+      "applied_migration_lineage": [],
+      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
+      "next_action": "Complete supplier terms→demand→requisition/PO→GRN→three-way match→AP/return reconciliation."
     },
     {
       "sequence": 43,
@@ -1990,7 +2510,29 @@
       "priority_rank": 13,
       "priority_lane": "TENANT_BRANCH_ASSIGNMENT_COMPLIANCE",
       "dependency_gate": "Tenant/branch assignment and branch-scoped supervisor authorization",
-      "next_implementation_step": "Complete daily tasks, checklists, evidence, incidents, maintenance and compliance score."
+      "next_implementation_step": "Complete daily tasks, checklists, evidence, incidents, maintenance and compliance score.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261021151246",
+          "path": "supabase/migrations/20261021151246_branch_timezone_checkout_cutoff.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "7df15f5295304fb33a6b03ad2766b4f0e65e7835"
+        },
+        {
+          "version": "20261023175514",
+          "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "4df7c93aa13538b80bacf4f5ae86cbde71369960"
+        },
+        {
+          "version": "20261023175946",
+          "path": "supabase/migrations/20261023175946_tenant_branch_integrity_constraints.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "9fda93c40b3326c5a7b26df94a8f9ad7fe267a4e"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete daily tasks, checklists, evidence, incidents, maintenance and compliance score."
     },
     {
       "sequence": 44,
@@ -2089,7 +2631,17 @@
       "priority_rank": 13,
       "priority_lane": "TENANT_BRANCH_ASSIGNMENT_COMPLIANCE",
       "dependency_gate": "Tenant/branch assignment and branch-scoped supervisor authorization",
-      "next_implementation_step": "Complete daily tasks, checklists, evidence, incidents, maintenance and compliance score."
+      "next_implementation_step": "Complete daily tasks, checklists, evidence, incidents, maintenance and compliance score.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261021182634",
+          "path": "supabase/migrations/20261021182634_branch_operation_checklists.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "cefba7e4f32d581aaf9bbddc31e3d46ce9cfb6c1"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete daily tasks, checklists, evidence, incidents, maintenance and compliance score."
     },
     {
       "sequence": 46,
@@ -2185,7 +2737,10 @@
       "priority_rank": 1,
       "priority_lane": "POS_ORDER_FINANCE_CUSTOMER_LEDGER",
       "dependency_gate": "POS/Order transaction IDs, consented customer identity, settled/refunded Finance source rows",
-      "next_implementation_step": "Complete customer identity and consent linkage, then points/rewards ledger with expiry/reversal and POS/Order/Finance adapters."
+      "next_implementation_step": "Complete customer identity and consent linkage, then points/rewards ledger with expiry/reversal and POS/Order/Finance adapters.",
+      "applied_migration_lineage": [],
+      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
+      "next_action": "Complete customer identity and consent linkage, then points/rewards ledger with expiry/reversal and POS/Order/Finance adapters."
     },
     {
       "sequence": 48,
@@ -2281,7 +2836,10 @@
       "priority_rank": 99,
       "priority_lane": "DOMAIN_DEPENDENCIES",
       "dependency_gate": "Resolve source/schema/authorization prerequisites before workflow implementation",
-      "next_implementation_step": "Inspect exact feature requirements and implement the missing end-to-end workflow."
+      "next_implementation_step": "Inspect exact feature requirements and implement the missing end-to-end workflow.",
+      "applied_migration_lineage": [],
+      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
+      "next_action": "Inspect exact feature requirements and implement the missing end-to-end workflow."
     },
     {
       "sequence": 50,
@@ -2321,7 +2879,10 @@
       "priority_rank": 99,
       "priority_lane": "DOMAIN_DEPENDENCIES",
       "dependency_gate": "Resolve source/schema/authorization prerequisites before workflow implementation",
-      "next_implementation_step": "Inspect exact feature requirements and implement the missing end-to-end workflow."
+      "next_implementation_step": "Inspect exact feature requirements and implement the missing end-to-end workflow.",
+      "applied_migration_lineage": [],
+      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
+      "next_action": "Inspect exact feature requirements and implement the missing end-to-end workflow."
     },
     {
       "sequence": 51,
@@ -2361,7 +2922,10 @@
       "priority_rank": 99,
       "priority_lane": "DOMAIN_DEPENDENCIES",
       "dependency_gate": "Resolve source/schema/authorization prerequisites before workflow implementation",
-      "next_implementation_step": "Inspect exact feature requirements and implement the missing end-to-end workflow."
+      "next_implementation_step": "Inspect exact feature requirements and implement the missing end-to-end workflow.",
+      "applied_migration_lineage": [],
+      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
+      "next_action": "Inspect exact feature requirements and implement the missing end-to-end workflow."
     },
     {
       "sequence": 52,
@@ -2401,7 +2965,10 @@
       "priority_rank": 99,
       "priority_lane": "DOMAIN_DEPENDENCIES",
       "dependency_gate": "Resolve source/schema/authorization prerequisites before workflow implementation",
-      "next_implementation_step": "Inspect exact feature requirements and implement the missing end-to-end workflow."
+      "next_implementation_step": "Inspect exact feature requirements and implement the missing end-to-end workflow.",
+      "applied_migration_lineage": [],
+      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
+      "next_action": "Inspect exact feature requirements and implement the missing end-to-end workflow."
     },
     {
       "sequence": 53,
@@ -2441,7 +3008,41 @@
       "priority_rank": 14,
       "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
       "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
-      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261017183540",
+          "path": "supabase/migrations/20261017183540_admin_role_permissions.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "271797e37de639e8d9a116979a99e1adaf7ae881"
+        },
+        {
+          "version": "20261017184921",
+          "path": "supabase/migrations/20261017184921_admin_username_accounts.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "8e635e90a8aeef6991d0dbc56fdbdc9d25936a60"
+        },
+        {
+          "version": "20261119155309",
+          "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "0fe9ebcf658b5161e79fa786ad698cd20669d111"
+        },
+        {
+          "version": "20261124121039",
+          "path": "supabase/migrations/20261124121039_harden_owner_metadata_boolean.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "5b9d0374288ee309c0b24b486e719508af4fd14c"
+        },
+        {
+          "version": "20261124121118",
+          "path": "supabase/migrations/20261124121118_atomic_admin_profile_mutation_audit.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "8bacc8423278dba80bcb287913e228df1669898a"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 54,
@@ -2481,7 +3082,35 @@
       "priority_rank": 14,
       "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
       "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
-      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261017183540",
+          "path": "supabase/migrations/20261017183540_admin_role_permissions.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "271797e37de639e8d9a116979a99e1adaf7ae881"
+        },
+        {
+          "version": "20261020193920",
+          "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
+        },
+        {
+          "version": "20261119155309",
+          "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "0fe9ebcf658b5161e79fa786ad698cd20669d111"
+        },
+        {
+          "version": "20261124121124",
+          "path": "supabase/migrations/20261124121124_atomic_branch_assignment_audit.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "6e59dae7adeb961ba5a2925a30df8a4890602d81"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 55,
@@ -2521,7 +3150,23 @@
       "priority_rank": 14,
       "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
       "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
-      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261119155309",
+          "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "0fe9ebcf658b5161e79fa786ad698cd20669d111"
+        },
+        {
+          "version": "20261124121039",
+          "path": "supabase/migrations/20261124121039_harden_owner_metadata_boolean.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "5b9d0374288ee309c0b24b486e719508af4fd14c"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 56,
@@ -2561,7 +3206,35 @@
       "priority_rank": 14,
       "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
       "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
-      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261019185629",
+          "path": "supabase/migrations/20261019185629_atomic_operational_status_changes.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "af8259a093d1d312742df8169f97cad8ae43aa9e"
+        },
+        {
+          "version": "20261124121053",
+          "path": "supabase/migrations/20261124121053_atomic_admin_permission_audit.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "e76e52d4270e0a828212ad1e4e67f28f4463c5d2"
+        },
+        {
+          "version": "20261124121118",
+          "path": "supabase/migrations/20261124121118_atomic_admin_profile_mutation_audit.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "8bacc8423278dba80bcb287913e228df1669898a"
+        },
+        {
+          "version": "20261124121124",
+          "path": "supabase/migrations/20261124121124_atomic_branch_assignment_audit.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "6e59dae7adeb961ba5a2925a30df8a4890602d81"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 57,
@@ -2601,7 +3274,10 @@
       "priority_rank": 14,
       "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
       "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
-      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit.",
+      "applied_migration_lineage": [],
+      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
+      "next_action": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 58,
@@ -2641,7 +3317,53 @@
       "priority_rank": 14,
       "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
       "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
-      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261017183540",
+          "path": "supabase/migrations/20261017183540_admin_role_permissions.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "271797e37de639e8d9a116979a99e1adaf7ae881"
+        },
+        {
+          "version": "20261020160307",
+          "path": "supabase/migrations/20261020160307_lock_internal_table_rls.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "a4abf5f1226be379f19ffb402db6c82a3e57f6d3"
+        },
+        {
+          "version": "20261020171825",
+          "path": "supabase/migrations/20261020171825_safe_operational_retention_and_rpc_acl.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "0a0a2fe8a72f696fc42f9b2ed25b054dd2b4cd56"
+        },
+        {
+          "version": "20261021150339",
+          "path": "supabase/migrations/20261021150339_deny_direct_client_access_on_internal_tables.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "0b66980e2fded9b04bc4ce99bb80de7f87e84996"
+        },
+        {
+          "version": "20261027112330",
+          "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
+        },
+        {
+          "version": "20261027140145",
+          "path": "supabase/migrations/20261027140145_revoke_client_execute_on_trigger_only_functions.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "05de44f74943065ee52bcb19780f8b3c071bc9e8"
+        },
+        {
+          "version": "20261119182606",
+          "path": "supabase/migrations/20261119182606_revoke_default_public_function_execute.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "c5dfaa8d7fc84e9b827e29b020715345ceb04994"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 59,
@@ -2681,7 +3403,23 @@
       "priority_rank": 14,
       "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
       "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
-      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261017183540",
+          "path": "supabase/migrations/20261017183540_admin_role_permissions.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "271797e37de639e8d9a116979a99e1adaf7ae881"
+        },
+        {
+          "version": "20261124121039",
+          "path": "supabase/migrations/20261124121039_harden_owner_metadata_boolean.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "5b9d0374288ee309c0b24b486e719508af4fd14c"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 60,
@@ -2721,7 +3459,17 @@
       "priority_rank": 14,
       "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
       "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
-      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261124121053",
+          "path": "supabase/migrations/20261124121053_atomic_admin_permission_audit.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "e76e52d4270e0a828212ad1e4e67f28f4463c5d2"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 61,
@@ -2761,7 +3509,10 @@
       "priority_rank": 15,
       "priority_lane": "PROVIDER_CREDENTIALS_WEBHOOK_OUTBOX",
       "dependency_gate": "Approved provider configuration, secret isolation, verified webhook and durable outbox",
-      "next_implementation_step": "Complete connector health, signed event ingestion, retries and reconciliation."
+      "next_implementation_step": "Complete connector health, signed event ingestion, retries and reconciliation.",
+      "applied_migration_lineage": [],
+      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
+      "next_action": "Complete connector health, signed event ingestion, retries and reconciliation."
     },
     {
       "sequence": 62,
@@ -2801,7 +3552,10 @@
       "priority_rank": 15,
       "priority_lane": "PROVIDER_CREDENTIALS_WEBHOOK_OUTBOX",
       "dependency_gate": "Approved provider configuration, secret isolation, verified webhook and durable outbox",
-      "next_implementation_step": "Complete connector health, signed event ingestion, retries and reconciliation."
+      "next_implementation_step": "Complete connector health, signed event ingestion, retries and reconciliation.",
+      "applied_migration_lineage": [],
+      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
+      "next_action": "Complete connector health, signed event ingestion, retries and reconciliation."
     },
     {
       "sequence": 63,
@@ -2841,7 +3595,10 @@
       "priority_rank": 16,
       "priority_lane": "AUDIT_EVIDENCE_RELEASE_GATES",
       "dependency_gate": "Immutable audit trail, tenant isolation tests and release gate controls",
-      "next_implementation_step": "Complete policy evidence, compliance checks, incident workflow and rollback/release acceptance."
+      "next_implementation_step": "Complete policy evidence, compliance checks, incident workflow and rollback/release acceptance.",
+      "applied_migration_lineage": [],
+      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
+      "next_action": "Complete policy evidence, compliance checks, incident workflow and rollback/release acceptance."
     },
     {
       "sequence": 64,
@@ -2881,7 +3638,23 @@
       "priority_rank": 16,
       "priority_lane": "AUDIT_EVIDENCE_RELEASE_GATES",
       "dependency_gate": "Immutable audit trail, tenant isolation tests and release gate controls",
-      "next_implementation_step": "Complete policy evidence, compliance checks, incident workflow and rollback/release acceptance."
+      "next_implementation_step": "Complete policy evidence, compliance checks, incident workflow and rollback/release acceptance.",
+      "applied_migration_lineage": [
+        {
+          "version": "20261019183939",
+          "path": "supabase/migrations/20261019183939_add_free_rate_limiting.sql",
+          "relation_type": "FEATURE_DDL_OR_RPC",
+          "blob_sha": "d790435727b89da257eeddd5ea00c6b507cd2a4d"
+        },
+        {
+          "version": "20261020171825",
+          "path": "supabase/migrations/20261020171825_safe_operational_retention_and_rpc_acl.sql",
+          "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
+          "blob_sha": "0a0a2fe8a72f696fc42f9b2ed25b054dd2b4cd56"
+        }
+      ],
+      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
+      "next_action": "Complete policy evidence, compliance checks, incident workflow and rollback/release acceptance."
     },
     {
       "sequence": 65,
@@ -2921,7 +3694,10 @@
       "priority_rank": 16,
       "priority_lane": "AUDIT_EVIDENCE_RELEASE_GATES",
       "dependency_gate": "Immutable audit trail, tenant isolation tests and release gate controls",
-      "next_implementation_step": "Complete policy evidence, compliance checks, incident workflow and rollback/release acceptance."
+      "next_implementation_step": "Complete policy evidence, compliance checks, incident workflow and rollback/release acceptance.",
+      "applied_migration_lineage": [],
+      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
+      "next_action": "Complete policy evidence, compliance checks, incident workflow and rollback/release acceptance."
     }
   ],
   "current_status": {
@@ -3032,5 +3808,13 @@
       "domain": "Quality, Compliance & Security",
       "dependency_group": "AUDIT_EVIDENCE_RELEASE_GATES"
     }
-  ]
+  ],
+  "migration_crosswalk": {
+    "applied_migrations": 82,
+    "source_blob_matches": 82,
+    "feature_id_joins": 82,
+    "features_with_applied_migration_lineage": 118,
+    "source_only_migrations": 3,
+    "rule": "Migration lineage is not feature completion; each remaining NOT VERIFIED item still needs source/UI/RPC/RLS/test/runtime evidence."
+  }
 }
