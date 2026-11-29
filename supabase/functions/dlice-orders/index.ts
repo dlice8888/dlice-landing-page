@@ -493,6 +493,73 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const actor = await getAdmin(req);
   if (!actor) return fail("Silakan masuk terlebih dahulu untuk mengakses operasional.", 401, origin);
+
+  // Owner-only tenant catalog publication. Actor identity comes exclusively from
+  // the verified Supabase Auth session; never accept actor_user_id from request JSON.
+  if (action === "erp-publish-product-catalog") {
+    const tenantId = safeText(body.tenant_id, 64);
+    const version = Number(body.catalog_version);
+    const products = body.products;
+    const categories = body.categories ?? [];
+    const branchIds = body.branch_ids ?? [];
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tenantId) ||
+      !Number.isSafeInteger(version) || version < 1 ||
+      !Array.isArray(products) || products.length < 1 || products.length > 500 ||
+      !Array.isArray(categories) || categories.length > 500 ||
+      !Array.isArray(branchIds) || branchIds.length > 500) {
+      return fail("Data publikasi katalog tidak valid.", 422, origin);
+    }
+    const rateLimit = await consumeRateLimit("catalog-publish", actor.user.id, 8, 15 * 60);
+    if (rateLimit === null) return fail("Layanan keamanan sementara tidak tersedia.", 503, origin);
+    if (!rateLimit) return fail("Terlalu banyak permintaan publikasi katalog. Coba lagi nanti.", 429, origin);
+    const { data: membership, error: membershipError } = await admin.from("tenant_memberships")
+      .select("role").eq("tenant_id", tenantId).eq("user_id", actor.user.id).eq("status", "active").maybeSingle();
+    const platformOwner = isPlatformOwnerIdentity({
+      userId: actor.user.id, profileRole: actor.profile.role, profileIsActive: actor.profile.is_active,
+      appMetadata: actor.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS,
+    });
+    if (membershipError || (membership?.role !== "tenant_owner" && !platformOwner)) {
+      return fail("Publikasi katalog hanya dapat dilakukan Tenant Owner yang aktif.", 403, origin);
+    }
+    const productIds = new Set<string>();
+    for (const item of products as Array<Record<string, unknown>>) {
+      const productId = safeText(item?.productId, 64);
+      const sku = safeText(item?.sku, 120);
+      const name = safeText(item?.name, 160);
+      const evidence = item?.mappingEvidence as Record<string, unknown> | undefined;
+      const evidenceReference = safeText(evidence?.reference, 240);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(productId) ||
+        !sku || !name || !evidenceReference || evidence?.source !== "owner_approved_explicit" ||
+        productIds.has(productId)) {
+        return fail("Setiap produk wajib memiliki identitas dan bukti persetujuan Owner yang valid.", 422, origin);
+      }
+      productIds.add(productId);
+    }
+    if (branchIds.some((id: unknown) => typeof id !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))) {
+      return fail("Daftar cabang publikasi tidak valid.", 422, origin);
+    }
+    for (const category of categories as Array<Record<string, unknown>>) {
+      if (!safeText(category?.code, 80) || !safeText(category?.name, 120)) {
+        return fail("Data kategori katalog tidak valid.", 422, origin);
+      }
+    }
+    const { data, error } = await admin.rpc("publish_product_catalog", {
+      p_tenant_id: tenantId,
+      p_actor_user_id: actor.user.id,
+      p_version: version,
+      p_products: products,
+      p_categories: categories,
+      p_branch_ids: branchIds,
+    });
+    if (error || !data || data.tenantId !== tenantId || data.catalogVersion !== version ||
+      !Array.isArray(data.mappedProductIds) || !Array.isArray(data.publishedBranches) ||
+      !Array.isArray(data.exceptions) || [...productIds].some((id) => !data.mappedProductIds.includes(id))) {
+      return fail("Publikasi katalog gagal diverifikasi. Tidak ada status sukses yang dikembalikan.", 409, origin);
+    }
+    return json({ ok: true, publication: data }, 200, origin);
+  }
+
   const isPlatformOwner = isPlatformOwnerIdentity({ userId: actor.user.id, profileRole: actor.profile.role, profileIsActive: actor.profile.is_active, appMetadata: actor.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS });
   if (
     !TENANT_ISOLATION_RELEASED &&
