@@ -61,11 +61,12 @@ create table if not exists public.order_branch_routing_decisions (
 create table if not exists public.order_timeline_events (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
  branch_id uuid not null,order_id uuid not null references public.orders(id) on delete restrict,
- source text not null,source_event_id text not null,actor_user_id uuid references auth.users(id) on delete set null,
+ source text not null,source_event_id text not null,idempotency_key text not null,
+ actor_user_id uuid references auth.users(id) on delete set null,
  status_type text not null check(status_type in ('payment','operational','fulfillment','reservation')),
  old_status text,new_status text not null,reason text,version integer not null,created_at timestamptz not null default now(),
  foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
- unique(tenant_id,source,source_event_id)
+ unique(tenant_id,source,source_event_id),unique(tenant_id,order_id,idempotency_key)
 );
 create index if not exists order_timeline_events_order_idx on public.order_timeline_events(tenant_id,order_id,created_at,id);
 
@@ -208,25 +209,42 @@ begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='ORDER_SERVICE_ROLE_REQUIRED';end if;
  if p_status_type not in ('payment','operational','fulfillment','reservation') then raise exception 'invalid_timeline_type';end if;
  if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='ORDER_BRANCH_SCOPE_DENIED';end if;
- perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||p_source||':'||p_source_event_id,0));
+ perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||p_order_id::text||':'||p_idempotency_key,0));
  select * into v_order from public.orders where id=p_order_id and branch_id=p_branch_id for update;
  if not found then raise exception 'order_not_found';end if;
  select * into v_event from public.order_timeline_events
+ where tenant_id=p_tenant_id and order_id=p_order_id and idempotency_key=p_idempotency_key;
+ if found then
+  if v_event.branch_id<>p_branch_id or v_event.source<>p_source or v_event.source_event_id<>p_source_event_id then
+   raise exception using errcode='23505',message='ORDER_TIMELINE_IDEMPOTENCY_COLLISION';
+  end if;
+  return jsonb_build_object('eventId',v_event.id,'tenantId',p_tenant_id,'orderId',p_order_id,
+   'sourceEventId',p_source_event_id,'version',v_event.version,'duplicate',true);
+ end if;
+ select * into v_event from public.order_timeline_events
  where tenant_id=p_tenant_id and source=p_source and source_event_id=p_source_event_id;
  if found then
-  if v_event.order_id<>p_order_id or v_event.branch_id<>p_branch_id then
+  if v_event.order_id<>p_order_id or v_event.branch_id<>p_branch_id or v_event.idempotency_key<>p_idempotency_key then
    raise exception using errcode='23505',message='ORDER_TIMELINE_IDEMPOTENCY_COLLISION';
   end if;
   return jsonb_build_object('eventId',v_event.id,'tenantId',p_tenant_id,'orderId',p_order_id,
    'sourceEventId',p_source_event_id,'version',v_event.version,'duplicate',true);
  end if;
  if v_order.version<>p_expected_version then raise exception using errcode='40001',message='ORDER_TIMELINE_STALE_VERSION';end if;
- insert into public.order_timeline_events(tenant_id,branch_id,order_id,source,source_event_id,actor_user_id,status_type,old_status,new_status,reason,version)
- values(p_tenant_id,p_branch_id,p_order_id,p_source,p_source_event_id,p_actor_user_id,p_status_type,p_old_status,p_new_status,left(p_reason,500),p_expected_version+1)
- on conflict(tenant_id,source,source_event_id) do nothing returning * into v_event;
+ insert into public.order_timeline_events(tenant_id,branch_id,order_id,source,source_event_id,idempotency_key,actor_user_id,status_type,old_status,new_status,reason,version)
+ values(p_tenant_id,p_branch_id,p_order_id,p_source,p_source_event_id,p_idempotency_key,p_actor_user_id,p_status_type,p_old_status,p_new_status,left(p_reason,500),p_expected_version+1)
+ on conflict do nothing returning * into v_event;
  if not found then
-  select * into v_event from public.order_timeline_events where tenant_id=p_tenant_id and source=p_source and source_event_id=p_source_event_id;
-  return jsonb_build_object('eventId',v_event.id,'tenantId',p_tenant_id,'orderId',p_order_id,'sourceEventId',p_source_event_id,'version',v_event.version,'duplicate',true);
+  select * into v_event from public.order_timeline_events
+  where tenant_id=p_tenant_id and ((order_id=p_order_id and idempotency_key=p_idempotency_key) or (source=p_source and source_event_id=p_source_event_id))
+  limit 1;
+  if not found then raise exception using errcode='23505',message='ORDER_TIMELINE_IDEMPOTENCY_CONFLICT';end if;
+  if v_event.order_id<>p_order_id or v_event.branch_id<>p_branch_id or v_event.idempotency_key<>p_idempotency_key
+   or v_event.source<>p_source or v_event.source_event_id<>p_source_event_id then
+   raise exception using errcode='23505',message='ORDER_TIMELINE_IDEMPOTENCY_COLLISION';
+  end if;
+  return jsonb_build_object('eventId',v_event.id,'tenantId',p_tenant_id,'orderId',p_order_id,
+   'sourceEventId',p_source_event_id,'version',v_event.version,'duplicate',true);
  end if;
  if p_status_type='payment' then update public.orders set payment_status=p_new_status,version=version+1,updated_at=now() where id=p_order_id;
  elsif p_status_type='operational' then update public.orders set operational_status=p_new_status,version=version+1,updated_at=now() where id=p_order_id;
