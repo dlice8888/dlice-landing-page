@@ -27,7 +27,7 @@ test("cash checkout allocates tender and only then returns immutable receipt", a
  const calls=[];
  const client={
   from(table){return {select(){return this},eq(){return this},maybeSingle:async()=>({data:table==="branches"?{id:"branch-1"}:{id:"sale-1",branch_id:"branch-1",total_idr:25000,payment_status:"pending"},error:null})}},
-  async rpc(name,args){calls.push({name,args});return {data:{sale_id:"sale-1",transaction_code:"DLC-2026-00001"},error:null}}
+  async rpc(name,args){calls.push({name,args});if(name==="pos_record_tender_atomic")return {data:{tenderId:"t1",paymentStatus:"paid",allocatedTotalIdr:25000,remainingIdr:0},error:null};if(name==="erp_get_pos_receipt")return {data:{receipt_id:"r1",receipt_version:1,snapshot:{sale_id:"sale-1"}},error:null};return {data:{sale_id:"sale-1",transaction_code:"DLC-2026-00001"},error:null}}
  };
  const adapter=createSupabasePosWorkflowAdapter(client);
  const result=await adapter.checkoutPosCartAtomically({
