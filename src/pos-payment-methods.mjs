@@ -4,7 +4,7 @@ const fail=(code,message)=>{throw Object.assign(new Error(message),{code});};
 const req=(v,k)=>{if(typeof v!=="string"||!v.trim())fail("POS_PAYMENT_INPUT_REQUIRED",k);return v.trim();};
 const amount=(v,k)=>{if(!Number.isSafeInteger(v)||v<=0)fail("POS_PAYMENT_AMOUNT_INVALID",k);return v;};
 const fn=(d,k)=>{if(typeof d?.[k]!=="function")fail("POS_PAYMENT_ADAPTER_REQUIRED",k);return d[k];};
-const METHODS=new Set(["cash","qris","bank_transfer","card","midtrans","split"]);
+const METHODS=new Set(["cash","qris","bank_transfer","midtrans","split"]);
 
 const hex=(bytes)=>[...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,"0")).join("");
 const constantTimeHexEqual=(a,b)=>{
@@ -37,7 +37,7 @@ export async function createPosPaymentIntent(input,deps){
   saleId:req(input?.saleId,"saleId"),idempotencyKey:req(input?.idempotencyKey,"idempotencyKey"),paymentMethod:input.paymentMethod,providerId:input.providerId??null};
  if(!METHODS.has(payload.paymentMethod))fail("POS_PAYMENT_METHOD_INVALID","Payment method is unsupported");
  await resolvePosPaymentPolicy(payload.tenantId,payload.paymentMethod,deps);
- if(["card","midtrans"].includes(payload.paymentMethod)&&payload.providerId!=="midtrans")
+ if(payload.paymentMethod==="midtrans"&&payload.providerId!=="midtrans")
   fail("POS_PAYMENT_PROVIDER_REQUIRED","Card/Midtrans payment must use the configured Midtrans provider.");
  const result=await fn(deps,"createPaymentIntentAtomically")(payload);
  if(!result?.intentId||result.tenantId!==payload.tenantId||result.branchId!==payload.branchId||
@@ -51,10 +51,10 @@ export async function recordPosTender(input,deps){
   paymentMethod:input.paymentMethod,amountIdr:amount(input.amountIdr,"amountIdr"),
   verifiedProviderEventId:input.verifiedProviderEventId??null,manualApprovalId:input.manualApprovalId??null,
   manualApprovedBy:input.manualApprovedBy??null,reference:input.reference??null};
- if(!["cash","qris","bank_transfer","card","midtrans"].includes(payload.paymentMethod))
+ if(!["cash","qris","bank_transfer"].includes(payload.paymentMethod))
   fail("POS_PAYMENT_METHOD_INVALID","Tender allocation must be cash, manual reseller tender, or Midtrans; split is an aggregate sale method");
  await resolvePosPaymentPolicy(payload.tenantId,payload.paymentMethod,deps);
- if(["card","midtrans"].includes(payload.paymentMethod)&&!payload.verifiedProviderEventId)
+ if(payload.paymentMethod==="midtrans")
   fail("POS_PAYMENT_PROVIDER_PROOF_REQUIRED","Midtrans tender requires a verified provider event");
  if(["qris","bank_transfer"].includes(payload.paymentMethod)){
   if(!payload.manualApprovalId||!payload.manualApprovedBy||payload.manualApprovedBy===payload.actorId)
