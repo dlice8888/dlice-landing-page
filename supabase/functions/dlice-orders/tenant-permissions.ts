@@ -8,20 +8,6 @@
  * Global admin_profiles.permissions and job-position defaults are not authorization sources.
  */
 
-export function isPlatformOwnerIdentity(input: {
-  userId: string;
-  profileRole: string;
-  profileIsActive: boolean;
-  appMetadata: Record<string, unknown> | null | undefined;
-  allowlistedUserIds: Set<string>;
-}): boolean {
-  return input.profileRole === "owner" &&
-    input.profileIsActive === true &&
-    input.appMetadata?.platform_owner === true &&
-    input.allowlistedUserIds instanceof Set &&
-    input.allowlistedUserIds.has(input.userId);
-}
-
 export type TenantMembershipPermission = {
   tenant_id?: string;
   role?: string;
