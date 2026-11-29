@@ -758,37 +758,61 @@
       "domain": "POS & Checkout",
       "requirement": "POS workspace, shifts, cash reconciliation",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 46
       },
       "evidence_or_gap": "POS sales/shifts and cash reconciliation structures exist; complete operating-day E2E still needed.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": null,
+      "candidate_prs": [
+        164
+      ],
+      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "pr_evidence": [
+        {
+          "pr": 164,
+          "kind": "POS source-to-database workflow implementation and atomic receipt persistence",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source and DDL lineage only. Exact-head CI was running at snapshot; authenticated staging E2E, browser/device acceptance and E6 reconciliation remain pending. Provider/card/refund/settlement gaps are called out per Feature ID."
+        }
+      ],
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/pos-shift-workflow.mjs",
+            "src/pos-cash-drawer.mjs",
+            "src/supabase-pos-workflow-adapter.mjs",
+            "erp.html",
+            "supabase/functions/dlice-orders/index.ts"
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261020193327 supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
+            "20261129104908 supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
+          ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/pos-shift-cash-migration.test.mjs",
+            "tests/contracts/pos-shift-workflow.test.mjs",
+            "tests/contracts/pos-cash-drawer.test.mjs"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -798,20 +822,58 @@
         "reconciliation_observability": {
           "weight": 10,
           "status": "UNVERIFIED",
-          "evidence": []
+          "evidence": [
+            "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+          ]
         }
       },
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 46,
-        "implementation_files": [],
-        "database_migrations": [],
-        "rpc_and_sql": [],
-        "rls_and_acl": [],
-        "automated_tests": [],
+        "implementation_files": [
+          "src/pos-shift-workflow.mjs",
+          "src/pos-cash-drawer.mjs",
+          "src/supabase-pos-workflow-adapter.mjs",
+          "erp.html",
+          "supabase/functions/dlice-orders/index.ts"
+        ],
+        "database_migrations": [
+          {
+            "version": "20261020193327",
+            "name": "multi_branch_pos_erp_foundation",
+            "path": "supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
+            "blob_sha": "b5c6bb6b65aa49aad2ac28b42a3839ec01e88436",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261129104908",
+            "name": "20261128103000_pos_shift_cash_workflow",
+            "path": "supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql",
+            "blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
+        "rpc_and_sql": [
+          "pos_open_shift_atomic",
+          "pos_record_cash_movement_atomic",
+          "pos_reconcile_cash_drawer_atomic",
+          "pos_close_shift_atomic"
+        ],
+        "rls_and_acl": [
+          "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
+        ],
+        "automated_tests": [
+          "tests/contracts/pos-shift-cash-migration.test.mjs",
+          "tests/contracts/pos-shift-workflow.test.mjs",
+          "tests/contracts/pos-cash-drawer.test.mjs"
+        ],
         "runtime_e2e": [],
-        "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "reconciliation": [
+          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+        ],
+        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -819,37 +881,61 @@
       "domain": "POS & Checkout",
       "requirement": "Cart, product selection, quantity updates",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 47
       },
       "evidence_or_gap": "Checkout/cart foundations exist; full modifier and concurrency coverage not proven.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": null,
+      "candidate_prs": [
+        164
+      ],
+      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "pr_evidence": [
+        {
+          "pr": 164,
+          "kind": "POS source-to-database workflow implementation and atomic receipt persistence",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source and DDL lineage only. Exact-head CI was running at snapshot; authenticated staging E2E, browser/device acceptance and E6 reconciliation remain pending. Provider/card/refund/settlement gaps are called out per Feature ID."
+        }
+      ],
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/pos-cart.mjs",
+            "src/supabase-pos-workflow-adapter.mjs",
+            "erp.html"
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261017183535 supabase/migrations/20261017183535_atomic_checkout_and_private_payment_proofs.sql",
+            "20261020193327 supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
+            "20261025115812 supabase/migrations/20261025115812_fix_pos_idempotency_digest_schema.sql",
+            "20261124134101 supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
+            "20261124134222 supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
+          ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/pos-cart.test.mjs",
+            "tests/contracts/supabase-pos-workflow-adapter.test.mjs"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -859,20 +945,74 @@
         "reconciliation_observability": {
           "weight": 10,
           "status": "UNVERIFIED",
-          "evidence": []
+          "evidence": [
+            "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+          ]
         }
       },
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 47,
-        "implementation_files": [],
-        "database_migrations": [],
-        "rpc_and_sql": [],
-        "rls_and_acl": [],
-        "automated_tests": [],
+        "implementation_files": [
+          "src/pos-cart.mjs",
+          "src/supabase-pos-workflow-adapter.mjs",
+          "erp.html"
+        ],
+        "database_migrations": [
+          {
+            "version": "20261017183535",
+            "name": "atomic_checkout_and_private_payment_proofs",
+            "path": "supabase/migrations/20261017183535_atomic_checkout_and_private_payment_proofs.sql",
+            "blob_sha": "d6c88a9ce8fb7bc3ff4a3b081654a0ccf09d7bbf",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261020193327",
+            "name": "multi_branch_pos_erp_foundation",
+            "path": "supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
+            "blob_sha": "b5c6bb6b65aa49aad2ac28b42a3839ec01e88436",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261025115812",
+            "name": "fix_pos_idempotency_digest_schema",
+            "path": "supabase/migrations/20261025115812_fix_pos_idempotency_digest_schema.sql",
+            "blob_sha": "0057f56ed38d8f3949faf5bcfb005d2062d6835e",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124134101",
+            "name": "20261124193500_pos_checkout_lifecycle",
+            "path": "supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
+            "blob_sha": "572c3ed6ba4db7c94d8a5f78de8d76de4d5bd95c",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124134222",
+            "name": "pos_checkout_fk_supporting_indexes",
+            "path": "supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql",
+            "blob_sha": "117aa384c2d8af2b15cdbc381d9dc87a977d74ef",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
+        "rpc_and_sql": [
+          "erp_create_pos_sale",
+          "erp_create_pos_sale_idempotent"
+        ],
+        "rls_and_acl": [
+          "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
+        ],
+        "automated_tests": [
+          "tests/contracts/pos-cart.test.mjs",
+          "tests/contracts/supabase-pos-workflow-adapter.test.mjs"
+        ],
         "runtime_e2e": [],
-        "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "reconciliation": [
+          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+        ],
+        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -880,37 +1020,56 @@
       "domain": "POS & Checkout",
       "requirement": "Dine-in, takeaway, pickup, delivery parity",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 48
       },
       "evidence_or_gap": "Pickup/delivery fields exist; all order types and downstream behavior need E2E.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": null,
+      "candidate_prs": [
+        164
+      ],
+      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "pr_evidence": [
+        {
+          "pr": 164,
+          "kind": "POS source-to-database workflow implementation and atomic receipt persistence",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source and DDL lineage only. Exact-head CI was running at snapshot; authenticated staging E2E, browser/device acceptance and E6 reconciliation remain pending. Provider/card/refund/settlement gaps are called out per Feature ID."
+        }
+      ],
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/pos-order-type.mjs",
+            "src/supabase-pos-workflow-adapter.mjs",
+            "erp.html"
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261129104914 supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
+          ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/pos-sale-fulfillment-types.test.mjs"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -920,20 +1079,44 @@
         "reconciliation_observability": {
           "weight": 10,
           "status": "UNVERIFIED",
-          "evidence": []
+          "evidence": [
+            "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+          ]
         }
       },
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 48,
-        "implementation_files": [],
-        "database_migrations": [],
-        "rpc_and_sql": [],
-        "rls_and_acl": [],
-        "automated_tests": [],
+        "implementation_files": [
+          "src/pos-order-type.mjs",
+          "src/supabase-pos-workflow-adapter.mjs",
+          "erp.html"
+        ],
+        "database_migrations": [
+          {
+            "version": "20261129104914",
+            "name": "20261128104000_pos_sale_fulfillment_types",
+            "path": "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql",
+            "blob_sha": "365ee354f84b96615cdb0258f3e2728188b6e570",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
+        "rpc_and_sql": [
+          "pos_create_order_with_fulfillment_atomic"
+        ],
+        "rls_and_acl": [
+          "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
+        ],
+        "automated_tests": [
+          "tests/contracts/pos-sale-fulfillment-types.test.mjs"
+        ],
         "runtime_e2e": [],
-        "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "reconciliation": [
+          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+        ],
+        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -949,63 +1132,64 @@
       },
       "evidence_or_gap": "POS cashier UI now loads active modifier groups, renders required/optional selectors, recalculates estimated price, and submits selected modifier codes. Server remains authoritative; staging E2E asserts modifier price snapshot is propagated into the KDS ticket. Full browser/device acceptance and modifier min/max group semantics remain open.",
       "candidate_prs": [
-        143
+        143,
+        164
       ],
-      "crosswalk_status": "MATCHED_ACTIVE_PR",
+      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 143,
           "kind": "pos_checkout_lifecycle_implementation",
           "limitation": "PR presence/source/tests are not a DONE gate; score only exact evidence dimensions."
+        },
+        {
+          "pr": 164,
+          "kind": "POS source-to-database workflow implementation and atomic receipt persistence",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source and DDL lineage only. Exact-head CI was running at snapshot; authenticated staging E2E, browser/device acceptance and E6 reconciliation remain pending. Provider/card/refund/settlement gaps are called out per Feature ID."
         }
       ],
-      "latest_implementation_commit": null,
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
           "status": "PARTIAL",
           "evidence": [
-            "PR #143 ERP POS UI and dlice-orders action implementation; current feature gap retained: modifier min/max group semantics"
+            "src/pos-cart.mjs",
+            "src/supabase-pos-workflow-adapter.mjs",
+            "erp.html"
           ]
         },
         "database": {
           "weight": 20,
-          "status": "PASS",
-          "evidence": [
-            "PR #143 migration 20261124134101_pos_checkout_lifecycle.sql",
-            "58 pgTAP assertions in pos_checkout_lifecycle.test.sql",
-            "Disposable POS checkout replay run 45410017447 PASS"
-          ]
+          "status": "UNVERIFIED",
+          "evidence": []
         },
         "authorization": {
           "weight": 15,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "POS Edge action contracts assert hasPerm('pos') and branchAccess(branchId)",
-            "58 pgTAP assertions verify RLS, anon/authenticated table denial, service_role-only RPC execution and immutable receipt ACL"
+            "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
           ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "Exact-head static quality job 138500956830 PASS",
-            "POS Checkout Lifecycle Disposable Replay run 45410017447 PASS",
-            "KDS offline contract run 45410017695 PASS"
+            "tests/contracts/pos-shift-cash-migration.test.mjs",
+            "tests/contracts/pos-cart.test.mjs"
           ]
         },
         "e2e_workflow": {
           "weight": 20,
           "status": "UNVERIFIED",
-          "evidence": [
-            "Staging POS E2E run 45410017709 failed before business mutations: STAGING_AUTH_BLOCKED because Owner boolean app_metadata claim and allowlist were not both satisfied."
-          ]
+          "evidence": []
         },
         "reconciliation_observability": {
           "weight": 10,
           "status": "UNVERIFIED",
           "evidence": [
-            "Live staging query: 6 POS sales, 0 tender rows, 0 receipt rows, 0 cash reconciliations, 0 settlement rows and 0 Finance journal entries."
+            "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
           ]
         }
       },
@@ -1013,33 +1197,28 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 49,
         "implementation_files": [
-          "PR #143 ERP POS UI and dlice-orders action implementation; current feature gap retained: modifier min/max group semantics"
+          "src/pos-cart.mjs",
+          "src/supabase-pos-workflow-adapter.mjs",
+          "erp.html"
         ],
-        "database_migrations": [
-          "PR #143 migration 20261124134101_pos_checkout_lifecycle.sql",
-          "58 pgTAP assertions in pos_checkout_lifecycle.test.sql",
-          "Disposable POS checkout replay run 45410017447 PASS"
-        ],
+        "database_migrations": [],
         "rpc_and_sql": [
-          "PR #143 migration 20261124134101_pos_checkout_lifecycle.sql",
-          "58 pgTAP assertions in pos_checkout_lifecycle.test.sql"
+          "erp_create_pos_sale_idempotent (modifier_snapshot + server repricing)"
         ],
         "rls_and_acl": [
-          "POS Edge action contracts assert hasPerm('pos') and branchAccess(branchId)",
-          "58 pgTAP assertions verify RLS, anon/authenticated table denial, service_role-only RPC execution and immutable receipt ACL"
+          "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
         ],
         "automated_tests": [
-          "Exact-head static quality job 138500956830 PASS",
-          "POS Checkout Lifecycle Disposable Replay run 45410017447 PASS",
-          "KDS offline contract run 45410017695 PASS"
+          "tests/contracts/pos-shift-cash-migration.test.mjs",
+          "tests/contracts/pos-cart.test.mjs"
         ],
-        "runtime_e2e": [
-          "Staging POS E2E run 45410017709 failed before business mutations: STAGING_AUTH_BLOCKED because Owner boolean app_metadata claim and allowlist were not both satisfied."
-        ],
+        "runtime_e2e": [],
         "reconciliation": [
-          "Live staging query: 6 POS sales, 0 tender rows, 0 receipt rows, 0 cash reconciliations, 0 settlement rows and 0 Finance journal entries."
+          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -1055,24 +1234,32 @@
       },
       "evidence_or_gap": "Rule engine, approvals, and audit evidence missing. Implementation started in PR #153; database, UI, refund and runtime integration remain open.",
       "candidate_prs": [
-        153
+        153,
+        164
       ],
-      "crosswalk_status": "MATCHED_ACTIVE_PR",
+      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 153,
           "kind": "approved_promotions_and_atomic_voucher_redemption",
           "commit": "0a08c6025f1c297dc0fdc0f18a3670d4bc205d7d",
           "limitations": "Source workflow and contract tests only; schema, adapters, Edge routes, UI, refunds and staging runtime remain open."
+        },
+        {
+          "pr": 164,
+          "kind": "POS source-to-database workflow implementation and atomic receipt persistence",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source and DDL lineage only. Exact-head CI was running at snapshot; authenticated staging E2E, browser/device acceptance and E6 reconciliation remain pending. Provider/card/refund/settlement gaps are called out per Feature ID."
         }
       ],
-      "latest_implementation_commit": null,
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
           "status": "PARTIAL",
           "evidence": [
-            "src/pos-promotion-voucher-workflows.mjs"
+            "src/pricing-policy-engine.mjs",
+            "erp.html"
           ]
         },
         "database": {
@@ -1084,15 +1271,14 @@
           "weight": 15,
           "status": "PARTIAL",
           "evidence": [
-            "tenant/branch/customer scope and in-transaction authorization port; runtime RLS unverified"
+            "Existing POS sale service-role RPC ACL; voucher/coupon-specific RLS/ACL mapping remains open"
           ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "tests/contracts/pos-promotion-voucher-workflows.test.mjs authored; exact-head CI pending",
-            "PR #153 exact-head Free quality checks PASS (be7ae30f5e4352444f71458ab490fac5ae774beb), including this feature's contract suite."
+            "tests/contracts/pos-promotion-voucher-workflows.test.mjs"
           ]
         },
         "e2e_workflow": {
@@ -1102,9 +1288,9 @@
         },
         "reconciliation_observability": {
           "weight": 10,
-          "status": "PARTIAL",
+          "status": "UNVERIFIED",
           "evidence": [
-            "idempotent voucher consumption and audit adapter contract; refund/Finance reconciliation not verified"
+            "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
           ]
         }
       },
@@ -1112,22 +1298,26 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 50,
         "implementation_files": [
-          "src/pos-promotion-voucher-workflows.mjs"
+          "src/pricing-policy-engine.mjs",
+          "erp.html"
         ],
         "database_migrations": [],
-        "rpc_and_sql": [],
+        "rpc_and_sql": [
+          "erp_create_pos_sale (discount ceiling only; coupon/voucher redemption RPC not mapped)"
+        ],
         "rls_and_acl": [
-          "tenant/branch/customer scope and in-transaction authorization port; runtime RLS unverified"
+          "Existing POS sale service-role RPC ACL; voucher/coupon-specific RLS/ACL mapping remains open"
         ],
         "automated_tests": [
-          "tests/contracts/pos-promotion-voucher-workflows.test.mjs authored; exact-head CI pending",
-          "PR #153 exact-head Free quality checks PASS (be7ae30f5e4352444f71458ab490fac5ae774beb), including this feature's contract suite."
+          "tests/contracts/pos-promotion-voucher-workflows.test.mjs"
         ],
         "runtime_e2e": [],
         "reconciliation": [
-          "idempotent voucher consumption and audit adapter contract; refund/Finance reconciliation not verified"
+          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -1135,37 +1325,65 @@
       "domain": "POS & Checkout",
       "requirement": "Cash, QRIS, card, transfer and other provider methods",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 51
       },
       "evidence_or_gap": "Payment-proof/status foundations exist; live provider confirmation and settlement parity not proven.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": null,
+      "candidate_prs": [
+        164
+      ],
+      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "pr_evidence": [
+        {
+          "pr": 164,
+          "kind": "POS source-to-database workflow implementation and atomic receipt persistence",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source and DDL lineage only. Exact-head CI was running at snapshot; authenticated staging E2E, browser/device acceptance and E6 reconciliation remain pending. Provider/card/refund/settlement gaps are called out per Feature ID."
+        }
+      ],
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/pos-payment-methods.mjs",
+            "src/supabase-pos-workflow-adapter.mjs",
+            "supabase/functions/dlice-orders/index.ts",
+            "erp.html"
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261017183535 supabase/migrations/20261017183535_atomic_checkout_and_private_payment_proofs.sql",
+            "20261017205718 supabase/migrations/20261017205718_payment_assets_and_settings_seed.sql",
+            "20261019185240 supabase/migrations/20261019185240_atomic_payment_verification.sql",
+            "20261020193327 supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
+            "20261020201654 supabase/migrations/20261020201654_finance_refund_settlement_and_period_guards.sql",
+            "20261020201812 supabase/migrations/20261020201812_atomic_payment_settlement_matching.sql",
+            "20261020202449 supabase/migrations/20261020202449_settlement_match_only_paid_payments.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
+          ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
+            "tests/contracts/pos-payment-methods.test.mjs",
+            "tests/contracts/supabase-pos-workflow-adapter.test.mjs"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -1175,20 +1393,93 @@
         "reconciliation_observability": {
           "weight": 10,
           "status": "UNVERIFIED",
-          "evidence": []
+          "evidence": [
+            "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+          ]
         }
       },
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 51,
-        "implementation_files": [],
-        "database_migrations": [],
-        "rpc_and_sql": [],
-        "rls_and_acl": [],
-        "automated_tests": [],
+        "implementation_files": [
+          "src/pos-payment-methods.mjs",
+          "src/supabase-pos-workflow-adapter.mjs",
+          "supabase/functions/dlice-orders/index.ts",
+          "erp.html"
+        ],
+        "database_migrations": [
+          {
+            "version": "20261017183535",
+            "name": "atomic_checkout_and_private_payment_proofs",
+            "path": "supabase/migrations/20261017183535_atomic_checkout_and_private_payment_proofs.sql",
+            "blob_sha": "d6c88a9ce8fb7bc3ff4a3b081654a0ccf09d7bbf",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261017205718",
+            "name": "payment_assets_and_settings_seed",
+            "path": "supabase/migrations/20261017205718_payment_assets_and_settings_seed.sql",
+            "blob_sha": "b3f662993cc098ee6499d5485b9ce7511dfc7648",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261019185240",
+            "name": "atomic_payment_verification",
+            "path": "supabase/migrations/20261019185240_atomic_payment_verification.sql",
+            "blob_sha": "28e4d8e0cbfd650deb55a62da3815b04f36bb821",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261020193327",
+            "name": "multi_branch_pos_erp_foundation",
+            "path": "supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
+            "blob_sha": "b5c6bb6b65aa49aad2ac28b42a3839ec01e88436",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261020201654",
+            "name": "finance_refund_settlement_and_period_guards",
+            "path": "supabase/migrations/20261020201654_finance_refund_settlement_and_period_guards.sql",
+            "blob_sha": "688249d534bbd795739c744f9add490d0775690c",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261020201812",
+            "name": "atomic_payment_settlement_matching",
+            "path": "supabase/migrations/20261020201812_atomic_payment_settlement_matching.sql",
+            "blob_sha": "0c3346e1c736e9e7c747463975037db9fe50d070",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261020202449",
+            "name": "settlement_match_only_paid_payments",
+            "path": "supabase/migrations/20261020202449_settlement_match_only_paid_payments.sql",
+            "blob_sha": "ce7b3ef09a6bf2d101f11249048e3e9aed54c2ad",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
+        "rpc_and_sql": [
+          "erp_create_pos_sale_idempotent (cash tender only)",
+          "pos_create_payment_intent_atomic (adapter reference; official migration missing)",
+          "pos_record_tender_atomic (adapter reference; official migration missing)",
+          "pos_apply_provider_event_atomic (adapter reference; official migration missing)",
+          "pos_reconcile_settlement_atomic (adapter reference; official migration missing)"
+        ],
+        "rls_and_acl": [
+          "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
+        ],
+        "automated_tests": [
+          "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
+          "tests/contracts/pos-payment-methods.test.mjs",
+          "tests/contracts/supabase-pos-workflow-adapter.test.mjs"
+        ],
         "runtime_e2e": [],
-        "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "reconciliation": [
+          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+        ],
+        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -1204,63 +1495,68 @@
       },
       "evidence_or_gap": "PR #143 POS UI exposes split tender inputs; the atomic RPC enforces 2–5 tenders, at least two distinct methods, exact allocation-to-sale total, idempotency and cash-only drawer delta. Offline queue replay routes split tenders through the same RPC, and POS reconciliation returns cash/noncash allocation totals. Partial/unpaid balance collection remains out of scope.",
       "candidate_prs": [
-        143
+        143,
+        164
       ],
-      "crosswalk_status": "MATCHED_ACTIVE_PR",
+      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 143,
           "kind": "pos_checkout_lifecycle_implementation",
           "limitation": "PR presence/source/tests are not a DONE gate; score only exact evidence dimensions."
+        },
+        {
+          "pr": 164,
+          "kind": "POS source-to-database workflow implementation and atomic receipt persistence",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source and DDL lineage only. Exact-head CI was running at snapshot; authenticated staging E2E, browser/device acceptance and E6 reconciliation remain pending. Provider/card/refund/settlement gaps are called out per Feature ID."
         }
       ],
-      "latest_implementation_commit": null,
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
           "status": "PARTIAL",
           "evidence": [
-            "PR #143 split tender UI and atomic RPC are implemented; collection of a remaining unpaid balance is not implemented."
+            "src/pos-payment-methods.mjs",
+            "src/supabase-pos-workflow-adapter.mjs",
+            "erp.html"
           ]
         },
         "database": {
           "weight": 20,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "PR #143 migration 20261124134101_pos_checkout_lifecycle.sql",
-            "58 pgTAP assertions in pos_checkout_lifecycle.test.sql",
-            "Disposable POS checkout replay run 45410017447 PASS"
+            "20261020201812 supabase/migrations/20261020201812_atomic_payment_settlement_matching.sql",
+            "20261020202449 supabase/migrations/20261020202449_settlement_match_only_paid_payments.sql",
+            "20261124134101 supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql"
           ]
         },
         "authorization": {
           "weight": 15,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "POS Edge action contracts assert hasPerm('pos') and branchAccess(branchId)",
-            "58 pgTAP assertions verify RLS, anon/authenticated table denial, service_role-only RPC execution and immutable receipt ACL"
+            "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
           ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "Exact-head static quality job 138500956830 PASS",
-            "POS Checkout Lifecycle Disposable Replay run 45410017447 PASS",
-            "KDS offline contract run 45410017695 PASS"
+            "tests/contracts/pos-split-tender-edge.test.mjs",
+            "tests/contracts/pos-payment-methods.test.mjs"
           ]
         },
         "e2e_workflow": {
           "weight": 20,
           "status": "UNVERIFIED",
-          "evidence": [
-            "Staging POS E2E run 45410017709 failed before business mutations: STAGING_AUTH_BLOCKED because Owner boolean app_metadata claim and allowlist were not both satisfied."
-          ]
+          "evidence": []
         },
         "reconciliation_observability": {
           "weight": 10,
           "status": "UNVERIFIED",
           "evidence": [
-            "Live staging query: 6 POS sales, 0 tender rows, 0 receipt rows, 0 cash reconciliations, 0 settlement rows and 0 Finance journal entries."
+            "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
           ]
         }
       },
@@ -1268,33 +1564,51 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 52,
         "implementation_files": [
-          "PR #143 split tender UI and atomic RPC are implemented; collection of a remaining unpaid balance is not implemented."
+          "src/pos-payment-methods.mjs",
+          "src/supabase-pos-workflow-adapter.mjs",
+          "erp.html"
         ],
         "database_migrations": [
-          "PR #143 migration 20261124134101_pos_checkout_lifecycle.sql",
-          "58 pgTAP assertions in pos_checkout_lifecycle.test.sql",
-          "Disposable POS checkout replay run 45410017447 PASS"
+          {
+            "version": "20261020201812",
+            "name": "atomic_payment_settlement_matching",
+            "path": "supabase/migrations/20261020201812_atomic_payment_settlement_matching.sql",
+            "blob_sha": "0c3346e1c736e9e7c747463975037db9fe50d070",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261020202449",
+            "name": "settlement_match_only_paid_payments",
+            "path": "supabase/migrations/20261020202449_settlement_match_only_paid_payments.sql",
+            "blob_sha": "ce7b3ef09a6bf2d101f11249048e3e9aed54c2ad",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124134101",
+            "name": "20261124193500_pos_checkout_lifecycle",
+            "path": "supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
+            "blob_sha": "572c3ed6ba4db7c94d8a5f78de8d76de4d5bd95c",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
         ],
         "rpc_and_sql": [
-          "PR #143 migration 20261124134101_pos_checkout_lifecycle.sql",
-          "58 pgTAP assertions in pos_checkout_lifecycle.test.sql"
+          "erp_create_pos_sale_split_tender_idempotent (legacy wrapper; currently blocked at fulfillment RPC)",
+          "erp_match_payment_settlement (legacy settlement matcher)"
         ],
         "rls_and_acl": [
-          "POS Edge action contracts assert hasPerm('pos') and branchAccess(branchId)",
-          "58 pgTAP assertions verify RLS, anon/authenticated table denial, service_role-only RPC execution and immutable receipt ACL"
+          "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
         ],
         "automated_tests": [
-          "Exact-head static quality job 138500956830 PASS",
-          "POS Checkout Lifecycle Disposable Replay run 45410017447 PASS",
-          "KDS offline contract run 45410017695 PASS"
+          "tests/contracts/pos-split-tender-edge.test.mjs",
+          "tests/contracts/pos-payment-methods.test.mjs"
         ],
-        "runtime_e2e": [
-          "Staging POS E2E run 45410017709 failed before business mutations: STAGING_AUTH_BLOCKED because Owner boolean app_metadata claim and allowlist were not both satisfied."
-        ],
+        "runtime_e2e": [],
         "reconciliation": [
-          "Live staging query: 6 POS sales, 0 tender rows, 0 receipt rows, 0 cash reconciliations, 0 settlement rows and 0 Finance journal entries."
+          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -1310,63 +1624,66 @@
       },
       "evidence_or_gap": "POS UI can hold a cart and list/resume only the current cashier's active branch holds. Server persists payload fingerprints, enforces shift/actor/branch scope, expiry and stable sale idempotency. Browser lifecycle acceptance remains to run.",
       "candidate_prs": [
-        143
+        143,
+        164
       ],
-      "crosswalk_status": "MATCHED_ACTIVE_PR",
+      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 143,
           "kind": "pos_checkout_lifecycle_implementation",
           "limitation": "PR presence/source/tests are not a DONE gate; score only exact evidence dimensions."
+        },
+        {
+          "pr": 164,
+          "kind": "POS source-to-database workflow implementation and atomic receipt persistence",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source and DDL lineage only. Exact-head CI was running at snapshot; authenticated staging E2E, browser/device acceptance and E6 reconciliation remain pending. Provider/card/refund/settlement gaps are called out per Feature ID."
         }
       ],
-      "latest_implementation_commit": null,
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "PR #143 ERP POS UI and dlice-orders action implementation; current feature gap retained: feature-specific browser/device acceptance remains open"
+            "src/pos-cart.mjs",
+            "src/supabase-pos-workflow-adapter.mjs",
+            "erp.html"
           ]
         },
         "database": {
           "weight": 20,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "PR #143 migration 20261124134101_pos_checkout_lifecycle.sql",
-            "58 pgTAP assertions in pos_checkout_lifecycle.test.sql",
-            "Disposable POS checkout replay run 45410017447 PASS"
+            "20261124134101 supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
+            "20261124134222 supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql"
           ]
         },
         "authorization": {
           "weight": 15,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "POS Edge action contracts assert hasPerm('pos') and branchAccess(branchId)",
-            "58 pgTAP assertions verify RLS, anon/authenticated table denial, service_role-only RPC execution and immutable receipt ACL"
+            "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
           ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "Exact-head static quality job 138500956830 PASS",
-            "POS Checkout Lifecycle Disposable Replay run 45410017447 PASS",
-            "KDS offline contract run 45410017695 PASS"
+            "tests/contracts/supabase-pos-workflow-adapter.test.mjs"
           ]
         },
         "e2e_workflow": {
           "weight": 20,
           "status": "UNVERIFIED",
-          "evidence": [
-            "Staging POS E2E run 45410017709 failed before business mutations: STAGING_AUTH_BLOCKED because Owner boolean app_metadata claim and allowlist were not both satisfied."
-          ]
+          "evidence": []
         },
         "reconciliation_observability": {
           "weight": 10,
           "status": "UNVERIFIED",
           "evidence": [
-            "Live staging query: 6 POS sales, 0 tender rows, 0 receipt rows, 0 cash reconciliations, 0 settlement rows and 0 Finance journal entries."
+            "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
           ]
         }
       },
@@ -1374,33 +1691,43 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 53,
         "implementation_files": [
-          "PR #143 ERP POS UI and dlice-orders action implementation; current feature gap retained: feature-specific browser/device acceptance remains open"
+          "src/pos-cart.mjs",
+          "src/supabase-pos-workflow-adapter.mjs",
+          "erp.html"
         ],
         "database_migrations": [
-          "PR #143 migration 20261124134101_pos_checkout_lifecycle.sql",
-          "58 pgTAP assertions in pos_checkout_lifecycle.test.sql",
-          "Disposable POS checkout replay run 45410017447 PASS"
+          {
+            "version": "20261124134101",
+            "name": "20261124193500_pos_checkout_lifecycle",
+            "path": "supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
+            "blob_sha": "572c3ed6ba4db7c94d8a5f78de8d76de4d5bd95c",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124134222",
+            "name": "pos_checkout_fk_supporting_indexes",
+            "path": "supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql",
+            "blob_sha": "117aa384c2d8af2b15cdbc381d9dc87a977d74ef",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
         ],
         "rpc_and_sql": [
-          "PR #143 migration 20261124134101_pos_checkout_lifecycle.sql",
-          "58 pgTAP assertions in pos_checkout_lifecycle.test.sql"
+          "erp_hold_pos_order",
+          "erp_resume_pos_order"
         ],
         "rls_and_acl": [
-          "POS Edge action contracts assert hasPerm('pos') and branchAccess(branchId)",
-          "58 pgTAP assertions verify RLS, anon/authenticated table denial, service_role-only RPC execution and immutable receipt ACL"
+          "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
         ],
         "automated_tests": [
-          "Exact-head static quality job 138500956830 PASS",
-          "POS Checkout Lifecycle Disposable Replay run 45410017447 PASS",
-          "KDS offline contract run 45410017695 PASS"
+          "tests/contracts/supabase-pos-workflow-adapter.test.mjs"
         ],
-        "runtime_e2e": [
-          "Staging POS E2E run 45410017709 failed before business mutations: STAGING_AUTH_BLOCKED because Owner boolean app_metadata claim and allowlist were not both satisfied."
-        ],
+        "runtime_e2e": [],
         "reconciliation": [
-          "Live staging query: 6 POS sales, 0 tender rows, 0 receipt rows, 0 cash reconciliations, 0 settlement rows and 0 Finance journal entries."
+          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -1408,37 +1735,60 @@
       "domain": "POS & Checkout",
       "requirement": "Void, refund, return with reason and approval",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 54
       },
       "evidence_or_gap": "Refund records/request/approval/processing exist; POS void/return policy and positive E2E are incomplete.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": null,
+      "candidate_prs": [
+        164
+      ],
+      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "pr_evidence": [
+        {
+          "pr": 164,
+          "kind": "POS source-to-database workflow implementation and atomic receipt persistence",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source and DDL lineage only. Exact-head CI was running at snapshot; authenticated staging E2E, browser/device acceptance and E6 reconciliation remain pending. Provider/card/refund/settlement gaps are called out per Feature ID."
+        }
+      ],
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/pos-refund-void-workflow.mjs",
+            "src/supabase-pos-workflow-adapter.mjs",
+            "supabase/functions/dlice-orders/index.ts"
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261020201654 supabase/migrations/20261020201654_finance_refund_settlement_and_period_guards.sql",
+            "20261020202158 supabase/migrations/20261020202158_immutable_final_refund_records.sql",
+            "20261020202805 supabase/migrations/20261020202805_refund_guard_all_updates.sql",
+            "20261129104925 supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
+          ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/refund-request-atomic-migration.test.mjs",
+            "tests/contracts/pos-refund-void-workflow.test.mjs"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -1448,20 +1798,69 @@
         "reconciliation_observability": {
           "weight": 10,
           "status": "UNVERIFIED",
-          "evidence": []
+          "evidence": [
+            "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+          ]
         }
       },
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 54,
-        "implementation_files": [],
-        "database_migrations": [],
-        "rpc_and_sql": [],
-        "rls_and_acl": [],
-        "automated_tests": [],
+        "implementation_files": [
+          "src/pos-refund-void-workflow.mjs",
+          "src/supabase-pos-workflow-adapter.mjs",
+          "supabase/functions/dlice-orders/index.ts"
+        ],
+        "database_migrations": [
+          {
+            "version": "20261020201654",
+            "name": "finance_refund_settlement_and_period_guards",
+            "path": "supabase/migrations/20261020201654_finance_refund_settlement_and_period_guards.sql",
+            "blob_sha": "688249d534bbd795739c744f9add490d0775690c",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261020202158",
+            "name": "immutable_final_refund_records",
+            "path": "supabase/migrations/20261020202158_immutable_final_refund_records.sql",
+            "blob_sha": "1f2b98779e24f744fba05bc7de4d8d719a4b7477",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261020202805",
+            "name": "refund_guard_all_updates",
+            "path": "supabase/migrations/20261020202805_refund_guard_all_updates.sql",
+            "blob_sha": "f306122c8b67f7fe0dbe623de970a541bf6ddc8d",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261129104925",
+            "name": "20261129153000_refund_request_atomic",
+            "path": "supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql",
+            "blob_sha": "3bc9c0edae7dc056f0f6f85d288d0467c20e233b",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
+        "rpc_and_sql": [
+          "erp_create_refund_request_atomic",
+          "pos_decide_refund_atomic (adapter reference; official migration missing)",
+          "pos_process_refund_atomic (adapter reference; official migration missing)",
+          "pos_void_sale_atomic (adapter reference; official migration missing)"
+        ],
+        "rls_and_acl": [
+          "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
+        ],
+        "automated_tests": [
+          "tests/contracts/refund-request-atomic-migration.test.mjs",
+          "tests/contracts/pos-refund-void-workflow.test.mjs"
+        ],
         "runtime_e2e": [],
-        "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "reconciliation": [
+          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+        ],
+        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -1477,63 +1876,68 @@
       },
       "evidence_or_gap": "POS sales history exposes a print action; server persists one immutable receipt snapshot per paid sale with item, modifier, substitution and tender details. Browser printer/device and customer delivery acceptance remain open.",
       "candidate_prs": [
-        143
+        143,
+        164
       ],
-      "crosswalk_status": "MATCHED_ACTIVE_PR",
+      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 143,
           "kind": "pos_checkout_lifecycle_implementation",
           "limitation": "PR presence/source/tests are not a DONE gate; score only exact evidence dimensions."
+        },
+        {
+          "pr": 164,
+          "kind": "POS source-to-database workflow implementation and atomic receipt persistence",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source and DDL lineage only. Exact-head CI was running at snapshot; authenticated staging E2E, browser/device acceptance and E6 reconciliation remain pending. Provider/card/refund/settlement gaps are called out per Feature ID."
         }
       ],
-      "latest_implementation_commit": null,
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "PR #143 ERP POS UI and dlice-orders action implementation; current feature gap retained: feature-specific browser/device acceptance remains open"
+            "src/supabase-pos-workflow-adapter.mjs",
+            "supabase/functions/dlice-orders/index.ts",
+            "erp.html"
           ]
         },
         "database": {
           "weight": 20,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "PR #143 migration 20261124134101_pos_checkout_lifecycle.sql",
-            "58 pgTAP assertions in pos_checkout_lifecycle.test.sql",
-            "Disposable POS checkout replay run 45410017447 PASS"
+            "20261017205317 supabase/migrations/20261017205317_receipt_payment_notification_gates.sql",
+            "20261124134101 supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
+            "20261124134222 supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql"
           ]
         },
         "authorization": {
           "weight": 15,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "POS Edge action contracts assert hasPerm('pos') and branchAccess(branchId)",
-            "58 pgTAP assertions verify RLS, anon/authenticated table denial, service_role-only RPC execution and immutable receipt ACL"
+            "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
           ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "Exact-head static quality job 138500956830 PASS",
-            "POS Checkout Lifecycle Disposable Replay run 45410017447 PASS",
-            "KDS offline contract run 45410017695 PASS"
+            "tests/contracts/pos-sale-fulfillment-types.test.mjs",
+            "tests/contracts/supabase-pos-workflow-adapter.test.mjs"
           ]
         },
         "e2e_workflow": {
           "weight": 20,
           "status": "UNVERIFIED",
-          "evidence": [
-            "Staging POS E2E run 45410017709 failed before business mutations: STAGING_AUTH_BLOCKED because Owner boolean app_metadata claim and allowlist were not both satisfied."
-          ]
+          "evidence": []
         },
         "reconciliation_observability": {
           "weight": 10,
           "status": "UNVERIFIED",
           "evidence": [
-            "Live staging query: 6 POS sales, 0 tender rows, 0 receipt rows, 0 cash reconciliations, 0 settlement rows and 0 Finance journal entries."
+            "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
           ]
         }
       },
@@ -1541,33 +1945,52 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 55,
         "implementation_files": [
-          "PR #143 ERP POS UI and dlice-orders action implementation; current feature gap retained: feature-specific browser/device acceptance remains open"
+          "src/supabase-pos-workflow-adapter.mjs",
+          "supabase/functions/dlice-orders/index.ts",
+          "erp.html"
         ],
         "database_migrations": [
-          "PR #143 migration 20261124134101_pos_checkout_lifecycle.sql",
-          "58 pgTAP assertions in pos_checkout_lifecycle.test.sql",
-          "Disposable POS checkout replay run 45410017447 PASS"
+          {
+            "version": "20261017205317",
+            "name": "receipt_payment_notification_gates",
+            "path": "supabase/migrations/20261017205317_receipt_payment_notification_gates.sql",
+            "blob_sha": "46a4224559d6b86d2c77549aea79ddafd56ba046",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124134101",
+            "name": "20261124193500_pos_checkout_lifecycle",
+            "path": "supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
+            "blob_sha": "572c3ed6ba4db7c94d8a5f78de8d76de4d5bd95c",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124134222",
+            "name": "pos_checkout_fk_supporting_indexes",
+            "path": "supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql",
+            "blob_sha": "117aa384c2d8af2b15cdbc381d9dc87a977d74ef",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
         ],
         "rpc_and_sql": [
-          "PR #143 migration 20261124134101_pos_checkout_lifecycle.sql",
-          "58 pgTAP assertions in pos_checkout_lifecycle.test.sql"
+          "erp_get_pos_receipt",
+          "prevent_pos_sale_receipt_mutation",
+          "pos_create_order_with_fulfillment_atomic (now persists receipt before commit)"
         ],
         "rls_and_acl": [
-          "POS Edge action contracts assert hasPerm('pos') and branchAccess(branchId)",
-          "58 pgTAP assertions verify RLS, anon/authenticated table denial, service_role-only RPC execution and immutable receipt ACL"
+          "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
         ],
         "automated_tests": [
-          "Exact-head static quality job 138500956830 PASS",
-          "POS Checkout Lifecycle Disposable Replay run 45410017447 PASS",
-          "KDS offline contract run 45410017695 PASS"
+          "tests/contracts/pos-sale-fulfillment-types.test.mjs",
+          "tests/contracts/supabase-pos-workflow-adapter.test.mjs"
         ],
-        "runtime_e2e": [
-          "Staging POS E2E run 45410017709 failed before business mutations: STAGING_AUTH_BLOCKED because Owner boolean app_metadata claim and allowlist were not both satisfied."
-        ],
+        "runtime_e2e": [],
         "reconciliation": [
-          "Live staging query: 6 POS sales, 0 tender rows, 0 receipt rows, 0 cash reconciliations, 0 settlement rows and 0 Finance journal entries."
+          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -1575,37 +1998,58 @@
       "domain": "POS & Checkout",
       "requirement": "Cash in/out, drawer reconciliation, shift close",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 56
       },
       "evidence_or_gap": "Cash reconciliation/shift structures exist; positive and variance fixtures need end-to-end proof.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": null,
+      "candidate_prs": [
+        164
+      ],
+      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "pr_evidence": [
+        {
+          "pr": 164,
+          "kind": "POS source-to-database workflow implementation and atomic receipt persistence",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source and DDL lineage only. Exact-head CI was running at snapshot; authenticated staging E2E, browser/device acceptance and E6 reconciliation remain pending. Provider/card/refund/settlement gaps are called out per Feature ID."
+        }
+      ],
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/pos-cash-drawer.mjs",
+            "src/pos-shift-workflow.mjs",
+            "src/supabase-pos-workflow-adapter.mjs",
+            "erp.html"
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261020193327 supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
+            "20261129104908 supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
+          ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/pos-shift-cash-migration.test.mjs"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -1615,20 +2059,54 @@
         "reconciliation_observability": {
           "weight": 10,
           "status": "UNVERIFIED",
-          "evidence": []
+          "evidence": [
+            "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+          ]
         }
       },
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 56,
-        "implementation_files": [],
-        "database_migrations": [],
-        "rpc_and_sql": [],
-        "rls_and_acl": [],
-        "automated_tests": [],
+        "implementation_files": [
+          "src/pos-cash-drawer.mjs",
+          "src/pos-shift-workflow.mjs",
+          "src/supabase-pos-workflow-adapter.mjs",
+          "erp.html"
+        ],
+        "database_migrations": [
+          {
+            "version": "20261020193327",
+            "name": "multi_branch_pos_erp_foundation",
+            "path": "supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
+            "blob_sha": "b5c6bb6b65aa49aad2ac28b42a3839ec01e88436",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261129104908",
+            "name": "20261128103000_pos_shift_cash_workflow",
+            "path": "supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql",
+            "blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
+        "rpc_and_sql": [
+          "pos_record_cash_movement_atomic",
+          "pos_reconcile_cash_drawer_atomic",
+          "pos_close_shift_atomic"
+        ],
+        "rls_and_acl": [
+          "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
+        ],
+        "automated_tests": [
+          "tests/contracts/pos-shift-cash-migration.test.mjs"
+        ],
         "runtime_e2e": [],
-        "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "reconciliation": [
+          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+        ],
+        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -1644,63 +2122,69 @@
       },
       "evidence_or_gap": "POS UI uses IndexedDB queue and existing online/offline recovery; offline replay now supports modifier and split tender operations with a shared idempotency key and receipt ledger. Staging E2E covers direct/offline duplicate replay and changed-payload rejection; browser network-loss fault injection remains open.",
       "candidate_prs": [
-        143
+        143,
+        164
       ],
-      "crosswalk_status": "MATCHED_ACTIVE_PR",
+      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 143,
           "kind": "pos_checkout_lifecycle_implementation",
           "limitation": "PR presence/source/tests are not a DONE gate; score only exact evidence dimensions."
+        },
+        {
+          "pr": 164,
+          "kind": "POS source-to-database workflow implementation and atomic receipt persistence",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source and DDL lineage only. Exact-head CI was running at snapshot; authenticated staging E2E, browser/device acceptance and E6 reconciliation remain pending. Provider/card/refund/settlement gaps are called out per Feature ID."
         }
       ],
-      "latest_implementation_commit": null,
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "PR #143 ERP POS UI and dlice-orders action implementation; current feature gap retained: feature-specific browser/device acceptance remains open"
+            "src/pos-cart.mjs",
+            "src/supabase-pos-workflow-adapter.mjs",
+            "supabase/functions/dlice-orders/index.ts",
+            "erp.html"
           ]
         },
         "database": {
           "weight": 20,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "PR #143 migration 20261124134101_pos_checkout_lifecycle.sql",
-            "58 pgTAP assertions in pos_checkout_lifecycle.test.sql",
-            "Disposable POS checkout replay run 45410017447 PASS"
+            "20261025115812 supabase/migrations/20261025115812_fix_pos_idempotency_digest_schema.sql",
+            "20261124134101 supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
+            "20261124134222 supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql"
           ]
         },
         "authorization": {
           "weight": 15,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "POS Edge action contracts assert hasPerm('pos') and branchAccess(branchId)",
-            "58 pgTAP assertions verify RLS, anon/authenticated table denial, service_role-only RPC execution and immutable receipt ACL"
+            "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
           ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "Exact-head static quality job 138500956830 PASS",
-            "POS Checkout Lifecycle Disposable Replay run 45410017447 PASS",
-            "KDS offline contract run 45410017695 PASS"
+            "tests/contracts/supabase-pos-workflow-adapter.test.mjs",
+            "tests/contracts/pos-payment-provider-fail-closed.test.mjs"
           ]
         },
         "e2e_workflow": {
           "weight": 20,
           "status": "UNVERIFIED",
-          "evidence": [
-            "Staging POS E2E run 45410017709 failed before business mutations: STAGING_AUTH_BLOCKED because Owner boolean app_metadata claim and allowlist were not both satisfied."
-          ]
+          "evidence": []
         },
         "reconciliation_observability": {
           "weight": 10,
           "status": "UNVERIFIED",
           "evidence": [
-            "Live staging query: 6 POS sales, 0 tender rows, 0 receipt rows, 0 cash reconciliations, 0 settlement rows and 0 Finance journal entries."
+            "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
           ]
         }
       },
@@ -1708,33 +2192,53 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 57,
         "implementation_files": [
-          "PR #143 ERP POS UI and dlice-orders action implementation; current feature gap retained: feature-specific browser/device acceptance remains open"
+          "src/pos-cart.mjs",
+          "src/supabase-pos-workflow-adapter.mjs",
+          "supabase/functions/dlice-orders/index.ts",
+          "erp.html"
         ],
         "database_migrations": [
-          "PR #143 migration 20261124134101_pos_checkout_lifecycle.sql",
-          "58 pgTAP assertions in pos_checkout_lifecycle.test.sql",
-          "Disposable POS checkout replay run 45410017447 PASS"
+          {
+            "version": "20261025115812",
+            "name": "fix_pos_idempotency_digest_schema",
+            "path": "supabase/migrations/20261025115812_fix_pos_idempotency_digest_schema.sql",
+            "blob_sha": "0057f56ed38d8f3949faf5bcfb005d2062d6835e",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124134101",
+            "name": "20261124193500_pos_checkout_lifecycle",
+            "path": "supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
+            "blob_sha": "572c3ed6ba4db7c94d8a5f78de8d76de4d5bd95c",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124134222",
+            "name": "pos_checkout_fk_supporting_indexes",
+            "path": "supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql",
+            "blob_sha": "117aa384c2d8af2b15cdbc381d9dc87a977d74ef",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
         ],
         "rpc_and_sql": [
-          "PR #143 migration 20261124134101_pos_checkout_lifecycle.sql",
-          "58 pgTAP assertions in pos_checkout_lifecycle.test.sql"
+          "erp_create_pos_sale_idempotent",
+          "pos_create_order_with_fulfillment_atomic",
+          "erp-sync-offline-operation / offline_sync_receipts (Edge workflow)"
         ],
         "rls_and_acl": [
-          "POS Edge action contracts assert hasPerm('pos') and branchAccess(branchId)",
-          "58 pgTAP assertions verify RLS, anon/authenticated table denial, service_role-only RPC execution and immutable receipt ACL"
+          "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
         ],
         "automated_tests": [
-          "Exact-head static quality job 138500956830 PASS",
-          "POS Checkout Lifecycle Disposable Replay run 45410017447 PASS",
-          "KDS offline contract run 45410017695 PASS"
+          "tests/contracts/supabase-pos-workflow-adapter.test.mjs",
+          "tests/contracts/pos-payment-provider-fail-closed.test.mjs"
         ],
-        "runtime_e2e": [
-          "Staging POS E2E run 45410017709 failed before business mutations: STAGING_AUTH_BLOCKED because Owner boolean app_metadata claim and allowlist were not both satisfied."
-        ],
+        "runtime_e2e": [],
         "reconciliation": [
-          "Live staging query: 6 POS sales, 0 tender rows, 0 receipt rows, 0 cash reconciliations, 0 settlement rows and 0 Finance journal entries."
+          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -1742,37 +2246,58 @@
       "domain": "POS & Checkout",
       "requirement": "Separate order, payment, fulfillment statuses",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 58
       },
       "evidence_or_gap": "Status separation foundations exist; all transitions and retry/idempotency cases need positive E2E.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": null,
+      "candidate_prs": [
+        164
+      ],
+      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "pr_evidence": [
+        {
+          "pr": 164,
+          "kind": "POS source-to-database workflow implementation and atomic receipt persistence",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source and DDL lineage only. Exact-head CI was running at snapshot; authenticated staging E2E, browser/device acceptance and E6 reconciliation remain pending. Provider/card/refund/settlement gaps are called out per Feature ID."
+        }
+      ],
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/order-payment-fulfillment-state.mjs",
+            "src/supabase-pos-workflow-adapter.mjs",
+            "supabase/functions/dlice-orders/index.ts",
+            "erp.html"
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261023180455 supabase/migrations/20261023180455_kds_pos_deferred_dispatch.sql",
+            "20261129104914 supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
+          ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/pos-sale-fulfillment-types.test.mjs"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -1782,20 +2307,53 @@
         "reconciliation_observability": {
           "weight": 10,
           "status": "UNVERIFIED",
-          "evidence": []
+          "evidence": [
+            "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+          ]
         }
       },
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 58,
-        "implementation_files": [],
-        "database_migrations": [],
-        "rpc_and_sql": [],
-        "rls_and_acl": [],
-        "automated_tests": [],
+        "implementation_files": [
+          "src/order-payment-fulfillment-state.mjs",
+          "src/supabase-pos-workflow-adapter.mjs",
+          "supabase/functions/dlice-orders/index.ts",
+          "erp.html"
+        ],
+        "database_migrations": [
+          {
+            "version": "20261023180455",
+            "name": "kds_pos_deferred_dispatch",
+            "path": "supabase/migrations/20261023180455_kds_pos_deferred_dispatch.sql",
+            "blob_sha": "9038001cdbcb354d4db9b0e1e64405d63e2487ff",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261129104914",
+            "name": "20261128104000_pos_sale_fulfillment_types",
+            "path": "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql",
+            "blob_sha": "365ee354f84b96615cdb0258f3e2728188b6e570",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
+        "rpc_and_sql": [
+          "pos_transition_order_state_atomic",
+          "pos_create_order_with_fulfillment_atomic"
+        ],
+        "rls_and_acl": [
+          "Service-role RPC execution grants and direct-client deny policies in POS checkout/shift/fulfillment migrations; per-object tenant/branch predicates require runtime verification"
+        ],
+        "automated_tests": [
+          "tests/contracts/pos-sale-fulfillment-types.test.mjs"
+        ],
         "runtime_e2e": [],
-        "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "reconciliation": [
+          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+        ],
+        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
