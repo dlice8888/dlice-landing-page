@@ -54,13 +54,16 @@ test("Midtrans is accepted by cart and order source contracts",async()=>{
  assert.equal(order.paymentStatus,"pending");
 });
 
-test("Midtrans payment database expansion remains a reviewed draft, not a staging migration",async()=>{
- const draft=await readFile(new URL("../../docs/implementation/sql/POS_PAYMENT_METHODS_DRAFT.sql",import.meta.url),"utf8");
- assert.match(draft,/NOT an official migration/);
- assert.match(draft,/pos_sales_payment_method_check[\s\S]*?'midtrans'/);
- assert.match(draft,/pos_sale_tenders_payment_method_check[\s\S]*?'midtrans'/);
- assert.match(draft,/payment_records_method_check[\s\S]*?'midtrans'/);
- assert.match(draft,/payment_settlements_payment_method_check[\s\S]*?'midtrans'/);
+test("Midtrans payment intent and webhook database migration is official and server-gated",async()=>{
+ const migration=await readFile(new URL("../../supabase/migrations/20261129145201_pos_payment_intent_midtrans_event_atomic.sql",import.meta.url),"utf8");
+ const settlement=await readFile(new URL("../../supabase/migrations/20261129150921_pos_midtrans_settlement_finance_reconciliation.sql",import.meta.url),"utf8");
+ assert.match(migration,/create table if not exists public\.pos_payment_intents/);
+ assert.match(migration,/create table if not exists public\.pos_provider_events/);
+ assert.match(migration,/create or replace function public\.pos_create_payment_intent_atomic/);
+ assert.match(migration,/create or replace function public\.pos_apply_provider_event_atomic/);
+ assert.match(migration,/p_provider_id<>'midtrans'/);
+ assert.match(settlement,/create or replace function public\.pos_reconcile_settlement_atomic/);
+ assert.match(settlement,/pos_midtrans_settlement/);
 });
 
 
