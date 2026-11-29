@@ -1,5 +1,5 @@
 begin;
-select plan(19);
+select plan(22);
 
 select ok(to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid)') is not null,
  'cancellation request/decision RPC exists with explicit action and optimistic version');
@@ -69,6 +69,23 @@ select ok(exists(select 1 from pg_trigger where tgname='trg_sync_order_cancellat
 select ok(position('pos_transition_order_state_atomic' in pg_get_functiondef(
  to_regprocedure('public.sync_order_cancellation_refund_from_ledger()'))) > 0,
  'processed refund synchronizes canonical order payment state');
+
+
+select ok(position('ORDER_CANCEL_SEPARATION_OF_DUTIES' in pg_get_functiondef(
+ to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid)'))) > 0,
+ 'staff requester cannot approve or reject their own cancellation request');
+
+select ok(position('select b.tenant_id into v_tenant_id from public.branches' in pg_get_functiondef(
+ to_regprocedure('public.sync_order_cancellation_refund_from_ledger()'))) > 0
+ and position('v_order.tenant_id' in pg_get_functiondef(
+ to_regprocedure('public.sync_order_cancellation_refund_from_ledger()'))) = 0,
+ 'refund ledger trigger resolves tenant through the order branch relation');
+
+select ok(position('ORDER_REFUND_BRANCH_SCOPE_DENIED' in pg_get_functiondef(
+ to_regprocedure('public.materialize_order_cancellation_refund(uuid,uuid,uuid,uuid,integer,text)'))) > 0
+ and position('sales_admin' in pg_get_functiondef(
+ to_regprocedure('public.materialize_order_cancellation_refund(uuid,uuid,uuid,uuid,integer,text)'))) = 0,
+ 'Finance materialization uses tenant/branch authorization without a legacy global role gate');
 
 select * from finish();
 rollback;
