@@ -1,5 +1,5 @@
 begin;
-select plan(12);
+select plan(13);
 
 select ok(to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid)') is not null,
  'cancellation request/decision RPC exists with explicit action and optimistic version');
@@ -20,6 +20,10 @@ select ok(exists(select 1 from information_schema.columns where table_schema='pu
 select ok(exists(select 1 from information_schema.columns where table_schema='public'
  and table_name='order_cancellation_requests' and column_name='decision_result'),
  'staff decision stores replayable result');
+
+select ok(exists(select 1 from information_schema.columns where table_schema='public'
+ and table_name='order_cancellation_requests' and column_name='decided_by'),
+ 'decision actor is stored separately from original requester');
 
 select ok(to_regclass('public.order_refund_requests') is not null,
  'cancellation refund compensation relation exists');
