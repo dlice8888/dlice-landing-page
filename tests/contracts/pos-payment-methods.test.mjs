@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {createHmac} from "node:crypto";
-import {createPosPaymentIntent,recordPosTender,ingestPosProviderCallback,reconcilePosSettlement,verifyHmacSha256ProviderSignature,createHmacSha256ProviderVerifier} from "../../src/pos-payment-methods.mjs";\nimport {assertPosPaymentMethodAllowed,resolvePosPaymentPolicy} from "../../src/pos-payment-policy.mjs";
+import {createPosPaymentIntent,recordPosTender,ingestPosProviderCallback,reconcilePosSettlement,verifyHmacSha256ProviderSignature,createHmacSha256ProviderVerifier} from "../../src/pos-payment-methods.mjs";
+import {assertPosPaymentMethodAllowed,resolvePosPaymentPolicy} from "../../src/pos-payment-policy.mjs";
 const scope={tenantId:"t1",branchId:"b1",actorId:"u1",saleId:"s1",idempotencyKey:"payment-key"};
 const base=(accountType="standard")=>({nowMs:()=>1000000,resolveTenantAccountType:async()=>accountType,createPaymentIntentAtomically:async x=>({intentId:"i1",tenantId:x.tenantId,branchId:x.branchId,amountIdr:10000,status:"pending"}),
  recordTenderAtomically:async x=>({tenderId:"t1",tenantId:x.tenantId,branchId:x.branchId,paymentStatus:"paid",allocatedTotalIdr:x.amountIdr,remainingIdr:0}),
@@ -27,10 +28,10 @@ test("provider signature verifier must return a SHA-256 digest and receives exac
  const rawBody=' { "id":"evt1","saleId":"s1","amountIdr":10000 } ';
  let seen="";
  const deps={...base(),verifyProviderSignature:async({rawBody:received})=>{seen=received;return {valid:true,payloadHash:"b".repeat(64)};}};
- await ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt1",timestamp:1000000,signature:"sig",rawBody},deps);
+ await ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"midtrans",eventId:"evt1",timestamp:1000000,signature:"sig",rawBody},deps);
  assert.equal(seen,rawBody,"signature verification must receive the exact untrimmed body");
- await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt1",timestamp:1000000,signature:"sig",rawBody}, {...base(),verifyProviderSignature:async()=>true}),{code:"POS_PAYMENT_SIGNATURE_INVALID"});
- await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt1",timestamp:1000000,signature:"sig",rawBody}, {...base(),verifyProviderSignature:async()=>({valid:true,payloadHash:"sha256:abc"})}),{code:"POS_PAYMENT_SIGNATURE_INVALID"});
+ await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"midtrans",eventId:"evt1",timestamp:1000000,signature:"sig",rawBody}, {...base(),verifyProviderSignature:async()=>true}),{code:"POS_PAYMENT_SIGNATURE_INVALID"});
+ await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"midtrans",eventId:"evt1",timestamp:1000000,signature:"sig",rawBody}, {...base(),verifyProviderSignature:async()=>({valid:true,payloadHash:"sha256:abc"})}),{code:"POS_PAYMENT_SIGNATURE_INVALID"});
 });
 test("settlement reconciliation requires exact match",async()=>{const r=await reconcilePosSettlement({tenantId:"t1",actorId:"u1",settlementId:"set1"},base());assert.equal(r.matched,true);await assert.rejects(reconcilePosSettlement({tenantId:"t1",actorId:"u1",settlementId:"set1"},{...base(),reconcileSettlementAtomically:async x=>({tenantId:x.tenantId,matched:false,varianceIdr:1})}),{code:"POS_PAYMENT_SETTLEMENT_MISMATCH"});});
 
@@ -60,7 +61,7 @@ test("card payment database expansion remains a reviewed draft, not a staging mi
 
 test("provider replay window cannot be widened or time-shifted by client input",async()=>{
  const rawBody=JSON.stringify({id:"evt1",saleId:"s1",amountIdr:10000});
- await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"p1",eventId:"evt1",
+ await assert.rejects(ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"midtrans",eventId:"evt1",
   timestamp:1,signature:"sig",rawBody,nowMs:1,maxSkewMs:999999999},base()),
   {code:"POS_PAYMENT_REPLAY_WINDOW_EXCEEDED"});
 });
