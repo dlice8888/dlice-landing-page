@@ -247,7 +247,7 @@ begin
   values('POSPAY-'||left(v_sale.transaction_code,45),p_branch_id,'pos_sale_payment',p_sale_id,current_date,'Midtrans Clearing','Sales Revenue',p_amount_idr,
    'Midtrans payment for '||v_sale.transaction_code,'posted',v_sale.cashier_user_id)
   on conflict do nothing;
- end else
+ else
   if lower(p_transaction_status) in ('deny','cancel','expire','failure') then
    update public.pos_payment_intents set status=case when lower(p_transaction_status)='expire' then 'expired' else 'failed' end,updated_at=now()
    where id=v_intent.id and status='pending';
