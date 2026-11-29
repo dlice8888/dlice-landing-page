@@ -19943,7 +19943,26 @@
         "rls_enabled": 3,
         "rpcs": 3,
         "service_role_only_rpcs": 3,
-        "estimated_rows": 0
+        "estimated_rows": 0,
+        "purchase_order_core_schema": {
+          "purchase_orders": {
+            "rls_enabled": true,
+            "tenant_id": false,
+            "branch_id": true
+          },
+          "purchase_order_items": {
+            "rls_enabled": true,
+            "tenant_id": false,
+            "branch_id": false
+          },
+          "procurement_supplier_invoices": {
+            "rls_enabled": true,
+            "tenant_id": true,
+            "branch_id": true
+          },
+          "atomic_po_transition_rpc": "NOT_PRESENT",
+          "approval_policy_tables": "NOT_PRESENT"
+        }
       },
       "Supplier": {
         "tables": 2,
