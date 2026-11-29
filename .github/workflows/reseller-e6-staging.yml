@@ -13,7 +13,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: reseller-e6-staging-${{ github.event.pull_request.number }}
+  group: reseller-e6-staging-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
   cancel-in-progress: true
 jobs:
   authenticated-reseller-e6:
