@@ -183,7 +183,7 @@ declare
  v_rows jsonb;v_daily jsonb;v_finance jsonb;v_payment jsonb;v_branch_count integer;v_tender_mismatch integer;v_refund_overrun integer;
  v_gross bigint;v_discount bigint;v_refund bigint;v_net bigint;v_settlement bigint;v_count integer;
  v_finance_count integer;v_missing_journal integer;v_journal_count integer;v_finance_sale_mismatch integer;v_finance_refund_mismatch integer;
- v_platform_owner boolean;v_actor_role text;
+ v_actor_role text;
 begin
  if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then
   raise exception using errcode='42501',message='EXECUTIVE_SERVICE_ROLE_REQUIRED';
@@ -193,11 +193,9 @@ begin
   or p_period_end-p_period_start>366 then
   raise exception using errcode='22023',message='EXECUTIVE_SALES_INPUT_INVALID';
  end if;
- select coalesce((select u.raw_app_meta_data->'platform_owner'='true'::jsonb from auth.users u where u.id=p_actor_user_id),false)
- into v_platform_owner;
  select m.role into v_actor_role from public.tenant_memberships m
  where m.tenant_id=p_tenant_id and m.user_id=p_actor_user_id and m.status='active';
- if not v_platform_owner and v_actor_role is null then
+ if v_actor_role is null then
   raise exception using errcode='42501',message='EXECUTIVE_TENANT_MEMBERSHIP_REQUIRED';
  end if;
  if coalesce(cardinality(p_branch_ids),0)=0 then raise exception using errcode='22023',message='EXECUTIVE_BRANCH_SCOPE_EMPTY';end if;
@@ -207,7 +205,7 @@ begin
  -- Never trust a branch filter supplied by the caller as authorization. Tenant owners
  -- and platform owners may aggregate the tenant; all other tenant members are limited
  -- to branches explicitly assigned through an active branch_manager/area_manager job.
- if not v_platform_owner and v_actor_role<>'tenant_owner' and exists(
+ if v_actor_role<>'tenant_owner' and exists(
   select 1 from unnest(p_branch_ids) requested(branch_id)
   where not exists(
    select 1 from public.branch_assignments ba
@@ -342,14 +340,13 @@ end $$;
 create or replace function public.get_branch_business_day_cutoff(
  p_actor_user_id uuid,p_tenant_id uuid,p_branch_id uuid,p_branch_ids uuid[]
 ) returns jsonb language plpgsql security invoker set search_path=''
-as $fn$ declare v_role text;v_platform_owner boolean;v_branch public.branches%rowtype;v_cutoff time;v_version integer;begin
+as $fn$ declare v_role text;v_branch public.branches%rowtype;v_cutoff time;v_version integer;begin
  if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception using errcode='42501',message='EXECUTIVE_SERVICE_ROLE_REQUIRED';end if;
  select role into v_role from public.tenant_memberships where tenant_id=p_tenant_id and user_id=p_actor_user_id and status='active';
- select coalesce((select u.raw_app_meta_data->'platform_owner'='true'::jsonb from auth.users u where u.id=p_actor_user_id),false) into v_platform_owner;
- if v_role is null and not v_platform_owner then raise exception using errcode='42501',message='EXECUTIVE_TENANT_MEMBERSHIP_REQUIRED';end if;
+ if v_role is null then raise exception using errcode='42501',message='EXECUTIVE_TENANT_MEMBERSHIP_REQUIRED';end if;
  select * into v_branch from public.branches where tenant_id=p_tenant_id and id=p_branch_id;
  if not found then raise exception using errcode='42501',message='EXECUTIVE_BRANCH_SCOPE_DENIED';end if;
- if not v_platform_owner and v_role<>'tenant_owner' and not exists(
+ if v_role<>'tenant_owner' and not exists(
   select 1 from public.branch_assignments ba
   join public.branches assigned_branch on assigned_branch.id=ba.branch_id and assigned_branch.tenant_id=p_tenant_id
   join public.job_positions jp on jp.id=ba.job_position_id
@@ -365,7 +362,7 @@ end $fn$;
 create or replace function public.set_branch_business_day_cutoff(
  p_actor_user_id uuid,p_tenant_id uuid,p_branch_id uuid,p_branch_ids uuid[],p_cutoff_time time without time zone,p_expected_version integer
 ) returns jsonb language plpgsql security invoker set search_path=''
-as $fn$ declare v_role text;v_platform_owner boolean;v_version integer;begin
+as $fn$ declare v_role text;v_version integer;begin
  if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception using errcode='42501',message='EXECUTIVE_SERVICE_ROLE_REQUIRED';end if;
  select role into v_role from public.tenant_memberships where tenant_id=p_tenant_id and user_id=p_actor_user_id and status='active';
  select coalesce((select u.raw_app_meta_data->'platform_owner'='true'::jsonb from auth.users u where u.id=p_actor_user_id),false) into v_platform_owner;
