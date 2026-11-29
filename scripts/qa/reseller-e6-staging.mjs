@@ -277,16 +277,33 @@ try {
       else await expiry.fill("01/30", { timeout: 8000 });
       await cvv.fill("123");
       const pay = await find(["button:has-text('Pay now')", "button:has-text('Pay')", "text=/pay now/i", "input[type='submit']"]);
-      if (pay) await pay.click().catch(() => {});
-      await page.waitForTimeout(5000);
-      const otp = await find(["input[name='otp']", "input[placeholder*='OTP' i]", "input[type='password']"]);
+      if (!pay) throw new Error("Midtrans Pay now control was not visible");
+      const popupPromise = page.waitForEvent("popup", { timeout: 8000 }).catch(() => null);
+      await pay.click({ timeout: 8000 });
+      const challengePage = await popupPromise;
+      const paymentPage = challengePage || page;
+      if (challengePage) await challengePage.waitForLoadState("domcontentloaded", { timeout: 15000 }).catch(() => {});
+      await paymentPage.waitForTimeout(5000);
+      const findOnPaymentPage = async (selectors) => {
+        for (const frame of paymentPage.frames()) for (const selector of selectors) {
+          const locator = frame.locator(selector).first();
+          if (!(await locator.count().catch(() => 0))) continue;
+          if (!(await locator.isVisible().catch(() => false))) continue;
+          if (!(await locator.isEnabled().catch(() => false))) continue;
+          return locator;
+        }
+        return null;
+      };
+      const otp = await findOnPaymentPage(["input[name='otp']", "input[placeholder*='OTP' i]", "input[type='password']"]);
       if (otp) {
-        await otp.fill("112233");
-        const verify = await find(["button:has-text('OK')", "button:has-text('Verify')", "button:has-text('Submit')"]);
-        if (verify) await verify.click().catch(() => {});
+        await otp.fill("112233", { timeout: 8000 });
+        const verify = await findOnPaymentPage(["button:has-text('OK')", "button:has-text('Verify')", "button:has-text('Submit')"]);
+        if (!verify) throw new Error("Midtrans 3DS challenge has no visible verification control");
+        await verify.click({ timeout: 8000 });
       }
-      await page.waitForTimeout(10000);
-      results.midtrans.browserAttempt = "submitted_sandbox_test_card";
+      await paymentPage.waitForTimeout(10000);
+      results.midtrans.browserAttempt = challengePage ? "submitted_sandbox_test_card_popup_challenge" : "submitted_sandbox_test_card_same_page";
+      if (challengePage) results.midtrans.challengePageUrl = challengePage.url();
       results.midtrans.browserDiagnostics = await diagnostics();
     } else {
       results.midtrans.browserAttempt = "snap_loaded_card_fields_not_detected";
