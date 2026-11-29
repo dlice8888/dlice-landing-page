@@ -56,6 +56,7 @@ jobs:
             echo "::error title=STAGING MIGRATION BLOCKED::Could not construct fixed staging connection string."
             exit 2
           fi
+          echo "::add-mask::$DATABASE_URL"
           echo "DATABASE_URL=$DATABASE_URL" >> "$GITHUB_ENV"
       - name: Preview exact pending migration set
         run: |
