@@ -266,7 +266,7 @@ begin
   );
   update public.orders set version=version+1,updated_at=now() where id=p_order_id and version=p_expected_version;
  end if;
- if not found and p_status_type='reservation' then raise exception using errcode='40001',message='ORDER_TIMELINE_STALE_VERSION';end if;
+ if not found then raise exception using errcode='40001',message='ORDER_TIMELINE_STALE_VERSION';end if;
  v_new_version:=p_expected_version+1;
 
  insert into public.order_timeline_events(tenant_id,branch_id,order_id,source,source_event_id,idempotency_key,actor_user_id,status_type,old_status,new_status,reason,version)
