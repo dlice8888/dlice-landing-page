@@ -52,7 +52,7 @@ test("POS sale, fulfillment and immutable receipt persist in one database transa
  assert.match(receiptSql,/'receipt_id',v_receipt->>'receipt_id'/i);
  assert.match(receiptSql,/'receipt_snapshot',v_receipt->'snapshot'/i);
  assert.match(receiptSql,/'receipt_immutable',true/i);
- assert.match(receiptSql,/public\\.erp_get_pos_receipt\\(p_branch_id,v_sale_id,p_actor_user_id\\)/i);
- assert.match(receiptSql,/revoke all on function public\\.pos_create_order_with_fulfillment_atomic/i);
- assert.match(receiptSql,/grant execute on function public\\.pos_create_order_with_fulfillment_atomic[\\s\\S]*?to service_role/i);
+ assert.match(receiptSql,/public\.erp_get_pos_receipt\(p_branch_id,v_sale_id,p_actor_user_id\)/i);
+ assert.match(receiptSql,/revoke all on function public\.pos_create_order_with_fulfillment_atomic/i);
+ assert.match(receiptSql,/grant execute on function public\.pos_create_order_with_fulfillment_atomic[\s\S]*?to service_role/i);
 });
