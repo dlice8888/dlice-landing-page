@@ -55,10 +55,12 @@ test("POS sale, fulfillment and immutable receipt persist in one database transa
  assert.match(receiptSql,/public\.erp_get_pos_receipt\(p_branch_id,v_sale_id,p_actor_user_id\)/i);
  assert.match(receiptSql,/update public\.pos_sale_fulfillments set response=v_response where id=v_fulfillment_id/i);
  assert.match(receiptSql,/POS_FULFILLMENT_RESPONSE_PERSISTENCE_REQUIRED/i);
- assert.match(edge,/data\.receipt_snapshot/i);
- assert.match(edge,/receipt_replayed:data\?\.idempotent_replay===true/i);
- assert.doesNotMatch(edge,/admin\.rpc\("erp_get_pos_receipt"/i,
-  "Edge must return the receipt snapshot from the atomic RPC, not perform a second out-of-transaction read");
+ const posSaleAction=edge.slice(edge.indexOf('if (action === "erp-create-pos-sale")'),
+  edge.indexOf('if (action === "erp-list-kitchen-tickets")'));
+ assert.match(posSaleAction,/data\.receipt_snapshot/i);
+ assert.match(posSaleAction,/receipt_replayed:data\?\.idempotent_replay===true/i);
+ assert.doesNotMatch(posSaleAction,/admin\.rpc\("erp_get_pos_receipt"/i,
+  "POS checkout must return the receipt snapshot from its atomic RPC, not perform a second out-of-transaction read");
  assert.match(receiptSql,/revoke all on function public\.pos_create_order_with_fulfillment_atomic/i);
  assert.match(receiptSql,/grant execute on function public\.pos_create_order_with_fulfillment_atomic[\s\S]*?to service_role/i);
 });
