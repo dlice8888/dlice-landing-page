@@ -6,8 +6,8 @@
   "prd_feature_count": 189,
   "status": "POS_AND_SECONDARY_DOMAIN_IMPLEMENTATION_INCREMENT_RECONCILED; 52_NOT_VERIFIED_REMAIN",
   "source_counts": {
-    "PARTIAL": 136,
-    "NOT VERIFIED": 52,
+    "PARTIAL": 137,
+    "NOT VERIFIED": 51,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -6669,9 +6669,9 @@
       "domain": "CRM, Loyalty & Marketing",
       "requirement": "Customer segments",
       "source_status": "NOT EVIDENCED",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
-      "evidence_or_gap": "Segment rules and refresh jobs missing.",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
+      "evidence_or_gap": "Tenant-scoped segment rule evaluation and transaction-bound refresh orchestration are implemented in PR #173 with passing contract tests. Segment/rule/membership/snapshot persistence, Supabase RPC/adapter, UI, RLS/ACL, SQL tests and authenticated E6 remain unproven.",
       "source": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 164
@@ -6681,8 +6681,11 @@
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/crm-customer-segmentation.mjs",
+            "PR #173; CRM UI wiring remains unimplemented"
+          ]
         },
         "database": {
           "weight": 20,
@@ -6696,8 +6699,11 @@
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/crm-customer-segmentation.test.mjs",
+            "Free Quality Checks run 46264754181 PASS"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -6710,14 +6716,24 @@
           "evidence": []
         }
       },
-      "deduplication": "PENDING_ACTIVE_PR_CROSSWALK",
+      "deduplication": "ACTIVE_PR_SOURCE_IMPLEMENTATION_MAPPED",
       "crosswalk": {
-        "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-        "matched_prs": [],
+        "status": "OPEN_PR_SOURCE_IMPLEMENTATION",
+        "matched_prs": [
+          173
+        ],
         "audit_pr": 147,
-        "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until code/schema/auth/tests/workflow evidence is linked.",
-        "pr_evidence": [],
-        "latest_implementation_commit": "e8858252242ed0e2f7525fee63f403ee8485d1f5"
+        "notes": "Domain engine and contract suite are implemented and pass exact-head quality; database persistence, concrete adapter/UI, RLS/ACL and E6 remain unproven.",
+        "pr_evidence": [
+          {
+            "pr_number": 173,
+            "head_sha": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f",
+            "test_run_id": 46264754181,
+            "quality": "PASS",
+            "url": "https://github.com/dlice8888/dlice-landing-page/pull/173"
+          }
+        ],
+        "latest_implementation_commit": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f"
       }
     },
     {
@@ -13562,8 +13578,8 @@
     "source_matrix_commit": "530d46bccc955976bfd6383e18de2d5f98e4c00b"
   },
   "current_audit_status_counts": {
-    "PARTIAL": 136,
-    "NOT VERIFIED": 52,
+    "PARTIAL": 137,
+    "NOT VERIFIED": 51,
     "BLOCKED": 1,
     "DONE": 0
   },
@@ -13754,5 +13770,19 @@
       "D12-F06"
     ],
     "pgTap": "CRM_AND_HR_EIGHT_DOMAIN_PGTAP_PASS_46093311274"
+  },
+  "crm_customer_segments_increment": {
+    "pr": 173,
+    "head_sha": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f",
+    "source_file": "src/crm-customer-segmentation.mjs",
+    "test_file": "tests/contracts/crm-customer-segmentation.test.mjs",
+    "quality_run_id": 46264754181,
+    "quality": "PASS",
+    "database_persistence": "NOT_IMPLEMENTED",
+    "concrete_supabase_adapter": "NOT_IMPLEMENTED",
+    "ui_wiring": "NOT_IMPLEMENTED",
+    "rls_acl_sql_tests": "NOT_IMPLEMENTED",
+    "authenticated_e2e": "NOT_RUN",
+    "e6": "NOT_PROVEN"
   }
 }
