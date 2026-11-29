@@ -11,7 +11,7 @@ test("tenant catalog publication is exposed only through a verified Owner sessio
  const end=edge.indexOf("const isPlatformOwner =",start);
  assert.ok(start>=0&&end>start);
  const block=edge.slice(start,end);
- assert.match(block,/getAdmin\(req\)/);
+ assert.match(edge.slice(0,start),/const actor = await getAdmin\(req\)/);
  assert.match(block,/membership\?\.role !== "tenant_owner"/);
  assert.match(block,/p_actor_user_id: actor\.user\.id/);
  assert.doesNotMatch(block,/body\.actor_user_id/);
