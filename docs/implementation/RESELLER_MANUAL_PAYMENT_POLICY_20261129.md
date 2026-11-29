@@ -26,3 +26,14 @@ The first staging migration is now applied and verified: `tenants.account_type` 
 5. Add authenticated negative tests proving standard tenants cannot create or approve manual tenders, and cross-tenant/branch access is denied.
 
 The account-type migration versions are `20261129144343` and `20261129144700` and are mirrored in `supabase/migrations/`. The eight payment/refund/settlement RPCs, Midtrans webhook persistence, settlement-to-Finance posting, migration replay, and authenticated E6 reconciliation remain separate required gates. This branch does not apply a staging migration, deploy an Edge Function, change credentials, alter historic sales, or enable production payments.
+
+ 
+## Unified POS payment lifecycle — staging update (2026-11-29)
+
+- Cash continues to allocate a `cash` tender and affect the cash drawer only.
+- Standard tenants may use cash or Midtrans; bank transfer and static QRIS remain server-denied for Standard.
+- Reseller tenants may use cash, Midtrans, and HQ-published bank transfer/static QRIS. Manual methods require proof upload and a separate authorized approver; approval atomically finalizes the method-specific tender, immutable receipt, Finance sale-payment journal, and audit record.
+- Settlement reconciliation now accepts Midtrans plus Reseller bank-transfer/QRIS settlements. It validates exact sale amount, tenant, method, tender, approval evidence (manual methods), or verified provider event (Midtrans), and posts net settlement/fee journals to the correct clearing account.
+- The settlement RPC is service-role only; anon/authenticated EXECUTE remains revoked. A follow-up migration hardens the membership check so missing actor membership fails closed.
+- No tenant was reclassified, no payment was fabricated, and no historical sale was changed. Staging still has only Standard tenants, so Reseller E2E remains pending an explicitly authorized disposable Reseller tenant.
+- E6 remains unproven until authenticated POS payment, manual approval, actual settlement evidence, and end-to-end Finance reconciliation pass on staging. PR #179 remains open and unmerged pending review and release gates.
