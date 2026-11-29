@@ -18,11 +18,11 @@
 
 ## Remaining integration gates — do not mark complete
 
-The staging schema currently has no `tenants.account_type` column (the existing tenant columns include `plan_code` and `settings`). The server-side database policy is therefore not yet deployed. Before enabling any manual payment option, a reviewed migration must:
+The first staging migration is now applied and verified: `tenants.account_type` defaults to `standard`, the allowed values are constrained to `standard|reseller`, and `set_tenant_account_type_atomic` requires service_role plus an active tenant_owner/tenant_admin or active Platform Owner. Every change is recorded in immutable `tenant_account_type_events` and `admin_audit_logs`. Existing staging tenants remain `standard`; no tenant has been classified as Reseller without an explicit HQ decision. Before enabling any manual payment option, the remaining database work must:
 1. Add a controlled `account_type` attribute with a safe default of `standard` and an explicit `reseller` value.
 2. Enforce the policy inside the authoritative POS payment intent / tender RPCs (not only in UI or this JavaScript policy module).
 3. Ensure a manual approval record is durable, tenant/branch scoped, immutable, and separation-of-duties checked in the RPC.
 4. Restrict HQ payment-instruction configuration to authorized HQ roles and reseller-only retrieval to the matching tenant.
 5. Add authenticated negative tests proving standard tenants cannot create or approve manual tenders, and cross-tenant/branch access is denied.
 
-The eight payment/refund/settlement RPCs, Midtrans webhook persistence, settlement-to-Finance posting, and authenticated E6 reconciliation remain separate required gates. This branch does not apply a staging migration, deploy an Edge Function, change credentials, alter historic sales, or enable production payments.
+The account-type migration versions are `20261129144343` and `20261129144700` and are mirrored in `supabase/migrations/`. The eight payment/refund/settlement RPCs, Midtrans webhook persistence, settlement-to-Finance posting, migration replay, and authenticated E6 reconciliation remain separate required gates. This branch does not apply a staging migration, deploy an Edge Function, change credentials, alter historic sales, or enable production payments.
