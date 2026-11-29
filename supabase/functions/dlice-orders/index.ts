@@ -569,6 +569,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
       }
       productIds.add(productId);
     }
+    // Re-check global catalog state server-side; the candidate-list UI is not a trust boundary.
+    const { data: activeProducts, error: activeProductsError } = await admin.from("products")
+      .select("id,slug,name,is_active").in("id", [...productIds]);
+    if (activeProductsError || !Array.isArray(activeProducts) || activeProducts.length !== productIds.size ||
+      activeProducts.some((product) => !product.is_active ||
+        !products.some((item: Record<string, unknown>) => item.productId === product.id &&
+          item.sku === product.slug && item.name === product.name))) {
+      return fail("Produk katalog harus aktif dan cocok dengan data master global.", 422, origin);
+    }
     if (branchIds.some((id: unknown) => typeof id !== "string" ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))) {
       return fail("Daftar cabang publikasi tidak valid.", 422, origin);
