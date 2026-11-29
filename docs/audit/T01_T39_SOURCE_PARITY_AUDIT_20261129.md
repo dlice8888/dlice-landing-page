@@ -282,3 +282,8 @@ PR #164 current head: `d13b405c3dabd21c2289cfdd6a86acd167583dd3`. Its latest 8 w
 The current adapter actor signatures are now aligned for `generate_business_order_number` and `list_order_timeline`; those two mismatches are resolved in the draft. The SQL remains rollback-only and is not promotable. Review found nine blockers: sequence table creation occurs after its RLS loop; generate-number REVOKE/GRANT signature has the wrong arity; timeline idempotency key is unused and status writes bypass `pos_transition_order_state_atomic`; cancellation does not create a refund record or release routing capacity; route selection does not prove the order's existing branch belongs to the requested tenant; tenant catalog approval and branch availability are not checked; automated postal routing is mislabeled as staff assignment; capacity release can decrement a slot repeatedly; and quote availability omits tenant/branch catalog checks.
 
 The current staging database has seven legacy orders with `branch_id IS NULL`; these must remain unrouteable until ownership is established. No official Order Management migration has been created or applied. This is a source blocker, not a reason to dispatch a staging workflow.
+
+
+## 13. Latest PR #164 CI poll
+
+Current exact head is `db906bf262306a898bf3372bccce4c5401aacc0c`. Six of eight PR-triggered workflows passed; disposable migration replay and CRM disposable replay were still running at last poll. No conclusion is claimed for either in-progress run. This is disposable CI only; shared staging acceptance remains unrun.
