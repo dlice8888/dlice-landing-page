@@ -1,6 +1,8 @@
 -- DESIGN DRAFT ONLY — NOT A MIGRATION.
 -- D03-F01/F03/F04/F05/F06/F09/F10: order routing, availability, timeline, history and notification outbox.
 -- Requires disposable replay and independent RLS/ACL review before any migration is generated.
+-- Migration dependency: supabase/migrations/20261128103000_pos_shift_cash_workflow.sql must apply first;
+-- it defines public.pos_actor_can_access_branch(uuid,uuid,uuid), used by all branch-scoped Order RPCs.
 begin;
 
 alter table public.orders add column if not exists business_order_number text;
