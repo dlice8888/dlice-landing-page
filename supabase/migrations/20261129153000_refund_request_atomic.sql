@@ -1,0 +1,118 @@
+begin;
+
+alter table public.refund_records
+  add column if not exists idempotency_key text,
+  add column if not exists payload_fingerprint text;
+create unique index if not exists refund_records_request_idempotency_idx
+  on public.refund_records(branch_id,requested_by,idempotency_key)
+  where idempotency_key is not null;
+
+create or replace function public.erp_create_refund_request_atomic(
+  p_tenant_id uuid,
+  p_branch_id uuid,
+  p_actor_user_id uuid,
+  p_source_type text,
+  p_source_id uuid,
+  p_amount_idr bigint,
+  p_reason text,
+  p_idempotency_key text
+) returns jsonb
+language plpgsql security invoker set search_path=''
+as $fn$
+declare
+  v_order_id uuid;
+  v_payment_id uuid;
+  v_pos_sale_id uuid;
+  v_source_amount bigint;
+  v_source_branch uuid;
+  v_refund public.refund_records%rowtype;
+  v_fingerprint text;
+begin
+  if coalesce(auth.jwt()->>'role','') <> 'service_role' then
+    raise exception using errcode='42501',message='REFUND_SERVICE_ROLE_REQUIRED';
+  end if;
+  if p_tenant_id is null or p_branch_id is null or p_actor_user_id is null
+    or p_source_id is null or p_source_type not in ('order','payment_record','pos_sale')
+    or p_amount_idr is null or p_amount_idr<=0
+    or length(btrim(coalesce(p_reason,'')))<8 or length(p_reason)>500
+    or p_idempotency_key is null or length(btrim(p_idempotency_key))<8
+    or length(p_idempotency_key)>120 then
+    raise exception using errcode='22023',message='REFUND_REQUEST_INPUT_INVALID';
+  end if;
+  if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then
+    raise exception using errcode='42501',message='REFUND_BRANCH_SCOPE_DENIED';
+  end if;
+
+  if p_source_type='order' then
+    select o.id,o.branch_id,o.product_subtotal_idr
+      into v_order_id,v_source_branch,v_source_amount
+    from public.orders o
+    join public.branches b on b.id=o.branch_id and b.tenant_id=p_tenant_id
+    where o.id=p_source_id and o.branch_id=p_branch_id and o.payment_status='paid'
+    for update of o;
+    if not found then raise exception using errcode='P0002',message='REFUND_PAID_ORDER_NOT_FOUND';end if;
+    select p.id,p.amount_idr into v_payment_id,v_source_amount
+    from public.payment_records p where p.order_id=v_order_id and p.status='paid'
+    order by p.created_at desc,p.id desc limit 1 for update;
+    if not found then raise exception using errcode='55000',message='REFUND_PAID_PAYMENT_RECORD_REQUIRED';end if;
+  elsif p_source_type='payment_record' then
+    select p.id,p.order_id,p.amount_idr,o.branch_id
+      into v_payment_id,v_order_id,v_source_amount,v_source_branch
+    from public.payment_records p
+    join public.orders o on o.id=p.order_id
+    join public.branches b on b.id=o.branch_id and b.tenant_id=p_tenant_id
+    where p.id=p_source_id and o.branch_id=p_branch_id and p.status='paid' and o.payment_status='paid'
+    for update of p,o;
+    if not found then raise exception using errcode='P0002',message='REFUND_PAID_PAYMENT_NOT_FOUND';end if;
+  else
+    select s.id,s.branch_id,s.total_idr into v_pos_sale_id,v_source_branch,v_source_amount
+    from public.pos_sales s
+    join public.branches b on b.id=s.branch_id and b.tenant_id=p_tenant_id
+    where s.id=p_source_id and s.branch_id=p_branch_id and s.payment_status='paid'
+    for update of s;
+    if not found then raise exception using errcode='P0002',message='REFUND_PAID_POS_SALE_NOT_FOUND';end if;
+  end if;
+  if v_source_branch is distinct from p_branch_id then
+    raise exception using errcode='42501',message='REFUND_SOURCE_BRANCH_MISMATCH';
+  end if;
+  if p_amount_idr>v_source_amount then
+    raise exception using errcode='23514',message='REFUND_AMOUNT_EXCEEDS_SOURCE';
+  end if;
+
+  v_fingerprint:=encode(extensions.digest(jsonb_build_object(
+    'tenant_id',p_tenant_id,'branch_id',p_branch_id,'source_type',p_source_type,
+    'source_id',p_source_id,'amount_idr',p_amount_idr,'reason',btrim(p_reason)
+  )::text,'sha256'),'hex');
+  perform pg_advisory_xact_lock(hashtextextended(
+    p_branch_id::text||':'||p_actor_user_id::text||':'||p_idempotency_key,0
+  ));
+  select * into v_refund from public.refund_records
+  where branch_id=p_branch_id and requested_by=p_actor_user_id
+    and idempotency_key=p_idempotency_key
+  for update;
+  if found then
+    if v_refund.payload_fingerprint is distinct from v_fingerprint then
+      raise exception using errcode='23505',message='REFUND_IDEMPOTENCY_PAYLOAD_MISMATCH';
+    end if;
+    return jsonb_build_object('refund',to_jsonb(v_refund),'idempotentReplay',true);
+  end if;
+
+  insert into public.refund_records(
+    refund_code,order_id,payment_record_id,pos_sale_id,branch_id,amount_idr,
+    reason,status,requested_by,idempotency_key,payload_fingerprint
+  ) values (
+    'RFD-'||to_char(now() at time zone 'UTC','YYYYMMDD')||'-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,8)),
+    v_order_id,v_payment_id,v_pos_sale_id,p_branch_id,p_amount_idr,
+    btrim(p_reason),'requested',p_actor_user_id,p_idempotency_key,v_fingerprint
+  ) returning * into v_refund;
+
+  return jsonb_build_object('refund',to_jsonb(v_refund),'idempotentReplay',false);
+end;
+$fn$;
+
+revoke all on function public.erp_create_refund_request_atomic(uuid,uuid,uuid,text,uuid,bigint,text,text)
+  from public,anon,authenticated;
+grant execute on function public.erp_create_refund_request_atomic(uuid,uuid,uuid,text,uuid,bigint,text,text)
+  to service_role;
+
+commit;
