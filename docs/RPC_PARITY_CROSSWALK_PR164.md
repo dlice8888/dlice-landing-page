@@ -167,3 +167,27 @@ These are still design-draft SQL and source/test changes, not official migration
 
 The exact-head Actions status for commit `5ed902c55c3c9ec0b71c2c5ee96f65fa7fb448ec` is not yet available from the PR-associated workflow query. A prior static-check run on `947304138a4ba7c18cc5ddc20f7c58c1a9c9199c` failed one newly added SQL assertion because its regex expected a single-source mapping constraint; that assertion was corrected in later commits. Do not treat later unexecuted tests as PASS. Vercel continues to report the external `build-rate-limit` failure.
 
+
+
+## Superseding current status — exact PR head `b45120f5cffd70a0c70469dc77724d99b4f98594` (2026-11-29)
+
+The historical draft-only status above is superseded for Menu/Recipe and Kitchen/Production by two official, transaction-wrapped migrations:
+
+- `supabase/migrations/20261129050000_menu_recipe_workflows.sql`
+- `supabase/migrations/20261129051000_kitchen_production_workflows.sql`
+
+Exact source comparison at this head confirms **9/9 Menu/Recipe** and **9/9 Kitchen/Production** adapter RPC names and parameter names match their SQL declarations. The migrations include tenant/branch composite constraints, forced RLS for newly introduced workflow tables, explicit function ACL revocations and service-role grants, and idempotency constraints. The production output trigger function has no direct PUBLIC/anon/authenticated EXECUTE grant.
+
+Exact-head workflow evidence:
+
+- Disposable local Supabase migration replay: run `46195123248`, job `141134470853`, **success**.
+- The replay then executed `supabase test db`: **19 files, 1,678 assertions, zero failures**.
+- `menu_recipe_kitchen_rpc_parity.test.sql` passed its 35 structural/ACL/FK assertions.
+- Free quality checks: run `46195123254`, job `141134470884`, **success**.
+- KDS offline, CORS, procurement requisition/receiving, stock-transfer boundary, and CRM disposable workflows completed successfully at the same head.
+
+These are repository and disposable-database checks, not staging E2E or E6 proof. The pgTAP parity file checks function presence/signatures, RLS, ACL and key composite FKs; it does not yet simulate every KDS, BOM, prep reservation, pricing or rollout transaction.
+
+Read-only staging inspection confirms latest applied migration remains `20261128083515`; the new catalog/BOM/prep tables and RPCs are absent. No staging or production mutation has been performed. The tenant A/B acceptance workflow and KDS/POS/stock positive E2E require manual dispatch on the trusted `staging` branch. The connected GitHub action tools in this session do not expose workflow dispatch, so no authenticated staging run is claimed.
+
+POS payment remains a blocker: all seven payment/provider/settlement/refund adapter RPCs remain unimplemented in official migrations, and the provider-neutral HMAC helper is not wired to a selected provider's documented scheme/credentials. Card remains unavailable. Ticket E6 reconciliation, independent review, and Vercel preview remain open; Vercel reports `build-rate-limit`. PR #164 stays Draft/Open/unmerged; release flags remain closed.
