@@ -518,7 +518,7 @@ begin
   select v_already_refunded+coalesce(sum(rr.amount_idr),0)::bigint into v_already_refunded
    from public.order_refund_requests rr where rr.order_id=p_order_id
     and rr.status in ('requested','approved','submitted');
-  v_refund_amount:=greatest(v_paid_amount-v_already_refunded,0);
+  v_refund_amount:=greatest(least(v_paid_amount,v_order.product_subtotal_idr)-v_already_refunded,0);
   if v_refund_amount>0 then
    if jsonb_array_length(v_payment_snapshot)=0 then
     raise exception using errcode='23514',message='ORDER_CANCEL_PAID_PAYMENT_SOURCE_REQUIRED';
