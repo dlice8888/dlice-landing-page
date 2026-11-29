@@ -118,7 +118,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -236,7 +236,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -325,7 +325,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -414,7 +414,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -514,7 +514,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -614,7 +614,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -723,7 +723,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -805,7 +805,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -956,7 +956,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -1079,7 +1079,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -1218,7 +1218,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -1322,7 +1322,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -1424,7 +1424,7 @@
         ],
         "mapping_completeness": "POS_SOURCE_FILES_AND_TESTS_LINKED; NO_DIRECT_APPLIED_MIGRATION_JOIN_VERIFIED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -1523,7 +1523,7 @@
         ],
         "mapping_completeness": "POS_SOURCE_FILES_AND_TESTS_LINKED; NO_DIRECT_APPLIED_MIGRATION_JOIN_VERIFIED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -1685,7 +1685,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -1814,7 +1814,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -1933,7 +1933,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -2074,7 +2074,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -2107,7 +2107,7 @@
           "limitations": "Source and DDL lineage only. Exact-head CI was running at snapshot; authenticated staging E2E, browser/device acceptance and E6 reconciliation remain pending. Provider/card/refund/settlement gaps are called out per Feature ID."
         }
       ],
-      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+      "latest_implementation_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
@@ -2124,7 +2124,8 @@
           "evidence": [
             "20261017205317 supabase/migrations/20261017205317_receipt_payment_notification_gates.sql",
             "20261124134101 supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
-            "20261124134222 supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql"
+            "20261124134222 supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql",
+            "SOURCE ONLY: 20261129180000_pos_atomic_receipt_persistence.sql; not applied to shared staging"
           ]
         },
         "authorization": {
@@ -2202,9 +2203,22 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "mapping_completeness": "APPLIED_RECEIPT_SCHEMA_AND_HELPER_MAPPED; ATOMIC_RECEIPT_REPLACEMENT_EXISTS_AS_SOURCE_ONLY_MIGRATION_NOT_APPLIED_TO_STAGING; AUTHENTICATED_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6",
+        "source_only_migrations": [
+          {
+            "version": "20261129180000",
+            "path": "supabase/migrations/20261129180000_pos_atomic_receipt_persistence.sql",
+            "blob_sha": "93c52efdc9fe52a3a993d3dd552d6e1bf5b608c2",
+            "feature_ids": [
+              "D02-F03",
+              "D02-F10",
+              "D02-F13"
+            ],
+            "status": "SOURCE_ONLY_NOT_APPLIED_TO_SHARED_STAGING"
+          }
+        ]
       }
     },
     {
@@ -2320,7 +2334,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -2452,7 +2466,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -2567,7 +2581,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -5583,7 +5597,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -5772,7 +5786,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -5933,7 +5947,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -6075,7 +6089,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -6157,7 +6171,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -6403,7 +6417,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -6517,7 +6531,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -6625,7 +6639,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -6728,7 +6742,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -6801,7 +6815,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -6917,7 +6931,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -7020,7 +7034,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -7123,7 +7137,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -7226,7 +7240,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -7345,7 +7359,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -7443,7 +7457,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -7533,7 +7547,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -7615,7 +7629,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -7697,7 +7711,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -7779,7 +7793,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -7869,7 +7883,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -7951,7 +7965,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -8033,7 +8047,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -8140,7 +8154,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -8221,7 +8235,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -8389,7 +8403,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -8493,7 +8507,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -8662,7 +8676,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -9798,7 +9812,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -9960,7 +9974,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -10047,7 +10061,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -10134,7 +10148,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -10255,7 +10269,7 @@
         ],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -10342,7 +10356,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -10606,7 +10620,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -10688,7 +10702,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -10770,7 +10784,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -10852,7 +10866,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -10934,7 +10948,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -11016,7 +11030,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -11168,7 +11182,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -11256,7 +11270,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -11344,7 +11358,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -11432,7 +11446,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -11596,7 +11610,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -11842,7 +11856,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -12779,7 +12793,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -12902,7 +12916,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -12984,7 +12998,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -13066,7 +13080,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -13306,7 +13320,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
@@ -13412,7 +13426,7 @@
         "reconciliation": [],
         "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+        "source_commit": "762b8d1724ef97d91eccc7a093cb642cc00ed8a6"
       }
     },
     {
