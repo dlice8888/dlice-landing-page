@@ -18091,6 +18091,12 @@
           "blob_sha": "6423413a40c3c8b65813ff03687aecc2c3e385f4",
           "role": "quality_workflow",
           "verified_at_head": true
+        },
+        {
+          "file": "tests/contracts/pos-shift-cash-edge.test.mjs",
+          "blob_sha": "0ce557715bef3f49a8b0187e43b568527805dacd",
+          "role": "stacked_pos_test_dependency; content-identical-to-base",
+          "verified_at_head": true
         }
       ],
       "status": "OPEN_PR_SOURCE_IMPLEMENTATION; EXACT_HEAD_QUALITY_PENDING"
