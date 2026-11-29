@@ -84,19 +84,19 @@ test("cancellation retry returns its original compensation before terminal-state
 
 test("routing requires approved tenant catalog and effective branch product availability",()=>{
  assert.ok((routing.match(/mapping_status='approved'/g)||[]).length>=2,"quote and reservation both require approved tenant catalog membership");
- assert.ok((routing.match(/public\\.branch_product_availability/g)||[]).length>=2,"quote and reservation both enforce branch availability");
- assert.match(routing,/a\\.starts_at is null or a\\.starts_at<=v_slot/);
- assert.match(routing,/a\\.ends_at is null or a\\.ends_at>v_slot/);
- assert.match(routing,/a\\.starts_at is null or a\\.starts_at<=v_service_at/);
- assert.match(routing,/a\\.ends_at is null or a\\.ends_at>v_service_at/);
+ assert.ok((routing.match(/public\.branch_product_availability/g)||[]).length>=2,"quote and reservation both enforce branch availability");
+ assert.match(routing,/a\.starts_at is null or a\.starts_at<=v_slot/);
+ assert.match(routing,/a\.ends_at is null or a\.ends_at>v_slot/);
+ assert.match(routing,/a\.starts_at is null or a\.starts_at<=v_service_at/);
+ assert.match(routing,/a\.ends_at is null or a\.ends_at>v_service_at/);
 });
 test("automatic routing cannot cross tenant scope or overwrite a preassigned branch",()=>{
- assert.match(routing,/existing_branch\\.tenant_id=p_tenant_id/);
- assert.match(routing,/v_order\\.branch_id is null or a\\.branch_id=v_order\\.branch_id/);
+ assert.match(routing,/existing_branch\.tenant_id=p_tenant_id/);
+ assert.match(routing,/v_order\.branch_id is null or a\.branch_id=v_order\.branch_id/);
  assert.doesNotMatch(routing,/branch_selection_source='staff_assignment'/);
 });
 test("capacity release is once-only and replay-safe",()=>{
  assert.match(base,/capacity_released_at timestamptz/);
- assert.match(routing,/if v_decision\\.capacity_released_at is not null then[\\s\\S]*?idempotentReplay',true/);
- assert.match(routing,/set capacity_released_at=now\\(\\) where id=v_decision\\.id and capacity_released_at is null/);
+ assert.match(routing,/if v_decision\.capacity_released_at is not null then[\s\\S]*?idempotentReplay',true/);
+ assert.match(routing,/set capacity_released_at=now\(\) where id=v_decision\.id and capacity_released_at is null/);
 });
