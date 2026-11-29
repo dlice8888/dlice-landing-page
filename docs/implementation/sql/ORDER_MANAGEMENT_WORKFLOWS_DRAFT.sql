@@ -322,12 +322,12 @@ begin
  end if;
  if v_order.operational_status in ('completed','cancelled') or v_order.fulfillment_status in ('fulfilled','dispatched')
   then raise exception 'ORDER_CANCELLATION_NOT_ALLOWED';end if;
- if v_order.payment_status='paid' then
-  insert into public.order_cancellation_requests(tenant_id,branch_id,order_id,actor_user_id,reason,status,refund_status,idempotency_key)
-  values(p_tenant_id,v_order.branch_id,p_order_id,p_actor_user_id,left(p_reason,500),'requested','refund_requested',p_idempotency_key)
-  on conflict(tenant_id,order_id,idempotency_key) do nothing returning id into v_request_id;
-  v_refund_status:='refund_requested';
- end if;
+ v_refund_status:=case when v_order.payment_status='paid' then 'refund_requested' else 'not_required' end;
+ insert into public.order_cancellation_requests(tenant_id,branch_id,order_id,actor_user_id,reason,status,refund_status,idempotency_key)
+ values(p_tenant_id,v_order.branch_id,p_order_id,p_actor_user_id,left(p_reason,500),
+  case when v_order.payment_status='paid' then 'requested' else 'completed' end,v_refund_status,p_idempotency_key)
+ on conflict(tenant_id,order_id,idempotency_key) do nothing returning id into v_request_id;
+ if v_request_id is null then raise exception using errcode='23505',message='ORDER_CANCEL_IDEMPOTENCY_RACE';end if;
  update public.order_reservations set status='released',released_at=now(),updated_at=now()
  where order_id=p_order_id and status in ('active','held_for_verification');
  update public.orders set operational_status='cancelled',version=version+1,updated_at=now() where id=p_order_id;
