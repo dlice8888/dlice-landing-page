@@ -6,8 +6,8 @@
   "prd_feature_count": 189,
   "status": "CROSSWALK_FIRST_PASS_REVIEW_REQUIRED",
   "source_counts": {
-    "PARTIAL": 123,
-    "NOT VERIFIED": 65,
+    "PARTIAL": 124,
+    "NOT VERIFIED": 64,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -6402,57 +6402,88 @@
       "feature_id": "D10-F03",
       "domain": "CRM, Loyalty & Marketing",
       "requirement": "Customer segments",
-      "source_status": "NOT EVIDENCED",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
-      "evidence_or_gap": "Segment rules and refresh jobs missing.",
+      "source_status": "PARTIAL",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
+      "evidence_or_gap": "CRM customer segmentation rules, refresh service, migration, forced RLS, service-role-only RPC and transactional tenant/branch tests are implemented. Authenticated UI workflow and reconciliation against actual POS financial-close, loyalty ledger and full consent history remain unproven.",
       "source": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 164
       },
-      "progress_pct": null,
-      "scoring_status": "NOT_SCORED_FEATURE_LEVEL",
+      "progress_pct": 65,
+      "scoring_status": "SCORED_PROVISIONAL",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "score": 10,
+          "evidence": [
+            "PR #176 adds src/crm-customer-segmentation.mjs and src/supabase-crm-segmentation-adapter.mjs; UI/runtime wiring and authenticated customer-segmentation workflow remain pending."
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PASS",
+          "score": 20,
+          "evidence": [
+            "supabase/migrations/20261130120000_crm_customer_segmentation_atomic.sql",
+            "Staging migration history version 20261129190914; public.crm_customer_segments, crm_customer_segment_snapshots and crm_customer_segment_memberships",
+            "public.crm_refresh_customer_segment_atomic(uuid,uuid,uuid,text) verified in staging."
+          ]
         },
         "authorization": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PASS",
+          "score": 15,
+          "evidence": [
+            "Forced RLS on all three CRM segmentation tables; tenant-composite branch/customer foreign keys and tenant membership read policies.",
+            "Segmentation RPC EXECUTE is service_role-only; anon/authenticated denied; actor must be active tenant_admin/tenant_owner or strict boolean platform_owner.",
+            "Staging transaction tests verified cross-tenant and unauthorized actor denial."
+          ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PASS",
+          "score": 15,
+          "evidence": [
+            "PR #176 exact-head workflow run 46298597779: disposable replay, CRM pgTAP and ACL checks PASS.",
+            "supabase/tests/crm_customer_segmentation.test.sql and tests/contracts/crm-customer-segmentation.test.mjs pass.",
+            "Authenticated staging SQL transaction test: tenant/branch scope, rule evaluation, idempotency, actor denial, snapshot membership and audit event PASS."
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
           "status": "UNVERIFIED",
+          "score": 0,
           "evidence": []
         },
         "reconciliation_observability": {
           "weight": 10,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "score": 5,
+          "evidence": [
+            "CRM segment snapshot, membership and admin_audit_logs event verified transactionally in staging.",
+            "Reconciliation against actual POS financial-close, loyalty ledger and complete consent history remains pending."
+          ]
         }
       },
       "deduplication": "PENDING_ACTIVE_PR_CROSSWALK",
       "crosswalk": {
-        "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-        "matched_prs": [],
+        "status": "MATCHED_ACTIVE_PR",
+        "matched_prs": [
+          176
+        ],
         "audit_pr": 147,
-        "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until code/schema/auth/tests/workflow evidence is linked.",
-        "pr_evidence": [],
-        "latest_implementation_commit": "e8858252242ed0e2f7525fee63f403ee8485d1f5"
-      }
+        "notes": "PR #176 is merged to staging. Exact source, migration, RLS/ACL, disposable replay and transactional CRM tests are evidenced; authenticated UI E2E and full POS/loyalty/consent reconciliation remain open.",
+        "pr_evidence": [
+          {
+            "pr": 176,
+            "kind": "crm_customer_segmentation_workflow",
+            "limitation": "Source/schema/RLS/contract and transactional tests do not prove authenticated UI E2E or financial/loyalty reconciliation."
+          }
+        ]
+      },
+      "latest_implementation_commit": "df0aa3a9e6131f1599f00c60b21de6596c37ebc4"
     },
     {
       "feature_id": "D10-F04",
