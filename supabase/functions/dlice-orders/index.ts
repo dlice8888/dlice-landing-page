@@ -4004,6 +4004,33 @@ if(action==="erp-executive-branch-kpis"){
     return json(data,200,origin);
   }
 
+  if (action === "erp-cancel-order") {
+    if(!hasPerm("finance"))return fail("Izin Finance diperlukan untuk pembatalan order.",403,origin);
+    const orderId=safeText(body.order_id,80),branchId=safeText(body.branch_id,80),
+      reason=safeText(body.reason,500),idempotencyKey=safeText(body.idempotency_key,120),
+      expectedVersion=Number(body.expected_version);
+    if(!orderId||!branchId||!reason||reason.length<4||!idempotencyKey||
+      idempotencyKey.length<8||!Number.isSafeInteger(expectedVersion)||expectedVersion<1)
+      return fail("Order, cabang, alasan, idempotency key, dan versi order wajib valid.",422,origin);
+    if(!await hasFinanceHQ()&&!await branchAccess(branchId))
+      return fail("Akses cabang tidak diizinkan.",403,origin);
+    const {data:order,error:orderError}=await admin.from("orders")
+      .select("id,branch_id,state_version").eq("id",orderId).maybeSingle();
+    if(orderError||!order)return fail("Order tidak ditemukan.",404,origin);
+    if(order.branch_id!==branchId)return fail("Order bukan milik cabang yang diminta.",403,origin);
+    if(order.state_version!==expectedVersion)return fail("Order berubah. Muat ulang sebelum membatalkan.",409,origin);
+    const {data:branch,error:branchError}=await admin.from("branches")
+      .select("tenant_id").eq("id",branchId).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",409,origin);
+    const {data:result,error}=await admin.rpc("cancel_order_with_compensations",{
+      p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_order_id:orderId,
+      p_actor_user_id:actor.user.id,p_tracking_token:null,p_reason:reason,
+      p_idempotency_key:idempotencyKey,p_expected_version:expectedVersion
+    });
+    if(error||!result)return fail("Pembatalan order gagal. Periksa versi order dan status kompensasi.",409,origin);
+    return json({ok:true,cancellation:result},200,origin);
+  }
+
   if (action === "erp-list-refunds") {
     if(!hasPerm("finance"))return fail("Izin Finance diperlukan.",403,origin);
     const hq=await hasFinanceHQ(),ids=await branchIdsForActor().catch(()=>[]);
