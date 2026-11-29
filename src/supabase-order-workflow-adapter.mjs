@@ -20,6 +20,14 @@ export function createSupabaseOrderWorkflowAdapter(client,options={}){
    p_tracking_token:null,p_reason:required(i.reason,"reason"),
    p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),p_expected_version:i.expectedVersion
   },"ORDER_CANCEL_RPC_FAILED"),
+  transitionOrderStateAtomically:i=>call("pos_transition_order_state_atomic",{
+   p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),
+   p_actor_user_id:required(i.actorId,"actorId"),p_order_id:required(i.orderId,"orderId"),
+   p_domain:i.domain,p_next_status:i.nextStatus,p_expected_version:i.expectedVersion,
+   p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),
+   p_payment_evidence_type:i.paymentEvidenceType,
+   p_handover_acknowledgement:i.handoverAcknowledgement,p_reason:i.reason
+  },"ORDER_STATE_RPC_FAILED"),
   claimNotificationOutboxAtomically:i=>call("claim_order_notification_outbox",{p_worker_id:required(i.workerId,"workerId"),p_lease_seconds:i.leaseSeconds},"ORDER_NOTIFICATION_CLAIM_RPC_FAILED"),
   completeNotificationAttemptAtomically:i=>call("complete_order_notification_attempt",{p_event_id:required(i.eventId,"eventId"),p_worker_id:required(i.workerId,"workerId"),p_status:i.status,p_reason:i.reason,p_provider_message_id:i.providerMessageId},"ORDER_NOTIFICATION_COMPLETE_RPC_FAILED"),
   recordNotificationFailureAtomically:i=>call("record_order_notification_failure",{p_event_id:required(i.eventId,"eventId"),p_worker_id:required(i.workerId,"workerId"),p_error_code:i.errorCode,p_retryable:i.retryable},"ORDER_NOTIFICATION_FAILURE_RPC_FAILED"),
