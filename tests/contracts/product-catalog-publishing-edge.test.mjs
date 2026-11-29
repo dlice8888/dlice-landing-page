@@ -6,6 +6,7 @@ const edge=await readFile(new URL("../../supabase/functions/dlice-orders/index.t
 const adapter=await readFile(new URL("../../src/supabase-menu-recipe-adapter.mjs",import.meta.url),"utf8");
 const catalog=await readFile(new URL("../../src/product-catalog-admin.mjs",import.meta.url),"utf8");
 const erp=await readFile(new URL("../../erp.html",import.meta.url),"utf8");
+const migration=await readFile(new URL("../../supabase/migrations/20261129170000_catalog_publication_active_product_guard.sql",import.meta.url),"utf8");
 
 test("tenant catalog publication is exposed only through a verified Owner session",()=>{
  const start=edge.indexOf('if (action === "erp-publish-product-catalog")');
@@ -64,4 +65,11 @@ test("ERP exposes catalog approval only to Platform Owner and publishes for sele
  assert.match(erp,/branch_ids:\[branch\.id\]/);
  assert.match(erp,/mappingEvidence:\{source:'owner_approved_explicit',reference:evidence\}/);
  assert.match(erp,/Online ordering tidak diaktifkan/);
+});
+
+test("atomic catalog publication rejects inactive global products and preserves service-role-only ACL",()=>{
+ assert.match(migration,/not v_product\.is_active/);
+ assert.match(migration,/revoke all on function public\.publish_product_catalog/);
+ assert.match(migration,/grant execute on function public\.publish_product_catalog[\s\S]*to service_role/);
+ assert.doesNotMatch(migration,/grant execute on function public\.publish_product_catalog[\s\S]*to authenticated/);
 });
