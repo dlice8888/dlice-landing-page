@@ -42,8 +42,8 @@ begin
  end if;
  if tg_op='UPDATE' and new.status='processed' then
   if old.status<>'approved' then raise exception 'refund_approval_required';end if;
-  if new.processed_by is null or new.processed_by=new.requested_by
-    or (new.reviewed_by is not null and new.processed_by=new.reviewed_by)
+  if new.reviewed_by is null or new.processed_by is null or new.processed_by=new.requested_by
+    or new.processed_by=new.reviewed_by
     or nullif(btrim(new.external_reference),'') is null then
    raise exception 'refund_processor_separation_of_duties_or_provider_reference_required';
   end if;
