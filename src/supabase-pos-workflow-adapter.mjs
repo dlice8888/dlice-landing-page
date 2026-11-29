@@ -25,13 +25,17 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
    const saleId=required(sale?.sale_id??sale?.saleId,"sale_id");
    const {data:row,error:readError}=await db.from("pos_sales").select("id,branch_id,total_idr,payment_status").eq("id",saleId).eq("branch_id",branchId).maybeSingle();
    if(readError||!row)throw Object.assign(new Error("Created sale could not be verified in branch scope"),{code:"POS_CART_SALE_READBACK_FAILED"});
+   let paymentIntent=null;
+   if(i.paymentMethod==="midtrans"){
+    paymentIntent=await call("pos_create_payment_intent_atomic",{p_tenant_id:tenantId,p_branch_id:branchId,p_actor_user_id:actorId,p_sale_id:saleId,p_idempotency_key:idempotencyKey+"-payment",p_payment_method:"midtrans",p_provider_id:"midtrans"},"POS_PAYMENT_INTENT_RPC_FAILED");
+   }
    let receiptId=null,receiptImmutable=false;
    if(row.payment_status==="paid"){
     const receipt=await call("erp_get_pos_receipt",{p_branch_id:branchId,p_sale_id:saleId,p_actor_user_id:actorId},"POS_CART_RECEIPT_RPC_FAILED");
     receiptId=receipt?.receipt_id??null;receiptImmutable=Boolean(receiptId&&receipt?.snapshot&&receipt?.receipt_version);
    }
    return {tenantId,branchId,saleId,totalIdr:Number(row.total_idr),paymentStatus:row.payment_status,
-    receiptId,receiptImmutable,transactionCode:sale?.transaction_code??null,idempotentReplay:sale?.idempotent_replay===true};
+    receiptId,receiptImmutable,paymentIntent,transactionCode:sale?.transaction_code??null,idempotentReplay:sale?.idempotent_replay===true};
   },
   createPosOrderAtomically:async i=>{
    if(i.paymentMethod==="split"||Array.isArray(i.tenders)&&i.tenders.length)throw Object.assign(new Error("Split tender requires verified provider events and the atomic tender allocation workflow."),{code:"POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED"});
@@ -46,9 +50,14 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
     p_payment_method:required(i.paymentMethod,"paymentMethod"),p_discount_idr:i.discountIdr??0,
     p_customer_reference:i.customerReference??null,p_notes:i.notes??null,p_tenders:i.tenders??null
    },"POS_ORDER_CREATE_RPC_FAILED");
+   const saleId=required(result?.sale_id,"sale_id");
+   let paymentIntent=null;
+   if(i.paymentMethod==="midtrans"){
+    paymentIntent=await call("pos_create_payment_intent_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:saleId,p_idempotency_key:required(i.idempotencyKey,"idempotencyKey")+"-payment",p_payment_method:"midtrans",p_provider_id:"midtrans"},"POS_PAYMENT_INTENT_RPC_FAILED");
+   }
    return {tenantId:i.tenantId,branchId:i.branchId,orderId:result?.order_id,fulfillmentId:result?.fulfillment_id,
     orderType:result?.order_type,paymentStatus:result?.payment_status,fulfillmentStatus:result?.fulfillment_status,
-    saleId:result?.sale_id,transactionCode:result?.transaction_code,totalIdr:result?.total_idr,
+    saleId,transactionCode:result?.transaction_code,totalIdr:result?.total_idr,paymentIntent,
     idempotentReplay:result?.idempotent_replay===true};
   },
   createPaymentIntentAtomically:i=>call("pos_create_payment_intent_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:required(i.saleId,"saleId"),p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),p_payment_method:i.paymentMethod,p_provider_id:i.providerId},"POS_PAYMENT_INTENT_RPC_FAILED"),
