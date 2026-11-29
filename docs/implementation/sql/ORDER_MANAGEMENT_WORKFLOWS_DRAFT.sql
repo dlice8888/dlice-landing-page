@@ -12,7 +12,7 @@ alter table public.order_status_history drop constraint if exists order_status_h
 alter table public.order_status_history add constraint order_status_history_status_type_check
  check(status_type=any(array['payment','operational','fulfillment','reservation']));
 create unique index if not exists orders_business_order_number_key
- on public.orders(tenant_id,business_order_number) where business_order_number is not null;
+ on public.orders(branch_id,business_order_number) where business_order_number is not null;
 
 create table if not exists public.branch_operating_hours (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
