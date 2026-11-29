@@ -51,8 +51,11 @@ create index if not exists crm_customer_segment_memberships_tenant_customer_idx
   on public.crm_customer_segment_memberships(tenant_id,customer_id,segment_id);
 
 alter table public.crm_customer_segments enable row level security;
+alter table public.crm_customer_segments force row level security;
 alter table public.crm_customer_segment_snapshots enable row level security;
+alter table public.crm_customer_segment_snapshots force row level security;
 alter table public.crm_customer_segment_memberships enable row level security;
+alter table public.crm_customer_segment_memberships force row level security;
 create policy crm_customer_segments_tenant_read on public.crm_customer_segments
  for select to authenticated using (exists (
   select 1 from public.tenant_memberships tm
