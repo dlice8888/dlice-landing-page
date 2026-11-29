@@ -1,3 +1,18 @@
 import test from "node:test";import assert from "node:assert/strict";import {getCustomerOrderHistory,requestOrderCancellation} from "../../src/order-cancellation-history.mjs";
 test("customer history requires token-resolved ownership",async()=>{const r=await getCustomerOrderHistory({trackingToken:"secret-token"},{loadCustomerOrderHistoryByToken:async()=>({orders:[{id:"o1",customerScopeVerified:true}]})});assert.equal(r.orders.length,1);await assert.rejects(getCustomerOrderHistory({trackingToken:"wrong"},{loadCustomerOrderHistoryByToken:async()=>({orders:[{id:"o2",customerScopeVerified:false}]})}),{code:"ORDER_HISTORY_CUSTOMER_SCOPE_DENIED"});});
-test("cancellation requires identity and explicit compensation result",async()=>{const input={tenantId:"t1",orderId:"o1",reason:"Customer requested cancellation",idempotencyKey:"cancel-key",actorId:"u1"};const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>({tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"cancelled",compensation:{refundStatus:"refund_requested"}})});assert.equal(r.compensation.refundStatus,"refund_requested");await assert.rejects(requestOrderCancellation({...input,actorId:null},{cancelOrderWithCompensationsAtomically:async()=>({})}),{code:"ORDER_CANCEL_IDENTITY_REQUIRED"});});
+test("customer cancellation creates a pending request and does not impersonate staff",async()=>{
+ const input={tenantId:"t1",orderId:"o1",reason:"Customer requested cancellation",idempotencyKey:"customer-cancel-1",trackingToken:"secret-token"};
+ let sent;const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>(sent=x,{tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"cancellation_pending",cancellationStatus:"requested",compensation:{refundStatus:"awaiting_approval"}})});
+ assert.equal(sent.action,"request");assert.equal(sent.actorId,null);assert.equal(r.operationalStatus,"cancellation_pending");
+});
+test("staff approval requires request ID, actor and expected state version",async()=>{
+ const input={tenantId:"t1",orderId:"o1",reason:"Approved by branch manager",idempotencyKey:"staff-approve-1",action:"approve",actorId:"u1",expectedVersion:4,cancellationRequestId:"cr1"};
+ let sent;const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>(sent=x,{tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"cancelled",cancellationStatus:"approved",compensation:{refundStatus:"refund_requested"}})});
+ assert.equal(sent.expectedVersion,4);assert.equal(sent.cancellationRequestId,"cr1");assert.equal(r.cancellationStatus,"approved");
+ await assert.rejects(requestOrderCancellation({...input,expectedVersion:null},{cancelOrderWithCompensationsAtomically:async()=>({})}),{code:"ORDER_CANCEL_STAFF_DECISION_REQUIRED"});
+});
+test("staff rejection preserves the existing order state",async()=>{
+ const input={tenantId:"t1",orderId:"o1",reason:"Insufficient cancellation evidence",idempotencyKey:"staff-reject-1",action:"reject",actorId:"u1",expectedVersion:2,cancellationRequestId:"cr1"};
+ const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>({tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"confirmed",cancellationStatus:"rejected",compensation:{refundStatus:"not_required"}})});
+ assert.equal(r.operationalStatus,"confirmed");assert.equal(r.cancellationStatus,"rejected");
+});
