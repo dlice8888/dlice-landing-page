@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const edge = readFileSync(new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url), "utf8");
 const ui = readFileSync(new URL("../../erp.html", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../../supabase/migrations/20261128104000_pos_sale_fulfillment_types.sql", import.meta.url), "utf8");
+const adapter = readFileSync(new URL("../../src/supabase-pos-workflow-adapter.mjs", import.meta.url), "utf8");
 
 test("POS admin checkout rejects split tender before the database RPC", () => {
   const start = edge.indexOf('if (action === "erp-create-pos-sale")');
@@ -47,4 +48,17 @@ test("POS UI disables noncash options and split tender until provider verificati
   assert.match(ui, /id="posUseSplitTender" disabled/);
   assert.match(ui, /id="posTender1Method"[^>]*>.*?value="qris" disabled/s);
   assert.match(ui, /id="posTender2Method"[^>]*>.*?value="card" disabled/s);
+});
+test("POS adapters fail closed before calling an unavailable split or noncash RPC", () => {
+  const cartStart = adapter.indexOf("checkoutPosCartAtomically");
+  const cartEnd = adapter.indexOf("createPosOrderAtomically", cartStart);
+  const cartBlock = adapter.slice(cartStart, cartEnd);
+  assert.match(cartBlock, /POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED/);
+  assert.match(cartBlock, /POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED/);
+  assert.doesNotMatch(cartBlock, /erp_create_pos_sale_split_tender_idempotent/);
+  const orderStart = adapter.indexOf("createPosOrderAtomically");
+  const orderEnd = adapter.indexOf("createPaymentIntentAtomically", orderStart);
+  const orderBlock = adapter.slice(orderStart, orderEnd);
+  assert.match(orderBlock, /POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED/);
+  assert.match(orderBlock, /POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED/);
 });
