@@ -14256,7 +14256,7 @@
     },
     "award_rule": "Award points only where repository, database, authorization and test evidence exists; missing evidence scores zero. A feature becomes DONE only when all six layers and release acceptance pass.",
     "scored_partial_features": 53,
-    "unscored_partial_features": 70,
+    "unscored_partial_features": 71,
     "status": "53 PARTIAL features have numeric evidence-weighted scores; 70 PARTIAL features remain unscored. NOT VERIFIED rows without feature-specific implementation PR/evidence remain outside PARTIAL.",
     "scoring_status_counts": {
       "NOT_SCORED_FEATURE_LEVEL": 136,
