@@ -50,7 +50,50 @@ Deno.serve(async (req: Request) => {
   const action = body.action;
   const tenantId = body.tenant_id;
   const branchId = body.branch_id;
-  if (!uuid(tenantId) || !uuid(branchId)) return fail("tenant_branch_required");
+  if (!uuid(tenantId)) return fail("tenant_required");
+  if (body.action !== "publish_instructions" && !uuid(branchId)) return fail("branch_required");
+
+  if (action === "publish_instructions") {
+    const bankName = body.bank_name;
+    const accountHolder = body.account_holder;
+    const accountNumber = body.bank_account_number;
+    const idempotencyKey = body.idempotency_key;
+    const mime = body.mime_type;
+    const base64 = body.qris_file_base64;
+    if (typeof bankName !== "string" || bankName.trim().length < 2 || bankName.length > 120 ||
+        typeof accountHolder !== "string" || accountHolder.trim().length < 2 || accountHolder.length > 120 ||
+        typeof accountNumber !== "string" || !/^[0-9]{8,24}$/.test(accountNumber) ||
+        typeof idempotencyKey !== "string" || idempotencyKey.trim().length < 8 || idempotencyKey.length > 120 ||
+        typeof mime !== "string" || !["image/jpeg", "image/png", "image/webp"].includes(mime) ||
+        typeof base64 !== "string" || base64.length > 8_000_000) return fail("reseller_payment_instructions_invalid");
+    let bytes: Uint8Array;
+    try { bytes = decodeBase64(base64); } catch { return fail("qris_image_invalid"); }
+    if (bytes.byteLength < 64 || bytes.byteLength > 5_000_000 || !validMagic(bytes, mime)) return fail("qris_image_type_or_size_invalid");
+    const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as Record<string, string>)[mime];
+    const keyDigest = await sha256(new TextEncoder().encode(idempotencyKey));
+    const path = tenantId + "/reseller-qris/" + keyDigest + "." + extension;
+    const bucket = admin.storage.from("dlice-payment-assets");
+    const existing = await bucket.download(path);
+    let uploaded = false;
+    if (existing.data) {
+      const existingBytes = new Uint8Array(await existing.data.arrayBuffer());
+      if (await sha256(existingBytes) !== await sha256(bytes)) return fail("instruction_idempotency_key_reused_with_different_qris", 409);
+    } else {
+      const { error: uploadError } = await bucket.upload(path, bytes, { contentType: mime, upsert: false, cacheControl: "3600" });
+      if (uploadError) return fail("qris_instruction_upload_failed", 500);
+      uploaded = true;
+    }
+    const { data, error } = await admin.rpc("pos_publish_reseller_payment_instructions_atomic", {
+      p_tenant_id: tenantId, p_actor_user_id: actorId, p_bank_name: bankName.trim(),
+      p_account_holder: accountHolder.trim(), p_account_number: accountNumber,
+      p_qris_storage_path: path, p_idempotency_key: idempotencyKey.trim(),
+    });
+    if (error || !data) {
+      if (uploaded) await bucket.remove([path]);
+      return fail(error?.message ?? "reseller_payment_instructions_publish_failed", 409);
+    }
+    return json({ ok: true, instructions: { ...data, accountNumberMasked: "••••" + accountNumber.slice(-4) } });
+  }
 
   if (action === "get_instructions") {
     const { data: instructions, error: instructionError } = await admin.rpc("pos_get_reseller_payment_instructions_atomic", {
