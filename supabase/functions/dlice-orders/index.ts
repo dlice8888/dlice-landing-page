@@ -494,6 +494,33 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const actor = await getAdmin(req);
   if (!actor) return fail("Silakan masuk terlebih dahulu untuk mengakses operasional.", 401, origin);
 
+  // Return only active global products not yet mapped to this tenant. This read
+  // path is Owner-scoped and does not mutate catalog state.
+  if (action === "erp-list-tenant-catalog-candidates") {
+    const tenantId = safeText(body.tenant_id, 64);
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tenantId)) {
+      return fail("Tenant tidak valid.", 422, origin);
+    }
+    const { data: membership, error: membershipError } = await admin.from("tenant_memberships")
+      .select("role").eq("tenant_id", tenantId).eq("user_id", actor.user.id).eq("status", "active").maybeSingle();
+    const platformOwner = isPlatformOwnerIdentity({
+      userId: actor.user.id, profileRole: actor.profile.role, profileIsActive: actor.profile.is_active,
+      appMetadata: actor.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS,
+    });
+    if (membershipError || (membership?.role !== "tenant_owner" && !platformOwner)) {
+      return fail("Daftar kandidat katalog hanya dapat dilihat Tenant Owner aktif.", 403, origin);
+    }
+    const [{ data: globalProducts, error: productsError }, { data: mappings, error: mappingsError }] = await Promise.all([
+      admin.from("products").select("id,slug,name").eq("is_active", true).order("name").limit(500),
+      admin.from("tenant_product_catalog").select("product_id,catalog_version").eq("tenant_id", tenantId).limit(1000),
+    ]);
+    if (productsError || mappingsError) return fail("Kandidat katalog belum dapat dimuat.", 500, origin);
+    const mapped = new Set((mappings ?? []).map((row) => row.product_id));
+    const candidates = (globalProducts ?? []).filter((product) => !mapped.has(product.id));
+    const currentVersion = (mappings ?? []).reduce((max, row) => Math.max(max, Number(row.catalog_version) || 0), 0);
+    return json({ products: candidates, nextCatalogVersion: currentVersion + 1 }, 200, origin);
+  }
+
   // Owner-only tenant catalog publication. Actor identity comes exclusively from
   // the verified Supabase Auth session; never accept actor_user_id from request JSON.
   if (action === "erp-publish-product-catalog") {
