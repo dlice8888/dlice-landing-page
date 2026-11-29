@@ -158,9 +158,9 @@ export type PlatformOwnerIdentityInput = {
 
 /** Platform Owner bypass requires all four server-verified identity conditions. */
 export function isPlatformOwnerIdentity(input: PlatformOwnerIdentityInput): boolean {
-  const allowlisted = Array.isArray(input.allowlistedUserIds)
-    ? input.allowlistedUserIds.includes(input.userId)
-    : input.allowlistedUserIds.has(input.userId);
+  // Spreading the ReadonlySet/readonly-array union gives one type-safe iterable path.
+  // Exact string matching is retained; no normalization or prefix matching is allowed.
+  const allowlisted = [...input.allowlistedUserIds].includes(input.userId);
   return input.profileIsActive === true &&
     input.profileRole === "owner" &&
     allowlisted &&
