@@ -440,7 +440,7 @@ begin
  end if;
 
  v_fingerprint:=encode(extensions.digest(jsonb_build_object(
-  'tenant_id',p_tenant_id,'order_id',p_order_id,'action',p_action,'reason',left(btrim(p_reason),500),
+  'tenant_id',p_tenant_id,'order_id',p_order_id,'actor_user_id',p_actor_user_id,'action',p_action,'reason',left(btrim(p_reason),500),
   'request_id',p_cancellation_request_id,'expected_version',p_expected_version)::text,'sha256'),'hex');
 
  if p_action='request' then
