@@ -4,13 +4,13 @@
   "repository": "dlice8888/dlice-landing-page",
   "source_branch": "staging",
   "source_file": "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
-  "source_blob_sha": "d84f5e7bfc4f4e1130cc06454871e0c0fb232bad",
+  "source_blob_sha": "75b1ddf9af52414ef996135df0c51259a7be37b4",
   "source_generated_at": "2026-11-28",
-  "source_matrix_commit": "29de6de8c231893a493de04b4e58bd4ef335b402",
-  "status": "POS_AND_SECONDARY_DOMAIN_IMPLEMENTATION_INCREMENT_RECONCILED; 51_NOT_VERIFIED_REMAIN",
+  "source_matrix_commit": "b1dbdbfaba7a2763cbf8b904b9ad168eaa8ac37d",
+  "status": "POS, CRM AND PROCUREMENT SOURCE IMPLEMENTATION INCREMENT RECONCILED; 49_NOT_VERIFIED_REMAIN",
   "canonical_row_level_counts": {
-    "PARTIAL": 137,
-    "NOT VERIFIED": 51,
+    "PARTIAL": 139,
+    "NOT VERIFIED": 49,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -26,14 +26,14 @@
     "unique_feature_ids": 189,
     "duplicate_feature_ids": [],
     "missing_feature_ids": 0,
-    "matrix_row_level_alignment": "PASS; 189/189 IDs and audit_status values match the updated feature evidence ledger at source_matrix_commit 29de6de8c231893a493de04b4e58bd4ef335b402",
-    "candidate_pr_mapping": 125,
-    "no_candidate_pr_mapping": 64,
+    "matrix_row_level_alignment": "PASS; 189/189 IDs and audit_status values match updated feature evidence ledger",
+    "candidate_pr_mapping": 127,
+    "no_candidate_pr_mapping": 62,
     "dimension_evidence_rows": {
-      "code_ui": 52,
+      "code_ui": 54,
       "database": 8,
       "authorization": 51,
-      "automated_tests": 52,
+      "automated_tests": 54,
       "e2e_workflow": 5,
       "reconciliation_observability": 49
     }
@@ -6966,31 +6966,41 @@
       "domain": "Procurement & Supplier",
       "requirement": "Purchase order draft, submit, approval, ordered",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 126
       },
-      "evidence_or_gap": "PO state transitions exist; positive-path test still needed.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": null,
+      "evidence_or_gap": "PO approval policy preview and submit/approve/reject/issue/cancel state-machine domain module implemented in PR #175 with 685 passing contract tests. Live PO tables are not tenant-scoped and the atomic transition RPC, policy persistence, RLS/ACL, UI, authenticated E2E and PO→GRN→AP E6 remain unproven.",
+      "candidate_prs": [
+        175
+      ],
+      "crosswalk_status": "OPEN_PR_SOURCE_IMPLEMENTATION",
+      "pr_evidence": [
+        {
+          "pr_number": 175,
+          "url": "https://github.com/dlice8888/dlice-landing-page/pull/175",
+          "head_sha": "680949d3f05ee784c8e3e0681debd056008c8838",
+          "status": "OPEN",
+          "evidence": "Policy/state-machine module and atomic Supabase adapter contract; Free quality checks PASS run 46266980724, 685/685"
+        }
+      ],
+      "latest_implementation_commit": "680949d3f05ee784c8e3e0681debd056008c8838",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/procurement-po-approval-workflow.mjs",
+            "src/supabase-purchase-order-adapter.mjs",
+            "PR #175; UI wiring remains unimplemented"
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "PARTIAL",
-          "evidence": [
-            "20261020193920 SUPPORTING_SCHEMA_SECURITY_OR_INDEX supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
-            "20261020195004 FEATURE_DDL_OR_RPC supabase/migrations/20261020195004_atomic_purchase_receiving_and_production_consumption.sql",
-            "20261023160440 SUPPORTING_SCHEMA_SECURITY_OR_INDEX supabase/migrations/20261023160440_purchase_requisition_conversion_index.sql"
-          ]
+          "status": "UNVERIFIED",
+          "evidence": []
         },
         "authorization": {
           "weight": 15,
@@ -6999,8 +7009,11 @@
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/procurement-po-approval-workflow.test.mjs",
+            "Free quality checks run 46266980724 PASS, 685/685"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -7016,39 +7029,19 @@
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 126,
-        "implementation_files": [],
-        "database_migrations": [
-          {
-            "version": "20261020193920",
-            "name": "index_erp_foreign_keys",
-            "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
-            "blob_sha": "0dde14b4d5c457093edb78f1d05558b4d0c8c1aa",
-            "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
-            "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
-          },
-          {
-            "version": "20261020195004",
-            "name": "atomic_purchase_receiving_and_production_consumption",
-            "path": "supabase/migrations/20261020195004_atomic_purchase_receiving_and_production_consumption.sql",
-            "blob_sha": "fa1ae70ed73611c1dedf8d4c13d1d925df6aa166",
-            "relation_type": "FEATURE_DDL_OR_RPC",
-            "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
-          },
-          {
-            "version": "20261023160440",
-            "name": "purchase_requisition_conversion_index",
-            "path": "supabase/migrations/20261023160440_purchase_requisition_conversion_index.sql",
-            "blob_sha": "1c3063d0d4221c99e620ff425e8e150a47ad875e",
-            "relation_type": "SUPPORTING_SCHEMA_SECURITY_OR_INDEX",
-            "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
-          }
+        "implementation_files": [
+          "src/procurement-po-approval-workflow.mjs",
+          "src/supabase-purchase-order-adapter.mjs"
         ],
+        "database_migrations": [],
         "rpc_and_sql": [],
         "rls_and_acl": [],
-        "automated_tests": [],
+        "automated_tests": [
+          "tests/contracts/procurement-po-approval-workflow.test.mjs"
+        ],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "APPLIED_MIGRATION_SOURCE_BLOB_AND_FEATURE_ID_JOIN_VERIFIED; RUNTIME_EVIDENCE_REMAINS_SEPARATE",
+        "mapping_completeness": "SOURCE_DOMAIN_AND_CONTRACT_TEST_PARTIAL; DATABASE/RPC/RLS/UI/RUNTIME/E6 UNVERIFIED",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
       }
@@ -7058,22 +7051,36 @@
       "domain": "Procurement & Supplier",
       "requirement": "Approval limits by value/category",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 127
       },
-      "evidence_or_gap": "Approval actions exist; configurable thresholds/delegation not proven.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": null,
+      "evidence_or_gap": "PO approval policy preview and submit/approve/reject/issue/cancel state-machine domain module implemented in PR #175 with 685 passing contract tests. Live PO tables are not tenant-scoped and the atomic transition RPC, policy persistence, RLS/ACL, UI, authenticated E2E and PO→GRN→AP E6 remain unproven.",
+      "candidate_prs": [
+        175
+      ],
+      "crosswalk_status": "OPEN_PR_SOURCE_IMPLEMENTATION",
+      "pr_evidence": [
+        {
+          "pr_number": 175,
+          "url": "https://github.com/dlice8888/dlice-landing-page/pull/175",
+          "head_sha": "680949d3f05ee784c8e3e0681debd056008c8838",
+          "status": "OPEN",
+          "evidence": "Policy/state-machine module and atomic Supabase adapter contract; Free quality checks PASS run 46266980724, 685/685"
+        }
+      ],
+      "latest_implementation_commit": "680949d3f05ee784c8e3e0681debd056008c8838",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/procurement-po-approval-workflow.mjs",
+            "src/supabase-purchase-order-adapter.mjs",
+            "PR #175; UI wiring remains unimplemented"
+          ]
         },
         "database": {
           "weight": 20,
@@ -7087,8 +7094,11 @@
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/procurement-po-approval-workflow.test.mjs",
+            "Free quality checks run 46266980724 PASS, 685/685"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -7104,14 +7114,19 @@
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 127,
-        "implementation_files": [],
+        "implementation_files": [
+          "src/procurement-po-approval-workflow.mjs",
+          "src/supabase-purchase-order-adapter.mjs"
+        ],
         "database_migrations": [],
         "rpc_and_sql": [],
         "rls_and_acl": [],
-        "automated_tests": [],
+        "automated_tests": [
+          "tests/contracts/procurement-po-approval-workflow.test.mjs"
+        ],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "SOURCE_DOMAIN_AND_CONTRACT_TEST_PARTIAL; DATABASE/RPC/RLS/UI/RUNTIME/E6 UNVERIFIED"
       }
     },
     {
@@ -17268,9 +17283,9 @@
   ],
   "crosswalk_execution": {
     "generated_at": "2026-11-29",
-    "candidate_feature_rows": 125,
-    "candidate_pr_occurrences": 160,
-    "unique_candidate_prs": 17,
+    "candidate_feature_rows": 127,
+    "candidate_pr_occurrences": 162,
+    "unique_candidate_prs": 18,
     "blob_manifest_method": "GitHub fetch_file at each PR head SHA; blob_sha is the exact content blob SHA",
     "completion": "PARTIAL: exact PR heads and representative migration/source/test blobs are recorded; remaining changed files and per-feature file lineage are not claimed complete",
     "pos_feature_rows_mapped": 13,
@@ -17285,7 +17300,9 @@
       "D07-F03",
       "D08-F02",
       "D08-F06",
-      "D10-F03"
+      "D10-F03",
+      "D07-F05",
+      "D07-F06"
     ],
     "applied_migrations_with_exact_feature_ids": 82,
     "features_with_applied_migration_lineage": 118,
@@ -18100,6 +18117,49 @@
         }
       ],
       "status": "OPEN_PR_SOURCE_IMPLEMENTATION; EXACT_HEAD_QUALITY_PENDING"
+    },
+    {
+      "number": 175,
+      "base_ref": "feat/executive-pos-order-workflows-20261128",
+      "head_ref": "feat/procurement-po-approval-20261129",
+      "head_sha": "680949d3f05ee784c8e3e0681debd056008c8838",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "changed_file_count": 4,
+      "candidate_feature_row_count": 2,
+      "candidate_feature_ids": [
+        "D07-F05",
+        "D07-F06"
+      ],
+      "unverified_changed_file_count": 0,
+      "blob_evidence": [
+        {
+          "file": "src/procurement-po-approval-workflow.mjs",
+          "blob_sha": "bc51bf3772043cae9acd9f615e6d37797f34b4ae",
+          "role": "domain_workflow",
+          "verified_at_head": true
+        },
+        {
+          "file": "src/supabase-purchase-order-adapter.mjs",
+          "blob_sha": "16ca8401076a40db229038ea777bac0c9e318b8a",
+          "role": "supabase_adapter",
+          "verified_at_head": true
+        },
+        {
+          "file": "tests/contracts/procurement-po-approval-workflow.test.mjs",
+          "blob_sha": "00fccd1fa07160d1d3f0f04501694a8a34d50e8c",
+          "role": "contract_test",
+          "verified_at_head": true
+        },
+        {
+          "file": ".github/workflows/quality-checks.yml",
+          "blob_sha": "2fa77a407db5e9640b92e4f9b2a8dabcc3d4c08e",
+          "role": "quality_workflow",
+          "verified_at_head": true
+        }
+      ],
+      "status": "OPEN_PR_SOURCE_IMPLEMENTATION; QUALITY_PASS; DATABASE/RLS/UI/RUNTIME/E6_GAPS_REMAIN"
     }
   ],
   "t01_t39_ticket_source_blob_crosswalk": [
