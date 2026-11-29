@@ -135,3 +135,8 @@ test("online checkout uses branch-local cutoff rather than a fixed global cutoff
  assert.match(checkout,/business_day_cutoff/);
  assert.match(checkout,/v_now_local::time>=coalesce\(v_branch\.business_day_cutoff,time '18:00'\)/);
 });
+
+test("compensated cancellation advances the canonical state version",()=>{
+ const cancel=base.slice(base.indexOf("create or replace function public.cancel_order_with_compensations"),base.indexOf("create or replace function public.claim_order_notification_outbox"));
+ assert.match(cancel,/state_version=state_version\+1/);
+});
