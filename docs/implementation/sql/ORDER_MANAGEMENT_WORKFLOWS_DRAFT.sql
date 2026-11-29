@@ -137,8 +137,8 @@ create table if not exists public.order_cancellation_requests (
  branch_id uuid not null,order_id uuid not null references public.orders(id) on delete restrict,
  actor_user_id uuid references auth.users(id) on delete set null,reason text not null,
  status text not null check(status in ('requested','approved','rejected','completed')),
- refund_status text not null check(refund_status in ('not_required','refund_requested','refunded','failed')),
- idempotency_key text not null,created_at timestamptz not null default now(),
+ refund_status text not null check(refund_status in ('not_required','awaiting_approval','refund_requested','refunded','failed')),
+ idempotency_key text not null,payload_fingerprint text not null,created_at timestamptz not null default now(),
  foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
  unique(tenant_id,order_id,idempotency_key)
 );
@@ -392,55 +392,148 @@ revoke all on function public.get_customer_order_history_by_token(text) from pub
 grant execute on function public.get_customer_order_history_by_token(text) to service_role;
 
 create or replace function public.cancel_order_with_compensations(
- p_tenant_id uuid,p_order_id uuid,p_actor_user_id uuid,p_tracking_token text,p_reason text,p_idempotency_key text
+ p_tenant_id uuid,p_order_id uuid,p_actor_user_id uuid,p_tracking_token text,p_reason text,p_idempotency_key text,
+ p_action text,p_expected_version integer,p_cancellation_request_id uuid
 ) returns jsonb language plpgsql security invoker set search_path=''
 as $$
-declare v_order public.orders%rowtype;v_branch public.branches%rowtype;v_existing public.order_cancellation_requests%rowtype;
- v_token_ok boolean:=false;v_refund_status text:='not_required';v_request_id uuid;v_refund_request_id uuid;
- v_paid_amount bigint:=0;v_payment_snapshot jsonb:='[]'::jsonb;v_route_decision_id uuid;v_capacity_release jsonb;
+declare
+ v_order public.orders%rowtype;v_branch public.branches%rowtype;v_request public.order_cancellation_requests%rowtype;
+ v_existing public.order_cancellation_requests%rowtype;v_token_ok boolean:=false;v_refund_status text:='not_required';
+ v_request_id uuid;v_refund_request_id uuid;v_paid_amount bigint:=0;v_already_refunded bigint:=0;
+ v_payment_snapshot jsonb:='[]'::jsonb;v_route_decision_id uuid;v_capacity_release jsonb;
+ v_fingerprint text;v_transition jsonb;v_fulfillment_transition jsonb;v_refund_amount bigint:=0;
 begin
- if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='ORDER_SERVICE_ROLE_REQUIRED';end if;
- if length(coalesce(p_idempotency_key,'')) not between 8 and 120 or length(btrim(coalesce(p_reason,''))) not between 1 and 500 then
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then
+  raise exception using errcode='42501',message='ORDER_SERVICE_ROLE_REQUIRED';
+ end if;
+ if p_action not in ('request','approve','reject')
+  or length(coalesce(p_idempotency_key,'')) not between 8 and 120
+  or length(btrim(coalesce(p_reason,''))) not between 4 and 500 then
   raise exception using errcode='22023',message='ORDER_CANCEL_INPUT_INVALID';
  end if;
  select * into v_order from public.orders where id=p_order_id for update;
- if not found then raise exception 'order_not_found';end if;
- select * into v_branch from public.branches where id=v_order.branch_id and tenant_id=p_tenant_id;
+ if not found then raise exception using errcode='P0002',message='ORDER_CANCEL_ORDER_NOT_FOUND';end if;
+ select * into v_branch from public.branches where id=v_order.branch_id and tenant_id=p_tenant_id for share;
  if not found then raise exception using errcode='42501',message='ORDER_TENANT_SCOPE_DENIED';end if;
- if p_tracking_token is not null then
+
+ if p_action='request' then
+  if p_actor_user_id is not null or nullif(p_tracking_token,'') is null then
+   raise exception using errcode='42501',message='ORDER_CANCEL_CUSTOMER_TOKEN_REQUIRED';
+  end if;
   v_token_ok:=v_order.tracking_token_hash=encode(extensions.digest(p_tracking_token,'sha256'),'hex');
+  if not v_token_ok then raise exception using errcode='42501',message='ORDER_CANCEL_SCOPE_DENIED';end if;
+ elsif p_action in ('approve','reject') then
+  if p_actor_user_id is null or p_tracking_token is not null
+   or not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,v_order.branch_id) then
+   raise exception using errcode='42501',message='ORDER_CANCEL_STAFF_SCOPE_DENIED';
+  end if;
+  if p_expected_version is null or p_expected_version<1 then
+   raise exception using errcode='22023',message='ORDER_CANCEL_EXPECTED_VERSION_REQUIRED';
+  end if;
+  if p_cancellation_request_id is null then
+   raise exception using errcode='22023',message='ORDER_CANCEL_REQUEST_ID_REQUIRED';
+  end if;
  end if;
- if not v_token_ok and (p_actor_user_id is null or not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,v_order.branch_id))
-  then raise exception using errcode='42501',message='ORDER_CANCEL_SCOPE_DENIED';end if;
- select * into v_existing from public.order_cancellation_requests
- where tenant_id=p_tenant_id and order_id=p_order_id and idempotency_key=p_idempotency_key;
- if found then
-  select id into v_refund_request_id from public.order_refund_requests where cancellation_request_id=v_existing.id;
+
+ v_fingerprint:=encode(extensions.digest(jsonb_build_object(
+  'tenant_id',p_tenant_id,'order_id',p_order_id,'action',p_action,'reason',left(btrim(p_reason),500),
+  'request_id',p_cancellation_request_id,'expected_version',p_expected_version)::text,'sha256'),'hex');
+
+ if p_action='request' then
+  select * into v_existing from public.order_cancellation_requests
+   where tenant_id=p_tenant_id and order_id=p_order_id and idempotency_key=p_idempotency_key for update;
+  if found then
+   if v_existing.payload_fingerprint<>v_fingerprint then
+    raise exception using errcode='23505',message='ORDER_CANCEL_IDEMPOTENCY_PAYLOAD_MISMATCH';
+   end if;
+   select id into v_refund_request_id from public.order_refund_requests where cancellation_request_id=v_existing.id;
+   return jsonb_build_object('tenantId',p_tenant_id,'orderId',p_order_id,'operationalStatus',
+    case when v_existing.status='completed' then 'cancelled' else 'cancellation_pending' end,
+    'cancellationRequestId',v_existing.id,'cancellationStatus',v_existing.status,
+    'compensation',jsonb_build_object('refundStatus',v_existing.refund_status,'refundRequestId',v_refund_request_id,
+     'reservationsReleased',v_existing.status='completed'),'idempotentReplay',true);
+  end if;
+  if v_order.operational_status in ('completed','cancelled') or v_order.fulfillment_status in ('fulfilled','dispatched') then
+   raise exception using errcode='55000',message='ORDER_CANCELLATION_NOT_ALLOWED';
+  end if;
+  insert into public.order_cancellation_requests(tenant_id,branch_id,order_id,actor_user_id,reason,status,refund_status,idempotency_key,payload_fingerprint)
+  values(p_tenant_id,v_order.branch_id,p_order_id,null,left(p_reason,500),'requested',
+   case when v_order.payment_status in ('paid','partially_refunded') then 'awaiting_approval' else 'not_required' end,
+   p_idempotency_key,v_fingerprint) returning id into v_request_id;
+  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+  values(null,'order.cancellation.requested','order',p_order_id::text,
+   jsonb_build_object('tenant_id',p_tenant_id,'branch_id',v_order.branch_id,'request_id',v_request_id,
+    'reason',left(p_reason,500),'source','customer_tracking_token','state_version',v_order.state_version));
+  return jsonb_build_object('tenantId',p_tenant_id,'orderId',p_order_id,'operationalStatus','cancellation_pending',
+   'cancellationRequestId',v_request_id,'cancellationStatus','requested',
+   'compensation',jsonb_build_object('refundStatus',case when v_order.payment_status in ('paid','partially_refunded')
+    then 'awaiting_approval' else 'not_required' end,'refundRequestId',null,'reservationsReleased',false),
+   'idempotentReplay',false);
+ end if;
+
+ select * into v_request from public.order_cancellation_requests
+ where id=p_cancellation_request_id and tenant_id=p_tenant_id and branch_id=v_order.branch_id and order_id=p_order_id
+ for update;
+ if not found or v_request.status<>'requested' then
+  raise exception using errcode='55000',message='ORDER_CANCEL_REQUEST_NOT_PENDING';
+ end if;
+ if v_order.state_version<>p_expected_version then
+  raise exception using errcode='40001',message='ORDER_CANCEL_STALE_VERSION';
+ end if;
+ if v_order.operational_status in ('completed','cancelled') or v_order.fulfillment_status in ('fulfilled','dispatched') then
+  raise exception using errcode='55000',message='ORDER_CANCELLATION_NOT_ALLOWED';
+ end if;
+
+ if p_action='reject' then
+  update public.order_cancellation_requests set status='rejected',actor_user_id=p_actor_user_id,
+   refund_status='not_required' where id=v_request.id and status='requested';
+  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+  values(p_actor_user_id,'order.cancellation.rejected','order',p_order_id::text,
+   jsonb_build_object('tenant_id',p_tenant_id,'branch_id',v_order.branch_id,'request_id',v_request.id,
+    'reason',left(p_reason,500),'expected_version',p_expected_version));
   return jsonb_build_object('tenantId',p_tenant_id,'orderId',p_order_id,'operationalStatus',v_order.operational_status,
-   'compensation',jsonb_build_object('refundStatus',v_existing.refund_status,'refundRequestId',v_refund_request_id,
-    'reservationsReleased',v_order.operational_status='cancelled'),'idempotentReplay',true);
+   'cancellationRequestId',v_request.id,'cancellationStatus','rejected',
+   'compensation',jsonb_build_object('refundStatus','not_required','refundRequestId',null,'reservationsReleased',false),
+   'idempotentReplay',false);
  end if;
- if v_order.operational_status in ('completed','cancelled') or v_order.fulfillment_status in ('fulfilled','dispatched')
-  then raise exception 'ORDER_CANCELLATION_NOT_ALLOWED';end if;
- v_refund_status:=case when v_order.payment_status='paid' then 'refund_requested' else 'not_required' end;
- insert into public.order_cancellation_requests(tenant_id,branch_id,order_id,actor_user_id,reason,status,refund_status,idempotency_key)
- values(p_tenant_id,v_order.branch_id,p_order_id,p_actor_user_id,left(p_reason,500),
-  case when v_order.payment_status='paid' then 'requested' else 'completed' end,v_refund_status,p_idempotency_key)
- on conflict(tenant_id,order_id,idempotency_key) do nothing returning id into v_request_id;
- if v_request_id is null then raise exception using errcode='23505',message='ORDER_CANCEL_IDEMPOTENCY_RACE';end if;
- if v_order.payment_status='paid' then
+
+ if v_order.payment_status in ('paid','partially_refunded') then
   select coalesce(sum(p.amount_idr),0)::bigint,
    coalesce(jsonb_agg(jsonb_build_object('paymentRecordId',p.id,'amountIdr',p.amount_idr) order by p.created_at,p.id),'[]'::jsonb)
   into v_paid_amount,v_payment_snapshot
   from public.payment_records p where p.order_id=p_order_id and p.status='paid';
-  if v_paid_amount<=0 or jsonb_array_length(v_payment_snapshot)=0 then
-   raise exception using errcode='23514',message='ORDER_CANCEL_PAID_PAYMENT_SOURCE_REQUIRED';
+  select coalesce(sum(r.amount_idr),0)::bigint into v_already_refunded
+   from public.refund_records r where r.order_id=p_order_id and r.status in ('requested','approved','processed');
+  select v_already_refunded+coalesce(sum(rr.amount_idr),0)::bigint into v_already_refunded
+   from public.order_refund_requests rr where rr.order_id=p_order_id
+    and rr.status in ('requested','approved','submitted','partially_refunded');
+  v_refund_amount:=greatest(v_paid_amount-v_already_refunded,0);
+  if v_refund_amount>0 then
+   if jsonb_array_length(v_payment_snapshot)=0 then
+    raise exception using errcode='23514',message='ORDER_CANCEL_PAID_PAYMENT_SOURCE_REQUIRED';
+   end if;
+   v_refund_status:='refund_requested';
+   insert into public.order_refund_requests(tenant_id,branch_id,order_id,cancellation_request_id,amount_idr,source_payment_snapshot,status,idempotency_key)
+   values(p_tenant_id,v_order.branch_id,p_order_id,v_request.id,v_refund_amount,v_payment_snapshot,'requested',
+    'order-cancel-refund:'||p_order_id::text||':'||p_idempotency_key)
+   returning id into v_refund_request_id;
+  else
+   v_refund_status:='not_required';
   end if;
-  insert into public.order_refund_requests(tenant_id,branch_id,order_id,cancellation_request_id,amount_idr,source_payment_snapshot,status,idempotency_key)
-  values(p_tenant_id,v_order.branch_id,p_order_id,v_request_id,v_paid_amount,v_payment_snapshot,'requested',
-   'order-cancel-refund:'||p_order_id::text||':'||p_idempotency_key)
-  returning id into v_refund_request_id;
+ else
+  v_refund_status:='not_required';
  end if;
+
+ v_transition:=public.pos_transition_order_state_atomic(
+  p_tenant_id,v_order.branch_id,p_actor_user_id,p_order_id,'order','cancelled',
+  p_expected_version,p_idempotency_key,null,null,p_reason);
+ if v_order.fulfillment_status<>'cancelled' then
+  v_fulfillment_transition:=public.pos_transition_order_state_atomic(
+   p_tenant_id,v_order.branch_id,p_actor_user_id,p_order_id,'fulfillment','cancelled',
+   p_expected_version+1,encode(extensions.digest(p_idempotency_key||':fulfillment','sha256'),'hex'),
+   null,null,p_reason);
+ end if;
+
  select id into v_route_decision_id from public.order_branch_routing_decisions
  where tenant_id=p_tenant_id and order_id=p_order_id for update;
  if v_route_decision_id is not null then
@@ -449,20 +542,23 @@ begin
   update public.order_reservations set status='released',released_at=now(),updated_at=now()
   where order_id=p_order_id and status in ('active','held_for_verification');
  end if;
- update public.orders set operational_status='cancelled',version=version+1,state_version=state_version+1,updated_at=now() where id=p_order_id;
- insert into public.order_status_history(order_id,status_type,old_status,new_status,changed_by,note)
- values(p_order_id,'operational',v_order.operational_status,'cancelled',p_actor_user_id,left(p_reason,500));
+
+ update public.order_cancellation_requests set status='approved',actor_user_id=p_actor_user_id,
+  refund_status=v_refund_status where id=v_request.id and status='requested';
  insert into public.order_notification_outbox(tenant_id,branch_id,order_id,customer_token_hash,channel,recipient,message,idempotency_key)
  values(p_tenant_id,v_order.branch_id,p_order_id,v_order.tracking_token_hash,'whatsapp',v_order.customer_whatsapp,
   'Pesanan dibatalkan. Status pengembalian dana: '||v_refund_status,'order-cancel:'||p_order_id::text)
  on conflict(tenant_id,idempotency_key) do nothing;
- insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
- values(p_actor_user_id,'order_cancelled','order',p_order_id::text,jsonb_build_object('tenant_id',p_tenant_id,'reason',p_reason,'refund_status',v_refund_status,'refund_request_id',v_refund_request_id));
  return jsonb_build_object('tenantId',p_tenant_id,'orderId',p_order_id,'operationalStatus','cancelled',
-  'compensation',jsonb_build_object('refundStatus',v_refund_status,'refundRequestId',v_refund_request_id,'reservationsReleased',true));
+  'cancellationRequestId',v_request.id,'cancellationStatus','approved',
+  'stateVersion',coalesce((v_transition->>'version')::integer,p_expected_version+1)
+   +case when v_fulfillment_transition is null then 0 else 1 end,
+  'compensation',jsonb_build_object('refundStatus',v_refund_status,'refundRequestId',v_refund_request_id,
+   'refundAmountIdr',v_refund_amount,'reservationsReleased',true),
+  'idempotentReplay',false);
 end $$;
-revoke all on function public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text) from public,anon,authenticated;
-grant execute on function public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text) to service_role;
+revoke all on function public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid) from public,anon,authenticated;
+grant execute on function public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid) to service_role;
 
 create or replace function public.claim_order_notification_outbox(p_worker_id text,p_lease_seconds integer)
 returns jsonb language plpgsql security invoker set search_path=''
