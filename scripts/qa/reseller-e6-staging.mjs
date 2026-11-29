@@ -236,7 +236,10 @@ try {
     const find = async (selectors) => {
       for (const frame of page.frames()) for (const selector of selectors) {
         const locator = frame.locator(selector).first();
-        if (await locator.count().catch(() => 0)) return locator;
+        if (!(await locator.count().catch(() => 0))) continue;
+        if (!(await locator.isVisible().catch(() => false))) continue;
+        if (!(await locator.isEnabled().catch(() => false))) continue;
+        return locator;
       }
       return null;
     };
@@ -263,14 +266,15 @@ try {
       number = await find(["input[name='cardnumber']", "input[placeholder*='Card number' i]", "input[autocomplete='cc-number']", "input[name*='card' i]"]);
       results.midtrans.browserDiagnostics = all;
     }
-    const month = await find(["input[name='card_exp_month']", "input[autocomplete='cc-exp-month']", "input[placeholder*='MM' i]"]);
-    const year = await find(["input[name='card_exp_year']", "input[autocomplete='cc-exp-year']", "input[placeholder*='YY' i]"]);
-    const expiry = await find(["input[autocomplete='cc-exp']", "input[name*='exp' i]", "input[placeholder*='MM/YY' i]"]);
+    const month = await find(["input[name='card_exp_month']", "input[autocomplete='cc-exp-month']", "input[placeholder='MM' i]", "input[placeholder*='month' i]"]);
+    const year = await find(["input[name='card_exp_year']", "input[autocomplete='cc-exp-year']", "input[placeholder='YY' i]", "input[placeholder*='year' i]"]);
+    const expiry = await find(["input[autocomplete='cc-exp']", "input[name*='exp' i]", "input[placeholder*='MM/YY' i]", "input[placeholder*='MM / YY' i]"]);
     const cvv = await find(["input[name='card_cvv']", "input[autocomplete='cc-csc']", "input[placeholder*='CVV' i]", "input[name*='cvv' i]"]);
     if (number && cvv && ((month && year) || expiry)) {
-      await number.fill("4811111111111114");
-      if (month && year) { await month.fill("01"); await year.fill("30"); }
-      else await expiry.fill("01/30");
+      results.midtrans.browserDiagnostics = await diagnostics();
+      await number.fill("4811111111111114", { timeout: 8000 });
+      if (month && year) { await month.fill("01", { timeout: 8000 }); await year.fill("30", { timeout: 8000 }); }
+      else await expiry.fill("01/30", { timeout: 8000 });
       await cvv.fill("123");
       const pay = await find(["button:has-text('Pay now')", "button:has-text('Pay')", "text=/pay now/i", "input[type='submit']"]);
       if (pay) await pay.click().catch(() => {});
