@@ -263,8 +263,8 @@ The 13 reclassified Feature IDs are D02-F01, D02-F02, D02-F03, D02-F06, D02-F09,
 ### Applied migration source mapping
 
 - Staging inventory: **82/82** applied migration versions now map to an exact repository migration path and source blob SHA at PR #164 source commit `15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3`.
-- **40/82** applied migrations have direct Feature ID joins supported by migration DDL/RPC/ACL/test review across POS, CRM, HR, Delivery, Franchise, Procurement, BI, SaaS, Executive and Branch Operations.
-- The remaining 42 migrations have source blob mappings, but their individual Feature ID joins remain pending; candidate domain labels are not accepted as exact mappings.
+- **82/82** applied migrations now have an individual Feature ID join, classified as either feature DDL/RPC lineage or supporting schema/security/index lineage. All 82 also have exact repository source path and blob SHA mappings.
+- **118/189** Feature IDs currently link to at least one applied migration. A migration-to-feature join is source lineage only; it does not prove that the workflow is complete, runtime-tested or E6-reconciled.
 - The separate candidate `20261129133000_pos_single_cash_tender_allocation.sql` is present in PR #164 source but is **not** among the 82 applied staging migrations. Do not count it as deployed or use it as staging evidence.
 
 ### POS source change
@@ -288,3 +288,8 @@ The three source-only candidates are now inventoried separately: `20261129133000
 
 
 The corrected additive migration/test source commit `b1eec7776ed0a00561769a1f1f4a6083bb1516d7` has a successful Free quality check (`46261895687`), including all repository contract tests and the new atomic-receipt contract. Disposable local Supabase migration replay `46261895684` remains in progress; the CRM disposable replay was cancelled on PR-head advancement. The migration replay is not marked PASS until the workflow completes. No shared staging migration was applied.
+
+
+### Completion of 82-migration individual Feature ID crosswalk
+
+The migration inventory now contains **82/82 applied migration rows with a Feature ID mapping** and **82/82 exact repository source blob matches**. Each row is classified as feature DDL/RPC or supporting schema/security/index lineage. The Feature ID crosswalk now links **118/189 features** to at least one applied migration. Three additional source-only migrations remain separately identified and are not included in the 82 applied rows. This closes the migration-to-Feature-ID mapping task; it does not close the remaining source/UI/RPC/RLS/test/runtime acceptance gaps.
