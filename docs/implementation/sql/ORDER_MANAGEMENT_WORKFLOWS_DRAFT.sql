@@ -213,14 +213,25 @@ grant execute on function public.generate_business_order_number(uuid,uuid,uuid,u
 
 create or replace function public.append_order_timeline_event(
  p_tenant_id uuid,p_branch_id uuid,p_order_id uuid,p_source text,p_source_event_id text,p_actor_user_id uuid,
- p_status_type text,p_old_status text,p_new_status text,p_reason text,p_expected_version integer,p_idempotency_key text
+ p_status_type text,p_old_status text,p_new_status text,p_reason text,p_expected_version integer,p_idempotency_key text,
+ p_payment_evidence_type text default null,p_handover_acknowledgement text default null
 ) returns jsonb language plpgsql security invoker set search_path=''
 as $$
-declare v_order public.orders%rowtype;v_event public.order_timeline_events%rowtype;v_new_version integer;
+declare
+ v_order public.orders%rowtype;
+ v_event public.order_timeline_events%rowtype;
+ v_new_version integer;
+ v_domain text;
+ v_transition jsonb;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='ORDER_SERVICE_ROLE_REQUIRED';end if;
  if p_status_type not in ('payment','operational','fulfillment','reservation') then raise exception 'invalid_timeline_type';end if;
- if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='ORDER_BRANCH_SCOPE_DENIED';end if;
+ if p_actor_user_id is null or not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then
+  raise exception using errcode='42501',message='ORDER_BRANCH_SCOPE_DENIED';
+ end if;
+ if p_idempotency_key is null or length(trim(p_idempotency_key))<8 or length(p_idempotency_key)>120 then
+  raise exception using errcode='22023',message='ORDER_TIMELINE_INPUT_INVALID';
+ end if;
  perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||p_order_id::text||':'||p_idempotency_key,0));
  select * into v_order from public.orders where id=p_order_id and branch_id=p_branch_id for update;
  if not found then raise exception 'order_not_found';end if;
@@ -243,8 +254,23 @@ begin
    'sourceEventId',p_source_event_id,'version',v_event.version,'duplicate',true);
  end if;
  if v_order.version<>p_expected_version then raise exception using errcode='40001',message='ORDER_TIMELINE_STALE_VERSION';end if;
+
+ if p_status_type='reservation' then
+  update public.orders set version=version+1,updated_at=now() where id=p_order_id and version=p_expected_version;
+ else
+  v_domain:=case p_status_type when 'operational' then 'order' else p_status_type end;
+  v_transition:=public.pos_transition_order_state_atomic(
+   p_tenant_id,p_branch_id,p_actor_user_id,p_order_id,v_domain,p_new_status,v_order.state_version,
+   encode(extensions.digest('order-timeline:'||p_idempotency_key,'sha256'),'hex'),
+   p_payment_evidence_type,p_handover_acknowledgement,p_reason
+  );
+  update public.orders set version=version+1,updated_at=now() where id=p_order_id and version=p_expected_version;
+ end if;
+ if not found and p_status_type='reservation' then raise exception using errcode='40001',message='ORDER_TIMELINE_STALE_VERSION';end if;
+ v_new_version:=p_expected_version+1;
+
  insert into public.order_timeline_events(tenant_id,branch_id,order_id,source,source_event_id,idempotency_key,actor_user_id,status_type,old_status,new_status,reason,version)
- values(p_tenant_id,p_branch_id,p_order_id,p_source,p_source_event_id,p_idempotency_key,p_actor_user_id,p_status_type,p_old_status,p_new_status,left(p_reason,500),p_expected_version+1)
+ values(p_tenant_id,p_branch_id,p_order_id,p_source,p_source_event_id,p_idempotency_key,p_actor_user_id,p_status_type,p_old_status,p_new_status,left(p_reason,500),v_new_version)
  on conflict do nothing returning * into v_event;
  if not found then
   select * into v_event from public.order_timeline_events
@@ -258,19 +284,18 @@ begin
   return jsonb_build_object('eventId',v_event.id,'tenantId',p_tenant_id,'orderId',p_order_id,
    'sourceEventId',p_source_event_id,'version',v_event.version,'duplicate',true);
  end if;
- if p_status_type='payment' then update public.orders set payment_status=p_new_status,version=version+1,updated_at=now() where id=p_order_id;
- elsif p_status_type='operational' then update public.orders set operational_status=p_new_status,version=version+1,updated_at=now() where id=p_order_id;
- elsif p_status_type='fulfillment' then update public.orders set fulfillment_status=p_new_status,version=version+1,updated_at=now() where id=p_order_id;
- else update public.orders set version=version+1,updated_at=now() where id=p_order_id;
+ if p_status_type='reservation' then
+  insert into public.order_status_history(order_id,status_type,old_status,new_status,changed_by,note)
+  values(p_order_id,'reservation',p_old_status,p_new_status,p_actor_user_id,left(p_reason,500));
+  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+  values(p_actor_user_id,'order_timeline_event_appended','order',p_order_id::text,
+   jsonb_build_object('tenant_id',p_tenant_id,'source',p_source,'source_event_id',p_source_event_id,'status_type',p_status_type,'new_status',p_new_status));
  end if;
- insert into public.order_status_history(order_id,status_type,old_status,new_status,changed_by,note)
- values(p_order_id,p_status_type,p_old_status,p_new_status,p_actor_user_id,left(p_reason,500));
- insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
- values(p_actor_user_id,'order_timeline_event_appended','order',p_order_id::text,jsonb_build_object('tenant_id',p_tenant_id,'source',p_source,'source_event_id',p_source_event_id,'status_type',p_status_type,'new_status',p_new_status));
- return jsonb_build_object('eventId',v_event.id,'tenantId',p_tenant_id,'orderId',p_order_id,'sourceEventId',p_source_event_id,'version',p_expected_version+1,'duplicate',false);
+ return jsonb_build_object('eventId',v_event.id,'tenantId',p_tenant_id,'orderId',p_order_id,
+  'sourceEventId',p_source_event_id,'version',v_new_version,'duplicate',false);
 end $$;
-revoke all on function public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text) from public,anon,authenticated;
-grant execute on function public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text) to service_role;
+revoke all on function public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text,text,text) from public,anon,authenticated;
+grant execute on function public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text,text,text) to service_role;
 
 create or replace function public.list_order_timeline(p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_order_id uuid)
 returns jsonb language plpgsql security invoker set search_path=''
