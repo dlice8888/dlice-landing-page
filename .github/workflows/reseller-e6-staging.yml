@@ -14,7 +14,7 @@ permissions:
   contents: read
 concurrency:
   group: reseller-e6-staging-${{ github.event.pull_request.number }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   authenticated-reseller-e6:
     runs-on: ubuntu-latest
