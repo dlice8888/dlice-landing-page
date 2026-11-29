@@ -17,3 +17,18 @@ test("Order actor RPC signatures match adapter payloads and append-only/internal
  assert.match(base,/revoke update,delete on public\.order_timeline_events,public\.order_notification_attempts from service_role/);
  assert.match(base,/values\(p_actor_user_id,'business_order_number_generated'/);
 });
+
+test("order draft creates sequence dependency before applying RLS and uses deployed branch key",()=>{
+ const sequence=base.indexOf("create table if not exists public.order_business_number_sequences");
+ const rls=base.indexOf("do $$ declare t text;");
+ assert.ok(sequence>=0&&rls>sequence,"sequence relation exists before the RLS loop");
+ assert.match(base,/on public\.orders\(branch_id,business_order_number\)/);
+ assert.match(base,/grant execute on function public\.generate_business_order_number\(uuid,uuid,uuid,uuid,text\) to service_role/);
+ assert.match(base,/grant execute on function public\.list_order_timeline\(uuid,uuid,uuid,uuid\) to service_role/);
+});
+test("timeline idempotent replay returns prior event before optimistic version rejection",()=>{
+ const lookup=base.indexOf("select * into v_event from public.order_timeline_events");
+ const stale=base.indexOf("ORDER_TIMELINE_STALE_VERSION");
+ assert.ok(lookup>=0&&stale>lookup);
+ assert.match(base,/ORDER_TIMELINE_IDEMPOTENCY_COLLISION/);
+});
