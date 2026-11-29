@@ -1,6 +1,6 @@
 # PR #164 — T01–T39 source, RPC, migration and exact-head audit
 **Audit date:** 2026-11-29 (Asia/Jakarta)  
-**Audited PR head:** `94221eb6d3d54fc6dc2af09aced7be7ce80619bd`  
+**Historical audited PR head:** `94221eb6d3d54fc6dc2af09aced7be7ce80619bd` (superseded by exact-head update below)  
 **Base:** `staging` at `692e209ccdf8e0853f17e53769e32cb33c5035a4`  
 **Scope:** source and disposable CI evidence. No shared staging migration, Edge Function deployment, business E2E or E6 transaction is claimed.
 
@@ -124,3 +124,70 @@ The PR #164 body and related PR #168 audit record explicitly report:
 4. Use PR #167's manual staging migration workflow only after the protected staging secret and target guards are verified; require explicit `confirm_apply_pr164_migrations=true`.
 5. Run the separately gated Executive Approval E6 only with explicit `confirm_staging_mutations=true`, then inspect the sanitized artifact and persisted source/audit postconditions.
 6. Keep both tenant/public routing release flags false.
+
+
+## 8. Superseding exact-head update — 2026-11-29
+
+**Current PR #164 head:** `5f19331fb499f33cf55009e543313198e937d939`  
+**PR state:** open, draft, unmerged; base `staging` at `692e209ccdf8e0853f17e53769e32cb33c5035a4`.
+
+All eight PR-triggered workflows on this exact head completed successfully:
+
+| Workflow | Run ID | Result |
+|---|---:|---|
+| Staging runtime CORS probes | 46233288737 | PASS |
+| Staging Kitchen KDS Offline Contract Tests | 46233288750 | PASS |
+| Procurement receiving contract | 46233288777 | PASS |
+| Procurement requisition contract | 46233288739 | PASS |
+| Free quality checks | 46233288771 | PASS |
+| Stock transfer same-tenant boundary | 46233288769 | PASS |
+| Disposable local Supabase migration replay | 46233288744 | PASS |
+| Free CRM disposable database replay | 46233288730 | PASS |
+
+The disposable replay applied all repository migrations to a disposable local Supabase database. The database test run completed **19 pgTAP files / 1,685 assertions — PASS**. In particular, `menu_recipe_kitchen_rpc_parity.test.sql` passed after its plan was increased to 42 assertions. This remains disposable CI evidence, not shared staging application or business E6.
+
+### Updated adapter/RPC parity count
+
+The exact-head adapter scan covers 58 unique RPC calls across the Executive, POS, Order, Menu/Recipe and Kitchen/Production adapters. The 10 official migrations in the PR source set (including the POS checkout lifecycle migration) provide 38 matching adapter RPC declarations. **20 adapter RPCs still lack a matching official migration declaration in this PR source set:**
+
+- POS provider/payment/settlement/refund/void: `pos_create_payment_intent_atomic`, `pos_record_tender_atomic`, `pos_apply_provider_event_atomic`, `pos_reconcile_settlement_atomic`, `pos_request_refund_atomic`, `pos_decide_refund_atomic`, `pos_process_refund_atomic`, `pos_void_sale_atomic`.
+- Order Management: `list_unified_order_queue`, `quote_order_availability`, `reserve_order_branch`, `release_order_branch_capacity`, `generate_business_order_number`, `append_order_timeline_event`, `list_order_timeline`, `get_customer_order_history_by_token`, `cancel_order_with_compensations`, `claim_order_notification_outbox`, `complete_order_notification_attempt`, `record_order_notification_failure`.
+
+The Order Management design drafts do declare those 12 function names, but they are not versioned migrations. Two draft signatures do not match the adapter payloads: `generate_business_order_number` and `list_order_timeline` omit `p_actor_user_id`. Additional draft issues found: `order_business_number_sequences` is created after the RLS loop and receives no RLS/ACL; append-only timeline/notification-attempt tables receive UPDATE grants; order cancellation releases reservation rows but does not decrement the product/slot capacity counters; release is not protected against repeated slot decrements; route/availability checks do not require active tenant catalog and branch availability; the routing path writes `staff_assignment` for an automated postal-code route; and the cancellation function marks a paid order cancellation as refund-requested without invoking a persisted refund record/compensation workflow. These drafts must not be promoted unchanged.
+
+### Kitchen/Production source corrections on the current head
+
+The source-only patch at this head:
+- requires `p_effective_date date` for recipe costing and passes it from the adapter;
+- validates the ISO date in the domain service;
+- selects active root and child BOM versions effective on the requested date;
+- resolves UOM conversions and inventory costs using that same date instead of `current_date`;
+- rejects missing effective child BOM versions, BOM cycles and nesting deeper than 16 rather than silently truncating;
+- checks active `tenant_recipe_scopes` membership in the production output trigger;
+- updates the Kitchen adapter contract to read the official migrations instead of design drafts.
+
+### Ticket and file/blob crosswalk
+
+The companion JSON now records:
+- 124 Feature ID rows with candidate PR references, 65 without, 16 unique candidate PRs and 159 PR-reference occurrences;
+- exact head SHA and selected source/migration/test blob SHA manifests for the 16 candidate PRs;
+- all 39 T01–T39 source module blob SHAs and 39 contract-test blob SHAs;
+- exact PR #164 UI, adapter and official migration blob SHAs;
+- explicit missing/unspecified markers for T06/T07, T10–T16 and T31–T39.
+
+This is a substantial first blob-level pass, not a claim that every changed file in all 16 PRs has been fetched. Remaining PR files and feature-specific lineage from each of the 124 rows still need to be mapped to their exact migration/RPC/ACL/RLS/test/CI/runtime/E6 evidence.
+
+## 9. Current acceptance disposition
+
+- Exact-head automated CI: **8/8 PASS**.
+- Disposable repository migration replay and database contract tests: **PASS; 19 files / 1,685 assertions**.
+- Menu/Recipe adapter-to-official-migration RPC parity: **9/9**.
+- Kitchen/Production adapter-to-official-migration RPC parity: **9/9**.
+- POS provider/card/refund/settlement RPC parity: **GAP — 8 RPCs**.
+- Order Management official RPC migration parity: **GAP — 12 RPCs; drafts are not safe to promote unchanged**.
+- T31–T39 Inventory/Warehouse database adapter/migration lineage: **GAP / NOT SPECIFIED**.
+- Shared staging migration: **NOT RUN**.
+- Tenant A/B and branch A/B authenticated staging E2E: **NOT RUN**.
+- Browser/device POS E2E and final POS/Finance/stock/KDS/receipt/audit reconciliation: **NOT RUN**.
+- E6: **NOT PROVEN for all 39 tickets**.
+- PR #164 remains open draft and unmerged. Both release flags remain false.
