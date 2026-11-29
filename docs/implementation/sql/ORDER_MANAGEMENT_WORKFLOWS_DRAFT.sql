@@ -522,7 +522,7 @@ begin
   select coalesce(sum(r.amount_idr),0)::bigint into v_already_refunded
    from public.refund_records r where r.order_id=p_order_id and r.status in ('requested','approved','processed');
   select v_already_refunded+coalesce(sum(rr.amount_idr),0)::bigint into v_already_refunded
-   from public.order_refund_requests rr where rr.order_id=p_order_id
+   from public.order_refund_requests rr where rr.order_id=p_order_id and rr.refund_record_id is null
     and rr.status in ('requested','approved','submitted');
   v_refund_amount:=greatest(least(v_paid_amount,v_order.product_subtotal_idr)-v_already_refunded,0);
   if v_refund_amount>0 then
