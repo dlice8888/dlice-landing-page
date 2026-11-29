@@ -3319,14 +3319,13 @@ if(action==="erp-executive-branch-kpis"){
     if(error)return fail(error.message.includes("open_shift_required")?"Buka shift kasir terlebih dahulu.":error.message.includes("product_unavailable")?"Menu tidak aktif atau harga belum ditetapkan.":error.message.includes("insufficient_stock")?"Stok bahan tidak mencukupi; transaksi dibatalkan.":error.message.includes("active_tenant_recipe_bom_required")?"Recipe BOM tenant yang aktif dan disetujui wajib tersedia sebelum checkout.":error.message.includes("tenant_inventory_component_not_active")?"Bahan belum dipetakan ke inventory catalog tenant.":error.message.includes("tenant_bom_substitution_not_supported")?"Substitusi resep belum memiliki mapping BOM tenant yang disetujui.":error.message.includes("idempotency_key_payload_mismatch")||error.message.includes("POS_FULFILLMENT_IDEMPOTENCY_PAYLOAD_MISMATCH")?"Kunci transaksi sudah digunakan untuk isi transaksi yang berbeda.":error.message.includes("invalid_modifier")?"Modifier tidak aktif atau tidak sesuai dengan menu.":error.message.includes("split_tender_total_mismatch")?"Total alokasi tender harus sama persis dengan total transaksi.":error.message.includes("POS_ORDER_TYPE_DETAILS_INVALID")?"Detail meja, pickup, atau delivery belum lengkap.":"Transaksi POS gagal. Periksa shift, jenis order, recipe BOM, stok, dan item.",409,origin);
     const saleId=safeText(data?.sale_id??data?.order_id,80);
     if(!saleId)return fail("Transaksi tersimpan tetapi ID penjualan tidak dapat diverifikasi. Retry dengan kunci idempotensi yang sama.",503,origin);
-    const {data:receiptData,error:receiptError}=await admin.rpc("erp_get_pos_receipt",{
-      p_branch_id:branchId,p_sale_id:saleId,p_actor_user_id:actor.user.id
-    });
-    if(receiptError||!receiptData?.receipt_id||!receiptData?.snapshot||!receiptData?.receipt_version)
+    // The atomic checkout RPC persists the immutable receipt and includes it in its
+    // durable idempotency response. Avoid a second receipt RPC outside that transaction.
+    if(!data?.receipt_id||!data?.receipt_snapshot||!data?.receipt_version||data?.receipt_immutable!==true)
       return fail("POS_RECEIPT_PERSISTENCE_REQUIRED: struk immutable belum dapat dipastikan. Retry dengan kunci idempotensi yang sama.",503,origin);
-    return json({...data,idempotency_key:idempotencyKey,receipt:receiptData.snapshot,
-      receipt_id:receiptData.receipt_id,receipt_version:receiptData.receipt_version,
-      receipt_immutable:true,receipt_replayed:receiptData.replayed===true},data?.idempotent_replay?200:201,origin);
+    return json({...data,idempotency_key:idempotencyKey,receipt:data.receipt_snapshot,
+      receipt_id:data.receipt_id,receipt_version:data.receipt_version,
+      receipt_immutable:true,receipt_replayed:data?.idempotent_replay===true},data?.idempotent_replay?200:201,origin);
   }
 
 
