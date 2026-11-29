@@ -2380,11 +2380,13 @@
         "line": 126
       },
       "prior_source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
-      "known_gap": "PO state transitions exist; positive-path test still needed.",
+      "candidate_prs": [
+        175
+      ],
+      "known_gap": "PO approval policy preview and state-machine source are implemented with passing contracts; live purchase_orders/purchase_order_items have no tenant_id and the atomic transition RPC, approval-policy persistence, RLS/ACL, UI, authenticated E2E and PO→GRN→AP E6 remain missing.",
       "implementation_definition": {
         "vertical_workflow_required": true,
         "source_ui_and_server_adapter": "Trace and implement the end-to-end UI/action and server adapter for this exact Feature ID.",
@@ -2397,18 +2399,28 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
+        "source_blob": "bc51bf3772043cae9acd9f615e6d37797f34b4ae",
+        "adapter_blob": "16ca8401076a40db229038ea777bac0c9e318b8a",
         "migration_versions": [],
         "rpc_signatures": [],
         "rls_acl": [],
-        "test_runs": [],
+        "test_runs": [
+          {
+            "run_id": 46266980724,
+            "commit": "680949d3f05ee784c8e3e0681debd056008c8838",
+            "workflow": "Free quality checks",
+            "conclusion": "PASS",
+            "contract_tests": 685,
+            "failures": 0
+          }
+        ],
         "runtime_ids": [],
         "reconciliation_artifact": null
       },
       "priority_rank": 7,
       "priority_lane": "SUPPLIER_REQUISITION_RECEIVING_AP",
       "dependency_gate": "Tenant-scoped supplier links, inventory item catalog, PO/requisition approvals and receiving ledger",
-      "next_implementation_step": "Complete supplier terms→demand→requisition/PO→GRN→three-way match→AP/return reconciliation.",
+      "next_implementation_step": "Create reviewed official tenant-scoped PO approval-policy and transition migration with composite FKs, expected-version lock, SoD, approval ledger and audit; then wire UI and prove disposable replay plus tenant A/B E6.",
       "applied_migration_lineage": [
         {
           "version": "20261020193920",
@@ -2429,8 +2441,8 @@
           "blob_sha": "1c3063d0d4221c99e620ff425e8e150a47ad875e"
         }
       ],
-      "migration_join_status": "MAPPED_SOURCE_LINEAGE_ONLY_NOT_ACCEPTANCE",
-      "next_action": "Complete supplier terms→demand→requisition/PO→GRN→three-way match→AP/return reconciliation."
+      "migration_join_status": "NO_PO_APPROVAL_POLICY_OR_TRANSITION_MIGRATION",
+      "next_action": "Implement authoritative policy tables and atomic tenant-scoped PO transition RPC before UI/runtime acceptance."
     },
     {
       "sequence": 42,
@@ -2442,11 +2454,13 @@
         "line": 127
       },
       "prior_source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
-      "known_gap": "Approval actions exist; configurable thresholds/delegation not proven.",
+      "candidate_prs": [
+        175
+      ],
+      "known_gap": "PO approval policy preview and state-machine source are implemented with passing contracts; live purchase_orders/purchase_order_items have no tenant_id and the atomic transition RPC, approval-policy persistence, RLS/ACL, UI, authenticated E2E and PO→GRN→AP E6 remain missing.",
       "implementation_definition": {
         "vertical_workflow_required": true,
         "source_ui_and_server_adapter": "Trace and implement the end-to-end UI/action and server adapter for this exact Feature ID.",
@@ -2459,21 +2473,31 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
+        "source_blob": "bc51bf3772043cae9acd9f615e6d37797f34b4ae",
+        "adapter_blob": "16ca8401076a40db229038ea777bac0c9e318b8a",
         "migration_versions": [],
         "rpc_signatures": [],
         "rls_acl": [],
-        "test_runs": [],
+        "test_runs": [
+          {
+            "run_id": 46266980724,
+            "commit": "680949d3f05ee784c8e3e0681debd056008c8838",
+            "workflow": "Free quality checks",
+            "conclusion": "PASS",
+            "contract_tests": 685,
+            "failures": 0
+          }
+        ],
         "runtime_ids": [],
         "reconciliation_artifact": null
       },
       "priority_rank": 7,
       "priority_lane": "SUPPLIER_REQUISITION_RECEIVING_AP",
       "dependency_gate": "Tenant-scoped supplier links, inventory item catalog, PO/requisition approvals and receiving ledger",
-      "next_implementation_step": "Complete supplier terms→demand→requisition/PO→GRN→three-way match→AP/return reconciliation.",
+      "next_implementation_step": "Create reviewed official tenant-scoped PO approval-policy and transition migration with composite FKs, expected-version lock, SoD, approval ledger and audit; then wire UI and prove disposable replay plus tenant A/B E6.",
       "applied_migration_lineage": [],
-      "migration_join_status": "NO_DIRECT_APPLIED_MIGRATION_JOIN",
-      "next_action": "Complete supplier terms→demand→requisition/PO→GRN→three-way match→AP/return reconciliation."
+      "migration_join_status": "NO_PO_APPROVAL_POLICY_OR_TRANSITION_MIGRATION",
+      "next_action": "Implement authoritative policy tables and atomic tenant-scoped PO transition RPC before UI/runtime acceptance."
     },
     {
       "sequence": 43,
@@ -3730,8 +3754,8 @@
   "current_status": {
     "as_of": "2026-11-29",
     "counts": {
-      "PARTIAL": 137,
-      "NOT VERIFIED": 51,
+      "PARTIAL": 139,
+      "NOT VERIFIED": 49,
       "BLOCKED": 1,
       "DONE": 0,
       "TOTAL": 189
@@ -3750,9 +3774,11 @@
       "D07-F03",
       "D08-F02",
       "D08-F06",
-      "D10-F03"
+      "D10-F03",
+      "D07-F05",
+      "D07-F06"
     ],
-    "remaining_ready_for_implementation": 51
+    "remaining_ready_for_implementation": 49
   },
   "priority_policy": "Priority ranks follow the user's highest-unproven domain order, while dependency_gate prevents downstream work from being marked complete before its source ledgers, tenant/branch scope, provider verification or Finance reconciliation are ready. Sort by priority_rank, then dependency readiness, then Feature ID.",
   "priority_order": [
@@ -3921,6 +3947,18 @@
       "current_exact_head_quality": "NOT_YET_OBSERVED",
       "database_rpc_and_migration": "NOT_IMPLEMENTED",
       "authenticated_e6": "NOT_RUN"
+    },
+    "pr175_exact_head": {
+      "head_sha": "680949d3f05ee784c8e3e0681debd056008c8838",
+      "pr": 175,
+      "free_quality_checks": {
+        "run_id": 46266980724,
+        "conclusion": "PASS",
+        "contract_tests": 685,
+        "failures": 0
+      },
+      "database_rpc_and_migration": "NOT_IMPLEMENTED",
+      "authenticated_staging_e6": "NOT_RUN"
     }
   }
 }
