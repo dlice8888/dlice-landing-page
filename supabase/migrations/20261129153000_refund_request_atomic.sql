@@ -32,7 +32,7 @@ begin
     raise exception using errcode='42501',message='REFUND_SERVICE_ROLE_REQUIRED';
   end if;
   if p_tenant_id is null or p_branch_id is null or p_actor_user_id is null
-    or p_source_id is null or p_source_type not in ('order','payment_record','pos_sale')
+    or p_source_id is null or p_source_type is null or p_source_type not in ('order','payment_record','pos_sale')
     or p_amount_idr is null or p_amount_idr<=0
     or length(btrim(coalesce(p_reason,'')))<8 or length(p_reason)>500
     or p_idempotency_key is null or length(btrim(p_idempotency_key))<8
