@@ -6756,21 +6756,25 @@
       "crosswalk": {
         "status": "OPEN_PR_SOURCE_IMPLEMENTATION",
         "matched_prs": [
-          173
+          176
         ],
         "audit_pr": 147,
         "notes": "Domain engine and contract suite are implemented and pass exact-head quality; database persistence, concrete adapter/UI, RLS/ACL and E6 remain unproven.",
         "pr_evidence": [
           {
-            "pr_number": 173,
-            "head_sha": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f",
-            "test_run_id": 46264754181,
+            "pr_number": 176,
+            "head_sha": "dbd8cffeb4593f4e634a5fa6636cd4bf5dc3cc21",
+            "test_run_id": 46267370544,
             "quality": "PASS",
-            "url": "https://github.com/dlice8888/dlice-landing-page/pull/173"
+            "url": "https://github.com/dlice8888/dlice-landing-page/pull/176"
           }
         ],
         "latest_implementation_commit": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f"
-      }
+      },
+      "candidate_prs": [
+        176
+      ],
+      "latest_implementation_commit": "dbd8cffeb4593f4e634a5fa6636cd4bf5dc3cc21"
     },
     {
       "feature_id": "D10-F04",
@@ -13808,18 +13812,19 @@
     "pgTap": "CRM_AND_HR_EIGHT_DOMAIN_PGTAP_PASS_46093311274"
   },
   "crm_customer_segments_increment": {
-    "pr": 173,
-    "head_sha": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f",
+    "pr": 176,
+    "head_sha": "dbd8cffeb4593f4e634a5fa6636cd4bf5dc3cc21",
     "source_file": "src/crm-customer-segmentation.mjs",
     "test_file": "tests/contracts/crm-customer-segmentation.test.mjs",
-    "quality_run_id": 46264754181,
+    "quality_run_id": 46267370544,
     "quality": "PASS",
     "database_persistence": "NOT_IMPLEMENTED",
     "concrete_supabase_adapter": "NOT_IMPLEMENTED",
     "ui_wiring": "NOT_IMPLEMENTED",
     "rls_acl_sql_tests": "NOT_IMPLEMENTED",
     "authenticated_e2e": "NOT_RUN",
-    "e6": "NOT_PROVEN"
+    "e6": "NOT_PROVEN",
+    "contract_tests": 7
   },
   "procurement_po_approval_increment": {
     "pr": 175,
