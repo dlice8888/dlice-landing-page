@@ -4040,7 +4040,8 @@ if(action==="erp-executive-branch-kpis"){
     const hasPos=items.some(item=>item&&typeof item.pos_sale_id==="string");
     const hasPaymentRecords=items.some(item=>item&&typeof item.payment_record_id==="string");
     if(hasPos&&hasPaymentRecords)return fail("Satu settlement tidak boleh mencampur POS sale dan payment record.",422,origin);
-    let data,error;
+    let data: any = null;
+    let error: { message?: string } | null = null;
     if(hasPos){
       if(!settlement.tenant_id||!items.every(item=>item&&typeof item.pos_sale_id==="string"&&Number.isSafeInteger(item.amount_idr)&&item.amount_idr>0))return fail("Item POS atau tenant settlement tidak valid.",422,origin);
       ({data,error}=await admin.rpc("pos_reconcile_settlement_atomic",{p_tenant_id:settlement.tenant_id,p_actor_user_id:actor.user.id,p_settlement_id:id,p_items:items}));
