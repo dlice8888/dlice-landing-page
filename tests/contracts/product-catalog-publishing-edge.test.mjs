@@ -5,6 +5,7 @@ import {readFile} from "node:fs/promises";
 const edge=await readFile(new URL("../../supabase/functions/dlice-orders/index.ts",import.meta.url),"utf8");
 const adapter=await readFile(new URL("../../src/supabase-menu-recipe-adapter.mjs",import.meta.url),"utf8");
 const catalog=await readFile(new URL("../../src/product-catalog-admin.mjs",import.meta.url),"utf8");
+const erp=await readFile(new URL("../../erp.html",import.meta.url),"utf8");
 
 test("tenant catalog publication is exposed only through a verified Owner session",()=>{
  const start=edge.indexOf('if (action === "erp-publish-product-catalog")');
@@ -38,4 +39,26 @@ test("catalog adapter calls the same atomic owner publication RPC",()=>{
  assert.doesNotMatch(adapter,/call\("publish_product_catalog"/);
  assert.match(catalog,/owner_approved_explicit/);
  assert.match(catalog,/publishProductCatalogAtomically/);
+});
+
+test("catalog candidate discovery is tenant-owner scoped and read-only",()=>{
+ const start=edge.indexOf('if (action === "erp-list-tenant-catalog-candidates")');
+ const end=edge.indexOf("// Owner-only tenant catalog publication",start);
+ assert.ok(start>=0&&end>start);
+ const block=edge.slice(start,end);
+ assert.match(block,/membership\?\.role !== "tenant_owner"/);
+ assert.match(block,/is_active", true/);
+ assert.match(block,/tenant_product_catalog/);
+ assert.match(block,/catalog_version/);
+ assert.doesNotMatch(block,/\.insert\(|\.update\(|\.upsert\(/);
+});
+
+test("ERP exposes catalog approval only to Platform Owner and publishes for selected branch",()=>{
+ assert.match(erp,/id="catalogApprovalPanel"/);
+ assert.match(erp,/if\(!isOwner\(\)\)\{panel\.classList\.add\('hidden'\)/);
+ assert.match(erp,/call\('erp-list-tenant-catalog-candidates'/);
+ assert.match(erp,/call\('erp-publish-product-catalog'/);
+ assert.match(erp,/branch_ids:\[branch\.id\]/);
+ assert.match(erp,/mappingEvidence:\{source:'owner_approved_explicit',reference:evidence\}/);
+ assert.match(erp,/Online ordering tidak diaktifkan/);
 });
