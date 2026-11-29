@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {getExecutiveSalesMonitor} from "../../src/executive-sales-monitor.mjs";
 const snapshot=(overrides={})=>({snapshot_id:"snap1",tenant_id:"t1",period_type:"day",formula_version:"sales-net-v1",
- totals:{gross_idr:100000,discount_idr:10000,refund_idr:5000,net_sales_idr:85000,matched_settlement_idr:85000,transaction_count:1},
- daily:[{business_date:"2026-11-28",gross_idr:100000,discount_idr:10000,refund_idr:5000,net_sales_idr:85000,matched_settlement_idr:85000,transaction_count:1}],
+ totals:{gross_idr:100000,discount_idr:10000,refund_idr:5000,net_sales_idr:85000,matched_settlement_idr:90000,transaction_count:1},
+ daily:[{business_date:"2026-11-28",gross_idr:100000,discount_idr:10000,refund_idr:5000,net_sales_idr:85000,matched_settlement_idr:90000,transaction_count:1}],
  transactions:[{sale_id:"s1",branch_id:"b1",business_date:"2026-11-28",paid_at:"2026-11-28T04:00:00Z",paid_at_source:"provider_confirmed",timezone:"Asia/Jakarta",cutoff_time:"00:00:00",business_day_policy_version:1,gross_idr:100000,discount_idr:10000,processed_refund_idr:5000,net_sales_idr:85000,sale_total_idr:90000,tender_allocated_idr:90000,non_cash_tender_idr:90000,matched_settlement_idr:90000,settlement_reconciled:true}],
  payment_reconciliation:{sale_count:1,tender_mismatch_count:0,settlement_mismatch_count:0,tender_allocations_balanced:true,settlements_balanced:true,status:"reconciled",legacy_paid_at_count:0},
  finance_reconciliation:{sale_count:1,sale_without_journal_count:0,linked_journal_entry_count:1,sale_journal_amount_idr:100000,refund_journal_amount_idr:5000,refunds_without_journal_count:0,sale_journal_mismatch_count:0,refund_journal_mismatch_count:0,status:"reconciled"},...overrides});
@@ -11,7 +11,7 @@ const input={tenantId:"t1",actorId:"u1",period:"day",startDate:"2026-11-28",endD
 const deps=(value=snapshot())=>({loadSalesMonitorSnapshot:async()=>value});
 test("returns the authoritative snapshot with gross, discount, processed refund and net totals",async()=>{
  const r=await getExecutiveSalesMonitor(input,deps());assert.equal(r.totals.gross_idr,100000);assert.equal(r.totals.discount_idr,10000);
- assert.equal(r.totals.refund_idr,5000);assert.equal(r.totals.net_sales_idr,85000);assert.equal(r.totals.matched_settlement_idr,85000);
+ assert.equal(r.totals.refund_idr,5000);assert.equal(r.totals.net_sales_idr,85000);assert.equal(r.totals.matched_settlement_idr,90000);
 });
 test("marks T01 source reconciliation complete only when POS, payment and Finance counts and journals reconcile",async()=>{
  const r=await getExecutiveSalesMonitor(input,deps());assert.equal(r.reconciliation_status,"source_reconciled");
@@ -64,7 +64,7 @@ test("recomputes immutable business date using WIB, WITA and WIT branch-local cu
   {sale_id:"wit",branch_id:"b3",business_date:"2026-11-29",paid_at:"2026-11-28T15:30:00Z",paid_at_source:"provider_confirmed",timezone:"Asia/Jayapura",cutoff_time:"00:00:00",business_day_policy_version:2}
  ].map(row=>({...snapshot().transactions[0],...row}));
  const daily=[
-  {business_date:"2026-11-28",gross_idr:100000,discount_idr:10000,refund_idr:5000,net_sales_idr:85000,matched_settlement_idr:85000,transaction_count:1},
+  {business_date:"2026-11-28",gross_idr:100000,discount_idr:10000,refund_idr:5000,net_sales_idr:85000,matched_settlement_idr:90000,transaction_count:1},
   {business_date:"2026-11-29",gross_idr:200000,discount_idr:20000,refund_idr:10000,net_sales_idr:170000,matched_settlement_idr:170000,transaction_count:2}
  ];
  const value=snapshot({transactions:rows,daily,totals:{gross_idr:300000,discount_idr:30000,refund_idr:15000,net_sales_idr:255000,matched_settlement_idr:255000,transaction_count:3},payment_reconciliation:{sale_count:3,tender_mismatch_count:0,tender_allocations_balanced:true,legacy_paid_at_count:0},finance_reconciliation:{...snapshot().finance_reconciliation,sale_count:3}});
