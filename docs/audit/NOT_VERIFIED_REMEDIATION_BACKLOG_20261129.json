@@ -6,12 +6,15 @@
   "source_crosswalk": "docs/audit/FEATURE_ID_CROSSWALK_20261129.json",
   "baseline": {
     "total_feature_ids": 189,
-    "partial": 123,
-    "not_verified": 65,
+    "partial": 130,
+    "not_verified": 58,
     "blocked": 1,
-    "done": 0
+    "done": 0,
+    "original_not_verified_backlog": 65,
+    "moved_to_partial": 7,
+    "remaining_not_verified": 58
   },
-  "policy": "This register converts every NOT VERIFIED row into an explicit remediation work item. It does not claim implementation has started or change audit_status until source changes are present. Work status READY_FOR_IMPLEMENTATION means scoped and queued, not PARTIAL or DONE.",
+  "policy": "This register retains the original 65 NOT VERIFIED work items. Seven POS items have since moved to PARTIAL/IN_PROGRESS after concrete source, applied migration, authorization and contract-test work was linked; the remaining 58 stay READY_FOR_IMPLEMENTATION. Neither implementation-start status nor source/CI evidence implies E2E/E6 or DONE.",
   "items": [
     {
       "sequence": 1,
@@ -95,10 +98,12 @@
         "line": 46
       },
       "prior_source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
+      "candidate_prs": [
+        164
+      ],
       "known_gap": "POS sales/shifts and cash reconciliation structures exist; complete operating-day E2E still needed.",
       "implementation_definition": {
         "vertical_workflow_required": true,
@@ -112,14 +117,41 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
-        "migration_versions": [],
-        "rpc_signatures": [],
-        "rls_acl": [],
-        "test_runs": [],
+        "source_blob": [
+          "src/pos workflow modules and supabase adapter",
+          "supabase/functions/dlice-orders/index.ts",
+          "erp.html"
+        ],
+        "migration_versions": [
+          {
+            "version": "20261020193327",
+            "path": "supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
+            "blob_sha": "b5c6bb6b65aa49aad2ac28b42a3839ec01e88436"
+          },
+          {
+            "version": "20261129104908",
+            "path": "supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql",
+            "blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f"
+          }
+        ],
+        "rpc_signatures": [
+          "pos_open_shift_atomic",
+          "pos_record_cash_movement_atomic",
+          "pos_reconcile_cash_drawer_atomic",
+          "pos_close_shift_atomic"
+        ],
+        "rls_acl": [
+          "Service-role-only RPC grants, tenant/branch actor scope and direct-client deny policies in mapped POS migrations; runtime negative tests pending."
+        ],
+        "test_runs": [
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (Free quality checks PASS on PR #164 head f3262f126072d38651df2b2c03eabf9141f7f5f7)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006640 (disposable migration replay IN_PROGRESS at snapshot)"
+        ],
         "runtime_ids": [],
-        "reconciliation_artifact": null
-      }
+        "reconciliation_artifact": "Read-only staging baseline: 7 sales, 7 items, 8 shifts, 7 KDS tickets, 30 stock movements; 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds, 0 Finance journals. E6 not proven."
+      },
+      "implementation_started_at": "2026-11-29",
+      "implementation_progress_note": "Source-to-database mapping and POS atomic receipt implementation started. Exact UI/adapter/Edge paths, applied migration source blobs, RPC/ACL references and contract tests are linked. Authenticated staging E2E and E6 remain pending."
     },
     {
       "sequence": 4,
@@ -131,10 +163,12 @@
         "line": 47
       },
       "prior_source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
+      "candidate_prs": [
+        164
+      ],
       "known_gap": "Checkout/cart foundations exist; full modifier and concurrency coverage not proven.",
       "implementation_definition": {
         "vertical_workflow_required": true,
@@ -148,14 +182,54 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
-        "migration_versions": [],
-        "rpc_signatures": [],
-        "rls_acl": [],
-        "test_runs": [],
+        "source_blob": [
+          "src/pos workflow modules and supabase adapter",
+          "supabase/functions/dlice-orders/index.ts",
+          "erp.html"
+        ],
+        "migration_versions": [
+          {
+            "version": "20261017183535",
+            "path": "supabase/migrations/20261017183535_atomic_checkout_and_private_payment_proofs.sql",
+            "blob_sha": "d6c88a9ce8fb7bc3ff4a3b081654a0ccf09d7bbf"
+          },
+          {
+            "version": "20261020193327",
+            "path": "supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
+            "blob_sha": "b5c6bb6b65aa49aad2ac28b42a3839ec01e88436"
+          },
+          {
+            "version": "20261025115812",
+            "path": "supabase/migrations/20261025115812_fix_pos_idempotency_digest_schema.sql",
+            "blob_sha": "0057f56ed38d8f3949faf5bcfb005d2062d6835e"
+          },
+          {
+            "version": "20261124134101",
+            "path": "supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
+            "blob_sha": "572c3ed6ba4db7c94d8a5f78de8d76de4d5bd95c"
+          },
+          {
+            "version": "20261124134222",
+            "path": "supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql",
+            "blob_sha": "117aa384c2d8af2b15cdbc381d9dc87a977d74ef"
+          }
+        ],
+        "rpc_signatures": [
+          "erp_create_pos_sale",
+          "erp_create_pos_sale_idempotent"
+        ],
+        "rls_acl": [
+          "Service-role-only RPC grants, tenant/branch actor scope and direct-client deny policies in mapped POS migrations; runtime negative tests pending."
+        ],
+        "test_runs": [
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (Free quality checks PASS on PR #164 head f3262f126072d38651df2b2c03eabf9141f7f5f7)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006640 (disposable migration replay IN_PROGRESS at snapshot)"
+        ],
         "runtime_ids": [],
-        "reconciliation_artifact": null
-      }
+        "reconciliation_artifact": "Read-only staging baseline: 7 sales, 7 items, 8 shifts, 7 KDS tickets, 30 stock movements; 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds, 0 Finance journals. E6 not proven."
+      },
+      "implementation_started_at": "2026-11-29",
+      "implementation_progress_note": "Source-to-database mapping and POS atomic receipt implementation started. Exact UI/adapter/Edge paths, applied migration source blobs, RPC/ACL references and contract tests are linked. Authenticated staging E2E and E6 remain pending."
     },
     {
       "sequence": 5,
@@ -167,10 +241,12 @@
         "line": 48
       },
       "prior_source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
+      "candidate_prs": [
+        164
+      ],
       "known_gap": "Pickup/delivery fields exist; all order types and downstream behavior need E2E.",
       "implementation_definition": {
         "vertical_workflow_required": true,
@@ -184,14 +260,33 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
-        "migration_versions": [],
-        "rpc_signatures": [],
-        "rls_acl": [],
-        "test_runs": [],
+        "source_blob": [
+          "src/pos workflow modules and supabase adapter",
+          "supabase/functions/dlice-orders/index.ts",
+          "erp.html"
+        ],
+        "migration_versions": [
+          {
+            "version": "20261129104914",
+            "path": "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql",
+            "blob_sha": "365ee354f84b96615cdb0258f3e2728188b6e570"
+          }
+        ],
+        "rpc_signatures": [
+          "pos_create_order_with_fulfillment_atomic"
+        ],
+        "rls_acl": [
+          "Service-role-only RPC grants, tenant/branch actor scope and direct-client deny policies in mapped POS migrations; runtime negative tests pending."
+        ],
+        "test_runs": [
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (Free quality checks PASS on PR #164 head f3262f126072d38651df2b2c03eabf9141f7f5f7)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006640 (disposable migration replay IN_PROGRESS at snapshot)"
+        ],
         "runtime_ids": [],
-        "reconciliation_artifact": null
-      }
+        "reconciliation_artifact": "Read-only staging baseline: 7 sales, 7 items, 8 shifts, 7 KDS tickets, 30 stock movements; 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds, 0 Finance journals. E6 not proven."
+      },
+      "implementation_started_at": "2026-11-29",
+      "implementation_progress_note": "Source-to-database mapping and POS atomic receipt implementation started. Exact UI/adapter/Edge paths, applied migration source blobs, RPC/ACL references and contract tests are linked. Authenticated staging E2E and E6 remain pending."
     },
     {
       "sequence": 6,
@@ -203,10 +298,12 @@
         "line": 51
       },
       "prior_source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
+      "candidate_prs": [
+        164
+      ],
       "known_gap": "Payment-proof/status foundations exist; live provider confirmation and settlement parity not proven.",
       "implementation_definition": {
         "vertical_workflow_required": true,
@@ -220,14 +317,63 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
-        "migration_versions": [],
-        "rpc_signatures": [],
-        "rls_acl": [],
-        "test_runs": [],
+        "source_blob": [
+          "src/pos workflow modules and supabase adapter",
+          "supabase/functions/dlice-orders/index.ts",
+          "erp.html"
+        ],
+        "migration_versions": [
+          {
+            "version": "20261017183535",
+            "path": "supabase/migrations/20261017183535_atomic_checkout_and_private_payment_proofs.sql",
+            "blob_sha": "d6c88a9ce8fb7bc3ff4a3b081654a0ccf09d7bbf"
+          },
+          {
+            "version": "20261017205718",
+            "path": "supabase/migrations/20261017205718_payment_assets_and_settings_seed.sql",
+            "blob_sha": "b3f662993cc098ee6499d5485b9ce7511dfc7648"
+          },
+          {
+            "version": "20261019185240",
+            "path": "supabase/migrations/20261019185240_atomic_payment_verification.sql",
+            "blob_sha": "28e4d8e0cbfd650deb55a62da3815b04f36bb821"
+          },
+          {
+            "version": "20261020193327",
+            "path": "supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
+            "blob_sha": "b5c6bb6b65aa49aad2ac28b42a3839ec01e88436"
+          },
+          {
+            "version": "20261020201654",
+            "path": "supabase/migrations/20261020201654_finance_refund_settlement_and_period_guards.sql",
+            "blob_sha": "688249d534bbd795739c744f9add490d0775690c"
+          },
+          {
+            "version": "20261020201812",
+            "path": "supabase/migrations/20261020201812_atomic_payment_settlement_matching.sql",
+            "blob_sha": "0c3346e1c736e9e7c747463975037db9fe50d070"
+          },
+          {
+            "version": "20261020202449",
+            "path": "supabase/migrations/20261020202449_settlement_match_only_paid_payments.sql",
+            "blob_sha": "ce7b3ef09a6bf2d101f11249048e3e9aed54c2ad"
+          }
+        ],
+        "rpc_signatures": [
+          "cash tender path only; provider intent/event/settlement RPC family still missing"
+        ],
+        "rls_acl": [
+          "Service-role-only RPC grants, tenant/branch actor scope and direct-client deny policies in mapped POS migrations; runtime negative tests pending."
+        ],
+        "test_runs": [
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (Free quality checks PASS on PR #164 head f3262f126072d38651df2b2c03eabf9141f7f5f7)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006640 (disposable migration replay IN_PROGRESS at snapshot)"
+        ],
         "runtime_ids": [],
-        "reconciliation_artifact": null
-      }
+        "reconciliation_artifact": "Read-only staging baseline: 7 sales, 7 items, 8 shifts, 7 KDS tickets, 30 stock movements; 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds, 0 Finance journals. E6 not proven."
+      },
+      "implementation_started_at": "2026-11-29",
+      "implementation_progress_note": "Source-to-database mapping and POS atomic receipt implementation started. Exact UI/adapter/Edge paths, applied migration source blobs, RPC/ACL references and contract tests are linked. Authenticated staging E2E and E6 remain pending."
     },
     {
       "sequence": 7,
@@ -239,10 +385,12 @@
         "line": 54
       },
       "prior_source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
+      "candidate_prs": [
+        164
+      ],
       "known_gap": "Refund records/request/approval/processing exist; POS void/return policy and positive E2E are incomplete.",
       "implementation_definition": {
         "vertical_workflow_required": true,
@@ -256,14 +404,48 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
-        "migration_versions": [],
-        "rpc_signatures": [],
-        "rls_acl": [],
-        "test_runs": [],
+        "source_blob": [
+          "src/pos workflow modules and supabase adapter",
+          "supabase/functions/dlice-orders/index.ts",
+          "erp.html"
+        ],
+        "migration_versions": [
+          {
+            "version": "20261020201654",
+            "path": "supabase/migrations/20261020201654_finance_refund_settlement_and_period_guards.sql",
+            "blob_sha": "688249d534bbd795739c744f9add490d0775690c"
+          },
+          {
+            "version": "20261020202158",
+            "path": "supabase/migrations/20261020202158_immutable_final_refund_records.sql",
+            "blob_sha": "1f2b98779e24f744fba05bc7de4d8d719a4b7477"
+          },
+          {
+            "version": "20261020202805",
+            "path": "supabase/migrations/20261020202805_refund_guard_all_updates.sql",
+            "blob_sha": "f306122c8b67f7fe0dbe623de970a541bf6ddc8d"
+          },
+          {
+            "version": "20261129104925",
+            "path": "supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql",
+            "blob_sha": "3bc9c0edae7dc056f0f6f85d288d0467c20e233b"
+          }
+        ],
+        "rpc_signatures": [
+          "erp_create_refund_request_atomic; refund decision/process/void RPCs remain missing"
+        ],
+        "rls_acl": [
+          "Service-role-only RPC grants, tenant/branch actor scope and direct-client deny policies in mapped POS migrations; runtime negative tests pending."
+        ],
+        "test_runs": [
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (Free quality checks PASS on PR #164 head f3262f126072d38651df2b2c03eabf9141f7f5f7)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006640 (disposable migration replay IN_PROGRESS at snapshot)"
+        ],
         "runtime_ids": [],
-        "reconciliation_artifact": null
-      }
+        "reconciliation_artifact": "Read-only staging baseline: 7 sales, 7 items, 8 shifts, 7 KDS tickets, 30 stock movements; 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds, 0 Finance journals. E6 not proven."
+      },
+      "implementation_started_at": "2026-11-29",
+      "implementation_progress_note": "Source-to-database mapping and POS atomic receipt implementation started. Exact UI/adapter/Edge paths, applied migration source blobs, RPC/ACL references and contract tests are linked. Authenticated staging E2E and E6 remain pending."
     },
     {
       "sequence": 8,
@@ -275,10 +457,12 @@
         "line": 56
       },
       "prior_source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
+      "candidate_prs": [
+        164
+      ],
       "known_gap": "Cash reconciliation/shift structures exist; positive and variance fixtures need end-to-end proof.",
       "implementation_definition": {
         "vertical_workflow_required": true,
@@ -292,14 +476,40 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
-        "migration_versions": [],
-        "rpc_signatures": [],
-        "rls_acl": [],
-        "test_runs": [],
+        "source_blob": [
+          "src/pos workflow modules and supabase adapter",
+          "supabase/functions/dlice-orders/index.ts",
+          "erp.html"
+        ],
+        "migration_versions": [
+          {
+            "version": "20261020193327",
+            "path": "supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
+            "blob_sha": "b5c6bb6b65aa49aad2ac28b42a3839ec01e88436"
+          },
+          {
+            "version": "20261129104908",
+            "path": "supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql",
+            "blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f"
+          }
+        ],
+        "rpc_signatures": [
+          "pos_record_cash_movement_atomic",
+          "pos_reconcile_cash_drawer_atomic",
+          "pos_close_shift_atomic"
+        ],
+        "rls_acl": [
+          "Service-role-only RPC grants, tenant/branch actor scope and direct-client deny policies in mapped POS migrations; runtime negative tests pending."
+        ],
+        "test_runs": [
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (Free quality checks PASS on PR #164 head f3262f126072d38651df2b2c03eabf9141f7f5f7)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006640 (disposable migration replay IN_PROGRESS at snapshot)"
+        ],
         "runtime_ids": [],
-        "reconciliation_artifact": null
-      }
+        "reconciliation_artifact": "Read-only staging baseline: 7 sales, 7 items, 8 shifts, 7 KDS tickets, 30 stock movements; 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds, 0 Finance journals. E6 not proven."
+      },
+      "implementation_started_at": "2026-11-29",
+      "implementation_progress_note": "Source-to-database mapping and POS atomic receipt implementation started. Exact UI/adapter/Edge paths, applied migration source blobs, RPC/ACL references and contract tests are linked. Authenticated staging E2E and E6 remain pending."
     },
     {
       "sequence": 9,
@@ -311,10 +521,12 @@
         "line": 58
       },
       "prior_source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
+      "candidate_prs": [
+        164
+      ],
       "known_gap": "Status separation foundations exist; all transitions and retry/idempotency cases need positive E2E.",
       "implementation_definition": {
         "vertical_workflow_required": true,
@@ -328,14 +540,39 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
-        "migration_versions": [],
-        "rpc_signatures": [],
-        "rls_acl": [],
-        "test_runs": [],
+        "source_blob": [
+          "src/pos workflow modules and supabase adapter",
+          "supabase/functions/dlice-orders/index.ts",
+          "erp.html"
+        ],
+        "migration_versions": [
+          {
+            "version": "20261129104911",
+            "path": "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql",
+            "blob_sha": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d"
+          },
+          {
+            "version": "20261129104914",
+            "path": "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql",
+            "blob_sha": "365ee354f84b96615cdb0258f3e2728188b6e570"
+          }
+        ],
+        "rpc_signatures": [
+          "pos_transition_order_state_atomic",
+          "pos_create_order_with_fulfillment_atomic"
+        ],
+        "rls_acl": [
+          "Service-role-only RPC grants, tenant/branch actor scope and direct-client deny policies in mapped POS migrations; runtime negative tests pending."
+        ],
+        "test_runs": [
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (Free quality checks PASS on PR #164 head f3262f126072d38651df2b2c03eabf9141f7f5f7)",
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006640 (disposable migration replay IN_PROGRESS at snapshot)"
+        ],
         "runtime_ids": [],
-        "reconciliation_artifact": null
-      }
+        "reconciliation_artifact": "Read-only staging baseline: 7 sales, 7 items, 8 shifts, 7 KDS tickets, 30 stock movements; 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds, 0 Finance journals. E6 not proven."
+      },
+      "implementation_started_at": "2026-11-29",
+      "implementation_progress_note": "Source-to-database mapping and POS atomic receipt implementation started. Exact UI/adapter/Edge paths, applied migration source blobs, RPC/ACL references and contract tests are linked. Authenticated staging E2E and E6 remain pending."
     },
     {
       "sequence": 10,
@@ -2353,5 +2590,25 @@
         "reconciliation_artifact": null
       }
     }
-  ]
+  ],
+  "current_status": {
+    "as_of": "2026-11-29",
+    "counts": {
+      "PARTIAL": 130,
+      "NOT VERIFIED": 58,
+      "BLOCKED": 1,
+      "DONE": 0,
+      "TOTAL": 189
+    },
+    "in_progress_feature_ids": [
+      "D02-F01",
+      "D02-F02",
+      "D02-F03",
+      "D02-F06",
+      "D02-F09",
+      "D02-F11",
+      "D02-F13"
+    ],
+    "remaining_ready_for_implementation": 58
+  }
 }
