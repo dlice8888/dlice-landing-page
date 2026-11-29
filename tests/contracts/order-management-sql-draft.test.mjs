@@ -23,6 +23,7 @@ test("order draft creates sequence dependency before applying RLS and uses deplo
  const rls=base.indexOf("do $$ declare t text;");
  assert.ok(sequence>=0&&rls>sequence,"sequence relation exists before the RLS loop");
  assert.match(base,/on public\.orders\(branch_id,business_order_number\)/);
+ assert.match(base,/add column if not exists business_day_cutoff time not null default time '18:00'/);
  assert.match(base,/grant execute on function public\.generate_business_order_number\(uuid,uuid,uuid,uuid,text\) to service_role/);
  assert.match(base,/grant execute on function public\.list_order_timeline\(uuid,uuid,uuid,uuid\) to service_role/);
 });
