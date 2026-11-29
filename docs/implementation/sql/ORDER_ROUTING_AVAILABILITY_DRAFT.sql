@@ -72,7 +72,7 @@ create or replace function public.reserve_order_branch(
 as $$
 declare v_order public.orders%rowtype;v_area record;v_branch public.branches%rowtype;v_hours public.branch_operating_hours%rowtype;
  v_exception public.branch_operating_exceptions%rowtype;v_slot public.branch_capacity_slots%rowtype;v_item jsonb;v_product public.products%rowtype;
- v_ok boolean;v_total integer:=0;v_reservation_id uuid;v_decision public.order_branch_routing_decisions%rowtype;v_time time;v_service_at timestamptz;
+ v_ok boolean;v_total integer:=0;v_reservation_id uuid;v_decision public.order_branch_routing_decisions%rowtype;v_time time;v_service_at timestamptz;v_cutoff integer:=0;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='ORDER_SERVICE_ROLE_REQUIRED';end if;
  if p_actor_user_id is null or not exists(select 1 from public.tenant_memberships m where m.tenant_id=p_tenant_id and m.user_id=p_actor_user_id and m.status='active') then raise exception using errcode='42501',message='ORDER_TENANT_SCOPE_DENIED';end if;
@@ -95,16 +95,20 @@ begin
   order by a.priority asc,a.branch_id
  loop
   select * into v_branch from public.branches where id=v_area.branch_id and tenant_id=p_tenant_id;
+  v_cutoff:=0;v_hours:=null;v_exception:=null;
   v_service_at:=(p_service_date::text||' '||v_time::text)::timestamp at time zone v_branch.timezone;
   select * into v_exception from public.branch_operating_exceptions where tenant_id=p_tenant_id and branch_id=v_area.branch_id and service_date=p_service_date;
   if found and v_exception.is_closed then continue;end if;
   if found then
    if v_time<v_exception.opens_at or v_time>=v_exception.closes_at then continue;end if;
+   v_cutoff:=0;
   else
    select * into v_hours from public.branch_operating_hours where tenant_id=p_tenant_id and branch_id=v_area.branch_id
     and weekday=extract(dow from p_service_date)::smallint and is_active=true;
    if not found or v_time<v_hours.opens_at or v_time>=v_hours.closes_at then continue;end if;
+   v_cutoff:=v_hours.cutoff_minutes;
   end if;
+  if v_service_at<now()+make_interval(mins=>coalesce(v_cutoff,0)) then continue;end if;
   insert into public.branch_capacity_slots(tenant_id,branch_id,service_date,slot_time,capacity,reserved_count)
   values(p_tenant_id,v_area.branch_id,p_service_date,v_time,coalesce(v_exception.capacity_override,v_hours.max_orders_per_slot,50),0)
   on conflict(tenant_id,branch_id,service_date,slot_time) do nothing;
