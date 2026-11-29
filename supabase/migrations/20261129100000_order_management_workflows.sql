@@ -1,12 +1,11 @@
--- Candidate migration generated from Order Management and Routing SQL design sources.
--- NOT approved for staging. Requires independent review and explicit owner approval.
--- Implements customer/staff cancellation requests, actor-bound idempotency, canonical state transitions, Finance refund ledger materialization/settlement retry sync, and WIB/WITA/WIT cutoff routing.
-
--- DESIGN DRAFT ONLY — NOT A MIGRATION.
--- D03-F01/F03/F04/F05/F06/F09/F10: order routing, availability, timeline, history and notification outbox.
--- Requires disposable replay and independent RLS/ACL review before any migration is generated.
--- Migration dependency: supabase/migrations/20261128103000_pos_shift_cash_workflow.sql must apply first;
--- it defines public.pos_actor_can_access_branch(uuid,uuid,uuid), used by all branch-scoped Order RPCs.
+-- Source migration for D03 Order Management and Routing workflows.
+-- Candidate only: do not apply to staging until exact-head replay and independent RLS/ACL/FK review pass.
+-- Implements customer/staff cancellation requests, actor-bound idempotency, canonical state transitions,
+-- Finance refund-ledger materialization and WIB/WITA/WIT cutoff routing.
+-- D03-F01/F03/F04/F05/F06/F09/F10: routing, availability, timeline, history and notification outbox.
+-- Dependencies:
+-- 1) 20261128103000_pos_shift_cash_workflow.sql defines pos_actor_can_access_branch(uuid,uuid,uuid).
+-- 2) 20261128103500_order_state_transition_atomic.sql defines pos_transition_order_state_atomic(...).
 
 
 alter table public.orders add column if not exists business_order_number text;
