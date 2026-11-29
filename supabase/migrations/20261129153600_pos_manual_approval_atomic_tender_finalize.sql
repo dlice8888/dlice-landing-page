@@ -41,9 +41,11 @@ begin
 
  if p_decision='approved' then
   v_tender:=public.pos_record_tender_atomic(
-   p_tenant_id,p_branch_id,p_actor_user_id,v_submission.sale_id,
-   left('manual-'||v_submission.id::text,120),v_submission.payment_method,
-   v_submission.amount_idr,null,v_submission.id,p_actor_user_id,v_submission.external_reference
+   p_tenant_id=>p_tenant_id,p_branch_id=>p_branch_id,p_actor_user_id=>p_actor_user_id,
+   p_sale_id=>v_submission.sale_id,p_idempotency_key=>left('manual-'||v_submission.id::text,120),
+   p_payment_method=>v_submission.payment_method,p_amount_idr=>v_submission.amount_idr,
+   p_provider_event_id=>null,p_manual_approval_id=>v_submission.id,
+   p_manual_approved_by=>p_actor_user_id,p_reference=>v_submission.external_reference
   );
   select id into v_receipt_id from public.pos_sale_receipts
    where sale_id=v_submission.sale_id and branch_id=p_branch_id;
