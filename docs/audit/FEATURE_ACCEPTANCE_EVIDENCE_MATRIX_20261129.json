@@ -771,10 +771,13 @@
           "verified_commit": null
         },
         "automated_tests": {
-          "status": "NOT_STARTED",
-          "references": [],
-          "verified_at": null,
-          "verified_commit": null
+          "status": "VERIFIED",
+          "references": [
+            "tests/contracts/midtrans-provider.test.mjs",
+            "https://github.com/dlice8888/dlice-landing-page/actions/runs/46270385346"
+          ],
+          "verified_at": "2026-11-29T14:00:03Z",
+          "verified_commit": "77903ea01982edef4e723472ccdef16f01d9cf6d"
         },
         "integrated_workflow_authenticated_e2e": {
           "status": "NOT_STARTED",
@@ -791,7 +794,7 @@
       },
       "completion_status": "NOT_DONE",
       "blockers": [],
-      "notes": "Do not infer completion from PR merge, CI success, schema presence, or UI presence alone."
+      "notes": "Midtrans sandbox adapter contract tests passed on this exact commit. UI wiring, database persistence, Auth/RLS, authenticated E2E and reconciliation remain unverified."
     },
     {
       "feature_id": "D02-F07",
