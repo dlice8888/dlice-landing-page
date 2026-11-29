@@ -8,8 +8,8 @@
 
 | Status | Count |
 |---|---:|
-| PARTIAL | 130 |
-| NOT VERIFIED | 58 |
+| PARTIAL | 136 |
+| NOT VERIFIED | 52 |
 | BLOCKED | 1 |
 | DONE | 0 |
 | **TOTAL** | **189** |
@@ -23,7 +23,7 @@ The staging ledger `docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json` contai
 | Historical nested matrix checkpoint | 145 | 39 | 5 | 0 | Historical; superseded by later row-level ledger |
 | Ledger row-level (2026-11-28 checkpoint) | 123 | 65 | 1 | 0 | Prior canonical checkpoint; superseded by POS implementation increment |
 | Matrix row-level (2026-11-28 checkpoint) | 123 | 65 | 1 | 0 | Matched prior ledger checkpoint |
-| Current ledger + matrix row-level (2026-11-29) | 130 | 58 | 1 | 0 | **Current canonical counts after seven POS features entered PARTIAL** |
+| Current ledger + matrix row-level (2026-11-29) | 136 | 52 | 1 | 0 | **Current canonical counts after 13 features entered PARTIAL** |
 | Matrix `snapshot_at` historical narrative | 188 | 0 | 1 | 0 | **Rejected: contradicts its own 189 feature rows** |
 
 The matrix also contains older nested `audit_reconciliation` / `current_reaudit` snapshots with 95/88/6. Those are historical checkpoints, not the current row-level count. These nested historical summaries must not be treated as live totals.
@@ -248,23 +248,23 @@ Tracking issue: #170.
 
 ## 2026-11-29 POS implementation increment — current row-level reconciliation
 
-The canonical ledger and matrix have been refreshed after feature-specific POS implementation work and source-to-database mapping. Seven POS features moved from NOT VERIFIED to PARTIAL because concrete implementation, migration, authorization and test references are now linked. No E2E or E6 credit was awarded.
+The canonical ledger and matrix have been refreshed after feature-specific POS implementation work and source-to-database mapping. Thirteen features moved from NOT VERIFIED to PARTIAL because concrete implementation, migration, authorization and test references are now linked (seven POS plus six Executive/CRM/Procurement/Branch Operations features). No E2E or E6 credit was awarded.
 
 | Current status | Count |
 |---|---:|
-| PARTIAL | 130 |
-| NOT VERIFIED | 58 |
+| PARTIAL | 136 |
+| NOT VERIFIED | 52 |
 | BLOCKED | 1 |
 | DONE | 0 |
 | **TOTAL** | **189** |
 
-The seven reclassified Feature IDs are D02-F01, D02-F02, D02-F03, D02-F06, D02-F09, D02-F11 and D02-F13. All 13 POS features are now in active implementation (13 PARTIAL / 0 NOT VERIFIED); this is implementation-start coverage, not completion.
+The 13 reclassified Feature IDs are D02-F01, D02-F02, D02-F03, D02-F06, D02-F09, D02-F11, D02-F13, D01-F02, D01-F07, D10-F05, D07-F03, D08-F02 and D08-F06. All 13 POS features are now in active implementation (13 PARTIAL / 0 NOT VERIFIED); this is implementation-start coverage, not completion.
 
 ### Applied migration source mapping
 
 - Staging inventory: **82/82** applied migration versions now map to an exact repository migration path and source blob SHA at PR #164 source commit `15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3`.
-- **17/82** applied migrations have direct POS Feature ID joins supported by migration DDL/RPC and test review.
-- The remaining 65 migrations have source blob mappings, but their individual Feature ID joins remain pending; candidate domain labels are not accepted as exact mappings.
+- **40/82** applied migrations have direct Feature ID joins supported by migration DDL/RPC/ACL/test review across POS, CRM, HR, Delivery, Franchise, Procurement, BI, SaaS, Executive and Branch Operations.
+- The remaining 42 migrations have source blob mappings, but their individual Feature ID joins remain pending; candidate domain labels are not accepted as exact mappings.
 - The separate candidate `20261129133000_pos_single_cash_tender_allocation.sql` is present in PR #164 source but is **not** among the 82 applied staging migrations. Do not count it as deployed or use it as staging evidence.
 
 ### POS source change
