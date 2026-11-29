@@ -69,7 +69,7 @@ export async function getExecutiveSalesMonitor(input,deps){
     (result.period_end!==undefined&&result.period_end!==endDate))
   fail("EXEC_SALES_SNAPSHOT_INVALID","Server returned an incomplete or mismatched snapshot");
  const payment=result.payment_reconciliation,finance=result.finance_reconciliation;
- const countFields=["sale_count","tender_mismatch_count","legacy_paid_at_count"];
+ const countFields=["sale_count","tender_mismatch_count","settlement_mismatch_count","legacy_paid_at_count"];
  for(const key of countFields)if(!Number.isSafeInteger(Number(payment[key]))||Number(payment[key])<0)
   fail("EXEC_SALES_PAYMENT_RECONCILIATION_INVALID",key);
  const financeCountFields=["sale_count","sale_without_journal_count","linked_journal_entry_count",
@@ -86,7 +86,8 @@ export async function getExecutiveSalesMonitor(input,deps){
     Number(finance.sale_count)!==Number(result.totals.transaction_count))
   fail("EXEC_SALES_RECONCILIATION_MISMATCH","Payment and Finance source sale counts must equal POS source transactions");
  assertAggregateParity(result);
- const reconciliationStatus=Number(payment.tender_mismatch_count)===0&&Number(payment.legacy_paid_at_count)===0&&
+ const reconciliationStatus=Number(payment.tender_mismatch_count)===0&&Number(payment.settlement_mismatch_count)===0&&
+  payment.tender_allocations_balanced===true&&payment.settlements_balanced===true&&payment.status==="reconciled"&&Number(payment.legacy_paid_at_count)===0&&
   Number(finance.sale_without_journal_count)===0&&Number(finance.refunds_without_journal_count)===0&&
   Number(finance.sale_journal_mismatch_count)===0&&Number(finance.refund_journal_mismatch_count)===0&&finance.status==="reconciled"
   ?"source_reconciled":"reconciliation_incomplete";
@@ -107,6 +108,12 @@ export async function getExecutiveSalesMonitor(input,deps){
    fail("EXEC_SALES_SOURCE_CUTOFF_INVALID","A valid branch cutoff policy version or explicit legacy backfill provenance is required");
   if(row.business_date!==computedBusinessDate)
    fail("EXEC_SALES_BUSINESS_DATE_MISMATCH","Stored business date differs from branch timezone/cutoff calculation");
+  const tenderAllocated=safeAmount(row.tender_allocated_idr,"tender_allocated_idr");
+  const saleTotal=safeAmount(row.sale_total_idr,"sale_total_idr");
+  const nonCashTender=safeAmount(row.non_cash_tender_idr,"non_cash_tender_idr");
+  if(tenderAllocated!==saleTotal||typeof row.settlement_reconciled!=="boolean"||
+     (nonCashTender>0&&row.settlement_reconciled!==true))
+   fail("EXEC_SALES_PAYMENT_RECONCILIATION_INVALID","Tender allocation or non-cash settlement does not reconcile for source sale "+row.sale_id);
   if((allowedBranches&&!allowedBranches.has(row.branch_id))||row.business_date<startDate||row.business_date>endDate)
    fail("EXEC_SALES_SOURCE_SCOPE_INVALID","Source transaction is outside requested branch/date scope");
  }
