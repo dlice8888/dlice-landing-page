@@ -26,7 +26,7 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
    const {data:branch,error:branchError}=await db.from("branches").select("id").eq("id",branchId).eq("tenant_id",tenantId).maybeSingle();
    if(branchError||!branch)throw Object.assign(new Error("POS branch is outside tenant scope"),{code:"POS_BRANCH_SCOPE_DENIED"});
    if(i.paymentMethod==="split"||i.tenders?.length)throw Object.assign(new Error("Split tender requires verified provider events and the atomic tender allocation workflow."),{code:"POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED"});
-   await resolvePosPaymentPolicy(tenantId,i.paymentMethod,{resolveTenantAccountType:async id=>{
+   if(["bank_transfer","qris"].includes(i.paymentMethod)) await resolvePosPaymentPolicy(tenantId,i.paymentMethod,{resolveTenantAccountType:async id=>{
     const {data,error}=await db.from("tenants").select("account_type").eq("id",id).maybeSingle();
     if(error||!["standard","reseller"].includes(data?.account_type))throw Object.assign(new Error("Tenant account type is unavailable or unsupported; payment is denied"),{code:"POS_ACCOUNT_TYPE_LOOKUP_FAILED"});
     return data.account_type;
@@ -60,7 +60,7 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
   createPosOrderAtomically:async i=>{
    if(i.paymentMethod==="split"||Array.isArray(i.tenders)&&i.tenders.length)throw Object.assign(new Error("Split tender requires verified provider events and the atomic tender allocation workflow."),{code:"POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED"});
    const tenantId=required(i.tenantId,"tenantId");
-   await resolvePosPaymentPolicy(tenantId,i.paymentMethod,{resolveTenantAccountType:async id=>{
+   if(["bank_transfer","qris"].includes(i.paymentMethod)) await resolvePosPaymentPolicy(tenantId,i.paymentMethod,{resolveTenantAccountType:async id=>{
     const {data,error}=await db.from("tenants").select("account_type").eq("id",id).maybeSingle();
     if(error||!["standard","reseller"].includes(data?.account_type))throw Object.assign(new Error("Tenant account type is unavailable or unsupported; payment is denied"),{code:"POS_ACCOUNT_TYPE_LOOKUP_FAILED"});
     return data.account_type;
