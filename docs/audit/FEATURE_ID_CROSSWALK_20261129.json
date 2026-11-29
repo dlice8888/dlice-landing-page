@@ -4,9 +4,9 @@
   "repository": "dlice8888/dlice-landing-page",
   "source_branch": "staging",
   "source_file": "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
-  "source_blob_sha": "75b1ddf9af52414ef996135df0c51259a7be37b4",
+  "source_blob_sha": "1850f2232937bacc99ded2b5c4bede43f4263302",
   "source_generated_at": "2026-11-28",
-  "source_matrix_commit": "b1dbdbfaba7a2763cbf8b904b9ad168eaa8ac37d",
+  "source_matrix_commit": "b827301b798abbbbb9cd75ff57016745f44d9ead",
   "status": "POS, CRM AND PROCUREMENT SOURCE IMPLEMENTATION INCREMENT RECONCILED; 49_NOT_VERIFIED_REMAIN",
   "canonical_row_level_counts": {
     "PARTIAL": 139,
