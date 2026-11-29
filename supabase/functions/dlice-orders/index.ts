@@ -510,14 +510,21 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (membershipError || (membership?.role !== "tenant_owner" && !platformOwner)) {
       return fail("Daftar kandidat katalog hanya dapat dilihat Tenant Owner aktif.", 403, origin);
     }
-    const [{ data: globalProducts, error: productsError }, { data: mappings, error: mappingsError }] = await Promise.all([
-      admin.from("products").select("id,slug,name").eq("is_active", true).order("name").limit(500),
-      admin.from("tenant_product_catalog").select("product_id,catalog_version").eq("tenant_id", tenantId).limit(1000),
+    const { data: globalProducts, error: productsError } = await admin.from("products")
+      .select("id,slug,name").eq("is_active", true).order("name").limit(500);
+    if (productsError) return fail("Kandidat katalog belum dapat dimuat.", 500, origin);
+    const productIds = (globalProducts ?? []).map((product) => product.id);
+    const [{ data: mappings, error: mappingsError }, { data: latestMapping, error: latestError }] = await Promise.all([
+      productIds.length
+        ? admin.from("tenant_product_catalog").select("product_id").eq("tenant_id", tenantId).in("product_id", productIds)
+        : Promise.resolve({ data: [], error: null }),
+      admin.from("tenant_product_catalog").select("catalog_version").eq("tenant_id", tenantId)
+        .order("catalog_version", { ascending: false }).limit(1).maybeSingle(),
     ]);
-    if (productsError || mappingsError) return fail("Kandidat katalog belum dapat dimuat.", 500, origin);
+    if (mappingsError || latestError) return fail("Kandidat katalog belum dapat dimuat.", 500, origin);
     const mapped = new Set((mappings ?? []).map((row) => row.product_id));
     const candidates = (globalProducts ?? []).filter((product) => !mapped.has(product.id));
-    const currentVersion = (mappings ?? []).reduce((max, row) => Math.max(max, Number(row.catalog_version) || 0), 0);
+    const currentVersion = Number(latestMapping?.catalog_version) || 0;
     return json({ products: candidates, nextCatalogVersion: currentVersion + 1 }, 200, origin);
   }
 
