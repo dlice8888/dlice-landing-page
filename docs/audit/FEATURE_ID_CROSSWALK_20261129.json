@@ -15576,7 +15576,7 @@
     "base_ref": "staging",
     "base_sha": "692e209ccdf8e0853f17e53769e32cb33c5035a4",
     "head_ref": "feat/executive-pos-order-workflows-20261128",
-    "head_sha": "90548ce860e7adc7628b32e13dae996811ac4b0e",
+    "head_sha": "5af55bdc79073f228f275b0f6fd3f8258fc07394",
     "state": "open",
     "draft": true,
     "merged": false,
@@ -15728,7 +15728,7 @@
       },
       {
         "file": "supabase/migrations/20261128103000_pos_shift_cash_workflow.sql",
-        "blob_sha": "1bbaa6052a22de598c77ff9f07000a1d8962d087",
+        "blob_sha": "3b4c2d9b7b426507044d82fd8e910db2c329a6cc",
         "role": "migration",
         "verified_at_head": true
       },
@@ -15999,9 +15999,9 @@
       }
     },
     "current_head_ci": {
-      "head_sha": "90548ce860e7adc7628b32e13dae996811ac4b0e",
-      "status": "NOT_YET_OBSERVED_AFTER_HEAD_ADVANCE",
-      "note": "Current source blobs for POS fail-closed guard, order drafts and tenant-permissions files match the previously inspected versions; do not claim current-head CI pass until new runs complete."
+      "head_sha": "5af55bdc79073f228f275b0f6fd3f8258fc07394",
+      "status": "NOT_YET_OBSERVED_AFTER_HELPER_SIGNATURE_FIX",
+      "note": "pos_actor_can_access_branch argument names were aligned with the actor/tenant/branch contract; exact-head CI has not yet been observed."
     },
     "domain_source_manifest": [
       {
@@ -16094,7 +16094,10 @@
       "completed_success": 5,
       "cancelled": 3,
       "note": "Branch advanced while workflows were running; cancelled jobs are not acceptance evidence."
-    }
+    },
+    "fixes_since_previous_head": [
+      "pos_actor_can_access_branch now uses explicit p_actor_user_id, p_tenant_id, p_branch_id argument names in actor/tenant/branch order, matching call sites and contract tests"
+    ]
   },
   "staging_schema_snapshot": {
     "project_ref": "higoadrzxnhzbbwhdbmh",
