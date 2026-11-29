@@ -14681,7 +14681,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -14710,7 +14710,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -14733,7 +14733,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -14758,9 +14758,16 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
-      "e6_status": "NOT_PROVEN"
+      "e6_status": "NOT_PROVEN",
+      "supplemental_contract_tests": [
+        {
+          "path": "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
+          "blob_sha": "5a1d40e6c166b406489edaaa2dcd4a1e4197e970"
+        }
+      ],
+      "source_guard": "NONCASH_AND_SPLIT_TENDER_FAIL_CLOSED_UNTIL_PROVIDER_EVENT_AND_SETTLEMENT_RPC_READY"
     },
     {
       "ticket_id": "T05",
@@ -14780,9 +14787,16 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
-      "e6_status": "NOT_PROVEN"
+      "e6_status": "NOT_PROVEN",
+      "supplemental_contract_tests": [
+        {
+          "path": "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
+          "blob_sha": "5a1d40e6c166b406489edaaa2dcd4a1e4197e970"
+        }
+      ],
+      "source_guard": "NONCASH_AND_SPLIT_TENDER_FAIL_CLOSED_UNTIL_PROVIDER_EVENT_AND_SETTLEMENT_RPC_READY"
     },
     {
       "ticket_id": "T06",
@@ -14805,9 +14819,16 @@
       ],
       "parity_status": "GAP_4_PROVIDER_TENDER_SETTLEMENT_RPCS_NO_OFFICIAL_MIGRATION",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
-      "e6_status": "NOT_PROVEN"
+      "e6_status": "NOT_PROVEN",
+      "supplemental_contract_tests": [
+        {
+          "path": "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
+          "blob_sha": "5a1d40e6c166b406489edaaa2dcd4a1e4197e970"
+        }
+      ],
+      "source_guard": "NONCASH_AND_SPLIT_TENDER_FAIL_CLOSED_UNTIL_PROVIDER_EVENT_AND_SETTLEMENT_RPC_READY"
     },
     {
       "ticket_id": "T07",
@@ -14828,9 +14849,16 @@
       ],
       "parity_status": "GAP_4_REFUND_VOID_COMPENSATION_RPCS_NO_OFFICIAL_MIGRATION",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
-      "e6_status": "NOT_PROVEN"
+      "e6_status": "NOT_PROVEN",
+      "supplemental_contract_tests": [
+        {
+          "path": "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
+          "blob_sha": "5a1d40e6c166b406489edaaa2dcd4a1e4197e970"
+        }
+      ],
+      "source_guard": "NONCASH_AND_SPLIT_TENDER_FAIL_CLOSED_UNTIL_PROVIDER_EVENT_AND_SETTLEMENT_RPC_READY"
     },
     {
       "ticket_id": "T08",
@@ -14851,7 +14879,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -14873,7 +14901,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -14895,7 +14923,7 @@
       ],
       "parity_status": "DRAFT_SQL_ONLY_NO_OFFICIAL_MIGRATION",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -14917,7 +14945,7 @@
       ],
       "parity_status": "DRAFT_SQL_ONLY_NO_OFFICIAL_MIGRATION",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -14940,7 +14968,7 @@
       ],
       "parity_status": "DRAFT_SQL_ONLY_NO_OFFICIAL_MIGRATION",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -14962,7 +14990,7 @@
       ],
       "parity_status": "DRAFT_SQL_ONLY_SIGNATURE_MISMATCH_ACTOR_ARG",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -14985,7 +15013,7 @@
       ],
       "parity_status": "DRAFT_SQL_ONLY_SIGNATURE_MISMATCH_ACTOR_ARG",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15007,7 +15035,7 @@
       ],
       "parity_status": "DRAFT_SQL_ONLY_COMPENSATION_INCOMPLETE",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15031,7 +15059,7 @@
       ],
       "parity_status": "DRAFT_SQL_ONLY_NO_OFFICIAL_MIGRATION",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15055,7 +15083,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15077,7 +15105,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15099,7 +15127,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15121,7 +15149,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT_EFFECTIVE_DATE_REQUIRED",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15143,7 +15171,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15166,7 +15194,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15188,7 +15216,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15210,7 +15238,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15232,7 +15260,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15255,7 +15283,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15277,7 +15305,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15299,7 +15327,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15321,7 +15349,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15344,7 +15372,7 @@
       ],
       "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15362,7 +15390,7 @@
       "rpc_names": [],
       "parity_status": "SOURCE_AND_CONTRACT_ONLY_NO_NEW_MIGRATION_OR_ADAPTER_IN_PR164",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15380,7 +15408,7 @@
       "rpc_names": [],
       "parity_status": "SOURCE_AND_CONTRACT_ONLY_ADAPTER_PATH_NOT_SPECIFIED",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15398,7 +15426,7 @@
       "rpc_names": [],
       "parity_status": "SOURCE_AND_CONTRACT_ONLY_ADAPTER_PATH_NOT_SPECIFIED",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15416,7 +15444,7 @@
       "rpc_names": [],
       "parity_status": "SOURCE_AND_CONTRACT_ONLY_NO_NEW_MIGRATION_OR_ADAPTER_IN_PR164",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15434,7 +15462,7 @@
       "rpc_names": [],
       "parity_status": "SOURCE_AND_CONTRACT_ONLY_NO_NEW_MIGRATION_OR_ADAPTER_IN_PR164",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15452,7 +15480,7 @@
       "rpc_names": [],
       "parity_status": "SOURCE_AND_CONTRACT_ONLY_NO_NEW_MIGRATION_OR_ADAPTER_IN_PR164",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15470,7 +15498,7 @@
       "rpc_names": [],
       "parity_status": "SOURCE_AND_CONTRACT_ONLY_NO_NEW_MIGRATION_OR_ADAPTER_IN_PR164",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15488,7 +15516,7 @@
       "rpc_names": [],
       "parity_status": "SOURCE_AND_CONTRACT_ONLY_NO_NEW_MIGRATION_OR_ADAPTER_IN_PR164",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     },
@@ -15506,7 +15534,7 @@
       "rpc_names": [],
       "parity_status": "SOURCE_AND_CONTRACT_ONLY_ADAPTER_PATH_NOT_SPECIFIED",
       "ui_path": "erp.html",
-      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "ui_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
       "runtime_status": "NOT_RUN_ON_STAGING",
       "e6_status": "NOT_PROVEN"
     }
@@ -15516,7 +15544,7 @@
     "base_ref": "staging",
     "base_sha": "692e209ccdf8e0853f17e53769e32cb33c5035a4",
     "head_ref": "feat/executive-pos-order-workflows-20261128",
-    "head_sha": "5f19331fb499f33cf55009e543313198e937d939",
+    "head_sha": "22a38cb13cf012bbf1ded7bf8ccd814b7991f2c5",
     "state": "open",
     "draft": true,
     "merged": false,
@@ -15679,12 +15707,6 @@
         "verified_at_head": true
       },
       {
-        "file": "supabase/migrations/20261128104000_pos_sale_fulfillment_types.sql",
-        "blob_sha": "8b95a3e57872901e81364ae943720f83340685c5",
-        "role": "migration",
-        "verified_at_head": true
-      },
-      {
         "file": "supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
         "blob_sha": "572c3ed6ba4db7c94d8a5f78de8d76de4d5bd95c",
         "role": "migration",
@@ -15751,9 +15773,45 @@
         "verified_at_head": true
       },
       {
+        "file": "supabase/functions/dlice-orders/index.ts",
+        "blob_sha": "c0730e4b5d66108b5098b7af88c80b3f66116527",
+        "role": "edge_function",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261128104000_pos_sale_fulfillment_types.sql",
+        "blob_sha": "499ac1ec9480dad0f89967ceacfe3b1e0e31a2c1",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
         "file": "erp.html",
-        "blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+        "blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
         "role": "ui",
+        "verified_at_head": true
+      },
+      {
+        "file": "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
+        "blob_sha": "5a1d40e6c166b406489edaaa2dcd4a1e4197e970",
+        "role": "contract_test",
+        "verified_at_head": true
+      },
+      {
+        "file": "docs/RPC_PARITY_CROSSWALK_PR164.md",
+        "blob_sha": "ff36bd21d31cc6c1d9fc1a1546efb35264bbb609",
+        "role": "audit_doc",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/pos-refund-void-workflow.mjs",
+        "blob_sha": "10cef98324d6dc55203b3c4086cc15d27f2fe2d2",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/pos-cash-drawer.mjs",
+        "blob_sha": "aa97a9d00722093925d63f681a25c100ca800476",
+        "role": "module",
         "verified_at_head": true
       }
     ],
@@ -15787,7 +15845,11 @@
         "record_order_notification_failure"
       ],
       "menu_recipe_rpc_parity": "9/9",
-      "kitchen_production_rpc_parity": "9/9"
+      "kitchen_production_rpc_parity": "9/9",
+      "pos_payment_fail_closed_guard": true,
+      "pos_noncash_runtime_enabled": false,
+      "pos_split_tender_runtime_enabled": false,
+      "provider_selection_required": true
     },
     "latest_ci_at_head_5f193": {
       "exact_head_sha": "5f19331fb499f33cf55009e543313198e937d939",
@@ -15845,6 +15907,45 @@
       "PUBLIC_TENANT_ROUTING_RELEASED": false
     },
     "status": "SOURCE_CROSSWALK_AND_PARITY_AUDIT; NOT_STAGING_ACCEPTANCE; NOT_RELEASED",
-    "mergeable": true
+    "mergeable": true,
+    "previous_head_ci": {
+      "head_sha": "5f19331fb499f33cf55009e543313198e937d939",
+      "workflow_count": 8,
+      "all_workflows": "SUCCESS",
+      "disposable_replay": "19 pgTAP files / 1,685 assertions PASS"
+    },
+    "current_head_ci": {
+      "head_sha": "22a38cb13cf012bbf1ded7bf8ccd814b7991f2c5",
+      "status": "NOT_YET_REFRESHED_AFTER_POS_FAIL_CLOSED_CHANGES",
+      "expected_workflows": "8 PR-triggered checks; do not claim PASS until refreshed"
+    }
+  },
+  "staging_schema_snapshot": {
+    "project_ref": "higoadrzxnhzbbwhdbmh",
+    "inspection": "READ_ONLY",
+    "applied_migration_count": 73,
+    "latest_applied_migration": "20261128083515",
+    "row_counts": {
+      "orders": 7,
+      "orders_without_branch_id": 7,
+      "payment_records": 6,
+      "pos_sales": 7,
+      "pos_sale_tenders": 0,
+      "payment_settlements": 0,
+      "payment_settlement_items": 0,
+      "refund_records": 0,
+      "finance_journal_entries": 0,
+      "stock_movements": 30
+    },
+    "schema_findings": [
+      "orders has no tenant_id; all 7 current rows have branch_id NULL, so legacy rows cannot be routed safely by tenant without additional ownership evidence",
+      "pos_sales, pos_sale_tenders, stock_movements and finance_journal_entries have branch_id but no tenant_id",
+      "payment_settlements and payment_settlement_items have neither tenant_id nor branch_id",
+      "refund_records has branch_id but no tenant_id",
+      "pos_sales and pos_sale_tenders payment_method constraints do not include card",
+      "payment_settlements payment_method constraint does not include card",
+      "RLS is enabled on the inspected transactional tables; no shared staging schema was changed"
+    ],
+    "e6_readiness": "NOT_READY: no POS tender, settlement, refund or finance-journal rows exist in staging; no E6 reconciliation can be inferred from source-only CI"
   }
 }
