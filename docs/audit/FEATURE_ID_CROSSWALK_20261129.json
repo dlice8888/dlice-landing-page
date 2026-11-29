@@ -14722,7 +14722,7 @@
       "contract_test": "tests/contracts/pos-shift-workflow.test.mjs",
       "contract_test_blob_sha": "e01d0d2690cf113d6ca27fb14329953f28bcfb14",
       "adapter": "src/supabase-pos-workflow-adapter.mjs",
-      "adapter_blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+      "adapter_blob_sha": "09594cfd2958316ac6c3f3f716b266624ef42834",
       "official_migrations": [
         "supabase/migrations/20261128103000_pos_shift_cash_workflow.sql"
       ],
@@ -14745,7 +14745,7 @@
       "contract_test": "tests/contracts/pos-cart.test.mjs",
       "contract_test_blob_sha": "f097c1c945cf77f45659aaa9be60fba99049aa00",
       "adapter": "src/supabase-pos-workflow-adapter.mjs",
-      "adapter_blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+      "adapter_blob_sha": "09594cfd2958316ac6c3f3f716b266624ef42834",
       "official_migrations": [
         "supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
         "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql"
@@ -14764,7 +14764,15 @@
       "supplemental_contract_tests": [
         {
           "path": "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
-          "blob_sha": "5a1d40e6c166b406489edaaa2dcd4a1e4197e970"
+          "blob_sha": "10a0ab1e41140831638a4512fb23950a87a4f488"
+        },
+        {
+          "path": "tests/contracts/pos-sale-fulfillment-types.test.mjs",
+          "blob_sha": "5ee7780c34cdc5a527a38e641cdc88c22892526a"
+        },
+        {
+          "path": "tests/contracts/supabase-pos-workflow-adapter.test.mjs",
+          "blob_sha": "b7dab6dffc96192a4ddcd87ffdf17390ee7dcb28"
         }
       ],
       "source_guard": "NONCASH_AND_SPLIT_TENDER_FAIL_CLOSED_UNTIL_PROVIDER_EVENT_AND_SETTLEMENT_RPC_READY"
@@ -14777,7 +14785,7 @@
       "contract_test": "tests/contracts/pos-order-type.test.mjs",
       "contract_test_blob_sha": "49c615224cf749f69fe4b56bf6f4c830346a8518",
       "adapter": "src/supabase-pos-workflow-adapter.mjs",
-      "adapter_blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+      "adapter_blob_sha": "09594cfd2958316ac6c3f3f716b266624ef42834",
       "official_migrations": [
         "supabase/migrations/20261128104000_pos_sale_fulfillment_types.sql"
       ],
@@ -14793,7 +14801,15 @@
       "supplemental_contract_tests": [
         {
           "path": "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
-          "blob_sha": "5a1d40e6c166b406489edaaa2dcd4a1e4197e970"
+          "blob_sha": "10a0ab1e41140831638a4512fb23950a87a4f488"
+        },
+        {
+          "path": "tests/contracts/pos-sale-fulfillment-types.test.mjs",
+          "blob_sha": "5ee7780c34cdc5a527a38e641cdc88c22892526a"
+        },
+        {
+          "path": "tests/contracts/supabase-pos-workflow-adapter.test.mjs",
+          "blob_sha": "b7dab6dffc96192a4ddcd87ffdf17390ee7dcb28"
         }
       ],
       "source_guard": "NONCASH_AND_SPLIT_TENDER_FAIL_CLOSED_UNTIL_PROVIDER_EVENT_AND_SETTLEMENT_RPC_READY"
@@ -14806,7 +14822,7 @@
       "contract_test": "tests/contracts/pos-payment-methods.test.mjs",
       "contract_test_blob_sha": "9f3f18cd5fcb683ec1d45485a79c40b419f33367",
       "adapter": "src/supabase-pos-workflow-adapter.mjs",
-      "adapter_blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+      "adapter_blob_sha": "09594cfd2958316ac6c3f3f716b266624ef42834",
       "official_migrations": [],
       "draft_sql": [
         "docs/implementation/sql/POS_PAYMENT_METHODS_DRAFT.sql"
@@ -14825,7 +14841,15 @@
       "supplemental_contract_tests": [
         {
           "path": "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
-          "blob_sha": "5a1d40e6c166b406489edaaa2dcd4a1e4197e970"
+          "blob_sha": "10a0ab1e41140831638a4512fb23950a87a4f488"
+        },
+        {
+          "path": "tests/contracts/pos-sale-fulfillment-types.test.mjs",
+          "blob_sha": "5ee7780c34cdc5a527a38e641cdc88c22892526a"
+        },
+        {
+          "path": "tests/contracts/supabase-pos-workflow-adapter.test.mjs",
+          "blob_sha": "b7dab6dffc96192a4ddcd87ffdf17390ee7dcb28"
         }
       ],
       "source_guard": "NONCASH_AND_SPLIT_TENDER_FAIL_CLOSED_UNTIL_PROVIDER_EVENT_AND_SETTLEMENT_RPC_READY"
@@ -14838,7 +14862,7 @@
       "contract_test": "tests/contracts/pos-refund-void-workflow.test.mjs",
       "contract_test_blob_sha": "7ba8344ce2a551c26b15338bf6bb46b8e12c7f0f",
       "adapter": "src/supabase-pos-workflow-adapter.mjs",
-      "adapter_blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+      "adapter_blob_sha": "09594cfd2958316ac6c3f3f716b266624ef42834",
       "official_migrations": [],
       "draft_sql": [],
       "rpc_names": [
@@ -14855,7 +14879,15 @@
       "supplemental_contract_tests": [
         {
           "path": "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
-          "blob_sha": "5a1d40e6c166b406489edaaa2dcd4a1e4197e970"
+          "blob_sha": "10a0ab1e41140831638a4512fb23950a87a4f488"
+        },
+        {
+          "path": "tests/contracts/pos-sale-fulfillment-types.test.mjs",
+          "blob_sha": "5ee7780c34cdc5a527a38e641cdc88c22892526a"
+        },
+        {
+          "path": "tests/contracts/supabase-pos-workflow-adapter.test.mjs",
+          "blob_sha": "b7dab6dffc96192a4ddcd87ffdf17390ee7dcb28"
         }
       ],
       "source_guard": "NONCASH_AND_SPLIT_TENDER_FAIL_CLOSED_UNTIL_PROVIDER_EVENT_AND_SETTLEMENT_RPC_READY"
@@ -14868,7 +14900,7 @@
       "contract_test": "tests/contracts/pos-cash-drawer.test.mjs",
       "contract_test_blob_sha": "9712c1ad7b9325fcc94f501e16bd48c145d451f4",
       "adapter": "src/supabase-pos-workflow-adapter.mjs",
-      "adapter_blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+      "adapter_blob_sha": "09594cfd2958316ac6c3f3f716b266624ef42834",
       "official_migrations": [
         "supabase/migrations/20261128103000_pos_shift_cash_workflow.sql"
       ],
@@ -14891,7 +14923,7 @@
       "contract_test": "tests/contracts/order-payment-fulfillment-state.test.mjs",
       "contract_test_blob_sha": "7e73eb68e10fc903bb21b7b12bc7cc689adfd3ce",
       "adapter": "src/supabase-pos-workflow-adapter.mjs",
-      "adapter_blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+      "adapter_blob_sha": "09594cfd2958316ac6c3f3f716b266624ef42834",
       "official_migrations": [
         "supabase/migrations/20261128103500_order_state_transition_atomic.sql"
       ],
@@ -15630,7 +15662,7 @@
       },
       {
         "file": "src/supabase-pos-workflow-adapter.mjs",
-        "blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+        "blob_sha": "09594cfd2958316ac6c3f3f716b266624ef42834",
         "role": "adapter",
         "verified_at_head": true
       },
@@ -15792,7 +15824,7 @@
       },
       {
         "file": "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
-        "blob_sha": "5a1d40e6c166b406489edaaa2dcd4a1e4197e970",
+        "blob_sha": "10a0ab1e41140831638a4512fb23950a87a4f488",
         "role": "contract_test",
         "verified_at_head": true
       },
@@ -15812,6 +15844,18 @@
         "file": "src/pos-cash-drawer.mjs",
         "blob_sha": "aa97a9d00722093925d63f681a25c100ca800476",
         "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "tests/contracts/pos-sale-fulfillment-types.test.mjs",
+        "blob_sha": "5ee7780c34cdc5a527a38e641cdc88c22892526a",
+        "role": "contract_test",
+        "verified_at_head": true
+      },
+      {
+        "file": "tests/contracts/supabase-pos-workflow-adapter.test.mjs",
+        "blob_sha": "b7dab6dffc96192a4ddcd87ffdf17390ee7dcb28",
+        "role": "contract_test",
         "verified_at_head": true
       }
     ],
@@ -15959,7 +16003,93 @@
           "status": "in_progress"
         }
       ]
-    }
+    },
+    "domain_source_manifest": [
+      {
+        "file": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+        "blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+        "blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql",
+        "blob_sha": "4da7ae1346267096316c225d3de5e50ef076cad6",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql",
+        "blob_sha": "604495ccee6632c909406b0982bf1c41b2bd6a88",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261128030024_20261126192506_procurement_supplier.sql",
+        "blob_sha": "8d245dcce4adb394e69f787f268a4be246d778cb",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261128030026_20261126192509_bi_analytics.sql",
+        "blob_sha": "739529bc16cc6e4a3f005e818be66524f67ce20f",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261128030028_20261126192512_saas_tenant_billing.sql",
+        "blob_sha": "4f10fa96bb8d39c360588238ee805f8930038a8e",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261128030031_20261126192514_executive_command_center.sql",
+        "blob_sha": "aec50090e33d26d67e2c76001617cf0ae18a8164",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql",
+        "blob_sha": "b86872403aa70a65e46d7a2c5e785ef6e0ee77cc",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/supabase-bi-analytics-adapter.mjs",
+        "blob_sha": "4f72c2d4426245432c0b00aeb73ed63918c3c3a5",
+        "role": "adapter",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/supabase-delivery-adapter.mjs",
+        "blob_sha": "fb59b835a855a300428b13d7018c098b585f979d",
+        "role": "adapter",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/supabase-saas-adapter.mjs",
+        "blob_sha": "02c68ad733b81cd2f5dda4f56a387562c6508598",
+        "role": "adapter",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/branch-operations-supabase-repository.mjs",
+        "blob_sha": "285e8f755e4ea20a9b5dc64cce946c78eaccc777",
+        "role": "adapter",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/functions/dlice-orders/index.ts",
+        "blob_sha": "c0730e4b5d66108b5098b7af88c80b3f66116527",
+        "role": "edge_function",
+        "verified_at_head": true
+      }
+    ]
   },
   "staging_schema_snapshot": {
     "project_ref": "higoadrzxnhzbbwhdbmh",
