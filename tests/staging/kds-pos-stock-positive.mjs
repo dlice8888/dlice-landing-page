@@ -250,11 +250,23 @@ async function main() {
   const saleId = sale.sale_id || sale.result?.sale_id;
   assert.ok(saleId, "POS sale must return a sale ID");
   assert.equal(sale.payment_status || "paid", "paid");
-  pass("POS sale commits with paid status", { sale_id: saleId, transaction_code: sale.transaction_code });
+  assert.ok(sale.receipt_id && sale.receipt_version && sale.receipt_immutable===true,
+    "A paid POS sale must return a persisted immutable receipt");
+  assert.equal(Number(sale.receipt?.total_idr), Number(sale.total_idr),
+    "Immutable receipt total must equal the committed sale total");
+  assert.equal(sale.receipt?.tenders?.length,1,"Cash-only checkout must persist exactly one tender allocation");
+  assert.equal(sale.receipt.tenders[0].payment_method,"cash");
+  assert.equal(Number(sale.receipt.tenders[0].amount_idr),Number(sale.total_idr),
+    "Cash tender allocation must equal the final modifier-adjusted sale total");
+  pass("POS sale commits with paid status and immutable cash receipt", {
+    sale_id: saleId, transaction_code: sale.transaction_code, receipt_id:sale.receipt_id, receipt_version:sale.receipt_version
+  });
 
   const directReplay = await call("erp-create-pos-sale", { ...operation, idempotency_key: operationId }, managerToken);
   assert.equal(directReplay.sale_id, saleId, "Same idempotency key must return the original sale");
   assert.equal(directReplay.idempotent_replay, true);
+  assert.equal(directReplay.receipt_id,sale.receipt_id,"Idempotent retry must return the same immutable receipt");
+  assert.equal(directReplay.receipt_replayed,true,"Receipt readback must identify replay without creating a second receipt");
   await expectStatus("erp-create-pos-sale", {
     ...operation,
     items: [{ slug: productSlug, quantity: 2 }],
