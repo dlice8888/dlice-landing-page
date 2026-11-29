@@ -135,7 +135,7 @@ create index if not exists order_timeline_events_order_idx on public.order_timel
 create table if not exists public.order_cancellation_requests (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
  branch_id uuid not null,order_id uuid not null references public.orders(id) on delete restrict,
- actor_user_id uuid references auth.users(id) on delete set null,reason text not null,
+ actor_user_id uuid references auth.users(id) on delete set null,decided_by uuid references auth.users(id) on delete set null,reason text not null,
  status text not null check(status in ('requested','approved','rejected','completed')),
  refund_status text not null check(refund_status in ('not_required','awaiting_approval','refund_requested','refunded','failed')),
  idempotency_key text not null,payload_fingerprint text not null,decision_idempotency_key text,decision_payload_fingerprint text,decision_result jsonb,created_at timestamptz not null default now(),
@@ -502,7 +502,7 @@ begin
    'cancellationRequestId',v_request.id,'cancellationStatus','rejected',
    'compensation',jsonb_build_object('refundStatus','not_required','refundRequestId',null,'reservationsReleased',false),
    'idempotentReplay',false);
-  update public.order_cancellation_requests set status='rejected',actor_user_id=p_actor_user_id,
+  update public.order_cancellation_requests set status='rejected',decided_by=p_actor_user_id,
    refund_status='not_required',decision_idempotency_key=p_idempotency_key,
    decision_payload_fingerprint=v_fingerprint,decision_result=v_result where id=v_request.id and status='requested';
   insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
@@ -565,7 +565,7 @@ begin
   'compensation',jsonb_build_object('refundStatus',v_refund_status,'refundRequestId',v_refund_request_id,
    'refundAmountIdr',v_refund_amount,'reservationsReleased',true),
   'idempotentReplay',false);
- update public.order_cancellation_requests set status='approved',actor_user_id=p_actor_user_id,
+ update public.order_cancellation_requests set status='approved',decided_by=p_actor_user_id,
   refund_status=v_refund_status,decision_idempotency_key=p_idempotency_key,
   decision_payload_fingerprint=v_fingerprint,decision_result=v_result where id=v_request.id and status='requested';
  insert into public.order_notification_outbox(tenant_id,branch_id,order_id,customer_token_hash,channel,recipient,message,idempotency_key)
