@@ -63,6 +63,9 @@ async function call(action, payload, token = managerToken) {
     body: JSON.stringify({ action, ...payload }),
   });
   const body = await response.json().catch(() => ({}));
+  if (!response.ok && action === "admin-list-products" && response.status === 423) {
+    throw new Error("STAGING_OWNER_PLATFORM_AUTH_NOT_CONFIGURED: admin-list-products is intentionally protected; verify the existing Owner profile is active, its Auth app_metadata.platform_owner is boolean true, and its exact UUID is in DLICE_PLATFORM_OWNER_USER_IDS. P01-P09 does not certify this Owner bypass.");
+  }
   if (!response.ok) throw new Error(`${action} failed HTTP ${response.status}: ${String(body.error || "no error detail")}`);
   return body;
 }
