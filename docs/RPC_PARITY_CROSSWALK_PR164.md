@@ -342,3 +342,10 @@ The source drafts remain design-only. Resolve the cancellation state-machine and
 ### Staging/POS acceptance boundary
 
 The disposable replay does not mutate shared staging. No migration in this chain has been applied to staging during this review, no new POS staging transaction has been created, and no E6 reconciliation has been performed. Staging POS acceptance remains pending for the exact reviewed migration chain and must reconcile sale totals, tender allocations, cash drawer ledger, stock movements, KDS tickets, immutable receipt snapshots, and audit events. Non-cash and split tender remain intentionally fail-closed pending provider verification and settlement integration.
+
+
+## Atomic POS receipt persistence correction — 2026-11-29
+
+The POS receipt lifecycle was tightened in the current PR source. Previously the Edge Function called `erp_get_pos_receipt` only after `pos_create_order_with_fulfillment_atomic` returned, so the immutable receipt insert was outside the sale/fulfillment transaction. The fulfillment RPC now calls `erp_get_pos_receipt(p_branch_id, v_sale_id, p_actor_user_id)` after sale and fulfillment rows/events are persisted but before returning. It validates receipt id, version and snapshot, adds the immutable snapshot to the idempotent response, and includes receipt ID/version in the fulfillment audit event. Any receipt failure raises `POS_RECEIPT_PERSISTENCE_REQUIRED` and rolls back the transaction.
+
+A contract test in `tests/contracts/pos-sale-fulfillment-types.test.mjs` verifies call ordering and fail-closed response fields. Exact-head Free quality checks passed on PR #164 head `f3262f126072d38651df2b2c03eabf9141f7f5f7` (run `46261006556`), including the full repository contract suite. The disposable migration replay was still running at the latest poll; no replay PASS is claimed. The shared staging database remains unchanged, and no E6 transaction has been run.
