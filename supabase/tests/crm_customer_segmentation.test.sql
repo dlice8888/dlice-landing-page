@@ -31,10 +31,10 @@ values
  ('d3000000-0000-4000-8000-000000000002','d2000000-0000-4000-8000-000000000002','CRM-SEGB','CRM Segment Branch B','active');
 insert into public.tenant_memberships(tenant_id,user_id,role,status)
 values ('d2000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001','tenant_admin','active');
-insert into public.crm_customers(id,tenant_id,branch_id,display_name,status,marketing_status)
+insert into public.crm_customers(id,tenant_id,branch_id,display_name,phone_e164,status,marketing_status)
 values
- ('d4000000-0000-4000-8000-000000000001','d2000000-0000-4000-8000-000000000001','d3000000-0000-4000-8000-000000000001','Segment Customer A','active','unknown'),
- ('d4000000-0000-4000-8000-000000000002','d2000000-0000-4000-8000-000000000002','d3000000-0000-4000-8000-000000000002','Segment Customer B','active','unknown');
+ ('d4000000-0000-4000-8000-000000000001','d2000000-0000-4000-8000-000000000001','d3000000-0000-4000-8000-000000000001','Segment Customer A','+6281234567890','active','unknown'),
+ ('d4000000-0000-4000-8000-000000000002','d2000000-0000-4000-8000-000000000002','d3000000-0000-4000-8000-000000000002','Segment Customer B','+6281234567891','active','unknown');
 insert into public.crm_customer_segments(id,tenant_id,branch_id,name,rules,match_mode,status,created_by,updated_by)
 values
  ('d5000000-0000-4000-8000-000000000001','d2000000-0000-4000-8000-000000000001','d3000000-0000-4000-8000-000000000001',
