@@ -10,17 +10,17 @@ const workflow = await readFile(".github/workflows/quality-checks.yml", "utf8");
 const assignmentMigration = await readFile("supabase/migrations/20261124121124_atomic_branch_assignment_audit.sql", "utf8");
 
 test("branch_worker is a non-owner identity classification, not a permission grant", () => {
-  assert.match(migration, /'sales_admin'::text,\\s*'branch_worker'::text,\\s*'owner'::text/);
-  assert.match(edge, /isPlatformOwnerIdentity\\(\\{/);
-  assert.match(edge, /profileRole:\\s*profile\\.role/);
-  assert.match(edge, /profileIsActive:\\s*profile\\.is_active/);
-  assert.match(edge, /appMetadata:\\s*userData\\.user\\.app_metadata/);
-  assert.match(edge, /allowlistedUserIds:\\s*PLATFORM_OWNER_USER_IDS/);
-  assert.match(permissions, /profileRole\\s*===\\s*"owner"/);
-  assert.match(permissions, /allowlisted\\s*&&/);
-  assert.match(permissions, /appMetadata\\?\\.platform_owner\\s*===\\s*true/);
-  assert.match(edge, /resolveTenantScopedPermissions\\(memberships\\)/);
-  assert.match(edge, /Never authorize tenant actions from global admin_profiles\\.permissions/);
+  assert.match(migration, /'sales_admin'::text,\s*'branch_worker'::text,\s*'owner'::text/);
+  assert.match(edge, /isPlatformOwnerIdentity\(\{/);
+  assert.match(edge, /profileRole:\s*profile\.role/);
+  assert.match(edge, /profileIsActive:\s*profile\.is_active/);
+  assert.match(edge, /appMetadata:\s*userData\.user\.app_metadata/);
+  assert.match(edge, /allowlistedUserIds:\s*PLATFORM_OWNER_USER_IDS/);
+  assert.match(permissions, /profileRole\s*===\s*"owner"/);
+  assert.match(permissions, /allowlisted\s*&&/);
+  assert.match(permissions, /appMetadata\?\.platform_owner\s*===\s*true/);
+  assert.match(edge, /resolveTenantScopedPermissions\(memberships\)/);
+  assert.match(edge, /Never authorize tenant actions from global admin_profiles\.permissions/);
 });
 
 test("only a verified platform Owner can change a non-owner profile classification", () => {
@@ -28,28 +28,28 @@ test("only a verified platform Owner can change a non-owner profile classificati
   const end = edge.indexOf('if (action === "admin-set-active")', start);
   assert.ok(start >= 0 && end > start, "profile-role handler must exist");
   const handler = edge.slice(start, end);
-  assert.match(handler, /if \\(!isPlatformOwner\\)/);
-  assert.match(handler, /\\["sales_admin", "branch_worker"\\]/);
-  assert.match(handler, /target\\.role === "owner"/);
+  assert.match(handler, /if\s*\(!isPlatformOwner\)/);
+  assert.match(handler, /\["sales_admin", "branch_worker"\]/);
+  assert.match(handler, /target\.role === "owner"/);
   assert.match(handler, /tenant_memberships/);
   assert.match(handler, /tenant_owner.*tenant_admin/);
   assert.match(handler, /branch_assignments/);
   assert.match(handler, /employment_status", "active"/);
-  assert.match(handler, /tenantIds\\.has\\(assignment\\.branches\\?\\.tenant_id\\)/);
+  assert.match(handler, /tenantIds\.has\(assignment\.branches\?\.tenant_id\)/);
   assert.match(handler, /dlice_update_admin_profile_role_audited/);
-  assert.doesNotMatch(handler, /from\\("admin_profiles"\\)\\.update/);
-  assert.doesNotMatch(handler, /from\\("admin_audit_logs"\\)\\.insert/);
+  assert.doesNotMatch(handler, /from\("admin_profiles"\)\.update/);
+  assert.doesNotMatch(handler, /from\("admin_audit_logs"\)\.insert/);
 });
 
 test("branch_worker UI uses the Owner-only role action and does not grant global permissions", () => {
   assert.match(erp, /id="staffRolePanel"/);
   assert.match(erp, /value="branch_worker"/);
   assert.match(erp, /admin-set-profile-role/);
-  assert.match(erp, /Branch Worker bukan Owner\\/Admin/);
+  assert.match(erp, /Branch Worker bukan Owner\/Admin/);
 });
 
 test("quality workflow executes this contract test", () => {
-  assert.match(workflow, /node --test tests\\/contracts\\/tenant-worker-profile-role-contract\\.test\\.mjs/);
+  assert.match(workflow, /node --test tests\/contracts\/tenant-worker-profile-role-contract\.test\.mjs/);
 });
 
 test("branch assignment uses a service-role-only atomic audited RPC", () => {
@@ -57,15 +57,15 @@ test("branch assignment uses a service-role-only atomic audited RPC", () => {
   const end = edge.indexOf('if (action === "erp-list-inventory")', start);
   assert.ok(start >= 0 && end > start, "branch assignment handler must exist");
   const handler = edge.slice(start, end);
-  assert.match(handler, /if\\s*\\(!isOwner\\)/);
-  assert.match(handler, /admin\\.rpc\\("dlice_save_branch_assignment_audited"/);
-  assert.match(handler, /p_actor_user_id:\\s*actor\\.user\\.id/);
+  assert.match(handler, /if\s*\(!isOwner\)/);
+  assert.match(handler, /admin\.rpc\("dlice_save_branch_assignment_audited"/);
+  assert.match(handler, /p_actor_user_id:\s*actor\.user\.id/);
   assert.match(handler, /Penugasan dan audit tidak dapat disimpan secara atomik/);
-  assert.doesNotMatch(handler, /from\\("branch_assignments"\\)\\.upsert/);
-  assert.doesNotMatch(handler, /from\\("admin_audit_logs"\\)\\.insert/);
-  assert.match(assignmentMigration, /\\(auth\\.jwt\\(\\)\\s*->>\\s*'role'\\)\\s+is distinct from 'service_role'/i);
-  assert.doesNotMatch(assignmentMigration, /auth\\.role\\(\\)/i);
-  assert.match(assignmentMigration, /revoke all on function public\\.dlice_save_branch_assignment_audited/i);
-  assert.match(assignmentMigration, /grant execute on function public\\.dlice_save_branch_assignment_audited/i);
-  assert.match(assignmentMigration, /insert into public\\.admin_audit_logs/i);
+  assert.doesNotMatch(handler, /from\("branch_assignments"\)\.upsert/);
+  assert.doesNotMatch(handler, /from\("admin_audit_logs"\)\.insert/);
+  assert.match(assignmentMigration, /\(auth\.jwt\(\)\s*->>\s*'role'\)\s+is distinct from 'service_role'/i);
+  assert.doesNotMatch(assignmentMigration, /auth\.role\(\)/i);
+  assert.match(assignmentMigration, /revoke all on function public\.dlice_save_branch_assignment_audited/i);
+  assert.match(assignmentMigration, /grant execute on function public\.dlice_save_branch_assignment_audited/i);
+  assert.match(assignmentMigration, /insert into public\.admin_audit_logs/i);
 });
