@@ -409,7 +409,7 @@ $('posManualSubmit').onclick=async()=>{
   const {data,error}=await supabase.functions.invoke('pos-manual-payment',{body:{
    action:'submit',tenant_id:pending.tenantId,branch_id:pending.branchId,sale_id:pending.saleId,
    payment_method:pending.paymentMethod,amount_idr:pending.amountIdr,reference,
-   idempotency_key:crypto.randomUUID(),mime_type:file.type,file_base64:btoa(binary)
+   idempotency_key:pending.idempotencyKey,mime_type:file.type,file_base64:btoa(binary)
   }});
   if(error||!data?.submission)throw new Error(error?.message||'Bukti pembayaran gagal dikirim.');
   $('posManualStatus').textContent='Bukti pembayaran diterima. Submission '+data.submission.submissionId+' · menunggu persetujuan petugas. Transaksi belum berstatus lunas.';
@@ -437,7 +437,7 @@ if(operation.payment_method==='midtrans'){
 if(['bank_transfer','qris'].includes(operation.payment_method)){
  if(!resellerPaymentInstructions)await refreshResellerManualPaymentOptions();
  if(!resellerPaymentInstructions)throw new Error('Instruksi pembayaran Reseller dari HQ belum tersedia. Transaksi tersimpan dengan status menunggu pembayaran.');
- pendingManualPayment={tenantId:d.tenant_id,branchId:d.branch_id,saleId:d.sale_id,amountIdr:Number(d.total_idr),paymentMethod:operation.payment_method};
+ pendingManualPayment={tenantId:d.tenant_id,branchId:d.branch_id,saleId:d.sale_id,amountIdr:Number(d.total_idr),paymentMethod:operation.payment_method,idempotencyKey:"manual-"+String(d.sale_id).replaceAll("-","")};
  $('posManualInstructions').innerHTML='<p><strong>'+esc(resellerPaymentInstructions.bankName)+'</strong> · '+esc(resellerPaymentInstructions.accountHolder)+'</p><p>Nomor rekening: <strong>'+esc(resellerPaymentInstructions.accountNumber)+'</strong></p><p>QRIS statis:</p><img src="'+esc(resellerPaymentInstructions.qrisImageUrl)+'" alt="QRIS Reseller" style="max-width:260px;width:100%;border-radius:12px">';
  $('posManualStatus').textContent='Total yang harus dibayar: '+money(d.total_idr)+' · Status: menunggu bukti pembayaran.';
  $('posManualPaymentPanel').classList.remove('hidden');
