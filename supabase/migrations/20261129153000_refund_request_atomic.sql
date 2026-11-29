@@ -36,6 +36,9 @@ begin
   end if;
   return new;
  end if;
+ if tg_op='INSERT' and new.status<>'requested' then
+  raise exception 'refund_initial_status_must_be_requested';
+ end if;
  if new.status not in ('requested','approved','processed') then return new;end if;
  if new.status='processed' and tg_op<>'UPDATE' then
   raise exception 'refund_approval_required';
