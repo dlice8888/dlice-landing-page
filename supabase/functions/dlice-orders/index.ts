@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 import {
   hasTenantScopedHeadOfficePermission,
   isTenantSensitiveAction,
+  isPlatformOwnerIdentity,
   resolveTenantScopedBranchIds,
   resolveTenantScopedPermissions,
 } from "./tenant-permissions.ts";
@@ -106,7 +107,7 @@ const getAdmin = async (req: Request) => {
   if (userError || !userData.user) return null;
   const { data: profile, error } = await admin.from("admin_profiles").select("role,is_active,display_name,username").eq("user_id", userData.user.id).maybeSingle();
   if (error || !profile?.is_active) return null;
-  if (profile.role === "owner" && PLATFORM_OWNER_USER_IDS.has(userData.user.id) && userData.user.app_metadata?.platform_owner === true) {
+  if (isPlatformOwnerIdentity({ userId: userData.user.id, profileRole: profile.role, profileIsActive: profile.is_active, appMetadata: userData.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS })) {
     return { user: userData.user, profile: { ...profile, permissions: ["*"] } };
   }
   // Never authorize tenant actions from global admin_profiles.permissions or position defaults.
@@ -471,7 +472,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const actor = await getAdmin(req);
   if (!actor) return fail("Silakan masuk terlebih dahulu untuk mengakses operasional.", 401, origin);
-  const isPlatformOwner = actor.profile.role === "owner" && PLATFORM_OWNER_USER_IDS.has(actor.user.id) && actor.user.app_metadata?.platform_owner === true;
+  const isPlatformOwner = isPlatformOwnerIdentity({ userId: actor.user.id, profileRole: actor.profile.role, profileIsActive: actor.profile.is_active, appMetadata: actor.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS });
   if (
     !TENANT_ISOLATION_RELEASED &&
     !isPlatformOwner &&
