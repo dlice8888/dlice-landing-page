@@ -150,7 +150,8 @@ create table if not exists public.executive_sales_monitor_snapshot_rows (
  timezone text not null,cutoff_time time without time zone not null,business_day_policy_version integer not null,
  gross_idr bigint not null,discount_idr bigint not null,sale_total_idr bigint not null,processed_refund_idr bigint not null,net_sales_idr bigint not null,
  tender_allocated_idr bigint not null,matched_settlement_idr bigint not null,finance_journal_entry_count integer not null,
- finance_journal_amount_idr bigint not null,finance_refund_journal_entry_count integer not null,finance_refund_journal_amount_idr bigint not null,finance_sale_journal_mismatch_count integer not null default 0,finance_refund_journal_mismatch_count integer not null default 0,
+ finance_journal_amount_idr bigint not null,non_cash_tender_idr bigint not null,settlement_reconciled boolean not null,
+ finance_refund_journal_entry_count integer not null,finance_refund_journal_amount_idr bigint not null,finance_sale_journal_mismatch_count integer not null default 0,finance_refund_journal_mismatch_count integer not null default 0,
  primary key(snapshot_id,sale_id),
  foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict
 );
@@ -180,7 +181,7 @@ language plpgsql security invoker set search_path=''
 as $$
 declare
  v_snapshot public.executive_sales_monitor_snapshots%rowtype;
- v_rows jsonb;v_daily jsonb;v_finance jsonb;v_payment jsonb;v_branch_count integer;v_tender_mismatch integer;v_refund_overrun integer;
+ v_rows jsonb;v_daily jsonb;v_finance jsonb;v_payment jsonb;v_branch_count integer;v_tender_mismatch integer;v_settlement_mismatch integer;v_refund_overrun integer;
  v_gross bigint;v_discount bigint;v_refund bigint;v_net bigint;v_settlement bigint;v_count integer;
  v_finance_count integer;v_missing_journal integer;v_journal_count integer;v_finance_sale_mismatch integer;v_finance_refund_mismatch integer;
  v_actor_role text;
@@ -230,7 +231,9 @@ begin
   select r.pos_sale_id,sum(r.amount_idr)::bigint amount_idr from public.refund_records r
   where r.status='processed' and r.pos_sale_id is not null group by r.pos_sale_id
  ), tenders as (
-  select t.sale_id,sum(t.amount_idr)::bigint amount_idr from public.pos_sale_tenders t group by t.sale_id
+  select t.sale_id,sum(t.amount_idr)::bigint amount_idr,
+   coalesce(sum(t.amount_idr) filter(where t.payment_method<>'cash'),0)::bigint non_cash_amount_idr
+  from public.pos_sale_tenders t group by t.sale_id
  ), settlements as (
   select i.pos_sale_id,sum(i.amount_idr)::bigint amount_idr
   from public.payment_settlement_items i join public.payment_settlements s on s.id=i.settlement_id
@@ -248,6 +251,7 @@ begin
   s.gross_idr,s.discount_idr,s.total_idr sale_total_idr,coalesce(r.amount_idr,0)::bigint processed_refund_idr,
   (s.total_idr-coalesce(r.amount_idr,0))::bigint net_sales_idr,
   coalesce(t.amount_idr,0)::bigint tender_allocated_idr,
+  coalesce(t.non_cash_amount_idr,case when s.payment_method='cash' then 0 else s.total_idr end)::bigint non_cash_tender_idr,
   coalesce(st.amount_idr,0)::bigint matched_settlement_idr,
   coalesce(j.entry_count,0)::integer finance_journal_entry_count,coalesce(j.amount_idr,0)::bigint finance_journal_amount_idr,
   coalesce(rj.entry_count,0)::integer finance_refund_journal_entry_count,
@@ -260,6 +264,8 @@ begin
  select count(*) filter(where net_sales_idr<0)::integer into v_refund_overrun from _exec_sales_rows;
  if v_refund_overrun>0 then raise exception using errcode='23514',message='EXECUTIVE_REFUND_EXCEEDS_SALE_TOTAL';end if;
  select count(*) filter(where tender_allocated_idr<>sale_total_idr)::integer into v_tender_mismatch from _exec_sales_rows;
+ select count(*) filter(where non_cash_tender_idr>0 and matched_settlement_idr<>non_cash_tender_idr)::integer
+ into v_settlement_mismatch from _exec_sales_rows;
  if exists(select 1 from _exec_sales_rows where gross_idr-discount_idr<>sale_total_idr) then
   raise exception using errcode='23514',message='EXECUTIVE_POS_SALE_TOTAL_MISMATCH';
  end if;
@@ -291,12 +297,12 @@ begin
  insert into public.executive_sales_monitor_snapshot_rows(snapshot_id,tenant_id,sale_id,branch_id,shift_id,branch_code,transaction_code,
   paid_at,paid_at_source,business_date,timezone,cutoff_time,business_day_policy_version,gross_idr,discount_idr,sale_total_idr,
   processed_refund_idr,net_sales_idr,tender_allocated_idr,matched_settlement_idr,finance_journal_entry_count,
-  finance_journal_amount_idr,finance_refund_journal_entry_count,finance_refund_journal_amount_idr,
+  finance_journal_amount_idr,non_cash_tender_idr,settlement_reconciled,finance_refund_journal_entry_count,finance_refund_journal_amount_idr,
   finance_sale_journal_mismatch_count,finance_refund_journal_mismatch_count)
  select v_snapshot.id,p_tenant_id,sale_id,branch_id,shift_id,branch_code,transaction_code,paid_at,paid_at_source,business_date,timezone,
   cutoff_time,business_day_policy_version,gross_idr,discount_idr,sale_total_idr,processed_refund_idr,net_sales_idr,
   tender_allocated_idr,matched_settlement_idr,finance_journal_entry_count,finance_journal_amount_idr,
-  finance_refund_journal_entry_count,finance_refund_journal_amount_idr,
+  non_cash_tender_idr,(non_cash_tender_idr=0 or matched_settlement_idr=non_cash_tender_idr),finance_refund_journal_entry_count,finance_refund_journal_amount_idr,
   case when finance_journal_entry_count>0 and finance_journal_amount_idr<>sale_total_idr then 1 else 0 end,
   case when processed_refund_idr>0 and finance_refund_journal_entry_count>0 and finance_refund_journal_amount_idr<>processed_refund_idr then 1 else 0 end
  from _exec_sales_rows;
@@ -311,12 +317,17 @@ begin
   'paid_at',paid_at,'paid_at_source',paid_at_source,'business_date',business_date,'timezone',timezone,'cutoff_time',cutoff_time,
   'business_day_policy_version',business_day_policy_version,'gross_idr',gross_idr,'discount_idr',discount_idr,'sale_total_idr',sale_total_idr,
   'processed_refund_idr',processed_refund_idr,'net_sales_idr',net_sales_idr,'tender_allocated_idr',tender_allocated_idr,
-  'matched_settlement_idr',matched_settlement_idr,'finance_journal_entry_count',finance_journal_entry_count,
+  'matched_settlement_idr',matched_settlement_idr,'non_cash_tender_idr',non_cash_tender_idr,
+  'settlement_reconciled',non_cash_tender_idr=0 or matched_settlement_idr=non_cash_tender_idr,'finance_journal_entry_count',finance_journal_entry_count,
   'finance_journal_amount_idr',finance_journal_amount_idr,'finance_refund_journal_entry_count',finance_refund_journal_entry_count,
   'finance_refund_journal_amount_idr',finance_refund_journal_amount_idr)
   order by business_date,transaction_code),'[]'::jsonb) into v_rows from _exec_sales_rows;
  v_payment:=jsonb_build_object('sale_count',v_count,'tender_mismatch_count',v_tender_mismatch,
-  'tender_allocations_balanced',v_tender_mismatch=0,
+  'settlement_mismatch_count',v_settlement_mismatch,'tender_allocations_balanced',v_tender_mismatch=0,
+  'settlements_balanced',v_settlement_mismatch=0,
+  'status',case when v_tender_mismatch=0 and v_settlement_mismatch=0
+    and not exists(select 1 from _exec_sales_rows where paid_at_source='legacy_created_at_backfill')
+    then 'reconciled' else 'incomplete' end,
   'legacy_paid_at_count',(select count(*) from _exec_sales_rows where paid_at_source='legacy_created_at_backfill'));
  v_finance:=jsonb_build_object('sale_count',v_count,'sale_without_journal_count',v_missing_journal,
   'linked_journal_entry_count',v_journal_count,
