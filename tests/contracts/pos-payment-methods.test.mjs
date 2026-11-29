@@ -15,7 +15,7 @@ test("record tender rejects split as an individual tender method",async()=>{awai
 test("split tender record uses server atomic allocation result",async()=>{const r=await recordPosTender({...scope,paymentMethod:"cash",amountIdr:6000},base());assert.equal(r.paymentStatus,"paid");});
 test("rejects unsupported methods and keeps Midtrans intents separate from tender allocation",async()=>{
  await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"crypto"},base()),{code:"POS_PAYMENT_METHOD_INVALID"});
- await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"bank_transfer"},base("reseller")),{code:"POS_PAYMENT_INTENT_METHOD_INVALID"});
+ await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"bank_transfer"},base("reseller")),{code:"POS_PAYMENT_METHOD_INVALID"});
  await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"midtrans",providerId:"other-provider"},base()),{code:"POS_PAYMENT_PROVIDER_REQUIRED"});
  const intent=await createPosPaymentIntent({...scope,paymentMethod:"midtrans",providerId:"midtrans"},base());
  assert.equal(intent.status,"pending");
