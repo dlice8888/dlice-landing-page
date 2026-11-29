@@ -64,3 +64,8 @@ test("Order draft dependency on branch authorization is supplied by the precedin
  assert.match(posShift,/revoke all on function public\.pos_actor_can_access_branch\(uuid,uuid,uuid\) from public,anon,authenticated/);
  assert.match(posShift,/grant execute on function public\.pos_actor_can_access_branch\(uuid,uuid,uuid\) to service_role/);
 });
+
+test("Order draft dynamic RLS block uses a valid matching dollar-quote delimiter",()=>{
+ assert.match(base,/do \$\$ declare t text; begin[\s\S]*?end \$\$;/);
+ assert.doesNotMatch(base,/end \$;/);
+});
