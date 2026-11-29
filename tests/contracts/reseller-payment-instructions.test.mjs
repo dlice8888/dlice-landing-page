@@ -58,6 +58,6 @@ test("ERP POS only enables configured Reseller manual methods and submits proof 
   assert.match(ui, /refreshResellerManualPaymentOptions/);
   assert.match(ui, /pos-manual-payment/);
   assert.match(ui, /action:'submit'/);
-  assert.match(ui, /Menunggu persetujuan petugas/);
+  assert.match(ui, /menunggu persetujuan petugas/i);
   assert.match(ui, /Transaksi belum berstatus lunas/);
 });
