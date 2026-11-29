@@ -8,3 +8,12 @@ test("customer history and cancellation are token scoped with reservation releas
 test("notification outbox has consent, leasing, retry and dead-letter states",()=>{assert.match(base,/order_notification_preferences/);assert.match(base,/order_notification_outbox/);assert.match(base,/skip locked/);assert.match(base,/dead_letter/);assert.match(base,/order_notification_attempts/);});
 test("availability and routing use branch local time, postal areas and atomic capacity reservations",()=>{assert.match(routing,/branch_operating_hours/);assert.match(routing,/branch_operating_exceptions/);assert.match(routing,/branch_service_areas/);assert.match(routing,/branch_product_capacity/);assert.match(routing,/for update/);assert.match(routing,/NO_ELIGIBLE_BRANCH_CAPACITY/);assert.match(routing,/release_order_branch_capacity/);});
 test("all order SQL design files remain rollback-only drafts",()=>{assert.match(base,/DESIGN DRAFT ONLY/);assert.match(base,/rollback;\s*$/i);assert.match(routing,/DESIGN DRAFT ONLY/);assert.match(routing,/rollback;\s*$/i);});
+
+test("Order actor RPC signatures match adapter payloads and append-only/internal tables are protected",()=>{
+ assert.match(base,/generate_business_order_number\(\s*p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_order_id uuid,p_idempotency_key text/);
+ assert.match(base,/list_order_timeline\(p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_order_id uuid\)/);
+ assert.match(base,/p_actor_user_id is null or not public\.pos_actor_can_access_branch\(p_actor_user_id,p_tenant_id,p_branch_id\)/);
+ assert.match(base,/foreach t in array array\[[\s\S]*?'order_business_number_sequences'/);
+ assert.match(base,/revoke update,delete on public\.order_timeline_events,public\.order_notification_attempts from service_role/);
+ assert.match(base,/values\(p_actor_user_id,'business_order_number_generated'/);
+});
