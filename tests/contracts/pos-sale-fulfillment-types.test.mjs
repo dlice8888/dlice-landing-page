@@ -18,7 +18,9 @@ test("POS fulfillment persists all four order types with type-specific required 
 test("POS order and fulfillment creation is one service-role atomic RPC",()=>{
  assert.match(sql,/pos_create_order_with_fulfillment_atomic/i);
  assert.match(sql,/erp_create_pos_sale_idempotent/i);
- assert.match(sql,/erp_create_pos_sale_split_tender_idempotent/i);
+ assert.match(sql,/POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED/i);
+ assert.match(sql,/POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED/i);
+ assert.doesNotMatch(sql,/erp_create_pos_sale_split_tender_idempotent\\(/i);
  assert.match(sql,/pg_advisory_xact_lock/i);
  assert.match(sql,/POS_FULFILLMENT_IDEMPOTENCY_PAYLOAD_MISMATCH/i);
  assert.match(sql,/grant execute on function public\.pos_create_order_with_fulfillment_atomic[\s\S]*?to service_role/i);
