@@ -18,3 +18,6 @@ Midtrans sandbox returned HTTP 201 with a valid token and redirect host `app.san
 - Staging Edge Function `pos-midtrans-payment` v8 accepts the v4 redirect path, but authenticated E6 remains pending until this migration is applied to staging and the E2E is rerun.
 - Migration has not yet been applied to shared staging.
 - Production remains untouched; tenant release flags remain false.
+
+
+The pull request is retargeted to `staging` so the exact migration replay and authenticated acceptance gates can validate the full integration branch before any merge or shared-staging migration apply.
