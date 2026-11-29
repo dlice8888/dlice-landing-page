@@ -89,7 +89,7 @@ export function evaluateCustomerSegment(input){
  if(!["all","any"].includes(mode))fail("CRM_SEGMENT_MATCH_MODE_INVALID","matchMode must be all or any");
  const normalized=rules.map(validateCustomerSegmentRule);
  const matched=mode==="all"?normalized.every(r=>evaluateRule(metrics,r)):normalized.some(r=>evaluateRule(metrics,r));
- const marketingEligible=metrics.marketingConsent==="granted";
+ const marketingEligible=metrics.marketing_consent==="granted";
  return Object.freeze({matched,reason:matched?"MATCHED":"RULES_NOT_MATCHED",marketingEligible,
   tenantId,customerId:customer.id,sourceRevision:required(metrics.sourceRevision,"sourceRevision")});
 }
