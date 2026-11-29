@@ -228,38 +228,65 @@ try {
   try {
     const { chromium } = await import("playwright");
     const browser = await chromium.launch({ headless: true });
-    const page = await browser.newPage();
+    const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
     await page.goto(snap.snap.redirect_url, { waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.waitForTimeout(2500);
-    const frames = page.frames();
+    await page.waitForLoadState("networkidle", { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(6000);
     const find = async (selectors) => {
-      for (const frame of frames) for (const selector of selectors) {
+      for (const frame of page.frames()) for (const selector of selectors) {
         const locator = frame.locator(selector).first();
         if (await locator.count().catch(() => 0)) return locator;
       }
       return null;
     };
-    const choice = await find(["text=Credit Card", "text=Credit card", "button:has-text('Credit Card')"]);
+    const diagnostics = async () => Promise.all(page.frames().map(async (frame) => {
+      let host = "unknown", pathname = "/";
+      try { const u = new URL(frame.url()); host = u.host; pathname = u.pathname; } catch {}
+      const inputs = await frame.locator("input").evaluateAll((els) => els.slice(0, 20).map((el) => ({
+        type: el.getAttribute("type"), name: el.getAttribute("name"),
+        placeholder: el.getAttribute("placeholder"), autocomplete: el.getAttribute("autocomplete"),
+        visible: !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length),
+      }))).catch(() => []);
+      const buttons = await frame.locator("button").evaluateAll((els) => els.slice(0, 20).map((el) => (el.innerText || el.getAttribute("aria-label") || "").trim().slice(0, 80))).catch(() => []);
+      const bodyText = await frame.locator("body").innerText().catch(() => "");
+      return { host, pathname, inputs, buttons, text: bodyText.replace(/\b[A-Za-z0-9_-]{24,}\b/g, "[REDACTED]").slice(0, 700) };
+    }));
+    let choice = await find(["text=/credit\\s*\\/?\\s*debit\\s*card/i", "text=/credit\\s*card/i", "button:has-text('Card')", "text=/card payment/i"]);
     if (choice) await choice.click().catch(() => {});
-    await page.waitForTimeout(1500);
-    const number = await find(["input[name='cardnumber']", "input[placeholder*='Card number' i]", "input[autocomplete='cc-number']"]);
-    const month = await find(["input[name='card_exp_month']", "input[autocomplete='cc-exp-month']"]);
-    const year = await find(["input[name='card_exp_year']", "input[autocomplete='cc-exp-year']"]);
-    const cvv = await find(["input[name='card_cvv']", "input[autocomplete='cc-csc']"]);
-    if (number && month && year && cvv) {
-      await number.fill("4811111111111114"); await month.fill("01"); await year.fill("30"); await cvv.fill("123");
-      const pay = await find(["button:has-text('Pay now')", "button:has-text('Pay')", "text=Pay now"]);
-      if (pay) await pay.click();
+    await page.waitForTimeout(3000);
+    let number = await find(["input[name='cardnumber']", "input[placeholder*='Card number' i]", "input[autocomplete='cc-number']", "input[name*='card' i]"]);
+    if (!number) {
+      const all = await diagnostics();
+      const cardChoice = await find(["text=/card/i", "button:has-text('Credit')", "button:has-text('Debit')"]);
+      if (cardChoice) { await cardChoice.click().catch(() => {}); await page.waitForTimeout(3000); }
+      number = await find(["input[name='cardnumber']", "input[placeholder*='Card number' i]", "input[autocomplete='cc-number']", "input[name*='card' i]"]);
+      results.midtrans.browserDiagnostics = all;
+    }
+    const month = await find(["input[name='card_exp_month']", "input[autocomplete='cc-exp-month']", "input[placeholder*='MM' i]"]);
+    const year = await find(["input[name='card_exp_year']", "input[autocomplete='cc-exp-year']", "input[placeholder*='YY' i]"]);
+    const expiry = await find(["input[autocomplete='cc-exp']", "input[name*='exp' i]", "input[placeholder*='MM/YY' i]"]);
+    const cvv = await find(["input[name='card_cvv']", "input[autocomplete='cc-csc']", "input[placeholder*='CVV' i]", "input[name*='cvv' i]"]);
+    if (number && cvv && ((month && year) || expiry)) {
+      await number.fill("4811111111111114");
+      if (month && year) { await month.fill("01"); await year.fill("30"); }
+      else await expiry.fill("01/30");
+      await cvv.fill("123");
+      const pay = await find(["button:has-text('Pay now')", "button:has-text('Pay')", "text=/pay now/i", "input[type='submit']"]);
+      if (pay) await pay.click().catch(() => {});
       await page.waitForTimeout(5000);
       const otp = await find(["input[name='otp']", "input[placeholder*='OTP' i]", "input[type='password']"]);
       if (otp) {
         await otp.fill("112233");
         const verify = await find(["button:has-text('OK')", "button:has-text('Verify')", "button:has-text('Submit')"]);
-        if (verify) await verify.click();
+        if (verify) await verify.click().catch(() => {});
       }
       await page.waitForTimeout(10000);
       results.midtrans.browserAttempt = "submitted_sandbox_test_card";
-    } else results.midtrans.browserAttempt = "snap_loaded_card_fields_not_detected";
+      results.midtrans.browserDiagnostics = await diagnostics();
+    } else {
+      results.midtrans.browserAttempt = "snap_loaded_card_fields_not_detected";
+      results.midtrans.browserDiagnostics = await diagnostics();
+    }
     await browser.close();
   } catch (error) {
     results.midtrans.browserAttempt = "snap_created_browser_flow_unconfirmed: " + String(error).slice(0, 200);
