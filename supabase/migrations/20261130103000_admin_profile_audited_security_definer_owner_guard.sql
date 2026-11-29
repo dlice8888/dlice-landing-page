@@ -79,7 +79,7 @@ BEGIN
 
   RETURN jsonb_build_object('ok',true,'changed',true,'user_id',p_target_user_id);
 END;
-$function$
+$function$;
 
 REVOKE ALL ON FUNCTION public.dlice_create_admin_profile_audited(uuid,uuid,text,text,jsonb) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.dlice_create_admin_profile_audited(uuid,uuid,text,text,jsonb) TO service_role;
