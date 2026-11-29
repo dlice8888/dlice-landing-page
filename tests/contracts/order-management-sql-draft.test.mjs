@@ -158,6 +158,7 @@ test("refund compensation uses remaining paid balance and creates one amount-bou
  assert.match(base,/create or replace function public\.materialize_order_cancellation_refund/);
  assert.match(base,/create or replace function public\.sync_order_cancellation_refund_from_ledger/);
  assert.match(base,/trg_sync_order_cancellation_refund_from_ledger/);
+ assert.match(base,/elsif new\.status='requested' then/);
 });
 test("cancellation is optimistic-locked and auditable without bypassing canonical transitions",()=>{
  const cancel=base.slice(base.indexOf("create or replace function public.cancel_order_with_compensations"),base.indexOf("create or replace function public.claim_order_notification_outbox"));
