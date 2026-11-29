@@ -113,7 +113,7 @@ jobs:
       - name: Check CRM referral support and LTV module syntax
         run: node --check src/crm-referral-support-ltv-workflows.mjs
       - name: Check CRM customer LTV projection and segmentation syntax
-        run: node --check src/crm-customer-ltv-projection.mjs && node --check src/crm-customer-segmentation.mjs
+        run: node --check src/crm-customer-ltv-projection.mjs && node --check src/crm-customer-segmentation.mjs && node --check src/supabase-crm-segmentation-adapter.mjs
       - name: Run reconciled CRM customer LTV projection contracts
         run: node --test tests/contracts/crm-customer-ltv-projection.test.mjs
       - name: Run CRM referral support and LTV workflow contracts
