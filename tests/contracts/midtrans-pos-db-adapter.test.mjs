@@ -37,7 +37,7 @@ test("Midtrans payment/refund/settlement adapter maps all eight atomic RPC contr
   await adapter.applyVerifiedProviderEventAtomically({
     ...base, providerId: "midtrans", eventId: "midtrans-event-1",
     timestamp: "2026-11-29T10:00:00Z", signatureVerified: true,
-    payloadHash: "a".repeat(64), amountIdr: 125000,
+    payloadHash: "a".repeat(64), amountIdr: 125000, providerOrderId: "DLC-123", providerTransactionId: "MIDTRANS-TXN-1", transactionStatus: "settlement", statusCode: "200", fraudStatus: "accept",
   });
   await adapter.reconcileSettlementAtomically({
     tenantId: base.tenantId, actorId: base.actorId, settlementId: "settlement-1",
@@ -70,7 +70,7 @@ test("Midtrans payment/refund/settlement adapter maps all eight atomic RPC contr
     "pos_void_sale_atomic",
   ]);
   assert.equal(client.calls[0].args.p_provider_id, "midtrans");
-  assert.equal(client.calls[2].args.p_signature_verified, true);
+  assert.equal(client.calls[2].args.p_signature_verified, true);\n  assert.equal(client.calls[2].args.p_provider_order_id, "DLC-123");\n  assert.equal(client.calls[2].args.p_transaction_status, "settlement");
   assert.equal(client.calls[3].args.p_settlement_id, "settlement-1");
 });
 
