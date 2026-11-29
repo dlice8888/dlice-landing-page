@@ -6,15 +6,15 @@
   "source_crosswalk": "docs/audit/FEATURE_ID_CROSSWALK_20261129.json",
   "baseline": {
     "total_feature_ids": 189,
-    "partial": 130,
-    "not_verified": 58,
+    "partial": 136,
+    "not_verified": 52,
     "blocked": 1,
     "done": 0,
     "original_not_verified_backlog": 65,
-    "moved_to_partial": 7,
-    "remaining_not_verified": 58
+    "moved_to_partial": 13,
+    "remaining_not_verified": 52
   },
-  "policy": "This register retains the original 65 NOT VERIFIED work items. Seven POS items have since moved to PARTIAL/IN_PROGRESS after concrete source, applied migration, authorization and contract-test work was linked; the remaining 58 stay READY_FOR_IMPLEMENTATION. Neither implementation-start status nor source/CI evidence implies E2E/E6 or DONE.",
+  "policy": "This register retains the original 65 NOT VERIFIED work items. Thirteen items have since moved to PARTIAL/IN_PROGRESS after concrete feature-specific source, applied migration, authorization and test references were linked; the remaining 52 stay READY_FOR_IMPLEMENTATION. Neither implementation-start status nor source/CI evidence implies E2E/E6 or DONE.",
   "items": [
     {
       "sequence": 1,
@@ -26,10 +26,12 @@
         "line": 33
       },
       "prior_source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
+      "candidate_prs": [
+        164
+      ],
       "known_gap": "Basic reporting UI exists; verify against source orders and business-date cutoff.",
       "implementation_definition": {
         "vertical_workflow_required": true,
@@ -43,14 +45,35 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
-        "migration_versions": [],
-        "rpc_signatures": [],
-        "rls_acl": [],
-        "test_runs": [],
+        "source_blob": [
+          "Feature-specific source module/UI/adapter references in FEATURE_ID_CROSSWALK_20261129.json"
+        ],
+        "migration_versions": [
+          {
+            "version": "20261124121026",
+            "path": "supabase/migrations/20261124121026_command_center_summary.sql",
+            "blob_sha": "920955e894434941d9d80b01870dfcdba8c42bc3"
+          },
+          {
+            "version": "20261129104905",
+            "path": "supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql",
+            "blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707"
+          }
+        ],
+        "rpc_signatures": [
+          "executive_sales_monitor_snapshot"
+        ],
+        "rls_acl": [
+          "RLS enabled; service_role-only policies/grants; direct-client access revoked in mapped migration source. Runtime negative tests pending."
+        ],
+        "test_runs": [
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (PR #164 Free quality checks PASS at head f3262; full repository contract suite). Exact latest head checks are being rerun."
+        ],
         "runtime_ids": [],
-        "reconciliation_artifact": null
-      }
+        "reconciliation_artifact": "No authenticated staging E2E or feature-specific reconciliation artifact linked yet."
+      },
+      "implementation_started_at": "2026-11-29",
+      "implementation_progress_note": "Feature-specific source, applied migration, service-role ACL/RLS and contract-test references are linked; authenticated staging E2E and E6 remain pending."
     },
     {
       "sequence": 2,
@@ -62,10 +85,12 @@
         "line": 38
       },
       "prior_source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
+      "candidate_prs": [
+        164
+      ],
       "known_gap": "Some PO/expense/refund approvals exist; unified queue and delegated policies not proven.",
       "implementation_definition": {
         "vertical_workflow_required": true,
@@ -79,14 +104,32 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
-        "migration_versions": [],
-        "rpc_signatures": [],
-        "rls_acl": [],
-        "test_runs": [],
+        "source_blob": [
+          "Feature-specific source module/UI/adapter references in FEATURE_ID_CROSSWALK_20261129.json"
+        ],
+        "migration_versions": [
+          {
+            "version": "20261129104739",
+            "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
+            "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674"
+          }
+        ],
+        "rpc_signatures": [
+          "list_pending_approvals",
+          "claim_approval",
+          "decide_approval"
+        ],
+        "rls_acl": [
+          "RLS enabled; service_role-only policies/grants; direct-client access revoked in mapped migration source. Runtime negative tests pending."
+        ],
+        "test_runs": [
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (PR #164 Free quality checks PASS at head f3262; full repository contract suite). Exact latest head checks are being rerun."
+        ],
         "runtime_ids": [],
-        "reconciliation_artifact": null
-      }
+        "reconciliation_artifact": "No authenticated staging E2E or feature-specific reconciliation artifact linked yet."
+      },
+      "implementation_started_at": "2026-11-29",
+      "implementation_progress_note": "Feature-specific source, applied migration, service-role ACL/RLS and contract-test references are linked; authenticated staging E2E and E6 remain pending."
     },
     {
       "sequence": 3,
@@ -1664,10 +1707,12 @@
         "line": 124
       },
       "prior_source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
+      "candidate_prs": [
+        164
+      ],
       "known_gap": "PR #36 adds branch-scoped multi-line requisitions, draft/submit/Owner approve-or-reject/convert-to-PO, service-role-only atomic RPCs, audit trail, and ERP UI. Positive runtime E2E has not yet run; warehouse/central-kitchen consolidation remains missing.",
       "implementation_definition": {
         "vertical_workflow_required": true,
@@ -1681,14 +1726,31 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
-        "migration_versions": [],
-        "rpc_signatures": [],
-        "rls_acl": [],
-        "test_runs": [],
+        "source_blob": [
+          "Feature-specific source module/UI/adapter references in FEATURE_ID_CROSSWALK_20261129.json"
+        ],
+        "migration_versions": [
+          {
+            "version": "20261023160257",
+            "path": "supabase/migrations/20261023160257_purchase_requisitions.sql",
+            "blob_sha": "1841aa7c879444f1fe980a18cc9c9dae5f946aa3"
+          }
+        ],
+        "rpc_signatures": [
+          "erp_create_purchase_requisition",
+          "erp_transition_purchase_requisition"
+        ],
+        "rls_acl": [
+          "RLS enabled; service_role-only policies/grants; direct-client access revoked in mapped migration source. Runtime negative tests pending."
+        ],
+        "test_runs": [
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (PR #164 Free quality checks PASS at head f3262; full repository contract suite). Exact latest head checks are being rerun."
+        ],
         "runtime_ids": [],
-        "reconciliation_artifact": null
-      }
+        "reconciliation_artifact": "No authenticated staging E2E or feature-specific reconciliation artifact linked yet."
+      },
+      "implementation_started_at": "2026-11-29",
+      "implementation_progress_note": "Feature-specific source, applied migration, service-role ACL/RLS and contract-test references are linked; authenticated staging E2E and E6 remain pending."
     },
     {
       "sequence": 41,
@@ -1808,10 +1870,12 @@
         "line": 137
       },
       "prior_source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
+      "candidate_prs": [
+        164
+      ],
       "known_gap": "Checklist runs, item status and critical-item completion gates exist.",
       "implementation_definition": {
         "vertical_workflow_required": true,
@@ -1825,14 +1889,35 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
-        "migration_versions": [],
-        "rpc_signatures": [],
-        "rls_acl": [],
-        "test_runs": [],
+        "source_blob": [
+          "Feature-specific source module/UI/adapter references in FEATURE_ID_CROSSWALK_20261129.json"
+        ],
+        "migration_versions": [
+          {
+            "version": "20261021182634",
+            "path": "supabase/migrations/20261021182634_branch_operation_checklists.sql",
+            "blob_sha": "cefba7e4f32d581aaf9bbddc31e3d46ce9cfb6c1"
+          },
+          {
+            "version": "20261124121032",
+            "path": "supabase/migrations/20261124121032_atomic_branch_checklist_audit.sql",
+            "blob_sha": "c81e640e260803ce1961d2ecbbf59f8f0c3623a0"
+          }
+        ],
+        "rpc_signatures": [
+          "dlice_manage_branch_checklist"
+        ],
+        "rls_acl": [
+          "RLS enabled; service_role-only policies/grants; direct-client access revoked in mapped migration source. Runtime negative tests pending."
+        ],
+        "test_runs": [
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (PR #164 Free quality checks PASS at head f3262; full repository contract suite). Exact latest head checks are being rerun."
+        ],
         "runtime_ids": [],
-        "reconciliation_artifact": null
-      }
+        "reconciliation_artifact": "No authenticated staging E2E or feature-specific reconciliation artifact linked yet."
+      },
+      "implementation_started_at": "2026-11-29",
+      "implementation_progress_note": "Feature-specific source, applied migration, service-role ACL/RLS and contract-test references are linked; authenticated staging E2E and E6 remain pending."
     },
     {
       "sequence": 45,
@@ -1880,10 +1965,12 @@
         "line": 141
       },
       "prior_source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
+      "candidate_prs": [
+        164
+      ],
       "known_gap": "Checklist foundations exist; calibrated evidence and full templates missing.",
       "implementation_definition": {
         "vertical_workflow_required": true,
@@ -1897,14 +1984,32 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
-        "migration_versions": [],
-        "rpc_signatures": [],
-        "rls_acl": [],
-        "test_runs": [],
+        "source_blob": [
+          "Feature-specific source module/UI/adapter references in FEATURE_ID_CROSSWALK_20261129.json"
+        ],
+        "migration_versions": [
+          {
+            "version": "20261128030033",
+            "path": "supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql",
+            "blob_sha": "b86872403aa70a65e46d7a2c5e785ef6e0ee77cc"
+          }
+        ],
+        "rpc_signatures": [
+          "branch_ops_register_equipment",
+          "branch_ops_submit_compliance_check",
+          "branch_ops_review_compliance_check"
+        ],
+        "rls_acl": [
+          "RLS enabled; service_role-only policies/grants; direct-client access revoked in mapped migration source. Runtime negative tests pending."
+        ],
+        "test_runs": [
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (PR #164 Free quality checks PASS at head f3262; full repository contract suite). Exact latest head checks are being rerun."
+        ],
         "runtime_ids": [],
-        "reconciliation_artifact": null
-      }
+        "reconciliation_artifact": "No authenticated staging E2E or feature-specific reconciliation artifact linked yet."
+      },
+      "implementation_started_at": "2026-11-29",
+      "implementation_progress_note": "Feature-specific source, applied migration, service-role ACL/RLS and contract-test references are linked; authenticated staging E2E and E6 remain pending."
     },
     {
       "sequence": 47,
@@ -1952,10 +2057,12 @@
         "line": 166
       },
       "prior_source_status": "NOT EVIDENCED",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "READY_FOR_IMPLEMENTATION",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
-      "candidate_prs": [],
+      "candidate_prs": [
+        164
+      ],
       "known_gap": "PR #145 base CRM schema contains rewards/vouchers, atomic reward redemption and voucher consume/void paths. Expiry extension now allocates redeemed points to source lots; reward lifecycle E2E and staging persistence remain unverified.",
       "implementation_definition": {
         "vertical_workflow_required": true,
@@ -1969,14 +2076,32 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": null,
-        "migration_versions": [],
-        "rpc_signatures": [],
-        "rls_acl": [],
-        "test_runs": [],
+        "source_blob": [
+          "Feature-specific source module/UI/adapter references in FEATURE_ID_CROSSWALK_20261129.json"
+        ],
+        "migration_versions": [
+          {
+            "version": "20261128025950",
+            "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+            "blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a"
+          }
+        ],
+        "rpc_signatures": [
+          "crm_consume_voucher",
+          "crm_void_voucher",
+          "crm_redeem_reward"
+        ],
+        "rls_acl": [
+          "RLS enabled; service_role-only policies/grants; direct-client access revoked in mapped migration source. Runtime negative tests pending."
+        ],
+        "test_runs": [
+          "https://github.com/dlice8888/dlice-landing-page/actions/runs/46261006556 (PR #164 Free quality checks PASS at head f3262; full repository contract suite). Exact latest head checks are being rerun."
+        ],
         "runtime_ids": [],
-        "reconciliation_artifact": null
-      }
+        "reconciliation_artifact": "No authenticated staging E2E or feature-specific reconciliation artifact linked yet."
+      },
+      "implementation_started_at": "2026-11-29",
+      "implementation_progress_note": "Feature-specific source, applied migration, service-role ACL/RLS and contract-test references are linked; authenticated staging E2E and E6 remain pending."
     },
     {
       "sequence": 49,
@@ -2594,8 +2719,8 @@
   "current_status": {
     "as_of": "2026-11-29",
     "counts": {
-      "PARTIAL": 130,
-      "NOT VERIFIED": 58,
+      "PARTIAL": 136,
+      "NOT VERIFIED": 52,
       "BLOCKED": 1,
       "DONE": 0,
       "TOTAL": 189
@@ -2607,8 +2732,14 @@
       "D02-F06",
       "D02-F09",
       "D02-F11",
-      "D02-F13"
+      "D02-F13",
+      "D01-F02",
+      "D01-F07",
+      "D10-F05",
+      "D07-F03",
+      "D08-F02",
+      "D08-F06"
     ],
-    "remaining_ready_for_implementation": 58
+    "remaining_ready_for_implementation": 52
   }
 }
