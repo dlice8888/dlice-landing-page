@@ -15544,7 +15544,7 @@
     "base_ref": "staging",
     "base_sha": "692e209ccdf8e0853f17e53769e32cb33c5035a4",
     "head_ref": "feat/executive-pos-order-workflows-20261128",
-    "head_sha": "22a38cb13cf012bbf1ded7bf8ccd814b7991f2c5",
+    "head_sha": "d13b405c3dabd21c2289cfdd6a86acd167583dd3",
     "state": "open",
     "draft": true,
     "merged": false,
@@ -15915,9 +15915,50 @@
       "disposable_replay": "19 pgTAP files / 1,685 assertions PASS"
     },
     "current_head_ci": {
-      "head_sha": "22a38cb13cf012bbf1ded7bf8ccd814b7991f2c5",
-      "status": "NOT_YET_REFRESHED_AFTER_POS_FAIL_CLOSED_CHANGES",
-      "expected_workflows": "8 PR-triggered checks; do not claim PASS until refreshed"
+      "head_sha": "d13b405c3dabd21c2289cfdd6a86acd167583dd3",
+      "status": "IN_PROGRESS_AT_LAST_CHECK",
+      "runs": [
+        {
+          "name": "Disposable local Supabase migration replay",
+          "run_id": 46236117835,
+          "status": "in_progress"
+        },
+        {
+          "name": "Free quality checks",
+          "run_id": 46236117920,
+          "status": "in_progress"
+        },
+        {
+          "name": "Staging Kitchen KDS Offline Contract Tests",
+          "run_id": 46236117859,
+          "status": "in_progress"
+        },
+        {
+          "name": "Free CRM disposable database replay",
+          "run_id": 46236117845,
+          "status": "in_progress"
+        },
+        {
+          "name": "Procurement requisition contract",
+          "run_id": 46236117842,
+          "conclusion": "success"
+        },
+        {
+          "name": "Procurement receiving contract",
+          "run_id": 46236117836,
+          "conclusion": "success"
+        },
+        {
+          "name": "Staging runtime CORS probes",
+          "run_id": 46236117837,
+          "conclusion": "success"
+        },
+        {
+          "name": "Stock transfer same-tenant boundary",
+          "run_id": 46236117846,
+          "status": "in_progress"
+        }
+      ]
     }
   },
   "staging_schema_snapshot": {
@@ -15947,5 +15988,126 @@
       "RLS is enabled on the inspected transactional tables; no shared staging schema was changed"
     ],
     "e6_readiness": "NOT_READY: no POS tender, settlement, refund or finance-journal rows exist in staging; no E6 reconciliation can be inferred from source-only CI"
+  },
+  "domain_rpc_parity_snapshot": {
+    "inspected_at": "2026-11-29",
+    "source_ref": "PR164 current source branch; PR153 migrations at their canonical renamed migration paths",
+    "edge_function_domain_calls": {
+      "unique_rpc_names": 56,
+      "matched_to_official_migration": 56,
+      "missing": [],
+      "by_domain": {
+        "CRM": {
+          "calls": 12,
+          "matched": 12,
+          "migration_declarations": 21
+        },
+        "HR": {
+          "calls": 16,
+          "matched": 16,
+          "migration_declarations": 26
+        },
+        "Franchise": {
+          "calls": 11,
+          "matched": 11,
+          "migration_declarations": 13
+        },
+        "Procurement_Supplier": {
+          "calls": 3,
+          "matched": 3,
+          "migration_declarations": 3
+        },
+        "Delivery": {
+          "calls": 5,
+          "matched": 5,
+          "migration_declarations": 15
+        },
+        "SaaS_Tenant": {
+          "calls": 6,
+          "matched": 6,
+          "migration_declarations": 9
+        },
+        "BI_Analytics": {
+          "calls": 3,
+          "matched": 3,
+          "migration_declarations": 7
+        },
+        "Branch_Operations": {
+          "direct_edge_calls": 0,
+          "repository_adapter_calls": 11,
+          "matched": 11,
+          "migration_declarations": 14
+        }
+      }
+    },
+    "server_adapter_calls": {
+      "src/supabase-bi-analytics-adapter.mjs": {
+        "calls": 6,
+        "matched": 6
+      },
+      "src/supabase-delivery-adapter.mjs": {
+        "calls": 10,
+        "matched": 10
+      },
+      "src/supabase-saas-adapter.mjs": {
+        "calls": 9,
+        "matched": 9
+      },
+      "src/branch-operations-supabase-repository.mjs": {
+        "calls": 11,
+        "matched": 11,
+        "scope_args_injected": [
+          "p_tenant_id",
+          "p_branch_id",
+          "p_actor_id"
+        ]
+      }
+    },
+    "database_signature_probe": {
+      "rpc_call_occurrences": 148,
+      "unique_rpc_names": 130,
+      "existing_database_functions_found": 115,
+      "missing_from_shared_staging": 15,
+      "required_argument_signature_mismatches": 0,
+      "note": "The 15 absent functions are PR164 new migrations not yet applied to shared staging; source replay is the proper validation. Adapter payload required argument names matched for the 115 existing functions."
+    },
+    "pr146_payroll_payout_adapter": {
+      "source_path": "src/providers/payroll-payment-finance-supabase-rpc.mjs",
+      "source_blob_sha": "a9ce5dcdd7f93ef2c4509b6cdfa86d1825892819",
+      "rpc_calls": 6,
+      "matched_to_official_hr_migration": 0,
+      "missing": [
+        "hr_approve_payroll_payment_finance_mapping",
+        "hr_import_payroll_bank_statement_line",
+        "hr_mark_payroll_payment_reversal_exception",
+        "hr_match_payroll_payment_bank_statement",
+        "hr_post_payroll_payment_finance_clearing",
+        "hr_reconcile_payroll_payment_bank_batch"
+      ],
+      "status": "OPEN_DRAFT_NO_SQL_MIGRATION; do not enable real payout"
+    },
+    "remaining_domain_gaps": {
+      "Finance": "HR payroll finance posting and CRM financial-close projection exist, but finance-budget-consolidation-workflows.mjs has no dedicated Supabase adapter/RPC lineage in this source set",
+      "Quality": "PR150 remains design-draft SQL/pgTAP only; no official migration or persisted quality adapter",
+      "Inventory_Warehouse": "T31-T39 source modules/tests are present but no dedicated Supabase adapter and no new official migration in PR164",
+      "Order_Management": "12 adapter RPCs remain draft-only, not official migrations",
+      "POS_Payment_Card_Refund_Settlement": "8 adapter RPCs remain missing from official migrations; noncash/split path is now fail-closed"
+    }
+  },
+  "transaction_schema_security_snapshot": {
+    "inspected_at": "2026-11-29",
+    "project_ref": "higoadrzxnhzbbwhdbmh",
+    "tables_inspected": 72,
+    "rls_enabled_tables": 72,
+    "tables_with_force_rls": 0,
+    "tables_with_policy": 72,
+    "function_security": {
+      "inspected_domain_rpc_functions": "SECURITY INVOKER",
+      "anon_execute": "false",
+      "authenticated_execute": "false",
+      "service_role_execute": "true for adapter-called RPCs",
+      "branch_ops_search_path": "public, pg_temp (hardening review item; other inspected domain functions use empty search_path)"
+    },
+    "status": "RLS IS ENABLED; FORCE RLS IS NOT ENABLED ON THESE 72 DOMAIN TABLES. Keep as a hardening item; no staging mutation was performed."
   }
 }
