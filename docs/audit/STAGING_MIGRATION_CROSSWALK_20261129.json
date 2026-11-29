@@ -12,7 +12,7 @@
     "name": "20261129153000_refund_request_atomic"
   },
   "prior_snapshot_correction": "Older audit text claiming 73 applied migrations and latest 20261128083515 is stale. Current live history is 82 migrations through 20261129104925.",
-  "mapping_policy": "All 82 applied staging migrations have an exact repository source path and blob SHA at the inspected PR #164 source commit. POS migration-to-Feature ID joins are populated only where DDL/RPC/test evidence directly supports the relationship; all other Feature ID joins remain explicitly pending until individual DDL, RPC/ACL, RLS, test and PRD review. Source mapping is not runtime or E6 evidence.",
+  "mapping_policy": "All 82 applied staging migrations have exact repository source path/blob SHA mapping. 17 applied migrations have a direct POS Feature ID DDL/RPC join; the other 65 migration-to-Feature ID joins remain pending individual domain review. Source mapping does not prove the migration's current schema state beyond the recorded applied history, nor runtime acceptance or E6.",
   "exact_mapping_count": 17,
   "pending_source_blob_review": 0,
   "migrations": [
@@ -1062,10 +1062,8 @@
         "Menu, Recipe & Product Engineering",
         "Inventory & Warehouse"
       ],
-      "exact_feature_ids": [
-        "D02-F13"
-      ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "exact_feature_ids": [],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1889,8 +1887,10 @@
         "Order Management",
         "Delivery & Fulfillment"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F13"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
