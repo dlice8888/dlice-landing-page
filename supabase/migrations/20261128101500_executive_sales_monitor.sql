@@ -66,7 +66,7 @@ returns trigger language plpgsql security invoker set search_path=''
 as $fn$
 declare v_timezone text;v_cutoff time;v_policy_version integer;
 begin
- select b.timezone,coalesce(p.cutoff_time,time '00:00'),coalesce(p.policy_version,0)
+ select b.timezone,coalesce(p.cutoff_time,time '00:00'),coalesce(p.policy_version,1)
  into v_timezone,v_cutoff,v_policy_version
  from public.branches b left join public.branch_business_day_policies p
   on p.tenant_id=b.tenant_id and p.branch_id=b.id
