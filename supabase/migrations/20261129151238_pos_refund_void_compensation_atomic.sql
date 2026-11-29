@@ -1,6 +1,9 @@
 -- POS refunds, unpaid-sale void and compensation, plus partial-refund recognition.
 alter table public.refund_records
- add column if not exists tenant_id uuid references public.tenants(id) on delete restrict;
+ add column if not exists tenant_id uuid references public.tenants(id) on delete restrict,
+ add column if not exists idempotency_key text,
+ add column if not exists payload_fingerprint text;
+ uuid references public.tenants(id) on delete restrict;
 create index if not exists refund_records_tenant_branch_created_idx
  on public.refund_records(tenant_id,branch_id,requested_at desc);
 create unique index if not exists refund_records_tenant_idempotency_uidx
