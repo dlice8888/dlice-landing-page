@@ -60,7 +60,7 @@ test("all Order adapter RPCs have one exact SQL declaration and service-role gra
 });
 test("Order draft dependency on branch authorization is supplied by the preceding POS shift migration",()=>{
  assert.match(base,/pos_actor_can_access_branch\(p_actor_user_id,p_tenant_id,p_branch_id\)/);
- assert.match(posShift,/create or replace function public\.pos_actor_can_access_branch\(p_actor_user_id uuid,p_tenant_id uuid,p_branch_id uuid\)/);
+ assert.match(posShift,/create or replace function public\.pos_actor_can_access_branch\(p_actor uuid,p_tenant uuid,p_branch uuid\)/);
  assert.match(posShift,/revoke all on function public\.pos_actor_can_access_branch\(uuid,uuid,uuid\) from public,anon,authenticated/);
  assert.match(posShift,/grant execute on function public\.pos_actor_can_access_branch\(uuid,uuid,uuid\) to service_role/);
 });
