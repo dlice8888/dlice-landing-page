@@ -5,7 +5,7 @@ const fail=(code,message)=>{throw Object.assign(new Error(message),{code});};
 const req=(v,k)=>{if(typeof v!=="string"||!v.trim())fail("POS_PAYMENT_INPUT_REQUIRED",k);return v.trim();};
 const amount=(v,k)=>{if(!Number.isSafeInteger(v)||v<=0)fail("POS_PAYMENT_AMOUNT_INVALID",k);return v;};
 const fn=(d,k)=>{if(typeof d?.[k]!=="function")fail("POS_PAYMENT_ADAPTER_REQUIRED",k);return d[k];};
-const METHODS=new Set(["cash","qris","bank_transfer","midtrans","split"]);
+const METHODS=new Set(["midtrans"]);
 
 const hex=(bytes)=>[...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,"0")).join("");
 const constantTimeHexEqual=(a,b)=>{
@@ -38,7 +38,7 @@ export async function createPosPaymentIntent(input,deps){
   saleId:req(input?.saleId,"saleId"),idempotencyKey:req(input?.idempotencyKey,"idempotencyKey"),paymentMethod:input.paymentMethod,providerId:input.providerId??null};
  if(!METHODS.has(payload.paymentMethod))fail("POS_PAYMENT_METHOD_INVALID","Payment method is unsupported");
  await resolvePosPaymentPolicy(payload.tenantId,payload.paymentMethod,deps);
- if(payload.paymentMethod==="midtrans"&&payload.providerId!=="midtrans")
+ if(payload.paymentMethod!=="midtrans")fail("POS_PAYMENT_INTENT_METHOD_INVALID","Payment intents are only created for Midtrans.");\n if(payload.providerId!=="midtrans")
   fail("POS_PAYMENT_PROVIDER_REQUIRED","Card/Midtrans payment must use the configured Midtrans provider.");
  const result=await fn(deps,"createPaymentIntentAtomically")(payload);
  if(!result?.intentId||result.tenantId!==payload.tenantId||result.branchId!==payload.branchId||
