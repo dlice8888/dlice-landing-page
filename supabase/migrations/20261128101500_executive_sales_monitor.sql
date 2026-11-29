@@ -365,10 +365,9 @@ create or replace function public.set_branch_business_day_cutoff(
 as $fn$ declare v_role text;v_version integer;begin
  if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception using errcode='42501',message='EXECUTIVE_SERVICE_ROLE_REQUIRED';end if;
  select role into v_role from public.tenant_memberships where tenant_id=p_tenant_id and user_id=p_actor_user_id and status='active';
- select coalesce((select u.raw_app_meta_data->'platform_owner'='true'::jsonb from auth.users u where u.id=p_actor_user_id),false) into v_platform_owner;
- if v_role is null and not v_platform_owner then raise exception using errcode='42501',message='EXECUTIVE_TENANT_MEMBERSHIP_REQUIRED';end if;
+ if v_role is null then raise exception using errcode='42501',message='EXECUTIVE_TENANT_MEMBERSHIP_REQUIRED';end if;
  if not exists(select 1 from public.branches where tenant_id=p_tenant_id and id=p_branch_id) then raise exception using errcode='42501',message='EXECUTIVE_BRANCH_SCOPE_DENIED';end if;
- if not v_platform_owner and v_role<>'tenant_owner' and not exists(
+ if v_role<>'tenant_owner' and not exists(
   select 1 from public.branch_assignments ba
   join public.branches assigned_branch on assigned_branch.id=ba.branch_id and assigned_branch.tenant_id=p_tenant_id
   join public.job_positions jp on jp.id=ba.job_position_id
