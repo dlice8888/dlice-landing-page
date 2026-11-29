@@ -40,10 +40,10 @@ test("Midtrans payment/refund/settlement adapter maps all eight atomic RPC contr
     payloadHash: "a".repeat(64), amountIdr: 125000, providerOrderId: "DLC-123", providerTransactionId: "MIDTRANS-TXN-1", transactionStatus: "settlement", statusCode: "200", fraudStatus: "accept",
   });
   await adapter.reconcileSettlementAtomically({
-    tenantId: base.tenantId, actorId: base.actorId, settlementId: "settlement-1",
+    tenantId: base.tenantId, actorId: base.actorId, settlementId: "settlement-1", items: [{ pos_sale_id: base.saleId, amount_idr: 125000 }],
   });
   await adapter.requestRefundAtomically({
-    ...base, amountIdr: 25000, reason: "customer request", items: [],
+    ...base, amountIdr: 25000, reason: "customer request", items: [{ sale_item_id: "sale-item-1", quantity: 1, amount_idr: 25000 }],
   });
   await adapter.decideRefundAtomically({
     tenantId: base.tenantId, branchId: base.branchId, actorId: base.actorId,
