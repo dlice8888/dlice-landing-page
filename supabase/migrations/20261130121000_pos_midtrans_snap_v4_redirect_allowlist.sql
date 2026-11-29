@@ -13,7 +13,10 @@ begin
  end if;
  if p_snap_token is null or length(btrim(p_snap_token)) not between 8 and 500
   or p_redirect_url is null
-  or p_redirect_url !~ '^https://app\.sandbox\.midtrans\.com/snap/(v2/vtweb/|v4/redirection(/|\?|$))'
+  or not (
+    left(p_redirect_url,length('https://app.sandbox.midtrans.com/snap/v2/vtweb/'))='https://app.sandbox.midtrans.com/snap/v2/vtweb/'
+    or left(p_redirect_url,length('https://app.sandbox.midtrans.com/snap/v4/redirection/'))='https://app.sandbox.midtrans.com/snap/v4/redirection/'
+  )
   or p_provider_response_hash is null or p_provider_response_hash !~ '^[0-9a-f]{64}$' then
   raise exception using errcode='22023',message='MIDTRANS_SNAP_RESPONSE_INVALID';
  end if;
