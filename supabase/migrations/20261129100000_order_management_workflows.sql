@@ -1,6 +1,6 @@
 -- Candidate migration generated from Order Management and Routing SQL design sources.
 -- NOT approved for staging. Requires independent review and explicit owner approval.
--- Preserves requester/decider identity; supports token/staff requests, canonical decisions, refund balance and WIB/WITA/WIT routing.
+-- Includes token/staff requests, actor-bound idempotency, separate requester/decider audit, canonical transitions, refund balance and WIB/WITA/WIT cutoff routing.
 
 -- DESIGN DRAFT ONLY — NOT A MIGRATION.
 -- D03-F01/F03/F04/F05/F06/F09/F10: order routing, availability, timeline, history and notification outbox.
@@ -444,7 +444,7 @@ begin
  end if;
 
  v_fingerprint:=encode(extensions.digest(jsonb_build_object(
-  'tenant_id',p_tenant_id,'order_id',p_order_id,'action',p_action,'reason',left(btrim(p_reason),500),
+  'tenant_id',p_tenant_id,'order_id',p_order_id,'actor_user_id',p_actor_user_id,'action',p_action,'reason',left(btrim(p_reason),500),
   'request_id',p_cancellation_request_id,'expected_version',p_expected_version)::text,'sha256'),'hex');
 
  if p_action='request' then
