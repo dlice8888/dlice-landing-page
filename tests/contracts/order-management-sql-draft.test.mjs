@@ -33,3 +33,11 @@ test("timeline idempotent replay returns prior event before optimistic version r
  assert.ok(lookup>=0&&stale>lookup);
  assert.match(base,/ORDER_TIMELINE_IDEMPOTENCY_COLLISION/);
 });
+
+test("timeline persists caller idempotency key and rejects collisions across source events",()=>{
+ assert.match(base,/idempotency_key text not null/);
+ assert.match(base,/unique\(tenant_id,order_id,idempotency_key\)/);
+ assert.match(base,/p_order_id::text\|\|':'\|\|p_idempotency_key/);
+ assert.match(base,/ORDER_TIMELINE_IDEMPOTENCY_COLLISION/);
+ assert.match(base,/ORDER_TIMELINE_IDEMPOTENCY_CONFLICT/);
+});
