@@ -225,10 +225,11 @@ try {
   });
   assert(snap && snap.snap && snap.snap.token && snap.snap.redirect_url);
   results.midtrans = { status: "snap_created", providerOrderId: snap.paymentIntent.providerOrderId, amountIdr: snap.paymentIntent.amountIdr };
+  let snapBrowser;
   try {
     const { chromium } = await import("playwright");
-    const browser = await chromium.launch({ headless: true });
-    const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+    snapBrowser = await chromium.launch({ headless: true });
+    const page = await snapBrowser.newPage({ viewport: { width: 1365, height: 900 } });
     await page.goto(snap.snap.redirect_url, { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.waitForLoadState("networkidle", { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(6000);
@@ -287,9 +288,10 @@ try {
       results.midtrans.browserAttempt = "snap_loaded_card_fields_not_detected";
       results.midtrans.browserDiagnostics = await diagnostics();
     }
-    await browser.close();
   } catch (error) {
     results.midtrans.browserAttempt = "snap_created_browser_flow_unconfirmed: " + String(error).slice(0, 200);
+  } finally {
+    if (snapBrowser) await snapBrowser.close().catch(() => {});
   }
   for (let i = 0; i < 18; i++) {
     const current = await rest("pos_sales?select=id,payment_status&id=eq." + midtransSale.sale_id);
