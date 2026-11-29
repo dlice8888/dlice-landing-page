@@ -149,7 +149,7 @@ test("refund compensation uses remaining paid balance and creates one amount-bou
  assert.match(cancel,/payment_status in \('paid','partially_refunded'\)/);
  assert.match(cancel,/r\.status in \('requested','approved','processed'\)/);
  assert.match(cancel,/rr\.status in \('requested','approved','submitted'\)/);
- assert.match(cancel,/v_refund_amount:=greatest\(v_paid_amount-v_already_refunded,0\)/);
+ assert.match(cancel,/v_refund_amount:=greatest\(least\(v_paid_amount,v_order\.product_subtotal_idr\)-v_already_refunded,0\)/);
  assert.match(cancel,/release_order_branch_capacity/);
  assert.match(cancel,/order_reservations set status='released'/);
 });
