@@ -72,7 +72,7 @@ grant select,insert on public.pos_shift_close_snapshots to service_role;
 
 create or replace function public.pos_actor_can_access_branch(p_actor_user_id uuid,p_tenant_id uuid,p_branch_id uuid)
 returns boolean language sql security invoker set search_path=''
-as $
+as $pos_actor_can_access_branch$
  select exists(select 1 from public.branches b where b.id=p_branch_id and b.tenant_id=p_tenant_id)
  and exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id and tm.tenant_id=p_tenant_id and tm.status='active')
  and (
@@ -82,7 +82,7 @@ as $
     and ba.starts_on<=current_date and (ba.ends_on is null or ba.ends_on>=current_date))
   or exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true)
  );
-$;
+$pos_actor_can_access_branch$;
 revoke all on function public.pos_actor_can_access_branch(uuid,uuid,uuid) from public,anon,authenticated;
 grant execute on function public.pos_actor_can_access_branch(uuid,uuid,uuid) to service_role;
 
