@@ -162,3 +162,24 @@ PR #164 includes source modules, adapters, SQL candidates and contract coverage 
 - A passing contract suite, migration replay, RLS-enabled table count, PR merge, or Vercel READY deployment alone never establishes DONE.
 
 Release flags remain false. Production remains audit-only.
+
+
+## 12. Additional read-only checks — 29 November 2026
+
+### Owner Auth metadata refresh
+A fresh aggregate query against Supabase Auth returned:
+- Auth users: 4
+- Users with `app_metadata.platform_owner` as JSON boolean `true`: 1
+- Users with a `platform_owner` claim: 1
+- Owner/tenant_owner role profiles: 1
+- Active tenant memberships: 3
+
+This updates the stale 28 November narrative that reported zero Owner metadata claims. The metadata prerequisite now has positive database evidence. The server-side `DLICE_PLATFORM_OWNER_USER_IDS` allowlist UUID match and a fresh authenticated session/action preflight remain unverified; the skipped PR #167 E6 job does not establish either. Do not change Auth metadata through SQL.
+
+### Canonical PRD ledger discrepancy
+Three different status snapshots currently coexist:
+- User's latest requested baseline: 145 PARTIAL / 39 NOT VERIFIED / 5 BLOCKED / 0 DONE.
+- `docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json`: source counts 123 PARTIAL / 65 NOT VERIFIED / 1 BLOCKED / 0 DONE (generated 28 November; crosswalk marked first-pass review required).
+- `docs/audit/LIVE_STAGING_PRD_RECONCILIATION_20261128.md`: reports 188 PARTIAL / 0 NOT VERIFIED / 1 BLOCKED / 0 DONE.
+
+These snapshots are not interchangeable and do not reconcile to the user's latest baseline. The canonical 189-row feature-ID ledger must be regenerated from one agreed source and evidence crosswalk before changing the 145/39/5 status totals. The 18-domain baseline above therefore remains explicitly marked as the user-provided starting register, not as a false claim that all 39 have already been reclassified.
