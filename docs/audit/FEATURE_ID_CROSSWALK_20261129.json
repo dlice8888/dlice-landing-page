@@ -18050,6 +18050,42 @@
       ],
       "unverified_changed_file_count": 173,
       "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 173,
+      "base_ref": "feat/executive-pos-order-workflows-20261128",
+      "head_ref": "feat/crm-customer-segmentation-20261129",
+      "head_sha": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "changed_file_count": 3,
+      "blob_evidence": [
+        {
+          "file": "src/crm-customer-segmentation.mjs",
+          "blob_sha": "2b0082ffa6e564294713f27c258ca534d9507617",
+          "role": "domain_workflow",
+          "verified_at_head": true
+        },
+        {
+          "file": "tests/contracts/crm-customer-segmentation.test.mjs",
+          "blob_sha": "b3fdf9f6ef0191be09f0eb6dc0b8fea41214d6c4",
+          "role": "contract_test",
+          "verified_at_head": true
+        },
+        {
+          "file": ".github/workflows/quality-checks.yml",
+          "blob_sha": "7c940938722722ce4aea762beccfdf1a5542df08",
+          "role": "quality_workflow",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 1,
+      "candidate_feature_ids": [
+        "D10-F03"
+      ],
+      "unverified_changed_file_count": 0,
+      "status": "PR_HEAD_VERIFIED; SELECTED_SOURCE_AND_TEST_BLOBS_VERIFIED; DATABASE/RLS/UI/E6_GAPS_REMAIN"
     }
   ],
   "t01_t39_ticket_source_blob_crosswalk": [
