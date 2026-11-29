@@ -36,3 +36,18 @@ Source commit containing the additive migration and updated contract test: `b1ee
 Read-only staging snapshot remains: 7 POS sales, 7 sale items, 8 shifts, 7 KDS tickets and 30 stock movements; zero tender rows, immutable POS receipts, cash reconciliation snapshots, settlements/items, refund records and Finance journal entries. Historical sales must not be repaired by fabricating financial evidence. Positive E6 must use a new authenticated QA transaction and reconcile sale total, tender sum, receipt snapshot, cash ledger, stock issue, KDS ticket, settlement/refund where applicable, Finance journal and audit events.
 
 No shared staging migration, business-data mutation, production mutation, merge or release action was performed. Tenant isolation and public tenant routing release flags remain closed.
+
+ 
+## Live staging reconciliation checkpoint — 2026-11-30
+
+This checkpoint supersedes the earlier 82/109-migration snapshots above. The 189 Feature ID universe is unchanged; only evidence is refreshed.
+
+- Supabase staging project `higoadrzxnhzbbwhdbmh` now records **111 applied migrations**. The previous 109-entry inventory was followed by:
+  - `20261129190914 / crm_customer_segmentation_atomic` — source migration `20261130120000_crm_customer_segmentation_atomic.sql`, merged in PR #176.
+  - `20261129191152 / pos_midtrans_snap_v4_redirect_allowlist` — source migration `20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql`, applied to accept the current Snap v4 redirect path on the exact sandbox host.
+- PR #176 is merged to staging at `df0aa3a9e6131f1599f00c60b21de6596c37ebc4`. The CRM migration replayed on a disposable Supabase database and CRM pgTAP passed. A transaction-scoped test against the actual staging database also passed for forced RLS, service-role-only RPC ACL, tenant/branch scoping, rule evaluation, idempotency, actor denial, snapshot membership and audit event. Fixtures were rolled back; no business customer data was changed.
+- D10-F03 (Customer segments) is **PARTIAL**, not DONE: schema, authorization, and automated database tests are verified; UI/runtime wiring and authenticated user E2E are still open. Metrics reconciliation against actual POS financial-close, loyalty and consent records remains open.
+- The Snap v4 redirect persistence migration is applied and its live RPC definition now accepts `/snap/v4/redirection/` while preserving the exact `app.sandbox.midtrans.com` host and service-role-only execution. The authenticated Reseller E6 run must be repeated after this migration; until its provider event, webhook signature, settlement and Finance reconciliation are observed, Midtrans remains unproven.
+- This is a live-staging evidence update, not a claim that all 189 features are complete or that all source migrations are already applied. Source replay, staging migration history, schema parity, RLS/ACL and authenticated E6 are separate gates.
+
+Safety: staging only. Production remains untouched. `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
