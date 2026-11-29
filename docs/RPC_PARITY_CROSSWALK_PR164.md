@@ -1,21 +1,21 @@
 # PR #164 RPC parity crosswalk
 
 **Audited ref:** `feat/executive-pos-order-workflows-20261128`  
-**Audited head:** `d84ba70d86cf1f2657c0d5e2eebc2300487944ad` (amended 2026-11-29)  
+**Historical audited head:** `d84ba70d86cf1f2657c0d5e2eebc2300487944ad` (superseded by source updates below)  
 **Scope:** source/adapter/design-draft parity only. This document does not certify a migration, staging deployment, or E6 workflow.
 
 ## Executive result
 
-| Area | Adapter calls | SQL draft declarations | Result |
+| Area | Adapter calls | Official migration declarations at current source review | Result |
 |---|---:|---:|---|
-| Kitchen/Production | 9 | 9 across `KITCHEN_PRODUCTION_WORKFLOWS_DRAFT.sql` + `KITCHEN_PREP_MODE_DRAFT.sql` | Names/signatures broadly align; still design drafts, dependencies and runtime semantics require review |
-| Menu/Recipe | 9 | 2 in `MENU_RECIPE_WORKFLOWS_DRAFT.sql` | 7 RPC declarations absent; one existing RPC signature mismatch, now corrected in the SQL draft and contract test |
-| POS payment/card | 7 payment/refund/settlement calls in POS adapter | 0 in `POS_PAYMENT_METHODS_DRAFT.sql` | Draft only expands CHECK constraints; no provider/payment RPC implementation |
+| Kitchen/Production | 9 | 9 in `20261129051000_kitchen_production_workflows.sql` | 9/9 adapter RPCs declared in official migration; effective-date and nested-BOM guards added in latest source patch; runtime still unproven |
+| Menu/Recipe | 9 | 9 in `20261129050000_menu_recipe_workflows.sql` | 9/9 adapter RPCs declared in official migration; tenant catalog/BOM relation and pgTAP signatures present |
+| POS payment/card | 7 payment/refund/settlement calls in POS adapter | 0 matching declarations in the eight PR #164 batch migrations | Adapter references provider/payment RPCs without a matching declaration in the current batch; existing cash tender and legacy settlement functions are not equivalent to provider/card lifecycle |
 
 ## Kitchen/Production
 
 Adapter: `src/supabase-kitchen-production-adapter.mjs`  
-SQL drafts: `docs/implementation/sql/KITCHEN_PRODUCTION_WORKFLOWS_DRAFT.sql`, `docs/implementation/sql/KITCHEN_PREP_MODE_DRAFT.sql`
+Official migration: `supabase/migrations/20261129051000_kitchen_production_workflows.sql`
 
 | RPC | SQL identity arguments | Return | Principal relations referenced by function body | Adapter caller |
 |---|---|---|---|---|
@@ -23,20 +23,20 @@ SQL drafts: `docs/implementation/sql/KITCHEN_PRODUCTION_WORKFLOWS_DRAFT.sql`, `d
 | `dispatch_kitchen_ticket_atomic` | `p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_source_type text, p_source_id uuid, p_idempotency_key text` | jsonb | pos_sales, orders, kitchen_tickets, kitchen_ticket_items, kitchen_stations, kitchen_station_product_categories, products, kitchen_ticket_station_assignments, kitchen_ticket_events | `dispatchKitchenTicketAtomically` |
 | `evaluate_kitchen_prep_sla_atomic` | `p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_evaluated_at timestamptz, p_limit integer` | jsonb | kitchen_tickets, kitchen_ticket_items, kitchen_ticket_station_assignments, kitchen_sla_policies, kitchen_sla_escalations, admin_audit_logs | `evaluateKitchenPrepSlaAtomically` |
 | `transition_kitchen_ticket_scoped` | `p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_ticket_id uuid, p_station_id uuid, p_next_status text, p_expected_version integer, p_handover_receiver text, p_notes text, p_idempotency_key text` | jsonb | kitchen_station_assignments, kitchen_tickets, kitchen_ticket_events, kitchen_ticket_items, orders, order_status_history, admin_audit_logs | `transitionKitchenTicketAtomically` |
-| `calculate_recipe_yield_cost` | `p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_recipe_id uuid, p_recipe_version integer, p_desired_good_quantity numeric, p_waste_tolerance_percent numeric` | jsonb | recipes, products, inventory_uom_conversions, inventory_item_costs, recipe_ingredients, inventory_items | `calculateRecipeYieldCostAtomically` |
+| `calculate_recipe_yield_cost` | `p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_recipe_id uuid, p_recipe_version integer, p_desired_good_quantity numeric, p_waste_tolerance_percent numeric, p_effective_date date` | jsonb | recipes, tenant_recipe_scopes, recipe_bom_versions, recipe_bom_lines, inventory_uom_conversions, inventory_item_costs, tenant_inventory_catalog, inventory_items | `calculateRecipeYieldCostAtomically` |
 | `create_production_prep_plan` | `p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_service_date date, p_shift_id uuid, p_demand_reference text, p_items jsonb, p_idempotency_key text` | jsonb | pos_shifts, production_prep_plans, recipes, tenant_recipe_scopes, production_prep_plan_items, recipe_ingredients, inventory_items, inventory_uom_conversions, branch_inventory, production_prep_plan_reservations, admin_audit_logs | `createProductionPrepPlanAtomically` |
 | `complete_production_batch_scoped` | `p_tenant_id uuid, p_branch_id uuid, p_batch_id uuid, p_actual_good_quantity numeric, p_waste_quantity numeric, p_actual_consumptions jsonb, p_actor_user_id uuid` | jsonb | production_batches, production_consumptions, stock_movements | `completeProductionBatchAtomically` |
 | `reconcile_production_batch_ledger` | `p_tenant_id uuid, p_branch_id uuid, p_batch_id uuid` | jsonb | production_batches, branches, production_consumptions, stock_movements | `reconcileProductionBatchReadOnly` |
 | `route_production_mode` | `p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_product_id uuid, p_quantity numeric, p_order_id uuid, p_idempotency_key text` | jsonb | production_mode_policies, production_jobs, production_batch_outputs | `routeProductionModeAtomically` |
 
-**Review notes:** The 9 declarations are distributed across two rollback-terminated design drafts, not official migrations. Verify the dependency `pos_actor_can_access_branch()`, tenant/branch ownership through every source row, and composite tenant-aware relations. Existing `products` and `recipes` are global in staging (neither has `tenant_id`). Tenant catalog membership is represented by `tenant_product_catalog`; the recipe scope must therefore carry both `recipe_id` and `product_id`, with composite FKs to `(recipes.id, recipes.product_id)` and `(tenant_product_catalog.tenant_id, tenant_product_catalog.product_id)`. `production_batches` and `production_consumptions` also do not all carry direct `tenant_id`; scope must be proven through branch/product relations, not assumed. `KITCHEN_PREP_MODE_DRAFT.sql` must depend on the Menu/Recipe catalog draft for this relation. Review `production_prep_plan_items` and reservations for tenant consistency across plan, recipe, product and inventory item. Review idempotency conflict behavior and whether repeated dispatch/transition calls return the original result without duplicate side effects.
+**Review notes:** The 9 declarations are in the official transaction-wrapped Kitchen migration. It depends on `20261129050000_menu_recipe_workflows.sql` for `tenant_recipe_scopes`, `recipe_bom_versions`, `recipe_bom_lines`, `tenant_product_catalog`, and `tenant_inventory_catalog`, and on `20261128103000_pos_shift_cash_workflow.sql` for `pos_actor_can_access_branch()`. Filename order satisfies these dependencies. Kitchen tables use forced RLS and server-only ACLs; the production output trigger is `SECURITY DEFINER`, has a pinned empty search path, and has direct EXECUTE revoked from client roles. The latest source patch additionally checks tenant recipe membership before writing outputs, rejects BOM recursion cycles/depth overflow instead of silently truncating at depth 16, and resolves active root/child BOM, UOM conversion, and inventory cost using an explicit effective date. Exact disposable replay/pgTAP is pending on the updated head. Existing `products` and `recipes` are global in staging (neither has `tenant_id`). Tenant catalog membership is represented by `tenant_product_catalog`; the recipe scope must therefore carry both `recipe_id` and `product_id`, with composite FKs to `(recipes.id, recipes.product_id)` and `(tenant_product_catalog.tenant_id, tenant_product_catalog.product_id)`. `production_batches` and `production_consumptions` also do not all carry direct `tenant_id`; scope must be proven through branch/product relations, not assumed. `KITCHEN_PREP_MODE_DRAFT.sql` must depend on the Menu/Recipe catalog draft for this relation. Review `production_prep_plan_items` and reservations for tenant consistency across plan, recipe, product and inventory item. Review idempotency conflict behavior and whether repeated dispatch/transition calls return the original result without duplicate side effects.
 
 **Callers:** `src/kds-station-board.mjs`, `src/kds-lifecycle.mjs`, `src/kds-prep-sla.mjs`, `src/recipe-yield-costing.mjs`, `src/production-prep-planner.mjs`, `src/production-consumption-reconciliation.mjs`, `src/production-mode-router.mjs`; exact UI/route reachability still needs runtime proof.
 
 ## Menu/Recipe
 
 Adapter: `src/supabase-menu-recipe-adapter.mjs`  
-SQL draft: `docs/implementation/sql/MENU_RECIPE_WORKFLOWS_DRAFT.sql`
+Official migration: `supabase/migrations/20261129050000_menu_recipe_workflows.sql`
 
 | RPC | Adapter parameter keys | SQL declaration | Result / SQL dependencies |
 |---|---|---|---|
@@ -68,7 +68,7 @@ Adapter: `src/supabase-pos-workflow-adapter.mjs`; domain policy: `src/pos-paymen
 | `pos_decide_refund_atomic` | tenant, branch, actor, refund, decision, reason, expected_version | Not implemented in payment-method draft |
 | `pos_process_refund_atomic` | tenant, branch, actor, refund, idempotency_key, provider_reference | Not implemented in payment-method draft |
 
-The POS payment SQL draft only replaces payment-method CHECK constraints to include `card`; it explicitly says the server RPCs must be updated in the same reviewed migration. It has no provider/terminal configuration, payment-intent persistence, webhook event table, signature verification, deduplication/replay constraint, gross/fee/net settlement matching, refund reversal linkage, or migration rollback block. The adapter's verifier hook and five-minute timestamp window are not a substitute for provider-side cryptographic verification and durable server-side event deduplication.
+The PR #164 official migration `20261129133000_pos_single_cash_tender_allocation.sql` records the final single cash tender after modifier repricing; it is not a provider/card lifecycle migration. The seven adapter RPC names above were not found in the eight official migrations in this PR batch. Existing legacy `payment_settlements`, `payment_settlement_items`, `refund_records`, and `erp_match_payment_settlement` are not substitutes: the settlement tables are not tenant/branch scoped and the legacy matcher only matches existing payment records or paid POS sales. Do not enable `card` or treat a verifier callback as a provider integration until the missing server-side intent, tender, signed-event inbox/deduplication, settlement allocation, refund approval/processing and compensation RPCs are implemented against the inspected legacy schema. It has no provider/terminal configuration, payment-intent persistence, webhook event table, signature verification, deduplication/replay constraint, gross/fee/net settlement matching, refund reversal linkage, or migration rollback block. The adapter's verifier hook and five-minute timestamp window are not a substitute for provider-side cryptographic verification and durable server-side event deduplication.
 
 ## Latest source corrections (2026-11-29)
 
@@ -191,3 +191,21 @@ These are repository and disposable-database checks, not staging E2E or E6 proof
 Read-only staging inspection confirms latest applied migration remains `20261128083515`; the new catalog/BOM/prep tables and RPCs are absent. No staging or production mutation has been performed. The tenant A/B acceptance workflow and KDS/POS/stock positive E2E require manual dispatch on the trusted `staging` branch. The connected GitHub action tools in this session do not expose workflow dispatch, so no authenticated staging run is claimed.
 
 POS payment remains a blocker: all seven payment/provider/settlement/refund adapter RPCs remain unimplemented in official migrations, and the provider-neutral HMAC helper is not wired to a selected provider's documented scheme/credentials. Card remains unavailable. Ticket E6 reconciliation, independent review, and Vercel preview remain open; Vercel reports `build-rate-limit`. PR #164 stays Draft/Open/unmerged; release flags remain closed.
+
+
+## Current source patch — exact branch head candidate (2026-11-29)
+
+The source branch now contains a Kitchen/Production correction set; the exact latest commit from the sequential GitHub file updates is `ccea8f2cee3ba1eddd09d6b10268d03253702494` (verify branch HEAD before relying on this value).
+
+- `calculate_recipe_yield_cost` now requires `p_effective_date date`; the adapter passes it and the domain service validates a real ISO business date.
+- Active root and child BOM versions, UOM conversions, and inventory costs are resolved as of that date, not the runner's `current_date`.
+- Costing and prep-plan expansion now reject cycles and nesting deeper than 16 rather than silently omitting deeper components.
+- The production-output trigger now requires an active `tenant_recipe_scopes` row matching tenant, recipe and product, in addition to active tenant catalog membership.
+- The Kitchen adapter contract now reads the official Menu/Recipe and Kitchen migrations, not the older design drafts.
+- The SQL pgTAP parity plan is increased from 35 to 40 assertions for effective-date, depth-limit and tenant recipe-scope guarantees.
+
+This patch is source-only. Exact-head CI/disposable replay and pgTAP must pass before this migration is eligible for staging. No staging migration, Edge Function deploy, production change, merge, or release-flag change is claimed.
+
+## POS provider/card dependency disposition
+
+The seven adapter RPCs still have no matching declaration in the eight PR #164 batch migrations. The existing base schema has `payment_records`, `payment_settlements`, `payment_settlement_items`, `refund_records`, and `pos_sales`; their current relationships are legacy/global rather than a complete tenant-scoped provider lifecycle. The legacy settlement matcher compares payment-record or paid-sale amounts to settlement gross and does not implement provider intent, webhook deduplication, card tender, refund compensation or tenant-scoped provider event lineage. A new migration must not be drafted until its tenant/branch binding and source-payment lifecycle are designed against these exact columns and the relevant current migrations.
