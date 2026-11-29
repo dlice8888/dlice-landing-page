@@ -604,9 +604,8 @@ begin
  end if;
  select * into v_order from public.orders where id=p_order_id for update;
  if not found then raise exception using errcode='P0002',message='ORDER_REFUND_ORDER_NOT_FOUND';end if;
- if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,v_order.branch_id)
-  or not exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id and ap.is_active and ap.role in ('sales_admin','owner')) then
-  raise exception using errcode='42501',message='ORDER_REFUND_FINANCE_SCOPE_DENIED';
+ if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,v_order.branch_id) then
+  raise exception using errcode='42501',message='ORDER_REFUND_BRANCH_SCOPE_DENIED';
  end if;
  select * into v_refund from public.order_refund_requests
  where id=p_refund_request_id and tenant_id=p_tenant_id and branch_id=v_order.branch_id and order_id=p_order_id
@@ -651,9 +650,9 @@ grant execute on function public.materialize_order_cancellation_refund(uuid,uuid
 
 create or replace function public.sync_order_cancellation_refund_from_ledger()
 returns trigger language plpgsql security definer set search_path=''
-as $$
+as $
 declare v_request public.order_refund_requests%rowtype;v_order public.orders%rowtype;
- v_processed_total bigint;v_next_payment_status text;v_transition_key text;
+ v_tenant_id uuid;v_processed_total bigint;v_next_payment_status text;v_transition_key text;
 begin
  if new.order_id is null or new.status is not distinct from old.status then return new;end if;
  select * into v_request from public.order_refund_requests where refund_record_id=new.id for update;
@@ -664,12 +663,14 @@ begin
   update public.order_cancellation_requests set status='completed',refund_status='refunded'
    where id=v_request.cancellation_request_id and status='approved';
   select * into v_order from public.orders where id=new.order_id for update;
+  select b.tenant_id into v_tenant_id from public.branches b where b.id=v_order.branch_id;
+  if v_tenant_id is null then raise exception using errcode='23503',message='ORDER_REFUND_BRANCH_TENANT_REQUIRED';end if;
   select coalesce(sum(amount_idr),0)::bigint into v_processed_total from public.refund_records
    where order_id=new.order_id and status='processed';
   v_next_payment_status:=case when v_processed_total>=v_order.product_subtotal_idr then 'refunded' else 'partially_refunded' end;
   if v_order.payment_status in ('paid','partially_refunded') and v_order.payment_status<>v_next_payment_status then
    v_transition_key:='order-refund-processed:'||new.id::text;
-   perform public.pos_transition_order_state_atomic(v_order.tenant_id,v_order.branch_id,new.processed_by,
+   perform public.pos_transition_order_state_atomic(v_tenant_id,v_order.branch_id,new.processed_by,
     new.order_id,'payment',v_next_payment_status,v_order.state_version,v_transition_key,null,null,'Order cancellation refund processed');
   end if;
  elsif new.status in ('failed','rejected') then
