@@ -49,3 +49,13 @@ The account-type migration versions are `20261129144343` and `20261129144700` an
 - Added an authenticated staging workflow to create isolated test cashier/approver identities via Supabase Auth Admin, publish a clearly labelled non-payment QRIS fixture, submit bank/QRIS proof through the Edge Function, approve using a different tenant admin, reconcile settlement, and verify Finance/KDS/tender/receipt and cross-tenant denial. It also attempts Midtrans Sandbox Snap/card flow and requires an applied provider event before E6.
 - QA QR image and proof image are explicitly labelled not valid for payment; settlement records are test fixtures, not real bank/QRIS credits.
 - Midtrans E6 remains pending until a sandbox transaction is accepted and a real Midtrans webhook event is verified and applied. No synthetic provider event is inserted.
+
+ 
+## Authenticated QA E2E iteration — 2026-11-30
+
+- The disposable Reseller tenant is present in staging: `qa-reseller-e6-20261130` (`account_type=reseller`); QA-A and QA-B remain Standard. Staging tenant count is now 2 Standard / 1 Reseller.
+- First authenticated runner attempt exposed a missing privilege boundary in tenant invite RPCs. Fixed by making only the service-role-only invite/accept/branch-assignment RPCs SECURITY DEFINER with empty search_path; no broad SELECT grant on `auth.users` was added. Verified anon/authenticated EXECUTE=false and service_role EXECUTE=true.
+- Second authenticated run successfully created authenticated QA cashier and independent tenant-admin approver, submitted bank-transfer proof through the Edge Function, and approved it using the separate approver. Staging confirms one paid bank-transfer sale for 60,000 IDR, one matching tender, one immutable receipt, one submission, and one approval decision.
+- The runner then exposed a fixture-only schema mismatch: `payment_settlements.net_amount_idr` is GENERATED ALWAYS from gross minus fee. Removed the invalid explicit insert value; the next exact-head run will exercise both bank transfer and QRIS settlement reconciliation.
+- The first QA run also verified cash checkout finalization: one paid cash sale, one cash tender, one receipt, one Finance journal, and one KDS ticket/item with tenant/branch scope. The cash sale was already verified at 60,000 IDR.
+- This is QA fixture evidence only. It does not represent a real bank credit, QRIS payment, Midtrans payment, or production transaction. Midtrans still requires a genuine sandbox payment and signed provider webhook before E6.
