@@ -3,7 +3,7 @@ const fail=(code,message)=>{throw Object.assign(new Error(message),{code});};
 const req=(v,k)=>{if(typeof v!=="string"||!v.trim())fail("CATALOG_INPUT_REQUIRED",k);return v.trim();};
 const fn=(d,k)=>{if(typeof d?.[k]!=="function")fail("CATALOG_ADAPTER_REQUIRED",k);return d[k];};
 export async function publishProductCatalog(input,deps){
- const payload={tenantId:req(input?.tenantId,"tenantId"),actorId:req(input?.actorId,"actorId"),version:input.version,
+ const payload={tenantId:req(input?.tenantId,"tenantId"),version:input.version,
   products:input.products,categories:input.categories??[],branchIds:input.branchIds??[]};
  if(!Number.isSafeInteger(payload.version)||payload.version<1||!Array.isArray(payload.products)||!payload.products.length||
   !Array.isArray(payload.categories)||!Array.isArray(payload.branchIds))

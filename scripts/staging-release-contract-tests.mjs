@@ -40,6 +40,12 @@ const erpAuthorizationCoverage = () => {
       /admin\.rpc\("dlice_accept_tenant_invite_atomic"/.test(block) &&
       /p_actor_user_id:\s*actor\.user\.id/.test(block) &&
       /tokenHash/.test(block)) continue;
+    // Tenant catalog actions are gated by active tenant_owner membership or
+    // the independently verified, allowlisted Platform Owner identity.
+    if ((action === "erp-list-tenant-catalog-candidates" || action === "erp-publish-product-catalog") &&
+      /membership\?\.role !== "tenant_owner"/.test(block) &&
+      /isPlatformOwnerIdentity\(/.test(block) &&
+      /actor\.user\.id/.test(block)) continue;
     const guardedByActionGroup = [...edge.matchAll(/const\s+(\w+)\s*=\s*new Set\(\[([\s\S]*?)\]\);/g)].some(([, groupName, groupBody]) => {
       if (!groupBody.includes('"' + action + '"')) return false;
       const guardPattern = new RegExp("if\\s*\\(\\s*" + groupName + "\\.has\\(action\\)\\s*\\)");

@@ -7,6 +7,7 @@
  * restrictive: a permission granted in one tenant is never inherited by another tenant.
  * Global admin_profiles.permissions and job-position defaults are not authorization sources.
  */
+
 export type TenantMembershipPermission = {
   tenant_id?: string;
   role?: string;

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 const sql=await readFile(new URL("../../docs/implementation/sql/EXECUTIVE_SALES_APPROVAL_DRAFT.sql",import.meta.url),"utf8");
 const approvals=await readFile(new URL("../../docs/implementation/sql/EXECUTIVE_APPROVAL_RPC_DRAFT.sql",import.meta.url),"utf8");
-const officialSales=await readFile(new URL("../../supabase/migrations/20261128101500_executive_sales_monitor.sql",import.meta.url),"utf8");
+const officialSales=await readFile(new URL("../../supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql",import.meta.url),"utf8");
 test("Executive sales draft derives business date from branch timezone and cutoff",()=>{
  assert.match(sql,/business_day_cutoff time without time zone/);
  assert.match(sql,/s\.created_at at time zone b\.timezone/);

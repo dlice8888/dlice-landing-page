@@ -112,8 +112,10 @@ jobs:
         run: deno check supabase/functions/branch-operations/index.ts
       - name: Check CRM referral support and LTV module syntax
         run: node --check src/crm-referral-support-ltv-workflows.mjs
-      - name: Check CRM customer LTV projection and segmentation syntax
-        run: node --check src/crm-customer-ltv-projection.mjs && node --check src/crm-customer-segmentation.mjs && node --check src/supabase-crm-segmentation-adapter.mjs
+      - name: Check CRM customer LTV projection syntax
+        run: node --check src/crm-customer-ltv-projection.mjs
+      - name: Check CRM customer segmentation and adapter syntax
+        run: node --check src/crm-customer-segmentation.mjs && node --check src/supabase-crm-segmentation-adapter.mjs
       - name: Run reconciled CRM customer LTV projection contracts
         run: node --test tests/contracts/crm-customer-ltv-projection.test.mjs
       - name: Run CRM customer segmentation contracts
@@ -171,7 +173,9 @@ jobs:
       - name: Verify staging secret workflow triggers
         run: node --test tests/contracts/staging-secret-workflow-contract.test.mjs
       - name: Verify passwordless positive-path staging E2E auth
-        run: node --test tests/contracts/staging-passwordless-e2e-contract.test.mjs
+        run: |
+          node --check tests/staging/kds-pos-stock-positive.mjs
+          node --test tests/contracts/staging-passwordless-e2e-contract.test.mjs
       - name: Verify tenant worker profile role boundary
         run: node --test tests/contracts/tenant-worker-profile-role-contract.test.mjs
       - name: Verify stock workflow RPC execute ACL boundary

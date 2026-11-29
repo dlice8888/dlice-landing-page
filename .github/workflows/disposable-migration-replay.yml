@@ -80,6 +80,20 @@ jobs:
           mkdir -p supabase/migrations supabase/tests
           cp "$GITHUB_WORKSPACE"/supabase/migrations/*.sql supabase/migrations/
           cp "$GITHUB_WORKSPACE"/supabase/tests/*.sql supabase/tests/
+          # Generate the Order Management migration through the official Supabase CLI first.
+          # If the reviewed CLI-generated migration has been checked in, replay that exact file
+          # instead of appending the design drafts a second time.
+          if ! compgen -G "supabase/migrations/*_order_management_workflows.sql" >/dev/null; then
+            supabase migration new order_management_workflows
+            generated_order_migration="$(find supabase/migrations -maxdepth 1 -type f -name '*_order_management_workflows.sql' | sort | tail -n 1)"
+            test -n "$generated_order_migration"
+            sed -E '/^[[:space:]]*begin;[[:space:]]*$/Id; /^[[:space:]]*rollback;[[:space:]]*$/Id' "$GITHUB_WORKSPACE/docs/implementation/sql/ORDER_MANAGEMENT_WORKFLOWS_DRAFT.sql" >> "$generated_order_migration"
+            printf '\n' >> "$generated_order_migration"
+            sed -E '/^[[:space:]]*begin;[[:space:]]*$/Id; /^[[:space:]]*rollback;[[:space:]]*$/Id' "$GITHUB_WORKSPACE/docs/implementation/sql/ORDER_ROUTING_AVAILABILITY_DRAFT.sql" >> "$generated_order_migration"
+            echo "Generated CLI migration: $generated_order_migration"
+          else
+            echo "Using checked-in Order Management migration: $(find supabase/migrations -maxdepth 1 -type f -name '*_order_management_workflows.sql' | sort | tail -n 1)"
+          fi
           echo "Replay commit: $GITHUB_SHA"
           echo "Migration files in disposable replay: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
           supabase start

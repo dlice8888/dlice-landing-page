@@ -64,3 +64,15 @@ test("P01-P09 acceptance reruns when Edge Function, migrations or positive E2E a
   ]) assert.ok(tenantWorkflow.includes(path), `tenant acceptance trigger must cover ${path}`);
   assert.match(tenantWorkflow, /github\.ref\s*==\s*'refs\/heads\/staging'/);
 });
+
+test("POS staging acceptance uses branch manager identity, tenant-approved BOM RPCs and immutable receipt",()=>{
+  assert.match(kdsScript,/qaBranchManagerUserId\s*=\s*"b930897c-f8fb-443b-9056-e70c08b31446"/);
+  assert.match(kdsScript,/managerSession\s*=\s*await tokenForExistingUser/);
+  for(const rpc of ["publish_product_catalog","map_tenant_inventory_item","map_tenant_recipe_scope",
+    "request_recipe_change","approve_and_rollout_recipe_change"])
+    assert.ok(kdsScript.includes(`rpc("${rpc}"`),`POS E2E must provision approved tenant BOM via ${rpc}`);
+  assert.match(kdsScript,/receipt_immutable\s*===\s*true/);
+  assert.match(kdsScript,/receipt_replayed\s*,\s*true/);
+  assert.match(kdsScript,/payment_method:\s*"cash"/);
+  assert.doesNotMatch(kdsScript,/execute_sql|supabase\/sql/);
+});

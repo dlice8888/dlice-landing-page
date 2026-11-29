@@ -1,7 +1,7 @@
 {
   "repository": "dlice8888/dlice-landing-page",
   "target_branch": "staging",
-  "snapshot_at": "2026-11-28 (implementation head c9a3065 exact-head quality PASS and disposable canonical migration replay/pgTAP PASS; audit/matrix documentation refreshed separately; Branch Ops SQL draft remains not migrated; 188 PARTIAL, 0 NOT VERIFIED, 1 BLOCKED, 0 DONE)",
+  "snapshot_at": "2026-11-30 (live staging checkpoint: 111 applied migrations; PR #176 CRM segmentation merged and tested; PR #179 Midtrans Snap v4 redirect migration applied, authenticated E6 rerun pending; #164 integration parent still requires POS/Executive conflict consolidation; 124 PARTIAL, 64 NOT VERIFIED, 1 BLOCKED, 0 DONE)",
   "baseline_commit": "aed9353d2d2daac57462a108beb43d983ec54946",
   "method": "Stable PRD feature IDs reconciled row-by-row against PRD_FEATURE_EVIDENCE_LEDGER_20261126.json; current GitHub PR/code/CI, live Supabase staging schema/data/Auth/Edge Function/Advisor, and Vercel preview/deployment evidence checked. Draft PRs and READY previews do not earn DONE. PARTIAL coverage is not a weighted completion score. Live checkpoint 2026-11-28: exact-head CI and Vercel status rechecked; no feature progress awarded without concrete integration/runtime evidence. Branch Operations candidate batch adds a canonical SQL persistence draft, service-role-only atomic RPCs, explicit Edge Auth/tenant/branch authorization, private server-uploaded evidence, lifecycle UI and contract tests. Draft is not a CLI-generated migration and is not applied; Edge Function is not deployed; ERP mount remains behind BRANCH_OPS_WORKFLOWS_RELEASED=false. No progress score changes until exact-head CI and staging runtime acceptance. Exact-head Free quality checks run 46089862837 completed PASS on commit 01255157a504800612982e908e11b1c9061a822f, including Node syntax, repository/static contracts and Deno type-check for Branch Operations. Disposable migration replay is separate and pending; no branch_ops migration was applied. New Branch Ops evidence download route uses 60-second signed URLs after tenant/branch-scoped metadata and retention lookup. Exact-head Free quality check steps through migration/docs coverage all PASS on 02a072bb99ffdba131e0aa1e3384c17e19316dbc; final cleanup step was still running at snapshot. Latest batch: exact-head Free quality checks PASS and CRM/HR disposable replay + pgTAP PASS; Branch Operations now has concrete server adapter, private Storage verification, UI and workflow source, but its SQL remains a draft and has not been migrated/replayed. Exact-head implementation validation at c9a3065: Free quality checks PASS and disposable canonical migration replay/schema verification/CRM+HR+eight-domain pgTAP PASS. Branch Operations remains a SQL draft and is intentionally excluded from canonical replay until the final migration batch.",
   "release_flags": {
@@ -6485,60 +6485,92 @@
         },
         {
           "requirement": "Customer segments",
-          "source_status": "NOT EVIDENCED",
-          "audit_status": "NOT VERIFIED",
-          "evidence_or_gap": "Segment rules and refresh jobs missing.",
+          "source_status": "PARTIAL",
+          "audit_status": "PARTIAL",
+          "evidence_or_gap": "Tenant-scoped segmentation schema and atomic refresh RPC are deployed and tested in staging. UI/runtime integration and authenticated user E2E remain incomplete; segment metrics still need reconciliation against real POS financial-close, loyalty and consent records.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 164
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "work_started_at": "2026-11-25",
-          "work_evidence": "PR #145 adds source-level orchestration/schema/UI drafts for CRM consent/segmentation/loyalty/campaign ROI; HR payroll-to-Finance posting; Delivery quote/booking, dispatch/webhook, POD and cost reconciliation; Franchise due diligence/agreement/royalty/territory; BI facts/snapshots/ranking; Procurement AP payment intent; Executive branch ranking/targets; SaaS entitlement and usage metering. Draft PR only; no schema replay or staging E2E yet.",
-          "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
+          "work_evidence": "PR #176 merged to staging (merge commit df0aa3a9e6131f1599f00c60b21de6596c37ebc4). Migration 20261130120000_crm_customer_segmentation_atomic.sql is applied (staging history version 20261129190914; 111 total migrations). Exact-head disposable migration replay and CRM pgTAP passed (run 46298597779). Staging transaction test passed for tenant/branch scope, rule evaluation, idempotent snapshot, unauthorized actor denial, snapshot membership and admin audit event; all fixtures rolled back.",
+          "progress_status": "IN_PROGRESS_EVIDENCE_WEIGHTED",
           "feature_id": "D10-F03",
-          "progress_pct": null,
-          "scoring_status": "NOT_SCORED_FEATURE_LEVEL",
+          "progress_pct": 65,
+          "scoring_status": "SCORED_WITH_EXPLICIT_PARTIAL_CREDIT",
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "src/crm-customer-segmentation.mjs implements the rule evaluation/refresh service.",
+                "src/supabase-crm-segmentation-adapter.mjs provides the persistence adapter; CRM segment UI and authenticated runtime wiring remain open."
+              ],
+              "score": 10
             },
             "database": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PASS",
+              "evidence": [
+                "Staging migration 20261130120000_crm_customer_segmentation_atomic.sql applied; history version 20261129190914.",
+                "Staging tables crm_customer_segments, crm_customer_segment_snapshots, crm_customer_segment_memberships and crm_refresh_customer_segment_atomic verified."
+              ],
+              "score": 20
             },
             "authorization": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PASS",
+              "evidence": [
+                "Forced RLS on all three segment tables; active tenant-membership read policy.",
+                "Tenant-composite branch/customer foreign keys and actor authorization in the service-role RPC.",
+                "service_role EXECUTE=true; authenticated EXECUTE=false."
+              ],
+              "score": 15
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PASS",
+              "evidence": [
+                "PR #176 exact-head disposable migration replay, CRM pgTAP and ACL checks PASS: workflow run 46298597779.",
+                "Staging transaction test asserted tenant/branch scope, rule evaluation, idempotency, actor denial, snapshot membership and audit event; fixtures rolled back."
+              ],
+              "score": 15
             },
             "e2e_workflow": {
               "weight": 20,
               "status": "UNVERIFIED",
-              "evidence": []
+              "evidence": [],
+              "score": 0
             },
             "reconciliation_observability": {
               "weight": 10,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Snapshot membership and crm.customer_segment.refreshed audit event verified transactionally.",
+                "Actual POS financial-close, loyalty ledger and complete consent-history reconciliation remains pending."
+              ],
+              "score": 5
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
-            "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": [],
-            "latest_implementation_commit": "e8858252242ed0e2f7525fee63f403ee8485d1f5"
-          }
+            "status": "MATCHED_MERGED_PR",
+            "matched_prs": [
+              176
+            ],
+            "audit_pr": 169,
+            "notes": "PR #176 merged and CRM segmentation schema/RPC verified in staging. This is partial feature evidence only; UI/authenticated E2E and real-source reconciliation remain open.",
+            "pr_evidence": [
+              {
+                "pr": 176,
+                "kind": "merged_source_migration_adapter_disposable_and_staging_database_tests",
+                "limitation": "No authenticated CRM UI E2E or full POS/Finance/loyalty/consent reconciliation."
+              }
+            ],
+            "latest_implementation_commit": "df0aa3a9e6131f1599f00c60b21de6596c37ebc4",
+            "active_prs": []
+          },
+          "active_prs": []
         },
         {
           "requirement": "Loyalty points and tiers",
@@ -6998,12 +7030,12 @@
       "acceptance": "NOT VERIFIED: no domain has complete current runtime acceptance across frontend, backend, database, authorization, tests and operational reconciliation.",
       "current_feature_counts": {
         "total": 9,
-        "partial": 7,
-        "not_verified": 2,
+        "partial": 8,
+        "not_verified": 1,
         "blocked": 0,
         "done": 0
       },
-      "partial_coverage_percent": 100,
+      "partial_coverage_percent": 89,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -14177,8 +14209,8 @@
     "updated_at": "2026-11-24 after PR #136 merge; PR #137 inventory refresh"
   },
   "feature_status_counts_current": {
-    "PARTIAL": 123,
-    "NOT VERIFIED": 65,
+    "PARTIAL": 124,
+    "NOT VERIFIED": 64,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -15757,8 +15789,8 @@
   "audit_method": "189 PRD rows cross-checked against the canonical evidence ledger and feature-specific implementation PR/evidence. PARTIAL is assigned only where a concrete implementation path is mapped; features with no feature-specific PR or evidence remain NOT VERIFIED. BLOCKED remains explicit. No feature is DONE without complete E0-E6 acceptance.",
   "current_totals": {
     "total": 189,
-    "partial": 123,
-    "not_verified": 65,
+    "partial": 124,
+    "not_verified": 64,
     "blocked": 1,
     "done": 0
   },
@@ -15770,17 +15802,17 @@
     "validation": "All 189 matrix rows matched exactly one ledger row by domain and requirement; feature IDs are unique; audit_status values match. Statuses remain PARTIAL/NOT VERIFIED/BLOCKED; no feature promoted to DONE."
   },
   "status_counts": {
-    "PARTIAL": 123,
-    "NOT VERIFIED": 65,
+    "PARTIAL": 124,
+    "NOT VERIFIED": 64,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
   },
-  "reconciliation_note": "All 189 stable feature IDs are matched one-to-one between matrix and canonical ledger. Counts are derived from feature-level audit_status. 65 features have no feature-specific active implementation PR or concrete six-dimension evidence and remain NOT VERIFIED; PARTIAL indicates concrete implementation work exists but acceptance remains incomplete. No feature is DONE.",
+  "reconciliation_note": "All 189 stable feature IDs are matched one-to-one between matrix and canonical ledger. Counts are derived from feature-level audit_status. 65 features have no feature-specific active implementation PR or concrete six-dimension evidence and remain NOT VERIFIED; PARTIAL indicates concrete implementation work exists but acceptance remains incomplete. No feature is DONE. 2026-11-30: D10-F03 moved from NOT VERIFIED to PARTIAL after PR #176 merge, staging migration and transactional tests; the 189-feature universe is unchanged. Staging history is now 111 migrations (109 baseline + CRM + Midtrans Snap v4 redirect).",
   "feature_totals": {
     "total": 189,
-    "partial": 123,
-    "not_verified": 65,
+    "partial": 124,
+    "not_verified": 64,
     "blocked": 1,
     "done": 0
   },

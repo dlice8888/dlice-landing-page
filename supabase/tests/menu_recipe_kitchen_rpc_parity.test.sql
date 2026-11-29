@@ -1,7 +1,9 @@
 begin;
-select plan(49);
+select plan(70);
 
 select ok(to_regprocedure('public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[])') is not null,'Menu RPC: publish_product_catalog');
+select ok(to_regprocedure('public.map_tenant_inventory_item(uuid,uuid,uuid,uuid,text)') is not null,'Menu RPC: map_tenant_inventory_item');
+select ok(to_regprocedure('public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)') is not null,'Menu RPC: map_tenant_recipe_scope');
 select ok(to_regprocedure('public.set_branch_product_availability(uuid,uuid,uuid,uuid,boolean,timestamp with time zone,timestamp with time zone,text,integer)') is not null,'Menu RPC: set_branch_product_availability');
 select ok(to_regprocedure('public.resolve_effective_product_price(uuid,uuid,uuid,uuid,timestamp with time zone)') is not null,'Menu RPC: resolve_effective_product_price');
 select ok(to_regprocedure('public.request_product_price_change(uuid,uuid,text,uuid,uuid,uuid,bigint,date,text,text)') is not null,'Menu RPC: request_product_price_change');
@@ -44,32 +46,31 @@ select ok(pg_get_functiondef(to_regprocedure('public.reconcile_production_batch_
  pg_get_functiondef(to_regprocedure('public.reconcile_production_batch_ledger(uuid,uuid,uuid)')) ilike '%sm.id is null%','production reconciliation detects missing stock movement');
 select ok(pg_get_functiondef(to_regprocedure('public.dispatch_kitchen_ticket_atomic(uuid,uuid,uuid,text,uuid,text)')) ilike '%KDS_PRODUCT_NOT_IN_TENANT_CATALOG%','KDS dispatch requires active tenant catalog mapping');
 
+select ok(has_function_privilege('service_role',to_regprocedure('public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[])'),'EXECUTE'),'service_role can execute publish_product_catalog');
+select ok(has_function_privilege('service_role',to_regprocedure('public.map_tenant_inventory_item(uuid,uuid,uuid,uuid,text)'),'EXECUTE'),'service_role can execute map_tenant_inventory_item');
+select ok(has_function_privilege('service_role',to_regprocedure('public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)'),'EXECUTE'),'service_role can execute map_tenant_recipe_scope');
+select ok(has_function_privilege('service_role',to_regprocedure('public.set_branch_product_availability(uuid,uuid,uuid,uuid,boolean,timestamp with time zone,timestamp with time zone,text,integer)'),'EXECUTE'),'service_role can execute set_branch_product_availability');
+select ok(has_function_privilege('service_role',to_regprocedure('public.resolve_effective_product_price(uuid,uuid,uuid,uuid,timestamp with time zone)'),'EXECUTE'),'service_role can execute resolve_effective_product_price');
+select ok(has_function_privilege('service_role',to_regprocedure('public.request_product_price_change(uuid,uuid,text,uuid,uuid,uuid,bigint,date,text,text)'),'EXECUTE'),'service_role can execute request_product_price_change');
+select ok(has_function_privilege('service_role',to_regprocedure('public.save_recipe_bom(uuid,uuid,uuid,uuid,integer,jsonb,integer)'),'EXECUTE'),'service_role can execute save_recipe_bom');
+select ok(has_function_privilege('service_role',to_regprocedure('public.activate_recipe_version(uuid,uuid,uuid,uuid,integer,date,integer,uuid)'),'EXECUTE'),'service_role can execute activate_recipe_version');
+select ok(has_function_privilege('service_role',to_regprocedure('public.quote_menu_stock_availability(uuid,uuid,uuid,date,jsonb,text)'),'EXECUTE'),'service_role can execute quote_menu_stock_availability');
+select ok(has_function_privilege('service_role',to_regprocedure('public.request_recipe_change(uuid,uuid,uuid,uuid,jsonb,text,text)'),'EXECUTE'),'service_role can execute request_recipe_change');
+select ok(has_function_privilege('service_role',to_regprocedure('public.approve_and_rollout_recipe_change(uuid,uuid,uuid,text,text,integer)'),'EXECUTE'),'service_role can execute approve_and_rollout_recipe_change');
+select ok(has_function_privilege('service_role',to_regprocedure('public.list_kitchen_station_board(uuid,uuid,uuid,uuid)'),'EXECUTE'),'service_role can execute list_kitchen_station_board');
+select ok(has_function_privilege('service_role',to_regprocedure('public.dispatch_kitchen_ticket_atomic(uuid,uuid,uuid,text,uuid,text)'),'EXECUTE'),'service_role can execute dispatch_kitchen_ticket_atomic');
+select ok(has_function_privilege('service_role',to_regprocedure('public.evaluate_kitchen_prep_sla_atomic(uuid,uuid,uuid,timestamp with time zone,integer)'),'EXECUTE'),'service_role can execute evaluate_kitchen_prep_sla_atomic');
+select ok(has_function_privilege('service_role',to_regprocedure('public.transition_kitchen_ticket_scoped(uuid,uuid,uuid,uuid,uuid,text,integer,text,text,text)'),'EXECUTE'),'service_role can execute transition_kitchen_ticket_scoped');
+select ok(has_function_privilege('service_role',to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric,date)'),'EXECUTE'),'service_role can execute calculate_recipe_yield_cost');
+select ok(has_function_privilege('service_role',to_regprocedure('public.create_production_prep_plan(uuid,uuid,uuid,date,uuid,text,jsonb,text)'),'EXECUTE'),'service_role can execute create_production_prep_plan');
+select ok(has_function_privilege('service_role',to_regprocedure('public.complete_production_batch_scoped(uuid,uuid,uuid,numeric,numeric,jsonb,uuid)'),'EXECUTE'),'service_role can execute complete_production_batch_scoped');
+select ok(has_function_privilege('service_role',to_regprocedure('public.reconcile_production_batch_ledger(uuid,uuid,uuid)'),'EXECUTE'),'service_role can execute reconcile_production_batch_ledger');
+select ok(has_function_privilege('service_role',to_regprocedure('public.route_production_mode(uuid,uuid,uuid,uuid,numeric,uuid,text)'),'EXECUTE'),'service_role can execute route_production_mode');
 with rpc(oid) as (
  select unnest(array[
   to_regprocedure('public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[])')::oid,
-  to_regprocedure('public.set_branch_product_availability(uuid,uuid,uuid,uuid,boolean,timestamp with time zone,timestamp with time zone,text,integer)')::oid,
-  to_regprocedure('public.resolve_effective_product_price(uuid,uuid,uuid,uuid,timestamp with time zone)')::oid,
-  to_regprocedure('public.request_product_price_change(uuid,uuid,text,uuid,uuid,uuid,bigint,date,text,text)')::oid,
-  to_regprocedure('public.save_recipe_bom(uuid,uuid,uuid,uuid,integer,jsonb,integer)')::oid,
-  to_regprocedure('public.activate_recipe_version(uuid,uuid,uuid,uuid,integer,date,integer,uuid)')::oid,
-  to_regprocedure('public.quote_menu_stock_availability(uuid,uuid,uuid,date,jsonb,text)')::oid,
-  to_regprocedure('public.request_recipe_change(uuid,uuid,uuid,uuid,jsonb,text,text)')::oid,
-  to_regprocedure('public.approve_and_rollout_recipe_change(uuid,uuid,uuid,text,text,integer)')::oid,
-  to_regprocedure('public.list_kitchen_station_board(uuid,uuid,uuid,uuid)')::oid,
-  to_regprocedure('public.dispatch_kitchen_ticket_atomic(uuid,uuid,uuid,text,uuid,text)')::oid,
-  to_regprocedure('public.evaluate_kitchen_prep_sla_atomic(uuid,uuid,uuid,timestamp with time zone,integer)')::oid,
-  to_regprocedure('public.transition_kitchen_ticket_scoped(uuid,uuid,uuid,uuid,uuid,text,integer,text,text,text)')::oid,
-  to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric,date)')::oid,
-  to_regprocedure('public.create_production_prep_plan(uuid,uuid,uuid,date,uuid,text,jsonb,text)')::oid,
-  to_regprocedure('public.complete_production_batch_scoped(uuid,uuid,uuid,numeric,numeric,jsonb,uuid)')::oid,
-  to_regprocedure('public.reconcile_production_batch_ledger(uuid,uuid,uuid)')::oid,
-  to_regprocedure('public.route_production_mode(uuid,uuid,uuid,uuid,numeric,uuid,text)')::oid
- ]::oid[])
-)
-select ok((select count(*)=18 and bool_and(has_function_privilege('service_role',oid,'EXECUTE')) from rpc),'all 18 adapter RPCs executable by service_role');
-with rpc(oid) as (
- select unnest(array[
-  to_regprocedure('public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[])')::oid,
+  to_regprocedure('public.map_tenant_inventory_item(uuid,uuid,uuid,uuid,text)')::oid,
+  to_regprocedure('public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)')::oid,
   to_regprocedure('public.set_branch_product_availability(uuid,uuid,uuid,uuid,boolean,timestamp with time zone,timestamp with time zone,text,integer)')::oid,
   to_regprocedure('public.resolve_effective_product_price(uuid,uuid,uuid,uuid,timestamp with time zone)')::oid,
   to_regprocedure('public.request_product_price_change(uuid,uuid,text,uuid,uuid,uuid,bigint,date,text,text)')::oid,
@@ -93,6 +94,8 @@ select ok(not exists(select 1 from rpc where has_function_privilege('anon',oid,'
 with rpc(oid) as (
  select unnest(array[
   to_regprocedure('public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[])')::oid,
+  to_regprocedure('public.map_tenant_inventory_item(uuid,uuid,uuid,uuid,text)')::oid,
+  to_regprocedure('public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)')::oid,
   to_regprocedure('public.set_branch_product_availability(uuid,uuid,uuid,uuid,boolean,timestamp with time zone,timestamp with time zone,text,integer)')::oid,
   to_regprocedure('public.resolve_effective_product_price(uuid,uuid,uuid,uuid,timestamp with time zone)')::oid,
   to_regprocedure('public.request_product_price_change(uuid,uuid,text,uuid,uuid,uuid,bigint,date,text,text)')::oid,
