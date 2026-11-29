@@ -2,7 +2,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 import {
   hasTenantScopedHeadOfficePermission,
   isTenantSensitiveAction,
-  isPlatformOwnerIdentity,
   resolveTenantScopedBranchIds,
   resolveTenantScopedPermissions,
 } from "./tenant-permissions.ts";
@@ -107,7 +106,7 @@ const getAdmin = async (req: Request) => {
   if (userError || !userData.user) return null;
   const { data: profile, error } = await admin.from("admin_profiles").select("role,is_active,display_name,username").eq("user_id", userData.user.id).maybeSingle();
   if (error || !profile?.is_active) return null;
-  if (isPlatformOwnerIdentity({ userId: userData.user.id, profileRole: profile.role, profileIsActive: profile.is_active, appMetadata: userData.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS })) {
+  if (profile.role === "owner" && PLATFORM_OWNER_USER_IDS.has(userData.user.id) && userData.user.app_metadata?.platform_owner === true) {
     return { user: userData.user, profile: { ...profile, permissions: ["*"] } };
   }
   // Never authorize tenant actions from global admin_profiles.permissions or position defaults.
@@ -472,7 +471,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const actor = await getAdmin(req);
   if (!actor) return fail("Silakan masuk terlebih dahulu untuk mengakses operasional.", 401, origin);
-  const isPlatformOwner = isPlatformOwnerIdentity({ userId: actor.user.id, profileRole: actor.profile.role, profileIsActive: actor.profile.is_active, appMetadata: actor.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS });
+  const isPlatformOwner = actor.profile.role === "owner" && PLATFORM_OWNER_USER_IDS.has(actor.user.id) && actor.user.app_metadata?.platform_owner === true;
   if (
     !TENANT_ISOLATION_RELEASED &&
     !isPlatformOwner &&
@@ -3158,14 +3157,7 @@ if(action==="erp-executive-branch-kpis"){
       substitutions:Array.isArray(x?.substitutions)?x.substitutions.map((sub:any)=>({recipe_ingredient_id:safeText(sub?.recipe_ingredient_id,80),substitute_inventory_item_id:safeText(sub?.substitute_inventory_item_id,80)})) : []
     }));
     if(cleanItems.some((x:any)=>!/^[a-z0-9-]+$/.test(x.slug)||!Number.isInteger(x.quantity)||x.quantity<1||x.quantity>1000||x.modifiers.length>20||x.substitutions.length>100))return fail("Item, modifier, substitusi, atau jumlah tidak valid.",422,origin);
-    // Non-cash and split tender must not be marked paid until a signed provider event,
-    // verified tender allocation and settlement lineage are available. Fail closed here.
-    if(Array.isArray(body.tenders)&&body.tenders.length>0)
-      return fail("POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED: split tender dinonaktifkan sampai verifikasi provider dan alokasi tender atomik tersedia.",409,origin);
-    if(method!=="cash")
-      return fail("POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED: transaksi POS saat ini hanya menerima tunai sampai provider callback dan settlement terverifikasi.",409,origin);
-    const idempotencyKey=safeText(body.idempotency_key,120);
-    if(idempotencyKey.length<8)return fail("Kunci idempotensi transaksi wajib diisi agar retry tidak membuat penjualan ganda.",422,origin);
+    const idempotencyKey=safeText(body.idempotency_key,120)||crypto.randomUUID();
     let data:any=null,error:any=null;
     const fulfillmentInput=(body.fulfillment&&typeof body.fulfillment==="object"?body.fulfillment:{}) as Record<string,unknown>;
     const fulfillment={order_type:safeText(fulfillmentInput.order_type,20)||"takeaway",
@@ -3185,17 +3177,8 @@ if(action==="erp-executive-branch-kpis"){
       p_discount_idr:Math.round(discount),p_customer_reference:safeText(body.customer_reference,120),
       p_notes:safeText(body.notes,500),p_tenders:tenders,p_fulfillment:fulfillment
     }));
-    if(error)return fail(error.message.includes("open_shift_required")?"Buka shift kasir terlebih dahulu.":error.message.includes("product_unavailable")?"Menu tidak aktif atau harga belum ditetapkan.":error.message.includes("insufficient_stock")?"Stok bahan tidak mencukupi; transaksi dibatalkan.":error.message.includes("active_tenant_recipe_bom_required")?"Recipe BOM tenant yang aktif dan disetujui wajib tersedia sebelum checkout.":error.message.includes("tenant_inventory_component_not_active")?"Bahan belum dipetakan ke inventory catalog tenant.":error.message.includes("tenant_bom_substitution_not_supported")?"Substitusi resep belum memiliki mapping BOM tenant yang disetujui.":error.message.includes("idempotency_key_payload_mismatch")||error.message.includes("POS_FULFILLMENT_IDEMPOTENCY_PAYLOAD_MISMATCH")?"Kunci transaksi sudah digunakan untuk isi transaksi yang berbeda.":error.message.includes("invalid_modifier")?"Modifier tidak aktif atau tidak sesuai dengan menu.":error.message.includes("split_tender_total_mismatch")?"Total alokasi tender harus sama persis dengan total transaksi.":error.message.includes("POS_ORDER_TYPE_DETAILS_INVALID")?"Detail meja, pickup, atau delivery belum lengkap.":"Transaksi POS gagal. Periksa shift, jenis order, recipe BOM, stok, dan item.",409,origin);
-    const saleId=safeText(data?.sale_id??data?.order_id,80);
-    if(!saleId)return fail("Transaksi tersimpan tetapi ID penjualan tidak dapat diverifikasi. Retry dengan kunci idempotensi yang sama.",503,origin);
-    const {data:receiptData,error:receiptError}=await admin.rpc("erp_get_pos_receipt",{
-      p_branch_id:branchId,p_sale_id:saleId,p_actor_user_id:actor.user.id
-    });
-    if(receiptError||!receiptData?.receipt_id||!receiptData?.snapshot||!receiptData?.receipt_version)
-      return fail("POS_RECEIPT_PERSISTENCE_REQUIRED: struk immutable belum dapat dipastikan. Retry dengan kunci idempotensi yang sama.",503,origin);
-    return json({...data,idempotency_key:idempotencyKey,receipt:receiptData.snapshot,
-      receipt_id:receiptData.receipt_id,receipt_version:receiptData.receipt_version,
-      receipt_immutable:true,receipt_replayed:receiptData.replayed===true},data?.idempotent_replay?200:201,origin);
+    if(error)return fail(error.message.includes("open_shift_required")?"Buka shift kasir terlebih dahulu.":error.message.includes("product_unavailable")?"Menu tidak aktif atau harga belum ditetapkan.":error.message.includes("insufficient_stock")?"Stok bahan tidak mencukupi; transaksi dibatalkan.":error.message.includes("active_recipe_required")?"Aktifkan resep sebelum mengaktifkan pelacakan stok.":error.message.includes("idempotency_key_payload_mismatch")||error.message.includes("POS_FULFILLMENT_IDEMPOTENCY_PAYLOAD_MISMATCH")?"Kunci transaksi sudah digunakan untuk isi transaksi yang berbeda.":error.message.includes("invalid_modifier")?"Modifier tidak aktif atau tidak sesuai dengan menu.":error.message.includes("invalid_recipe_substitution")?"Substitusi bahan belum disetujui untuk resep aktif.":error.message.includes("split_tender_total_mismatch")?"Total alokasi tender harus sama persis dengan total transaksi.":error.message.includes("POS_ORDER_TYPE_DETAILS_INVALID")?"Detail meja, pickup, atau delivery belum lengkap.":"Transaksi POS gagal. Periksa shift, jenis order, resep, stok, dan item.",409,origin);
+    return json({...data,idempotency_key:idempotencyKey},data?.idempotent_replay?200:201,origin);
   }
 
 
@@ -3249,10 +3232,6 @@ if(action==="erp-executive-branch-kpis"){
     const offlineTenders=Array.isArray(operation.tenders)?operation.tenders.map((t:any)=>({payment_method:safeText(t?.payment_method,20),
       amount_idr:Number(t?.amount_idr),reference:safeText(t?.reference,120)})):null;
     const method=offlineTenders?.length?"split":safeText(operation.payment_method,20);
-    if(offlineTenders?.length)
-      return fail("POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED: sinkronisasi split tender menunggu provider event terverifikasi.",409,origin);
-    if(method!=="cash")
-      return fail("POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED: sinkronisasi offline saat ini hanya menerima tunai.",409,origin);
     const {data:result,error}=await admin.rpc("pos_create_order_with_fulfillment_atomic",{
       p_tenant_id:branchMeta.tenant_id,p_branch_id:branchId,p_actor_user_id:actor.user.id,p_shift_id:shiftId,
       p_idempotency_key:key,p_items:items,p_payment_method:method,p_discount_idr:Math.round(Number(operation.discount_idr||0)),
@@ -4023,6 +4002,33 @@ if(action==="erp-executive-branch-kpis"){
     const {data,error}=await admin.rpc("erp_match_payment_settlement",{p_settlement_id:id,p_items:items,p_actor_user_id:actor.user.id});
     if(error){const msg=error.message||"";return fail(msg.includes("settlement_gross_mismatch")?"Total transaksi tidak sama dengan bruto settlement.":msg.includes("settlement_amount_mismatch")?"Nominal transaksi berbeda dari catatan sumber.":msg.includes("payment_not_verified")?"Pembayaran online belum terverifikasi.":msg.includes("pos_sale_not_paid")?"Penjualan POS belum berstatus lunas.":msg.includes("duplicate key")?"Transaksi sudah dicocokkan di settlement lain.":"Pencocokan settlement gagal. Periksa transaksi dan statusnya.",409,origin);}
     return json(data,200,origin);
+  }
+
+  if (action === "erp-cancel-order") {
+    if(!hasPerm("finance"))return fail("Izin Finance diperlukan untuk pembatalan order.",403,origin);
+    const orderId=safeText(body.order_id,80),branchId=safeText(body.branch_id,80),
+      reason=safeText(body.reason,500),idempotencyKey=safeText(body.idempotency_key,120),
+      expectedVersion=Number(body.expected_version);
+    if(!orderId||!branchId||!reason||reason.length<4||!idempotencyKey||
+      idempotencyKey.length<8||!Number.isSafeInteger(expectedVersion)||expectedVersion<1)
+      return fail("Order, cabang, alasan, idempotency key, dan versi order wajib valid.",422,origin);
+    if(!await hasFinanceHQ()&&!await branchAccess(branchId))
+      return fail("Akses cabang tidak diizinkan.",403,origin);
+    const {data:order,error:orderError}=await admin.from("orders")
+      .select("id,branch_id,state_version").eq("id",orderId).maybeSingle();
+    if(orderError||!order)return fail("Order tidak ditemukan.",404,origin);
+    if(order.branch_id!==branchId)return fail("Order bukan milik cabang yang diminta.",403,origin);
+    if(order.state_version!==expectedVersion)return fail("Order berubah. Muat ulang sebelum membatalkan.",409,origin);
+    const {data:branch,error:branchError}=await admin.from("branches")
+      .select("tenant_id").eq("id",branchId).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",409,origin);
+    const {data:result,error}=await admin.rpc("cancel_order_with_compensations",{
+      p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_order_id:orderId,
+      p_actor_user_id:actor.user.id,p_tracking_token:null,p_reason:reason,
+      p_idempotency_key:idempotencyKey,p_expected_version:expectedVersion
+    });
+    if(error||!result)return fail("Pembatalan order gagal. Periksa versi order dan status kompensasi.",409,origin);
+    return json({ok:true,cancellation:result},200,origin);
   }
 
   if (action === "erp-list-refunds") {
