@@ -15,7 +15,8 @@ export async function requestOrderCancellation(input,deps){
   idempotencyKey:req(input?.idempotencyKey,"idempotencyKey"),action,actorId:input.actorId??null,
   trackingToken:input.trackingToken??null,expectedVersion:input.expectedVersion??null,
   cancellationRequestId:input.cancellationRequestId??null};
- if(action==="request"&&(!payload.trackingToken||payload.actorId))fail("ORDER_CANCEL_CUSTOMER_TOKEN_REQUIRED","Customer cancellation requests require only the order tracking token");
+ if(action==="request"&&((!payload.trackingToken&&!payload.actorId)||(payload.trackingToken&&payload.actorId)))
+  fail("ORDER_CANCEL_IDENTITY_REQUIRED","Cancellation request requires either a customer tracking token or an authenticated staff actor, not both");
  if(action!=="request"&&(!payload.actorId||payload.trackingToken||!payload.cancellationRequestId||
   !Number.isInteger(payload.expectedVersion)||payload.expectedVersion<1))
   fail("ORDER_CANCEL_STAFF_DECISION_REQUIRED","Staff decisions require an authorized actor, request ID, and expected order version");
