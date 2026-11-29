@@ -3,7 +3,7 @@ select plan(62);
 
 select ok(to_regprocedure('public.list_unified_order_queue(uuid,uuid,uuid[],text[],timestamptz,integer,text[])') is not null,'Order RPC exists: list_unified_order_queue');
 select ok(to_regprocedure('public.generate_business_order_number(uuid,uuid,uuid,uuid,text)') is not null,'Order RPC exists: generate_business_order_number');
-select ok(to_regprocedure('public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text)') is not null,'Order RPC exists: append_order_timeline_event');
+select ok(to_regprocedure('public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text,text,text)') is not null,'Order RPC exists: append_order_timeline_event');
 select ok(to_regprocedure('public.list_order_timeline(uuid,uuid,uuid,uuid)') is not null,'Order RPC exists: list_order_timeline');
 select ok(to_regprocedure('public.get_customer_order_history_by_token(text)') is not null,'Order RPC exists: get_customer_order_history_by_token');
 select ok(to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text)') is not null,'Order RPC exists: cancel_order_with_compensations');
@@ -16,7 +16,7 @@ select ok(to_regprocedure('public.release_order_branch_capacity(uuid,uuid,uuid,u
 
 select ok(has_function_privilege('service_role',to_regprocedure('public.list_unified_order_queue(uuid,uuid,uuid[],text[],timestamptz,integer,text[])'),'EXECUTE'),'service_role can execute list_unified_order_queue');
 select ok(has_function_privilege('service_role',to_regprocedure('public.generate_business_order_number(uuid,uuid,uuid,uuid,text)'),'EXECUTE'),'service_role can execute generate_business_order_number');
-select ok(has_function_privilege('service_role',to_regprocedure('public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text)'),'EXECUTE'),'service_role can execute append_order_timeline_event');
+select ok(has_function_privilege('service_role',to_regprocedure('public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text,text,text)'),'EXECUTE'),'service_role can execute append_order_timeline_event');
 select ok(has_function_privilege('service_role',to_regprocedure('public.list_order_timeline(uuid,uuid,uuid,uuid)'),'EXECUTE'),'service_role can execute list_order_timeline');
 select ok(has_function_privilege('service_role',to_regprocedure('public.get_customer_order_history_by_token(text)'),'EXECUTE'),'service_role can execute get_customer_order_history_by_token');
 select ok(has_function_privilege('service_role',to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text)'),'EXECUTE'),'service_role can execute cancel_order_with_compensations');
@@ -29,7 +29,7 @@ select ok(has_function_privilege('service_role',to_regprocedure('public.release_
 
 select ok(not has_function_privilege('anon',to_regprocedure('public.list_unified_order_queue(uuid,uuid,uuid[],text[],timestamptz,integer,text[])'),'EXECUTE'),'anon cannot execute list_unified_order_queue');
 select ok(not has_function_privilege('anon',to_regprocedure('public.generate_business_order_number(uuid,uuid,uuid,uuid,text)'),'EXECUTE'),'anon cannot execute generate_business_order_number');
-select ok(not has_function_privilege('anon',to_regprocedure('public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text)'),'EXECUTE'),'anon cannot execute append_order_timeline_event');
+select ok(not has_function_privilege('anon',to_regprocedure('public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text,text,text)'),'EXECUTE'),'anon cannot execute append_order_timeline_event');
 select ok(not has_function_privilege('anon',to_regprocedure('public.list_order_timeline(uuid,uuid,uuid,uuid)'),'EXECUTE'),'anon cannot execute list_order_timeline');
 select ok(not has_function_privilege('anon',to_regprocedure('public.get_customer_order_history_by_token(text)'),'EXECUTE'),'anon cannot execute get_customer_order_history_by_token');
 select ok(not has_function_privilege('anon',to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text)'),'EXECUTE'),'anon cannot execute cancel_order_with_compensations');
@@ -42,7 +42,7 @@ select ok(not has_function_privilege('anon',to_regprocedure('public.release_orde
 
 select ok(not has_function_privilege('authenticated',to_regprocedure('public.list_unified_order_queue(uuid,uuid,uuid[],text[],timestamptz,integer,text[])'),'EXECUTE'),'authenticated cannot execute list_unified_order_queue');
 select ok(not has_function_privilege('authenticated',to_regprocedure('public.generate_business_order_number(uuid,uuid,uuid,uuid,text)'),'EXECUTE'),'authenticated cannot execute generate_business_order_number');
-select ok(not has_function_privilege('authenticated',to_regprocedure('public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text)'),'EXECUTE'),'authenticated cannot execute append_order_timeline_event');
+select ok(not has_function_privilege('authenticated',to_regprocedure('public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text,text,text)'),'EXECUTE'),'authenticated cannot execute append_order_timeline_event');
 select ok(not has_function_privilege('authenticated',to_regprocedure('public.list_order_timeline(uuid,uuid,uuid,uuid)'),'EXECUTE'),'authenticated cannot execute list_order_timeline');
 select ok(not has_function_privilege('authenticated',to_regprocedure('public.get_customer_order_history_by_token(text)'),'EXECUTE'),'authenticated cannot execute get_customer_order_history_by_token');
 select ok(not has_function_privilege('authenticated',to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text)'),'EXECUTE'),'authenticated cannot execute cancel_order_with_compensations');
