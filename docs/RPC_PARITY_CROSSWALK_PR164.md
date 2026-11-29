@@ -305,3 +305,39 @@ The repository's `.github/workflows/quality-checks.yml` is configured for branch
 
 ### POS acceptance boundary
 The staging database remains unchanged. The single-cash tender migration is present in the PR branch, but non-cash provider verification, split tender allocation, refund/provider settlement linkage and the complete cash/receipt/stock/KDS/Finance reconciliation remain separate acceptance gates. Historical P01–P09 PASS is not current-head staging acceptance. No E6 claim is made.
+
+
+## 2026-11-29 — Exact disposable replay result and follow-up Order routing review
+
+### Exact-head disposable replay evidence
+
+- PR #164 head b74f2ee96cdcaf199f8a0bcc471757d13fe21db1 completed both isolated database workflows successfully.
+- Main disposable replay: every repository migration applied, including the generated temporary Order Management migration 20261129081358_order_management_workflows.sql; **20 pgTAP files / 1,770 assertions / 0 failures**.
+- CRM disposable replay: canonical CRM schema verification found all 17 expected tables; targeted crm_loyalty.test.sql completed **48 assertions / 0 failures**.
+- Free quality checks and the KDS offline, procurement receiving/requisition, stock-transfer tenant-boundary, and staging CORS contract workflows all passed on that head.
+- The CRM workflow was corrected to run its CRM-specific pgTAP file after canonical migration replay. The complete pgTAP repository suite remains covered by the main disposable replay.
+- These results certify only commit b74f2ee96cdcaf199f8a0bcc471757d13fe21db1. Subsequent routing hardening commits 86755483224692af12e21d9f446e7cb03ed4a11d, ef2871ab04699891aec872f1eaf94bc38e1a44f0, 971ece600eebcb206110ad8e97b6600809aeec64, and e75134f60f54326026cc275cde3c8c7dc11ed142 require a new exact-head replay before acceptance.
+
+### Routing and capacity hardening added after that replay
+
+- Availability quote and branch reservation now require an approved, active tenant_product_catalog mapping and an effective branch_product_availability row for the selected branch.
+- Postal routing verifies that an existing order branch belongs to the requested tenant and does not reroute an order already assigned to another branch.
+- The misleading branch_selection_source='staff_assignment' write was removed from automatic postal routing.
+- order_branch_routing_decisions.capacity_released_at and a replay guard were added so a repeated capacity release cannot decrement the branch slot more than once.
+- Contract and pgTAP coverage was extended for these safeguards. These new checks have not yet been validated on an exact current-head replay.
+
+### Promotion blockers — do not create/apply a canonical Order migration yet
+
+The latest source review still identifies material workflow issues that a passing schema replay does not prove away:
+
+1. append_order_timeline_event directly updates payment/operational/fulfillment status columns instead of delegating to pos_transition_order_state_atomic; this can bypass the canonical state machine, its state-version guard, and its evidence requirements.
+2. cancel_order_with_compensations marks paid orders as refund_requested but does not create a durable online-order refund request against the paid payment_records amount.
+3. Cancellation releases order_reservations directly but does not call the branch-capacity compensation path; branch product and slot reservation counters can therefore diverge.
+4. branches.business_day_cutoff is introduced by the draft but the existing checkout path still uses a hard-coded 18:00 cutoff. Configurable per-branch cutoff remains unproven until checkout is wired to the column.
+5. The generated Order migration is still ephemeral inside the disposable workflow. No canonical checked-in migration is promoted from the drafts yet.
+
+The source drafts remain design-only. Resolve these workflow blockers, add transaction-level tests for transition/refund/capacity compensation and idempotent replay, then check in the canonical migration and replay the full chain again. Do not apply it to staging before those gates pass and the Owner accepts the staging migration window.
+
+### Staging/POS acceptance boundary
+
+The disposable replay does not mutate shared staging. No migration in this chain has been applied to staging during this review, no new POS staging transaction has been created, and no E6 reconciliation has been performed. Staging POS acceptance remains pending for the exact reviewed migration chain and must reconcile sale totals, tender allocations, cash drawer ledger, stock movements, KDS tickets, immutable receipt snapshots, and audit events. Non-cash and split tender remain intentionally fail-closed pending provider verification and settlement integration.
