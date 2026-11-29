@@ -107,3 +107,29 @@ The Kitchen source patch now requires an explicit costing effective date, checks
 5. After source readiness, use only the separately approved staging gate for tenant A/B, branch A/B, browser/device E2E and E6 reconciliation.
 
 No merge, shared staging migration, staging mutation workflow, deployment, production mutation or release-flag change is performed by this crosswalk update.
+
+
+## Latest PR #164 source-head update — 2026-11-29
+
+PR #164 advanced from the previously validated head `5f19331fb499f33cf55009e543313198e937d939` to `22a38cb13cf012bbf1ded7bf8ccd814b7991f2c5`. The 8/8 CI and 19-file / 1,685-assertion disposable replay PASS belong to the previous head `5f193`; the new POS fail-closed changes at `22a38c` require a fresh exact-head CI run and are not yet claimed as passing.
+
+### POS payment safety correction
+
+The POS UI, `dlice-orders` Edge Function and `pos_create_order_with_fulfillment_atomic` SQL were found to permit a paid POS sale for bank-transfer/QRIS/split allocations without a verified provider event. The source now rejects non-cash and split-tender checkout at both the Edge Function and SQL RPC layers, disables those POS UI options, and adds a contract test. Cash remains available.
+
+This is a temporary safety gate, not the completed card/payment integration. The eight payment/provider/refund RPCs remain absent from official migrations. No provider was selected by the user, so no gateway or credentials were assumed.
+
+### Read-only staging schema check
+
+The Supabase project ref `higoadrzxnhzbbwhdbmh` was confirmed as staging and inspected read-only. It has 73 applied migrations; the latest is `20261128083515`. No PR #164 migration was applied to this shared staging project.
+
+Observed transaction row counts: orders 7 (all 7 have `branch_id IS NULL`), payment_records 6, pos_sales 7, pos_sale_tenders 0, payment_settlements 0, payment_settlement_items 0, refund_records 0, finance_journal_entries 0, stock_movements 30.
+
+Schema implications:
+- Orders has no `tenant_id`; all seven existing staging orders have no branch association. These legacy rows cannot safely be routed by tenant without additional ownership evidence.
+- POS sales, POS sale tenders, stock movements and finance journal entries have `branch_id` but no `tenant_id`.
+- Payment settlements and settlement items have neither `tenant_id` nor `branch_id`; refund records have `branch_id` but no `tenant_id`.
+- Existing POS tender/payment-method constraints do not include card.
+- RLS is enabled on the inspected transaction tables. This inspection performed no mutation.
+
+The absence of staging settlement, refund and finance-journal rows means no POS financial E6 reconciliation can be claimed from this dataset. The next source step is a tenant-scoped transaction/payment schema and verified provider event lifecycle, followed by an explicit provider choice. Shared staging acceptance remains deferred until the source is ready.
