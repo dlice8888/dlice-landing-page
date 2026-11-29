@@ -82,7 +82,7 @@ as $$
 declare v_sale public.pos_sales%rowtype; v_account_type text; v_existing public.pos_manual_payment_submissions%rowtype; v_fp text;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='POS_SERVICE_ROLE_REQUIRED';end if;
- if p_payment_method not in ('bank_transfer','qris') or p_amount_idr is null or p_amount_idr<=0
+ if p_payment_method is null or p_payment_method not in ('bank_transfer','qris') or p_amount_idr is null or p_amount_idr<=0
   or p_reference is null or length(btrim(p_reference)) not between 1 and 120
   or p_proof_storage_path is null or length(btrim(p_proof_storage_path)) not between 1 and 500
   or p_idempotency_key is null or length(btrim(p_idempotency_key)) not between 8 and 120 then
@@ -95,7 +95,7 @@ begin
  if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='POS_BRANCH_SCOPE_DENIED';end if;
  select account_type into v_account_type from public.tenants where id=p_tenant_id;
  if v_account_type is distinct from 'reseller' then raise exception using errcode='42501',message='POS_MANUAL_PAYMENT_RESELLER_ONLY';end if;
- select * into v_sale from public.pos_sales s join public.branches b on b.id=s.branch_id
+ select s.* into v_sale from public.pos_sales s join public.branches b on b.id=s.branch_id
   where s.id=p_sale_id and s.branch_id=p_branch_id and b.tenant_id=p_tenant_id for update of s;
  if not found or v_sale.payment_status<>'pending' or v_sale.payment_method<>p_payment_method then
   raise exception using errcode='23514',message='POS_MANUAL_PAYMENT_SALE_NOT_PENDING';
@@ -128,7 +128,7 @@ as $$
 declare v_submission public.pos_manual_payment_submissions%rowtype; v_role text; v_decision public.pos_manual_payment_decisions%rowtype;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='POS_SERVICE_ROLE_REQUIRED';end if;
- if p_decision not in ('approved','rejected') or p_reason is null or length(btrim(p_reason)) not between 8 and 500 then
+ if p_decision is null or p_decision not in ('approved','rejected') or p_reason is null or length(btrim(p_reason)) not between 8 and 500 then
   raise exception using errcode='22023',message='POS_MANUAL_PAYMENT_DECISION_INVALID';
  end if;
  select * into v_submission from public.pos_manual_payment_submissions
@@ -164,7 +164,7 @@ declare v_sale public.pos_sales%rowtype; v_submission public.pos_manual_payment_
  v_total bigint; v_fp text; v_tender_id uuid; v_sequence smallint; v_response jsonb; v_account_type text;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='POS_SERVICE_ROLE_REQUIRED';end if;
- if p_payment_method not in ('cash','bank_transfer','qris') or p_amount_idr is null or p_amount_idr<=0
+ if p_payment_method is null or p_payment_method not in ('cash','bank_transfer','qris') or p_amount_idr is null or p_amount_idr<=0
   or p_idempotency_key is null or length(btrim(p_idempotency_key)) not between 8 and 120 then
   raise exception using errcode='22023',message='POS_TENDER_INPUT_INVALID';
  end if;
