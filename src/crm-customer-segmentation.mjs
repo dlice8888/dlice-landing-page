@@ -94,50 +94,27 @@ export function evaluateCustomerSegment(input){
   tenantId,customerId:customer.id,sourceRevision:required(metrics.sourceRevision,"sourceRevision")});
 }
 /**
- * Atomically rebuild one segment's complete membership snapshot.
- * Required adapters share the same tenant transaction: authorize, loadSegment,
- * findRefreshByIdempotencyKey, loadSegmentCustomers, loadReconciledCustomerMetrics,
- * replaceSegmentMembershipSnapshot, appendAudit.
+ * Persist a segment refresh through exactly one database RPC. Supabase JS cannot
+ * open a transaction across multiple client calls, so the database function owns
+ * row locks, idempotency, metrics reads, membership replacement and audit commit.
  */
 export async function refreshCustomerSegment(input,deps){
  const scope=Object.freeze({tenantId:required(input?.tenantId,"tenantId"),segmentId:required(input?.segmentId,"segmentId"),
   actorId:required(input?.actorId,"actorId"),idempotencyKey:required(input?.idempotencyKey,"idempotencyKey"),
   action:"crm.customer_segment.refresh"});
- return adapter(deps,"withTenantTransaction")(scope,async tx=>{
-  if(!tx)fail("CRM_SEGMENT_TRANSACTION_REQUIRED","A database transaction is required");
-  await adapter(deps,"authorize")(tx,scope);
-  const prior=await adapter(deps,"findRefreshByIdempotencyKey")(tx,scope);
-  if(prior)return Object.freeze({status:"duplicate",snapshotId:prior.id,matchedCount:prior.matchedCount});
-  const segment=await adapter(deps,"loadSegmentForUpdate")(tx,scope);
-  if(!segment||segment.tenantId!==scope.tenantId||segment.id!==scope.segmentId)
-   fail("CRM_SEGMENT_NOT_FOUND","Segment not found in tenant scope");
-  if(segment.status!=="active")fail("CRM_SEGMENT_NOT_ACTIVE","Only active segments can be refreshed");
-  const rules=segment.rules;
-  if(!Array.isArray(rules)||rules.length<1)fail("CRM_SEGMENT_RULES_REQUIRED","Segment rules are missing");
-  const customers=await adapter(deps,"loadActiveSegmentCustomers")(tx,scope);
-  if(!Array.isArray(customers))fail("CRM_SEGMENT_CUSTOMERS_INVALID","Customer source must be an array");
-  const seen=new Set(),members=[];
-  for(const customer of customers){
-   if(!customer||customer.tenantId!==scope.tenantId||!customer.id)fail("CRM_SEGMENT_CUSTOMER_SCOPE_MISMATCH","Customer source crossed tenant boundary");
-   if(seen.has(customer.id))fail("CRM_SEGMENT_DUPLICATE_CUSTOMER","Customer source contains duplicates");
-   seen.add(customer.id);
-   if(customer.status!=="active")continue;
-   const metrics=await adapter(deps,"loadReconciledCustomerMetrics")(tx,{...scope,customerId:customer.id});
-   if(!metrics)continue;
-   const decision=evaluateCustomerSegment({tenantId:scope.tenantId,customer,metrics,rules,matchMode:segment.matchMode});
-   if(decision.matched)members.push({tenantId:scope.tenantId,segmentId:scope.segmentId,customerId:customer.id,
-    sourceRevision:decision.sourceRevision,marketingEligible:decision.marketingEligible});
-  }
-  const sourceRevision=required(await adapter(deps,"computeSegmentSourceRevision")(tx,scope), "sourceRevision");
-  const saved=await adapter(deps,"replaceSegmentMembershipSnapshot")(tx,{...scope,sourceRevision,members,
-   evaluatedCustomerCount:seen.size,matchedCount:members.length,ruleVersion:segment.ruleVersion});
-  if(!saved?.id||saved.tenantId!==scope.tenantId||saved.segmentId!==scope.segmentId||
-     saved.matchedCount!==members.length||saved.sourceRevision!==sourceRevision)
-   fail("CRM_SEGMENT_SNAPSHOT_PERSIST_FAILED","Segment membership snapshot did not persist exactly");
-  await adapter(deps,"appendAudit")(tx,{...scope,action:"crm.customer_segment.refreshed",
-   entityType:"crm_customer_segment_snapshots",entityId:saved.id,
-   metadata:{evaluatedCustomerCount:seen.size,matchedCount:members.length,sourceRevision,ruleVersion:segment.ruleVersion}});
-  return Object.freeze({status:"refreshed",snapshotId:saved.id,evaluatedCustomerCount:seen.size,
-   matchedCount:members.length,sourceRevision});
- });
+ if(scope.idempotencyKey.length<8||scope.idempotencyKey.length>160)
+  fail("CRM_SEGMENT_IDEMPOTENCY_KEY_INVALID","Idempotency key must contain 8–160 characters");
+ await adapter(deps,"authorize")(scope);
+ const result=await adapter(deps,"refreshSegmentAtomically")(scope);
+ if(!result||!["refreshed","duplicate"].includes(result.status)||
+    result.tenantId!==scope.tenantId||result.segmentId!==scope.segmentId||
+    typeof result.snapshotId!=="string"||!result.snapshotId||
+    !Number.isSafeInteger(result.evaluatedCustomerCount)||result.evaluatedCustomerCount<0||
+    !Number.isSafeInteger(result.matchedCount)||result.matchedCount<0||
+    result.matchedCount>result.evaluatedCustomerCount||
+    typeof result.sourceRevision!=="string"||!result.sourceRevision)
+  fail("CRM_SEGMENT_REFRESH_RESULT_INVALID","Atomic refresh RPC returned an invalid snapshot result");
+ return Object.freeze({status:result.status,snapshotId:result.snapshotId,
+  evaluatedCustomerCount:result.evaluatedCustomerCount,matchedCount:result.matchedCount,
+  sourceRevision:result.sourceRevision});
 }
