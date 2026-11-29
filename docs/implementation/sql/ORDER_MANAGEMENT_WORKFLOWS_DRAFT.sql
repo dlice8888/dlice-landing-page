@@ -107,7 +107,7 @@ create table if not exists public.order_notification_attempts (
 do $$ declare t text; begin
  foreach t in array array['branch_operating_hours','branch_operating_exceptions','branch_service_areas','branch_capacity_slots',
   'order_branch_routing_decisions','order_timeline_events','order_cancellation_requests','order_notification_preferences',
-  'order_notification_outbox','order_notification_attempts'] loop
+  'order_notification_outbox','order_notification_attempts','order_business_number_sequences'] loop
   execute format('alter table public.%I enable row level security',t);
   execute format('alter table public.%I force row level security',t);
   execute format('drop policy if exists service_role_only on public.%I',t);
@@ -115,7 +115,8 @@ do $$ declare t text; begin
   execute format('revoke all on public.%I from public,anon,authenticated',t);
   execute format('grant select,insert,update on public.%I to service_role',t);
  end loop;
-end $$;
+end $;
+revoke update,delete on public.order_timeline_events,public.order_notification_attempts from service_role;
 
 create or replace view public.unified_order_queue_source with(security_invoker=true) as
 select b.tenant_id,o.branch_id,'online'::text channel,o.id source_id,o.order_number,
@@ -158,12 +159,13 @@ revoke all on function public.list_unified_order_queue(uuid,uuid,uuid[],text[],t
 grant execute on function public.list_unified_order_queue(uuid,uuid,uuid[],text[],timestamptz,integer,text[]) to service_role;
 
 create or replace function public.generate_business_order_number(
- p_tenant_id uuid,p_branch_id uuid,p_order_id uuid,p_idempotency_key text
+ p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_order_id uuid,p_idempotency_key text
 ) returns jsonb language plpgsql security invoker set search_path=''
 as $$
 declare v_order public.orders%rowtype;v_branch public.branches%rowtype;v_date date;v_seq integer;v_code text;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='ORDER_SERVICE_ROLE_REQUIRED';end if;
+ if p_actor_user_id is null or not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='ORDER_BRANCH_SCOPE_DENIED';end if;
  select * into v_order from public.orders where id=p_order_id and branch_id=p_branch_id for update;
  if not found then raise exception 'order_not_found';end if;
  select * into v_branch from public.branches where id=p_branch_id and tenant_id=p_tenant_id;
@@ -182,10 +184,10 @@ begin
  update public.orders set business_order_number=v_code,version=version+1,updated_at=now() where id=p_order_id and business_order_number is null;
  if not found then raise exception 'business_order_number_race';end if;
  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
- values(auth.uid(),'business_order_number_generated','order',p_order_id::text,jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'business_date',v_date,'business_order_number',v_code));
+ values(p_actor_user_id,'business_order_number_generated','order',p_order_id::text,jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'business_date',v_date,'business_order_number',v_code));
  return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'orderId',p_order_id,'businessOrderNumber',v_code,'reused',false);
 end $$;
-revoke all on function public.generate_business_order_number(uuid,uuid,uuid,text) from public,anon,authenticated;
+revoke all on function public.generate_business_order_number(uuid,uuid,uuid,uuid,text) from public,anon,authenticated;
 grant execute on function public.generate_business_order_number(uuid,uuid,uuid,text) to service_role;
 
 create table if not exists public.order_business_number_sequences (
@@ -228,18 +230,19 @@ end $$;
 revoke all on function public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text) from public,anon,authenticated;
 grant execute on function public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text) to service_role;
 
-create or replace function public.list_order_timeline(p_tenant_id uuid,p_branch_id uuid,p_order_id uuid)
+create or replace function public.list_order_timeline(p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_order_id uuid)
 returns jsonb language plpgsql security invoker set search_path=''
 as $$
 declare v_rows jsonb;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='ORDER_SERVICE_ROLE_REQUIRED';end if;
+ if p_actor_user_id is null or not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='ORDER_BRANCH_SCOPE_DENIED';end if;
  if not exists(select 1 from public.orders o join public.branches b on b.id=o.branch_id where o.id=p_order_id and o.branch_id=p_branch_id and b.tenant_id=p_tenant_id) then raise exception using errcode='42501',message='ORDER_SCOPE_DENIED';end if;
  select coalesce(jsonb_agg(to_jsonb(e) order by e.created_at,e.id),'[]'::jsonb) into v_rows from public.order_timeline_events e
  where e.tenant_id=p_tenant_id and e.branch_id=p_branch_id and e.order_id=p_order_id;
  return v_rows;
 end $$;
-revoke all on function public.list_order_timeline(uuid,uuid,uuid) from public,anon,authenticated;
+revoke all on function public.list_order_timeline(uuid,uuid,uuid,uuid) from public,anon,authenticated;
 grant execute on function public.list_order_timeline(uuid,uuid,uuid) to service_role;
 
 create or replace function public.get_customer_order_history_by_token(p_tracking_token text)
