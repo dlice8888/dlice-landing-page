@@ -214,3 +214,8 @@ The latest PR #164 head is `836880c65e0615a211630d872753064cb84f71ca`. All **8/8
 ## PR #164 head advanced after the 8/8 pass
 
 PR #164 has since advanced to `f04cfd7dba690f2feec0c92e95be2050a2077ff5`, adding `tenant-permissions.ts` and its tests. At the last poll, the disposable migration replay was pending; the other current-head checks had not yet been observed. The 8/8 / 1,692-assertion PASS remains valid for the immediately previous head `836880c65e0615a211630d872753064cb84f71ca`, not automatically for `f04cfd`.
+
+
+## PR #164 moving-head status
+
+PR #164 advanced again to `90548ce860e7adc7628b32e13dae996811ac4b0e`. The inspected POS fail-closed files, Order Management drafts and tenant-permissions source/test blobs are unchanged from the previously reviewed versions. The intermediate `f04cfd` run set ended with five successes and three cancellations while the branch was advancing; those cancellations are not acceptance evidence. The previous stable head `836880` remains the latest fully validated head (8/8 workflows, 19 pgTAP files / 1,692 assertions). Current-head CI for `90548` is not yet observed.
