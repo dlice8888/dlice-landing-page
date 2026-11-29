@@ -3239,6 +3239,10 @@ if(action==="erp-executive-branch-kpis"){
     const offlineTenders=Array.isArray(operation.tenders)?operation.tenders.map((t:any)=>({payment_method:safeText(t?.payment_method,20),
       amount_idr:Number(t?.amount_idr),reference:safeText(t?.reference,120)})):null;
     const method=offlineTenders?.length?"split":safeText(operation.payment_method,20);
+    if(offlineTenders?.length)
+      return fail("Sinkronisasi split tender dinonaktifkan sampai provider event terverifikasi tersedia.",409,origin);
+    if(method!=="cash")
+      return fail("Sinkronisasi offline saat ini hanya menerima tunai. Pembayaran non-tunai harus melalui provider callback terverifikasi.",409,origin);
     const {data:result,error}=await admin.rpc("pos_create_order_with_fulfillment_atomic",{
       p_tenant_id:branchMeta.tenant_id,p_branch_id:branchId,p_actor_user_id:actor.user.id,p_shift_id:shiftId,
       p_idempotency_key:key,p_items:items,p_payment_method:method,p_discount_idr:Math.round(Number(operation.discount_idr||0)),
