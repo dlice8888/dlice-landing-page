@@ -12,7 +12,7 @@ The user-provided current baseline is 189 features: 145 PARTIAL, 39 NOT VERIFIED
 
 PR #164 contains source-level implementation for tickets T01–T39 across Executive, POS, Order, Kitchen/Production, Menu/Recipe and Inventory. On exact head `94221eb6d3d54fc6dc2af09aced7be7ce80619bd`, GitHub Actions reported success for Free quality checks, disposable local Supabase migration replay, Free CRM disposable replay, KDS offline contracts, CORS probes, Procurement requisition/receiving contracts and stock-transfer same-tenant boundary. This is implementation/test evidence, not staging workflow acceptance.
 
-The T01–T39 batch is provisionally scored **42.5% source-stage progress**, using the project's six evidence weights: code/UI 10/20, database 10/20, authorization 7.5/15, automated tests 15/15, E2E workflow 0/20, reconciliation/observability 0/10. This is a batch-level provisional score; feature-specific scores must be calculated from each feature's own evidence rows. No T01–T39 feature is DONE.
+The T01–T39 batch is provisionally scored **52.5% source-stage progress**, using the project's six evidence weights: code/UI 20/20 (source modules and ERP panels are present), database 10/20 (candidate migrations and disposable replay exist, but staging migration/RPC proof is absent), authorization 7.5/15 (server-side scope checks and contracts exist, but authenticated staging proof is absent), automated tests 15/15 (exact-head checks pass), E2E workflow 0/20, reconciliation/observability 0/10. This is a batch-level provisional score; feature-specific scores must be calculated from each feature's own evidence rows. No T01–T39 feature is DONE.
 
 ## 2. Updated 18-domain register — current baseline retained pending feature-ID crosswalk
 
@@ -100,9 +100,9 @@ Read-only inspection of `higoadrzxnhzbbwhdbmh`:
 
 ## 7. T01 — D01-F02 Live sales monitor
 
-**Source implementation present:** `src/executive-sales-monitor.mjs`, Supabase Executive sales adapter, candidate migration `20261128101500_executive_sales_monitor.sql`, and contract coverage.
+**Source implementation present:** `src/executive-sales-monitor.mjs`, Supabase Executive sales adapter, ERP `executiveView` panel in `erp.html`, candidate migration `20261128101500_executive_sales_monitor.sql`, and contract coverage.
 
-**Implemented in source:** day/week/month period validation; branch-local timezone and cutoff handling; immutable payment-recognition/business-date provenance; versioned sales formula; gross/discount/refund/net/settlement aggregates; duplicate source-row detection; POS/tender/settlement/Finance parity guards; safe-integer checks.
+**Implemented in source:** day/week/month period validation; branch-local timezone and cutoff handling; immutable payment-recognition/business-date provenance; versioned sales formula; gross/discount/refund/net/settlement aggregates; duplicate source-row detection; POS/tender/settlement/Finance parity guards; safe-integer checks; UI filters, summary metrics, daily breakdown and source-transaction list.
 
 **Remaining gaps:**
 1. Candidate migration is not applied to staging; its RPCs/tables are absent from the live migration ledger/schema.
@@ -117,9 +117,9 @@ Read-only inspection of `higoadrzxnhzbbwhdbmh`:
 
 ## 8. T02 — D01-F07 Approval center
 
-**Source implementation present:** `src/executive-approval-center.mjs`, approval adapter, candidate migration `20261128102000_executive_approval_center.sql`, and contract coverage.
+**Source implementation present:** `src/executive-approval-center.mjs`, approval adapter, ERP unified approval panel in `erp.html`, candidate migration `20261128102000_executive_approval_center.sql`, and contract coverage.
 
-**Implemented in source:** unified source-entity references; pending inbox ordering; claim/decision orchestration; expiry; delegation; stale version checks; self-approval rejection; amount/category/branch policy checks; decision history and audit intent.
+**Implemented in source:** unified source-entity references; pending inbox ordering; claim/decision orchestration; expiry; delegation; stale version checks; self-approval rejection; amount/category/branch policy checks; decision history and audit intent; ERP approval inbox, claim/review, decision and history controls.
 
 **Remaining gaps:**
 1. Approval schema/RPC migration is not applied to staging; live RPC preflight did not find the expected T01/T02 functions.
