@@ -39,3 +39,16 @@ test("Reseller instruction retrieval is branch-authorized and signed URL is shor
   assert.match(edge, /pos_get_reseller_payment_instructions_atomic/i);
   assert.match(edge, /createSignedUrl\(String\(instructions\.qrisStoragePath\), 300\)/i);
 });
+
+const manualFinalizer = await readFile(
+  new URL("../../supabase/migrations/20261129153600_pos_manual_approval_atomic_tender_finalize.sql", import.meta.url),
+  "utf8",
+);
+
+test("manual Reseller approval atomically finalizes tender, receipt and audit", () => {
+  assert.match(manualFinalizer, /pos_record_tender_atomic/);
+  assert.match(manualFinalizer, /POS_MANUAL_PAYMENT_APPROVAL_FINALIZATION_FAILED/);
+  assert.match(manualFinalizer, /pos_sale_receipts/);
+  assert.match(manualFinalizer, /admin_audit_logs/);
+  assert.match(manualFinalizer, /p_manual_approved_by/);
+});
