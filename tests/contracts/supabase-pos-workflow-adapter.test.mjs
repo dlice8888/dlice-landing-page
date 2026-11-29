@@ -35,10 +35,10 @@ test("cash checkout allocates tender and only then returns immutable receipt", a
   idempotencyKey:"cash-pending-1",items:[{slug:"kopi",quantity:1}],
   paymentMethod:"cash",discountIdr:0
  });
- assert.equal(result.paymentStatus,"pending");
- assert.equal(result.receiptId,null);
- assert.equal(result.receiptImmutable,false);
- assert.deepEqual(calls.map(x=>x.name),["erp_create_pos_sale_idempotent"]);
+ assert.equal(result.paymentStatus,"paid");
+ assert.equal(result.receiptId,"r1");
+ assert.equal(result.receiptImmutable,true);
+ assert.deepEqual(calls.map(x=>x.name),["erp_create_pos_sale_idempotent","pos_record_tender_atomic","erp_get_pos_receipt"]);
 });
 
 test("cart refuses branch outside tenant before creating sale",async()=>{const f=fake({branchExists:false}),a=createSupabasePosWorkflowAdapter(f.client);await assert.rejects(()=>a.checkoutPosCartAtomically(base),{code:"POS_BRANCH_SCOPE_DENIED"});assert.equal(f.calls.length,0);});
