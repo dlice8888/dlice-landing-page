@@ -693,7 +693,7 @@
         "blocked": 1,
         "done": 0
       },
-      "partial_coverage_percent": 90,
+      "partial_coverage_percent": 70,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -2414,7 +2414,7 @@
         "blocked": 0,
         "done": 0
       },
-      "partial_coverage_percent": 100,
+      "partial_coverage_percent": 30,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -3049,7 +3049,7 @@
         "blocked": 0,
         "done": 0
       },
-      "partial_coverage_percent": 100,
+      "partial_coverage_percent": 30,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -3755,7 +3755,7 @@
         "blocked": 0,
         "done": 0
       },
-      "partial_coverage_percent": 100,
+      "partial_coverage_percent": 36,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -4486,7 +4486,7 @@
         "blocked": 0,
         "done": 0
       },
-      "partial_coverage_percent": 100,
+      "partial_coverage_percent": 25,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -5171,7 +5171,7 @@
         "blocked": 0,
         "done": 0
       },
-      "partial_coverage_percent": 100,
+      "partial_coverage_percent": 70,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -5901,7 +5901,7 @@
         "blocked": 0,
         "done": 0
       },
-      "partial_coverage_percent": 100,
+      "partial_coverage_percent": 60,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -7164,7 +7164,7 @@
         "blocked": 0,
         "done": 0
       },
-      "partial_coverage_percent": 100,
+      "partial_coverage_percent": 78,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -7996,7 +7996,7 @@
         "blocked": 0,
         "done": 0
       },
-      "partial_coverage_percent": 100,
+      "partial_coverage_percent": 67,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -10691,7 +10691,7 @@
         "blocked": 0,
         "done": 0
       },
-      "partial_coverage_percent": 100,
+      "partial_coverage_percent": 20,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -12024,7 +12024,7 @@
         "blocked": 0,
         "done": 0
       },
-      "partial_coverage_percent": 100,
+      "partial_coverage_percent": 78,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -13421,7 +13421,7 @@
         "blocked": 0,
         "done": 0
       },
-      "partial_coverage_percent": 100,
+      "partial_coverage_percent": 85,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     }
   ],
@@ -14409,7 +14409,7 @@
     "award_rule": "Award points only where repository, database, authorization and test evidence exists; missing evidence scores zero. A feature becomes DONE only when all six layers and release acceptance pass.",
     "scored_partial_features": 53,
     "unscored_partial_features": 77,
-    "status": "53 PARTIAL features have numeric evidence-weighted scores; 70 PARTIAL features remain unscored. NOT VERIFIED rows without feature-specific implementation PR/evidence remain outside PARTIAL.",
+    "status": "53 PARTIAL features have numeric evidence-weighted scores; 77 PARTIAL features remain unscored. The 58 NOT VERIFIED and 1 BLOCKED rows are not included in PARTIAL scoring. POS source implementation-start work is reflected in the 130/58/1/0 canonical status counts; no E2E/E6 credit was awarded.",
     "scoring_status_counts": {
       "NOT_SCORED_FEATURE_LEVEL": 136,
       "SCORED_PROVISIONAL": 7,
