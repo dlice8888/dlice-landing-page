@@ -229,3 +229,25 @@ This is a safety gate, **not** a completed card/provider integration. The provid
 `pos_create_payment_intent_atomic`, `pos_record_tender_atomic`, `pos_apply_provider_event_atomic`, `pos_reconcile_settlement_atomic`, `pos_request_refund_atomic`, `pos_decide_refund_atomic`, `pos_process_refund_atomic`, `pos_void_sale_atomic`.
 
 The selected provider for POS card/QRIS has not been specified. Do not assume the Xendit payroll payout adapter is also the POS payment gateway. Provider-specific intent creation, callback signature verification, settlement ingestion and refund execution remain blocked on an explicit provider decision. No credentials or provider configuration were added.
+
+
+## Order Management RPC parity and dependency correction — 2026-11-29
+
+The Order Management adapter and its two SQL design drafts were rechecked against the current branch source.
+
+- Adapter calls: **12**.
+- SQL draft declarations: **12**.
+- Matching service-role grants: **12/12** exact argument counts.
+- The branch-level source contract now checks adapter/RPC parity, RLS-loop dependency ordering, branch-local business-number uniqueness, business-day cutoff presence, and timeline idempotent replay behavior.
+
+Four draft defects were corrected in source:
+1. order_business_number_sequences is created before the RLS loop references it.
+2. generate_business_order_number and list_order_timeline service-role grants now match their five- and four-argument declarations.
+3. Business-number uniqueness uses the existing orders.branch_id key; staging public.orders has no tenant_id, so the draft does not assume one.
+4. Timeline retries now return the prior event before optimistic-version rejection; reusing a source-event key for a different order/branch fails with an idempotency-collision error.
+
+The draft adds branches.business_day_cutoff with an 18:00 default to match the currently deployed online-order cutoff. Staging currently has branch timezone but no business_day_cutoff column. The existing checkout function still contains a hard-coded 18:00 cutoff; configurable per-branch cutoff is therefore **not accepted** until the canonical checkout function is updated and tested with the new column.
+
+**Dependency blocker:** pos_actor_can_access_branch(uuid,uuid,uuid) is declared by 20261128103000_pos_shift_cash_workflow.sql in the branch, but is absent from the current staging database. The Order Management SQL remains a design draft, not an official migration. It must be replayed only after the POS shift/cash dependency and all referenced relations are included in the same disposable migration chain. No staging or production migration was applied.
+
+Latest Order Management source/test patch commit: 4f40c244aaa179fbacb7a3b9554de1ca0b762e02. The most recent successful Free quality run is on the preceding exact candidate commit d13b405c3dabd21c2289cfdd6a86acd167583dd3; it is **not** evidence that the subsequent Order Management draft changes passed CI. Await CI on the current PR head.
