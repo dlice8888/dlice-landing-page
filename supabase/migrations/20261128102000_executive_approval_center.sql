@@ -365,7 +365,7 @@ begin
    where r.id=a.entity_id and r.tenant_id=p_tenant_id and r.status='submitted' for update;
  elsif a.entity_type='branch_ops_compliance_check' then
   select hashtextextended(to_jsonb(r)::text,0) into v_current_source_version from public.branch_ops_compliance_checks r
-   where r.id=a.entity_id and r.tenant_id=p_tenant_id and r.status='submitted';
+   where r.id=a.entity_id and r.tenant_id=p_tenant_id and r.status='submitted' for update;
  end if;
  if v_current_source_version is null or v_current_source_version<>a.source_version then
   raise exception using errcode='40001',message='APPROVAL_SOURCE_VERSION_MISMATCH';
