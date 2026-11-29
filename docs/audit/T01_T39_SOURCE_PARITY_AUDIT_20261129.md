@@ -275,3 +275,10 @@ The direct Edge Function RPC set contains 56 unique domain RPC names and all 56 
 The read-only staging probe found 72 domain tables, all with RLS enabled and one policy each; none had FORCE RLS enabled. Inspected RPCs are SECURITY INVOKER; adapter-called functions are service_role-only, with anon/authenticated execution denied. Branch Operations functions have `search_path=public, pg_temp`; other inspected domain functions use empty search_path. This is a hardening review item, not a claim that tenant E2E has passed.
 
 PR #164 current head: `d13b405c3dabd21c2289cfdd6a86acd167583dd3`. Its latest 8 workflow runs were still in progress at last check. The prior head's 8/8 PASS and 1,685 pgTAP assertions are historical evidence only.
+
+
+## 12. Order Management T10–T16 draft blocker review — 2026-11-29
+
+The current adapter actor signatures are now aligned for `generate_business_order_number` and `list_order_timeline`; those two mismatches are resolved in the draft. The SQL remains rollback-only and is not promotable. Review found nine blockers: sequence table creation occurs after its RLS loop; generate-number REVOKE/GRANT signature has the wrong arity; timeline idempotency key is unused and status writes bypass `pos_transition_order_state_atomic`; cancellation does not create a refund record or release routing capacity; route selection does not prove the order's existing branch belongs to the requested tenant; tenant catalog approval and branch availability are not checked; automated postal routing is mislabeled as staff assignment; capacity release can decrement a slot repeatedly; and quote availability omits tenant/branch catalog checks.
+
+The current staging database has seven legacy orders with `branch_id IS NULL`; these must remain unrouteable until ownership is established. No official Order Management migration has been created or applied. This is a source blocker, not a reason to dispatch a staging workflow.
