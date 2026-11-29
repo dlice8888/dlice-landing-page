@@ -1,6 +1,6 @@
 -- Candidate migration generated from Order Management and Routing SQL design sources.
 -- NOT approved for staging. Requires independent review and explicit owner approval.
--- Includes customer/staff cancellation, canonical transitions, Finance refund ledger materialization and processed/failed retry synchronization, plus WIB/WITA/WIT branch-timezone cutoff routing.
+-- Implements customer/staff cancellation requests, actor-bound idempotency, canonical state transitions, Finance refund ledger materialization/settlement retry sync, and WIB/WITA/WIT cutoff routing.
 
 -- DESIGN DRAFT ONLY — NOT A MIGRATION.
 -- D03-F01/F03/F04/F05/F06/F09/F10: order routing, availability, timeline, history and notification outbox.
@@ -458,7 +458,8 @@ begin
    end if;
    select id into v_refund_request_id from public.order_refund_requests where cancellation_request_id=v_existing.id;
    return jsonb_build_object('tenantId',p_tenant_id,'orderId',p_order_id,'operationalStatus',
-    case when v_existing.status in ('approved','completed') then 'cancelled' else 'cancellation_pending' end,
+    case when v_existing.status in ('approved','completed') then 'cancelled'
+     when v_existing.status='rejected' then v_order.operational_status else 'cancellation_pending' end,
     'cancellationRequestId',v_existing.id,'cancellationStatus',v_existing.status,
     'compensation',jsonb_build_object('refundStatus',v_existing.refund_status,'refundRequestId',v_refund_request_id,
      'reservationsReleased',v_existing.status in ('approved','completed')),'idempotentReplay',true);
