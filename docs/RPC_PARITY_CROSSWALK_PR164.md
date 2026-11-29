@@ -251,3 +251,32 @@ The draft adds branches.business_day_cutoff with an 18:00 default to match the c
 **Dependency blocker:** pos_actor_can_access_branch(uuid,uuid,uuid) is declared by 20261128103000_pos_shift_cash_workflow.sql in the branch, but is absent from the current staging database. The Order Management SQL remains a design draft, not an official migration. It must be replayed only after the POS shift/cash dependency and all referenced relations are included in the same disposable migration chain. No staging or production migration was applied.
 
 Latest Order Management source/test patch commit: 4f40c244aaa179fbacb7a3b9554de1ca0b762e02. The most recent successful Free quality run is on the preceding exact candidate commit d13b405c3dabd21c2289cfdd6a86acd167583dd3; it is **not** evidence that the subsequent Order Management draft changes passed CI. Await CI on the current PR head.
+
+
+## 2026-11-29 — Cross-domain RPC signature and Order Management promotion review
+
+The canonical PR153 migrations were inspected at their renamed migration paths. Current Edge Function RPC calls match official declarations:
+- CRM 12/12, HR 16/16, Franchise 11/11, Procurement Supplier 3/3, Delivery 5/5, SaaS 6/6, BI 3/3.
+- Server adapters: BI 6/6, Delivery 10/10, SaaS 9/9, Branch Operations 11/11.
+- A read-only database signature probe covered 148 call occurrences / 130 unique RPC names; 115 existing functions were found with zero required-argument-name mismatches. Fifteen new PR164 Executive/POS functions are not yet in shared staging because their migrations have not been applied.
+
+The PR146 payroll payout adapter is separate and unmerged. It calls six bank-statement/payment-clearing RPC names that are not present in the official HR migration and has no SQL migration of its own. Do not enable real payouts from this adapter.
+
+### T10–T16 Order Management draft is not promotable
+
+The current draft actor signatures for `generate_business_order_number` and `list_order_timeline` now match the adapter. Remaining blockers:
+1. `order_business_number_sequences` is in the RLS loop before `CREATE TABLE`.
+2. `generate_business_order_number` has five args, while its REVOKE/GRANT signature uses four.
+3. `append_order_timeline_event` accepts but does not persist/use the idempotency key and bypasses `pos_transition_order_state_atomic`.
+4. `cancel_order_with_compensations` marks a refund requested without inserting a refund record and does not release routing capacity.
+5. `reserve_order_branch` selects by order ID without proving the order's existing branch belongs to the supplied tenant; legacy unassigned orders can be claimed across tenants.
+6. Quote/routing omit approved tenant catalog and branch availability checks.
+7. Postal routing records `staff_assignment` as the selection source.
+8. Capacity release has no once-only marker and can decrement slot capacity more than once.
+9. Availability quote omits the tenant catalog and branch availability checks.
+
+Do not generate an official migration from these drafts until all nine blockers are fixed and tenant-boundary, idempotency, transition, refund and capacity-compensation tests pass.
+
+### Exact-head CI note
+
+The current PR #164 head at the last audit poll was `d13b405c3dabd21c2289cfdd6a86acd167583dd3`: seven workflows passed, while the disposable migration replay job was cancelled. The cancelled replay was retried but remained cancelled. A fresh exact-head replay is required; no shared staging migration was run.
