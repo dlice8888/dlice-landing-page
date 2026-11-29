@@ -209,3 +209,8 @@ Therefore current staging proves POS-to-KDS and POS-to-stock linkage for these Q
 ## Exact-head acceptance result — PR #164 head 836880
 
 The latest PR #164 head is `836880c65e0615a211630d872753064cb84f71ca`. All **8/8** PR-triggered workflows completed successfully. Disposable local Supabase replay passed **19 pgTAP files / 1,692 assertions**. The Free CRM disposable database replay also passed. This is source/disposable CI evidence only; it does not mean the rollback-only Order Management drafts were applied, nor does it replace authenticated shared-staging tenant A/B, browser/device E2E or E6 reconciliation.
+
+
+## PR #164 head advanced after the 8/8 pass
+
+PR #164 has since advanced to `f04cfd7dba690f2feec0c92e95be2050a2077ff5`, adding `tenant-permissions.ts` and its tests. At the last poll, the disposable migration replay was pending; the other current-head checks had not yet been observed. The 8/8 / 1,692-assertion PASS remains valid for the immediately previous head `836880c65e0615a211630d872753064cb84f71ca`, not automatically for `f04cfd`.
