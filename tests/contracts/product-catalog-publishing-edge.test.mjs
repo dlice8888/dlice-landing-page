@@ -33,7 +33,7 @@ test("catalog publication validates tenant, products, evidence, and verifies the
 });
 
 test("catalog adapter calls the same atomic owner publication RPC",()=>{
- assert.match(adapter,/publish_product_catalog/);
+ assert.match(adapter,/functions\.invoke\("dlice-orders"/);\n assert.match(adapter,/erp-publish-product-catalog/);\n assert.doesNotMatch(adapter,/call\("publish_product_catalog"/);
  assert.match(catalog,/owner_approved_explicit/);
  assert.match(catalog,/publishProductCatalogAtomically/);
 });
