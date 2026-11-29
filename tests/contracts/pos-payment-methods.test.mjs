@@ -113,3 +113,18 @@ test("Midtrans is the only configured non-cash provider for standard accounts",a
  const result=await createPosPaymentIntent({...scope,paymentMethod:"midtrans",providerId:"midtrans"},base());
  assert.equal(result.status,"pending");
 });
+
+test("manual reseller settlement requires approved proof-backed tender and posts clearing to Finance",async()=>{
+ const settlement=await readFile(new URL("../../supabase/migrations/20261129165134_pos_unified_manual_midtrans_settlement_reconciliation.sql",import.meta.url),"utf8");
+ const authGuard=await readFile(new URL("../../supabase/migrations/20261129165214_pos_settlement_actor_authorization_null_guard.sql",import.meta.url),"utf8");
+ assert.match(settlement,/POS_MANUAL_SETTLEMENT_RESELLER_ONLY/);
+ assert.match(settlement,/POS_MANUAL_SETTLEMENT_REQUIRES_APPROVED_TENDER/);
+ assert.match(settlement,/pos_manual_payment_submissions/);
+ assert.match(settlement,/pos_manual_payment_decisions/);
+ assert.match(settlement,/pos_manual_settlement/);
+ assert.match(settlement,/Bank Clearing/);
+ assert.match(settlement,/QRIS Clearing/);
+ assert.match(settlement,/pos_midtrans_settlement/);
+ assert.match(settlement,/POS_SETTLEMENT_SALE_HAS_NO_VERIFIED_MIDTRANS_EVENT/);
+ assert.match(authGuard,/coalesce\(v_role,''\) not in/i);
+});
