@@ -10,11 +10,11 @@ const base=(accountType="standard")=>({nowMs:()=>1000000,resolveTenantAccountTyp
  verifyProviderSignature:async({rawBody})=>({valid:true,payloadHash:"a".repeat(64)}),
  applyVerifiedProviderEventAtomically:async x=>({status:"applied",eventId:x.eventId,paymentStatus:"paid"}),
  reconcileSettlementAtomically:async x=>({tenantId:x.tenantId,matched:true,varianceIdr:0})});
-test("payment intent is created by server with source sale amount",async()=>{const r=await createPosPaymentIntent({...scope,paymentMethod:"qris"},base("reseller"));assert.equal(r.amountIdr,10000);});
+test("payment intent is created by server with source sale amount",async()=>{const r=await createPosPaymentIntent({...scope,paymentMethod:"midtrans",providerId:"midtrans"},base("standard"));assert.equal(r.amountIdr,10000);});
 test("record tender rejects split as an individual tender method",async()=>{await assert.rejects(recordPosTender({...scope,paymentMethod:"split",amountIdr:100,verifiedProviderEventId:"evt1"},base()),{code:"POS_PAYMENT_METHOD_INVALID"});});
 test("split tender record uses server atomic allocation result",async()=>{const r=await recordPosTender({...scope,paymentMethod:"cash",amountIdr:6000},base());assert.equal(r.paymentStatus,"paid");});
 test("rejects unsupported method and unverified non-cash tender",async()=>{await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"crypto"},base()),{code:"POS_PAYMENT_METHOD_INVALID"});
- await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"midtrans"},base()),{code:"POS_PAYMENT_PROVIDER_REQUIRED"});const cardIntent=await createPosPaymentIntent({...scope,paymentMethod:"midtrans",providerId:"midtrans"},base());assert.equal(cardIntent.status,"pending");await assert.rejects(recordPosTender({...scope,paymentMethod:"qris",amountIdr:10000},base("reseller")),{code:"POS_MANUAL_PAYMENT_APPROVAL_REQUIRED"});
+ await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"midtrans",providerId:"midtrans"},base()),{code:"POS_PAYMENT_PROVIDER_REQUIRED"});const cardIntent=await createPosPaymentIntent({...scope,paymentMethod:"midtrans",providerId:"midtrans"},base());assert.equal(cardIntent.status,"pending");await assert.rejects(recordPosTender({...scope,paymentMethod:"qris",amountIdr:10000},base("reseller")),{code:"POS_MANUAL_PAYMENT_APPROVAL_REQUIRED"});
  await assert.rejects(recordPosTender({...scope,paymentMethod:"midtrans",amountIdr:10000},base()),{code:"POS_PAYMENT_PROVIDER_PROOF_REQUIRED"});
  const cardTender=await recordPosTender({...scope,paymentMethod:"midtrans",amountIdr:10000,verifiedProviderEventId:"terminal-event-1"},base());assert.equal(cardTender.paymentStatus,"paid");});
 test("provider callback verifies signature, replay window and exact event identity",async()=>{
