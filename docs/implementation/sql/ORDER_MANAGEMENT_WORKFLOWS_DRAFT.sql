@@ -104,12 +104,11 @@ create table if not exists public.order_notification_attempts (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
  outbox_id uuid not null references public.order_notification_outbox(id) on delete restrict,
  attempt_number integer not null,status text not null,provider_message_id text,error_code text,created_at timestamptz not null default now(),
- unique(outbox_id,attempt_nucreate table if not exists public.order_business_number_sequences (
+ unique(outbox_id,attempt_number)
+);
+create table if not exists public.order_business_number_sequences (
  tenant_id uuid not null references public.tenants(id) on delete restrict,business_date date not null,last_value integer not null check(last_value between 1 and 99999),
  primary key(tenant_id,business_date)
-);
-
-mber)
 );
 
 do $$ declare t text; begin
