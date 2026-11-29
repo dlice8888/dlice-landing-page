@@ -1,9 +1,9 @@
 {
   "repository": "dlice8888/dlice-landing-page",
   "target_branch": "staging",
-  "snapshot_at": "2026-11-28 (implementation head c9a3065 exact-head quality PASS and disposable canonical migration replay/pgTAP PASS; audit/matrix documentation refreshed separately; Branch Ops SQL draft remains not migrated; 188 PARTIAL, 0 NOT VERIFIED, 1 BLOCKED, 0 DONE)",
+  "snapshot_at": "2026-11-29 — POS source-to-database implementation increment; canonical row-level counts refreshed to 130 PARTIAL / 58 NOT VERIFIED / 1 BLOCKED / 0 DONE.",
   "baseline_commit": "aed9353d2d2daac57462a108beb43d983ec54946",
-  "method": "Stable PRD feature IDs reconciled row-by-row against PRD_FEATURE_EVIDENCE_LEDGER_20261126.json; current GitHub PR/code/CI, live Supabase staging schema/data/Auth/Edge Function/Advisor, and Vercel preview/deployment evidence checked. Draft PRs and READY previews do not earn DONE. PARTIAL coverage is not a weighted completion score. Live checkpoint 2026-11-28: exact-head CI and Vercel status rechecked; no feature progress awarded without concrete integration/runtime evidence. Branch Operations candidate batch adds a canonical SQL persistence draft, service-role-only atomic RPCs, explicit Edge Auth/tenant/branch authorization, private server-uploaded evidence, lifecycle UI and contract tests. Draft is not a CLI-generated migration and is not applied; Edge Function is not deployed; ERP mount remains behind BRANCH_OPS_WORKFLOWS_RELEASED=false. No progress score changes until exact-head CI and staging runtime acceptance. Exact-head Free quality checks run 46089862837 completed PASS on commit 01255157a504800612982e908e11b1c9061a822f, including Node syntax, repository/static contracts and Deno type-check for Branch Operations. Disposable migration replay is separate and pending; no branch_ops migration was applied. New Branch Ops evidence download route uses 60-second signed URLs after tenant/branch-scoped metadata and retention lookup. Exact-head Free quality check steps through migration/docs coverage all PASS on 02a072bb99ffdba131e0aa1e3384c17e19316dbc; final cleanup step was still running at snapshot. Latest batch: exact-head Free quality checks PASS and CRM/HR disposable replay + pgTAP PASS; Branch Operations now has concrete server adapter, private Storage verification, UI and workflow source, but its SQL remains a draft and has not been migrated/replayed. Exact-head implementation validation at c9a3065: Free quality checks PASS and disposable canonical migration replay/schema verification/CRM+HR+eight-domain pgTAP PASS. Branch Operations remains a SQL draft and is intentionally excluded from canonical replay until the final migration batch.",
+  "method": "Stable PRD feature IDs reconciled row-by-row against PRD_FEATURE_EVIDENCE_LEDGER_20261126.json; current GitHub PR/code/CI, live Supabase staging schema/data/Auth/Edge Function/Advisor, and Vercel preview/deployment evidence checked. Draft PRs and READY previews do not earn DONE. PARTIAL coverage is not a weighted completion score. Live checkpoint 2026-11-28: exact-head CI and Vercel status rechecked; no feature progress awarded without concrete integration/runtime evidence. Branch Operations candidate batch adds a canonical SQL persistence draft, service-role-only atomic RPCs, explicit Edge Auth/tenant/branch authorization, private server-uploaded evidence, lifecycle UI and contract tests. Draft is not a CLI-generated migration and is not applied; Edge Function is not deployed; ERP mount remains behind BRANCH_OPS_WORKFLOWS_RELEASED=false. No progress score changes until exact-head CI and staging runtime acceptance. Exact-head Free quality checks run 46089862837 completed PASS on commit 01255157a504800612982e908e11b1c9061a822f, including Node syntax, repository/static contracts and Deno type-check for Branch Operations. Disposable migration replay is separate and pending; no branch_ops migration was applied. New Branch Ops evidence download route uses 60-second signed URLs after tenant/branch-scoped metadata and retention lookup. Exact-head Free quality check steps through migration/docs coverage all PASS on 02a072bb99ffdba131e0aa1e3384c17e19316dbc; final cleanup step was still running at snapshot. Latest batch: exact-head Free quality checks PASS and CRM/HR disposable replay + pgTAP PASS; Branch Operations now has concrete server adapter, private Storage verification, UI and workflow source, but its SQL remains a draft and has not been migrated/replayed. Exact-head implementation validation at c9a3065: Free quality checks PASS and disposable canonical migration replay/schema verification/CRM+HR+eight-domain pgTAP PASS. Branch Operations remains a SQL draft and is intentionally excluded from canonical replay until the final migration batch. Latest 2026-11-29 POS increment: seven POS rows moved from NOT VERIFIED to PARTIAL only after feature-specific source, applied migration, authorization and test references were linked; no E2E/E6 credit was awarded.",
   "release_flags": {
     "TENANT_ISOLATION_RELEASED": false,
     "PUBLIC_TENANT_ROUTING_RELEASED": false
@@ -708,13 +708,13 @@
         {
           "requirement": "POS workspace, shifts, cash reconciliation",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "PARTIAL",
           "evidence_or_gap": "POS sales/shifts and cash reconciliation structures exist; complete operating-day E2E still needed.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 46
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D02-F01",
           "progress_pct": null,
@@ -722,23 +722,31 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "PR #164 POS UI, workflow modules and Supabase adapter source"
+              ]
             },
             "database": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Applied POS migration source blobs linked in FEATURE_ID_CROSSWALK_20261129.json; runtime schema parity pending"
+              ]
             },
             "authorization": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Mapped service-role RPC ACL, branch/tenant scope checks and direct-client deny policies"
+              ]
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific POS contract tests linked; exact-head disposable replay and authenticated E2E pending"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -748,27 +756,42 @@
             "reconciliation_observability": {
               "weight": 10,
               "status": "UNVERIFIED",
-              "evidence": []
+              "evidence": [
+                "Read-only staging baseline: 0 tenders, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journals."
+              ]
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
-            "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
-          }
+            "status": "MATCHED_ACTIVE_PR",
+            "matched_prs": [
+              164
+            ],
+            "audit_pr": 169,
+            "notes": "Source/database work is in progress. Do not promote to DONE until authenticated E2E and complete E6 reconciliation pass.",
+            "pr_evidence": [
+              {
+                "pr": 164,
+                "kind": "POS source-to-database workflow implementation",
+                "limitation": "Source/migration/test mapping only; authenticated staging E2E and E6 remain pending."
+              }
+            ]
+          },
+          "active_prs": [
+            164
+          ],
+          "work_started_at": "2026-11-29",
+          "work_evidence": "PR #164 POS source-to-database implementation started: feature-specific source/adapter/Edge paths, applied migration blobs, RPC/ACL references and tests are linked in the 2026-11-29 crosswalk. Authenticated staging E2E and E6 remain unverified."
         },
         {
           "requirement": "Cart, product selection, quantity updates",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "PARTIAL",
           "evidence_or_gap": "Checkout/cart foundations exist; full modifier and concurrency coverage not proven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 47
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D02-F02",
           "progress_pct": null,
@@ -776,23 +799,31 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "PR #164 POS UI, workflow modules and Supabase adapter source"
+              ]
             },
             "database": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Applied POS migration source blobs linked in FEATURE_ID_CROSSWALK_20261129.json; runtime schema parity pending"
+              ]
             },
             "authorization": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Mapped service-role RPC ACL, branch/tenant scope checks and direct-client deny policies"
+              ]
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific POS contract tests linked; exact-head disposable replay and authenticated E2E pending"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -802,27 +833,42 @@
             "reconciliation_observability": {
               "weight": 10,
               "status": "UNVERIFIED",
-              "evidence": []
+              "evidence": [
+                "Read-only staging baseline: 0 tenders, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journals."
+              ]
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
-            "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
-          }
+            "status": "MATCHED_ACTIVE_PR",
+            "matched_prs": [
+              164
+            ],
+            "audit_pr": 169,
+            "notes": "Source/database work is in progress. Do not promote to DONE until authenticated E2E and complete E6 reconciliation pass.",
+            "pr_evidence": [
+              {
+                "pr": 164,
+                "kind": "POS source-to-database workflow implementation",
+                "limitation": "Source/migration/test mapping only; authenticated staging E2E and E6 remain pending."
+              }
+            ]
+          },
+          "active_prs": [
+            164
+          ],
+          "work_started_at": "2026-11-29",
+          "work_evidence": "PR #164 POS source-to-database implementation started: feature-specific source/adapter/Edge paths, applied migration blobs, RPC/ACL references and tests are linked in the 2026-11-29 crosswalk. Authenticated staging E2E and E6 remain unverified."
         },
         {
           "requirement": "Dine-in, takeaway, pickup, delivery parity",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "PARTIAL",
           "evidence_or_gap": "Pickup/delivery fields exist; all order types and downstream behavior need E2E.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 48
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D02-F03",
           "progress_pct": null,
@@ -830,23 +876,31 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "PR #164 POS UI, workflow modules and Supabase adapter source"
+              ]
             },
             "database": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Applied POS migration source blobs linked in FEATURE_ID_CROSSWALK_20261129.json; runtime schema parity pending"
+              ]
             },
             "authorization": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Mapped service-role RPC ACL, branch/tenant scope checks and direct-client deny policies"
+              ]
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific POS contract tests linked; exact-head disposable replay and authenticated E2E pending"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -856,16 +910,31 @@
             "reconciliation_observability": {
               "weight": 10,
               "status": "UNVERIFIED",
-              "evidence": []
+              "evidence": [
+                "Read-only staging baseline: 0 tenders, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journals."
+              ]
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
-            "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
-          }
+            "status": "MATCHED_ACTIVE_PR",
+            "matched_prs": [
+              164
+            ],
+            "audit_pr": 169,
+            "notes": "Source/database work is in progress. Do not promote to DONE until authenticated E2E and complete E6 reconciliation pass.",
+            "pr_evidence": [
+              {
+                "pr": 164,
+                "kind": "POS source-to-database workflow implementation",
+                "limitation": "Source/migration/test mapping only; authenticated staging E2E and E6 remain pending."
+              }
+            ]
+          },
+          "active_prs": [
+            164
+          ],
+          "work_started_at": "2026-11-29",
+          "work_evidence": "PR #164 POS source-to-database implementation started: feature-specific source/adapter/Edge paths, applied migration blobs, RPC/ACL references and tests are linked in the 2026-11-29 crosswalk. Authenticated staging E2E and E6 remain unverified."
         },
         {
           "requirement": "Variants, toppings, special instructions",
@@ -1038,13 +1107,13 @@
         {
           "requirement": "Cash, QRIS, card, transfer and other provider methods",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "PARTIAL",
           "evidence_or_gap": "Payment-proof/status foundations exist; live provider confirmation and settlement parity not proven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 51
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D02-F06",
           "progress_pct": null,
@@ -1052,23 +1121,31 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "PR #164 POS UI, workflow modules and Supabase adapter source"
+              ]
             },
             "database": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Applied POS migration source blobs linked in FEATURE_ID_CROSSWALK_20261129.json; runtime schema parity pending"
+              ]
             },
             "authorization": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Mapped service-role RPC ACL, branch/tenant scope checks and direct-client deny policies"
+              ]
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific POS contract tests linked; exact-head disposable replay and authenticated E2E pending"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -1078,16 +1155,31 @@
             "reconciliation_observability": {
               "weight": 10,
               "status": "UNVERIFIED",
-              "evidence": []
+              "evidence": [
+                "Read-only staging baseline: 0 tenders, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journals."
+              ]
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
-            "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
-          }
+            "status": "MATCHED_ACTIVE_PR",
+            "matched_prs": [
+              164
+            ],
+            "audit_pr": 169,
+            "notes": "Source/database work is in progress. Do not promote to DONE until authenticated E2E and complete E6 reconciliation pass.",
+            "pr_evidence": [
+              {
+                "pr": 164,
+                "kind": "POS source-to-database workflow implementation",
+                "limitation": "Source/migration/test mapping only; authenticated staging E2E and E6 remain pending."
+              }
+            ]
+          },
+          "active_prs": [
+            164
+          ],
+          "work_started_at": "2026-11-29",
+          "work_evidence": "PR #164 POS source-to-database implementation started: feature-specific source/adapter/Edge paths, applied migration blobs, RPC/ACL references and tests are linked in the 2026-11-29 crosswalk. Authenticated staging E2E and E6 remain unverified."
         },
         {
           "requirement": "Split bill, partial payment, final settlement",
@@ -1274,13 +1366,13 @@
         {
           "requirement": "Void, refund, return with reason and approval",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "PARTIAL",
           "evidence_or_gap": "Refund records/request/approval/processing exist; POS void/return policy and positive E2E are incomplete.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 54
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D02-F09",
           "progress_pct": null,
@@ -1288,23 +1380,31 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "PR #164 POS UI, workflow modules and Supabase adapter source"
+              ]
             },
             "database": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Applied POS migration source blobs linked in FEATURE_ID_CROSSWALK_20261129.json; runtime schema parity pending"
+              ]
             },
             "authorization": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Mapped service-role RPC ACL, branch/tenant scope checks and direct-client deny policies"
+              ]
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific POS contract tests linked; exact-head disposable replay and authenticated E2E pending"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -1314,16 +1414,31 @@
             "reconciliation_observability": {
               "weight": 10,
               "status": "UNVERIFIED",
-              "evidence": []
+              "evidence": [
+                "Read-only staging baseline: 0 tenders, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journals."
+              ]
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
-            "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
-          }
+            "status": "MATCHED_ACTIVE_PR",
+            "matched_prs": [
+              164
+            ],
+            "audit_pr": 169,
+            "notes": "Source/database work is in progress. Do not promote to DONE until authenticated E2E and complete E6 reconciliation pass.",
+            "pr_evidence": [
+              {
+                "pr": 164,
+                "kind": "POS source-to-database workflow implementation",
+                "limitation": "Source/migration/test mapping only; authenticated staging E2E and E6 remain pending."
+              }
+            ]
+          },
+          "active_prs": [
+            164
+          ],
+          "work_started_at": "2026-11-29",
+          "work_evidence": "PR #164 POS source-to-database implementation started: feature-specific source/adapter/Edge paths, applied migration blobs, RPC/ACL references and tests are linked in the 2026-11-29 crosswalk. Authenticated staging E2E and E6 remain unverified."
         },
         {
           "requirement": "Receipt printing/digital receipt",
@@ -1419,13 +1534,13 @@
         {
           "requirement": "Cash in/out, drawer reconciliation, shift close",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "PARTIAL",
           "evidence_or_gap": "Cash reconciliation/shift structures exist; positive and variance fixtures need end-to-end proof.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 56
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D02-F11",
           "progress_pct": null,
@@ -1433,23 +1548,31 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "PR #164 POS UI, workflow modules and Supabase adapter source"
+              ]
             },
             "database": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Applied POS migration source blobs linked in FEATURE_ID_CROSSWALK_20261129.json; runtime schema parity pending"
+              ]
             },
             "authorization": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Mapped service-role RPC ACL, branch/tenant scope checks and direct-client deny policies"
+              ]
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific POS contract tests linked; exact-head disposable replay and authenticated E2E pending"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -1459,16 +1582,31 @@
             "reconciliation_observability": {
               "weight": 10,
               "status": "UNVERIFIED",
-              "evidence": []
+              "evidence": [
+                "Read-only staging baseline: 0 tenders, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journals."
+              ]
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
-            "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
-          }
+            "status": "MATCHED_ACTIVE_PR",
+            "matched_prs": [
+              164
+            ],
+            "audit_pr": 169,
+            "notes": "Source/database work is in progress. Do not promote to DONE until authenticated E2E and complete E6 reconciliation pass.",
+            "pr_evidence": [
+              {
+                "pr": 164,
+                "kind": "POS source-to-database workflow implementation",
+                "limitation": "Source/migration/test mapping only; authenticated staging E2E and E6 remain pending."
+              }
+            ]
+          },
+          "active_prs": [
+            164
+          ],
+          "work_started_at": "2026-11-29",
+          "work_evidence": "PR #164 POS source-to-database implementation started: feature-specific source/adapter/Edge paths, applied migration blobs, RPC/ACL references and tests are linked in the 2026-11-29 crosswalk. Authenticated staging E2E and E6 remain unverified."
         },
         {
           "requirement": "Offline sales queue and safe resynchronization",
@@ -1564,13 +1702,13 @@
         {
           "requirement": "Separate order, payment, fulfillment statuses",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "PARTIAL",
           "evidence_or_gap": "Status separation foundations exist; all transitions and retry/idempotency cases need positive E2E.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 58
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D02-F13",
           "progress_pct": null,
@@ -1578,23 +1716,31 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "PR #164 POS UI, workflow modules and Supabase adapter source"
+              ]
             },
             "database": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Applied POS migration source blobs linked in FEATURE_ID_CROSSWALK_20261129.json; runtime schema parity pending"
+              ]
             },
             "authorization": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Mapped service-role RPC ACL, branch/tenant scope checks and direct-client deny policies"
+              ]
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific POS contract tests linked; exact-head disposable replay and authenticated E2E pending"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -1604,24 +1750,39 @@
             "reconciliation_observability": {
               "weight": 10,
               "status": "UNVERIFIED",
-              "evidence": []
+              "evidence": [
+                "Read-only staging baseline: 0 tenders, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journals."
+              ]
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
-            "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
-          }
+            "status": "MATCHED_ACTIVE_PR",
+            "matched_prs": [
+              164
+            ],
+            "audit_pr": 169,
+            "notes": "Source/database work is in progress. Do not promote to DONE until authenticated E2E and complete E6 reconciliation pass.",
+            "pr_evidence": [
+              {
+                "pr": 164,
+                "kind": "POS source-to-database workflow implementation",
+                "limitation": "Source/migration/test mapping only; authenticated staging E2E and E6 remain pending."
+              }
+            ]
+          },
+          "active_prs": [
+            164
+          ],
+          "work_started_at": "2026-11-29",
+          "work_evidence": "PR #164 POS source-to-database implementation started: feature-specific source/adapter/Edge paths, applied migration blobs, RPC/ACL references and tests are linked in the 2026-11-29 crosswalk. Authenticated staging E2E and E6 remain unverified."
         }
       ],
       "status": "PARTIAL",
-      "acceptance": "NOT VERIFIED: no domain has complete current runtime acceptance across frontend, backend, database, authorization, tests and operational reconciliation.",
+      "acceptance": "PARTIAL: all 13 POS features now have active source implementation work; no POS feature is DONE. Authenticated staging E2E and financial E6 remain open.",
       "current_feature_counts": {
         "total": 13,
-        "partial": 6,
-        "not_verified": 7,
+        "partial": 13,
+        "not_verified": 0,
         "blocked": 0,
         "done": 0
       },
@@ -14149,6 +14310,21 @@
       "active_prs": [],
       "progress_percent": null,
       "note": "Implementation foundation is present in staging source/schema; remaining acceptance gaps are recorded in the live technical gap audit. No percentage is assigned until criteria are decomposed and evidence linked."
+    },
+    {
+      "date": "2026-11-29",
+      "pr": 164,
+      "feature_ids": [
+        "D02-F01",
+        "D02-F02",
+        "D02-F03",
+        "D02-F06",
+        "D02-F09",
+        "D02-F11",
+        "D02-F13"
+      ],
+      "status": "PARTIAL",
+      "evidence": "POS source-to-database mapping, migration blob lineage, RPC/ACL references and contract tests linked; E2E/E6 remain unverified."
     }
   ],
   "latest_pr_inventory": {
@@ -14177,8 +14353,8 @@
     "updated_at": "2026-11-24 after PR #136 merge; PR #137 inventory refresh"
   },
   "feature_status_counts_current": {
-    "PARTIAL": 123,
-    "NOT VERIFIED": 65,
+    "PARTIAL": 130,
+    "NOT VERIFIED": 58,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -15757,8 +15933,8 @@
   "audit_method": "189 PRD rows cross-checked against the canonical evidence ledger and feature-specific implementation PR/evidence. PARTIAL is assigned only where a concrete implementation path is mapped; features with no feature-specific PR or evidence remain NOT VERIFIED. BLOCKED remains explicit. No feature is DONE without complete E0-E6 acceptance.",
   "current_totals": {
     "total": 189,
-    "partial": 123,
-    "not_verified": 65,
+    "partial": 130,
+    "not_verified": 58,
     "blocked": 1,
     "done": 0
   },
@@ -15770,17 +15946,17 @@
     "validation": "All 189 matrix rows matched exactly one ledger row by domain and requirement; feature IDs are unique; audit_status values match. Statuses remain PARTIAL/NOT VERIFIED/BLOCKED; no feature promoted to DONE."
   },
   "status_counts": {
-    "PARTIAL": 123,
-    "NOT VERIFIED": 65,
+    "PARTIAL": 130,
+    "NOT VERIFIED": 58,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
   },
-  "reconciliation_note": "All 189 stable feature IDs are matched one-to-one between matrix and canonical ledger. Counts are derived from feature-level audit_status. 65 features have no feature-specific active implementation PR or concrete six-dimension evidence and remain NOT VERIFIED; PARTIAL indicates concrete implementation work exists but acceptance remains incomplete. No feature is DONE.",
+  "reconciliation_note": "Canonical row-level totals refreshed 2026-11-29 from the source ledger after seven POS features entered active implementation: 130 PARTIAL / 58 NOT VERIFIED / 1 BLOCKED / 0 DONE. Historical nested 95/88/6 snapshot remains historical and is not the current count.",
   "feature_totals": {
     "total": 189,
-    "partial": 123,
-    "not_verified": 65,
+    "partial": 130,
+    "not_verified": 58,
     "blocked": 1,
     "done": 0
   },
@@ -15869,6 +16045,6 @@
       "feature_ledger_contract": "PASS"
     }
   },
-  "latest_audit_report": "docs/audit/FNB_OS_TOTAL_AUDIT_2026-11-28.md",
+  "latest_audit_report": "docs/audit/FEATURE_ID_RECONCILIATION_20261129.md",
   "latest_reviewed_source_head": "c4c4825934aa52ca898a5ec2efcfc5e24c63c7c2"
 }
