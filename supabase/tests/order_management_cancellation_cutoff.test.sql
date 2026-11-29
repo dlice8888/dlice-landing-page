@@ -1,5 +1,5 @@
 begin;
-select plan(25);
+select plan(26);
 
 select ok(to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid)') is not null,
  'cancellation request/decision RPC exists with explicit action and optimistic version');
@@ -105,6 +105,11 @@ select ok(position('v_paid_total' in pg_get_functiondef(
  and position('refund_exceeds_remaining_balance' in pg_get_functiondef(
  to_regprocedure('public.erp_guard_refund_amount()'))) > 0,
  'refund guard caps cumulative order refunds by verified paid amount');
+
+
+select ok(position('refund_status=''refund_requested''' in pg_get_functiondef(
+ to_regprocedure('public.materialize_order_cancellation_refund(uuid,uuid,uuid,uuid,integer,text)'))) > 0,
+ 'Finance materialization moves the cancellation refund status into refund_requested');
 
 select * from finish();
 rollback;
