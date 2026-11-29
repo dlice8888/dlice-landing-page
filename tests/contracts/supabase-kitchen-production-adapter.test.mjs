@@ -14,6 +14,7 @@ test("Kitchen costing and prep reservations consume tenant-scoped BOM rather tha
  assert.match(costing,/public\.recipe_bom_versions/);
  assert.match(costing,/public\.recipe_bom_lines/);
  assert.match(costing,/p_effective_date date/);
+ assert.match(costing,/bv\\.effective_from<=p_effective_date/);
  assert.match(costing,/RECIPE_BOM_DEPTH_LIMIT_EXCEEDED/);
  assert.doesNotMatch(costing,/public\.recipe_ingredients/);
  assert.match(plan,/public\.recipe_bom_versions/);
