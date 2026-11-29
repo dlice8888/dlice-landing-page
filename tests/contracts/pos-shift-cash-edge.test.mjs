@@ -9,8 +9,13 @@ test("POS checkout requires caller idempotency and persists immutable receipt be
  assert.match(sale,/const idempotencyKey=safeText\(body\.idempotency_key,120\)/);
  assert.match(sale,/idempotencyKey\.length<8/);
  assert.doesNotMatch(sale,/idempotencyKey\s*\|\|\s*crypto\.randomUUID/);
- assert.match(sale,/admin\.rpc\("erp_get_pos_receipt"/);
- assert.match(sale,/receiptData\?\.receipt_id/);
- assert.match(sale,/receipt_immutable:true/);
+ // Receipt persistence is part of the checkout transaction; a second RPC would
+ // create an out-of-transaction read and could diverge from the idempotent response.
+ assert.match(sale,/data\.receipt_id/);
+ assert.match(sale,/data\.receipt_snapshot/);
+ assert.match(sale,/data\.receipt_version/);
+ assert.match(sale,/data\?\.receipt_immutable===true/);
+ assert.doesNotMatch(sale,/admin\.rpc\("erp_get_pos_receipt"/);
+ assert.match(sale,/POS_RECEIPT_PERSISTENCE_REQUIRED/);
  assert.match(sale,/POS_RECEIPT_PERSISTENCE_REQUIRED/);
 });
