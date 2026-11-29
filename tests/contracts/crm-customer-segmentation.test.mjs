@@ -20,7 +20,7 @@ test("segment evaluation uses reconciled tenant metrics and consent only for mar
   {field:"marketing_consent",op:"eq",value:"granted"}
  ]});
  assert.equal(result.matched,true);assert.equal(result.marketingEligible,true);
- const withdrawn=evaluateCustomerSegment({tenantId,customer,metrics:{...metrics,marketingConsent:"withdrawn"},
+ const withdrawn=evaluateCustomerSegment({tenantId,customer,metrics:{...metrics,marketing_consent:"withdrawn"},
   rules:[{field:"lifetime_value_idr",op:"gte",value:100000}]});
  assert.equal(withdrawn.matched,true);assert.equal(withdrawn.marketingEligible,false);
 });
