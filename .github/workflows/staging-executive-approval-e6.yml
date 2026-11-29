@@ -1,6 +1,12 @@
 name: Staging Executive Approval E6 Acceptance
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/staging-executive-approval-e6.yml"
+      - "tests/staging/executive-approval-positive.mjs"
+      - "tests/runtime/staging-passwordless-auth.mjs"
+      - "tests/runtime/supabase-api-key.mjs"
   workflow_dispatch:
     inputs:
       confirm_staging_approval_mutation:
@@ -17,6 +23,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate-harness:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate staging approval script syntax
+        run: node --check tests/staging/executive-approval-positive.mjs
+
   executive-approval-e6:
     if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_approval_mutation == true }}
     runs-on: ubuntu-latest
