@@ -12,7 +12,7 @@ alter table public.order_status_history drop constraint if exists order_status_h
 alter table public.order_status_history add constraint order_status_history_status_type_check
  check(status_type=any(array['payment','operational','fulfillment','reservation']));
 create unique index if not exists orders_business_order_number_key
- on public.orders(business_order_number) where business_order_number is not null;
+ on public.orders(tenant_id,business_order_number) where business_order_number is not null;
 
 create table if not exists public.branch_operating_hours (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
@@ -101,7 +101,12 @@ create table if not exists public.order_notification_attempts (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
  outbox_id uuid not null references public.order_notification_outbox(id) on delete restrict,
  attempt_number integer not null,status text not null,provider_message_id text,error_code text,created_at timestamptz not null default now(),
- unique(outbox_id,attempt_number)
+ unique(outbox_id,attempt_nucreate table if not exists public.order_business_number_sequences (
+ tenant_id uuid not null references public.tenants(id) on delete restrict,business_date date not null,last_value integer not null check(last_value between 1 and 99999),
+ primary key(tenant_id,business_date)
+);
+
+mber)
 );
 
 do $$ declare t text; begin
@@ -188,12 +193,8 @@ begin
  return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'orderId',p_order_id,'businessOrderNumber',v_code,'reused',false);
 end $$;
 revoke all on function public.generate_business_order_number(uuid,uuid,uuid,uuid,text) from public,anon,authenticated;
-grant execute on function public.generate_business_order_number(uuid,uuid,uuid,text) to service_role;
+grant execute on function public.generate_business_order_number(uuid,uuid,uuid,uuid,text) to service_role;
 
-create table if not exists public.order_business_number_sequences (
- tenant_id uuid not null references public.tenants(id) on delete restrict,business_date date not null,last_value integer not null check(last_value between 1 and 99999),
- primary key(tenant_id,business_date)
-);
 
 create or replace function public.append_order_timeline_event(
  p_tenant_id uuid,p_branch_id uuid,p_order_id uuid,p_source text,p_source_event_id text,p_actor_user_id uuid,
@@ -208,6 +209,15 @@ begin
  perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||p_source||':'||p_source_event_id,0));
  select * into v_order from public.orders where id=p_order_id and branch_id=p_branch_id for update;
  if not found then raise exception 'order_not_found';end if;
+ select * into v_event from public.order_timeline_events
+ where tenant_id=p_tenant_id and source=p_source and source_event_id=p_source_event_id;
+ if found then
+  if v_event.order_id<>p_order_id or v_event.branch_id<>p_branch_id then
+   raise exception using errcode='23505',message='ORDER_TIMELINE_IDEMPOTENCY_COLLISION';
+  end if;
+  return jsonb_build_object('eventId',v_event.id,'tenantId',p_tenant_id,'orderId',p_order_id,
+   'sourceEventId',p_source_event_id,'version',v_event.version,'duplicate',true);
+ end if;
  if v_order.version<>p_expected_version then raise exception using errcode='40001',message='ORDER_TIMELINE_STALE_VERSION';end if;
  insert into public.order_timeline_events(tenant_id,branch_id,order_id,source,source_event_id,actor_user_id,status_type,old_status,new_status,reason,version)
  values(p_tenant_id,p_branch_id,p_order_id,p_source,p_source_event_id,p_actor_user_id,p_status_type,p_old_status,p_new_status,left(p_reason,500),p_expected_version+1)
@@ -243,7 +253,7 @@ begin
  return v_rows;
 end $$;
 revoke all on function public.list_order_timeline(uuid,uuid,uuid,uuid) from public,anon,authenticated;
-grant execute on function public.list_order_timeline(uuid,uuid,uuid) to service_role;
+grant execute on function public.list_order_timeline(uuid,uuid,uuid,uuid) to service_role;
 
 create or replace function public.get_customer_order_history_by_token(p_tracking_token text)
 returns jsonb language plpgsql security invoker set search_path=''
