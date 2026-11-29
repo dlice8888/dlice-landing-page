@@ -1,5 +1,5 @@
 begin;
-select plan(57);
+select plan(60);
 
 select ok(to_regprocedure('public.list_unified_order_queue(uuid,uuid,uuid[],text[],timestamptz,integer,text[])') is not null,'Order RPC exists: list_unified_order_queue');
 select ok(to_regprocedure('public.generate_business_order_number(uuid,uuid,uuid,uuid,text)') is not null,'Order RPC exists: generate_business_order_number');
@@ -63,6 +63,14 @@ select ok(to_regclass('public.order_business_number_sequences') is not null,'bus
 select ok(exists(select 1 from pg_constraint where conrelid='public.order_timeline_events'::regclass and contype='u' and pg_get_constraintdef(oid) ilike '%(tenant_id, order_id, idempotency_key)%'),'timeline has tenant/order-scoped idempotency uniqueness');
 select ok(exists(select 1 from pg_indexes where schemaname='public' and tablename='orders' and indexname='orders_business_order_number_key' and indexdef ilike '%(branch_id, business_order_number)%'),'business order number uniqueness is branch scoped');
 select ok((select count(*)=11 and bool_and(c.relrowsecurity) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname=any(array['order_branch_routing_decisions','order_timeline_events','order_cancellation_requests','order_notification_preferences','order_notification_outbox','order_notification_attempts','order_business_number_sequences','branch_operating_hours','branch_operating_exceptions','branch_service_areas','branch_capacity_slots'])),'all 11 Order Management relations have RLS enabled');
+
+
+select ok(exists(select 1 from information_schema.columns where table_schema='public' and table_name='order_branch_routing_decisions' and column_name='capacity_released_at'),'routing decision has once-only capacity release marker');
+select ok(position('mapping_status' in pg_get_functiondef('public.quote_order_availability(uuid,uuid,uuid,date,time,jsonb)'::regprocedure))>0
+ and position('branch_product_availability' in pg_get_functiondef('public.quote_order_availability(uuid,uuid,uuid,date,time,jsonb)'::regprocedure))>0,'availability quote enforces tenant catalog and branch availability');
+select ok(position('mapping_status' in pg_get_functiondef('public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)'::regprocedure))>0
+ and position('branch_product_availability' in pg_get_functiondef('public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)'::regprocedure))>0
+ and position('capacity_released_at' in pg_get_functiondef('public.release_order_branch_capacity(uuid,uuid,uuid,uuid,text)'::regprocedure))>0,'routing reservation enforces tenant catalog and release is idempotent');
 
 select * from finish();
 rollback;
