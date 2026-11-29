@@ -11,6 +11,7 @@ returns trigger language plpgsql set search_path=''
 as $fn$
 declare
  v_order_id uuid;
+ v_source_branch_id uuid;
  v_paid_total bigint;
  v_already_refunded bigint;
  v_sale_total bigint;
@@ -33,14 +34,23 @@ begin
  end if;
  if new.status not in ('requested','approved','processed') then return new;end if;
 
+ if new.pos_sale_id is not null and (new.order_id is not null or new.payment_record_id is not null) then
+  raise exception 'refund_source_ambiguous';
+ end if;
  if new.payment_record_id is not null then
-  select p.order_id into v_order_id from public.payment_records p
-   where p.id=new.payment_record_id and p.status in ('paid','refunded') for update;
+  select p.order_id,o.branch_id into v_order_id,v_source_branch_id
+  from public.payment_records p join public.orders o on o.id=p.order_id
+  where p.id=new.payment_record_id and p.status in ('paid','refunded') for update of p,o;
   if not found or (new.order_id is not null and new.order_id is distinct from v_order_id) then
    raise exception 'refund_payment_record_not_paid_or_order_mismatch';
   end if;
  elsif new.order_id is not null then
+  select o.branch_id into v_source_branch_id from public.orders o where o.id=new.order_id for update;
+  if not found then raise exception 'refund_order_not_found';end if;
   v_order_id:=new.order_id;
+ end if;
+ if v_order_id is not null and new.branch_id is distinct from v_source_branch_id then
+  raise exception 'refund_source_branch_mismatch';
  end if;
 
  if v_order_id is not null then
@@ -55,8 +65,9 @@ begin
   end if;
  elsif new.pos_sale_id is not null then
   perform 1 from public.pos_sales where id=new.pos_sale_id for update;
-  select total_idr into v_sale_total from public.pos_sales where id=new.pos_sale_id
+  select total_idr,branch_id into v_sale_total,v_source_branch_id from public.pos_sales where id=new.pos_sale_id
    and payment_status in ('paid','partially_refunded');
+  if new.branch_id is distinct from v_source_branch_id then raise exception 'refund_source_branch_mismatch';end if;
   select coalesce(sum(r.amount_idr),0)::bigint into v_already_refunded
    from public.refund_records r where r.pos_sale_id=new.pos_sale_id
     and r.status in ('requested','approved','processed') and r.id is distinct from new.id;
