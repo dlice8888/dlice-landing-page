@@ -16,3 +16,9 @@ test("staff rejection preserves the existing order state",async()=>{
  const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>({tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"confirmed",cancellationStatus:"rejected",compensation:{refundStatus:"not_required"}})});
  assert.equal(r.operationalStatus,"confirmed");assert.equal(r.cancellationStatus,"rejected");
 });
+
+test("customer request retry reflects an already approved cancellation",async()=>{
+ const input={tenantId:"t1",orderId:"o1",reason:"Customer requested cancellation",idempotencyKey:"customer-cancel-1",trackingToken:"secret-token"};
+ const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>({tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"cancelled",cancellationStatus:"approved",compensation:{refundStatus:"refund_requested"},idempotentReplay:true})});
+ assert.equal(r.operationalStatus,"cancelled");assert.equal(r.cancellationStatus,"approved");
+});
