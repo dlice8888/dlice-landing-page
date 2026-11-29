@@ -1,0 +1,18 @@
+begin;
+select plan(14);
+select ok(to_regclass('public.crm_customer_segments') is not null,'CRM segmentation definition table exists');
+select ok(to_regclass('public.crm_customer_segment_snapshots') is not null,'CRM segmentation snapshots table exists');
+select ok(to_regclass('public.crm_customer_segment_memberships') is not null,'CRM segmentation memberships table exists');
+select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.crm_customer_segments'::regclass),'segment definitions enforce RLS');
+select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.crm_customer_segment_snapshots'::regclass),'segment snapshots enforce RLS');
+select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.crm_customer_segment_memberships'::regclass),'segment memberships enforce RLS');
+select ok(exists(select 1 from pg_constraint where conrelid='public.crm_customer_segments'::regclass and conname='crm_customer_segments_branch_tenant_fk'),'segment branch scope is tenant-composite');
+select ok(exists(select 1 from pg_constraint where conrelid='public.crm_customer_segment_snapshots'::regclass and contype='u' and pg_get_constraintdef(oid) ilike '%tenant_id, idempotency_key%'),'snapshot refresh idempotency is tenant-scoped');
+select ok(exists(select 1 from pg_constraint where conrelid='public.crm_customer_segment_memberships'::regclass and contype='f' and pg_get_constraintdef(oid) ilike 'FOREIGN KEY (tenant_id, customer_id)%'),'membership customer FK enforces tenant scope');
+select ok(to_regprocedure('public.crm_refresh_customer_segment_atomic(uuid,uuid,uuid,text)') is not null,'atomic CRM segmentation RPC exists');
+select ok((select prosecdef from pg_proc where oid=to_regprocedure('public.crm_refresh_customer_segment_atomic(uuid,uuid,uuid,text)')),'CRM segmentation RPC is security definer');
+select ok(has_function_privilege('service_role',to_regprocedure('public.crm_refresh_customer_segment_atomic(uuid,uuid,uuid,text)'),'EXECUTE'),'service_role can execute CRM segmentation RPC');
+select ok(not has_function_privilege('authenticated',to_regprocedure('public.crm_refresh_customer_segment_atomic(uuid,uuid,uuid,text)'),'EXECUTE'),'authenticated cannot execute CRM segmentation RPC directly');
+select ok(not has_function_privilege('anon',to_regprocedure('public.crm_refresh_customer_segment_atomic(uuid,uuid,uuid,text)'),'EXECUTE'),'anon cannot execute CRM segmentation RPC');
+select * from finish();
+rollback;
