@@ -90,3 +90,20 @@ test("approval decision history RPC uses balanced dollar-quoted PL/pgSQL body",a
  assert.ok(body.includes("end $$;"),"function body must close with $$");
  assert.ok(!body.includes("as $\ndeclare"),"single-dollar delimiter is invalid here");
 });
+
+
+test("official T02 approval decision reuses source-domain transitions and locks source versions",async()=>{
+ const sql=await readFile(new URL("../../supabase/migrations/20261128102000_executive_approval_center.sql",import.meta.url),"utf8");
+ const start=sql.indexOf("create or replace function public.decide_approval");
+ const end=sql.indexOf("create or replace function public.list_approval_decision_history",start);
+ assert.ok(start>=0&&end>start,"official decide_approval RPC must exist");
+ const body=sql.slice(start,end);
+ assert.match(body,/perform public\.erp_transition_purchase_requisition\(/);
+ assert.match(body,/perform public\.hr_approve_payroll_run\(/);
+ assert.match(body,/get diagnostics v_updated=row_count/);
+ assert.match(body,/APPROVAL_SOURCE_STALE_OR_ALREADY_CHANGED/);
+ assert.match(body,/r\.status='submitted' for update/);
+ assert.match(body,/r\.status='requested' for update/);
+ assert.doesNotMatch(body,/update public\.purchase_requisitions set status=/);
+ assert.doesNotMatch(body,/update public\.hr_payroll_runs set status=case when p_decision='approve'/);
+});
