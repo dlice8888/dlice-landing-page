@@ -1,6 +1,6 @@
 -- Candidate migration generated from Order Management and Routing SQL design sources.
 -- NOT approved for staging. Requires independent review and explicit owner approval.
--- Includes token/staff requests, actor-bound idempotency, separate requester/decider audit, canonical transitions, Finance refund ledger materialization and processed-refund payment synchronization, plus WIB/WITA/WIT cutoff routing.
+-- Includes token/staff cancellation, actor-bound idempotency, separate requester/decider audit, canonical order/fulfillment transitions, refund materialization to Finance ledger, processed-refund payment state sync, and WIB/WITA/WIT cutoff routing.
 
 -- DESIGN DRAFT ONLY — NOT A MIGRATION.
 -- D03-F01/F03/F04/F05/F06/F09/F10: order routing, availability, timeline, history and notification outbox.
