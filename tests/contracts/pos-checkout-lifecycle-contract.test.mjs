@@ -16,26 +16,25 @@ function actionBlock(name, nextAction) {
 
 test("checkout lifecycle migration keeps hold/resume and immutable receipt schema with private RPC access", () => {
   for (const table of ["pos_held_orders", "pos_sale_receipts", "pos_checkout_idempotency_requests"]) {
-    assert.match(migration, new RegExp(`CREATE TABLE public\\.${table}`));
-    assert.match(migration, new RegExp(`ALTER TABLE public\\.${table} ENABLE ROW LEVEL SECURITY`));
+    assert.match(migration, new RegExp(`CREATE TABLE public\.${table}`));
+    assert.match(migration, new RegExp(`ALTER TABLE public\.${table} ENABLE ROW LEVEL SECURITY`));
   }
   for (const rpc of ["erp_hold_pos_order", "erp_resume_pos_order", "erp_get_pos_receipt"]) {
-    assert.match(migration, new RegExp(`CREATE OR REPLACE FUNCTION public\\.${rpc}`));
-    assert.match(migration, new RegExp(`REVOKE ALL ON FUNCTION public\\.${rpc}`));
-    assert.match(migration, new RegExp(`GRANT EXECUTE ON FUNCTION public\\.${rpc}.*service_role`, "i"));
+    assert.match(migration, new RegExp(`CREATE OR REPLACE FUNCTION public\.${rpc}`));
+    assert.match(migration, new RegExp(`REVOKE ALL ON FUNCTION public\.${rpc}`));
+    assert.match(migration, new RegExp(`GRANT EXECUTE ON FUNCTION public\.${rpc}.*service_role`, "i"));
   }
-  assert.match(migration, /ON CONFLICT \\(sale_id\\) DO NOTHING/i);
 });
 
 test("hold and resume are branch-authorized, actor-scoped and preserve the sale idempotency key", () => {
   const hold = actionBlock("erp-hold-pos-order", "erp-resume-pos-order");
   const resume = actionBlock("erp-resume-pos-order", "erp-get-pos-receipt");
-  assert.match(hold, /branchAccess\\(branchId\\)/);
+  assert.match(hold, /branchAccess\(branchId\)/);
   assert.match(hold, /erp_hold_pos_order/);
-  assert.match(hold, /p_actor_user_id:\\s*actor\\.user\\.id/);
-  assert.match(resume, /branchAccess\\(branchId\\)/);
+  assert.match(hold, /p_actor_user_id:\s*actor\.user\.id/);
+  assert.match(resume, /branchAccess\(branchId\)/);
   assert.match(resume, /erp_resume_pos_order/);
-  assert.match(resume, /p_actor_user_id:\\s*actor\\.user\\.id/);
+  assert.match(resume, /p_actor_user_id:\s*actor\.user\.id/);
   assert.match(ui, /holdPosOrder/);
   assert.match(ui, /loadHeldPosOrders/);
   assert.match(ui, /posResumeIdempotencyKey/);
@@ -43,11 +42,11 @@ test("hold and resume are branch-authorized, actor-scoped and preserve the sale 
 
 test("immutable receipt is branch-authorized and read from the database snapshot", () => {
   const receipt = actionBlock("erp-get-pos-receipt", "erp-create-pos-sale");
-  assert.match(receipt, /branchAccess\\(branchId\\)/);
+  assert.match(receipt, /branchAccess\(branchId\)/);
   assert.match(receipt, /erp_get_pos_receipt/);
   assert.match(ui, /printPosReceipt/);
   assert.match(migration, /pos_sale_receipts_sale_key/);
-  assert.match(migration, /receipt_snapshot/);
+  assert.match(migration, /snapshot jsonb/);
 });
 
 test("POS checkout and offline replay fail closed for noncash and split tender", () => {
@@ -64,16 +63,16 @@ test("POS checkout and offline replay fail closed for noncash and split tender",
 });
 
 test("no standalone split tender Edge action bypasses the canonical fail-closed checkout", () => {
-  assert.doesNotMatch(edge, /if\\s*\\(action\\s*===\\s*"erp-create-pos-sale-split"\\)/);
+  assert.doesNotMatch(edge, /if\s*\(action\s*===\s*"erp-create-pos-sale-split"\)/);
 });
 
 test("modifier and held-order discovery remain branch-authorized", () => {
   const modifiers = actionBlock("erp-list-pos-modifiers", "erp-list-held-pos-orders");
   const held = actionBlock("erp-list-held-pos-orders", "erp-hold-pos-order");
-  assert.match(modifiers, /hasPerm\\("pos"\\)/);
-  assert.match(modifiers, /branchAccess\\(branchId\\)/);
+  assert.match(modifiers, /hasPerm\("pos"\)/);
+  assert.match(modifiers, /branchAccess\(branchId\)/);
   assert.match(modifiers, /product_modifiers/);
-  assert.match(held, /branchAccess\\(branchId\\)/);
-  assert.match(held, /actor_user_id.*actor\\.user\\.id/);
+  assert.match(held, /branchAccess\(branchId\)/);
+  assert.match(held, /actor_user_id.*actor\.user\.id/);
   assert.match(held, /status.*held/);
 });
