@@ -49,7 +49,7 @@ test("all Order adapter RPCs have one exact SQL declaration and service-role gra
  const sql=base+"\n"+routing+"\n"+orderStateMigration;
  const adapterCalls=[...new Set([...adapter.matchAll(/call\("([a-z0-9_]+)"/g)].map(m=>m[1]))].sort();
  const declarations=[...sql.matchAll(/create or replace function public\.([a-z0-9_]+)\s*\(([\s\S]*?)\)\s*returns/gi)].map(m=>({name:m[1],args:m[2].split(",").filter(x=>x.trim()).length}));
- const grants=[...sql.matchAll(/grant execute on function public\.([a-z0-9_]+)\(([^)]*)\) to service_role/gi)].map(m=>({name:m[1],args:m[2].split(",").filter(x=>x.trim()).length}));
+ const grants=[...sql.matchAll(/grant execute on function public\.([a-z0-9_]+)\(([^)]*)\)\\s+to service_role/gi)].map(m=>({name:m[1],args:m[2].split(",").filter(x=>x.trim()).length}));
  assert.equal(adapterCalls.length,13);
  for(const name of adapterCalls){
   const matches=declarations.filter(x=>x.name===name);
