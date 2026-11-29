@@ -38,7 +38,8 @@ export async function createPosPaymentIntent(input,deps){
   saleId:req(input?.saleId,"saleId"),idempotencyKey:req(input?.idempotencyKey,"idempotencyKey"),paymentMethod:input.paymentMethod,providerId:input.providerId??null};
  if(!METHODS.has(payload.paymentMethod))fail("POS_PAYMENT_METHOD_INVALID","Payment method is unsupported");
  await resolvePosPaymentPolicy(payload.tenantId,payload.paymentMethod,deps);
- if(payload.paymentMethod!=="midtrans")fail("POS_PAYMENT_INTENT_METHOD_INVALID","Payment intents are only created for Midtrans.");\n if(payload.providerId!=="midtrans")
+ if(payload.paymentMethod!=="midtrans")fail("POS_PAYMENT_INTENT_METHOD_INVALID","Payment intents are only created for Midtrans.");
+ if(payload.providerId!=="midtrans")
   fail("POS_PAYMENT_PROVIDER_REQUIRED","Card/Midtrans payment must use the configured Midtrans provider.");
  const result=await fn(deps,"createPaymentIntentAtomically")(payload);
  if(!result?.intentId||result.tenantId!==payload.tenantId||result.branchId!==payload.branchId||
