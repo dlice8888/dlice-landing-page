@@ -1,7 +1,9 @@
 begin;
-select plan(49);
+select plan(51);
 
 select ok(to_regprocedure('public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[])') is not null,'Menu RPC: publish_product_catalog');
+select ok(to_regprocedure('public.map_tenant_inventory_item(uuid,uuid,uuid,uuid,text)') is not null,'Menu RPC: map_tenant_inventory_item');
+select ok(to_regprocedure('public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)') is not null,'Menu RPC: map_tenant_recipe_scope');
 select ok(to_regprocedure('public.set_branch_product_availability(uuid,uuid,uuid,uuid,boolean,timestamp with time zone,timestamp with time zone,text,integer)') is not null,'Menu RPC: set_branch_product_availability');
 select ok(to_regprocedure('public.resolve_effective_product_price(uuid,uuid,uuid,uuid,timestamp with time zone)') is not null,'Menu RPC: resolve_effective_product_price');
 select ok(to_regprocedure('public.request_product_price_change(uuid,uuid,text,uuid,uuid,uuid,bigint,date,text,text)') is not null,'Menu RPC: request_product_price_change');
@@ -47,6 +49,8 @@ select ok(pg_get_functiondef(to_regprocedure('public.dispatch_kitchen_ticket_ato
 with rpc(oid) as (
  select unnest(array[
   to_regprocedure('public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[])')::oid,
+  to_regprocedure('public.map_tenant_inventory_item(uuid,uuid,uuid,uuid,text)')::oid,
+  to_regprocedure('public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)')::oid,
   to_regprocedure('public.set_branch_product_availability(uuid,uuid,uuid,uuid,boolean,timestamp with time zone,timestamp with time zone,text,integer)')::oid,
   to_regprocedure('public.resolve_effective_product_price(uuid,uuid,uuid,uuid,timestamp with time zone)')::oid,
   to_regprocedure('public.request_product_price_change(uuid,uuid,text,uuid,uuid,uuid,bigint,date,text,text)')::oid,
@@ -70,6 +74,8 @@ select ok((select count(*)=18 and bool_and(has_function_privilege('service_role'
 with rpc(oid) as (
  select unnest(array[
   to_regprocedure('public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[])')::oid,
+  to_regprocedure('public.map_tenant_inventory_item(uuid,uuid,uuid,uuid,text)')::oid,
+  to_regprocedure('public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)')::oid,
   to_regprocedure('public.set_branch_product_availability(uuid,uuid,uuid,uuid,boolean,timestamp with time zone,timestamp with time zone,text,integer)')::oid,
   to_regprocedure('public.resolve_effective_product_price(uuid,uuid,uuid,uuid,timestamp with time zone)')::oid,
   to_regprocedure('public.request_product_price_change(uuid,uuid,text,uuid,uuid,uuid,bigint,date,text,text)')::oid,
@@ -93,6 +99,8 @@ select ok(not exists(select 1 from rpc where has_function_privilege('anon',oid,'
 with rpc(oid) as (
  select unnest(array[
   to_regprocedure('public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[])')::oid,
+  to_regprocedure('public.map_tenant_inventory_item(uuid,uuid,uuid,uuid,text)')::oid,
+  to_regprocedure('public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)')::oid,
   to_regprocedure('public.set_branch_product_availability(uuid,uuid,uuid,uuid,boolean,timestamp with time zone,timestamp with time zone,text,integer)')::oid,
   to_regprocedure('public.resolve_effective_product_price(uuid,uuid,uuid,uuid,timestamp with time zone)')::oid,
   to_regprocedure('public.request_product_price_change(uuid,uuid,text,uuid,uuid,uuid,bigint,date,text,text)')::oid,
