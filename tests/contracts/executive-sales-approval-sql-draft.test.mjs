@@ -50,12 +50,12 @@ test("approval draft exposes list, claim and decide RPCs only to service role",(
 
 
 test("official T01 migration seeds versioned business-day policies for existing and future branches",()=>{
- assert.match(officialSales,/insert into public\\.branch_business_day_policies\\(tenant_id,branch_id,cutoff_time,policy_version\\)[\\s\\S]*?select b\\.tenant_id,b\\.id,time '00:00',1[\\s\\S]*?on conflict\\(tenant_id,branch_id\\) do nothing/i);
- assert.match(officialSales,/create or replace function public\\.trg_seed_branch_business_day_policy/);
- assert.match(officialSales,/create trigger seed_branch_business_day_policy after insert on public\\.branches/);
- assert.match(officialSales,/coalesce\\(p\\.policy_version,1\\)/);
+ assert.match(officialSales,/insert into public\.branch_business_day_policies\(tenant_id,branch_id,cutoff_time,policy_version\)[\s\S]*?select b\.tenant_id,b\.id,time '00:00',1[\s\S]*?on conflict\(tenant_id,branch_id\) do nothing/i);
+ assert.match(officialSales,/create or replace function public\.trg_seed_branch_business_day_policy/);
+ assert.match(officialSales,/create trigger seed_branch_business_day_policy after insert on public\.branches/);
+ assert.match(officialSales,/coalesce\(p\.policy_version,1\)/);
 });
 test("official T01 migration never fabricates a tender allocation when source tenders are missing",()=>{
- assert.match(officialSales,/coalesce\\(t\\.amount_idr,0\\)::bigint tender_allocated_idr/);
- assert.doesNotMatch(officialSales,/when s\\.payment_method='split' then 0 else s\\.total_idr/);
+ assert.match(officialSales,/coalesce\(t\.amount_idr,0\)::bigint tender_allocated_idr/);
+ assert.doesNotMatch(officialSales,/when s\.payment_method='split' then 0 else s\.total_idr/);
 });
