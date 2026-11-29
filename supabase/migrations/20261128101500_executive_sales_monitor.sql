@@ -13,6 +13,14 @@ create table if not exists public.branch_business_day_policies (
  foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict
 );
 
+-- Every existing branch receives an explicit version-1 midnight policy before
+-- legacy paid rows are backfilled or new payment transitions are recognized.
+-- This prevents new paid sales from being stamped with policy_version=0.
+insert into public.branch_business_day_policies(tenant_id,branch_id,cutoff_time,policy_version)
+select b.tenant_id,b.id,time '00:00',1
+from public.branches b
+on conflict(tenant_id,branch_id) do nothing;
+
 -- Payment recognition is immutable and server-timestamped. Existing paid rows are
 -- explicitly marked as estimates because the original payment timestamp is absent.
 alter table public.pos_sales
@@ -227,7 +235,7 @@ begin
   s.business_date,s.timezone,s.cutoff_time,s.business_day_policy_version,
   s.gross_idr,s.discount_idr,s.total_idr sale_total_idr,coalesce(r.amount_idr,0)::bigint processed_refund_idr,
   (s.total_idr-coalesce(r.amount_idr,0))::bigint net_sales_idr,
-  case when t.amount_idr is not null then t.amount_idr when s.payment_method='split' then 0 else s.total_idr end::bigint tender_allocated_idr,
+  coalesce(t.amount_idr,0)::bigint tender_allocated_idr,
   coalesce(st.amount_idr,0)::bigint matched_settlement_idr,
   coalesce(j.entry_count,0)::integer finance_journal_entry_count,coalesce(j.amount_idr,0)::bigint finance_journal_amount_idr,
   coalesce(rj.entry_count,0)::integer finance_refund_journal_entry_count,
