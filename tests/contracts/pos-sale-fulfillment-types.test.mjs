@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
 const sql=readFileSync(new URL("../../supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql",import.meta.url),"utf8");
+const receiptSql=readFileSync(new URL("../../supabase/migrations/20261129180000_pos_atomic_receipt_persistence.sql",import.meta.url),"utf8");
 const edge=readFileSync(new URL("../../supabase/functions/dlice-orders/index.ts",import.meta.url),"utf8");
 const ui=readFileSync(new URL("../../erp.html",import.meta.url),"utf8");
 const adapter=readFileSync(new URL("../../src/supabase-pos-workflow-adapter.mjs",import.meta.url),"utf8");
@@ -40,16 +41,18 @@ test("Edge, adapter and POS UI use the fulfillment workflow",()=>{
 
 
 test("POS sale, fulfillment and immutable receipt persist in one database transaction",()=>{
- const receiptCall=sql.indexOf("v_receipt:=public.erp_get_pos_receipt(p_branch_id,v_sale_id,p_actor_user_id)");
- const fulfillmentEvent=sql.indexOf("insert into public.pos_sale_fulfillment_events");
- const audit=sql.indexOf("pos_order_fulfillment_created");
- const ret=sql.indexOf("return v_response;",audit);
+ const receiptCall=receiptSql.indexOf("v_receipt:=public.erp_get_pos_receipt(p_branch_id,v_sale_id,p_actor_user_id)");
+ const fulfillmentEvent=receiptSql.indexOf("insert into public.pos_sale_fulfillment_events");
+ const audit=receiptSql.indexOf("pos_order_fulfillment_created");
+ const ret=receiptSql.indexOf("return v_response;",audit);
  assert.ok(receiptCall>fulfillmentEvent&&receiptCall<audit&&ret>receiptCall,
   "receipt must be persisted after sale/fulfillment creation and before the atomic RPC returns");
- assert.match(sql,/v_receipt jsonb/i);
- assert.match(sql,/POS_RECEIPT_PERSISTENCE_REQUIRED/i);
- assert.match(sql,/'receipt_id',v_receipt->>'receipt_id'/i);
- assert.match(sql,/'receipt_snapshot',v_receipt->'snapshot'/i);
- assert.match(sql,/'receipt_immutable',true/i);
- assert.match(sql,/public\.erp_get_pos_receipt\(p_branch_id,v_sale_id,p_actor_user_id\)/i);
+ assert.match(receiptSql,/v_receipt jsonb/i);
+ assert.match(receiptSql,/POS_RECEIPT_PERSISTENCE_REQUIRED/i);
+ assert.match(receiptSql,/'receipt_id',v_receipt->>'receipt_id'/i);
+ assert.match(receiptSql,/'receipt_snapshot',v_receipt->'snapshot'/i);
+ assert.match(receiptSql,/'receipt_immutable',true/i);
+ assert.match(receiptSql,/public\\.erp_get_pos_receipt\\(p_branch_id,v_sale_id,p_actor_user_id\\)/i);
+ assert.match(receiptSql,/revoke all on function public\\.pos_create_order_with_fulfillment_atomic/i);
+ assert.match(receiptSql,/grant execute on function public\\.pos_create_order_with_fulfillment_atomic[\\s\\S]*?to service_role/i);
 });
