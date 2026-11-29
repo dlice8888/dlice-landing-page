@@ -1031,7 +1031,8 @@
       "exact_feature_ids": [
         "D16-F01",
         "D16-F02",
-        "D16-F08"
+        "D16-F08",
+        "D08-F01"
       ],
       "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
@@ -1058,7 +1059,8 @@
       ],
       "exact_feature_ids": [
         "D16-F02",
-        "D16-F08"
+        "D16-F08",
+        "D08-F01"
       ],
       "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
