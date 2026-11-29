@@ -1,5 +1,5 @@
 begin;
-select plan(35);
+select plan(39);
 
 select ok(to_regprocedure('public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[])') is not null,'Menu RPC: publish_product_catalog');
 select ok(to_regprocedure('public.set_branch_product_availability(uuid,uuid,uuid,uuid,boolean,timestamp with time zone,timestamp with time zone,text,integer)') is not null,'Menu RPC: set_branch_product_availability');
@@ -15,7 +15,7 @@ select ok(to_regprocedure('public.list_kitchen_station_board(uuid,uuid,uuid,uuid
 select ok(to_regprocedure('public.dispatch_kitchen_ticket_atomic(uuid,uuid,uuid,text,uuid,text)') is not null,'Kitchen RPC: dispatch_kitchen_ticket_atomic');
 select ok(to_regprocedure('public.evaluate_kitchen_prep_sla_atomic(uuid,uuid,uuid,timestamp with time zone,integer)') is not null,'Kitchen RPC: evaluate_kitchen_prep_sla_atomic');
 select ok(to_regprocedure('public.transition_kitchen_ticket_scoped(uuid,uuid,uuid,uuid,uuid,text,integer,text,text,text)') is not null,'Kitchen RPC: transition_kitchen_ticket_scoped');
-select ok(to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric)') is not null,'Kitchen RPC: calculate_recipe_yield_cost');
+select ok(to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric,date)') is not null,'Kitchen RPC: calculate_recipe_yield_cost');
 select ok(to_regprocedure('public.create_production_prep_plan(uuid,uuid,uuid,date,uuid,text,jsonb,text)') is not null,'Kitchen RPC: create_production_prep_plan');
 select ok(to_regprocedure('public.complete_production_batch_scoped(uuid,uuid,uuid,numeric,numeric,jsonb,uuid)') is not null,'Kitchen RPC: complete_production_batch_scoped');
 select ok(to_regprocedure('public.reconcile_production_batch_ledger(uuid,uuid,uuid)') is not null,'Kitchen RPC: reconcile_production_batch_ledger');
@@ -59,7 +59,7 @@ with rpc(oid) as (
   to_regprocedure('public.dispatch_kitchen_ticket_atomic(uuid,uuid,uuid,text,uuid,text)')::oid,
   to_regprocedure('public.evaluate_kitchen_prep_sla_atomic(uuid,uuid,uuid,timestamp with time zone,integer)')::oid,
   to_regprocedure('public.transition_kitchen_ticket_scoped(uuid,uuid,uuid,uuid,uuid,text,integer,text,text,text)')::oid,
-  to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric)')::oid,
+  to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric,date)')::oid,
   to_regprocedure('public.create_production_prep_plan(uuid,uuid,uuid,date,uuid,text,jsonb,text)')::oid,
   to_regprocedure('public.complete_production_batch_scoped(uuid,uuid,uuid,numeric,numeric,jsonb,uuid)')::oid,
   to_regprocedure('public.reconcile_production_batch_ledger(uuid,uuid,uuid)')::oid,
@@ -82,7 +82,7 @@ with rpc(oid) as (
   to_regprocedure('public.dispatch_kitchen_ticket_atomic(uuid,uuid,uuid,text,uuid,text)')::oid,
   to_regprocedure('public.evaluate_kitchen_prep_sla_atomic(uuid,uuid,uuid,timestamp with time zone,integer)')::oid,
   to_regprocedure('public.transition_kitchen_ticket_scoped(uuid,uuid,uuid,uuid,uuid,text,integer,text,text,text)')::oid,
-  to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric)')::oid,
+  to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric,date)')::oid,
   to_regprocedure('public.create_production_prep_plan(uuid,uuid,uuid,date,uuid,text,jsonb,text)')::oid,
   to_regprocedure('public.complete_production_batch_scoped(uuid,uuid,uuid,numeric,numeric,jsonb,uuid)')::oid,
   to_regprocedure('public.reconcile_production_batch_ledger(uuid,uuid,uuid)')::oid,
@@ -105,7 +105,7 @@ with rpc(oid) as (
   to_regprocedure('public.dispatch_kitchen_ticket_atomic(uuid,uuid,uuid,text,uuid,text)')::oid,
   to_regprocedure('public.evaluate_kitchen_prep_sla_atomic(uuid,uuid,uuid,timestamp with time zone,integer)')::oid,
   to_regprocedure('public.transition_kitchen_ticket_scoped(uuid,uuid,uuid,uuid,uuid,text,integer,text,text,text)')::oid,
-  to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric)')::oid,
+  to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric,date)')::oid,
   to_regprocedure('public.create_production_prep_plan(uuid,uuid,uuid,date,uuid,text,jsonb,text)')::oid,
   to_regprocedure('public.complete_production_batch_scoped(uuid,uuid,uuid,numeric,numeric,jsonb,uuid)')::oid,
   to_regprocedure('public.reconcile_production_batch_ledger(uuid,uuid,uuid)')::oid,
@@ -115,6 +115,15 @@ with rpc(oid) as (
 select ok(not exists(select 1 from rpc where has_function_privilege('authenticated',oid,'EXECUTE')),'authenticated cannot execute any adapter RPC');
 
 select ok(not has_function_privilege('anon',to_regprocedure('public.record_production_batch_output()'),'EXECUTE'),'anon cannot execute production output trigger function');
+select ok(pg_get_functiondef(to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric,date)')) ilike '%p_effective_date%' and
+ pg_get_functiondef(to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric,date)')) ilike '%effective_from<=p_effective_date%',
+ 'recipe costing resolves BOM, UOM and cost using the supplied effective date');
+select ok(pg_get_functiondef(to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric,date)')) ilike '%RECIPE_BOM_DEPTH_LIMIT_EXCEEDED%',
+ 'recipe costing rejects BOM deeper than supported limit');
+select ok(pg_get_functiondef(to_regprocedure('public.create_production_prep_plan(uuid,uuid,uuid,date,uuid,text,jsonb,text)')) ilike '%RECIPE_BOM_DEPTH_LIMIT_EXCEEDED%',
+ 'prep planning rejects BOM deeper than supported limit');
+select ok(pg_get_functiondef(to_regprocedure('public.record_production_batch_output()')) ilike '%tenant_recipe_scopes%',
+ 'production output requires tenant-scoped recipe membership');
 
 select * from finish();
 rollback;
