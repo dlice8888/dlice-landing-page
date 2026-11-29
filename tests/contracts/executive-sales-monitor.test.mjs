@@ -116,3 +116,16 @@ test("rejects a source sale with missing tender allocation or non-cash settlemen
  const missingSettlement=snapshot({transactions:[{...snapshot().transactions[0],settlement_reconciled:false}]});
  await assert.rejects(getExecutiveSalesMonitor(input,deps(missingSettlement)),{code:"EXEC_SALES_PAYMENT_RECONCILIATION_INVALID"});
 });
+
+
+test("rejects duplicate POS source rows rather than double-counting a transaction",async()=>{
+ const row=snapshot().transactions[0];
+ const duplicate=snapshot({transactions:[row,{...row}]});
+ await assert.rejects(getExecutiveSalesMonitor(input,deps(duplicate)),{code:"EXEC_SALES_DUPLICATE_SOURCE_ROW"});
+});
+test("assigns a late-arriving sale to its immutable paid_at business date, not created_at",async()=>{
+ const row={...snapshot().transactions[0],sale_id:"late-sale",created_at:"2026-11-27T18:00:00Z",
+  paid_at:"2026-11-28T18:00:00Z",business_date:"2026-11-29",timezone:"Asia/Jakarta",cutoff_time:"00:00:00"};
+ const value=snapshot({period_start:"2026-11-29",period_end:"2026-11-29",daily:[{business_date:"2026-11-29",gross_idr:100000,discount_idr:10000,refund_idr:5000,net_sales_idr:85000,matched_settlement_idr:90000,transaction_count:1}],transactions:[row]});
+ await getExecutiveSalesMonitor({...input,startDate:"2026-11-29",endDate:"2026-11-29"},deps(value));
+});
