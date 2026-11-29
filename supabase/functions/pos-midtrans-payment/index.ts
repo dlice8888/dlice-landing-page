@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 
 const url = Deno.env.get("SUPABASE_URL") ?? "";
+const notificationBaseUrl = url.endsWith("/") ? url.slice(0, -1) : url;
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const publicKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
 const serverKey = Deno.env.get("MIDTRANS_SERVER_KEY") ?? "";
@@ -59,7 +60,7 @@ Deno.serve(async (req: Request) => {
       Authorization: "Basic " + btoa(serverKey + ":"),
       "Content-Type": "application/json",
       Accept: "application/json",
-      "X-Append-Notification": `${url.replace(/\\/+$/, "")}/functions/v1/midtrans-pos-webhook`,
+      "X-Append-Notification": `${notificationBaseUrl}/functions/v1/midtrans-pos-webhook`,
     },
     body: JSON.stringify({ transaction_details: { order_id: stored.provider_order_id, gross_amount: Number(stored.amount_idr) } }),
   });
