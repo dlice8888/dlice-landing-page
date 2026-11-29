@@ -46,7 +46,7 @@ test("PO submit/approve/reject/issue/cancel use one atomic scoped RPC and requir
 });
 test("PO transition rejects self-inconsistent result, stale version and missing separation reason",async()=>{
  const deps={authorizePurchaseOrderAction:async()=>{},transitionPurchaseOrderAtomically:async s=>resultFor(s,"approved",{approvalCount:0,policySnapshotVersion:""})};
- await assert.rejects(approvePurchaseOrder({...scope,reason:"Approve this PO"},deps),{code:"PROCUREMENT_PO_TRANSITION_INVALID"});
+ await assert.rejects(approvePurchaseOrder({...scope,reason:"Approve this PO"},deps),{code:"PROCUREMENT_PO_APPROVAL_EVIDENCE_MISSING"});
  await assert.rejects(approvePurchaseOrder({...scope,reason:"ok"},deps),{code:"PROCUREMENT_PO_REASON_REQUIRED"});
  await assert.rejects(submitPurchaseOrder({...scope,expectedVersion:-1},deps),{code:"PROCUREMENT_PO_VERSION_REQUIRED"});
 });
