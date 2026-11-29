@@ -13,10 +13,15 @@ const base=(accountType="standard")=>({nowMs:()=>1000000,resolveTenantAccountTyp
 test("payment intent is created by server with source sale amount",async()=>{const r=await createPosPaymentIntent({...scope,paymentMethod:"midtrans",providerId:"midtrans"},base("standard"));assert.equal(r.amountIdr,10000);});
 test("record tender rejects split as an individual tender method",async()=>{await assert.rejects(recordPosTender({...scope,paymentMethod:"split",amountIdr:100,verifiedProviderEventId:"evt1"},base()),{code:"POS_PAYMENT_METHOD_INVALID"});});
 test("split tender record uses server atomic allocation result",async()=>{const r=await recordPosTender({...scope,paymentMethod:"cash",amountIdr:6000},base());assert.equal(r.paymentStatus,"paid");});
-test("rejects unsupported method and unverified non-cash tender",async()=>{await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"crypto"},base()),{code:"POS_PAYMENT_METHOD_INVALID"});
- await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"midtrans",providerId:"midtrans"},base()),{code:"POS_PAYMENT_PROVIDER_REQUIRED"});const cardIntent=await createPosPaymentIntent({...scope,paymentMethod:"midtrans",providerId:"midtrans"},base());assert.equal(cardIntent.status,"pending");await assert.rejects(recordPosTender({...scope,paymentMethod:"qris",amountIdr:10000},base("reseller")),{code:"POS_MANUAL_PAYMENT_APPROVAL_REQUIRED"});
- await assert.rejects(recordPosTender({...scope,paymentMethod:"midtrans",amountIdr:10000},base()),{code:"POS_PAYMENT_PROVIDER_PROOF_REQUIRED"});
- const cardTender=await recordPosTender({...scope,paymentMethod:"midtrans",amountIdr:10000,verifiedProviderEventId:"terminal-event-1"},base());assert.equal(cardTender.paymentStatus,"paid");});
+test("rejects unsupported methods and keeps Midtrans intents separate from tender allocation",async()=>{
+ await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"crypto"},base()),{code:"POS_PAYMENT_METHOD_INVALID"});
+ await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"bank_transfer"},base("reseller")),{code:"POS_PAYMENT_INTENT_METHOD_INVALID"});
+ await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"midtrans",providerId:"other-provider"},base()),{code:"POS_PAYMENT_PROVIDER_REQUIRED"});
+ const intent=await createPosPaymentIntent({...scope,paymentMethod:"midtrans",providerId:"midtrans"},base());
+ assert.equal(intent.status,"pending");
+ await assert.rejects(recordPosTender({...scope,paymentMethod:"qris",amountIdr:10000},base("reseller")),{code:"POS_MANUAL_PAYMENT_APPROVAL_REQUIRED"});
+ await assert.rejects(recordPosTender({...scope,paymentMethod:"midtrans",amountIdr:10000},base()),{code:"POS_PAYMENT_METHOD_INVALID"});
+});
 test("provider callback verifies signature, replay window and exact event identity",async()=>{
  const rawBody=JSON.stringify({id:"evt1",saleId:"s1",amountIdr:10000});
  const r=await ingestPosProviderCallback({tenantId:"t1",branchId:"b1",providerId:"midtrans",eventId:"evt1",timestamp:1000000,signature:"sig",rawBody},base());
@@ -36,26 +41,26 @@ test("provider signature verifier must return a SHA-256 digest and receives exac
 test("settlement reconciliation requires exact match",async()=>{const r=await reconcilePosSettlement({tenantId:"t1",actorId:"u1",settlementId:"set1"},base());assert.equal(r.matched,true);await assert.rejects(reconcilePosSettlement({tenantId:"t1",actorId:"u1",settlementId:"set1"},{...base(),reconcileSettlementAtomically:async x=>({tenantId:x.tenantId,matched:false,varianceIdr:1})}),{code:"POS_PAYMENT_SETTLEMENT_MISMATCH"});});
 
 
-test("card is accepted by cart, order and tender source contracts while provider proof remains mandatory",async()=>{
+test("Midtrans is accepted by cart and order source contracts",async()=>{
  const {validatePosCart}=await import("../../src/pos-cart.mjs");
  const {createPosOrderWithFulfillment}=await import("../../src/pos-order-type.mjs");
  const cart=validatePosCart({items:[{slug:"coffee",quantity:1}],paymentMethod:"midtrans"});
- assert.equal(cart.paymentMethod,"card");
+ assert.equal(cart.paymentMethod,"midtrans");
  const order=await createPosOrderWithFulfillment({tenantId:"t1",branchId:"b1",actorId:"u1",shiftId:"sh1",
-  idempotencyKey:"card-order-1",paymentMethod:"midtrans",orderType:"takeaway",items:[{slug:"coffee",quantity:1}]},{
+  idempotencyKey:"midtrans-order-1",paymentMethod:"midtrans",orderType:"takeaway",items:[{slug:"coffee",quantity:1}]},{
   createPosOrderAtomically:async x=>({tenantId:x.tenantId,branchId:x.branchId,orderId:"o-card",fulfillmentId:"f-card",
    orderType:x.fulfillment.orderType,paymentStatus:"pending",fulfillmentStatus:"queued"})
  });
  assert.equal(order.paymentStatus,"pending");
 });
 
-test("card payment database expansion remains a reviewed draft, not a staging migration",async()=>{
+test("Midtrans payment database expansion remains a reviewed draft, not a staging migration",async()=>{
  const draft=await readFile(new URL("../../docs/implementation/sql/POS_PAYMENT_METHODS_DRAFT.sql",import.meta.url),"utf8");
  assert.match(draft,/NOT an official migration/);
- assert.match(draft,/pos_sales_payment_method_check[\s\S]*?'card'/);
- assert.match(draft,/pos_sale_tenders_payment_method_check[\s\S]*?'card'/);
- assert.match(draft,/payment_records_method_check[\s\S]*?'card'/);
- assert.match(draft,/payment_settlements_payment_method_check[\s\S]*?'card'/);
+ assert.match(draft,/pos_sales_payment_method_check[\s\S]*?'midtrans'/);
+ assert.match(draft,/pos_sale_tenders_payment_method_check[\s\S]*?'midtrans'/);
+ assert.match(draft,/payment_records_method_check[\s\S]*?'midtrans'/);
+ assert.match(draft,/payment_settlements_payment_method_check[\s\S]*?'midtrans'/);
 });
 
 
@@ -80,7 +85,7 @@ test("HMAC-SHA256 verifier validates exact provider body with server-only secret
 
 test("standard accounts allow cash and Midtrans but deny manual bank transfer and static QRIS",async()=>{
  assert.equal(assertPosPaymentMethodAllowed("standard","cash"),true);
- assert.equal(assertPosPaymentMethodAllowed("standard","card"),true);
+ assert.equal(assertPosPaymentMethodAllowed("standard","midtrans"),true);
  assert.throws(()=>assertPosPaymentMethodAllowed("standard","bank_transfer"),{code:"POS_MANUAL_PAYMENT_RESELLER_ONLY"});
  assert.throws(()=>assertPosPaymentMethodAllowed("standard","qris"),{code:"POS_MANUAL_PAYMENT_RESELLER_ONLY"});
 });
@@ -91,7 +96,7 @@ test("Reseller accounts may use manual bank transfer and static QRIS",()=>{
 test("unknown account type and absent trusted resolver fail closed",async()=>{
  assert.throws(()=>assertPosPaymentMethodAllowed("unknown","cash"),{code:"POS_ACCOUNT_TYPE_UNRESOLVED"});
  await assert.rejects(resolvePosPaymentPolicy("t1","cash",{}),{code:"POS_ACCOUNT_TYPE_RESOLVER_REQUIRED"});
- await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"cash"},{createPaymentIntentAtomically:async()=>({})}),{code:"POS_ACCOUNT_TYPE_RESOLVER_REQUIRED"});
+ await assert.rejects(createPosPaymentIntent({...scope,paymentMethod:"midtrans",providerId:"midtrans"},{createPaymentIntentAtomically:async()=>({})}),{code:"POS_ACCOUNT_TYPE_RESOLVER_REQUIRED"});
 });
 test("manual reseller tender requires independent approval and cannot self-approve",async()=>{
  const reseller=base("reseller");
