@@ -179,3 +179,8 @@ The current T10–T16 adapter signatures now include `p_actor_user_id` for both 
 9. `quote_order_availability` has the same catalog/branch-availability omission.
 
 These are source blockers, not merely missing staging evidence. Do not create or apply an official Order Management migration until these are corrected and disposable replay/pgTAP tests cover the tenant boundary, idempotency, state-transition, refund and capacity-compensation paths.
+
+
+## Latest exact-head CI poll — PR #164
+
+PR #164 current head advanced to `db906bf262306a898bf3372bccce4c5401aacc0c`. At the latest poll: six of eight PR workflows had completed successfully; the disposable migration replay and CRM disposable replay were still in progress. The replay result is not yet claimed. No shared staging migration or E2E workflow was run.
