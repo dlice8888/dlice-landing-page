@@ -6,7 +6,7 @@ select ok(to_regprocedure('public.generate_business_order_number(uuid,uuid,uuid,
 select ok(to_regprocedure('public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text,text,text)') is not null,'Order RPC exists: append_order_timeline_event');
 select ok(to_regprocedure('public.list_order_timeline(uuid,uuid,uuid,uuid)') is not null,'Order RPC exists: list_order_timeline');
 select ok(to_regprocedure('public.get_customer_order_history_by_token(text)') is not null,'Order RPC exists: get_customer_order_history_by_token');
-select ok(to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text)') is not null,'Order RPC exists: cancel_order_with_compensations');
+select ok(to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid)') is not null,'Order RPC exists: cancel_order_with_compensations');
 select ok(to_regprocedure('public.claim_order_notification_outbox(text,integer)') is not null,'Order RPC exists: claim_order_notification_outbox');
 select ok(to_regprocedure('public.complete_order_notification_attempt(uuid,text,text,text,text)') is not null,'Order RPC exists: complete_order_notification_attempt');
 select ok(to_regprocedure('public.record_order_notification_failure(uuid,text,text,boolean)') is not null,'Order RPC exists: record_order_notification_failure');
@@ -19,7 +19,7 @@ select ok(has_function_privilege('service_role',to_regprocedure('public.generate
 select ok(has_function_privilege('service_role',to_regprocedure('public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text,text,text)'),'EXECUTE'),'service_role can execute append_order_timeline_event');
 select ok(has_function_privilege('service_role',to_regprocedure('public.list_order_timeline(uuid,uuid,uuid,uuid)'),'EXECUTE'),'service_role can execute list_order_timeline');
 select ok(has_function_privilege('service_role',to_regprocedure('public.get_customer_order_history_by_token(text)'),'EXECUTE'),'service_role can execute get_customer_order_history_by_token');
-select ok(has_function_privilege('service_role',to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text)'),'EXECUTE'),'service_role can execute cancel_order_with_compensations');
+select ok(has_function_privilege('service_role',to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid)'),'EXECUTE'),'service_role can execute cancel_order_with_compensations');
 select ok(has_function_privilege('service_role',to_regprocedure('public.claim_order_notification_outbox(text,integer)'),'EXECUTE'),'service_role can execute claim_order_notification_outbox');
 select ok(has_function_privilege('service_role',to_regprocedure('public.complete_order_notification_attempt(uuid,text,text,text,text)'),'EXECUTE'),'service_role can execute complete_order_notification_attempt');
 select ok(has_function_privilege('service_role',to_regprocedure('public.record_order_notification_failure(uuid,text,text,boolean)'),'EXECUTE'),'service_role can execute record_order_notification_failure');
@@ -32,7 +32,7 @@ select ok(not has_function_privilege('anon',to_regprocedure('public.generate_bus
 select ok(not has_function_privilege('anon',to_regprocedure('public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text,text,text)'),'EXECUTE'),'anon cannot execute append_order_timeline_event');
 select ok(not has_function_privilege('anon',to_regprocedure('public.list_order_timeline(uuid,uuid,uuid,uuid)'),'EXECUTE'),'anon cannot execute list_order_timeline');
 select ok(not has_function_privilege('anon',to_regprocedure('public.get_customer_order_history_by_token(text)'),'EXECUTE'),'anon cannot execute get_customer_order_history_by_token');
-select ok(not has_function_privilege('anon',to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text)'),'EXECUTE'),'anon cannot execute cancel_order_with_compensations');
+select ok(not has_function_privilege('anon',to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid)'),'EXECUTE'),'anon cannot execute cancel_order_with_compensations');
 select ok(not has_function_privilege('anon',to_regprocedure('public.claim_order_notification_outbox(text,integer)'),'EXECUTE'),'anon cannot execute claim_order_notification_outbox');
 select ok(not has_function_privilege('anon',to_regprocedure('public.complete_order_notification_attempt(uuid,text,text,text,text)'),'EXECUTE'),'anon cannot execute complete_order_notification_attempt');
 select ok(not has_function_privilege('anon',to_regprocedure('public.record_order_notification_failure(uuid,text,text,boolean)'),'EXECUTE'),'anon cannot execute record_order_notification_failure');
@@ -45,7 +45,7 @@ select ok(not has_function_privilege('authenticated',to_regprocedure('public.gen
 select ok(not has_function_privilege('authenticated',to_regprocedure('public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text,text,text)'),'EXECUTE'),'authenticated cannot execute append_order_timeline_event');
 select ok(not has_function_privilege('authenticated',to_regprocedure('public.list_order_timeline(uuid,uuid,uuid,uuid)'),'EXECUTE'),'authenticated cannot execute list_order_timeline');
 select ok(not has_function_privilege('authenticated',to_regprocedure('public.get_customer_order_history_by_token(text)'),'EXECUTE'),'authenticated cannot execute get_customer_order_history_by_token');
-select ok(not has_function_privilege('authenticated',to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text)'),'EXECUTE'),'authenticated cannot execute cancel_order_with_compensations');
+select ok(not has_function_privilege('authenticated',to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid)'),'EXECUTE'),'authenticated cannot execute cancel_order_with_compensations');
 select ok(not has_function_privilege('authenticated',to_regprocedure('public.claim_order_notification_outbox(text,integer)'),'EXECUTE'),'authenticated cannot execute claim_order_notification_outbox');
 select ok(not has_function_privilege('authenticated',to_regprocedure('public.complete_order_notification_attempt(uuid,text,text,text,text)'),'EXECUTE'),'authenticated cannot execute complete_order_notification_attempt');
 select ok(not has_function_privilege('authenticated',to_regprocedure('public.record_order_notification_failure(uuid,text,text,boolean)'),'EXECUTE'),'authenticated cannot execute record_order_notification_failure');
@@ -74,8 +74,8 @@ select ok(position('mapping_status' in pg_get_functiondef('public.reserve_order_
 
 
 select ok(to_regclass('public.order_refund_requests') is not null,'paid cancellation refund request ledger exists');
-select ok(position('source_payment_snapshot' in pg_get_functiondef('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text)'::regprocedure))>0
- and position('release_order_branch_capacity' in pg_get_functiondef('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text)'::regprocedure))>0,'cancellation persists paid source snapshot and releases route capacity');
+select ok(position('source_payment_snapshot' in pg_get_functiondef('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid)'::regprocedure))>0
+ and position('release_order_branch_capacity' in pg_get_functiondef('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid)'::regprocedure))>0,'cancellation persists paid source snapshot and releases route capacity');
 
 
 select ok(position('pos_transition_order_state_atomic' in pg_get_functiondef('public.append_order_timeline_event(uuid,uuid,uuid,text,text,uuid,text,text,text,text,integer,text,text,text)'::regprocedure))>0,'timeline delegates state changes to canonical atomic state machine');
@@ -84,7 +84,9 @@ select ok(position('pos_transition_order_state_atomic' in pg_get_functiondef('pu
 select ok(position('business_day_cutoff' in pg_get_functiondef('public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure))>0,'online checkout reads the branch-local business-day cutoff');
 
 
-select ok(position('state_version=state_version+1' in pg_get_functiondef('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text)'::regprocedure))>0,'compensated cancellation advances canonical state version');
+select ok(position('pos_transition_order_state_atomic' in pg_get_functiondef('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid)'::regprocedure))>0
+ and position('p_expected_version' in pg_get_functiondef('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid)'::regprocedure))>0,
+ 'compensated cancellation advances canonical state through optimistic-locked transition RPC');
 
 select * from finish();
 rollback;
