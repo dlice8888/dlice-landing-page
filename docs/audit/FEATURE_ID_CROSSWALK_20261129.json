@@ -15576,7 +15576,7 @@
     "base_ref": "staging",
     "base_sha": "692e209ccdf8e0853f17e53769e32cb33c5035a4",
     "head_ref": "feat/executive-pos-order-workflows-20261128",
-    "head_sha": "db906bf262306a898bf3372bccce4c5401aacc0c",
+    "head_sha": "836880c65e0615a211630d872753064cb84f71ca",
     "state": "open",
     "draft": true,
     "merged": false,
@@ -15857,6 +15857,30 @@
         "blob_sha": "b7dab6dffc96192a4ddcd87ffdf17390ee7dcb28",
         "role": "contract_test",
         "verified_at_head": true
+      },
+      {
+        "file": "docs/implementation/sql/ORDER_MANAGEMENT_WORKFLOWS_DRAFT.sql",
+        "blob_sha": "db9e68dde67a4a1e85c3e9124c84e1d34c9eb528",
+        "role": "design_draft",
+        "verified_at_head": true
+      },
+      {
+        "file": "docs/implementation/sql/ORDER_ROUTING_AVAILABILITY_DRAFT.sql",
+        "blob_sha": "f71a8b52f0c10be1d8ebf4bd1794ad012e348361",
+        "role": "design_draft",
+        "verified_at_head": true
+      },
+      {
+        "file": "tests/contracts/order-management-sql-draft.test.mjs",
+        "blob_sha": "32cbe56622fd9ad7dd46228107220226be5c3402",
+        "role": "contract_test",
+        "verified_at_head": true
+      },
+      {
+        "file": "tests/contracts/supabase-order-workflow-adapter.test.mjs",
+        "blob_sha": "f2162d50b8504026dbbbcfc9912a7d96339bc467",
+        "role": "contract_test",
+        "verified_at_head": true
       }
     ],
     "source_parity_summary": {
@@ -15959,47 +15983,47 @@
       "disposable_replay": "19 pgTAP files / 1,685 assertions PASS"
     },
     "current_head_ci": {
-      "head_sha": "db906bf262306a898bf3372bccce4c5401aacc0c",
-      "status": "6_SUCCESS_2_IN_PROGRESS_AT_LAST_POLL",
+      "head_sha": "836880c65e0615a211630d872753064cb84f71ca",
+      "status": "6_SUCCESS_1_IN_PROGRESS_1_PENDING_AT_LAST_POLL",
       "runs": [
         {
-          "name": "Disposable local Supabase migration replay",
-          "run_id": 46236548466,
-          "status": "in_progress"
+          "name": "Free CRM disposable database replay",
+          "run_id": 46236663509,
+          "status": "pending"
         },
         {
-          "name": "Free quality checks",
-          "run_id": 46236548422,
+          "name": "Staging runtime CORS probes",
+          "run_id": 46236663673,
           "conclusion": "success"
         },
         {
-          "name": "Free CRM disposable database replay",
-          "run_id": 46236548399,
+          "name": "Disposable local Supabase migration replay",
+          "run_id": 46236663567,
           "status": "in_progress"
         },
         {
           "name": "Procurement requisition contract",
-          "run_id": 46236548481,
+          "run_id": 46236663557,
           "conclusion": "success"
         },
         {
           "name": "Procurement receiving contract",
-          "run_id": 46236548467,
+          "run_id": 46236663520,
           "conclusion": "success"
         },
         {
           "name": "Staging Kitchen KDS Offline Contract Tests",
-          "run_id": 46236548433,
-          "conclusion": "success"
-        },
-        {
-          "name": "Staging runtime CORS probes",
-          "run_id": 46236548455,
+          "run_id": 46236663579,
           "conclusion": "success"
         },
         {
           "name": "Stock transfer same-tenant boundary",
-          "run_id": 46236548480,
+          "run_id": 46236663631,
+          "conclusion": "success"
+        },
+        {
+          "name": "Free quality checks",
+          "run_id": 46236663566,
           "conclusion": "success"
         }
       ]
@@ -16245,27 +16269,39 @@
     "source_files": [
       {
         "path": "docs/implementation/sql/ORDER_MANAGEMENT_WORKFLOWS_DRAFT.sql",
-        "blob_sha": "8cbd257232ee2c36027077149a072a24befdb4bb"
+        "blob_sha": "db9e68dde67a4a1e85c3e9124c84e1d34c9eb528"
       },
       {
         "path": "docs/implementation/sql/ORDER_ROUTING_AVAILABILITY_DRAFT.sql",
         "blob_sha": "f71a8b52f0c10be1d8ebf4bd1794ad012e348361"
       }
     ],
-    "adapter_actor_signature_mismatches": 0,
-    "status": "NOT_PROMOTABLE_DRAFT_ONLY",
-    "blocking_findings": [
-      "order_business_number_sequences is included in the RLS loop before the table is created; draft execution would fail",
-      "generate_business_order_number has five parameters, but its REVOKE/GRANT statements target a four-parameter signature",
-      "append_order_timeline_event accepts p_idempotency_key but does not persist or use it; it updates order status directly and bypasses pos_transition_order_state_atomic",
-      "cancel_order_with_compensations sets refund_status=refund_requested but does not create a refund_records row and does not invoke routing-capacity release",
-      "reserve_order_branch selects orders by id only and does not verify the existing order branch belongs to p_tenant_id; unassigned legacy orders can be claimed by another tenant",
-      "reserve_order_branch does not check tenant_product_catalog approval or branch_product_availability; it can route products that the tenant/branch has not published",
-      "reserve_order_branch records branch_selection_source=staff_assignment for an automated postal-code route",
-      "release_order_branch_capacity has no capacity_released_at/idempotency marker and can decrement branch_capacity_slots.reserved_count more than once",
-      "quote_order_availability also omits tenant catalog approval and branch product availability checks"
+    "contract_tests": [
+      {
+        "path": "tests/contracts/order-management-sql-draft.test.mjs",
+        "blob_sha": "32cbe56622fd9ad7dd46228107220226be5c3402"
+      },
+      {
+        "path": "tests/contracts/supabase-order-workflow-adapter.test.mjs",
+        "blob_sha": "f2162d50b8504026dbbbcfc9912a7d96339bc467"
+      }
     ],
-    "actor_signature_note": "Earlier p_actor_user_id mismatches for generate_business_order_number and list_order_timeline have been corrected in the current draft; do not repeat those as current blockers.",
+    "actor_signature_mismatches": 0,
+    "fixed_in_current_draft": [
+      "order_business_number_sequences is created before the RLS loop",
+      "generate_business_order_number REVOKE/GRANT now target the five-argument signature",
+      "append_order_timeline_event persists idempotency_key and handles replay before stale-version rejection"
+    ],
+    "status": "NOT_PROMOTABLE_DRAFT_ONLY",
+    "remaining_blocking_findings": [
+      "append_order_timeline_event still updates order payment/operational/fulfillment state directly and bypasses pos_transition_order_state_atomic",
+      "cancel_order_with_compensations records refund_requested without inserting refund_records",
+      "cancel_order_with_compensations marks order_reservations released but does not decrement branch_product_capacity or branch_capacity_slots, and does not invoke release_order_branch_capacity",
+      "reserve_order_branch selects orders by ID only; it does not prove the existing order branch belongs to p_tenant_id, so a tenant member can claim a foreign or unassigned order",
+      "reserve_order_branch and quote_order_availability do not require an approved tenant_product_catalog mapping or branch_product_availability row",
+      "automated postal-code routing still writes branch_selection_source=staff_assignment",
+      "release_order_branch_capacity has no capacity_released_at/once-only marker and can decrement branch_capacity_slots.reserved_count on repeated calls"
+    ],
     "official_migration": "NOT_CREATED",
     "shared_staging_execution": "NOT_RUN"
   }
