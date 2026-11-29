@@ -13888,5 +13888,1920 @@
         "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
       }
     }
-  ]
+  ],
+  "crosswalk_execution": {
+    "generated_at": "2026-11-29",
+    "candidate_feature_rows": 124,
+    "candidate_pr_occurrences": 159,
+    "unique_candidate_prs": 16,
+    "blob_manifest_method": "GitHub fetch_file at each PR head SHA; blob_sha is the exact content blob SHA",
+    "completion": "PARTIAL: exact PR heads and representative migration/source/test blobs are recorded; remaining changed files and per-feature file lineage are not claimed complete"
+  },
+  "candidate_pr_inventory": [
+    {
+      "number": 71,
+      "base_ref": "staging",
+      "head_ref": "fix/tenant-audit-atomic-operations",
+      "head_sha": "d8bc78dcb4ff1c86ca3207cf608d57785a00b765",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "changed_file_count": 8,
+      "blob_evidence": [
+        {
+          "file": "supabase/migrations/20261108090000_atomic_tenant_audit_operations.sql",
+          "blob_sha": "d33f0bda2fa0ebd1ec58a8884e307d6ecfaf298d",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/functions/dlice-orders/index.ts",
+          "blob_sha": "358adcdcf8612bbdc64fa37f5feaa43b86335eb9",
+          "role": "edge_function",
+          "verified_at_head": true
+        },
+        {
+          "file": "tests/runtime/dlice-tenant-jwt-isolation.mjs",
+          "blob_sha": "c68b2b20de4b20d9e653d13ad140f92d41841321",
+          "role": "runtime_test",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 2,
+      "candidate_feature_ids": [
+        "D16-F02",
+        "D18-F18"
+      ],
+      "unverified_changed_file_count": 5,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 104,
+      "base_ref": "main",
+      "head_ref": "fix/production-cors-preflight",
+      "head_sha": "a510f349b29c257942cb0c5ce418c14c64ebbb88",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "changed_file_count": 4,
+      "blob_evidence": [
+        {
+          "file": "supabase/functions/dlice-orders/index.ts",
+          "blob_sha": "fbfa91717edf96601e78fd9d8cf59010ffe41dfa",
+          "role": "edge_function",
+          "verified_at_head": true
+        },
+        {
+          "file": "tests/contracts/production-cors-contract.test.mjs",
+          "blob_sha": "c6110b0d507988329aac61adebb99f99178cc7b4",
+          "role": "contract_test",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 1,
+      "candidate_feature_ids": [
+        "D18-F03"
+      ],
+      "unverified_changed_file_count": 2,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 109,
+      "base_ref": "staging",
+      "head_ref": "fix/stock-transfer-tenant-boundary-20261120",
+      "head_sha": "9cfe616bd95735dba39b7bf60c8b055f0f53e9cf",
+      "state": "closed",
+      "draft": false,
+      "merged": false,
+      "changed_file_count": 7,
+      "blob_evidence": [
+        {
+          "file": "supabase/migrations/20261120130000_enforce_same_tenant_stock_transfers.sql",
+          "blob_sha": "17141395c6dde1a4ae56d6b5784740ebea115451",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/tests/stock-transfer-tenant-boundary-20261120.sql",
+          "blob_sha": "c00952a7b9adafae6be6c90df08534adaf91a74f",
+          "role": "sql_test",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/functions/dlice-orders/index.ts",
+          "blob_sha": "51a35513558f3acc0d3879c7ebcc9e0198b873f6",
+          "role": "edge_function",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 2,
+      "candidate_feature_ids": [
+        "D06-F08",
+        "D18-F17"
+      ],
+      "unverified_changed_file_count": 4,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 111,
+      "base_ref": "staging",
+      "head_ref": "feat/staging-oidc-tenant-session-20261120",
+      "head_sha": "016715bfa00d6c400d8320cbd0d2001ff3335ee8",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "changed_file_count": 11,
+      "blob_evidence": [
+        {
+          "file": "supabase/migrations/20261120140000_staging_machine_session_issuance_audit.sql",
+          "blob_sha": "dab97952c1b1818c64c00b62fb0535b1894b27b8",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/functions/staging-tenant-session/index.ts",
+          "blob_sha": "c739d8753f8137531f0fe1b94715d049b3cea1fa",
+          "role": "edge_function",
+          "verified_at_head": true
+        },
+        {
+          "file": "tests/contracts/staging-oidc-tenant-session-broker.test.mjs",
+          "blob_sha": "a4715380540ef9f787fec614e97c6a176a62e151",
+          "role": "contract_test",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 2,
+      "candidate_feature_ids": [
+        "D16-F02",
+        "D18-F18"
+      ],
+      "unverified_changed_file_count": 8,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 112,
+      "base_ref": "staging",
+      "head_ref": "fix/owner-platform-metadata-boolean-20261120",
+      "head_sha": "82edeeb848335259aa9076d41de0079f4ae9f6b5",
+      "state": "closed",
+      "draft": false,
+      "merged": false,
+      "changed_file_count": 7,
+      "blob_evidence": [
+        {
+          "file": "supabase/migrations/20261120125000_harden_owner_metadata_boolean.sql",
+          "blob_sha": "5b9d0374288ee309c0b24b486e719508af4fd14c",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/tests/owner_metadata_boolean.test.sql",
+          "blob_sha": "0d6d80ac7f6db91a2dbda7fa213dba04206a8848",
+          "role": "sql_test",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 1,
+      "candidate_feature_ids": [
+        "D18-F04"
+      ],
+      "unverified_changed_file_count": 5,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 114,
+      "base_ref": "staging",
+      "head_ref": "test/staging-runtime-tenant-isolation-20261120",
+      "head_sha": "0cb3bee1a00bc9fec5fb0dc8897a301076f9466a",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "changed_file_count": 3,
+      "blob_evidence": [
+        {
+          "file": "tests/runtime/dlice-tenant-jwt-isolation.mjs",
+          "blob_sha": "dce9f3d650c194768b8c3cc16ff00ef7860d63f4",
+          "role": "runtime_test",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 5,
+      "candidate_feature_ids": [
+        "D16-F02",
+        "D18-F01",
+        "D18-F02",
+        "D18-F04",
+        "D18-F18"
+      ],
+      "unverified_changed_file_count": 2,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 123,
+      "base_ref": "staging",
+      "head_ref": "feat/online-order-idempotency-20261121",
+      "head_sha": "9024f2ce6067fe4252f5110942017e27ac1ed7b5",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "changed_file_count": 8,
+      "blob_evidence": [
+        {
+          "file": "supabase/migrations/20261121135000_atomic_online_order_idempotency.sql",
+          "blob_sha": "71845d67ccae7617b99bd903468ab27264da77d3",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/tests/online_order_idempotency.test.sql",
+          "blob_sha": "ccaaa6449d2327f8cc88ace7e50ddc0cbc02070b",
+          "role": "sql_test",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/functions/dlice-orders/index.ts",
+          "blob_sha": "846650a392d3a0f858b337750f9f2ca5c3fbfdd2",
+          "role": "edge_function",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 2,
+      "candidate_feature_ids": [
+        "D03-F07",
+        "D17-F05"
+      ],
+      "unverified_changed_file_count": 5,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 127,
+      "base_ref": "staging",
+      "head_ref": "feat/online-order-payment-lifecycle-20261121",
+      "head_sha": "e52ea75a218eedecc513ec52311adaee25f241ba",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "changed_file_count": 13,
+      "blob_evidence": [
+        {
+          "file": "supabase/migrations/20261121140000_order_expiry_payment_lifecycle.sql",
+          "blob_sha": "c1d1de05b61055a0003a889d70b5e41a298caffd",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/migrations/20261121150000_atomic_customer_payment_proof.sql",
+          "blob_sha": "348ddfe767fd454ca45174432682e6197f0c619c",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/migrations/20261121180000_supersede_stale_payment_attempts.sql",
+          "blob_sha": "eb18d4a92e3474f6a5598e94caf9a805c0ff4073",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/functions/dlice-orders/index.ts",
+          "blob_sha": "7a0053112e091e2185c4c6fbd053cd6bc5409a48",
+          "role": "edge_function",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 2,
+      "candidate_feature_ids": [
+        "D03-F07",
+        "D17-F05"
+      ],
+      "unverified_changed_file_count": 9,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 143,
+      "base_ref": "staging",
+      "head_ref": "feat/pos-checkout-lifecycle-20261124",
+      "head_sha": "0e3539b02c65a6411ccca0d37bb3ee94d912c740",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "changed_file_count": 19,
+      "blob_evidence": [
+        {
+          "file": "supabase/migrations/20261124134101_pos_checkout_lifecycle.sql",
+          "blob_sha": "7db994384693e76ec6b6ae0f36b8b1c66d4cc111",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/tests/pos_checkout_lifecycle.test.sql",
+          "blob_sha": "4d7bc98298eed2ba5f9732ea2080ef3ca5217444",
+          "role": "sql_test",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 7,
+      "candidate_feature_ids": [
+        "D02-F04",
+        "D02-F07",
+        "D02-F08",
+        "D02-F10",
+        "D02-F12",
+        "D11-F12",
+        "D18-F13"
+      ],
+      "unverified_changed_file_count": 17,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 144,
+      "base_ref": "staging",
+      "head_ref": "feat/eight-domain-workflow-kernel-20261125",
+      "head_sha": "e3be1de143bdda8c68fb53a1e2cc56fe5ee93641",
+      "state": "closed",
+      "draft": false,
+      "merged": false,
+      "changed_file_count": 52,
+      "blob_evidence": [
+        {
+          "file": "src/fnb-domain-workflows.mjs",
+          "blob_sha": "47ecd60480d9035e9a24c8d921e54b8034cafe02",
+          "role": "source_module",
+          "verified_at_head": true
+        },
+        {
+          "file": "tests/contracts/eight-domain-workflow-kernel.test.mjs",
+          "blob_sha": "49755322ad227c46cbe8b3fa5160d4357d8cc45b",
+          "role": "contract_test",
+          "verified_at_head": true
+        },
+        {
+          "file": "docs/implementation/sql/CRM_LOYALTY_SCHEMA_DRAFT.sql",
+          "blob_sha": "ab932c4d70dff2b4ba50e8659a8e5d4cc2e996a3",
+          "role": "design_draft",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 12,
+      "candidate_feature_ids": [
+        "D12-F01",
+        "D12-F02",
+        "D12-F03",
+        "D12-F04",
+        "D12-F05",
+        "D13-F01",
+        "D14-F01",
+        "D14-F02",
+        "D14-F03",
+        "D14-F04",
+        "D14-F05",
+        "D14-F06"
+      ],
+      "unverified_changed_file_count": 49,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 145,
+      "base_ref": "feat/eight-domain-workflow-kernel-20261125",
+      "head_ref": "feat/eight-domain-transactional-workflows-20261125",
+      "head_sha": "44e95def981f0abaa1eb5b57e3def48c919b398a",
+      "state": "closed",
+      "draft": true,
+      "merged": false,
+      "changed_file_count": 47,
+      "blob_evidence": [
+        {
+          "file": "src/supabase-delivery-adapter.mjs",
+          "blob_sha": "fb59b835a855a300428b13d7018c098b585f979d",
+          "role": "adapter",
+          "verified_at_head": true
+        },
+        {
+          "file": "src/workers/delivery-outbox-worker.mjs",
+          "blob_sha": "b2d3a2bdb149964e11a3445fff24ea1ead51b595",
+          "role": "worker",
+          "verified_at_head": true
+        },
+        {
+          "file": "src/supabase-bi-analytics-adapter.mjs",
+          "blob_sha": "4f72c2d4426245432c0b00aeb73ed63918c3c3a5",
+          "role": "adapter",
+          "verified_at_head": true
+        },
+        {
+          "file": "src/supabase-saas-adapter.mjs",
+          "blob_sha": "02c68ad733b81cd2f5dda4f56a387562c6508598",
+          "role": "adapter",
+          "verified_at_head": true
+        },
+        {
+          "file": "tests/contracts/delivery-atomic-adapter-worker.test.mjs",
+          "blob_sha": "b9c0a4290de52900735c52e7feebd96de7a6c51f",
+          "role": "contract_test",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 55,
+      "candidate_feature_ids": [
+        "D01-F01",
+        "D01-F03",
+        "D01-F04",
+        "D01-F08",
+        "D01-F09",
+        "D01-F10",
+        "D07-F01",
+        "D07-F08",
+        "D07-F09",
+        "D09-F01",
+        "D09-F02",
+        "D09-F03",
+        "D09-F04",
+        "D09-F05",
+        "D09-F06",
+        "D09-F07",
+        "D09-F08",
+        "D10-F01",
+        "D10-F02",
+        "D10-F04",
+        "D10-F07",
+        "D11-F05",
+        "D11-F06",
+        "D12-F01",
+        "D12-F02",
+        "D12-F03",
+        "D12-F04",
+        "D12-F05",
+        "D12-F06",
+        "D12-F07",
+        "D13-F01",
+        "D13-F02",
+        "D13-F03",
+        "D13-F04",
+        "D13-F05",
+        "D13-F06",
+        "D13-F07",
+        "D13-F08",
+        "D14-F01",
+        "D14-F02",
+        "D14-F03",
+        "D14-F04",
+        "D14-F05",
+        "D14-F06",
+        "D14-F08",
+        "D16-F01",
+        "D16-F03",
+        "D16-F04",
+        "D16-F05",
+        "D16-F07",
+        "D17-F04",
+        "D17-F06",
+        "D18-F13",
+        "D18-F14",
+        "D18-F16"
+      ],
+      "unverified_changed_file_count": 42,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 146,
+      "base_ref": "feat/eight-domain-transactional-workflows-20261125",
+      "head_ref": "feat/xendit-payroll-payout-adapter-20261125",
+      "head_sha": "f0a9678a01cb619e8e996b8810ba15c60c45b8ab",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "changed_file_count": 22,
+      "blob_evidence": [
+        {
+          "file": "src/providers/xendit-payout-v3.mjs",
+          "blob_sha": "61cbffc7202aed9b612587e540e2098aa711d162",
+          "role": "provider_adapter",
+          "verified_at_head": true
+        },
+        {
+          "file": "src/providers/payroll-payment-finance-supabase-rpc.mjs",
+          "blob_sha": "a9ce5dcdd7f93ef2c4509b6cdfa86d1825892819",
+          "role": "adapter",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/tests/payroll_payout_finance_security.test.sql",
+          "blob_sha": "93d36cf9f30b44153ea76172eba9bf0e8c58753b",
+          "role": "sql_test",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 13,
+      "candidate_feature_ids": [
+        "D11-F02",
+        "D11-F05",
+        "D11-F06",
+        "D11-F07",
+        "D11-F12",
+        "D12-F06",
+        "D12-F07",
+        "D17-F02",
+        "D17-F04",
+        "D17-F05",
+        "D17-F06",
+        "D18-F14",
+        "D18-F16"
+      ],
+      "unverified_changed_file_count": 19,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 148,
+      "base_ref": "staging",
+      "head_ref": "qa/backup-restore-drill-20261125",
+      "head_sha": "2456f6587891349fa3f99134f45f847e0ef8a1c1",
+      "state": "closed",
+      "draft": false,
+      "merged": true,
+      "changed_file_count": 3,
+      "blob_evidence": [
+        {
+          "file": "scripts/qa/backup-restore-drill.sh",
+          "blob_sha": "531b69eb370c5295a92a7a74b2ee8c47947596e2",
+          "role": "qa_script",
+          "verified_at_head": true
+        },
+        {
+          "file": ".github/workflows/disposable-backup-restore-drill.yml",
+          "blob_sha": "3c596ef163e0c5cd87778c5179a700674cb39564",
+          "role": "workflow",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 2,
+      "candidate_feature_ids": [
+        "D18-F08",
+        "D18-F20"
+      ],
+      "unverified_changed_file_count": 1,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 149,
+      "base_ref": "staging",
+      "head_ref": "qa/150-branch-concurrency-20261125",
+      "head_sha": "8994c2ef3576c1982b83d9b6bd87ee35e2aad702",
+      "state": "closed",
+      "draft": false,
+      "merged": true,
+      "changed_file_count": 3,
+      "blob_evidence": [
+        {
+          "file": "scripts/qa/150-branch-concurrency.sh",
+          "blob_sha": "22b7343e90b934aa9c18280ad91f09c3412c4d8a",
+          "role": "qa_script",
+          "verified_at_head": true
+        },
+        {
+          "file": ".github/workflows/150-branch-concurrency.yml",
+          "blob_sha": "760a62c94e374144ceff418f2b04f3f97d55a630",
+          "role": "workflow",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 4,
+      "candidate_feature_ids": [
+        "D16-F02",
+        "D16-F08",
+        "D18-F10",
+        "D18-F20"
+      ],
+      "unverified_changed_file_count": 1,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 150,
+      "base_ref": "feat/eight-domain-transactional-workflows-20261125",
+      "head_ref": "feat/quality-food-safety-supplier-capa-20261126",
+      "head_sha": "1814db492b21fc9c8eee06d258fedbc4d9a0f8d4",
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "changed_file_count": 17,
+      "blob_evidence": [
+        {
+          "file": "src/supabase-quality-compliance-adapter.mjs",
+          "blob_sha": "3dd24a46cdbd2024926b0edab2b5d2e27d64aa79",
+          "role": "adapter",
+          "verified_at_head": true
+        },
+        {
+          "file": "docs/implementation/sql/QUALITY_COMPLIANCE_SCHEMA_DRAFT.sql",
+          "blob_sha": "7ac225b1db5036dd6a443de8fba7927c7bcbc886",
+          "role": "design_draft",
+          "verified_at_head": true
+        },
+        {
+          "file": "docs/implementation/sql/QUALITY_COMPLIANCE_PGTAP_DRAFT.sql",
+          "blob_sha": "19a688f4a6e582d7fe406e403bee746461bf2977",
+          "role": "design_draft",
+          "verified_at_head": true
+        },
+        {
+          "file": "tests/contracts/quality-compliance-workflows.test.mjs",
+          "blob_sha": "7614f04709d744a4c24bae5d5fb5dff965c77ea2",
+          "role": "contract_test",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 3,
+      "candidate_feature_ids": [
+        "D07-F07",
+        "D18-F06",
+        "D18-F07"
+      ],
+      "unverified_changed_file_count": 13,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    },
+    {
+      "number": 153,
+      "base_ref": "staging",
+      "head_ref": "feat/branch-ops-evidence-workflows-20261127",
+      "head_sha": "b107f20b1629b8b20e7359da0e644c9da99809fb",
+      "state": "closed",
+      "draft": false,
+      "merged": true,
+      "changed_file_count": 186,
+      "blob_evidence": [
+        {
+          "file": "supabase/migrations/20261126192455_crm_loyalty_financial_close.sql",
+          "blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/migrations/20261126192458_hr_workforce_payroll_finance.sql",
+          "blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/migrations/20261126192501_delivery_fulfillment_provider.sql",
+          "blob_sha": "4da7ae1346267096316c225d3de5e50ef076cad6",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/migrations/20261126192504_franchise_expansion.sql",
+          "blob_sha": "604495ccee6632c909406b0982bf1c41b2bd6a88",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/migrations/20261126192506_procurement_supplier.sql",
+          "blob_sha": "8d245dcce4adb394e69f787f268a4be246d778cb",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/migrations/20261126192509_bi_analytics.sql",
+          "blob_sha": "739529bc16cc6e4a3f005e818be66524f67ce20f",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/migrations/20261126192512_saas_tenant_billing.sql",
+          "blob_sha": "4f10fa96bb8d39c360588238ee805f8930038a8e",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/migrations/20261126192514_executive_command_center.sql",
+          "blob_sha": "aec50090e33d26d67e2c76001617cf0ae18a8164",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "supabase/migrations/20261128024514_branch_operations_persistence.sql",
+          "blob_sha": "b86872403aa70a65e46d7a2c5e785ef6e0ee77cc",
+          "role": "migration",
+          "verified_at_head": true
+        },
+        {
+          "file": "src/crm-loyalty-domain.mjs",
+          "blob_sha": "fc82cc6be7432a09f614153101a06c35d1ba514d",
+          "role": "source_module",
+          "verified_at_head": true
+        },
+        {
+          "file": "src/branch-operations-workflows.mjs",
+          "blob_sha": "195b43646349732f3e6ae9d2e117a92723b623ce",
+          "role": "source_module",
+          "verified_at_head": true
+        },
+        {
+          "file": "src/supabase-bi-analytics-adapter.mjs",
+          "blob_sha": "4f72c2d4426245432c0b00aeb73ed63918c3c3a5",
+          "role": "adapter",
+          "verified_at_head": true
+        },
+        {
+          "file": "tests/contracts/branch-operations-persistence-sql-contract.test.mjs",
+          "blob_sha": "211d3182fb52c6b914b3a0a700fc142d0591258b",
+          "role": "contract_test",
+          "verified_at_head": true
+        }
+      ],
+      "candidate_feature_row_count": 46,
+      "candidate_feature_ids": [
+        "D01-F05",
+        "D01-F06",
+        "D02-F05",
+        "D03-F02",
+        "D03-F08",
+        "D04-F02",
+        "D04-F08",
+        "D04-F10",
+        "D05-F05",
+        "D05-F07",
+        "D05-F08",
+        "D05-F11",
+        "D06-F05",
+        "D06-F10",
+        "D07-F02",
+        "D07-F04",
+        "D07-F10",
+        "D08-F03",
+        "D08-F04",
+        "D08-F07",
+        "D08-F08",
+        "D08-F09",
+        "D08-F10",
+        "D10-F01",
+        "D10-F04",
+        "D10-F06",
+        "D10-F08",
+        "D10-F09",
+        "D11-F03",
+        "D11-F09",
+        "D11-F10",
+        "D12-F06",
+        "D12-F08",
+        "D12-F09",
+        "D14-F07",
+        "D14-F09",
+        "D14-F10",
+        "D15-F06",
+        "D15-F07",
+        "D16-F06",
+        "D17-F03",
+        "D17-F07",
+        "D17-F09",
+        "D18-F11",
+        "D18-F12",
+        "D18-F19"
+      ],
+      "unverified_changed_file_count": 173,
+      "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
+    }
+  ],
+  "t01_t39_ticket_source_blob_crosswalk": [
+    {
+      "ticket_id": "T01",
+      "domain": "Executive Command Center",
+      "source_module": "src/executive-sales-monitor.mjs",
+      "source_blob_sha": "fd2d23d0910fbef6e504f4039bb3f4be95c1fc80",
+      "contract_test": "tests/contracts/executive-sales-monitor.test.mjs",
+      "contract_test_blob_sha": "53db72ab4f557639f15970dbea0aebcfe234f6a3",
+      "adapter": "src/supabase-executive-sales-adapter.mjs",
+      "adapter_blob_sha": "297bcd11edc6478a0554cf07fc1b4063553b7ac5",
+      "official_migrations": [
+        "supabase/migrations/20261128101500_executive_sales_monitor.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "executive_sales_monitor_snapshot",
+        "get_branch_business_day_cutoff",
+        "set_branch_business_day_cutoff"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T02",
+      "domain": "Executive Command Center",
+      "source_module": "src/executive-approval-center.mjs",
+      "source_blob_sha": "5fd84d176211506154678e26fc2958d2364e08c2",
+      "contract_test": "tests/contracts/executive-approval-center.test.mjs",
+      "contract_test_blob_sha": "000ca61a082c91ee93bc671cc81822466da96058",
+      "adapter": "src/supabase-executive-approval-adapter.mjs",
+      "adapter_blob_sha": "ba12f9d55f1051564686c30bb522d2c6def82047",
+      "official_migrations": [
+        "supabase/migrations/20261128102000_executive_approval_center.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "list_pending_approvals",
+        "claim_approval",
+        "decide_approval",
+        "list_approval_decision_history",
+        "list_approval_delegations",
+        "create_approval_delegation",
+        "approve_approval_delegation",
+        "revoke_approval_delegation"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T03",
+      "domain": "POS & Checkout",
+      "source_module": "src/pos-shift-workflow.mjs",
+      "source_blob_sha": "119ebdcd9b7957c2e5b1b51a92d05c5e0f00299d",
+      "contract_test": "tests/contracts/pos-shift-workflow.test.mjs",
+      "contract_test_blob_sha": "e01d0d2690cf113d6ca27fb14329953f28bcfb14",
+      "adapter": "src/supabase-pos-workflow-adapter.mjs",
+      "adapter_blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+      "official_migrations": [
+        "supabase/migrations/20261128103000_pos_shift_cash_workflow.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "pos_open_shift_atomic",
+        "pos_close_shift_atomic"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T04",
+      "domain": "POS & Checkout",
+      "source_module": "src/pos-cart.mjs",
+      "source_blob_sha": "b32145a720dab367a93c35d1ee8f948bf47c3745",
+      "contract_test": "tests/contracts/pos-cart.test.mjs",
+      "contract_test_blob_sha": "f097c1c945cf77f45659aaa9be60fba99049aa00",
+      "adapter": "src/supabase-pos-workflow-adapter.mjs",
+      "adapter_blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+      "official_migrations": [
+        "supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
+        "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "erp_create_pos_sale_idempotent",
+        "erp_create_pos_sale_split_tender_idempotent",
+        "erp_get_pos_receipt"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T05",
+      "domain": "POS & Checkout",
+      "source_module": "src/pos-order-type.mjs",
+      "source_blob_sha": "5bbcde1aa2dfb5bd49fb5357b4b5d55358c8805a",
+      "contract_test": "tests/contracts/pos-order-type.test.mjs",
+      "contract_test_blob_sha": "49c615224cf749f69fe4b56bf6f4c830346a8518",
+      "adapter": "src/supabase-pos-workflow-adapter.mjs",
+      "adapter_blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+      "official_migrations": [
+        "supabase/migrations/20261128104000_pos_sale_fulfillment_types.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "pos_create_order_with_fulfillment_atomic"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T06",
+      "domain": "POS & Checkout",
+      "source_module": "src/pos-payment-methods.mjs",
+      "source_blob_sha": "7ebb53ecdd9d1b5e406d91a9f7e256552c3dd7b4",
+      "contract_test": "tests/contracts/pos-payment-methods.test.mjs",
+      "contract_test_blob_sha": "9f3f18cd5fcb683ec1d45485a79c40b419f33367",
+      "adapter": "src/supabase-pos-workflow-adapter.mjs",
+      "adapter_blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+      "official_migrations": [],
+      "draft_sql": [
+        "docs/implementation/sql/POS_PAYMENT_METHODS_DRAFT.sql"
+      ],
+      "rpc_names": [
+        "pos_create_payment_intent_atomic",
+        "pos_record_tender_atomic",
+        "pos_apply_provider_event_atomic",
+        "pos_reconcile_settlement_atomic"
+      ],
+      "parity_status": "GAP_4_PROVIDER_TENDER_SETTLEMENT_RPCS_NO_OFFICIAL_MIGRATION",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T07",
+      "domain": "POS & Checkout",
+      "source_module": "src/pos-refund-void-workflow.mjs",
+      "source_blob_sha": "10cef98324d6dc55203b3c4086cc15d27f2fe2d2",
+      "contract_test": "tests/contracts/pos-refund-void-workflow.test.mjs",
+      "contract_test_blob_sha": "7ba8344ce2a551c26b15338bf6bb46b8e12c7f0f",
+      "adapter": "src/supabase-pos-workflow-adapter.mjs",
+      "adapter_blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+      "official_migrations": [],
+      "draft_sql": [],
+      "rpc_names": [
+        "pos_request_refund_atomic",
+        "pos_decide_refund_atomic",
+        "pos_process_refund_atomic",
+        "pos_void_sale_atomic"
+      ],
+      "parity_status": "GAP_4_REFUND_VOID_COMPENSATION_RPCS_NO_OFFICIAL_MIGRATION",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T08",
+      "domain": "POS & Checkout",
+      "source_module": "src/pos-cash-drawer.mjs",
+      "source_blob_sha": "aa97a9d00722093925d63f681a25c100ca800476",
+      "contract_test": "tests/contracts/pos-cash-drawer.test.mjs",
+      "contract_test_blob_sha": "9712c1ad7b9325fcc94f501e16bd48c145d451f4",
+      "adapter": "src/supabase-pos-workflow-adapter.mjs",
+      "adapter_blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+      "official_migrations": [
+        "supabase/migrations/20261128103000_pos_shift_cash_workflow.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "pos_record_cash_movement_atomic",
+        "pos_reconcile_cash_drawer_atomic"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T09",
+      "domain": "POS & Checkout",
+      "source_module": "src/order-payment-fulfillment-state.mjs",
+      "source_blob_sha": "b0498aaec042fb6c1a5ce8326c10d9b32c51eb33",
+      "contract_test": "tests/contracts/order-payment-fulfillment-state.test.mjs",
+      "contract_test_blob_sha": "7e73eb68e10fc903bb21b7b12bc7cc689adfd3ce",
+      "adapter": "src/supabase-pos-workflow-adapter.mjs",
+      "adapter_blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+      "official_migrations": [
+        "supabase/migrations/20261128103500_order_state_transition_atomic.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "pos_transition_order_state_atomic"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T10",
+      "domain": "Order Management",
+      "source_module": "src/order-unified-queue.mjs",
+      "source_blob_sha": "fa94ce310ae72583ee77d2970cb2cc1cb3aa78ce",
+      "contract_test": "tests/contracts/order-unified-queue.test.mjs",
+      "contract_test_blob_sha": "26d4e41f3ac749e382c069845944fdd74138ff17",
+      "adapter": "src/supabase-order-workflow-adapter.mjs",
+      "adapter_blob_sha": "517436f20c59ba541bd92249b4a932ddcb226abd",
+      "official_migrations": [],
+      "draft_sql": [
+        "docs/implementation/sql/ORDER_MANAGEMENT_WORKFLOWS_DRAFT.sql"
+      ],
+      "rpc_names": [
+        "list_unified_order_queue"
+      ],
+      "parity_status": "DRAFT_SQL_ONLY_NO_OFFICIAL_MIGRATION",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T11",
+      "domain": "Order Management",
+      "source_module": "src/order-availability-policy.mjs",
+      "source_blob_sha": "3c439fa24992bf0dbb253d33f629cb8e2420aebb",
+      "contract_test": "tests/contracts/order-availability-policy.test.mjs",
+      "contract_test_blob_sha": "3a6ec282b9e126eaf20c583ec11d6bed2037515d",
+      "adapter": "src/supabase-order-workflow-adapter.mjs",
+      "adapter_blob_sha": "517436f20c59ba541bd92249b4a932ddcb226abd",
+      "official_migrations": [],
+      "draft_sql": [
+        "docs/implementation/sql/ORDER_ROUTING_AVAILABILITY_DRAFT.sql"
+      ],
+      "rpc_names": [
+        "quote_order_availability"
+      ],
+      "parity_status": "DRAFT_SQL_ONLY_NO_OFFICIAL_MIGRATION",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T12",
+      "domain": "Order Management",
+      "source_module": "src/order-branch-router.mjs",
+      "source_blob_sha": "d328c349745946a60e72de2f94e381a188078e13",
+      "contract_test": "tests/contracts/order-branch-router.test.mjs",
+      "contract_test_blob_sha": "e9ffbf12456ea82a36efea33054b7732ca9ed0dd",
+      "adapter": "src/supabase-order-workflow-adapter.mjs",
+      "adapter_blob_sha": "517436f20c59ba541bd92249b4a932ddcb226abd",
+      "official_migrations": [],
+      "draft_sql": [
+        "docs/implementation/sql/ORDER_ROUTING_AVAILABILITY_DRAFT.sql"
+      ],
+      "rpc_names": [
+        "reserve_order_branch",
+        "release_order_branch_capacity"
+      ],
+      "parity_status": "DRAFT_SQL_ONLY_NO_OFFICIAL_MIGRATION",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T13",
+      "domain": "Order Management",
+      "source_module": "src/business-order-number.mjs",
+      "source_blob_sha": "a238e268b91a5c01b1bed0bb08e872b963eaa564",
+      "contract_test": "tests/contracts/business-order-number.test.mjs",
+      "contract_test_blob_sha": "5d5d5dfafb9e012973299616947500530485877c",
+      "adapter": "src/supabase-order-workflow-adapter.mjs",
+      "adapter_blob_sha": "517436f20c59ba541bd92249b4a932ddcb226abd",
+      "official_migrations": [],
+      "draft_sql": [
+        "docs/implementation/sql/ORDER_MANAGEMENT_WORKFLOWS_DRAFT.sql"
+      ],
+      "rpc_names": [
+        "generate_business_order_number"
+      ],
+      "parity_status": "DRAFT_SQL_ONLY_SIGNATURE_MISMATCH_ACTOR_ARG",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T14",
+      "domain": "Order Management",
+      "source_module": "src/order-timeline.mjs",
+      "source_blob_sha": "592705c635effbeaf9587c3d007199a0112c84c8",
+      "contract_test": "tests/contracts/order-timeline.test.mjs",
+      "contract_test_blob_sha": "a8c11f341bfe90f1b0c965b5c45ab8e9e97a46ab",
+      "adapter": "src/supabase-order-workflow-adapter.mjs",
+      "adapter_blob_sha": "517436f20c59ba541bd92249b4a932ddcb226abd",
+      "official_migrations": [],
+      "draft_sql": [
+        "docs/implementation/sql/ORDER_MANAGEMENT_WORKFLOWS_DRAFT.sql"
+      ],
+      "rpc_names": [
+        "append_order_timeline_event",
+        "list_order_timeline"
+      ],
+      "parity_status": "DRAFT_SQL_ONLY_SIGNATURE_MISMATCH_ACTOR_ARG",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T15",
+      "domain": "Order Management",
+      "source_module": "src/order-cancellation-history.mjs",
+      "source_blob_sha": "0b65031b32a6a6af17b175506d9e415cc00fed73",
+      "contract_test": "tests/contracts/order-cancellation-history.test.mjs",
+      "contract_test_blob_sha": "c12b7bef2af51fad2970d843bd67685a7e3532eb",
+      "adapter": "src/supabase-order-workflow-adapter.mjs",
+      "adapter_blob_sha": "517436f20c59ba541bd92249b4a932ddcb226abd",
+      "official_migrations": [],
+      "draft_sql": [
+        "docs/implementation/sql/ORDER_MANAGEMENT_WORKFLOWS_DRAFT.sql"
+      ],
+      "rpc_names": [
+        "cancel_order_with_compensations"
+      ],
+      "parity_status": "DRAFT_SQL_ONLY_COMPENSATION_INCOMPLETE",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T16",
+      "domain": "Order Management",
+      "source_module": "src/order-notification-dispatcher.mjs",
+      "source_blob_sha": "87de1e11f84910df4b20de61c3ededf41bedeb69",
+      "contract_test": "tests/contracts/order-notification-dispatcher.test.mjs",
+      "contract_test_blob_sha": "6c3809aec0134c7ffc96d1eb19278889689bf326",
+      "adapter": "src/supabase-order-workflow-adapter.mjs",
+      "adapter_blob_sha": "517436f20c59ba541bd92249b4a932ddcb226abd",
+      "official_migrations": [],
+      "draft_sql": [
+        "docs/implementation/sql/ORDER_MANAGEMENT_WORKFLOWS_DRAFT.sql"
+      ],
+      "rpc_names": [
+        "claim_order_notification_outbox",
+        "complete_order_notification_attempt",
+        "record_order_notification_failure"
+      ],
+      "parity_status": "DRAFT_SQL_ONLY_NO_OFFICIAL_MIGRATION",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T17",
+      "domain": "Kitchen & Production",
+      "source_module": "src/kds-station-board.mjs",
+      "source_blob_sha": "978a1214def34d3ff0e6676d091442296768ed07",
+      "contract_test": "tests/contracts/kds-station-board.test.mjs",
+      "contract_test_blob_sha": "0ef6a27ceaffee07b2f6a24c816de98f10c8494e",
+      "adapter": "src/supabase-kitchen-production-adapter.mjs",
+      "adapter_blob_sha": "fb150a757f30e7b3fd12d3a13c0183f90cff04a1",
+      "official_migrations": [
+        "supabase/migrations/20261129051000_kitchen_production_workflows.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "list_kitchen_station_board",
+        "dispatch_kitchen_ticket_atomic",
+        "transition_kitchen_ticket_scoped"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T18",
+      "domain": "Kitchen & Production",
+      "source_module": "src/kds-prep-sla.mjs",
+      "source_blob_sha": "e65f7e957f8f4c1ba8dddaa7f21dec1317c55344",
+      "contract_test": "tests/contracts/kds-prep-sla.test.mjs",
+      "contract_test_blob_sha": "334dfd253e4b32c02aa620f0f6ccaa6157256c71",
+      "adapter": "src/supabase-kitchen-production-adapter.mjs",
+      "adapter_blob_sha": "fb150a757f30e7b3fd12d3a13c0183f90cff04a1",
+      "official_migrations": [
+        "supabase/migrations/20261129051000_kitchen_production_workflows.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "evaluate_kitchen_prep_sla_atomic"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T19",
+      "domain": "Kitchen & Production",
+      "source_module": "src/kds-lifecycle.mjs",
+      "source_blob_sha": "a4c5416a2df2e49226a59d6848b142c61d35803a",
+      "contract_test": "tests/contracts/kds-lifecycle.test.mjs",
+      "contract_test_blob_sha": "e55177463223153a567f2af14eb12cd23cf44963",
+      "adapter": "src/supabase-kitchen-production-adapter.mjs",
+      "adapter_blob_sha": "fb150a757f30e7b3fd12d3a13c0183f90cff04a1",
+      "official_migrations": [
+        "supabase/migrations/20261129051000_kitchen_production_workflows.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "transition_kitchen_ticket_scoped"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T20",
+      "domain": "Kitchen & Production",
+      "source_module": "src/recipe-yield-costing.mjs",
+      "source_blob_sha": "7a6a9ef777f114c9d56357c005960e03f3d31c5f",
+      "contract_test": "tests/contracts/recipe-yield-costing.test.mjs",
+      "contract_test_blob_sha": "5a6871436e06ea6dbf1769693673418f3c37d094",
+      "adapter": "src/supabase-kitchen-production-adapter.mjs",
+      "adapter_blob_sha": "fb150a757f30e7b3fd12d3a13c0183f90cff04a1",
+      "official_migrations": [
+        "supabase/migrations/20261129051000_kitchen_production_workflows.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "calculate_recipe_yield_cost"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT_EFFECTIVE_DATE_REQUIRED",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T21",
+      "domain": "Kitchen & Production",
+      "source_module": "src/production-prep-planner.mjs",
+      "source_blob_sha": "8d0de7a4c1996a52f0853ab47d39365fbbd1839d",
+      "contract_test": "tests/contracts/production-prep-planner.test.mjs",
+      "contract_test_blob_sha": "b475164480d4298ec838a17e888426d81f1f4016",
+      "adapter": "src/supabase-kitchen-production-adapter.mjs",
+      "adapter_blob_sha": "fb150a757f30e7b3fd12d3a13c0183f90cff04a1",
+      "official_migrations": [
+        "supabase/migrations/20261129051000_kitchen_production_workflows.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "create_production_prep_plan"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T22",
+      "domain": "Kitchen & Production",
+      "source_module": "src/production-consumption-reconciliation.mjs",
+      "source_blob_sha": "3a6685aad0b531f0fa358b69ec0ddc980db81609",
+      "contract_test": "tests/contracts/production-consumption-reconciliation.test.mjs",
+      "contract_test_blob_sha": "f9d3b1a2368be16ae60f4fbd5a160e98b4429297",
+      "adapter": "src/supabase-kitchen-production-adapter.mjs",
+      "adapter_blob_sha": "fb150a757f30e7b3fd12d3a13c0183f90cff04a1",
+      "official_migrations": [
+        "supabase/migrations/20261129051000_kitchen_production_workflows.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "complete_production_batch_scoped",
+        "reconcile_production_batch_ledger"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T23",
+      "domain": "Kitchen & Production",
+      "source_module": "src/production-mode-router.mjs",
+      "source_blob_sha": "2805b651f3c2323f99816d661c0cad5dd84c7759",
+      "contract_test": "tests/contracts/production-mode-router.test.mjs",
+      "contract_test_blob_sha": "af906fc7514ad6bfdbf67c6137a2db949ceacf04",
+      "adapter": "src/supabase-kitchen-production-adapter.mjs",
+      "adapter_blob_sha": "fb150a757f30e7b3fd12d3a13c0183f90cff04a1",
+      "official_migrations": [
+        "supabase/migrations/20261129051000_kitchen_production_workflows.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "route_production_mode"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T24",
+      "domain": "Menu/Recipe/Product",
+      "source_module": "src/product-catalog-admin.mjs",
+      "source_blob_sha": "605577e7f1edbdf104eed62a87543a7b5b1270b1",
+      "contract_test": "tests/contracts/product-catalog-admin.test.mjs",
+      "contract_test_blob_sha": "47fe89bdf92514392d075fcbb9cb3e7e88bfaa56",
+      "adapter": "src/supabase-menu-recipe-adapter.mjs",
+      "adapter_blob_sha": "84377402581635ccaef33aa65e90694e4427ab74",
+      "official_migrations": [
+        "supabase/migrations/20261129050000_menu_recipe_workflows.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "publish_product_catalog"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T25",
+      "domain": "Menu/Recipe/Product",
+      "source_module": "src/branch-product-availability.mjs",
+      "source_blob_sha": "42a102f3375fefcfcd0e8e432039c170a3decbc0",
+      "contract_test": "tests/contracts/branch-product-availability.test.mjs",
+      "contract_test_blob_sha": "63b8aa65638b0f4ba5b5f115d0df9fa66dc95b8c",
+      "adapter": "src/supabase-menu-recipe-adapter.mjs",
+      "adapter_blob_sha": "84377402581635ccaef33aa65e90694e4427ab74",
+      "official_migrations": [
+        "supabase/migrations/20261129050000_menu_recipe_workflows.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "set_branch_product_availability"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T26",
+      "domain": "Menu/Recipe/Product",
+      "source_module": "src/pricing-policy-engine.mjs",
+      "source_blob_sha": "026bbb190d2c93264851fedb21304c0920dbb0c0",
+      "contract_test": "tests/contracts/pricing-policy-engine.test.mjs",
+      "contract_test_blob_sha": "1eefbac931b9af30f621a368c1b42c611bf9e079",
+      "adapter": "src/supabase-menu-recipe-adapter.mjs",
+      "adapter_blob_sha": "84377402581635ccaef33aa65e90694e4427ab74",
+      "official_migrations": [
+        "supabase/migrations/20261129050000_menu_recipe_workflows.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "resolve_effective_product_price",
+        "request_product_price_change"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T27",
+      "domain": "Menu/Recipe/Product",
+      "source_module": "src/recipe-bom-editor.mjs",
+      "source_blob_sha": "61cc72b4eb55d7725cc73ee288a8ff8c9cf0dde4",
+      "contract_test": "tests/contracts/recipe-bom-editor.test.mjs",
+      "contract_test_blob_sha": "1d4be5d6c5f163046ad04ce515af25e2e731f348",
+      "adapter": "src/supabase-menu-recipe-adapter.mjs",
+      "adapter_blob_sha": "84377402581635ccaef33aa65e90694e4427ab74",
+      "official_migrations": [
+        "supabase/migrations/20261129050000_menu_recipe_workflows.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "save_recipe_bom"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T28",
+      "domain": "Menu/Recipe/Product",
+      "source_module": "src/recipe-version-lifecycle.mjs",
+      "source_blob_sha": "a89dfffdaa143e2a25c61c02f37875110b8f6731",
+      "contract_test": "tests/contracts/recipe-version-lifecycle.test.mjs",
+      "contract_test_blob_sha": "5f07f3a5ec19cf3709a4911132d935ebf46f38f1",
+      "adapter": "src/supabase-menu-recipe-adapter.mjs",
+      "adapter_blob_sha": "84377402581635ccaef33aa65e90694e4427ab74",
+      "official_migrations": [
+        "supabase/migrations/20261129050000_menu_recipe_workflows.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "activate_recipe_version"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T29",
+      "domain": "Menu/Recipe/Product",
+      "source_module": "src/menu-stock-availability.mjs",
+      "source_blob_sha": "6f4a7cbcc29ace942ff11516686b0837dc8ae97e",
+      "contract_test": "tests/contracts/menu-stock-availability.test.mjs",
+      "contract_test_blob_sha": "cc818163e21245b6cd5986ab18ec65617101cd52",
+      "adapter": "src/supabase-menu-recipe-adapter.mjs",
+      "adapter_blob_sha": "84377402581635ccaef33aa65e90694e4427ab74",
+      "official_migrations": [
+        "supabase/migrations/20261129050000_menu_recipe_workflows.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "quote_menu_stock_availability"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T30",
+      "domain": "Menu/Recipe/Product",
+      "source_module": "src/recipe-change-workflow.mjs",
+      "source_blob_sha": "e174125576aa9cabdb458606b32fa37a46516e80",
+      "contract_test": "tests/contracts/recipe-change-workflow.test.mjs",
+      "contract_test_blob_sha": "03d20f509197619e0d13e3e6a24ec270821c00b7",
+      "adapter": "src/supabase-menu-recipe-adapter.mjs",
+      "adapter_blob_sha": "84377402581635ccaef33aa65e90694e4427ab74",
+      "official_migrations": [
+        "supabase/migrations/20261129050000_menu_recipe_workflows.sql"
+      ],
+      "draft_sql": [],
+      "rpc_names": [
+        "request_recipe_change",
+        "approve_and_rollout_recipe_change"
+      ],
+      "parity_status": "OFFICIAL_MIGRATION_RPC_PARITY_PRESENT",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T31",
+      "domain": "Inventory/Warehouse",
+      "source_module": "src/inventory-balance-service.mjs",
+      "source_blob_sha": "5f01484ed61c2da97c42bbe77b444bbbfb4847e0",
+      "contract_test": "tests/contracts/inventory-balance-service.test.mjs",
+      "contract_test_blob_sha": "b88b2137dd2661b4e3f5defc24287842203e790f",
+      "adapter": "NOT_SPECIFIED_IN_PRIOR_CROSSWALK",
+      "adapter_blob_sha": null,
+      "official_migrations": [],
+      "draft_sql": [],
+      "rpc_names": [],
+      "parity_status": "SOURCE_AND_CONTRACT_ONLY_NO_NEW_MIGRATION_OR_ADAPTER_IN_PR164",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T32",
+      "domain": "Inventory/Warehouse",
+      "source_module": "src/stock-movement-ledger.mjs",
+      "source_blob_sha": "04e86fc94f22a41d06fdbd64cfeb2c2423b90c73",
+      "contract_test": "tests/contracts/stock-movement-ledger.test.mjs",
+      "contract_test_blob_sha": "4c9a71f02f2dc8e37dca2822c422fa6650a91f60",
+      "adapter": "NOT_SPECIFIED_IN_PRIOR_CROSSWALK",
+      "adapter_blob_sha": null,
+      "official_migrations": [],
+      "draft_sql": [],
+      "rpc_names": [],
+      "parity_status": "SOURCE_AND_CONTRACT_ONLY_ADAPTER_PATH_NOT_SPECIFIED",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T33",
+      "domain": "Inventory/Warehouse",
+      "source_module": "src/warehouse-location-tree.mjs",
+      "source_blob_sha": "7b3c8618accd22f2cb33c125f8555eb7eb21fbb5",
+      "contract_test": "tests/contracts/warehouse-location-tree.test.mjs",
+      "contract_test_blob_sha": "57f62e835cc90008764aa78df35564807fc0f804",
+      "adapter": "NOT_SPECIFIED_IN_PRIOR_CROSSWALK",
+      "adapter_blob_sha": null,
+      "official_migrations": [],
+      "draft_sql": [],
+      "rpc_names": [],
+      "parity_status": "SOURCE_AND_CONTRACT_ONLY_ADAPTER_PATH_NOT_SPECIFIED",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T34",
+      "domain": "Inventory/Warehouse",
+      "source_module": "src/inventory-uom-conversion.mjs",
+      "source_blob_sha": "6d23b3535bd6e3c2ea39e6618bb11cc68252bf66",
+      "contract_test": "tests/contracts/inventory-uom-conversion.test.mjs",
+      "contract_test_blob_sha": "0d53325b7dcdcfa1af7f11d70c0885adfe9b11ad",
+      "adapter": "NOT_SPECIFIED_IN_PRIOR_CROSSWALK",
+      "adapter_blob_sha": null,
+      "official_migrations": [],
+      "draft_sql": [],
+      "rpc_names": [],
+      "parity_status": "SOURCE_AND_CONTRACT_ONLY_NO_NEW_MIGRATION_OR_ADAPTER_IN_PR164",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T35",
+      "domain": "Inventory/Warehouse",
+      "source_module": "src/inventory-stock-buckets.mjs",
+      "source_blob_sha": "0932ea44ed1585ceddb574925951b9663226383f",
+      "contract_test": "tests/contracts/inventory-stock-buckets.test.mjs",
+      "contract_test_blob_sha": "dccf4caa2b784ec13aac9bded11d16a2912a0534",
+      "adapter": "NOT_SPECIFIED_IN_PRIOR_CROSSWALK",
+      "adapter_blob_sha": null,
+      "official_migrations": [],
+      "draft_sql": [],
+      "rpc_names": [],
+      "parity_status": "SOURCE_AND_CONTRACT_ONLY_NO_NEW_MIGRATION_OR_ADAPTER_IN_PR164",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T36",
+      "domain": "Inventory/Warehouse",
+      "source_module": "src/inventory-reorder-planner.mjs",
+      "source_blob_sha": "44cba3373548523afa7963be4273de681d0818e8",
+      "contract_test": "tests/contracts/inventory-reorder-planner.test.mjs",
+      "contract_test_blob_sha": "857f0b15bd5aceb6d9564f1e34c5e54ecf3c9ca5",
+      "adapter": "NOT_SPECIFIED_IN_PRIOR_CROSSWALK",
+      "adapter_blob_sha": null,
+      "official_migrations": [],
+      "draft_sql": [],
+      "rpc_names": [],
+      "parity_status": "SOURCE_AND_CONTRACT_ONLY_NO_NEW_MIGRATION_OR_ADAPTER_IN_PR164",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T37",
+      "domain": "Inventory/Warehouse",
+      "source_module": "src/inventory-cycle-count.mjs",
+      "source_blob_sha": "756c4526057bf31d6c2c8591d5d75ca8bcd02f07",
+      "contract_test": "tests/contracts/inventory-cycle-count.test.mjs",
+      "contract_test_blob_sha": "f0c378ee0b998190166e2318a237482c5c0b5827",
+      "adapter": "NOT_SPECIFIED_IN_PRIOR_CROSSWALK",
+      "adapter_blob_sha": null,
+      "official_migrations": [],
+      "draft_sql": [],
+      "rpc_names": [],
+      "parity_status": "SOURCE_AND_CONTRACT_ONLY_NO_NEW_MIGRATION_OR_ADAPTER_IN_PR164",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T38",
+      "domain": "Inventory/Warehouse",
+      "source_module": "src/inventory-adjustment-approval.mjs",
+      "source_blob_sha": "eb19f36ce76953d787e0a5d552473bcf6da82f80",
+      "contract_test": "tests/contracts/inventory-adjustment-approval.test.mjs",
+      "contract_test_blob_sha": "e5953477c51d82b98799a596b9d3a5eae5cddb43",
+      "adapter": "NOT_SPECIFIED_IN_PRIOR_CROSSWALK",
+      "adapter_blob_sha": null,
+      "official_migrations": [],
+      "draft_sql": [],
+      "rpc_names": [],
+      "parity_status": "SOURCE_AND_CONTRACT_ONLY_NO_NEW_MIGRATION_OR_ADAPTER_IN_PR164",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    },
+    {
+      "ticket_id": "T39",
+      "domain": "Inventory/Warehouse",
+      "source_module": "src/procurement-stock-reconciliation.mjs",
+      "source_blob_sha": "1a242ec7df1604fb884bc6dcc666c9418d3a5357",
+      "contract_test": "tests/contracts/procurement-stock-reconciliation.test.mjs",
+      "contract_test_blob_sha": "8f3523744fb62a5fb9ca103052b91e911c320ab0",
+      "adapter": "NOT_SPECIFIED_IN_PRIOR_CROSSWALK",
+      "adapter_blob_sha": null,
+      "official_migrations": [],
+      "draft_sql": [],
+      "rpc_names": [],
+      "parity_status": "SOURCE_AND_CONTRACT_ONLY_ADAPTER_PATH_NOT_SPECIFIED",
+      "ui_path": "erp.html",
+      "ui_blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+      "runtime_status": "NOT_RUN_ON_STAGING",
+      "e6_status": "NOT_PROVEN"
+    }
+  ],
+  "pr164_exact_head_source_manifest": {
+    "pull_request": 164,
+    "base_ref": "staging",
+    "base_sha": "692e209ccdf8e0853f17e53769e32cb33c5035a4",
+    "head_ref": "feat/executive-pos-order-workflows-20261128",
+    "head_sha": "5f19331fb499f33cf55009e543313198e937d939",
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "changed_file_count": 138,
+    "source_blob_manifest": [
+      {
+        "file": "src/executive-sales-monitor.mjs",
+        "blob_sha": "fd2d23d0910fbef6e504f4039bb3f4be95c1fc80",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/supabase-executive-sales-adapter.mjs",
+        "blob_sha": "297bcd11edc6478a0554cf07fc1b4063553b7ac5",
+        "role": "adapter",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/executive-approval-center.mjs",
+        "blob_sha": "5fd84d176211506154678e26fc2958d2364e08c2",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/supabase-executive-approval-adapter.mjs",
+        "blob_sha": "ba12f9d55f1051564686c30bb522d2c6def82047",
+        "role": "adapter",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/pos-shift-workflow.mjs",
+        "blob_sha": "119ebdcd9b7957c2e5b1b51a92d05c5e0f00299d",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/pos-cart.mjs",
+        "blob_sha": "b32145a720dab367a93c35d1ee8f948bf47c3745",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/pos-order-type.mjs",
+        "blob_sha": "5bbcde1aa2dfb5bd49fb5357b4b5d55358c8805a",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/pos-payment-methods.mjs",
+        "blob_sha": "7ebb53ecdd9d1b5e406d91a9f7e256552c3dd7b4",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/pos-refund-void-workflow.mjs",
+        "blob_sha": "10cef98324d6dc55203b3c4086cc15d27f2fe2d2",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/pos-cash-drawer.mjs",
+        "blob_sha": "aa97a9d00722093925d63f681a25c100ca800476",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/order-payment-fulfillment-state.mjs",
+        "blob_sha": "b0498aaec042fb6c1a5ce8326c10d9b32c51eb33",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/order-unified-queue.mjs",
+        "blob_sha": "fa94ce310ae72583ee77d2970cb2cc1cb3aa78ce",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/supabase-order-workflow-adapter.mjs",
+        "blob_sha": "517436f20c59ba541bd92249b4a932ddcb226abd",
+        "role": "adapter",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/supabase-pos-workflow-adapter.mjs",
+        "blob_sha": "a1444ef3fc0cdccb1a3a3eade6b5ec1184d412b4",
+        "role": "adapter",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/supabase-menu-recipe-adapter.mjs",
+        "blob_sha": "84377402581635ccaef33aa65e90694e4427ab74",
+        "role": "adapter",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/supabase-kitchen-production-adapter.mjs",
+        "blob_sha": "fb150a757f30e7b3fd12d3a13c0183f90cff04a1",
+        "role": "adapter",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/recipe-yield-costing.mjs",
+        "blob_sha": "7a6a9ef777f114c9d56357c005960e03f3d31c5f",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/product-catalog-admin.mjs",
+        "blob_sha": "605577e7f1edbdf104eed62a87543a7b5b1270b1",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/inventory-balance-service.mjs",
+        "blob_sha": "5f01484ed61c2da97c42bbe77b444bbbfb4847e0",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/stock-movement-ledger.mjs",
+        "blob_sha": "04e86fc94f22a41d06fdbd64cfeb2c2423b90c73",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/production-prep-planner.mjs",
+        "blob_sha": "8d0de7a4c1996a52f0853ab47d39365fbbd1839d",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "src/production-consumption-reconciliation.mjs",
+        "blob_sha": "3a6685aad0b531f0fa358b69ec0ddc980db81609",
+        "role": "module",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261128101500_executive_sales_monitor.sql",
+        "blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261128102000_executive_approval_center.sql",
+        "blob_sha": "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261128103000_pos_shift_cash_workflow.sql",
+        "blob_sha": "1bbaa6052a22de598c77ff9f07000a1d8962d087",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
+        "blob_sha": "6bc1e551224f65efabd11f7a4b420296aec0ed70",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261128104000_pos_sale_fulfillment_types.sql",
+        "blob_sha": "8b95a3e57872901e81364ae943720f83340685c5",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
+        "blob_sha": "572c3ed6ba4db7c94d8a5f78de8d76de4d5bd95c",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql",
+        "blob_sha": "117aa384c2d8af2b15cdbc381d9dc87a977d74ef",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+        "blob_sha": "fd98ccb3fbd2964cec8b29493182c05068f3092d",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+        "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+        "blob_sha": "03c42e4d105c8c1ca03a955ca8e0fa91491d04d2",
+        "role": "migration",
+        "verified_at_head": true
+      },
+      {
+        "file": "supabase/tests/menu_recipe_kitchen_rpc_parity.test.sql",
+        "blob_sha": "168f2ead366a1796a2348208021204b2768d29fc",
+        "role": "sql_test",
+        "verified_at_head": true
+      },
+      {
+        "file": "tests/contracts/supabase-kitchen-production-adapter.test.mjs",
+        "blob_sha": "58da0307800b1450c34488ff09a51ad6ab9e3f39",
+        "role": "contract_test",
+        "verified_at_head": true
+      },
+      {
+        "file": "tests/contracts/recipe-yield-costing.test.mjs",
+        "blob_sha": "5a6871436e06ea6dbf1769693673418f3c37d094",
+        "role": "contract_test",
+        "verified_at_head": true
+      },
+      {
+        "file": "tests/contracts/pos-payment-methods.test.mjs",
+        "blob_sha": "9f3f18cd5fcb683ec1d45485a79c40b419f33367",
+        "role": "contract_test",
+        "verified_at_head": true
+      },
+      {
+        "file": "tests/contracts/executive-sales-monitor.test.mjs",
+        "blob_sha": "53db72ab4f557639f15970dbea0aebcfe234f6a3",
+        "role": "contract_test",
+        "verified_at_head": true
+      },
+      {
+        "file": "tests/contracts/executive-approval-center.test.mjs",
+        "blob_sha": "000ca61a082c91ee93bc671cc81822466da96058",
+        "role": "contract_test",
+        "verified_at_head": true
+      },
+      {
+        "file": "erp.html",
+        "blob_sha": "8a06981a77fc97c29a2f49e702eed9638ddaeba5",
+        "role": "ui",
+        "verified_at_head": true
+      }
+    ],
+    "source_parity_summary": {
+      "adapter_rpc_calls": 58,
+      "official_sql_declarations_across_pr164_migrations_and_pos_checkout": 52,
+      "adapter_rpc_matches": 38,
+      "adapter_rpc_missing_from_official_migrations": 20,
+      "missing_pos_rpc": [
+        "pos_create_payment_intent_atomic",
+        "pos_record_tender_atomic",
+        "pos_apply_provider_event_atomic",
+        "pos_reconcile_settlement_atomic",
+        "pos_request_refund_atomic",
+        "pos_decide_refund_atomic",
+        "pos_process_refund_atomic",
+        "pos_void_sale_atomic"
+      ],
+      "missing_order_rpc": [
+        "list_unified_order_queue",
+        "quote_order_availability",
+        "reserve_order_branch",
+        "release_order_branch_capacity",
+        "generate_business_order_number",
+        "append_order_timeline_event",
+        "list_order_timeline",
+        "get_customer_order_history_by_token",
+        "cancel_order_with_compensations",
+        "claim_order_notification_outbox",
+        "complete_order_notification_attempt",
+        "record_order_notification_failure"
+      ],
+      "menu_recipe_rpc_parity": "9/9",
+      "kitchen_production_rpc_parity": "9/9"
+    },
+    "latest_ci_at_head_5f193": {
+      "free_quality_checks": "SUCCESS",
+      "disposable_migration_replay": "IN_PROGRESS_AT_LAST_CHECK",
+      "crm_disposable_replay": "QUEUED_OR_IN_PROGRESS_AT_LAST_CHECK",
+      "remaining_pr_checks": "SUCCESS_OR_IN_PROGRESS; refresh exact-head workflow status before acceptance",
+      "staging_mutation": "NOT_RUN",
+      "staging_e2e": "NOT_RUN",
+      "e6_reconciliation": "NOT_RUN"
+    },
+    "release_flags": {
+      "TENANT_ISOLATION_RELEASED": false,
+      "PUBLIC_TENANT_ROUTING_RELEASED": false
+    },
+    "status": "SOURCE_CROSSWALK_AND_PARITY_AUDIT; NOT_STAGING_ACCEPTANCE; NOT_RELEASED"
+  }
 }
