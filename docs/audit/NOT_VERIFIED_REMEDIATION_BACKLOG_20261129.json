@@ -2718,7 +2718,7 @@
       "work_status": "IN_PROGRESS",
       "prior_work_status": "GAP_REMEDIATION_REQUIRED",
       "candidate_prs": [
-        173
+        174
       ],
       "known_gap": "Domain rule evaluation and tenant-transaction refresh orchestration now exist with passing contract tests; persistent segment/rule/membership/snapshot schema, Supabase RPC/repository adapter, UI wiring, RLS/ACL, disposable SQL tests and authenticated E6 remain missing.",
       "implementation_definition": {
@@ -2747,7 +2747,7 @@
           },
           {
             "run_id": null,
-            "commit": "48cb20a77b504435c74b460a8faed2f33b832ac0",
+            "commit": "338d8f0a00fa885ff2599ad4973c6f117c0164d3",
             "workflow": "Free quality checks",
             "conclusion": "NOT_YET_OBSERVED",
             "scope": "latest single-RPC Supabase adapter refactor"
@@ -3909,9 +3909,9 @@
       "shared_staging_migrations_applied": false,
       "vercel": "build-rate-limit"
     },
-    "crm_segmentation_pr173": {
-      "head_sha": "48cb20a77b504435c74b460a8faed2f33b832ac0",
-      "pr": 173,
+    "crm_segmentation_pr174": {
+      "head_sha": "338d8f0a00fa885ff2599ad4973c6f117c0164d3",
+      "pr": 174,
       "implementation": "DOMAIN_RULES_AND_SINGLE_RPC_ADAPTER",
       "prior_exact_head_quality": {
         "commit": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f",
