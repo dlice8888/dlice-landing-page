@@ -37,6 +37,9 @@ begin
   return new;
  end if;
  if new.status not in ('requested','approved','processed') then return new;end if;
+ if new.status='processed' and tg_op<>'UPDATE' then
+  raise exception 'refund_approval_required';
+ end if;
  if tg_op='UPDATE' and new.status='processed' then
   if old.status<>'approved' then raise exception 'refund_approval_required';end if;
   if new.processed_by is null or new.processed_by=new.requested_by
