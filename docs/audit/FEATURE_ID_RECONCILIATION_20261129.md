@@ -184,3 +184,10 @@ These are source blockers, not merely missing staging evidence. Do not create or
 ## Latest exact-head CI poll — PR #164
 
 PR #164 current head advanced to `db906bf262306a898bf3372bccce4c5401aacc0c`. At the latest poll: six of eight PR workflows had completed successfully; the disposable migration replay and CRM disposable replay were still in progress. The replay result is not yet claimed. No shared staging migration or E2E workflow was run.
+
+
+## Order Management draft status correction — latest PR #164 head
+
+At PR #164 head `836880c65e0615a211630d872753064cb84f71ca`, three earlier draft blockers have been corrected: the sequence table now precedes its RLS loop, the generate-number grants use the five-argument signature, and timeline events persist/use the idempotency key for replay. Actor signatures also match the adapter.
+
+Seven promotion blockers remain: timeline status updates still bypass `pos_transition_order_state_atomic`; cancellation does not create a refund record or decrement/release all reserved capacity; routing does not verify the order's existing branch belongs to the requested tenant; route/quote omit approved tenant catalog and branch availability; postal routing is mislabeled as staff assignment; and capacity release has no once-only marker. The SQL remains rollback-only draft and is not promoted.
