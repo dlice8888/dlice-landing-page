@@ -7,10 +7,10 @@
   "source_blob_sha": "4c04af66825c4f56ba531d5d9888ba4cabc17219",
   "source_generated_at": "2026-11-28",
   "source_matrix_commit": "5cd77aa5eb927485d69fa8c5d601dca244fadb92",
-  "status": "POS_SOURCE_IMPLEMENTATION_STARTED; ROW_LEVEL_RECONCILIATION_UPDATED",
+  "status": "POS_AND_SECONDARY_DOMAIN_IMPLEMENTATION_INCREMENT_RECONCILED; 52_NOT_VERIFIED_REMAIN",
   "canonical_row_level_counts": {
-    "PARTIAL": 130,
-    "NOT VERIFIED": 58,
+    "PARTIAL": 136,
+    "NOT VERIFIED": 52,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -72,8 +72,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261124121026 supabase/migrations/20261124121026_command_center_summary.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -100,13 +102,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 32,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261124121026",
+            "name": "command_center_summary",
+            "path": "supabase/migrations/20261124121026_command_center_summary.sql",
+            "blob_sha": "920955e894434941d9d80b01870dfcdba8c42bc3",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -114,37 +126,60 @@
       "domain": "Executive Command Center",
       "requirement": "Live sales monitor (day/week/month)",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 33
       },
       "evidence_or_gap": "Basic reporting UI exists; verify against source orders and business-date cutoff.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": null,
+      "candidate_prs": [
+        164
+      ],
+      "crosswalk_status": "SOURCE_DATABASE_AND_TEST_REFERENCES_MAPPED; AUTHENTICATED_E2E_PENDING",
+      "pr_evidence": [
+        {
+          "pr": 164,
+          "kind": "feature-specific implementation, database and contract-test mapping",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source, migration, authorization and contract references only; authenticated staging E2E and E6 remain pending."
+        }
+      ],
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/executive-sales-monitor.mjs",
+            "src/supabase-executive-sales-adapter.mjs",
+            "supabase/functions/dlice-orders/index.ts",
+            "erp.html"
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261124121026 supabase/migrations/20261124121026_command_center_summary.sql",
+            "20261129104905 supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "Mapped migration enables RLS and applies service_role-only policy/grants; direct-client access is revoked. Feature-specific tenant/branch negative runtime tests remain pending."
+          ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/executive-sales-monitor.test.mjs",
+            "tests/contracts/executive-sql-migrations.test.mjs",
+            "tests/contracts/supabase-executive-sales-adapter.test.mjs"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -160,14 +195,48 @@
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 33,
-        "implementation_files": [],
-        "database_migrations": [],
-        "rpc_and_sql": [],
-        "rls_and_acl": [],
-        "automated_tests": [],
+        "implementation_files": [
+          "src/executive-sales-monitor.mjs",
+          "src/supabase-executive-sales-adapter.mjs",
+          "supabase/functions/dlice-orders/index.ts",
+          "erp.html"
+        ],
+        "database_migrations": [
+          {
+            "version": "20261124121026",
+            "name": "command_center_summary",
+            "path": "supabase/migrations/20261124121026_command_center_summary.sql",
+            "blob_sha": "920955e894434941d9d80b01870dfcdba8c42bc3",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261129104905",
+            "name": "20261128101500_executive_sales_monitor",
+            "path": "supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql",
+            "blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
+        "rpc_and_sql": [
+          "executive_sales_monitor_snapshot",
+          "get_branch_business_day_cutoff",
+          "set_branch_business_day_cutoff"
+        ],
+        "rls_and_acl": [
+          "Mapped migration enables RLS and applies service_role-only policy/grants; direct-client access is revoked. Feature-specific tenant/branch negative runtime tests remain pending."
+        ],
+        "automated_tests": [
+          "tests/contracts/executive-sales-monitor.test.mjs",
+          "tests/contracts/executive-sql-migrations.test.mjs",
+          "tests/contracts/supabase-executive-sales-adapter.test.mjs"
+        ],
         "runtime_e2e": [],
-        "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "reconciliation": [
+          "No feature-specific authenticated staging transaction or E6 reconciliation artifact linked yet."
+        ],
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -202,8 +271,11 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261124121026 supabase/migrations/20261124121026_command_center_summary.sql",
+            "20261128030031 supabase/migrations/20261128030031_20261126192514_executive_command_center.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -230,13 +302,30 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 34,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261124121026",
+            "name": "command_center_summary",
+            "path": "supabase/migrations/20261124121026_command_center_summary.sql",
+            "blob_sha": "920955e894434941d9d80b01870dfcdba8c42bc3",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261128030031",
+            "name": "20261126192514_executive_command_center",
+            "path": "supabase/migrations/20261128030031_20261126192514_executive_command_center.sql",
+            "blob_sha": "aec50090e33d26d67e2c76001617cf0ae18a8164",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -271,8 +360,11 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261124121026 supabase/migrations/20261124121026_command_center_summary.sql",
+            "20261129104905 supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -299,13 +391,30 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 35,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261124121026",
+            "name": "command_center_summary",
+            "path": "supabase/migrations/20261124121026_command_center_summary.sql",
+            "blob_sha": "920955e894434941d9d80b01870dfcdba8c42bc3",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261129104905",
+            "name": "20261128101500_executive_sales_monitor",
+            "path": "supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql",
+            "blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -343,8 +452,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030031 supabase/migrations/20261128030031_20261126192514_executive_command_center.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -380,7 +491,15 @@
         "implementation_files": [
           "src/executive-stock-waste-anomaly-alerts.mjs"
         ],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030031",
+            "name": "20261126192514_executive_command_center",
+            "path": "supabase/migrations/20261128030031_20261126192514_executive_command_center.sql",
+            "blob_sha": "aec50090e33d26d67e2c76001617cf0ae18a8164",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [
           "tenant/branch scope and reconciled-source requirements; Owner dual gate runtime not verified"
@@ -393,7 +512,9 @@
         "reconciliation": [
           "alerts require reconciled source data; persisted alert-to-transaction lineage not yet verified"
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -431,8 +552,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030031 supabase/migrations/20261128030031_20261126192514_executive_command_center.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -468,7 +591,15 @@
         "implementation_files": [
           "src/executive-stock-waste-anomaly-alerts.mjs"
         ],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030031",
+            "name": "20261126192514_executive_command_center",
+            "path": "supabase/migrations/20261128030031_20261126192514_executive_command_center.sql",
+            "blob_sha": "aec50090e33d26d67e2c76001617cf0ae18a8164",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [
           "tenant/branch scope and reconciled-source requirements; Owner dual gate runtime not verified"
@@ -481,7 +612,9 @@
         "reconciliation": [
           "alerts require reconciled source data; persisted alert-to-transaction lineage not yet verified"
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -489,37 +622,58 @@
       "domain": "Executive Command Center",
       "requirement": "Approval center and pending approvals",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 38
       },
       "evidence_or_gap": "Some PO/expense/refund approvals exist; unified queue and delegated policies not proven.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": null,
+      "candidate_prs": [
+        164
+      ],
+      "crosswalk_status": "SOURCE_DATABASE_AND_TEST_REFERENCES_MAPPED; AUTHENTICATED_E2E_PENDING",
+      "pr_evidence": [
+        {
+          "pr": 164,
+          "kind": "feature-specific implementation, database and contract-test mapping",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source, migration, authorization and contract references only; authenticated staging E2E and E6 remain pending."
+        }
+      ],
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/executive-approval-center.mjs",
+            "src/supabase-executive-approval-adapter.mjs",
+            "supabase/functions/dlice-orders/index.ts",
+            "erp.html"
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261129104739 supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "Mapped migration enables RLS and applies service_role-only policy/grants; direct-client access is revoked. Feature-specific tenant/branch negative runtime tests remain pending."
+          ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/executive-approval-center.test.mjs",
+            "tests/contracts/supabase-executive-approval-adapter.test.mjs"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -535,14 +689,41 @@
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 38,
-        "implementation_files": [],
-        "database_migrations": [],
-        "rpc_and_sql": [],
-        "rls_and_acl": [],
-        "automated_tests": [],
+        "implementation_files": [
+          "src/executive-approval-center.mjs",
+          "src/supabase-executive-approval-adapter.mjs",
+          "supabase/functions/dlice-orders/index.ts",
+          "erp.html"
+        ],
+        "database_migrations": [
+          {
+            "version": "20261129104739",
+            "name": "20261128102000_executive_approval_center",
+            "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
+            "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
+        "rpc_and_sql": [
+          "list_pending_approvals",
+          "claim_approval",
+          "decide_approval",
+          "list_approval_decision_history"
+        ],
+        "rls_and_acl": [
+          "Mapped migration enables RLS and applies service_role-only policy/grants; direct-client access is revoked. Feature-specific tenant/branch negative runtime tests remain pending."
+        ],
+        "automated_tests": [
+          "tests/contracts/executive-approval-center.test.mjs",
+          "tests/contracts/supabase-executive-approval-adapter.test.mjs"
+        ],
         "runtime_e2e": [],
-        "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "reconciliation": [
+          "No feature-specific authenticated staging transaction or E6 reconciliation artifact linked yet."
+        ],
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -578,8 +759,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030031 supabase/migrations/20261128030031_20261126192514_executive_command_center.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -606,13 +789,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 39,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030031",
+            "name": "20261126192514_executive_command_center",
+            "path": "supabase/migrations/20261128030031_20261126192514_executive_command_center.sql",
+            "blob_sha": "aec50090e33d26d67e2c76001617cf0ae18a8164",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -717,8 +910,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030031 supabase/migrations/20261128030031_20261126192514_executive_command_center.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -745,13 +940,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 41,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030031",
+            "name": "20261126192514_executive_command_center",
+            "path": "supabase/migrations/20261128030031_20261126192514_executive_command_center.sql",
+            "blob_sha": "aec50090e33d26d67e2c76001617cf0ae18a8164",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -872,7 +1077,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -1011,7 +1216,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -1115,7 +1320,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -1478,7 +1683,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -1607,7 +1812,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -1726,7 +1931,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -1773,6 +1978,7 @@
             "20261020201654 supabase/migrations/20261020201654_finance_refund_settlement_and_period_guards.sql",
             "20261020202158 supabase/migrations/20261020202158_immutable_final_refund_records.sql",
             "20261020202805 supabase/migrations/20261020202805_refund_guard_all_updates.sql",
+            "20261129104739 supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
             "20261129104925 supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql"
           ]
         },
@@ -1835,6 +2041,13 @@
             "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
           },
           {
+            "version": "20261129104739",
+            "name": "20261128102000_executive_approval_center",
+            "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
+            "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
             "version": "20261129104925",
             "name": "20261129153000_refund_request_atomic",
             "path": "supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql",
@@ -1859,7 +2072,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -1989,7 +2202,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -2105,7 +2318,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -2237,7 +2450,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -2352,7 +2565,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -5324,8 +5537,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030024 supabase/migrations/20261128030024_20261126192506_procurement_supplier.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -5352,13 +5567,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 122,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030024",
+            "name": "20261126192506_procurement_supplier",
+            "path": "supabase/migrations/20261128030024_20261126192506_procurement_supplier.sql",
+            "blob_sha": "8d245dcce4adb394e69f787f268a4be246d778cb",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -5454,37 +5679,55 @@
       "domain": "Procurement & Supplier",
       "requirement": "Purchase requisition from branch/warehouse/central kitchen",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 124
       },
       "evidence_or_gap": "PR #36 adds branch-scoped multi-line requisitions, draft/submit/Owner approve-or-reject/convert-to-PO, service-role-only atomic RPCs, audit trail, and ERP UI. Positive runtime E2E has not yet run; warehouse/central-kitchen consolidation remains missing.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": null,
+      "candidate_prs": [
+        164
+      ],
+      "crosswalk_status": "SOURCE_DATABASE_AND_TEST_REFERENCES_MAPPED; AUTHENTICATED_E2E_PENDING",
+      "pr_evidence": [
+        {
+          "pr": 164,
+          "kind": "feature-specific implementation, database and contract-test mapping",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source, migration, authorization and contract references only; authenticated staging E2E and E6 remain pending."
+        }
+      ],
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/procurement-supplier-workflows.mjs",
+            "supabase/functions/dlice-orders/index.ts"
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261023160257 supabase/migrations/20261023160257_purchase_requisitions.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "Mapped migration enables RLS and applies service_role-only policy/grants; direct-client access is revoked. Feature-specific tenant/branch negative runtime tests remain pending."
+          ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/staging/procurement-requisition-contract.mjs"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -5500,14 +5743,36 @@
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 124,
-        "implementation_files": [],
-        "database_migrations": [],
-        "rpc_and_sql": [],
-        "rls_and_acl": [],
-        "automated_tests": [],
+        "implementation_files": [
+          "src/procurement-supplier-workflows.mjs",
+          "supabase/functions/dlice-orders/index.ts"
+        ],
+        "database_migrations": [
+          {
+            "version": "20261023160257",
+            "name": "purchase_requisitions",
+            "path": "supabase/migrations/20261023160257_purchase_requisitions.sql",
+            "blob_sha": "1841aa7c879444f1fe980a18cc9c9dae5f946aa3",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
+        "rpc_and_sql": [
+          "erp_create_purchase_requisition",
+          "erp_transition_purchase_requisition"
+        ],
+        "rls_and_acl": [
+          "Mapped migration enables RLS and applies service_role-only policy/grants; direct-client access is revoked. Feature-specific tenant/branch negative runtime tests remain pending."
+        ],
+        "automated_tests": [
+          "tests/staging/procurement-requisition-contract.mjs"
+        ],
         "runtime_e2e": [],
-        "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "reconciliation": [
+          "No feature-specific authenticated staging transaction or E6 reconciliation artifact linked yet."
+        ],
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -5622,8 +5887,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261020195004 supabase/migrations/20261020195004_atomic_purchase_receiving_and_production_consumption.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -5650,13 +5917,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 126,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261020195004",
+            "name": "atomic_purchase_receiving_and_production_consumption",
+            "path": "supabase/migrations/20261020195004_atomic_purchase_receiving_and_production_consumption.sql",
+            "blob_sha": "fa1ae70ed73611c1dedf8d4c13d1d925df6aa166",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -5752,8 +6029,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261020195004 supabase/migrations/20261020195004_atomic_purchase_receiving_and_production_consumption.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -5780,13 +6059,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 128,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261020195004",
+            "name": "atomic_purchase_receiving_and_production_consumption",
+            "path": "supabase/migrations/20261020195004_atomic_purchase_receiving_and_production_consumption.sql",
+            "blob_sha": "fa1ae70ed73611c1dedf8d4c13d1d925df6aa166",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -5822,8 +6111,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030024 supabase/migrations/20261128030024_20261126192506_procurement_supplier.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -5850,13 +6141,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 129,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030024",
+            "name": "20261126192506_procurement_supplier",
+            "path": "supabase/migrations/20261128030024_20261126192506_procurement_supplier.sql",
+            "blob_sha": "8d245dcce4adb394e69f787f268a4be246d778cb",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -6040,8 +6341,12 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261021151246 supabase/migrations/20261021151246_branch_timezone_checkout_cutoff.sql",
+            "20261023175514 supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
+            "20261023175946 supabase/migrations/20261023175946_tenant_branch_integrity_constraints.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -6068,13 +6373,37 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 136,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261021151246",
+            "name": "branch_timezone_checkout_cutoff",
+            "path": "supabase/migrations/20261021151246_branch_timezone_checkout_cutoff.sql",
+            "blob_sha": "7df15f5295304fb33a6b03ad2766b4f0e65e7835",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261023175514",
+            "name": "tenant_branch_platform_foundation",
+            "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
+            "blob_sha": "4df7c93aa13538b80bacf4f5ae86cbde71369960",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261023175946",
+            "name": "tenant_branch_integrity_constraints",
+            "path": "supabase/migrations/20261023175946_tenant_branch_integrity_constraints.sql",
+            "blob_sha": "9fda93c40b3326c5a7b26df94a8f9ad7fe267a4e",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -6082,37 +6411,59 @@
       "domain": "Branch Operations",
       "requirement": "Opening and closing checklists",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 137
       },
       "evidence_or_gap": "Checklist runs, item status and critical-item completion gates exist.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": null,
+      "candidate_prs": [
+        164
+      ],
+      "crosswalk_status": "SOURCE_DATABASE_AND_TEST_REFERENCES_MAPPED; AUTHENTICATED_E2E_PENDING",
+      "pr_evidence": [
+        {
+          "pr": 164,
+          "kind": "feature-specific implementation, database and contract-test mapping",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source, migration, authorization and contract references only; authenticated staging E2E and E6 remain pending."
+        }
+      ],
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/branch-operations-ui.mjs",
+            "src/branch-operations-workflows.mjs",
+            "src/branch-operations-supabase-repository.mjs",
+            "erp.html"
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261021182634 supabase/migrations/20261021182634_branch_operation_checklists.sql",
+            "20261124121032 supabase/migrations/20261124121032_atomic_branch_checklist_audit.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "Mapped migration enables RLS and applies service_role-only policy/grants; direct-client access is revoked. Feature-specific tenant/branch negative runtime tests remain pending."
+          ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/branch-checklist-audit-contract.test.mjs",
+            "tests/contracts/branch-operations-persistence-sql-contract.test.mjs"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -6128,14 +6479,45 @@
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 137,
-        "implementation_files": [],
-        "database_migrations": [],
-        "rpc_and_sql": [],
-        "rls_and_acl": [],
-        "automated_tests": [],
+        "implementation_files": [
+          "src/branch-operations-ui.mjs",
+          "src/branch-operations-workflows.mjs",
+          "src/branch-operations-supabase-repository.mjs",
+          "erp.html"
+        ],
+        "database_migrations": [
+          {
+            "version": "20261021182634",
+            "name": "branch_operation_checklists",
+            "path": "supabase/migrations/20261021182634_branch_operation_checklists.sql",
+            "blob_sha": "cefba7e4f32d581aaf9bbddc31e3d46ce9cfb6c1",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124121032",
+            "name": "atomic_branch_checklist_audit",
+            "path": "supabase/migrations/20261124121032_atomic_branch_checklist_audit.sql",
+            "blob_sha": "c81e640e260803ce1961d2ecbbf59f8f0c3623a0",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
+        "rpc_and_sql": [
+          "dlice_manage_branch_checklist"
+        ],
+        "rls_and_acl": [
+          "Mapped migration enables RLS and applies service_role-only policy/grants; direct-client access is revoked. Feature-specific tenant/branch negative runtime tests remain pending."
+        ],
+        "automated_tests": [
+          "tests/contracts/branch-checklist-audit-contract.test.mjs",
+          "tests/contracts/branch-operations-persistence-sql-contract.test.mjs"
+        ],
         "runtime_e2e": [],
-        "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "reconciliation": [
+          "No feature-specific authenticated staging transaction or E6 reconciliation artifact linked yet."
+        ],
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -6173,8 +6555,11 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261021182634 supabase/migrations/20261021182634_branch_operation_checklists.sql",
+            "20261124121032 supabase/migrations/20261124121032_atomic_branch_checklist_audit.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -6210,7 +6595,22 @@
         "implementation_files": [
           "src/blocked-acceptance-remediation-workflows.mjs"
         ],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261021182634",
+            "name": "branch_operation_checklists",
+            "path": "supabase/migrations/20261021182634_branch_operation_checklists.sql",
+            "blob_sha": "cefba7e4f32d581aaf9bbddc31e3d46ce9cfb6c1",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124121032",
+            "name": "atomic_branch_checklist_audit",
+            "path": "supabase/migrations/20261124121032_atomic_branch_checklist_audit.sql",
+            "blob_sha": "c81e640e260803ce1961d2ecbbf59f8f0c3623a0",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [
           "tenant/branch scope, approved recipe/fee schedule, mandatory evidence and manager authorization ports; runtime RLS unverified"
@@ -6223,7 +6623,9 @@
         "reconciliation": [
           "stock usage, branch opening evidence and provider/bank reconciliation contract; runtime ledger reconciliation not yet verified"
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -6259,8 +6661,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030033 supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -6301,7 +6705,15 @@
           "src/branch-operations-ui.mjs",
           "erp.html (mount remains release-gated)"
         ],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030033",
+            "name": "20261128024514_branch_operations_persistence",
+            "path": "supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql",
+            "blob_sha": "b86872403aa70a65e46d7a2c5e785ef6e0ee77cc",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [
           "Edge validates Auth getUser, active admin profile, tenant membership, branch status and active branch assignment/tenant-admin scope; staging runtime not yet verified."
@@ -6314,7 +6726,9 @@
         "reconciliation": [
           "Append-audit adapter contract; persisted audit evidence not yet verified"
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -6341,8 +6755,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261021182634 supabase/migrations/20261021182634_branch_operation_checklists.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -6369,13 +6785,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 140,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261021182634",
+            "name": "branch_operation_checklists",
+            "path": "supabase/migrations/20261021182634_branch_operation_checklists.sql",
+            "blob_sha": "cefba7e4f32d581aaf9bbddc31e3d46ce9cfb6c1",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -6383,37 +6809,59 @@
       "domain": "Branch Operations",
       "requirement": "Cleanliness, equipment and safety checks",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 141
       },
       "evidence_or_gap": "Checklist foundations exist; calibrated evidence and full templates missing.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": null,
+      "candidate_prs": [
+        164
+      ],
+      "crosswalk_status": "SOURCE_DATABASE_AND_TEST_REFERENCES_MAPPED; AUTHENTICATED_E2E_PENDING",
+      "pr_evidence": [
+        {
+          "pr": 164,
+          "kind": "feature-specific implementation, database and contract-test mapping",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source, migration, authorization and contract references only; authenticated staging E2E and E6 remain pending."
+        }
+      ],
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/branch-operations-ui.mjs",
+            "src/branch-operations-workflows.mjs",
+            "src/branch-operations-supabase-repository.mjs",
+            "erp.html"
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261021182634 supabase/migrations/20261021182634_branch_operation_checklists.sql",
+            "20261128030033 supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "Mapped migration enables RLS and applies service_role-only policy/grants; direct-client access is revoked. Feature-specific tenant/branch negative runtime tests remain pending."
+          ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/branch-operations-persistence-sql-contract.test.mjs",
+            "tests/contracts/branch-operations-workflows.test.mjs"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -6429,14 +6877,47 @@
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 141,
-        "implementation_files": [],
-        "database_migrations": [],
-        "rpc_and_sql": [],
-        "rls_and_acl": [],
-        "automated_tests": [],
+        "implementation_files": [
+          "src/branch-operations-ui.mjs",
+          "src/branch-operations-workflows.mjs",
+          "src/branch-operations-supabase-repository.mjs",
+          "erp.html"
+        ],
+        "database_migrations": [
+          {
+            "version": "20261021182634",
+            "name": "branch_operation_checklists",
+            "path": "supabase/migrations/20261021182634_branch_operation_checklists.sql",
+            "blob_sha": "cefba7e4f32d581aaf9bbddc31e3d46ce9cfb6c1",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261128030033",
+            "name": "20261128024514_branch_operations_persistence",
+            "path": "supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql",
+            "blob_sha": "b86872403aa70a65e46d7a2c5e785ef6e0ee77cc",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
+        "rpc_and_sql": [
+          "branch_ops_register_equipment",
+          "branch_ops_submit_compliance_check",
+          "branch_ops_review_compliance_check"
+        ],
+        "rls_and_acl": [
+          "Mapped migration enables RLS and applies service_role-only policy/grants; direct-client access is revoked. Feature-specific tenant/branch negative runtime tests remain pending."
+        ],
+        "automated_tests": [
+          "tests/contracts/branch-operations-persistence-sql-contract.test.mjs",
+          "tests/contracts/branch-operations-workflows.test.mjs"
+        ],
         "runtime_e2e": [],
-        "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "reconciliation": [
+          "No feature-specific authenticated staging transaction or E6 reconciliation artifact linked yet."
+        ],
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -6472,8 +6953,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030033 supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -6514,7 +6997,15 @@
           "src/branch-operations-ui.mjs",
           "erp.html (mount remains release-gated)"
         ],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030033",
+            "name": "20261128024514_branch_operations_persistence",
+            "path": "supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql",
+            "blob_sha": "b86872403aa70a65e46d7a2c5e785ef6e0ee77cc",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [
           "Edge validates Auth getUser, active admin profile, tenant membership, branch status and active branch assignment/tenant-admin scope; staging runtime not yet verified."
@@ -6527,7 +7018,9 @@
         "reconciliation": [
           "Append-audit adapter contract; persisted audit evidence not yet verified"
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -6563,8 +7056,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030033 supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -6605,7 +7100,15 @@
           "src/branch-operations-ui.mjs",
           "erp.html (mount remains release-gated)"
         ],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030033",
+            "name": "20261128024514_branch_operations_persistence",
+            "path": "supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql",
+            "blob_sha": "b86872403aa70a65e46d7a2c5e785ef6e0ee77cc",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [
           "Edge validates Auth getUser, active admin profile, tenant membership, branch status and active branch assignment/tenant-admin scope; staging runtime not yet verified."
@@ -6618,7 +7121,9 @@
         "reconciliation": [
           "Append-audit adapter contract; persisted audit evidence not yet verified"
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -6654,8 +7159,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030033 supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -6696,7 +7203,15 @@
           "src/branch-operations-ui.mjs",
           "erp.html (mount remains release-gated)"
         ],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030033",
+            "name": "20261128024514_branch_operations_persistence",
+            "path": "supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql",
+            "blob_sha": "b86872403aa70a65e46d7a2c5e785ef6e0ee77cc",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [
           "Edge validates Auth getUser, active admin profile, tenant membership, branch status and active branch assignment/tenant-admin scope; staging runtime not yet verified."
@@ -6709,7 +7224,9 @@
         "reconciliation": [
           "Append-audit adapter contract; persisted audit evidence not yet verified"
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -6745,8 +7262,12 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261124121032 supabase/migrations/20261124121032_atomic_branch_checklist_audit.sql",
+            "20261128030033 supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql",
+            "20261129104739 supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -6787,7 +7308,29 @@
           "src/branch-operations-ui.mjs",
           "erp.html (mount remains release-gated)"
         ],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261124121032",
+            "name": "atomic_branch_checklist_audit",
+            "path": "supabase/migrations/20261124121032_atomic_branch_checklist_audit.sql",
+            "blob_sha": "c81e640e260803ce1961d2ecbbf59f8f0c3623a0",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261128030033",
+            "name": "20261128024514_branch_operations_persistence",
+            "path": "supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql",
+            "blob_sha": "b86872403aa70a65e46d7a2c5e785ef6e0ee77cc",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261129104739",
+            "name": "20261128102000_executive_approval_center",
+            "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
+            "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [
           "Edge validates Auth getUser, active admin profile, tenant membership, branch status and active branch assignment/tenant-admin scope; staging runtime not yet verified."
@@ -6800,7 +7343,9 @@
         "reconciliation": [
           "Append-audit adapter contract; persisted audit evidence not yet verified"
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -6836,8 +7381,12 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261020201601 supabase/migrations/20261020201601_branch_routed_online_checkout_capacity.sql",
+            "20261020201715 supabase/migrations/20261020201715_branch_capacity_on_order_edits.sql",
+            "20261128030020 supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -6864,13 +7413,37 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 150,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261020201601",
+            "name": "branch_routed_online_checkout_capacity",
+            "path": "supabase/migrations/20261020201601_branch_routed_online_checkout_capacity.sql",
+            "blob_sha": "3ec84618244306ed5097409769872288c096867b",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261020201715",
+            "name": "branch_capacity_on_order_edits",
+            "path": "supabase/migrations/20261020201715_branch_capacity_on_order_edits.sql",
+            "blob_sha": "0f865eb7a98ab17181f4c64028065a8203adbc70",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261128030020",
+            "name": "20261126192501_delivery_fulfillment_provider",
+            "path": "supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql",
+            "blob_sha": "4da7ae1346267096316c225d3de5e50ef076cad6",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -6906,8 +7479,11 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261020201601 supabase/migrations/20261020201601_branch_routed_online_checkout_capacity.sql",
+            "20261128030020 supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -6934,13 +7510,30 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 151,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261020201601",
+            "name": "branch_routed_online_checkout_capacity",
+            "path": "supabase/migrations/20261020201601_branch_routed_online_checkout_capacity.sql",
+            "blob_sha": "3ec84618244306ed5097409769872288c096867b",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261128030020",
+            "name": "20261126192501_delivery_fulfillment_provider",
+            "path": "supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql",
+            "blob_sha": "4da7ae1346267096316c225d3de5e50ef076cad6",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -6976,8 +7569,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030020 supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -7004,13 +7599,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 152,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030020",
+            "name": "20261126192501_delivery_fulfillment_provider",
+            "path": "supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql",
+            "blob_sha": "4da7ae1346267096316c225d3de5e50ef076cad6",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -7046,8 +7651,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030020 supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -7074,13 +7681,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 153,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030020",
+            "name": "20261126192501_delivery_fulfillment_provider",
+            "path": "supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql",
+            "blob_sha": "4da7ae1346267096316c225d3de5e50ef076cad6",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -7116,8 +7733,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030020 supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -7144,13 +7763,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 154,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030020",
+            "name": "20261126192501_delivery_fulfillment_provider",
+            "path": "supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql",
+            "blob_sha": "4da7ae1346267096316c225d3de5e50ef076cad6",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -7186,8 +7815,11 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261020201715 supabase/migrations/20261020201715_branch_capacity_on_order_edits.sql",
+            "20261128030020 supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -7214,13 +7846,30 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 155,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261020201715",
+            "name": "branch_capacity_on_order_edits",
+            "path": "supabase/migrations/20261020201715_branch_capacity_on_order_edits.sql",
+            "blob_sha": "0f865eb7a98ab17181f4c64028065a8203adbc70",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261128030020",
+            "name": "20261126192501_delivery_fulfillment_provider",
+            "path": "supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql",
+            "blob_sha": "4da7ae1346267096316c225d3de5e50ef076cad6",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -7256,8 +7905,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030020 supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -7284,13 +7935,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 156,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030020",
+            "name": "20261126192501_delivery_fulfillment_provider",
+            "path": "supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql",
+            "blob_sha": "4da7ae1346267096316c225d3de5e50ef076cad6",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -7326,8 +7987,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030020 supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -7354,13 +8017,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 157,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030020",
+            "name": "20261126192501_delivery_fulfillment_provider",
+            "path": "supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql",
+            "blob_sha": "4da7ae1346267096316c225d3de5e50ef076cad6",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -7403,9 +8076,9 @@
         },
         "database": {
           "weight": 20,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "Canonical CRM/HR migrations replayed successfully in disposable Supabase and schema verified: https://github.com/dlice8888/dlice-landing-page/actions/runs/46091245841"
+            "20261128025950 supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql"
           ]
         },
         "authorization": {
@@ -7443,7 +8116,13 @@
           "Candidate ERP CRM/HR UI and authenticated dlice-orders action routes; complete cross-channel/provider workflow and live UI acceptance remain pending."
         ],
         "database_migrations": [
-          "Canonical CRM/HR migrations replayed successfully in disposable Supabase and schema verified: https://github.com/dlice8888/dlice-landing-page/actions/runs/46091245841"
+          {
+            "version": "20261128025950",
+            "name": "20261126192455_crm_loyalty_financial_close",
+            "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+            "blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
         ],
         "rpc_and_sql": [
           "Canonical CRM/HR migrations replayed successfully in disposable Supabase and schema verified: https://github.com/dlice8888/dlice-landing-page/actions/runs/46091245841"
@@ -7459,7 +8138,9 @@
         "reconciliation": [
           "Candidate reconciliation RPCs and immutable ledger/audit evidence exist; no staging transaction reconciliation evidence yet."
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -7494,8 +8175,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128025950 supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -7522,13 +8205,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 163,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128025950",
+            "name": "20261126192455_crm_loyalty_financial_close",
+            "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+            "blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -7632,9 +8325,9 @@
         },
         "database": {
           "weight": 20,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "Canonical CRM/HR migrations replayed successfully in disposable Supabase and schema verified: https://github.com/dlice8888/dlice-landing-page/actions/runs/46091245841"
+            "20261128025950 supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql"
           ]
         },
         "authorization": {
@@ -7672,7 +8365,13 @@
           "Candidate ERP CRM/HR UI and authenticated dlice-orders action routes; complete cross-channel/provider workflow and live UI acceptance remain pending."
         ],
         "database_migrations": [
-          "Canonical CRM/HR migrations replayed successfully in disposable Supabase and schema verified: https://github.com/dlice8888/dlice-landing-page/actions/runs/46091245841"
+          {
+            "version": "20261128025950",
+            "name": "20261126192455_crm_loyalty_financial_close",
+            "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+            "blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
         ],
         "rpc_and_sql": [
           "Canonical CRM/HR migrations replayed successfully in disposable Supabase and schema verified: https://github.com/dlice8888/dlice-landing-page/actions/runs/46091245841"
@@ -7688,7 +8387,9 @@
         "reconciliation": [
           "Candidate reconciliation RPCs and immutable ledger/audit evidence exist; no staging transaction reconciliation evidence yet."
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -7696,37 +8397,56 @@
       "domain": "CRM, Loyalty & Marketing",
       "requirement": "Rewards and vouchers/coupons",
       "source_status": "NOT EVIDENCED",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 166
       },
       "evidence_or_gap": "PR #145 base CRM schema contains rewards/vouchers, atomic reward redemption and voucher consume/void paths. Expiry extension now allocates redeemed points to source lots; reward lifecycle E2E and staging persistence remain unverified.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": "e8858252242ed0e2f7525fee63f403ee8485d1f5",
+      "candidate_prs": [
+        164
+      ],
+      "crosswalk_status": "SOURCE_DATABASE_AND_TEST_REFERENCES_MAPPED; AUTHENTICATED_E2E_PENDING",
+      "pr_evidence": [
+        {
+          "pr": 164,
+          "kind": "feature-specific implementation, database and contract-test mapping",
+          "commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+          "limitations": "Source, migration, authorization and contract references only; authenticated staging E2E and E6 remain pending."
+        }
+      ],
+      "latest_implementation_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/crm-loyalty-domain.mjs",
+            "supabase/functions/dlice-orders/index.ts"
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128025950 supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "Mapped migration enables RLS and applies service_role-only policy/grants; direct-client access is revoked. Feature-specific tenant/branch negative runtime tests remain pending."
+          ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/crm-loyalty-domain.test.mjs",
+            "tests/contracts/crm-loyalty-expiry-sql-contract.test.mjs"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -7742,14 +8462,38 @@
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 166,
-        "implementation_files": [],
-        "database_migrations": [],
-        "rpc_and_sql": [],
-        "rls_and_acl": [],
-        "automated_tests": [],
+        "implementation_files": [
+          "src/crm-loyalty-domain.mjs",
+          "supabase/functions/dlice-orders/index.ts"
+        ],
+        "database_migrations": [
+          {
+            "version": "20261128025950",
+            "name": "20261126192455_crm_loyalty_financial_close",
+            "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+            "blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
+        "rpc_and_sql": [
+          "crm_consume_voucher",
+          "crm_void_voucher",
+          "crm_redeem_reward"
+        ],
+        "rls_and_acl": [
+          "Mapped migration enables RLS and applies service_role-only policy/grants; direct-client access is revoked. Feature-specific tenant/branch negative runtime tests remain pending."
+        ],
+        "automated_tests": [
+          "tests/contracts/crm-loyalty-domain.test.mjs",
+          "tests/contracts/crm-loyalty-expiry-sql-contract.test.mjs"
+        ],
         "runtime_e2e": [],
-        "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "reconciliation": [
+          "No feature-specific authenticated staging transaction or E6 reconciliation artifact linked yet."
+        ],
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -7872,8 +8616,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128025950 supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -7900,13 +8646,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 168,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128025950",
+            "name": "20261126192455_crm_loyalty_financial_close",
+            "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+            "blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -8996,8 +9752,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030011 supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -9024,13 +9782,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 191,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030011",
+            "name": "20261126192458_hr_workforce_payroll_finance",
+            "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+            "blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -9146,8 +9914,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030011 supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -9174,13 +9944,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 193,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030011",
+            "name": "20261126192458_hr_workforce_payroll_finance",
+            "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+            "blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -9221,8 +10001,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030011 supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -9249,13 +10031,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 194,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030011",
+            "name": "20261126192458_hr_workforce_payroll_finance",
+            "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+            "blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -9296,8 +10088,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030011 supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -9324,13 +10118,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 195,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030011",
+            "name": "20261126192458_hr_workforce_payroll_finance",
+            "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+            "blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -9379,9 +10183,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "PASS",
+          "status": "PARTIAL",
           "evidence": [
-            "Canonical CRM/HR migrations replayed successfully in disposable Supabase and schema verified: https://github.com/dlice8888/dlice-landing-page/actions/runs/46091245841"
+            "20261128030011 supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+            "20261129104739 supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql"
           ]
         },
         "authorization": {
@@ -9419,7 +10224,20 @@
           "Candidate ERP CRM/HR UI and authenticated dlice-orders action routes; complete cross-channel/provider workflow and live UI acceptance remain pending."
         ],
         "database_migrations": [
-          "Canonical CRM/HR migrations replayed successfully in disposable Supabase and schema verified: https://github.com/dlice8888/dlice-landing-page/actions/runs/46091245841"
+          {
+            "version": "20261128030011",
+            "name": "20261126192458_hr_workforce_payroll_finance",
+            "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+            "blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261129104739",
+            "name": "20261128102000_executive_approval_center",
+            "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
+            "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
         ],
         "rpc_and_sql": [
           "Canonical CRM/HR migrations replayed successfully in disposable Supabase and schema verified: https://github.com/dlice8888/dlice-landing-page/actions/runs/46091245841"
@@ -9435,7 +10253,9 @@
         "reconciliation": [
           "Candidate reconciliation RPCs and immutable ledger/audit evidence exist; no staging transaction reconciliation evidence yet."
         ],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -9476,8 +10296,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030011 supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -9504,13 +10326,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 197,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030011",
+            "name": "20261126192458_hr_workforce_payroll_finance",
+            "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+            "blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -9728,8 +10560,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030021 supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -9756,13 +10590,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 204,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030021",
+            "name": "20261126192504_franchise_expansion",
+            "path": "supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql",
+            "blob_sha": "604495ccee6632c909406b0982bf1c41b2bd6a88",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -9798,8 +10642,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030021 supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -9826,13 +10672,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 205,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030021",
+            "name": "20261126192504_franchise_expansion",
+            "path": "supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql",
+            "blob_sha": "604495ccee6632c909406b0982bf1c41b2bd6a88",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -9868,8 +10724,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030021 supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -9896,13 +10754,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 206,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030021",
+            "name": "20261126192504_franchise_expansion",
+            "path": "supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql",
+            "blob_sha": "604495ccee6632c909406b0982bf1c41b2bd6a88",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -9938,8 +10806,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030021 supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -9966,13 +10836,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 207,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030021",
+            "name": "20261126192504_franchise_expansion",
+            "path": "supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql",
+            "blob_sha": "604495ccee6632c909406b0982bf1c41b2bd6a88",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -10008,8 +10888,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030021 supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -10036,13 +10918,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 208,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030021",
+            "name": "20261126192504_franchise_expansion",
+            "path": "supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql",
+            "blob_sha": "604495ccee6632c909406b0982bf1c41b2bd6a88",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -10078,8 +10970,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030021 supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -10106,13 +11000,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 209,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030021",
+            "name": "20261126192504_franchise_expansion",
+            "path": "supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql",
+            "blob_sha": "604495ccee6632c909406b0982bf1c41b2bd6a88",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -10218,8 +11122,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030021 supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -10246,13 +11152,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 211,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030021",
+            "name": "20261126192504_franchise_expansion",
+            "path": "supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql",
+            "blob_sha": "604495ccee6632c909406b0982bf1c41b2bd6a88",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -10294,8 +11210,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030026 supabase/migrations/20261128030026_20261126192509_bi_analytics.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -10322,13 +11240,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 216,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030026",
+            "name": "20261126192509_bi_analytics",
+            "path": "supabase/migrations/20261128030026_20261126192509_bi_analytics.sql",
+            "blob_sha": "739529bc16cc6e4a3f005e818be66524f67ce20f",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -10370,8 +11298,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030026 supabase/migrations/20261128030026_20261126192509_bi_analytics.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -10398,13 +11328,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 217,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030026",
+            "name": "20261126192509_bi_analytics",
+            "path": "supabase/migrations/20261128030026_20261126192509_bi_analytics.sql",
+            "blob_sha": "739529bc16cc6e4a3f005e818be66524f67ce20f",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -10446,8 +11386,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030026 supabase/migrations/20261128030026_20261126192509_bi_analytics.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -10474,13 +11416,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 218,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030026",
+            "name": "20261126192509_bi_analytics",
+            "path": "supabase/migrations/20261128030026_20261126192509_bi_analytics.sql",
+            "blob_sha": "739529bc16cc6e4a3f005e818be66524f67ce20f",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -10598,8 +11550,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030026 supabase/migrations/20261128030026_20261126192509_bi_analytics.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -10626,13 +11580,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 220,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030026",
+            "name": "20261126192509_bi_analytics",
+            "path": "supabase/migrations/20261128030026_20261126192509_bi_analytics.sql",
+            "blob_sha": "739529bc16cc6e4a3f005e818be66524f67ce20f",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -10832,8 +11796,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030026 supabase/migrations/20261128030026_20261126192509_bi_analytics.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -10860,13 +11826,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 223,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030026",
+            "name": "20261126192509_bi_analytics",
+            "path": "supabase/migrations/20261128030026_20261126192509_bi_analytics.sql",
+            "blob_sha": "739529bc16cc6e4a3f005e818be66524f67ce20f",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -11741,8 +12717,12 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261023175514 supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
+            "20261124121018 supabase/migrations/20261124121018_atomic_owner_and_tenant_bootstrap.sql",
+            "20261124121105 supabase/migrations/20261124121105_atomic_tenant_invite_lifecycle.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -11769,13 +12749,37 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 244,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261023175514",
+            "name": "tenant_branch_platform_foundation",
+            "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
+            "blob_sha": "4df7c93aa13538b80bacf4f5ae86cbde71369960",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124121018",
+            "name": "atomic_owner_and_tenant_bootstrap",
+            "path": "supabase/migrations/20261124121018_atomic_owner_and_tenant_bootstrap.sql",
+            "blob_sha": "a1a47ed164d5478f949aaf4bc5c5dfcd3b355f73",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124121105",
+            "name": "atomic_tenant_invite_lifecycle",
+            "path": "supabase/migrations/20261124121105_atomic_tenant_invite_lifecycle.sql",
+            "blob_sha": "faa9bca2661ac8cb4c5e83710c3b3a5fd7864cbc",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -11828,8 +12832,13 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261023175514 supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
+            "20261023175946 supabase/migrations/20261023175946_tenant_branch_integrity_constraints.sql",
+            "20261124121018 supabase/migrations/20261124121018_atomic_owner_and_tenant_bootstrap.sql",
+            "20261124121105 supabase/migrations/20261124121105_atomic_tenant_invite_lifecycle.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -11856,13 +12865,44 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 245,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261023175514",
+            "name": "tenant_branch_platform_foundation",
+            "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
+            "blob_sha": "4df7c93aa13538b80bacf4f5ae86cbde71369960",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261023175946",
+            "name": "tenant_branch_integrity_constraints",
+            "path": "supabase/migrations/20261023175946_tenant_branch_integrity_constraints.sql",
+            "blob_sha": "9fda93c40b3326c5a7b26df94a8f9ad7fe267a4e",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124121018",
+            "name": "atomic_owner_and_tenant_bootstrap",
+            "path": "supabase/migrations/20261124121018_atomic_owner_and_tenant_bootstrap.sql",
+            "blob_sha": "a1a47ed164d5478f949aaf4bc5c5dfcd3b355f73",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124121105",
+            "name": "atomic_tenant_invite_lifecycle",
+            "path": "supabase/migrations/20261124121105_atomic_tenant_invite_lifecycle.sql",
+            "blob_sha": "faa9bca2661ac8cb4c5e83710c3b3a5fd7864cbc",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -11898,8 +12938,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030028 supabase/migrations/20261128030028_20261126192512_saas_tenant_billing.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -11926,13 +12968,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 246,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030028",
+            "name": "20261126192512_saas_tenant_billing",
+            "path": "supabase/migrations/20261128030028_20261126192512_saas_tenant_billing.sql",
+            "blob_sha": "4f10fa96bb8d39c360588238ee805f8930038a8e",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -11968,8 +13020,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030028 supabase/migrations/20261128030028_20261126192512_saas_tenant_billing.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -11996,13 +13050,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 247,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030028",
+            "name": "20261126192512_saas_tenant_billing",
+            "path": "supabase/migrations/20261128030028_20261126192512_saas_tenant_billing.sql",
+            "blob_sha": "4f10fa96bb8d39c360588238ee805f8930038a8e",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -12196,8 +13260,10 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261128030028 supabase/migrations/20261128030028_20261126192512_saas_tenant_billing.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -12224,13 +13290,23 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 250,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261128030028",
+            "name": "20261126192512_saas_tenant_billing",
+            "path": "supabase/migrations/20261128030028_20261126192512_saas_tenant_billing.sql",
+            "blob_sha": "4f10fa96bb8d39c360588238ee805f8930038a8e",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -12266,8 +13342,13 @@
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "20261023175514 supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
+            "20261023175946 supabase/migrations/20261023175946_tenant_branch_integrity_constraints.sql",
+            "20261124121018 supabase/migrations/20261124121018_atomic_owner_and_tenant_bootstrap.sql",
+            "20261124121105 supabase/migrations/20261124121105_atomic_tenant_invite_lifecycle.sql"
+          ]
         },
         "authorization": {
           "weight": 15,
@@ -12294,13 +13375,44 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 251,
         "implementation_files": [],
-        "database_migrations": [],
+        "database_migrations": [
+          {
+            "version": "20261023175514",
+            "name": "tenant_branch_platform_foundation",
+            "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
+            "blob_sha": "4df7c93aa13538b80bacf4f5ae86cbde71369960",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261023175946",
+            "name": "tenant_branch_integrity_constraints",
+            "path": "supabase/migrations/20261023175946_tenant_branch_integrity_constraints.sql",
+            "blob_sha": "9fda93c40b3326c5a7b26df94a8f9ad7fe267a4e",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124121018",
+            "name": "atomic_owner_and_tenant_bootstrap",
+            "path": "supabase/migrations/20261124121018_atomic_owner_and_tenant_bootstrap.sql",
+            "blob_sha": "a1a47ed164d5478f949aaf4bc5c5dfcd3b355f73",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          },
+          {
+            "version": "20261124121105",
+            "name": "atomic_tenant_invite_lifecycle",
+            "path": "supabase/migrations/20261124121105_atomic_tenant_invite_lifecycle.sql",
+            "blob_sha": "faa9bca2661ac8cb4c5e83710c3b3a5fd7864cbc",
+            "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
+          }
+        ],
         "rpc_and_sql": [],
         "rls_and_acl": [],
         "automated_tests": [],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "APPLIED_MIGRATION_AND_SOURCE_BLOB_JOIN_VERIFIED; FEATURE_SPECIFIC_RUNTIME_AND_E6_PENDING",
+        "source_branch": "feat/executive-pos-order-workflows-20261128",
+        "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
     },
     {
@@ -14459,7 +15571,16 @@
     "pos_feature_rows_with_applied_migration_join": 11,
     "applied_migration_source_blob_matches": 82,
     "applied_migrations_with_exact_pos_feature_ids": 17,
-    "runtime_e2e_and_e6": "PENDING"
+    "runtime_e2e_and_e6": "PENDING",
+    "domain_feature_rows_added_to_partial": [
+      "D01-F02",
+      "D01-F07",
+      "D10-F05",
+      "D07-F03",
+      "D08-F02",
+      "D08-F06"
+    ],
+    "applied_migrations_with_exact_feature_ids": 40
   },
   "candidate_pr_inventory": [
     {
