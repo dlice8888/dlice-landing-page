@@ -219,3 +219,27 @@ PR #164 has since advanced to `f04cfd7dba690f2feec0c92e95be2050a2077ff5`, adding
 ## PR #164 moving-head status
 
 PR #164 advanced again to `90548ce860e7adc7628b32e13dae996811ac4b0e`. The inspected POS fail-closed files, Order Management drafts and tenant-permissions source/test blobs are unchanged from the previously reviewed versions. The intermediate `f04cfd` run set ended with five successes and three cancellations while the branch was advancing; those cancellations are not acceptance evidence. The previous stable head `836880` remains the latest fully validated head (8/8 workflows, 19 pgTAP files / 1,692 assertions). Current-head CI for `90548` is not yet observed.
+
+
+## Live staging revalidation — 2026-11-29
+
+The current Supabase staging project `higoadrzxnhzbbwhdbmh` is ACTIVE_HEALTHY. Its live migration history contains **82 applied migrations**; the latest is `20261129104925` / `20261129153000_refund_request_atomic`. This supersedes the stale historical snapshot that listed 73 migrations through `20261128083515`.
+
+The complete 82-row inventory is recorded in `docs/audit/STAGING_MIGRATION_CROSSWALK_20261129.json`. All applied versions are inventoried, but exact migration-to-Feature-ID joins remain pending source-blob, DDL, RPC/ACL, RLS, test and runtime inspection. Candidate domain labels in that artifact are search hints, not accepted mappings.
+
+### POS E6 — current live evidence
+
+| Record set | Rows |
+|---|---:|
+| POS sales / items / shifts / KDS tickets / stock movements | 7 / 7 / 8 / 7 / 30 |
+| POS tenders / immutable receipts / fulfillment / fulfillment events | 0 / 0 / 0 / 0 |
+| Cash movements / shift close snapshots / cash reconciliation snapshots | 0 / 0 / 0 |
+| Settlements / settlement items / refunds / Finance journal entries | 0 / 0 / 0 / 0 |
+
+The seven historical QA sales must not be repaired by fabricating missing financial rows. A new authenticated QA transaction is required for positive E6 acceptance.
+
+### NOT VERIFIED remediation register
+
+The exact 65 NOT VERIFIED Feature IDs have been extracted from the canonical 189-row crosswalk into `docs/audit/NOT_VERIFIED_REMEDIATION_BACKLOG_20261129.json`. Each record preserves the Feature ID, PRD requirement, source register location, known gap, prior candidate PR references, and required source/database/authorization/test/E2E/reconciliation work. These are READY_FOR_IMPLEMENTATION work items, not claims that code work has already begun.
+
+Tracking issue: #170.
