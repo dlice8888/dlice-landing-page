@@ -55,7 +55,7 @@ create table if not exists public.order_branch_routing_decisions (
  id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
  order_id uuid not null references public.orders(id) on delete restrict,branch_id uuid not null,postal_code text not null,
  reservation_id uuid,reason text not null,capacity_reserved integer not null check(capacity_reserved>=0),
- idempotency_key text not null,created_at timestamptz not null default now(),
+ idempotency_key text not null,capacity_released_at timestamptz,created_at timestamptz not null default now(),
  foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
  unique(tenant_id,order_id),unique(tenant_id,idempotency_key)
 );
