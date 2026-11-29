@@ -80,7 +80,7 @@ const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set([
   "erp-list-tax-settings", "erp-save-tax-setting",
   "erp-save-branch", "erp-list-branch-settings", "erp-save-branch-setting", "erp-save-assignment", "erp-list-assignments",
   "erp-accept-tenant-invite", "erp-save-inventory",
-  "erp-list-refunds", "erp-create-refund", "erp-review-refund", "erp-process-refund",
+  "erp-list-refunds", "erp-create-refund", "erp-review-refund", "erp-process-refund", "erp-cancel-order", "erp-materialize-order-cancellation-refund",
   "erp-overview", "erp-reports", "erp-export-report", "erp-list-audit-logs", "admin-list-audit-logs",
   "admin-upload-media", "admin-delete-media", "erp-upload-media",
 ]);
@@ -218,7 +218,28 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   if (action === "admin-funnel-summary") {
-    const actor = await getAdmin(req);
+    if (action === "request-order-cancellation") {
+    const limited=await consumeRateLimit("request-order-cancellation",requestIp(req),6,10*60);
+    if(limited===null)return fail("Layanan keamanan sementara tidak tersedia. Coba lagi nanti.",503,origin);
+    if(!limited)return fail("Terlalu banyak permintaan pembatalan. Coba lagi nanti.",429,origin);
+    const token=safeText(body.tracking_token,100),reason=safeText(body.reason,500),idempotencyKey=safeText(body.idempotency_key,120);
+    if(token.length!==64||reason.length<4||idempotencyKey.length<8)
+      return fail("Token, alasan minimal 4 karakter, dan idempotency key wajib diisi.",422,origin);
+    const tokenHash=await sha256(token);
+    const {data:order,error:orderError}=await admin.from("orders").select("id,branch_id").eq("tracking_token_hash",tokenHash).maybeSingle();
+    if(orderError||!order)return fail("Pesanan tidak ditemukan atau token tidak valid.",404,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",order.branch_id).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant pesanan tidak dapat diverifikasi.",409,origin);
+    const {data,error}=await admin.rpc("cancel_order_with_compensations",{
+      p_tenant_id:branch.tenant_id,p_order_id:order.id,p_actor_user_id:null,p_tracking_token:token,
+      p_reason:reason,p_idempotency_key:idempotencyKey,p_action:"request",
+      p_expected_version:null,p_cancellation_request_id:null
+    });
+    if(error||!data?.cancellationRequestId)return fail("Permintaan pembatalan gagal disimpan.",409,origin);
+    return json({ok:true,cancellation:data},data.idempotentReplay?200:201,origin);
+  }
+
+  const actor = await getAdmin(req);
     if (!actor) return fail("Sesi operasional tidak valid.", 401, origin);
     const funnelPlatformOwner = actor.profile.role === "owner" && PLATFORM_OWNER_USER_IDS.has(actor.user.id) && actor.user.app_metadata?.platform_owner === true;
     if (!TENANT_ISOLATION_RELEASED && !funnelPlatformOwner) return fail("Ringkasan funnel lintas tenant ditutup sampai isolasi tenant terverifikasi.", 423, origin);
@@ -4023,6 +4044,49 @@ if(action==="erp-executive-branch-kpis"){
     const {data,error}=await admin.rpc("erp_match_payment_settlement",{p_settlement_id:id,p_items:items,p_actor_user_id:actor.user.id});
     if(error){const msg=error.message||"";return fail(msg.includes("settlement_gross_mismatch")?"Total transaksi tidak sama dengan bruto settlement.":msg.includes("settlement_amount_mismatch")?"Nominal transaksi berbeda dari catatan sumber.":msg.includes("payment_not_verified")?"Pembayaran online belum terverifikasi.":msg.includes("pos_sale_not_paid")?"Penjualan POS belum berstatus lunas.":msg.includes("duplicate key")?"Transaksi sudah dicocokkan di settlement lain.":"Pencocokan settlement gagal. Periksa transaksi dan statusnya.",409,origin);}
     return json(data,200,origin);
+  }
+
+  if (action === "erp-cancel-order") {
+    if(!hasPerm("orders"))return fail("Izin Order Management diperlukan.",403,origin);
+    const orderId=safeText(body.order_id,80),reason=safeText(body.reason,500),
+      idempotencyKey=safeText(body.idempotency_key,120),decision=safeText(body.action,20),
+      requestId=safeText(body.cancellation_request_id,80)||null;
+    if(!orderId||reason.length<4||idempotencyKey.length<8||!["request","approve","reject"].includes(decision))
+      return fail("Data pembatalan tidak valid.",422,origin);
+    const {data:order,error:orderError}=await admin.from("orders").select("id,branch_id,state_version").eq("id",orderId).maybeSingle();
+    if(orderError||!order)return fail("Pesanan tidak ditemukan.",404,origin);
+    if(!await branchAccess(order.branch_id))return fail("Akses cabang pesanan tidak diizinkan.",403,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",order.branch_id).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant pesanan tidak dapat diverifikasi.",409,origin);
+    const expectedVersion=decision==="request"?null:Number(body.expected_version);
+    if(decision!=="request"&&(!Number.isSafeInteger(expectedVersion)||expectedVersion<1||!requestId))
+      return fail("Keputusan memerlukan request ID dan expected version.",422,origin);
+    const {data,error}=await admin.rpc("cancel_order_with_compensations",{
+      p_tenant_id:branch.tenant_id,p_order_id:order.id,p_actor_user_id:actor.user.id,p_tracking_token:null,
+      p_reason:reason,p_idempotency_key:idempotencyKey,p_action:decision,
+      p_expected_version:expectedVersion,p_cancellation_request_id:requestId
+    });
+    if(error)return fail(error.message?.includes("SEPARATION_OF_DUTIES")?"Pembuat permintaan tidak boleh menyetujui pembatalannya sendiri.":error.message?.includes("STALE_VERSION")?"Status pesanan berubah. Muat ulang sebelum memutuskan.":"Proses pembatalan gagal atau permintaan sudah berubah.",409,origin);
+    return json({ok:true,cancellation:data},data?.idempotentReplay?200:201,origin);
+  }
+
+  if (action === "erp-materialize-order-cancellation-refund") {
+    if(!hasPerm("finance"))return fail("Izin Finance diperlukan.",403,origin);
+    const orderId=safeText(body.order_id,80),refundRequestId=safeText(body.refund_request_id,80),
+      idempotencyKey=safeText(body.idempotency_key,120),expectedVersion=Number(body.expected_version);
+    if(!orderId||!refundRequestId||idempotencyKey.length<8||!Number.isSafeInteger(expectedVersion)||expectedVersion<1)
+      return fail("Data materialisasi refund tidak valid.",422,origin);
+    const {data:order,error:orderError}=await admin.from("orders").select("id,branch_id,state_version").eq("id",orderId).maybeSingle();
+    if(orderError||!order)return fail("Pesanan tidak ditemukan.",404,origin);
+    if(!await branchAccess(order.branch_id)&&!await hasFinanceHQ())return fail("Akses Finance untuk cabang tidak diizinkan.",403,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",order.branch_id).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant pesanan tidak dapat diverifikasi.",409,origin);
+    const {data,error}=await admin.rpc("materialize_order_cancellation_refund",{
+      p_tenant_id:branch.tenant_id,p_order_id:order.id,p_actor_user_id:actor.user.id,
+      p_refund_request_id:refundRequestId,p_expected_version:expectedVersion,p_idempotency_key:idempotencyKey
+    });
+    if(error)return fail(error.message?.includes("STALE_VERSION")?"Status pesanan berubah. Muat ulang sebelum materialisasi.":"Materialisasi refund gagal atau approval pembatalan belum lengkap.",409,origin);
+    return json({ok:true,refund:data},data?.idempotentReplay?200:201,origin);
   }
 
   if (action === "erp-list-refunds") {
