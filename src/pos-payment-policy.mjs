@@ -5,7 +5,7 @@
 const fail = (code, message) => { throw Object.assign(new Error(message), { code }); };
 
 export const POS_ACCOUNT_TYPES = Object.freeze(["standard", "reseller"]);
-export const POS_PAYMENT_METHODS = Object.freeze(["cash", "midtrans", "card", "bank_transfer", "qris"]);
+export const POS_PAYMENT_METHODS = Object.freeze(["cash", "midtrans", "bank_transfer", "qris"]);
 
 export function assertPosPaymentMethodAllowed(accountType, paymentMethod) {
   if (!POS_ACCOUNT_TYPES.includes(accountType)) {
