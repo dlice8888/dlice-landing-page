@@ -15790,10 +15790,52 @@
       "kitchen_production_rpc_parity": "9/9"
     },
     "latest_ci_at_head_5f193": {
-      "free_quality_checks": "SUCCESS",
-      "disposable_migration_replay": "IN_PROGRESS_AT_LAST_CHECK",
-      "crm_disposable_replay": "QUEUED_OR_IN_PROGRESS_AT_LAST_CHECK",
-      "remaining_pr_checks": "SUCCESS_OR_IN_PROGRESS; refresh exact-head workflow status before acceptance",
+      "exact_head_sha": "5f19331fb499f33cf55009e543313198e937d939",
+      "workflow_count": 8,
+      "all_workflows": "SUCCESS",
+      "runs": [
+        {
+          "name": "Staging runtime CORS probes",
+          "run_id": 46233288737,
+          "conclusion": "success"
+        },
+        {
+          "name": "Staging Kitchen KDS Offline Contract Tests",
+          "run_id": 46233288750,
+          "conclusion": "success"
+        },
+        {
+          "name": "Procurement receiving contract",
+          "run_id": 46233288777,
+          "conclusion": "success"
+        },
+        {
+          "name": "Procurement requisition contract",
+          "run_id": 46233288739,
+          "conclusion": "success"
+        },
+        {
+          "name": "Free quality checks",
+          "run_id": 46233288771,
+          "conclusion": "success"
+        },
+        {
+          "name": "Stock transfer same-tenant boundary",
+          "run_id": 46233288769,
+          "conclusion": "success"
+        },
+        {
+          "name": "Disposable local Supabase migration replay",
+          "run_id": 46233288744,
+          "conclusion": "success"
+        },
+        {
+          "name": "Free CRM disposable database replay",
+          "run_id": 46233288730,
+          "conclusion": "success"
+        }
+      ],
+      "disposable_replay": "PASS: all repository migrations applied to a disposable local Supabase database; 19 pgTAP files / 1,685 assertions passed",
       "staging_mutation": "NOT_RUN",
       "staging_e2e": "NOT_RUN",
       "e6_reconciliation": "NOT_RUN"
@@ -15802,6 +15844,7 @@
       "TENANT_ISOLATION_RELEASED": false,
       "PUBLIC_TENANT_ROUTING_RELEASED": false
     },
-    "status": "SOURCE_CROSSWALK_AND_PARITY_AUDIT; NOT_STAGING_ACCEPTANCE; NOT_RELEASED"
+    "status": "SOURCE_CROSSWALK_AND_PARITY_AUDIT; NOT_STAGING_ACCEPTANCE; NOT_RELEASED",
+    "mergeable": true
   }
 }
