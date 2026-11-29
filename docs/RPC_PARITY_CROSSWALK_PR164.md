@@ -280,3 +280,28 @@ Do not generate an official migration from these drafts until all nine blockers 
 ### Exact-head CI note
 
 The current PR #164 head at the last audit poll was `d13b405c3dabd21c2289cfdd6a86acd167583dd3`: seven workflows passed, while the disposable migration replay job was cancelled. The cancelled replay was retried but remained cancelled. A fresh exact-head replay is required; no shared staging migration was run.
+
+
+## Exact-head follow-up — Order RPC and migration dependency — 2026-11-29
+
+The current PR branch was re-read after the latest edits. PR #164 remains Draft/Open/unmerged, base `staging`, with no merge or deployment.
+
+### Source changes on the current branch
+- Added an Order RPC parity contract that reads the actual adapter, both SQL drafts, and the prerequisite POS shift migration.
+- The contract checks all 12 adapter RPC names have exactly one matching SQL declaration and one service-role EXECUTE grant with the same argument count.
+- It checks the Order draft's dependency on `pos_actor_can_access_branch(uuid,uuid,uuid)` is supplied by the earlier POS shift/cash migration and that the helper is not executable by PUBLIC/anon/authenticated.
+- Latest commits for this hardening: `6c9db737b561a78e50872cd760f184c95fe85af9` (contract addition) and `f04cfd7dba690f2feec0c92e95be2050a2077ff5` (regex/string correction). Exact-head CI has not yet been observed for these commits.
+
+### Staging dependency inspection (read-only)
+- Current staging migration history latest version: `20261128083515`.
+- `branches` has the required unique key `(tenant_id,id)`; `orders` has no `tenant_id`, so the draft uses the branch relation for tenant scope.
+- Existing staging relations include `orders`, `branches`, `order_status_history`, `order_reservations`, `pos_idempotency_requests`, `pos_shifts`, `pos_sales`, `pos_sale_tenders`, `tenant_memberships`, and `admin_audit_logs`.
+- The draft itself defines its 11 new Order/routing relations: operating hours/exceptions, service areas/capacity slots, routing decisions, timeline events, cancellation requests, notification preferences/outbox/attempts, and business-number sequences.
+- The function `pos_actor_can_access_branch` is not yet in staging; its definition and service-role-only grants are in the prerequisite branch migration `20261128103000_pos_shift_cash_workflow.sql`.
+- Therefore the required disposable replay chain must include the existing staging baseline, POS shift/cash migration, order state transition migration, and both Order SQL design files in dependency order. The Order drafts are not applied to staging and are not yet official migration files.
+
+### Exact-head automation limitation
+The repository's `.github/workflows/quality-checks.yml` is configured for branch push, pull request, and manual dispatch. The connected GitHub action surface in this session exposes run/job inspection and rerun operations, but no workflow-dispatch operation. A source commit triggers the push workflow, but a successful result must still be read from the resulting run; no run is presumed.
+
+### POS acceptance boundary
+The staging database remains unchanged. The single-cash tender migration is present in the PR branch, but non-cash provider verification, split tender allocation, refund/provider settlement linkage and the complete cash/receipt/stock/KDS/Finance reconciliation remain separate acceptance gates. Historical P01–P09 PASS is not current-head staging acceptance. No E6 claim is made.
