@@ -1,8 +1,9 @@
-import test from "node:test";import assert from "node:assert/strict";import {getCustomerOrderHistory,requestOrderCancellation,materializeOrderCancellationRefund} from "../../src/order-cancellation-history.mjs";
+import test from "node:test";import assert from "node:assert/strict";import {readFile} from "node:fs/promises";
+import {getCustomerOrderHistory,requestOrderCancellation,materializeOrderCancellationRefund} from "../../src/order-cancellation-history.mjs";
 test("customer history requires token-resolved ownership",async()=>{const r=await getCustomerOrderHistory({trackingToken:"secret-token"},{loadCustomerOrderHistoryByToken:async()=>({orders:[{id:"o1",customerScopeVerified:true}]})});assert.equal(r.orders.length,1);await assert.rejects(getCustomerOrderHistory({trackingToken:"wrong"},{loadCustomerOrderHistoryByToken:async()=>({orders:[{id:"o2",customerScopeVerified:false}]})}),{code:"ORDER_HISTORY_CUSTOMER_SCOPE_DENIED"});});
 test("customer cancellation creates a pending request and does not impersonate staff",async()=>{
  const input={tenantId:"t1",orderId:"o1",reason:"Customer requested cancellation",idempotencyKey:"customer-cancel-1",trackingToken:"secret-token"};
- let sent;const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>(sent=x,{tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"cancellation_pending",cancellationStatus:"requested",compensation:{refundStatus:"awaiting_approval"}})});
+ let sent;const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>(sent=x,{tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"received",cancellationStatus:"requested",compensation:{refundStatus:"awaiting_approval"}})});
  assert.equal(sent.action,"request");assert.equal(sent.actorId,null);assert.equal(r.operationalStatus,"cancellation_pending");
 });
 test("staff approval requires request ID, actor and expected state version",async()=>{
@@ -25,7 +26,7 @@ test("customer request retry reflects an already approved cancellation",async()=
 
 test("authorized staff may open a cancellation request without a customer token",async()=>{
  const input={tenantId:"t1",orderId:"o1",reason:"Branch manager requested cancellation",idempotencyKey:"staff-request-1",action:"request",actorId:"u1"};
- let sent;const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>(sent=x,{tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"cancellation_pending",cancellationStatus:"requested",compensation:{refundStatus:"not_required"}})});
+ let sent;const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>(sent=x,{tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"received",cancellationStatus:"requested",compensation:{refundStatus:"not_required"}})});
  assert.equal(sent.actorId,"u1");assert.equal(sent.trackingToken,null);assert.equal(r.cancellationStatus,"requested");
 });
 
@@ -34,4 +35,21 @@ test("Finance materializes an approved cancellation refund into the canonical re
  let sent;const r=await materializeOrderCancellationRefund(input,{materializeOrderCancellationRefundAtomically:async x=>(sent=x,{tenantId:x.tenantId,orderId:x.orderId,refundRequestId:x.refundRequestId,refundRecordId:"rf1",amountIdr:120000,status:"submitted"})});
  assert.equal(sent.expectedVersion,6);assert.equal(r.refundRecordId,"rf1");
  await assert.rejects(materializeOrderCancellationRefund({...input,expectedVersion:null},{materializeOrderCancellationRefundAtomically:async()=>({})}),{code:"ORDER_REFUND_VERSION_REQUIRED"});
+});
+
+test("pending cancellation is a request state and does not invent an operational status",async()=>{
+ const input={tenantId:"t1",orderId:"o1",reason:"Customer requested cancellation",idempotencyKey:"customer-cancel-2",trackingToken:"secret-token"};
+ const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>({tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"confirmed",cancellationStatus:"requested",compensation:{refundStatus:"awaiting_approval"}})});
+ assert.equal(r.cancellationStatus,"requested");assert.equal(r.operationalStatus,"confirmed");
+ await assert.rejects(requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>({tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"cancelled",cancellationStatus:"requested",compensation:{refundStatus:"awaiting_approval"}}}),{code:"ORDER_CANCEL_REQUEST_STATE_INVALID"});
+});
+test("cancellation approval enforces separation of duties for staff-originated requests",async()=>{
+ const sql=await readFile(new URL("../../supabase/migrations/20261129100000_order_management_workflows.sql",import.meta.url),"utf8");
+ const start=sql.indexOf("create or replace function public.cancel_order_with_compensations(");
+ const end=sql.indexOf("\nrevoke all on function public.cancel_order_with_compensations",start);
+ const block=sql.slice(start,end);
+ assert.match(block,/v_request\.actor_user_id is not null and v_request\.actor_user_id=p_actor_user_id/);
+ assert.match(block,/ORDER_CANCEL_SEPARATION_OF_DUTIES/);
+ assert.match(block,/operationalStatus',v_order\.operational_status/);
+ assert.doesNotMatch(block,/operationalStatus','cancellation_pending'/);
 });
