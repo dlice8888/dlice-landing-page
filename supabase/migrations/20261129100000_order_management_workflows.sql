@@ -1,5 +1,6 @@
--- Candidate migration generated from reviewed Order Management and Routing SQL drafts.
--- Do not apply to staging until independent review and explicit approval.
+-- Candidate migration generated from Order Management and Routing SQL design sources.
+-- NOT approved for staging. Requires independent review and explicit owner approval.
+-- Source head before this migration refresh: 34e767cb070f68dd889c7464bd78a49bbbae302a
 
 -- DESIGN DRAFT ONLY — NOT A MIGRATION.
 -- D03-F01/F03/F04/F05/F06/F09/F10: order routing, availability, timeline, history and notification outbox.
