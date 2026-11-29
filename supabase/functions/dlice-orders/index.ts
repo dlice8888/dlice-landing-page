@@ -4055,7 +4055,7 @@ if(action==="erp-executive-branch-kpis"){
       return fail("Data pembatalan tidak valid.",422,origin);
     const {data:order,error:orderError}=await admin.from("orders").select("id,branch_id,state_version").eq("id",orderId).maybeSingle();
     if(orderError||!order)return fail("Pesanan tidak ditemukan.",404,origin);
-    if(!await branchAccess(order.branch_id))return fail("Akses cabang pesanan tidak diizinkan.",403,origin);
+    if(!await actorCanAccessBranch(order.branch_id))return fail("Akses cabang pesanan tidak diizinkan.",403,origin);
     const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",order.branch_id).maybeSingle();
     if(branchError||!branch?.tenant_id)return fail("Tenant pesanan tidak dapat diverifikasi.",409,origin);
     const expectedVersion=decision==="request"?null:Number(body.expected_version);
@@ -4078,7 +4078,7 @@ if(action==="erp-executive-branch-kpis"){
       return fail("Data materialisasi refund tidak valid.",422,origin);
     const {data:order,error:orderError}=await admin.from("orders").select("id,branch_id,state_version").eq("id",orderId).maybeSingle();
     if(orderError||!order)return fail("Pesanan tidak ditemukan.",404,origin);
-    if(!await branchAccess(order.branch_id)&&!await hasFinanceHQ())return fail("Akses Finance untuk cabang tidak diizinkan.",403,origin);
+    if(!await actorCanAccessBranch(order.branch_id))return fail("Akses Finance untuk cabang tidak diizinkan.",403,origin);
     const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",order.branch_id).maybeSingle();
     if(branchError||!branch?.tenant_id)return fail("Tenant pesanan tidak dapat diverifikasi.",409,origin);
     const {data,error}=await admin.rpc("materialize_order_cancellation_refund",{
