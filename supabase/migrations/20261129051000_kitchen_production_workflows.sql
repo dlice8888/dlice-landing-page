@@ -344,12 +344,13 @@ create or replace function public.calculate_recipe_yield_cost(
  p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_recipe_id uuid,p_recipe_version integer,p_desired_good_quantity numeric,p_waste_tolerance_percent numeric,p_effective_date date
 ) returns jsonb language plpgsql security invoker set search_path=''
 as $recipe_cost$
-declare v_recipe public.recipes%rowtype;v_item record;v_qty numeric;v_cost bigint;v_total bigint:=0;v_rows jsonb:='[]'::jsonb;v_cycle boolean:=false;v_too_deep boolean:=false;
+declare v_recipe public.recipes%rowtype;v_item record;v_qty numeric;v_cost bigint;v_total bigint:=0;v_rows jsonb:='[]'::jsonb;v_cycle boolean:=false;v_too_deep boolean:=false;v_missing_child boolean:=false;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='RECIPE_SERVICE_ROLE_REQUIRED';end if;
  if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='RECIPE_BRANCH_SCOPE_DENIED';end if;
  if p_desired_good_quantity<=0 or p_waste_tolerance_percent<0 or p_waste_tolerance_percent>100
   or p_recipe_version<1 then raise exception 'invalid_recipe_yield_input';end if;
+ if p_effective_date is null then raise exception 'recipe_cost_effective_date_required';end if;
  select r.* into v_recipe from public.recipes r
  join public.tenant_recipe_scopes s on s.recipe_id=r.id and s.product_id=r.product_id and s.tenant_id=p_tenant_id and s.is_active
  join public.tenant_product_catalog c on c.tenant_id=s.tenant_id and c.product_id=s.product_id and c.is_active
@@ -357,22 +358,23 @@ begin
  where r.id=p_recipe_id and r.status in ('draft','active') and bv.version=p_recipe_version and bv.status in ('draft','active')
   and (bv.status='draft' or (bv.effective_from<=p_effective_date and (bv.effective_to is null or bv.effective_to>=p_effective_date)));
  if not found then raise exception 'tenant_recipe_bom_version_not_found';end if;
- if p_effective_date is null then raise exception 'recipe_cost_effective_date_required';end if;
  with recursive recipe_tree(recipe_id,bom_version,depth,path,cycle_detected) as (
   select p_recipe_id,p_recipe_version,0,array[p_recipe_id]::uuid[],false
   union all
   select l.child_recipe_id,child_bom.version,e.depth+1,e.path||l.child_recipe_id,l.child_recipe_id=any(e.path)
   from recipe_tree e
   join public.recipe_bom_lines l on l.tenant_id=p_tenant_id and l.recipe_id=e.recipe_id and l.version=e.bom_version
-  join public.recipe_bom_versions child_bom on child_bom.tenant_id=p_tenant_id and child_bom.recipe_id=l.child_recipe_id
+  left join public.recipe_bom_versions child_bom on child_bom.tenant_id=p_tenant_id and child_bom.recipe_id=l.child_recipe_id
    and child_bom.status='active' and child_bom.effective_from<=p_effective_date
    and (child_bom.effective_to is null or child_bom.effective_to>=p_effective_date)
   where l.child_recipe_id is not null and not e.cycle_detected and e.depth<17
  )
- select coalesce(bool_or(cycle_detected),false),coalesce(bool_or(depth>16),false)
- into v_cycle,v_too_deep from recipe_tree;
+ select coalesce(bool_or(cycle_detected),false),coalesce(bool_or(depth>16),false),
+  coalesce(bool_or(depth>0 and bom_version is null),false)
+ into v_cycle,v_too_deep,v_missing_child from recipe_tree;
  if v_cycle then raise exception using errcode='23514',message='RECIPE_BOM_CYCLE_DETECTED';end if;
  if v_too_deep then raise exception using errcode='22023',message='RECIPE_BOM_DEPTH_LIMIT_EXCEEDED';end if;
+ if v_missing_child then raise exception using errcode='23503',message='RECIPE_BOM_CHILD_VERSION_NOT_EFFECTIVE';end if;
  for v_item in
   with recursive exploded(recipe_id,bom_version,output_quantity,depth,path) as (
    select p_recipe_id,p_recipe_version,p_desired_good_quantity,0,array[p_recipe_id]::uuid[]
@@ -449,7 +451,7 @@ create or replace function public.create_production_prep_plan(
 ) returns jsonb language plpgsql security invoker set search_path=''
 as $prep_plan$
 declare
- v_plan public.production_prep_plans%rowtype;v_item jsonb;v_recipe public.recipes%rowtype;v_bom_version integer;v_cycle boolean:=false;v_too_deep boolean:=false;
+ v_plan public.production_prep_plans%rowtype;v_item jsonb;v_recipe public.recipes%rowtype;v_bom_version integer;v_cycle boolean:=false;v_too_deep boolean:=false;v_missing_child boolean:=false;
  v_plan_item public.production_prep_plan_items%rowtype;v_ing record;v_factor numeric;v_required numeric;
  v_on_hand numeric;v_reserved numeric;v_reservation jsonb:='[]'::jsonb;v_shift public.pos_shifts%rowtype;v_fingerprint text;
 begin
@@ -492,15 +494,17 @@ begin
    select l.child_recipe_id,child_bom.version,e.depth+1,e.path||l.child_recipe_id,l.child_recipe_id=any(e.path)
    from recipe_tree e
    join public.recipe_bom_lines l on l.tenant_id=p_tenant_id and l.recipe_id=e.recipe_id and l.version=e.bom_version
-   join public.recipe_bom_versions child_bom on child_bom.tenant_id=p_tenant_id and child_bom.recipe_id=l.child_recipe_id
+   left join public.recipe_bom_versions child_bom on child_bom.tenant_id=p_tenant_id and child_bom.recipe_id=l.child_recipe_id
     and child_bom.status='active' and child_bom.effective_from<=p_service_date
     and (child_bom.effective_to is null or child_bom.effective_to>=p_service_date)
    where l.child_recipe_id is not null and not e.cycle_detected and e.depth<17
   )
-  select coalesce(bool_or(cycle_detected),false),coalesce(bool_or(depth>16),false)
-  into v_cycle,v_too_deep from recipe_tree;
+  select coalesce(bool_or(cycle_detected),false),coalesce(bool_or(depth>16),false),
+   coalesce(bool_or(depth>0 and bom_version is null),false)
+  into v_cycle,v_too_deep,v_missing_child from recipe_tree;
   if v_cycle then raise exception using errcode='23514',message='RECIPE_BOM_CYCLE_DETECTED';end if;
   if v_too_deep then raise exception using errcode='22023',message='RECIPE_BOM_DEPTH_LIMIT_EXCEEDED';end if;
+  if v_missing_child then raise exception using errcode='23503',message='RECIPE_BOM_CHILD_VERSION_NOT_EFFECTIVE';end if;
   insert into public.production_prep_plan_items(tenant_id,branch_id,plan_id,product_id,recipe_id,bom_version,planned_quantity)
   values(p_tenant_id,p_branch_id,v_plan.id,(v_item->>'productId')::uuid,v_recipe.id,v_bom_version,(v_item->>'quantity')::numeric)
   returning * into v_plan_item;
