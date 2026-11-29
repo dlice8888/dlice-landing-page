@@ -92,6 +92,8 @@ declare
   v_source_amount bigint;
   v_source_branch uuid;
   v_remaining bigint;
+  v_payment_remaining bigint;
+  v_order_remaining bigint;
   v_refund public.refund_records%rowtype;
   v_fingerprint text;
 begin
@@ -111,39 +113,39 @@ begin
   end if;
 
   if p_source_type='order' then
-    select o.id,o.branch_id,o.product_subtotal_idr
-      into v_order_id,v_source_branch,v_source_amount
+    select o.id,o.branch_id into v_order_id,v_source_branch
     from public.orders o
     join public.branches b on b.id=o.branch_id and b.tenant_id=p_tenant_id
-    where o.id=p_source_id and o.branch_id=p_branch_id and o.payment_status='paid'
+    where o.id=p_source_id and o.branch_id=p_branch_id
+      and o.payment_status in ('paid','partially_refunded')
     for update of o;
     if not found then raise exception using errcode='P0002',message='REFUND_PAID_ORDER_NOT_FOUND';end if;
-    select p.id,p.amount_idr into v_payment_id,v_source_amount
-    from public.payment_records p where p.order_id=v_order_id and p.status='paid'
-    order by p.created_at desc,p.id desc limit 1 for update;
-    if not found then raise exception using errcode='55000',message='REFUND_PAID_PAYMENT_RECORD_REQUIRED';end if;
+    select coalesce(sum(p.amount_idr),0)::bigint into v_source_amount
+    from public.payment_records p where p.order_id=v_order_id and p.status in ('paid','refunded');
   elsif p_source_type='payment_record' then
     select p.id,p.order_id,p.amount_idr,o.branch_id
       into v_payment_id,v_order_id,v_source_amount,v_source_branch
     from public.payment_records p
     join public.orders o on o.id=p.order_id
     join public.branches b on b.id=o.branch_id and b.tenant_id=p_tenant_id
-    where p.id=p_source_id and o.branch_id=p_branch_id and p.status='paid' and o.payment_status='paid'
+    where p.id=p_source_id and o.branch_id=p_branch_id
+      and p.status in ('paid','refunded') and o.payment_status in ('paid','partially_refunded')
     for update of p,o;
     if not found then raise exception using errcode='P0002',message='REFUND_PAID_PAYMENT_NOT_FOUND';end if;
   else
     select s.id,s.branch_id,s.total_idr into v_pos_sale_id,v_source_branch,v_source_amount
     from public.pos_sales s
     join public.branches b on b.id=s.branch_id and b.tenant_id=p_tenant_id
-    where s.id=p_source_id and s.branch_id=p_branch_id and s.payment_status='paid'
+    where s.id=p_source_id and s.branch_id=p_branch_id
+      and s.payment_status in ('paid','partially_refunded')
     for update of s;
     if not found then raise exception using errcode='P0002',message='REFUND_PAID_POS_SALE_NOT_FOUND';end if;
   end if;
   if v_source_branch is distinct from p_branch_id then
     raise exception using errcode='42501',message='REFUND_SOURCE_BRANCH_MISMATCH';
   end if;
-  if p_amount_idr>v_source_amount then
-    raise exception using errcode='23514',message='REFUND_AMOUNT_EXCEEDS_SOURCE';
+  if coalesce(v_source_amount,0)<=0 then
+    raise exception using errcode='55000',message='REFUND_PAID_AMOUNT_REQUIRED';
   end if;
 
   v_fingerprint:=encode(extensions.digest(jsonb_build_object(
@@ -161,12 +163,49 @@ begin
     if v_refund.payload_fingerprint is distinct from v_fingerprint then
       raise exception using errcode='23505',message='REFUND_IDEMPOTENCY_PAYLOAD_MISMATCH';
     end if;
-    select greatest(v_source_amount-coalesce(sum(r.amount_idr),0),0) into v_remaining
-    from public.refund_records r
-    where (v_payment_id is not null and r.payment_record_id=v_payment_id)
-       or (v_pos_sale_id is not null and r.pos_sale_id=v_pos_sale_id)
-       or (v_order_id is not null and r.order_id=v_order_id);
+    if v_order_id is not null and v_payment_id is not null then
+      select greatest(v_source_amount-coalesce(sum(r.amount_idr),0),0)::bigint into v_payment_remaining
+      from public.refund_records r where r.payment_record_id=v_payment_id
+       and r.status in ('requested','approved','processed');
+      select greatest(coalesce(sum(p.amount_idr),0)-coalesce((
+       select sum(r.amount_idr) from public.refund_records r
+       where r.order_id=v_order_id and r.status in ('requested','approved','processed')
+      ),0),0)::bigint into v_order_remaining
+      from public.payment_records p where p.order_id=v_order_id and p.status in ('paid','refunded');
+      v_remaining:=least(v_payment_remaining,v_order_remaining);
+    elsif v_order_id is not null then
+      select greatest(v_source_amount-coalesce(sum(r.amount_idr),0),0)::bigint into v_remaining
+      from public.refund_records r where r.order_id=v_order_id
+       and r.status in ('requested','approved','processed');
+    else
+      select greatest(v_source_amount-coalesce(sum(r.amount_idr),0),0)::bigint into v_remaining
+      from public.refund_records r where r.pos_sale_id=v_pos_sale_id
+       and r.status in ('requested','approved','processed');
+    end if;
     return jsonb_build_object('refund',to_jsonb(v_refund),'remainingRefundableIdr',v_remaining,'idempotentReplay',true);
+  end if;
+
+  if v_order_id is not null and v_payment_id is not null then
+    select greatest(v_source_amount-coalesce(sum(r.amount_idr),0),0)::bigint into v_payment_remaining
+    from public.refund_records r where r.payment_record_id=v_payment_id
+     and r.status in ('requested','approved','processed');
+    select greatest(coalesce(sum(p.amount_idr),0)-coalesce((
+      select sum(r.amount_idr) from public.refund_records r
+      where r.order_id=v_order_id and r.status in ('requested','approved','processed')
+    ),0),0)::bigint into v_order_remaining
+    from public.payment_records p where p.order_id=v_order_id and p.status in ('paid','refunded');
+    v_remaining:=least(v_payment_remaining,v_order_remaining);
+  elsif v_order_id is not null then
+    select greatest(v_source_amount-coalesce(sum(r.amount_idr),0),0)::bigint into v_remaining
+    from public.refund_records r where r.order_id=v_order_id
+     and r.status in ('requested','approved','processed');
+  else
+    select greatest(v_source_amount-coalesce(sum(r.amount_idr),0),0)::bigint into v_remaining
+    from public.refund_records r where r.pos_sale_id=v_pos_sale_id
+     and r.status in ('requested','approved','processed');
+  end if;
+  if p_amount_idr>v_remaining then
+    raise exception using errcode='23514',message='REFUND_AMOUNT_EXCEEDS_REMAINING_BALANCE';
   end if;
 
   insert into public.refund_records(
@@ -174,18 +213,32 @@ begin
     reason,status,requested_by,idempotency_key,payload_fingerprint
   ) values (
     'RFD-'||to_char(now() at time zone 'UTC','YYYYMMDD')||'-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,8)),
-    v_order_id,v_payment_id,v_pos_sale_id,p_branch_id,p_amount_idr,
-    btrim(p_reason),'requested',p_actor_user_id,p_idempotency_key,v_fingerprint
+    v_order_id,case when p_source_type='payment_record' then v_payment_id else null end,
+    v_pos_sale_id,p_branch_id,p_amount_idr,btrim(p_reason),'requested',p_actor_user_id,
+    p_idempotency_key,v_fingerprint
   ) returning * into v_refund;
 
-  select greatest(v_source_amount-coalesce(sum(r.amount_idr),0),0) into v_remaining
-  from public.refund_records r
-  where (v_payment_id is not null and r.payment_record_id=v_payment_id)
-     or (v_pos_sale_id is not null and r.pos_sale_id=v_pos_sale_id)
-     or (v_order_id is not null and r.order_id=v_order_id);
+  if v_order_id is not null and v_payment_id is not null then
+    select greatest(v_source_amount-coalesce(sum(r.amount_idr),0),0)::bigint into v_payment_remaining
+    from public.refund_records r where r.payment_record_id=v_payment_id
+     and r.status in ('requested','approved','processed');
+    select greatest(coalesce(sum(p.amount_idr),0)-coalesce((
+      select sum(r.amount_idr) from public.refund_records r
+      where r.order_id=v_order_id and r.status in ('requested','approved','processed')
+    ),0),0)::bigint into v_order_remaining
+    from public.payment_records p where p.order_id=v_order_id and p.status in ('paid','refunded');
+    v_remaining:=least(v_payment_remaining,v_order_remaining);
+  elsif v_order_id is not null then
+    select greatest(v_source_amount-coalesce(sum(r.amount_idr),0),0)::bigint into v_remaining
+    from public.refund_records r where r.order_id=v_order_id
+     and r.status in ('requested','approved','processed');
+  else
+    select greatest(v_source_amount-coalesce(sum(r.amount_idr),0),0)::bigint into v_remaining
+    from public.refund_records r where r.pos_sale_id=v_pos_sale_id
+     and r.status in ('requested','approved','processed');
+  end if;
   return jsonb_build_object('refund',to_jsonb(v_refund),'remainingRefundableIdr',v_remaining,'idempotentReplay',false);
-end;
-$fn$;
+end $fn$;
 
 revoke all on function public.erp_create_refund_request_atomic(uuid,uuid,uuid,text,uuid,bigint,text,text)
   from public,anon,authenticated;
