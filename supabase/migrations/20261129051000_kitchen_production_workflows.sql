@@ -354,7 +354,8 @@ begin
  join public.tenant_recipe_scopes s on s.recipe_id=r.id and s.product_id=r.product_id and s.tenant_id=p_tenant_id and s.is_active
  join public.tenant_product_catalog c on c.tenant_id=s.tenant_id and c.product_id=s.product_id and c.is_active
  join public.recipe_bom_versions bv on bv.tenant_id=s.tenant_id and bv.recipe_id=s.recipe_id
- where r.id=p_recipe_id and r.status in ('draft','active') and bv.version=p_recipe_version and bv.status in ('draft','active');
+ where r.id=p_recipe_id and r.status in ('draft','active') and bv.version=p_recipe_version and bv.status in ('draft','active')
+  and (bv.status='draft' or (bv.effective_from<=p_effective_date and (bv.effective_to is null or bv.effective_to>=p_effective_date)));
  if not found then raise exception 'tenant_recipe_bom_version_not_found';end if;
  if p_effective_date is null then raise exception 'recipe_cost_effective_date_required';end if;
  with recursive recipe_tree(recipe_id,bom_version,depth,path,cycle_detected) as (
