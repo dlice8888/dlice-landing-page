@@ -72,3 +72,13 @@ test("official T01 never grants cross-tenant sales or cutoff access from platfor
   assert.match(body,/EXECUTIVE_TENANT_MEMBERSHIP_REQUIRED/);
  }
 });
+
+
+test("official T01 payment reconciliation requires real tender rows and matched non-cash settlements",()=>{
+ assert.match(officialSales,/sum\(t\.amount_idr\) filter\(where t\.payment_method<>'cash'\)/);
+ assert.match(officialSales,/coalesce\(t\.amount_idr,0\)::bigint tender_allocated_idr/);
+ assert.match(officialSales,/non_cash_tender_idr>0 and matched_settlement_idr<>non_cash_tender_idr/);
+ assert.match(officialSales,/'settlement_mismatch_count',v_settlement_mismatch/);
+ assert.match(officialSales,/'settlements_balanced',v_settlement_mismatch=0/);
+ assert.match(officialSales,/'settlement_reconciled',non_cash_tender_idr=0 or matched_settlement_idr=non_cash_tender_idr/);
+});
