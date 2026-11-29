@@ -7,8 +7,13 @@ alter table public.refund_records
 -- Preserve the original refund ceiling guard and extend final-record immutability
 -- to the new idempotency identity fields.
 create or replace function public.erp_guard_refund_amount()
-returns trigger language plpgsql set search_path=public as $$
-declare max_amount bigint; already_refunded bigint;
+returns trigger language plpgsql set search_path=''
+as $fn$
+declare
+ v_order_id uuid;
+ v_paid_total bigint;
+ v_already_refunded bigint;
+ v_sale_total bigint;
 begin
  if tg_op='UPDATE' and old.status in ('processed','rejected') then
   if new.status<>old.status or new.amount_idr<>old.amount_idr or new.reason<>old.reason
@@ -26,28 +31,43 @@ begin
   end if;
   return new;
  end if;
- if new.status not in ('requested','approved','processed') then return new; end if;
+ if new.status not in ('requested','approved','processed') then return new;end if;
+
  if new.payment_record_id is not null then
-  perform 1 from public.payment_records where id=new.payment_record_id for update;
-  select amount_idr into max_amount from public.payment_records where id=new.payment_record_id;
-  select coalesce(sum(amount_idr),0) into already_refunded from public.refund_records
-   where payment_record_id=new.payment_record_id and status in ('requested','approved','processed') and id is distinct from new.id;
+  select p.order_id into v_order_id from public.payment_records p
+   where p.id=new.payment_record_id and p.status in ('paid','refunded') for update;
+  if not found or (new.order_id is not null and new.order_id is distinct from v_order_id) then
+   raise exception 'refund_payment_record_not_paid_or_order_mismatch';
+  end if;
+ elsif new.order_id is not null then
+  v_order_id:=new.order_id;
+ end if;
+
+ if v_order_id is not null then
+  perform 1 from public.orders where id=v_order_id for update;
+  select coalesce(sum(p.amount_idr),0)::bigint into v_paid_total
+   from public.payment_records p where p.order_id=v_order_id and p.status in ('paid','refunded');
+  select coalesce(sum(r.amount_idr),0)::bigint into v_already_refunded
+   from public.refund_records r where r.order_id=v_order_id
+    and r.status in ('requested','approved','processed') and r.id is distinct from new.id;
+  if v_paid_total<=0 or new.amount_idr>v_paid_total-v_already_refunded then
+   raise exception 'refund_exceeds_remaining_balance';
+  end if;
  elsif new.pos_sale_id is not null then
   perform 1 from public.pos_sales where id=new.pos_sale_id for update;
-  select total_idr into max_amount from public.pos_sales where id=new.pos_sale_id;
-  select coalesce(sum(amount_idr),0) into already_refunded from public.refund_records
-   where pos_sale_id=new.pos_sale_id and status in ('requested','approved','processed') and id is distinct from new.id;
- elsif new.order_id is not null then
-  perform 1 from public.orders where id=new.order_id for update;
-  select product_subtotal_idr into max_amount from public.orders where id=new.order_id;
-  select coalesce(sum(amount_idr),0) into already_refunded from public.refund_records
-   where order_id=new.order_id and status in ('requested','approved','processed') and id is distinct from new.id;
- end if;
- if max_amount is null or new.amount_idr>max_amount-already_refunded then
-  raise exception 'refund_exceeds_remaining_balance';
+  select total_idr into v_sale_total from public.pos_sales where id=new.pos_sale_id
+   and payment_status in ('paid','partially_refunded');
+  select coalesce(sum(r.amount_idr),0)::bigint into v_already_refunded
+   from public.refund_records r where r.pos_sale_id=new.pos_sale_id
+    and r.status in ('requested','approved','processed') and r.id is distinct from new.id;
+  if v_sale_total is null or new.amount_idr>v_sale_total-v_already_refunded then
+   raise exception 'refund_exceeds_remaining_balance';
+  end if;
+ else
+  raise exception 'refund_source_required';
  end if;
  return new;
-end $$;
+end $fn$;
 
 create unique index if not exists refund_records_request_idempotency_idx
   on public.refund_records(branch_id,requested_by,idempotency_key)
