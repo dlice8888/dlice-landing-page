@@ -45,7 +45,7 @@ test("timeline persists caller idempotency key and rejects collisions across sou
 const adapter=await readFile(new URL("../../src/supabase-order-workflow-adapter.mjs",import.meta.url),"utf8");
 const posShift=await readFile(new URL("../../supabase/migrations/20261128103000_pos_shift_cash_workflow.sql",import.meta.url),"utf8");\nconst orderStateMigration=await readFile(new URL("../../supabase/migrations/20261128103500_order_state_transition_atomic.sql",import.meta.url),"utf8");
 test("all Order adapter RPCs have one exact SQL declaration and service-role grant across both drafts",()=>{
- const sql=base+"\n"+routing;
+ const sql=base+"\n"+routing+"\n"+orderStateMigration;
  const adapterCalls=[...new Set([...adapter.matchAll(/call\("([a-z0-9_]+)"/g)].map(m=>m[1]))].sort();
  const declarations=[...sql.matchAll(/create or replace function public\.([a-z0-9_]+)\s*\(([\s\S]*?)\)\s*returns/gi)].map(m=>({name:m[1],args:m[2].split(",").filter(x=>x.trim()).length}));
  const grants=[...sql.matchAll(/grant execute on function public\.([a-z0-9_]+)\(([^)]*)\) to service_role/gi)].map(m=>({name:m[1],args:m[2].split(",").filter(x=>x.trim()).length}));
