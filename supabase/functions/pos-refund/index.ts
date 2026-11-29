@@ -61,7 +61,7 @@ Deno.serve(async (req: Request) => {
     if (!uuid(body.refund_id) || !required(body.idempotency_key)) return fail("refund_process_invalid");
     const { data: replay } = await admin.from("pos_refund_process_requests").select("response,payload_fingerprint")
       .eq("tenant_id", tenantId).eq("idempotency_key", body.idempotency_key).maybeSingle();
-    if (replay?.response) return json({ ok: true, refund: { ...replay.response, idempotentReplay: true } });
+    if (replay?.response) {\n      if (replay.response.refundId !== body.refund_id) return fail("refund_idempotency_key_mismatch", 409);\n      return json({ ok: true, refund: { ...replay.response, idempotentReplay: true } });\n    }
 
     const { data: refund, error: refundError } = await admin.from("refund_records")
       .select("id,tenant_id,branch_id,pos_sale_id,amount_idr,reason,status,refund_code,requested_by,reviewed_by")
