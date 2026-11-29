@@ -202,8 +202,8 @@ begin
  select count(*) into v_branch_count from public.branches b
  where b.tenant_id=p_tenant_id and b.id=any(p_branch_ids);
  if v_branch_count<>cardinality(p_branch_ids) then raise exception using errcode='42501',message='EXECUTIVE_BRANCH_SCOPE_DENIED';end if;
- -- Never trust a branch filter supplied by the caller as authorization. Tenant owners
- -- and platform owners may aggregate the tenant; all other tenant members are limited
+ -- Never trust a branch filter supplied by the caller as authorization. A tenant owner
+ -- may aggregate the tenant; all other tenant members are limited
  -- to branches explicitly assigned through an active branch_manager/area_manager job.
  if v_actor_role<>'tenant_owner' and exists(
   select 1 from unnest(p_branch_ids) requested(branch_id)
