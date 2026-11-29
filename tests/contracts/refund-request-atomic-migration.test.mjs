@@ -17,7 +17,7 @@ test("refund request supports exactly order, payment record or POS sale with pai
 });
 test("refund request is tenant/branch authorized and service-role only",()=>{
  assert.match(sql,/pos_actor_can_access_branch\(p_actor_user_id,p_tenant_id,p_branch_id\)/i);
- assert.match(sql,/current_setting\\('request\\.jwt\\.claim\\.role',true\\)[\\s\\S]*service_role/i);
+ assert.match(sql,/current_setting\('request\.jwt\.claim\.role',true\)[\s\S]*service_role/i);
  assert.match(sql,/revoke all on function public\.erp_create_refund_request_atomic[\s\S]*from public,anon,authenticated/i);
  assert.match(sql,/grant execute on function public\.erp_create_refund_request_atomic[\s\S]*to service_role/i);
 });
