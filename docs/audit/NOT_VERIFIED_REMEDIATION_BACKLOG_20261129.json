@@ -651,7 +651,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 9,
+      "priority_lane": "TENANT_BRANCH_ORDER_STATE_CAPACITY",
+      "dependency_gate": "Tenant/branch ownership, idempotent order state transitions, refund and capacity compensation",
+      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
     },
     {
       "sequence": 11,
@@ -687,7 +691,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 9,
+      "priority_lane": "TENANT_BRANCH_ORDER_STATE_CAPACITY",
+      "dependency_gate": "Tenant/branch ownership, idempotent order state transitions, refund and capacity compensation",
+      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
     },
     {
       "sequence": 12,
@@ -723,7 +731,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 9,
+      "priority_lane": "TENANT_BRANCH_ORDER_STATE_CAPACITY",
+      "dependency_gate": "Tenant/branch ownership, idempotent order state transitions, refund and capacity compensation",
+      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
     },
     {
       "sequence": 13,
@@ -759,7 +771,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 9,
+      "priority_lane": "TENANT_BRANCH_ORDER_STATE_CAPACITY",
+      "dependency_gate": "Tenant/branch ownership, idempotent order state transitions, refund and capacity compensation",
+      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
     },
     {
       "sequence": 14,
@@ -795,7 +811,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 9,
+      "priority_lane": "TENANT_BRANCH_ORDER_STATE_CAPACITY",
+      "dependency_gate": "Tenant/branch ownership, idempotent order state transitions, refund and capacity compensation",
+      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
     },
     {
       "sequence": 15,
@@ -831,7 +851,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 9,
+      "priority_lane": "TENANT_BRANCH_ORDER_STATE_CAPACITY",
+      "dependency_gate": "Tenant/branch ownership, idempotent order state transitions, refund and capacity compensation",
+      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
     },
     {
       "sequence": 16,
@@ -867,7 +891,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 9,
+      "priority_lane": "TENANT_BRANCH_ORDER_STATE_CAPACITY",
+      "dependency_gate": "Tenant/branch ownership, idempotent order state transitions, refund and capacity compensation",
+      "next_implementation_step": "Complete order lifecycle, cancellation/refund and capacity-release compensation."
     },
     {
       "sequence": 17,
@@ -903,7 +931,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 11,
+      "priority_lane": "MENU_RECIPE_BOM_INVENTORY",
+      "dependency_gate": "Effective-dated tenant BOM, inventory UOM and stock reservation/consumption",
+      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
     },
     {
       "sequence": 18,
@@ -939,7 +971,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 11,
+      "priority_lane": "MENU_RECIPE_BOM_INVENTORY",
+      "dependency_gate": "Effective-dated tenant BOM, inventory UOM and stock reservation/consumption",
+      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
     },
     {
       "sequence": 19,
@@ -975,7 +1011,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 11,
+      "priority_lane": "MENU_RECIPE_BOM_INVENTORY",
+      "dependency_gate": "Effective-dated tenant BOM, inventory UOM and stock reservation/consumption",
+      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
     },
     {
       "sequence": 20,
@@ -1011,7 +1051,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 11,
+      "priority_lane": "MENU_RECIPE_BOM_INVENTORY",
+      "dependency_gate": "Effective-dated tenant BOM, inventory UOM and stock reservation/consumption",
+      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
     },
     {
       "sequence": 21,
@@ -1047,7 +1091,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 11,
+      "priority_lane": "MENU_RECIPE_BOM_INVENTORY",
+      "dependency_gate": "Effective-dated tenant BOM, inventory UOM and stock reservation/consumption",
+      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
     },
     {
       "sequence": 22,
@@ -1083,7 +1131,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 11,
+      "priority_lane": "MENU_RECIPE_BOM_INVENTORY",
+      "dependency_gate": "Effective-dated tenant BOM, inventory UOM and stock reservation/consumption",
+      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
     },
     {
       "sequence": 23,
@@ -1119,7 +1171,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 11,
+      "priority_lane": "MENU_RECIPE_BOM_INVENTORY",
+      "dependency_gate": "Effective-dated tenant BOM, inventory UOM and stock reservation/consumption",
+      "next_implementation_step": "Complete production batch, KDS, prep, waste and actual-cost reconciliation."
     },
     {
       "sequence": 24,
@@ -1155,7 +1211,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 12,
+      "priority_lane": "TENANT_CATALOG_EFFECTIVE_RECIPE",
+      "dependency_gate": "Tenant product catalog and effective-dated recipe/BOM versions",
+      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
     },
     {
       "sequence": 25,
@@ -1191,7 +1251,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 12,
+      "priority_lane": "TENANT_CATALOG_EFFECTIVE_RECIPE",
+      "dependency_gate": "Tenant product catalog and effective-dated recipe/BOM versions",
+      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
     },
     {
       "sequence": 26,
@@ -1227,7 +1291,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 12,
+      "priority_lane": "TENANT_CATALOG_EFFECTIVE_RECIPE",
+      "dependency_gate": "Tenant product catalog and effective-dated recipe/BOM versions",
+      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
     },
     {
       "sequence": 27,
@@ -1263,7 +1331,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 12,
+      "priority_lane": "TENANT_CATALOG_EFFECTIVE_RECIPE",
+      "dependency_gate": "Tenant product catalog and effective-dated recipe/BOM versions",
+      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
     },
     {
       "sequence": 28,
@@ -1299,7 +1371,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 12,
+      "priority_lane": "TENANT_CATALOG_EFFECTIVE_RECIPE",
+      "dependency_gate": "Tenant product catalog and effective-dated recipe/BOM versions",
+      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
     },
     {
       "sequence": 29,
@@ -1335,7 +1411,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 12,
+      "priority_lane": "TENANT_CATALOG_EFFECTIVE_RECIPE",
+      "dependency_gate": "Tenant product catalog and effective-dated recipe/BOM versions",
+      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
     },
     {
       "sequence": 30,
@@ -1371,7 +1451,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 12,
+      "priority_lane": "TENANT_CATALOG_EFFECTIVE_RECIPE",
+      "dependency_gate": "Tenant product catalog and effective-dated recipe/BOM versions",
+      "next_implementation_step": "Complete catalog publication, recipe versioning, nested BOM and unit economics."
     },
     {
       "sequence": 31,
@@ -1407,7 +1491,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 10,
+      "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
+      "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 32,
@@ -1443,7 +1531,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 10,
+      "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
+      "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 33,
@@ -1479,7 +1571,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 10,
+      "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
+      "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 34,
@@ -1515,7 +1611,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 10,
+      "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
+      "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 35,
@@ -1551,7 +1651,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 10,
+      "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
+      "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 36,
@@ -1587,7 +1691,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 10,
+      "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
+      "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 37,
@@ -1623,7 +1731,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 10,
+      "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
+      "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 38,
@@ -1659,7 +1771,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 10,
+      "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
+      "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 39,
@@ -1695,7 +1811,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 10,
+      "priority_lane": "TENANT_STOCK_LEDGER_PROCUREMENT",
+      "dependency_gate": "Tenant/branch catalog, approved recipes, stock movement ledger and procurement receiving",
+      "next_implementation_step": "Complete lot/expiry/valuation, transfer/count/adjustment and stock reconciliation."
     },
     {
       "sequence": 40,
@@ -1786,7 +1906,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 7,
+      "priority_lane": "SUPPLIER_REQUISITION_RECEIVING_AP",
+      "dependency_gate": "Tenant-scoped supplier links, inventory item catalog, PO/requisition approvals and receiving ledger",
+      "next_implementation_step": "Complete supplier terms→demand→requisition/PO→GRN→three-way match→AP/return reconciliation."
     },
     {
       "sequence": 42,
@@ -1822,7 +1946,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 7,
+      "priority_lane": "SUPPLIER_REQUISITION_RECEIVING_AP",
+      "dependency_gate": "Tenant-scoped supplier links, inventory item catalog, PO/requisition approvals and receiving ledger",
+      "next_implementation_step": "Complete supplier terms→demand→requisition/PO→GRN→three-way match→AP/return reconciliation."
     },
     {
       "sequence": 43,
@@ -1858,7 +1986,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 13,
+      "priority_lane": "TENANT_BRANCH_ASSIGNMENT_COMPLIANCE",
+      "dependency_gate": "Tenant/branch assignment and branch-scoped supervisor authorization",
+      "next_implementation_step": "Complete daily tasks, checklists, evidence, incidents, maintenance and compliance score."
     },
     {
       "sequence": 44,
@@ -1953,7 +2085,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 13,
+      "priority_lane": "TENANT_BRANCH_ASSIGNMENT_COMPLIANCE",
+      "dependency_gate": "Tenant/branch assignment and branch-scoped supervisor authorization",
+      "next_implementation_step": "Complete daily tasks, checklists, evidence, incidents, maintenance and compliance score."
     },
     {
       "sequence": 46,
@@ -2045,7 +2181,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 1,
+      "priority_lane": "POS_ORDER_FINANCE_CUSTOMER_LEDGER",
+      "dependency_gate": "POS/Order transaction IDs, consented customer identity, settled/refunded Finance source rows",
+      "next_implementation_step": "Complete customer identity and consent linkage, then points/rewards ledger with expiry/reversal and POS/Order/Finance adapters."
     },
     {
       "sequence": 48,
@@ -2137,7 +2277,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 99,
+      "priority_lane": "DOMAIN_DEPENDENCIES",
+      "dependency_gate": "Resolve source/schema/authorization prerequisites before workflow implementation",
+      "next_implementation_step": "Inspect exact feature requirements and implement the missing end-to-end workflow."
     },
     {
       "sequence": 50,
@@ -2173,7 +2317,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 99,
+      "priority_lane": "DOMAIN_DEPENDENCIES",
+      "dependency_gate": "Resolve source/schema/authorization prerequisites before workflow implementation",
+      "next_implementation_step": "Inspect exact feature requirements and implement the missing end-to-end workflow."
     },
     {
       "sequence": 51,
@@ -2209,7 +2357,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 99,
+      "priority_lane": "DOMAIN_DEPENDENCIES",
+      "dependency_gate": "Resolve source/schema/authorization prerequisites before workflow implementation",
+      "next_implementation_step": "Inspect exact feature requirements and implement the missing end-to-end workflow."
     },
     {
       "sequence": 52,
@@ -2245,7 +2397,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 99,
+      "priority_lane": "DOMAIN_DEPENDENCIES",
+      "dependency_gate": "Resolve source/schema/authorization prerequisites before workflow implementation",
+      "next_implementation_step": "Inspect exact feature requirements and implement the missing end-to-end workflow."
     },
     {
       "sequence": 53,
@@ -2281,7 +2437,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 14,
+      "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
+      "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 54,
@@ -2317,7 +2477,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 14,
+      "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
+      "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 55,
@@ -2353,7 +2517,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 14,
+      "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
+      "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 56,
@@ -2389,7 +2557,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 14,
+      "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
+      "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 57,
@@ -2425,7 +2597,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 14,
+      "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
+      "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 58,
@@ -2461,7 +2637,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 14,
+      "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
+      "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 59,
@@ -2497,7 +2677,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 14,
+      "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
+      "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 60,
@@ -2533,7 +2717,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 14,
+      "priority_lane": "AUTH_RBAC_AUDIT_TENANT_SCOPE",
+      "dependency_gate": "Official Auth claims, allowlist, tenant/branch scope and immutable audit events",
+      "next_implementation_step": "Complete permission lifecycle, access reviews, recovery and support access with audit."
     },
     {
       "sequence": 61,
@@ -2569,7 +2757,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 15,
+      "priority_lane": "PROVIDER_CREDENTIALS_WEBHOOK_OUTBOX",
+      "dependency_gate": "Approved provider configuration, secret isolation, verified webhook and durable outbox",
+      "next_implementation_step": "Complete connector health, signed event ingestion, retries and reconciliation."
     },
     {
       "sequence": 62,
@@ -2605,7 +2797,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 15,
+      "priority_lane": "PROVIDER_CREDENTIALS_WEBHOOK_OUTBOX",
+      "dependency_gate": "Approved provider configuration, secret isolation, verified webhook and durable outbox",
+      "next_implementation_step": "Complete connector health, signed event ingestion, retries and reconciliation."
     },
     {
       "sequence": 63,
@@ -2641,7 +2837,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 16,
+      "priority_lane": "AUDIT_EVIDENCE_RELEASE_GATES",
+      "dependency_gate": "Immutable audit trail, tenant isolation tests and release gate controls",
+      "next_implementation_step": "Complete policy evidence, compliance checks, incident workflow and rollback/release acceptance."
     },
     {
       "sequence": 64,
@@ -2677,7 +2877,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 16,
+      "priority_lane": "AUDIT_EVIDENCE_RELEASE_GATES",
+      "dependency_gate": "Immutable audit trail, tenant isolation tests and release gate controls",
+      "next_implementation_step": "Complete policy evidence, compliance checks, incident workflow and rollback/release acceptance."
     },
     {
       "sequence": 65,
@@ -2713,7 +2917,11 @@
         "test_runs": [],
         "runtime_ids": [],
         "reconciliation_artifact": null
-      }
+      },
+      "priority_rank": 16,
+      "priority_lane": "AUDIT_EVIDENCE_RELEASE_GATES",
+      "dependency_gate": "Immutable audit trail, tenant isolation tests and release gate controls",
+      "next_implementation_step": "Complete policy evidence, compliance checks, incident workflow and rollback/release acceptance."
     }
   ],
   "current_status": {
@@ -2741,5 +2949,88 @@
       "D08-F06"
     ],
     "remaining_ready_for_implementation": 52
-  }
+  },
+  "priority_policy": "Priority ranks follow the user's highest-unproven domain order, while dependency_gate prevents downstream work from being marked complete before its source ledgers, tenant/branch scope, provider verification or Finance reconciliation are ready. Sort by priority_rank, then dependency readiness, then Feature ID.",
+  "priority_order": [
+    {
+      "rank": 1,
+      "domain": "CRM, Loyalty & Marketing",
+      "dependency_group": "POS_ORDER_FINANCE_CUSTOMER_LEDGER"
+    },
+    {
+      "rank": 2,
+      "domain": "HR & Workforce",
+      "dependency_group": "EMPLOYEE_BRANCH_ATTENDANCE_FINANCE"
+    },
+    {
+      "rank": 3,
+      "domain": "Delivery & Fulfillment",
+      "dependency_group": "ORDER_STATE_PROVIDER_EVENT_COST"
+    },
+    {
+      "rank": 4,
+      "domain": "Franchise & Expansion",
+      "dependency_group": "TENANT_BRANCH_AGREEMENT_OPENING_FINANCE"
+    },
+    {
+      "rank": 5,
+      "domain": "BI & Analytics",
+      "dependency_group": "RECONCILED_SOURCE_WATERMARKS_KPI"
+    },
+    {
+      "rank": 6,
+      "domain": "SaaS Tenant Management",
+      "dependency_group": "TENANT_ISOLATION_ENTITLEMENT_BILLING"
+    },
+    {
+      "rank": 7,
+      "domain": "Procurement & Supplier",
+      "dependency_group": "SUPPLIER_REQUISITION_RECEIVING_AP"
+    },
+    {
+      "rank": 8,
+      "domain": "Executive Command Center",
+      "dependency_group": "RECONCILED_SOURCE_READMODEL_APPROVALS"
+    },
+    {
+      "rank": 9,
+      "domain": "Order Management",
+      "dependency_group": "TENANT_BRANCH_ORDER_STATE_CAPACITY"
+    },
+    {
+      "rank": 10,
+      "domain": "Inventory & Warehouse",
+      "dependency_group": "TENANT_STOCK_LEDGER_PROCUREMENT"
+    },
+    {
+      "rank": 11,
+      "domain": "Kitchen & Production",
+      "dependency_group": "MENU_RECIPE_BOM_INVENTORY"
+    },
+    {
+      "rank": 12,
+      "domain": "Menu, Recipe & Product Engineering",
+      "dependency_group": "TENANT_CATALOG_EFFECTIVE_RECIPE"
+    },
+    {
+      "rank": 13,
+      "domain": "Branch Operations",
+      "dependency_group": "TENANT_BRANCH_ASSIGNMENT_COMPLIANCE"
+    },
+    {
+      "rank": 14,
+      "domain": "Admin, Identity & Access Control",
+      "dependency_group": "AUTH_RBAC_AUDIT_TENANT_SCOPE"
+    },
+    {
+      "rank": 15,
+      "domain": "Integrations & Automation",
+      "dependency_group": "PROVIDER_CREDENTIALS_WEBHOOK_OUTBOX"
+    },
+    {
+      "rank": 16,
+      "domain": "Quality, Compliance & Security",
+      "dependency_group": "AUDIT_EVIDENCE_RELEASE_GATES"
+    }
+  ]
 }
