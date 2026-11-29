@@ -37,3 +37,19 @@ test("Edge, adapter and POS UI use the fulfillment workflow",()=>{
  for(const id of ["posOrderType","posTableCode","posPickupAt","posDeliveryAddress","posDeliveryArea"])assert.match(ui,new RegExp(id));
  assert.match(ui,/order_type:orderType/);
 });
+
+
+test("POS sale, fulfillment and immutable receipt persist in one database transaction",()=>{
+ const receiptCall=sql.indexOf("v_receipt:=public.erp_get_pos_receipt(p_branch_id,v_sale_id,p_actor_user_id)");
+ const fulfillmentEvent=sql.indexOf("insert into public.pos_sale_fulfillment_events");
+ const audit=sql.indexOf("pos_order_fulfillment_created");
+ const ret=sql.indexOf("return v_response;",audit);
+ assert.ok(receiptCall>fulfillmentEvent&&receiptCall<audit&&ret>receiptCall,
+  "receipt must be persisted after sale/fulfillment creation and before the atomic RPC returns");
+ assert.match(sql,/v_receipt jsonb/i);
+ assert.match(sql,/POS_RECEIPT_PERSISTENCE_REQUIRED/i);
+ assert.match(sql,/'receipt_id',v_receipt->>'receipt_id'/i);
+ assert.match(sql,/'receipt_snapshot',v_receipt->'snapshot'/i);
+ assert.match(sql,/'receipt_immutable',true/i);
+ assert.match(sql,/public\.erp_get_pos_receipt\(p_branch_id,v_sale_id,p_actor_user_id\)/i);
+});
