@@ -52,7 +52,7 @@ test("pending cancellation is a request state and does not invent an operational
  );
 });
 test("cancellation approval enforces separation of duties for staff-originated requests",async()=>{
- const sql=await readFile(new URL("../../supabase/migrations/20261129100000_order_management_workflows.sql",import.meta.url),"utf8");
+ const sql=await readFile(new URL("../../supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",import.meta.url),"utf8");
  const start=sql.indexOf("create or replace function public.cancel_order_with_compensations(");
  const end=sql.indexOf("\nrevoke all on function public.cancel_order_with_compensations",start);
  const block=sql.slice(start,end);
