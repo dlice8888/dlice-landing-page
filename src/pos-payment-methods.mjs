@@ -1,5 +1,6 @@
 /** D02-F06: server-verified payment intents, split tender and settlement parity. */
-import { resolvePosPaymentPolicy } from "./pos-payment-policy.mjs";\nimport { normalizeMidtransNotification, verifyMidtransNotificationSignature } from "./midtrans-provider.mjs";
+import { resolvePosPaymentPolicy } from "./pos-payment-policy.mjs";
+import { normalizeMidtransNotification, verifyMidtransNotificationSignature } from "./midtrans-provider.mjs";
 const fail=(code,message)=>{throw Object.assign(new Error(message),{code});};
 const req=(v,k)=>{if(typeof v!=="string"||!v.trim())fail("POS_PAYMENT_INPUT_REQUIRED",k);return v.trim();};
 const amount=(v,k)=>{if(!Number.isSafeInteger(v)||v<=0)fail("POS_PAYMENT_AMOUNT_INVALID",k);return v;};
