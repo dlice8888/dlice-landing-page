@@ -5,6 +5,8 @@ begin;
 
 alter table public.orders add column if not exists business_order_number text;
 alter table public.orders add column if not exists version integer not null default 1;
+-- Match the legacy online-order same-day cutoff until the checkout function is migrated to this setting.
+alter table public.branches add column if not exists business_day_cutoff time not null default time '18:00';
 alter table public.orders drop constraint if exists orders_payment_status_check;
 alter table public.orders add constraint orders_payment_status_check
  check(payment_status=any(array['unpaid','pending_verification','paid','partially_refunded','rejected','refunded']));
