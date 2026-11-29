@@ -299,3 +299,8 @@ The sequence-table/RLS ordering, generate-number grant arity, timeline idempoten
 Seven QA POS sales are present, all cash/paid, total IDR 700. Every sale links to one served KDS ticket and two POS stock issue movements (14 movements / quantity 420 aggregate). Eight shifts are closed. Audit log includes 7 sale-created, 8 shift-opened, 8 shift-closed and 28 KDS transition events.
 
 Missing financial legs: 0 tender rows, 0 immutable receipt rows, 0 cash reconciliations, 0 settlement rows/items, 0 refund rows and 0 Finance journal entries. Thus the staging data proves POS-to-KDS and POS-to-stock linkage only; full POS E6 reconciliation remains NOT PROVEN.
+
+
+## 16. PR #164 exact-head disposable acceptance — 836880
+
+PR #164 head `836880c65e0615a211630d872753064cb84f71ca`: **8/8 workflows PASS**. Disposable local Supabase replay: **19 pgTAP files / 1,692 assertions PASS**. Free CRM disposable database replay also PASS. This validates the current official migration set in a disposable database; Order Management remains rollback-only draft and shared staging/browser/device/E6 acceptance remains unrun.
