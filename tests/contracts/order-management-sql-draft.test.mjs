@@ -129,3 +129,9 @@ test("timeline status changes delegate to canonical state machine and carry paym
  assert.match(adapter,/p_payment_evidence_type:i\.paymentEvidenceType/);
  assert.match(adapter,/p_handover_acknowledgement:i\.handoverAcknowledgement/);
 });
+
+test("online checkout uses branch-local cutoff rather than a fixed global cutoff",()=>{
+ const checkout=base.slice(base.indexOf("create or replace function public.create_order_with_reservations"),base.indexOf("alter table public.orders drop constraint"));
+ assert.match(checkout,/business_day_cutoff/);
+ assert.match(checkout,/v_now_local::time>=coalesce\(v_branch\.business_day_cutoff,time '18:00'\)/);
+});
