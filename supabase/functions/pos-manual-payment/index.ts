@@ -52,6 +52,23 @@ Deno.serve(async (req: Request) => {
   const branchId = body.branch_id;
   if (!uuid(tenantId) || !uuid(branchId)) return fail("tenant_branch_required");
 
+  if (action === "get_instructions") {
+    const { data: instructions, error: instructionError } = await admin.rpc("pos_get_reseller_payment_instructions_atomic", {
+      p_tenant_id: tenantId, p_branch_id: branchId, p_actor_user_id: actorId,
+    });
+    if (instructionError || !instructions) return fail(instructionError?.message ?? "reseller_payment_instructions_unavailable", 404);
+    const { data: accountNumber, error: accountError } = await admin.rpc("pos_get_reseller_bank_account_number_atomic", {
+      p_tenant_id: tenantId, p_branch_id: branchId, p_actor_user_id: actorId,
+    });
+    if (accountError || typeof accountNumber !== "string" || !accountNumber) return fail("bank_account_instructions_unavailable", 404);
+    const { data: signed, error: signedError } = await admin.storage.from("dlice-payment-assets")
+      .createSignedUrl(String(instructions.qrisStoragePath), 300);
+    if (signedError || !signed?.signedUrl) return fail("qris_instructions_unavailable", 404);
+    return json({ ok: true, instructions: { tenantId, branchId, version: instructions.version,
+      bankName: instructions.bankName, accountHolder: instructions.accountHolder,
+      accountNumber, accountNumberMasked: instructions.accountNumberMasked, qrisImageUrl: signed.signedUrl } });
+  }
+
   if (action === "submit") {
     const saleId = body.sale_id;
     const method = body.payment_method;
