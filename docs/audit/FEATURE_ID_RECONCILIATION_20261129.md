@@ -293,3 +293,8 @@ The corrected additive migration/test source commit `b1eec7776ed0a00561769a1f1f4
 ### Completion of 82-migration individual Feature ID crosswalk
 
 The migration inventory now contains **82/82 applied migration rows with a Feature ID mapping** and **82/82 exact repository source blob matches**. Each row is classified as feature DDL/RPC or supporting schema/security/index lineage. The Feature ID crosswalk now links **118/189 features** to at least one applied migration. Three additional source-only migrations remain separately identified and are not included in the 82 applied rows. This closes the migration-to-Feature-ID mapping task; it does not close the remaining source/UI/RPC/RLS/test/runtime acceptance gaps.
+
+
+### Exact-head disposable validation completed
+
+PR #164 exact head `ecb53604b879ed28dc70ec4c121487eaf126f0ab` passed all nine workflow runs. In particular, the additive POS receipt migration passed disposable local Supabase migration replay (`46262006088`), the CRM disposable database replay passed (`46262006056`), and Free quality checks passed (`46262006023`). Procurement requisition/receiving, same-tenant stock-transfer boundary, KDS offline contract and staging CORS probes also passed. The CORS probe is not a business transaction test. No authenticated shared-staging POS sale was executed and POS E6 remains NOT PROVEN.
