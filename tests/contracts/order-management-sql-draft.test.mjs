@@ -100,3 +100,18 @@ test("capacity release is once-only and replay-safe",()=>{
  assert.match(routing,/capacity_released_at is not null[\s\S]*?idempotentReplay',true/);
  assert.match(routing,/set capacity_released_at=now\(\) where id=v_decision\.id and capacity_released_at is null/);
 });
+
+test("paid cancellation persists an amount-bound refund request and releases routing capacity",()=>{
+ const cancel=base.slice(base.indexOf("create or replace function public.cancel_order_with_compensations"),base.indexOf("create or replace function public.claim_order_notification_outbox"));
+ assert.match(base,/create table if not exists public\\.order_refund_requests/);
+ assert.match(cancel,/from public\\.payment_records p where p\\.order_id=p_order_id and p\\.status='paid'/);
+ assert.match(cancel,/source_payment_snapshot/);
+ assert.match(cancel,/ORDER_CANCEL_PAID_PAYMENT_SOURCE_REQUIRED/);
+ assert.match(cancel,/release_order_branch_capacity/);
+ assert.match(cancel,/order_refund_requests/);
+});
+test("trusted cancellation capacity release remains service-role-only when actor is absent",()=>{
+ const release=routing.slice(routing.indexOf("create or replace function public.release_order_branch_capacity"));
+ assert.match(release,/auth\\.jwt\\(\\)->>'role'.*service_role/);
+ assert.match(release,/p_actor_user_id is not null and not public\\.pos_actor_can_access_branch/);
+});
