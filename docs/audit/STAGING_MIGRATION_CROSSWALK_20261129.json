@@ -12,21 +12,21 @@
     "name": "20261129153000_refund_request_atomic"
   },
   "prior_snapshot_correction": "Older audit text claiming 73 applied migrations and latest 20261128083515 is stale. Current live history is 82 migrations through 20261129104925.",
-  "mapping_policy": "All applied migration versions are inventoried. candidate_domains are search hints only, not accepted Feature ID mappings. exact_feature_ids remain empty until source migration DDL, repository blob, schema objects, RPC/ACL, tests, and PRD acceptance are inspected. This artifact does not claim 82/82 feature mappings are complete.",
-  "exact_mapping_count": 0,
-  "pending_source_blob_review": 82,
+  "mapping_policy": "All 82 applied staging migrations have an exact repository source path and blob SHA at the inspected PR #164 source commit. POS migration-to-Feature ID joins are populated only where DDL/RPC/test evidence directly supports the relationship; all other Feature ID joins remain explicitly pending until individual DDL, RPC/ACL, RLS, test and PRD review. Source mapping is not runtime or E6 evidence.",
+  "exact_mapping_count": 17,
+  "pending_source_blob_review": 0,
   "migrations": [
     {
       "sequence": 1,
       "applied_version": "20261017183506",
       "applied_name": "initial_dlice_ordering_schema",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
       "candidate_domains": [
         "Order Management",
         "Delivery & Fulfillment"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -35,19 +35,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 2,
       "applied_version": "20261017183509",
       "applied_name": "index_ordering_foreign_keys",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
       "candidate_domains": [
         "Order Management",
         "Delivery & Fulfillment"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -56,20 +59,26 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 3,
       "applied_version": "20261017183535",
       "applied_name": "atomic_checkout_and_private_payment_proofs",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261017183535_atomic_checkout_and_private_payment_proofs.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
         "Order Management"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F02",
+        "D02-F06"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -78,16 +87,19 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "d6c88a9ce8fb7bc3ff4a3b081654a0ccf09d7bbf",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 4,
       "applied_version": "20261017183537",
       "applied_name": "seed_dlice_catalog",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261017183537_seed_dlice_catalog.sql",
       "candidate_domains": [],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -96,19 +108,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "be2610386c29ec49f0f244cdd7cc43be942d12dd",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 5,
       "applied_version": "20261017183540",
       "applied_name": "admin_role_permissions",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261017183540_admin_role_permissions.sql",
       "candidate_domains": [
         "Admin, Identity & Access Control",
         "Quality, Compliance & Security"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -117,16 +132,19 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "271797e37de639e8d9a116979a99e1adaf7ae881",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 6,
       "applied_version": "20261017183542",
       "applied_name": "product_catalog_storage",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261017183542_product_catalog_storage.sql",
       "candidate_domains": [],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -135,19 +153,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "cb17e408a5e50a18faf3fdb78492551a909d62ab",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 7,
       "applied_version": "20261017184921",
       "applied_name": "admin_username_accounts",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261017184921_admin_username_accounts.sql",
       "candidate_domains": [
         "Admin, Identity & Access Control",
         "Quality, Compliance & Security"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -156,21 +177,26 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "8e635e90a8aeef6991d0dbc56fdbdc9d25936a60",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 8,
       "applied_version": "20261017205317",
       "applied_name": "receipt_payment_notification_gates",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261017205317_receipt_payment_notification_gates.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
         "Order Management",
         "Delivery & Fulfillment"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F10"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -179,20 +205,25 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "46a4224559d6b86d2c77549aea79ddafd56ba046",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 9,
       "applied_version": "20261017205718",
       "applied_name": "payment_assets_and_settings_seed",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261017205718_payment_assets_and_settings_seed.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
         "Order Management"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F06"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -201,19 +232,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "b3f662993cc098ee6499d5485b9ce7511dfc7648",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 10,
       "applied_version": "20261019183939",
       "applied_name": "add_free_rate_limiting",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261019183939_add_free_rate_limiting.sql",
       "candidate_domains": [
         "Admin, Identity & Access Control",
         "Quality, Compliance & Security"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -222,19 +256,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "d790435727b89da257eeddd5ea00c6b507cd2a4d",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 11,
       "applied_version": "20261019184047",
       "applied_name": "add_privacy_preserving_funnel_metrics",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261019184047_add_privacy_preserving_funnel_metrics.sql",
       "candidate_domains": [
         "Admin, Identity & Access Control",
         "Quality, Compliance & Security"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -243,20 +280,25 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "6191d03f50b4834834c94a9e1f8bd5327e80d662",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 12,
       "applied_version": "20261019185240",
       "applied_name": "atomic_payment_verification",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261019185240_atomic_payment_verification.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
         "Order Management"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F06"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -265,16 +307,19 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "28e4d8e0cbfd650deb55a62da3815b04f36bb821",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 13,
       "applied_version": "20261019185629",
       "applied_name": "atomic_operational_status_changes",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261019185629_atomic_operational_status_changes.sql",
       "candidate_domains": [],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -283,19 +328,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "af8259a093d1d312742df8169f97cad8ae43aa9e",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 14,
       "applied_version": "20261020160307",
       "applied_name": "lock_internal_table_rls",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020160307_lock_internal_table_rls.sql",
       "candidate_domains": [
         "Admin, Identity & Access Control",
         "Quality, Compliance & Security"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -304,19 +352,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "a4abf5f1226be379f19ffb402db6c82a3e57f6d3",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 15,
       "applied_version": "20261020171825",
       "applied_name": "safe_operational_retention_and_rpc_acl",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020171825_safe_operational_retention_and_rpc_acl.sql",
       "candidate_domains": [
         "Admin, Identity & Access Control",
         "Quality, Compliance & Security"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -325,16 +376,19 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "0a0a2fe8a72f696fc42f9b2ed25b054dd2b4cd56",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 16,
       "applied_version": "20261020185740",
       "applied_name": "align_product_copy_and_prices",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020185740_align_product_copy_and_prices.sql",
       "candidate_domains": [],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -343,20 +397,28 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "de0e6d18c2f8605a3e7302eeb23b4a5dac915d81",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 17,
       "applied_version": "20261020193327",
       "applied_name": "multi_branch_pos_erp_foundation",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
         "Order Management"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F01",
+        "D02-F02",
+        "D02-F06",
+        "D02-F11"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -365,16 +427,19 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "b5c6bb6b65aa49aad2ac28b42a3839ec01e88436",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 18,
       "applied_version": "20261020193920",
       "applied_name": "index_erp_foreign_keys",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
       "candidate_domains": [],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -383,13 +448,16 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "0dde14b4d5c457093edb78f1d05558b4d0c8c1aa",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 19,
       "applied_version": "20261020194817",
       "applied_name": "order_fulfillment_production_finance_controls",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
       "candidate_domains": [
         "Order Management",
         "Delivery & Fulfillment",
@@ -398,7 +466,7 @@
         "Inventory & Warehouse"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -407,13 +475,16 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "ce0e70333e4de5cecd8eed68533969f81f1e91e3",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 20,
       "applied_version": "20261020195004",
       "applied_name": "atomic_purchase_receiving_and_production_consumption",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020195004_atomic_purchase_receiving_and_production_consumption.sql",
       "candidate_domains": [
         "Kitchen & Production",
         "Menu, Recipe & Product Engineering",
@@ -421,7 +492,7 @@
         "Procurement & Supplier"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -430,13 +501,16 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "fa1ae70ed73611c1dedf8d4c13d1d925df6aa166",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 21,
       "applied_version": "20261020201601",
       "applied_name": "branch_routed_online_checkout_capacity",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020201601_branch_routed_online_checkout_capacity.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
@@ -444,7 +518,7 @@
         "Delivery & Fulfillment"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -453,20 +527,26 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "3ec84618244306ed5097409769872288c096867b",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 22,
       "applied_version": "20261020201654",
       "applied_name": "finance_refund_settlement_and_period_guards",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020201654_finance_refund_settlement_and_period_guards.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
         "Order Management"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F06",
+        "D02-F09"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -475,19 +555,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "688249d534bbd795739c744f9add490d0775690c",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 23,
       "applied_version": "20261020201715",
       "applied_name": "branch_capacity_on_order_edits",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020201715_branch_capacity_on_order_edits.sql",
       "candidate_domains": [
         "Order Management",
         "Delivery & Fulfillment"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -496,20 +579,26 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "0f865eb7a98ab17181f4c64028065a8203adbc70",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 24,
       "applied_version": "20261020201812",
       "applied_name": "atomic_payment_settlement_matching",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020201812_atomic_payment_settlement_matching.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
         "Order Management"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F06",
+        "D02-F07"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -518,20 +607,25 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "0c3346e1c736e9e7c747463975037db9fe50d070",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 25,
       "applied_version": "20261020202158",
       "applied_name": "immutable_final_refund_records",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020202158_immutable_final_refund_records.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
         "Order Management"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F09"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -540,20 +634,26 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "1f2b98779e24f744fba05bc7de4d8d719a4b7477",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 26,
       "applied_version": "20261020202449",
       "applied_name": "settlement_match_only_paid_payments",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020202449_settlement_match_only_paid_payments.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
         "Order Management"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F06",
+        "D02-F07"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -562,20 +662,25 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "ce7b3ef09a6bf2d101f11249048e3e9aed54c2ad",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 27,
       "applied_version": "20261020202805",
       "applied_name": "refund_guard_all_updates",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020202805_refund_guard_all_updates.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
         "Order Management"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F09"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -584,20 +689,23 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "f306122c8b67f7fe0dbe623de970a541bf6ddc8d",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 28,
       "applied_version": "20261020202830",
       "applied_name": "atomic_recipe_version_activation",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020202830_atomic_recipe_version_activation.sql",
       "candidate_domains": [
         "Kitchen & Production",
         "Menu, Recipe & Product Engineering",
         "Inventory & Warehouse"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -606,13 +714,16 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "a24065edc9e7f15d7e70ad48c75e4b2fc1deed5a",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 29,
       "applied_version": "20261020202841",
       "applied_name": "deterministic_production_stock_lock_order",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261020202841_deterministic_production_stock_lock_order.sql",
       "candidate_domains": [
         "Order Management",
         "Delivery & Fulfillment",
@@ -622,7 +733,7 @@
         "Procurement & Supplier"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -631,16 +742,19 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "2a1db436ca7b1415ce062873975f37398d9dbff8",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 30,
       "applied_version": "20261021150339",
       "applied_name": "deny_direct_client_access_on_internal_tables",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261021150339_deny_direct_client_access_on_internal_tables.sql",
       "candidate_domains": [],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -649,18 +763,21 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "0b66980e2fded9b04bc4ce99bb80de7f87e84996",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 31,
       "applied_version": "20261021151246",
       "applied_name": "branch_timezone_checkout_cutoff",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261021151246_branch_timezone_checkout_cutoff.sql",
       "candidate_domains": [
         "Branch Operations"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -669,16 +786,19 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "7df15f5295304fb33a6b03ad2766b4f0e65e7835",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 32,
       "applied_version": "20261021151524",
       "applied_name": "index_remaining_erp_foreign_keys",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
       "candidate_domains": [],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -687,18 +807,21 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "6a71ecbe6dd5f5444d06934340495a678739758b",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 33,
       "applied_version": "20261021182634",
       "applied_name": "branch_operation_checklists",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261021182634_branch_operation_checklists.sql",
       "candidate_domains": [
         "Branch Operations"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -707,19 +830,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "cefba7e4f32d581aaf9bbddc31e3d46ce9cfb6c1",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 34,
       "applied_version": "20261022124132",
       "applied_name": "stock_transfers_and_counts",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261022124132_stock_transfers_and_counts.sql",
       "candidate_domains": [
         "Inventory & Warehouse",
         "Procurement & Supplier"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -728,19 +854,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "3a7e31b55d109d2fc53f5346c09a61d7fc0d36f4",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 35,
       "applied_version": "20261022130135",
       "applied_name": "stock_transfer_approval_pick_reconcile",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261022130135_stock_transfer_approval_pick_reconcile.sql",
       "candidate_domains": [
         "Executive Command Center",
         "Admin, Identity & Access Control"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -749,16 +878,19 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "dbf1ceab58d41f7f2c6a110acd4a2037a6c307f8",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 36,
       "applied_version": "20261022140302",
       "applied_name": "add_missing_fk_supporting_indexes",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261022140302_add_missing_fk_supporting_indexes.sql",
       "candidate_domains": [],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -767,19 +899,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "bf3fa4bd0f0709156a44a60a9184a5b0742adefa",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 37,
       "applied_version": "20261023003006",
       "applied_name": "revoke_direct_client_access_stock_workflows",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261023003006_revoke_direct_client_access_stock_workflows.sql",
       "candidate_domains": [
         "Inventory & Warehouse",
         "Procurement & Supplier"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -788,19 +923,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "1a2f93f560b35d1cf66632748ff1d6ed1f5d7852",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 38,
       "applied_version": "20261023160257",
       "applied_name": "purchase_requisitions",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261023160257_purchase_requisitions.sql",
       "candidate_domains": [
         "Inventory & Warehouse",
         "Procurement & Supplier"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -809,19 +947,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "1841aa7c879444f1fe980a18cc9c9dae5f946aa3",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 39,
       "applied_version": "20261023160440",
       "applied_name": "purchase_requisition_conversion_index",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261023160440_purchase_requisition_conversion_index.sql",
       "candidate_domains": [
         "Inventory & Warehouse",
         "Procurement & Supplier"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -830,20 +971,23 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "1c3063d0d4221c99e620ff425e8e150a47ad875e",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 40,
       "applied_version": "20261023175347",
       "applied_name": "kitchen_kds_idempotency_modifiers",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
       "candidate_domains": [
         "Kitchen & Production",
         "Menu, Recipe & Product Engineering",
         "Inventory & Warehouse"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -852,19 +996,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "2c7bca9a98c99463e838d8011912e256c64afdb7",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 41,
       "applied_version": "20261023175514",
       "applied_name": "tenant_branch_platform_foundation",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
       "candidate_domains": [
         "SaaS Tenant Management",
         "Admin, Identity & Access Control"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -873,19 +1020,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "4df7c93aa13538b80bacf4f5ae86cbde71369960",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 42,
       "applied_version": "20261023175946",
       "applied_name": "tenant_branch_integrity_constraints",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261023175946_tenant_branch_integrity_constraints.sql",
       "candidate_domains": [
         "SaaS Tenant Management",
         "Admin, Identity & Access Control"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -894,13 +1044,16 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "9fda93c40b3326c5a7b26df94a8f9ad7fe267a4e",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 43,
       "applied_version": "20261023180455",
       "applied_name": "kds_pos_deferred_dispatch",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261023180455_kds_pos_deferred_dispatch.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
@@ -909,8 +1062,10 @@
         "Menu, Recipe & Product Engineering",
         "Inventory & Warehouse"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F13"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -919,20 +1074,26 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "9038001cdbcb354d4db9b0e1e64405d63e2487ff",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 44,
       "applied_version": "20261025115812",
       "applied_name": "fix_pos_idempotency_digest_schema",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261025115812_fix_pos_idempotency_digest_schema.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
         "Order Management"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F02",
+        "D02-F12"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -941,16 +1102,19 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "0057f56ed38d8f3949faf5bcfb005d2062d6835e",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 45,
       "applied_version": "20261027112330",
       "applied_name": "explicit_deny_policies_server_only_tables",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
       "candidate_domains": [],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -959,16 +1123,19 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "1d94405da9e4d68f1e758c46435f97c9e7ce8d9f",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 46,
       "applied_version": "20261027140145",
       "applied_name": "revoke_client_execute_on_trigger_only_functions",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261027140145_revoke_client_execute_on_trigger_only_functions.sql",
       "candidate_domains": [],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -977,19 +1144,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "05de44f74943065ee52bcb19780f8b3c071bc9e8",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 47,
       "applied_version": "20261118165519",
       "applied_name": "20261118193000_revoke_public_stock_workflow_rpc_execute",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261118165519_20261118193000_revoke_public_stock_workflow_rpc_execute.sql",
       "candidate_domains": [
         "Inventory & Warehouse",
         "Procurement & Supplier"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -998,19 +1168,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "1ccd71f1df67eccae42e43e260fe601e9e8c36a5",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 48,
       "applied_version": "20261119155309",
       "applied_name": "add_branch_worker_profile_role",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
       "candidate_domains": [
         "Admin, Identity & Access Control",
         "Quality, Compliance & Security"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1019,16 +1192,19 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "0fe9ebcf658b5161e79fa786ad698cd20669d111",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 49,
       "applied_version": "20261119182606",
       "applied_name": "revoke_default_public_function_execute",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261119182606_revoke_default_public_function_execute.sql",
       "candidate_domains": [],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1037,20 +1213,23 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "c5dfaa8d7fc84e9b827e29b020715345ceb04994",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 50,
       "applied_version": "20261124121018",
       "applied_name": "atomic_owner_and_tenant_bootstrap",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261124121018_atomic_owner_and_tenant_bootstrap.sql",
       "candidate_domains": [
         "SaaS Tenant Management",
         "Admin, Identity & Access Control",
         "Quality, Compliance & Security"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1059,19 +1238,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "a1a47ed164d5478f949aaf4bc5c5dfcd3b355f73",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 51,
       "applied_version": "20261124121026",
       "applied_name": "command_center_summary",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261124121026_command_center_summary.sql",
       "candidate_domains": [
         "Executive Command Center",
         "Admin, Identity & Access Control"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1080,18 +1262,21 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "920955e894434941d9d80b01870dfcdba8c42bc3",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 52,
       "applied_version": "20261124121032",
       "applied_name": "atomic_branch_checklist_audit",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261124121032_atomic_branch_checklist_audit.sql",
       "candidate_domains": [
         "Branch Operations"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1100,19 +1285,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "c81e640e260803ce1961d2ecbbf59f8f0c3623a0",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 53,
       "applied_version": "20261124121039",
       "applied_name": "harden_owner_metadata_boolean",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261124121039_harden_owner_metadata_boolean.sql",
       "candidate_domains": [
         "Admin, Identity & Access Control",
         "Quality, Compliance & Security"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1121,13 +1309,16 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "5b9d0374288ee309c0b24b486e719508af4fd14c",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 54,
       "applied_version": "20261124121046",
       "applied_name": "enforce_same_tenant_stock_transfers",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261124121046_enforce_same_tenant_stock_transfers.sql",
       "candidate_domains": [
         "Inventory & Warehouse",
         "Procurement & Supplier",
@@ -1135,7 +1326,7 @@
         "Admin, Identity & Access Control"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1144,19 +1335,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "17141395c6dde1a4ae56d6b5784740ebea115451",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 55,
       "applied_version": "20261124121053",
       "applied_name": "atomic_admin_permission_audit",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261124121053_atomic_admin_permission_audit.sql",
       "candidate_domains": [
         "Admin, Identity & Access Control",
         "Quality, Compliance & Security"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1165,16 +1359,19 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "e76e52d4270e0a828212ad1e4e67f28f4463c5d2",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 56,
       "applied_version": "20261124121059",
       "applied_name": "add_fk_covering_indexes",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261124121059_add_fk_covering_indexes.sql",
       "candidate_domains": [],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1183,19 +1380,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "218db345468c9e26fa67966b5261cc4803f28cd4",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 57,
       "applied_version": "20261124121105",
       "applied_name": "atomic_tenant_invite_lifecycle",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261124121105_atomic_tenant_invite_lifecycle.sql",
       "candidate_domains": [
         "SaaS Tenant Management",
         "Admin, Identity & Access Control"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1204,16 +1404,19 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "faa9bca2661ac8cb4c5e83710c3b3a5fd7864cbc",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 58,
       "applied_version": "20261124121111",
       "applied_name": "remove_redundant_zero_scan_indexes",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261124121111_remove_redundant_zero_scan_indexes.sql",
       "candidate_domains": [],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1222,19 +1425,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "51dd306c3da674326bf12ef1b0edec5f13ab7963",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 59,
       "applied_version": "20261124121118",
       "applied_name": "atomic_admin_profile_mutation_audit",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261124121118_atomic_admin_profile_mutation_audit.sql",
       "candidate_domains": [
         "Admin, Identity & Access Control",
         "Quality, Compliance & Security"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1243,16 +1449,19 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "8bacc8423278dba80bcb287913e228df1669898a",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 60,
       "applied_version": "20261124121124",
       "applied_name": "atomic_branch_assignment_audit",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261124121124_atomic_branch_assignment_audit.sql",
       "candidate_domains": [],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1261,18 +1470,21 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "6e59dae7adeb961ba5a2925a30df8a4890602d81",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 61,
       "applied_version": "20261124121515",
       "applied_name": "index_branch_operation_checklist_updated_by",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261124121515_index_branch_operation_checklist_updated_by.sql",
       "candidate_domains": [
         "Branch Operations"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1281,20 +1493,29 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "0cf042f9134f357837b4ffade4536f420d123ea9",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 62,
       "applied_version": "20261124134101",
       "applied_name": "20261124193500_pos_checkout_lifecycle",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
         "Order Management"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F02",
+        "D02-F07",
+        "D02-F08",
+        "D02-F10",
+        "D02-F12"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1303,20 +1524,28 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "572c3ed6ba4db7c94d8a5f78de8d76de4d5bd95c",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 63,
       "applied_version": "20261124134222",
       "applied_name": "pos_checkout_fk_supporting_indexes",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
         "Order Management"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F02",
+        "D02-F08",
+        "D02-F10",
+        "D02-F12"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1325,18 +1554,21 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "117aa384c2d8af2b15cdbc381d9dc87a977d74ef",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 64,
       "applied_version": "20261128025950",
       "applied_name": "20261126192455_crm_loyalty_financial_close",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
       "candidate_domains": [
         "CRM, Loyalty & Marketing"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1345,19 +1577,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 65,
       "applied_version": "20261128030011",
       "applied_name": "20261126192458_hr_workforce_payroll_finance",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
       "candidate_domains": [
         "HR & Workforce",
         "Finance & Accounting"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1366,19 +1601,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 66,
       "applied_version": "20261128030020",
       "applied_name": "20261126192501_delivery_fulfillment_provider",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql",
       "candidate_domains": [
         "Order Management",
         "Delivery & Fulfillment"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1387,18 +1625,21 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "4da7ae1346267096316c225d3de5e50ef076cad6",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 67,
       "applied_version": "20261128030021",
       "applied_name": "20261126192504_franchise_expansion",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql",
       "candidate_domains": [
         "Franchise & Expansion"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1407,19 +1648,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "604495ccee6632c909406b0982bf1c41b2bd6a88",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 68,
       "applied_version": "20261128030024",
       "applied_name": "20261126192506_procurement_supplier",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261128030024_20261126192506_procurement_supplier.sql",
       "candidate_domains": [
         "Inventory & Warehouse",
         "Procurement & Supplier"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1428,18 +1672,21 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "8d245dcce4adb394e69f787f268a4be246d778cb",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 69,
       "applied_version": "20261128030026",
       "applied_name": "20261126192509_bi_analytics",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261128030026_20261126192509_bi_analytics.sql",
       "candidate_domains": [
         "BI & Analytics"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1448,19 +1695,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "739529bc16cc6e4a3f005e818be66524f67ce20f",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 70,
       "applied_version": "20261128030028",
       "applied_name": "20261126192512_saas_tenant_billing",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261128030028_20261126192512_saas_tenant_billing.sql",
       "candidate_domains": [
         "SaaS Tenant Management",
         "Admin, Identity & Access Control"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1469,19 +1719,22 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "4f10fa96bb8d39c360588238ee805f8930038a8e",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 71,
       "applied_version": "20261128030031",
       "applied_name": "20261126192514_executive_command_center",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261128030031_20261126192514_executive_command_center.sql",
       "candidate_domains": [
         "Executive Command Center",
         "Admin, Identity & Access Control"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1490,18 +1743,21 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "aec50090e33d26d67e2c76001617cf0ae18a8164",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 72,
       "applied_version": "20261128030033",
       "applied_name": "20261128024514_branch_operations_persistence",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql",
       "candidate_domains": [
         "Branch Operations"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1510,13 +1766,16 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "b86872403aa70a65e46d7a2c5e785ef6e0ee77cc",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 73,
       "applied_version": "20261128083515",
       "applied_name": "revoke_service_role_receipt_trigger_execute",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261128083515_revoke_service_role_receipt_trigger_execute.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
@@ -1525,7 +1784,7 @@
         "Quality, Compliance & Security"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1534,7 +1793,10 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_blob_sha": "2da48ce2d793457b39e04e898c9a9555b3a7875f",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 74,
@@ -1546,7 +1808,7 @@
         "Admin, Identity & Access Control"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1557,7 +1819,10 @@
         "staging runtime evidence"
       ],
       "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
-      "source_pull_request": 164
+      "source_pull_request": 164,
+      "repository_blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 75,
@@ -1569,7 +1834,7 @@
         "Admin, Identity & Access Control"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1580,7 +1845,10 @@
         "staging runtime evidence"
       ],
       "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
-      "source_pull_request": 164
+      "source_pull_request": 164,
+      "repository_blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 76,
@@ -1592,8 +1860,11 @@
         "Finance & Accounting",
         "Order Management"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F01",
+        "D02-F11"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1604,7 +1875,10 @@
         "staging runtime evidence"
       ],
       "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
-      "source_pull_request": 164
+      "source_pull_request": 164,
+      "repository_blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 77,
@@ -1616,7 +1890,7 @@
         "Delivery & Fulfillment"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1627,7 +1901,10 @@
         "staging runtime evidence"
       ],
       "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
-      "source_pull_request": 164
+      "source_pull_request": 164,
+      "repository_blob_sha": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 78,
@@ -1640,8 +1917,11 @@
         "Order Management",
         "Delivery & Fulfillment"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F03",
+        "D02-F13"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1652,7 +1932,10 @@
         "staging runtime evidence"
       ],
       "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
-      "source_pull_request": 164
+      "source_pull_request": 164,
+      "repository_blob_sha": "365ee354f84b96615cdb0258f3e2728188b6e570",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 79,
@@ -1665,7 +1948,7 @@
         "Inventory & Warehouse"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1676,7 +1959,10 @@
         "staging runtime evidence"
       ],
       "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
-      "source_pull_request": 164
+      "source_pull_request": 164,
+      "repository_blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 80,
@@ -1689,7 +1975,7 @@
         "Inventory & Warehouse"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1700,7 +1986,10 @@
         "staging runtime evidence"
       ],
       "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
-      "source_pull_request": 164
+      "source_pull_request": 164,
+      "repository_blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 81,
@@ -1712,7 +2001,7 @@
         "Delivery & Fulfillment"
       ],
       "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1723,7 +2012,10 @@
         "staging runtime evidence"
       ],
       "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
-      "source_pull_request": 164
+      "source_pull_request": 164,
+      "repository_blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     },
     {
       "sequence": 82,
@@ -1735,8 +2027,10 @@
         "Finance & Accounting",
         "Order Management"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_VERIFIED; SOURCE_BLOB_AND_FEATURE_ID_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D02-F09"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1747,7 +2041,10 @@
         "staging runtime evidence"
       ],
       "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
-      "source_pull_request": 164
+      "source_pull_request": 164,
+      "repository_blob_sha": "3bc9c0edae7dc056f0f6f85d288d0467c20e233b",
+      "source_ref": "feat/executive-pos-order-workflows-20261128",
+      "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
     }
   ],
   "source_only_not_applied_candidates": [
@@ -1781,5 +2078,13 @@
     "Nine recent applied migration paths were verified against PR #164 changed-file list.",
     "Two additional PR #164 migration files are source candidates but do not appear in the 82-row live staging migration history; they are not applied to shared staging.",
     "Exact Feature ID joins remain provisional until DDL object, RPC/ACL, RLS, test and workflow evidence are individually linked."
-  ]
+  ],
+  "source_blob_review": {
+    "source_ref": "feat/executive-pos-order-workflows-20261128",
+    "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3",
+    "repository_migration_files": 84,
+    "staging_applied_migrations": 82,
+    "exact_version_prefix_matches": 82,
+    "unmatched": 0
+  }
 }
