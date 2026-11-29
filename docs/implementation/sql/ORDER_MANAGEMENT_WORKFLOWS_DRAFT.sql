@@ -449,7 +449,7 @@ begin
   update public.order_reservations set status='released',released_at=now(),updated_at=now()
   where order_id=p_order_id and status in ('active','held_for_verification');
  end if;
- update public.orders set operational_status='cancelled',version=version+1,updated_at=now() where id=p_order_id;
+ update public.orders set operational_status='cancelled',version=version+1,state_version=state_version+1,updated_at=now() where id=p_order_id;
  insert into public.order_status_history(order_id,status_type,old_status,new_status,changed_by,note)
  values(p_order_id,'operational',v_order.operational_status,'cancelled',p_actor_user_id,left(p_reason,500));
  insert into public.order_notification_outbox(tenant_id,branch_id,order_id,customer_token_hash,channel,recipient,message,idempotency_key)
