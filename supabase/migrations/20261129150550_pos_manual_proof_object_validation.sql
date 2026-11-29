@@ -6,7 +6,7 @@ begin
   or split_part(p_proof_storage_path,'/',2)<>p_branch_id::text then
   raise exception using errcode='42501',message='POS_MANUAL_PAYMENT_PROOF_SCOPE_INVALID';
  end if;
- if not public.pos_actor_can_access_branch$p_actor_user_id,p_tenant_id,p_branch_id) then$old$;
+ if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then$old$;
  v_new := $new$if split_part(p_proof_storage_path,'/',1)<>p_tenant_id::text
   or split_part(p_proof_storage_path,'/',2)<>p_branch_id::text then
   raise exception using errcode='42501',message='POS_MANUAL_PAYMENT_PROOF_SCOPE_INVALID';
