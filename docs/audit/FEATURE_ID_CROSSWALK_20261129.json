@@ -7,11 +7,12 @@
   "source_blob_sha": "4c04af66825c4f56ba531d5d9888ba4cabc17219",
   "source_generated_at": "2026-11-28",
   "source_matrix_commit": "5cd77aa5eb927485d69fa8c5d601dca244fadb92",
-  "status": "ROW_LEVEL_RECONCILIATION_BASELINE; BLOB_LEVEL_CROSSWALK_REVIEW_REQUIRED",
+  "status": "POS_SOURCE_IMPLEMENTATION_STARTED; ROW_LEVEL_RECONCILIATION_UPDATED",
   "canonical_row_level_counts": {
-    "PARTIAL": 123,
-    "NOT VERIFIED": 65,
+    "PARTIAL": 130,
+    "NOT VERIFIED": 58,
     "BLOCKED": 1,
+    "DONE": 0,
     "TOTAL": 189
   },
   "prior_snapshot_reconciliation": {
@@ -768,7 +769,7 @@
       "candidate_prs": [
         164
       ],
-      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "crosswalk_status": "SOURCE_AND_APPLIED_DATABASE_MIGRATIONS_MAPPED; E2E_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 164,
@@ -871,7 +872,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -891,7 +892,7 @@
       "candidate_prs": [
         164
       ],
-      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "crosswalk_status": "SOURCE_AND_APPLIED_DATABASE_MIGRATIONS_MAPPED; E2E_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 164,
@@ -1010,7 +1011,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -1030,7 +1031,7 @@
       "candidate_prs": [
         164
       ],
-      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "crosswalk_status": "SOURCE_AND_APPLIED_DATABASE_MIGRATIONS_MAPPED; E2E_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 164,
@@ -1114,7 +1115,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -1135,7 +1136,7 @@
         143,
         164
       ],
-      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "crosswalk_status": "SOURCE_FILES_MAPPED; APPLIED_DATABASE_JOIN_PENDING",
       "pr_evidence": [
         {
           "pr": 143,
@@ -1216,7 +1217,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "POS_SOURCE_FILES_AND_TESTS_LINKED; NO_DIRECT_APPLIED_MIGRATION_JOIN_VERIFIED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -1237,7 +1238,7 @@
         153,
         164
       ],
-      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "crosswalk_status": "SOURCE_FILES_MAPPED; APPLIED_DATABASE_JOIN_PENDING",
       "pr_evidence": [
         {
           "pr": 153,
@@ -1315,7 +1316,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "POS_SOURCE_FILES_AND_TESTS_LINKED; NO_DIRECT_APPLIED_MIGRATION_JOIN_VERIFIED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -1335,7 +1336,7 @@
       "candidate_prs": [
         164
       ],
-      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "crosswalk_status": "SOURCE_AND_APPLIED_DATABASE_MIGRATIONS_MAPPED; E2E_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 164,
@@ -1477,7 +1478,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -1498,7 +1499,7 @@
         143,
         164
       ],
-      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "crosswalk_status": "SOURCE_AND_APPLIED_DATABASE_MIGRATIONS_MAPPED; E2E_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 143,
@@ -1606,7 +1607,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -1627,7 +1628,7 @@
         143,
         164
       ],
-      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "crosswalk_status": "SOURCE_AND_APPLIED_DATABASE_MIGRATIONS_MAPPED; E2E_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 143,
@@ -1725,7 +1726,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -1745,7 +1746,7 @@
       "candidate_prs": [
         164
       ],
-      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "crosswalk_status": "SOURCE_AND_APPLIED_DATABASE_MIGRATIONS_MAPPED; E2E_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 164,
@@ -1858,7 +1859,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -1879,7 +1880,7 @@
         143,
         164
       ],
-      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "crosswalk_status": "SOURCE_AND_APPLIED_DATABASE_MIGRATIONS_MAPPED; E2E_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 143,
@@ -1988,7 +1989,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -2008,7 +2009,7 @@
       "candidate_prs": [
         164
       ],
-      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "crosswalk_status": "SOURCE_AND_APPLIED_DATABASE_MIGRATIONS_MAPPED; E2E_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 164,
@@ -2104,7 +2105,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -2125,7 +2126,7 @@
         143,
         164
       ],
-      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "crosswalk_status": "SOURCE_AND_APPLIED_DATABASE_MIGRATIONS_MAPPED; E2E_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 143,
@@ -2236,7 +2237,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -2256,7 +2257,7 @@
       "candidate_prs": [
         164
       ],
-      "crosswalk_status": "SOURCE_AND_DATABASE_MAPPED; AUTHENTICATED_E2E_AND_E6_PENDING",
+      "crosswalk_status": "SOURCE_AND_APPLIED_DATABASE_MIGRATIONS_MAPPED; E2E_E6_PENDING",
       "pr_evidence": [
         {
           "pr": 164,
@@ -2281,7 +2282,7 @@
           "weight": 20,
           "status": "PARTIAL",
           "evidence": [
-            "20261023180455 supabase/migrations/20261023180455_kds_pos_deferred_dispatch.sql",
+            "20261129104911 supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql",
             "20261129104914 supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql"
           ]
         },
@@ -2323,10 +2324,10 @@
         ],
         "database_migrations": [
           {
-            "version": "20261023180455",
-            "name": "kds_pos_deferred_dispatch",
-            "path": "supabase/migrations/20261023180455_kds_pos_deferred_dispatch.sql",
-            "blob_sha": "9038001cdbcb354d4db9b0e1e64405d63e2487ff",
+            "version": "20261129104911",
+            "name": "20261128103500_order_state_transition_atomic",
+            "path": "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql",
+            "blob_sha": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
             "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
           },
           {
@@ -2351,7 +2352,7 @@
         "reconciliation": [
           "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
         ],
-        "mapping_completeness": "POS_SOURCE_FILE_AND_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
+        "mapping_completeness": "POS_SOURCE_FILE_AND_APPLIED_MIGRATION_BLOB_JOIN_VERIFIED; AUTHORIZATION_AND_TEST_SOURCE_REFERENCES_LINKED; AUTHENTICATED_RUNTIME_E2E_AND_E6_PENDING",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
         "source_commit": "15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3"
       }
@@ -14453,7 +14454,12 @@
     "candidate_pr_occurrences": 159,
     "unique_candidate_prs": 16,
     "blob_manifest_method": "GitHub fetch_file at each PR head SHA; blob_sha is the exact content blob SHA",
-    "completion": "PARTIAL: exact PR heads and representative migration/source/test blobs are recorded; remaining changed files and per-feature file lineage are not claimed complete"
+    "completion": "PARTIAL: exact PR heads and representative migration/source/test blobs are recorded; remaining changed files and per-feature file lineage are not claimed complete",
+    "pos_feature_rows_mapped": 13,
+    "pos_feature_rows_with_applied_migration_join": 11,
+    "applied_migration_source_blob_matches": 82,
+    "applied_migrations_with_exact_pos_feature_ids": 17,
+    "runtime_e2e_and_e6": "PENDING"
   },
   "candidate_pr_inventory": [
     {
