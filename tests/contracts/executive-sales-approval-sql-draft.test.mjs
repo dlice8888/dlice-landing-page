@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 const sql=await readFile(new URL("../../docs/implementation/sql/EXECUTIVE_SALES_APPROVAL_DRAFT.sql",import.meta.url),"utf8");
 const approvals=await readFile(new URL("../../docs/implementation/sql/EXECUTIVE_APPROVAL_RPC_DRAFT.sql",import.meta.url),"utf8");
+const officialSales=await readFile(new URL("../../supabase/migrations/20261128101500_executive_sales_monitor.sql",import.meta.url),"utf8");
 test("Executive sales draft derives business date from branch timezone and cutoff",()=>{
  assert.match(sql,/business_day_cutoff time without time zone/);
  assert.match(sql,/s\.created_at at time zone b\.timezone/);
@@ -45,4 +46,16 @@ test("approval draft exposes list, claim and decide RPCs only to service role",(
  assert.match(approvals,/branch_operation_checklist_runs/);
  assert.doesNotMatch(approvals,/grant execute on function public\.decide_approval[^;]*to authenticated/i);
  assert.match(approvals,/rollback;\s*$/i);
+});
+
+
+test("official T01 migration seeds versioned business-day policies for existing and future branches",()=>{
+ assert.match(officialSales,/insert into public\\.branch_business_day_policies\\(tenant_id,branch_id,cutoff_time,policy_version\\)[\\s\\S]*?select b\\.tenant_id,b\\.id,time '00:00',1[\\s\\S]*?on conflict\\(tenant_id,branch_id\\) do nothing/i);
+ assert.match(officialSales,/create or replace function public\\.trg_seed_branch_business_day_policy/);
+ assert.match(officialSales,/create trigger seed_branch_business_day_policy after insert on public\\.branches/);
+ assert.match(officialSales,/coalesce\\(p\\.policy_version,1\\)/);
+});
+test("official T01 migration never fabricates a tender allocation when source tenders are missing",()=>{
+ assert.match(officialSales,/coalesce\\(t\\.amount_idr,0\\)::bigint tender_allocated_idr/);
+ assert.doesNotMatch(officialSales,/when s\\.payment_method='split' then 0 else s\\.total_idr/);
 });
