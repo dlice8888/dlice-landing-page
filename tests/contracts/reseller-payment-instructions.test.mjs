@@ -14,6 +14,7 @@ const edge = await readFile(
   new URL("../../supabase/functions/pos-manual-payment/index.ts", import.meta.url),
   "utf8",
 );
+const ui = await readFile(new URL("../../erp.html", import.meta.url), "utf8");
 
 test("Reseller payment instructions store only a Vault secret reference, not bank account plaintext", () => {
   assert.match(migration, /bank_account_secret_id uuid not null references vault\.secrets\(id\)/i);
@@ -51,4 +52,12 @@ test("manual Reseller approval atomically finalizes tender, receipt and audit", 
   assert.match(manualFinalizer, /pos_sale_receipts/);
   assert.match(manualFinalizer, /admin_audit_logs/);
   assert.match(manualFinalizer, /p_manual_approved_by/);
+});
+
+test("ERP POS only enables configured Reseller manual methods and submits proof without marking paid", () => {
+  assert.match(ui, /refreshResellerManualPaymentOptions/);
+  assert.match(ui, /pos-manual-payment/);
+  assert.match(ui, /action:'submit'/);
+  assert.match(ui, /Menunggu persetujuan petugas/);
+  assert.match(ui, /Transaksi belum berstatus lunas/);
 });
