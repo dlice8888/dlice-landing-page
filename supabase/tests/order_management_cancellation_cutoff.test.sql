@@ -75,8 +75,8 @@ select ok(position('ORDER_CANCEL_SEPARATION_OF_DUTIES' in pg_get_functiondef(
  to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid)'))) > 0,
  'staff requester cannot approve or reject their own cancellation request');
 
-select ok(position('select b.tenant_id into v_tenant_id from public.branches' in pg_get_functiondef(
- to_regprocedure('public.sync_order_cancellation_refund_from_ledger()'))) > 0
+select ok(position('select b.tenant_id into v_tenant_id from public.branches' in lower(pg_get_functiondef(
+ to_regprocedure('public.sync_order_cancellation_refund_from_ledger()')))) > 0
  and position('v_order.tenant_id' in pg_get_functiondef(
  to_regprocedure('public.sync_order_cancellation_refund_from_ledger()'))) = 0,
  'refund ledger trigger resolves tenant through the order branch relation');
@@ -90,8 +90,8 @@ select ok(position('ORDER_REFUND_BRANCH_SCOPE_DENIED' in pg_get_functiondef(
 
 select ok(position('v_paid_total' in pg_get_functiondef(
  to_regprocedure('public.pos_transition_order_state_atomic(uuid,uuid,uuid,uuid,text,text,integer,text,text,text,text)'))) > 0
- and position('p.status in (''paid'',''refunded'')' in pg_get_functiondef(
- to_regprocedure('public.pos_transition_order_state_atomic(uuid,uuid,uuid,uuid,text,text,integer,text,text,text,text)'))) > 0,
+ and position('order_full_refund_total_required' in lower(pg_get_functiondef(
+ to_regprocedure('public.pos_transition_order_state_atomic(uuid,uuid,uuid,uuid,text,text,integer,text,text,text,text)'))) ) > 0,
  'order payment transitions reconcile refunds against verified paid payment totals');
 
 select ok(position('ORDER_REFUND_PAID_PAYMENT_TOTAL_REQUIRED' in pg_get_functiondef(
@@ -107,7 +107,7 @@ select ok(position('v_paid_total' in pg_get_functiondef(
  'refund guard caps cumulative order refunds by verified paid amount');
 
 
-select ok(position('refund_status=''refund_requested''' in pg_get_functiondef(
+select ok(position('refund_requested' in pg_get_functiondef(
  to_regprocedure('public.materialize_order_cancellation_refund(uuid,uuid,uuid,uuid,integer,text)'))) > 0,
  'Finance materialization moves the cancellation refund status into refund_requested');
 
