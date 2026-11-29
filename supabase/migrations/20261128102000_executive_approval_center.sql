@@ -356,13 +356,13 @@ begin
  end if;
  if a.entity_type='purchase_requisition' then
   select hashtextextended(to_jsonb(r)::text,0) into v_current_source_version from public.purchase_requisitions r
-   where r.id=a.entity_id and r.branch_id=a.branch_id and r.status='submitted';
+   where r.id=a.entity_id and r.branch_id=a.branch_id and r.status='submitted' for update;
  elsif a.entity_type='refund_record' then
   select hashtextextended(to_jsonb(r)::text,0) into v_current_source_version from public.refund_records r
-   where r.id=a.entity_id and r.branch_id=a.branch_id and r.status='requested';
+   where r.id=a.entity_id and r.branch_id=a.branch_id and r.status='requested' for update;
  elsif a.entity_type='hr_payroll_run' then
   select hashtextextended(to_jsonb(r)::text,0) into v_current_source_version from public.hr_payroll_runs r
-   where r.id=a.entity_id and r.tenant_id=p_tenant_id and r.status='submitted';
+   where r.id=a.entity_id and r.tenant_id=p_tenant_id and r.status='submitted' for update;
  elsif a.entity_type='branch_ops_compliance_check' then
   select hashtextextended(to_jsonb(r)::text,0) into v_current_source_version from public.branch_ops_compliance_checks r
    where r.id=a.entity_id and r.tenant_id=p_tenant_id and r.status='submitted';
@@ -397,30 +397,37 @@ begin
   raise exception using errcode='42501',message='APPROVAL_CLAIM_REQUIRED';
  end if;
  if a.entity_type='purchase_requisition' then
-  update public.purchase_requisitions set status=case when p_decision='approve' then 'approved' else 'rejected' end,
-   approved_by=case when p_decision='approve' then p_actor_user_id else approved_by end,
-   approved_at=case when p_decision='approve' then now() else approved_at end,
-   rejected_by=case when p_decision='reject' then p_actor_user_id else rejected_by end,
-   rejected_at=case when p_decision='reject' then now() else rejected_at end,updated_at=now()
-  where id=a.entity_id and status='submitted';
+  -- Reuse the authoritative Procurement transition so its state machine and
+  -- domain audit remain intact; the approval request and source change share
+  -- this transaction.
+  perform public.erp_transition_purchase_requisition(
+   a.entity_id,case when p_decision='approve' then 'approved' else 'rejected' end,p_actor_user_id,null
+  );
+  v_updated:=1;
  elsif a.entity_type='refund_record' then
   update public.refund_records set status=case when p_decision='approve' then 'approved' else 'rejected' end,
    reviewed_by=p_actor_user_id,reviewed_at=now()
   where id=a.entity_id and status='requested';
+  get diagnostics v_updated=row_count;
  elsif a.entity_type='hr_payroll_run' then
-  update public.hr_payroll_runs set status=case when p_decision='approve' then 'approved' else 'cancelled' end,
-   approved_by=case when p_decision='approve' then p_actor_user_id else approved_by end,
-   approved_at=case when p_decision='approve' then now() else approved_at end,updated_at=now()
-  where id=a.entity_id and tenant_id=p_tenant_id and status='submitted' and created_by<>p_actor_user_id;
+  if p_decision='approve' then
+   -- The existing payroll RPC independently checks creator/generated/submitted actors.
+   perform public.hr_approve_payroll_run(a.entity_id,p_actor_user_id);
+   v_updated:=1;
+  else
+   update public.hr_payroll_runs set status='cancelled',updated_at=now()
+   where id=a.entity_id and tenant_id=p_tenant_id and status='submitted' and created_by<>p_actor_user_id;
+   get diagnostics v_updated=row_count;
+  end if;
  elsif a.entity_type='branch_ops_compliance_check' then
   update public.branch_ops_compliance_checks set status=case when p_decision='approve' then 'approved' else 'rejected' end,
    approved_by=case when p_decision='approve' then p_actor_user_id else approved_by end,
    approved_at=case when p_decision='approve' then now() else approved_at end,updated_at=now()
   where id=a.entity_id and tenant_id=p_tenant_id and status='submitted' and created_by<>p_actor_user_id;
+  get diagnostics v_updated=row_count;
  else
   raise exception using errcode='22023',message='APPROVAL_SOURCE_TYPE_UNSUPPORTED';
  end if;
- get diagnostics v_updated=row_count;
  if v_updated<>1 then raise exception using errcode='40001',message='APPROVAL_SOURCE_STALE_OR_ALREADY_CHANGED';end if;
  v_source_version:=a.source_version+1;
  update public.executive_approval_requests set status=case when p_decision='approve' then 'approved' else 'rejected' end,
