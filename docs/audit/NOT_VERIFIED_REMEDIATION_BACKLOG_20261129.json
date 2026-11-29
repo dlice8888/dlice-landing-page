@@ -2733,7 +2733,7 @@
       "dependency_review_required": true,
       "acceptance_gate": "E0-E6 as applicable; DONE only after all six evidence dimensions are accepted.",
       "evidence": {
-        "source_blob": "2b0082ffa6e564294713f27c258ca534d9507617",
+        "source_blob": "9a75f0fa6b3361c46816f7ca1f309bf7c649f72b",
         "migration_versions": [],
         "rpc_signatures": [],
         "rls_acl": [],
@@ -2743,11 +2743,21 @@
             "commit": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f",
             "workflow": "Free quality checks",
             "conclusion": "PASS",
-            "scope": "domain segmentation module syntax and full repository contract suite"
+            "scope": "initial domain logic and contract suite"
+          },
+          {
+            "run_id": null,
+            "commit": "48cb20a77b504435c74b460a8faed2f33b832ac0",
+            "workflow": "Free quality checks",
+            "conclusion": "NOT_YET_OBSERVED",
+            "scope": "latest single-RPC Supabase adapter refactor"
           }
         ],
         "runtime_ids": [],
-        "reconciliation_artifact": null
+        "reconciliation_artifact": null,
+        "adapter_blob": "270346f77630243b37e51ea3c4aa6c1314a9f8b9",
+        "test_blob": "f74b32ef9b4db810c0b5e5fadd63d8bccfe52907",
+        "workflow_blob": "6423413a40c3c8b65813ff03687aecc2c3e385f4"
       },
       "priority_rank": 1,
       "priority_lane": "POS_ORDER_FINANCE_CUSTOMER_LEDGER",
@@ -3903,7 +3913,12 @@
       "head_sha": "48cb20a77b504435c74b460a8faed2f33b832ac0",
       "pr": 173,
       "implementation": "DOMAIN_RULES_AND_SINGLE_RPC_ADAPTER",
-      "free_quality_checks": "AWAITING_EXACT_HEAD_RUN",
+      "prior_exact_head_quality": {
+        "commit": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f",
+        "run_id": 46264754181,
+        "conclusion": "PASS"
+      },
+      "current_exact_head_quality": "NOT_YET_OBSERVED",
       "database_rpc_and_migration": "NOT_IMPLEMENTED",
       "authenticated_e6": "NOT_RUN"
     }
