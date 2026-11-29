@@ -272,12 +272,30 @@ try {
     const cvv = await find(["input[name='card_cvv']", "input[autocomplete='cc-csc']", "input[placeholder*='CVV' i]", "input[name*='cvv' i]"]);
     if (number && cvv && ((month && year) || expiry)) {
       results.midtrans.browserDiagnostics = await diagnostics();
-      await number.fill("4811111111111114", { timeout: 8000 });
+      await number.fill("4811 1111 1111 1114", { timeout: 8000 });
       if (month && year) { await month.fill("01", { timeout: 8000 }); await year.fill("30", { timeout: 8000 }); }
       else await expiry.fill("01/30", { timeout: 8000 });
-      await cvv.fill("123");
-      const pay = await find(["button:has-text('Pay now')", "button:has-text('Pay')", "text=/pay now/i", "input[type='submit']"]);
-      if (!pay) throw new Error("Midtrans Pay now control was not visible");
+      await cvv.fill("123", { timeout: 8000 });
+      await cvv.press("Tab").catch(() => {});
+      await page.waitForTimeout(1500);
+      results.midtrans.cardFieldState = {
+        numberLength: (await number.inputValue().catch(() => "")).replace(/\\D/g, "").length,
+        expiryLength: (month && year) ? [await month.inputValue().catch(() => ""), await year.inputValue().catch(() => "")] : (await expiry.inputValue().catch(() => "")).length,
+        cvvLength: (await cvv.inputValue().catch(() => "")).length,
+      };
+      let pay = null;
+      for (const frame of page.frames()) {
+        const candidate = frame.locator("button:has-text('Pay now')").first();
+        if (await candidate.count().catch(() => 0) && await candidate.isVisible().catch(() => false)) { pay = candidate; break; }
+      }
+      if (!pay) throw new Error("Midtrans Pay now button was not found in a visible frame");
+      results.midtrans.payButtonState = {
+        enabled: await pay.isEnabled().catch(() => false),
+        disabled: await pay.getAttribute("disabled").catch(() => null),
+        ariaDisabled: await pay.getAttribute("aria-disabled").catch(() => null),
+        className: await pay.getAttribute("class").catch(() => null),
+      };
+      if (!results.midtrans.payButtonState.enabled) throw new Error("Midtrans Pay now remains disabled after card fields were filled");
       const popupPromise = page.waitForEvent("popup", { timeout: 8000 }).catch(() => null);
       await pay.click({ timeout: 8000 });
       const challengePage = await popupPromise;
