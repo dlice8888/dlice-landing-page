@@ -330,13 +330,14 @@ The staging database remains unchanged. The single-cash tender migration is pres
 
 The latest source review still identifies material workflow issues that a passing schema replay does not prove away:
 
-1. append_order_timeline_event directly updates payment/operational/fulfillment status columns instead of delegating to pos_transition_order_state_atomic; this can bypass the canonical state machine, its state-version guard, and its evidence requirements.
-2. cancel_order_with_compensations marks paid orders as refund_requested but does not create a durable online-order refund request against the paid payment_records amount.
-3. Cancellation releases order_reservations directly but does not call the branch-capacity compensation path; branch product and slot reservation counters can therefore diverge.
-4. branches.business_day_cutoff is introduced by the draft but the existing checkout path still uses a hard-coded 18:00 cutoff. Configurable per-branch cutoff remains unproven until checkout is wired to the column.
-5. The generated Order migration is still ephemeral inside the disposable workflow. No canonical checked-in migration is promoted from the drafts yet.
+1. append_order_timeline_event delegates non-reservation status changes to pos_transition_order_state_atomic and uses the canonical state-version guard. Reservation-only events increment the order version without changing a payment/operational/fulfillment status. This source-level parity is present; transactional concurrency and replay behavior still require runtime evidence.
+2. Paid cancellation now writes a durable order_refund_requests row bound to the sum and IDs of paid payment_records, and fails closed if the paid source ledger is absent. This records a refund request only; provider submission, settlement, and completion remain unimplemented.
+3. Cancellation now invokes release_order_branch_capacity when a routing decision exists, with a once-only capacity_released_at marker; legacy reservations without a routing decision are released directly. Runtime assertions must still prove product and slot counters reconcile exactly once.
+4. Cancellation still directly changes orders.operational_status and state_version instead of calling pos_transition_order_state_atomic. This bypass must be resolved without breaking customer tracking-token cancellation (which may not have an authenticated branch actor), and must receive transaction-level tests before promotion.
+5. branches.business_day_cutoff is introduced by the draft but the existing checkout path still uses a hard-coded 18:00 cutoff. Configurable per-branch cutoff remains unproven until checkout is wired to the column.
+6. The generated Order migration is still ephemeral inside the disposable workflow. No canonical checked-in migration is promoted from the drafts yet.
 
-The source drafts remain design-only. Resolve these workflow blockers, add transaction-level tests for transition/refund/capacity compensation and idempotent replay, then check in the canonical migration and replay the full chain again. Do not apply it to staging before those gates pass and the Owner accepts the staging migration window.
+The source drafts remain design-only. Resolve the cancellation state-machine and business-day-cutoff gaps, add transaction-level tests for transition/refund/capacity compensation and idempotent replay, then check in the canonical migration and replay the full chain again. Do not apply it to staging before those gates pass and the Owner accepts the staging migration window.
 
 ### Staging/POS acceptance boundary
 
