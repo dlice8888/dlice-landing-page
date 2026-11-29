@@ -59,3 +59,16 @@ test("official T01 migration never fabricates a tender allocation when source te
  assert.match(officialSales,/coalesce\(t\.amount_idr,0\)::bigint tender_allocated_idr/);
  assert.doesNotMatch(officialSales,/when s\.payment_method='split' then 0 else s\.total_idr/);
 });
+
+
+test("official T01 never grants cross-tenant sales or cutoff access from platform_owner metadata alone",()=>{
+ assert.doesNotMatch(officialSales,/v_platform_owner|raw_app_meta_data->'platform_owner'/);
+ for(const name of ["executive_sales_monitor_snapshot","get_branch_business_day_cutoff","set_branch_business_day_cutoff"]){
+  const start=officialSales.indexOf("create or replace function public."+name);
+  const end=officialSales.indexOf("end $$;",start);
+  assert.ok(start>=0&&end>start,name+" function must exist");
+  const body=officialSales.slice(start,end);
+  assert.match(body,/tenant_memberships[\\s\\S]*?status='active'/);
+  assert.match(body,/EXECUTIVE_TENANT_MEMBERSHIP_REQUIRED/);
+ }
+});
