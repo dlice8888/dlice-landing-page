@@ -162,3 +162,20 @@ Migration declaration counts: CRM 21, HR 26, Delivery 15, Franchise 13, Procurem
 Read-only inspection found 72 domain tables with RLS enabled and one policy per table; **0/72 have FORCE ROW LEVEL SECURITY**. The inspected domain RPCs are SECURITY INVOKER, and adapter-called functions are not executable by anon/authenticated; service_role is the intended execution role. Branch Operations functions use `search_path=public, pg_temp`, while the other inspected domain functions use an empty search_path. Treat FORCE RLS and Branch Operations search_path as hardening review items; no shared staging schema mutation was performed.
 
 PR #164 current head is now `d13b405c3dabd21c2289cfdd6a86acd167583dd3`. Its latest eight workflow checks were still in progress at the last poll; previous PASS results must not be attributed to this newer head.
+
+
+## Order Management draft promotion review — 2026-11-29
+
+The current T10–T16 adapter signatures now include `p_actor_user_id` for both `generate_business_order_number` and `list_order_timeline`; the earlier signature mismatch is resolved in the draft. However, the two SQL files remain rollback-only drafts and are **not promotable** because source review found:
+
+1. `order_business_number_sequences` is included in the RLS loop before its `CREATE TABLE`, so executing the draft would fail.
+2. `generate_business_order_number` has five arguments, but its REVOKE/GRANT statements use a four-argument signature.
+3. `append_order_timeline_event` accepts but does not persist/use `p_idempotency_key`; it updates order status directly instead of calling `pos_transition_order_state_atomic`.
+4. `cancel_order_with_compensations` records `refund_requested` without creating a `refund_records` row and does not call branch-capacity release.
+5. `reserve_order_branch` loads an order by ID only, without proving its existing branch belongs to the supplied tenant. An unassigned legacy order can therefore be claimed by a different tenant.
+6. Availability and routing omit the approved `tenant_product_catalog` mapping and `branch_product_availability` checks.
+7. Postal-code routing writes `branch_selection_source='staff_assignment'`.
+8. `release_order_branch_capacity` has no once-only release marker; retries can decrement slot capacity repeatedly.
+9. `quote_order_availability` has the same catalog/branch-availability omission.
+
+These are source blockers, not merely missing staging evidence. Do not create or apply an official Order Management migration until these are corrected and disposable replay/pgTAP tests cover the tenant boundary, idempotency, state-transition, refund and capacity-compensation paths.
