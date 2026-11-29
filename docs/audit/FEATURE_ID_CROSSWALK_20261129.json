@@ -15984,12 +15984,13 @@
     },
     "current_head_ci": {
       "head_sha": "836880c65e0615a211630d872753064cb84f71ca",
-      "status": "6_SUCCESS_1_IN_PROGRESS_1_PENDING_AT_LAST_POLL",
-      "runs": [
+      "status": "8_OF_8_SUCCESS",
+      "workflow_count": 8,
+      "workflows": [
         {
           "name": "Free CRM disposable database replay",
           "run_id": 46236663509,
-          "status": "pending"
+          "conclusion": "success"
         },
         {
           "name": "Staging runtime CORS probes",
@@ -15999,7 +16000,7 @@
         {
           "name": "Disposable local Supabase migration replay",
           "run_id": 46236663567,
-          "status": "in_progress"
+          "conclusion": "success"
         },
         {
           "name": "Procurement requisition contract",
@@ -16026,7 +16027,12 @@
           "run_id": 46236663566,
           "conclusion": "success"
         }
-      ]
+      ],
+      "disposable_migration_replay": {
+        "files": 19,
+        "assertions": 1692,
+        "result": "PASS"
+      }
     },
     "domain_source_manifest": [
       {
