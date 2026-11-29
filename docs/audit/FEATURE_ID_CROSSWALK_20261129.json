@@ -9453,7 +9453,7 @@
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 164
       },
-      "evidence_or_gap": "Tenant-scoped CRM segment rule engine and transaction-bound refresh orchestration implemented in PR #173 with passing contract tests. Segment persistence tables/RPC, concrete repository/UI wiring, RLS/ACL, SQL tests and authenticated E6 remain unproven.",
+      "evidence_or_gap": "Tenant-scoped CRM segment rule engine and transaction-bound refresh orchestration implemented in PR #174 with passing contract tests. Segment persistence tables/RPC, concrete repository/UI wiring, RLS/ACL, SQL tests and authenticated E6 remain unproven.",
       "candidate_prs": [
         174
       ],
@@ -9475,7 +9475,7 @@
           "evidence": [
             "src/crm-customer-segmentation.mjs",
             "src/supabase-crm-segmentation-adapter.mjs",
-            "PR #173; UI wiring remains unimplemented"
+            "PR #174; UI wiring remains unimplemented"
           ]
         },
         "database": {
