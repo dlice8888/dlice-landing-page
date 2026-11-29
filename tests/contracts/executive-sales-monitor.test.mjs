@@ -4,8 +4,8 @@ import {getExecutiveSalesMonitor} from "../../src/executive-sales-monitor.mjs";
 const snapshot=(overrides={})=>({snapshot_id:"snap1",tenant_id:"t1",period_type:"day",formula_version:"sales-net-v1",
  totals:{gross_idr:100000,discount_idr:10000,refund_idr:5000,net_sales_idr:85000,matched_settlement_idr:85000,transaction_count:1},
  daily:[{business_date:"2026-11-28",gross_idr:100000,discount_idr:10000,refund_idr:5000,net_sales_idr:85000,matched_settlement_idr:85000,transaction_count:1}],
- transactions:[{sale_id:"s1",branch_id:"b1",business_date:"2026-11-28",paid_at:"2026-11-28T04:00:00Z",paid_at_source:"provider_confirmed",timezone:"Asia/Jakarta",cutoff_time:"00:00:00",business_day_policy_version:1,gross_idr:100000,discount_idr:10000,processed_refund_idr:5000,net_sales_idr:85000,matched_settlement_idr:85000}],
- payment_reconciliation:{sale_count:1,tender_mismatch_count:0,tender_allocations_balanced:true,legacy_paid_at_count:0},
+ transactions:[{sale_id:"s1",branch_id:"b1",business_date:"2026-11-28",paid_at:"2026-11-28T04:00:00Z",paid_at_source:"provider_confirmed",timezone:"Asia/Jakarta",cutoff_time:"00:00:00",business_day_policy_version:1,gross_idr:100000,discount_idr:10000,processed_refund_idr:5000,net_sales_idr:85000,sale_total_idr:90000,tender_allocated_idr:90000,non_cash_tender_idr:90000,matched_settlement_idr:90000,settlement_reconciled:true}],
+ payment_reconciliation:{sale_count:1,tender_mismatch_count:0,settlement_mismatch_count:0,tender_allocations_balanced:true,settlements_balanced:true,status:"reconciled",legacy_paid_at_count:0},
  finance_reconciliation:{sale_count:1,sale_without_journal_count:0,linked_journal_entry_count:1,sale_journal_amount_idr:100000,refund_journal_amount_idr:5000,refunds_without_journal_count:0,sale_journal_mismatch_count:0,refund_journal_mismatch_count:0,status:"reconciled"},...overrides});
 const input={tenantId:"t1",actorId:"u1",period:"day",startDate:"2026-11-28",endDate:"2026-11-28"};
 const deps=(value=snapshot())=>({loadSalesMonitorSnapshot:async()=>value});
@@ -102,4 +102,17 @@ test("applies non-midnight branch cutoff immediately before and at the local bou
  const atBoundary=snapshot({transactions:[{...snapshot().transactions[0],paid_at:"2026-11-28T20:00:00Z",
   business_date:"2026-11-29",timezone:"Asia/Jakarta",cutoff_time:"03:00:00"}]});
  await getExecutiveSalesMonitor({...input,endDate:"2026-11-29"},deps(atBoundary));
+});
+
+
+test("marks sales monitor incomplete when non-cash settlements do not reconcile",async()=>{
+ const payment={...snapshot().payment_reconciliation,settlement_mismatch_count:1,settlements_balanced:false,status:"incomplete"};
+ const result=await getExecutiveSalesMonitor(input,deps(snapshot({payment_reconciliation:payment})));
+ assert.equal(result.reconciliation_status,"reconciliation_incomplete");
+});
+test("rejects a source sale with missing tender allocation or non-cash settlement evidence",async()=>{
+ const missingTender=snapshot({transactions:[{...snapshot().transactions[0],tender_allocated_idr:0}]});
+ await assert.rejects(getExecutiveSalesMonitor(input,deps(missingTender)),{code:"EXEC_SALES_PAYMENT_RECONCILIATION_INVALID"});
+ const missingSettlement=snapshot({transactions:[{...snapshot().transactions[0],settlement_reconciled:false}]});
+ await assert.rejects(getExecutiveSalesMonitor(input,deps(missingSettlement)),{code:"EXEC_SALES_PAYMENT_RECONCILIATION_INVALID"});
 });
