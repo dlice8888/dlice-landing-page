@@ -132,6 +132,7 @@ test("customer cancellation is a token-scoped request and cannot mutate order st
  assert.match(cancel,/ORDER_CANCEL_IDEMPOTENCY_PAYLOAD_MISMATCH/);
  assert.match(cancel,/decision_idempotency_key=p_idempotency_key/);
  assert.match(cancel,/decision_result=v_result/);
+ assert.match(cancel,/decided_by=p_actor_user_id/);
  assert.match(cancel,/cancellation_pending/);
  assert.doesNotMatch(cancel,/update public\.orders set operational_status=/);
  assert.doesNotMatch(cancel,/insert into public\.order_status_history/);
