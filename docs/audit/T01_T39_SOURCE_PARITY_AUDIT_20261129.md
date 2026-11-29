@@ -287,3 +287,8 @@ The current staging database has seven legacy orders with `branch_id IS NULL`; t
 ## 13. Latest PR #164 CI poll
 
 Current exact head is `db906bf262306a898bf3372bccce4c5401aacc0c`. Six of eight PR-triggered workflows passed; disposable migration replay and CRM disposable replay were still running at last poll. No conclusion is claimed for either in-progress run. This is disposable CI only; shared staging acceptance remains unrun.
+
+
+## 14. Order Management draft corrections at PR #164 head 836880
+
+The sequence-table/RLS ordering, generate-number grant arity, timeline idempotency persistence/replay, and actor signatures are now corrected in the draft. Seven blockers remain: direct status updates bypass the atomic transition guard; cancellation has no refund record and fails to release/decrement all capacity counters; branch routing does not verify the order's existing branch tenant; catalog approval and branch availability are not enforced in route/quote; postal route source is mislabeled; and capacity release lacks an idempotent release marker. No official migration has been created.
