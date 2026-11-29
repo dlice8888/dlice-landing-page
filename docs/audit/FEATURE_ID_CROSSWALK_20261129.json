@@ -9462,19 +9462,20 @@
         {
           "pr_number": 173,
           "url": "https://github.com/dlice8888/dlice-landing-page/pull/173",
-          "head_sha": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f",
+          "head_sha": "48cb20a77b504435c74b460a8faed2f33b832ac0",
           "status": "OPEN",
-          "evidence": "Domain module + contract tests; Free Quality Checks PASS run 46264754181"
+          "evidence": "Domain rules + single-RPC Supabase adapter + contract tests; prior head 53dd quality PASS; latest adapter refactor exact-head CI not yet observed"
         }
       ],
-      "latest_implementation_commit": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f",
+      "latest_implementation_commit": "48cb20a77b504435c74b460a8faed2f33b832ac0",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
           "status": "PARTIAL",
           "evidence": [
             "src/crm-customer-segmentation.mjs",
-            "PR #173; UI wiring not implemented"
+            "src/supabase-crm-segmentation-adapter.mjs",
+            "PR #173; UI wiring remains unimplemented"
           ]
         },
         "database": {
@@ -9492,7 +9493,7 @@
           "status": "PARTIAL",
           "evidence": [
             "tests/contracts/crm-customer-segmentation.test.mjs",
-            "Free Quality Checks run 46264754181 PASS"
+            "prior head 53dd quality PASS run 46264754181; latest adapter refactor pending exact-head CI"
           ]
         },
         "e2e_workflow": {
@@ -9510,7 +9511,8 @@
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 164,
         "implementation_files": [
-          "src/crm-customer-segmentation.mjs"
+          "src/crm-customer-segmentation.mjs",
+          "src/supabase-crm-segmentation-adapter.mjs"
         ],
         "database_migrations": [],
         "rpc_and_sql": [],
@@ -18055,27 +18057,33 @@
       "number": 173,
       "base_ref": "feat/executive-pos-order-workflows-20261128",
       "head_ref": "feat/crm-customer-segmentation-20261129",
-      "head_sha": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f",
+      "head_sha": "48cb20a77b504435c74b460a8faed2f33b832ac0",
       "state": "open",
       "draft": false,
       "merged": false,
-      "changed_file_count": 3,
+      "changed_file_count": 4,
       "blob_evidence": [
         {
           "file": "src/crm-customer-segmentation.mjs",
-          "blob_sha": "2b0082ffa6e564294713f27c258ca534d9507617",
+          "blob_sha": "9a75f0fa6b3361c46816f7ca1f309bf7c649f72b",
           "role": "domain_workflow",
           "verified_at_head": true
         },
         {
+          "file": "src/supabase-crm-segmentation-adapter.mjs",
+          "blob_sha": "270346f77630243b37e51ea3c4aa6c1314a9f8b9",
+          "role": "supabase_adapter",
+          "verified_at_head": true
+        },
+        {
           "file": "tests/contracts/crm-customer-segmentation.test.mjs",
-          "blob_sha": "b3fdf9f6ef0191be09f0eb6dc0b8fea41214d6c4",
+          "blob_sha": "f74b32ef9b4db810c0b5e5fadd63d8bccfe52907",
           "role": "contract_test",
           "verified_at_head": true
         },
         {
           "file": ".github/workflows/quality-checks.yml",
-          "blob_sha": "7c940938722722ce4aea762beccfdf1a5542df08",
+          "blob_sha": "6423413a40c3c8b65813ff03687aecc2c3e385f4",
           "role": "quality_workflow",
           "verified_at_head": true
         }
