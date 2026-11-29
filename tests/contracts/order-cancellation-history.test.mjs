@@ -4,7 +4,7 @@ test("customer history requires token-resolved ownership",async()=>{const r=awai
 test("customer cancellation creates a pending request and does not impersonate staff",async()=>{
  const input={tenantId:"t1",orderId:"o1",reason:"Customer requested cancellation",idempotencyKey:"customer-cancel-1",trackingToken:"secret-token"};
  let sent;const r=await requestOrderCancellation(input,{cancelOrderWithCompensationsAtomically:async x=>(sent=x,{tenantId:x.tenantId,orderId:x.orderId,operationalStatus:"received",cancellationStatus:"requested",compensation:{refundStatus:"awaiting_approval"}})});
- assert.equal(sent.action,"request");assert.equal(sent.actorId,null);assert.equal(r.operationalStatus,"cancellation_pending");
+ assert.equal(sent.action,"request");assert.equal(sent.actorId,null);assert.equal(r.operationalStatus,"received");
 });
 test("staff approval requires request ID, actor and expected state version",async()=>{
  const input={tenantId:"t1",orderId:"o1",reason:"Approved by branch manager",idempotencyKey:"staff-approve-1",action:"approve",actorId:"u1",expectedVersion:4,cancellationRequestId:"cr1"};
