@@ -75,7 +75,7 @@ async function createActor(kind, role) {
   return { id: user.id, email, accessToken: session.access_token };
 }
 async function verifySale(saleId, method) {
-  const sales = await rest("pos_sales?select=id,payment_method,payment_status,total_idr& id=eq." + saleId);
+  const sales = await rest("pos_sales?select=id,payment_method,payment_status,total_idr&id=eq." + saleId);
   assert.equal(sales.length, 1);
   assert.equal(sales[0].payment_method, method);
   assert.equal(sales[0].payment_status, "paid");
