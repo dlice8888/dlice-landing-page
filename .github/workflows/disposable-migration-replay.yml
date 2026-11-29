@@ -80,6 +80,16 @@ jobs:
           mkdir -p supabase/migrations supabase/tests
           cp "$GITHUB_WORKSPACE"/supabase/migrations/*.sql supabase/migrations/
           cp "$GITHUB_WORKSPACE"/supabase/tests/*.sql supabase/tests/
+          # Generate the Order Management migration through the official Supabase CLI first.
+          # The two reviewed SQL design drafts are combined only in this disposable replay until
+          # the generated migration passes; no shared staging or production database is touched.
+          supabase migration new order_management_workflows
+          generated_order_migration="$(find supabase/migrations -maxdepth 1 -type f -name '*_order_management_workflows.sql' | sort | tail -n 1)"
+          test -n "$generated_order_migration"
+          cat "$GITHUB_WORKSPACE/docs/implementation/sql/ORDER_MANAGEMENT_WORKFLOWS_DRAFT.sql" >> "$generated_order_migration"
+          printf '\n' >> "$generated_order_migration"
+          cat "$GITHUB_WORKSPACE/docs/implementation/sql/ORDER_ROUTING_AVAILABILITY_DRAFT.sql" >> "$generated_order_migration"
+          echo "Generated CLI migration: $generated_order_migration"
           echo "Replay commit: $GITHUB_SHA"
           echo "Migration files in disposable replay: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
           supabase start
