@@ -34,12 +34,13 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
    if(i.paymentMethod==="midtrans"){
     paymentIntent=await call("pos_create_payment_intent_atomic",{p_tenant_id:tenantId,p_branch_id:branchId,p_actor_user_id:actorId,p_sale_id:saleId,p_idempotency_key:idempotencyKey.slice(0,108)+"-payment",p_payment_method:"midtrans",p_provider_id:"midtrans"},"POS_PAYMENT_INTENT_RPC_FAILED");
    }
+   const paymentStatus=tender?.paymentStatus??row.payment_status;
    let receiptId=null,receiptImmutable=false;
-   if(row.payment_status==="paid"){
+   if(paymentStatus==="paid"){
     const receipt=await call("erp_get_pos_receipt",{p_branch_id:branchId,p_sale_id:saleId,p_actor_user_id:actorId},"POS_CART_RECEIPT_RPC_FAILED");
     receiptId=receipt?.receipt_id??null;receiptImmutable=Boolean(receiptId&&receipt?.snapshot&&receipt?.receipt_version);
    }
-   return {tenantId,branchId,saleId,totalIdr:Number(row.total_idr),paymentStatus:row.payment_status,
+   return {tenantId,branchId,saleId,totalIdr:Number(row.total_idr),paymentStatus,
     receiptId,receiptImmutable,paymentIntent,tender,transactionCode:sale?.transaction_code??null,idempotentReplay:sale?.idempotent_replay===true};
   },
   createPosOrderAtomically:async i=>{
