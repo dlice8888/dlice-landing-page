@@ -459,7 +459,7 @@ begin
    select id into v_refund_request_id from public.order_refund_requests where cancellation_request_id=v_existing.id;
    return jsonb_build_object('tenantId',p_tenant_id,'orderId',p_order_id,'operationalStatus',
     case when v_existing.status in ('approved','completed') then 'cancelled'
-     when v_existing.status='rejected' then v_order.operational_status else 'cancellation_pending' end,
+     else v_order.operational_status end,
     'cancellationRequestId',v_existing.id,'cancellationStatus',v_existing.status,
     'compensation',jsonb_build_object('refundStatus',v_existing.refund_status,'refundRequestId',v_refund_request_id,
      'reservationsReleased',v_existing.status in ('approved','completed')),'idempotentReplay',true);
@@ -475,7 +475,7 @@ begin
   values(p_actor_user_id,'order.cancellation.requested','order',p_order_id::text,
    jsonb_build_object('tenant_id',p_tenant_id,'branch_id',v_order.branch_id,'request_id',v_request_id,
     'reason',left(p_reason,500),'source',case when p_tracking_token is null then 'staff_actor' else 'customer_tracking_token' end,'state_version',v_order.state_version));
-  return jsonb_build_object('tenantId',p_tenant_id,'orderId',p_order_id,'operationalStatus','cancellation_pending',
+  return jsonb_build_object('tenantId',p_tenant_id,'orderId',p_order_id,'operationalStatus',v_order.operational_status,
    'cancellationRequestId',v_request_id,'cancellationStatus','requested',
    'compensation',jsonb_build_object('refundStatus',case when v_order.payment_status in ('paid','partially_refunded')
     then 'awaiting_approval' else 'not_required' end,'refundRequestId',null,'reservationsReleased',false),
@@ -496,6 +496,9 @@ begin
    return coalesce(v_request.decision_result,'{}'::jsonb)||jsonb_build_object('idempotentReplay',true);
   end if;
   raise exception using errcode='55000',message='ORDER_CANCEL_REQUEST_NOT_PENDING';
+ end if;
+ if v_request.actor_user_id is not null and v_request.actor_user_id=p_actor_user_id then
+  raise exception using errcode='42501',message='ORDER_CANCEL_SEPARATION_OF_DUTIES';
  end if;
  if v_order.state_version<>p_expected_version then
   raise exception using errcode='40001',message='ORDER_CANCEL_STALE_VERSION';
