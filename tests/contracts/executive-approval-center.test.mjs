@@ -108,3 +108,9 @@ test("official T02 approval decision reuses source-domain transitions and locks 
  assert.doesNotMatch(body,/update public\.purchase_requisitions set status=/);
  assert.doesNotMatch(body,/update public\.hr_payroll_runs set status=case when p_decision='approve'/);
 });
+
+test("approval center seeds default policies for tenants created before migration",async()=>{
+ const sql=await readFile(new URL("../../supabase/migrations/20261128102000_executive_approval_center.sql",import.meta.url),"utf8");
+ assert.match(sql,/insert into public\.executive_approval_policies\(tenant_id,category,required_roles,allow_self_approval\)[\s\S]*from public\.tenants t[\s\S]*on conflict\(tenant_id,category\) do nothing/i);
+ assert.match(sql,/\('finance',array\['tenant_owner'\]::text\[\]\)/i);
+});
