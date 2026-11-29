@@ -9470,19 +9470,19 @@
       },
       "evidence_or_gap": "Tenant-scoped CRM segment rule engine and transaction-bound refresh orchestration implemented in PR #174 with passing contract tests. Segment persistence tables/RPC, concrete repository/UI wiring, RLS/ACL, SQL tests and authenticated E6 remain unproven.",
       "candidate_prs": [
-        174
+        176
       ],
       "crosswalk_status": "OPEN_PR_SOURCE_IMPLEMENTATION",
       "pr_evidence": [
         {
-          "pr_number": 174,
-          "url": "https://github.com/dlice8888/dlice-landing-page/pull/174",
-          "head_sha": "338d8f0a00fa885ff2599ad4973c6f117c0164d3",
+          "pr_number": 176,
+          "url": "https://github.com/dlice8888/dlice-landing-page/pull/176",
+          "head_sha": "dbd8cffeb4593f4e634a5fa6636cd4bf5dc3cc21",
           "status": "OPEN",
-          "evidence": "Domain rules + single-RPC Supabase adapter + contract tests; prior head 53dd quality PASS; latest adapter refactor exact-head CI not yet observed"
+          "evidence": "Domain rules + atomic Supabase adapter contract; dedicated CRM segmentation contract suite 7/7 PASS in Free Quality Checks run 46267370544"
         }
       ],
-      "latest_implementation_commit": "338d8f0a00fa885ff2599ad4973c6f117c0164d3",
+      "latest_implementation_commit": "dbd8cffeb4593f4e634a5fa6636cd4bf5dc3cc21",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
@@ -18071,54 +18071,6 @@
       "status": "PR_HEAD_VERIFIED; SELECTED_FILE_BLOBS_VERIFIED; FEATURE_TO_EACH_FILE_MAPPING_STILL_REVIEWABLE"
     },
     {
-      "number": 174,
-      "base_ref": "feat/executive-pos-order-workflows-20261128",
-      "head_ref": "feat/crm-segmentation-atomic-rpc-20261129",
-      "head_sha": "338d8f0a00fa885ff2599ad4973c6f117c0164d3",
-      "state": "open",
-      "draft": false,
-      "merged": false,
-      "changed_file_count": 5,
-      "candidate_feature_row_count": 1,
-      "candidate_feature_ids": [
-        "D10-F03"
-      ],
-      "unverified_changed_file_count": 0,
-      "blob_evidence": [
-        {
-          "file": "src/crm-customer-segmentation.mjs",
-          "blob_sha": "9a75f0fa6b3361c46816f7ca1f309bf7c649f72b",
-          "role": "domain_workflow",
-          "verified_at_head": true
-        },
-        {
-          "file": "src/supabase-crm-segmentation-adapter.mjs",
-          "blob_sha": "270346f77630243b37e51ea3c4aa6c1314a9f8b9",
-          "role": "supabase_adapter",
-          "verified_at_head": true
-        },
-        {
-          "file": "tests/contracts/crm-customer-segmentation.test.mjs",
-          "blob_sha": "f74b32ef9b4db810c0b5e5fadd63d8bccfe52907",
-          "role": "contract_test",
-          "verified_at_head": true
-        },
-        {
-          "file": ".github/workflows/quality-checks.yml",
-          "blob_sha": "6423413a40c3c8b65813ff03687aecc2c3e385f4",
-          "role": "quality_workflow",
-          "verified_at_head": true
-        },
-        {
-          "file": "tests/contracts/pos-shift-cash-edge.test.mjs",
-          "blob_sha": "0ce557715bef3f49a8b0187e43b568527805dacd",
-          "role": "stacked_pos_test_dependency; content-identical-to-base",
-          "verified_at_head": true
-        }
-      ],
-      "status": "OPEN_PR_SOURCE_IMPLEMENTATION; EXACT_HEAD_QUALITY_PENDING"
-    },
-    {
       "number": 175,
       "base_ref": "feat/executive-pos-order-workflows-20261128",
       "head_ref": "feat/procurement-po-approval-20261129",
@@ -18160,6 +18112,48 @@
         }
       ],
       "status": "OPEN_PR_SOURCE_IMPLEMENTATION; QUALITY_PASS; DATABASE/RLS/UI/RUNTIME/E6_GAPS_REMAIN"
+    },
+    {
+      "number": 176,
+      "base_ref": "staging",
+      "head_ref": "feat/crm-segmentation-staging-20261129",
+      "head_sha": "dbd8cffeb4593f4e634a5fa6636cd4bf5dc3cc21",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "changed_file_count": 4,
+      "candidate_feature_row_count": 1,
+      "candidate_feature_ids": [
+        "D10-F03"
+      ],
+      "unverified_changed_file_count": 0,
+      "blob_evidence": [
+        {
+          "file": "src/crm-customer-segmentation.mjs",
+          "blob_sha": "9a75f0fa6b3361c46816f7ca1f309bf7c649f72b",
+          "role": "domain_workflow",
+          "verified_at_head": true
+        },
+        {
+          "file": "src/supabase-crm-segmentation-adapter.mjs",
+          "blob_sha": "270346f77630243b37e51ea3c4aa6c1314a9f8b9",
+          "role": "supabase_adapter",
+          "verified_at_head": true
+        },
+        {
+          "file": "tests/contracts/crm-customer-segmentation.test.mjs",
+          "blob_sha": "f74b32ef9b4db810c0b5e5fadd63d8bccfe52907",
+          "role": "contract_test",
+          "verified_at_head": true
+        },
+        {
+          "file": ".github/workflows/quality-checks.yml",
+          "blob_sha": "e68c2a3b53b026ac57b9b018b9dfd863587bd021",
+          "role": "quality_workflow",
+          "verified_at_head": true
+        }
+      ],
+      "status": "OPEN_PR_SOURCE_IMPLEMENTATION; EXACT_HEAD_QUALITY_PASS; DATABASE/RLS/UI/RUNTIME/E6_GAPS_REMAIN"
     }
   ],
   "t01_t39_ticket_source_blob_crosswalk": [
