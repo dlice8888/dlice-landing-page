@@ -1,5 +1,5 @@
 begin;
-select plan(39);
+select plan(40);
 
 select ok(to_regprocedure('public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[])') is not null,'Menu RPC: publish_product_catalog');
 select ok(to_regprocedure('public.set_branch_product_availability(uuid,uuid,uuid,uuid,boolean,timestamp with time zone,timestamp with time zone,text,integer)') is not null,'Menu RPC: set_branch_product_availability');
@@ -118,6 +118,8 @@ select ok(not has_function_privilege('anon',to_regprocedure('public.record_produ
 select ok(pg_get_functiondef(to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric,date)')) ilike '%p_effective_date%' and
  pg_get_functiondef(to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric,date)')) ilike '%effective_from<=p_effective_date%',
  'recipe costing resolves BOM, UOM and cost using the supplied effective date');
+select ok(pg_get_functiondef(to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric,date)')) ilike '%bv.effective_from<=p_effective_date%',
+ 'active root BOM version must be effective on the requested date');
 select ok(pg_get_functiondef(to_regprocedure('public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric,date)')) ilike '%RECIPE_BOM_DEPTH_LIMIT_EXCEEDED%',
  'recipe costing rejects BOM deeper than supported limit');
 select ok(pg_get_functiondef(to_regprocedure('public.create_production_prep_plan(uuid,uuid,uuid,date,uuid,text,jsonb,text)')) ilike '%RECIPE_BOM_DEPTH_LIMIT_EXCEEDED%',
