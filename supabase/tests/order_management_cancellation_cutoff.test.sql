@@ -1,5 +1,5 @@
 begin;
-select plan(13);
+select plan(19);
 
 select ok(to_regprocedure('public.cancel_order_with_compensations(uuid,uuid,uuid,text,text,text,text,integer,uuid)') is not null,
  'cancellation request/decision RPC exists with explicit action and optimistic version');
@@ -49,6 +49,26 @@ select ok(
  and ((timestamp '2026-11-29 18:00' at time zone 'Asia/Makassar') at time zone 'UTC')=timestamp '2026-11-29 10:00'
  and ((timestamp '2026-11-29 18:00' at time zone 'Asia/Jayapura') at time zone 'UTC')=timestamp '2026-11-29 09:00',
  'WIB WITA and WIT local cutoff timestamps map to distinct correct UTC instants');
+
+select ok(to_regprocedure('public.materialize_order_cancellation_refund(uuid,uuid,uuid,uuid,integer,text)') is not null,
+ 'Finance refund materialization RPC exists');
+
+select ok(not has_function_privilege('anon','public.materialize_order_cancellation_refund(uuid,uuid,uuid,uuid,integer,text)','EXECUTE'),
+ 'anonymous clients cannot materialize order refunds');
+
+select ok(has_function_privilege('service_role','public.materialize_order_cancellation_refund(uuid,uuid,uuid,uuid,integer,text)','EXECUTE'),
+ 'service role can materialize approved order refunds');
+
+select ok(exists(select 1 from information_schema.columns where table_schema='public'
+ and table_name='order_refund_requests' and column_name='refund_record_id'),
+ 'order refund request links to canonical Finance refund record');
+
+select ok(exists(select 1 from pg_trigger where tgname='trg_sync_order_cancellation_refund_from_ledger' and not tgisinternal),
+ 'refund ledger status synchronization trigger exists');
+
+select ok(position('pos_transition_order_state_atomic' in pg_get_functiondef(
+ to_regprocedure('public.sync_order_cancellation_refund_from_ledger()'))) > 0,
+ 'processed refund synchronizes canonical order payment state');
 
 select * from finish();
 rollback;
