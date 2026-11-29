@@ -9,8 +9,8 @@
   "source_matrix_commit": "5cd77aa5eb927485d69fa8c5d601dca244fadb92",
   "status": "POS_AND_SECONDARY_DOMAIN_IMPLEMENTATION_INCREMENT_RECONCILED; 52_NOT_VERIFIED_REMAIN",
   "canonical_row_level_counts": {
-    "PARTIAL": 136,
-    "NOT VERIFIED": 52,
+    "PARTIAL": 137,
+    "NOT VERIFIED": 51,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -9447,22 +9447,35 @@
       "domain": "CRM, Loyalty & Marketing",
       "requirement": "Customer segments",
       "source_status": "NOT EVIDENCED",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
       "source_register": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 164
       },
-      "evidence_or_gap": "Segment rules and refresh jobs missing.",
-      "candidate_prs": [],
-      "crosswalk_status": "NO_DIRECT_ACTIVE_PR_MATCH",
-      "pr_evidence": [],
-      "latest_implementation_commit": "e8858252242ed0e2f7525fee63f403ee8485d1f5",
+      "evidence_or_gap": "Tenant-scoped CRM segment rule engine and transaction-bound refresh orchestration implemented in PR #173 with passing contract tests. Segment persistence tables/RPC, concrete repository/UI wiring, RLS/ACL, SQL tests and authenticated E6 remain unproven.",
+      "candidate_prs": [
+        173
+      ],
+      "crosswalk_status": "OPEN_PR_SOURCE_IMPLEMENTATION",
+      "pr_evidence": [
+        {
+          "pr_number": 173,
+          "url": "https://github.com/dlice8888/dlice-landing-page/pull/173",
+          "head_sha": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f",
+          "status": "OPEN",
+          "evidence": "Domain module + contract tests; Free Quality Checks PASS run 46264754181"
+        }
+      ],
+      "latest_implementation_commit": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f",
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "src/crm-customer-segmentation.mjs",
+            "PR #173; UI wiring not implemented"
+          ]
         },
         "database": {
           "weight": 20,
@@ -9476,8 +9489,11 @@
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "tests/contracts/crm-customer-segmentation.test.mjs",
+            "Free Quality Checks run 46264754181 PASS"
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -9493,14 +9509,18 @@
       "lineage": {
         "source_file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "source_line": 164,
-        "implementation_files": [],
+        "implementation_files": [
+          "src/crm-customer-segmentation.mjs"
+        ],
         "database_migrations": [],
         "rpc_and_sql": [],
         "rls_and_acl": [],
-        "automated_tests": [],
+        "automated_tests": [
+          "tests/contracts/crm-customer-segmentation.test.mjs"
+        ],
         "runtime_e2e": [],
         "reconciliation": [],
-        "mapping_completeness": "EVIDENCE_STRINGS_PRESERVED; BLOB_LEVEL_FILE_TO_MIGRATION_TO_RPC_TO_RLS_LINKS_REQUIRE_REVIEW"
+        "mapping_completeness": "SOURCE_DOMAIN_AND_CONTRACT_TEST_PARTIAL; DATABASE/RPC/RLS/UI/RUNTIME/E6 UNVERIFIED"
       }
     },
     {
