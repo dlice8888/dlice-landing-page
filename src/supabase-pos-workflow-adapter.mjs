@@ -6,6 +6,11 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
  const db=rpcClient(client),verify=options.verifyProviderSignature;
  const call=async(name,args,code)=>unwrap(await db.rpc(name,args),code);
  return Object.freeze({
+  resolveTenantAccountType:async tenantId=>{
+   const {data,error}=await db.from("tenants").select("account_type").eq("id",required(tenantId,"tenantId")).maybeSingle();
+   if(error||!["standard","reseller"].includes(data?.account_type))throw Object.assign(new Error("Tenant account type is unavailable or unsupported; payment is denied"),{code:"POS_ACCOUNT_TYPE_LOOKUP_FAILED"});
+   return data.account_type;
+  },
   openShiftAtomically:i=>call("pos_open_shift_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_opening_cash_idr:i.openingCashIdr},"POS_SHIFT_OPEN_RPC_FAILED"),
   closeShiftAtomically:i=>call("pos_close_shift_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_shift_id:required(i.shiftId,"shiftId"),p_counted_cash_idr:i.countedCashIdr,p_reason:required(i.reason,"reason")},"POS_SHIFT_CLOSE_RPC_FAILED"),
   checkoutPosCartAtomically:async i=>{
