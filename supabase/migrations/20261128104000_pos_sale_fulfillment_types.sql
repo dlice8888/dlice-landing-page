@@ -94,6 +94,14 @@ begin
  if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then
   raise exception using errcode='42501',message='POS_BRANCH_SCOPE_DENIED';
  end if;
+ -- Until signed provider events, verified tender allocation and settlement RPCs are deployed,
+ -- only cash checkout is allowed. Never create a paid sale from an unverified non-cash tender.
+ if p_payment_method<>'cash' then
+  raise exception using errcode='42501',message='POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED';
+ end if;
+ if p_tenders is not null and jsonb_typeof(p_tenders)='array' and jsonb_array_length(p_tenders)>0 then
+  raise exception using errcode='42501',message='POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED';
+ end if;
  if p_idempotency_key is null or length(trim(p_idempotency_key))<8 or length(p_idempotency_key)>120
   or jsonb_typeof(p_fulfillment)<>'object' then
   raise exception using errcode='22023',message='POS_FULFILLMENT_INPUT_INVALID';
@@ -134,13 +142,8 @@ begin
   return v_existing.response||jsonb_build_object('idempotent_replay',true);
  end if;
  v_inner_key:='pos-order:'||substr(encode(extensions.digest(p_idempotency_key,'sha256'),'hex'),1,96);
- if jsonb_typeof(p_tenders)='array' and jsonb_array_length(p_tenders)>0 then
-  v_sale:=public.erp_create_pos_sale_split_tender_idempotent(p_branch_id,p_shift_id,p_items,p_discount_idr,
-   p_customer_reference,p_notes,p_actor_user_id,v_inner_key,p_tenders);
- else
-  v_sale:=public.erp_create_pos_sale_idempotent(p_branch_id,p_shift_id,p_items,p_payment_method,p_discount_idr,
-   p_customer_reference,p_notes,p_actor_user_id,v_inner_key);
- end if;
+ v_sale:=public.erp_create_pos_sale_idempotent(p_branch_id,p_shift_id,p_items,p_payment_method,p_discount_idr,
+  p_customer_reference,p_notes,p_actor_user_id,v_inner_key);
  v_sale_id:=(v_sale->>'sale_id')::uuid;
  select payment_status into v_payment_status from public.pos_sales where id=v_sale_id and branch_id=p_branch_id for update;
  if v_payment_status is null then raise exception using errcode='P0002',message='POS_FULFILLMENT_SALE_NOT_FOUND';end if;
