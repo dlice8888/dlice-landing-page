@@ -13,9 +13,12 @@ test("Kitchen costing and prep reservations consume tenant-scoped BOM rather tha
  const plan=prep.slice(prep.indexOf("create or replace function public.create_production_prep_plan"),prep.indexOf("create or replace function public.record_production_batch_output"));
  assert.match(costing,/public\.recipe_bom_versions/);
  assert.match(costing,/public\.recipe_bom_lines/);
+ assert.match(costing,/p_effective_date date/);
+ assert.match(costing,/RECIPE_BOM_DEPTH_LIMIT_EXCEEDED/);
  assert.doesNotMatch(costing,/public\.recipe_ingredients/);
  assert.match(plan,/public\.recipe_bom_versions/);
  assert.match(plan,/public\.recipe_bom_lines/);
+ assert.match(plan,/RECIPE_BOM_DEPTH_LIMIT_EXCEEDED/);
  assert.doesNotMatch(plan,/public\.recipe_ingredients/);
  assert.match(plan,/PREP_PLAN_IDEMPOTENCY_PAYLOAD_MISMATCH/);
  assert.match(kitchen,/foreign key\(tenant_id,recipe_id,bom_version\) references public\.recipe_bom_versions/);
