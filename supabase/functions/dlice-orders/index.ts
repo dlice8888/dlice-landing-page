@@ -1986,8 +1986,7 @@ if (action === "admin-set-profile-role") {
     if(action==="erp-saas-request-offboarding"){
       const reason=safeText(body.reason,1000);
       if(reason.length<8)return fail("Alasan offboarding minimal 8 karakter.",422,origin);
-      const idempotencyKey=safeText(body.idempotency_key,120);
-    if(idempotencyKey.length<8)return fail("Kunci idempotensi transaksi wajib diisi agar retry tidak membuat penjualan ganda.",422,origin);
+      const idempotencyKey=safeText(body.idempotency_key,120)||crypto.randomUUID();
       const {data,error}=await admin.rpc("saas_request_offboarding",{p_tenant_id:tenantId,p_reason:reason,p_idempotency_key:idempotencyKey,p_actor_user_id:actor.user.id});
       if(error)return fail("Permintaan offboarding gagal dibuat atau sudah ada permintaan terbuka.",409,origin);
       return json({request:data},201,origin);
@@ -3165,7 +3164,8 @@ if(action==="erp-executive-branch-kpis"){
       return fail("POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED: split tender dinonaktifkan sampai verifikasi provider dan alokasi tender atomik tersedia.",409,origin);
     if(method!=="cash")
       return fail("POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED: transaksi POS saat ini hanya menerima tunai sampai provider callback dan settlement terverifikasi.",409,origin);
-    const idempotencyKey=safeText(body.idempotency_key,120)||crypto.randomUUID();
+    const idempotencyKey=safeText(body.idempotency_key,120);
+    if(idempotencyKey.length<8)return fail("Kunci idempotensi transaksi wajib diisi agar retry tidak membuat penjualan ganda.",422,origin);
     let data:any=null,error:any=null;
     const fulfillmentInput=(body.fulfillment&&typeof body.fulfillment==="object"?body.fulfillment:{}) as Record<string,unknown>;
     const fulfillment={order_type:safeText(fulfillmentInput.order_type,20)||"takeaway",
