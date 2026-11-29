@@ -86,7 +86,6 @@ declare
  v_event_id uuid:=gen_random_uuid();
  v_inner_key text;
  v_payment_status text;
- v_receipt jsonb;
  v_response jsonb;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then
@@ -162,23 +161,9 @@ begin
  insert into public.pos_sale_fulfillment_events(tenant_id,branch_id,sale_id,fulfillment_id,actor_user_id,domain,
   previous_status,next_status,version,event_type,metadata)
  values(p_tenant_id,p_branch_id,v_sale_id,v_fulfillment_id,p_actor_user_id,'fulfillment',null,'queued',1,'created','{}'::jsonb);
- -- Persist the immutable receipt inside this transaction, after the sale's final tender
- -- and fulfillment state are known. A receipt failure must roll back the sale and fulfillment.
- v_receipt:=public.erp_get_pos_receipt(p_branch_id,v_sale_id,p_actor_user_id);
- if v_receipt->>'receipt_id' is null or v_receipt->>'receipt_version' is null
-  or jsonb_typeof(v_receipt->'snapshot')<>'object' then
-  raise exception using errcode='55000',message='POS_RECEIPT_PERSISTENCE_REQUIRED';
- end if;
- v_response:=v_response||jsonb_build_object(
-  'receipt_id',v_receipt->>'receipt_id',
-  'receipt_version',(v_receipt->>'receipt_version')::integer,
-  'receipt_snapshot',v_receipt->'snapshot',
-  'receipt_immutable',true
- );
  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
  values(p_actor_user_id,'pos_order_fulfillment_created','pos_sale_fulfillment',v_fulfillment_id::text,
-  jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'sale_id',v_sale_id,'order_type',v_type,
-   'receipt_id',v_receipt->>'receipt_id','receipt_version',v_receipt->>'receipt_version'));
+  jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'sale_id',v_sale_id,'order_type',v_type));
  return v_response;
 end;
 $fn$;
