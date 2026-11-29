@@ -24,8 +24,10 @@ export async function requestOrderCancellation(input,deps){
   !["received","confirmed","preparing","ready_for_pickup","waiting_for_courier","in_delivery","delivery_issue","completed","cancelled","cancellation_pending"].includes(result.operationalStatus)||!result.compensation||
   !["not_required","awaiting_approval","refund_requested","refunded","failed"].includes(result.compensation.refundStatus))
   fail("ORDER_CANCEL_COMPENSATION_INCOMPLETE","Cancellation did not return source and compensation states");
- if(action==="request"&&(result.operationalStatus!=="cancellation_pending"||result.cancellationStatus!=="requested"))
-  fail("ORDER_CANCEL_REQUEST_STATE_INVALID","Customer cancellation must remain pending until staff approval");
+ if(action==="request"&&(!["requested","approved","rejected","completed"].includes(result.cancellationStatus)||
+  (result.cancellationStatus==="requested"&&result.operationalStatus!=="cancellation_pending")||
+  (["approved","completed"].includes(result.cancellationStatus)&&result.operationalStatus!=="cancelled")))
+  fail("ORDER_CANCEL_REQUEST_STATE_INVALID","Customer cancellation replay must reflect the persisted request and decision state");
  if(action==="approve"&&(result.operationalStatus!=="cancelled"||result.cancellationStatus!=="approved"))
   fail("ORDER_CANCEL_APPROVAL_STATE_INVALID","Staff approval did not complete the canonical cancellation transition");
  if(action==="reject"&&result.cancellationStatus!=="rejected")
