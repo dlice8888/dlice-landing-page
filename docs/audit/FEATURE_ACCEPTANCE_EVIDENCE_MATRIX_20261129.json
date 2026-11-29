@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-11-29",
+  "generated_at": "2026-11-30",
   "repository": "dlice8888/dlice-landing-page",
   "source_ledger": "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
   "source_ledger_commit": "4deeec469fba074d3ff357c0e3440d9aff7aad54",
@@ -4650,28 +4650,46 @@
       "implementation_status": "IN_PROGRESS",
       "evidence": {
         "source_ui": {
-          "status": "NOT_STARTED",
-          "references": [],
-          "verified_at": null,
-          "verified_commit": null
+          "status": "IN_PROGRESS",
+          "references": [
+            "src/crm-customer-segmentation.mjs",
+            "src/supabase-crm-segmentation-adapter.mjs",
+            "UI/runtime wiring still pending"
+          ],
+          "verified_at": "2026-11-30",
+          "verified_commit": "df0aa3a9e6131f1599f00c60b21de6596c37ebc4"
         },
         "database_migration": {
-          "status": "NOT_STARTED",
-          "references": [],
-          "verified_at": null,
-          "verified_commit": null
+          "status": "VERIFIED",
+          "references": [
+            "supabase/migrations/20261130120000_crm_customer_segmentation_atomic.sql",
+            "Supabase staging migration history: 111 total; CRM version 20261129190914",
+            "public.crm_customer_segments / crm_customer_segment_snapshots / crm_customer_segment_memberships",
+            "public.crm_refresh_customer_segment_atomic(uuid,uuid,uuid,text)"
+          ],
+          "verified_at": "2026-11-30",
+          "verified_commit": "df0aa3a9e6131f1599f00c60b21de6596c37ebc4"
         },
         "authentication_authorization_rls": {
-          "status": "NOT_STARTED",
-          "references": [],
-          "verified_at": null,
-          "verified_commit": null
+          "status": "VERIFIED",
+          "references": [
+            "Forced RLS on all 3 CRM segment tables",
+            "Tenant membership read policies and tenant-composite branch/customer foreign keys",
+            "RPC service_role-only EXECUTE; authenticated/anon denied",
+            "Actor active tenant_admin/tenant_owner or strict platform_owner boolean check"
+          ],
+          "verified_at": "2026-11-30",
+          "verified_commit": "df0aa3a9e6131f1599f00c60b21de6596c37ebc4"
         },
         "automated_tests": {
-          "status": "NOT_STARTED",
-          "references": [],
-          "verified_at": null,
-          "verified_commit": null
+          "status": "VERIFIED",
+          "references": [
+            "PR #176 exact-head workflow run 46298597779: disposable replay, CRM pgTAP and ACL checks PASS",
+            "supabase/tests/crm_customer_segmentation.test.sql",
+            "Authenticated staging SQL transaction test: tenant/branch scope, rule evaluation, idempotency, actor denial, snapshot membership and audit event PASS"
+          ],
+          "verified_at": "2026-11-30",
+          "verified_commit": "df0aa3a9e6131f1599f00c60b21de6596c37ebc4"
         },
         "integrated_workflow_authenticated_e2e": {
           "status": "NOT_STARTED",
@@ -4680,15 +4698,21 @@
           "verified_commit": null
         },
         "reconciliation_audit_trail": {
-          "status": "NOT_STARTED",
-          "references": [],
-          "verified_at": null,
-          "verified_commit": null
+          "status": "IN_PROGRESS",
+          "references": [
+            "CRM segment snapshot, membership and admin_audit_logs event verified transactionally in staging",
+            "Reconciliation against actual POS financial-close, loyalty ledger and consent history remains pending"
+          ],
+          "verified_at": "2026-11-30",
+          "verified_commit": "df0aa3a9e6131f1599f00c60b21de6596c37ebc4"
         }
       },
-      "completion_status": "NOT_DONE",
-      "blockers": [],
-      "notes": "Do not infer completion from PR merge, CI success, schema presence, or UI presence alone."
+      "completion_status": "PARTIAL",
+      "blockers": [
+        "CRM segment UI/runtime workflow and authenticated user E2E are not yet proven.",
+        "Segment metrics reconciliation against actual POS financial-close, loyalty ledger and complete consent history remains pending."
+      ],
+      "notes": "CRM segmentation schema and service-role RPC are deployed to staging (migration history 111), forced RLS/ACL and transactional tenant-scoped refresh tests pass. Do not mark DONE until authenticated UI workflow and real-source reconciliation pass."
     },
     {
       "feature_id": "D10-F04",
