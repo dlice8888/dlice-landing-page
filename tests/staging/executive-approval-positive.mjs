@@ -64,6 +64,12 @@ try {
   [requesterToken, ownerToken] = await Promise.all([auth(requesterId), auth(ownerId)]);
   pass("distinct existing requester and Owner identities authenticated");
 
+  // Read-only preflight before creating any source transaction: prove the Owner
+  // allowlist, tenant membership, and T02 RPC deployment are live in staging.
+  await call("admin-list-products", {}, ownerToken);
+  await call("erp-executive-list-pending-approvals", { tenant_id: tenantId, categories: ["procurement"] }, ownerToken);
+  pass("Owner allowlist and Executive approval RPC preflight");
+
   const inventory = await call("erp-list-inventory", { branch_id: branchId }, requesterToken);
   const item = (inventory.items || []).find((row) => row.is_active === true);
   assert.ok(item && item.id);
