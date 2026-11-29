@@ -16340,5 +16340,42 @@
       "settlement_refund_finance": "no settlement, refund or Finance journal rows"
     },
     "e6_status": "PARTIAL_NOT_RECONCILED: POS-to-KDS and POS-to-stock links exist, but tender, immutable receipt, cash drawer, settlement, refund and Finance journal legs are absent."
+  },
+  "live_staging_snapshot": {
+    "snapshot_at": "2026-11-29",
+    "project_ref": "higoadrzxnhzbbwhdbmh",
+    "applied_migration_count": 82,
+    "latest_applied_migration": {
+      "version": "20261129104925",
+      "name": "20261129153000_refund_request_atomic"
+    },
+    "migration_crosswalk_artifact": "docs/audit/STAGING_MIGRATION_CROSSWALK_20261129.json",
+    "migration_exact_feature_mapping": "PENDING_SOURCE_BLOB_REVIEW",
+    "pos_e6": {
+      "snapshot_at": "2026-11-29",
+      "project_ref": "higoadrzxnhzbbwhdbmh",
+      "counts": {
+        "pos_sales": 7,
+        "pos_sale_items": 7,
+        "pos_shifts": 8,
+        "kitchen_tickets": 7,
+        "stock_movements": 30,
+        "pos_sale_tenders": 0,
+        "pos_sale_receipts": 0,
+        "pos_sale_fulfillments": 0,
+        "pos_sale_fulfillment_events": 0,
+        "pos_shift_cash_movements": 0,
+        "pos_shift_close_snapshots": 0,
+        "pos_cash_reconciliation_snapshots": 0,
+        "payment_settlements": 0,
+        "payment_settlement_items": 0,
+        "refund_records": 0,
+        "finance_journal_entries": 0
+      },
+      "status": "PARTIAL_NOT_RECONCILED",
+      "finding": "Existing seven paid cash QA sales have one item each and KDS/stock linkage but no tender, immutable receipt, fulfillment or financial settlement chain. Do not fabricate missing historical rows.",
+      "next_acceptance": "Create a new authenticated QA transaction using the supported POS checkout workflow, then reconcile tender allocation, immutable receipt, cash drawer, settlement/refund, stock, KDS, Finance journal and audit provenance."
+    },
+    "not_verified_remediation_artifact": "docs/audit/NOT_VERIFIED_REMEDIATION_BACKLOG_20261129.json"
   }
 }
