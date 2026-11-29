@@ -191,3 +191,51 @@ This is a substantial first blob-level pass, not a claim that every changed file
 - Browser/device POS E2E and final POS/Finance/stock/KDS/receipt/audit reconciliation: **NOT RUN**.
 - E6: **NOT PROVEN for all 39 tickets**.
 - PR #164 remains open draft and unmerged. Both release flags remain false.
+
+
+## 10. POS fail-closed and shared-staging schema evidence — 2026-11-29
+
+PR #164 moved from the previously validated head `5f19331fb499f33cf55009e543313198e937d939` to current head `22a38cb13cf012bbf1ded7bf8ccd814b7991f2c5`. The prior head had 8/8 PR-triggered workflows PASS and disposable replay PASS (19 pgTAP files / 1,685 assertions). **The new current head has not yet been refreshed through CI**, so the previous PASS must not be attributed to `22a38c`.
+
+### POS noncash/split tender safety gate
+
+A false-paid risk was found: the current UI/Edge Function path could submit bank-transfer/QRIS or split tender to the legacy checkout RPC, which marks the sale paid without requiring a signed provider event. Source changes now:
+- reject noncash checkout in the `erp-create-pos-sale` Edge Function action;
+- reject split tender in that action;
+- reject noncash and split tender in the offline POS sync action;
+- enforce the same restrictions inside `pos_create_order_with_fulfillment_atomic` so direct RPC calls cannot bypass the Edge Function;
+- disable noncash and split-tender options in `erp.html`;
+- add `tests/contracts/pos-payment-provider-fail-closed.test.mjs`.
+
+Stable fail-closed errors are `POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED` and `POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED`. Cash remains enabled. Card/QRIS/bank transfer are **not** declared complete; provider intent, signed webhook, tender, settlement and refund RPCs remain absent. No payment gateway was selected or configured.
+
+### Read-only shared-staging schema observations
+
+Project `higoadrzxnhzbbwhdbmh` was confirmed as staging. The schema was inspected read-only; 73 migrations are applied, latest `20261128083515`. No PR #164 migration was applied to shared staging.
+
+| Table | Rows | Key schema observation |
+|---|---:|---|
+| orders | 7 | no tenant_id; all 7 branch_id values are NULL |
+| payment_records | 6 | no tenant_id/branch_id; linked to orders |
+| pos_sales | 7 | branch_id exists; tenant_id absent |
+| pos_sale_tenders | 0 | branch_id exists; tenant_id absent; card not in payment-method constraint |
+| payment_settlements | 0 | tenant_id and branch_id absent; card not in method constraint |
+| payment_settlement_items | 0 | tenant_id and branch_id absent |
+| refund_records | 0 | branch_id exists; tenant_id absent |
+| finance_journal_entries | 0 | branch_id nullable; tenant_id absent |
+| stock_movements | 30 | branch_id exists; tenant_id absent |
+
+RLS is enabled on the inspected transaction tables. The seven legacy unassigned orders have no branch-derived tenant boundary; routing them through the current order design would be unsafe. New Edge Function order creation selects a branch before insert, but the order schema still needs explicit tenant lineage and legacy rows must remain blocked from tenant routing unless ownership is proven.
+
+The staging dataset has no tender, settlement, refund or finance-journal rows. Therefore there is no transaction set from which to claim POS payment/refund/settlement/Finance E6 reconciliation.
+
+### Current acceptance status
+
+- Previous exact head `5f193`: 8/8 CI PASS; 19 pgTAP files / 1,685 assertions PASS.
+- Current exact head `22a38c`: CI refresh pending.
+- POS noncash/split: fail-closed source guard added; actual provider integration still GAP.
+- Menu/Recipe and Kitchen/Production RPC parity: 9/9 each in official migration source.
+- Order Management RPC parity: 12 draft declarations, no official migration; two adapter signature mismatches plus additional tenant/capacity/idempotency/compensation issues.
+- POS payment/refund/settlement RPC parity: 8 missing official RPCs.
+- T31–T39 Inventory/Warehouse: source and tests exist; adapter/migration/RLS/ledger lineage remains incomplete.
+- Shared staging migration, tenant A/B and branch A/B E2E, browser/device E2E, POS reconciliation and E6: NOT RUN / NOT PROVEN.
