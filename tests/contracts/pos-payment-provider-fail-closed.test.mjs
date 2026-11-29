@@ -7,7 +7,7 @@ const ui = readFileSync(new URL("../../erp.html", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../../supabase/migrations/20261128104000_pos_sale_fulfillment_types.sql", import.meta.url), "utf8");
 
 test("POS admin checkout rejects split tender before the database RPC", () => {
-  const start = edge.indexOf('if(action==="erp-create-pos-sale")');
+  const start = edge.indexOf('if (action === "erp-create-pos-sale")');
   const rpc = edge.indexOf('admin.rpc("pos_create_order_with_fulfillment_atomic"', start);
   assert.ok(start >= 0 && rpc > start, "POS checkout action and RPC must exist");
   const block = edge.slice(start, rpc);
@@ -24,7 +24,7 @@ test("POS admin checkout rejects noncash payment before the database RPC", () =>
 });
 
 test("offline POS synchronization rejects noncash and split tender", () => {
-  const start = edge.indexOf('if(action==="erp-sync-offline-operation")');
+  const start = edge.indexOf('if (action === "erp-sync-offline-operation")');
   const rpc = edge.indexOf('admin.rpc("pos_create_order_with_fulfillment_atomic"', start);
   assert.ok(start >= 0 && rpc > start, "offline sync action and RPC must exist");
   const block = edge.slice(start, rpc);
