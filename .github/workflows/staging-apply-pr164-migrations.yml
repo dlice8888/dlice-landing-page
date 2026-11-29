@@ -28,8 +28,15 @@ jobs:
         with:
           persist-credentials: false
       - uses: supabase/setup-cli@v1
-      - name: Validate CLI dry-run command availability
-        run: supabase db push --help
+        with:
+          version: 2.20.3
+      - name: Validate CLI remote URL and dry-run command availability
+        run: |
+          supabase db push --help | tee /tmp/db-push-help.txt
+          supabase migration list --help | tee /tmp/migration-list-help.txt
+          grep -q -- '--db-url' /tmp/db-push-help.txt
+          grep -q -- '--dry-run' /tmp/db-push-help.txt
+          grep -q -- '--db-url' /tmp/migration-list-help.txt
 
   apply-pr164-migrations:
     if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_apply_pr164_migrations == true }}
@@ -42,6 +49,8 @@ jobs:
           ref: feat/executive-pos-order-workflows-20261128
           persist-credentials: false
       - uses: supabase/setup-cli@v1
+        with:
+          version: 2.20.3
       - name: Preflight fixed staging database target
         env:
           STAGING_SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_SUPABASE_DB_PASSWORD }}
@@ -61,16 +70,16 @@ jobs:
       - name: Preview exact pending migration set
         run: |
           mkdir -p artifacts
-          supabase migration list --remote "$DATABASE_URL" | tee artifacts/staging-migration-history-before.txt
-          supabase db push --dry-run --remote "$DATABASE_URL" 2>&1 | tee artifacts/staging-migration-dry-run.txt
+          supabase migration list --db-url "$DATABASE_URL" | tee artifacts/staging-migration-history-before.txt
+          supabase db push --dry-run --db-url "$DATABASE_URL" 2>&1 | tee artifacts/staging-migration-dry-run.txt
           grep -q "20261128101500_executive_sales_monitor" artifacts/staging-migration-dry-run.txt
           grep -q "20261128102000_executive_approval_center" artifacts/staging-migration-dry-run.txt
           grep -q "20261129133000_pos_single_cash_tender_allocation" artifacts/staging-migration-dry-run.txt
       - name: Apply reviewed PR164 migration chain to fixed staging database
-        run: supabase db push --remote "$DATABASE_URL" --yes
+        run: printf 'y\n' | supabase db push --db-url "$DATABASE_URL"
       - name: Verify remote migration history after apply
         run: |
-          supabase migration list --remote "$DATABASE_URL" | tee artifacts/staging-migration-history-after.txt
+          supabase migration list --db-url "$DATABASE_URL" | tee artifacts/staging-migration-history-after.txt
           grep -q "20261129133000" artifacts/staging-migration-history-after.txt
       - name: Upload migration apply evidence
         if: always()
