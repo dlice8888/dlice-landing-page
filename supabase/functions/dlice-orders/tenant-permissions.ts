@@ -147,3 +147,22 @@ export function resolveTenantScopedBranchIds(
       .map((branch) => branch.id),
   )].sort();
 }
+
+export type PlatformOwnerIdentityInput = {
+  userId: string;
+  profileRole: string;
+  profileIsActive: boolean;
+  appMetadata?: Record<string, unknown> | null;
+  allowlistedUserIds: ReadonlySet<string> | readonly string[];
+};
+
+/** Platform Owner bypass requires all four server-verified identity conditions. */
+export function isPlatformOwnerIdentity(input: PlatformOwnerIdentityInput): boolean {
+  const allowlisted = input.allowlistedUserIds instanceof Set
+    ? input.allowlistedUserIds.has(input.userId)
+    : input.allowlistedUserIds.includes(input.userId);
+  return input.profileIsActive === true &&
+    input.profileRole === "owner" &&
+    allowlisted &&
+    input.appMetadata?.platform_owner === true;
+}
