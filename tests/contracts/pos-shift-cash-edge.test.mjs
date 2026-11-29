@@ -14,7 +14,8 @@ test("POS checkout requires caller idempotency and persists immutable receipt be
  assert.match(sale,/data\.receipt_id/);
  assert.match(sale,/data\.receipt_snapshot/);
  assert.match(sale,/data\.receipt_version/);
- assert.match(sale,/data\?\.receipt_immutable===true/);
+ assert.match(sale,/data\?\.receipt_immutable!==true/);
+ assert.match(sale,/receipt_immutable:true/);
  assert.doesNotMatch(sale,/admin\.rpc\("erp_get_pos_receipt"/);
  assert.match(sale,/POS_RECEIPT_PERSISTENCE_REQUIRED/);
  assert.match(sale,/POS_RECEIPT_PERSISTENCE_REQUIRED/);
