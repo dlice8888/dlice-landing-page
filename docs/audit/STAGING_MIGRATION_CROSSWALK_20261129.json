@@ -12,8 +12,8 @@
     "name": "20261129153000_refund_request_atomic"
   },
   "prior_snapshot_correction": "Older audit text claiming 73 applied migrations and latest 20261128083515 is stale. Current live history is 82 migrations through 20261129104925.",
-  "mapping_policy": "All 82 applied staging migrations have exact repository source path/blob SHA mapping. 39 applied migrations now have direct Feature ID joins supported by inspected DDL/RPC/ACL/test evidence across POS, CRM, HR, Delivery, Franchise, Procurement, BI, SaaS, Executive and Branch Operations. The remaining 43 migrations have source blobs mapped but their Feature ID joins remain pending individual domain review. Source mapping does not prove runtime acceptance or E6.",
-  "exact_mapping_count": 39,
+  "mapping_policy": "All 82 applied staging migrations have exact repository source path/blob SHA mapping. 40 applied migrations have direct Feature ID joins supported by inspected DDL/RPC/ACL/test evidence across POS, CRM, HR, Delivery, Franchise, Procurement, BI, SaaS, Executive and Branch Operations. The remaining 42 migrations have source blobs mapped but their Feature ID joins remain pending individual domain review. Source mapping does not prove runtime acceptance or E6.",
+  "exact_mapping_count": 40,
   "pending_source_blob_review": 0,
   "migrations": [
     {
@@ -78,7 +78,7 @@
         "D02-F02",
         "D02-F06"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -196,7 +196,7 @@
       "exact_feature_ids": [
         "D02-F10"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -223,7 +223,7 @@
       "exact_feature_ids": [
         "D02-F06"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -298,7 +298,7 @@
       "exact_feature_ids": [
         "D02-F06"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -418,7 +418,7 @@
         "D02-F06",
         "D02-F11"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -552,7 +552,7 @@
         "D02-F06",
         "D02-F09"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -607,7 +607,7 @@
         "D02-F06",
         "D02-F07"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -634,7 +634,7 @@
       "exact_feature_ids": [
         "D02-F09"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -662,7 +662,7 @@
         "D02-F06",
         "D02-F07"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -689,7 +689,7 @@
       "exact_feature_ids": [
         "D02-F09"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -785,8 +785,10 @@
       "candidate_domains": [
         "Branch Operations"
       ],
-      "exact_feature_ids": [],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_PENDING",
+      "exact_feature_ids": [
+        "D08-F01"
+      ],
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -952,9 +954,7 @@
         "Procurement & Supplier"
       ],
       "exact_feature_ids": [
-        "D07-F03",
-        "D07-F04",
-        "D07-F05"
+        "D07-F03"
       ],
       "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
@@ -1116,7 +1116,7 @@
         "D02-F02",
         "D02-F12"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1555,7 +1555,7 @@
         "D02-F10",
         "D02-F12"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1585,7 +1585,7 @@
         "D02-F10",
         "D02-F12"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1905,7 +1905,11 @@
         "Admin, Identity & Access Control"
       ],
       "exact_feature_ids": [
-        "D01-F07"
+        "D01-F07",
+        "D02-F09",
+        "D07-F06",
+        "D12-F06",
+        "D08-F10"
       ],
       "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
@@ -1966,7 +1970,7 @@
         "D02-F01",
         "D02-F11"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -1994,7 +1998,7 @@
       "exact_feature_ids": [
         "D02-F13"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -2025,7 +2029,7 @@
         "D02-F03",
         "D02-F13"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -2134,7 +2138,7 @@
       "exact_feature_ids": [
         "D02-F09"
       ],
-      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; POS_FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
+      "mapping_status": "LIVE_MIGRATION_AND_SOURCE_BLOB_VERIFIED; FEATURE_ID_DDL_JOIN_VERIFIED; RUNTIME_EVIDENCE_PENDING",
       "verification_required": [
         "repository file/blob SHA",
         "DDL objects and constraints",
@@ -2190,6 +2194,6 @@
     "staging_applied_migrations": 82,
     "exact_version_prefix_matches": 82,
     "unmatched": 0,
-    "exact_feature_mapped_migrations": 39
+    "exact_feature_mapped_migrations": 40
   }
 }
