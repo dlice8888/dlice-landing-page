@@ -23,9 +23,9 @@ test("POS UI previews discount but submits the exact integer amount for server-a
 
 test("single cash checkout records one final-price tender allocation inside the idempotent transaction",async()=>{
  const sql=await readFile(new URL("../../supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",import.meta.url),"utf8");
- assert.match(sql,/if p_payment_method='cash' then[\\s\\S]*?insert into public\\.pos_sale_tenders/);
- assert.match(sql,/select s\\.id,s\\.branch_id,1,'cash',s\\.total_idr,p_actor_user_id/);
- assert.match(sql,/where s\\.id=\\(result->>'sale_id'\\)::uuid and s\\.branch_id=p_branch_id/);
- assert.match(sql,/revoke all on function public\\.erp_create_pos_sale_idempotent/);
- assert.match(sql,/grant execute on function public\\.erp_create_pos_sale_idempotent[\\s\\S]*?to service_role/);
+ assert.match(sql,/if p_payment_method='cash' then[\s\S]*?insert into public\.pos_sale_tenders/);
+ assert.match(sql,/select s\.id,s\.branch_id,1,'cash',s\.total_idr,p_actor_user_id/);
+ assert.match(sql,/where s\.id=\(result->>'sale_id'\)::uuid and s\.branch_id=p_branch_id/);
+ assert.match(sql,/revoke all on function public\.erp_create_pos_sale_idempotent/);
+ assert.match(sql,/grant execute on function public\.erp_create_pos_sale_idempotent[\s\S]*?to service_role/);
 });
