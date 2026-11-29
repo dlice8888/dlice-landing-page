@@ -4,7 +4,9 @@ test("refund request migration persists scoped idempotency and rejects payload r
  assert.match(sql,/add column if not exists idempotency_key text/i);
  assert.match(sql,/payload_fingerprint text/i);
  assert.match(sql,/unique index if not exists refund_records_request_idempotency_idx/i);
- assert.match(sql,/REFUND_IDEMPOTENCY_PAYLOAD_MISMATCH/);\n assert.match(sql,/new\.idempotency_key is distinct from old\.idempotency_key/i);\n assert.match(sql,/new\.payload_fingerprint is distinct from old\.payload_fingerprint/i);
+ assert.match(sql,/REFUND_IDEMPOTENCY_PAYLOAD_MISMATCH/);
+ assert.match(sql,/new\.idempotency_key is distinct from old\.idempotency_key/i);
+ assert.match(sql,/new\.payload_fingerprint is distinct from old\.payload_fingerprint/i);
 });
 test("refund request supports exactly order, payment record or POS sale with paid-source checks",()=>{
  for(const type of ["order","payment_record","pos_sale"])assert.ok(sql.includes("'"+type+"'"));
