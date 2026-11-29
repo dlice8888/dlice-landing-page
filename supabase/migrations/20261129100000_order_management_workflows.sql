@@ -1,6 +1,6 @@
 -- Candidate migration generated from Order Management and Routing SQL design sources.
 -- NOT approved for staging. Requires independent review and explicit owner approval.
--- Contains customer cancellation requests, staff decisions, canonical state transitions and refund request compensation.
+-- Contains token-scoped customer cancellation, staff approval/rejection, canonical transitions, refund request balance and cutoff routing.
 
 -- DESIGN DRAFT ONLY — NOT A MIGRATION.
 -- D03-F01/F03/F04/F05/F06/F09/F10: order routing, availability, timeline, history and notification outbox.
@@ -452,10 +452,10 @@ begin
    end if;
    select id into v_refund_request_id from public.order_refund_requests where cancellation_request_id=v_existing.id;
    return jsonb_build_object('tenantId',p_tenant_id,'orderId',p_order_id,'operationalStatus',
-    case when v_existing.status='completed' then 'cancelled' else 'cancellation_pending' end,
+    case when v_existing.status in ('approved','completed') then 'cancelled' else 'cancellation_pending' end,
     'cancellationRequestId',v_existing.id,'cancellationStatus',v_existing.status,
     'compensation',jsonb_build_object('refundStatus',v_existing.refund_status,'refundRequestId',v_refund_request_id,
-     'reservationsReleased',v_existing.status='completed'),'idempotentReplay',true);
+     'reservationsReleased',v_existing.status in ('approved','completed')),'idempotentReplay',true);
   end if;
   if v_order.operational_status in ('completed','cancelled') or v_order.fulfillment_status in ('fulfilled','dispatched') then
    raise exception using errcode='55000',message='ORDER_CANCELLATION_NOT_ALLOWED';
