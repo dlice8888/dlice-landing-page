@@ -53,3 +53,28 @@ test("cancellation approval enforces separation of duties for staff-originated r
  assert.match(block,/operationalStatus',v_order\.operational_status/);
  assert.doesNotMatch(block,/operationalStatus','cancellation_pending'/);
 });
+
+test("customer cancellation endpoint is token-scoped, rate-limited and RPC-only",async()=>{
+ const edge=await readFile(new URL("../../supabase/functions/dlice-orders/index.ts",import.meta.url),"utf8");
+ const start=edge.indexOf('if (action === "request-order-cancellation")');
+ const end=edge.indexOf('const actor = await getAdmin(req);',start);
+ assert.ok(start>=0&&end>start);
+ const block=edge.slice(start,end);
+ assert.match(block,/consumeRateLimit\("request-order-cancellation"/);
+ assert.match(block,/tracking_token_hash/);
+ assert.match(block,/admin\.rpc\("cancel_order_with_compensations"/);
+ assert.doesNotMatch(block,/\.from\("orders"\)\.update/);
+});
+test("staff cancellation and Finance materialization enforce permissions and branch scope",async()=>{
+ const edge=await readFile(new URL("../../supabase/functions/dlice-orders/index.ts",import.meta.url),"utf8");
+ const cancelStart=edge.indexOf('if (action === "erp-cancel-order")');
+ const cancelEnd=edge.indexOf('if (action === "erp-materialize-order-cancellation-refund")',cancelStart);
+ const cancel=edge.slice(cancelStart,cancelEnd);
+ assert.match(cancel,/hasPerm\("orders"\)/);assert.match(cancel,/actorCanAccessBranch/);
+ assert.match(cancel,/admin\.rpc\("cancel_order_with_compensations"/);
+ const refundStart=cancelEnd;
+ const refundEnd=edge.indexOf('if (action === "erp-list-refunds")',refundStart);
+ const refund=edge.slice(refundStart,refundEnd);
+ assert.match(refund,/hasPerm\("finance"\)/);assert.match(refund,/actorCanAccessBranch/);
+ assert.match(refund,/admin\.rpc\("materialize_order_cancellation_refund"/);
+});
