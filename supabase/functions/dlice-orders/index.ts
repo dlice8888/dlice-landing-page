@@ -3158,6 +3158,12 @@ if(action==="erp-executive-branch-kpis"){
       substitutions:Array.isArray(x?.substitutions)?x.substitutions.map((sub:any)=>({recipe_ingredient_id:safeText(sub?.recipe_ingredient_id,80),substitute_inventory_item_id:safeText(sub?.substitute_inventory_item_id,80)})) : []
     }));
     if(cleanItems.some((x:any)=>!/^[a-z0-9-]+$/.test(x.slug)||!Number.isInteger(x.quantity)||x.quantity<1||x.quantity>1000||x.modifiers.length>20||x.substitutions.length>100))return fail("Item, modifier, substitusi, atau jumlah tidak valid.",422,origin);
+    // Non-cash and split tender must not be marked paid until a signed provider event,
+    // verified tender allocation and settlement lineage are available. Fail closed here.
+    if(Array.isArray(body.tenders)&&body.tenders.length>0)
+      return fail("Split tender dinonaktifkan sampai verifikasi provider dan alokasi tender atomik tersedia.",409,origin);
+    if(method!=="cash")
+      return fail("Pembayaran non-tunai belum aktif. Transaksi POS saat ini hanya menerima tunai sampai provider callback dan settlement terverifikasi.",409,origin);
     const idempotencyKey=safeText(body.idempotency_key,120)||crypto.randomUUID();
     let data:any=null,error:any=null;
     const fulfillmentInput=(body.fulfillment&&typeof body.fulfillment==="object"?body.fulfillment:{}) as Record<string,unknown>;
