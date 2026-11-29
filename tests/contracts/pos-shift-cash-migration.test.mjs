@@ -43,3 +43,8 @@ test("POS stock issue uses the approved tenant BOM and tenant inventory scope, n
   "POS checkout must not consume a global legacy recipe instead of the active tenant BOM");
  assert.match(cashCheckoutSql,/tenant_bom_substitution_not_supported/);
 });
+
+test("branch authorization helper uses a balanced SQL dollar-quoted body",()=>{
+ assert.match(sql,/create or replace function public\.pos_actor_can_access_branch\([\s\S]*?\)\s*returns boolean language sql security invoker set search_path=''\s*as \$\$[\s\S]*?\n\$\$;/);
+ assert.doesNotMatch(sql,/returns boolean language sql security invoker set search_path=''\s*as \$\s/);
+});
