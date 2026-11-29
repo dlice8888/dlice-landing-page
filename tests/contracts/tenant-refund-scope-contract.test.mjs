@@ -46,7 +46,9 @@ test("uncertified legacy tenant actions fail closed for non-platform owners", ()
 
 
 test("generic owner role cannot grant platform-wide bypass without allowlisted identity", () => {
-  assert.match(edge, /profile\.role === "owner" && PLATFORM_OWNER_USER_IDS\.has\(userData\.user\.id\) && userData\.user\.app_metadata\?\.platform_owner === true/);
+  assert.match(edge, /isPlatformOwnerIdentity\(\{ userId: userData\.user\.id, profileRole: profile\.role, profileIsActive: profile\.is_active, appMetadata: userData\.user\.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS \}\)/);
+  assert.match(edge, /isPlatformOwnerIdentity\(\{ userId: actor\.user\.id, profileRole: actor\.profile\.role, profileIsActive: actor\.profile\.is_active, appMetadata: actor\.user\.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS \}\)/);
+  assert.match(tenantPermissions, /input\.appMetadata\?\.platform_owner === true/);
   assert.match(edge, /\.from\("tenant_memberships"\)/);
   assert.match(edge, /\.select\("tenant_id,role,permissions,status"\)/);
   assert.match(edge, /\.eq\("status", "active"\)/);
