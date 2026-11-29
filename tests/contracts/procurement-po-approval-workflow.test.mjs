@@ -22,7 +22,7 @@ test("approval preview fails closed for missing, ambiguous or out-of-range polic
   totalAmountIdr:900000,lines:[{categoryId:"food",lineTotalIdr:900000}],policies:[...policies,{...policies[1],id:"conflict"}]}),
   {code:"PROCUREMENT_PO_APPROVAL_POLICY_AMBIGUOUS"});
  assert.throws(()=>resolvePurchaseOrderApprovalRequirements({tenantId:"tenant-a",branchId:"branch-a",asOf:"2026-11-29",
-  totalAmountIdr:6000000,lines:[{categoryId:"food",lineTotalIdr:6000000}],policies}),{code:"PROCUREMENT_PO_APPROVAL_POLICY_MISSING"});
+  totalAmountIdr:6000000,lines:[{categoryId:"food",lineTotalIdr:6000000}],policies:[policies[1]]}),{code:"PROCUREMENT_PO_APPROVAL_POLICY_MISSING"});
 });
 test("approval preview rejects header/line total mismatch and cross-tenant policy",()=>{
  assert.throws(()=>resolvePurchaseOrderApprovalRequirements({tenantId:"tenant-a",branchId:"branch-a",asOf:"2026-11-29",
@@ -45,7 +45,7 @@ test("PO submit/approve/reject/issue/cancel use one atomic scoped RPC and requir
  assert.equal(calls.filter(x=>x[0]==="rpc").length,5);
 });
 test("PO transition rejects self-inconsistent result, stale version and missing separation reason",async()=>{
- const deps={authorizePurchaseOrderAction:async()=>{},transitionPurchaseOrderAtomically:async s=>resultFor(s,"approved",{approvalCount:1,policySnapshotVersion:"v1"})};
+ const deps={authorizePurchaseOrderAction:async()=>{},transitionPurchaseOrderAtomically:async s=>resultFor(s,"approved",{approvalCount:0,policySnapshotVersion:""})};
  await assert.rejects(approvePurchaseOrder({...scope,reason:"Approve this PO"},deps),{code:"PROCUREMENT_PO_TRANSITION_INVALID"});
  await assert.rejects(approvePurchaseOrder({...scope,reason:"ok"},deps),{code:"PROCUREMENT_PO_REASON_REQUIRED"});
  await assert.rejects(submitPurchaseOrder({...scope,expectedVersion:-1},deps),{code:"PROCUREMENT_PO_VERSION_REQUIRED"});
