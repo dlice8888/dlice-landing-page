@@ -61,6 +61,7 @@ for (const [label, pattern] of [
   ["catalog publication derives actor from verified session", /p_actor_user_id: actor\.user\.id/],
   ["catalog publication requires tenant owner membership", /membership\?\.role !== "tenant_owner"/],
   ["catalog publication uses atomic RPC", /admin\.rpc\("publish_product_catalog"/],
+  ["catalog publication revalidates active global products", /from\("products"\)[\s\S]*activeProductsError[\s\S]*!product\.is_active/],
 ]) {
   if (pattern.test(edge)) pass(label); else fail(label);
 }
@@ -82,7 +83,7 @@ for (const file of [
   "supabase/migrations/20261019185240_atomic_payment_verification.sql",
   "supabase/migrations/20261019185629_atomic_operational_status_changes.sql",
   "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql",
-  "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql"
+  "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql",\n  "supabase/migrations/20261129170000_catalog_publication_active_product_guard.sql"
 ]) {
   try {
     const sql = read(file);
