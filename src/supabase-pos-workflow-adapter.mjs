@@ -5,6 +5,12 @@ const unwrap=(r,code)=>{if(r?.error){const e=new Error(r.error.message||"POS wor
 export function createSupabasePosWorkflowAdapter(client,options={}){
  const db=rpcClient(client),verify=options.verifyProviderSignature;
  const call=async(name,args,code)=>unwrap(await db.rpc(name,args),code);
+ const invoke=async(name,body,code)=>{
+  if(typeof db.functions?.invoke!=="function")throw Object.assign(new Error("Supabase Edge Function client required"),{code:"POS_EDGE_FUNCTION_CLIENT_REQUIRED"});
+  const result=await db.functions.invoke(name,{body});
+  if(result?.error){const e=new Error(result.error.message||"POS Edge Function failed");e.code=result.error.code||code;throw e;}
+  return result?.data??null;
+ };
  return Object.freeze({
   resolveTenantAccountType:async tenantId=>{
    const {data,error}=await db.from("tenants").select("account_type").eq("id",required(tenantId,"tenantId")).maybeSingle();
@@ -32,7 +38,10 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
      p_provider_event_id:null,p_manual_approval_id:null,p_manual_approved_by:null,p_reference:null},"POS_TENDER_RPC_FAILED");
    }
    if(i.paymentMethod==="midtrans"){
-    paymentIntent=await call("pos_create_payment_intent_atomic",{p_tenant_id:tenantId,p_branch_id:branchId,p_actor_user_id:actorId,p_sale_id:saleId,p_idempotency_key:idempotencyKey.slice(0,108)+"-payment",p_payment_method:"midtrans",p_provider_id:"midtrans"},"POS_PAYMENT_INTENT_RPC_FAILED");
+    const paymentKey=idempotencyKey.slice(0,108)+"-payment";
+    paymentIntent=await call("pos_create_payment_intent_atomic",{p_tenant_id:tenantId,p_branch_id:branchId,p_actor_user_id:actorId,p_sale_id:saleId,p_idempotency_key:paymentKey,p_payment_method:"midtrans",p_provider_id:"midtrans"},"POS_PAYMENT_INTENT_RPC_FAILED");
+    const snap=await invoke("pos-midtrans-payment",{tenant_id:tenantId,branch_id:branchId,sale_id:saleId,idempotency_key:paymentKey},"POS_MIDTRANS_SNAP_FUNCTION_FAILED");
+    paymentIntent={...paymentIntent,snap:snap?.snap??null,clientKey:snap?.clientKey??null};
    }
    const paymentStatus=tender?.paymentStatus??row.payment_status;
    let receiptId=null,receiptImmutable=false;
@@ -64,14 +73,17 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
      p_payment_method:"cash",p_amount_idr:Number(result?.total_idr),p_provider_event_id:null,p_manual_approval_id:null,p_manual_approved_by:null,p_reference:null},"POS_TENDER_RPC_FAILED");
    }
    if(i.paymentMethod==="midtrans"){
-    paymentIntent=await call("pos_create_payment_intent_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:saleId,p_idempotency_key:required(i.idempotencyKey,"idempotencyKey").slice(0,108)+"-payment",p_payment_method:"midtrans",p_provider_id:"midtrans"},"POS_PAYMENT_INTENT_RPC_FAILED");
+    const paymentKey=required(i.idempotencyKey,"idempotencyKey").slice(0,108)+"-payment";
+    paymentIntent=await call("pos_create_payment_intent_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:saleId,p_idempotency_key:paymentKey,p_payment_method:"midtrans",p_provider_id:"midtrans"},"POS_PAYMENT_INTENT_RPC_FAILED");
+    const snap=await invoke("pos-midtrans-payment",{tenant_id:i.tenantId,branch_id:i.branchId,sale_id:saleId,idempotency_key:paymentKey},"POS_MIDTRANS_SNAP_FUNCTION_FAILED");
+    paymentIntent={...paymentIntent,snap:snap?.snap??null,clientKey:snap?.clientKey??null};
    }
    return {tenantId:i.tenantId,branchId:i.branchId,orderId:result?.order_id,fulfillmentId:result?.fulfillment_id,
     orderType:result?.order_type,paymentStatus:result?.payment_status,fulfillmentStatus:result?.fulfillment_status,
     saleId,transactionCode:result?.transaction_code,totalIdr:result?.total_idr,paymentIntent,tender,
     idempotentReplay:result?.idempotent_replay===true};
   },
-  createPaymentIntentAtomically:i=>call("pos_create_payment_intent_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:required(i.saleId,"saleId"),p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),p_payment_method:i.paymentMethod,p_provider_id:i.providerId},"POS_PAYMENT_INTENT_RPC_FAILED"),
+  createMidtransSnapTransaction:i=>invoke("pos-midtrans-payment",{tenant_id:required(i.tenantId,"tenantId"),branch_id:required(i.branchId,"branchId"),sale_id:required(i.saleId,"saleId"),idempotency_key:required(i.idempotencyKey,"idempotencyKey")},"POS_MIDTRANS_SNAP_FUNCTION_FAILED"),\n  createPaymentIntentAtomically:i=>call("pos_create_payment_intent_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:required(i.saleId,"saleId"),p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),p_payment_method:i.paymentMethod,p_provider_id:i.providerId},"POS_PAYMENT_INTENT_RPC_FAILED"),
   recordTenderAtomically:i=>call("pos_record_tender_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:required(i.saleId,"saleId"),p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),p_payment_method:i.paymentMethod,p_amount_idr:i.amountIdr,p_provider_event_id:i.verifiedProviderEventId,p_manual_approval_id:i.manualApprovalId,p_manual_approved_by:i.manualApprovedBy,p_reference:i.reference},"POS_TENDER_RPC_FAILED"),
   verifyProviderSignature:async i=>{if(typeof verify!=="function")throw Object.assign(new Error("Provider signature verifier is not configured"),{code:"POS_PROVIDER_VERIFIER_REQUIRED"});return verify(i);},
   resolvePaymentIntent:async i=>{
