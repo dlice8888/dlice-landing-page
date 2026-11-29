@@ -10,10 +10,10 @@ test("refund request migration persists scoped idempotency and rejects payload r
 });
 test("refund request supports exactly order, payment record or POS sale with paid-source checks",()=>{
  for(const type of ["order","payment_record","pos_sale"])assert.ok(sql.includes("'"+type+"'"));
- assert.match(sql,/payment_status='paid'/i);
- assert.match(sql,/p\.status='paid'/i);
+ assert.match(sql,/payment_status in \('paid','partially_refunded'\)/i);
+ assert.match(sql,/p\.status in \('paid','refunded'\)/i);
  assert.match(sql,/REFUND_SOURCE_BRANCH_MISMATCH/);
- assert.match(sql,/REFUND_AMOUNT_EXCEEDS_SOURCE/);
+ assert.match(sql,/REFUND_AMOUNT_EXCEEDS_REMAINING_BALANCE/);
 });
 test("refund request is tenant/branch authorized and service-role only",()=>{
  assert.match(sql,/pos_actor_can_access_branch\(p_actor_user_id,p_tenant_id,p_branch_id\)/i);
@@ -24,4 +24,12 @@ test("refund request is tenant/branch authorized and service-role only",()=>{
 test("refund request automatically uses the existing refund approval trigger",()=>{
  assert.match(sql,/insert into public\.refund_records/i);
  assert.doesNotMatch(sql,/create trigger enqueue_refund_approval/i);
+});
+
+test("refund request remaining balance uses verified payments and keeps order-level allocation separate",()=>{
+ assert.match(sql,/sum\(p\.amount_idr\)[\s\S]*p\.status in \('paid','refunded'\)/i);
+ assert.match(sql,/case when p_source_type='payment_record' then v_payment_id else null end/i);
+ assert.match(sql,/v_payment_remaining/i);
+ assert.match(sql,/v_order_remaining/i);
+ assert.match(sql,/refund_exceeds_remaining_balance/i);
 });
