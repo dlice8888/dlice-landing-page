@@ -3836,7 +3836,27 @@
     "rule": "Migration lineage is not feature completion; each remaining NOT VERIFIED item still needs source/UI/RPC/RLS/test/runtime evidence."
   },
   "validation": {
-    "pr164_exact_head": "ecb53604b879ed28dc70ec4c121487eaf126f0ab",
+    "pr164_exact_head": {
+      "head_sha": "4ece9bd7aa6600dc3321b8b16b64e54061d4e8a2",
+      "free_quality_checks": {
+        "run_id": 46265068085,
+        "conclusion": "PASS"
+      },
+      "disposable_migration_replay": {
+        "run_id": 46265067999,
+        "conclusion": "PASS",
+        "sql_test_files": 21,
+        "assertions": 1804,
+        "failures": 0
+      },
+      "crm_disposable_replay": {
+        "run_id": 46265067975,
+        "conclusion": "PASS"
+      },
+      "authenticated_staging_e6": "NOT_RUN",
+      "shared_staging_migrations_applied": false,
+      "vercel": "build-rate-limit"
+    },
     "quality_checks": "PASS",
     "disposable_migration_replay": "PASS",
     "crm_disposable_replay": "PASS",
@@ -3845,6 +3865,47 @@
     "staging_mutations": "NONE",
     "crm_segmentation_domain_layer": "PASS",
     "crm_segmentation_pr": 173,
-    "crm_segmentation_commit": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f"
+    "crm_segmentation_commit": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f",
+    "pr171_exact_head": {
+      "head_sha": "e2c660021838ed7e691e027b82d7f5d35270ee59",
+      "free_quality_checks": {
+        "run_id": 46265569883,
+        "conclusion": "PASS",
+        "contract_tests": 635,
+        "failures": 0
+      },
+      "disposable_migration_replay": {
+        "run_id": 46265569796,
+        "conclusion": "PASS",
+        "sql_test_files": 19,
+        "assertions": 1692,
+        "failures": 0
+      },
+      "crm_disposable_replay": {
+        "run_id": 46265569788,
+        "conclusion": "PASS",
+        "sql_test_files": 19,
+        "assertions": 1692,
+        "canonical_crm_tables_verified": 17
+      },
+      "additional_checks": {
+        "kds_offline": "PASS",
+        "cors": "PASS",
+        "procurement_requisition": "PASS",
+        "procurement_receiving": "PASS",
+        "stock_transfer_same_tenant": "PASS"
+      },
+      "authenticated_staging_e6": "NOT_RUN",
+      "shared_staging_migrations_applied": false,
+      "vercel": "build-rate-limit"
+    },
+    "crm_segmentation_pr173": {
+      "head_sha": "48cb20a77b504435c74b460a8faed2f33b832ac0",
+      "pr": 173,
+      "implementation": "DOMAIN_RULES_AND_SINGLE_RPC_ADAPTER",
+      "free_quality_checks": "AWAITING_EXACT_HEAD_RUN",
+      "database_rpc_and_migration": "NOT_IMPLEMENTED",
+      "authenticated_e6": "NOT_RUN"
+    }
   }
 }
