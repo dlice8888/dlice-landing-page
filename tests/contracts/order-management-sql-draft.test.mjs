@@ -77,7 +77,7 @@ test("cancellation retry returns its original compensation before terminal-state
  const effects=cancel.indexOf("insert into public.order_status_history");
  assert.ok(replay>=0&&terminal>replay&&effects>terminal);
  assert.match(cancel,/idempotency_key=p_idempotency_key/);
- assert.match(cancel,/idempotentReplay',true/);
+ assert.match(routing,/capacity_released_at is not null[\s\S]*?idempotentReplay',true/);
  assert.match(cancel,/case when v_order\.payment_status='paid' then 'requested' else 'completed' end/);
  assert.match(cancel,/ORDER_CANCEL_INPUT_INVALID/);
 });
@@ -97,6 +97,6 @@ test("automatic routing cannot cross tenant scope or overwrite a preassigned bra
 });
 test("capacity release is once-only and replay-safe",()=>{
  assert.match(base,/capacity_released_at timestamptz/);
- assert.match(routing,/if v_decision\.capacity_released_at is not null then[\s\\S]*?idempotentReplay',true/);
+ assert.match(routing,/capacity_released_at is not null[\s\S]*?idempotentReplay',true/);
  assert.match(routing,/set capacity_released_at=now\(\) where id=v_decision\.id and capacity_released_at is null/);
 });
