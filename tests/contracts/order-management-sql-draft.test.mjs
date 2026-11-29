@@ -135,6 +135,7 @@ test("customer cancellation is a token-scoped request and cannot mutate order st
  assert.match(cancel,/decision_result=v_result/);
  assert.match(cancel,/decided_by=p_actor_user_id/);
  assert.match(cancel,/cancellation_pending/);
+ assert.match(cancel,/when v_existing\.status='rejected' then v_order\.operational_status/);
  assert.doesNotMatch(cancel,/update public\.orders set operational_status=/);
  assert.doesNotMatch(cancel,/insert into public\.order_status_history/);
 });
