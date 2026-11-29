@@ -752,4 +752,13 @@ end $$;
 revoke all on function public.approve_and_rollout_recipe_change(uuid,uuid,uuid,text,text,integer) from public,anon,authenticated;
 grant execute on function public.approve_and_rollout_recipe_change(uuid,uuid,uuid,text,text,integer) to service_role;
 
+
+-- The legacy global product master must not be directly enumerable or mutable through
+-- anon/authenticated Data API roles while PUBLIC_TENANT_ROUTING_RELEASED remains false.
+-- Server-side Edge Functions continue to use the explicitly granted service_role.
+drop policy if exists "Public can read active Dlice products" on public.products;
+revoke all privileges on table public.products from public,anon,authenticated;
+revoke all privileges (id,slug,name,description,unit_price_idr,is_active,created_at,updated_at,image_path,category,display_order,badge,stock_tracking_enabled)
+ on table public.products from public,anon,authenticated;
+
 commit;
