@@ -1,7 +1,7 @@
 {
   "repository": "dlice8888/dlice-landing-page",
   "target_branch": "staging",
-  "snapshot_at": "2026-11-29 — POS source-to-database implementation increment; canonical row-level counts refreshed to 130 PARTIAL / 58 NOT VERIFIED / 1 BLOCKED / 0 DONE.",
+  "snapshot_at": "2026-11-29 — POS and secondary-domain source-to-database implementation increment; current canonical counts 136 PARTIAL / 52 NOT VERIFIED / 1 BLOCKED / 0 DONE.",
   "baseline_commit": "aed9353d2d2daac57462a108beb43d983ec54946",
   "method": "Stable PRD feature IDs reconciled row-by-row against PRD_FEATURE_EVIDENCE_LEDGER_20261126.json; current GitHub PR/code/CI, live Supabase staging schema/data/Auth/Edge Function/Advisor, and Vercel preview/deployment evidence checked. Draft PRs and READY previews do not earn DONE. PARTIAL coverage is not a weighted completion score. Live checkpoint 2026-11-28: exact-head CI and Vercel status rechecked; no feature progress awarded without concrete integration/runtime evidence. Branch Operations candidate batch adds a canonical SQL persistence draft, service-role-only atomic RPCs, explicit Edge Auth/tenant/branch authorization, private server-uploaded evidence, lifecycle UI and contract tests. Draft is not a CLI-generated migration and is not applied; Edge Function is not deployed; ERP mount remains behind BRANCH_OPS_WORKFLOWS_RELEASED=false. No progress score changes until exact-head CI and staging runtime acceptance. Exact-head Free quality checks run 46089862837 completed PASS on commit 01255157a504800612982e908e11b1c9061a822f, including Node syntax, repository/static contracts and Deno type-check for Branch Operations. Disposable migration replay is separate and pending; no branch_ops migration was applied. New Branch Ops evidence download route uses 60-second signed URLs after tenant/branch-scoped metadata and retention lookup. Exact-head Free quality check steps through migration/docs coverage all PASS on 02a072bb99ffdba131e0aa1e3384c17e19316dbc; final cleanup step was still running at snapshot. Latest batch: exact-head Free quality checks PASS and CRM/HR disposable replay + pgTAP PASS; Branch Operations now has concrete server adapter, private Storage verification, UI and workflow source, but its SQL remains a draft and has not been migrated/replayed. Exact-head implementation validation at c9a3065: Free quality checks PASS and disposable canonical migration replay/schema verification/CRM+HR+eight-domain pgTAP PASS. Branch Operations remains a SQL draft and is intentionally excluded from canonical replay until the final migration batch. Latest 2026-11-29 POS increment: seven POS rows moved from NOT VERIFIED to PARTIAL only after feature-specific source, applied migration, authorization and test references were linked; no E2E/E6 credit was awarded.",
   "release_flags": {
@@ -87,13 +87,13 @@
         {
           "requirement": "Live sales monitor (day/week/month)",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "PARTIAL",
           "evidence_or_gap": "Basic reporting UI exists; verify against source orders and business-date cutoff.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 33
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D01-F02",
           "progress_pct": null,
@@ -101,23 +101,31 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific source/UI/adapter references linked in FEATURE_ID_CROSSWALK_20261129.json"
+              ]
             },
             "database": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Applied migration source blob and Feature ID join linked in STAGING_MIGRATION_CROSSWALK_20261129.json"
+              ]
             },
             "authorization": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Service-role-only RPC grants, RLS and direct-client deny policy references linked"
+              ]
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific contract/staging test reference linked; E2E acceptance remains pending"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -131,12 +139,25 @@
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
-            "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
-          }
+            "status": "MATCHED_ACTIVE_PR",
+            "matched_prs": [
+              164
+            ],
+            "audit_pr": 169,
+            "notes": "Source, applied database migration and tests mapped; E2E/E6 pending.",
+            "pr_evidence": [
+              {
+                "pr": 164,
+                "kind": "feature-specific implementation, migration and contract-test mapping",
+                "limitation": "Authenticated staging E2E and E6 remain pending."
+              }
+            ]
+          },
+          "active_prs": [
+            164
+          ],
+          "work_started_at": "2026-11-29",
+          "work_evidence": "Feature-specific source/UI/adapter, applied migration blob, service-role ACL/RLS and contract-test references linked in the 2026-11-29 crosswalk. Authenticated E2E and E6 remain unverified."
         },
         {
           "requirement": "Branch ranking, region/format comparison",
@@ -429,13 +450,13 @@
         {
           "requirement": "Approval center and pending approvals",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "PARTIAL",
           "evidence_or_gap": "Some PO/expense/refund approvals exist; unified queue and delegated policies not proven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 38
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D01-F07",
           "progress_pct": null,
@@ -443,23 +464,31 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific source/UI/adapter references linked in FEATURE_ID_CROSSWALK_20261129.json"
+              ]
             },
             "database": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Applied migration source blob and Feature ID join linked in STAGING_MIGRATION_CROSSWALK_20261129.json"
+              ]
             },
             "authorization": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Service-role-only RPC grants, RLS and direct-client deny policy references linked"
+              ]
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific contract/staging test reference linked; E2E acceptance remains pending"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -473,12 +502,25 @@
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
-            "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
-          }
+            "status": "MATCHED_ACTIVE_PR",
+            "matched_prs": [
+              164
+            ],
+            "audit_pr": 169,
+            "notes": "Source, applied database migration and tests mapped; E2E/E6 pending.",
+            "pr_evidence": [
+              {
+                "pr": 164,
+                "kind": "feature-specific implementation, migration and contract-test mapping",
+                "limitation": "Authenticated staging E2E and E6 remain pending."
+              }
+            ]
+          },
+          "active_prs": [
+            164
+          ],
+          "work_started_at": "2026-11-29",
+          "work_evidence": "Feature-specific source/UI/adapter, applied migration blob, service-role ACL/RLS and contract-test references linked in the 2026-11-29 crosswalk. Authenticated E2E and E6 remain unverified."
         },
         {
           "requirement": "Target vs actual and executive reports",
@@ -688,12 +730,12 @@
       "acceptance": "NOT VERIFIED: no domain has complete current runtime acceptance across frontend, backend, database, authorization, tests and operational reconciliation.",
       "current_feature_counts": {
         "total": 10,
-        "partial": 7,
-        "not_verified": 2,
+        "partial": 9,
+        "not_verified": 0,
         "blocked": 1,
         "done": 0
       },
-      "partial_coverage_percent": 70,
+      "partial_coverage_percent": 90,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -4645,13 +4687,13 @@
         {
           "requirement": "Purchase requisition from branch/warehouse/central kitchen",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "PARTIAL",
           "evidence_or_gap": "PR #36 adds branch-scoped multi-line requisitions, draft/submit/Owner approve-or-reject/convert-to-PO, service-role-only atomic RPCs, audit trail, and ERP UI. Positive runtime E2E has not yet run; warehouse/central-kitchen consolidation remains missing.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 124
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D07-F03",
           "progress_pct": null,
@@ -4659,23 +4701,31 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific source/UI/adapter references linked in FEATURE_ID_CROSSWALK_20261129.json"
+              ]
             },
             "database": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Applied migration source blob and Feature ID join linked in STAGING_MIGRATION_CROSSWALK_20261129.json"
+              ]
             },
             "authorization": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Service-role-only RPC grants, RLS and direct-client deny policy references linked"
+              ]
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific contract/staging test reference linked; E2E acceptance remains pending"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -4689,12 +4739,25 @@
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
-            "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
-          }
+            "status": "MATCHED_ACTIVE_PR",
+            "matched_prs": [
+              164
+            ],
+            "audit_pr": 169,
+            "notes": "Source, applied database migration and tests mapped; E2E/E6 pending.",
+            "pr_evidence": [
+              {
+                "pr": 164,
+                "kind": "feature-specific implementation, migration and contract-test mapping",
+                "limitation": "Authenticated staging E2E and E6 remain pending."
+              }
+            ]
+          },
+          "active_prs": [
+            164
+          ],
+          "work_started_at": "2026-11-29",
+          "work_evidence": "Feature-specific source/UI/adapter, applied migration blob, service-role ACL/RLS and contract-test references linked in the 2026-11-29 crosswalk. Authenticated E2E and E6 remain unverified."
         },
         {
           "requirement": "Consolidated demand across branches",
@@ -5166,12 +5229,12 @@
       "acceptance": "NOT VERIFIED: no domain has complete current runtime acceptance across frontend, backend, database, authorization, tests and operational reconciliation.",
       "current_feature_counts": {
         "total": 10,
-        "partial": 7,
-        "not_verified": 3,
+        "partial": 8,
+        "not_verified": 2,
         "blocked": 0,
         "done": 0
       },
-      "partial_coverage_percent": 70,
+      "partial_coverage_percent": 80,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -5240,13 +5303,13 @@
         {
           "requirement": "Opening and closing checklists",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "PARTIAL",
           "evidence_or_gap": "Checklist runs, item status and critical-item completion gates exist.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 137
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D08-F02",
           "progress_pct": null,
@@ -5254,23 +5317,31 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific source/UI/adapter references linked in FEATURE_ID_CROSSWALK_20261129.json"
+              ]
             },
             "database": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Applied migration source blob and Feature ID join linked in STAGING_MIGRATION_CROSSWALK_20261129.json"
+              ]
             },
             "authorization": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Service-role-only RPC grants, RLS and direct-client deny policy references linked"
+              ]
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific contract/staging test reference linked; E2E acceptance remains pending"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -5284,12 +5355,25 @@
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
-            "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
-          }
+            "status": "MATCHED_ACTIVE_PR",
+            "matched_prs": [
+              164
+            ],
+            "audit_pr": 169,
+            "notes": "Source, applied database migration and tests mapped; E2E/E6 pending.",
+            "pr_evidence": [
+              {
+                "pr": 164,
+                "kind": "feature-specific implementation, migration and contract-test mapping",
+                "limitation": "Authenticated staging E2E and E6 remain pending."
+              }
+            ]
+          },
+          "active_prs": [
+            164
+          ],
+          "work_started_at": "2026-11-29",
+          "work_evidence": "Feature-specific source/UI/adapter, applied migration blob, service-role ACL/RLS and contract-test references linked in the 2026-11-29 crosswalk. Authenticated E2E and E6 remain unverified."
         },
         {
           "requirement": "Opening readiness changes branch operating status",
@@ -5508,13 +5592,13 @@
         {
           "requirement": "Cleanliness, equipment and safety checks",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "PARTIAL",
           "evidence_or_gap": "Checklist foundations exist; calibrated evidence and full templates missing.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 141
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D08-F06",
           "progress_pct": null,
@@ -5522,23 +5606,31 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific source/UI/adapter references linked in FEATURE_ID_CROSSWALK_20261129.json"
+              ]
             },
             "database": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Applied migration source blob and Feature ID join linked in STAGING_MIGRATION_CROSSWALK_20261129.json"
+              ]
             },
             "authorization": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Service-role-only RPC grants, RLS and direct-client deny policy references linked"
+              ]
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific contract/staging test reference linked; E2E acceptance remains pending"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -5552,12 +5644,25 @@
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
-            "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
-          }
+            "status": "MATCHED_ACTIVE_PR",
+            "matched_prs": [
+              164
+            ],
+            "audit_pr": 169,
+            "notes": "Source, applied database migration and tests mapped; E2E/E6 pending.",
+            "pr_evidence": [
+              {
+                "pr": 164,
+                "kind": "feature-specific implementation, migration and contract-test mapping",
+                "limitation": "Authenticated staging E2E and E6 remain pending."
+              }
+            ]
+          },
+          "active_prs": [
+            164
+          ],
+          "work_started_at": "2026-11-29",
+          "work_evidence": "Feature-specific source/UI/adapter, applied migration blob, service-role ACL/RLS and contract-test references linked in the 2026-11-29 crosswalk. Authenticated E2E and E6 remain unverified."
         },
         {
           "requirement": "Photo evidence",
@@ -5896,12 +6001,12 @@
       "acceptance": "NOT VERIFIED: no domain has complete current runtime acceptance across frontend, backend, database, authorization, tests and operational reconciliation.",
       "current_feature_counts": {
         "total": 10,
-        "partial": 6,
-        "not_verified": 4,
+        "partial": 8,
+        "not_verified": 2,
         "blocked": 0,
         "done": 0
       },
-      "partial_coverage_percent": 60,
+      "partial_coverage_percent": 80,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -6798,15 +6903,15 @@
         {
           "requirement": "Rewards and vouchers/coupons",
           "source_status": "NOT EVIDENCED",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "PARTIAL",
           "evidence_or_gap": "PR #145 base CRM schema contains rewards/vouchers, atomic reward redemption and voucher consume/void paths. Expiry extension now allocates redeemed points to source lots; reward lifecycle E2E and staging persistence remain unverified.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 166
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
-          "work_started_at": "2026-11-25",
-          "work_evidence": "PR #145 adds reward/voucher entities and eligibility, redemption, consume/void RPC contracts. Provider delivery, staging replay and redemption workflow remain open.",
+          "work_status": "IN_PROGRESS",
+          "work_started_at": "2026-11-29",
+          "work_evidence": "Feature-specific source/UI/adapter, applied migration blob, service-role ACL/RLS and contract-test references linked in the 2026-11-29 crosswalk. Authenticated E2E and E6 remain unverified.",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D10-F05",
           "progress_pct": null,
@@ -6814,23 +6919,31 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific source/UI/adapter references linked in FEATURE_ID_CROSSWALK_20261129.json"
+              ]
             },
             "database": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Applied migration source blob and Feature ID join linked in STAGING_MIGRATION_CROSSWALK_20261129.json"
+              ]
             },
             "authorization": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Service-role-only RPC grants, RLS and direct-client deny policy references linked"
+              ]
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Feature-specific contract/staging test reference linked; E2E acceptance remains pending"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -6844,13 +6957,24 @@
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
-            "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": [],
+            "status": "MATCHED_ACTIVE_PR",
+            "matched_prs": [
+              164
+            ],
+            "audit_pr": 169,
+            "notes": "Source, applied database migration and tests mapped; E2E/E6 pending.",
+            "pr_evidence": [
+              {
+                "pr": 164,
+                "kind": "feature-specific implementation, migration and contract-test mapping",
+                "limitation": "Authenticated staging E2E and E6 remain pending."
+              }
+            ],
             "latest_implementation_commit": "e8858252242ed0e2f7525fee63f403ee8485d1f5"
-          }
+          },
+          "active_prs": [
+            164
+          ]
         },
         {
           "requirement": "Referral program",
@@ -7159,12 +7283,12 @@
       "acceptance": "NOT VERIFIED: no domain has complete current runtime acceptance across frontend, backend, database, authorization, tests and operational reconciliation.",
       "current_feature_counts": {
         "total": 9,
-        "partial": 7,
-        "not_verified": 2,
+        "partial": 8,
+        "not_verified": 1,
         "blocked": 0,
         "done": 0
       },
-      "partial_coverage_percent": 78,
+      "partial_coverage_percent": 89,
       "partial_coverage_definition": "PARTIAL count / domain total; implementation-start coverage only, not weighted completion of PARTIAL features."
     },
     {
@@ -14353,8 +14477,8 @@
     "updated_at": "2026-11-24 after PR #136 merge; PR #137 inventory refresh"
   },
   "feature_status_counts_current": {
-    "PARTIAL": 130,
-    "NOT VERIFIED": 58,
+    "PARTIAL": 136,
+    "NOT VERIFIED": 52,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -14408,8 +14532,8 @@
     },
     "award_rule": "Award points only where repository, database, authorization and test evidence exists; missing evidence scores zero. A feature becomes DONE only when all six layers and release acceptance pass.",
     "scored_partial_features": 53,
-    "unscored_partial_features": 77,
-    "status": "53 PARTIAL features have numeric evidence-weighted scores; 77 PARTIAL features remain unscored. The 58 NOT VERIFIED and 1 BLOCKED rows are not included in PARTIAL scoring. POS source implementation-start work is reflected in the 130/58/1/0 canonical status counts; no E2E/E6 credit was awarded.",
+    "unscored_partial_features": 83,
+    "status": "53 PARTIAL features have numeric evidence-weighted scores; 83 PARTIAL features remain unscored. 52 NOT VERIFIED and 1 BLOCKED rows are not included in PARTIAL scoring.",
     "scoring_status_counts": {
       "NOT_SCORED_FEATURE_LEVEL": 136,
       "SCORED_PROVISIONAL": 7,
@@ -15933,8 +16057,8 @@
   "audit_method": "189 PRD rows cross-checked against the canonical evidence ledger and feature-specific implementation PR/evidence. PARTIAL is assigned only where a concrete implementation path is mapped; features with no feature-specific PR or evidence remain NOT VERIFIED. BLOCKED remains explicit. No feature is DONE without complete E0-E6 acceptance.",
   "current_totals": {
     "total": 189,
-    "partial": 130,
-    "not_verified": 58,
+    "partial": 136,
+    "not_verified": 52,
     "blocked": 1,
     "done": 0
   },
@@ -15946,17 +16070,17 @@
     "validation": "All 189 matrix rows matched exactly one ledger row by domain and requirement; feature IDs are unique; audit_status values match. Statuses remain PARTIAL/NOT VERIFIED/BLOCKED; no feature promoted to DONE."
   },
   "status_counts": {
-    "PARTIAL": 130,
-    "NOT VERIFIED": 58,
+    "PARTIAL": 136,
+    "NOT VERIFIED": 52,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
   },
-  "reconciliation_note": "Canonical row-level totals refreshed 2026-11-29 from the source ledger after seven POS features entered active implementation: 130 PARTIAL / 58 NOT VERIFIED / 1 BLOCKED / 0 DONE. Historical nested 95/88/6 snapshot remains historical and is not the current count.",
+  "reconciliation_note": "Canonical row-level counts refreshed 2026-11-29 after 13 features moved into active implementation: 136 PARTIAL / 52 NOT VERIFIED / 1 BLOCKED / 0 DONE. E2E/E6 remain unverified.",
   "feature_totals": {
     "total": 189,
-    "partial": 130,
-    "not_verified": 58,
+    "partial": 136,
+    "not_verified": 52,
     "blocked": 1,
     "done": 0
   },
