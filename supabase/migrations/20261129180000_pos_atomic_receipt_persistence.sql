@@ -112,6 +112,11 @@ begin
   'receipt_snapshot',v_receipt->'snapshot',
   'receipt_immutable',true
  );
+ -- Persist the receipt-enriched response as the idempotency replay source.
+ update public.pos_sale_fulfillments set response=v_response where id=v_fulfillment_id;
+ if not found then
+  raise exception using errcode='P0002',message='POS_FULFILLMENT_RESPONSE_PERSISTENCE_REQUIRED';
+ end if;
  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
  values(p_actor_user_id,'pos_order_fulfillment_created','pos_sale_fulfillment',v_fulfillment_id::text,
   jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'sale_id',v_sale_id,'order_type',v_type,
