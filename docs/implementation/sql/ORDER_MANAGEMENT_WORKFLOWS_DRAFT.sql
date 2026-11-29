@@ -417,11 +417,15 @@ begin
  if not found then raise exception using errcode='42501',message='ORDER_TENANT_SCOPE_DENIED';end if;
 
  if p_action='request' then
-  if p_actor_user_id is not null or nullif(p_tracking_token,'') is null then
-   raise exception using errcode='42501',message='ORDER_CANCEL_CUSTOMER_TOKEN_REQUIRED';
+  if p_tracking_token is not null then
+   if p_actor_user_id is not null then
+    raise exception using errcode='42501',message='ORDER_CANCEL_IDENTITY_AMBIGUOUS';
+   end if;
+   v_token_ok:=v_order.tracking_token_hash=encode(extensions.digest(p_tracking_token,'sha256'),'hex');
+   if not v_token_ok then raise exception using errcode='42501',message='ORDER_CANCEL_SCOPE_DENIED';end if;
+  elsif p_actor_user_id is null or not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,v_order.branch_id) then
+   raise exception using errcode='42501',message='ORDER_CANCEL_STAFF_SCOPE_DENIED';
   end if;
-  v_token_ok:=v_order.tracking_token_hash=encode(extensions.digest(p_tracking_token,'sha256'),'hex');
-  if not v_token_ok then raise exception using errcode='42501',message='ORDER_CANCEL_SCOPE_DENIED';end if;
  elsif p_action in ('approve','reject') then
   if p_actor_user_id is null or p_tracking_token is not null
    or not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,v_order.branch_id) then
@@ -457,13 +461,13 @@ begin
    raise exception using errcode='55000',message='ORDER_CANCELLATION_NOT_ALLOWED';
   end if;
   insert into public.order_cancellation_requests(tenant_id,branch_id,order_id,actor_user_id,reason,status,refund_status,idempotency_key,payload_fingerprint)
-  values(p_tenant_id,v_order.branch_id,p_order_id,null,left(p_reason,500),'requested',
+  values(p_tenant_id,v_order.branch_id,p_order_id,p_actor_user_id,left(p_reason,500),'requested',
    case when v_order.payment_status in ('paid','partially_refunded') then 'awaiting_approval' else 'not_required' end,
    p_idempotency_key,v_fingerprint) returning id into v_request_id;
   insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
-  values(null,'order.cancellation.requested','order',p_order_id::text,
+  values(p_actor_user_id,'order.cancellation.requested','order',p_order_id::text,
    jsonb_build_object('tenant_id',p_tenant_id,'branch_id',v_order.branch_id,'request_id',v_request_id,
-    'reason',left(p_reason,500),'source','customer_tracking_token','state_version',v_order.state_version));
+    'reason',left(p_reason,500),'source',case when p_tracking_token is null then 'staff_actor' else 'customer_tracking_token' end,'state_version',v_order.state_version));
   return jsonb_build_object('tenantId',p_tenant_id,'orderId',p_order_id,'operationalStatus','cancellation_pending',
    'cancellationRequestId',v_request_id,'cancellationStatus','requested',
    'compensation',jsonb_build_object('refundStatus',case when v_order.payment_status in ('paid','partially_refunded')
