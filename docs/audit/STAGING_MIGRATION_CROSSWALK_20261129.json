@@ -1540,7 +1540,7 @@
       "sequence": 74,
       "applied_version": "20261129104739",
       "applied_name": "20261128102000_executive_approval_center",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
       "candidate_domains": [
         "Executive Command Center",
         "Admin, Identity & Access Control"
@@ -1555,13 +1555,15 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
+      "source_pull_request": 164
     },
     {
       "sequence": 75,
       "applied_version": "20261129104905",
       "applied_name": "20261128101500_executive_sales_monitor",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql",
       "candidate_domains": [
         "Executive Command Center",
         "Admin, Identity & Access Control"
@@ -1576,13 +1578,15 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
+      "source_pull_request": 164
     },
     {
       "sequence": 76,
       "applied_version": "20261129104908",
       "applied_name": "20261128103000_pos_shift_cash_workflow",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
@@ -1598,13 +1602,15 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
+      "source_pull_request": 164
     },
     {
       "sequence": 77,
       "applied_version": "20261129104911",
       "applied_name": "20261128103500_order_state_transition_atomic",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql",
       "candidate_domains": [
         "Order Management",
         "Delivery & Fulfillment"
@@ -1619,13 +1625,15 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
+      "source_pull_request": 164
     },
     {
       "sequence": 78,
       "applied_version": "20261129104914",
       "applied_name": "20261128104000_pos_sale_fulfillment_types",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
@@ -1642,13 +1650,15 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
+      "source_pull_request": 164
     },
     {
       "sequence": 79,
       "applied_version": "20261129104916",
       "applied_name": "20261129050000_menu_recipe_workflows",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
       "candidate_domains": [
         "Kitchen & Production",
         "Menu, Recipe & Product Engineering",
@@ -1664,13 +1674,15 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
+      "source_pull_request": 164
     },
     {
       "sequence": 80,
       "applied_version": "20261129104919",
       "applied_name": "20261129051000_kitchen_production_workflows",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
       "candidate_domains": [
         "Kitchen & Production",
         "Menu, Recipe & Product Engineering",
@@ -1686,13 +1698,15 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
+      "source_pull_request": 164
     },
     {
       "sequence": 81,
       "applied_version": "20261129104922",
       "applied_name": "20261129100000_order_management_workflows",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
       "candidate_domains": [
         "Order Management",
         "Delivery & Fulfillment"
@@ -1707,13 +1721,15 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
+      "source_pull_request": 164
     },
     {
       "sequence": 82,
       "applied_version": "20261129104925",
       "applied_name": "20261129153000_refund_request_atomic",
-      "repository_migration_path": null,
+      "repository_migration_path": "supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql",
       "candidate_domains": [
         "POS & Checkout",
         "Finance & Accounting",
@@ -1729,7 +1745,41 @@
         "pgTAP/CI tests",
         "Feature ID exact join",
         "staging runtime evidence"
-      ]
+      ],
+      "repository_source_path_status": "PATH_VERIFIED_IN_PR_164_CHANGED_FILE_LIST",
+      "source_pull_request": 164
     }
+  ],
+  "source_only_not_applied_candidates": [
+    {
+      "path": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+      "source_pull_request": 164,
+      "status": "SOURCE_CANDIDATE_NOT_FOUND_IN_LIVE_STAGING_MIGRATION_HISTORY",
+      "candidate_domain": "POS & Checkout",
+      "candidate_feature_ids": [
+        "D02-F01",
+        "D02-F06",
+        "D02-F11"
+      ],
+      "mapping_status": "PROVISIONAL_FEATURE_JOIN_REQUIRES_SQL_AND_ACCEPTANCE_REVIEW"
+    },
+    {
+      "path": "supabase/migrations/20261129170000_catalog_publication_active_product_guard.sql",
+      "source_pull_request": 164,
+      "status": "SOURCE_CANDIDATE_NOT_FOUND_IN_LIVE_STAGING_MIGRATION_HISTORY",
+      "candidate_domain": "Menu, Recipe & Product Engineering",
+      "candidate_feature_ids": [
+        "D05-F01",
+        "D05-F02"
+      ],
+      "mapping_status": "PROVISIONAL_FEATURE_JOIN_REQUIRES_SQL_AND_ACCEPTANCE_REVIEW"
+    }
+  ],
+  "applied_repository_path_verified_count": 9,
+  "source_only_candidate_count": 2,
+  "notes": [
+    "Nine recent applied migration paths were verified against PR #164 changed-file list.",
+    "Two additional PR #164 migration files are source candidates but do not appear in the 82-row live staging migration history; they are not applied to shared staging.",
+    "Exact Feature ID joins remain provisional until DDL object, RPC/ACL, RLS, test and workflow evidence are individually linked."
   ]
 }
