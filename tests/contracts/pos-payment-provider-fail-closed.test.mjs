@@ -16,7 +16,7 @@ test("POS admin checkout rejects split tender before the database RPC", () => {
 });
 
 test("POS admin checkout rejects noncash payment before the database RPC", () => {
-  const start = edge.indexOf('if(action==="erp-create-pos-sale")');
+  const start = edge.indexOf('if (action === "erp-create-pos-sale")');
   const rpc = edge.indexOf('admin.rpc("pos_create_order_with_fulfillment_atomic"', start);
   const block = edge.slice(start, rpc);
   assert.match(block, /method!=="cash"/);
