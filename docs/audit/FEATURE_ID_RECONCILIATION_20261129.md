@@ -191,3 +191,16 @@ PR #164 current head advanced to `db906bf262306a898bf3372bccce4c5401aacc0c`. At 
 At PR #164 head `836880c65e0615a211630d872753064cb84f71ca`, three earlier draft blockers have been corrected: the sequence table now precedes its RLS loop, the generate-number grants use the five-argument signature, and timeline events persist/use the idempotency key for replay. Actor signatures also match the adapter.
 
 Seven promotion blockers remain: timeline status updates still bypass `pos_transition_order_state_atomic`; cancellation does not create a refund record or decrement/release all reserved capacity; routing does not verify the order's existing branch belongs to the requested tenant; route/quote omit approved tenant catalog and branch availability; postal routing is mislabeled as staff assignment; and capacity release has no once-only marker. The SQL remains rollback-only draft and is not promoted.
+
+
+## Read-only POS transaction reconciliation snapshot — 2026-11-29
+
+Shared staging contains seven QA POS sales, all `cash/paid`, total IDR 700. Each of the seven has exactly one served KDS ticket and two POS-referenced stock issue movements. The aggregate POS stock issue count is 14 movements / quantity 420. Eight POS shifts are closed. Audit events include seven `pos_sale_created`, eight `pos_shift_opened`, eight `pos_shift_closed`, and 28 `kitchen_ticket_transition` entries.
+
+The reconciliation breaks at the financial evidence layer:
+- 0/7 sales have `pos_sale_tenders` rows.
+- 0/7 sales have immutable `pos_sale_receipts`.
+- 0 cash reconciliations despite eight closed shifts.
+- 0 payment settlements, 0 settlement items, 0 refund records, 0 Finance journal entries.
+
+Therefore current staging proves POS-to-KDS and POS-to-stock linkage for these QA fixtures, but **does not prove full E6 reconciliation**. The next acceptance must create/reconcile tender allocation, immutable receipt, cash drawer reconciliation, settlement/refund and Finance journal lineage before any sale is marked fully reconciled.
