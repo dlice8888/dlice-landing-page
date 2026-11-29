@@ -15960,7 +15960,7 @@
     },
     "current_head_ci": {
       "head_sha": "d13b405c3dabd21c2289cfdd6a86acd167583dd3",
-      "status": "IN_PROGRESS_AT_LAST_CHECK",
+      "status": "IN_PROGRESS_AT_LAST_CHECK; migration replay rerun requested after prior cancellation",
       "runs": [
         {
           "name": "Disposable local Supabase migration replay",
@@ -16239,5 +16239,34 @@
       "branch_ops_search_path": "public, pg_temp (hardening review item; other inspected domain functions use empty search_path)"
     },
     "status": "RLS IS ENABLED; FORCE RLS IS NOT ENABLED ON THESE 72 DOMAIN TABLES. Keep as a hardening item; no staging mutation was performed."
+  },
+  "order_management_draft_review": {
+    "inspected_at": "2026-11-29",
+    "source_files": [
+      {
+        "path": "docs/implementation/sql/ORDER_MANAGEMENT_WORKFLOWS_DRAFT.sql",
+        "blob_sha": "8cbd257232ee2c36027077149a072a24befdb4bb"
+      },
+      {
+        "path": "docs/implementation/sql/ORDER_ROUTING_AVAILABILITY_DRAFT.sql",
+        "blob_sha": "f71a8b52f0c10be1d8ebf4bd1794ad012e348361"
+      }
+    ],
+    "adapter_actor_signature_mismatches": 0,
+    "status": "NOT_PROMOTABLE_DRAFT_ONLY",
+    "blocking_findings": [
+      "order_business_number_sequences is included in the RLS loop before the table is created; draft execution would fail",
+      "generate_business_order_number has five parameters, but its REVOKE/GRANT statements target a four-parameter signature",
+      "append_order_timeline_event accepts p_idempotency_key but does not persist or use it; it updates order status directly and bypasses pos_transition_order_state_atomic",
+      "cancel_order_with_compensations sets refund_status=refund_requested but does not create a refund_records row and does not invoke routing-capacity release",
+      "reserve_order_branch selects orders by id only and does not verify the existing order branch belongs to p_tenant_id; unassigned legacy orders can be claimed by another tenant",
+      "reserve_order_branch does not check tenant_product_catalog approval or branch_product_availability; it can route products that the tenant/branch has not published",
+      "reserve_order_branch records branch_selection_source=staff_assignment for an automated postal-code route",
+      "release_order_branch_capacity has no capacity_released_at/idempotency marker and can decrement branch_capacity_slots.reserved_count more than once",
+      "quote_order_availability also omits tenant catalog approval and branch product availability checks"
+    ],
+    "actor_signature_note": "Earlier p_actor_user_id mismatches for generate_business_order_number and list_order_timeline have been corrected in the current draft; do not repeat those as current blockers.",
+    "official_migration": "NOT_CREATED",
+    "shared_staging_execution": "NOT_RUN"
   }
 }
