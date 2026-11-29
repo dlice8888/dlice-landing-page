@@ -637,6 +637,8 @@ begin
  update public.order_refund_requests set status='submitted',refund_record_id=v_refund_record_id,
   materialization_idempotency_key=p_idempotency_key,materialization_payload_fingerprint=v_fingerprint,updated_at=now()
  where id=v_refund.id and status='requested';
+ update public.order_cancellation_requests set refund_status='refund_requested',updated_at=now()
+ where id=v_cancel.id and status='approved';
  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
  values(p_actor_user_id,'order.cancellation.refund_materialized','order',p_order_id::text,
   jsonb_build_object('tenant_id',p_tenant_id,'branch_id',v_order.branch_id,'refund_request_id',v_refund.id,
