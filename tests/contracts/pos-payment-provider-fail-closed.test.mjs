@@ -71,7 +71,7 @@ test("POS UI exposes Midtrans and keeps split tender disabled; Reseller methods 
 
 test("POS workflow adapter resolves account policy before allowing each payment method", () => {
   assert.match(adapter, /resolvePosPaymentPolicy/);
-  assert.match(adapter, /bank_transfer/);
+  assert.match(adapter, /select\("account_type"\)/);\n  assert.match(adapter, /bank_transfer/);
   assert.match(adapter, /qris/);
   assert.match(adapter, /paymentMethod==="midtrans"/);
   assert.match(adapter, /pos_create_payment_intent_atomic/);
