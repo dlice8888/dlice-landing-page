@@ -297,9 +297,13 @@ create or replace function public.cancel_order_with_compensations(
  p_tenant_id uuid,p_order_id uuid,p_actor_user_id uuid,p_tracking_token text,p_reason text,p_idempotency_key text
 ) returns jsonb language plpgsql security invoker set search_path=''
 as $$
-declare v_order public.orders%rowtype;v_branch public.branches%rowtype;v_token_ok boolean:=false;v_refund_status text:='not_required';v_request_id uuid;
+declare v_order public.orders%rowtype;v_branch public.branches%rowtype;v_existing public.order_cancellation_requests%rowtype;
+ v_token_ok boolean:=false;v_refund_status text:='not_required';v_request_id uuid;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='ORDER_SERVICE_ROLE_REQUIRED';end if;
+ if length(coalesce(p_idempotency_key,'')) not between 8 and 120 or length(btrim(coalesce(p_reason,''))) not between 1 and 500 then
+  raise exception using errcode='22023',message='ORDER_CANCEL_INPUT_INVALID';
+ end if;
  select * into v_order from public.orders where id=p_order_id for update;
  if not found then raise exception 'order_not_found';end if;
  select * into v_branch from public.branches where id=v_order.branch_id and tenant_id=p_tenant_id;
@@ -309,6 +313,13 @@ begin
  end if;
  if not v_token_ok and (p_actor_user_id is null or not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,v_order.branch_id))
   then raise exception using errcode='42501',message='ORDER_CANCEL_SCOPE_DENIED';end if;
+ select * into v_existing from public.order_cancellation_requests
+ where tenant_id=p_tenant_id and order_id=p_order_id and idempotency_key=p_idempotency_key;
+ if found then
+  return jsonb_build_object('tenantId',p_tenant_id,'orderId',p_order_id,'operationalStatus',v_order.operational_status,
+   'compensation',jsonb_build_object('refundStatus',v_existing.refund_status,'refundRequestId',v_existing.id,
+    'reservationsReleased',v_existing.status in ('approved','completed')),'idempotentReplay',true);
+ end if;
  if v_order.operational_status in ('completed','cancelled') or v_order.fulfillment_status in ('fulfilled','dispatched')
   then raise exception 'ORDER_CANCELLATION_NOT_ALLOWED';end if;
  if v_order.payment_status='paid' then
