@@ -14213,12 +14213,7 @@
     "NOT VERIFIED": 64,
     "BLOCKED": 1,
     "DONE": 0,
-    "TOTAL": 189,
-    "partial": 124,
-    "not_verified": 64,
-    "blocked": 1,
-    "done": 0,
-    "total": 189
+    "TOTAL": 189
   },
   "feature_updates": [
     {
@@ -15811,12 +15806,7 @@
     "NOT VERIFIED": 64,
     "BLOCKED": 1,
     "DONE": 0,
-    "TOTAL": 189,
-    "partial": 124,
-    "not_verified": 64,
-    "blocked": 1,
-    "done": 0,
-    "total": 189
+    "TOTAL": 189
   },
   "reconciliation_note": "All 189 stable feature IDs are matched one-to-one between matrix and canonical ledger. Counts are derived from feature-level audit_status. 65 features have no feature-specific active implementation PR or concrete six-dimension evidence and remain NOT VERIFIED; PARTIAL indicates concrete implementation work exists but acceptance remains incomplete. No feature is DONE. 2026-11-30: D10-F03 moved from NOT VERIFIED to PARTIAL after PR #176 merge, staging migration and transactional tests; the 189-feature universe is unchanged. Staging history is now 111 migrations (109 baseline + CRM + Midtrans Snap v4 redirect).",
   "feature_totals": {
