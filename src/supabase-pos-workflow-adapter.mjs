@@ -61,7 +61,7 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
    const refund=result?.refund;
    if(!refund?.id||refund.status!=="requested")throw Object.assign(new Error("Atomic refund request result is invalid"),{code:"POS_REFUND_REQUEST_FAILED"});
    return {refundId:refund.id,tenantId:i.tenantId,branchId:i.branchId,status:refund.status,
-    amountIdr:Number(refund.amount_idr),idempotentReplay:result.idempotentReplay===true};
+    amountIdr:Number(refund.amount_idr),remainingRefundableIdr:Number(result.remainingRefundableIdr),idempotentReplay:result.idempotentReplay===true};
   },
   decideRefundAtomically:i=>call("pos_decide_refund_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_refund_id:required(i.refundId,"refundId"),p_decision:i.decision,p_reason:required(i.reason,"reason"),p_expected_version:i.expectedVersion},"POS_REFUND_DECISION_RPC_FAILED"),
   processRefundAndCompensationsAtomically:i=>call("pos_process_refund_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_refund_id:required(i.refundId,"refundId"),p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),p_provider_reference:required(i.providerReference,"providerReference")},"POS_REFUND_PROCESS_RPC_FAILED"),
