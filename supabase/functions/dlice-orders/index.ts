@@ -717,6 +717,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-open-shift": "pos",
     "erp-close-shift": "pos",
     "erp-create-pos-sale": "pos",
+    "erp-list-pos-modifiers": "pos",
+    "erp-list-held-pos-orders": "pos",
+    "erp-hold-pos-order": "pos",
+    "erp-resume-pos-order": "pos",
+    "erp-get-pos-receipt": "pos",
     "erp-list-expenses": "finance",
     "erp-create-expense": "finance",
     "erp-review-expense": "finance",
@@ -3274,7 +3279,88 @@ if(action==="erp-executive-branch-kpis"){
     return json({reconciliation:data},200,origin);
   }
 
-  if (action === "erp-create-pos-sale") {
+if (action === "erp-list-pos-modifiers") {
+    if (!hasPerm("pos")) return fail("Izin POS diperlukan untuk melihat modifier.", 403, origin);
+    const branchId = safeText(body.branch_id, 80);
+    if (!await branchAccess(branchId)) return fail("Akses cabang tidak diizinkan.", 403, origin);
+    const { data, error } = await admin.from("product_modifiers")
+      .select("id,product_id,modifier_code,modifier_group,name,price_delta_idr,is_required")
+      .eq("is_active", true).order("modifier_group").order("name").limit(500);
+    if (error) return fail("Modifier menu belum dapat dimuat.", 500, origin);
+    return json({ modifiers: data || [] }, 200, origin);
+  }
+
+  if (action === "erp-list-held-pos-orders") {
+    if (!hasPerm("pos")) return fail("Izin POS diperlukan untuk melihat transaksi tertahan.", 403, origin);
+    const branchId = safeText(body.branch_id, 80);
+    if (!await branchAccess(branchId)) return fail("Akses cabang tidak diizinkan.", 403, origin);
+    const { data, error } = await admin.from("pos_held_orders")
+      .select("id,hold_key,status,held_at,expires_at,payload")
+      .eq("branch_id", branchId).eq("actor_user_id", actor.user.id)
+      .eq("status", "held").gt("expires_at", new Date().toISOString())
+      .order("held_at", { ascending: false }).limit(20);
+    if (error) return fail("Daftar transaksi tertahan belum dapat dimuat.", 500, origin);
+    return json({ held_orders: data || [] }, 200, origin);
+  }
+
+
+  if (action === "erp-hold-pos-order") {
+    if (!hasPerm("pos")) return fail("Izin POS diperlukan untuk menahan transaksi.", 403, origin);
+    const branchId = safeText(body.branch_id, 80);
+    const shiftId = safeText(body.shift_id, 80);
+    const holdKey = safeText(body.hold_key, 120);
+    const payload = body.payload as Record<string, unknown>;
+    if (!await branchAccess(branchId)) return fail("Akses cabang tidak diizinkan.", 403, origin);
+    const holdDiscount = Number(payload?.discount_idr || 0);
+    if (!holdKey || holdKey.length < 8 || !payload || typeof payload !== "object" || Array.isArray(payload) ||
+      !Number.isSafeInteger(holdDiscount) || holdDiscount < 0 || (!isOwner && holdDiscount > 0)) {
+      return fail("Data transaksi hold tidak valid atau diskon memerlukan Owner.", 422, origin);
+    }
+    const { data, error } = await admin.rpc("erp_hold_pos_order", {
+      p_branch_id: branchId, p_shift_id: shiftId, p_actor_user_id: actor.user.id,
+      p_hold_key: holdKey, p_payload: payload,
+    });
+    if (error) return fail(
+      error.message.includes("open_shift_required") ? "Shift kasir tidak terbuka." : "Transaksi gagal disimpan sebagai hold.",
+      error.message.includes("service_role_required") ? 403 : 409, origin
+    );
+    return json(data, data?.idempotent_replay ? 200 : 201, origin);
+  }
+
+  if (action === "erp-resume-pos-order") {
+    if (!hasPerm("pos")) return fail("Izin POS diperlukan untuk melanjutkan transaksi.", 403, origin);
+    const branchId = safeText(body.branch_id, 80);
+    const holdId = safeText(body.hold_id, 80);
+    if (!await branchAccess(branchId)) return fail("Akses cabang tidak diizinkan.", 403, origin);
+    const { data, error } = await admin.rpc("erp_resume_pos_order", {
+      p_branch_id: branchId, p_hold_id: holdId, p_actor_user_id: actor.user.id,
+    });
+    if (error) return fail(
+      error.message.includes("held_order_not_found") ? "Transaksi hold tidak ditemukan." :
+      error.message.includes("open_shift_required") ? "Shift kasir tidak terbuka; buka shift sebelum melanjutkan." :
+      "Transaksi hold tidak dapat dilanjutkan.",
+      error.message.includes("held_order_not_found") ? 404 : error.message.includes("service_role_required") ? 403 : 409, origin
+    );
+    if (data?.status === "expired") return fail("Transaksi hold sudah kedaluwarsa.", 409, origin);
+    return json(data, 200, origin);
+  }
+
+  if (action === "erp-get-pos-receipt") {
+    if (!hasPerm("pos") && !hasPerm("reports") && !isOwner) return fail("Izin POS/laporan diperlukan untuk melihat struk.", 403, origin);
+    const branchId = safeText(body.branch_id, 80);
+    const saleId = safeText(body.sale_id, 80);
+    if (!await branchAccess(branchId)) return fail("Akses cabang tidak diizinkan.", 403, origin);
+    const { data, error } = await admin.rpc("erp_get_pos_receipt", {
+      p_branch_id: branchId, p_sale_id: saleId, p_actor_user_id: actor.user.id,
+    });
+    if (error) return fail(
+      error.message.includes("paid_pos_sale_required") ? "Struk hanya tersedia untuk transaksi yang sudah lunas." : "Struk belum dapat dibuat.",
+      error.message.includes("service_role_required") ? 403 : 404, origin
+    );
+    return json(data, 200, origin);
+  }
+
+    if (action === "erp-create-pos-sale") {
     const branchId=safeText(body.branch_id,80),shiftId=safeText(body.shift_id,80),items=body.items;
     const method=safeText(body.payment_method,20),discount=Number(body.discount_idr||0);
     if(!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
