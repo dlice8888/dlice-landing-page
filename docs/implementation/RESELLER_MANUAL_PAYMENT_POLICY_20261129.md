@@ -59,3 +59,14 @@ The account-type migration versions are `20261129144343` and `20261129144700` an
 - The runner then exposed a fixture-only schema mismatch: `payment_settlements.net_amount_idr` is GENERATED ALWAYS from gross minus fee. Removed the invalid explicit insert value; the next exact-head run will exercise both bank transfer and QRIS settlement reconciliation.
 - The first QA run also verified cash checkout finalization: one paid cash sale, one cash tender, one receipt, one Finance journal, and one KDS ticket/item with tenant/branch scope. The cash sale was already verified at 60,000 IDR.
 - This is QA fixture evidence only. It does not represent a real bank credit, QRIS payment, Midtrans payment, or production transaction. Midtrans still requires a genuine sandbox payment and signed provider webhook before E6.
+
+ 
+## Authenticated reseller/cash QA result — 2026-11-30 00:30 WIB
+
+- Exact-head authenticated workflow completed its manual and cash paths. For bank transfer and static QRIS, authenticated cashier submitted a labelled QA proof, a separate tenant-admin approver approved it, and the atomic finalizer produced the method-specific tender, immutable receipt, sale-payment Finance journal, audit record, and KDS ticket/item.
+- Both manual settlement fixtures were matched by `pos_reconcile_settlement_atomic`; each produced a settlement item and Finance settlement journal. These settlement fixtures and proof images are explicitly QA-only and do not assert that funds were received from a real bank or QRIS provider.
+- Cash checkout was paid as `cash`, with a matching cash tender, immutable receipt, Finance sale-payment journal, KDS ticket/item, and cash drawer expected balance of IDR 160,000 (IDR 100,000 opening float + IDR 60,000 cash sale).
+- Cross-tenant POS creation was denied as expected.
+- The same run attempted Standard/Reseller Midtrans integration but the deployed staging Edge Function returned HTTP 503 `midtrans_sandbox_credentials_not_configured`. No Snap token, sandbox payment, webhook event, or Midtrans settlement was created. Configure `MIDTRANS_SERVER_KEY` and `MIDTRANS_CLIENT_KEY` as Supabase Edge Function secrets in `dlice-staging`; configure `MIDTRANS_SIGNATURE_SECRET_KEY` for webhook verification. Do not send secret values in chat.
+- Current QA tenant count is 2 Standard / 1 Reseller. The two original QA Standard tenants were not changed.
+- Full E6 remains blocked: Midtrans sandbox credentials/payment/webhook are absent; this catalog product has no active recipe, so this run does not establish stock-consumption reconciliation; real settlement evidence and final cross-ledger reconciliation remain outstanding. No release flag or production resource was changed.
