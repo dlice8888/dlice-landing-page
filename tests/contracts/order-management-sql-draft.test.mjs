@@ -49,7 +49,7 @@ test("all Order adapter RPCs have one exact SQL declaration and service-role gra
  const adapterCalls=[...new Set([...adapter.matchAll(/call\("([a-z0-9_]+)"/g)].map(m=>m[1]))].sort();
  const declarations=[...sql.matchAll(/create or replace function public\.([a-z0-9_]+)\s*\(([\s\S]*?)\)\s*returns/gi)].map(m=>({name:m[1],args:m[2].split(",").filter(x=>x.trim()).length}));
  const grants=[...sql.matchAll(/grant execute on function public\.([a-z0-9_]+)\(([^)]*)\) to service_role/gi)].map(m=>({name:m[1],args:m[2].split(",").filter(x=>x.trim()).length}));
- assert.equal(adapterCalls.length,12);
+ assert.equal(adapterCalls.length,13);
  for(const name of adapterCalls){
   const matches=declarations.filter(x=>x.name===name);
   assert.equal(matches.length,1,name+" must have exactly one SQL declaration");
@@ -154,6 +154,10 @@ test("refund compensation uses remaining paid balance and creates one amount-bou
  assert.match(cancel,/v_refund_amount:=greatest\(least\(v_paid_amount,v_order\.product_subtotal_idr\)-v_already_refunded,0\)/);
  assert.match(cancel,/release_order_branch_capacity/);
  assert.match(cancel,/order_reservations set status='released'/);
+ assert.match(cancel,/rr\.refund_record_id is null/);
+ assert.match(base,/create or replace function public\.materialize_order_cancellation_refund/);
+ assert.match(base,/create or replace function public\.sync_order_cancellation_refund_from_ledger/);
+ assert.match(base,/trg_sync_order_cancellation_refund_from_ledger/);
 });
 test("cancellation is optimistic-locked and auditable without bypassing canonical transitions",()=>{
  const cancel=base.slice(base.indexOf("create or replace function public.cancel_order_with_compensations"),base.indexOf("create or replace function public.claim_order_notification_outbox"));
