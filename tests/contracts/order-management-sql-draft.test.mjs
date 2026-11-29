@@ -67,7 +67,7 @@ test("Order draft dependency on branch authorization is supplied by the precedin
 
 test("Order draft dynamic RLS block uses a valid matching dollar-quote delimiter",()=>{
  assert.match(base,/do \$\$ declare t text; begin[\s\S]*?end \$\$;/);
- assert.doesNotMatch(base,/end \$;/);
+ assert.doesNotMatch(base,/end \$(?!\$);/);
 });
 
 test("cancellation retry returns its original compensation before terminal-state rejection",()=>{
