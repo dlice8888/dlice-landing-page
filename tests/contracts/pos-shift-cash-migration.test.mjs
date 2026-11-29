@@ -32,3 +32,14 @@ test("cash checkout records final modifier-adjusted tender and defers KDS snapsh
  assert.match(cashCheckoutSql,/update public\.kitchen_ticket_items kti set[\s\S]*?modifier_snapshot=psi\.modifier_snapshot/);
  assert.match(cashCheckoutSql,/insert into public\.pos_idempotency_requests/);
 });
+
+test("POS stock issue uses the approved tenant BOM and tenant inventory scope, not global legacy recipes",()=>{
+ for(const x of ["public.pos_actor_can_access_branch","public.tenant_recipe_scopes","public.tenant_product_catalog",
+  "public.recipe_bom_versions","public.recipe_bom_lines","public.tenant_inventory_catalog",
+  "public.inventory_uom_conversions","public.stock_movements","active_tenant_recipe_bom_required",
+  "tenant_inventory_component_not_active","RECIPE_BOM_CYCLE_DETECTED","RECIPE_BOM_CHILD_VERSION_NOT_EFFECTIVE"])
+  assert.ok(cashCheckoutSql.includes(x),"missing tenant BOM guard "+x);
+ assert.doesNotMatch(cashCheckoutSql,/public\.recipe_ingredients|public\.recipe_substitutions/,
+  "POS checkout must not consume a global legacy recipe instead of the active tenant BOM");
+ assert.match(cashCheckoutSql,/tenant_bom_substitution_not_supported/);
+});
