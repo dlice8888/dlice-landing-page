@@ -292,3 +292,10 @@ Current exact head is `db906bf262306a898bf3372bccce4c5401aacc0c`. Six of eight P
 ## 14. Order Management draft corrections at PR #164 head 836880
 
 The sequence-table/RLS ordering, generate-number grant arity, timeline idempotency persistence/replay, and actor signatures are now corrected in the draft. Seven blockers remain: direct status updates bypass the atomic transition guard; cancellation has no refund record and fails to release/decrement all capacity counters; branch routing does not verify the order's existing branch tenant; catalog approval and branch availability are not enforced in route/quote; postal route source is mislabeled; and capacity release lacks an idempotent release marker. No official migration has been created.
+
+
+## 15. Shared-staging POS reconciliation — read-only snapshot
+
+Seven QA POS sales are present, all cash/paid, total IDR 700. Every sale links to one served KDS ticket and two POS stock issue movements (14 movements / quantity 420 aggregate). Eight shifts are closed. Audit log includes 7 sale-created, 8 shift-opened, 8 shift-closed and 28 KDS transition events.
+
+Missing financial legs: 0 tender rows, 0 immutable receipt rows, 0 cash reconciliations, 0 settlement rows/items, 0 refund rows and 0 Finance journal entries. Thus the staging data proves POS-to-KDS and POS-to-stock linkage only; full POS E6 reconciliation remains NOT PROVEN.
