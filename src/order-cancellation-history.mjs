@@ -1,4 +1,4 @@
-/** D03-F09: customer-scoped order history and compensated cancellation. */
+/** D03-F09: token-scoped cancellation requests and staff-approved atomic compensation. */
 const fail=(code,message)=>{throw Object.assign(new Error(message),{code});};
 const req=(v,k)=>{if(typeof v!=="string"||!v.trim())fail("ORDER_HISTORY_INPUT_REQUIRED",k);return v.trim();};
 const fn=(d,k)=>{if(typeof d?.[k]!=="function")fail("ORDER_HISTORY_ADAPTER_REQUIRED",k);return d[k];};
@@ -9,12 +9,26 @@ export async function getCustomerOrderHistory(input,deps){
  return Object.freeze(result);
 }
 export async function requestOrderCancellation(input,deps){
+ const action=input?.action??(input?.trackingToken?"request":"approve");
+ if(!["request","approve","reject"].includes(action))fail("ORDER_CANCEL_ACTION_INVALID","Cancellation action must be request, approve, or reject");
  const payload={tenantId:req(input?.tenantId,"tenantId"),orderId:req(input?.orderId,"orderId"),reason:req(input?.reason,"reason"),
-  idempotencyKey:req(input?.idempotencyKey,"idempotencyKey"),actorId:input.actorId??null,trackingToken:input.trackingToken??null};
- if(!payload.actorId&&!payload.trackingToken)fail("ORDER_CANCEL_IDENTITY_REQUIRED","Authenticated staff or customer tracking token required");
+  idempotencyKey:req(input?.idempotencyKey,"idempotencyKey"),action,actorId:input.actorId??null,
+  trackingToken:input.trackingToken??null,expectedVersion:input.expectedVersion??null,
+  cancellationRequestId:input.cancellationRequestId??null};
+ if(action==="request"&&(!payload.trackingToken||payload.actorId))fail("ORDER_CANCEL_CUSTOMER_TOKEN_REQUIRED","Customer cancellation requests require only the order tracking token");
+ if(action!=="request"&&(!payload.actorId||payload.trackingToken||!payload.cancellationRequestId||
+  !Number.isInteger(payload.expectedVersion)||payload.expectedVersion<1))
+  fail("ORDER_CANCEL_STAFF_DECISION_REQUIRED","Staff decisions require an authorized actor, request ID, and expected order version");
  const result=await fn(deps,"cancelOrderWithCompensationsAtomically")(payload);
- if(!result?.orderId||result.tenantId!==payload.tenantId||!["cancelled","cancellation_pending"].includes(result.operationalStatus)||
-  !result.compensation||!["not_required","refund_requested","refunded"].includes(result.compensation.refundStatus))
+ if(!result?.orderId||result.tenantId!==payload.tenantId||
+  !["cancelled","cancellation_pending"].includes(result.operationalStatus)||!result.compensation||
+  !["not_required","awaiting_approval","refund_requested","refunded","failed"].includes(result.compensation.refundStatus))
   fail("ORDER_CANCEL_COMPENSATION_INCOMPLETE","Cancellation did not return source and compensation states");
+ if(action==="request"&&(result.operationalStatus!=="cancellation_pending"||result.cancellationStatus!=="requested"))
+  fail("ORDER_CANCEL_REQUEST_STATE_INVALID","Customer cancellation must remain pending until staff approval");
+ if(action==="approve"&&(result.operationalStatus!=="cancelled"||result.cancellationStatus!=="approved"))
+  fail("ORDER_CANCEL_APPROVAL_STATE_INVALID","Staff approval did not complete the canonical cancellation transition");
+ if(action==="reject"&&result.cancellationStatus!=="rejected")
+  fail("ORDER_CANCEL_REJECTION_STATE_INVALID","Staff rejection did not persist the decision");
  return Object.freeze(result);
 }
