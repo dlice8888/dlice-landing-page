@@ -37,3 +37,15 @@ The account-type migration versions are `20261129144343` and `20261129144700` an
 - The settlement RPC is service-role only; anon/authenticated EXECUTE remains revoked. A follow-up migration hardens the membership check so missing actor membership fails closed.
 - No tenant was reclassified, no payment was fabricated, and no historical sale was changed. Staging still has only Standard tenants, so Reseller E2E remains pending an explicitly authorized disposable Reseller tenant.
 - E6 remains unproven until authenticated POS payment, manual approval, actual settlement evidence, and end-to-end Finance reconciliation pass on staging. PR #179 remains open and unmerged pending review and release gates.
+
+ 
+## QA Reseller E6 fixture and cash finalizer — 2026-11-30
+
+- Created disposable staging tenant `qa-reseller-e6-20261130` through `dlice_create_tenant_with_owner`, classified it as Reseller through `set_tenant_account_type_atomic` with HQ actor and audit reason, and created branch `QA-RESELLER-E6`.
+- Invited a dedicated QA branch-manager identity and assigned it using the audited branch-assignment RPC. QA A/B tenant classifications were not changed.
+- Added cash finalization to `pos_create_order_with_fulfillment_atomic`: cash checkout now calls `pos_record_tender_atomic` in the same transaction, producing cash tender, immutable receipt, Finance payment journal, and audit event.
+- Fixed KDS ticket dispatch to populate mandatory `tenant_id` and `branch_id` on POS and Order kitchen-ticket items. This fixed a real staging failure where the deferred KDS trigger aborted a paid POS sale due to NULL tenant scope.
+- Staging SQL verification for one QA cash sale: paid 60,000 IDR; cash tender 60,000; one receipt; one Finance payment journal; one KDS ticket and item; expected drawer cash 60,000 from zero opening balance.
+- Added an authenticated staging workflow to create isolated test cashier/approver identities via Supabase Auth Admin, publish a clearly labelled non-payment QRIS fixture, submit bank/QRIS proof through the Edge Function, approve using a different tenant admin, reconcile settlement, and verify Finance/KDS/tender/receipt and cross-tenant denial. It also attempts Midtrans Sandbox Snap/card flow and requires an applied provider event before E6.
+- QA QR image and proof image are explicitly labelled not valid for payment; settlement records are test fixtures, not real bank/QRIS credits.
+- Midtrans E6 remains pending until a sandbox transaction is accepted and a real Midtrans webhook event is verified and applied. No synthetic provider event is inserted.
