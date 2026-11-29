@@ -6,7 +6,9 @@ export async function calculateRecipeYieldCost(input,deps){
  const payload={tenantId:req(input?.tenantId,"tenantId"),branchId:req(input?.branchId,"branchId"),actorId:req(input?.actorId,"actorId"),
   recipeId:req(input?.recipeId,"recipeId"),effectiveDate:req(input?.effectiveDate,"effectiveDate"),recipeVersion:input.recipeVersion,desiredGoodQuantity:input.desiredGoodQuantity,
   wasteTolerancePercent:input.wasteTolerancePercent??0};
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(payload.effectiveDate)||Number.isNaN(Date.parse(payload.effectiveDate+"T00:00:00Z"))||new Date(payload.effectiveDate+"T00:00:00Z").toISOString().slice(0,10)!==payload.effectiveDate)\n  fail("RECIPE_COST_EFFECTIVE_DATE_INVALID","Effective date must be a real YYYY-MM-DD business date");\n if(!Number.isSafeInteger(payload.recipeVersion)||payload.recipeVersion<1||!Number.isFinite(payload.desiredGoodQuantity)||payload.desiredGoodQuantity<=0||
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(payload.effectiveDate)||Number.isNaN(Date.parse(payload.effectiveDate+"T00:00:00Z"))||new Date(payload.effectiveDate+"T00:00:00Z").toISOString().slice(0,10)!==payload.effectiveDate)
+  fail("RECIPE_COST_EFFECTIVE_DATE_INVALID","Effective date must be a real YYYY-MM-DD business date");
+ if(!Number.isSafeInteger(payload.recipeVersion)||payload.recipeVersion<1||!Number.isFinite(payload.desiredGoodQuantity)||payload.desiredGoodQuantity<=0||
   !Number.isFinite(payload.wasteTolerancePercent)||payload.wasteTolerancePercent<0||payload.wasteTolerancePercent>100)
   fail("RECIPE_COST_INPUT_INVALID","Recipe version, quantity or waste tolerance invalid");
  const result=await fn(deps,"calculateRecipeYieldCostAtomically")(payload);
