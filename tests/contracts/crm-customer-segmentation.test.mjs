@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {evaluateCustomerSegment,refreshCustomerSegment,validateCustomerSegmentRule} from "../../src/crm-customer-segmentation.mjs";
+import {createSupabaseCrmSegmentationAdapter} from "../../src/supabase-crm-segmentation-adapter.mjs";
 const tenantId="tenant-a",customer={id:"customer-1",tenantId,status:"active"};
 const metrics={tenantId,customerId:customer.id,reconciled:true,sourceRevision:"rev-17",
  lifetime_value_idr:125000,reconciled_order_count:4,net_loyalty_points:300,
@@ -32,31 +33,40 @@ test("segment evaluation rejects cross-tenant and unreconciled source metrics",(
   {field:"lifetime_value_idr",op:"gte",value:1}
  ]}),{code:"CRM_SEGMENT_METRICS_UNRECONCILED"});
 });
-test("refresh persists a complete idempotent tenant snapshot and audit in one transaction",async()=>{
- const calls=[],db={
-  withTenantTransaction:async(scope,fn)=>fn({scope}),
-  authorize:async(tx,scope)=>calls.push(["authorize",scope.tenantId]),
-  findRefreshByIdempotencyKey:async()=>null,
-  loadSegmentForUpdate:async()=>({id:"segment-1",tenantId,status:"active",matchMode:"all",ruleVersion:2,
-   rules:[{field:"lifetime_value_idr",op:"gte",value:100000}]}),
-  loadActiveSegmentCustomers:async()=>[customer,{id:"customer-2",tenantId,status:"active"}],
-  loadReconciledCustomerMetrics:async(tx,{customerId})=>customerId==="customer-1"?metrics:{
-   tenantId,customerId,reconciled:true,sourceRevision:"rev-18",lifetime_value_idr:1000,
-   reconciled_order_count:1,net_loyalty_points:0,days_since_last_paid:90,
-   first_paid_at:"2026-01-01T00:00:00.000Z",last_paid_at:"2026-01-01T00:00:00.000Z",
-   marketing_consent:"withdrawn",branch_id:"branch-a",customer_status:"active"
-  },
-  computeSegmentSourceRevision:async()=>"tenant-revision-22",
-  replaceSegmentMembershipSnapshot:async(tx,payload)=>{
-   calls.push(["persist",payload.members.length,payload.evaluatedCustomerCount]);
-   return {id:"snapshot-1",tenantId,segmentId:"segment-1",matchedCount:payload.members.length,sourceRevision:payload.sourceRevision};
-  },
-  appendAudit:async(tx,event)=>calls.push(["audit",event.action])
+test("refresh delegates authorization then one atomic database operation",async()=>{
+ const calls=[],result={status:"refreshed",snapshotId:"snapshot-1",tenantId,segmentId:"segment-1",
+  evaluatedCustomerCount:2,matchedCount:1,sourceRevision:"tenant-revision-22"};
+ const deps={
+  authorize:async scope=>calls.push(["authorize",scope.tenantId,scope.action]),
+  refreshSegmentAtomically:async scope=>{calls.push(["rpc",scope.tenantId,scope.segmentId,scope.idempotencyKey]);return result;}
  };
- const result=await refreshCustomerSegment({tenantId,segmentId:"segment-1",actorId:"actor-1",idempotencyKey:"refresh-0001"},db);
- assert.equal(result.status,"refreshed");assert.equal(result.evaluatedCustomerCount,2);assert.equal(result.matchedCount,1);
- assert.deepEqual(calls,[["authorize",tenantId],["persist",1,2],["audit","crm.customer_segment.refreshed"]]);
- db.findRefreshByIdempotencyKey=async()=>({id:"snapshot-1",matchedCount:1});
- const replay=await refreshCustomerSegment({tenantId,segmentId:"segment-1",actorId:"actor-1",idempotencyKey:"refresh-0001"},db);
- assert.equal(replay.status,"duplicate");assert.equal(replay.snapshotId,"snapshot-1");
+ const refreshed=await refreshCustomerSegment({tenantId,segmentId:"segment-1",actorId:"actor-1",idempotencyKey:"refresh-0001"},deps);
+ assert.deepEqual(refreshed,{status:"refreshed",snapshotId:"snapshot-1",evaluatedCustomerCount:2,matchedCount:1,sourceRevision:"tenant-revision-22"});
+ assert.deepEqual(calls,[["authorize",tenantId,"crm.customer_segment.refresh"],["rpc",tenantId,"segment-1","refresh-0001"]]);
+});
+test("refresh validates the complete result and never retries an idempotent duplicate",async()=>{
+ const duplicate={status:"duplicate",snapshotId:"snapshot-1",tenantId,segmentId:"segment-1",
+  evaluatedCustomerCount:2,matchedCount:1,sourceRevision:"tenant-revision-22"};
+ let calls=0;
+ const deps={authorize:async()=>{},refreshSegmentAtomically:async()=>{calls++;return duplicate;}};
+ const result=await refreshCustomerSegment({tenantId,segmentId:"segment-1",actorId:"actor-1",idempotencyKey:"refresh-0001"},deps);
+ assert.equal(result.status,"duplicate");assert.equal(calls,1);
+ await assert.rejects(refreshCustomerSegment({tenantId,segmentId:"segment-1",actorId:"actor-1",idempotencyKey:"short"},deps),{code:"CRM_SEGMENT_IDEMPOTENCY_KEY_INVALID"});
+ await assert.rejects(refreshCustomerSegment({tenantId,segmentId:"segment-1",actorId:"actor-1",idempotencyKey:"refresh-0002"},
+  {...deps,refreshSegmentAtomically:async()=>({...duplicate,tenantId:"tenant-b"})}),{code:"CRM_SEGMENT_REFRESH_RESULT_INVALID"});
+});
+test("Supabase adapter makes exactly one RPC call with tenant, actor, segment and idempotency scope",async()=>{
+ const calls=[],client={rpc:async(name,args)=>{calls.push([name,args]);return {data:{status:"refreshed",snapshot_id:"snapshot-1",
+  tenant_id:tenantId,segment_id:"segment-1",evaluated_customer_count:2,matched_count:1,source_revision:"rev-22"},error:null};}};
+ const adapter=createSupabaseCrmSegmentationAdapter(client);
+ const result=await adapter.refreshSegmentAtomically({tenantId,segmentId:"segment-1",actorId:"actor-1",idempotencyKey:"refresh-0001"});
+ assert.equal(result.snapshotId,"snapshot-1");
+ assert.deepEqual(calls,[["crm_refresh_customer_segment_atomic",{p_tenant_id:tenantId,p_segment_id:"segment-1",
+  p_actor_user_id:"actor-1",p_idempotency_key:"refresh-0001"}]]);
+});
+test("Supabase adapter propagates database errors and rejects missing RPC clients",async()=>{
+ const error={code:"42883",message:"function does not exist"};
+ const adapter=createSupabaseCrmSegmentationAdapter({rpc:async()=>({data:null,error})});
+ await assert.rejects(adapter.refreshSegmentAtomically({tenantId,segmentId:"segment-1",actorId:"actor-1",idempotencyKey:"refresh-0001"}),e=>e===error);
+ assert.throws(()=>createSupabaseCrmSegmentationAdapter(null),{code:"CRM_SEGMENT_SUPABASE_CLIENT_REQUIRED"});
 });
