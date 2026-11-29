@@ -19,7 +19,7 @@ test("cash movement, reconciliation and shift close block split-tender refunds u
 
 const cashCheckoutSql=await readFile(new URL("../../supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",import.meta.url),"utf8");
 test("cash checkout resolves substitutions against each sale line before stock issue",()=>{
- const stockLoop=cashCheckoutSql.indexOf("for sold in",cashCheckoutSql.indexOf("Deduct theoretical recipe consumption"));
+ const stockLoop=cashCheckoutSql.indexOf("for sold in",cashCheckoutSql.indexOf("Deduct stock from the approved, effective tenant BOM"));
  const refresh=cashCheckoutSql.indexOf("select items.value into input_item",stockLoop);
  const guard=cashCheckoutSql.indexOf("if sold.stock_tracking_enabled then",stockLoop);
  assert.ok(stockLoop>=0&&refresh>stockLoop&&guard>refresh,
