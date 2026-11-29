@@ -45,6 +45,6 @@ test("POS stock issue uses the approved tenant BOM and tenant inventory scope, n
 });
 
 test("branch authorization helper uses a balanced SQL dollar-quoted body",()=>{
- assert.match(sql,/create or replace function public\.pos_actor_can_access_branch\([\s\S]*?\)\s*returns boolean language sql security invoker set search_path=''\s*as \$\$[\s\S]*?\n\$\$;/);
+ assert.match(sql,/create or replace function public\.pos_actor_can_access_branch\([\s\S]*?\)\s*returns boolean language sql security invoker set search_path=''\s*as \$pos_actor_can_access_branch\$[\s\S]*?\n\$pos_actor_can_access_branch\$;/);
  assert.doesNotMatch(sql,/returns boolean language sql security invoker set search_path=''\s*as \$\s/);
 });
