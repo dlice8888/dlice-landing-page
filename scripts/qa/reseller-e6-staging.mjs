@@ -114,7 +114,7 @@ async function settleManual(sale, method, approver) {
       tenant_id: tenantId, settlement_code: ("QA-E6-" + method.toUpperCase() + "-" + runKey).slice(0, 60),
       payment_method: method, provider_reference: "QA-NOT-A-REAL-SETTLEMENT",
       settlement_date: new Date().toISOString().slice(0, 10), gross_amount_idr: sale.totalIdr,
-      fee_amount_idr: 0, net_amount_idr: sale.totalIdr, received_amount_idr: sale.totalIdr,
+      fee_amount_idr: 0, received_amount_idr: sale.totalIdr,
       notes: "QA-only settlement fixture; not a real bank/QRIS credit",
     }),
   });
