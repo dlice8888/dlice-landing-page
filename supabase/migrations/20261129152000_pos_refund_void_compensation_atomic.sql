@@ -177,7 +177,7 @@ declare v_refund public.refund_records%rowtype; v_approval public.executive_appr
  v_claim jsonb; v_decision jsonb; v_normalized text;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='POS_SERVICE_ROLE_REQUIRED';end if;
- if p_decision not in ('approve','reject','approved','rejected') or p_reason is null or length(btrim(p_reason)) not between 8 and 500 then
+ if p_decision is null or p_decision not in ('approve','reject','approved','rejected') or p_reason is null or length(btrim(p_reason)) not between 8 and 500 then
   raise exception using errcode='22023',message='POS_REFUND_DECISION_INVALID';
  end if;
  select * into v_refund from public.refund_records where id=p_refund_id and tenant_id=p_tenant_id and branch_id=p_branch_id for update;
