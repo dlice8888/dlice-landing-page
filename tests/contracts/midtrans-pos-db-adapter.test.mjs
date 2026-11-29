@@ -16,7 +16,12 @@ function mockClient({ error = null } = {}) {
     calls,
     rpc: async (name, args) => {
       calls.push({ name, args });
-      return error ? { data: null, error } : { data: { ok: true }, error: null };
+      if (error) return { data: null, error };
+      if (name === "erp_create_refund_request_atomic") return {
+        data: { refund: { id: "refund-1", status: "requested", amount_idr: 25000 },
+          remainingRefundableIdr: 100000, idempotentReplay: false }, error: null,
+      };
+      return { data: { ok: true }, error: null };
     },
   };
 }
@@ -64,7 +69,7 @@ test("Midtrans payment/refund/settlement adapter maps all eight atomic RPC contr
     "pos_record_tender_atomic",
     "pos_apply_provider_event_atomic",
     "pos_reconcile_settlement_atomic",
-    "pos_request_refund_atomic",
+    "erp_create_refund_request_atomic",
     "pos_decide_refund_atomic",
     "pos_process_refund_atomic",
     "pos_void_sale_atomic",
@@ -72,6 +77,9 @@ test("Midtrans payment/refund/settlement adapter maps all eight atomic RPC contr
   assert.equal(client.calls[0].args.p_provider_id, "midtrans");
   assert.equal(client.calls[2].args.p_signature_verified, true);
   assert.equal(client.calls[3].args.p_settlement_id, "settlement-1");
+  assert.equal(client.calls[4].args.p_source_type, "pos_sale");
+  assert.equal(client.calls[4].args.p_source_id, base.saleId);
+  assert.equal(client.calls[4].args.p_amount_idr, 25000);
 });
 
 test("database RPC errors are propagated and never reported as successful payment work", async () => {
