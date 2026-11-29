@@ -70,19 +70,19 @@ grant select,insert,update on public.pos_shift_cash_movements to service_role;
 grant select,insert on public.pos_cash_reconciliation_snapshots to service_role;
 grant select,insert on public.pos_shift_close_snapshots to service_role;
 
-create or replace function public.pos_actor_can_access_branch(p_actor uuid,p_tenant uuid,p_branch uuid)
+create or replace function public.pos_actor_can_access_branch(p_actor_user_id uuid,p_tenant_id uuid,p_branch_id uuid)
 returns boolean language sql security invoker set search_path=''
-as $$
- select exists(select 1 from public.branches b where b.id=p_branch and b.tenant_id=p_tenant)
- and exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor and tm.tenant_id=p_tenant and tm.status='active')
+as $
+ select exists(select 1 from public.branches b where b.id=p_branch_id and b.tenant_id=p_tenant_id)
+ and exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id and tm.tenant_id=p_tenant_id and tm.status='active')
  and (
-  exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor and tm.tenant_id=p_tenant and tm.status='active' and tm.role in ('tenant_owner','tenant_admin'))
+  exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id and tm.tenant_id=p_tenant_id and tm.status='active' and tm.role in ('tenant_owner','tenant_admin'))
   or exists(select 1 from public.branch_assignments ba join public.branches b on b.id=ba.branch_id
-   where ba.user_id=p_actor and ba.branch_id=p_branch and b.tenant_id=p_tenant and ba.employment_status='active'
+   where ba.user_id=p_actor_user_id and ba.branch_id=p_branch_id and b.tenant_id=p_tenant_id and ba.employment_status='active'
     and ba.starts_on<=current_date and (ba.ends_on is null or ba.ends_on>=current_date))
-  or exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor and ap.role='owner' and ap.is_active=true)
+  or exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true)
  );
-$$;
+$;
 revoke all on function public.pos_actor_can_access_branch(uuid,uuid,uuid) from public,anon,authenticated;
 grant execute on function public.pos_actor_can_access_branch(uuid,uuid,uuid) to service_role;
 
