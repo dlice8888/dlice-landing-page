@@ -239,3 +239,39 @@ The staging dataset has no tender, settlement, refund or finance-journal rows. T
 - POS payment/refund/settlement RPC parity: 8 missing official RPCs.
 - T31–T39 Inventory/Warehouse: source and tests exist; adapter/migration/RLS/ledger lineage remains incomplete.
 - Shared staging migration, tenant A/B and branch A/B E2E, browser/device E2E, POS reconciliation and E6: NOT RUN / NOT PROVEN.
+
+
+## 11. Cross-domain adapter/RPC parity and security snapshot — 2026-11-29
+
+The official PR153 migration files use canonical renamed timestamps (for example `20261128025950_20261126192455_crm_loyalty_financial_close.sql`). These were fetched at the current PR164 source head and compared with the Edge Function and server adapters.
+
+| Domain / adapter | Source RPC calls | Official migration match |
+|---|---:|---:|
+| CRM Edge Function | 12 | 12/12 |
+| HR Edge Function | 16 | 16/16 |
+| Franchise Edge Function | 11 | 11/11 |
+| Procurement Supplier Edge Function | 3 | 3/3 |
+| Delivery Edge Function | 5 | 5/5 |
+| Delivery Supabase adapter | 10 | 10/10 |
+| SaaS Edge Function | 6 | 6/6 |
+| SaaS Supabase adapter | 9 | 9/9 |
+| BI Edge Function | 3 | 3/3 |
+| BI Supabase adapter | 6 | 6/6 |
+| Branch Operations repository | 11 | 11/11 |
+
+The direct Edge Function RPC set contains 56 unique domain RPC names and all 56 are declared in the official migrations. A separate read-only signature probe covered 148 call occurrences / 130 unique RPC names across the Edge Function and adapters. 115 existing functions were found in staging with zero required-argument name mismatches. The 15 absent staging functions are the new PR164 Executive/POS RPCs, expected to appear only after the source migration is accepted and applied.
+
+### Additional gaps outside that matched set
+
+- PR #146 payroll bank-statement/payment-clearing adapter has six RPC names; 0/6 exist in the official HR migration, and PR #146 adds no SQL migration.
+- Finance budget/consolidation source has no dedicated Supabase adapter/RPC lineage.
+- Quality SQL remains design-draft only (PR #150); no official migration.
+- Inventory/Warehouse T31–T39 source modules/tests still lack dedicated adapter and new migration lineage in PR #164.
+- Order Management T10–T16 still has 12 draft-only RPCs.
+- POS payment/card/refund/settlement has eight missing official RPCs; the current source blocks noncash/split checkout until verified provider events exist.
+
+### RLS and ACL
+
+The read-only staging probe found 72 domain tables, all with RLS enabled and one policy each; none had FORCE RLS enabled. Inspected RPCs are SECURITY INVOKER; adapter-called functions are service_role-only, with anon/authenticated execution denied. Branch Operations functions have `search_path=public, pg_temp`; other inspected domain functions use empty search_path. This is a hardening review item, not a claim that tenant E2E has passed.
+
+PR #164 current head: `d13b405c3dabd21c2289cfdd6a86acd167583dd3`. Its latest 8 workflow runs were still in progress at last check. The prior head's 8/8 PASS and 1,685 pgTAP assertions are historical evidence only.
