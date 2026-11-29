@@ -5,3 +5,13 @@ test("pricing, BOM, version activation and recipe rollout map to atomic RPCs",as
 test("adapter fails closed and preserves permission errors",async()=>{assert.throws(()=>createSupabaseMenuRecipeAdapter({}),{code:"MENU_RPC_CLIENT_REQUIRED"});const a=createSupabaseMenuRecipeAdapter({rpc:async()=>({data:null,error:{message:"forbidden",code:"42501"}})});await assert.rejects(a.resolveEffectiveProductPriceReadOnly({tenantId:"t1",branchId:"b1",actorId:"u1",productId:"p1",businessAt:"now"}),{code:"42501"});});
 
 test("pricing SQL draft matches actor-scoped adapter signature",()=>{const sql=readFileSync("docs/implementation/sql/MENU_RECIPE_WORKFLOWS_DRAFT.sql","utf8");assert.ok(sql.includes("p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_product_id uuid,p_business_at timestamptz"));assert.ok(sql.includes("pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id)"));assert.ok(sql.includes("revoke all on function public.resolve_effective_product_price(uuid,uuid,uuid,uuid,timestamptz) from public,anon,authenticated"));assert.ok(sql.includes("as "+"$$"));});
+
+test("tenant inventory and recipe scope mappings require explicit evidence and map to scoped RPCs",async()=>{
+ const f=fake(),a=createSupabaseMenuRecipeAdapter(f.client);
+ await a.mapTenantInventoryItemAtomically({tenantId:"t1",branchId:"b1",actorId:"u1",inventoryItemId:"i1",evidenceReference:"owner-approved inventory mapping"});
+ await a.mapTenantRecipeScopeAtomically({tenantId:"t1",branchId:"b1",actorId:"u1",recipeId:"r1",productId:"p1",evidenceReference:"owner-approved recipe scope"});
+ assert.deepEqual(f.calls.map(x=>x.name),["map_tenant_inventory_item","map_tenant_recipe_scope"]);
+ assert.deepEqual(f.calls[0].args,{p_tenant_id:"t1",p_branch_id:"b1",p_actor_user_id:"u1",p_inventory_item_id:"i1",p_evidence_reference:"owner-approved inventory mapping"});
+ assert.deepEqual(f.calls[1].args,{p_tenant_id:"t1",p_branch_id:"b1",p_actor_user_id:"u1",p_recipe_id:"r1",p_product_id:"p1",p_evidence_reference:"owner-approved recipe scope"});
+ assert.throws(()=>a.mapTenantInventoryItemAtomically({tenantId:"t1",branchId:"b1",actorId:"u1",inventoryItemId:"i1"}),{code:"MENU_RPC_INPUT_REQUIRED"});
+});
