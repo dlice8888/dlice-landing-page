@@ -22,11 +22,11 @@ export async function requestOrderCancellation(input,deps){
   fail("ORDER_CANCEL_STAFF_DECISION_REQUIRED","Staff decisions require an authorized actor, request ID, and expected order version");
  const result=await fn(deps,"cancelOrderWithCompensationsAtomically")(payload);
  if(!result?.orderId||result.tenantId!==payload.tenantId||
-  !["received","confirmed","preparing","ready_for_pickup","waiting_for_courier","in_delivery","delivery_issue","completed","cancelled","cancellation_pending"].includes(result.operationalStatus)||!result.compensation||
+  !["received","confirmed","preparing","ready_for_pickup","waiting_for_courier","in_delivery","delivery_issue","completed","cancelled"].includes(result.operationalStatus)||!result.compensation||
   !["not_required","awaiting_approval","refund_requested","refunded","failed"].includes(result.compensation.refundStatus))
   fail("ORDER_CANCEL_COMPENSATION_INCOMPLETE","Cancellation did not return source and compensation states");
  if(action==="request"&&(!["requested","approved","rejected","completed"].includes(result.cancellationStatus)||
-  (result.cancellationStatus==="requested"&&result.operationalStatus!=="cancellation_pending")||
+  (result.cancellationStatus==="requested"&&["completed","cancelled"].includes(result.operationalStatus))||
   (["approved","completed"].includes(result.cancellationStatus)&&result.operationalStatus!=="cancelled")))
   fail("ORDER_CANCEL_REQUEST_STATE_INVALID","Customer cancellation replay must reflect the persisted request and decision state");
  if(action==="approve"&&(result.operationalStatus!=="cancelled"||result.cancellationStatus!=="approved"))
