@@ -649,7 +649,7 @@ grant execute on function public.materialize_order_cancellation_refund(uuid,uuid
 
 create or replace function public.sync_order_cancellation_refund_from_ledger()
 returns trigger language plpgsql security definer set search_path=''
-as $
+as $fn$
 declare v_request public.order_refund_requests%rowtype;v_order public.orders%rowtype;
  v_tenant_id uuid;v_processed_total bigint;v_next_payment_status text;v_transition_key text;
 begin
@@ -684,7 +684,7 @@ begin
    where id=v_request.cancellation_request_id and status='approved';
  end if;
  return new;
-end $$;
+end $fn$;
 revoke all on function public.sync_order_cancellation_refund_from_ledger() from public,anon,authenticated;
 drop trigger if exists trg_sync_order_cancellation_refund_from_ledger on public.refund_records;
 create trigger trg_sync_order_cancellation_refund_from_ledger after update of status on public.refund_records
