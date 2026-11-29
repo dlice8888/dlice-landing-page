@@ -20,10 +20,19 @@ test("POS refund processing fails closed until compensating financial and stock 
  const start=edge.indexOf('if (action === "erp-process-refund")');
  const end=edge.indexOf('if (action === "erp-',start+20);
  const block=edge.slice(start,end<0?undefined:end);
- assert.match(block,/POS_REFUND_COMPENSATION_NOT_READY/);
+ assert.match(block,/REFUND_PROCESSING_NOT_READY/);assert.doesNotMatch(block,/\.update\(\{status:"processed"/);
 });
 test("refund request automatically enters Finance approval queue with source version",()=>{
  assert.match(migration,/create trigger enqueue_refund_approval after insert or update of status on public\.refund_records/i);
  assert.match(migration,/enqueue_executive_approval\(v_tenant,'finance','refund_record'/i);
  assert.match(migration,/APPROVAL_SOURCE_STALE/);
+});
+
+test("refund request is routed through the idempotent server RPC",()=>{
+ const start=edge.indexOf('if (action === "erp-create-refund")');
+ const end=edge.indexOf('if (action === "erp-review-refund")',start);
+ assert.ok(start>=0&&end>start);const block=edge.slice(start,end);
+ assert.match(block,/idempotency_key/);
+ assert.match(block,/admin\.rpc\("erp_create_refund_request_atomic"/);
+ assert.doesNotMatch(block,/admin\.from\("refund_records"\)\.insert/);
 });
