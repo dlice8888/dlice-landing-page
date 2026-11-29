@@ -179,7 +179,8 @@
           "evidence": [
             "tests/contracts/executive-sales-monitor.test.mjs",
             "tests/contracts/executive-sql-migrations.test.mjs",
-            "tests/contracts/supabase-executive-sales-adapter.test.mjs"
+            "tests/contracts/supabase-executive-sales-adapter.test.mjs",
+            "PR #164 exact head ecb53604b879ed28dc70ec4c121487eaf126f0ab: Free quality checks PASS (46262006023), disposable local Supabase migration replay PASS (46262006088)"
           ]
         },
         "e2e_workflow": {
@@ -235,11 +236,17 @@
         ],
         "runtime_e2e": [],
         "reconciliation": [
-          "No feature-specific authenticated staging transaction or E6 reconciliation artifact linked yet."
+          "No authenticated shared-staging E2E or E6 reconciliation; staging baseline still has zero POS tender/receipt/cash-reconciliation/settlement/refund/Finance journal rows."
         ],
         "mapping_completeness": "APPLIED_MIGRATION_SOURCE_BLOB_AND_FEATURE_ID_JOIN_VERIFIED; RUNTIME_EVIDENCE_REMAINS_SEPARATE",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
+        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7",
+        "disposable_validation": {
+          "source_head": "ecb53604b879ed28dc70ec4c121487eaf126f0ab",
+          "quality_run": 46262006023,
+          "migration_replay_run": 46262006088,
+          "crm_replay_run": null
+        }
       }
     },
     {
@@ -681,7 +688,8 @@
           "status": "PARTIAL",
           "evidence": [
             "tests/contracts/executive-approval-center.test.mjs",
-            "tests/contracts/supabase-executive-approval-adapter.test.mjs"
+            "tests/contracts/supabase-executive-approval-adapter.test.mjs",
+            "PR #164 exact head ecb53604b879ed28dc70ec4c121487eaf126f0ab: Free quality checks PASS (46262006023), disposable local Supabase migration replay PASS (46262006088)"
           ]
         },
         "e2e_workflow": {
@@ -729,11 +737,17 @@
         ],
         "runtime_e2e": [],
         "reconciliation": [
-          "No feature-specific authenticated staging transaction or E6 reconciliation artifact linked yet."
+          "No authenticated shared-staging E2E or E6 reconciliation; staging baseline still has zero POS tender/receipt/cash-reconciliation/settlement/refund/Finance journal rows."
         ],
         "mapping_completeness": "APPLIED_MIGRATION_SOURCE_BLOB_AND_FEATURE_ID_JOIN_VERIFIED; RUNTIME_EVIDENCE_REMAINS_SEPARATE",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
+        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7",
+        "disposable_validation": {
+          "source_head": "ecb53604b879ed28dc70ec4c121487eaf126f0ab",
+          "quality_run": 46262006023,
+          "migration_replay_run": 46262006088,
+          "crm_replay_run": null
+        }
       }
     },
     {
@@ -1031,7 +1045,8 @@
           "evidence": [
             "tests/contracts/pos-shift-cash-migration.test.mjs",
             "tests/contracts/pos-shift-workflow.test.mjs",
-            "tests/contracts/pos-cash-drawer.test.mjs"
+            "tests/contracts/pos-cash-drawer.test.mjs",
+            "PR #164 exact head ecb53604b879ed28dc70ec4c121487eaf126f0ab: Free quality checks PASS (46262006023), disposable local Supabase migration replay PASS (46262006088)"
           ]
         },
         "e2e_workflow": {
@@ -1107,11 +1122,17 @@
         ],
         "runtime_e2e": [],
         "reconciliation": [
-          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+          "No authenticated shared-staging E2E or E6 reconciliation; staging baseline still has zero POS tender/receipt/cash-reconciliation/settlement/refund/Finance journal rows."
         ],
         "mapping_completeness": "APPLIED_MIGRATION_SOURCE_BLOB_AND_FEATURE_ID_JOIN_VERIFIED; RUNTIME_EVIDENCE_REMAINS_SEPARATE",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
+        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7",
+        "disposable_validation": {
+          "source_head": "ecb53604b879ed28dc70ec4c121487eaf126f0ab",
+          "quality_run": 46262006023,
+          "migration_replay_run": 46262006088,
+          "crm_replay_run": null
+        }
       }
     },
     {
@@ -1174,7 +1195,8 @@
           "status": "PARTIAL",
           "evidence": [
             "tests/contracts/pos-cart.test.mjs",
-            "tests/contracts/supabase-pos-workflow-adapter.test.mjs"
+            "tests/contracts/supabase-pos-workflow-adapter.test.mjs",
+            "PR #164 exact head ecb53604b879ed28dc70ec4c121487eaf126f0ab: Free quality checks PASS (46262006023), disposable local Supabase migration replay PASS (46262006088)"
           ]
         },
         "e2e_workflow": {
@@ -1269,11 +1291,17 @@
         ],
         "runtime_e2e": [],
         "reconciliation": [
-          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+          "No authenticated shared-staging E2E or E6 reconciliation; staging baseline still has zero POS tender/receipt/cash-reconciliation/settlement/refund/Finance journal rows."
         ],
         "mapping_completeness": "APPLIED_MIGRATION_SOURCE_BLOB_AND_FEATURE_ID_JOIN_VERIFIED; RUNTIME_EVIDENCE_REMAINS_SEPARATE",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
+        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7",
+        "disposable_validation": {
+          "source_head": "ecb53604b879ed28dc70ec4c121487eaf126f0ab",
+          "quality_run": 46262006023,
+          "migration_replay_run": 46262006088,
+          "crm_replay_run": null
+        }
       }
     },
     {
@@ -1329,7 +1357,8 @@
           "weight": 15,
           "status": "PARTIAL",
           "evidence": [
-            "tests/contracts/pos-sale-fulfillment-types.test.mjs"
+            "tests/contracts/pos-sale-fulfillment-types.test.mjs",
+            "PR #164 exact head ecb53604b879ed28dc70ec4c121487eaf126f0ab: Free quality checks PASS (46262006023), disposable local Supabase migration replay PASS (46262006088)"
           ]
         },
         "e2e_workflow": {
@@ -1374,11 +1403,17 @@
         ],
         "runtime_e2e": [],
         "reconciliation": [
-          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+          "No authenticated shared-staging E2E or E6 reconciliation; staging baseline still has zero POS tender/receipt/cash-reconciliation/settlement/refund/Finance journal rows."
         ],
         "mapping_completeness": "APPLIED_MIGRATION_SOURCE_BLOB_AND_FEATURE_ID_JOIN_VERIFIED; RUNTIME_EVIDENCE_REMAINS_SEPARATE",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
+        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7",
+        "disposable_validation": {
+          "source_head": "ecb53604b879ed28dc70ec4c121487eaf126f0ab",
+          "quality_run": 46262006023,
+          "migration_replay_run": 46262006088,
+          "crm_replay_run": null
+        }
       }
     },
     {
@@ -1655,7 +1690,8 @@
           "evidence": [
             "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
             "tests/contracts/pos-payment-methods.test.mjs",
-            "tests/contracts/supabase-pos-workflow-adapter.test.mjs"
+            "tests/contracts/supabase-pos-workflow-adapter.test.mjs",
+            "PR #164 exact head ecb53604b879ed28dc70ec4c121487eaf126f0ab: Free quality checks PASS (46262006023), disposable local Supabase migration replay PASS (46262006088)"
           ]
         },
         "e2e_workflow": {
@@ -1755,11 +1791,17 @@
         ],
         "runtime_e2e": [],
         "reconciliation": [
-          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+          "No authenticated shared-staging E2E or E6 reconciliation; staging baseline still has zero POS tender/receipt/cash-reconciliation/settlement/refund/Finance journal rows."
         ],
         "mapping_completeness": "APPLIED_MIGRATION_SOURCE_BLOB_AND_FEATURE_ID_JOIN_VERIFIED; RUNTIME_EVIDENCE_REMAINS_SEPARATE",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
+        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7",
+        "disposable_validation": {
+          "source_head": "ecb53604b879ed28dc70ec4c121487eaf126f0ab",
+          "quality_run": 46262006023,
+          "migration_replay_run": 46262006088,
+          "crm_replay_run": null
+        }
       }
     },
     {
@@ -2073,7 +2115,8 @@
           "status": "PARTIAL",
           "evidence": [
             "tests/contracts/refund-request-atomic-migration.test.mjs",
-            "tests/contracts/pos-refund-void-workflow.test.mjs"
+            "tests/contracts/pos-refund-void-workflow.test.mjs",
+            "PR #164 exact head ecb53604b879ed28dc70ec4c121487eaf126f0ab: Free quality checks PASS (46262006023), disposable local Supabase migration replay PASS (46262006088)"
           ]
         },
         "e2e_workflow": {
@@ -2154,11 +2197,17 @@
         ],
         "runtime_e2e": [],
         "reconciliation": [
-          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+          "No authenticated shared-staging E2E or E6 reconciliation; staging baseline still has zero POS tender/receipt/cash-reconciliation/settlement/refund/Finance journal rows."
         ],
         "mapping_completeness": "APPLIED_MIGRATION_SOURCE_BLOB_AND_FEATURE_ID_JOIN_VERIFIED; RUNTIME_EVIDENCE_REMAINS_SEPARATE",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
+        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7",
+        "disposable_validation": {
+          "source_head": "ecb53604b879ed28dc70ec4c121487eaf126f0ab",
+          "quality_run": 46262006023,
+          "migration_replay_run": 46262006088,
+          "crm_replay_run": null
+        }
       }
     },
     {
@@ -2371,7 +2420,8 @@
           "weight": 15,
           "status": "PARTIAL",
           "evidence": [
-            "tests/contracts/pos-shift-cash-migration.test.mjs"
+            "tests/contracts/pos-shift-cash-migration.test.mjs",
+            "PR #164 exact head ecb53604b879ed28dc70ec4c121487eaf126f0ab: Free quality checks PASS (46262006023), disposable local Supabase migration replay PASS (46262006088)"
           ]
         },
         "e2e_workflow": {
@@ -2427,11 +2477,17 @@
         ],
         "runtime_e2e": [],
         "reconciliation": [
-          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+          "No authenticated shared-staging E2E or E6 reconciliation; staging baseline still has zero POS tender/receipt/cash-reconciliation/settlement/refund/Finance journal rows."
         ],
         "mapping_completeness": "APPLIED_MIGRATION_SOURCE_BLOB_AND_FEATURE_ID_JOIN_VERIFIED; RUNTIME_EVIDENCE_REMAINS_SEPARATE",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
+        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7",
+        "disposable_validation": {
+          "source_head": "ecb53604b879ed28dc70ec4c121487eaf126f0ab",
+          "quality_run": 46262006023,
+          "migration_replay_run": 46262006088,
+          "crm_replay_run": null
+        }
       }
     },
     {
@@ -2634,7 +2690,8 @@
           "weight": 15,
           "status": "PARTIAL",
           "evidence": [
-            "tests/contracts/pos-sale-fulfillment-types.test.mjs"
+            "tests/contracts/pos-sale-fulfillment-types.test.mjs",
+            "PR #164 exact head ecb53604b879ed28dc70ec4c121487eaf126f0ab: Free quality checks PASS (46262006023), disposable local Supabase migration replay PASS (46262006088)"
           ]
         },
         "e2e_workflow": {
@@ -2697,11 +2754,17 @@
         ],
         "runtime_e2e": [],
         "reconciliation": [
-          "Staging snapshot: 7 sales, 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries; no E6 promotion permitted."
+          "No authenticated shared-staging E2E or E6 reconciliation; staging baseline still has zero POS tender/receipt/cash-reconciliation/settlement/refund/Finance journal rows."
         ],
         "mapping_completeness": "APPLIED_MIGRATION_SOURCE_BLOB_AND_FEATURE_ID_JOIN_VERIFIED; RUNTIME_EVIDENCE_REMAINS_SEPARATE",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
+        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7",
+        "disposable_validation": {
+          "source_head": "ecb53604b879ed28dc70ec4c121487eaf126f0ab",
+          "quality_run": 46262006023,
+          "migration_replay_run": 46262006088,
+          "crm_replay_run": null
+        }
       }
     },
     {
@@ -6745,7 +6808,8 @@
           "weight": 15,
           "status": "PARTIAL",
           "evidence": [
-            "tests/staging/procurement-requisition-contract.mjs"
+            "tests/staging/procurement-requisition-contract.mjs",
+            "PR #164 exact head ecb53604b879ed28dc70ec4c121487eaf126f0ab: Free quality checks PASS (46262006023), disposable local Supabase migration replay PASS (46262006088)"
           ]
         },
         "e2e_workflow": {
@@ -6796,11 +6860,17 @@
         ],
         "runtime_e2e": [],
         "reconciliation": [
-          "No feature-specific authenticated staging transaction or E6 reconciliation artifact linked yet."
+          "No authenticated shared-staging E2E or E6 reconciliation; staging baseline still has zero POS tender/receipt/cash-reconciliation/settlement/refund/Finance journal rows."
         ],
         "mapping_completeness": "APPLIED_MIGRATION_SOURCE_BLOB_AND_FEATURE_ID_JOIN_VERIFIED; RUNTIME_EVIDENCE_REMAINS_SEPARATE",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
+        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7",
+        "disposable_validation": {
+          "source_head": "ecb53604b879ed28dc70ec4c121487eaf126f0ab",
+          "quality_run": 46262006023,
+          "migration_replay_run": 46262006088,
+          "crm_replay_run": null
+        }
       }
     },
     {
@@ -7536,7 +7606,8 @@
           "status": "PARTIAL",
           "evidence": [
             "tests/contracts/branch-checklist-audit-contract.test.mjs",
-            "tests/contracts/branch-operations-persistence-sql-contract.test.mjs"
+            "tests/contracts/branch-operations-persistence-sql-contract.test.mjs",
+            "PR #164 exact head ecb53604b879ed28dc70ec4c121487eaf126f0ab: Free quality checks PASS (46262006023), disposable local Supabase migration replay PASS (46262006088)"
           ]
         },
         "e2e_workflow": {
@@ -7621,11 +7692,17 @@
         ],
         "runtime_e2e": [],
         "reconciliation": [
-          "No feature-specific authenticated staging transaction or E6 reconciliation artifact linked yet."
+          "No authenticated shared-staging E2E or E6 reconciliation; staging baseline still has zero POS tender/receipt/cash-reconciliation/settlement/refund/Finance journal rows."
         ],
         "mapping_completeness": "APPLIED_MIGRATION_SOURCE_BLOB_AND_FEATURE_ID_JOIN_VERIFIED; RUNTIME_EVIDENCE_REMAINS_SEPARATE",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
+        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7",
+        "disposable_validation": {
+          "source_head": "ecb53604b879ed28dc70ec4c121487eaf126f0ab",
+          "quality_run": 46262006023,
+          "migration_replay_run": 46262006088,
+          "crm_replay_run": null
+        }
       }
     },
     {
@@ -7972,7 +8049,8 @@
           "status": "PARTIAL",
           "evidence": [
             "tests/contracts/branch-operations-persistence-sql-contract.test.mjs",
-            "tests/contracts/branch-operations-workflows.test.mjs"
+            "tests/contracts/branch-operations-workflows.test.mjs",
+            "PR #164 exact head ecb53604b879ed28dc70ec4c121487eaf126f0ab: Free quality checks PASS (46262006023), disposable local Supabase migration replay PASS (46262006088)"
           ]
         },
         "e2e_workflow": {
@@ -8027,11 +8105,17 @@
         ],
         "runtime_e2e": [],
         "reconciliation": [
-          "No feature-specific authenticated staging transaction or E6 reconciliation artifact linked yet."
+          "No authenticated shared-staging E2E or E6 reconciliation; staging baseline still has zero POS tender/receipt/cash-reconciliation/settlement/refund/Finance journal rows."
         ],
         "mapping_completeness": "APPLIED_MIGRATION_SOURCE_BLOB_AND_FEATURE_ID_JOIN_VERIFIED; RUNTIME_EVIDENCE_REMAINS_SEPARATE",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
+        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7",
+        "disposable_validation": {
+          "source_head": "ecb53604b879ed28dc70ec4c121487eaf126f0ab",
+          "quality_run": 46262006023,
+          "migration_replay_run": 46262006088,
+          "crm_replay_run": null
+        }
       }
     },
     {
@@ -9580,7 +9664,9 @@
           "status": "PARTIAL",
           "evidence": [
             "tests/contracts/crm-loyalty-domain.test.mjs",
-            "tests/contracts/crm-loyalty-expiry-sql-contract.test.mjs"
+            "tests/contracts/crm-loyalty-expiry-sql-contract.test.mjs",
+            "PR #164 exact head ecb53604b879ed28dc70ec4c121487eaf126f0ab: Free quality checks PASS (46262006023), disposable local Supabase migration replay PASS (46262006088)",
+            "CRM disposable database replay PASS (46262006056)"
           ]
         },
         "e2e_workflow": {
@@ -9625,11 +9711,17 @@
         ],
         "runtime_e2e": [],
         "reconciliation": [
-          "No feature-specific authenticated staging transaction or E6 reconciliation artifact linked yet."
+          "No authenticated shared-staging E2E or E6 reconciliation; staging baseline still has zero POS tender/receipt/cash-reconciliation/settlement/refund/Finance journal rows."
         ],
         "mapping_completeness": "APPLIED_MIGRATION_SOURCE_BLOB_AND_FEATURE_ID_JOIN_VERIFIED; RUNTIME_EVIDENCE_REMAINS_SEPARATE",
         "source_branch": "feat/executive-pos-order-workflows-20261128",
-        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7"
+        "source_commit": "b1eec7776ed0a00561769a1f1f4a6083bb1516d7",
+        "disposable_validation": {
+          "source_head": "ecb53604b879ed28dc70ec4c121487eaf126f0ab",
+          "quality_run": 46262006023,
+          "migration_replay_run": 46262006088,
+          "crm_replay_run": 46262006056
+        }
       }
     },
     {
