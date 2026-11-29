@@ -54,3 +54,39 @@ The full repository disposable local Supabase migration replay **passed** on can
 4. Reconcile POS sale, tender allocation, refund, settlement, cash drawer, stock movements, KDS tickets, immutable receipt, Finance journals and audit events through E6.
 
 No production mutation, staging migration application, merge, auto-merge, force push, or release-flag change has been performed. `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain closed.
+
+
+## Current verified state — 2026-11-29, exact PR head `b45120f5cffd70a0c70469dc77724d99b4f98594`
+
+### Official Menu/Recipe and Kitchen/Production migrations
+
+The PR now contains two official, transaction-wrapped migrations (not rollback-terminated design drafts):
+
+- `supabase/migrations/20261129050000_menu_recipe_workflows.sql`
+- `supabase/migrations/20261129051000_kitchen_production_workflows.sql`
+
+The Menu/Recipe adapter has 9 RPC calls and the official migration declares all 9. The Kitchen/Production adapter has 9 RPC calls and the official migration declares all 9. An independent source comparison at this exact head verified exact SQL parameter-name parity for all 18 adapter calls.
+
+The migrations include tenant/branch-scoped relations, composite foreign keys for prep-plan/item/reservation and batch-output reservation links, RLS/forced-RLS loops over all new tables, explicit function EXECUTE revocations and service-role grants, and idempotency constraints. A production output trigger function is explicitly revoked from PUBLIC/anon/authenticated after the database ACL test identified the default function EXECUTE grant.
+
+### Exact-head disposable database evidence
+
+At the exact head above:
+
+- Disposable local Supabase migration replay completed **successfully** (workflow run `46195123248`, job `141134470853`).
+- The workflow applied the complete repository migration chain, then ran `supabase test db`.
+- All 19 pgTAP files passed: **1,678 assertions, zero failures**.
+- `supabase/tests/menu_recipe_kitchen_rpc_parity.test.sql` passed; it checks all 18 RPC signatures, forced RLS on key tables, tenant/branch composite FK constraints, branch-scoped idempotency, service-role execute grants, and denial of anon/authenticated execution.
+- Free quality checks completed successfully (workflow run `46195123254`, job `141134470884`); KDS offline, CORS, procurement, stock-transfer boundary and CRM disposable workflows also completed successfully at this head.
+
+The SQL test file currently proves structural/ACL/FK parity, not full business-workflow E6 behavior. The successful disposable replay is not staging runtime evidence.
+
+### Staging and remaining gates
+
+Read-only inspection of Supabase staging project `higoadrzxnhzbbwhdbmh` confirms latest applied migration remains `20261128083515`. The new Menu/Recipe and Kitchen/Production tables and RPCs are absent from staging. No staging or production mutation has been made.
+
+The staging tenant-isolation workflow is restricted to `refs/heads/staging` and `workflow_dispatch`; the KDS/POS/stock positive E2E is also manually dispatched on `staging` and requires explicit QA-mutation confirmation. The connected GitHub action surface available in this session can inspect runs and logs but cannot dispatch a new workflow. Therefore no authenticated staging tenant A/B + branch A/B run is claimed.
+
+POS payment remains incomplete: the seven adapter payment/provider/settlement/refund RPCs are not implemented in an official migration; the HMAC helper is not wired to a selected provider's documented signature contract or credentials. Card remains blocked. POS/refund/settlement/cash/inventory/KDS/receipt/Finance/audit E6 reconciliation remains unproven.
+
+No independent PR review has been recorded. Vercel reports an external `build-rate-limit` failure. PR #164 remains Draft/Open/unmerged; no staging migration or production change has occurred. Release flags remain closed.
