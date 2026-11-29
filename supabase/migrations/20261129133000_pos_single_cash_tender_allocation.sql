@@ -163,8 +163,7 @@ begin
   values(p_branch_id,p_actor_user_id,p_idempotency_key,fingerprint,result);
   return result || jsonb_build_object('idempotent_replay',false);
 end;
-$function$
-
+$function$;
 
 revoke all on function public.erp_create_pos_sale_idempotent(uuid,uuid,jsonb,text,bigint,text,text,uuid,text)
  from public,anon,authenticated;
