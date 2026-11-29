@@ -35,6 +35,7 @@ test("refund request remaining balance uses verified payments and keeps order-le
 });
 
 test("refund cannot become processed without approval, independent settlement actor and provider reference",()=>{
+ assert.match(sql,/refund_initial_status_must_be_requested/i);
  assert.match(sql,/refund_approval_required/i);
  assert.match(sql,/new\.processed_by=new\.requested_by/i);
  assert.match(sql,/new\.processed_by=new\.reviewed_by/i);
