@@ -694,6 +694,8 @@ begin
  elsif new.status='approved' then
   if v_request.id is not null then
    update public.order_refund_requests set status='approved',updated_at=now() where id=v_request.id;
+   update public.order_cancellation_requests set refund_status='refund_approved',updated_at=now()
+    where id=v_request.cancellation_request_id and status='approved';
   end if;
  elsif new.status='requested' then
   if v_request.id is not null then
