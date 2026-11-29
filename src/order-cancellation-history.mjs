@@ -35,3 +35,16 @@ export async function requestOrderCancellation(input,deps){
   fail("ORDER_CANCEL_REJECTION_STATE_INVALID","Staff rejection did not persist the decision");
  return Object.freeze(result);
 }
+
+export async function materializeOrderCancellationRefund(input,deps){
+ const payload={tenantId:req(input?.tenantId,"tenantId"),orderId:req(input?.orderId,"orderId"),
+  actorId:req(input?.actorId,"actorId"),refundRequestId:req(input?.refundRequestId,"refundRequestId"),
+  expectedVersion:input?.expectedVersion,idempotencyKey:req(input?.idempotencyKey,"idempotencyKey")};
+ if(!Number.isInteger(payload.expectedVersion)||payload.expectedVersion<1)
+  fail("ORDER_REFUND_VERSION_REQUIRED","Expected order version is required");
+ const result=await fn(deps,"materializeOrderCancellationRefundAtomically")(payload);
+ if(!result?.refundRecordId||result.tenantId!==payload.tenantId||result.orderId!==payload.orderId||
+  result.refundRequestId!==payload.refundRequestId||!["submitted"].includes(result.status))
+  fail("ORDER_REFUND_MATERIALIZATION_FAILED","Finance refund record was not materialized");
+ return Object.freeze(result);
+}
