@@ -59,3 +59,23 @@ test("manual approval metadata is passed to the atomic tender RPC",async()=>{
  assert.equal(call.args.p_manual_approval_id,"approval-1");
  assert.equal(call.args.p_manual_approved_by,"u2");
 });
+
+test("manual reseller submission and independent approval map to atomic RPCs",async()=>{
+ const f=fake(),adapter=createSupabasePosWorkflowAdapter(f.client);
+ await adapter.submitManualPaymentAtomically({tenantId:"t1",branchId:"b1",actorId:"u1",saleId:"s1",paymentMethod:"qris",amountIdr:1000,reference:"QR-REF-1",proofStoragePath:"t1/b1/proof.png",idempotencyKey:"manual-submit-1"});
+ await adapter.decideManualPaymentAtomically({tenantId:"t1",branchId:"b1",actorId:"u2",submissionId:"submission-1",decision:"approved",reason:"verified bank mutation"});
+ assert.deepEqual(f.calls.map(x=>x.name),["pos_submit_manual_payment_atomic","pos_decide_manual_payment_atomic"]);
+ assert.equal(f.calls[0].args.p_proof_storage_path,"t1/b1/proof.png");
+ assert.equal(f.calls[1].args.p_actor_user_id,"u2");
+});
+test("Midtrans event adapter sends signed payload metadata and authoritative status",async()=>{
+ const f=fake(),adapter=createSupabasePosWorkflowAdapter(f.client);
+ await adapter.applyVerifiedProviderEventAtomically({tenantId:"t1",branchId:"b1",providerId:"midtrans",eventId:"txn-1:settlement",
+  timestamp:"2026-11-29T10:00:00Z",signatureVerified:true,payloadHash:"a".repeat(64),saleId:"s1",amountIdr:1000,
+  providerOrderId:"DLC-1",providerTransactionId:"txn-1",transactionStatus:"settlement",statusCode:"200",fraudStatus:"accept"});
+ const call=f.calls[0];
+ assert.equal(call.name,"pos_apply_provider_event_atomic");
+ assert.equal(call.args.p_provider_order_id,"DLC-1");
+ assert.equal(call.args.p_provider_transaction_id,"txn-1");
+ assert.equal(call.args.p_transaction_status,"settlement");
+});
