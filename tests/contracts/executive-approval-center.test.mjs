@@ -104,6 +104,7 @@ test("official T02 approval decision reuses source-domain transitions and locks 
  assert.match(body,/APPROVAL_SOURCE_STALE_OR_ALREADY_CHANGED/);
  assert.match(body,/r\.status='submitted' for update/);
  assert.match(body,/r\.status='requested' for update/);
+ assert.match(body,/branch_ops_compliance_checks r[\s\S]*?r\.status='submitted' for update/);
  assert.doesNotMatch(body,/update public\.purchase_requisitions set status=/);
  assert.doesNotMatch(body,/update public\.hr_payroll_runs set status=case when p_decision='approve'/);
 });
