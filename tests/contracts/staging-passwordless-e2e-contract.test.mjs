@@ -73,6 +73,6 @@ test("POS staging acceptance uses branch manager identity, tenant-approved BOM R
     assert.ok(kdsScript.includes(`rpc("${rpc}"`),`POS E2E must provision approved tenant BOM via ${rpc}`);
   assert.match(kdsScript,/receipt_immutable\s*===\s*true/);
   assert.match(kdsScript,/receipt_replayed\s*,\s*true/);
-  assert.match(kdsScript,/payment_method","cash"/);
+  assert.match(kdsScript,/payment_method:\s*"cash"/);
   assert.doesNotMatch(kdsScript,/execute_sql|supabase\/sql/);
 });
