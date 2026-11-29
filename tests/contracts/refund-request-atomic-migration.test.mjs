@@ -1,5 +1,5 @@
 import test from "node:test";import assert from "node:assert/strict";import {readFile} from "node:fs/promises";
-const sql=await readFile(new URL("../../supabase/migrations/20261129153000_refund_request_atomic.sql",import.meta.url),"utf8");
+const sql=await readFile(new URL("../../supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql",import.meta.url),"utf8");
 test("refund request migration persists scoped idempotency and rejects payload reuse",()=>{
  assert.match(sql,/add column if not exists idempotency_key text/i);
  assert.match(sql,/payload_fingerprint text/i);
