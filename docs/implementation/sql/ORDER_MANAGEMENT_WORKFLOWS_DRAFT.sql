@@ -124,7 +124,7 @@ do $$ declare t text; begin
   execute format('revoke all on public.%I from public,anon,authenticated',t);
   execute format('grant select,insert,update on public.%I to service_role',t);
  end loop;
-end $;
+end $$;
 revoke update,delete on public.order_timeline_events,public.order_notification_attempts from service_role;
 
 create or replace view public.unified_order_queue_source with(security_invoker=true) as
