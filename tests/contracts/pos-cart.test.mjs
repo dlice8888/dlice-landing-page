@@ -16,8 +16,8 @@ test("POS UI previews discount but submits the exact integer amount for server-a
  assert.match(ui,/posDiscountField[^;]*classList\.toggle\('hidden',!isOwner\(\)\)/);
  assert.match(ui,/discount_idr:Number\(\$\('posDiscount'\)\.value\|\|0\)/);
  assert.match(ui,/Diskon tidak boleh melebihi subtotal/);
- assert.match(ui,/id="posPayment"[^>]*>[\s\S]*?value="card"/);
- assert.match(ui,/id="posTender1Method"><option value="cash">Tunai<\/option>/value="qris" disabled/);
+ assert.match(ui,/id="posPayment"[^>]*>[\s\S]*?value="midtrans"/);
+ assert.match(ui,/id="posPayment"[^>]*>[\s\S]*?value="qris" disabled[\s\S]*?value="bank_transfer" disabled/);
 });
 
 
