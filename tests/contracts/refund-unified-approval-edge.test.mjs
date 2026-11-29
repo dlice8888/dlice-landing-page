@@ -36,3 +36,16 @@ test("refund request is routed through the idempotent server RPC",()=>{
  assert.match(block,/admin\.rpc\("erp_create_refund_request_atomic"/);
  assert.doesNotMatch(block,/admin\.from\("refund_records"\)\.insert/);
 });
+
+test("branch Order and POS staff may request a refund while Finance retains approval authority",()=>{
+ const start=edge.indexOf('if (action === "erp-create-refund")');
+ const end=edge.indexOf('if (action === "erp-review-refund")',start);
+ const block=edge.slice(start,end);
+ assert.match(block,/hasPerm\("finance"\)/);
+ assert.match(block,/hasPerm\("orders"\)/);
+ assert.match(block,/hasPerm\("pos"\)/);
+ assert.match(block,/branchAccess\(sourceBranchId\)/);
+ const reviewStart=edge.indexOf('if (action === "erp-review-refund")');
+ const reviewEnd=edge.indexOf('if (action === "erp-process-refund")',reviewStart);
+ assert.match(edge.slice(reviewStart,reviewEnd),/hasPerm\("finance"\)/);
+});
