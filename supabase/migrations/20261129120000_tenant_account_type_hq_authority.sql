@@ -78,7 +78,7 @@ begin
     raise exception using errcode = '42501', message = 'SERVICE_ROLE_REQUIRED';
   end if;
   if p_tenant_id is null or p_actor_user_id is null
-     or p_account_type not in ('standard','reseller')
+     or p_account_type is null or p_account_type not in ('standard','reseller')
      or p_reason is null or length(btrim(p_reason)) not between 8 and 500
      or p_idempotency_key is null or length(btrim(p_idempotency_key)) not between 8 and 120 then
     raise exception using errcode = '22023', message = 'TENANT_ACCOUNT_TYPE_INPUT_INVALID';
