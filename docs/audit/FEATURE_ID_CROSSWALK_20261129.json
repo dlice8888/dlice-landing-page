@@ -16304,5 +16304,57 @@
     ],
     "official_migration": "NOT_CREATED",
     "shared_staging_execution": "NOT_RUN"
+  },
+  "staging_pos_reconciliation_snapshot": {
+    "inspected_at": "2026-11-29",
+    "project_ref": "higoadrzxnhzbbwhdbmh",
+    "read_only": true,
+    "pos_sales": {
+      "count": 7,
+      "payment_method": "cash",
+      "payment_status": "paid",
+      "total_idr": 700,
+      "fixture_pattern": "POS-QA-DLICE-A"
+    },
+    "per_sale_reconciliation": {
+      "kds_tickets": 1,
+      "stock_movements": 2,
+      "tender_rows": 0,
+      "immutable_receipt_rows": 0,
+      "all_seven_match": true
+    },
+    "aggregate_counts": {
+      "pos_sale_items": 7,
+      "pos_sale_tenders": 0,
+      "pos_sale_receipts": 0,
+      "pos_shifts": 8,
+      "pos_shifts_closed": 8,
+      "kitchen_tickets": 7,
+      "kitchen_tickets_served": 7,
+      "kitchen_ticket_transition_audit_events": 28,
+      "stock_movements_total": 30,
+      "pos_sale_issue_movements": 14,
+      "pos_sale_issue_quantity": 420,
+      "cash_reconciliations": 0,
+      "payment_settlements": 0,
+      "payment_settlement_items": 0,
+      "refund_records": 0,
+      "finance_journal_entries": 0,
+      "pos_idempotency_requests": 7,
+      "offline_sync_receipts": 7,
+      "admin_audit_logs_total": 284,
+      "pos_sale_created_audit_events": 7,
+      "pos_shift_opened_audit_events": 8,
+      "pos_shift_closed_audit_events": 8
+    },
+    "reconciliation_result": {
+      "kds_linkage": "7/7 POS sales have one served KDS ticket",
+      "stock_linkage": "7/7 POS sales have two stock issue movements each",
+      "tender": "0/7 sales have a tender allocation row",
+      "receipt": "0/7 sales have an immutable receipt row",
+      "cash_drawer": "0 cash_reconciliations despite 8 closed shifts",
+      "settlement_refund_finance": "no settlement, refund or Finance journal rows"
+    },
+    "e6_status": "PARTIAL_NOT_RECONCILED: POS-to-KDS and POS-to-stock links exist, but tender, immutable receipt, cash drawer, settlement, refund and Finance journal legs are absent."
   }
 }
