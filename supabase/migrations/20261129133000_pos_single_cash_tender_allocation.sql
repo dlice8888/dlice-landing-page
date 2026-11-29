@@ -102,6 +102,12 @@ begin
     from public.pos_sale_items si join public.products p on p.id=si.product_id
     where si.sale_id=(result->>'sale_id')::uuid order by si.product_id,si.id
   loop
+    -- Resolve the cart line for this product before applying any requested recipe substitutions.
+    -- Do not reuse input_item from the previous modifier loop iteration.
+    select items.value into input_item
+    from jsonb_array_elements(p_items) as items(value)
+    where items.value->>'slug'=sold.slug
+    limit 1;
     if sold.stock_tracking_enabled then
       select * into recipe_row from public.recipes
       where product_id=sold.product_id and status='active'
