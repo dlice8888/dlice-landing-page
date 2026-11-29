@@ -16,3 +16,19 @@ test("cash movement, reconciliation and shift close block split-tender refunds u
  assert.ok((sql.match(/pos_split_tender_refund_requires_allocation/g)||[]).length>=3,
   "cash movement, cash reconciliation and shift close must share the split-refund safety guard");
 });
+
+const cashCheckoutSql=await readFile(new URL("../../supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",import.meta.url),"utf8");
+test("cash checkout resolves substitutions against each sale line before stock issue",()=>{
+ const stockLoop=cashCheckoutSql.indexOf("for sold in",cashCheckoutSql.indexOf("Deduct theoretical recipe consumption"));
+ const refresh=cashCheckoutSql.indexOf("select items.value into input_item",stockLoop);
+ const guard=cashCheckoutSql.indexOf("if sold.stock_tracking_enabled then",stockLoop);
+ assert.ok(stockLoop>=0&&refresh>stockLoop&&guard>refresh,
+  "each stock-tracked sale line must load its own cart substitutions before recipe issue");
+});
+test("cash checkout records final modifier-adjusted tender and defers KDS snapshot until transaction commit",()=>{
+ assert.match(cashCheckoutSql,/update public\.pos_sales set subtotal_idr=adjusted_subtotal,[\s\S]*?total_idr=adjusted_subtotal-discount_idr/);
+ assert.match(cashCheckoutSql,/insert into public\.pos_sale_tenders\(sale_id,branch_id,tender_sequence,payment_method,amount_idr,created_by\)[\s\S]*?select s\.id,s\.branch_id,1,'cash',s\.total_idr/);
+ assert.match(cashCheckoutSql,/update public\.pos_shifts set expected_cash_idr=expected_cash_idr \+/);
+ assert.match(cashCheckoutSql,/update public\.kitchen_ticket_items kti set[\s\S]*?modifier_snapshot=psi\.modifier_snapshot/);
+ assert.match(cashCheckoutSql,/insert into public\.pos_idempotency_requests/);
+});
