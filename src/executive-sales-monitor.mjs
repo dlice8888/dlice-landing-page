@@ -68,6 +68,12 @@ export async function getExecutiveSalesMonitor(input,deps){
     (result.period_start!==undefined&&result.period_start!==startDate)||
     (result.period_end!==undefined&&result.period_end!==endDate))
   fail("EXEC_SALES_SNAPSHOT_INVALID","Server returned an incomplete or mismatched snapshot");
+ const sourceIds=new Set();
+ for(const row of result.transactions){
+  if(!row?.sale_id||sourceIds.has(row.sale_id))
+   fail("EXEC_SALES_DUPLICATE_SOURCE_ROW","A POS sale must appear exactly once in the source transaction set");
+  sourceIds.add(row.sale_id);
+ }
  const payment=result.payment_reconciliation,finance=result.finance_reconciliation;
  const countFields=["sale_count","tender_mismatch_count","settlement_mismatch_count","legacy_paid_at_count"];
  for(const key of countFields)if(!Number.isSafeInteger(Number(payment[key]))||Number(payment[key])<0)
