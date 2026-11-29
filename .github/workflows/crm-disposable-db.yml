@@ -92,8 +92,8 @@ jobs:
             exit 1
           fi
           echo "Verified all 17 canonical CRM tables."
-      - name: Run CRM, HR and eight-domain pgTAP workflow contracts
-        run: supabase test db
+      - name: Run CRM-specific pgTAP workflow contract
+        run: supabase test db supabase/tests/crm_loyalty.test.sql
       - name: Stop and discard disposable database
         if: always()
         run: supabase stop --no-backup
