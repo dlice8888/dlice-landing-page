@@ -8,8 +8,8 @@
 
 | Status | Count |
 |---|---:|
-| PARTIAL | 123 |
-| NOT VERIFIED | 65 |
+| PARTIAL | 130 |
+| NOT VERIFIED | 58 |
 | BLOCKED | 1 |
 | DONE | 0 |
 | **TOTAL** | **189** |
@@ -243,3 +243,37 @@ The seven historical QA sales must not be repaired by fabricating missing financ
 The exact 65 NOT VERIFIED Feature IDs have been extracted from the canonical 189-row crosswalk into `docs/audit/NOT_VERIFIED_REMEDIATION_BACKLOG_20261129.json`. Each record preserves the Feature ID, PRD requirement, source register location, known gap, prior candidate PR references, and required source/database/authorization/test/E2E/reconciliation work. These are READY_FOR_IMPLEMENTATION work items, not claims that code work has already begun.
 
 Tracking issue: #170.
+
+
+## 2026-11-29 POS implementation increment — current row-level reconciliation
+
+The canonical ledger and matrix have been refreshed after feature-specific POS implementation work and source-to-database mapping. Seven POS features moved from NOT VERIFIED to PARTIAL because concrete implementation, migration, authorization and test references are now linked. No E2E or E6 credit was awarded.
+
+| Current status | Count |
+|---|---:|
+| PARTIAL | 130 |
+| NOT VERIFIED | 58 |
+| BLOCKED | 1 |
+| DONE | 0 |
+| **TOTAL** | **189** |
+
+The seven reclassified Feature IDs are D02-F01, D02-F02, D02-F03, D02-F06, D02-F09, D02-F11 and D02-F13. All 13 POS features are now in active implementation (13 PARTIAL / 0 NOT VERIFIED); this is implementation-start coverage, not completion.
+
+### Applied migration source mapping
+
+- Staging inventory: **82/82** applied migration versions now map to an exact repository migration path and source blob SHA at PR #164 source commit `15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3`.
+- **17/82** applied migrations have direct POS Feature ID joins supported by migration DDL/RPC and test review.
+- The remaining 65 migrations have source blob mappings, but their individual Feature ID joins remain pending; candidate domain labels are not accepted as exact mappings.
+- The separate candidate `20261129133000_pos_single_cash_tender_allocation.sql` is present in PR #164 source but is **not** among the 82 applied staging migrations. Do not count it as deployed or use it as staging evidence.
+
+### POS source change
+
+PR #164 now creates the immutable POS receipt from inside `pos_create_order_with_fulfillment_atomic`, after the sale and fulfillment rows/events are written and before the RPC returns. It validates receipt id/version/snapshot, stores the receipt in the idempotent response and adds receipt lineage to the fulfillment audit event. A receipt failure raises `POS_RECEIPT_PERSISTENCE_REQUIRED`, rolling back the sale, fulfillment and audit work together.
+
+Source commit containing the migration and contract-test change: `15f93e1b9e73b5e81fe5f75e38a1022f6fa4e8e3`. PR #164 remains Draft/Open/unmerged. Exact-head Free quality checks passed; the disposable migration replay and CRM replay were still in progress at the latest poll, so no replay PASS is claimed.
+
+### POS E6 remains NOT PROVEN
+
+The read-only staging baseline still contains 7 POS sales, 7 items, 8 shifts, 7 KDS tickets and 30 stock movements, but 0 tender rows, 0 immutable POS receipts, 0 cash reconciliation snapshots, 0 settlements/items, 0 refunds and 0 Finance journal entries. Historical sales must not be backfilled with fabricated financial rows. A new authenticated QA sale is required for positive E6, with exact sale/tender/receipt/cash/stock/KDS/settlement/refund/Finance/audit reconciliation.
+
+No staging migration, shared business-data mutation, production mutation, merge, deployment or release action was performed. `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
