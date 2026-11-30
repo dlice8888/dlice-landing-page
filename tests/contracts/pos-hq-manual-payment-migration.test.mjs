@@ -1,0 +1,82 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const migration = readFileSync(new URL("../../supabase/migrations/20261130120203_pos_hq_manual_payment_cross_tenant.sql", import.meta.url), "utf8");
+const edge = readFileSync(new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url), "utf8");
+
+function functionBody(name) {
+  const start = migration.indexOf(`CREATE OR REPLACE FUNCTION public.${name}`);
+  assert.notEqual(start, -1, `missing function ${name}`);
+  const end = migration.indexOf("$function$;", start);
+  assert.notEqual(end, -1, `unterminated function ${name}`);
+  return migration.slice(start, end + "$function$;".length);
+}
+
+test("Standard and Reseller POS checkout share the HQ manual payment policy", () => {
+  const create = functionBody("pos_create_order_with_fulfillment_atomic");
+  const submit = functionBody("pos_submit_manual_payment_atomic");
+  const tender = functionBody("pos_record_tender_atomic");
+  const reconcile = functionBody("pos_reconcile_settlement_atomic");
+  assert.match(create, /p_payment_method not in \('cash','bank_transfer','qris'\)/);
+  assert.doesNotMatch(create, /POS_MANUAL_PAYMENT_RESELLER_ONLY|v_account_type/);
+  assert.doesNotMatch(submit, /POS_MANUAL_PAYMENT_RESELLER_ONLY|v_account_type/);
+  assert.doesNotMatch(tender, /POS_MANUAL_PAYMENT_RESELLER_ONLY|v_account_type/);
+  assert.doesNotMatch(reconcile, /POS_MANUAL_SETTLEMENT_RESELLER_ONLY|v_account_type/);
+  for (const body of [create, submit, tender, reconcile]) {
+    assert.match(body, /POS_SERVICE_ROLE_REQUIRED/);
+  }
+  assert.match(submit, /POS_MANUAL_PAYMENT_PROOF_SCOPE_INVALID/);
+  assert.match(submit, /POS_MANUAL_PAYMENT_AMOUNT_MISMATCH/);
+  assert.match(tender, /POS_MANUAL_PAYMENT_APPROVAL_INVALID/);
+  assert.match(reconcile, /POS_SETTLEMENT_SALE_AMOUNT_OR_METHOD_OR_TENANT_MISMATCH/);
+});
+
+test("HQ payment instructions must be active global bank or QRIS configuration", () => {
+  const trigger = functionBody("enforce_pos_tenant_payment_policy");
+  assert.match(trigger, /new\.payment_method not in \('cash','bank_transfer','qris'\)/);
+  assert.match(trigger, /POS_HQ_BANK_TRANSFER_NOT_CONFIGURED/);
+  assert.match(trigger, /POS_HQ_QRIS_NOT_CONFIGURED/);
+  assert.match(trigger, /payment_settings/);
+  assert.match(trigger, /dlice-payment-assets/);
+  assert.doesNotMatch(trigger, /midtrans|reseller/i);
+});
+
+test("Platform Owner and head-office Finance can approve cross-tenant, with self-approval blocked", () => {
+  const decide = functionBody("pos_decide_manual_payment_atomic");
+  const reconcile = functionBody("pos_reconcile_settlement_atomic");
+  for (const body of [decide, reconcile]) {
+    assert.match(body, /raw_app_meta_data->'platform_owner'='true'::jsonb/);
+    assert.match(body, /jp\.is_head_office is true/);
+    assert.match(body, /jp\.default_permissions @> '\["finance"\]'::jsonb/);
+  }
+  assert.match(decide, /POS_MANUAL_PAYMENT_SELF_APPROVAL_DENIED/);
+  assert.match(decide, /POS_MANUAL_PAYMENT_ALREADY_DECIDED/);
+  assert.match(decide, /pos_record_tender_atomic/);
+  assert.match(decide, /POS_MANUAL_PAYMENT_APPROVAL_FINALIZATION_FAILED/);
+  assert.match(edge, /hasHQPermission\("finance"\)/);
+  assert.match(edge, /!isPlatformOwner&&!hqFinance&&!await branchAccess\(submission\.branch_id\)/);
+});
+
+test("new Midtrans POS intent and Snap RPCs are removed while historic event evidence is retained", () => {
+  assert.match(migration, /drop function public\.pos_create_payment_intent_atomic/);
+  assert.match(migration, /drop function public\.pos_attach_midtrans_snap_atomic/);
+  assert.doesNotMatch(migration, /drop table[^;]*(pos_payment_intents|pos_provider_events)/i);
+  assert.doesNotMatch(migration, /drop function public\.pos_apply_provider_event_atomic/);
+  const reconcile = functionBody("pos_reconcile_settlement_atomic");
+  assert.match(reconcile, /v_settlement\.payment_method='midtrans'/);
+  assert.match(reconcile, /POS_SETTLEMENT_SALE_HAS_NO_VERIFIED_MIDTRANS_EVENT/);
+});
+
+test("HQ Finance approval queue is global only for head-office Finance and branch Finance remains scoped", () => {
+  const listStart = edge.indexOf('if (action === "erp-list-pos-manual-payments")');
+  const decideStart = edge.indexOf('if (action === "erp-decide-pos-manual-payment")');
+  assert.ok(listStart > 0 && decideStart > listStart);
+  const list = edge.slice(listStart, decideStart);
+  const decideEnd = edge.indexOf('if (action === "erp-list-kitchen-tickets")', decideStart);
+  const decide = edge.slice(decideStart, decideEnd);
+  assert.match(list, /const hqFinance=await hasHQPermission\("finance"\)/);
+  assert.match(list, /else if\(!isPlatformOwner&&!hqFinance\)/);
+  assert.match(decide, /const hqFinance=await hasHQPermission\("finance"\)/);
+  assert.match(decide, /!isPlatformOwner&&!hqFinance&&!await branchAccess/);
+});
