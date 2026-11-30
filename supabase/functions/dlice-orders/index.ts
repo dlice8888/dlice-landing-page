@@ -4100,7 +4100,7 @@ if(action==="erp-executive-branch-kpis"){
     const {data:tenant,error:tenantError}=await admin.from("tenants").select("id,status").eq("id",tenantId).maybeSingle();
     if(tenantError||!tenant||!["active","trial"].includes(tenant.status))return fail("Tenant settlement tidak aktif atau tidak ditemukan.",404,origin);
     const received=body.received_amount_idr==null||body.received_amount_idr===""?null:Number(body.received_amount_idr);
-    if(received!==null&&(!Number.isSafeInteger(received)||received<0))return fail("Nominal dana diterima tidak valid.",422,origin);
+    if(received===null||!Number.isSafeInteger(received)||received<0)return fail("Nominal dana diterima wajib diisi berdasarkan rekening koran atau laporan settlement.",422,origin);
     const {data,error}=await admin.from("payment_settlements").insert({tenant_id:tenantId,settlement_code:code,payment_method:method,provider_reference:safeText(body.provider_reference,120)||null,settlement_date:date,gross_amount_idr:gross,fee_amount_idr:fee,received_amount_idr:received,notes:safeText(body.notes,500)||null}).select("*").single();
     if(error||!data)return fail("Settlement gagal dibuat; kode mungkin sudah digunakan.",409,origin);
     return json({ok:true,settlement:data},201,origin);
