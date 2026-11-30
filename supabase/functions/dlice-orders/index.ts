@@ -3162,8 +3162,24 @@ if(action==="erp-executive-branch-kpis"){
     // verified tender allocation and settlement lineage are available. Fail closed here.
     if(Array.isArray(body.tenders)&&body.tenders.length>0)
       return fail("POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED: split tender dinonaktifkan sampai verifikasi provider dan alokasi tender atomik tersedia.",409,origin);
-    if(method!=="cash")
-      return fail("POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED: transaksi POS saat ini hanya menerima tunai sampai provider callback dan settlement terverifikasi.",409,origin);
+    if(!["cash","bank_transfer","qris"].includes(method))
+      return fail("POS_PAYMENT_METHOD_DISABLED: POS hanya menerima tunai, transfer bank HQ, atau QRIS statis HQ.",409,origin);
+    let paymentInstructions:any=null;
+    if(method!=="cash"){
+      const settingsMethod=method==="qris"?"dlice_qris":"bank_transfer";
+      const {data:settings,error:settingsError}=await admin.from("payment_settings")
+        .select("method,display_name,instructions,account_name,account_number,qr_storage_path,updated_at,is_enabled")
+        .eq("method",settingsMethod).eq("is_enabled",true).maybeSingle();
+      if(settingsError||!settings)return fail("Metode pembayaran belum diaktifkan oleh HQ.",409,origin);
+      let qr_url=null;
+      if(method==="qris"&&settings.qr_storage_path){
+        const {data:urlData}=await admin.storage.from("dlice-payment-assets").createSignedUrl(settings.qr_storage_path,3600);
+        qr_url=urlData?.signedUrl||null;
+      }
+      if(method==="qris"&&!qr_url)return fail("QRIS HQ belum tersedia.",409,origin);
+      paymentInstructions={source:"hq",method,display_name:settings.display_name,instructions:settings.instructions,
+        account_name:settings.account_name,account_number:settings.account_number,qr_url,settings_updated_at:settings.updated_at};
+    }
     const idempotencyKey=safeText(body.idempotency_key,120)||crypto.randomUUID();
     let data:any=null,error:any=null;
     const fulfillmentInput=(body.fulfillment&&typeof body.fulfillment==="object"?body.fulfillment:{}) as Record<string,unknown>;
@@ -3185,7 +3201,7 @@ if(action==="erp-executive-branch-kpis"){
       p_notes:safeText(body.notes,500),p_tenders:tenders,p_fulfillment:fulfillment
     }));
     if(error)return fail(error.message.includes("open_shift_required")?"Buka shift kasir terlebih dahulu.":error.message.includes("product_unavailable")?"Menu tidak aktif atau harga belum ditetapkan.":error.message.includes("insufficient_stock")?"Stok bahan tidak mencukupi; transaksi dibatalkan.":error.message.includes("active_recipe_required")?"Aktifkan resep sebelum mengaktifkan pelacakan stok.":error.message.includes("idempotency_key_payload_mismatch")||error.message.includes("POS_FULFILLMENT_IDEMPOTENCY_PAYLOAD_MISMATCH")?"Kunci transaksi sudah digunakan untuk isi transaksi yang berbeda.":error.message.includes("invalid_modifier")?"Modifier tidak aktif atau tidak sesuai dengan menu.":error.message.includes("invalid_recipe_substitution")?"Substitusi bahan belum disetujui untuk resep aktif.":error.message.includes("split_tender_total_mismatch")?"Total alokasi tender harus sama persis dengan total transaksi.":error.message.includes("POS_ORDER_TYPE_DETAILS_INVALID")?"Detail meja, pickup, atau delivery belum lengkap.":"Transaksi POS gagal. Periksa shift, jenis order, resep, stok, dan item.",409,origin);
-    return json({...data,idempotency_key:idempotencyKey},data?.idempotent_replay?200:201,origin);
+    return json({...data,idempotency_key:idempotencyKey,payment_instructions:paymentInstructions},data?.idempotent_replay?200:201,origin);
   }
 
 
