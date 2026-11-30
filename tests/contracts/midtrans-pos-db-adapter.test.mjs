@@ -21,8 +21,16 @@ function mockClient({ error = null } = {}) {
         data: { refundId: "refund-1", approvalId: "approval-1", approvalVersion: 1,
           tenantId: args.p_tenant_id, branchId: args.p_branch_id, status: "requested", idempotentReplay: false }, error: null,
       };
+      if (name === "pos_decide_refund_atomic") return {
+        data: { refundId: args.p_refund_id, approvalId: "approval-1", tenantId: args.p_tenant_id,
+          branchId: args.p_branch_id, status: "approved" }, error: null,
+      };
       return { data: { ok: true }, error: null };
     },
+    from: (table) => ({ select() { return this; }, eq() { return this; },
+      maybeSingle: async () => table === "executive_approval_requests"
+        ? ({ data: { version: 2 }, error: null }) : ({ data: null, error: null }) }),
+
   };
 }
 
@@ -51,7 +59,7 @@ test("Midtrans payment/refund/settlement adapter maps all eight atomic RPC contr
   });
   await adapter.requestRefundAtomically({
     ...base, amountIdr: 25000, reason: "customer request",
-    items: [{ sale_item_id: "sale-item-1", quantity: 1, amount_idr: 25000 }],
+    items: [{ sale_item_id: "11111111-1111-4111-8111-111111111111", quantity: 1, amount_idr: 25000 }],
   });
   await adapter.decideRefundAtomically({
     tenantId: base.tenantId, branchId: base.branchId, actorId: base.actorId,
@@ -85,7 +93,7 @@ test("Midtrans payment/refund/settlement adapter maps all eight atomic RPC contr
   assert.equal(client.calls[2].args.p_timestamp, "2026-11-29T10:00:00Z");
   assert.deepEqual(client.calls[3].args.p_items, [{ pos_sale_id: base.saleId, amount_idr: 125000 }]);
   assert.equal(client.calls[4].args.p_sale_id, base.saleId);
-  assert.deepEqual(client.calls[4].args.p_items, [{ sale_item_id: "sale-item-1", quantity: 1, amount_idr: 25000 }]);
+  assert.deepEqual(client.calls[4].args.p_items, [{ sale_item_id: "11111111-1111-4111-8111-111111111111", quantity: 1, amount_idr: 25000 }]);
 });
 
 test("database RPC errors are propagated and never reported as successful payment work", async () => {
