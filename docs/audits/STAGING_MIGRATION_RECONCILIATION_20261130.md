@@ -141,13 +141,13 @@ The Order migration's declared dependency versions must be present before it in 
 | `20261128030033` | `20261128030033_20261128024514_branch_operations_persistence.sql` | `b86872403aa70a65e46d7a2c5e785ef6e0ee77cc` | `20261128030033` / `20261128024514_branch_operations_persistence` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261128083515` | `20261128083515_revoke_service_role_receipt_trigger_execute.sql` | `2da48ce2d793457b39e04e898c9a9555b3a7875f` | `20261128083515` / `revoke_service_role_receipt_trigger_execute` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261128101500` | `20261128101500_executive_sales_monitor.sql` | `58ef1c259ce1dc4f5864b9402c05b6d6b284a707` | `20261129104905` / `20261128101500_executive_sales_monitor` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
-| `20261128102000` | `20261128102000_executive_approval_center.sql` | `607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2` | `20261129104739` / `20261128102000_executive_approval_center` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261128102000` | `20261128102000_executive_approval_center.sql` | `2718f27ac73cb9adcb9afc222f8a7c03425a7674` | `20261129104739` / `20261128102000_executive_approval_center` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
 | `20261128103000` | `20261128103000_pos_shift_cash_workflow.sql` | `18f2ab2bef55ca01aa4833b28b6e65e4af9d397f` | `20261129104908` / `20261128103000_pos_shift_cash_workflow` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
-| `20261128103500` | `20261128103500_order_state_transition_atomic.sql` | `6bc1e551224f65efabd11f7a4b420296aec0ed70` | `20261129104911` / `20261128103500_order_state_transition_atomic` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261128103500` | `20261128103500_order_state_transition_atomic.sql` | `522d5b0e68c0e8e556ef5ec64832f6877ca4f37d` | `20261129104911` / `20261128103500_order_state_transition_atomic` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
 | `20261128104000` | `20261128104000_pos_sale_fulfillment_types.sql` | `499ac1ec9480dad0f89967ceacfe3b1e0e31a2c1` | `20261129104914` / `20261128104000_pos_sale_fulfillment_types` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
-| `20261129050000` | `20261129050000_menu_recipe_workflows.sql` | `a8c5d72b96d6b028609c99b809dafcb830eb1eff` | `20261129104916` / `20261129050000_menu_recipe_workflows` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129050000` | `20261129050000_menu_recipe_workflows.sql` | `abffa343058a48c07e722dbb12f172540aed28a4` | `20261129104916` / `20261129050000_menu_recipe_workflows` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
 | `20261129051000` | `20261129051000_kitchen_production_workflows.sql` | `c60994be66b77b9e8c32f38869ac61e701d2ca45` | `20261129104919` / `20261129051000_kitchen_production_workflows` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
-| `20261129104922` | `20261129104922_20261129100000_order_management_workflows.sql` | `75f93d1919da5a23e9b153780f62e80ca64668d2` | `20261129104922` / `20261129100000_order_management_workflows` | EXACT_VERSION_SOURCE_PRESENT |
+| `20261129104922` | `20261129104922_20261129100000_order_management_workflows.sql` | `5de2bdcb9606ab587f774057220f9419c8f43af6` | `20261129104922` / `20261129100000_order_management_workflows` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261129104925` | `20261129104925_20261129153000_refund_request_atomic.sql` | `3bc9c0edae7dc056f0f6f85d288d0467c20e233b` | `20261129104925` / `20261129153000_refund_request_atomic` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261129133000` | `20261129133000_pos_single_cash_tender_allocation.sql` | `d0d65927fd3154a58f5997a5fc1043faeb8571d9` | — | SOURCE_ONLY_NO_HISTORY_MATCH |
 | `20261129144343` | `20261129144343_tenant_account_type_hq_authority.sql` | `4763c9af53011a76583cf857af86a9af6ea0272e` | `20261129144343` / `tenant_account_type_hq_authority` | EXACT_VERSION_SOURCE_PRESENT |
@@ -327,7 +327,7 @@ The exact applied SQL recovered into the source files includes the existing-tena
 
 The two former staging-only SQL sources are recovered byte-for-byte from historical branch `feat/executive-pos-order-workflows-20261128` and are present in the current PR branch:
 
-- `20261129104922_20261129100000_order_management_workflows.sql`, Git blob `75f93d1919da5a23e9b153780f62e80ca64668d2`.
+- `20261129104922_20261129100000_order_management_workflows.sql`, Git blob `5de2bdcb9606ab587f774057220f9419c8f43af6`.
 - `20261129104925_20261129153000_refund_request_atomic.sql`, Git blob `3bc9c0edae7dc056f0f6f85d288d0467c20e233b`.
 
 Commit `366d7a0202ba74bee554dc127fc143aef9c5d113` adds a 57-assertion pgTAP contract for Order Management; it is behavioral evidence, not the source SQL. The design draft remains explicitly excluded as a source of applied SQL. The recovery status in the matrix and source files above supersedes any earlier note that these sources were unrecovered.
