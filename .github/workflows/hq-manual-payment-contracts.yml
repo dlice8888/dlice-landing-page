@@ -1,0 +1,26 @@
+name: HQ manual POS payment contracts
+on:
+  pull_request:
+  push:
+    branches:
+      - staging
+      - main
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hq-manual-payment-contracts-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  hq-manual-payment-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test HQ-owned bank transfer and static QRIS policy
+        run: node --test tests/contracts/pos-payment-policy.test.mjs tests/contracts/hq-manual-payment-checkout.test.mjs tests/contracts/supabase-pos-workflow-adapter.test.mjs
