@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const migration = readFileSync(new URL("../../supabase/migrations/20261130121101_pos_hq_manual_payment_cross_tenant.sql", import.meta.url), "utf8");
 const edge = readFileSync(new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url), "utf8");
 const ui = readFileSync(new URL("../../erp.html", import.meta.url), "utf8");
+const tenantPermissions = readFileSync(new URL("../../supabase/functions/dlice-orders/tenant-permissions.ts", import.meta.url), "utf8");
 const ownerAssignmentMigration = readFileSync(new URL("../../supabase/migrations/20261130121102_harden_owner_branch_assignment_json_boolean.sql", import.meta.url), "utf8");
 
 function functionBody(name) {
@@ -83,7 +84,7 @@ test("HQ job-position assignment mutation requires active Owner with JSON boolea
   assert.match(ownerAssignmentMigration, /GRANT EXECUTE ON FUNCTION public\.dlice_save_branch_assignment_audited.*TO service_role/s);
 });
 
-test("HQ Finance approval queue is global only for head-office Finance and branch Finance remains scoped", () => {
+test("Global POS proof review is restricted to Platform Owner or active HQ Finance", () => {
   const listStart = edge.indexOf('if (action === "erp-list-pos-manual-payments")');
   const decideStart = edge.indexOf('if (action === "erp-decide-pos-manual-payment")');
   assert.ok(listStart > 0 && decideStart > listStart);
@@ -91,9 +92,20 @@ test("HQ Finance approval queue is global only for head-office Finance and branc
   const decideEnd = edge.indexOf('if (action === "erp-list-kitchen-tickets")', decideStart);
   const decide = edge.slice(decideStart, decideEnd);
   assert.match(list, /const hqFinance=await hasHQPermission\("finance"\)/);
-  assert.match(list, /else if\(!isPlatformOwner&&!hqFinance\)/);
+  assert.match(list, /if\(!isPlatformOwner&&!hqFinance\)/);
+  assert.doesNotMatch(list, /hasPerm\("finance"\)|branchIdsForActor|branchAccess/);
   assert.match(decide, /const hqFinance=await hasHQPermission\("finance"\)/);
-  assert.match(decide, /!isPlatformOwner&&!hqFinance&&!await branchAccess/);
+  assert.match(decide, /if\(!isPlatformOwner&&!hqFinance\)/);
+  assert.doesNotMatch(decide, /hasPerm\("finance"\)|branchAccess/);
+  assert.match(edge, /admin_profiles.*select\("is_active,permissions"\)/s);
+  assert.match(edge, /profile\.permissions\.includes\(permission\)/);
+  assert.match(tenantPermissions, /"erp-list-pos-manual-payments"/);
+  assert.match(tenantPermissions, /"erp-decide-pos-manual-payment"/);
+  for (const action of ["erp-list-hq-finance-tenants", "erp-list-settlements", "erp-create-settlement", "erp-match-settlement"]) {
+    assert.ok(tenantPermissions.includes('"'+action+'"'), action+" must use the explicit HQ gate");
+    assert.ok(edge.includes('"'+action+'"'), action+" must be present in the Edge adapter");
+  }
+  assert.match(edge, /!HQ_GLOBAL_FINANCE_ACTIONS\.has\(action\)/);
 });
 
 test("HQ Finance POS settlement API and UI are tenant-scoped and call atomic POS reconciliation", () => {
