@@ -5,7 +5,20 @@ const unwrap=(r,code)=>{if(r?.error){const e=new Error(r.error.message||"Menu/Re
 export function createSupabaseMenuRecipeAdapter(client){
  const db=clientOf(client),call=async(name,args,code)=>unwrap(await db.rpc(name,args),code);
  return Object.freeze({
-  publishProductCatalogAtomically:i=>call("publish_product_catalog",{p_tenant_id:required(i.tenantId,"tenantId"),p_actor_user_id:required(i.actorId,"actorId"),p_version:i.version,p_products:i.products,p_categories:i.categories,p_branch_ids:i.branchIds},"CATALOG_PUBLISH_RPC_FAILED"),
+  mapTenantInventoryItemAtomically:i=>call("map_tenant_inventory_item",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_inventory_item_id:required(i.inventoryItemId,"inventoryItemId"),p_evidence_reference:required(i.evidenceReference,"evidenceReference")},"TENANT_INVENTORY_MAP_RPC_FAILED"),
+  mapTenantRecipeScopeAtomically:i=>call("map_tenant_recipe_scope",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_recipe_id:required(i.recipeId,"recipeId"),p_product_id:required(i.productId,"productId"),p_evidence_reference:required(i.evidenceReference,"evidenceReference")},"TENANT_RECIPE_SCOPE_MAP_RPC_FAILED"),
+  publishProductCatalogAtomically:async i=>{
+   if(typeof db.functions?.invoke!=="function")throw Object.assign(new Error("Authenticated dlice-orders Edge Function client required"),{code:"CATALOG_PUBLISH_EDGE_REQUIRED"});
+   required(i.tenantId,"tenantId");
+   const response=await db.functions.invoke("dlice-orders",{body:{
+    action:"erp-publish-product-catalog",tenant_id:i.tenantId,catalog_version:i.version,
+    products:i.products,categories:i.categories??[],branch_ids:i.branchIds??[]
+   }});
+   if(response?.error){const e=new Error(response.error.message||"Catalog publication failed");e.code=response.error.code||"CATALOG_PUBLISH_EDGE_FAILED";throw e;}
+   const publication=response?.data?.publication;
+   if(!response?.data?.ok||!publication)throw Object.assign(new Error("Catalog publication result is incomplete"),{code:"CATALOG_PUBLISH_EDGE_FAILED"});
+   return publication;
+  },
   setBranchProductAvailabilityAtomically:i=>call("set_branch_product_availability",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_product_id:required(i.productId,"productId"),p_available:i.available,p_starts_at:i.startsAt,p_ends_at:i.endsAt,p_reason:required(i.reason,"reason"),p_expected_version:i.expectedVersion},"BRANCH_AVAILABILITY_RPC_FAILED"),
   resolveEffectiveProductPriceReadOnly:i=>call("resolve_effective_product_price",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_product_id:required(i.productId,"productId"),p_business_at:required(i.businessAt,"businessAt")},"PRICING_RESOLUTION_RPC_FAILED"),
   requestProductPriceChangeAtomically:i=>call("request_product_price_change",{p_tenant_id:required(i.tenantId,"tenantId"),p_actor_user_id:required(i.actorId,"actorId"),p_scope:i.scope,p_branch_id:i.branchId,p_region_id:i.regionId,p_product_id:required(i.productId,"productId"),p_price_idr:i.priceIdr,p_effective_from:i.effectiveFrom,p_reason:i.reason,p_idempotency_key:i.idempotencyKey},"PRICING_CHANGE_RPC_FAILED"),

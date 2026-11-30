@@ -81,7 +81,7 @@ test("tenant-wide approvals are visible only to tenant owners",async()=>{
 
 
 test("approval decision history RPC uses balanced dollar-quoted PL/pgSQL body",async()=>{
- const sql=await readFile(new URL("../../supabase/migrations/20261128102000_executive_approval_center.sql",import.meta.url),"utf8");
+ const sql=await readFile(new URL("../../supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",import.meta.url),"utf8");
  const start=sql.indexOf("create or replace function public.list_approval_decision_history");
  const end=sql.indexOf("create or replace function public.create_approval_delegation",start);
  assert.ok(start>=0&&end>start,"approval history RPC must exist before delegation RPC");
@@ -93,7 +93,7 @@ test("approval decision history RPC uses balanced dollar-quoted PL/pgSQL body",a
 
 
 test("official T02 approval decision reuses source-domain transitions and locks source versions",async()=>{
- const sql=await readFile(new URL("../../supabase/migrations/20261128102000_executive_approval_center.sql",import.meta.url),"utf8");
+ const sql=await readFile(new URL("../../supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",import.meta.url),"utf8");
  const start=sql.indexOf("create or replace function public.decide_approval");
  const end=sql.indexOf("create or replace function public.list_approval_decision_history",start);
  assert.ok(start>=0&&end>start,"official decide_approval RPC must exist");
@@ -107,4 +107,10 @@ test("official T02 approval decision reuses source-domain transitions and locks 
  assert.match(body,/branch_ops_compliance_checks r[\s\S]*?r\.status='submitted' for update/);
  assert.doesNotMatch(body,/update public\.purchase_requisitions set status=/);
  assert.doesNotMatch(body,/update public\.hr_payroll_runs set status=case when p_decision='approve'/);
+});
+
+test("approval center seeds default policies for tenants created before migration",async()=>{
+ const sql=await readFile(new URL("../../supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",import.meta.url),"utf8");
+ assert.match(sql,/insert into public\.executive_approval_policies\(tenant_id,category,required_roles,allow_self_approval\)[\s\S]*from public\.tenants t[\s\S]*on conflict\(tenant_id,category\) do nothing/i);
+ assert.match(sql,/\('finance',array\['tenant_owner'\]::text\[\]\)/i);
 });

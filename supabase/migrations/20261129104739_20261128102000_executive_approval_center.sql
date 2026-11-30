@@ -82,6 +82,18 @@ drop trigger if exists seed_executive_approval_policies on public.tenants;
 create trigger seed_executive_approval_policies after insert on public.tenants
 for each row execute function public.trg_seed_executive_approval_policies();
 
+-- Existing tenants predate this trigger; seed their approval policies explicitly.
+insert into public.executive_approval_policies(tenant_id,category,required_roles,allow_self_approval)
+select t.id,p.category,p.required_roles,false
+from public.tenants t
+cross join (values
+ ('procurement',array['tenant_owner','branch_manager']::text[]),
+ ('finance',array['tenant_owner']::text[]),
+ ('hr',array['tenant_owner']::text[]),
+ ('branch_ops',array['tenant_owner','branch_manager']::text[])
+) as p(category,required_roles)
+on conflict(tenant_id,category) do nothing;
+
 create or replace function public.enqueue_executive_approval(
  p_tenant_id uuid,p_category text,p_entity_type text,p_entity_id uuid,p_branch_id uuid,p_created_by uuid,p_amount_idr bigint,p_reason text
 ) returns uuid language plpgsql security definer set search_path=''

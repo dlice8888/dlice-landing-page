@@ -128,3 +128,59 @@ Some controls cannot be enforced by repository code alone:
 - PostgreSQL invokes this function through the receipt trigger binding; API roles do not require direct invocation rights. The existing pgTAP ACL contract asserts that all four roles lack direct `EXECUTE`.
 - Applied to `dlice-staging` on 2026-11-28 as migration version `20261128083515` (Supabase-generated migration history version). Disposable local migration replay passed on PR #156 merge candidate. Direct staging verification: `proacl={postgres=X/postgres}`; `anon`, `authenticated`, and `service_role` all have `EXECUTE=false`; the immutable `BEFORE UPDATE OR DELETE` trigger remains attached to `public.pos_sale_receipts`. The migration source filename in this PR is aligned to the applied version.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged. No production changes or operational data mutations are authorized by this PR.
+
+
+## 2026-11-29 — PR #164 Order/POS migration and reconciliation gate
+
+This section supplements the generic staging sequence above. It is an acceptance gate, not authorization to apply migrations.
+
+### Migration dependency order for the candidate chain
+
+1. 20261128103000_pos_shift_cash_workflow.sql — branch authorization helper, shift cash movement and reconciliation foundations.
+2. 20261128103500_order_state_transition_atomic.sql — canonical Order state machine and version/idempotency guard.
+3. 20261128104000_pos_sale_fulfillment_types.sql — POS fulfillment status types.
+4. 20261129050000_menu_recipe_workflows.sql — approved tenant catalog, branch product availability and recipe/BOM scope.
+5. 20261129051000_kitchen_production_workflows.sql — KDS and production workflow relations/RPCs.
+6. Order Management + routing SQL drafts — currently generated only inside disposable CI; NOT yet a canonical checked-in migration and NOT promotable.
+7. 20261129133000_pos_single_cash_tender_allocation.sql — cash tender ledger integration.
+
+The exact order must be reconfirmed from the final checked-in migration filenames and dependency graph after the Order workflow blockers are fixed. Do not manually insert the temporary CI-generated migration into staging history.
+
+### Required pre-apply gates
+
+- [ ] Exact current PR head passes the full disposable migration replay and every pgTAP file.
+- [ ] CRM disposable replay and CRM schema contract pass on the same head.
+- [ ] Order state transitions delegate to the canonical atomic state machine; stale-version, invalid transition, payment evidence, notification, and idempotent replay cases are covered.
+- [ ] Paid-order cancellation creates a durable refund request tied to the paid payment record amount; it does not claim a refund has been executed.
+- [ ] Cancellation releases both order reservation rows and branch product/slot capacity exactly once, including same-key retries.
+- [ ] Online checkout reads branches.business_day_cutoff; no hard-coded 18:00 path remains where the setting is expected.
+- [ ] Order RPC parity, service-role grants, RLS, forced RLS, append-only tables, and tenant/branch boundary tests pass.
+- [ ] Independent review of the final canonical SQL, rollback/forward-fix plan, and staging data impact is complete.
+- [ ] Owner explicitly approves the staging migration window. This approval does not authorize production changes.
+
+### POS transaction acceptance and reconciliation evidence
+
+Run through the authenticated POS UI/Edge Function using the actual staging branch-manager identity after the reviewed migrations are applied. Never seed the sale by direct SQL. Record one unique transaction ID and the same tenant, branch, shift, and idempotency key across all evidence.
+
+| Ledger / artifact | Required equality or invariant | Evidence to retain |
+|---|---|---|
+| Sale | Sum(line totals) − discount = sale total; currency IDR | Sale row + item snapshots |
+| Tender | Sum(successful tender allocations) = sale total; cash-only path for current acceptance | Append-only tender rows |
+| Cash drawer | Opening float + cash sales + cash-in − cash-out = expected closing cash | Shift ledger + counted cash + variance |
+| Stock | Before quantity − approved BOM consumption = after quantity; movement references the same sale | Inventory movement rows + BOM version |
+| KDS | Ticket source references the same sale; ticket items and quantities match sale items | Ticket, ticket-item, and event rows |
+| Receipt | Immutable receipt snapshot totals/items/tenders equal the sale at checkout; replay returns the same receipt ID/version | Receipt snapshot + update/delete rejection |
+| Audit | Every protected mutation has the correct actor, tenant, branch, entity and source transaction | Sanitized audit events |
+
+### Required negative and replay tests
+
+- [ ] Replaying the same idempotency key and identical payload creates no duplicate sale, tender, cash movement, stock movement, KDS ticket, receipt, or audit side effect.
+- [ ] Reusing the key with a different payload is rejected.
+- [ ] Tenant B cannot read or mutate Tenant A's sale, receipt, tender, stock movement, ticket, or audit record; repeat for branch-level isolation.
+- [ ] A failed downstream stock/KDS step rolls back the atomic checkout rather than leaving a partial paid sale.
+- [ ] Receipt UPDATE/DELETE is rejected and direct trigger-function EXECUTE remains revoked from API roles.
+- [ ] Non-cash and split tender remain rejected until the selected provider's signed callback, settlement, and refund lifecycle is integrated and tested.
+
+### Acceptance outcome
+
+Do not mark POS or Order Management DONE from migration replay or contract tests alone. E5 requires the actual staging runtime workflow. E6 requires the complete transaction and reconciliation evidence above, including negative tenant-isolation probes and idempotency replay. If any ledger does not reconcile exactly, keep the domain PARTIAL and stop further staging rollout.

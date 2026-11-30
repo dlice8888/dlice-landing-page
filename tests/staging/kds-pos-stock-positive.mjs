@@ -38,6 +38,9 @@ const operationId = `qa-pos-${suffix}`;
 const deviceId = `qa-device-${suffix}`;
 const note = `AUTOMATED QA E2E KDS/POS/stock; ${suffix}`;
 const anon = process.env.STAGING_SUPABASE_PUBLIC_KEY;
+const serviceRoleKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
+const qaBranchManagerUserId = "b930897c-f8fb-443b-9056-e70c08b31446"; // fixed active QA-DLICE-A identity from P01-P09
+
 const evidence = {
   status: "running",
   project: "dlice-staging",
@@ -67,6 +70,26 @@ async function call(action, payload, token = managerToken) {
     throw new Error("STAGING_OWNER_PLATFORM_AUTH_NOT_CONFIGURED: admin-list-products is intentionally protected; verify the existing Owner profile is active, its Auth app_metadata.platform_owner is boolean true, and its exact UUID is in DLICE_PLATFORM_OWNER_USER_IDS. P01-P09 does not certify this Owner bypass.");
   }
   if (!response.ok) throw new Error(`${action} failed HTTP ${response.status}: ${String(body.error || "no error detail")}`);
+  return body;
+}
+
+async function rpc(name, args) {
+  const response = await fetch(new URL(`/rest/v1/rpc/${name}`, base), {
+    method: "POST",
+    headers: { apikey: serviceRoleKey, authorization: `Bearer ${serviceRoleKey}`, "content-type": "application/json" },
+    body: JSON.stringify(args),
+  });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(`RPC ${name} failed HTTP ${response.status}: ${String(body?.message || body?.error || "no detail")}`);
+  return body;
+}
+
+async function restRows(table, query) {
+  const url = new URL(`/rest/v1/${table}`, base);
+  for (const [key, value] of Object.entries(query)) url.searchParams.set(key, String(value));
+  const response = await fetch(url, { headers: { apikey: serviceRoleKey, authorization: `Bearer ${serviceRoleKey}` } });
+  const body = await response.json().catch(() => null);
+  if (!response.ok || !Array.isArray(body)) throw new Error(`Staging read ${table} failed HTTP ${response.status}`);
   return body;
 }
 
@@ -155,11 +178,16 @@ async function main() {
     throw new Error("STAGING_AUTH_BLOCKED: Existing confirmed staging Owner identity could not authenticate through a one-time magic link.");
   }
 
-  // Feature-first E2E: use the already-provisioned staging Owner identity for this vertical slice.
-  // This removes a separate Branch A login dependency; branch-scoped behavior remains covered by
-  // the existing role/authorization contract tests. Owner's platform access is used only on staging.
-  managerToken = ownerToken;
-  managerUserId = ownerUserId;
+  // Use the pre-existing authenticated QA-DLICE-A Branch Manager identity for POS/shift actions.
+  // The separate Owner identity approves the tenant catalog/BOM and reconciles the sale.
+  const managerSession = await tokenForExistingUser({
+    baseUrl: base,
+    publicKey: anon,
+    serviceRoleKey,
+    userId: qaBranchManagerUserId,
+  });
+  managerToken = managerSession.accessToken;
+  managerUserId = managerSession.userId;
 
   // Preflight fixture identity and state before any write; refuse to mutate a product that is already active.
   const catalog = await call("admin-list-products", {}, ownerToken);
@@ -198,11 +226,84 @@ async function main() {
     { inventory_item_id: secondIngredientId, quantity_per_yield: 100, unit: "g", is_optional: false },
   ].sort((a, b) => a.inventory_item_id.localeCompare(b.inventory_item_id)),
   "QA recipe ingredients and units must match the reviewed 500g/100g fixture before stock writes");
+  assert.equal(Number(recipe.yield_quantity),10,"QA recipe yield must remain 10 portions so one sale consumes 50g/10g");
   assert.ok(["draft", "active"].includes(recipe.status), "QA recipe must be draft or active; retired fixtures require a one-time staging reset");
   if (recipe.status !== "active") await call("erp-activate-recipe", { recipe_id: recipeId }, ownerToken);
   trackingTouched = true;
   await call("erp-set-product-stock-tracking", { product_id: productId, enabled: true }, ownerToken);
   pass("QA fixture product has active recipe and stock tracking");
+
+  // Prepare the tenant-scoped catalog, ingredient mappings and approved effective BOM through PostgREST RPCs.
+  // These are official service-role-only RPC APIs with explicit actor/tenant checks, not direct SQL writes.
+  const branchRows = await restRows("branches", { id: `eq.${branchId}`, select: "id,tenant_id" });
+  const tenantId = branchRows[0]?.tenant_id;
+  assert.ok(tenantId, "QA branch must resolve to exactly one tenant");
+  const mappingEvidence = "Owner-approved fixed QA-DLICE-A POS acceptance fixture";
+  await rpc("publish_product_catalog", {
+    p_tenant_id: tenantId, p_actor_user_id: ownerUserId, p_version: 1,
+    p_products: [{ productId, sku: productSlug, name: "[TEST ONLY] Staging QA Fixture Product",
+      mappingEvidence: { source: "owner_approved_explicit", reference: mappingEvidence } }],
+    p_categories: [], p_branch_ids: [branchId],
+  });
+  for (const inventoryItemId of [flourId, secondIngredientId]) {
+    await rpc("map_tenant_inventory_item", {
+      p_tenant_id: tenantId, p_branch_id: branchId, p_actor_user_id: ownerUserId,
+      p_inventory_item_id: inventoryItemId, p_evidence_reference: mappingEvidence,
+    });
+  }
+  await rpc("map_tenant_recipe_scope", {
+    p_tenant_id: tenantId, p_branch_id: branchId, p_actor_user_id: ownerUserId,
+    p_recipe_id: recipeId, p_product_id: productId, p_evidence_reference: mappingEvidence,
+  });
+  const businessDateParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date());
+  const businessDate = `${businessDateParts.find(x => x.type === "year")?.value}-${businessDateParts.find(x => x.type === "month")?.value}-${businessDateParts.find(x => x.type === "day")?.value}`;
+  const activeBoms = await restRows("recipe_bom_versions", {
+    select: "version,effective_from,effective_to", tenant_id: `eq.${tenantId}`,
+    recipe_id: `eq.${recipeId}`, status: "eq.active",
+  });
+  const effectiveBoms = activeBoms.filter((row) =>
+    row.effective_from && row.effective_from <= businessDate && (!row.effective_to || row.effective_to >= businessDate)
+  );
+  assert.ok(activeBoms.length <= 1, "Tenant recipe must have at most one active BOM version");
+  if (activeBoms.length && !effectiveBoms.length) {
+    throw new Error("An active BOM exists but is not effective on the QA branch business date; refusing to mutate version history.");
+  }
+  const expectedBomLines = [
+    { inventory_item_id: flourId, quantity: 500, unit: "g" },
+    { inventory_item_id: secondIngredientId, quantity: 100, unit: "g" },
+  ].sort((a, b) => a.inventory_item_id.localeCompare(b.inventory_item_id));
+  if (!effectiveBoms.length) {
+    const change = await rpc("request_recipe_change", {
+      p_tenant_id: tenantId, p_branch_id: branchId, p_actor_user_id: managerUserId,
+      p_recipe_id: recipeId,
+      p_change_set: { effectiveFrom: businessDate, lines: [
+        { inventoryItemId: flourId, quantity: 500, unit: "g", position: 0 },
+        { inventoryItemId: secondIngredientId, quantity: 100, unit: "g", position: 1 },
+      ] },
+      p_reason: `QA POS E2E approved BOM fixture ${suffix}`,
+      p_idempotency_key: `qa-bom-${suffix}`,
+    });
+    const approval = await rpc("approve_and_rollout_recipe_change", {
+      p_tenant_id: tenantId, p_actor_user_id: ownerUserId, p_request_id: change.requestId,
+      p_decision: "approve", p_reason: `Independent Owner approval for QA BOM ${suffix}`,
+      p_expected_version: 1,
+    });
+    assert.equal(approval.status, "rolling_out");
+  } else {
+    const activeLines = await restRows("recipe_bom_lines", {
+      select: "inventory_item_id,quantity,unit", tenant_id: `eq.${tenantId}`,
+      recipe_id: `eq.${recipeId}`, version: `eq.${effectiveBoms[0].version}`,
+    });
+    const normalized = activeLines.map((row) => ({
+      inventory_item_id: row.inventory_item_id, quantity: Number(row.quantity), unit: row.unit,
+    })).sort((a, b) => a.inventory_item_id.localeCompare(b.inventory_item_id));
+    assert.deepEqual(normalized, expectedBomLines, "Existing active tenant BOM must match the approved QA recipe fixture");
+  }
+  pass("Tenant catalog, inventory mappings and approved effective Recipe BOM are ready", {
+    tenant_id: tenantId, recipe_id: recipeId, active_bom_version: effectiveBoms[0]?.version ?? "created",
+  });
 
   // Ensure deterministic positive stock for the two QA recipe ingredients.
   let inventory = await call("erp-list-inventory", { branch_id: branchId }, managerToken);
@@ -250,11 +351,23 @@ async function main() {
   const saleId = sale.sale_id || sale.result?.sale_id;
   assert.ok(saleId, "POS sale must return a sale ID");
   assert.equal(sale.payment_status || "paid", "paid");
-  pass("POS sale commits with paid status", { sale_id: saleId, transaction_code: sale.transaction_code });
+  assert.ok(sale.receipt_id && sale.receipt_version && sale.receipt_immutable===true,
+    "A paid POS sale must return a persisted immutable receipt");
+  assert.equal(Number(sale.receipt?.total_idr), Number(sale.total_idr),
+    "Immutable receipt total must equal the committed sale total");
+  assert.equal(sale.receipt?.tenders?.length,1,"Cash-only checkout must persist exactly one tender allocation");
+  assert.equal(sale.receipt.tenders[0].payment_method,"cash");
+  assert.equal(Number(sale.receipt.tenders[0].amount_idr),Number(sale.total_idr),
+    "Cash tender allocation must equal the final modifier-adjusted sale total");
+  pass("POS sale commits with paid status and immutable cash receipt", {
+    sale_id: saleId, transaction_code: sale.transaction_code, receipt_id:sale.receipt_id, receipt_version:sale.receipt_version
+  });
 
   const directReplay = await call("erp-create-pos-sale", { ...operation, idempotency_key: operationId }, managerToken);
   assert.equal(directReplay.sale_id, saleId, "Same idempotency key must return the original sale");
   assert.equal(directReplay.idempotent_replay, true);
+  assert.equal(directReplay.receipt_id,sale.receipt_id,"Idempotent retry must return the same immutable receipt");
+  assert.equal(directReplay.receipt_replayed,true,"Receipt readback must identify replay without creating a second receipt");
   await expectStatus("erp-create-pos-sale", {
     ...operation,
     items: [{ slug: productSlug, quantity: 2 }],

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const edge = readFileSync(new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url), "utf8");
 const ui = readFileSync(new URL("../../erp.html", import.meta.url), "utf8");
-const migration = readFileSync(new URL("../../supabase/migrations/20261128104000_pos_sale_fulfillment_types.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../../supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql", import.meta.url), "utf8");
 const adapter = readFileSync(new URL("../../src/supabase-pos-workflow-adapter.mjs", import.meta.url), "utf8");
 
 test("POS admin checkout rejects split tender before the database RPC", () => {
@@ -20,7 +20,8 @@ test("POS admin checkout rejects noncash payment before the database RPC", () =>
   const start = edge.indexOf('if (action === "erp-create-pos-sale")');
   const rpc = edge.indexOf('admin.rpc("pos_create_order_with_fulfillment_atomic"', start);
   const block = edge.slice(start, rpc);
-  assert.match(block, /method!=="cash"/);
+  assert.match(block, /!\["cash","midtrans"\]\.includes\(method\)/);
+  assert.match(block, /method==="midtrans"&&!MIDTRANS_SERVER_KEY/);
   assert.match(block, /POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED/);
 });
 

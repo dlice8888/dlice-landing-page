@@ -57,6 +57,11 @@ for (const [label, pattern] of [
   ["atomic POS order fulfillment RPC", /admin\.rpc\("pos_create_order_with_fulfillment_atomic"/],
   ["atomic initial owner bootstrap RPC", /admin\.rpc\("dlice_bootstrap_initial_owner"/],
   ["atomic tenant creation RPC", /admin\.rpc\("dlice_create_tenant_with_owner"/],
+  ["Owner-authenticated tenant catalog publication action", /action === "erp-publish-product-catalog"/],
+  ["catalog publication derives actor from verified session", /p_actor_user_id: actor\.user\.id/],
+  ["catalog publication requires tenant owner membership", /membership\?\.role !== "tenant_owner"/],
+  ["catalog publication uses atomic RPC", /admin\.rpc\("publish_product_catalog"/],
+  ["catalog publication revalidates active global products", /from\("products"\)[\s\S]*activeProductsError[\s\S]*!product\.is_active/],
 ]) {
   if (pattern.test(edge)) pass(label); else fail(label);
 }
@@ -77,8 +82,9 @@ for (const file of [
 for (const file of [
   "supabase/migrations/20261019185240_atomic_payment_verification.sql",
   "supabase/migrations/20261019185629_atomic_operational_status_changes.sql",
-  "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
-  "supabase/migrations/20261128104000_pos_sale_fulfillment_types.sql"
+  "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql",
+  "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql", 
+  "supabase/migrations/20261129170000_catalog_publication_active_product_guard.sql"
 ]) {
   try {
     const sql = read(file);

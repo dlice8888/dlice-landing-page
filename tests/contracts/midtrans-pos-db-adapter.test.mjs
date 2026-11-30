@@ -16,8 +16,21 @@ function mockClient({ error = null } = {}) {
     calls,
     rpc: async (name, args) => {
       calls.push({ name, args });
-      return error ? { data: null, error } : { data: { ok: true }, error: null };
+      if (error) return { data: null, error };
+      if (name === "pos_request_refund_atomic") return {
+        data: { refundId: "refund-1", approvalId: "approval-1", approvalVersion: 1,
+          tenantId: args.p_tenant_id, branchId: args.p_branch_id, status: "requested", idempotentReplay: false }, error: null,
+      };
+      if (name === "pos_decide_refund_atomic") return {
+        data: { refundId: args.p_refund_id, approvalId: "approval-1", tenantId: args.p_tenant_id,
+          branchId: args.p_branch_id, status: "approved" }, error: null,
+      };
+      return { data: { ok: true }, error: null };
     },
+    from: (table) => ({ select() { return this; }, eq() { return this; },
+      maybeSingle: async () => table === "executive_approval_requests"
+        ? ({ data: { version: 2 }, error: null }) : ({ data: null, error: null }) }),
+
   };
 }
 
@@ -31,19 +44,22 @@ test("Midtrans payment/refund/settlement adapter maps all eight atomic RPC contr
     ...base, paymentMethod: "midtrans", providerId: "midtrans",
   });
   await adapter.recordTenderAtomically({
-    ...base, paymentMethod: "midtrans", amountIdr: 125000,
-    verifiedProviderEventId: "midtrans-txn-1", reference: "MIDTRANS-1",
+    ...base, paymentMethod: "cash", amountIdr: 125000, reference: "CASH-1",
   });
   await adapter.applyVerifiedProviderEventAtomically({
-    ...base, providerId: "midtrans", eventId: "midtrans-event-1",
+    ...base, providerId: "midtrans", eventId: "midtrans-txn-1:settlement",
     timestamp: "2026-11-29T10:00:00Z", signatureVerified: true,
     payloadHash: "a".repeat(64), amountIdr: 125000,
+    providerOrderId: "DLC-ORDER-1", providerTransactionId: "midtrans-txn-1",
+    transactionStatus: "settlement", statusCode: "200", fraudStatus: "accept",
   });
   await adapter.reconcileSettlementAtomically({
     tenantId: base.tenantId, actorId: base.actorId, settlementId: "settlement-1",
+    items: [{ pos_sale_id: base.saleId, amount_idr: 125000 }],
   });
   await adapter.requestRefundAtomically({
-    ...base, amountIdr: 25000, reason: "customer request", items: [],
+    ...base, amountIdr: 25000, reason: "customer request",
+    items: [{ sale_item_id: "11111111-1111-4111-8111-111111111111", quantity: 1, amount_idr: 25000 }],
   });
   await adapter.decideRefundAtomically({
     tenantId: base.tenantId, branchId: base.branchId, actorId: base.actorId,
@@ -70,8 +86,14 @@ test("Midtrans payment/refund/settlement adapter maps all eight atomic RPC contr
     "pos_void_sale_atomic",
   ]);
   assert.equal(client.calls[0].args.p_provider_id, "midtrans");
+  assert.equal(client.calls[1].args.p_provider_event_id, null);
   assert.equal(client.calls[2].args.p_signature_verified, true);
-  assert.equal(client.calls[3].args.p_settlement_id, "settlement-1");
+  assert.equal(client.calls[2].args.p_provider_order_id, "DLC-ORDER-1");
+  assert.equal(client.calls[2].args.p_provider_transaction_id, "midtrans-txn-1");
+  assert.equal(client.calls[2].args.p_timestamp, "2026-11-29T10:00:00Z");
+  assert.deepEqual(client.calls[3].args.p_items, [{ pos_sale_id: base.saleId, amount_idr: 125000 }]);
+  assert.equal(client.calls[4].args.p_sale_id, base.saleId);
+  assert.deepEqual(client.calls[4].args.p_items, [{ sale_item_id: "11111111-1111-4111-8111-111111111111", quantity: 1, amount_idr: 25000 }]);
 });
 
 test("database RPC errors are propagated and never reported as successful payment work", async () => {
