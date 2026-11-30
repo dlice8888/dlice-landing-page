@@ -19,6 +19,7 @@ The read-only lookup is therefore hosted inside Supabase staging, where the exis
 - Authorization: valid Supabase user session plus `app_metadata.platform_owner === true`.
 - Scope: fixed allowlist of the exact 18 unresolved order IDs; clients cannot submit arbitrary order IDs.
 - Data writes: none. The function does not access service-role credentials, the database, or any mutation endpoint.
+- The authenticated Owner workspace now exposes a dedicated **Midtrans Status Audit** view. It is visible only when both the application profile is Owner and the current session has `app_metadata.platform_owner === true`; the Edge Function independently repeats the server-side check.
 - Response: sanitized status fields only; no Authorization header, Server Key, signature key, or raw provider response is returned. A result is accepted only when exact `order_id`, gross amount Rp60,000, and currency `IDR` all match.
 - CORS preflight allows Supabase client's `x-client-info` header in addition to authorization, apikey, and content-type, preventing browser invocation from failing before JWT validation.
 - Each provider GET has a 5-second timeout to keep the fixed 18-order batch within a bounded Edge request duration.
