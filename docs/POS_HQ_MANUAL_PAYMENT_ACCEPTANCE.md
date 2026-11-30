@@ -12,7 +12,7 @@ The new source and database migration remove the Standard-vs-Reseller restrictio
 4. `erp-submit-pos-manual-payment` uploads proof into `dlice-payment-proofs` under tenant/branch/sale path and calls `pos_submit_manual_payment_atomic`. Database checks service-role execution, actor branch access, proof object existence, exact tenant/branch/sale/method/amount and idempotency.
 5. HQ Finance reviews the signed proof URL. The submitter cannot approve their own submission. HQ authority is established by either:
    - active `admin_profiles.role='owner'` plus `auth.users.raw_app_meta_data.platform_owner` as JSON boolean `true`; or
-   - active `branch_assignments` whose `job_positions.is_head_office=true` and `default_permissions` contains `finance`.
+   - active `branch_assignments` whose `job_positions.is_head_office=true`, `job_positions.is_active=true`, and `default_permissions` contains `finance`.
    Existing tenant/branch finance roles remain scoped to their tenant/branch.
 6. `erp-decide-pos-manual-payment` calls `pos_decide_manual_payment_atomic`. Approval atomically records the decision, allocates the manual tender, marks the sale paid, creates immutable receipt, posts POS Finance journal and writes audit. Rejection records reason and leaves the sale pending.
 7. HQ Finance reconciles bank statement / QRIS settlement against approved manual tenders. Settlement requires exact gross, fee, net and received amounts; variances are disputed. Cash drawer reconciliation remains separate.
