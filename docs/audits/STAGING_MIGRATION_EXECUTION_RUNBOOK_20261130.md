@@ -87,8 +87,9 @@ Abort on project mismatch, drift, missing backup, unexplained history mismatch, 
 ## Gate 5 — authenticated tenant A/B acceptance
 
 Use the existing staging tenant fixtures only; never create guessed accounts:
-- Tenant A: `QA-DLICE-A` (Standard).
-- Tenant B: `QA-TENANT-B` (Reseller).
+- Tenant A: `dlice-default` (Standard, active), branch `QA-DLICE-A` (active; 2 active tenant members).
+- Tenant B: `qa-reseller-e6-20261130` (Reseller, trial), branch `QA-RESELLER-E6` (active; 52 active tenant members).
+- `QA-TENANT-B` belongs to `dlice-qa-isolation-b`, which is also Standard (trial); retain it as a separate Standard-vs-Standard negative isolation fixture, not as the Reseller test tenant.
 - Use two independent authenticated browser sessions and actual assigned users. Never paste passwords/tokens into logs or report output.
 
 Required positive/negative matrix:
