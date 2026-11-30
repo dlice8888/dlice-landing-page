@@ -19,6 +19,16 @@ Snapshot project: `higoadrzxnhzbbwhdbmh` (staging; read-only).
 
 Totals: **24 sales**, of which **22 pending (Rp1,320,000)** and **2 paid (Rp120,000)**. The 18 pending intents total Rp1,080,000; the remaining 4 pending sales total Rp240,000.
 
+## POS/Finance E6 evidence for the two paid QA sales
+
+A read-only linked-record reconciliation was run after the initial status summary:
+- Both sales have one sale item (Rp60,000), one tender (Rp60,000), one immutable receipt snapshot (version 1), one posted Finance journal (debit `Midtrans Clearing`, credit `Sales Revenue`, Rp60,000), one KDS ticket, one fulfillment row and three audit records.
+- Both sale items refer to `Es Buah Premium D’Lice` with `stock_tracking_enabled=false`; zero stock movements is therefore expected for these specific fixtures, not proof of a missing stock issue.
+- Both KDS tickets remain `queued` at version 1; fulfillment remains `received/queued` at version 1. Kitchen preparation/fulfillment completion has not been evidenced.
+- No Midtrans payout/settlement rows exist.
+
+Therefore these two rows are **payment/receipt/Finance-journal reconciled at sale level**, but they are **not full E6 transactions**. They were created with QA notes stating no real customer funds; do not treat them as production cash collection or as evidence of end-to-end kitchen fulfillment.
+
 ## Required disposition rules
 
 1. The two paid sales are retained as paid because the provider capture notification signature was verified, the event was applied, tender allocation exactly equals sale total, and one Finance journal exists. Do not synthesize a settlement row without provider payout/bank evidence.
