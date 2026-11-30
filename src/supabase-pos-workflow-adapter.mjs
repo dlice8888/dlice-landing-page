@@ -47,21 +47,23 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
     idempotentReplay:result?.idempotent_replay===true};
   },
   createPaymentIntentAtomically:i=>call("pos_create_payment_intent_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:required(i.saleId,"saleId"),p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),p_payment_method:i.paymentMethod,p_provider_id:i.providerId},"POS_PAYMENT_INTENT_RPC_FAILED"),
-  recordTenderAtomically:i=>call("pos_record_tender_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:required(i.saleId,"saleId"),p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),p_payment_method:i.paymentMethod,p_amount_idr:i.amountIdr,p_provider_event_id:i.verifiedProviderEventId,p_reference:i.reference},"POS_TENDER_RPC_FAILED"),
+  recordTenderAtomically:i=>call("pos_record_tender_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:required(i.saleId,"saleId"),p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),p_payment_method:i.paymentMethod,p_amount_idr:i.amountIdr,p_provider_event_id:null,p_manual_approval_id:i.manualApprovalId??null,p_manual_approved_by:i.manualApprovedBy??null,p_reference:i.reference??null},"POS_TENDER_RPC_FAILED"),
   verifyProviderSignature:async i=>{if(typeof verify!=="function")throw Object.assign(new Error("Provider signature verifier is not configured"),{code:"POS_PROVIDER_VERIFIER_REQUIRED"});return verify(i);},
-  applyVerifiedProviderEventAtomically:i=>call("pos_apply_provider_event_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_provider_id:required(i.providerId,"providerId"),p_event_id:required(i.eventId,"eventId"),p_timestamp:i.timestamp,p_signature_verified:i.signatureVerified,p_payload_hash:i.payloadHash,p_sale_id:required(i.saleId,"saleId"),p_amount_idr:i.amountIdr},"POS_PROVIDER_EVENT_RPC_FAILED"),
-  reconcileSettlementAtomically:i=>call("pos_reconcile_settlement_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_actor_user_id:required(i.actorId,"actorId"),p_settlement_id:required(i.settlementId,"settlementId")},"POS_SETTLEMENT_RPC_FAILED"),
+  applyVerifiedProviderEventAtomically:i=>call("pos_apply_provider_event_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_provider_id:required(i.providerId,"providerId"),p_event_id:required(i.eventId,"eventId"),p_timestamp:String(i.timestamp),p_signature_verified:i.signatureVerified,p_payload_hash:required(i.payloadHash,"payloadHash"),p_sale_id:required(i.saleId,"saleId"),p_amount_idr:i.amountIdr,p_provider_order_id:required(i.providerOrderId,"providerOrderId"),p_provider_transaction_id:required(i.providerTransactionId,"providerTransactionId"),p_transaction_status:required(i.transactionStatus,"transactionStatus"),p_status_code:required(i.statusCode,"statusCode"),p_fraud_status:i.fraudStatus??null},"POS_PROVIDER_EVENT_RPC_FAILED"),
+  reconcileSettlementAtomically:i=>call("pos_reconcile_settlement_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_actor_user_id:required(i.actorId,"actorId"),p_settlement_id:required(i.settlementId,"settlementId"),p_items:Array.isArray(i.items)?i.items:[]},"POS_SETTLEMENT_RPC_FAILED"),
   requestRefundAtomically:async i=>{
-   const result=await call("erp_create_refund_request_atomic",{
+   const items=Array.isArray(i.items)?i.items:[];
+   if(!items.length||items.length>100)throw Object.assign(new Error("POS refund requires explicit sale-item allocations"),{code:"POS_REFUND_ITEMS_REQUIRED"});
+   const result=await call("pos_request_refund_atomic",{
     p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),
-    p_actor_user_id:required(i.actorId,"actorId"),p_source_type:"pos_sale",
-    p_source_id:required(i.saleId,"saleId"),p_amount_idr:i.amountIdr,
-    p_reason:required(i.reason,"reason"),p_idempotency_key:required(i.idempotencyKey,"idempotencyKey")
+    p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:required(i.saleId,"saleId"),
+    p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),p_amount_idr:i.amountIdr,
+    p_reason:required(i.reason,"reason"),p_items:items
    },"POS_REFUND_REQUEST_RPC_FAILED");
-   const refund=result?.refund;
-   if(!refund?.id||refund.status!=="requested")throw Object.assign(new Error("Atomic refund request result is invalid"),{code:"POS_REFUND_REQUEST_FAILED"});
-   return {refundId:refund.id,tenantId:i.tenantId,branchId:i.branchId,status:refund.status,
-    amountIdr:Number(refund.amount_idr),remainingRefundableIdr:Number(result.remainingRefundableIdr),idempotentReplay:result.idempotentReplay===true};
+   if(!result?.refundId||result.status!=="requested"||result.tenantId!==i.tenantId||result.branchId!==i.branchId)
+    throw Object.assign(new Error("Atomic POS refund request result is invalid"),{code:"POS_REFUND_REQUEST_FAILED"});
+   return {refundId:result.refundId,approvalId:result.approvalId??null,approvalVersion:result.approvalVersion??null,
+    tenantId:result.tenantId,branchId:result.branchId,status:result.status,idempotentReplay:result.idempotentReplay===true};
   },
   decideRefundAtomically:i=>call("pos_decide_refund_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_refund_id:required(i.refundId,"refundId"),p_decision:i.decision,p_reason:required(i.reason,"reason"),p_expected_version:i.expectedVersion},"POS_REFUND_DECISION_RPC_FAILED"),
   processRefundAndCompensationsAtomically:i=>call("pos_process_refund_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_refund_id:required(i.refundId,"refundId"),p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),p_provider_reference:required(i.providerReference,"providerReference")},"POS_REFUND_PROCESS_RPC_FAILED"),
