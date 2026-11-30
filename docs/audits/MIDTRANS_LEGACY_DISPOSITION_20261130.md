@@ -77,3 +77,25 @@ No staging database write, transaction status change, migration-history edit, Ed
 ## Evidence collection index
 
 The complete list of 18 provider order IDs (including the 8 with Snap metadata and 10 without) and the four orphan POS sale references is maintained in `MIDTRANS_EVIDENCE_REQUEST_20261130.md`. No Midtrans merchant connector is currently connected to this workspace, so authoritative status and payout evidence must come from the merchant portal/API export supplied by the account owner. Never share provider secrets.
+
+## Staging log reconstruction after merchant export confirmation — 2026-11-30
+
+The account owner confirmed that the Midtrans merchant portal contains no additional status export or transaction updates beyond the already-uploaded two-row success CSV. No further merchant-side status file is available at this time. The CSV remains limited to the two already-paid staging sales and does not cover the 18 pending provider order IDs.
+
+A read-only reconstruction was performed from staging database rows and Supabase unified logs:
+
+- All 18 provider order IDs still have `pos_payment_intents.status='pending'` and linked POS sales `payment_status='pending'`. Each is Rp60,000 IDR. All 18 have zero matching rows in `pos_provider_events`, no signature-verified callback, no applied provider event, and no `paid_at` timestamp.
+- Eight intents have Snap token + redirect metadata. Their creation/attachment requests returned HTTP 200 in the Edge request logs.
+- Ten intents have no persisted Snap token/redirect metadata. Edge request logs show three HTTP 502 responses at 2026-11-29 18:26:24Z, 18:42:24Z and 18:48:13Z, and seven HTTP 500 responses at 18:50:58Z, 18:54:02Z, 18:55:04Z, 19:05:15Z, 19:07:39Z, 19:08:47Z and 19:11:21Z.
+- PostgreSQL logs identify all seven HTTP 500 cases as `MIDTRANS_SNAP_RESPONSE_INVALID` from the Snap attachment RPC. The staging migration log at 2026-11-29 19:11:52Z shows the `pos_midtrans_snap_v4_redirect_allowlist` change, adding the Midtrans Snap v4 `/snap/v4/redirection/` URL prefix to the database-side allowlist. The preceding Edge diagnostic at 18:48:13Z records an HTTP 201 response with a token and a redirect host/path under `app.sandbox.midtrans.com/snap/v4/redirection`, but the application returned 502. This demonstrates an integration validation/persistence failure; it does not establish that the external provider transaction was absent.
+- The first two 502 diagnostic cases include an HTTP 201 provider response with no usable response keys, or a rejected provider response; logs are insufficient to establish the external provider's final transaction status. The 18:26:24Z 502 has no detailed provider diagnostic in the retained function logs.
+- After the database-side Snap v4 allowlist change at 19:11:52Z, the eight subsequent requests with Snap metadata returned HTTP 200. This chronology is consistent with the fixed redirect allowlist enabling token persistence.
+- Two webhook endpoint POST requests are visible in Edge request logs (2026-11-29 20:01:45Z and 2026-11-30 11:33:12Z), but no provider-event row links either request to any of the 18 pending orders. Do not infer order status from the HTTP 200 alone.
+
+### Revised interpretation and disposition
+
+The ten records without Snap metadata are **not evidence of ten transactions that never reached Midtrans**. In particular, the seven `MIDTRANS_SNAP_RESPONSE_INVALID` failures occurred during persistence/validation after the function attempted Snap creation; some may have created external Snap transactions whose tokens were not saved. The three HTTP 502 cases also lack enough evidence to determine whether an external transaction was created. Therefore, all 18 remain `UNVERIFIED_EXTERNAL_STATUS` / operationally pending. No cancellation, expiry, failure, deletion, status rewrite, or replay of payment creation is authorized from these logs.
+
+The source-level defect indicated by the logs is the mismatch between the Midtrans Snap v4 redirect URL and the database attachment RPC allowlist before the 2026-11-29 19:11:52Z correction. This explains the seven persistence failures and supports retaining the original provider order IDs for investigation. It does not replace a Midtrans status response, transaction export, or payout/bank evidence.
+
+Next safe recovery step: use the original 18 provider order IDs with the configured merchant account's read-only transaction-status lookup (or ask Midtrans support to investigate these order IDs), without issuing new Snap creation requests. Do not expose Server Key or other credentials in chat, logs, tickets, or source control. Preserve the 18 intents, all provider event history, and the active webhook until every pending record has an auditable terminal disposition.
