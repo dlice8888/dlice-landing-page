@@ -32,17 +32,17 @@ test("both formerly staging-only SQL migrations are recovered byte-for-byte", ()
   }
   assert.match(orderSql, /20261129104908/);
   assert.match(orderSql, /20261129104911/);
-  assert.match(refundSql, /create or replace function public\.erp_create_refund_request_atomic/i);
+  assert.match(refundSql, /create or replace function public\\.erp_create_refund_request_atomic/i);
   assert.match(refundSql, /refund_records_request_idempotency_idx/i);
-  assert.match(refundSql, /revoke all on function public\.erp_create_refund_request_atomic/i);
-  assert.match(refundSql, /grant execute on function public\.erp_create_refund_request_atomic[\s\S]*to service_role/i);
+  assert.match(refundSql, /revoke all on function public\\.erp_create_refund_request_atomic/i);
+  assert.match(refundSql, /grant execute on function public\\.erp_create_refund_request_atomic[\\s\\S]*to service_role/i);
   assert.match(refundSql, /^begin;/i);
-  assert.match(refundSql, /commit;\s*$/i);
+  assert.match(refundSql, /commit;\\s*$/i);
 });
 
 test("unmatched history versions and aliases remain unverified", () => {
   assert.match(manifest, /ALIAS_CANDIDATE_UNVERIFIED/);
   assert.match(manifest, /Timestamp equality and migration name are identity evidence/);
-  assert.match(manifest, /remaining \*\*17\*\* staging history versions/);
-  assert.match(manifest, /No migration is eligible to apply/);
+  assert.match(manifest, /remaining \\*\\*17\\*\\* staging history versions/);
+  assert.match(manifest, /No staging migration is eligible to apply/);
 });
