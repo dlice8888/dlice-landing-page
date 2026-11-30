@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(72);
+SELECT plan(75);
 
 SELECT ok(position('auth.jwt()' in pg_get_functiondef('public.dlice_bootstrap_initial_owner(uuid,text)'::regprocedure)) > 0, 'dlice_bootstrap_initial_owner checks JWT role claim');
 SELECT ok(position('auth.role()' in pg_get_functiondef('public.dlice_bootstrap_initial_owner(uuid,text)'::regprocedure)) = 0, 'dlice_bootstrap_initial_owner has no deprecated auth.role helper');
@@ -31,19 +31,19 @@ SELECT ok(position('auth.role()' in pg_get_functiondef('public.dlice_create_tena
 SELECT ok(NOT has_function_privilege('anon', 'public.dlice_create_tenant_invite_atomic(uuid,uuid,text,text,text,timestamptz)'::regprocedure, 'EXECUTE'), 'dlice_create_tenant_invite_atomic denies anon EXECUTE');
 SELECT ok(NOT has_function_privilege('authenticated', 'public.dlice_create_tenant_invite_atomic(uuid,uuid,text,text,text,timestamptz)'::regprocedure, 'EXECUTE'), 'dlice_create_tenant_invite_atomic denies authenticated EXECUTE');
 SELECT ok(has_function_privilege('service_role', 'public.dlice_create_tenant_invite_atomic(uuid,uuid,text,text,text,timestamptz)'::regprocedure, 'EXECUTE'), 'dlice_create_tenant_invite_atomic grants service_role EXECUTE');
-SELECT ok((SELECT NOT prosecdef AND proconfig IS NOT NULL FROM pg_proc WHERE oid = 'public.dlice_create_tenant_invite_atomic(uuid,uuid,text,text,text,timestamptz)'::regprocedure), 'dlice_create_tenant_invite_atomic is invoker with pinned search_path');
+SELECT ok((SELECT prosecdef AND proconfig IS NOT NULL FROM pg_proc WHERE oid = 'public.dlice_create_tenant_invite_atomic(uuid,uuid,text,text,text,timestamptz)'::regprocedure), 'dlice_create_tenant_invite_atomic is security definer with pinned search_path');
 SELECT ok(position('auth.jwt()' in pg_get_functiondef('public.dlice_accept_tenant_invite_atomic(uuid,text,text)'::regprocedure)) > 0, 'dlice_accept_tenant_invite_atomic checks JWT role claim');
 SELECT ok(position('auth.role()' in pg_get_functiondef('public.dlice_accept_tenant_invite_atomic(uuid,text,text)'::regprocedure)) = 0, 'dlice_accept_tenant_invite_atomic has no deprecated auth.role helper');
 SELECT ok(NOT has_function_privilege('anon', 'public.dlice_accept_tenant_invite_atomic(uuid,text,text)'::regprocedure, 'EXECUTE'), 'dlice_accept_tenant_invite_atomic denies anon EXECUTE');
 SELECT ok(NOT has_function_privilege('authenticated', 'public.dlice_accept_tenant_invite_atomic(uuid,text,text)'::regprocedure, 'EXECUTE'), 'dlice_accept_tenant_invite_atomic denies authenticated EXECUTE');
 SELECT ok(has_function_privilege('service_role', 'public.dlice_accept_tenant_invite_atomic(uuid,text,text)'::regprocedure, 'EXECUTE'), 'dlice_accept_tenant_invite_atomic grants service_role EXECUTE');
-SELECT ok((SELECT NOT prosecdef AND proconfig IS NOT NULL FROM pg_proc WHERE oid = 'public.dlice_accept_tenant_invite_atomic(uuid,text,text)'::regprocedure), 'dlice_accept_tenant_invite_atomic is invoker with pinned search_path');
+SELECT ok((SELECT prosecdef AND proconfig IS NOT NULL FROM pg_proc WHERE oid = 'public.dlice_accept_tenant_invite_atomic(uuid,text,text)'::regprocedure), 'dlice_accept_tenant_invite_atomic is security definer with pinned search_path');
 SELECT ok(position('auth.jwt()' in pg_get_functiondef('public.dlice_create_admin_profile_audited(uuid,uuid,text,text,jsonb)'::regprocedure)) > 0, 'dlice_create_admin_profile_audited checks JWT role claim');
 SELECT ok(position('auth.role()' in pg_get_functiondef('public.dlice_create_admin_profile_audited(uuid,uuid,text,text,jsonb)'::regprocedure)) = 0, 'dlice_create_admin_profile_audited has no deprecated auth.role helper');
 SELECT ok(NOT has_function_privilege('anon', 'public.dlice_create_admin_profile_audited(uuid,uuid,text,text,jsonb)'::regprocedure, 'EXECUTE'), 'dlice_create_admin_profile_audited denies anon EXECUTE');
 SELECT ok(NOT has_function_privilege('authenticated', 'public.dlice_create_admin_profile_audited(uuid,uuid,text,text,jsonb)'::regprocedure, 'EXECUTE'), 'dlice_create_admin_profile_audited denies authenticated EXECUTE');
 SELECT ok(has_function_privilege('service_role', 'public.dlice_create_admin_profile_audited(uuid,uuid,text,text,jsonb)'::regprocedure, 'EXECUTE'), 'dlice_create_admin_profile_audited grants service_role EXECUTE');
-SELECT ok((SELECT NOT prosecdef AND proconfig IS NOT NULL FROM pg_proc WHERE oid = 'public.dlice_create_admin_profile_audited(uuid,uuid,text,text,jsonb)'::regprocedure), 'dlice_create_admin_profile_audited is invoker with pinned search_path');
+SELECT ok((SELECT prosecdef AND proconfig IS NOT NULL FROM pg_proc WHERE oid = 'public.dlice_create_admin_profile_audited(uuid,uuid,text,text,jsonb)'::regprocedure), 'dlice_create_admin_profile_audited is security definer with pinned search_path');
 SELECT ok(position('auth.jwt()' in pg_get_functiondef('public.dlice_update_admin_profile_role_audited(uuid,uuid,text)'::regprocedure)) > 0, 'dlice_update_admin_profile_role_audited checks JWT role claim');
 SELECT ok(position('auth.role()' in pg_get_functiondef('public.dlice_update_admin_profile_role_audited(uuid,uuid,text)'::regprocedure)) = 0, 'dlice_update_admin_profile_role_audited has no deprecated auth.role helper');
 SELECT ok(NOT has_function_privilege('anon', 'public.dlice_update_admin_profile_role_audited(uuid,uuid,text)'::regprocedure, 'EXECUTE'), 'dlice_update_admin_profile_role_audited denies anon EXECUTE');
@@ -73,7 +73,12 @@ SELECT ok(position('auth.role()' in pg_get_functiondef('public.dlice_save_branch
 SELECT ok(NOT has_function_privilege('anon', 'public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date)'::regprocedure, 'EXECUTE'), 'dlice_save_branch_assignment_audited denies anon EXECUTE');
 SELECT ok(NOT has_function_privilege('authenticated', 'public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date)'::regprocedure, 'EXECUTE'), 'dlice_save_branch_assignment_audited denies authenticated EXECUTE');
 SELECT ok(has_function_privilege('service_role', 'public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date)'::regprocedure, 'EXECUTE'), 'dlice_save_branch_assignment_audited grants service_role EXECUTE');
-SELECT ok((SELECT NOT prosecdef AND proconfig IS NOT NULL FROM pg_proc WHERE oid = 'public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date)'::regprocedure), 'dlice_save_branch_assignment_audited is invoker with pinned search_path');
+SELECT ok((SELECT prosecdef AND proconfig IS NOT NULL FROM pg_proc WHERE oid = 'public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date)'::regprocedure), 'dlice_save_branch_assignment_audited is security definer with pinned search_path');
+
+
+SELECT ok(position($guard$raw_app_meta_data->'platform_owner' = 'true'::jsonb$guard$ in pg_get_functiondef('public.dlice_create_admin_profile_audited(uuid,uuid,text,text,jsonb)'::regprocedure)) > 0, 'admin profile creation requires JSON boolean Platform Owner metadata');
+SELECT ok(position($guard$raw_app_meta_data->'platform_owner' = 'true'::jsonb$guard$ in pg_get_functiondef('public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date)'::regprocedure)) > 0, 'branch assignment requires JSON boolean Platform Owner metadata');
+SELECT ok(position('ap.is_active IS TRUE' in pg_get_functiondef('public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date)'::regprocedure)) > 0, 'branch assignment requires active Platform Owner profile');
 
 SELECT * FROM finish();
 ROLLBACK;
