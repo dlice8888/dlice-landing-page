@@ -1,0 +1,47 @@
+# Legacy Midtrans transaction disposition — 2026-11-30
+
+## Scope and safety
+
+This is a read-only evidence classification of legacy staging POS Midtrans records. New POS payment selection is manual HQ bank transfer/static QRIS; new Midtrans intent creation and Snap attachment are removed from the source migration path. This report does not authorize deleting legacy tables, disabling the webhook applier, changing payment statuses, or rewriting historical tenders.
+
+## Staging evidence
+
+Snapshot project: `higoadrzxnhzbbwhdbmh` (staging; read-only).
+
+| Class | Count | Amount (IDR) | Evidence | Disposition |
+|---|---:|---:|---|---|
+| Paid POS sales | 2 | 120,000 | Each has one signature-verified `capture/accept` event, event applied, one tender equal to sale total, and one Finance journal | Sale-level reconciled; retain. No provider settlement row exists |
+| Pending sales with payment intent | 18 | 1,080,000 | Every intent remains pending; no provider event, tender, or Finance journal | External Midtrans status verification required |
+| Pending intents with Snap token + redirect | 8 | 480,000 | Snap token, redirect URL, creation timestamp and response hash present; no verified callback | Check authoritative Midtrans status API/merchant portal before disposition |
+| Pending intents without Snap token/redirect | 10 | 600,000 | Provider order intent exists, but Snap attachment metadata is absent; no verified callback | Check authoritative status by provider order ID; absence of Snap token is not proof of non-payment |
+| Orphan pending sales without intent | 4 | 240,000 | No payment intent, provider event, tender, or Finance journal | No provider order reference available; reconcile against QA cashier/bank evidence |
+| Midtrans settlement rows | 0 | 0 | No `payment_settlements` rows with `payment_method='midtrans'` | Provider payout settlement remains unrecorded |
+
+Totals: **24 sales**, of which **22 pending (Rp1,320,000)** and **2 paid (Rp120,000)**. The 18 pending intents total Rp1,080,000; the remaining 4 pending sales total Rp240,000.
+
+## Required disposition rules
+
+1. The two paid sales are retained as paid because the provider capture notification signature was verified, the event was applied, tender allocation exactly equals sale total, and one Finance journal exists. Do not synthesize a settlement row without provider payout/bank evidence.
+2. The eight pending intents with Snap token/redirect must be checked against the authoritative Midtrans sandbox status endpoint or merchant portal. A callback absence is not a provider failure result.
+3. The ten pending intents without Snap attachment must still be queried by provider order ID. Do not infer that the external transaction was never created solely from missing Snap fields.
+4. The four orphan pending sales have no provider order ID. Reconcile against the originating QA cashier session and bank/provider evidence; do not invent a provider reference.
+5. Until external evidence exists, keep the 22 pending rows unchanged and mark them operationally unresolved. Do not auto-cancel, expire, void, mark failed, delete, or rewrite them.
+6. Retain `pos_payment_intents`, `pos_provider_events`, the service-role provider event applier, and the deployed webhook until all pending records have an auditable terminal disposition and paid history has a settlement/retention decision.
+
+## Evidence needed to close the pending set
+
+- Midtrans sandbox status results for all 18 existing provider order IDs, including order ID, transaction ID (if any), gross amount, transaction status, status code, fraud status, and settlement time.
+- Midtrans merchant portal transaction export for the relevant period to independently reconcile missing callbacks.
+- QA cashier/session confirmation and bank evidence for the four orphan sales.
+- Provider payout/bank statement evidence for the two paid sales before creating any Midtrans settlement record.
+
+The current deployed staging functions include `midtrans-pos-webhook` and `pos-midtrans-payment`; both remain unchanged. The webhook is the only current source of signature-verified provider events in this snapshot. The deployed payment-creation Edge Function must be retired only through the approved staging migration/deployment sequence after legacy status verification.
+
+## Final classification
+
+- **Resolved at POS sale level:** 2 paid sales (Rp120,000).
+- **Unresolved pending with provider references:** 18 intents (Rp1,080,000).
+- **Unresolved orphan pending:** 4 sales (Rp240,000).
+- **Provider settlement reconciliation:** 0 Midtrans settlement rows; not complete.
+
+No staging database write, transaction status change, migration-history edit, Edge deployment, or production action was performed for this report.
