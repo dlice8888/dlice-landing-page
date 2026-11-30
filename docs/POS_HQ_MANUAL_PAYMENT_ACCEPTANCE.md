@@ -18,7 +18,7 @@ The new source and database migration remove the Standard-vs-Reseller restrictio
 7. HQ Finance reconciles bank statement / QRIS settlement against approved manual tenders. Settlement requires exact gross, fee, net and received amounts; variances are disputed. Cash drawer reconciliation remains separate.
 
 ## Migration
-`supabase/migrations/20261130120203_pos_hq_manual_payment_cross_tenant.sql`
+`supabase/migrations/20261130121101_pos_hq_manual_payment_cross_tenant.sql`
 
 The migration:
 - removes Reseller-only guards from `pos_create_order_with_fulfillment_atomic`, `pos_submit_manual_payment_atomic`, `pos_record_tender_atomic` and `pos_reconcile_settlement_atomic`;
@@ -42,7 +42,7 @@ The existing settlement RPC retains a read-only verification path for historic M
 - No client-side service-role key, Midtrans secret or provider credential is introduced.
 
 ## Migration history parity warning
-Read-only inspection found that staging migration history and the current PR branch's migration filenames are not fully aligned. Several staging migration versions have alternate recorded timestamps or are absent from the current branch tree. The new migration must therefore be applied first to a disposable database branch and checked against the exact staging schema. A clean full-history replay remains blocked until the migration-version/source parity is reconciled. Do not repair migration history or apply this migration to staging as part of this PR.
+Read-only inspection found that staging migration history records several POS/CRM/KDS migrations under timestamps different from their current source filenames. The missing migration source files have now been restored to this PR branch so a clean local replay can reconstruct the full schema. However, the recorded versions in the live staging migration history still differ from some source filename prefixes. Do not apply the new migration to staging until the version mapping is reviewed and reconciled; do not repair remote migration history as part of this PR.
 
 ## Six-gate acceptance
 1. Source/UI: manual selector, HQ instructions, proof upload, HQ approval queue and rejection reason.
