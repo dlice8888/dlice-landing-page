@@ -9,8 +9,8 @@ export async function requestPosRefund(input,deps){
   amountIdr:amount(input.amountIdr,"amountIdr"),reason:req(input.reason,"reason"),items:Array.isArray(input.items)?input.items:[]};
  const result=await fn(deps,"requestRefundAtomically")(payload);
  if(!result?.refundId||result.tenantId!==payload.tenantId||result.branchId!==payload.branchId||
-  result.status!=="requested"||!Number.isSafeInteger(result.remainingRefundableIdr)||result.remainingRefundableIdr<0)
-  fail("POS_REFUND_REQUEST_FAILED","Atomic refund request result is invalid");
+  result.status!=="requested"||!result.approvalId||!Number.isSafeInteger(result.approvalVersion)||result.approvalVersion<1)
+  fail("POS_REFUND_REQUEST_FAILED","Atomic POS refund request must persist its unified Executive approval reference and version");
  return Object.freeze(result);
 }
 export async function decidePosRefund(input,deps){
