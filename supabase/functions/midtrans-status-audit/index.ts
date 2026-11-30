@@ -46,7 +46,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin") ?? "";
-  if (req.method === "OPTIONS") return json({ ok: true }, 204, origin);
+  if (req.method === "OPTIONS") {\n    const allowed = (Deno.env.get("DLICE_ALLOWED_ORIGINS") ?? "")\n      .split(",").map((value) => value.trim()).filter(Boolean);\n    if (origin && !allowed.includes(origin)) return new Response(null, { status: 403 });\n    const headers = new Headers({ "Vary": "Origin", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" });\n    if (origin) headers.set("Access-Control-Allow-Origin", origin);\n    return new Response(null, { status: 204, headers });\n  }
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, origin);
   if (origin) {
     const allowed = (Deno.env.get("DLICE_ALLOWED_ORIGINS") ?? "")
