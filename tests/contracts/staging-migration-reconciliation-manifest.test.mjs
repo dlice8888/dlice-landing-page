@@ -9,6 +9,7 @@ const refundSql = readFileSync(new URL("supabase/migrations/20261129104925_20261
 const executiveSql = readFileSync(new URL("supabase/migrations/20261128102000_executive_approval_center.sql", root), "utf8");
 const transitionSql = readFileSync(new URL("supabase/migrations/20261128103500_order_state_transition_atomic.sql", root), "utf8");
 const menuRecipeSql = readFileSync(new URL("supabase/migrations/20261129050000_menu_recipe_workflows.sql", root), "utf8");
+const hqManualSql = readFileSync(new URL("supabase/migrations/20261130121101_pos_hq_manual_payment_cross_tenant.sql", root), "utf8");
 
 function tableRows(section, nextHeading) {
   const start = manifest.indexOf(section);
@@ -63,6 +64,8 @@ test("recovered applied SQL retains the historical workflow guards and missing R
   assert.ok(transitionSql.includes("ORDER_PAID_PAYMENT_TOTAL_REQUIRED"));
   assert.ok(menuRecipeSql.toLowerCase().includes("function public.map_tenant_inventory_item"));
   assert.ok(menuRecipeSql.toLowerCase().includes("function public.map_tenant_recipe_scope"));
+  assert.match(hqManualSql, /drop function public\.pos_create_payment_intent_atomic\(uuid,uuid,uuid,uuid,text,text,text\)/i);
+  assert.match(hqManualSql, /drop function public\.pos_attach_midtrans_snap_atomic\(uuid,uuid,uuid,uuid,uuid,text,text,text\)/i);
 });
 
 test("source-only migrations remain gated pending staging approval", () => {
