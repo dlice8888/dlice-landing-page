@@ -35,4 +35,4 @@ jobs:
         with:
           node-version: "22"
       - name: Test HQ bank transfer, static QRIS and POS manual approval contracts
-        run: node --test tests/contracts/pos-payment-policy.test.mjs tests/contracts/hq-manual-payment-checkout.test.mjs tests/contracts/supabase-pos-workflow-adapter.test.mjs
+        run: node --test tests/contracts/pos-payment-policy.test.mjs tests/contracts/hq-manual-payment-checkout.test.mjs tests/contracts/supabase-pos-workflow-adapter.test.mjs tests/contracts/pos-hq-manual-payment-migration.test.mjs
