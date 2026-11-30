@@ -1,4 +1,6 @@
-import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
+const assertEquals = (actual: unknown, expected: unknown) => {
+  if (actual !== expected) throw new Error(`Expected ${String(expected)}, received ${String(actual)}`);
+};
 
 Deno.env.set("DLICE_ALLOWED_ORIGINS", "https://staging.dlice.example");
 const { retiredResponse } = await import("./retired.ts");
