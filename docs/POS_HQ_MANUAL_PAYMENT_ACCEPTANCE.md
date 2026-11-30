@@ -15,7 +15,7 @@ The new source and database migration remove the Standard-vs-Reseller restrictio
    - active `branch_assignments` whose `job_positions.is_head_office=true`, `job_positions.is_active=true`, and `default_permissions` contains `finance`, with an active `admin_profiles` record whose permissions also include `finance`.
    Existing tenant/branch finance roles remain scoped to their tenant/branch.
 6. `erp-decide-pos-manual-payment` calls `pos_decide_manual_payment_atomic`. Approval atomically records the decision, allocates the manual tender, marks the sale paid, creates immutable receipt, posts POS Finance journal and writes audit. Rejection records reason and leaves the sale pending.
-7. HQ Finance reconciles bank statement / QRIS settlement against approved manual tenders. Settlement requires exact gross, fee, net and received amounts; variances are disputed. Cash drawer reconciliation remains separate.
+7. HQ Finance loads active/trial tenant choices, creates a tenant-bound bank/QRIS settlement using the actual received amount from the bank statement or QRIS report, then matches POS sale IDs through `pos_reconcile_settlement_atomic`. The Edge adapter derives `tenant_id` from the persisted settlement row; callers cannot select another tenant during matching. Each POS sale must be paid, belong to that tenant, use the same payment method and amount, and have an approved manual tender. Settlement requires exact gross, fee, net and received amounts; variances are disputed. The Finance journal and audit entries are written only by the atomic reconciliation RPC. Cash drawer reconciliation remains separate.
 
 ## Migration
 `supabase/migrations/20261130121101_pos_hq_manual_payment_cross_tenant.sql`
@@ -34,7 +34,7 @@ A companion hardening migration, `20261130121102_harden_owner_branch_assignment_
 ## Legacy Midtrans retention policy
 Staging currently contains 20 `pos_payment_intents`, 2 `pos_provider_events`, 24 historical Midtrans sales and 2 Midtrans tenders. These are retained as historical financial/audit records; no historical rows or sale/tender constraints are deleted. The provider-event applier remains available for already-issued intents so a late verified callback can be recorded. New checkout cannot create Midtrans sales, new payment-intent creation and Snap attachment RPCs are removed, and the new POS UI/API does not offer Midtrans.
 
-The existing settlement RPC retains a read-only verification path for historic Midtrans settlements. This is deliberate data-retention behavior, not a new Midtrans checkout capability.
+The existing settlement RPC retains a verification path for historic Midtrans settlements, but the new Finance adapter only exposes tenant-bound POS reconciliation and does not create new Midtrans settlements. The HQ settlement UI now requires a tenant, an actual received amount, and POS sale IDs (`pos_sale_id`); the legacy generic payment-record matching path is not used for POS. This is deliberate data-retention behavior, not a new Midtrans checkout capability.
 
 ## Security boundaries
 - `pos_manual_payment_submissions`, `pos_manual_payment_decisions` and internal tender idempotency ledgers remain RLS-enabled and inaccessible to direct anon/authenticated table access.
