@@ -63,7 +63,8 @@ test("does not expose raw provider errors or request secrets in CSV output", asy
     write: (chunk) => { output += chunk; },
     pause: async () => {},
   });
-  assert.match(output, /order_id,transaction_id,transaction_status,fraud_status,gross_amount,currency,settlement_time,checked_at,http_status,result_class/);\n  assert.match(output, /AUTHENTICATION_ERROR/);
+  assert.match(output, /order_id,transaction_id,transaction_status,fraud_status,gross_amount,currency,settlement_time,checked_at,http_status,result_class/);
+  assert.match(output, /AUTHENTICATION_ERROR/);
   assert.equal(output.includes(secret), false);
   assert.equal(output.includes("private details"), false);
 });
