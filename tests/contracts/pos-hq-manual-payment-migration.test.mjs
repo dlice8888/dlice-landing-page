@@ -51,6 +51,7 @@ test("Platform Owner and head-office Finance can approve cross-tenant, with self
     assert.match(body, /jp\.is_head_office is true/);
     assert.match(body, /jp\.is_active is true/);
     assert.match(body, /jp\.default_permissions @> '\["finance"\]'::jsonb/);
+    assert.match(body, /ap\.permissions \? 'finance'/);
   }
   assert.match(decide, /POS_MANUAL_PAYMENT_SELF_APPROVAL_DENIED/);
   assert.match(decide, /POS_MANUAL_PAYMENT_ALREADY_DECIDED/);
