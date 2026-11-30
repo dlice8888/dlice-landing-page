@@ -21,7 +21,7 @@ function tableRows(section, nextHeading) {
 
 test("manifest enumerates every current source and staging migration version", () => {
   const sourceRows = tableRows("## Source migration matrix", "## Staging history matrix");
-  const stagingRows = tableRows("## Staging history matrix", "## Disposable replay acceptance");
+  const stagingRows = tableRows("## Staging history matrix", "## Historical recovery validation");
   assert.equal(sourceRows.length, 112);
   assert.equal(stagingRows.length, 111);
   assert.equal(new Set(sourceRows.map((line) => line.slice(3, 17))).size, 112);
