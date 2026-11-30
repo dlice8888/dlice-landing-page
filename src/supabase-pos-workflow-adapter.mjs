@@ -37,7 +37,9 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
   },
   createPosOrderAtomically:async i=>{
    if(i.paymentMethod==="split"||Array.isArray(i.tenders)&&i.tenders.length)throw Object.assign(new Error("Split tender requires verified provider events and the atomic tender allocation workflow."),{code:"POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED"});
-   if(i.paymentMethod!=="cash")throw Object.assign(new Error("Non-cash tender requires a verified provider event and settlement workflow."),{code:"POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED"});
+   const tenantId=required(i.tenantId,"tenantId");
+   if(!["cash","bank_transfer","qris"].includes(i.paymentMethod))throw Object.assign(new Error("Only cash, HQ bank transfer and HQ static QRIS are supported."),{code:"POS_PAYMENT_METHOD_DISABLED"});
+   const manualPaymentPolicy=["bank_transfer","qris"].includes(i.paymentMethod)?await resolveManualPolicy(tenantId,i.paymentMethod):null;
    const result=await call("pos_create_order_with_fulfillment_atomic",{
     p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),
     p_actor_user_id:required(i.actorId,"actorId"),p_shift_id:required(i.shiftId,"shiftId"),
