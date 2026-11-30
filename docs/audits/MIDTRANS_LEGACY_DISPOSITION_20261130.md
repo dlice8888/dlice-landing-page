@@ -41,7 +41,7 @@ The current deployed staging Edge Function inventory was re-read from Supabase o
 
 The source-only HQ manual-payment migration `20261130121101` drops both creation/attachment RPCs while retaining `pos_payment_intents`, `pos_provider_events`, and the legacy webhook applier. Until that migration and the Edge retirement are approved and applied, the active staging `pos-midtrans-payment` endpoint remains a live creation path for existing pending Midtrans sales. Do not invoke it or create new Midtrans intents.
 
-Before applying the source-only migration to staging, retire/replace `pos-midtrans-payment` through the approved Edge deployment sequence (return a clear 410 legacy-provider-disabled response); keep `midtrans-pos-webhook` active until all 22 pending sales receive an auditable terminal disposition. The Edge Function source is not present in the current PR repository tree, so its deployment artifact must be retrieved/managed through Supabase rather than guessed or fabricated.
+Retirement source is now prepared and tracked in `supabase/functions/pos-midtrans-payment/` (index.ts + retired.ts) with exact-origin CORS, explicit 410 responses, and Deno tests wired into `quality-checks.yml`. The handler has not been deployed. Before applying the source-only migration to staging, deploy it only to the staging project with `verify_jwt=true` and the exact `DLICE_ALLOWED_ORIGINS`; verify POST returns 410 and unknown origins fail closed. Keep `midtrans-pos-webhook` ACTIVE until all 22 pending sales receive an auditable terminal disposition. Do not deploy or change the webhook during retirement.
 
 ## Final classification
 
@@ -51,3 +51,8 @@ Before applying the source-only migration to staging, retire/replace `pos-midtra
 - **Provider settlement reconciliation:** 0 Midtrans settlement rows; not complete.
 
 No staging database write, transaction status change, migration-history edit, Edge deployment, or production action was performed for this report.
+
+
+## Evidence collection index
+
+The complete list of 18 provider order IDs (including the 8 with Snap metadata and 10 without) and the four orphan POS sale references is maintained in `MIDTRANS_EVIDENCE_REQUEST_20261130.md`. No Midtrans merchant connector is currently connected to this workspace, so authoritative status and payout evidence must come from the merchant portal/API export supplied by the account owner. Never share provider secrets.
