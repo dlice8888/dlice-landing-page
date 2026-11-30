@@ -237,7 +237,7 @@ $('downloadMidtransAudit').onclick=()=>{
  if(midtransAuditRows.length!==18)return;
  const cols=['order_id','transaction_id','transaction_status','fraud_status','gross_amount','currency','settlement_time','checked_at','http_status','result_class'];
  const cell=value=>{const s=String(value??'');return /[",\\r\\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s};
- const csv=[cols.join(','),...midtransAuditRows.map(row=>cols.map(key=>cell(row[key])).join(','))].join('\\n');
+ const csv=[cols.join(','),...midtransAuditRows.map(row=>cols.map(key=>cell(row[key])).join(','))].join('\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
  a.href=url;a.download='midtrans-status-audit-'+new Date().toISOString().replaceAll(':','-')+'.csv';a.click();URL.revokeObjectURL(url);
 };
