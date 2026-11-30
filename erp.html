@@ -210,7 +210,7 @@ views.midtrans=['Midtrans Status Audit','Audit status 18 order Midtrans Sandbox 
 navItems.push(['midtrans','Midtrans Status Audit','midtrans']);
 const midtransSection=document.createElement('section');
 midtransSection.id='midtransView';midtransSection.className='hidden';
-midtransSection.innerHTML=`<div class="panel"><div class="panelhead"><div><h2>Midtrans · Read-only status audit</h2><p class="muted">Memeriksa 18 order QA yang sudah ditetapkan terhadap Midtrans Sandbox. Hanya GET status; tidak membuat, membatalkan, mengubah, atau menyelesaikan transaksi.</p></div><button type="button" id="runMidtransAudit">Periksa 18 order</button></div><div class="notice">Khusus Platform Owner. Fungsi memvalidasi app_metadata.platform_owner sebagai JSON boolean true dan memakai Server Key yang sudah tersimpan di Supabase Edge Runtime. Jangan memasukkan atau membagikan credential di halaman ini.</div><div id="midtransAuditStatus" class="notice" style="margin-top:12px">Belum ada pemeriksaan pada sesi ini.</div><div class="actions" style="margin-top:12px"><button type="button" id="downloadMidtransAudit" class="secondary" disabled>Unduh CSV hasil audit</button></div><div id="midtransAuditTable" class="tablewrap" style="margin-top:14px"></div></div>`;
+midtransSection.innerHTML=`<div class="panel"><div class="panelhead"><div><h2>Midtrans · Read-only status audit</h2><p class="muted">Memeriksa 18 order QA yang sudah ditetapkan terhadap Midtrans Sandbox. Hanya GET status; tidak membuat, membatalkan, mengubah, atau menyelesaikan transaksi.</p></div><button type="button" id="runMidtransAudit">Periksa 18 order</button></div><div class="notice">Khusus Platform Owner. Fungsi memvalidasi app_metadata.platform_owner sebagai JSON boolean true dan memakai Server Key yang sudah tersimpan di Supabase Edge Runtime. Jangan memasukkan atau membagikan credential di halaman ini.</div><div id="midtransAuditStatus" class="notice" style="margin-top:12px">Belum ada pemeriksaan pada sesi ini.</div><div class="actions" style="margin-top:12px"><button type="button" id="downloadMidtransAudit" class="secondary" disabled>Unduh CSV hasil audit</button><button type="button" id="copyMidtransAudit" class="secondary" disabled>Salin CSV</button></div><p class="muted" style="margin-top:8px">Jika unduhan tidak berjalan di browser HP, gunakan Salin CSV lalu tempelkan ke Google Sheets atau aplikasi spreadsheet.</p><div id="midtransAuditTable" class="tablewrap" style="margin-top:14px"></div></div>`;
 document.querySelector('.workspace').appendChild(midtransSection);
 function renderMidtransAuditRows(rows){
  const cols=[['order_id','Order ID'],['transaction_id','Transaction ID'],['transaction_status','Transaction status'],['fraud_status','Fraud status'],['gross_amount','Gross amount'],['currency','Currency'],['settlement_time','Settlement time'],['checked_at','Checked at'],['http_status','HTTP'],['result_class','Result']];
@@ -226,20 +226,42 @@ $('runMidtransAudit').onclick=async()=>{
   const {data,error}=await supabase.functions.invoke('midtrans-status-audit',{body:{confirm:'READ_ONLY_STATUS_LOOKUP_18_FIXED_ORDERS'}});
   if(error)throw error;
   if(!data||data.order_count!==18||!Array.isArray(data.rows)||data.rows.length!==18)throw new Error('Respons audit tidak lengkap: sistem mengharapkan tepat 18 hasil.');
-  midtransAuditRows=data.rows;renderMidtransAuditRows(midtransAuditRows);
+  midtransAuditRows=data.rows;renderMidtransAuditRows(midtransAuditRows);$('copyMidtransAudit').disabled=false;
   const counts=midtransAuditRows.reduce((acc,row)=>(acc[row.result_class]=(acc[row.result_class]||0)+1,acc),{});
   status.textContent='Pemeriksaan selesai · '+data.checked_at+' · '+Object.entries(counts).map(([key,value])=>key+': '+value).join(' · ')+'. HTTP 404 berarti tidak ditemukan pada waktu pemeriksaan, bukan bukti transaksi tidak pernah ada.';
   $('downloadMidtransAudit').disabled=false;
  }catch(error){status.textContent='Pemeriksaan gagal: '+(error?.message||'Kesalahan tidak diketahui')+'. Tidak ada perubahan transaksi.';note('Midtrans audit gagal dijalankan.',true)}
  finally{button.disabled=false}
 };
-$('downloadMidtransAudit').onclick=()=>{
- if(midtransAuditRows.length!==18)return;
+function buildMidtransAuditCsv(){
  const cols=['order_id','transaction_id','transaction_status','fraud_status','gross_amount','currency','settlement_time','checked_at','http_status','result_class'];
  const cell=value=>{const s=String(value??'');return /[",\\r\\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s};
- const csv=[cols.join(','),...midtransAuditRows.map(row=>cols.map(key=>cell(row[key])).join(','))].join('\n');
- const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
- a.href=url;a.download='midtrans-status-audit-'+new Date().toISOString().replaceAll(':','-')+'.csv';a.click();URL.revokeObjectURL(url);
+ return [cols.join(','),...midtransAuditRows.map(row=>cols.map(key=>cell(row[key])).join(','))].join('\\r\\n');
+}
+$('downloadMidtransAudit').onclick=()=>{
+ if(midtransAuditRows.length!==18)return;
+ const blob=new Blob(['\\uFEFF',buildMidtransAuditCsv()],{type:'text/csv;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='midtrans-status-audit-'+new Date().toISOString().replaceAll(':','-')+'.csv';
+ a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+ // Keep the object URL alive briefly for Android WebView download handling.
+ window.setTimeout(()=>URL.revokeObjectURL(url),60000);
+ $('midtransAuditStatus').textContent='File CSV disiapkan. Jika browser tidak memulai unduhan, tekan Salin CSV dan tempelkan ke aplikasi spreadsheet.';
+};
+$('copyMidtransAudit').onclick=async()=>{
+ if(midtransAuditRows.length!==18)return;
+ const csv=buildMidtransAuditCsv();
+ try{
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(csv);}
+  else{
+   const area=document.createElement('textarea');area.value=csv;area.setAttribute('readonly','');
+   area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();
+   const copied=document.execCommand('copy');area.remove();if(!copied)throw new Error('Clipboard tidak tersedia');
+  }
+  $('midtransAuditStatus').textContent='CSV 18 order berhasil disalin. Buka Google Sheets atau aplikasi spreadsheet, lalu tempelkan isinya.';
+ }catch(error){
+  $('midtransAuditStatus').textContent='Gagal menyalin otomatis. Coba buka halaman melalui Chrome dan gunakan tombol Unduh CSV.';
+ }
 };
 function isOwner(){return profile?.role==='owner'}function has(p){return isOwner()||(profile?.permissions||[]).includes(p)||(profile?.permissions||[]).includes('*')}
 async function call(action,extra={}){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({action,...extra})});const d=await r.json().catch(()=>({error:'Respons server tidak valid.'}));if(!r.ok){const e=new Error(d.error||'Permintaan gagal.');e.status=r.status;throw e}return d}
