@@ -19,6 +19,17 @@ Snapshot project: `higoadrzxnhzbbwhdbmh` (staging; read-only).
 
 Totals: **24 sales**, of which **22 pending (Rp1,320,000)** and **2 paid (Rp120,000)**. The 18 pending intents total Rp1,080,000; the remaining 4 pending sales total Rp240,000.
 
+## Uploaded Midtrans CSV reconciliation — 2026-11-30
+
+The user-uploaded merchant transaction report `transaction-report-M652909249-30-11-2026.csv` contains exactly two successful rows, both Rp60,000:
+
+| CSV order ID | Provider transaction ID | CSV amount/status | Staging match |
+|---|---|---|---|
+| `DLC-5c56750f43f84511a2d5de4b2eb32a41` | `b49b7da5-81a7-4673-b6cb-c19d2b016ee3` | Rp60,000 / success | Intent paid; POS sale paid; one matching signature-verified/applied provider event; one Rp60,000 tender; one posted Rp60,000 Finance journal |
+| `DLC-b20b81e50a974a9cb415eb8cf2a2471e` | `2a787e4e-b28c-4814-aa2b-9e36465d438e` | Rp60,000 / success | Intent paid; POS sale paid; one matching signature-verified/applied provider event; one Rp60,000 tender; one posted Rp60,000 Finance journal |
+
+The CSV rows match the two already-paid staging sales; they do **not** correspond to, reduce, or resolve any of the 22 pending staging sales. A fresh read-only staging aggregate confirms 2 paid sales (Rp120,000), 18 pending sales with pending intents (Rp1,080,000), and 4 pending orphan sales without intents (Rp240,000). The CSV is a two-row success report, not a complete export of the pending set and not payout/settlement evidence. No settlement record may be synthesized from it.
+
 ## POS/Finance E6 evidence for the two paid QA sales
 
 A read-only linked-record reconciliation was run after the initial status summary:
