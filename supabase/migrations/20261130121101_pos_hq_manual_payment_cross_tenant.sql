@@ -320,7 +320,9 @@ begin
  elsif exists(select 1 from public.branch_assignments ba join public.job_positions jp on jp.id=ba.job_position_id
    where ba.user_id=p_actor_user_id and ba.employment_status='active' and ba.starts_on<=current_date
     and (ba.ends_on is null or ba.ends_on>=current_date) and jp.is_head_office is true and jp.is_active is true
-    and jp.default_permissions @> '["finance"]'::jsonb) then
+    and jp.default_permissions @> '["finance"]'::jsonb
+    and exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id
+      and ap.is_active is true and ap.permissions ? 'finance')) then
   v_role:='hq_finance';
  else
   v_role:=public.executive_approval_actor_role(p_actor_user_id,p_tenant_id,p_branch_id,
@@ -390,7 +392,9 @@ begin
   and not exists(select 1 from public.branch_assignments ba join public.job_positions jp on jp.id=ba.job_position_id
     where ba.user_id=p_actor_user_id and ba.employment_status='active' and ba.starts_on<=current_date
       and (ba.ends_on is null or ba.ends_on>=current_date) and jp.is_head_office is true and jp.is_active is true
-      and jp.default_permissions @> '["finance"]'::jsonb) then
+      and jp.default_permissions @> '["finance"]'::jsonb
+    and exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id
+      and ap.is_active is true and ap.permissions ? 'finance')) then
   raise exception using errcode='42501',message='POS_SETTLEMENT_HQ_AUTHORITY_REQUIRED';
  end if;
  select * into v_settlement from public.payment_settlements
