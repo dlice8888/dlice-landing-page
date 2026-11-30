@@ -1,83 +1,16 @@
--- POS manual payments: cross-tenant HQ policy, approval, settlement and Midtrans decommissioning.
--- Source definitions were captured from the read-only staging schema and hardened here.
--- Global HQ Finance approvers are explicitly granted by an active Platform Owner.
-create table if not exists public.hq_finance_approvers (
- user_id uuid primary key references auth.users(id) on delete restrict,
- is_active boolean not null default true,
- granted_by uuid not null references auth.users(id) on delete restrict,
- reason text not null check(length(btrim(reason)) between 8 and 500),
- granted_at timestamptz not null default now(),
- updated_at timestamptz not null default now(),
- revoked_by uuid references auth.users(id) on delete restrict,
- revoked_at timestamptz,
- check ((is_active and revoked_by is null and revoked_at is null) or
-        (not is_active and revoked_by is not null and revoked_at is not null))
-);
-create index if not exists hq_finance_approvers_active_idx
- on public.hq_finance_approvers(is_active,user_id);
-alter table public.hq_finance_approvers enable row level security;
-drop policy if exists hq_finance_approvers_deny_direct_client_access on public.hq_finance_approvers;
-create policy hq_finance_approvers_deny_direct_client_access on public.hq_finance_approvers
- for all to anon,authenticated using(false) with check(false);
-revoke all on public.hq_finance_approvers from public,anon,authenticated;
-grant all on public.hq_finance_approvers to service_role;
-
-create or replace function public.set_hq_finance_approver_atomic(
- p_actor_user_id uuid,p_target_user_id uuid,p_is_active boolean,p_reason text
-) returns jsonb
-language plpgsql security definer set search_path=''
-as $function$
-declare v_existing public.hq_finance_approvers%rowtype; v_changed boolean;
-begin
- if coalesce(auth.jwt()->>'role','')<>'service_role' then
-  raise exception using errcode='42501',message='HQ_FINANCE_SERVICE_ROLE_REQUIRED';
- end if;
- if p_actor_user_id is null or p_target_user_id is null or p_is_active is null
-  or p_reason is null or length(btrim(p_reason)) not between 8 and 500 then
-  raise exception using errcode='22023',message='HQ_FINANCE_APPROVER_INPUT_INVALID';
- end if;
- if not exists(select 1 from public.admin_profiles ap join auth.users u on u.id=ap.user_id
-  where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active is true
-   and u.raw_app_meta_data->'platform_owner'='true'::jsonb) then
-  raise exception using errcode='42501',message='PLATFORM_OWNER_REQUIRED';
- end if;
- if p_is_active and not exists(select 1 from public.admin_profiles ap
-  where ap.user_id=p_target_user_id and ap.is_active is true and ap.permissions ? 'finance') then
-  raise exception using errcode='42501',message='HQ_FINANCE_TARGET_MUST_HAVE_ACTIVE_FINANCE_PERMISSION';
- end if;
- select * into v_existing from public.hq_finance_approvers where user_id=p_target_user_id for update;
- if found and v_existing.is_active=p_is_active then
-  return jsonb_build_object('user_id',p_target_user_id,'is_active',p_is_active,'changed',false);
- end if;
- if p_is_active then
-  insert into public.hq_finance_approvers(user_id,is_active,granted_by,reason,granted_at,updated_at,revoked_by,revoked_at)
-  values(p_target_user_id,true,p_actor_user_id,btrim(p_reason),now(),now(),null,null)
-  on conflict(user_id) do update set is_active=true,granted_by=excluded.granted_by,reason=excluded.reason,
-   granted_at=now(),updated_at=now(),revoked_by=null,revoked_at=null;
- else
-  if not found then raise exception using errcode='P0002',message='HQ_FINANCE_APPROVER_NOT_FOUND'; end if;
-  update public.hq_finance_approvers set is_active=false,updated_at=now(),revoked_by=p_actor_user_id,revoked_at=now(),reason=btrim(p_reason)
-   where user_id=p_target_user_id;
- end if;
- insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
- values(p_actor_user_id,case when p_is_active then 'hq_finance_approver_granted' else 'hq_finance_approver_revoked' end,
-  'hq_finance_approver',p_target_user_id::text,jsonb_build_object('reason',btrim(p_reason),'is_active',p_is_active));
- return jsonb_build_object('user_id',p_target_user_id,'is_active',p_is_active,'changed',true);
-end $function$;
-revoke all on function public.set_hq_finance_approver_atomic(uuid,uuid,boolean,text) from public,anon,authenticated;
-grant execute on function public.set_hq_finance_approver_atomic(uuid,uuid,boolean,text) to service_role;
+-- POS manual payments: cross-tenant HQ policy, approval and settlement.
+-- Midtrans intent creation and Snap attachment are decommissioned; existing intent/event
+-- tables and provider-event applier are retained for historical pending transactions/audit.
 
 CREATE OR REPLACE FUNCTION public.enforce_pos_tenant_payment_policy()
  RETURNS trigger
  LANGUAGE plpgsql
  SET search_path TO ''
 AS $function$
-declare v_tenant_id uuid; v_account_type text;
+declare v_tenant_id uuid;
 begin
-  select b.tenant_id, t.account_type into v_tenant_id, v_account_type
-  from public.branches b join public.tenants t on t.id=b.tenant_id
-  where b.id=new.branch_id;
-  if v_tenant_id is null or v_account_type is null then
+  select b.tenant_id into v_tenant_id from public.branches b where b.id=new.branch_id;
+  if v_tenant_id is null then
     raise exception using errcode='23503',message='POS_TENANT_PAYMENT_POLICY_UNRESOLVED';
   end if;
   if not public.pos_actor_can_access_branch(new.cashier_user_id,v_tenant_id,new.branch_id) then
@@ -111,6 +44,7 @@ begin
 end;
 $function$
 
+
 CREATE OR REPLACE FUNCTION public.pos_create_order_with_fulfillment_atomic(p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_shift_id uuid, p_idempotency_key text, p_items jsonb, p_payment_method text, p_discount_idr bigint, p_customer_reference text, p_notes text, p_tenders jsonb, p_fulfillment jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -140,7 +74,7 @@ begin
   raise exception using errcode='42501',message='POS_BRANCH_SCOPE_DENIED';
  end if;
  if p_payment_method not in ('cash','bank_transfer','qris') then
-  raise exception using errcode='22023',message='POS_PAYMENT_METHOD_INVALID';
+  raise exception using errcode='22023',message='POS_PAYMENT_METHOD_DISABLED';
  end if;
  if p_payment_method <> 'cash' and p_tenders is not null
     and jsonb_typeof(p_tenders)='array' and jsonb_array_length(p_tenders)>0 then
@@ -222,6 +156,7 @@ begin
 end;
 $function$
 
+
 CREATE OR REPLACE FUNCTION public.pos_submit_manual_payment_atomic(p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_sale_id uuid, p_payment_method text, p_amount_idr bigint, p_reference text, p_proof_storage_path text, p_idempotency_key text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -268,6 +203,7 @@ begin
   jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'sale_id',p_sale_id,'method',p_payment_method,'amount_idr',p_amount_idr));
  return jsonb_build_object('submissionId',v_existing.id,'tenantId',p_tenant_id,'branchId',p_branch_id,'saleId',p_sale_id,'status','pending','idempotentReplay',false);
 end $function$
+
 
 CREATE OR REPLACE FUNCTION public.pos_record_tender_atomic(p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_sale_id uuid, p_idempotency_key text, p_payment_method text, p_amount_idr bigint, p_provider_event_id text, p_manual_approval_id uuid, p_manual_approved_by uuid, p_reference text)
  RETURNS jsonb
@@ -348,6 +284,7 @@ begin
  return v_response||jsonb_build_object('idempotentReplay',false);
 end $function$
 
+
 CREATE OR REPLACE FUNCTION public.pos_decide_manual_payment_atomic(p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_submission_id uuid, p_decision text, p_reason text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -380,7 +317,10 @@ begin
    where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active is true
     and u.raw_app_meta_data->'platform_owner'='true'::jsonb) then
   v_role:='platform_owner';
- elsif exists(select 1 from public.hq_finance_approvers h where h.user_id=p_actor_user_id and h.is_active is true) then
+ elsif exists(select 1 from public.branch_assignments ba join public.job_positions jp on jp.id=ba.job_position_id
+   where ba.user_id=p_actor_user_id and ba.employment_status='active' and ba.starts_on<=current_date
+    and (ba.ends_on is null or ba.ends_on>=current_date) and jp.is_head_office is true
+    and jp.default_permissions @> '["finance"]'::jsonb) then
   v_role:='hq_finance';
  else
   v_role:=public.executive_approval_actor_role(p_actor_user_id,p_tenant_id,p_branch_id,
@@ -422,6 +362,7 @@ begin
   'tenderId',v_tender->>'tenderId','receiptId',v_receipt_id,'approverUserId',p_actor_user_id);
 end $function$
 
+
 CREATE OR REPLACE FUNCTION public.pos_reconcile_settlement_atomic(p_tenant_id uuid, p_actor_user_id uuid, p_settlement_id uuid, p_items jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -446,7 +387,10 @@ begin
   and not exists(select 1 from public.admin_profiles ap join auth.users u on u.id=ap.user_id
     where ap.user_id=p_actor_user_id and ap.is_active is true and ap.role='owner'
       and u.raw_app_meta_data->'platform_owner'='true'::jsonb)
-  and not exists(select 1 from public.hq_finance_approvers h where h.user_id=p_actor_user_id and h.is_active is true) then
+  and not exists(select 1 from public.branch_assignments ba join public.job_positions jp on jp.id=ba.job_position_id
+    where ba.user_id=p_actor_user_id and ba.employment_status='active' and ba.starts_on<=current_date
+      and (ba.ends_on is null or ba.ends_on>=current_date) and jp.is_head_office is true
+      and jp.default_permissions @> '["finance"]'::jsonb) then
   raise exception using errcode='42501',message='POS_SETTLEMENT_HQ_AUTHORITY_REQUIRED';
  end if;
  select * into v_settlement from public.payment_settlements
@@ -547,9 +491,6 @@ begin
   'grossMatchedIdr',v_settlement.gross_amount_idr,'paymentMethod',v_settlement.payment_method);
 end $function$
 
--- New POS Midtrans intents/Snap redirects are no longer supported.
--- Keep the existing intent/event tables and provider-event applier for historic pending
--- transactions and audit; no historical payment rows are deleted.
+
 revoke all on function public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text) from public,anon,authenticated,service_role;
 revoke all on function public.pos_attach_midtrans_snap_atomic(uuid,uuid,uuid,uuid,uuid,text,text,text) from public,anon,authenticated,service_role;
-
