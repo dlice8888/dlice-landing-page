@@ -26,11 +26,11 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
    const {data:branch,error:branchError}=await db.from("branches").select("id").eq("id",branchId).eq("tenant_id",tenantId).maybeSingle();
    if(branchError||!branch)throw Object.assign(new Error("POS branch is outside tenant scope"),{code:"POS_BRANCH_SCOPE_DENIED"});
    if(i.paymentMethod==="split"||i.tenders?.length)throw Object.assign(new Error("Split tender requires verified provider events and the atomic tender allocation workflow."),{code:"POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED"});
-   if(["bank_transfer","qris"].includes(i.paymentMethod)) await resolvePosPaymentPolicy(tenantId,i.paymentMethod,{resolveTenantAccountType:async id=>{
-    const {data,error}=await db.from("tenants").select("account_type").eq("id",id).maybeSingle();
-    if(error||!["standard","reseller"].includes(data?.account_type))throw Object.assign(new Error("Tenant account type is unavailable or unsupported; payment is denied"),{code:"POS_ACCOUNT_TYPE_LOOKUP_FAILED"});
-    return data.account_type;
-   }});
+   let manualPaymentPolicy=null;
+   if(["bank_transfer","qris"].includes(i.paymentMethod)) manualPaymentPolicy=await resolvePosPaymentPolicy(tenantId,i.paymentMethod,{
+    resolveTenantAccountType:async id=>{const {data,error}=await db.from("tenants").select("account_type").eq("id",id).maybeSingle();if(error||!["standard","reseller"].includes(data?.account_type))throw Object.assign(new Error("Tenant account type is unavailable or unsupported; payment is denied"),{code:"POS_ACCOUNT_TYPE_LOOKUP_FAILED"});return data.account_type;},
+    resolveHqPaymentInstructions:options.resolveHqPaymentInstructions
+   });
    const pItems=i.items.map(x=>({slug:x.slug,quantity:String(x.quantity),modifiers:x.modifiers,substitutions:x.substitutions}));
    const sale=await call("erp_create_pos_sale_idempotent",{p_branch_id:branchId,p_shift_id:shiftId,p_items:pItems,p_payment_method:i.paymentMethod,p_discount_idr:i.discountIdr,p_customer_reference:i.customerReference,p_notes:i.notes,p_actor_user_id:actorId,p_idempotency_key:idempotencyKey},"POS_CART_CHECKOUT_RPC_FAILED");
    const saleId=required(sale?.sale_id??sale?.saleId,"sale_id");
@@ -55,16 +55,17 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
     receiptId=receipt?.receipt_id??null;receiptImmutable=Boolean(receiptId&&receipt?.snapshot&&receipt?.receipt_version);
    }
    return {tenantId,branchId,saleId,totalIdr:Number(row.total_idr),paymentStatus,
-    receiptId,receiptImmutable,paymentIntent,tender,transactionCode:sale?.transaction_code??null,idempotentReplay:sale?.idempotent_replay===true};
+    receiptId,receiptImmutable,paymentIntent,tender,manualPaymentInstructions:manualPaymentPolicy?.instructions??null,
+    transactionCode:sale?.transaction_code??null,idempotentReplay:sale?.idempotent_replay===true};
   },
   createPosOrderAtomically:async i=>{
    if(i.paymentMethod==="split"||Array.isArray(i.tenders)&&i.tenders.length)throw Object.assign(new Error("Split tender requires verified provider events and the atomic tender allocation workflow."),{code:"POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED"});
    const tenantId=required(i.tenantId,"tenantId");
-   if(["bank_transfer","qris"].includes(i.paymentMethod)) await resolvePosPaymentPolicy(tenantId,i.paymentMethod,{resolveTenantAccountType:async id=>{
-    const {data,error}=await db.from("tenants").select("account_type").eq("id",id).maybeSingle();
-    if(error||!["standard","reseller"].includes(data?.account_type))throw Object.assign(new Error("Tenant account type is unavailable or unsupported; payment is denied"),{code:"POS_ACCOUNT_TYPE_LOOKUP_FAILED"});
-    return data.account_type;
-   }});
+   let manualPaymentPolicy=null;
+   if(["bank_transfer","qris"].includes(i.paymentMethod)) manualPaymentPolicy=await resolvePosPaymentPolicy(tenantId,i.paymentMethod,{
+    resolveTenantAccountType:async id=>{const {data,error}=await db.from("tenants").select("account_type").eq("id",id).maybeSingle();if(error||!["standard","reseller"].includes(data?.account_type))throw Object.assign(new Error("Tenant account type is unavailable or unsupported; payment is denied"),{code:"POS_ACCOUNT_TYPE_LOOKUP_FAILED"});return data.account_type;},
+    resolveHqPaymentInstructions:options.resolveHqPaymentInstructions
+   });
    const result=await call("pos_create_order_with_fulfillment_atomic",{
     p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),
     p_actor_user_id:required(i.actorId,"actorId"),p_shift_id:required(i.shiftId,"shiftId"),
@@ -91,7 +92,7 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
    return {tenantId:i.tenantId,branchId:i.branchId,orderId:result?.order_id,fulfillmentId:result?.fulfillment_id,
     orderType:result?.order_type,paymentStatus:result?.payment_status,fulfillmentStatus:result?.fulfillment_status,
     saleId,transactionCode:result?.transaction_code,totalIdr:result?.total_idr,paymentIntent,tender,
-    idempotentReplay:result?.idempotent_replay===true};
+    manualPaymentInstructions:manualPaymentPolicy?.instructions??null,idempotentReplay:result?.idempotent_replay===true};
   },
   createMidtransSnapTransaction:i=>invoke("pos-midtrans-payment",{tenant_id:required(i.tenantId,"tenantId"),branch_id:required(i.branchId,"branchId"),sale_id:required(i.saleId,"saleId"),idempotency_key:required(i.idempotencyKey,"idempotencyKey")},"POS_MIDTRANS_SNAP_FUNCTION_FAILED"),
   createPaymentIntentAtomically:i=>call("pos_create_payment_intent_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:required(i.saleId,"saleId"),p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),p_payment_method:i.paymentMethod,p_provider_id:i.providerId},"POS_PAYMENT_INTENT_RPC_FAILED"),
