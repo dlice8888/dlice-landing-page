@@ -492,5 +492,5 @@ begin
 end $function$
 
 
-revoke all on function public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text) from public,anon,authenticated,service_role;
-revoke all on function public.pos_attach_midtrans_snap_atomic(uuid,uuid,uuid,uuid,uuid,text,text,text) from public,anon,authenticated,service_role;
+drop function public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text);
+drop function public.pos_attach_midtrans_snap_atomic(uuid,uuid,uuid,uuid,uuid,text,text,text);
