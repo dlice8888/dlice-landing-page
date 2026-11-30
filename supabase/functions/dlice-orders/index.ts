@@ -975,12 +975,7 @@ if (action === "admin-set-profile-role") {
     return [...new Set([...(owned.data||[]).map((x:any)=>x.id),...assignedInTenant])];
   };
 
-  const hasFinanceHQ = async (): Promise<boolean> => {
-    if (isOwner) return true;
-    if (!hasPerm("finance")) return false;
-    const {data,error}=await admin.from("branch_assignments").select("job_positions(is_head_office,default_permissions)").eq("user_id",actor.user.id).eq("employment_status","active");
-    return !error && (data||[]).some((x:any)=>x.job_positions?.is_head_office===true && Array.isArray(x.job_positions?.default_permissions) && x.job_positions.default_permissions.includes("finance"));
-  };
+  const hasFinanceHQ = async (): Promise<boolean> => hasHQPermission("finance");
 
 
 
@@ -4082,17 +4077,31 @@ if(action==="erp-executive-branch-kpis"){
     return json(data,200,origin);
   }
 
+  if (action === "erp-list-hq-finance-tenants") {
+    if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
+    const {data,error}=await admin.from("tenants").select("id,slug,legal_name,status,account_type").in("status",["active","trial"]).order("legal_name");
+    if(error)return fail("Daftar tenant untuk settlement belum dapat dimuat.",503,origin);
+    return json({tenants:data||[]},200,origin);
+  }
+
   if (action === "erp-list-settlements") {
     if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
-    const {data,error}=await admin.from("payment_settlements").select("*,payment_settlement_items(id,payment_record_id,pos_sale_id,amount_idr)").order("settlement_date",{ascending:false}).limit(300);
-    if(error)return fail("Settlement belum dapat dimuat.",500,origin);return json({settlements:data||[]},200,origin);
+    const {data,error}=await admin.from("payment_settlements")
+      .select("id,tenant_id,settlement_code,payment_method,provider_reference,settlement_date,gross_amount_idr,fee_amount_idr,net_amount_idr,status,received_amount_idr,reconciled_by,reconciled_at,notes,created_at,payment_settlement_items(id,payment_record_id,pos_sale_id,amount_idr)")
+      .order("settlement_date",{ascending:false}).limit(300);
+    if(error)return fail("Settlement belum dapat dimuat.",500,origin);
+    return json({settlements:data||[]},200,origin);
   }
 
   if (action === "erp-create-settlement") {
     if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
-    const code=safeText(body.settlement_code,60),method=safeText(body.payment_method,30),date=safeText(body.settlement_date,10),gross=Number(body.gross_amount_idr),fee=Number(body.fee_amount_idr||0);
-    if(!code||!["bank_transfer","qris"].includes(method)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isSafeInteger(gross)||gross<0||!Number.isSafeInteger(fee)||fee<0||fee>gross)return fail("Data settlement tidak valid.",422,origin);
-    const {data,error}=await admin.from("payment_settlements").insert({settlement_code:code,payment_method:method,provider_reference:safeText(body.provider_reference,120)||null,settlement_date:date,gross_amount_idr:gross,fee_amount_idr:fee,received_amount_idr:body.received_amount_idr==null?null:Number(body.received_amount_idr),notes:safeText(body.notes,500)||null}).select("*").single();
+    const tenantId=safeText(body.tenant_id,80),code=safeText(body.settlement_code,60),method=safeText(body.payment_method,30),date=safeText(body.settlement_date,10),gross=Number(body.gross_amount_idr),fee=Number(body.fee_amount_idr||0);
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)||!code||!["bank_transfer","qris"].includes(method)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isSafeInteger(gross)||gross<=0||!Number.isSafeInteger(fee)||fee<0||fee>gross)return fail("Tenant, metode, tanggal, atau nominal settlement tidak valid.",422,origin);
+    const {data:tenant,error:tenantError}=await admin.from("tenants").select("id,status").eq("id",tenantId).maybeSingle();
+    if(tenantError||!tenant||!["active","trial"].includes(tenant.status))return fail("Tenant settlement tidak aktif atau tidak ditemukan.",404,origin);
+    const received=body.received_amount_idr==null||body.received_amount_idr===""?null:Number(body.received_amount_idr);
+    if(received!==null&&(!Number.isSafeInteger(received)||received<0))return fail("Nominal dana diterima tidak valid.",422,origin);
+    const {data,error}=await admin.from("payment_settlements").insert({tenant_id:tenantId,settlement_code:code,payment_method:method,provider_reference:safeText(body.provider_reference,120)||null,settlement_date:date,gross_amount_idr:gross,fee_amount_idr:fee,received_amount_idr:received,notes:safeText(body.notes,500)||null}).select("*").single();
     if(error||!data)return fail("Settlement gagal dibuat; kode mungkin sudah digunakan.",409,origin);
     return json({ok:true,settlement:data},201,origin);
   }
@@ -4100,9 +4109,23 @@ if(action==="erp-executive-branch-kpis"){
   if (action === "erp-match-settlement") {
     if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
     const id=safeText(body.settlement_id,80),items=body.items;
-    if(!Array.isArray(items)||!items.length||items.length>500)return fail("Pilih transaksi untuk dicocokkan.",422,origin);
-    const {data,error}=await admin.rpc("erp_match_payment_settlement",{p_settlement_id:id,p_items:items,p_actor_user_id:actor.user.id});
-    if(error){const msg=error.message||"";return fail(msg.includes("settlement_gross_mismatch")?"Total transaksi tidak sama dengan bruto settlement.":msg.includes("settlement_amount_mismatch")?"Nominal transaksi berbeda dari catatan sumber.":msg.includes("payment_not_verified")?"Pembayaran online belum terverifikasi.":msg.includes("pos_sale_not_paid")?"Penjualan POS belum berstatus lunas.":msg.includes("duplicate key")?"Transaksi sudah dicocokkan di settlement lain.":"Pencocokan settlement gagal. Periksa transaksi dan statusnya.",409,origin);}
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||!Array.isArray(items)||!items.length||items.length>500)return fail("Settlement dan daftar transaksi POS tidak valid.",422,origin);
+    const {data:settlement,error:settlementError}=await admin.from("payment_settlements").select("id,tenant_id,payment_method,status").eq("id",id).maybeSingle();
+    if(settlementError||!settlement)return fail("Settlement tidak ditemukan.",404,origin);
+    if(!settlement.tenant_id)return fail("Settlement lama tanpa tenant tidak dapat dicocokkan melalui jalur POS lintas tenant.",409,origin);
+    if(!["bank_transfer","qris","midtrans"].includes(settlement.payment_method))return fail("Metode settlement tidak didukung untuk POS.",422,origin);
+    const {data,error}=await admin.rpc("pos_reconcile_settlement_atomic",{
+      p_tenant_id:settlement.tenant_id,p_actor_user_id:actor.user.id,p_settlement_id:id,p_items:items
+    });
+    if(error){const msg=error.message||"";return fail(
+      msg.includes("POS_SETTLEMENT_HQ_AUTHORITY_REQUIRED")?"Akses Finance HQ tidak lagi aktif.": 
+      msg.includes("POS_SETTLEMENT_SALE_AMOUNT_OR_METHOD_OR_TENANT_MISMATCH")?"Transaksi tidak cocok dengan tenant, metode, status, atau nominal settlement.":
+      msg.includes("POS_MANUAL_SETTLEMENT_REQUIRES_APPROVED_TENDER")?"Transaksi belum memiliki approval dan tender manual yang sah.":
+      msg.includes("POS_SETTLEMENT_SALE_HAS_NO_VERIFIED_MIDTRANS_EVENT")?"Transaksi Midtrans lama belum memiliki event provider terverifikasi.":
+      msg.includes("POS_SETTLEMENT_GROSS_TOTAL_MISMATCH")?"Total transaksi tidak sama dengan bruto settlement.":
+      msg.includes("POS_SETTLEMENT_NOT_MATCHABLE")?"Settlement tidak berada pada status yang dapat dicocokkan.":
+      "Pencocokan settlement POS gagal. Periksa transaksi, tenant, dan statusnya.",409,origin);
+    }
     return json(data,200,origin);
   }
 
