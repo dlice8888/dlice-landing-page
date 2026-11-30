@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(32);
+SELECT plan(34);
 
 SELECT ok(to_regprocedure('public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text)') IS NULL,
   'new Midtrans payment-intent creation RPC is removed');
@@ -42,6 +42,8 @@ SELECT ok(position('jp.default_permissions @> ''["finance"]''::jsonb' in pg_get_
   'manual approval requires Head Office finance permission');
 SELECT ok(position('jp.is_head_office is true and jp.is_active is true' in pg_get_functiondef('public.pos_decide_manual_payment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure)) > 0,
   'manual approval requires active Head Office job position');
+SELECT ok(position('ap.permissions ? ''finance''' in pg_get_functiondef('public.pos_decide_manual_payment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure)) > 0,
+  'manual approval requires active admin finance permission');
 SELECT ok(position('POS_MANUAL_PAYMENT_SELF_APPROVAL_DENIED' in pg_get_functiondef('public.pos_decide_manual_payment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure)) > 0,
   'manual approval prevents submitter self-approval');
 SELECT ok(position('pos_record_tender_atomic' in pg_get_functiondef('public.pos_decide_manual_payment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure)) > 0,
@@ -53,6 +55,8 @@ SELECT ok(position('jp.is_head_office is true' in pg_get_functiondef('public.pos
   'settlement reconciliation recognizes Head Office Finance');
 SELECT ok(position('jp.is_head_office is true and jp.is_active is true' in pg_get_functiondef('public.pos_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb)'::regprocedure)) > 0,
   'settlement reconciliation requires active Head Office job position');
+SELECT ok(position('ap.permissions ? ''finance''' in pg_get_functiondef('public.pos_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb)'::regprocedure)) > 0,
+  'settlement reconciliation requires active admin finance permission');
 SELECT ok(position($midtrans$payment_method='midtrans'$midtrans$ in pg_get_functiondef('public.pos_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb)'::regprocedure)) > 0,
   'historic Midtrans settlement verification remains available');
 
