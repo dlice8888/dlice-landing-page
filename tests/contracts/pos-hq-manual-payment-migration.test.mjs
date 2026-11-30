@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const migration = readFileSync(new URL("../../supabase/migrations/20261130121101_pos_hq_manual_payment_cross_tenant.sql", import.meta.url), "utf8");
 const edge = readFileSync(new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url), "utf8");
+const ownerAssignmentMigration = readFileSync(new URL("../../supabase/migrations/20261130121102_harden_owner_branch_assignment_json_boolean.sql", import.meta.url), "utf8");
 
 function functionBody(name) {
   const start = migration.indexOf(`CREATE OR REPLACE FUNCTION public.${name}`);
@@ -66,6 +67,15 @@ test("new Midtrans POS intent and Snap RPCs are removed while historic event evi
   const reconcile = functionBody("pos_reconcile_settlement_atomic");
   assert.match(reconcile, /v_settlement\.payment_method='midtrans'/);
   assert.match(reconcile, /POS_SETTLEMENT_SALE_HAS_NO_VERIFIED_MIDTRANS_EVENT/);
+});
+
+test("HQ job-position assignment mutation requires active Owner with JSON boolean metadata", () => {
+  assert.match(ownerAssignmentMigration, /ap\.is_active IS TRUE/);
+  assert.match(ownerAssignmentMigration, /raw_app_meta_data->'platform_owner' = 'true'::jsonb/);
+  assert.doesNotMatch(ownerAssignmentMigration, /raw_app_meta_data->>'platform_owner'/);
+  assert.match(ownerAssignmentMigration, /auth\.jwt\(\).*service_role/s);
+  assert.match(ownerAssignmentMigration, /REVOKE ALL ON FUNCTION public\.dlice_save_branch_assignment_audited/);
+  assert.match(ownerAssignmentMigration, /GRANT EXECUTE ON FUNCTION public\.dlice_save_branch_assignment_audited.*TO service_role/s);
 });
 
 test("HQ Finance approval queue is global only for head-office Finance and branch Finance remains scoped", () => {
