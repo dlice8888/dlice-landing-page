@@ -146,7 +146,7 @@ export async function runStatusCheck({
     throw new Error("MIDTRANS_EXPECTED_GROSS_AMOUNT must be a positive number.");
   }
 
-  write("order_id,transaction_id,transaction_status,fraud_status,gross_amount,settlement_time,checked_at,http_status,result_class\n");
+  write("order_id,transaction_id,transaction_status,fraud_status,gross_amount,currency,settlement_time,checked_at,http_status,result_class\n");
   const rows = [];
   for (const orderId of orderIds) {
     const row = await lookupOrderStatus(orderId, serverKey, fetchImpl);
