@@ -55,9 +55,9 @@ The confirmation string is an explicit guard against accidental invocation. The 
 
 ## Verification and outstanding work
 
-- Supabase confirms the function is ACTIVE v4 with `verify_jwt=true`; v4 additionally allows the Supabase client metadata header and v2 rejects provider responses whose currency is not `IDR`.
+- Supabase confirms the function is ACTIVE v8 with `verify_jwt=true`; v4 additionally allows the Supabase client metadata header and v2 rejects provider responses whose currency is not `IDR`.
 - The existing `midtrans-pos-webhook` remains ACTIVE and unchanged.
 - The existing `pos-midtrans-payment` function remains unchanged.
 - GitHub Actions runner path was removed after its staging GitHub Environment was confirmed not to inject a Midtrans key; its failed guard stopped before calling Midtrans.
-- The actual 18 status requests still require invocation from an authenticated Platform Owner session. The ChatGPT connector does not possess that user's JWT and cannot invoke a JWT-protected function as the Owner.
+- A first authenticated Owner invocation returned 18 HTTP 200 rows classified RESPONSE_MISMATCH with blank provider fields. Staging v8 adds sanitized mismatch diagnostics. Repeat the audit from the latest Preview after it is available; the ChatGPT connector does not possess the Owner JWT.
 - This status lookup is not payout/bank settlement evidence and does not complete E6 reconciliation.
