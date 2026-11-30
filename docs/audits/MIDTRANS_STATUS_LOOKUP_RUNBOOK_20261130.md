@@ -6,7 +6,7 @@ Query the official Midtrans GET Status API for the 18 exact pending QA order IDs
 ## Primary execution path: Supabase staging Edge Function
 - Project: `higoadrzxnhzbbwhdbmh`
 - Function: `midtrans-status-audit`
-- Status: ACTIVE v4; `verify_jwt=true`
+- Status: ACTIVE v8; `verify_jwt=true`
 - Secret: existing `MIDTRANS_SERVER_KEY` in the Supabase Edge runtime; never retrieve or copy it into GitHub, a local shell, source code, or chat.
 - Authorization: current Supabase session for Platform Owner; `app_metadata.platform_owner` must be JSON boolean `true`.
 - Scope: function-owned fixed allowlist of the exact 18 order IDs; no caller-supplied IDs.
@@ -59,5 +59,5 @@ If an approved external secret manager already supplies `STAGING_MIDTRANS_SERVER
 
 ## Current execution status
 - The staging Edge Function is deployed and active as v4; its JWT verification is enabled and its CORS allowlist supports the Supabase client's `x-client-info` header.
-- The 18 provider requests still require invocation from an authenticated Platform Owner session.
+- A first authenticated Owner invocation returned 18 HTTP 200 rows classified RESPONSE_MISMATCH with blank provider fields. Staging v8 adds sanitized mismatch diagnostics; rerun from the latest Preview once available.
 - No local pending row has been changed, no migration was run, and no production resource was modified.
