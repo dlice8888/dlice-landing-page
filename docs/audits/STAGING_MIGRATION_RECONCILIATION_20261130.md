@@ -328,7 +328,7 @@ The exact applied SQL recovered into the source files includes the existing-tena
 The two former staging-only SQL sources are recovered byte-for-byte from historical branch `feat/executive-pos-order-workflows-20261128` and are present in the current PR branch:
 
 - `20261129104922_20261129100000_order_management_workflows.sql`, Git blob `5de2bdcb9606ab587f774057220f9419c8f43af6`.
-- `20261129104925_20261129153000_refund_request_atomic.sql`, Git blob `3bc9c0edae7dc056f0f6f85d288d0467c20e233b`.
+- `20261129104925_20261129153000_refund_request_atomic.sql`, Git blob `3bc9c0edae7dc056f0f6f85d288d0467c20e233b` (13,975 bytes; applied SQL MD5 `1490cc3145ae12da4e65c553c5487057`).
 
 Commit `366d7a0202ba74bee554dc127fc143aef9c5d113` adds a 57-assertion pgTAP contract for Order Management; it is behavioral evidence, not the source SQL. The design draft remains explicitly excluded as a source of applied SQL. The recovery status in the matrix and source files above supersedes any earlier note that these sources were unrecovered.
 
