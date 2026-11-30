@@ -493,5 +493,81 @@ begin
 end $function$;
 
 
+CREATE OR REPLACE FUNCTION public.pos_create_settlement_atomic(
+ p_tenant_id uuid,
+ p_actor_user_id uuid,
+ p_settlement_code text,
+ p_payment_method text,
+ p_settlement_date date,
+ p_gross_amount_idr bigint,
+ p_fee_amount_idr bigint,
+ p_received_amount_idr bigint,
+ p_provider_reference text DEFAULT NULL,
+ p_notes text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+ v_tenant_status text;
+ v_settlement public.payment_settlements%rowtype;
+BEGIN
+ IF coalesce(auth.jwt()->>'role','')<>'service_role' THEN
+  RAISE EXCEPTION USING errcode='42501',message='POS_SERVICE_ROLE_REQUIRED';
+ END IF;
+ IF p_tenant_id IS NULL OR p_actor_user_id IS NULL
+  OR p_settlement_code IS NULL OR length(btrim(p_settlement_code)) NOT BETWEEN 1 AND 60
+  OR p_payment_method IS NULL OR p_payment_method NOT IN ('bank_transfer','qris')
+  OR p_settlement_date IS NULL
+  OR p_gross_amount_idr IS NULL OR p_gross_amount_idr<=0
+  OR p_fee_amount_idr IS NULL OR p_fee_amount_idr<0 OR p_fee_amount_idr>p_gross_amount_idr
+  OR p_received_amount_idr IS NULL OR p_received_amount_idr<0 THEN
+  RAISE EXCEPTION USING errcode='22023',message='POS_SETTLEMENT_CREATE_INPUT_INVALID';
+ END IF;
+ SELECT status INTO v_tenant_status FROM public.tenants WHERE id=p_tenant_id FOR SHARE;
+ IF NOT FOUND OR v_tenant_status NOT IN ('active','trial') THEN
+  RAISE EXCEPTION USING errcode='23503',message='POS_SETTLEMENT_TENANT_NOT_ACTIVE';
+ END IF;
+ IF NOT EXISTS(
+  SELECT 1 FROM public.admin_profiles ap JOIN auth.users u ON u.id=ap.user_id
+  WHERE ap.user_id=p_actor_user_id AND ap.is_active IS TRUE AND ap.role='owner'
+   AND u.raw_app_meta_data->'platform_owner'='true'::jsonb
+ ) AND NOT EXISTS(
+  SELECT 1 FROM public.branch_assignments ba
+  JOIN public.job_positions jp ON jp.id=ba.job_position_id
+  JOIN public.admin_profiles ap ON ap.user_id=ba.user_id
+  WHERE ba.user_id=p_actor_user_id AND ba.employment_status='active'
+   AND ba.starts_on<=current_date AND (ba.ends_on IS NULL OR ba.ends_on>=current_date)
+   AND jp.is_head_office IS TRUE AND jp.is_active IS TRUE
+   AND jp.default_permissions @> '["finance"]'::jsonb
+   AND ap.is_active IS TRUE AND ap.permissions ? 'finance'
+ ) THEN
+  RAISE EXCEPTION USING errcode='42501',message='POS_SETTLEMENT_HQ_AUTHORITY_REQUIRED';
+ END IF;
+ INSERT INTO public.payment_settlements(
+  tenant_id,settlement_code,payment_method,provider_reference,settlement_date,
+  gross_amount_idr,fee_amount_idr,net_amount_idr,received_amount_idr,status,notes
+ ) VALUES(
+  p_tenant_id,btrim(p_settlement_code),p_payment_method,nullif(btrim(coalesce(p_provider_reference,'')),''),
+  p_settlement_date,p_gross_amount_idr,p_fee_amount_idr,p_gross_amount_idr-p_fee_amount_idr,
+  p_received_amount_idr,'pending',nullif(btrim(coalesce(p_notes,'')),'')
+ ) RETURNING * INTO v_settlement;
+ INSERT INTO public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ VALUES(p_actor_user_id,'hq_pos_settlement_created','payment_settlement',v_settlement.id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'settlement_code',v_settlement.settlement_code,
+   'payment_method',p_payment_method,'settlement_date',p_settlement_date,
+   'gross_amount_idr',p_gross_amount_idr,'fee_amount_idr',p_fee_amount_idr,
+   'net_amount_idr',v_settlement.net_amount_idr,'received_amount_idr',p_received_amount_idr));
+ RETURN jsonb_build_object('ok',true,'settlement',to_jsonb(v_settlement));
+END
+$function$;
+
+REVOKE ALL ON FUNCTION public.pos_create_settlement_atomic(uuid,uuid,text,text,date,bigint,bigint,bigint,text,text)
+ FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.pos_create_settlement_atomic(uuid,uuid,text,text,date,bigint,bigint,bigint,text,text)
+ TO service_role;
+
 drop function public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text);
 drop function public.pos_attach_midtrans_snap_atomic(uuid,uuid,uuid,uuid,uuid,text,text,text);
