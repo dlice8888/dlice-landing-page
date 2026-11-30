@@ -65,7 +65,13 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
    return {refundId:result.refundId,approvalId:result.approvalId??null,approvalVersion:result.approvalVersion??null,
     tenantId:result.tenantId,branchId:result.branchId,status:result.status,idempotentReplay:result.idempotentReplay===true};
   },
-  decideRefundAtomically:i=>call("pos_decide_refund_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_refund_id:required(i.refundId,"refundId"),p_decision:i.decision,p_reason:required(i.reason,"reason"),p_expected_version:i.expectedVersion},"POS_REFUND_DECISION_RPC_FAILED"),
+  decideRefundAtomically:async i=>{
+   const result=await call("pos_decide_refund_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_refund_id:required(i.refundId,"refundId"),p_decision:i.decision,p_reason:required(i.reason,"reason"),p_expected_version:i.expectedVersion},"POS_REFUND_DECISION_RPC_FAILED");
+   const approvalId=required(result?.approvalId,"approvalId");
+   const {data,error}=await db.from("executive_approval_requests").select("version").eq("id",approvalId).eq("tenant_id",required(i.tenantId,"tenantId")).maybeSingle();
+   if(error||!Number.isSafeInteger(data?.version))throw Object.assign(new Error("Refund approval version could not be verified after atomic decision"),{code:"POS_REFUND_APPROVAL_VERSION_READBACK_FAILED"});
+   return {...result,version:data.version};
+  },
   processRefundAndCompensationsAtomically:i=>call("pos_process_refund_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_refund_id:required(i.refundId,"refundId"),p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),p_provider_reference:required(i.providerReference,"providerReference")},"POS_REFUND_PROCESS_RPC_FAILED"),
   voidUnpaidSaleAtomically:i=>call("pos_void_sale_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:required(i.saleId,"saleId"),p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),p_reason:required(i.reason,"reason")},"POS_SALE_VOID_RPC_FAILED"),
   recordCashMovementAtomically:i=>call("pos_record_cash_movement_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_shift_id:required(i.shiftId,"shiftId"),p_idempotency_key:required(i.idempotencyKey,"idempotencyKey"),p_movement_type:i.movementType,p_amount_idr:i.amountIdr,p_reason:required(i.reason,"reason")},"POS_CASH_MOVEMENT_RPC_FAILED"),
