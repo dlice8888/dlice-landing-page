@@ -66,6 +66,8 @@ SELECT ok(has_function_privilege('service_role','public.pos_decide_manual_paymen
 
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.pos_manual_payment_submissions'::regclass),
   'manual submission ledger has RLS enabled');
+SELECT ok(NOT has_table_privilege('authenticated','public.pos_manual_payment_submissions','SELECT'),
+  'authenticated users cannot directly read manual submission ledger');
 
 SELECT * FROM finish();
 ROLLBACK;
