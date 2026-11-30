@@ -129,14 +129,33 @@ Deno.serve(async (req: Request) => {
           : "HTTP_ERROR";
       } else {
         const payload = await response.json();
-        const amount = Number(payload?.gross_amount);
-        // Midtrans GET /status responses do not consistently include a currency
-        // property. Validate the immutable order ID and expected amount; only
-        // reject currency when the provider actually supplies a conflicting value.
-        const currency = typeof payload?.currency === "string" ? payload.currency : null;
-        if (payload?.order_id !== orderId ||
-            !Number.isFinite(amount) || amount !== EXPECTED_GROSS_AMOUNT ||
-            (currency !== null && currency !== "IDR")) {
+        const payloadIsObject = !!payload && typeof payload === "object" && !Array.isArray(payload);
+        const providerOrderId = payloadIsObject && typeof payload.order_id === "string" ? payload.order_id : null;
+        const rawAmount = payloadIsObject ? payload.gross_amount : null;
+        const amount = Number(rawAmount);
+        const currency = payloadIsObject && typeof payload.currency === "string" ? payload.currency : null;
+        const orderIdMatches = providerOrderId === orderId;
+        const amountIsValid = Number.isFinite(amount) && amount === EXPECTED_GROSS_AMOUNT;
+        const currencyIsValid = currency === null || currency === "IDR";
+
+        // Safe diagnostics only: never return the raw provider body or headers.
+        // These fields explain which exact invariant failed without exposing credentials.
+        row.diagnostic = {
+          payload_shape: payloadIsObject ? "object" : Array.isArray(payload) ? "array" : typeof payload,
+          provider_order_id: providerOrderId,
+          order_id_matches: orderIdMatches,
+          provider_gross_amount: rawAmount === null || ["string", "number"].includes(typeof rawAmount) ? String(rawAmount ?? "") : "non_scalar",
+          gross_amount_numeric: Number.isFinite(amount) ? amount : null,
+          gross_amount_matches: amountIsValid,
+          provider_currency: currency,
+          currency_matches: currencyIsValid,
+          mismatch_fields: [
+            ...(!orderIdMatches ? ["order_id"] : []),
+            ...(!amountIsValid ? ["gross_amount"] : []),
+            ...(!currencyIsValid ? ["currency"] : []),
+          ],
+        };
+        if (!orderIdMatches || !amountIsValid || !currencyIsValid) {
           row.result_class = "RESPONSE_MISMATCH";
         } else {
           row.transaction_id = typeof payload.transaction_id === "string" ? payload.transaction_id : null;
