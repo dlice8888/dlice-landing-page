@@ -242,7 +242,7 @@ async function main() {
   const existingActorShift = (shifts.shifts || []).find((row) => row.status === "open" && row.opened_by === managerUserId);
   assert.ok(!existingActorShift, "Refuse to reuse a pre-existing operational shift; reconcile/close it through normal operations first");
   const opened = await call("erp-open-shift", { branch_id: branchId, opening_cash_idr: 0 }, managerToken);
-  shift = opened.shift;
+  let shift = opened.shift;
   createdShiftId = shift.id;
   assert.ok(shift?.id && shift.status === "open", "A fresh isolated QA shift must be created for this run");
 
