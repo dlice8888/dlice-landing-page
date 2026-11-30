@@ -49,6 +49,7 @@ test("Platform Owner and head-office Finance can approve cross-tenant, with self
   for (const body of [decide, reconcile]) {
     assert.match(body, /raw_app_meta_data->'platform_owner'='true'::jsonb/);
     assert.match(body, /jp\.is_head_office is true/);
+    assert.match(body, /jp\.is_active is true/);
     assert.match(body, /jp\.default_permissions @> '\["finance"\]'::jsonb/);
   }
   assert.match(decide, /POS_MANUAL_PAYMENT_SELF_APPROVAL_DENIED/);
@@ -56,6 +57,8 @@ test("Platform Owner and head-office Finance can approve cross-tenant, with self
   assert.match(decide, /pos_record_tender_atomic/);
   assert.match(decide, /POS_MANUAL_PAYMENT_APPROVAL_FINALIZATION_FAILED/);
   assert.match(edge, /hasHQPermission\("finance"\)/);
+  assert.match(edge, /job_positions\(is_head_office,is_active,default_permissions\)/);
+  assert.match(edge, /job_positions\?\.is_active === true/);
   assert.match(edge, /!isPlatformOwner&&!hqFinance&&!await branchAccess\(submission\.branch_id\)/);
 });
 
