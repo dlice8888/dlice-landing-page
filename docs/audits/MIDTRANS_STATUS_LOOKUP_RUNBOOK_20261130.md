@@ -6,7 +6,7 @@ Query the official Midtrans GET Status API for the 18 exact pending QA order IDs
 ## Primary execution path: Supabase staging Edge Function
 - Project: `higoadrzxnhzbbwhdbmh`
 - Function: `midtrans-status-audit`
-- Status: ACTIVE v1; `verify_jwt=true`
+- Status: ACTIVE v3; `verify_jwt=true`
 - Secret: existing `MIDTRANS_SERVER_KEY` in the Supabase Edge runtime; never retrieve or copy it into GitHub, a local shell, source code, or chat.
 - Authorization: current Supabase session for Platform Owner; `app_metadata.platform_owner` must be JSON boolean `true`.
 - Scope: function-owned fixed allowlist of the exact 18 order IDs; no caller-supplied IDs.
@@ -33,7 +33,7 @@ The function performs only Midtrans sandbox GET status requests. It returns sani
 - Method: `GET`
 - Endpoint: `https://api.sandbox.midtrans.com/v2/{order_id}/status`
 - Authentication: HTTP Basic using `ServerKey:` (empty password)
-- Captured fields: `order_id`, `transaction_id`, `transaction_status`, `fraud_status`, `gross_amount`, `currency`, `settlement_time`, `checked_at`, HTTP status, and local result classification.
+- Captured fields: `order_id`, `transaction_id`, `transaction_status`, `fraud_status`, `gross_amount`, `currency`, `settlement_time`, `checked_at`, HTTP status, and local result classification. `FOUND` requires currency `IDR` to be present and match.
 - Official docs: https://docs.midtrans.com/docs/get-status-api-requests
 - API reference: https://docs.midtrans.com/reference/get-transaction-status
 - Authorization details: https://docs.midtrans.com/docs/api-authorization-headers
@@ -56,6 +56,6 @@ If an approved external secret manager already supplies `STAGING_MIDTRANS_SERVER
 - Preserve the legacy webhook until all 18 intents and four orphan sales have auditable dispositions.
 
 ## Current execution status
-- The staging Edge Function is deployed and active; its JWT verification is enabled.
+- The staging Edge Function is deployed and active as v3; its JWT verification is enabled and its CORS allowlist supports the Supabase client's `x-client-info` header.
 - The 18 provider requests still require invocation from an authenticated Platform Owner session.
 - No local pending row has been changed, no migration was run, and no production resource was modified.
