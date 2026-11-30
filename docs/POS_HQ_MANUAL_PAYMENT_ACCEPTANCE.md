@@ -120,3 +120,41 @@ Do not run `db push` while this reconciliation remains open. A clean disposable 
 6. Reconciliation/audit: bank/QRIS statement → approved tender → immutable receipt → balanced Finance journal → audit trail.
 
 A green contract workflow is source/test evidence only. It is not migration replay, authenticated RLS/E2E, actual bank/QRIS settlement evidence or Finance E6. Do not mark DONE until all six gates have exact evidence for the same commit and staging run.
+
+
+## Updated migration reconciliation addendum — 2026-11-30
+
+This addendum supersedes the older migration-parity counts and the earlier statement that the two staging-only source migrations were unrecovered. The authoritative version-by-version register is `docs/audits/STAGING_MIGRATION_RECONCILIATION_20261130.md`.
+
+### Recovered applied sources
+
+Both original SQL files were recovered byte-for-byte from historical branch `feat/executive-pos-order-workflows-20261128` and restored to this PR branch:
+
+- `supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql` — Git blob `75f93d1919da5a23e9b153780f62e80ca64668d2`.
+- `supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql` — Git blob `3bc9c0edae7dc056f0f6f85d288d0467c20e233b`.
+
+They are original sources, not reconstructions from current catalog state or the Order Management design draft.
+
+### Updated inventory
+
+- Source migrations: **112**
+- Staging history rows: **111**
+- Exact version matches: **94**
+- Source-only versions: **18**
+- Staging-only versions: **17**
+
+Name/timestamp aliases remain unverified until full SQL/schema/ACL/RLS comparison is completed. No remote history repair or staging migration is authorized by this addendum.
+
+### Disposable replay evidence
+
+Disposable local Supabase replay passed on source/test commit `08bd04756c7e138b11fb1ebc89361b94bc0ba0c3`: all 112 repository migrations applied and all 21 pgTAP SQL test files completed successfully. This proves disposable replay only, not remote staging parity or authenticated staging acceptance.
+
+The later PR workflow attempt associated with source head `b85d4a22a1fca8e1e92e14da4caca2afde7e73ab` had a stale manifest-contract assertion failure and a cancelled migration replay. The contract assertion has since been corrected in follow-up test-only commits; a fresh exact-head CI/replay result is still required.
+
+### Staging authorization and legacy Midtrans disposition
+
+Staging has not received migrations `20261130121101`–`20261130121103`; the existing Reseller-only POS guards therefore remain. There are zero active HQ Finance assignments, global bank-transfer and QRIS settings are disabled, and the QRIS asset is absent. Do not claim cross-tenant HQ acceptance until the source migration is applied through the separately approved staging sequence and authenticated tenant A/B tests pass.
+
+Legacy Midtrans records remain intentionally retained: 22 pending sales (18 with pending intents and 4 orphan sales), 2 paid sales/tenders, 2 verified capture events, and no Midtrans settlement rows. The remaining intent/event tables and service-role event applier must not be dropped, and historical tender values must not be rewritten, until pending transactions receive evidence-backed disposition and paid history is archived/retained safely.
+
+No staging writes, migration-history edits, Edge deployments, production changes, merge, or release-gate changes were performed.
