@@ -4,7 +4,8 @@
 - Repository: `dlice8888/dlice-landing-page`
 - PR branch: `feat/hq-manual-payment-pos-20261130`
 - Inventory snapshot source head: `b85d4a22a1fca8e1e92e14da4caca2afde7e73ab`
-- Last source/test head with exact-head CI PASS: `a20bc9ca64208f41609deda4f5ba0cbe3a8c1a7d`
+- Last fully validated pre-recovery source/test head: `a20bc9ca64208f41609deda4f5ba0cbe3a8c1a7d` (9/9 CI PASS)
+- Latest exact-SQL recovery source head: `9039de16d28961ea8b4fe5c93c9a9a43fdb6e1c0` (fresh exact-head CI required)
 - Later documentation-only Midtrans disposition commit: `e45b0e245ec9ecc30bd6dfe15d775273aa167820`
 - Legacy Midtrans evidence register: `docs/audits/MIDTRANS_LEGACY_DISPOSITION_20261130.md`
 - Historical recovery source branch: `feat/executive-pos-order-workflows-20261128`
@@ -12,25 +13,27 @@
 - Source SQL files: **112**
 - Staging history rows: **111**
 - Exact timestamp/version matches: **94**
-- Source versions without exact staging version: **18**
-- Staging versions without exact source version: **17**
+- Source alias files without exact timestamp: **14** (all 14 now content-verified)
+- Staging history alias versions: **17** (all 17 exact SQL matches across 14 source files; 3 duplicate history versions)
+- Source-only migrations not present in staging history: **4**
+- Unmatched staging-only history versions: **0**
 
 ## Decision rules
 
 1. Timestamp equality and migration name are identity evidence, not by themselves proof of SQL/schema equivalence.
-2. Git blob SHA and historical branch provenance identify the recovered SQL bytes. A Git blob SHA is not a database-side SQL checksum.
+2. The remote `supabase_migrations.schema_migrations.statements[1]` value is the applied SQL evidence. Compare its exact bytes with the repository source file; do not infer applied SQL from current catalog objects. Git blob SHA identifies the repository copy.
 3. Current schema objects prove present state only. They cannot reconstruct intermediate DDL, dropped statements, transaction boundaries or exact applied bytes.
 4. Never infer SQL from a migration name, draft file, current schema, or a function signature.
 5. No remote history update, migration application, `db push`, Edge deploy, or production action is authorized by this manifest.
 
 ## Recovery of the two former staging-only migrations
 
-Both original migration files have now been recovered from historical branch `feat/executive-pos-order-workflows-20261128` and copied byte-for-byte into the current PR branch. Their original filenames preserve the staging-applied version prefix.
+Both original migration files have been recovered. Their SQL was compared with the actual `schema_migrations.statements[1]` value; Order Management now matches the applied statement byte-for-byte, and Refund Request already matched byte-for-byte. Their original filenames preserve the staging-applied version prefix.
 
 | Staging version | Recorded name | Recovered source file | Git blob SHA | Bytes | Recovery |
 |---|---|---|---|---:|---|
-| `20261129104922` | `20261129100000_order_management_workflows` | `supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql` | `75f93d1919da5a23e9b153780f62e80ca64668d2` | 75,231 | <badge color="success">RECOVERED</badge> |
-| `20261129104925` | `20261129153000_refund_request_atomic` | `supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql` | `3bc9c0edae7dc056f0f6f85d288d0467c20e233b` | 13,975 | <badge color="success">RECOVERED</badge> |
+| `20261129104922` | `20261129100000_order_management_workflows` | `supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql` | `5de2bdcb9606ab587f774057220f9419c8f43af6` | 75,201 | <badge color="success">EXACT SQL MATCH</badge> |
+| `20261129104925` | `20261129153000_refund_request_atomic` | `supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql` | `3bc9c0edae7dc056f0f6f85d288d0467c20e233b` | 13,975 | <badge color="success">EXACT SQL MATCH</badge> |
 
 ### Source and dependency evidence
 
@@ -137,7 +140,7 @@ The Order migration's declared dependency versions must be present before it in 
 | `20261128030031` | `20261128030031_20261126192514_executive_command_center.sql` | `aec50090e33d26d67e2c76001617cf0ae18a8164` | `20261128030031` / `20261126192514_executive_command_center` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261128030033` | `20261128030033_20261128024514_branch_operations_persistence.sql` | `b86872403aa70a65e46d7a2c5e785ef6e0ee77cc` | `20261128030033` / `20261128024514_branch_operations_persistence` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261128083515` | `20261128083515_revoke_service_role_receipt_trigger_execute.sql` | `2da48ce2d793457b39e04e898c9a9555b3a7875f` | `20261128083515` / `revoke_service_role_receipt_trigger_execute` | EXACT_VERSION_SOURCE_PRESENT |
-| `20261128101500` | `20261128101500_executive_sales_monitor.sql` | `58ef1c259ce1dc4f5864b9402c05b6d6b284a707` | `20261129104905` / `20261128101500_executive_sales_monitor` | ALIAS_CANDIDATE_UNVERIFIED |
+| `20261128101500` | `20261128101500_executive_sales_monitor.sql` | `58ef1c259ce1dc4f5864b9402c05b6d6b284a707` | `20261129104905` / `20261128101500_executive_sales_monitor` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
 | `20261128102000` | `20261128102000_executive_approval_center.sql` | `607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2` | `20261129104739` / `20261128102000_executive_approval_center` | ALIAS_CANDIDATE_UNVERIFIED |
 | `20261128103000` | `20261128103000_pos_shift_cash_workflow.sql` | `18f2ab2bef55ca01aa4833b28b6e65e4af9d397f` | `20261129104908` / `20261128103000_pos_shift_cash_workflow` | ALIAS_CANDIDATE_UNVERIFIED |
 | `20261128103500` | `20261128103500_order_state_transition_atomic.sql` | `6bc1e551224f65efabd11f7a4b420296aec0ed70` | `20261129104911` / `20261128103500_order_state_transition_atomic` | ALIAS_CANDIDATE_UNVERIFIED |
@@ -293,6 +296,32 @@ The Order migration's declared dependency versions must be present before it in 
 | `20261129190914` | `crm_customer_segmentation_atomic` | `20261130120000_crm_customer_segmentation_atomic.sql` | ALIAS_CANDIDATE_UNVERIFIED |
 | `20261129191152` | `pos_midtrans_snap_v4_redirect_allowlist` | `20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql` | ALIAS_CANDIDATE_UNVERIFIED |
 
+
+## Exact SQL statement verification for the 17 alias history rows
+
+The following compares the complete repository file contents with the actual `statements[1]` string stored by Supabase for each history version. All **17/17** comparisons are exact. The 17 history rows map to 14 unique source files; three later history entries are duplicate/renamed applications of the same exact SQL content.
+
+| Staging version | Source file | Applied SQL MD5 |
+|---|---|---|
+| `20261129104739` | `20261128102000_executive_approval_center.sql` | `bd75433760ba1938004e8c4a0b97a0ca` |
+| `20261129104905` | `20261128101500_executive_sales_monitor.sql` | `6bef1e921f950bc2e074b7cecaa91d37` |
+| `20261129104908` | `20261128103000_pos_shift_cash_workflow.sql` | `8ab5962e6736bb1e70398bfe6d380055` |
+| `20261129104911` | `20261128103500_order_state_transition_atomic.sql` | `107c20754723c59cb69a96de3bee9ca7` |
+| `20261129104914` | `20261128104000_pos_sale_fulfillment_types.sql` | `a9c557a6d783c934e8860215ea362968` |
+| `20261129104916` | `20261129050000_menu_recipe_workflows.sql` | `affeb3d7ca446d8762f6574d0013589c` |
+| `20261129104919` | `20261129051000_kitchen_production_workflows.sql` | `f21db2840b678ee48b1512a63a9480b8` |
+| `20261129163650` | `20261129153600_pos_manual_approval_atomic_tender_finalize.sql` | `4ebb0615f45b29ebf1b8a2d850b2dd06` |
+| `20261129171431` | `20261130102000_pos_cash_tender_receipt_finance_finalization.sql` | `a5723b6d31b97849b5e0b8de40306738` |
+| `20261129171529` | `20261130102500_kds_ticket_item_tenant_scope.sql` | `cef0ce5f2cafbe4fff1424f2109628e1` |
+| `20261129172109` | `20261130103000_admin_profile_audited_security_definer_owner_guard.sql` | `b03a6db0466a7e71d6530e6132979131` |
+| `20261129172425` | `20261130102000_pos_cash_tender_receipt_finance_finalization.sql` | `a5723b6d31b97849b5e0b8de40306738` |
+| `20261129172429` | `20261130102500_kds_ticket_item_tenant_scope.sql` | `cef0ce5f2cafbe4fff1424f2109628e1` |
+| `20261129172431` | `20261130103000_admin_profile_audited_security_definer_owner_guard.sql` | `b03a6db0466a7e71d6530e6132979131` |
+| `20261129172434` | `20261130110000_tenant_invite_auth_lookup_security_definer.sql` | `aa25bb55650a658d3e448a7eaffe3cc1` |
+| `20261129190914` | `20261130120000_crm_customer_segmentation_atomic.sql` | `cd68f97579f58ad41c2e08a5587accb0` |
+| `20261129191152` | `20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql` | `d4a8b55744492400d6e22daba4630855` |
+
+The exact applied SQL recovered into the source files includes the existing-tenant Executive approval seed, the paid-payment-total guard in Order State Transition, and the `map_tenant_inventory_item` / `map_tenant_recipe_scope` functions in Menu & Recipe. These were missing from the earlier repository copies and are now restored from migration history, not reconstructed from the current schema.
 
 ## Historical recovery validation
 
