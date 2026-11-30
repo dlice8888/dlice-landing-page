@@ -7,6 +7,7 @@ const edge = readFileSync(new URL("../../supabase/functions/dlice-orders/index.t
 const ui = readFileSync(new URL("../../erp.html", import.meta.url), "utf8");
 const tenantPermissions = readFileSync(new URL("../../supabase/functions/dlice-orders/tenant-permissions.ts", import.meta.url), "utf8");
 const ownerAssignmentMigration = readFileSync(new URL("../../supabase/migrations/20261130121102_harden_owner_branch_assignment_json_boolean.sql", import.meta.url), "utf8");
+const cashTenderMigration = readFileSync(new URL("../../supabase/migrations/20261130121103_pos_cash_tender_single_atomic_finalize.sql", import.meta.url), "utf8");
 
 function functionBody(name) {
   const start = migration.indexOf(`CREATE OR REPLACE FUNCTION public.${name}`);
@@ -137,4 +138,16 @@ test("HQ Finance POS settlement API and UI are tenant-scoped and call atomic POS
   assert.match(ui, /call\('erp-list-hq-finance-tenants'\)/);
   assert.match(ui, /tenant_id:\$\('settlementTenant'\)\.value/);
   assert.match(ui, /pos_sale_id/);
+});
+
+test("cash tender is allocated once by the order finalizer, never by both sale and order RPCs", () => {
+  const cashSale = cashTenderMigration.slice(
+    cashTenderMigration.indexOf("CREATE OR REPLACE FUNCTION public.erp_create_pos_sale_idempotent"),
+    cashTenderMigration.indexOf("$function$;", cashTenderMigration.indexOf("CREATE OR REPLACE FUNCTION public.erp_create_pos_sale_idempotent")) + "$function$;".length,
+  );
+  const order = functionBody("pos_create_order_with_fulfillment_atomic");
+  assert.doesNotMatch(cashSale, /insert into public\.pos_sale_tenders/i);
+  assert.match(cashSale, /expected_cash_idr/);
+  assert.match(order, /pos_record_tender_atomic/);
+  assert.match(order, /p_payment_method='cash'/);
 });
