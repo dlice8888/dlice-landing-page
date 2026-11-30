@@ -73,15 +73,18 @@ export function resolveTenantScopedPermissions(
 }
 
 /**
- * Admin and ERP actions are tenant-sensitive by default. Only the narrow
- * acceptance surface below is allowed before the global release flag is enabled:
+ * Admin and ERP actions are tenant-sensitive by default. The four routes below
+ * are the narrow P01-P09 tenant-isolation acceptance surface:
  * - membership lookup is self-only (actor user_id is never caller supplied);
  * - branch listing derives IDs from active memberships and assignments;
  * - inventory reads require branchAccess for the requested branch;
  * - stock-transfer creation checks access to BOTH source and destination before
- *   validation or mutation. These four routes are the P01-P09 isolation probes.
+ *   validation or mutation.
  *
- * All other admin/ERP routes remain fail-closed until separately certified.
+ * The explicit HQ_GLOBAL_FINANCE_ACTIONS set is a separate cross-tenant authority
+ * surface: each handler must verify Platform Owner or active HQ Finance before
+ * reading or mutating global payment/settlement data. All remaining admin/ERP
+ * routes stay fail-closed until separately certified.
  */
 const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-list-tenant-memberships",
@@ -90,9 +93,20 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-create-stock-transfer",
 ]);
 
+// These endpoints deliberately operate across tenants, but only after their own
+// Platform Owner / active HQ Finance checks. They are not branch-scoped endpoints.
+const HQ_GLOBAL_FINANCE_ACTIONS = new Set([
+  "erp-list-pos-manual-payments",
+  "erp-decide-pos-manual-payment",
+  "erp-list-hq-finance-tenants",
+  "erp-list-settlements",
+  "erp-create-settlement",
+  "erp-match-settlement",
+]);
+
 export function isTenantSensitiveAction(action: string): boolean {
   if (action === "admin-login" || action === "admin-session-info") return false;
-  if (TENANT_SCOPED_ACCEPTANCE_ACTIONS.has(action)) return false;
+  if (TENANT_SCOPED_ACCEPTANCE_ACTIONS.has(action) || HQ_GLOBAL_FINANCE_ACTIONS.has(action)) return false;
   return action.startsWith("admin-") || action.startsWith("erp-");
 }
 

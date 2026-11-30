@@ -1,4 +1,4 @@
-name: Feature acceptance and Midtrans contracts
+name: Feature acceptance and HQ manual payment contracts
 on:
   pull_request:
   push:
@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: feature-acceptance-midtrans-${{ github.workflow }}-${{ github.ref }}
+  group: feature-acceptance-hq-manual-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   feature-evidence-acceptance:
@@ -24,7 +24,7 @@ jobs:
           node-version: "22"
       - name: Enforce six evidence gates for every PRD Feature ID
         run: node scripts/verify-feature-evidence-gates.mjs
-  midtrans-provider-contracts:
+  hq-manual-payment-contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -34,5 +34,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Test Midtrans sandbox Snap and webhook contract
-        run: node --test tests/contracts/midtrans-provider.test.mjs tests/contracts/midtrans-pos-db-adapter.test.mjs
+      - name: Test HQ bank transfer, static QRIS and POS manual approval contracts
+        run: node --test tests/contracts/pos-payment-policy.test.mjs tests/contracts/hq-manual-payment-checkout.test.mjs tests/contracts/supabase-pos-workflow-adapter.test.mjs tests/contracts/pos-hq-manual-payment-migration.test.mjs

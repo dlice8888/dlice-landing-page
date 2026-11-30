@@ -25,10 +25,13 @@ test("cash checkout resolves substitutions against each sale line before stock i
  assert.ok(stockLoop>=0&&refresh>stockLoop&&guard>refresh,
   "each stock-tracked sale line must load its own cart substitutions before recipe issue");
 });
-test("cash checkout records final modifier-adjusted tender and defers KDS snapshot until transaction commit",()=>{
+test("cash checkout records final modifier-adjusted tender once and defers KDS snapshot until transaction commit",async()=>{
+ const orderFinalizer=await readFile(new URL("../../supabase/migrations/20261130102000_pos_cash_tender_receipt_finance_finalization.sql",import.meta.url),"utf8");
  assert.match(cashCheckoutSql,/update public\.pos_sales set subtotal_idr=adjusted_subtotal,[\s\S]*?total_idr=adjusted_subtotal-discount_idr/);
- assert.match(cashCheckoutSql,/insert into public\.pos_sale_tenders\(sale_id,branch_id,tender_sequence,payment_method,amount_idr,created_by\)[\s\S]*?select s\.id,s\.branch_id,1,'cash',s\.total_idr/);
+ assert.doesNotMatch(cashCheckoutSql,/insert into public\.pos_sale_tenders/i);
  assert.match(cashCheckoutSql,/update public\.pos_shifts set expected_cash_idr=expected_cash_idr \+/);
+ assert.match(orderFinalizer,/if p_payment_method='cash' then[\s\S]*?perform public\.pos_record_tender_atomic/);
+ assert.match(orderFinalizer,/p_amount_idr=>\(select total_idr from public\.pos_sales where id=v_sale_id\)/);
  assert.match(cashCheckoutSql,/update public\.kitchen_ticket_items kti set[\s\S]*?modifier_snapshot=psi\.modifier_snapshot/);
  assert.match(cashCheckoutSql,/insert into public\.pos_idempotency_requests/);
 });

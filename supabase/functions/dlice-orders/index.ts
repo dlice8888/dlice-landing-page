@@ -68,6 +68,14 @@ const PLATFORM_OWNER_USER_IDS = new Set(
 );
 // Legacy actions whose data model/query paths are not yet certified tenant-scoped.
 // Keep non-platform-owner access closed until each action has a passing negative test.
+const HQ_GLOBAL_FINANCE_ACTIONS = new Set([
+  "erp-list-pos-manual-payments",
+  "erp-decide-pos-manual-payment",
+  "erp-list-hq-finance-tenants",
+  "erp-list-settlements",
+  "erp-create-settlement",
+  "erp-match-settlement",
+]);
 const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set([
   "admin-list-orders", "admin-update-status", "admin-verify-payment", "admin-proof-url",
   "admin-list-products", "admin-configure-product", "admin-save-product", "admin-upload-product-photo",
@@ -75,7 +83,6 @@ const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set([
   "admin-payment-settings", "admin-save-payment-settings", "admin-upload-qris",
   "erp-list-recipes", "erp-save-recipe", "erp-activate-recipe", "erp-retire-recipe",
   "erp-list-product-modifiers", "erp-save-product-modifier", "erp-list-recipe-substitutions", "erp-save-recipe-substitution", "erp-set-product-stock-tracking",
-  "erp-list-settlements", "erp-create-settlement", "erp-match-settlement",
   "erp-list-fiscal-periods", "erp-create-fiscal-period", "erp-close-fiscal-period", "erp-reopen-fiscal-period",
   "erp-list-tax-settings", "erp-save-tax-setting",
   "erp-save-branch", "erp-list-branch-settings", "erp-save-branch-setting", "erp-save-assignment", "erp-list-assignments",
@@ -508,9 +515,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
   };
   const hasHQPermission = async (permission: string): Promise<boolean> => {
     if (isPlatformOwner) return true;
-    if (!actor.profile.permissions.includes(permission)) return false;
-    const { data, error } = await admin.from("branch_assignments").select("job_positions(is_head_office,default_permissions)").eq("user_id", actor.user.id).eq("employment_status", "active").lte("starts_on", todayDate()).or(`ends_on.is.null,ends_on.gte.${todayDate()}`);
-    return !error && (data || []).some((x: any) => x.job_positions?.is_head_office === true && Array.isArray(x.job_positions?.default_permissions) && x.job_positions.default_permissions.includes(permission));
+    const { data: profile, error: profileError } = await admin.from("admin_profiles")
+      .select("is_active,permissions").eq("user_id", actor.user.id).maybeSingle();
+    if (profileError || profile?.is_active !== true || !Array.isArray(profile.permissions) ||
+      !profile.permissions.includes(permission)) return false;
+    const { data, error } = await admin.from("branch_assignments")
+      .select("job_positions(is_head_office,is_active,default_permissions)")
+      .eq("user_id", actor.user.id).eq("employment_status", "active")
+      .lte("starts_on", todayDate()).or(`ends_on.is.null,ends_on.gte.${todayDate()}`);
+    return !error && (data || []).some((x: any) =>
+      x.job_positions?.is_head_office === true &&
+      x.job_positions?.is_active === true &&
+      Array.isArray(x.job_positions?.default_permissions) &&
+      x.job_positions.default_permissions.includes(permission));
   };
   const hasHQPermissionForTenant = async (permission: string, tenantId: string): Promise<boolean | null> => {
     if (isPlatformOwner) return true;
@@ -586,6 +603,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-open-shift": "pos",
     "erp-close-shift": "pos",
     "erp-create-pos-sale": "pos",
+    "erp-submit-pos-manual-payment": "pos",
+    "erp-list-pos-manual-payments": "finance",
+    "erp-decide-pos-manual-payment": "finance",
     "erp-list-expenses": "finance",
     "erp-create-expense": "finance",
     "erp-review-expense": "finance",
@@ -621,7 +641,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const requiredPermission = permissionForAction[action];
-  if (requiredPermission && !isPlatformOwner && !actor.profile.permissions.includes("*") && !actor.profile.permissions.includes(requiredPermission)) {
+  if (requiredPermission && !isPlatformOwner && !HQ_GLOBAL_FINANCE_ACTIONS.has(action) && !actor.profile.permissions.includes("*") && !actor.profile.permissions.includes(requiredPermission)) {
     return fail("Akses ditolak. Pemilik belum memberikan izin untuk bagian ini.", 403, origin);
   }
 
@@ -972,12 +992,7 @@ if (action === "admin-set-profile-role") {
     return [...new Set([...(owned.data||[]).map((x:any)=>x.id),...assignedInTenant])];
   };
 
-  const hasFinanceHQ = async (): Promise<boolean> => {
-    if (isOwner) return true;
-    if (!hasPerm("finance")) return false;
-    const {data,error}=await admin.from("branch_assignments").select("job_positions(is_head_office,default_permissions)").eq("user_id",actor.user.id).eq("employment_status","active");
-    return !error && (data||[]).some((x:any)=>x.job_positions?.is_head_office===true && Array.isArray(x.job_positions?.default_permissions) && x.job_positions.default_permissions.includes("finance"));
-  };
+  const hasFinanceHQ = async (): Promise<boolean> => hasHQPermission("finance");
 
 
 
@@ -3162,8 +3177,24 @@ if(action==="erp-executive-branch-kpis"){
     // verified tender allocation and settlement lineage are available. Fail closed here.
     if(Array.isArray(body.tenders)&&body.tenders.length>0)
       return fail("POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED: split tender dinonaktifkan sampai verifikasi provider dan alokasi tender atomik tersedia.",409,origin);
-    if(method!=="cash")
-      return fail("POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED: transaksi POS saat ini hanya menerima tunai sampai provider callback dan settlement terverifikasi.",409,origin);
+    if(!["cash","bank_transfer","qris"].includes(method))
+      return fail("POS_PAYMENT_METHOD_DISABLED: POS hanya menerima tunai, transfer bank HQ, atau QRIS statis HQ.",409,origin);
+    let paymentInstructions:any=null;
+    if(method!=="cash"){
+      const settingsMethod=method==="qris"?"dlice_qris":"bank_transfer";
+      const {data:settings,error:settingsError}=await admin.from("payment_settings")
+        .select("method,display_name,instructions,account_name,account_number,qr_storage_path,updated_at,is_enabled")
+        .eq("method",settingsMethod).eq("is_enabled",true).maybeSingle();
+      if(settingsError||!settings)return fail("Metode pembayaran belum diaktifkan oleh HQ.",409,origin);
+      let qr_url=null;
+      if(method==="qris"&&settings.qr_storage_path){
+        const {data:urlData}=await admin.storage.from("dlice-payment-assets").createSignedUrl(settings.qr_storage_path,3600);
+        qr_url=urlData?.signedUrl||null;
+      }
+      if(method==="qris"&&!qr_url)return fail("QRIS HQ belum tersedia.",409,origin);
+      paymentInstructions={source:"hq",method,display_name:settings.display_name,instructions:settings.instructions,
+        account_name:settings.account_name,account_number:settings.account_number,qr_url,settings_updated_at:settings.updated_at};
+    }
     const idempotencyKey=safeText(body.idempotency_key,120)||crypto.randomUUID();
     let data:any=null,error:any=null;
     const fulfillmentInput=(body.fulfillment&&typeof body.fulfillment==="object"?body.fulfillment:{}) as Record<string,unknown>;
@@ -3184,10 +3215,82 @@ if(action==="erp-executive-branch-kpis"){
       p_discount_idr:Math.round(discount),p_customer_reference:safeText(body.customer_reference,120),
       p_notes:safeText(body.notes,500),p_tenders:tenders,p_fulfillment:fulfillment
     }));
-    if(error)return fail(error.message.includes("open_shift_required")?"Buka shift kasir terlebih dahulu.":error.message.includes("product_unavailable")?"Menu tidak aktif atau harga belum ditetapkan.":error.message.includes("insufficient_stock")?"Stok bahan tidak mencukupi; transaksi dibatalkan.":error.message.includes("active_recipe_required")?"Aktifkan resep sebelum mengaktifkan pelacakan stok.":error.message.includes("idempotency_key_payload_mismatch")||error.message.includes("POS_FULFILLMENT_IDEMPOTENCY_PAYLOAD_MISMATCH")?"Kunci transaksi sudah digunakan untuk isi transaksi yang berbeda.":error.message.includes("invalid_modifier")?"Modifier tidak aktif atau tidak sesuai dengan menu.":error.message.includes("invalid_recipe_substitution")?"Substitusi bahan belum disetujui untuk resep aktif.":error.message.includes("split_tender_total_mismatch")?"Total alokasi tender harus sama persis dengan total transaksi.":error.message.includes("POS_ORDER_TYPE_DETAILS_INVALID")?"Detail meja, pickup, atau delivery belum lengkap.":"Transaksi POS gagal. Periksa shift, jenis order, resep, stok, dan item.",409,origin);
-    return json({...data,idempotency_key:idempotencyKey},data?.idempotent_replay?200:201,origin);
+    if(error)return fail(error.message.includes("open_shift_required")?"Buka shift kasir terlebih dahulu.":error.message.includes("product_unavailable")?"Menu tidak aktif atau harga belum ditetapkan.":error.message.includes("insufficient_stock")?"Stok bahan tidak mencukupi; transaksi dibatalkan.":error.message.includes("active_recipe_required")?"Aktifkan resep sebelum mengaktifkan pelacakan stok.":error.message.includes("idempotency_key_payload_mismatch")||error.message.includes("POS_FULFILLMENT_IDEMPOTENCY_PAYLOAD_MISMATCH")?"Kunci transaksi sudah digunakan untuk isi transaksi yang berbeda.":error.message.includes("invalid_modifier")?"Modifier tidak aktif atau tidak sesuai dengan menu.":error.message.includes("invalid_recipe_substitution")?"Substitusi bahan belum disetujui untuk resep aktif.":error.message.includes("split_tender_total_mismatch")?"Total alokasi tender harus sama persis dengan total transaksi.":error.message.includes("POS_ORDER_TYPE_DETAILS_INVALID")?"Detail meja, pickup, atau delivery belum lengkap.":error.message.includes("POS_MANUAL_PAYMENT_RESELLER_ONLY")?"Database staging masih membatasi transfer bank/QRIS manual untuk tenant Reseller; Standard belum dapat diaktifkan sebelum migration lintas-tenant disetujui.":"Transaksi POS gagal. Periksa shift, jenis order, resep, stok, dan item.",409,origin);
+    return json({...data,idempotency_key:idempotencyKey,payment_instructions:paymentInstructions},data?.idempotent_replay?200:201,origin);
   }
 
+
+  if (action === "erp-submit-pos-manual-payment") {
+    if(!hasPerm("pos"))return fail("Izin POS tidak diizinkan.",403,origin);
+    const branchId=safeText(body.branch_id,80),saleId=safeText(body.sale_id,80),method=safeText(body.payment_method,30);
+    const amount=Number(body.amount_idr),reference=safeText(body.reference,120),mime=safeText(body.mime_type,50);
+    const encoded=safeText(body.file_base64,6500000),ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[mime];
+    if(!branchId||!saleId||!["bank_transfer","qris"].includes(method)||!Number.isSafeInteger(amount)||amount<=0||
+      !reference||!encoded||!ext||encoded.length>6500000)return fail("Data bukti pembayaran tidak valid.",422,origin);
+    if(!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",branchId).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",503,origin);
+    const {data:sale,error:saleError}=await admin.from("pos_sales").select("id,total_idr,payment_method,payment_status,branch_id").eq("id",saleId).eq("branch_id",branchId).maybeSingle();
+    if(saleError||!sale)return fail("Transaksi POS tidak ditemukan.",404,origin);
+    if(sale.payment_status!=="pending"||sale.payment_method!==method||Number(sale.total_idr)!==amount)
+      return fail("Status, metode, atau nominal transaksi tidak cocok dengan bukti.",409,origin);
+    const binary=Uint8Array.from(atob(encoded.replace(/^data:[^,]+,/,"")),ch=>ch.charCodeAt(0));
+    if(binary.byteLength>4.5*1024*1024)return fail("Bukti pembayaran maksimal 4,5 MB.",413,origin);
+    const idempotencyKey=safeText(body.idempotency_key,120)||crypto.randomUUID();
+    const proofKey=await sha256(idempotencyKey),fileName=proofKey+"."+ext;
+    const path=branch.tenant_id+"/"+branchId+"/"+saleId+"/"+fileName;
+    const {error:uploadError}=await admin.storage.from("dlice-payment-proofs").upload(path,binary,{contentType:mime,upsert:false});
+    if(uploadError){
+      const {data:objects,error:listError}=await admin.storage.from("dlice-payment-proofs").list(branch.tenant_id+"/"+branchId+"/"+saleId,{search:fileName,limit:1});
+      if(listError||!objects?.some((object:any)=>object.name===fileName))return fail("Unggah bukti pembayaran gagal.",500,origin);
+    }
+    const {data,error}=await admin.rpc("pos_submit_manual_payment_atomic",{
+      p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_actor_user_id:actor.user.id,p_sale_id:saleId,
+      p_payment_method:method,p_amount_idr:amount,p_reference:reference,p_proof_storage_path:path,
+      p_idempotency_key:idempotencyKey
+    });
+    if(error||!data)return fail(error?.message||"Pengajuan bukti pembayaran gagal.",409,origin);
+    return json({...data,proof_storage_path:path},201,origin);
+  }
+
+  if (action === "erp-list-pos-manual-payments") {
+    const hqFinance=await hasHQPermission("finance");
+    if(!isPlatformOwner&&!hqFinance)return fail("Hanya Platform Owner atau HQ Finance aktif yang dapat meninjau bukti pembayaran POS.",403,origin);
+    const branchId=safeText(body.branch_id,80);
+    if(branchId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(branchId))return fail("ID cabang tidak valid.",422,origin);
+    let query=admin.from("pos_manual_payment_submissions")
+      .select("id,tenant_id,branch_id,sale_id,payment_method,amount_idr,external_reference,proof_storage_path,submitted_by,created_at")
+      .order("created_at",{ascending:false}).limit(100);
+    if(branchId)query=query.eq("branch_id",branchId);
+
+    const {data,error}=await query;
+    if(error)return fail("Antrean verifikasi pembayaran belum dapat dimuat.",503,origin);
+    const submissions=[];
+    for(const row of data||[]){
+      const {data:decision}=await admin.from("pos_manual_payment_decisions").select("decision,approver_user_id,reason,created_at").eq("submission_id",row.id).maybeSingle();
+      const {data:proof}=await admin.storage.from("dlice-payment-proofs").createSignedUrl(row.proof_storage_path,900);
+      submissions.push({...row,decision:decision||null,proof_url:proof?.signedUrl||null});
+    }
+    return json({submissions},200,origin);
+  }
+
+  if (action === "erp-decide-pos-manual-payment") {
+    const hqFinance=await hasHQPermission("finance");
+    if(!isPlatformOwner&&!hqFinance)return fail("Hanya Platform Owner atau HQ Finance aktif yang dapat memutuskan bukti pembayaran POS.",403,origin);
+    const submissionId=safeText(body.submission_id,80),decision=safeText(body.decision,20),reason=safeText(body.reason,500);
+    if(!submissionId||!["approved","rejected"].includes(decision)||reason.length<8)return fail("Keputusan dan alasan minimal 8 karakter wajib diisi.",422,origin);
+    const {data:submission,error:submissionError}=await admin.from("pos_manual_payment_submissions")
+      .select("id,tenant_id,branch_id,sale_id,submitted_by").eq("id",submissionId).maybeSingle();
+    if(submissionError||!submission)return fail("Pengajuan pembayaran tidak ditemukan.",404,origin);
+
+    if(submission.submitted_by===actor.user.id)return fail("Pengaju tidak boleh menyetujui bukti sendiri.",403,origin);
+    const {data,error}=await admin.rpc("pos_decide_manual_payment_atomic",{
+      p_tenant_id:submission.tenant_id,p_branch_id:submission.branch_id,p_actor_user_id:actor.user.id,
+      p_submission_id:submission.id,p_decision:decision,p_reason:reason
+    });
+    if(error||!data)return fail(error?.message||"Keputusan pembayaran gagal disimpan.",409,origin);
+    return json(data,200,origin);
+  }
 
   if (action === "erp-list-kitchen-tickets") {
     if(!hasPerm("production")&&!hasPerm("pos")&&!hasPerm("orders"))return fail("Izin KDS tidak diizinkan.",403,origin);
@@ -3991,27 +4094,59 @@ if(action==="erp-executive-branch-kpis"){
     return json(data,200,origin);
   }
 
+  if (action === "erp-list-hq-finance-tenants") {
+    if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
+    const {data,error}=await admin.from("tenants").select("id,slug,legal_name,status,account_type").in("status",["active","trial"]).order("legal_name");
+    if(error)return fail("Daftar tenant untuk settlement belum dapat dimuat.",503,origin);
+    return json({tenants:data||[]},200,origin);
+  }
+
   if (action === "erp-list-settlements") {
     if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
-    const {data,error}=await admin.from("payment_settlements").select("*,payment_settlement_items(id,payment_record_id,pos_sale_id,amount_idr)").order("settlement_date",{ascending:false}).limit(300);
-    if(error)return fail("Settlement belum dapat dimuat.",500,origin);return json({settlements:data||[]},200,origin);
+    const {data,error}=await admin.from("payment_settlements")
+      .select("id,tenant_id,settlement_code,payment_method,provider_reference,settlement_date,gross_amount_idr,fee_amount_idr,net_amount_idr,status,received_amount_idr,reconciled_by,reconciled_at,notes,created_at,payment_settlement_items(id,payment_record_id,pos_sale_id,amount_idr)")
+      .order("settlement_date",{ascending:false}).limit(300);
+    if(error)return fail("Settlement belum dapat dimuat.",500,origin);
+    return json({settlements:data||[]},200,origin);
   }
 
   if (action === "erp-create-settlement") {
     if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
-    const code=safeText(body.settlement_code,60),method=safeText(body.payment_method,30),date=safeText(body.settlement_date,10),gross=Number(body.gross_amount_idr),fee=Number(body.fee_amount_idr||0);
-    if(!code||!["bank_transfer","qris"].includes(method)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isSafeInteger(gross)||gross<0||!Number.isSafeInteger(fee)||fee<0||fee>gross)return fail("Data settlement tidak valid.",422,origin);
-    const {data,error}=await admin.from("payment_settlements").insert({settlement_code:code,payment_method:method,provider_reference:safeText(body.provider_reference,120)||null,settlement_date:date,gross_amount_idr:gross,fee_amount_idr:fee,received_amount_idr:body.received_amount_idr==null?null:Number(body.received_amount_idr),notes:safeText(body.notes,500)||null}).select("*").single();
-    if(error||!data)return fail("Settlement gagal dibuat; kode mungkin sudah digunakan.",409,origin);
-    return json({ok:true,settlement:data},201,origin);
+    const tenantId=safeText(body.tenant_id,80),code=safeText(body.settlement_code,60),method=safeText(body.payment_method,30),date=safeText(body.settlement_date,10),gross=Number(body.gross_amount_idr),fee=Number(body.fee_amount_idr||0);
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)||!code||!["bank_transfer","qris"].includes(method)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isSafeInteger(gross)||gross<=0||!Number.isSafeInteger(fee)||fee<0||fee>gross)return fail("Tenant, metode, tanggal, atau nominal settlement tidak valid.",422,origin);
+    const {data:tenant,error:tenantError}=await admin.from("tenants").select("id,status").eq("id",tenantId).maybeSingle();
+    if(tenantError||!tenant||!["active","trial"].includes(tenant.status))return fail("Tenant settlement tidak aktif atau tidak ditemukan.",404,origin);
+    const received=body.received_amount_idr==null||body.received_amount_idr===""?null:Number(body.received_amount_idr);
+    if(received===null||!Number.isSafeInteger(received)||received<0)return fail("Nominal dana diterima wajib diisi berdasarkan rekening koran atau laporan settlement.",422,origin);
+    const {data,error}=await admin.rpc("pos_create_settlement_atomic",{
+      p_tenant_id:tenantId,p_actor_user_id:actor.user.id,p_settlement_code:code,p_payment_method:method,
+      p_settlement_date:date,p_gross_amount_idr:gross,p_fee_amount_idr:fee,p_received_amount_idr:received,
+      p_provider_reference:safeText(body.provider_reference,120)||null,p_notes:safeText(body.notes,500)||null
+    });
+    if(error||!data)return fail(error?.message?.includes("duplicate key")?"Kode settlement sudah digunakan.":"Settlement gagal dibuat; periksa otorisasi HQ dan data settlement.",409,origin);
+    return json(data,201,origin);
   }
 
   if (action === "erp-match-settlement") {
     if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
     const id=safeText(body.settlement_id,80),items=body.items;
-    if(!Array.isArray(items)||!items.length||items.length>500)return fail("Pilih transaksi untuk dicocokkan.",422,origin);
-    const {data,error}=await admin.rpc("erp_match_payment_settlement",{p_settlement_id:id,p_items:items,p_actor_user_id:actor.user.id});
-    if(error){const msg=error.message||"";return fail(msg.includes("settlement_gross_mismatch")?"Total transaksi tidak sama dengan bruto settlement.":msg.includes("settlement_amount_mismatch")?"Nominal transaksi berbeda dari catatan sumber.":msg.includes("payment_not_verified")?"Pembayaran online belum terverifikasi.":msg.includes("pos_sale_not_paid")?"Penjualan POS belum berstatus lunas.":msg.includes("duplicate key")?"Transaksi sudah dicocokkan di settlement lain.":"Pencocokan settlement gagal. Periksa transaksi dan statusnya.",409,origin);}
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||!Array.isArray(items)||!items.length||items.length>500)return fail("Settlement dan daftar transaksi POS tidak valid.",422,origin);
+    const {data:settlement,error:settlementError}=await admin.from("payment_settlements").select("id,tenant_id,payment_method,status").eq("id",id).maybeSingle();
+    if(settlementError||!settlement)return fail("Settlement tidak ditemukan.",404,origin);
+    if(!settlement.tenant_id)return fail("Settlement lama tanpa tenant tidak dapat dicocokkan melalui jalur POS lintas tenant.",409,origin);
+    if(!["bank_transfer","qris","midtrans"].includes(settlement.payment_method))return fail("Metode settlement tidak didukung untuk POS.",422,origin);
+    const {data,error}=await admin.rpc("pos_reconcile_settlement_atomic",{
+      p_tenant_id:settlement.tenant_id,p_actor_user_id:actor.user.id,p_settlement_id:id,p_items:items
+    });
+    if(error){const msg=error.message||"";return fail(
+      msg.includes("POS_SETTLEMENT_HQ_AUTHORITY_REQUIRED")?"Akses Finance HQ tidak lagi aktif.": 
+      msg.includes("POS_SETTLEMENT_SALE_AMOUNT_OR_METHOD_OR_TENANT_MISMATCH")?"Transaksi tidak cocok dengan tenant, metode, status, atau nominal settlement.":
+      msg.includes("POS_MANUAL_SETTLEMENT_REQUIRES_APPROVED_TENDER")?"Transaksi belum memiliki approval dan tender manual yang sah.":
+      msg.includes("POS_SETTLEMENT_SALE_HAS_NO_VERIFIED_MIDTRANS_EVENT")?"Transaksi Midtrans lama belum memiliki event provider terverifikasi.":
+      msg.includes("POS_SETTLEMENT_GROSS_TOTAL_MISMATCH")?"Total transaksi tidak sama dengan bruto settlement.":
+      msg.includes("POS_SETTLEMENT_NOT_MATCHABLE")?"Settlement tidak berada pada status yang dapat dicocokkan.":
+      "Pencocokan settlement POS gagal. Periksa transaksi, tenant, dan statusnya.",409,origin);
+    }
     return json(data,200,origin);
   }
 

@@ -21,11 +21,13 @@ test("POS UI previews discount but submits the exact integer amount for server-a
 });
 
 
-test("single cash checkout records one final-price tender allocation inside the idempotent transaction",async()=>{
+test("single cash checkout records one final-price tender through the atomic order finalizer",async()=>{
  const sql=await readFile(new URL("../../supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",import.meta.url),"utf8");
- assert.match(sql,/if p_payment_method='cash' then[\s\S]*?insert into public\.pos_sale_tenders/);
- assert.match(sql,/select s\.id,s\.branch_id,1,'cash',s\.total_idr,p_actor_user_id/);
- assert.match(sql,/where s\.id=\(result->>'sale_id'\)::uuid and s\.branch_id=p_branch_id/);
+ const checkout=await readFile(new URL("../../supabase/migrations/20261130102000_pos_cash_tender_receipt_finance_finalization.sql",import.meta.url),"utf8");
+ assert.doesNotMatch(sql,/insert into public\.pos_sale_tenders/i);
+ assert.match(sql,/if p_payment_method='cash' then[\s\S]*?expected_cash_idr=expected_cash_idr \+/);
+ assert.match(checkout,/if p_payment_method='cash' then[\s\S]*?perform public\.pos_record_tender_atomic/);
+ assert.match(checkout,/p_amount_idr=>\(select total_idr from public\.pos_sales where id=v_sale_id\)/);
  assert.match(sql,/revoke all on function public\.erp_create_pos_sale_idempotent/);
  assert.match(sql,/grant execute on function public\.erp_create_pos_sale_idempotent[\s\S]*?to service_role/);
 });
