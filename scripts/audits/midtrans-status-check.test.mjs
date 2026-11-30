@@ -17,6 +17,7 @@ test("returns only the allowlisted transaction fields for a matching status resp
       transaction_status: "pending",
       fraud_status: "accept",
       gross_amount: "60000.00",
+      currency: "IDR",
       settlement_time: null,
       signature_key: "must-not-be-returned",
     }), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -27,6 +28,7 @@ test("returns only the allowlisted transaction fields for a matching status resp
   assert.equal(result.result_class, "FOUND");
   assert.equal(result.transaction_id, "provider-transaction-123");
   assert.equal(result.gross_amount, "60000.00");
+  assert.equal(result.currency, "IDR");
   assert.equal("signature_key" in result, false);
   assert.equal(JSON.stringify(result).includes(secret), false);
 });
@@ -46,6 +48,7 @@ test("rejects a response with a different order id or amount", async () => {
       transaction_id: "unexpected",
       transaction_status: "settlement",
       gross_amount: "1.00",
+      currency: "IDR",
     }), { status: 200 }));
   assert.equal(result.result_class, "RESPONSE_MISMATCH");
   assert.equal(result.transaction_id, "");
