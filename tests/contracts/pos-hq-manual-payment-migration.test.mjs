@@ -136,7 +136,9 @@ test("HQ Finance POS settlement API and UI are tenant-scoped and call atomic POS
   assert.match(list, /hasFinanceHQ\(\)/);
   assert.match(list, /select\("id,tenant_id,settlement_code/);
   assert.match(create, /tenantId=safeText\(body\.tenant_id/);
-  assert.match(create, /tenant_id:tenantId/);
+  assert.match(create, /p_tenant_id:tenantId/);
+  assert.match(create, /rpc\("pos_create_settlement_atomic"/);
+  assert.doesNotMatch(create, /from\("payment_settlements"\)\.insert/);
   assert.match(create, /received===null/);
   assert.match(create, /\["active","trial"\]/);
   assert.match(match, /select\("id,tenant_id,payment_method,status"\)/);
@@ -161,4 +163,17 @@ test("cash tender is allocated once by the order finalizer, never by both sale a
   assert.match(cashSale, /expected_cash_idr/);
   assert.match(order, /pos_record_tender_atomic/);
   assert.match(order, /p_payment_method='cash'/);
+});
+
+test("HQ settlement creation is atomic, tenant-bound, net-calculated and audited", () => {
+  const create = functionBody("pos_create_settlement_atomic");
+  assert.match(create, /POS_SERVICE_ROLE_REQUIRED/);
+  assert.match(create, /p_payment_method NOT IN \('bank_transfer','qris'\)/);
+  assert.match(create, /p_gross_amount_idr-p_fee_amount_idr/);
+  assert.match(create, /p_received_amount_idr IS NULL/);
+  assert.match(create, /POS_SETTLEMENT_HQ_AUTHORITY_REQUIRED/);
+  assert.match(create, /ap\.permissions \? 'finance'/);
+  assert.match(create, /ba\.starts_on<=current_date/);
+  assert.match(create, /hq_pos_settlement_created/);
+  assert.match(create, /payment_settlements\(/);
 });
