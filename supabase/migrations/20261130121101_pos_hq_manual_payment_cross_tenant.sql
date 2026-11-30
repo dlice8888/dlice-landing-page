@@ -221,7 +221,33 @@ begin
   raise exception using errcode='22023',message='POS_TENDER_INPUT_INVALID';
  end if;
  if p_provider_event_id is not null then raise exception using errcode='22023',message='POS_TENDER_PROVIDER_EVENT_USE_PROVIDER_RPC';end if;
- if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='POS_BRANCH_SCOPE_DENIED';end if;
+ if p_payment_method='cash' then
+  if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then
+   raise exception using errcode='42501',message='POS_BRANCH_SCOPE_DENIED';
+  end if;
+ else
+  -- Manual bank-transfer/QRIS approval is a global HQ action, not a tenant membership action.
+  -- Revalidate the approving identity here as defense in depth before allocating its tender.
+  if p_manual_approval_id is null or p_manual_approved_by is distinct from p_actor_user_id then
+   raise exception using errcode='42501',message='POS_MANUAL_PAYMENT_APPROVAL_REQUIRED';
+  end if;
+  if not exists(
+    select 1 from public.admin_profiles ap join auth.users u on u.id=ap.user_id
+    where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active is true
+      and u.raw_app_meta_data->'platform_owner'='true'::jsonb
+  ) and not exists(
+    select 1 from public.branch_assignments ba
+    join public.job_positions jp on jp.id=ba.job_position_id
+    join public.admin_profiles ap on ap.user_id=ba.user_id
+    where ba.user_id=p_actor_user_id and ba.employment_status='active'
+      and ba.starts_on<=current_date and (ba.ends_on is null or ba.ends_on>=current_date)
+      and jp.is_head_office is true and jp.is_active is true
+      and jp.default_permissions @> '["finance"]'::jsonb
+      and ap.is_active is true and ap.permissions ? 'finance'
+  ) then
+   raise exception using errcode='42501',message='POS_TENDER_HQ_AUTHORITY_REQUIRED';
+  end if;
+ end if;
  select * into v_sale from public.pos_sales s join public.branches b on b.id=s.branch_id
   where s.id=p_sale_id and s.branch_id=p_branch_id and b.tenant_id=p_tenant_id for update of s;
  if not found then raise exception using errcode='P0002',message='POS_SALE_NOT_FOUND';end if;
