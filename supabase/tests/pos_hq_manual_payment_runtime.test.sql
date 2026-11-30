@@ -176,7 +176,7 @@ SELECT is(
 SELECT is(
  (SELECT sum(amount_idr)::bigint FROM public.pos_sale_tenders
   WHERE sale_id IN ('f9000000-0000-4000-8000-000000000050','f9000000-0000-4000-8000-000000000051')),
- 120000,
+ 120000::bigint,
  'tender allocation reconciles exactly to the two sale totals'
 );
 SELECT is(
