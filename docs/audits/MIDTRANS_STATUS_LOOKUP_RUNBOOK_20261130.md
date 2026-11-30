@@ -9,7 +9,7 @@ Query the official Midtrans GET Status API for the 18 exact pending QA order IDs
 - Method: `GET`
 - Endpoint: `https://api.sandbox.midtrans.com/v2/{order_id}/status`
 - Authentication: HTTP Basic using `ServerKey:` (empty password)
-- Required result fields captured: `order_id`, `transaction_id`, `transaction_status`, `fraud_status`, `gross_amount`, `settlement_time`, plus `checked_at`, HTTP status, and a local result classification.
+- Required result fields captured: `order_id`, `transaction_id`, `transaction_status`, `fraud_status`, `gross_amount`, `currency`, `settlement_time`, plus `checked_at`, HTTP status, and a local result classification.
 - Official docs: https://docs.midtrans.com/docs/get-status-api-requests
 - API reference: https://docs.midtrans.com/reference/get-transaction-status
 - Authorization details: https://docs.midtrans.com/docs/api-authorization-headers
@@ -18,7 +18,7 @@ The official API supports a status lookup by `order_id` or provider `transaction
 
 ## Run safely
 
-Use a trusted operator workstation with the sandbox Server Key stored in a secret manager or injected environment variable. Never paste the key into chat, source code, command history, issue comments, or CI logs.
+Use a trusted operator workstation with a sandbox Server Key that has read permission for transaction status lookup, stored in a secret manager or injected environment variable. Never paste the key into chat, source code, command history, issue comments, or CI logs.
 
 ```sh
 export MIDTRANS_SERVER_KEY="$(your-secret-manager-command-to-read-the-sandbox-key)"
@@ -33,7 +33,7 @@ Replace the placeholder secret-manager command with the approved local secret re
 - Only the sandbox endpoint is hard-coded; the utility rejects `MIDTRANS_ENV` values other than `sandbox`.
 - Requests are sequential GET calls with a 10-second timeout and no automatic retries.
 - The script never prints the Authorization header, Server Key, `signature_key`, or raw provider response/error body.
-- A matching HTTP 200 response is accepted only when the returned `order_id` equals the requested order ID and `gross_amount` equals the expected Rp60,000.
+- A matching HTTP 200 response is accepted only when the returned `order_id` equals the requested order ID, `gross_amount` equals the expected Rp60,000, and `currency` is `IDR`.
 - HTTP 404 is recorded as `NOT_FOUND_AT_CHECK_TIME`. It must not be interpreted as proof that the transaction never existed or as a terminal failed/expired state.
 - HTTP 401 is recorded as `AUTHENTICATION_ERROR`; confirm sandbox key/environment and required read permission without exposing the key.
 - Other HTTP, network, timeout, and response mismatch outcomes remain unresolved and require review.
