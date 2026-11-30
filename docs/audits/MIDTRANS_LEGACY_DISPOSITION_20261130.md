@@ -99,3 +99,22 @@ The ten records without Snap metadata are **not evidence of ten transactions tha
 The source-level defect indicated by the logs is the mismatch between the Midtrans Snap v4 redirect URL and the database attachment RPC allowlist before the 2026-11-29 19:11:52Z correction. This explains the seven persistence failures and supports retaining the original provider order IDs for investigation. It does not replace a Midtrans status response, transaction export, or payout/bank evidence.
 
 Next safe recovery step: use the original 18 provider order IDs with the configured merchant account's read-only transaction-status lookup (or ask Midtrans support to investigate these order IDs), without issuing new Snap creation requests. Do not expose Server Key or other credentials in chat, logs, tickets, or source control. Preserve the 18 intents, all provider event history, and the active webhook until every pending record has an auditable terminal disposition.
+
+### Order-level correlation for the ten intents without Snap metadata
+
+The order-to-request correlation below is based on the adjacent POS sale/intent creation timestamps and matching Edge request timestamps; it is an internal staging correlation, not a provider-side transaction-status result.
+
+| Provider order ID | Intent created (UTC) | Edge request result (UTC) | Internal diagnostic |
+|---|---|---|---|
+| `DLC-2693a73e36bf4248a5107fdc11df8478` | 18:26:22 | 18:26:24 — HTTP 502 | No detailed provider diagnostic retained |
+| `DLC-7561d83298944312b481cca27f3b52e5` | 18:42:22 | 18:42:24 — HTTP 502 | Snap response HTTP 201 but no usable response keys in diagnostic |
+| `DLC-9273865698434d9a9d339e68f507e613` | 18:48:10 | 18:48:13 — HTTP 502 | Snap response HTTP 201 with token and v4 redirect URL; Edge adapter rejected it |
+| `DLC-353bc660a92e44fe9914a7bceeabb154` | 18:50:55 | 18:50:58 — HTTP 500 | `MIDTRANS_SNAP_RESPONSE_INVALID` in database attachment RPC |
+| `DLC-82306c973ed64af59ed9a0b2aa8e5426` | 18:54:00 | 18:54:02 — HTTP 500 | `MIDTRANS_SNAP_RESPONSE_INVALID` in database attachment RPC |
+| `DLC-49e749569eb84bd9857a31dc0acdd347` | 18:55:02 | 18:55:04 — HTTP 500 | `MIDTRANS_SNAP_RESPONSE_INVALID` in database attachment RPC |
+| `DLC-2f4d8be74fe74b96978ccd3c472bef93` | 19:05:13 | 19:05:16 — HTTP 500 | `MIDTRANS_SNAP_RESPONSE_INVALID` in database attachment RPC |
+| `DLC-ce681511a413458d9b648228f482ca5b` | 19:07:37 | 19:07:40 — HTTP 500 | `MIDTRANS_SNAP_RESPONSE_INVALID` in database attachment RPC |
+| `DLC-d4bfc604d681443fa5b80c2e3ec6f3de` | 19:08:44 | 19:08:47 — HTTP 500 | `MIDTRANS_SNAP_RESPONSE_INVALID` in database attachment RPC |
+| `DLC-6e3ed2a8d3844d749c7fdee5300da090` | 19:11:19 | 19:11:21 — HTTP 500 | `MIDTRANS_SNAP_RESPONSE_INVALID` in database attachment RPC; allowlist correction logged at 19:11:52 |
+
+All timestamps above are UTC on 2026-11-29. The seven database attachment errors occurred before the 19:11:52Z redirect allowlist correction. The 18:48:13Z Edge rejection occurred before that database correction and is separately attributable to the then-deployed Edge validation path. This order-level mapping helps prioritize provider support lookup but does not authorize any status transition.
