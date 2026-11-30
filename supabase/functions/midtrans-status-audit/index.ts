@@ -36,7 +36,7 @@ const json = (body: unknown, status = 200, origin = "") => {
   });
   if (origin && allowed.includes(origin)) {
     headers.set("Access-Control-Allow-Origin", origin);
-    headers.set("Access-Control-Allow-Headers", "authorization, apikey, content-type");
+    headers.set("Access-Control-Allow-Headers", "authorization, apikey, content-type, x-client-info");
     headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
   }
   return new Response(JSON.stringify(body), { status, headers });
@@ -50,7 +50,7 @@ Deno.serve(async (req: Request) => {
     const allowed = (Deno.env.get("DLICE_ALLOWED_ORIGINS") ?? "")
       .split(",").map((value) => value.trim()).filter(Boolean);
     if (origin && !allowed.includes(origin)) return new Response(null, { status: 403 });
-    const headers = new Headers({ "Vary": "Origin", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" });
+    const headers = new Headers({ "Vary": "Origin", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" });
     if (origin) headers.set("Access-Control-Allow-Origin", origin);
     return new Response(null, { status: 204, headers });
   }
