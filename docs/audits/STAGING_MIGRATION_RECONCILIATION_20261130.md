@@ -4,7 +4,7 @@
 - Repository: `dlice8888/dlice-landing-page`
 - PR branch: `feat/hq-manual-payment-pos-20261130`
 - Inventory snapshot source head: `b85d4a22a1fca8e1e92e14da4caca2afde7e73ab`
-- Current PR head after manifest/test corrections: `04bc055fb1b81a2d4675c952b3544437efc739f9`
+- Current PR head with exact-head CI PASS: `a20bc9ca64208f41609deda4f5ba0cbe3a8c1a7d`
 - Historical recovery source branch: `feat/executive-pos-order-workflows-20261128`
 - Staging project: `higoadrzxnhzbbwhdbmh`
 - Source SQL files: **112**
@@ -307,26 +307,32 @@ The previously successful clean disposable replay on source/test commit `08bd047
 
 ## Latest exact-head workflow status
 
-The most recent completed full validation set before the manifest-contract-only follow-up was run on PR head `de9ad722edf2610f2e57efe6fca60da82635161d`.
+Exact PR head `a20bc9ca64208f41609deda4f5ba0cbe3a8c1a7d` has **9/9 GitHub Actions workflows PASS**:
 
-- Disposable local Supabase migration replay: **PASS**. Every repository migration, including `20261130121101`–`20261130121103`, applied successfully.
-- Database contract suite: **21 files, 1,776 assertions PASS**, including `pos_hq_manual_payment_cross_tenant.test.sql`.
-- CRM disposable replay: **PASS**.
-- HQ manual-payment contract workflow: **PASS**.
-- Procurement requisition/receiving, KDS offline, runtime CORS and stock-transfer same-tenant boundary: **PASS**.
-- Free quality checks: **FAIL** on the manifest contract because the staging-history table boundary expected the old heading `## Disposable replay acceptance`, while the updated manifest now uses `## Historical recovery validation`. The underlying migration replay and pgTAP suite were successful.
+- Free quality checks: PASS.
+- Disposable local Supabase migration replay: PASS.
+- Free CRM disposable database replay: PASS.
+- Feature acceptance and HQ manual-payment contracts: PASS.
+- KDS offline, Procurement requisition/receiving, stock-transfer same-tenant boundary and runtime CORS probes: PASS.
 
-Follow-up commit `04bc055fb1b81a2d4675c952b3544437efc739f9` corrected the test's section boundary. A fresh complete workflow result for that exact head is still required; do not promote the previous head's replay result as exact-head evidence.
+The exact-head disposable replay applied every repository migration, including `20261130121101`–`20261130121103`, then passed **22 pgTAP files and 1,795 assertions**. The new `pos_hq_manual_payment_runtime.test.sql` exercises positive HQ Finance approvals for Standard and Reseller tenants without HQ tenant membership, negative tenant-Finance approval, submitter self-approval denial, tenant/branch mismatch denial, and exact tender/receipt/journal/audit postconditions.
+
+This is source/disposable evidence only. It does not establish remote staging migration parity, authenticated staging E2E, or Finance E6.
 
 ## Read-only staging catalog comparison
 
-Catalog snapshot on 2026-11-30 confirms:
-- The 12 relations attributed to the recovered Order Management migration exist and have RLS enabled, FORCE ROW LEVEL SECURITY enabled, and one policy each.
-- The inspected Order/Refund RPCs exist with `SECURITY INVOKER`, `search_path=''`, EXECUTE granted to `service_role`, and EXECUTE denied to `anon` and `authenticated`.
-- Refund triggers `enqueue_refund_approval`, `trg_erp_guard_refund_amount`, and `trg_sync_order_cancellation_refund_from_ledger` are present on `refund_records`.
-- Expected Order/Refund columns exist on the inspected order, branch, refund, and POS relations.
+The read-only catalog comparison covered the 14 unique source SQL files associated with the 17 staging history-only/alias rows:
 
-This is structural parity evidence for the current catalog only. It does not establish full function-body or policy-expression equivalence, historical SQL byte identity inside staging, or final disposition of the 17 staging-only history versions. Complete per-function, ACL, RLS-policy and dependency comparison remains required.
+- **53/53** touched relations exist in staging.
+- **27/27** expected indexes exist.
+- **5/5** explicitly added constraints exist.
+- **8/8** inspected trigger definitions exist.
+- **14/14** relations expected to have RLS and FORCE RLS have both enabled.
+- **14/14** expected policies exist: 11 service-role-only policies and 3 authenticated tenant-scoped read policies.
+- Function body comparison extracted 55 definitions from the 14 source candidates: 52 match the candidate source exactly; two apparent mismatches are explained by later source migrations that match the current catalog body (`set_pos_sale_payment_recognition` and `pos_create_order_with_fulfillment_atomic`). One function body, `pos_transition_order_state_atomic`, remains unmatched to a later source version and is still unverified.
+- ACL checks on 37 inspected RPC/trigger functions found no EXECUTE grant to `anon` or `authenticated`; callable RPCs retain `service_role` EXECUTE. Trigger-only functions are not required to be directly executable by service_role. `dlice_dispatch_kitchen_ticket` has `search_path=public`, unlike the empty search path used by the other inspected RPCs; retain this as a hardening review item.
+
+The 17 staging history-only versions map to 14 unique source-file candidates; duplicate/renamed history entries remain separately accounted for. Current catalog object parity does not prove the exact historical SQL bytes or every intermediate DDL operation, transaction boundary, dropped object, or dependency at apply time. The unresolved `pos_transition_order_state_atomic` body mismatch and the absence of database-side applied-SQL checksums mean the alias set is **not fully proven**.
 
 ## Current disposition
 
