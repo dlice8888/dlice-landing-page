@@ -290,6 +290,14 @@ The Order migration's declared dependency versions must be present before it in 
 | `20261129190914` | `crm_customer_segmentation_atomic` | `20261130120000_crm_customer_segmentation_atomic.sql` | ALIAS_CANDIDATE_UNVERIFIED |
 | `20261129191152` | `pos_midtrans_snap_v4_redirect_allowlist` | `20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql` | ALIAS_CANDIDATE_UNVERIFIED |
 
+
+## Historical recovery leads checked
+
+- Commit `366d7a0202ba74bee554dc127fc143aef9c5d113` adds `supabase/tests/order_management_workflows.test.sql` with a 57-assertion pgTAP contract for the Order Management RPC surface, service-role-only execution, supporting schema dependencies, idempotency, and RLS. It is useful as a behavioral contract but contains no migration SQL.
+- Commit `22686ddee612789fbef9ef4c996695ef273b56bd` contains the deleted-file history for that same test artifact; the accompanying `docs/implementation/sql/ORDER_MANAGEMENT_WORKFLOWS_DRAFT.sql` (blob `06eb04bb9efac47df75bc8719dc526a92b056104`) is explicitly labeled DESIGN DRAFT ONLY and cannot be used as the applied migration.
+- Repository-wide file search for `order_refund_requests`, `refund_request_atomic`, and the recorded migration names did not return a source migration. This is a search result, not proof that no backup exists.
+- The exact applied SQL for both staging-only rows is therefore still not recovered. Do not synthesize either migration from pgTAP assertions, the design draft, or the live catalog.
+
 ## Disposable replay acceptance and result
 
 <badge color="success">PASS — disposable replay</badge>
