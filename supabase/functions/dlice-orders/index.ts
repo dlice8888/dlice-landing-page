@@ -68,6 +68,14 @@ const PLATFORM_OWNER_USER_IDS = new Set(
 );
 // Legacy actions whose data model/query paths are not yet certified tenant-scoped.
 // Keep non-platform-owner access closed until each action has a passing negative test.
+const HQ_GLOBAL_FINANCE_ACTIONS = new Set([
+  "erp-list-pos-manual-payments",
+  "erp-decide-pos-manual-payment",
+  "erp-list-hq-finance-tenants",
+  "erp-list-settlements",
+  "erp-create-settlement",
+  "erp-match-settlement",
+]);
 const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set([
   "admin-list-orders", "admin-update-status", "admin-verify-payment", "admin-proof-url",
   "admin-list-products", "admin-configure-product", "admin-save-product", "admin-upload-product-photo",
@@ -75,7 +83,6 @@ const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set([
   "admin-payment-settings", "admin-save-payment-settings", "admin-upload-qris",
   "erp-list-recipes", "erp-save-recipe", "erp-activate-recipe", "erp-retire-recipe",
   "erp-list-product-modifiers", "erp-save-product-modifier", "erp-list-recipe-substitutions", "erp-save-recipe-substitution", "erp-set-product-stock-tracking",
-  "erp-list-settlements", "erp-create-settlement", "erp-match-settlement",
   "erp-list-fiscal-periods", "erp-create-fiscal-period", "erp-close-fiscal-period", "erp-reopen-fiscal-period",
   "erp-list-tax-settings", "erp-save-tax-setting",
   "erp-save-branch", "erp-list-branch-settings", "erp-save-branch-setting", "erp-save-assignment", "erp-list-assignments",
@@ -508,9 +515,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
   };
   const hasHQPermission = async (permission: string): Promise<boolean> => {
     if (isPlatformOwner) return true;
-    if (!actor.profile.permissions.includes(permission)) return false;
-    const { data, error } = await admin.from("branch_assignments").select("job_positions(is_head_office,is_active,default_permissions)").eq("user_id", actor.user.id).eq("employment_status", "active").lte("starts_on", todayDate()).or(`ends_on.is.null,ends_on.gte.${todayDate()}`);
-    return !error && (data || []).some((x: any) => x.job_positions?.is_head_office === true && x.job_positions?.is_active === true && Array.isArray(x.job_positions?.default_permissions) && x.job_positions.default_permissions.includes(permission));
+    const { data: profile, error: profileError } = await admin.from("admin_profiles")
+      .select("is_active,permissions").eq("user_id", actor.user.id).maybeSingle();
+    if (profileError || profile?.is_active !== true || !Array.isArray(profile.permissions) ||
+      (!profile.permissions.includes(permission) && !profile.permissions.includes("*"))) return false;
+    const { data, error } = await admin.from("branch_assignments")
+      .select("job_positions(is_head_office,is_active,default_permissions)")
+      .eq("user_id", actor.user.id).eq("employment_status", "active")
+      .lte("starts_on", todayDate()).or(`ends_on.is.null,ends_on.gte.${todayDate()}`);
+    return !error && (data || []).some((x: any) =>
+      x.job_positions?.is_head_office === true &&
+      x.job_positions?.is_active === true &&
+      Array.isArray(x.job_positions?.default_permissions) &&
+      x.job_positions.default_permissions.includes(permission));
   };
   const hasHQPermissionForTenant = async (permission: string, tenantId: string): Promise<boolean | null> => {
     if (isPlatformOwner) return true;
@@ -624,7 +641,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const requiredPermission = permissionForAction[action];
-  if (requiredPermission && !isPlatformOwner && !actor.profile.permissions.includes("*") && !actor.profile.permissions.includes(requiredPermission)) {
+  if (requiredPermission && !isPlatformOwner && !HQ_GLOBAL_FINANCE_ACTIONS.has(action) && !actor.profile.permissions.includes("*") && !actor.profile.permissions.includes(requiredPermission)) {
     return fail("Akses ditolak. Pemilik belum memberikan izin untuk bagian ini.", 403, origin);
   }
 
@@ -3238,14 +3255,14 @@ if(action==="erp-executive-branch-kpis"){
 
   if (action === "erp-list-pos-manual-payments") {
     const hqFinance=await hasHQPermission("finance");
-    if(!isPlatformOwner&&!hqFinance&&!hasPerm("finance"))return fail("Hanya HQ Finance atau Finance cabang yang berwenang dapat meninjau bukti pembayaran POS.",403,origin);
+    if(!isPlatformOwner&&!hqFinance)return fail("Hanya Platform Owner atau HQ Finance aktif yang dapat meninjau bukti pembayaran POS.",403,origin);
     const branchId=safeText(body.branch_id,80);
-    if(branchId&&!isPlatformOwner&&!hqFinance&&!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
+    if(branchId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(branchId))return fail("ID cabang tidak valid.",422,origin);
     let query=admin.from("pos_manual_payment_submissions")
       .select("id,tenant_id,branch_id,sale_id,payment_method,amount_idr,external_reference,proof_storage_path,submitted_by,created_at")
       .order("created_at",{ascending:false}).limit(100);
     if(branchId)query=query.eq("branch_id",branchId);
-    else if(!isPlatformOwner&&!hqFinance){const ids=await branchIdsForActor().catch(()=>[]);if(!ids.length)return json({submissions:[]},200,origin);query=query.in("branch_id",ids);}
+
     const {data,error}=await query;
     if(error)return fail("Antrean verifikasi pembayaran belum dapat dimuat.",503,origin);
     const submissions=[];
@@ -3259,13 +3276,13 @@ if(action==="erp-executive-branch-kpis"){
 
   if (action === "erp-decide-pos-manual-payment") {
     const hqFinance=await hasHQPermission("finance");
-    if(!isPlatformOwner&&!hqFinance&&!hasPerm("finance"))return fail("Hanya HQ Finance atau Finance cabang yang berwenang dapat memutuskan bukti pembayaran POS.",403,origin);
+    if(!isPlatformOwner&&!hqFinance)return fail("Hanya Platform Owner atau HQ Finance aktif yang dapat memutuskan bukti pembayaran POS.",403,origin);
     const submissionId=safeText(body.submission_id,80),decision=safeText(body.decision,20),reason=safeText(body.reason,500);
     if(!submissionId||!["approved","rejected"].includes(decision)||reason.length<8)return fail("Keputusan dan alasan minimal 8 karakter wajib diisi.",422,origin);
     const {data:submission,error:submissionError}=await admin.from("pos_manual_payment_submissions")
       .select("id,tenant_id,branch_id,sale_id,submitted_by").eq("id",submissionId).maybeSingle();
     if(submissionError||!submission)return fail("Pengajuan pembayaran tidak ditemukan.",404,origin);
-    if(!isPlatformOwner&&!hqFinance&&!await branchAccess(submission.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+
     if(submission.submitted_by===actor.user.id)return fail("Pengaju tidak boleh menyetujui bukti sendiri.",403,origin);
     const {data,error}=await admin.rpc("pos_decide_manual_payment_atomic",{
       p_tenant_id:submission.tenant_id,p_branch_id:submission.branch_id,p_actor_user_id:actor.user.id,
