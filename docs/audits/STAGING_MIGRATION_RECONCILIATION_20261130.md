@@ -4,9 +4,8 @@
 - Repository: `dlice8888/dlice-landing-page`
 - PR branch: `feat/hq-manual-payment-pos-20261130`
 - Inventory snapshot source head: `b85d4a22a1fca8e1e92e14da4caca2afde7e73ab`
-- Last fully validated pre-recovery source/test head: `a20bc9ca64208f41609deda4f5ba0cbe3a8c1a7d` (9/9 CI PASS)
-- Latest exact-SQL recovery source head: `9039de16d28961ea8b4fe5c93c9a9a43fdb6e1c0` (fresh exact-head CI required)
-- Later documentation-only Midtrans disposition commit: `e45b0e245ec9ecc30bd6dfe15d775273aa167820`
+- Latest exact-head validation at the time of this update: `ba4df488b8dc1be4ee03c9ca485c66306df61a1d` (9/9 workflows PASS; see exact-head evidence below)
+- Current documentation follow-up: staging migration execution runbook added; this is documentation-only and does not authorize staging changes.
 - Legacy Midtrans evidence register: `docs/audits/MIDTRANS_LEGACY_DISPOSITION_20261130.md`
 - Historical recovery source branch: `feat/executive-pos-order-workflows-20261128`
 - Staging project: `higoadrzxnhzbbwhdbmh`
@@ -341,6 +340,24 @@ The previously successful clean disposable replay on source/test commit `08bd047
 The last fully validated pre-recovery source/test head `a20bc9ca64208f41609deda4f5ba0cbe3a8c1a7d` had **9/9 GitHub Actions workflows PASS**, with 22 pgTAP files and 1,795 assertions. The subsequent source-recovery commits restored exact applied SQL for three alias files and corrected the Order Management source copy to match the history statement exactly. Those source changes require a fresh exact-head workflow/replay; the a20 result is not promoted as evidence for the restored head.
 
 The restored source includes the existing-tenant Executive approval seed, the paid-payment-total guard in Order State Transition, and `map_tenant_inventory_item` / `map_tenant_recipe_scope` in Menu & Recipe. The new HQ Finance runtime test from the previous validated head remains in the current test tree and passed there for Standard and Reseller tenants, including negative tenant-Finance, self-approval and tenant/branch mismatch cases.
+
+## Exact latest-head validation — 2026-11-30
+
+Exact source/test head `ba4df488b8dc1be4ee03c9ca485c66306df61a1d` completed all 9 workflows successfully:
+- Free quality checks: PASS.
+- Disposable local Supabase migration replay: PASS; all repository migrations applied.
+- pgTAP: 22 files, 1,801 assertions, PASS.
+- Feature evidence acceptance and HQ manual-payment contracts: PASS.
+- CRM disposable replay: PASS.
+- KDS offline contract, stock transfer same-tenant boundary, procurement receiving/requisition contracts, and staging runtime CORS probes: PASS.
+
+The HQ manual-payment runtime fixture verifies Standard and Reseller tenant approval by an HQ Finance actor without tenant membership, while tenant Finance, submitter self-approval and tenant/branch mismatch are rejected. Tender, receipt, Finance journal, audit decision and tender-total assertions pass in the disposable database.
+
+The later runbook commit is documentation-only. Any code/test/migration changes after the exact head above require a fresh exact-head workflow run before staging consideration. No staging migration was executed.
+
+## Staging execution planning
+
+The gated execution plan is maintained in `docs/audits/STAGING_MIGRATION_EXECUTION_RUNBOOK_20261130.md`. It is PREPARED only; it explicitly blocks staging execution until Midtrans external evidence, payment-creation Edge retirement, backup/preflight and separate staging approval are complete.
 
 ## Read-only staging catalog comparison
 
