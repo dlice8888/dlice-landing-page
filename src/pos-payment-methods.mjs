@@ -85,7 +85,7 @@ export async function ingestPosProviderCallback(input,deps){
  const statusCode=event.status_code??event.statusCode;
  const fraudStatus=event.fraud_status??event.fraudStatus??null;
  const grossAmount=event.gross_amount??event.amountIdr;
- const amountIdr=typeof grossAmount==="string"&&/^\\d+(?:\\.0{1,2})?$/.test(grossAmount)?Number(grossAmount):Number(grossAmount);
+ const amountIdr=typeof grossAmount==="string"&&/^\d+(?:\.0{1,2})?$/.test(grossAmount)?Number(grossAmount):Number(grossAmount);
  const saleId=req(input.saleId??event.saleId,"saleId");
  const canonicalEventId=providerTransactionId&&transactionStatus?String(providerTransactionId)+":"+String(transactionStatus):event.id;
  if(!providerOrderId||!providerTransactionId||!transactionStatus||!statusCode||
