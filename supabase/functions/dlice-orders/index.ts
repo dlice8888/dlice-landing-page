@@ -7,12 +7,14 @@ import {
   resolveTenantScopedPermissions,
 } from "./tenant-permissions.ts";
 import { checkPwnedPassword } from "./password-security.ts";
+import { createMidtransSnapTransaction } from "../_shared/midtrans-provider.mjs";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS");
 const SERVICE_KEY = secretKeysRaw ? JSON.parse(secretKeysRaw)["default"] : Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const publishableKeysRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
 const PUBLIC_KEY = publishableKeysRaw ? JSON.parse(publishableKeysRaw)["default"] : Deno.env.get("SUPABASE_ANON_KEY");
+const MIDTRANS_SERVER_KEY = Deno.env.get("MIDTRANS_SERVER_KEY") ?? "";
 const admin = createClient(SUPABASE_URL ?? "", SERVICE_KEY ?? "", { auth: { persistSession: false } });
 const authClient = createClient(SUPABASE_URL ?? "", PUBLIC_KEY ?? "", { auth: { persistSession: false } });
 
@@ -3375,12 +3377,14 @@ if (action === "erp-list-pos-modifiers") {
       substitutions:Array.isArray(x?.substitutions)?x.substitutions.map((sub:any)=>({recipe_ingredient_id:safeText(sub?.recipe_ingredient_id,80),substitute_inventory_item_id:safeText(sub?.substitute_inventory_item_id,80)})) : []
     }));
     if(cleanItems.some((x:any)=>!/^[a-z0-9-]+$/.test(x.slug)||!Number.isInteger(x.quantity)||x.quantity<1||x.quantity>1000||x.modifiers.length>20||x.substitutions.length>100))return fail("Item, modifier, substitusi, atau jumlah tidak valid.",422,origin);
-    // Non-cash and split tender must not be marked paid until a signed provider event,
-    // verified tender allocation and settlement lineage are available. Fail closed here.
+    // Cash is finalized by the atomic checkout; Midtrans stays pending until its signed webhook.
+    // Split tender and manual QRIS/bank-transfer remain fail-closed until per-tender verification exists.
     if(Array.isArray(body.tenders)&&body.tenders.length>0)
       return fail("POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED: split tender dinonaktifkan sampai verifikasi provider dan alokasi tender atomik tersedia.",409,origin);
-    if(method!=="cash")
-      return fail("POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED: transaksi POS saat ini hanya menerima tunai sampai provider callback dan settlement terverifikasi.",409,origin);
+    if(!["cash","midtrans"].includes(method))
+      return fail("POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED: metode yang aktif hanya tunai dan Midtrans sandbox.",409,origin);
+    if(method==="midtrans"&&!MIDTRANS_SERVER_KEY)
+      return fail("MIDTRANS_SERVER_KEY_NOT_CONFIGURED: konfigurasi sandbox belum tersedia.",503,origin);
     const idempotencyKey=safeText(body.idempotency_key,120);
     if(idempotencyKey.length<8)return fail("Kunci idempotensi transaksi wajib diisi agar retry tidak membuat penjualan ganda.",422,origin);
     let data:any=null,error:any=null;
@@ -3395,7 +3399,7 @@ if (action === "erp-list-pos-modifiers") {
       tenders=body.tenders.map((t:any)=>({payment_method:safeText(t?.payment_method,20),amount_idr:Number(t?.amount_idr),reference:safeText(t?.reference,120)}));
       if(tenders.some((t:any)=>!["cash","bank_transfer","qris"].includes(t.payment_method)||!Number.isSafeInteger(t.amount_idr)||t.amount_idr<=0||t.amount_idr>1000000000)||
         new Set(tenders.map((t:any)=>t.payment_method)).size<2)return fail("Metode dan nominal split tender tidak valid.",422,origin);
-    }else if(!["cash","bank_transfer","qris"].includes(method))return fail("Metode pembayaran tidak valid.",422,origin);
+    }else if(!["cash","midtrans"].includes(method))return fail("Metode pembayaran tidak valid.",422,origin);
     ({data,error}=await admin.rpc("pos_create_order_with_fulfillment_atomic",{
       p_tenant_id:tenantId,p_branch_id:branchId,p_actor_user_id:actor.user.id,p_shift_id:shiftId,
       p_idempotency_key:idempotencyKey,p_items:cleanItems,p_payment_method:tenders?"split":method,
@@ -3409,9 +3413,35 @@ if (action === "erp-list-pos-modifiers") {
     // durable idempotency response. Avoid a second receipt RPC outside that transaction.
     if(!data?.receipt_id||!data?.receipt_snapshot||!data?.receipt_version||data?.receipt_immutable!==true)
       return fail("POS_RECEIPT_PERSISTENCE_REQUIRED: struk immutable belum dapat dipastikan. Retry dengan kunci idempotensi yang sama.",503,origin);
+    let paymentIntent:any=null;
+    if(method==="midtrans"){
+      const paymentKey=idempotencyKey.slice(0,108)+"-payment";
+      const intentResult=await admin.rpc("pos_create_payment_intent_atomic",{
+        p_tenant_id:tenantId,p_branch_id:branchId,p_actor_user_id:actor.user.id,p_sale_id:saleId,
+        p_idempotency_key:paymentKey,p_payment_method:"midtrans",p_provider_id:"midtrans"
+      });
+      if(intentResult.error||!intentResult.data)return fail("POS_MIDTRANS_PAYMENT_INTENT_FAILED: intent belum tersimpan; retry dengan kunci yang sama.",409,origin);
+      let snap:any;
+      try{
+        snap=await createMidtransSnapTransaction({orderId:intentResult.data.providerOrderId,
+          amountIdr:Number(intentResult.data.amountIdr),idempotencyKey:paymentKey},
+          {serverKey:MIDTRANS_SERVER_KEY});
+      }catch(_error){
+        return fail("MIDTRANS_SNAP_CREATE_FAILED: sesi pembayaran belum berhasil dibuat. Retry dengan kunci yang sama.",502,origin);
+      }
+      const attachResult=await admin.rpc("pos_attach_midtrans_snap_atomic",{
+        p_tenant_id:tenantId,p_branch_id:branchId,p_actor_user_id:actor.user.id,p_sale_id:saleId,
+        p_intent_id:intentResult.data.intentId,p_snap_token:snap.token,p_redirect_url:snap.redirectUrl,
+        p_provider_response_hash:snap.providerResponseHash
+      });
+      if(attachResult.error||!attachResult.data)return fail("MIDTRANS_SNAP_PERSIST_FAILED: sesi pembayaran belum tercatat. Retry dengan kunci yang sama.",503,origin);
+      paymentIntent={...intentResult.data,...attachResult.data,snapToken:attachResult.data.snapToken??snap.token,
+        redirectUrl:attachResult.data.redirectUrl??snap.redirectUrl,provider:"midtrans",environment:"sandbox"};
+    }
     return json({...data,idempotency_key:idempotencyKey,receipt:data.receipt_snapshot,
       receipt_id:data.receipt_id,receipt_version:data.receipt_version,
-      receipt_immutable:true,receipt_replayed:data?.idempotent_replay===true},data?.idempotent_replay?200:201,origin);
+      receipt_immutable:true,receipt_replayed:data?.idempotent_replay===true,
+      payment_intent:paymentIntent},data?.idempotent_replay?200:201,origin);
   }
 
 
