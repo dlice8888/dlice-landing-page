@@ -106,7 +106,9 @@ export async function lookupOrderStatus(orderId, serverKey, fetchImpl = fetch) {
     const payload = await response.json();
     const amount = Number(payload?.gross_amount);
     const amountMatches = Number.isFinite(amount) && amount === EXPECTED_GROSS_AMOUNT;
-    const currencyMatches = payload?.currency === "IDR";
+    // Midtrans status responses may omit currency; reject only an explicit conflict.
+    const currency = typeof payload?.currency === "string" ? payload.currency : "";
+    const currencyMatches = !currency || currency === "IDR";
     if (payload?.order_id !== orderId || !amountMatches || !currencyMatches) {
       base.result_class = "RESPONSE_MISMATCH";
       return base;
@@ -118,7 +120,7 @@ export async function lookupOrderStatus(orderId, serverKey, fetchImpl = fetch) {
     base.gross_amount = typeof payload.gross_amount === "string" || typeof payload.gross_amount === "number"
       ? String(payload.gross_amount)
       : "";
-    base.currency = payload.currency;
+    base.currency = currency;
     base.settlement_time = typeof payload.settlement_time === "string" ? payload.settlement_time : "";
     base.result_class = "FOUND";
     return base;
