@@ -42,7 +42,7 @@ begin
   end if;
   return new;
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pos_create_order_with_fulfillment_atomic(p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_shift_id uuid, p_idempotency_key text, p_items jsonb, p_payment_method text, p_discount_idr bigint, p_customer_reference text, p_notes text, p_tenders jsonb, p_fulfillment jsonb)
@@ -154,7 +154,7 @@ begin
   jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'sale_id',v_sale_id,'order_type',v_type));
  return v_response;
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.pos_submit_manual_payment_atomic(p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_sale_id uuid, p_payment_method text, p_amount_idr bigint, p_reference text, p_proof_storage_path text, p_idempotency_key text)
@@ -202,7 +202,7 @@ begin
  values(p_actor_user_id,'pos_manual_payment_submitted','pos_manual_payment_submission',v_existing.id::text,
   jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'sale_id',p_sale_id,'method',p_payment_method,'amount_idr',p_amount_idr));
  return jsonb_build_object('submissionId',v_existing.id,'tenantId',p_tenant_id,'branchId',p_branch_id,'saleId',p_sale_id,'status','pending','idempotentReplay',false);
-end $function$
+end $function$;
 
 
 CREATE OR REPLACE FUNCTION public.pos_record_tender_atomic(p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_sale_id uuid, p_idempotency_key text, p_payment_method text, p_amount_idr bigint, p_provider_event_id text, p_manual_approval_id uuid, p_manual_approved_by uuid, p_reference text)
@@ -282,7 +282,7 @@ begin
  values(p_actor_user_id,'pos_tender_recorded','pos_sale_tender',v_tender_id::text,
   jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'sale_id',p_sale_id,'method',p_payment_method,'amount_idr',p_amount_idr));
  return v_response||jsonb_build_object('idempotentReplay',false);
-end $function$
+end $function$;
 
 
 CREATE OR REPLACE FUNCTION public.pos_decide_manual_payment_atomic(p_tenant_id uuid, p_branch_id uuid, p_actor_user_id uuid, p_submission_id uuid, p_decision text, p_reason text)
@@ -360,7 +360,7 @@ begin
   'tenantId',p_tenant_id,'branchId',p_branch_id,'saleId',v_submission.sale_id,
   'status',p_decision,'paymentStatus',case when p_decision='approved' then 'paid' else 'pending' end,
   'tenderId',v_tender->>'tenderId','receiptId',v_receipt_id,'approverUserId',p_actor_user_id);
-end $function$
+end $function$;
 
 
 CREATE OR REPLACE FUNCTION public.pos_reconcile_settlement_atomic(p_tenant_id uuid, p_actor_user_id uuid, p_settlement_id uuid, p_items jsonb)
@@ -489,7 +489,7 @@ begin
  return jsonb_build_object('matched',v_settlement.status='matched','varianceIdr',v_variance,
   'tenantId',p_tenant_id,'settlementId',p_settlement_id,'status',v_settlement.status,
   'grossMatchedIdr',v_settlement.gross_amount_idr,'paymentMethod',v_settlement.payment_method);
-end $function$
+end $function$;
 
 
 drop function public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text);
