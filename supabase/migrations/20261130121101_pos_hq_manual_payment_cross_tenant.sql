@@ -434,7 +434,8 @@ begin
   end if;
   select s.total_idr,s.branch_id,s.payment_method into v_actual,v_branch_id,v_sale_method
    from public.pos_sales s join public.branches b on b.id=s.branch_id
-   where s.id=v_sale_id and b.tenant_id=p_tenant_id and s.payment_status='paid';
+   where s.id=v_sale_id and b.tenant_id=p_tenant_id and s.payment_status='paid'
+   for update of s for share of b;
   if not found or v_actual<>v_amount or v_sale_method<>v_settlement.payment_method then
    raise exception using errcode='23514',message='POS_SETTLEMENT_SALE_AMOUNT_OR_METHOD_OR_TENANT_MISMATCH';
   end if;
