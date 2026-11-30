@@ -20,7 +20,8 @@ test("POS admin checkout rejects noncash payment before the database RPC", () =>
   const start = edge.indexOf('if (action === "erp-create-pos-sale")');
   const rpc = edge.indexOf('admin.rpc("pos_create_order_with_fulfillment_atomic"', start);
   const block = edge.slice(start, rpc);
-  assert.match(block, /method!=="cash"/);
+  assert.match(block, /!\["cash","midtrans"\]\.includes\(method\)/);
+  assert.match(block, /method==="midtrans"&&!MIDTRANS_SERVER_KEY/);
   assert.match(block, /POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED/);
 });
 
