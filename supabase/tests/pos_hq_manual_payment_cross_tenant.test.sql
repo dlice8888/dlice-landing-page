@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(34);
+SELECT plan(40);
 
 SELECT ok(to_regprocedure('public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text)') IS NULL,
   'new Midtrans payment-intent creation RPC is removed');
@@ -74,6 +74,19 @@ SELECT ok(has_function_privilege('service_role','public.pos_decide_manual_paymen
 
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.pos_manual_payment_submissions'::regclass),
   'manual submission ledger has RLS enabled');
+SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.pos_payment_intents'::regclass),
+  'legacy Midtrans intent ledger remains RLS protected');
+SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.pos_provider_events'::regclass),
+  'legacy Midtrans event ledger remains RLS protected');
+SELECT ok(NOT has_table_privilege('authenticated','public.pos_payment_intents','SELECT'),
+  'authenticated users cannot directly read legacy Midtrans intents');
+SELECT ok(NOT has_table_privilege('authenticated','public.pos_provider_events','SELECT'),
+  'authenticated users cannot directly read legacy Midtrans events');
+SELECT ok(NOT has_function_privilege('anon','public.pos_apply_provider_event_atomic(uuid,uuid,text,text,text,boolean,text,uuid,bigint,text,text,text,text,text)'::regprocedure,'EXECUTE')
+  AND NOT has_function_privilege('authenticated','public.pos_apply_provider_event_atomic(uuid,uuid,text,text,text,boolean,text,uuid,bigint,text,text,text,text,text)'::regprocedure,'EXECUTE'),
+  'legacy Midtrans provider event applier is not callable by client roles');
+SELECT ok(has_function_privilege('service_role','public.pos_apply_provider_event_atomic(uuid,uuid,text,text,text,boolean,text,uuid,bigint,text,text,text,text,text)'::regprocedure,'EXECUTE'),
+  'legacy Midtrans provider event applier remains service-role-only for pending historic intents');
 SELECT ok(NOT has_table_privilege('authenticated','public.pos_manual_payment_submissions','SELECT'),
   'authenticated users cannot directly read manual submission ledger');
 
