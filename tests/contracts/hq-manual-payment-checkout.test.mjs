@@ -44,12 +44,12 @@ test("missing HQ instructions prevents sale creation",async()=>{
 });
 test("manual tender requires HQ approval metadata",async()=>{
  const db=fake(),adapter=createSupabasePosWorkflowAdapter(db);
- await assert.rejects(()=>adapter.recordTenderAtomically({...base,saleId:"s1",amountIdr:125000}),{code:"POS_MANUAL_PAYMENT_APPROVAL_REQUIRED"});
+ assert.throws(()=>adapter.recordTenderAtomically({...base,saleId:"s1",amountIdr:125000}),{code:"POS_MANUAL_PAYMENT_APPROVAL_REQUIRED"});
  assert.equal(db.calls.length,0);
 });
 test("manual approval decisions accept only approved/rejected",async()=>{
  const db=fake(),adapter=createSupabasePosWorkflowAdapter(db);
- await assert.rejects(()=>adapter.decideManualPaymentAtomically({tenantId:"t1",branchId:"b1",actorId:"hq-1",submissionId:"sub-1",decision:"paid",reason:"bad"}),{code:"POS_MANUAL_PAYMENT_DECISION_INVALID"});
+ assert.throws(()=>adapter.decideManualPaymentAtomically({tenantId:"t1",branchId:"b1",actorId:"hq-1",submissionId:"sub-1",decision:"paid",reason:"bad"}),{code:"POS_MANUAL_PAYMENT_DECISION_INVALID"});
  assert.equal(db.calls.length,0);
 });
 test("Midtrans cannot be selected at POS checkout",async()=>{
