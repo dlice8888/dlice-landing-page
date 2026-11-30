@@ -130,16 +130,20 @@ Deno.serve(async (req: Request) => {
       } else {
         const payload = await response.json();
         const amount = Number(payload?.gross_amount);
+        // Midtrans GET /status responses do not consistently include a currency
+        // property. Validate the immutable order ID and expected amount; only
+        // reject currency when the provider actually supplies a conflicting value.
+        const currency = typeof payload?.currency === "string" ? payload.currency : null;
         if (payload?.order_id !== orderId ||
             !Number.isFinite(amount) || amount !== EXPECTED_GROSS_AMOUNT ||
-            payload?.currency !== "IDR") {
+            (currency !== null && currency !== "IDR")) {
           row.result_class = "RESPONSE_MISMATCH";
         } else {
           row.transaction_id = typeof payload.transaction_id === "string" ? payload.transaction_id : null;
           row.transaction_status = typeof payload.transaction_status === "string" ? payload.transaction_status : null;
           row.fraud_status = typeof payload.fraud_status === "string" ? payload.fraud_status : null;
           row.gross_amount = String(payload.gross_amount);
-          row.currency = typeof payload.currency === "string" ? payload.currency : null;
+          row.currency = currency;
           row.settlement_time = typeof payload.settlement_time === "string" ? payload.settlement_time : null;
           row.result_class = "FOUND";
         }
