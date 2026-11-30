@@ -33,6 +33,21 @@ test("returns only the allowlisted transaction fields for a matching status resp
   assert.equal(JSON.stringify(result).includes(secret), false);
 });
 
+test("accepts a matching Midtrans status response when currency is omitted", async () => {
+  const result = await lookupOrderStatus(orderId, secret, async () =>
+    new Response(JSON.stringify({
+      order_id: orderId,
+      transaction_id: "provider-transaction-no-currency",
+      transaction_status: "pending",
+      fraud_status: "accept",
+      gross_amount: "60000.00",
+    }), { status: 200 }));
+  assert.equal(result.result_class, "FOUND");
+  assert.equal(result.transaction_id, "provider-transaction-no-currency");
+  assert.equal(result.gross_amount, "60000.00");
+  assert.equal(result.currency, "");
+});
+
 test("classifies 404 as not found at check time without inventing a terminal state", async () => {
   const result = await lookupOrderStatus(orderId, secret, async () =>
     new Response(JSON.stringify({ status_code: "404" }), { status: 404 }));
