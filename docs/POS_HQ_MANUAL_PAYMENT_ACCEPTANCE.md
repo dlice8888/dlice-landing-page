@@ -34,7 +34,17 @@ A companion hardening migration, `20261130121102_harden_owner_branch_assignment_
 A finalization migration, `20261130121103_pos_cash_tender_single_atomic_finalize.sql`, removes the historical direct cash-tender insert from `erp_create_pos_sale_idempotent`. The sale builder retains the shift expected-cash adjustment, while `pos_create_order_with_fulfillment_atomic` allocates the tender exactly once through `pos_record_tender_atomic`.
 
 ## Legacy Midtrans retention policy
-Staging currently contains 20 `pos_payment_intents`, 2 `pos_provider_events`, 24 historical Midtrans sales and 2 Midtrans tenders. These are retained as historical financial/audit records; no historical rows or sale/tender constraints are deleted. The provider-event applier remains available for already-issued intents so a late verified callback can be recorded. New checkout cannot create Midtrans sales, new payment-intent creation and Snap attachment RPCs are removed, and the new POS UI/API does not offer Midtrans.
+Read-only staging inventory:
+- `pos_payment_intents`: 20 rows — 18 pending (Rp1.080.000) and 2 paid (Rp120.000).
+- `pos_provider_events`: 2 verified capture events (Rp120.000).
+- `pos_sales`: 24 Midtrans sales — 22 pending (Rp1.320.000) and 2 paid (Rp120.000).
+- Of the 22 pending sales, 18 have a pending intent; 4 are orphan pending sales with no payment intent (Rp240.000).
+- `pos_sale_tenders`: 2 historic Midtrans tenders (Rp120.000).
+- `payment_settlements`: no Midtrans settlement rows.
+
+The source migration drops new payment-intent creation and Snap attachment RPCs, blocks Midtrans on new POS checkout/sale insertion, and removes Midtrans from the new checkout UI. The provider-event applier remains service-role-only so the 18 already-issued pending intents can still accept verified late callbacks. The 4 orphan pending sales cannot be resolved through that callback path and require separate bank/provider evidence and an audited manual decision. Paid sale/tender rows remain immutable financial history.
+
+**Full Midtrans object removal is not safe yet.** The intent/event tables, provider-event applier, Midtrans-aware void/refund logic, and historical `midtrans` check-constraint values must remain until all 22 pending sales are resolved and paid history is archived/retained under an approved schema. The two payment-intent creation/Snap RPCs are removed by source migration; the remaining runtime objects are deliberately retained as a bounded legacy-resolution path, not as a checkout capability. Do not drop or rewrite pending rows, and do not remove historical tender/payment-method values merely to make the schema appear Midtrans-free.
 
 The existing settlement RPC retains a verification path for historic Midtrans settlements, but the new Finance adapter only exposes tenant-bound POS reconciliation and does not create new Midtrans settlements. The HQ settlement UI now requires a tenant, an actual received amount, and POS sale IDs (`pos_sale_id`); the legacy generic payment-record matching path is not used for POS. This is deliberate data-retention behavior, not a new Midtrans checkout capability.
 
