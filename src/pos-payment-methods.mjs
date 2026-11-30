@@ -3,7 +3,7 @@ const fail=(code,message)=>{throw Object.assign(new Error(message),{code});};
 const req=(v,k)=>{if(typeof v!=="string"||!v.trim())fail("POS_PAYMENT_INPUT_REQUIRED",k);return v.trim();};
 const amount=(v,k)=>{if(!Number.isSafeInteger(v)||v<=0)fail("POS_PAYMENT_AMOUNT_INVALID",k);return v;};
 const fn=(d,k)=>{if(typeof d?.[k]!=="function")fail("POS_PAYMENT_ADAPTER_REQUIRED",k);return d[k];};
-const METHODS=new Set(["cash","qris","bank_transfer","card","split"]);
+const METHODS=new Set(["cash","qris","bank_transfer","card","split","midtrans"]);
 
 const hex=(bytes)=>[...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,"0")).join("");
 const constantTimeHexEqual=(a,b)=>{
@@ -34,8 +34,10 @@ export const createHmacSha256ProviderVerifier=(secret)=>async({signature,rawBody
 export async function createPosPaymentIntent(input,deps){
  const payload={tenantId:req(input?.tenantId,"tenantId"),branchId:req(input?.branchId,"branchId"),actorId:req(input?.actorId,"actorId"),
   saleId:req(input?.saleId,"saleId"),idempotencyKey:req(input?.idempotencyKey,"idempotencyKey"),paymentMethod:input.paymentMethod,providerId:input.providerId??null};
- if(!METHODS.has(payload.paymentMethod))fail("POS_PAYMENT_METHOD_INVALID","Payment method is unsupported");
- if(payload.paymentMethod==="card"&&!payload.providerId)fail("POS_PAYMENT_PROVIDER_REQUIRED","Card payment requires a configured provider or terminal");
+ if(!METHODS.has(payload.paymentMethod)||payload.paymentMethod!=="midtrans")
+  fail("POS_PAYMENT_METHOD_INVALID","The current payment-intent RPC supports only the Midtrans provider method");
+ if(payload.providerId!=="midtrans")
+  fail("POS_PAYMENT_PROVIDER_REQUIRED","Midtrans payment intent requires providerId=midtrans");
  const result=await fn(deps,"createPaymentIntentAtomically")(payload);
  if(!result?.intentId||result.tenantId!==payload.tenantId||result.branchId!==payload.branchId||
   result.status!=="pending"||!Number.isSafeInteger(result.amountIdr)||result.amountIdr<=0)
