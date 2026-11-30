@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(51);
+SELECT plan(52);
 
 SELECT ok(to_regprocedure('public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text)') IS NULL,
   'new Midtrans payment-intent creation RPC is removed');
@@ -97,6 +97,8 @@ SELECT ok(NOT has_table_privilege('authenticated','public.payment_settlement_ite
   'authenticated users cannot directly read settlement item ledger');
 SELECT ok(position('where id=p_settlement_id and tenant_id=p_tenant_id' in pg_get_functiondef('public.pos_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb)'::regprocedure)) > 0,
   'HQ settlement RPC locks the settlement row inside the supplied tenant');
+SELECT ok(position('for update of s for share of b' in pg_get_functiondef('public.pos_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb)'::regprocedure)) > 0,
+  'HQ settlement reconciliation locks each paid sale and its tenant branch against concurrent reassignment');
 SELECT ok(NOT has_function_privilege('authenticated','public.pos_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb)'::regprocedure,'EXECUTE'),
   'authenticated users cannot execute cross-tenant settlement RPC directly');
 SELECT ok(has_function_privilege('service_role','public.pos_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb)'::regprocedure,'EXECUTE'),
