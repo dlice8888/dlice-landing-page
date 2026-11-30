@@ -1,7 +1,7 @@
 # Midtrans sandbox status lookup runbook — 2026-11-30
 
 ## Goal
-Query the official Midtrans GET Status API for the 18 exact pending QA order IDs without creating, changing, canceling, expiring, or refunding transactions. The primary execution path is the authenticated staging Edge Function, which uses the existing Supabase Edge runtime secret.
+Query the official Midtrans GET Status API for the 18 exact pending QA order IDs without creating, changing, canceling, expiring, or refunding transactions. The primary execution path is the dedicated **Midtrans Status Audit** view inside the authenticated D’Lice Owner workspace. It calls the staging Edge Function with the existing Owner session; the function uses the existing Supabase Edge runtime secret.
 
 ## Primary execution path: Supabase staging Edge Function
 - Project: `higoadrzxnhzbbwhdbmh`
@@ -11,7 +11,9 @@ Query the official Midtrans GET Status API for the 18 exact pending QA order IDs
 - Authorization: current Supabase session for Platform Owner; `app_metadata.platform_owner` must be JSON boolean `true`.
 - Scope: function-owned fixed allowlist of the exact 18 order IDs; no caller-supplied IDs.
 
-Invoke from the authenticated Owner application using its existing Supabase client:
+Preferred: open **Midtrans Status Audit** in the D’Lice Owner workspace, select **Periksa 18 order**, confirm the read-only prompt, wait for the 18 results, and use **Unduh CSV hasil audit** to export the evidence. The view requires both the Owner application profile and `app_metadata.platform_owner === true` in the current session.
+
+Fallback: invoke from the authenticated Owner application using its existing Supabase client:
 
 ```ts
 const { data, error } = await supabase.functions.invoke(
