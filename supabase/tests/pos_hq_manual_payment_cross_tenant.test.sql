@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(54);
+SELECT plan(60);
 
 SELECT ok(to_regprocedure('public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text)') IS NULL,
   'new Midtrans payment-intent creation RPC is removed');
@@ -113,6 +113,18 @@ SELECT ok(position('ba.starts_on<=current_date' in pg_get_functiondef('public.po
 SELECT ok(position('ba.starts_on<=current_date' in pg_get_functiondef('public.pos_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb)'::regprocedure))>0
   AND position('ba.ends_on is null or ba.ends_on>=current_date' in pg_get_functiondef('public.pos_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb)'::regprocedure))>0,
   'settlement reconciliation requires an active date-valid Head Office Finance assignment');
+SELECT ok(has_function_privilege('service_role','public.pos_create_settlement_atomic(uuid,uuid,text,text,date,bigint,bigint,bigint,text,text)'::regprocedure,'EXECUTE'),
+  'service-role Edge adapter can create HQ POS settlements');
+SELECT ok(NOT has_function_privilege('authenticated','public.pos_create_settlement_atomic(uuid,uuid,text,text,date,bigint,bigint,bigint,text,text)'::regprocedure,'EXECUTE'),
+  'authenticated users cannot execute the settlement creation RPC directly');
+SELECT ok(position('p_payment_method NOT IN (''bank_transfer'',''qris'')' in pg_get_functiondef('public.pos_create_settlement_atomic(uuid,uuid,text,text,date,bigint,bigint,bigint,text,text)'::regprocedure))>0,
+  'atomic HQ settlement creation rejects Midtrans and other unsupported methods');
+SELECT ok(position('p_gross_amount_idr-p_fee_amount_idr' in pg_get_functiondef('public.pos_create_settlement_atomic(uuid,uuid,text,text,date,bigint,bigint,bigint,text,text)'::regprocedure))>0,
+  'atomic HQ settlement creation persists computed net amount');
+SELECT ok(position('POS_SETTLEMENT_HQ_AUTHORITY_REQUIRED' in pg_get_functiondef('public.pos_create_settlement_atomic(uuid,uuid,text,text,date,bigint,bigint,bigint,text,text)'::regprocedure))>0,
+  'atomic HQ settlement creation verifies Platform Owner or active HQ Finance');
+SELECT ok(position('hq_pos_settlement_created' in pg_get_functiondef('public.pos_create_settlement_atomic(uuid,uuid,text,text,date,bigint,bigint,bigint,text,text)'::regprocedure))>0,
+  'atomic HQ settlement creation writes an audit event');
 SELECT ok(position('insert into public.pos_sale_tenders' in lower(pg_get_functiondef('public.erp_create_pos_sale_idempotent(uuid,uuid,jsonb,text,bigint,text,text,uuid,text)'::regprocedure)))=0,
   'idempotent sale builder does not allocate a duplicate cash tender');
 SELECT ok(position('pos_record_tender_atomic' in pg_get_functiondef('public.pos_create_order_with_fulfillment_atomic(uuid,uuid,uuid,uuid,text,jsonb,text,bigint,text,text,jsonb,jsonb)'::regprocedure))>0,
