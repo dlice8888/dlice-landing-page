@@ -3,7 +3,7 @@
 Status: **PREPARED — NOT AUTHORIZED / NOT EXECUTED**  
 Target: Supabase staging project `higoadrzxnhzbbwhdbmh` only  
 Source: PR #181, branch `feat/hq-manual-payment-pos-20261130`  
-Current source head at preparation: `ba4df488b8dc1be4ee03c9ca485c66306df61a1d`
+Current source head at preparation: `9eec5b464666a2ba45480c42ac4b787efe6be4a8` (new migration/Edge changes are awaiting exact-head CI and disposable replay)
 
 ## Hard safety gates
 
@@ -23,12 +23,11 @@ Required before staging planning can become execution:
 - Archive workflow run IDs, commit SHA, test file/assertion counts, and logs.
 - Re-run if any source, test, migration, manifest, or workflow file changes.
 
-Latest evidence at preparation:
-- Exact head: `ba4df488b8dc1be4ee03c9ca485c66306df61a1d`.
-- 9/9 workflows PASS.
-- Disposable replay: all repository migrations applied; 22 pgTAP files, 1,801 assertions PASS.
-- HQ manual-payment runtime test passes for Standard and Reseller fixtures; tenant Finance and self-approval denials pass.
-- This is disposable/CI evidence, not authenticated staging acceptance.
+Previous fully validated code head: `ba4df488b8dc1be4ee03c9ca485c66306df61a1d` (9/9 workflows PASS; 22 pgTAP files / 1,801 assertions). This does not validate subsequent migration or Edge retirement changes.
+- New retirement handler and tests are added under `supabase/functions/pos-midtrans-payment/`; `quality-checks.yml` now runs Deno type-check and unit tests.
+- Migration `20261129133000` was corrected to remove direct tender insertion, eliminating the intermediate duplicate-tender state before `20261130121103`; a contract asserts this invariant.
+- Latest source head `9eec5b464666a2ba45480c42ac4b787efe6be4a8` has new exact-head workflows in progress/queued; disposable replay is pending. Do not claim this head PASS until all runs finish.
+- CI/disposable evidence is not authenticated staging acceptance.
 
 ## Gate 1 — migration inventory and history
 
@@ -45,11 +44,11 @@ Source-only migration order for review:
 3. `20261130121102_harden_owner_branch_assignment_json_boolean.sql` — requires Owner Auth Admin metadata to be JSON boolean true and service-role-only audited mutation. Verify current Owner identity and assignment path before applying.
 4. `20261130121103_pos_cash_tender_single_atomic_finalize.sql` — replaces cash checkout routine to avoid duplicate tender allocation; depends on checkout/cash tender functions from prior source. Recheck one and only one cash tender and exact drawer delta after modifiers.
 
-All four must be replayed together in repository order on a fresh disposable database. Capture function definition, ACL, SECURITY DEFINER/search_path, triggers, indexes, FK/check constraints, RLS/policies, and tenant/branch scope before preparing a staging change window.
+All four must be replayed together in repository order on a fresh disposable database. Migration `20261129133000` is corrected so it does not directly insert into `pos_sale_tenders`; both the first and final migration rely on the single `pos_record_tender_atomic` call in the checkout wrapper. Apply the four files in a controlled window with application writes paused or otherwise proven safe across intermediate migration commits. Capture function definition, ACL, SECURITY DEFINER/search_path, triggers, indexes, FK/check constraints, RLS/policies, and tenant/branch scope. See `FOUR_SOURCE_ONLY_MIGRATIONS_DEPENDENCY_AUDIT_20261130.md`.
 
 ## Gate 2 — legacy Midtrans disposition (blocking)
 
-Read `MIDTRANS_LEGACY_DISPOSITION_20261130.md`. Current staging snapshot:
+Read `MIDTRANS_LEGACY_DISPOSITION_20261130.md` and `MIDTRANS_EVIDENCE_REQUEST_20261130.md` (18 provider order IDs + four orphan POS sale references). Current staging snapshot:
 - 2 paid sales (Rp120,000): sale-level reconciled by verified/applied capture, exact tender and Finance journal; no payout settlement row.
 - 18 pending intents (Rp1,080,000): no verified provider events, tenders or Finance journals.
 - 4 pending orphan sales (Rp240,000): no intent/provider event/tender/journal.
@@ -62,7 +61,7 @@ Required external evidence:
 
 Do not cancel, expire, void, mark failed, settle, delete, or rewrite these records on inference alone. Keep the webhook applier and historical intent/event ledgers until pending records have auditable terminal outcomes and a retention/settlement decision.
 
-Before applying migration `20261130121101`, retire/replace the active staging `pos-midtrans-payment` Edge Function with a clear 410 response and verify the `midtrans-pos-webhook` still validates and applies historical signed events. Retrieve the actual deployed Edge artifact from Supabase; do not reconstruct it from guesses. This runbook does not deploy or retire any Edge Function.
+Retirement source is now prepared in `supabase/functions/pos-midtrans-payment/` with exact-origin CORS, explicit HTTP 410 for all non-preflight requests, and Deno tests. It is wired into quality checks but **not deployed**. Before applying migration `20261130121101`, deploy this handler to staging only with `verify_jwt=true` and the exact staging `DLICE_ALLOWED_ORIGINS`; verify POST returns 410, unapproved origins fail closed, and `midtrans-pos-webhook` remains active and applies signed historical events. Never disable or redeploy the webhook as part of payment-creation retirement.
 
 ## Gate 3 — preflight and backup evidence
 
@@ -124,4 +123,4 @@ E6 is PASS only when all linked records agree, debit equals credit, tender sum e
 
 ## Current decision
 
-**Do not execute staging migration or authenticated staging acceptance yet.** The current exact-head CI/disposable evidence passes, but Midtrans external evidence and Edge Function retirement remain unresolved. Staging has not been written by this runbook.
+**Do not execute staging migration or authenticated staging acceptance yet.** Midtrans external evidence is still missing; payment-creation retirement is source-prepared but not deployed; HQ Finance assignment count is zero; bank transfer/QRIS remain disabled; and exact-head workflows/disposable replay for the latest migration correction are not yet confirmed PASS. Staging has not been written by this runbook.
