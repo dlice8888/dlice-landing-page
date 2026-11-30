@@ -18,7 +18,7 @@ The official API supports a status lookup by `order_id` or provider `transaction
 
 ## Run safely
 
-Use a trusted operator workstation with a sandbox Server Key that has read permission for transaction status lookup, stored in a secret manager or injected environment variable. Never paste the key into chat, source code, command history, issue comments, or CI logs.
+Reuse the already-configured staging Midtrans Server Key from its existing secure secret store. Do not create a duplicate secret, ask the operator to paste it into chat, or copy it into source code, command history, issue comments, or CI logs. The runner must receive the existing secret as `STAGING_MIDTRANS_SERVER_KEY` (preferred) or `MIDTRANS_SERVER_KEY` only at process runtime.
 
 ```sh
 export MIDTRANS_SERVER_KEY="$(your-secret-manager-command-to-read-the-sandbox-key)"
@@ -26,7 +26,7 @@ export MIDTRANS_ENV=sandbox
 node scripts/audits/midtrans-status-check.mjs > midtrans-status-evidence.csv
 ```
 
-Replace the placeholder secret-manager command with the approved local secret retrieval mechanism. Do not place the literal Server Key in the command line. The script does not read a `.env` file and does not persist the key.
+The execution environment must inject the existing secret as `STAGING_MIDTRANS_SERVER_KEY` or `MIDTRANS_SERVER_KEY`; the script does not read a `.env` file and does not persist the key. If the secret currently exists only in Supabase Edge Function secrets, it is not automatically available to a GitHub Actions runner; reuse it through the approved secure secret bridge rather than copying or exposing it.
 
 ## Safety behavior
 
@@ -51,5 +51,5 @@ Replace the placeholder secret-manager command with the approved local secret re
 ## Current execution status
 
 - Script and unit tests are committed to the audit branch for review.
-- No status API calls were made from ChatGPT because the Server Key is intentionally not available in chat.
+- No status API calls were made from ChatGPT: connected tools cannot read secret values or execute arbitrary code inside the existing Supabase/GitHub secret environment.
 - No staging database writes, migration, Edge Function deployment, secret changes, transaction mutation, merge, or production changes were performed.
