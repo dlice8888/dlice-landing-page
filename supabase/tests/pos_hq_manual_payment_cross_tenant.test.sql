@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(47);
+SELECT plan(49);
 
 SELECT ok(to_regprocedure('public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text)') IS NULL,
   'new Midtrans payment-intent creation RPC is removed');
@@ -101,6 +101,10 @@ SELECT ok(NOT has_function_privilege('authenticated','public.pos_reconcile_settl
   'authenticated users cannot execute cross-tenant settlement RPC directly');
 SELECT ok(has_function_privilege('service_role','public.pos_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb)'::regprocedure,'EXECUTE'),
   'service-role Edge adapter can execute the cross-tenant settlement RPC');
+SELECT ok(position('executive_approval_actor_role' in pg_get_functiondef('public.pos_decide_manual_payment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))=0,
+  'manual payment approval rejects tenant and branch finance role fallback');
+SELECT ok(position('tenant_memberships' in pg_get_functiondef('public.pos_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb)'::regprocedure))=0,
+  'global POS settlement reconciliation requires HQ Finance or Platform Owner, not tenant membership roles');
 SELECT ok(NOT has_table_privilege('authenticated','public.pos_manual_payment_submissions','SELECT'),
   'authenticated users cannot directly read manual submission ledger');
 
