@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const migration = readFileSync(new URL("../../supabase/migrations/20261130120203_pos_hq_manual_payment_cross_tenant.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../../supabase/migrations/20261130121101_pos_hq_manual_payment_cross_tenant.sql", import.meta.url), "utf8");
 const edge = readFileSync(new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url), "utf8");
 
 function functionBody(name) {
