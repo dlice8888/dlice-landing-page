@@ -159,5 +159,33 @@ SELECT is(
  'each cross-tenant approval creates one Finance journal entry'
 );
 
+SELECT is(
+ (SELECT count(*)::integer FROM public.pos_manual_payment_decisions
+  WHERE submission_id IN ('f9000000-0000-4000-8000-000000000060','f9000000-0000-4000-8000-000000000061')
+    AND decision='approved' AND approver_user_id='f9000000-0000-4000-8000-000000000001'),
+ 2,
+ 'only the HQ Finance actor records the two approved decisions'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.pos_sales
+  WHERE id IN ('f9000000-0000-4000-8000-000000000050','f9000000-0000-4000-8000-000000000051')
+    AND payment_status='paid'),
+ 2,
+ 'both tenant sales reach paid status'
+);
+SELECT is(
+ (SELECT sum(amount_idr)::bigint FROM public.pos_sale_tenders
+  WHERE sale_id IN ('f9000000-0000-4000-8000-000000000050','f9000000-0000-4000-8000-000000000051')),
+ 120000,
+ 'tender allocation reconciles exactly to the two sale totals'
+);
+SELECT is(
+ (SELECT count(*)::integer FROM public.admin_audit_logs
+  WHERE action='pos_manual_payment_approved'
+    AND entity_id IN ('f9000000-0000-4000-8000-000000000060','f9000000-0000-4000-8000-000000000061')),
+ 2,
+ 'each HQ approval is auditable'
+);
+
 SELECT * FROM finish();
 ROLLBACK;
