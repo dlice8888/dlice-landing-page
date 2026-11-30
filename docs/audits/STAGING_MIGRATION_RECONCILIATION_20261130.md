@@ -141,12 +141,12 @@ The Order migration's declared dependency versions must be present before it in 
 | `20261128030033` | `20261128030033_20261128024514_branch_operations_persistence.sql` | `b86872403aa70a65e46d7a2c5e785ef6e0ee77cc` | `20261128030033` / `20261128024514_branch_operations_persistence` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261128083515` | `20261128083515_revoke_service_role_receipt_trigger_execute.sql` | `2da48ce2d793457b39e04e898c9a9555b3a7875f` | `20261128083515` / `revoke_service_role_receipt_trigger_execute` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261128101500` | `20261128101500_executive_sales_monitor.sql` | `58ef1c259ce1dc4f5864b9402c05b6d6b284a707` | `20261129104905` / `20261128101500_executive_sales_monitor` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
-| `20261128102000` | `20261128102000_executive_approval_center.sql` | `607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2` | `20261129104739` / `20261128102000_executive_approval_center` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261128103000` | `20261128103000_pos_shift_cash_workflow.sql` | `18f2ab2bef55ca01aa4833b28b6e65e4af9d397f` | `20261129104908` / `20261128103000_pos_shift_cash_workflow` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261128103500` | `20261128103500_order_state_transition_atomic.sql` | `6bc1e551224f65efabd11f7a4b420296aec0ed70` | `20261129104911` / `20261128103500_order_state_transition_atomic` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261128104000` | `20261128104000_pos_sale_fulfillment_types.sql` | `499ac1ec9480dad0f89967ceacfe3b1e0e31a2c1` | `20261129104914` / `20261128104000_pos_sale_fulfillment_types` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129050000` | `20261129050000_menu_recipe_workflows.sql` | `a8c5d72b96d6b028609c99b809dafcb830eb1eff` | `20261129104916` / `20261129050000_menu_recipe_workflows` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129051000` | `20261129051000_kitchen_production_workflows.sql` | `c60994be66b77b9e8c32f38869ac61e701d2ca45` | `20261129104919` / `20261129051000_kitchen_production_workflows` | ALIAS_CANDIDATE_UNVERIFIED |
+| `20261128102000` | `20261128102000_executive_approval_center.sql` | `607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2` | `20261129104739` / `20261128102000_executive_approval_center` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261128103000` | `20261128103000_pos_shift_cash_workflow.sql` | `18f2ab2bef55ca01aa4833b28b6e65e4af9d397f` | `20261129104908` / `20261128103000_pos_shift_cash_workflow` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261128103500` | `20261128103500_order_state_transition_atomic.sql` | `6bc1e551224f65efabd11f7a4b420296aec0ed70` | `20261129104911` / `20261128103500_order_state_transition_atomic` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261128104000` | `20261128104000_pos_sale_fulfillment_types.sql` | `499ac1ec9480dad0f89967ceacfe3b1e0e31a2c1` | `20261129104914` / `20261128104000_pos_sale_fulfillment_types` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129050000` | `20261129050000_menu_recipe_workflows.sql` | `a8c5d72b96d6b028609c99b809dafcb830eb1eff` | `20261129104916` / `20261129050000_menu_recipe_workflows` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129051000` | `20261129051000_kitchen_production_workflows.sql` | `c60994be66b77b9e8c32f38869ac61e701d2ca45` | `20261129104919` / `20261129051000_kitchen_production_workflows` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
 | `20261129104922` | `20261129104922_20261129100000_order_management_workflows.sql` | `75f93d1919da5a23e9b153780f62e80ca64668d2` | `20261129104922` / `20261129100000_order_management_workflows` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261129104925` | `20261129104925_20261129153000_refund_request_atomic.sql` | `3bc9c0edae7dc056f0f6f85d288d0467c20e233b` | `20261129104925` / `20261129153000_refund_request_atomic` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261129133000` | `20261129133000_pos_single_cash_tender_allocation.sql` | `d0d65927fd3154a58f5997a5fc1043faeb8571d9` | — | SOURCE_ONLY_NO_HISTORY_MATCH |
@@ -167,15 +167,15 @@ The Order migration's declared dependency versions must be present before it in 
 | `20261129152910` | `20261129152910_pos_refund_approval_version_and_claim_context.sql` | `70014141d3d94ef7f0d4d35a5e81ca139b693a2e` | `20261129152910` / `pos_refund_approval_version_and_claim_context` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261129153253` | `20261129153253_pos_reseller_hq_payment_instructions.sql` | `6bc4baa22546e495a53043669e1555da2da8b464` | `20261129153253` / `pos_reseller_hq_payment_instructions` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261129153402` | `20261129153402_pos_reseller_payment_instruction_vault_publish.sql` | `373459933183f13d787c0a1cb9fdb6a860e8ac62` | `20261129153402` / `pos_reseller_payment_instruction_vault_publish` | EXACT_VERSION_SOURCE_PRESENT |
-| `20261129153600` | `20261129153600_pos_manual_approval_atomic_tender_finalize.sql` | `622999519057e4d563faf9faa44e4cb473e57b52` | `20261129163650` / `pos_manual_approval_atomic_tender_finalize` | ALIAS_CANDIDATE_UNVERIFIED |
+| `20261129153600` | `20261129153600_pos_manual_approval_atomic_tender_finalize.sql` | `622999519057e4d563faf9faa44e4cb473e57b52` | `20261129163650` / `pos_manual_approval_atomic_tender_finalize` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
 | `20261129165134` | `20261129165134_pos_unified_manual_midtrans_settlement_reconciliation.sql` | `5945cb8b900ecaa9aa84abacf0159746ecf01908` | `20261129165134` / `pos_unified_manual_midtrans_settlement_reconciliation` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261129165214` | `20261129165214_pos_settlement_actor_authorization_null_guard.sql` | `fbc2a169798483c08bc3f142f064c6178b461e55` | `20261129165214` / `pos_settlement_actor_authorization_null_guard` | EXACT_VERSION_SOURCE_PRESENT |
-| `20261130102000` | `20261130102000_pos_cash_tender_receipt_finance_finalization.sql` | `8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5` | `20261129171431` / `pos_cash_tender_receipt_finance_finalization`<br>`20261129172425` / `20261130102000_pos_cash_tender_receipt_finance_finalization` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261130102500` | `20261130102500_kds_ticket_item_tenant_scope.sql` | `89af45d083c8ab02fabac72734c47674b4fc2d2e` | `20261129171529` / `kds_ticket_item_tenant_scope`<br>`20261129172429` / `20261130102500_kds_ticket_item_tenant_scope` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261130103000` | `20261130103000_admin_profile_audited_security_definer_owner_guard.sql` | `5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34` | `20261129172109` / `admin_profile_audited_security_definer_owner_guard`<br>`20261129172431` / `20261130103000_admin_profile_audited_security_definer_owner_guard` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261130110000` | `20261130110000_tenant_invite_auth_lookup_security_definer.sql` | `0b7236e8ff2843f93e14ef97d10649d62b534539` | `20261129172434` / `20261130110000_tenant_invite_auth_lookup_security_definer` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261130120000` | `20261130120000_crm_customer_segmentation_atomic.sql` | `516f6ea0dc61e0ff84134f1a6765678ae42153a9` | `20261129190914` / `crm_customer_segmentation_atomic` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261130121000` | `20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql` | `d0d0423e64be5008a9b8b194e8846f5aeadda89b` | `20261129191152` / `pos_midtrans_snap_v4_redirect_allowlist` | ALIAS_CANDIDATE_UNVERIFIED |
+| `20261130102000` | `20261130102000_pos_cash_tender_receipt_finance_finalization.sql` | `8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5` | `20261129171431` / `pos_cash_tender_receipt_finance_finalization`<br>`20261129172425` / `20261130102000_pos_cash_tender_receipt_finance_finalization` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261130102500` | `20261130102500_kds_ticket_item_tenant_scope.sql` | `89af45d083c8ab02fabac72734c47674b4fc2d2e` | `20261129171529` / `kds_ticket_item_tenant_scope`<br>`20261129172429` / `20261130102500_kds_ticket_item_tenant_scope` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261130103000` | `20261130103000_admin_profile_audited_security_definer_owner_guard.sql` | `5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34` | `20261129172109` / `admin_profile_audited_security_definer_owner_guard`<br>`20261129172431` / `20261130103000_admin_profile_audited_security_definer_owner_guard` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261130110000` | `20261130110000_tenant_invite_auth_lookup_security_definer.sql` | `0b7236e8ff2843f93e14ef97d10649d62b534539` | `20261129172434` / `20261130110000_tenant_invite_auth_lookup_security_definer` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261130120000` | `20261130120000_crm_customer_segmentation_atomic.sql` | `516f6ea0dc61e0ff84134f1a6765678ae42153a9` | `20261129190914` / `crm_customer_segmentation_atomic` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261130121000` | `20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql` | `d0d0423e64be5008a9b8b194e8846f5aeadda89b` | `20261129191152` / `pos_midtrans_snap_v4_redirect_allowlist` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
 | `20261130121101` | `20261130121101_pos_hq_manual_payment_cross_tenant.sql` | `a5b296f7d03005cdc340fff535f73e97a2df66a0` | — | SOURCE_ONLY_NO_HISTORY_MATCH |
 | `20261130121102` | `20261130121102_harden_owner_branch_assignment_json_boolean.sql` | `5e9da8de51648ad06d663a67972586956cf03195` | — | SOURCE_ONLY_NO_HISTORY_MATCH |
 | `20261130121103` | `20261130121103_pos_cash_tender_single_atomic_finalize.sql` | `49e3fc3695461c6e6245c1b5edb4dde6389159a8` | — | SOURCE_ONLY_NO_HISTORY_MATCH |
@@ -257,13 +257,13 @@ The Order migration's declared dependency versions must be present before it in 
 | `20261128030031` | `20261126192514_executive_command_center` | `20261128030031_20261126192514_executive_command_center.sql` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261128030033` | `20261128024514_branch_operations_persistence` | `20261128030033_20261128024514_branch_operations_persistence.sql` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261128083515` | `revoke_service_role_receipt_trigger_execute` | `20261128083515_revoke_service_role_receipt_trigger_execute.sql` | EXACT_VERSION_SOURCE_PRESENT |
-| `20261129104739` | `20261128102000_executive_approval_center` | `20261128102000_executive_approval_center.sql` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129104905` | `20261128101500_executive_sales_monitor` | `20261128101500_executive_sales_monitor.sql` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129104908` | `20261128103000_pos_shift_cash_workflow` | `20261128103000_pos_shift_cash_workflow.sql` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129104911` | `20261128103500_order_state_transition_atomic` | `20261128103500_order_state_transition_atomic.sql` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129104914` | `20261128104000_pos_sale_fulfillment_types` | `20261128104000_pos_sale_fulfillment_types.sql` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129104916` | `20261129050000_menu_recipe_workflows` | `20261129050000_menu_recipe_workflows.sql` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129104919` | `20261129051000_kitchen_production_workflows` | `20261129051000_kitchen_production_workflows.sql` | ALIAS_CANDIDATE_UNVERIFIED |
+| `20261129104739` | `20261128102000_executive_approval_center` | `20261128102000_executive_approval_center.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129104905` | `20261128101500_executive_sales_monitor` | `20261128101500_executive_sales_monitor.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129104908` | `20261128103000_pos_shift_cash_workflow` | `20261128103000_pos_shift_cash_workflow.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129104911` | `20261128103500_order_state_transition_atomic` | `20261128103500_order_state_transition_atomic.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129104914` | `20261128104000_pos_sale_fulfillment_types` | `20261128104000_pos_sale_fulfillment_types.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129104916` | `20261129050000_menu_recipe_workflows` | `20261129050000_menu_recipe_workflows.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129104919` | `20261129051000_kitchen_production_workflows` | `20261129051000_kitchen_production_workflows.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
 | `20261129104922` | `20261129100000_order_management_workflows` | `20261129104922_20261129100000_order_management_workflows.sql` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261129104925` | `20261129153000_refund_request_atomic` | `20261129104925_20261129153000_refund_request_atomic.sql` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261129144343` | `tenant_account_type_hq_authority` | `20261129144343_tenant_account_type_hq_authority.sql` | EXACT_VERSION_SOURCE_PRESENT |
@@ -283,18 +283,18 @@ The Order migration's declared dependency versions must be present before it in 
 | `20261129152910` | `pos_refund_approval_version_and_claim_context` | `20261129152910_pos_refund_approval_version_and_claim_context.sql` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261129153253` | `pos_reseller_hq_payment_instructions` | `20261129153253_pos_reseller_hq_payment_instructions.sql` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261129153402` | `pos_reseller_payment_instruction_vault_publish` | `20261129153402_pos_reseller_payment_instruction_vault_publish.sql` | EXACT_VERSION_SOURCE_PRESENT |
-| `20261129163650` | `pos_manual_approval_atomic_tender_finalize` | `20261129153600_pos_manual_approval_atomic_tender_finalize.sql` | ALIAS_CANDIDATE_UNVERIFIED |
+| `20261129163650` | `pos_manual_approval_atomic_tender_finalize` | `20261129153600_pos_manual_approval_atomic_tender_finalize.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
 | `20261129165134` | `pos_unified_manual_midtrans_settlement_reconciliation` | `20261129165134_pos_unified_manual_midtrans_settlement_reconciliation.sql` | EXACT_VERSION_SOURCE_PRESENT |
 | `20261129165214` | `pos_settlement_actor_authorization_null_guard` | `20261129165214_pos_settlement_actor_authorization_null_guard.sql` | EXACT_VERSION_SOURCE_PRESENT |
-| `20261129171431` | `pos_cash_tender_receipt_finance_finalization` | `20261130102000_pos_cash_tender_receipt_finance_finalization.sql` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129171529` | `kds_ticket_item_tenant_scope` | `20261130102500_kds_ticket_item_tenant_scope.sql` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129172109` | `admin_profile_audited_security_definer_owner_guard` | `20261130103000_admin_profile_audited_security_definer_owner_guard.sql` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129172425` | `20261130102000_pos_cash_tender_receipt_finance_finalization` | `20261130102000_pos_cash_tender_receipt_finance_finalization.sql` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129172429` | `20261130102500_kds_ticket_item_tenant_scope` | `20261130102500_kds_ticket_item_tenant_scope.sql` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129172431` | `20261130103000_admin_profile_audited_security_definer_owner_guard` | `20261130103000_admin_profile_audited_security_definer_owner_guard.sql` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129172434` | `20261130110000_tenant_invite_auth_lookup_security_definer` | `20261130110000_tenant_invite_auth_lookup_security_definer.sql` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129190914` | `crm_customer_segmentation_atomic` | `20261130120000_crm_customer_segmentation_atomic.sql` | ALIAS_CANDIDATE_UNVERIFIED |
-| `20261129191152` | `pos_midtrans_snap_v4_redirect_allowlist` | `20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql` | ALIAS_CANDIDATE_UNVERIFIED |
+| `20261129171431` | `pos_cash_tender_receipt_finance_finalization` | `20261130102000_pos_cash_tender_receipt_finance_finalization.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129171529` | `kds_ticket_item_tenant_scope` | `20261130102500_kds_ticket_item_tenant_scope.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129172109` | `admin_profile_audited_security_definer_owner_guard` | `20261130103000_admin_profile_audited_security_definer_owner_guard.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129172425` | `20261130102000_pos_cash_tender_receipt_finance_finalization` | `20261130102000_pos_cash_tender_receipt_finance_finalization.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129172429` | `20261130102500_kds_ticket_item_tenant_scope` | `20261130102500_kds_ticket_item_tenant_scope.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129172431` | `20261130103000_admin_profile_audited_security_definer_owner_guard` | `20261130103000_admin_profile_audited_security_definer_owner_guard.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129172434` | `20261130110000_tenant_invite_auth_lookup_security_definer` | `20261130110000_tenant_invite_auth_lookup_security_definer.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129190914` | `crm_customer_segmentation_atomic` | `20261130120000_crm_customer_segmentation_atomic.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
+| `20261129191152` | `pos_midtrans_snap_v4_redirect_allowlist` | `20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql` | ALIAS_VERIFIED_EXACT_SQL_MATCH |
 
 
 ## Exact SQL statement verification for the 17 alias history rows
