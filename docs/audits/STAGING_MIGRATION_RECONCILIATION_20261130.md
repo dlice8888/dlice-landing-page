@@ -290,18 +290,30 @@ The Order migration's declared dependency versions must be present before it in 
 | `20261129190914` | `crm_customer_segmentation_atomic` | `20261130120000_crm_customer_segmentation_atomic.sql` | ALIAS_CANDIDATE_UNVERIFIED |
 | `20261129191152` | `pos_midtrans_snap_v4_redirect_allowlist` | `20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql` | ALIAS_CANDIDATE_UNVERIFIED |
 
-## Disposable replay acceptance
+## Disposable replay acceptance and result
 
-The earlier replay evidence (110 source migrations, 21 pgTAP files, 1,776 assertions) predates recovery of these two files and does **not** validate them. The new exact-head CI replay must:
-- start from a clean disposable database;
-- replay all 112 source migrations in lexical order;
-- capture each migration success/failure;
-- run every pgTAP file and contract suite;
-- validate all objects and ACL/RLS controls listed above;
-- exercise order creation, availability, routing, reservation, timeline, notification outbox, cancellation/compensation and refund idempotency/immutability;
-- verify tenant A/B and branch A/B isolation;
-- compare key schema/function definitions against the read-only staging catalog;
-- fail on missing dependencies, duplicate DDL, grants leakage, RLS regression, or non-deterministic replay.
+<badge color="success">PASS — disposable replay</badge>
+
+Exact migration/test source commit: `08bd04756c7e138b11fb1ebc89361b94bc0ba0c3`.
+
+- GitHub Actions run **46432086679** — `Disposable local Supabase migration replay`: SUCCESS.
+- The workflow copied all **112** repository SQL migrations into a fresh temporary Supabase project, ran `supabase start`, `supabase db reset`, and `supabase test db`; every step completed successfully.
+- The repository contains **21 pgTAP SQL test files**; the workflow's database test step completed SUCCESS.
+- GitHub Actions run **46432085569** — Free quality checks: SUCCESS, including the manifest/recovered-source contract at this exact source/test commit.
+- GitHub Actions run **46432085532** — Free CRM disposable database replay: SUCCESS, including canonical migration replay, CRM schema verification and CRM/HR/eight-domain pgTAP contracts.
+- Other exact-commit contracts also passed: HQ manual-payment acceptance (46432085639), Procurement requisition (46432085507), Procurement receiving (46432085552), KDS offline (46432085585), runtime CORS (46432085586), and stock-transfer same-tenant boundary (46432085770).
+
+The disposable replay validates the two recovered migrations in their repository dependency order and proves that the full current source migration set can be applied to a clean disposable database. It does not modify staging and does not by itself prove historical SQL byte identity in the staging database.
+
+### Read-only staging catalog comparison
+
+Catalog snapshot on 2026-11-30 confirms:
+- All 12 relations created by the recovered Order Management migration exist and have RLS enabled, FORCE ROW LEVEL SECURITY enabled, and one policy each.
+- The inspected Order/Refund RPCs exist with `SECURITY INVOKER`, `search_path=''`, EXECUTE granted to `service_role`, and EXECUTE denied to both `anon` and `authenticated`.
+- Refund triggers `enqueue_refund_approval`, `trg_erp_guard_refund_amount`, and `trg_sync_order_cancellation_refund_from_ledger` are present on `refund_records`.
+- The expected Order/Refund columns exist on `orders`, `branches`, `order_branch_routing_decisions`, `order_timeline_events`, `order_cancellation_requests`, `order_refund_requests`, `refund_records`, and `pos_sales`.
+
+This is a structural parity check against the current staging catalog. Full per-function body and policy-expression equivalence, and the 17 remaining history-only version dispositions, are still outstanding.
 
 ## Current disposition
 
