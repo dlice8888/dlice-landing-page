@@ -8,6 +8,7 @@ const ui = readFileSync(new URL("../../erp.html", import.meta.url), "utf8");
 const tenantPermissions = readFileSync(new URL("../../supabase/functions/dlice-orders/tenant-permissions.ts", import.meta.url), "utf8");
 const ownerAssignmentMigration = readFileSync(new URL("../../supabase/migrations/20261130121102_harden_owner_branch_assignment_json_boolean.sql", import.meta.url), "utf8");
 const cashTenderMigration = readFileSync(new URL("../../supabase/migrations/20261130121103_pos_cash_tender_single_atomic_finalize.sql", import.meta.url), "utf8");
+const initialCashTenderMigration = readFileSync(new URL("../../supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql", import.meta.url), "utf8");
 
 function functionBody(name) {
   const start = migration.indexOf(`CREATE OR REPLACE FUNCTION public.${name}`);
@@ -35,6 +36,14 @@ test("Standard and Reseller POS checkout share the HQ manual payment policy", ()
   assert.match(tender, /POS_MANUAL_PAYMENT_APPROVAL_INVALID/);
   assert.match(reconcile, /POS_SETTLEMENT_SALE_AMOUNT_OR_METHOD_OR_TENANT_MISMATCH/);
   assert.match(reconcile, /for update of s for share of b/);
+});
+
+test("cash tender is allocated exactly once throughout the four-migration sequence", () => {
+  assert.doesNotMatch(initialCashTenderMigration, /insert\\s+into\\s+public\\.pos_sale_tenders/i);
+  assert.match(initialCashTenderMigration, /pos_record_tender_atomic/);
+  assert.match(initialCashTenderMigration, /expected_cash_idr=expected_cash_idr\\s*\\+/);
+  assert.doesNotMatch(cashTenderMigration, /insert\\s+into\\s+public\\.pos_sale_tenders/i);
+  assert.match(cashTenderMigration, /pos_record_tender_atomic/);
 });
 
 test("HQ payment instructions must be active global bank or QRIS configuration", () => {
