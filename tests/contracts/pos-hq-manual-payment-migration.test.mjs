@@ -63,7 +63,10 @@ test("Platform Owner and head-office Finance can approve cross-tenant, with self
   assert.match(edge, /hasHQPermission\("finance"\)/);
   assert.match(edge, /job_positions\(is_head_office,is_active,default_permissions\)/);
   assert.match(edge, /job_positions\?\.is_active === true/);
-  assert.match(edge, /!isPlatformOwner&&!hqFinance&&!await branchAccess\(submission\.branch_id\)/);
+  assert.match(edge, /if\(!isPlatformOwner&&!hqFinance\)return fail\("Hanya Platform Owner atau HQ Finance aktif/);
+  assert.doesNotMatch(decide, /branchAccess|hasPerm\("finance"\)/);
+  assert.doesNotMatch(decide, /executive_approval_actor_role/);
+  assert.doesNotMatch(reconcile, /tenant_memberships/);
 });
 
 test("new Midtrans POS intent and Snap RPCs are removed while historic event evidence is retained", () => {
@@ -100,6 +103,9 @@ test("Global POS proof review is restricted to Platform Owner or active HQ Finan
   assert.doesNotMatch(decide, /hasPerm\("finance"\)|branchAccess/);
   assert.match(edge, /admin_profiles.*select\("is_active,permissions"\)/s);
   assert.match(edge, /profile\.permissions\.includes\(permission\)/);
+  const hqHelperStart = edge.indexOf("const hasHQPermission =");
+  const hqHelperEnd = edge.indexOf("const hasHQPermissionForTenant", hqHelperStart);
+  assert.doesNotMatch(edge.slice(hqHelperStart, hqHelperEnd), /profile\.permissions\.includes\("\*"\)/);
   assert.match(tenantPermissions, /"erp-list-pos-manual-payments"/);
   assert.match(tenantPermissions, /"erp-decide-pos-manual-payment"/);
   for (const action of ["erp-list-hq-finance-tenants", "erp-list-settlements", "erp-create-settlement", "erp-match-settlement"]) {
