@@ -4118,9 +4118,13 @@ if(action==="erp-executive-branch-kpis"){
     if(tenantError||!tenant||!["active","trial"].includes(tenant.status))return fail("Tenant settlement tidak aktif atau tidak ditemukan.",404,origin);
     const received=body.received_amount_idr==null||body.received_amount_idr===""?null:Number(body.received_amount_idr);
     if(received===null||!Number.isSafeInteger(received)||received<0)return fail("Nominal dana diterima wajib diisi berdasarkan rekening koran atau laporan settlement.",422,origin);
-    const {data,error}=await admin.from("payment_settlements").insert({tenant_id:tenantId,settlement_code:code,payment_method:method,provider_reference:safeText(body.provider_reference,120)||null,settlement_date:date,gross_amount_idr:gross,fee_amount_idr:fee,received_amount_idr:received,notes:safeText(body.notes,500)||null}).select("*").single();
-    if(error||!data)return fail("Settlement gagal dibuat; kode mungkin sudah digunakan.",409,origin);
-    return json({ok:true,settlement:data},201,origin);
+    const {data,error}=await admin.rpc("pos_create_settlement_atomic",{
+      p_tenant_id:tenantId,p_actor_user_id:actor.user.id,p_settlement_code:code,p_payment_method:method,
+      p_settlement_date:date,p_gross_amount_idr:gross,p_fee_amount_idr:fee,p_received_amount_idr:received,
+      p_provider_reference:safeText(body.provider_reference,120)||null,p_notes:safeText(body.notes,500)||null
+    });
+    if(error||!data)return fail(error?.message?.includes("duplicate key")?"Kode settlement sudah digunakan.":"Settlement gagal dibuat; periksa otorisasi HQ dan data settlement.",409,origin);
+    return json(data,201,origin);
   }
 
   if (action === "erp-match-settlement") {
