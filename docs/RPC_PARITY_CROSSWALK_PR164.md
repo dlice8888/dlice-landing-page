@@ -9,8 +9,9 @@
 | Area | Adapter calls | Official migration declarations at current source review | Result |
 |---|---:|---:|---|
 | Kitchen/Production | 9 | 9 in `20261129051000_kitchen_production_workflows.sql` | 9/9 adapter RPCs declared in official migration; effective-date and nested-BOM guards added in latest source patch; runtime still unproven |
-| Menu/Recipe | 9 | 9 in `20261129050000_menu_recipe_workflows.sql` | 9/9 adapter RPCs declared in official migration; tenant catalog/BOM relation and pgTAP signatures present |
-| POS payment/card | 7 payment/refund/settlement calls in POS adapter | 0 matching declarations in the eight PR #164 batch migrations | Adapter references provider/payment RPCs without a matching declaration in the current batch; existing cash tender and legacy settlement functions are not equivalent to provider/card lifecycle |
+| Menu/Recipe | 9 core workflow RPCs + 2 tenant-mapping helpers | 11 live staging declarations | Live catalog probe confirms all 11 functions; earlier `MISSING` rows below are superseded by the 2026-12-01 staging verification delta |
+| POS payment/card | 8 POS payment/refund/settlement RPCs | 8 live staging declarations with service_role-only ACL | All 8 exist in staging; source adapter argument/return mismatches were corrected on PR #164. Exact-head contract tests passed on the pre-manifest code head; authenticated provider/settlement E2E remains unproven |
+| Executive approvals | 8 inbox/claim/decision/delegation adapter RPCs | Canonical staging tables and RPCs present | PR #164's `executive_approval_requests` model is live; PR #163's separate `executive_approval_items` / `executive_approval_claim_events` model is absent and must not be integrated in parallel |
 
 ## Kitchen/Production
 
@@ -358,3 +359,60 @@ The prior staging inventory has advanced from 109 to **111 applied migration-his
 CRM segmentation was tested against the actual staging Postgres database using isolated transaction fixtures. Forced RLS, tenant/branch composite scope, service-role-only RPC execution, idempotent snapshot creation, actor denial, snapshot membership and the audit event were asserted; the transaction was rolled back. This proves the CRM database workflow, not the authenticated CRM UI or complete POS/Finance/consent reconciliation.
 
 The Snap v4 migration updates `pos_attach_midtrans_snap_atomic` to accept only the exact sandbox host with the v2 legacy path or v4 redirection path. The authenticated E6 rerun after application is still required; no Midtrans E6 status is promoted until a real sandbox Snap, signed webhook event, settlement match and Finance ledger reconciliation are persisted and verified.
+
+## Superseding live-staging and adapter parity audit — 2026-12-01
+
+This section supersedes earlier historical statements in this document that Menu/Recipe RPCs or POS provider/payment RPCs were absent from staging. Those earlier statements described a prior schema snapshot.
+
+### Migration ledger and source manifest
+
+- Staging migration history contains **111 applied entries**, latest version `20261129191152` (`pos_midtrans_snap_v4_redirect_allowlist`).
+- All 111 corresponding `supabase/migrations/{version}_{name}.sql` source paths were fetched successfully from the audited PR #164 branch.
+- The per-version inventory is committed in `docs/MIGRATION_MANIFEST_STAGING_2026-12-01.md`.
+- Important limitation: Supabase migration history records version/name, not the original SQL blob hash. Source-path presence therefore does **not** prove that the bytes currently in Git equal the bytes originally applied to staging. The manifest deliberately marks that as a separate verification gate.
+- No staging migration, backup operation, preflight mutation, or production mutation was performed.
+
+### Live staging catalog probes
+
+Read-only SQL against project `higoadrzxnhzbbwhdbmh` confirmed:
+
+- **Menu/Recipe:** all 11 catalog/recipe workflow and tenant-mapping functions are present: `map_tenant_inventory_item`, `map_tenant_recipe_scope`, `publish_product_catalog`, `set_branch_product_availability`, `resolve_effective_product_price`, `request_product_price_change`, `save_recipe_bom`, `activate_recipe_version`, `quote_menu_stock_availability`, `request_recipe_change`, and `approve_and_rollout_recipe_change`.
+- **POS payment/refund:** all 8 adapter RPCs are present: `pos_create_payment_intent_atomic`, `pos_record_tender_atomic`, `pos_apply_provider_event_atomic`, `pos_reconcile_settlement_atomic`, `pos_request_refund_atomic`, `pos_decide_refund_atomic`, `pos_process_refund_atomic`, and `pos_void_sale_atomic`. The inspected functions are restricted to `service_role`; privileged functions use a pinned empty search path.
+- **Executive approval:** staging contains `executive_approval_requests`, `executive_approval_policies`, `executive_approval_delegations`, and `executive_approval_decisions`, with the canonical `list_pending_approvals`, `claim_approval`, `decide_approval`, decision-history and delegation RPCs.
+
+### PR #164 POS payment adapter corrections
+
+The live SQL signatures exposed source parity defects that were corrected in PR #164:
+
+1. `pos_record_tender_atomic` requires explicit manual-approval arguments. The adapter now sends `p_manual_approval_id` and `p_manual_approved_by`; provider-event IDs are no longer misrouted through the manual-tender RPC. The domain requires independent approval for manual QRIS/bank-transfer tenders and rejects card/provider tenders through this RPC.
+2. `pos_apply_provider_event_atomic` requires provider order ID, provider transaction ID, transaction status, status code and fraud status in addition to sale/amount/signature evidence. The adapter now maps all required fields and serializes the timestamp as text. The domain accepts the durable `recorded` result for non-final provider statuses as well as `applied` and `duplicate`.
+3. `pos_reconcile_settlement_atomic` requires explicit source allocation items; the adapter and domain now pass and validate them.
+4. Refund creation now calls the POS-specific `pos_request_refund_atomic`, passes sale-item allocations and requires the returned unified Executive approval ID/version. It no longer calls the legacy generic `erp_create_refund_request_atomic` path.
+
+The updated POS adapter, Midtrans contract and refund approval tests passed on code head `052d5281b2166b1bb925dedb89bc8d661113c5cb`. The subsequent manifest and crosswalk documentation commits require their own exact-head CI result; do not transfer the earlier PASS to a later head.
+
+### Integration conflict disposition
+
+- **#143:** its `20261124134101_pos_checkout_lifecycle.sql` has the same migration version as the applied staging entry but a different Git blob from the canonical source file `20261124134101_20261124193500_pos_checkout_lifecycle.sql`. Do not merge the alternate file: duplicate version and different SQL bytes. The separate FK-index migration is byte-identical to the canonical file.
+- **#161:** its split-tender UI/Edge route is based on the older checkout RPC. Do not copy it wholesale into #164's atomic order/fulfillment/KDS/receipt path. The current checkout remains fail-closed for split/non-cash until provider event verification and tender allocation are wired into the canonical transaction.
+- **#162:** its approval-center and sales-monitor work is an earlier domain-contract increment. #164 has the persisted approval center and its canonical staging RPC model; carry forward only any demonstrably missing code, not a second persistence layer.
+- **#163:** its migration creates alternate `executive_approval_items` and `executive_approval_claim_events` structures and `executive_*` claim/enqueue/decision RPC names. Those tables are absent from staging; the #164 approval request/policy/delegation/decision model is present. Do not integrate #163 in parallel.
+
+### CORS staging blocker
+
+The latest staging Vercel deployment is READY at commit `a95dc275a3ca17a20b2cf155f868c345461a16b5`; its stable branch alias is `https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app`. This deployment is **not** the exact PR #164 head.
+
+The runtime CORS probe against `dlice-orders` returned:
+
+- registered staging alias: HTTP 403, no `Access-Control-Allow-Origin`;
+- foreign origin: HTTP 403, no `Access-Control-Allow-Origin`;
+- request without `Origin`: HTTP 200, no fallback `Access-Control-Allow-Origin`.
+
+The function reads the exact-origin allowlist exclusively from `DLICE_ALLOWED_ORIGINS`; there is intentionally no source-code fallback. The registered Vercel staging alias is therefore absent from, or not correctly delimited in, that Supabase Edge Function secret. Add the exact origin above to the existing comma-separated `DLICE_ALLOWED_ORIGINS` value in the **staging** Supabase project, preserving all existing origins, then rerun the CORS probes and login. No secret was changed in this session because the connected Supabase actions do not expose secret mutation.
+
+### Acceptance boundary
+
+- Split tender remains intentionally fail-closed; the UI and Edge route must not mark non-cash allocations paid without verified provider events.
+- POS hold/resume, payment/order/fulfillment state separation, receipt and KDS source paths are not E6 evidence. Authenticated staging POS E2E and full reconciliation of sale, tender, drawer, stock, KDS, immutable receipt, Finance and audit records remain open.
+- Exact-head main disposable migration replay must finish PASS after the latest commits. CRM disposable replay, quality and other contracts are tracked separately.
+- PR #164 remains open/unmerged. Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`; production remains audit-only.
