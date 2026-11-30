@@ -35,7 +35,7 @@ Totals: **24 sales**, of which **22 pending (Rp1,320,000)** and **2 paid (Rp120,
 - QA cashier/session confirmation and bank evidence for the four orphan sales.
 - Provider payout/bank statement evidence for the two paid sales before creating any Midtrans settlement record.
 
-The current deployed staging functions include `midtrans-pos-webhook` (active, `verify_jwt=false`) and `pos-midtrans-payment` (active version 9, `verify_jwt=true`). The payment-creation function can still call the two service-role RPCs while they remain in staging:
+The current deployed staging Edge Function inventory was re-read from Supabase on 2026-11-30: `pos-midtrans-payment` is ACTIVE version 9 (`verify_jwt=true`, source SHA `63cd3999ca30b9c31ca29fa48bc6ac2b1d3a7c9b588c008ac54a74c969b55e18`); `midtrans-pos-webhook` is ACTIVE version 5 (`verify_jwt=false`, source SHA `cd9520e28c70af2e104c015fd032490782caf8044d3f6928016b8369bece576c`); `pos-manual-payment` is ACTIVE version 8 (`verify_jwt=true`). The deployed `pos-midtrans-payment` source was inspected and still calls both `pos_create_payment_intent_atomic` and `pos_attach_midtrans_snap_atomic`, so it remains a live creation path. The webhook source verifies the Midtrans signature and independently fetches the authoritative sandbox status before applying the provider event. Do not retire the webhook while the pending legacy set remains unresolved. The payment-creation function can still call the two service-role RPCs while they remain in staging:
 - `pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text)`
 - `pos_attach_midtrans_snap_atomic(uuid,uuid,uuid,uuid,uuid,text,text,text)`
 
