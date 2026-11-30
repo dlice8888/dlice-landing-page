@@ -131,7 +131,8 @@ Deno.serve(async (req: Request) => {
         const payload = await response.json();
         const amount = Number(payload?.gross_amount);
         if (payload?.order_id !== orderId ||
-            !Number.isFinite(amount) || amount !== EXPECTED_GROSS_AMOUNT) {
+            !Number.isFinite(amount) || amount !== EXPECTED_GROSS_AMOUNT ||
+            payload?.currency !== "IDR") {
           row.result_class = "RESPONSE_MISMATCH";
         } else {
           row.transaction_id = typeof payload.transaction_id === "string" ? payload.transaction_id : null;
