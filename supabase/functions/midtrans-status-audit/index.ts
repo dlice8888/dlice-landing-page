@@ -117,7 +117,7 @@ Deno.serve(async (req: Request) => {
             Authorization: "Basic " + btoa(MIDTRANS_SERVER_KEY + ":"),
             Accept: "application/json",
           },
-          signal: AbortSignal.timeout(10000),
+          signal: AbortSignal.timeout(5000),
         },
       );
       row.http_status = response.status;
