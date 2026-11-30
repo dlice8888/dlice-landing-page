@@ -48,7 +48,21 @@ The existing settlement RPC retains a read-only verification path for historic M
 Read-only staging authorization inventory: one active Platform Owner has the strict JSON boolean claim; there are currently zero active Head Office Finance assignments. The existing active Head Office job positions `finance_clerk` (Finance Admin) and `finance_controller` are available, but have no active assignments. Until the Owner assigns an authorized Finance user to one of those positions, the global approval path is usable by Platform Owner only. Read-only payment-settings inventory: both `bank_transfer` and `dlice_qris` are currently disabled, and the QRIS Storage object is absent. Do not enable either method until HQ supplies and verifies its official bank destination and QRIS asset.
 
 ## Migration history parity warning
-Read-only inspection found that staging migration history records several POS/CRM/KDS migrations under timestamps different from their current source filenames. The missing migration source files have now been restored to this PR branch so a clean local replay can reconstruct the full schema. However, the recorded versions in the live staging migration history still differ from some source filename prefixes. Do not apply the new migration to staging until the version mapping is reviewed and reconciled; do not repair remote migration history as part of this PR.
+Read-only staging migration history was compared with the source tree. These source migrations have already-run equivalents recorded under different remote versions:
+
+| Source migration file | Staging recorded version | Staging recorded name |
+|---|---:|---|
+| `20261129153600_pos_manual_approval_atomic_tender_finalize.sql` | `20261129163650` | `pos_manual_approval_atomic_tender_finalize` |
+| `20261130102000_pos_cash_tender_receipt_finance_finalization.sql` | `20261129172425` | `20261130102000_pos_cash_tender_receipt_finance_finalization` |
+| `20261130102500_kds_ticket_item_tenant_scope.sql` | `20261129172429` | `20261130102500_kds_ticket_item_tenant_scope` |
+| `20261130103000_admin_profile_audited_security_definer_owner_guard.sql` | `20261129172431` | `20261130103000_admin_profile_audited_security_definer_owner_guard` |
+| `20261130110000_tenant_invite_auth_lookup_security_definer.sql` | `20261129172434` | `20261130110000_tenant_invite_auth_lookup_security_definer` |
+| `20261130120000_crm_customer_segmentation_atomic.sql` | `20261129190914` | `crm_customer_segmentation_atomic` |
+| `20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql` | `20261129191152` | `pos_midtrans_snap_v4_redirect_allowlist` |
+
+The two new source migrations `20261130121101` (HQ manual-payment/cross-tenant authorization) and `20261130121102` (strict Owner metadata guard) are not present in staging migration history. A clean disposable replay of the current source tree passes, but this does not reconcile the remote history. A normal `db push` must not be run until each alias is verified against the exact SQL already applied and an explicit, reviewed migration-repair plan is approved. No remote history repair or staging write is part of this PR.
+
+Read-only staging payment inventory also shows 18 pending legacy Midtrans intents (IDR 1,080,000), 2 paid intents (IDR 120,000), 24 historical Midtrans sales, and 2 historical Midtrans tenders. The 18 pending intents must be resolved from verified provider/bank evidence before retiring the legacy event applier; do not expire, cancel, rewrite, or delete them merely to remove old objects.
 
 ## Six-gate acceptance
 1. Source/UI: manual selector, HQ instructions, proof upload, HQ approval queue and rejection reason.
