@@ -113,6 +113,7 @@ test("HQ Finance POS settlement API and UI are tenant-scoped and call atomic POS
   assert.match(list, /select\("id,tenant_id,settlement_code/);
   assert.match(create, /tenantId=safeText\(body\.tenant_id/);
   assert.match(create, /tenant_id:tenantId/);
+  assert.match(create, /received===null/);
   assert.match(create, /\["active","trial"\]/);
   assert.match(match, /select\("id,tenant_id,payment_method,status"\)/);
   assert.match(match, /p_tenant_id:settlement\.tenant_id/);
@@ -120,6 +121,7 @@ test("HQ Finance POS settlement API and UI are tenant-scoped and call atomic POS
   assert.doesNotMatch(match, /rpc\("erp_match_payment_settlement"/);
   assert.match(edge, /const hasFinanceHQ = async \(\): Promise<boolean> => hasHQPermission\("finance"\)/);
   assert.match(ui, /id="settlementTenant"/);
+  assert.match(ui, /id="settlementReceived" type="number" min="0" step="1" required/);
   assert.match(ui, /call\('erp-list-hq-finance-tenants'\)/);
   assert.match(ui, /tenant_id:\$\('settlementTenant'\)\.value/);
   assert.match(ui, /pos_sale_id/);
