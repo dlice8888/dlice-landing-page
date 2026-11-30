@@ -55,6 +55,7 @@ let ownerUserId = "";
 let createdShiftId = null;
 let trackingTouched = false;
 let productTouched = false;
+let cashReconciliation = null;
 
 async function call(action, payload, token = managerToken) {
   const response = await fetch(edge, {
@@ -125,13 +126,26 @@ async function closeCreatedShift() {
   try {
     const shifts = await call("erp-list-shifts", { branch_id: branchId });
     const shift = (shifts.shifts || []).find((row) => row.id === createdShiftId);
-    if (shift?.status === "open") {
-      await call("erp-close-shift", {
-        shift_id: createdShiftId,
-        counted_cash_idr: Number(shift.expected_cash_idr),
-        notes: `AUTOMATED QA E2E close; ${suffix}`,
-      });
+    if (shift?.status !== "open") return;
+    if (!cashReconciliation?.reconciliationId) {
+      evidence.cleanup_errors.push("refused to close QA shift without a persisted cash reconciliation snapshot");
+      return;
     }
+    const closed = await call("erp-close-shift", {
+      shift_id: createdShiftId,
+      counted_cash_idr: cashReconciliation.countedCashIdr,
+      notes: `AUTOMATED QA E2E close after cash reconciliation; ${suffix}`,
+    });
+    assert.equal(closed.shift?.status, "closed", "Shift must close only after cash reconciliation");
+    assert.equal(Number(closed.shift?.cashVarianceIdr), cashReconciliation.varianceIdr);
+    evidence.shift_close = {
+      shift_id: createdShiftId,
+      status: closed.shift.status,
+      expected_cash_idr: closed.shift.expectedCashIdr,
+      counted_cash_idr: closed.shift.countedCashIdr,
+      variance_idr: closed.shift.cashVarianceIdr,
+    };
+    pass("Cash drawer reconciled and shift closed atomically after snapshot", evidence.shift_close);
   } catch (error) {
     evidence.cleanup_errors.push(`shift close: ${error.message}`);
   }
@@ -225,13 +239,12 @@ async function main() {
   assert.ok(beforeFlour >= 100 && beforeSecond >= 20, "QA recipe stock must be available");
 
   const shifts = await call("erp-list-shifts", { branch_id: branchId }, managerToken);
-  let shift = (shifts.shifts || []).find((row) => row.status === "open" && row.opened_by === managerUserId);
-  if (!shift) {
-    const opened = await call("erp-open-shift", { branch_id: branchId, opening_cash_idr: 0 }, managerToken);
-    shift = opened.shift;
-    createdShiftId = shift.id;
-  }
-  assert.ok(shift?.id, "An open QA shift must be available to the configured staging branch manager");
+  const existingActorShift = (shifts.shifts || []).find((row) => row.status === "open" && row.opened_by === managerUserId);
+  assert.ok(!existingActorShift, "Refuse to reuse a pre-existing operational shift; reconcile/close it through normal operations first");
+  const opened = await call("erp-open-shift", { branch_id: branchId, opening_cash_idr: 0 }, managerToken);
+  shift = opened.shift;
+  createdShiftId = shift.id;
+  assert.ok(shift?.id && shift.status === "open", "A fresh isolated QA shift must be created for this run");
 
   const operation = {
     type: "pos-sale",
@@ -308,7 +321,41 @@ async function main() {
     second_ingredient_before: beforeSecond, second_ingredient_after: afterSecond,
   });
 
-  // Close only the shift created by this run; waste and checklist workflows have separate tests.
+  // Reconcile the actual cash drawer ledger before shift close. This writes a durable,
+  // auditable snapshot while the shift is still open; close is forbidden without it.
+  const beforeCashReconcile = await call("erp-list-shifts", { branch_id: branchId }, managerToken);
+  const liveShift = (beforeCashReconcile.shifts || []).find((row) => row.id === shift.id);
+  assert.ok(liveShift && liveShift.status === "open", "QA shift must remain open before cash reconciliation");
+  const countedCashIdr = Number(liveShift.expected_cash_idr);
+  assert.ok(Number.isSafeInteger(countedCashIdr) && countedCashIdr >= 0, "Expected cash must be a valid integer amount");
+  const cashResponse = await call("erp-reconcile-cash-drawer", {
+    branch_id: branchId,
+    shift_id: shift.id,
+    counted_cash_idr: countedCashIdr,
+    reason: `AUTOMATED QA cash drawer reconciliation; ${suffix}`,
+  }, managerToken);
+  cashReconciliation = cashResponse.reconciliation;
+  assert.ok(cashReconciliation?.reconciliationId, "Cash reconciliation must persist a snapshot ID");
+  assert.equal(cashReconciliation.shiftId, shift.id);
+  assert.equal(Number(cashReconciliation.countedCashIdr), countedCashIdr);
+  assert.equal(Number(cashReconciliation.varianceIdr), 0, "QA counted cash must reconcile to zero variance");
+  assert.equal(Number(cashReconciliation.expectedCashIdr), countedCashIdr);
+  assert.equal(Number(cashReconciliation.ledger?.openingCashIdr), 0);
+  assert.equal(Number(cashReconciliation.ledger?.cashSalesIdr), 100, "The QA cash sale must be included exactly once");
+  assert.equal(Number(cashReconciliation.ledger?.cashInIdr), 0);
+  assert.equal(Number(cashReconciliation.ledger?.cashOutIdr), 0);
+  assert.equal(Number(cashReconciliation.ledger?.cashRefundsIdr), 0);
+  assert.equal(Number(cashReconciliation.ledger?.pendingPaymentCount), 0);
+  assert.equal(Number(cashReconciliation.ledger?.pendingOrderCount), 0);
+  evidence.cash_reconciliation = {
+    reconciliation_id: cashReconciliation.reconciliationId,
+    shift_id: shift.id,
+    expected_cash_idr: cashReconciliation.expectedCashIdr,
+    counted_cash_idr: cashReconciliation.countedCashIdr,
+    variance_idr: cashReconciliation.varianceIdr,
+    ledger: cashReconciliation.ledger,
+  };
+  pass("Cash drawer snapshot persists before shift close with exact tender ledger", evidence.cash_reconciliation);
   await closeCreatedShift();
 
   const sales = await call("erp-list-sales", { branch_id: branchId }, managerToken);
@@ -332,6 +379,7 @@ async function main() {
   evidence.sale_id = saleId;
   evidence.transaction_code = sale.transaction_code;
   evidence.ticket_id = ticket.id;
+  evidence.cash_reconciliation_id = cashReconciliation?.reconciliationId || null;
   evidence.stock_before = { flour_g: beforeFlour, second_ingredient_g: beforeSecond };
   evidence.stock_after_sale = { flour_g: afterFlour, second_ingredient_g: afterSecond };
 }
