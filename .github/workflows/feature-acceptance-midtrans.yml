@@ -35,4 +35,4 @@ jobs:
         with:
           node-version: "22"
       - name: Test Midtrans sandbox Snap and webhook contract
-        run: node --test tests/contracts/midtrans-provider.test.mjs tests/contracts/midtrans-pos-db-adapter.test.mjs
+        run: node --test tests/contracts/midtrans-provider.test.mjs tests/contracts/midtrans-pos-db-adapter.test.mjs tests/contracts/midtrans-pos-webhook.test.mjs
