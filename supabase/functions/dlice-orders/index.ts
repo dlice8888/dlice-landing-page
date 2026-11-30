@@ -518,7 +518,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const { data: profile, error: profileError } = await admin.from("admin_profiles")
       .select("is_active,permissions").eq("user_id", actor.user.id).maybeSingle();
     if (profileError || profile?.is_active !== true || !Array.isArray(profile.permissions) ||
-      (!profile.permissions.includes(permission) && !profile.permissions.includes("*"))) return false;
+      !profile.permissions.includes(permission)) return false;
     const { data, error } = await admin.from("branch_assignments")
       .select("job_positions(is_head_office,is_active,default_permissions)")
       .eq("user_id", actor.user.id).eq("employment_status", "active")
