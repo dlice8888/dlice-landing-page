@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(52);
+SELECT plan(54);
 
 SELECT ok(to_regprocedure('public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text)') IS NULL,
   'new Midtrans payment-intent creation RPC is removed');
@@ -107,6 +107,12 @@ SELECT ok(position('executive_approval_actor_role' in pg_get_functiondef('public
   'manual payment approval rejects tenant and branch finance role fallback');
 SELECT ok(position('tenant_memberships' in pg_get_functiondef('public.pos_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb)'::regprocedure))=0,
   'global POS settlement reconciliation requires HQ Finance or Platform Owner, not tenant membership roles');
+SELECT ok(position('ba.starts_on<=current_date' in pg_get_functiondef('public.pos_decide_manual_payment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0
+  AND position('ba.ends_on is null or ba.ends_on>=current_date' in pg_get_functiondef('public.pos_decide_manual_payment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0,
+  'manual approval requires an active date-valid Head Office Finance assignment');
+SELECT ok(position('ba.starts_on<=current_date' in pg_get_functiondef('public.pos_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb)'::regprocedure))>0
+  AND position('ba.ends_on is null or ba.ends_on>=current_date' in pg_get_functiondef('public.pos_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb)'::regprocedure))>0,
+  'settlement reconciliation requires an active date-valid Head Office Finance assignment');
 SELECT ok(position('insert into public.pos_sale_tenders' in lower(pg_get_functiondef('public.erp_create_pos_sale_idempotent(uuid,uuid,jsonb,text,bigint,text,text,uuid,text)'::regprocedure)))=0,
   'idempotent sale builder does not allocate a duplicate cash tender');
 SELECT ok(position('pos_record_tender_atomic' in pg_get_functiondef('public.pos_create_order_with_fulfillment_atomic(uuid,uuid,uuid,uuid,text,jsonb,text,bigint,text,text,jsonb,jsonb)'::regprocedure))>0,
