@@ -4,7 +4,9 @@
 - Repository: `dlice8888/dlice-landing-page`
 - PR branch: `feat/hq-manual-payment-pos-20261130`
 - Inventory snapshot source head: `b85d4a22a1fca8e1e92e14da4caca2afde7e73ab`
-- Current PR head with exact-head CI PASS: `a20bc9ca64208f41609deda4f5ba0cbe3a8c1a7d`
+- Last source/test head with exact-head CI PASS: `a20bc9ca64208f41609deda4f5ba0cbe3a8c1a7d`
+- Later documentation-only Midtrans disposition commit: `e45b0e245ec9ecc30bd6dfe15d775273aa167820`
+- Legacy Midtrans evidence register: `docs/audits/MIDTRANS_LEGACY_DISPOSITION_20261130.md`
 - Historical recovery source branch: `feat/executive-pos-order-workflows-20261128`
 - Staging project: `higoadrzxnhzbbwhdbmh`
 - Source SQL files: **112**
