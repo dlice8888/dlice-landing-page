@@ -13,7 +13,9 @@ function tableRows(section, nextHeading) {
   const end = nextHeading ? manifest.indexOf(nextHeading, start + section.length) : manifest.length;
   assert.notEqual(end, -1, "missing next heading: " + nextHeading);
   return manifest.slice(start, end).split("\n").filter((line) =>
-    line.startsWith("| ") && line.charAt(2) === String.fromCharCode(96) && /^\| .{14} \|/.test(line)
+    line.startsWith("| ") &&
+    line.charAt(2) === String.fromCharCode(96) &&
+    /^\d{14}$/.test(line.slice(3, 17))
   );
 }
 
