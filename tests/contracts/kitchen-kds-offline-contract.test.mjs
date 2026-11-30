@@ -89,7 +89,7 @@ test("ERP UI exposes KDS, offline replay, modifiers, substitutions, waste and ha
   assert.match(ui, /erp-sync-offline-operation/);
   assert.match(ui, /actor_user_id:session\.user\.id/);
   assert.match(ui, /item\.actor_user_id!==session\.user\.id/);
-  assert.match(ui, /if\(\[401,403,409\]\.includes\(e\.status\)\)/);
+  assert.match(ui, /if\(isCash&&\[401,403,409\]\.includes\(e\.status\)\)/, "cash offline replay must retain an unconfirmed local queue on auth, permission or idempotency conflicts");
   const offlineSync = ui.slice(ui.indexOf("async function syncOfflineSales"), ui.indexOf("\n$('syncOfflineSales').onclick"));
   assert.match(offlineSync, /if\(e\.status&&e\.status<500\)\{note\(/);
   assert.match(offlineSync, /antrean tidak dihapus|tidak dihapus otomatis/);
