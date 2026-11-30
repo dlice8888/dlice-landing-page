@@ -319,7 +319,7 @@ begin
   v_role:='platform_owner';
  elsif exists(select 1 from public.branch_assignments ba join public.job_positions jp on jp.id=ba.job_position_id
    where ba.user_id=p_actor_user_id and ba.employment_status='active' and ba.starts_on<=current_date
-    and (ba.ends_on is null or ba.ends_on>=current_date) and jp.is_head_office is true
+    and (ba.ends_on is null or ba.ends_on>=current_date) and jp.is_head_office is true and jp.is_active is true
     and jp.default_permissions @> '["finance"]'::jsonb) then
   v_role:='hq_finance';
  else
@@ -389,7 +389,7 @@ begin
       and u.raw_app_meta_data->'platform_owner'='true'::jsonb)
   and not exists(select 1 from public.branch_assignments ba join public.job_positions jp on jp.id=ba.job_position_id
     where ba.user_id=p_actor_user_id and ba.employment_status='active' and ba.starts_on<=current_date
-      and (ba.ends_on is null or ba.ends_on>=current_date) and jp.is_head_office is true
+      and (ba.ends_on is null or ba.ends_on>=current_date) and jp.is_head_office is true and jp.is_active is true
       and jp.default_permissions @> '["finance"]'::jsonb) then
   raise exception using errcode='42501',message='POS_SETTLEMENT_HQ_AUTHORITY_REQUIRED';
  end if;
