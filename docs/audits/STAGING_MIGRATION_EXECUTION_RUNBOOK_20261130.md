@@ -122,6 +122,31 @@ For each accepted transaction, reconcile:
 
 E6 is PASS only when all linked records agree, debit equals credit, tender sum equals sale total, no duplicate side effects exist, and the two-tenant isolation tests pass in authenticated runtime. CI/disposable results alone cannot establish E6.
 
+## Latest exact-head CI and disposable replay evidence
+
+At PR head `a62689b09d322844f3761b8f78398fc832c945f4` (2026-11-30 UTC):
+- Disposable local Supabase migration replay workflow `46451104135`: PASS.
+- All repository migrations applied to a clean disposable local database, including the four previously source-only versions:
+  - `20261129133000_pos_single_cash_tender_allocation.sql`
+  - `20261130121101_pos_hq_manual_payment_cross_tenant.sql`
+  - `20261130121102_harden_owner_branch_assignment_json_boolean.sql`
+  - `20261130121103_pos_cash_tender_single_atomic_finalize.sql`
+- 22 pgTAP files, 1,801 assertions: PASS.
+- Free quality checks `46451103935`: PASS.
+- CRM disposable replay `46451104467`: PASS.
+- Feature acceptance + HQ manual-payment contracts `46451104041`: PASS.
+- KDS offline, runtime CORS, stock-transfer tenant boundary, procurement requisition and receiving workflows: PASS.
+- This evidence validates disposable CI only; it is not a staging migration or authenticated staging acceptance.
+
+## Latest read-only staging preflight refresh
+
+- Pending Midtrans POS sales: 22.
+- Pending Midtrans payment intents: 18.
+- Paid Midtrans POS sales: 2.
+- Active HQ Finance profiles/assignments: 0.
+- Edge Functions remain: `pos-midtrans-payment` ACTIVE v9 (`verify_jwt=true`); `midtrans-pos-webhook` ACTIVE v5 (`verify_jwt=false`); `pos-manual-payment` ACTIVE v8 (`verify_jwt=true`).
+- No staging mutation or Edge deployment was performed.
+
 ## Current decision
 
 **Do not execute staging migration or authenticated staging acceptance yet.** Midtrans external evidence is still missing; payment-creation retirement is source-prepared but not deployed; HQ Finance assignment count is zero; bank transfer/QRIS remain disabled; and exact-head workflows/disposable replay for the latest migration correction are not yet confirmed PASS. Staging has not been written by this runbook.
