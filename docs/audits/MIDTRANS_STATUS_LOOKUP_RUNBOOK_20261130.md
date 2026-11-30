@@ -6,7 +6,7 @@ Query the official Midtrans GET Status API for the 18 exact pending QA order IDs
 ## Primary execution path: Supabase staging Edge Function
 - Project: `higoadrzxnhzbbwhdbmh`
 - Function: `midtrans-status-audit`
-- Status: ACTIVE v3; `verify_jwt=true`
+- Status: ACTIVE v4; `verify_jwt=true`
 - Secret: existing `MIDTRANS_SERVER_KEY` in the Supabase Edge runtime; never retrieve or copy it into GitHub, a local shell, source code, or chat.
 - Authorization: current Supabase session for Platform Owner; `app_metadata.platform_owner` must be JSON boolean `true`.
 - Scope: function-owned fixed allowlist of the exact 18 order IDs; no caller-supplied IDs.
@@ -45,7 +45,7 @@ If an approved external secret manager already supplies `STAGING_MIDTRANS_SERVER
 
 ## Safety and interpretation
 - Only the sandbox endpoint is hard-coded; the utility rejects `MIDTRANS_ENV` values other than `sandbox`.
-- Requests are GET only, sequential, with a 10-second timeout and no automatic retries.
+- Requests are GET only, sequential, with a 5-second per-request timeout and no automatic retries; this bounds the 18-order batch to about 95 seconds plus provider processing.
 - The script/function never prints the Authorization header, Server Key, `signature_key`, or raw provider response/error body.
 - A matching HTTP 200 is accepted only when exact `order_id`, expected Rp60,000 gross amount, and `IDR` currency match.
 - HTTP 404 is `NOT_FOUND_AT_CHECK_TIME`; it is not proof the transaction never existed and is not a terminal failed/expired state.
@@ -56,6 +56,6 @@ If an approved external secret manager already supplies `STAGING_MIDTRANS_SERVER
 - Preserve the legacy webhook until all 18 intents and four orphan sales have auditable dispositions.
 
 ## Current execution status
-- The staging Edge Function is deployed and active as v3; its JWT verification is enabled and its CORS allowlist supports the Supabase client's `x-client-info` header.
+- The staging Edge Function is deployed and active as v4; its JWT verification is enabled and its CORS allowlist supports the Supabase client's `x-client-info` header.
 - The 18 provider requests still require invocation from an authenticated Platform Owner session.
 - No local pending row has been changed, no migration was run, and no production resource was modified.
