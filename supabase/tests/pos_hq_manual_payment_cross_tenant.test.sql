@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(64);
+SELECT plan(66);
 
 SELECT ok(to_regprocedure('public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text)') IS NULL,
   'new Midtrans payment-intent creation RPC is removed');
@@ -141,6 +141,11 @@ SELECT ok(position('pos_record_tender_atomic' in pg_get_functiondef('public.pos_
   'atomic order finalizer allocates cash tender exactly once through tender RPC');
 SELECT ok(NOT has_table_privilege('authenticated','public.pos_manual_payment_submissions','SELECT'),
   'authenticated users cannot directly read manual submission ledger');
+
+SELECT ok(to_regprocedure('public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text)') IS NULL,
+  'new Midtrans intent creation RPC is removed while historical intent rows remain');
+SELECT ok(to_regprocedure('public.pos_attach_midtrans_snap_atomic(uuid,uuid,uuid,uuid,uuid,text,text,text)') IS NULL,
+  'new Snap attachment RPC is removed while the legacy provider webhook remains');
 
 SELECT * FROM finish();
 ROLLBACK;
