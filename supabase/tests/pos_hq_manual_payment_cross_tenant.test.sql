@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(60);
+SELECT plan(64);
 
 SELECT ok(to_regprocedure('public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text)') IS NULL,
   'new Midtrans payment-intent creation RPC is removed');
@@ -33,6 +33,16 @@ SELECT ok(position('POS_MANUAL_PAYMENT_APPROVAL_INVALID' in pg_get_functiondef('
   'manual tender still requires a matching approved decision');
 SELECT ok(position('POS_SERVICE_ROLE_REQUIRED' in pg_get_functiondef('public.pos_record_tender_atomic(uuid,uuid,uuid,uuid,text,text,bigint,text,uuid,uuid,text)'::regprocedure)) > 0,
   'manual tender allocation remains service-role-only');
+
+SELECT ok(position('POS_TENDER_HQ_AUTHORITY_REQUIRED' in pg_get_functiondef('public.pos_record_tender_atomic(uuid,uuid,uuid,uuid,text,text,bigint,text,uuid,uuid,text)'::regprocedure)) > 0,
+  'manual tender allocation independently revalidates HQ authority');
+SELECT ok(position('jp.is_head_office is true and jp.is_active is true' in pg_get_functiondef('public.pos_record_tender_atomic(uuid,uuid,uuid,uuid,text,text,bigint,text,uuid,uuid,text)'::regprocedure)) > 0,
+  'manual tender allocation requires an active Head Office position');
+SELECT ok(position('ba.starts_on<=current_date' in pg_get_functiondef('public.pos_record_tender_atomic(uuid,uuid,uuid,uuid,text,text,bigint,text,uuid,uuid,text)'::regprocedure)) > 0
+  AND position('ba.ends_on is null or ba.ends_on>=current_date' in pg_get_functiondef('public.pos_record_tender_atomic(uuid,uuid,uuid,uuid,text,text,bigint,text,uuid,uuid,text)'::regprocedure)) > 0,
+  'manual tender allocation requires a date-valid HQ assignment');
+SELECT ok(position('if p_payment_method=''cash'' then' in pg_get_functiondef('public.pos_record_tender_atomic(uuid,uuid,uuid,uuid,text,text,bigint,text,uuid,uuid,text)'::regprocedure)) > 0,
+  'cash tender remains branch-scoped while manual tender uses HQ authority');
 
 SELECT ok(position($owner$raw_app_meta_data->'platform_owner'='true'::jsonb$owner$ in pg_get_functiondef('public.pos_decide_manual_payment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure)) > 0,
   'manual approval requires JSON boolean Platform Owner claim');
