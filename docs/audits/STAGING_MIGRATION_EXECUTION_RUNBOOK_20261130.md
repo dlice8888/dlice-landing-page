@@ -3,7 +3,7 @@
 Status: **PREPARED — NOT AUTHORIZED / NOT EXECUTED**  
 Target: Supabase staging project `higoadrzxnhzbbwhdbmh` only  
 Source: PR #181, branch `feat/hq-manual-payment-pos-20261130`  
-Current source head at preparation: `9eec5b464666a2ba45480c42ac4b787efe6be4a8` (new migration/Edge changes are awaiting exact-head CI and disposable replay)
+Current source head at preparation: `d5328e5a53d76c21bb04e485969b4d8c257de09e` (exact-head CI and disposable replay completed; subsequent CSV evidence documentation commit is being revalidated)
 
 ## Hard safety gates
 
@@ -26,7 +26,7 @@ Required before staging planning can become execution:
 Previous fully validated code head: `ba4df488b8dc1be4ee03c9ca485c66306df61a1d` (9/9 workflows PASS; 22 pgTAP files / 1,801 assertions). This does not validate subsequent migration or Edge retirement changes.
 - New retirement handler and tests are added under `supabase/functions/pos-midtrans-payment/`; `quality-checks.yml` now runs Deno type-check and unit tests.
 - Migration `20261129133000` was corrected to remove direct tender insertion, eliminating the intermediate duplicate-tender state before `20261130121103`; a contract asserts this invariant.
-- Latest source head `9eec5b464666a2ba45480c42ac4b787efe6be4a8` has new exact-head workflows in progress/queued; disposable replay is pending. Do not claim this head PASS until all runs finish.
+- At source head `d5328e5a53d76c21bb04e485969b4d8c257de09e`, all nine PR workflows completed successfully, including disposable migration replay and CRM disposable replay. This does not validate the subsequent documentation-only CSV reconciliation commit; exact-head workflows must be checked again.
 - CI/disposable evidence is not authenticated staging acceptance.
 
 ## Gate 1 — migration inventory and history
@@ -124,22 +124,23 @@ E6 is PASS only when all linked records agree, debit equals credit, tender sum e
 
 ## Latest exact-head CI and disposable replay evidence
 
-At PR head `a62689b09d322844f3761b8f78398fc832c945f4` (2026-11-30 UTC):
-- Disposable local Supabase migration replay workflow `46451104135`: PASS.
+At PR head `d5328e5a53d76c21bb04e485969b4d8c257de09e` (2026-11-30 UTC):
+- Disposable local Supabase migration replay workflow `46452185734`: PASS.
 - All repository migrations applied to a clean disposable local database, including the four previously source-only versions:
   - `20261129133000_pos_single_cash_tender_allocation.sql`
   - `20261130121101_pos_hq_manual_payment_cross_tenant.sql`
   - `20261130121102_harden_owner_branch_assignment_json_boolean.sql`
   - `20261130121103_pos_cash_tender_single_atomic_finalize.sql`
 - 22 pgTAP files, 1,801 assertions: PASS.
-- Free quality checks `46451103935`: PASS.
-- CRM disposable replay `46451104467`: PASS.
-- Feature acceptance + HQ manual-payment contracts `46451104041`: PASS.
+- Free quality checks `46452186073`: PASS.
+- CRM disposable replay `46452185799`: PASS.
+- Feature acceptance + HQ manual-payment contracts `46452185585`: PASS.
 - KDS offline, runtime CORS, stock-transfer tenant boundary, procurement requisition and receiving workflows: PASS.
 - This evidence validates disposable CI only; it is not a staging migration or authenticated staging acceptance.
 
-## Latest read-only staging preflight refresh
+## Uploaded Midtrans CSV cross-check and latest read-only staging preflight refresh
 
+- Uploaded `transaction-report-M652909249-30-11-2026.csv` contains two successful Rp60,000 transactions; both match the two already-paid staging sales, including exact provider transaction IDs, verified/applied provider events, tenders and posted Finance journals. This CSV does not cover or resolve any pending sales.
 - Pending Midtrans POS sales: 22.
 - Pending Midtrans payment intents: 18.
 - Paid Midtrans POS sales: 2.
@@ -149,4 +150,4 @@ At PR head `a62689b09d322844f3761b8f78398fc832c945f4` (2026-11-30 UTC):
 
 ## Current decision
 
-**Do not execute staging migration or authenticated staging acceptance yet.** Midtrans external evidence is still missing; payment-creation retirement is source-prepared but not deployed; HQ Finance assignment count is zero; bank transfer/QRIS remain disabled; and exact-head workflows/disposable replay for the latest migration correction are not yet confirmed PASS. Staging has not been written by this runbook.
+**Do not execute staging migration or authenticated staging acceptance yet.** Midtrans external evidence is still missing; payment-creation retirement is source-prepared but not deployed; HQ Finance assignment count is zero; bank transfer/QRIS remain disabled; and the CSV covers only the two already-paid sales and does not resolve the 22 pending transactions. The documentation-only commit adding this CSV evidence still requires exact-head CI confirmation. Staging has not been written by this runbook.
