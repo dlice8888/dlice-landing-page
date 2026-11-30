@@ -213,8 +213,9 @@ midtransSection.id='midtransView';midtransSection.className='hidden';
 midtransSection.innerHTML=`<div class="panel"><div class="panelhead"><div><h2>Midtrans · Read-only status audit</h2><p class="muted">Memeriksa 18 order QA yang sudah ditetapkan terhadap Midtrans Sandbox. Hanya GET status; tidak membuat, membatalkan, mengubah, atau menyelesaikan transaksi.</p></div><button type="button" id="runMidtransAudit">Periksa 18 order</button></div><div class="notice">Khusus Platform Owner. Fungsi memvalidasi app_metadata.platform_owner sebagai JSON boolean true dan memakai Server Key yang sudah tersimpan di Supabase Edge Runtime. Jangan memasukkan atau membagikan credential di halaman ini.</div><div id="midtransAuditStatus" class="notice" style="margin-top:12px">Belum ada pemeriksaan pada sesi ini.</div><div class="actions" style="margin-top:12px"><button type="button" id="downloadMidtransAudit" class="secondary" disabled>Unduh CSV hasil audit</button><button type="button" id="copyMidtransAudit" class="secondary" disabled>Salin CSV</button></div><p class="muted" style="margin-top:8px">Jika unduhan tidak berjalan di browser HP, gunakan Salin CSV lalu tempelkan ke Google Sheets atau aplikasi spreadsheet.</p><div id="midtransAuditTable" class="tablewrap" style="margin-top:14px"></div></div>`;
 document.querySelector('.workspace').appendChild(midtransSection);
 function renderMidtransAuditRows(rows){
- const cols=[['order_id','Order ID'],['transaction_id','Transaction ID'],['transaction_status','Transaction status'],['fraud_status','Fraud status'],['gross_amount','Gross amount'],['currency','Currency'],['settlement_time','Settlement time'],['checked_at','Checked at'],['http_status','HTTP'],['result_class','Result']];
- $('midtransAuditTable').innerHTML='<table><thead><tr>'+cols.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+cols.map(([key])=>'<td>'+esc(row[key]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ const cols=[['order_id','Order ID'],['transaction_id','Transaction ID'],['transaction_status','Transaction status'],['fraud_status','Fraud status'],['gross_amount','Gross amount'],['currency','Currency'],['settlement_time','Settlement time'],['checked_at','Checked at'],['http_status','HTTP'],['result_class','Result'],['diagnostic.mismatch_fields','Mismatch fields'],['diagnostic.provider_order_id','Provider order ID'],['diagnostic.provider_gross_amount','Provider gross amount'],['diagnostic.gross_amount_numeric','Amount numeric'],['diagnostic.provider_currency','Provider currency']];
+ const value=(row,key)=>key.split('.').reduce((v,k)=>v?.[k],row);
+ $('midtransAuditTable').innerHTML='<table><thead><tr>'+cols.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+cols.map(([key])=>'<td>'+esc(Array.isArray(value(row,key))?value(row,key).join('|'):(value(row,key)??'—'))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
 let midtransAuditRows=[];
 $('runMidtransAudit').onclick=async()=>{
@@ -234,9 +235,11 @@ $('runMidtransAudit').onclick=async()=>{
  finally{button.disabled=false}
 };
 function buildMidtransAuditCsv(){
- const cols=['order_id','transaction_id','transaction_status','fraud_status','gross_amount','currency','settlement_time','checked_at','http_status','result_class'];
+ const cols=['order_id','transaction_id','transaction_status','fraud_status','gross_amount','currency','settlement_time','checked_at','http_status','result_class','mismatch_fields','provider_order_id','provider_gross_amount','gross_amount_numeric','provider_currency'];
+ const value=(row,key)=>key.startsWith('diagnostic.')?key.slice(11).split('.').reduce((v,k)=>v?.[k],row.diagnostic):row[key];
+ const keys=['order_id','transaction_id','transaction_status','fraud_status','gross_amount','currency','settlement_time','checked_at','http_status','result_class','diagnostic.mismatch_fields','diagnostic.provider_order_id','diagnostic.provider_gross_amount','diagnostic.gross_amount_numeric','diagnostic.provider_currency'];
  const cell=value=>{const s=String(value??'');return /[",\\r\\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s};
- return [cols.join(','),...midtransAuditRows.map(row=>cols.map(key=>cell(row[key])).join(','))].join('\\r\\n');
+ return [cols.join(','),...midtransAuditRows.map(row=>keys.map(key=>{const v=value(row,key);return cell(Array.isArray(v)?v.join('|'):v)}).join(','))].join('\\r\\n');
 }
 $('downloadMidtransAudit').onclick=()=>{
  if(midtransAuditRows.length!==18)return;
