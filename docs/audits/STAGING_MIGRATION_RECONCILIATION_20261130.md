@@ -338,38 +338,35 @@ The previously successful clean disposable replay on source/test commit `08bd047
 
 ## Latest exact-head workflow status
 
-Exact PR head `a20bc9ca64208f41609deda4f5ba0cbe3a8c1a7d` has **9/9 GitHub Actions workflows PASS**:
+The last fully validated pre-recovery source/test head `a20bc9ca64208f41609deda4f5ba0cbe3a8c1a7d` had **9/9 GitHub Actions workflows PASS**, with 22 pgTAP files and 1,795 assertions. The subsequent source-recovery commits restored exact applied SQL for three alias files and corrected the Order Management source copy to match the history statement exactly. Those source changes require a fresh exact-head workflow/replay; the a20 result is not promoted as evidence for the restored head.
 
-- Free quality checks: PASS.
-- Disposable local Supabase migration replay: PASS.
-- Free CRM disposable database replay: PASS.
-- Feature acceptance and HQ manual-payment contracts: PASS.
-- KDS offline, Procurement requisition/receiving, stock-transfer same-tenant boundary and runtime CORS probes: PASS.
-
-The exact-head disposable replay applied every repository migration, including `20261130121101`–`20261130121103`, then passed **22 pgTAP files and 1,795 assertions**. The new `pos_hq_manual_payment_runtime.test.sql` exercises positive HQ Finance approvals for Standard and Reseller tenants without HQ tenant membership, negative tenant-Finance approval, submitter self-approval denial, tenant/branch mismatch denial, and exact tender/receipt/journal/audit postconditions.
-
-This is source/disposable evidence only. It does not establish remote staging migration parity, authenticated staging E2E, or Finance E6.
+The restored source includes the existing-tenant Executive approval seed, the paid-payment-total guard in Order State Transition, and `map_tenant_inventory_item` / `map_tenant_recipe_scope` in Menu & Recipe. The new HQ Finance runtime test from the previous validated head remains in the current test tree and passed there for Standard and Reseller tenants, including negative tenant-Finance, self-approval and tenant/branch mismatch cases.
 
 ## Read-only staging catalog comparison
 
-The read-only catalog comparison covered the 14 unique source SQL files associated with the 17 staging history-only/alias rows:
+The read-only catalog comparison covered the 14 unique source SQL files associated with the 17 staging history alias rows:
 
-- **53/53** touched relations exist in staging.
-- **27/27** expected indexes exist.
-- **5/5** explicitly added constraints exist.
-- **8/8** inspected trigger definitions exist.
-- **14/14** relations expected to have RLS and FORCE RLS have both enabled.
-- **14/14** expected policies exist: 11 service-role-only policies and 3 authenticated tenant-scoped read policies.
-- Function body comparison extracted 55 definitions from the 14 source candidates: 52 match the candidate source exactly; two apparent mismatches are explained by later source migrations that match the current catalog body (`set_pos_sale_payment_recognition` and `pos_create_order_with_fulfillment_atomic`). One function body, `pos_transition_order_state_atomic`, remains unmatched to a later source version and is still unverified.
-- ACL checks on 37 inspected RPC/trigger functions found no EXECUTE grant to `anon` or `authenticated`; callable RPCs retain `service_role` EXECUTE. Trigger-only functions are not required to be directly executable by service_role. `dlice_dispatch_kitchen_ticket` has `search_path=public`, unlike the empty search path used by the other inspected RPCs; retain this as a hardening review item.
+- **53/53** touched relations exist and have RLS enabled.
+- **49/53** relations also have FORCE RLS. The four existing shared relations without FORCE RLS are `pos_sales`, `branches`, `orders`, and `kitchen_ticket_items`; their policies deny direct `anon`/`authenticated` access or restrict access to `service_role`.
+- **53** policies exist across the touched relations: 47 service-role-only and 6 authenticated policies.
+- **27/27** expected indexes, **5/5** explicitly added constraints and **8/8** inspected trigger definitions exist.
+- Function comparison covers 57 definitions and 53 unique function names. The two historical definitions later superseded (`set_pos_sale_payment_recognition` and `pos_create_order_with_fulfillment_atomic`) match their later source migration versions; the current function bodies are accounted for by the source chain.
+- ACL checks on all **53** unique functions found no EXECUTE grants to `anon` or `authenticated`. All inspected SECURITY DEFINER functions use an empty search path. Callable RPCs retain `service_role` EXECUTE; `set_pos_sale_payment_recognition` is a trigger-only function and does not require direct service-role EXECUTE.
+- `dlice_dispatch_kitchen_ticket` is SECURITY INVOKER with `search_path=public`; its table references are schema-qualified. Keep this as a non-blocking hardening review item, not an alias-identity failure.
 
-The 17 staging history-only versions map to 14 unique source-file candidates; duplicate/renamed history entries remain separately accounted for. Current catalog object parity does not prove the exact historical SQL bytes or every intermediate DDL operation, transaction boundary, dropped object, or dependency at apply time. The unresolved `pos_transition_order_state_atomic` body mismatch and the absence of database-side applied-SQL checksums mean the alias set is **not fully proven**.
+The applied SQL bytes for all 17 staging history alias rows now compare exactly with the repository source files through `supabase_migrations.schema_migrations.statements[1]`. The 17 rows map to 14 unique source files, with three duplicate/renamed history entries. There are **zero unmatched staging-only SQL versions**.
 
 ## Current disposition
 
-- Both former staging-only SQL sources are **RECOVERED** and preserved byte-for-byte in the PR branch.
-- Exact source-to-history matches: **94**.
-- The remaining **17** staging history versions without exact source timestamps remain separately classified. Alias candidates are unverified until full SQL/schema/ACL/RLS/dependency evidence proves equivalence.
-- The source tree and staging migration history are not yet reconciled sufficiently to authorize staging migration.
-- **No staging migration is eligible to apply** until exact-head disposable replay passes, catalog/ACL/RLS/dependency comparisons are complete, every history-only version has an evidence-backed disposition, and explicit staging approval is obtained.
-- No remote migration-history repair, staging write, `db push`, Edge deployment, or production action is authorized by this manifest.
+- Both former staging-only SQL sources are recovered and now match the actual stored migration statements exactly.
+- Exact timestamp/version matches: **94**.
+- Verified content aliases: **17 staging history rows / 14 unique source files**.
+- Source-only migrations not yet present in staging history: **4**:
+  - `20261129133000_pos_single_cash_tender_allocation.sql`
+  - `20261130121101_pos_hq_manual_payment_cross_tenant.sql`
+  - `20261130121102_harden_owner_branch_assignment_json_boolean.sql`
+  - `20261130121103_pos_cash_tender_single_atomic_finalize.sql`
+- Unmatched staging-only SQL versions: **0**. Source/history identity is now reconciled; the four source-only migrations still require the later staging plan and explicit approval.
+- **No staging migration is eligible to apply** until fresh exact-head replay passes after source recovery, the four source-only migrations are reviewed in dependency order, legacy Midtrans pending transactions have evidence-backed disposition, active HQ Finance/payment configuration prerequisites are met, and explicit staging approval is obtained.
+- No remote history repair, staging write, `db push`, Edge deployment, or production action is authorized by this manifest.
+
