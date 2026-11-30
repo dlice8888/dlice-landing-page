@@ -1,13 +1,15 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { retiredResponse } from "./index.ts";
 
-Deno.test("OPTIONS is accepted only for configured staging origins", async () => {
+Deno.env.set("DLICE_ALLOWED_ORIGINS", "https://staging.dlice.example");
+const { retiredResponse } = await import("./retired.ts");
+
+Deno.test("OPTIONS is accepted only for configured staging origins", () => {
   const allowed = retiredResponse("https://staging.dlice.example", "OPTIONS");
   assertEquals(allowed.status, 204);
-  assertEquals(allowed.headers.get("Access-Control-Allow-Origin"), null);
+  assertEquals(allowed.headers.get("Access-Control-Allow-Origin"), "https://staging.dlice.example");
 });
 
-Deno.test("unconfigured origins fail closed", async () => {
+Deno.test("unconfigured origins fail closed", () => {
   const denied = retiredResponse("https://attacker.example", "POST");
   assertEquals(denied.status, 403);
   assertEquals(denied.headers.get("Access-Control-Allow-Origin"), null);
