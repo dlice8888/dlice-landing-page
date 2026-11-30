@@ -130,14 +130,14 @@ export async function lookupOrderStatus(orderId, serverKey, fetchImpl = fetch) {
 }
 
 export async function runStatusCheck({
-  serverKey = process.env.MIDTRANS_SERVER_KEY,
+  serverKey = process.env.STAGING_MIDTRANS_SERVER_KEY ?? process.env.MIDTRANS_SERVER_KEY,
   orderIds = ORDER_IDS,
   fetchImpl = fetch,
   write = (line) => process.stdout.write(line),
   pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 } = {}) {
   if (!serverKey || !serverKey.trim()) {
-    throw new Error("MIDTRANS_SERVER_KEY is required; provide it through a secure environment variable.");
+    throw new Error("A staging Midtrans Server Key is required via STAGING_MIDTRANS_SERVER_KEY or MIDTRANS_SERVER_KEY; never pass it as a command-line argument.");
   }
   if (process.env.MIDTRANS_ENV && process.env.MIDTRANS_ENV !== "sandbox") {
     throw new Error("This audit utility is sandbox-only; MIDTRANS_ENV must be 'sandbox'.");
