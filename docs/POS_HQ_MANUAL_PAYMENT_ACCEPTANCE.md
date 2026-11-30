@@ -48,21 +48,54 @@ The existing settlement RPC retains a verification path for historic Midtrans se
 Read-only staging authorization inventory: one active Platform Owner has the strict JSON boolean claim; there are currently zero active Head Office Finance assignments. The existing active Head Office job positions `finance_clerk` (Finance Admin) and `finance_controller` are available, but have no active assignments. Until the Owner assigns an authorized Finance user to one of those positions, the global approval path is usable by Platform Owner only. Read-only payment-settings inventory: both `bank_transfer` and `dlice_qris` are currently disabled, and the QRIS Storage object is absent. Do not enable either method until HQ supplies and verifies its official bank destination and QRIS asset.
 
 ## Migration history parity warning
-Read-only staging migration history was compared with the source tree. These source migrations have already-run equivalents recorded under different remote versions:
 
-| Source migration file | Staging recorded version | Staging recorded name |
-|---|---:|---|
-| `20261129153600_pos_manual_approval_atomic_tender_finalize.sql` | `20261129163650` | `pos_manual_approval_atomic_tender_finalize` |
-| `20261130102000_pos_cash_tender_receipt_finance_finalization.sql` | `20261129172425` | `20261130102000_pos_cash_tender_receipt_finance_finalization` |
-| `20261130102500_kds_ticket_item_tenant_scope.sql` | `20261129172429` | `20261130102500_kds_ticket_item_tenant_scope` |
-| `20261130103000_admin_profile_audited_security_definer_owner_guard.sql` | `20261129172431` | `20261130103000_admin_profile_audited_security_definer_owner_guard` |
-| `20261130110000_tenant_invite_auth_lookup_security_definer.sql` | `20261129172434` | `20261130110000_tenant_invite_auth_lookup_security_definer` |
-| `20261130120000_crm_customer_segmentation_atomic.sql` | `20261129190914` | `crm_customer_segmentation_atomic` |
-| `20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql` | `20261129191152` | `pos_midtrans_snap_v4_redirect_allowlist` |
+Read-only comparison of the current staging migration history with the PR source tree shows version drift and incomplete source/history parity. This is not safe to repair by blindly running `db push`.
 
-The two new source migrations `20261130121101` (HQ manual-payment/cross-tenant authorization) and `20261130121102` (strict Owner metadata guard) are not present in staging migration history. A clean disposable replay of the current source tree passes, but this does not reconcile the remote history. A normal `db push` must not be run until each alias is verified against the exact SQL already applied and an explicit, reviewed migration-repair plan is approved. No remote history repair or staging write is part of this PR.
+- Current source tree: 110 SQL migration files.
+- Staging history: 111 recorded migration rows.
+- Exact timestamp/version matches: 92.
+- Source migrations without an exact staging version: 18.
+- Staging-only version rows: 19.
+- Several source files have multiple name-similar remote candidates. Name similarity is not proof that the applied SQL is byte-for-byte or semantically equivalent.
 
-Read-only staging payment inventory also shows 18 pending legacy Midtrans intents (IDR 1,080,000), 2 paid intents (IDR 120,000), 24 historical Midtrans sales, and 2 historical Midtrans tenders. The 18 pending intents must be resolved from verified provider/bank evidence before retiring the legacy event applier; do not expire, cancel, rewrite, or delete them merely to remove old objects.
+### Source migrations with name-similar staging history
+
+| Source migration | Staging history candidate(s) |
+|---|---|
+| `20261128101500_executive_sales_monitor.sql` | `20261129104905` |
+| `20261128102000_executive_approval_center.sql` | `20261129104739` |
+| `20261128103000_pos_shift_cash_workflow.sql` | `20261129104908` |
+| `20261128103500_order_state_transition_atomic.sql` | `20261129104911` |
+| `20261128104000_pos_sale_fulfillment_types.sql` | `20261129104914` |
+| `20261129050000_menu_recipe_workflows.sql` | `20261129104916` |
+| `20261129051000_kitchen_production_workflows.sql` | `20261129104919` |
+| `20261129153600_pos_manual_approval_atomic_tender_finalize.sql` | `20261129163650` |
+| `20261130102000_pos_cash_tender_receipt_finance_finalization.sql` | `20261129171431`, `20261129172425` |
+| `20261130102500_kds_ticket_item_tenant_scope.sql` | `20261129171529`, `20261129172429` |
+| `20261130103000_admin_profile_audited_security_definer_owner_guard.sql` | `20261129172109`, `20261129172431` |
+| `20261130110000_tenant_invite_auth_lookup_security_definer.sql` | `20261129172434` |
+| `20261130120000_crm_customer_segmentation_atomic.sql` | `20261129190914` |
+| `20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql` | `20261129191152` |
+
+### Unmatched history and source migrations
+
+- `20261129133000_pos_single_cash_tender_allocation.sql` has no name-similar staging history candidate. Its legacy implementation inserted cash tender directly in the sale builder; migration `20261130121103` now replaces that implementation so the order finalizer allocates cash exactly once. Do not mark this old migration applied or run it in isolation.
+- Staging-only history rows `20261129104922` (`20261129100000_order_management_workflows`) and `20261129104925` (`20261129153000_refund_request_atomic`) have no corresponding current source file in this branch. Their source SQL must be recovered and reviewed before history cleanup.
+- New source migrations `20261130121101` (cross-tenant HQ manual payment), `20261130121102` (strict Owner metadata for assignment), and `20261130121103` (single cash tender finalization) are not in staging history.
+
+### Staging schema evidence
+
+Read-only staging function definitions still contain the Reseller-only checks in `enforce_pos_tenant_payment_policy`, `pos_create_order_with_fulfillment_atomic`, `pos_submit_manual_payment_atomic`, and `pos_record_tender_atomic`. The staged definitions do not yet contain the new HQ global policy. The staging `erp_create_pos_sale_idempotent` currently has no direct tender insert, while the historical source migration `20261129133000` does; migration `20261130121103` makes disposable replay converge on the single-allocation design. These findings prove staging has not yet received the PR's cross-tenant migration.
+
+### Safe migration-repair sequence
+
+1. Recover the two staging-only source migrations and review all duplicate name-similar aliases against current schema/function definitions and their original commits.
+2. Decide one canonical history version for each duplicated source migration. Do not mark multiple candidates equivalent merely because their names overlap.
+3. Resolve the unmatched `20261129133000` semantics using the reviewed finalizer sequence; retain `20261130121103` after the historical migration so replay cannot double-allocate cash.
+4. Prepare a version-by-version repair manifest (candidate version -> applied/reverted decision -> evidence) and run it against a disposable copy first.
+5. Only after review and explicit staging approval, repair staging migration history and apply `20261130121101`–`20261130121103` in order. No migration-history repair or staging write has been executed by this PR.
+
+Do not run `db push` while this reconciliation remains open. A clean disposable replay is useful source evidence but does not prove remote history parity.
 
 ## Six-gate acceptance
 1. Source/UI: manual selector, HQ instructions, proof upload, HQ approval queue and rejection reason.
