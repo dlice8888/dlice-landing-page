@@ -206,6 +206,41 @@ const BRANCH_OPS_WORKFLOWS_RELEASED=false; // Keep disabled until official migra
 let branchOpsWorkflowUnmount=null,branchOpsWorkflowKey='';
 const views={fulfillment:['Order & fulfillment','Pesanan online dan status pemenuhan cabang.'],production:['Produksi & BOM','Resep, batch, dan konsumsi bahan aktual.'],dashboard:['Ringkasan usaha','Pantau kesiapan cabang, POS, stok, dan keuangan.'],pos:['Point of Sale','Penjualan kasir, shift, dan rekonsiliasi kas.'],inventory:['Persediaan','Master SKU, saldo per cabang, dan ledger stok.'],purchasing:['Purchasing','Requisition → approval → purchase order → penerimaan.'],finance:['Keuangan cabang','Biaya operasional dan pemisahan tugas approval.'],branches:['Cabang & SDM','Master cabang, jabatan, dan penugasan staf.'],operations:['Operasional cabang','Checklist pembukaan dan penutupan harian dengan kontrol item kritis.'],reports:['Laporan & kontrol','Ringkasan penjualan serta batas kesiapan sistem.'],platform:['SaaS & Tenant','Onboarding tenant, konfigurasi cabang, integrasi dan metadata backup.'],crm:['CRM & Loyalty','Pelanggan, consent, poin, dan reward tenant.'],hr:['HR & Workforce','Penugasan staf dan catatan absensi cabang.'],delivery:['Delivery & Fulfillment','Booking kurir dan status pengiriman cabang.'],franchise:['Franchise & Expansion','Aplikasi, due diligence, dan kelayakan lokasi.'],bi:['BI & Analytics','Snapshot KPI terpublikasi dan bukti rekonsiliasi.'],saas:['SaaS Tenant Management','Katalog paket dan subscription tenant.'],executive:['Executive Command Center','Alert operasional dan verifikasi independen.']};
 const navItems=[['dashboard','Ringkasan','reports'],['fulfillment','Order & fulfillment','orders'],['production','Produksi & BOM','production'],['pos','POS','pos'],['inventory','Persediaan','inventory'],['purchasing','Purchasing','procurement'],['finance','Keuangan','finance'],['branches','Cabang & SDM','branches'],['operations','Checklist operasional','branches'],['reports','Laporan','reports'],['crm','CRM & Loyalty','crm'],['hr','HR & Workforce','hr'],['delivery','Delivery & Fulfillment','orders'],['franchise','Franchise & Expansion','branches'],['bi','BI & Analytics','reports'],['saas','SaaS Tenant Management','branches'],['executive','Executive Command Center','reports']];
+views.midtrans=['Midtrans Status Audit','Audit status 18 order Midtrans Sandbox secara read-only.'];
+navItems.push(['midtrans','Midtrans Status Audit','midtrans']);
+const midtransSection=document.createElement('section');
+midtransSection.id='midtransView';midtransSection.className='hidden';
+midtransSection.innerHTML=`<div class="panel"><div class="panelhead"><div><h2>Midtrans · Read-only status audit</h2><p class="muted">Memeriksa 18 order QA yang sudah ditetapkan terhadap Midtrans Sandbox. Hanya GET status; tidak membuat, membatalkan, mengubah, atau menyelesaikan transaksi.</p></div><button type="button" id="runMidtransAudit">Periksa 18 order</button></div><div class="notice">Khusus Platform Owner. Fungsi memvalidasi app_metadata.platform_owner sebagai JSON boolean true dan memakai Server Key yang sudah tersimpan di Supabase Edge Runtime. Jangan memasukkan atau membagikan credential di halaman ini.</div><div id="midtransAuditStatus" class="notice" style="margin-top:12px">Belum ada pemeriksaan pada sesi ini.</div><div class="actions" style="margin-top:12px"><button type="button" id="downloadMidtransAudit" class="secondary" disabled>Unduh CSV hasil audit</button></div><div id="midtransAuditTable" class="tablewrap" style="margin-top:14px"></div></div>`;
+document.querySelector('.workspace').appendChild(midtransSection);
+function renderMidtransAuditRows(rows){
+ const cols=[['order_id','Order ID'],['transaction_id','Transaction ID'],['transaction_status','Transaction status'],['fraud_status','Fraud status'],['gross_amount','Gross amount'],['currency','Currency'],['settlement_time','Settlement time'],['checked_at','Checked at'],['http_status','HTTP'],['result_class','Result']];
+ $('midtransAuditTable').innerHTML='<table><thead><tr>'+cols.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+cols.map(([key])=>'<td>'+esc(row[key]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+let midtransAuditRows=[];
+$('runMidtransAudit').onclick=async()=>{
+ const button=$('runMidtransAudit'),status=$('midtransAuditStatus');
+ if(!isOwner()||session?.user?.app_metadata?.platform_owner!==true){status.textContent='Akses ditolak: sesi ini bukan Platform Owner yang tervalidasi.';return}
+ if(!window.confirm('Jalankan 18 permintaan GET status ke Midtrans Sandbox? Tidak ada data D’Lice atau transaksi Midtrans yang akan diubah.'))return;
+ button.disabled=true;$('downloadMidtransAudit').disabled=true;status.textContent='Memeriksa 18 order melalui Midtrans Sandbox. Mohon tunggu hingga hasil lengkap diterima.';
+ try{
+  const {data,error}=await supabase.functions.invoke('midtrans-status-audit',{body:{confirm:'READ_ONLY_STATUS_LOOKUP_18_FIXED_ORDERS'}});
+  if(error)throw error;
+  if(!data||data.order_count!==18||!Array.isArray(data.rows)||data.rows.length!==18)throw new Error('Respons audit tidak lengkap: sistem mengharapkan tepat 18 hasil.');
+  midtransAuditRows=data.rows;renderMidtransAuditRows(midtransAuditRows);
+  const counts=midtransAuditRows.reduce((acc,row)=>(acc[row.result_class]=(acc[row.result_class]||0)+1,acc),{});
+  status.textContent='Pemeriksaan selesai · '+data.checked_at+' · '+Object.entries(counts).map(([key,value])=>key+': '+value).join(' · ')+'. HTTP 404 berarti tidak ditemukan pada waktu pemeriksaan, bukan bukti transaksi tidak pernah ada.';
+  $('downloadMidtransAudit').disabled=false;
+ }catch(error){status.textContent='Pemeriksaan gagal: '+(error?.message||'Kesalahan tidak diketahui')+'. Tidak ada perubahan transaksi.';note('Midtrans audit gagal dijalankan.',true)}
+ finally{button.disabled=false}
+};
+$('downloadMidtransAudit').onclick=()=>{
+ if(midtransAuditRows.length!==18)return;
+ const cols=['order_id','transaction_id','transaction_status','fraud_status','gross_amount','currency','settlement_time','checked_at','http_status','result_class'];
+ const cell=value=>{const s=String(value??'');return /[",\\r\\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s};
+ const csv=[cols.join(','),...midtransAuditRows.map(row=>cols.map(key=>cell(row[key])).join(','))].join('\\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+ a.href=url;a.download='midtrans-status-audit-'+new Date().toISOString().replaceAll(':','-')+'.csv';a.click();URL.revokeObjectURL(url);
+};
 function isOwner(){return profile?.role==='owner'}function has(p){return isOwner()||(profile?.permissions||[]).includes(p)||(profile?.permissions||[]).includes('*')}
 async function call(action,extra={}){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({action,...extra})});const d=await r.json().catch(()=>({error:'Respons server tidak valid.'}));if(!r.ok){const e=new Error(d.error||'Permintaan gagal.');e.status=r.status;throw e}return d}
 const OFFLINE_DB='dlice-pos-offline-v1',OFFLINE_STORE='queue';
@@ -216,7 +251,7 @@ async function offlineQueueDelete(id){const db=await openOfflineDb();return new 
 function offlineDeviceId(){let id=localStorage.getItem('dlice-offline-device-id');if(!id){id=crypto.randomUUID();localStorage.setItem('dlice-offline-device-id',id)}return id}
 async function refreshOfflineQueueStatus(){try{const q=await offlineQueueList(),current=session?.user?.id,blocked=q.filter(x=>!x.actor_user_id||!current||x.actor_user_id!==current).length;$('offlineQueueStatus').textContent=q.length+' transaksi menunggu sinkronisasi. '+(blocked?blocked+' antrean memerlukan akun pembuat atau pemeriksaan manual; data lokal tidak dihapus. ':'')+(navigator.onLine?'Jaringan terdeteksi online.':'Jaringan offline; transaksi belum dikonfirmasi server.')}catch(e){$('offlineQueueStatus').textContent='Antrean offline tidak tersedia pada browser ini.'}}
 function note(message,error=false){$('notice').textContent=message;$('notice').classList.toggle('hidden',!message);$('notice').classList.toggle('error',error)}
-function allowedNav(item){if(item[0]==='dashboard')return has('reports')||has('branches')||has('pos')||has('inventory')||has('finance')||has('procurement');if(item[0]==='branches')return has('branches')||has('hr')||has('staff');if(item[0]==='platform')return isOwner()||has('branches');return has(item[2])}
+function allowedNav(item){if(item[0]==='midtrans')return isOwner()&&session?.user?.app_metadata?.platform_owner===true;if(item[0]==='dashboard')return has('reports')||has('branches')||has('pos')||has('inventory')||has('finance')||has('procurement');if(item[0]==='branches')return has('branches')||has('hr')||has('staff');if(item[0]==='platform')return isOwner()||has('branches');return has(item[2])}
 function buildNav(){const items=navItems.filter(allowedNav);for(const id of ['desktopNav','mobileNav'])$(id).innerHTML=items.map(([key,label])=>'<button type="button" class="navbtn '+(activeView===key?'active':'')+'" data-view="'+key+'">'+label+'</button>').join('');document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view))}
 function showView(view){if(!navItems.some(x=>x[0]===view&&allowedNav(x)))view='dashboard';activeView=view;Object.keys(views).forEach(k=>{const el=$(k+'View');if(el)el.classList.toggle('hidden',k!==view)});$('pageTitle').textContent=views[view][0];$('pageSub').textContent=views[view][1];buildNav();loadActive().catch(e=>note(e.message,true))}
 function branchId(){return $('branchSelect').value}function activeBranch(){return branches.find(b=>b.id===branchId())}
