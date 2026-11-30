@@ -34,6 +34,7 @@ test("Standard and Reseller POS checkout share the HQ manual payment policy", ()
   assert.match(submit, /POS_MANUAL_PAYMENT_AMOUNT_MISMATCH/);
   assert.match(tender, /POS_MANUAL_PAYMENT_APPROVAL_INVALID/);
   assert.match(reconcile, /POS_SETTLEMENT_SALE_AMOUNT_OR_METHOD_OR_TENANT_MISMATCH/);
+  assert.match(reconcile, /for update of s for share of b/);
 });
 
 test("HQ payment instructions must be active global bank or QRIS configuration", () => {
