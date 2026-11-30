@@ -39,10 +39,10 @@ test("Standard and Reseller POS checkout share the HQ manual payment policy", ()
 });
 
 test("cash tender is allocated exactly once throughout the four-migration sequence", () => {
-  assert.doesNotMatch(initialCashTenderMigration, /insert\\s+into\\s+public\\.pos_sale_tenders/i);
+  assert.doesNotMatch(initialCashTenderMigration, /insert\s+into\s+public\.pos_sale_tenders/i);
   assert.match(initialCashTenderMigration, /pos_record_tender_atomic/);
-  assert.match(initialCashTenderMigration, /expected_cash_idr=expected_cash_idr\\s*\\+/);
-  assert.doesNotMatch(cashTenderMigration, /insert\\s+into\\s+public\\.pos_sale_tenders/i);
+  assert.match(initialCashTenderMigration, /expected_cash_idr=expected_cash_idr\s*\+/);
+  assert.doesNotMatch(cashTenderMigration, /insert\s+into\s+public\.pos_sale_tenders/i);
   assert.match(cashTenderMigration, /pos_record_tender_atomic/);
 });
 
