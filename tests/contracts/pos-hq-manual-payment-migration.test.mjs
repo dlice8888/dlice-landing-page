@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const migration = readFileSync(new URL("../../supabase/migrations/20261130121101_pos_hq_manual_payment_cross_tenant.sql", import.meta.url), "utf8");
 const edge = readFileSync(new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url), "utf8");
+const ui = readFileSync(new URL("../../erp.html", import.meta.url), "utf8");
 const ownerAssignmentMigration = readFileSync(new URL("../../supabase/migrations/20261130121102_harden_owner_branch_assignment_json_boolean.sql", import.meta.url), "utf8");
 
 function functionBody(name) {
@@ -93,4 +94,33 @@ test("HQ Finance approval queue is global only for head-office Finance and branc
   assert.match(list, /else if\(!isPlatformOwner&&!hqFinance\)/);
   assert.match(decide, /const hqFinance=await hasHQPermission\("finance"\)/);
   assert.match(decide, /!isPlatformOwner&&!hqFinance&&!await branchAccess/);
+});
+
+test("HQ Finance POS settlement API and UI are tenant-scoped and call atomic POS reconciliation", () => {
+  const tenantsStart = edge.indexOf('if (action === "erp-list-hq-finance-tenants")');
+  const listStart = edge.indexOf('if (action === "erp-list-settlements")');
+  const createStart = edge.indexOf('if (action === "erp-create-settlement")');
+  const matchStart = edge.indexOf('if (action === "erp-match-settlement")');
+  const nextAction = edge.indexOf('if (action === "erp-list-refunds")', matchStart);
+  assert.ok(tenantsStart > 0 && listStart > tenantsStart && createStart > listStart && matchStart > createStart && nextAction > matchStart);
+  const tenantList = edge.slice(tenantsStart, listStart);
+  const list = edge.slice(listStart, createStart);
+  const create = edge.slice(createStart, matchStart);
+  const match = edge.slice(matchStart, nextAction);
+  assert.match(tenantList, /hasFinanceHQ\(\)/);
+  assert.match(tenantList, /from\("tenants"\).*account_type/);
+  assert.match(list, /hasFinanceHQ\(\)/);
+  assert.match(list, /select\("id,tenant_id,settlement_code/);
+  assert.match(create, /tenantId=safeText\(body\.tenant_id/);
+  assert.match(create, /tenant_id:tenantId/);
+  assert.match(create, /\["active","trial"\]/);
+  assert.match(match, /select\("id,tenant_id,payment_method,status"\)/);
+  assert.match(match, /p_tenant_id:settlement\.tenant_id/);
+  assert.match(match, /rpc\("pos_reconcile_settlement_atomic"/);
+  assert.doesNotMatch(match, /rpc\("erp_match_payment_settlement"/);
+  assert.match(edge, /const hasFinanceHQ = async \(\): Promise<boolean> => hasHQPermission\("finance"\)/);
+  assert.match(ui, /id="settlementTenant"/);
+  assert.match(ui, /call\('erp-list-hq-finance-tenants'\)/);
+  assert.match(ui, /tenant_id:\$\('settlementTenant'\)\.value/);
+  assert.match(ui, /pos_sale_id/);
 });
