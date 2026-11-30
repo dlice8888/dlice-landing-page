@@ -3,7 +3,8 @@
 - Snapshot: 2026-11-30 (staging read-only; source branch refreshed after recovery)
 - Repository: `dlice8888/dlice-landing-page`
 - PR branch: `feat/hq-manual-payment-pos-20261130`
-- Current source head: `b85d4a22a1fca8e1e92e14da4caca2afde7e73ab`
+- Inventory snapshot source head: `b85d4a22a1fca8e1e92e14da4caca2afde7e73ab`
+- Current PR head after manifest/test corrections: `04bc055fb1b81a2d4675c952b3544437efc739f9`
 - Historical recovery source branch: `feat/executive-pos-order-workflows-20261128`
 - Staging project: `higoadrzxnhzbbwhdbmh`
 - Source SQL files: **112**
@@ -306,12 +307,16 @@ The previously successful clean disposable replay on source/test commit `08bd047
 
 ## Latest exact-head workflow status
 
-Latest observed candidate commit: `5ff1e87ab15267bfa5298be9edad3aa295666e44`.
+The most recent completed full validation set before the manifest-contract-only follow-up was run on PR head `de9ad722edf2610f2e57efe6fca60da82635161d`.
 
-- Feature acceptance/HQ manual-payment, Procurement, KDS offline, runtime CORS, stock-transfer same-tenant boundary, and CRM disposable replay workflows were observed as passing or still running in the associated Actions set.
-- Free quality checks failed at the manifest contract assertion because its final expected sentence did not match the actual current manifest wording. The failure is in test expectation text, not a SQL replay error.
-- Disposable local Supabase migration replay was still in progress at the time of this snapshot.
-- A follow-up correction to the contract and manifest is required, followed by a fresh exact-head run. Do not treat the previous 08bd replay as a substitute.
+- Disposable local Supabase migration replay: **PASS**. Every repository migration, including `20261130121101`–`20261130121103`, applied successfully.
+- Database contract suite: **21 files, 1,776 assertions PASS**, including `pos_hq_manual_payment_cross_tenant.test.sql`.
+- CRM disposable replay: **PASS**.
+- HQ manual-payment contract workflow: **PASS**.
+- Procurement requisition/receiving, KDS offline, runtime CORS and stock-transfer same-tenant boundary: **PASS**.
+- Free quality checks: **FAIL** on the manifest contract because the staging-history table boundary expected the old heading `## Disposable replay acceptance`, while the updated manifest now uses `## Historical recovery validation`. The underlying migration replay and pgTAP suite were successful.
+
+Follow-up commit `04bc055fb1b81a2d4675c952b3544437efc739f9` corrected the test's section boundary. A fresh complete workflow result for that exact head is still required; do not promote the previous head's replay result as exact-head evidence.
 
 ## Read-only staging catalog comparison
 
