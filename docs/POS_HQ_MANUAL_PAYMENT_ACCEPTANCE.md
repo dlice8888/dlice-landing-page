@@ -20,13 +20,16 @@ The new source and database migration remove the Standard-vs-Reseller restrictio
 ## Migration
 `supabase/migrations/20261130121101_pos_hq_manual_payment_cross_tenant.sql`
 
-The migration:
+The migration `20261130121101_pos_hq_manual_payment_cross_tenant.sql`:
 - removes Reseller-only guards from `pos_create_order_with_fulfillment_atomic`, `pos_submit_manual_payment_atomic`, `pos_record_tender_atomic` and `pos_reconcile_settlement_atomic`;
 - blocks new Midtrans POS checkout in the authoritative order RPC and sale-insert policy trigger;
 - requires enabled global HQ bank-transfer settings or an enabled QRIS setting with an existing object in `dlice-payment-assets`;
 - adds Platform Owner JSON-boolean authorization and global head-office Finance authorization to manual approval and settlement reconciliation;
 - preserves service-role-only execution, actor branch checks, proof path validation, idempotency, reviewer != submitter, exact amount, immutable receipt, Finance journal and audit;
 - drops the obsolete `pos_create_payment_intent_atomic` and `pos_attach_midtrans_snap_atomic` RPCs, preventing new Snap intents or redirect creation.
+
+
+A companion hardening migration, `20261130121102_harden_owner_branch_assignment_json_boolean.sql`, ensures the Owner-managed head-office assignment RPC itself requires an active Owner profile and JSON boolean `platform_owner=true`. It does not accept the string `"true"`.
 
 ## Legacy Midtrans retention policy
 Staging currently contains 20 `pos_payment_intents`, 2 `pos_provider_events`, 24 historical Midtrans sales and 2 Midtrans tenders. These are retained as historical financial/audit records; no historical rows or sale/tender constraints are deleted. The provider-event applier remains available for already-issued intents so a late verified callback can be recorded. New checkout cannot create Midtrans sales, new payment-intent creation and Snap attachment RPCs are removed, and the new POS UI/API does not offer Midtrans.
@@ -40,6 +43,9 @@ The existing settlement RPC retains a read-only verification path for historic M
 - Global HQ Finance access is based on active head-office job assignment with explicit finance permission, not merely an arbitrary `admin_profiles.permissions=['finance']` entry.
 - Platform Owner requires active owner profile plus JSON boolean app_metadata claim; string `"true"` is not accepted.
 - No client-side service-role key, Midtrans secret or provider credential is introduced.
+
+
+Read-only staging authorization inventory: one active Platform Owner has the strict JSON boolean claim; there are currently zero active Head Office Finance assignments. The existing active Head Office job positions `finance_clerk` (Finance Admin) and `finance_controller` are available, but have no active assignments. Until the Owner assigns an authorized Finance user to one of those positions, the global approval path is usable by Platform Owner only.
 
 ## Migration history parity warning
 Read-only inspection found that staging migration history records several POS/CRM/KDS migrations under timestamps different from their current source filenames. The missing migration source files have now been restored to this PR branch so a clean local replay can reconstruct the full schema. However, the recorded versions in the live staging migration history still differ from some source filename prefixes. Do not apply the new migration to staging until the version mapping is reviewed and reconciled; do not repair remote migration history as part of this PR.
