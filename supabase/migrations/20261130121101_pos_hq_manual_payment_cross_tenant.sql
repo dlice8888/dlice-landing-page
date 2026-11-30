@@ -325,11 +325,10 @@ begin
       and ap.is_active is true and ap.permissions ? 'finance')) then
   v_role:='hq_finance';
  else
-  v_role:=public.executive_approval_actor_role(p_actor_user_id,p_tenant_id,p_branch_id,
-   array['tenant_owner','tenant_admin','branch_manager','finance_manager','finance_head']);
+  v_role:=null;
  end if;
  if v_role is null then
-  raise exception using errcode='42501',message='POS_MANUAL_PAYMENT_APPROVER_ROLE_REQUIRED';
+  raise exception using errcode='42501',message='POS_MANUAL_PAYMENT_HQ_AUTHORITY_REQUIRED';
  end if;
  if exists(select 1 from public.pos_manual_payment_decisions where submission_id=p_submission_id) then
   raise exception using errcode='23505',message='POS_MANUAL_PAYMENT_ALREADY_DECIDED';
@@ -383,18 +382,15 @@ begin
  if p_items is null or jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)<1 or jsonb_array_length(p_items)>500 then
   raise exception using errcode='22023',message='POS_SETTLEMENT_ITEMS_INVALID';
  end if;
- select role into v_role from public.tenant_memberships
-  where tenant_id=p_tenant_id and user_id=p_actor_user_id and status='active';
- if coalesce(v_role,'') not in ('tenant_owner','tenant_admin','finance_manager','finance_head')
-  and not exists(select 1 from public.admin_profiles ap join auth.users u on u.id=ap.user_id
+ if not exists(select 1 from public.admin_profiles ap join auth.users u on u.id=ap.user_id
     where ap.user_id=p_actor_user_id and ap.is_active is true and ap.role='owner'
       and u.raw_app_meta_data->'platform_owner'='true'::jsonb)
   and not exists(select 1 from public.branch_assignments ba join public.job_positions jp on jp.id=ba.job_position_id
     where ba.user_id=p_actor_user_id and ba.employment_status='active' and ba.starts_on<=current_date
       and (ba.ends_on is null or ba.ends_on>=current_date) and jp.is_head_office is true and jp.is_active is true
       and jp.default_permissions @> '["finance"]'::jsonb
-    and exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id
-      and ap.is_active is true and ap.permissions ? 'finance')) then
+      and exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id
+        and ap.is_active is true and ap.permissions ? 'finance')) then
   raise exception using errcode='42501',message='POS_SETTLEMENT_HQ_AUTHORITY_REQUIRED';
  end if;
  select * into v_settlement from public.payment_settlements
