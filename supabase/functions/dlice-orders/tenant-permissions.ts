@@ -90,9 +90,20 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-create-stock-transfer",
 ]);
 
+// These endpoints deliberately operate across tenants, but only after their own
+// Platform Owner / active HQ Finance checks. They are not branch-scoped endpoints.
+const HQ_GLOBAL_FINANCE_ACTIONS = new Set([
+  "erp-list-pos-manual-payments",
+  "erp-decide-pos-manual-payment",
+  "erp-list-hq-finance-tenants",
+  "erp-list-settlements",
+  "erp-create-settlement",
+  "erp-match-settlement",
+]);
+
 export function isTenantSensitiveAction(action: string): boolean {
   if (action === "admin-login" || action === "admin-session-info") return false;
-  if (TENANT_SCOPED_ACCEPTANCE_ACTIONS.has(action)) return false;
+  if (TENANT_SCOPED_ACCEPTANCE_ACTIONS.has(action) || HQ_GLOBAL_FINANCE_ACTIONS.has(action)) return false;
   return action.startsWith("admin-") || action.startsWith("erp-");
 }
 
