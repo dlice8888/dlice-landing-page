@@ -56,6 +56,7 @@ function toCsvRow(row) {
     row.transaction_status,
     row.fraud_status,
     row.gross_amount,
+    row.currency,
     row.settlement_time,
     row.checked_at,
     row.http_status,
@@ -72,6 +73,7 @@ export async function lookupOrderStatus(orderId, serverKey, fetchImpl = fetch) {
     transaction_status: "",
     fraud_status: "",
     gross_amount: "",
+    currency: "",
     settlement_time: "",
     checked_at: checkedAt,
     http_status: "",
@@ -104,7 +106,8 @@ export async function lookupOrderStatus(orderId, serverKey, fetchImpl = fetch) {
     const payload = await response.json();
     const amount = Number(payload?.gross_amount);
     const amountMatches = Number.isFinite(amount) && amount === EXPECTED_GROSS_AMOUNT;
-    if (payload?.order_id !== orderId || !amountMatches) {
+    const currencyMatches = payload?.currency === "IDR";
+    if (payload?.order_id !== orderId || !amountMatches || !currencyMatches) {
       base.result_class = "RESPONSE_MISMATCH";
       return base;
     }
@@ -115,6 +118,7 @@ export async function lookupOrderStatus(orderId, serverKey, fetchImpl = fetch) {
     base.gross_amount = typeof payload.gross_amount === "string" || typeof payload.gross_amount === "number"
       ? String(payload.gross_amount)
       : "";
+    base.currency = payload.currency;
     base.settlement_time = typeof payload.settlement_time === "string" ? payload.settlement_time : "";
     base.result_class = "FOUND";
     return base;
