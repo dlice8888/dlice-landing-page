@@ -291,41 +291,43 @@ The Order migration's declared dependency versions must be present before it in 
 | `20261129191152` | `pos_midtrans_snap_v4_redirect_allowlist` | `20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql` | ALIAS_CANDIDATE_UNVERIFIED |
 
 
-## Historical recovery leads checked
+## Historical recovery validation
 
-- Commit `366d7a0202ba74bee554dc127fc143aef9c5d113` adds `supabase/tests/order_management_workflows.test.sql` with a 57-assertion pgTAP contract for the Order Management RPC surface, service-role-only execution, supporting schema dependencies, idempotency, and RLS. It is useful as a behavioral contract but contains no migration SQL.
-- Commit `22686ddee612789fbef9ef4c996695ef273b56bd` contains the deleted-file history for that same test artifact; the accompanying `docs/implementation/sql/ORDER_MANAGEMENT_WORKFLOWS_DRAFT.sql` (blob `06eb04bb9efac47df75bc8719dc526a92b056104`) is explicitly labeled DESIGN DRAFT ONLY and cannot be used as the applied migration.
-- Repository-wide file search for `order_refund_requests`, `refund_request_atomic`, and the recorded migration names did not return a source migration. This is a search result, not proof that no backup exists.
-- The exact applied SQL for both staging-only rows is therefore still not recovered. Do not synthesize either migration from pgTAP assertions, the design draft, or the live catalog.
+The two former staging-only SQL sources are recovered byte-for-byte from historical branch `feat/executive-pos-order-workflows-20261128` and are present in the current PR branch:
 
-## Disposable replay acceptance and result
+- `20261129104922_20261129100000_order_management_workflows.sql`, Git blob `75f93d1919da5a23e9b153780f62e80ca64668d2`.
+- `20261129104925_20261129153000_refund_request_atomic.sql`, Git blob `3bc9c0edae7dc056f0f6f85d288d0467c20e233b`.
 
-<badge color="success">PASS — disposable replay</badge>
+Commit `366d7a0202ba74bee554dc127fc143aef9c5d113` adds a 57-assertion pgTAP contract for Order Management; it is behavioral evidence, not the source SQL. The design draft remains explicitly excluded as a source of applied SQL. The recovery status in the matrix and source files above supersedes any earlier note that these sources were unrecovered.
 
-Exact migration/test source commit: `08bd04756c7e138b11fb1ebc89361b94bc0ba0c3`.
+## Historical disposable replay evidence
 
-- GitHub Actions run **46432086679** — `Disposable local Supabase migration replay`: SUCCESS.
-- The workflow copied all **112** repository SQL migrations into a fresh temporary Supabase project, ran `supabase start`, `supabase db reset`, and `supabase test db`; every step completed successfully.
-- The repository contains **21 pgTAP SQL test files**; the workflow's database test step completed SUCCESS.
-- GitHub Actions run **46432085569** — Free quality checks: SUCCESS, including the manifest/recovered-source contract at this exact source/test commit.
-- GitHub Actions run **46432085532** — Free CRM disposable database replay: SUCCESS, including canonical migration replay, CRM schema verification and CRM/HR/eight-domain pgTAP contracts.
-- Other exact-commit contracts also passed: HQ manual-payment acceptance (46432085639), Procurement requisition (46432085507), Procurement receiving (46432085552), KDS offline (46432085585), runtime CORS (46432085586), and stock-transfer same-tenant boundary (46432085770).
+The previously successful clean disposable replay on source/test commit `08bd04756c7e138b11fb1ebc89361b94bc0ba0c3` applied all 112 repository migration files and ran all 21 pgTAP SQL test files successfully. This is historical disposable evidence, not evidence for the latest PR head.
 
-The disposable replay validates the two recovered migrations in their repository dependency order and proves that the full current source migration set can be applied to a clean disposable database. It does not modify staging and does not by itself prove historical SQL byte identity in the staging database.
+## Latest exact-head workflow status
 
-### Read-only staging catalog comparison
+Latest observed candidate commit: `5ff1e87ab15267bfa5298be9edad3aa295666e44`.
+
+- Feature acceptance/HQ manual-payment, Procurement, KDS offline, runtime CORS, stock-transfer same-tenant boundary, and CRM disposable replay workflows were observed as passing or still running in the associated Actions set.
+- Free quality checks failed at the manifest contract assertion because its final expected sentence did not match the actual current manifest wording. The failure is in test expectation text, not a SQL replay error.
+- Disposable local Supabase migration replay was still in progress at the time of this snapshot.
+- A follow-up correction to the contract and manifest is required, followed by a fresh exact-head run. Do not treat the previous 08bd replay as a substitute.
+
+## Read-only staging catalog comparison
 
 Catalog snapshot on 2026-11-30 confirms:
-- All 12 relations created by the recovered Order Management migration exist and have RLS enabled, FORCE ROW LEVEL SECURITY enabled, and one policy each.
-- The inspected Order/Refund RPCs exist with `SECURITY INVOKER`, `search_path=''`, EXECUTE granted to `service_role`, and EXECUTE denied to both `anon` and `authenticated`.
+- The 12 relations attributed to the recovered Order Management migration exist and have RLS enabled, FORCE ROW LEVEL SECURITY enabled, and one policy each.
+- The inspected Order/Refund RPCs exist with `SECURITY INVOKER`, `search_path=''`, EXECUTE granted to `service_role`, and EXECUTE denied to `anon` and `authenticated`.
 - Refund triggers `enqueue_refund_approval`, `trg_erp_guard_refund_amount`, and `trg_sync_order_cancellation_refund_from_ledger` are present on `refund_records`.
-- The expected Order/Refund columns exist on `orders`, `branches`, `order_branch_routing_decisions`, `order_timeline_events`, `order_cancellation_requests`, `order_refund_requests`, `refund_records`, and `pos_sales`.
+- Expected Order/Refund columns exist on the inspected order, branch, refund, and POS relations.
 
-This is a structural parity check against the current staging catalog. Full per-function body and policy-expression equivalence, and the 17 remaining history-only version dispositions, are still outstanding.
+This is structural parity evidence for the current catalog only. It does not establish full function-body or policy-expression equivalence, historical SQL byte identity inside staging, or final disposition of the 17 staging-only history versions. Complete per-function, ACL, RLS-policy and dependency comparison remains required.
 
 ## Current disposition
 
-- Both previously missing SQL sources are **RECOVERED** and preserved byte-for-byte in the PR branch.
-- Exact source-to-history matches increased from 92 to **94**.
-- The remaining **17** staging history versions without exact source timestamp remain separately classified in the matrix; they must not be assumed equivalent from name similarity.
-- Staging remains read-only. No migration is eligible to apply until exact-head disposable replay and catalog/ACL/RLS comparison pass, followed by explicit staging approval.
+- Both former staging-only SQL sources are **RECOVERED** and preserved byte-for-byte in the PR branch.
+- Exact source-to-history matches: **94**.
+- The remaining **17** staging history versions without exact source timestamps remain separately classified. Alias candidates are unverified until full SQL/schema/ACL/RLS/dependency evidence proves equivalence.
+- The source tree and staging migration history are not yet reconciled sufficiently to authorize staging migration.
+- **No staging migration is eligible to apply** until exact-head disposable replay passes, catalog/ACL/RLS/dependency comparisons are complete, every history-only version has an evidence-backed disposition, and explicit staging approval is obtained.
+- No remote migration-history repair, staging write, `db push`, Edge deployment, or production action is authorized by this manifest.
