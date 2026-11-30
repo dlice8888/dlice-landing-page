@@ -35,7 +35,13 @@ Totals: **24 sales**, of which **22 pending (Rp1,320,000)** and **2 paid (Rp120,
 - QA cashier/session confirmation and bank evidence for the four orphan sales.
 - Provider payout/bank statement evidence for the two paid sales before creating any Midtrans settlement record.
 
-The current deployed staging functions include `midtrans-pos-webhook` and `pos-midtrans-payment`; both remain unchanged. The webhook is the only current source of signature-verified provider events in this snapshot. The deployed payment-creation Edge Function must be retired only through the approved staging migration/deployment sequence after legacy status verification.
+The current deployed staging functions include `midtrans-pos-webhook` (active, `verify_jwt=false`) and `pos-midtrans-payment` (active version 9, `verify_jwt=true`). The payment-creation function can still call the two service-role RPCs while they remain in staging:
+- `pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text)`
+- `pos_attach_midtrans_snap_atomic(uuid,uuid,uuid,uuid,uuid,text,text,text)`
+
+The source-only HQ manual-payment migration `20261130121101` drops both creation/attachment RPCs while retaining `pos_payment_intents`, `pos_provider_events`, and the legacy webhook applier. Until that migration and the Edge retirement are approved and applied, the active staging `pos-midtrans-payment` endpoint remains a live creation path for existing pending Midtrans sales. Do not invoke it or create new Midtrans intents.
+
+Before applying the source-only migration to staging, retire/replace `pos-midtrans-payment` through the approved Edge deployment sequence (return a clear 410 legacy-provider-disabled response); keep `midtrans-pos-webhook` active until all 22 pending sales receive an auditable terminal disposition. The Edge Function source is not present in the current PR repository tree, so its deployment artifact must be retrieved/managed through Supabase rather than guessed or fabricated.
 
 ## Final classification
 
