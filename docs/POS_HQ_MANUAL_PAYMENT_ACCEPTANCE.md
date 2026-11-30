@@ -13,7 +13,7 @@ The new source and database migration remove the Standard-vs-Reseller restrictio
 5. HQ Finance reviews the signed proof URL. The submitter cannot approve their own submission. HQ authority is established by either:
    - active `admin_profiles.role='owner'` plus `auth.users.raw_app_meta_data.platform_owner` as JSON boolean `true`; or
    - active `branch_assignments` whose `job_positions.is_head_office=true`, `job_positions.is_active=true`, and `default_permissions` contains `finance`, with an active `admin_profiles` record whose permissions also include `finance`.
-   Existing tenant/branch finance roles remain scoped to their tenant/branch.
+   Tenant/branch Finance roles cannot approve global POS proof submissions or reconcile HQ settlements. Those actions require Platform Owner or active HQ Finance.
 6. `erp-decide-pos-manual-payment` calls `pos_decide_manual_payment_atomic`. Approval atomically records the decision, allocates the manual tender, marks the sale paid, creates immutable receipt, posts POS Finance journal and writes audit. Rejection records reason and leaves the sale pending.
 7. HQ Finance loads active/trial tenant choices, creates a tenant-bound bank/QRIS settlement using the actual received amount from the bank statement or QRIS report, then matches POS sale IDs through `pos_reconcile_settlement_atomic`. The Edge adapter derives `tenant_id` from the persisted settlement row; callers cannot select another tenant during matching. Each POS sale must be paid, belong to that tenant, use the same payment method and amount, and have an approved manual tender. Settlement requires exact gross, fee, net and received amounts; variances are disputed. The Finance journal and audit entries are written only by the atomic reconciliation RPC. Cash drawer reconciliation remains separate.
 
@@ -31,6 +31,8 @@ The migration `20261130121101_pos_hq_manual_payment_cross_tenant.sql`:
 
 A companion hardening migration, `20261130121102_harden_owner_branch_assignment_json_boolean.sql`, ensures the Owner-managed head-office assignment RPC itself requires an active Owner profile and JSON boolean `platform_owner=true`. It does not accept the string `"true"`.
 
+A finalization migration, `20261130121103_pos_cash_tender_single_atomic_finalize.sql`, removes the historical direct cash-tender insert from `erp_create_pos_sale_idempotent`. The sale builder retains the shift expected-cash adjustment, while `pos_create_order_with_fulfillment_atomic` allocates the tender exactly once through `pos_record_tender_atomic`.
+
 ## Legacy Midtrans retention policy
 Staging currently contains 20 `pos_payment_intents`, 2 `pos_provider_events`, 24 historical Midtrans sales and 2 Midtrans tenders. These are retained as historical financial/audit records; no historical rows or sale/tender constraints are deleted. The provider-event applier remains available for already-issued intents so a late verified callback can be recorded. New checkout cannot create Midtrans sales, new payment-intent creation and Snap attachment RPCs are removed, and the new POS UI/API does not offer Midtrans.
 
@@ -40,7 +42,8 @@ The existing settlement RPC retains a verification path for historic Midtrans se
 - `pos_manual_payment_submissions`, `pos_manual_payment_decisions` and internal tender idempotency ledgers remain RLS-enabled and inaccessible to direct anon/authenticated table access.
 - All atomic mutation RPCs continue to require `auth.jwt()->>'role'='service_role'`.
 - Cashier submit still requires `pos_actor_can_access_branch`.
-- Global HQ Finance access is based on active head-office job assignment with explicit finance permission, not merely an arbitrary `admin_profiles.permissions=['finance']` entry.
+- Global HQ Finance requires an active `admin_profiles` record with explicit `finance` permission and an active, date-valid Head Office job assignment whose active position explicitly grants `finance`. A branch Finance role or tenant membership alone is insufficient.
+- The six global HQ payment/settlement actions are narrow exceptions to the tenant-isolation pre-release gate; each independently verifies Platform Owner or HQ Finance before global reads/writes. This does not release other tenant-sensitive ERP actions.
 - Platform Owner requires active owner profile plus JSON boolean app_metadata claim; string `"true"` is not accepted.
 - No client-side service-role key, Midtrans secret or provider credential is introduced.
 
