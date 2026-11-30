@@ -10,7 +10,7 @@ The read-only lookup is therefore hosted inside Supabase staging, where the exis
 
 - Project: `higoadrzxnhzbbwhdbmh`
 - Function: `midtrans-status-audit`
-- Version: `1`
+- Version: `2`
 - Status: `ACTIVE`
 - Gateway JWT verification: `true`
 - Midtrans environment: sandbox only
@@ -19,7 +19,7 @@ The read-only lookup is therefore hosted inside Supabase staging, where the exis
 - Authorization: valid Supabase user session plus `app_metadata.platform_owner === true`.
 - Scope: fixed allowlist of the exact 18 unresolved order IDs; clients cannot submit arbitrary order IDs.
 - Data writes: none. The function does not access service-role credentials, the database, or any mutation endpoint.
-- Response: sanitized status fields only; no Authorization header, Server Key, signature key, or raw provider response is returned.
+- Response: sanitized status fields only; no Authorization header, Server Key, signature key, or raw provider response is returned. A result is accepted only when exact `order_id`, gross amount Rp60,000, and currency `IDR` all match.
 
 ## Invoke from the authenticated D'Lice Owner application
 
@@ -52,7 +52,7 @@ The confirmation string is an explicit guard against accidental invocation. The 
 
 ## Verification and outstanding work
 
-- Supabase confirms the new function is ACTIVE v1 with `verify_jwt=true`.
+- Supabase confirms the function is ACTIVE v2 with `verify_jwt=true`; v2 additionally rejects provider responses whose currency is not `IDR`.
 - The existing `midtrans-pos-webhook` remains ACTIVE and unchanged.
 - The existing `pos-midtrans-payment` function remains unchanged.
 - GitHub Actions runner path was removed after its staging GitHub Environment was confirmed not to inject a Midtrans key; its failed guard stopped before calling Midtrans.
