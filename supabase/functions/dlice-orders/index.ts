@@ -3224,13 +3224,18 @@ if(action==="erp-executive-branch-kpis"){
       return fail("Status, metode, atau nominal transaksi tidak cocok dengan bukti.",409,origin);
     const binary=Uint8Array.from(atob(encoded.replace(/^data:[^,]+,/,"")),ch=>ch.charCodeAt(0));
     if(binary.byteLength>4.5*1024*1024)return fail("Bukti pembayaran maksimal 4,5 MB.",413,origin);
-    const path=branch.tenant_id+"/"+branchId+"/"+saleId+"/"+crypto.randomUUID()+"."+ext;
+    const idempotencyKey=safeText(body.idempotency_key,120)||crypto.randomUUID();
+    const proofKey=await sha256(idempotencyKey),fileName=proofKey+"."+ext;
+    const path=branch.tenant_id+"/"+branchId+"/"+saleId+"/"+fileName;
     const {error:uploadError}=await admin.storage.from("dlice-payment-proofs").upload(path,binary,{contentType:mime,upsert:false});
-    if(uploadError)return fail("Unggah bukti pembayaran gagal.",500,origin);
+    if(uploadError){
+      const {data:objects,error:listError}=await admin.storage.from("dlice-payment-proofs").list(branch.tenant_id+"/"+branchId+"/"+saleId,{search:fileName,limit:1});
+      if(listError||!objects?.some((object:any)=>object.name===fileName))return fail("Unggah bukti pembayaran gagal.",500,origin);
+    }
     const {data,error}=await admin.rpc("pos_submit_manual_payment_atomic",{
       p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_actor_user_id:actor.user.id,p_sale_id:saleId,
       p_payment_method:method,p_amount_idr:amount,p_reference:reference,p_proof_storage_path:path,
-      p_idempotency_key:safeText(body.idempotency_key,120)||crypto.randomUUID()
+      p_idempotency_key:idempotencyKey
     });
     if(error||!data)return fail(error?.message||"Pengajuan bukti pembayaran gagal.",409,origin);
     return json({...data,proof_storage_path:path},201,origin);
