@@ -3242,14 +3242,15 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-list-pos-manual-payments") {
-    if(!isPlatformOwner&&!hasPerm("finance"))return fail("Hanya HQ Finance yang dapat meninjau bukti pembayaran POS.",403,origin);
+    const hqFinance=await hasHQPermission("finance");
+    if(!isPlatformOwner&&!hqFinance&&!hasPerm("finance"))return fail("Hanya HQ Finance atau Finance cabang yang berwenang dapat meninjau bukti pembayaran POS.",403,origin);
     const branchId=safeText(body.branch_id,80);
-    if(branchId&&!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
+    if(branchId&&!isPlatformOwner&&!hqFinance&&!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
     let query=admin.from("pos_manual_payment_submissions")
       .select("id,tenant_id,branch_id,sale_id,payment_method,amount_idr,external_reference,proof_storage_path,submitted_by,created_at")
       .order("created_at",{ascending:false}).limit(100);
     if(branchId)query=query.eq("branch_id",branchId);
-    else if(!isPlatformOwner){const ids=await branchIdsForActor().catch(()=>[]);if(!ids.length)return json({submissions:[]},200,origin);query=query.in("branch_id",ids);}
+    else if(!isPlatformOwner&&!hqFinance){const ids=await branchIdsForActor().catch(()=>[]);if(!ids.length)return json({submissions:[]},200,origin);query=query.in("branch_id",ids);}
     const {data,error}=await query;
     if(error)return fail("Antrean verifikasi pembayaran belum dapat dimuat.",503,origin);
     const submissions=[];
@@ -3262,13 +3263,14 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-decide-pos-manual-payment") {
-    if(!isPlatformOwner&&!hasPerm("finance"))return fail("Hanya HQ Finance yang dapat memutuskan bukti pembayaran POS.",403,origin);
+    const hqFinance=await hasHQPermission("finance");
+    if(!isPlatformOwner&&!hqFinance&&!hasPerm("finance"))return fail("Hanya HQ Finance atau Finance cabang yang berwenang dapat memutuskan bukti pembayaran POS.",403,origin);
     const submissionId=safeText(body.submission_id,80),decision=safeText(body.decision,20),reason=safeText(body.reason,500);
     if(!submissionId||!["approved","rejected"].includes(decision)||reason.length<8)return fail("Keputusan dan alasan minimal 8 karakter wajib diisi.",422,origin);
     const {data:submission,error:submissionError}=await admin.from("pos_manual_payment_submissions")
       .select("id,tenant_id,branch_id,sale_id,submitted_by").eq("id",submissionId).maybeSingle();
     if(submissionError||!submission)return fail("Pengajuan pembayaran tidak ditemukan.",404,origin);
-    if(!isPlatformOwner&&!await branchAccess(submission.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+    if(!isPlatformOwner&&!hqFinance&&!await branchAccess(submission.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
     if(submission.submitted_by===actor.user.id)return fail("Pengaju tidak boleh menyetujui bukti sendiri.",403,origin);
     const {data,error}=await admin.rpc("pos_decide_manual_payment_atomic",{
       p_tenant_id:submission.tenant_id,p_branch_id:submission.branch_id,p_actor_user_id:actor.user.id,
