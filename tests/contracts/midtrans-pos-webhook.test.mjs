@@ -55,19 +55,11 @@ test("unknown provider order and amount mismatch fail closed",async()=>{
 });
 
 test("duplicate and non-final pending provider events are durable successful acknowledgements",async()=>{
- for(const status of ["duplicate","recorded"]){
-  const result=await applyMidtransNotification(makeBody({transaction_status:status==="recorded"?"pending":"settlement",
-   signature_key:undefined}),[secret],deps(status)).catch(async error=>{
-    if(error.code!=="MIDTRANS_SIGNATURE_INVALID")throw error;
-    return null;
-  });
-  if(status==="duplicate")assert.equal(result?.status,"duplicate");
-  else assert.equal(result,null,"pending event requires a valid signature and is tested below");
- }
- const pending=JSON.parse(makeBody({transaction_status:"pending"}));
- pending.signature_key=createHash("sha512").update(pending.order_id+pending.status_code+pending.gross_amount+secret).digest("hex");
- const result=await applyMidtransNotification(JSON.stringify(pending),[secret],deps("recorded"));
- assert.equal(result.status,"recorded");
+ const duplicate=await applyMidtransNotification(makeBody(),[secret],deps("duplicate"));
+ assert.equal(duplicate.status,"duplicate");
+ const pending=await applyMidtransNotification(makeBody({transaction_status:"pending"}),[secret],deps("recorded"));
+ assert.equal(pending.eventId,"txn-1:pending");
+ assert.equal(pending.status,"recorded");
 });
 
 test("missing Signature Secret Key and malformed body fail closed",async()=>{
