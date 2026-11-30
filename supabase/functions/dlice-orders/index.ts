@@ -31,7 +31,7 @@ const isAllowedOrigin = (origin: string | null) => {
 const corsHeaders = (origin: string | null) => ({
   // Never emit a fallback ACAO header for a missing or denied origin.
   ...(origin && isAllowedOrigin(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-requested-with",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-requested-with, x-retry-count",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
 });
