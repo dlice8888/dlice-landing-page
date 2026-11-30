@@ -4,8 +4,8 @@
 -- Finance refund-ledger materialization and WIB/WITA/WIT cutoff routing.
 -- D03-F01/F03/F04/F05/F06/F09/F10: routing, availability, timeline, history and notification outbox.
 -- Dependencies:
--- 1) 20261129104908_20261128103000_pos_shift_cash_workflow.sql defines pos_actor_can_access_branch(uuid,uuid,uuid).
--- 2) 20261129104911_20261128103500_order_state_transition_atomic.sql defines pos_transition_order_state_atomic(...).
+-- 1) 20261128103000_pos_shift_cash_workflow.sql defines pos_actor_can_access_branch(uuid,uuid,uuid).
+-- 2) 20261128103500_order_state_transition_atomic.sql defines pos_transition_order_state_atomic(...).
 
 
 alter table public.orders add column if not exists business_order_number text;
