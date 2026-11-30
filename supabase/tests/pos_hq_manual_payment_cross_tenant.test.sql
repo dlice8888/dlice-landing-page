@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(66);
+SELECT plan(70);
 
 SELECT ok(to_regprocedure('public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text)') IS NULL,
   'new Midtrans payment-intent creation RPC is removed');
@@ -146,6 +146,19 @@ SELECT ok(to_regprocedure('public.pos_create_payment_intent_atomic(uuid,uuid,uui
   'new Midtrans intent creation RPC is removed while historical intent rows remain');
 SELECT ok(to_regprocedure('public.pos_attach_midtrans_snap_atomic(uuid,uuid,uuid,uuid,uuid,text,text,text)') IS NULL,
   'new Snap attachment RPC is removed while the legacy provider webhook remains');
+
+SELECT ok(to_regprocedure('public.pos_apply_provider_event_atomic(uuid,uuid,text,text,text,boolean,text,uuid,bigint,text,text,text,text,text)') IS NOT NULL,
+  'legacy Midtrans provider-event applier is retained');
+SELECT ok(
+ has_function_privilege('service_role','public.pos_apply_provider_event_atomic(uuid,uuid,text,text,text,boolean,text,uuid,bigint,text,text,text,text,text)','EXECUTE')
+ AND NOT has_function_privilege('anon','public.pos_apply_provider_event_atomic(uuid,uuid,text,text,text,boolean,text,uuid,bigint,text,text,text,text,text)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','public.pos_apply_provider_event_atomic(uuid,uuid,text,text,text,boolean,text,uuid,bigint,text,text,text,text,text)','EXECUTE'),
+ 'legacy provider-event applier remains service-role-only'
+);
+SELECT ok(to_regclass('public.pos_payment_intents') IS NOT NULL,
+  'historical Midtrans payment intent ledger is retained');
+SELECT ok(to_regclass('public.pos_provider_events') IS NOT NULL,
+  'historical Midtrans provider event ledger is retained');
 
 SELECT * FROM finish();
 ROLLBACK;
