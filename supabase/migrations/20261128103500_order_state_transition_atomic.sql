@@ -53,7 +53,7 @@ declare
  v_existing public.order_state_transition_events%rowtype;
  v_event_id uuid:=gen_random_uuid();
  v_version integer;
- v_refund_total bigint;
+ v_refund_total bigint;v_paid_total bigint;
  v_history_type text;
  v_reason text:=left(coalesce(p_reason,''),500);
  v_result jsonb;
@@ -158,11 +158,15 @@ begin
      where order_id=p_order_id and status in ('held_for_verification','active');
    end if;
   else
-   select coalesce(sum(r.amount_idr),0)::bigint into v_refund_total from public.refund_records r
-   where r.order_id=p_order_id and r.status='processed';
-   if p_next_status='partially_refunded' and (v_refund_total<=0 or v_refund_total>=v_order.product_subtotal_idr) then
+   select coalesce(sum(p.amount_idr),0)::bigint into v_paid_total
+   from public.payment_records p where p.order_id=p_order_id and p.status in ('paid','refunded');
+   select coalesce(sum(r.amount_idr),0)::bigint into v_refund_total
+   from public.refund_records r where r.order_id=p_order_id and r.status='processed';
+   if v_paid_total<=0 then
+    raise exception using errcode='55000',message='ORDER_PAID_PAYMENT_TOTAL_REQUIRED';
+   elsif p_next_status='partially_refunded' and (v_refund_total<=0 or v_refund_total>=v_paid_total) then
     raise exception using errcode='23514',message='ORDER_PARTIAL_REFUND_TOTAL_INVALID';
-   elsif p_next_status='refunded' and v_refund_total<v_order.product_subtotal_idr then
+   elsif p_next_status='refunded' and v_refund_total<v_paid_total then
     raise exception using errcode='23514',message='ORDER_FULL_REFUND_TOTAL_REQUIRED';
    end if;
    update public.orders set payment_status=p_next_status,state_version=v_version,updated_at=now()
