@@ -260,8 +260,8 @@ select throws_ok(
 
 -- True two-session race: connection A owns the shift row lock, then closes it;
 -- connection B submits a competing close and must observe the committed closed state.
-select is(extensions.dblink_connect('pos_close_a','dbname='||current_database()),'OK','opens first independent database session');
-select is(extensions.dblink_connect('pos_close_b','dbname='||current_database()),'OK','opens second independent database session');
+select is(extensions.dblink_connect('pos_close_a','host=127.0.0.1 port=5432 dbname='||current_database()||' user=postgres password=postgres'),'OK','opens first independent database session');
+select is(extensions.dblink_connect('pos_close_b','host=127.0.0.1 port=5432 dbname='||current_database()||' user=postgres password=postgres'),'OK','opens second independent database session');
 select is(
  (select fixture.shift_id from extensions.dblink('pos_close_a','select public.test_pos_create_concurrency_fixture()') as fixture(shift_id text)),
  'b2000000-0000-4000-8000-000000000304',
