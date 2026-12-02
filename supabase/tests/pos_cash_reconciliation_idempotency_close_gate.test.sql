@@ -6,8 +6,8 @@ create extension if not exists dblink with schema extensions;
 create or replace function public.test_pos_create_concurrency_fixture()
 returns text language plpgsql set search_path='' as $pos_test$
 begin
- insert into public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
- values ('b2000000-0000-4000-8000-000000000001','pos-cash-race-test','POS Cash Race Test','active','starter','{}','standard');
+ insert into public.tenants(id,slug,legal_name,status,plan_code,settings)
+ values ('b2000000-0000-4000-8000-000000000001','pos-cash-race-test','POS Cash Race Test','active','starter','{}');
  insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
  values ('b2000000-0000-4000-8000-000000000010','authenticated','authenticated',
   'pos-cash-race-test-actor@invalid.example','{}','{}',now(),now());
@@ -119,14 +119,14 @@ select alike(
 );
 select alike(
  pg_get_functiondef('public.pos_close_shift_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure),
- '%from public.pos_shifts where id=p_shift_id for update%',
+ '%from public.pos_shifts where id=p_shift_id and branch_id=p_branch_id for update%',
  'close locks the shift row before evaluating the close gate'
 );
 
 -- Isolated disposable fixtures. All rows are rolled back at the end of this file.
-insert into public.tenants(id,slug,legal_name,status,plan_code,settings,account_type) values
- ('b1000000-0000-4000-8000-000000000001','pos-cash-guard-test-a','POS Cash Guard Test A','active','starter','{}','standard'),
- ('b1000000-0000-4000-8000-000000000002','pos-cash-guard-test-b','POS Cash Guard Test B','active','starter','{}','standard');
+insert into public.tenants(id,slug,legal_name,status,plan_code,settings) values
+ ('b1000000-0000-4000-8000-000000000001','pos-cash-guard-test-a','POS Cash Guard Test A','active','starter','{}'),
+ ('b1000000-0000-4000-8000-000000000002','pos-cash-guard-test-b','POS Cash Guard Test B','active','starter','{}');
 
 insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 values ('b1000000-0000-4000-8000-000000000010','authenticated','authenticated',
