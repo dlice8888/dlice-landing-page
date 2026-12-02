@@ -9,22 +9,22 @@ begin
  insert into public.tenants(id,slug,legal_name,status,plan_code,settings)
  values ('b2000000-0000-4000-8000-000000000001','pos-cash-race-test','POS Cash Race Test','active','starter','{}');
  insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
- values ('b2000000-0000-4000-8000-000000000010','authenticated','authenticated',
+ values ('b2000000-0000-4000-8000-000000000020','authenticated','authenticated',
   'pos-cash-race-test-actor@invalid.example','{}','{}',now(),now());
  insert into public.admin_profiles(user_id,role,display_name,is_active,permissions)
- values ('b2000000-0000-4000-8000-000000000010','owner','POS cash race test actor',true,'["*"]');
+ values ('b2000000-0000-4000-8000-000000000020','owner','POS cash race test actor',true,'["*"]');
  insert into public.tenant_memberships(tenant_id,user_id,role,permissions,status)
- values ('b2000000-0000-4000-8000-000000000001','b2000000-0000-4000-8000-000000000010','tenant_owner','["*"]','active');
+ values ('b2000000-0000-4000-8000-000000000001','b2000000-0000-4000-8000-000000000020','tenant_owner','["*"]','active');
  insert into public.branches(id,tenant_id,code,name,status,pos_shift_variance_threshold_idr)
  values ('b2000000-0000-4000-8000-000000000101','b2000000-0000-4000-8000-000000000001',
   'POS-CASH-RACE-A','POS Cash Race A','active',5000);
  insert into public.pos_shifts(id,branch_id,opened_by,opening_cash_idr,expected_cash_idr,status)
  values ('b2000000-0000-4000-8000-000000000304','b2000000-0000-4000-8000-000000000101',
-  'b2000000-0000-4000-8000-000000000010',1000,1000,'open');
+  'b2000000-0000-4000-8000-000000000020',1000,1000,'open');
  perform set_config('request.jwt.claims','{"role":"service_role"}',true);
  perform public.pos_reconcile_cash_drawer_atomic(
   'b2000000-0000-4000-8000-000000000001','b2000000-0000-4000-8000-000000000101',
-  'b2000000-0000-4000-8000-000000000010','b2000000-0000-4000-8000-000000000304',1000,'concurrent close baseline'
+  'b2000000-0000-4000-8000-000000000020','b2000000-0000-4000-8000-000000000304',1000,'concurrent close baseline'
  );
  return 'b2000000-0000-4000-8000-000000000304';
 end;
@@ -48,12 +48,12 @@ begin
  perform set_config('session_replication_role','replica',true);
  delete from public.pos_cash_reconciliation_snapshots where shift_id='b2000000-0000-4000-8000-000000000304';
  delete from public.pos_shift_close_snapshots where shift_id='b2000000-0000-4000-8000-000000000304';
- delete from public.admin_audit_logs where actor_user_id='b2000000-0000-4000-8000-000000000010';
+ delete from public.admin_audit_logs where actor_user_id='b2000000-0000-4000-8000-000000000020';
  delete from public.pos_shifts where id='b2000000-0000-4000-8000-000000000304';
  delete from public.branches where id='b2000000-0000-4000-8000-000000000101';
  delete from public.tenant_memberships where tenant_id='b2000000-0000-4000-8000-000000000001';
- delete from public.admin_profiles where user_id='b2000000-0000-4000-8000-000000000010';
- delete from auth.users where id='b2000000-0000-4000-8000-000000000010';
+ delete from public.admin_profiles where user_id='b2000000-0000-4000-8000-000000000020';
+ delete from auth.users where id='b2000000-0000-4000-8000-000000000020';
  delete from public.tenants where id='b2000000-0000-4000-8000-000000000001';
  return 'cleaned';
 end;
@@ -133,8 +133,10 @@ insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,cr
  ('b1000000-0000-4000-8000-000000000011','authenticated','authenticated','pos-cash-guard-test-actor-2@invalid.example','{}','{}',now(),now()),
  ('b1000000-0000-4000-8000-000000000012','authenticated','authenticated','pos-cash-guard-test-actor-3@invalid.example','{}','{}',now(),now());
 
-insert into public.admin_profiles(user_id,role,display_name,is_active,permissions)
-values ('b1000000-0000-4000-8000-000000000010','owner','POS cash guard test actor',true,'["*"]');
+insert into public.admin_profiles(user_id,role,display_name,is_active,permissions) values
+ ('b1000000-0000-4000-8000-000000000010','owner','POS cash guard test actor',true,'["*"]'),
+ ('b1000000-0000-4000-8000-000000000011','branch_worker','POS cash guard test actor 2',true,'["pos"]'),
+ ('b1000000-0000-4000-8000-000000000012','branch_worker','POS cash guard test actor 3',true,'["pos"]');
 
 insert into public.tenant_memberships(tenant_id,user_id,role,permissions,status) values
  ('b1000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000010','tenant_owner','["*"]','active'),
@@ -274,7 +276,7 @@ select is(
   'select public.test_pos_close_capture('||
   quote_literal('b2000000-0000-4000-8000-000000000001')||'::uuid,'||
   quote_literal('b2000000-0000-4000-8000-000000000101')||'::uuid,'||
-  quote_literal('b2000000-0000-4000-8000-000000000010')||'::uuid,'||
+  quote_literal('b2000000-0000-4000-8000-000000000020')||'::uuid,'||
   quote_literal('b2000000-0000-4000-8000-000000000304')||'::uuid,1000,'||
   quote_literal('competing close B')||')'
  ),1,'second session submits a competing close asynchronously'
@@ -287,7 +289,7 @@ select is(
   'select public.test_pos_close_capture('||
   quote_literal('b2000000-0000-4000-8000-000000000001')||'::uuid,'||
   quote_literal('b2000000-0000-4000-8000-000000000101')||'::uuid,'||
-  quote_literal('b2000000-0000-4000-8000-000000000010')||'::uuid,'||
+  quote_literal('b2000000-0000-4000-8000-000000000020')||'::uuid,'||
   quote_literal('b2000000-0000-4000-8000-000000000304')||'::uuid,1000,'||
   quote_literal('concurrent close A')||')'
  ) as closed(result text)),
