@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 create extension if not exists dblink with schema extensions;
-select plan(37);
+select plan(36);
 
 -- Static contracts retained as a baseline, but are not treated as behavioral proof.
 select ok(
