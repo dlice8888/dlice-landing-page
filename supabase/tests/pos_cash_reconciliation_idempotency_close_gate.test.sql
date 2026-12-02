@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(12);
 
 select ok(
  exists(select 1 from pg_indexes where schemaname='public' and tablename='pos_cash_reconciliation_snapshots'
@@ -59,6 +59,18 @@ select ok(
  (select prosecdef=false from pg_proc where oid='public.pos_reconcile_cash_drawer_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure)
  and (select prosecdef=false from pg_proc where oid='public.pos_close_shift_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure),
  'preserves SECURITY INVOKER on both atomic POS RPCs'
+);
+
+select like(
+ pg_get_functiondef('public.pos_reconcile_cash_drawer_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure),
+ '%where shift_id=p_shift_id for update%',
+ 'serializes concurrent reconciliation attempts on the shift row'
+);
+
+select like(
+ pg_get_functiondef('public.pos_close_shift_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure),
+ '%where id=p_shift_id for update%',
+ 'serializes concurrent close attempts on the shift row'
 );
 
 select * from finish();
