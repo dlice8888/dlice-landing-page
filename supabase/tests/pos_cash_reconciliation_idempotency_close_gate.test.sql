@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 create extension if not exists dblink with schema extensions;
 
 create or replace function public.test_pos_create_concurrency_fixture()
-returns text language plpgsql set search_path='' as $
+returns text language plpgsql set search_path='' as $pos_test$
 begin
  insert into public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
  values ('b2000000-0000-4000-8000-000000000001','pos-cash-race-test','POS Cash Race Test','active','starter','{}','standard');
@@ -28,11 +28,11 @@ begin
  );
  return 'b2000000-0000-4000-8000-000000000304';
 end;
-$;
+$pos_test$;
 
 create or replace function public.test_pos_close_capture(
  p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_shift_id uuid,p_counted_cash_idr bigint,p_reason text
-) returns text language plpgsql set search_path='' as $
+) returns text language plpgsql set search_path='' as $pos_test$
 begin
  perform set_config('request.jwt.claims','{"role":"service_role"}',true);
  perform public.pos_close_shift_atomic(p_tenant_id,p_branch_id,p_actor_user_id,p_shift_id,p_counted_cash_idr,p_reason);
@@ -40,10 +40,10 @@ begin
 exception when others then
  return sqlerrm;
 end;
-$;
+$pos_test$;
 
 create or replace function public.test_pos_cleanup_concurrency_fixture()
-returns text language plpgsql set search_path='' as $
+returns text language plpgsql set search_path='' as $pos_test$
 begin
  perform set_config('session_replication_role','replica',true);
  delete from public.pos_cash_reconciliation_snapshots where shift_id='b2000000-0000-4000-8000-000000000304';
@@ -57,7 +57,7 @@ begin
  delete from public.tenants where id='b2000000-0000-4000-8000-000000000001';
  return 'cleaned';
 end;
-$;
+$pos_test$;
 
 begin;
 select plan(38);
