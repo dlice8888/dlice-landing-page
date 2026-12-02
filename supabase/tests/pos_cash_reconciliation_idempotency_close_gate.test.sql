@@ -69,7 +69,7 @@ select alike(
 
 select alike(
  pg_get_functiondef('public.pos_close_shift_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure),
- '%where id=p_shift_id for update%',
+ '%from public.pos_shifts where id=p_shift_id for update%',
  'serializes concurrent close attempts on the shift row'
 );
 
