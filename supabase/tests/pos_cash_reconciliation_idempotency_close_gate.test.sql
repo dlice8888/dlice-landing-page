@@ -60,7 +60,7 @@ end;
 $pos_test$;
 
 begin;
-select plan(38);
+select plan(39);
 
 -- Static contracts retained as a baseline, but are not treated as behavioral proof.
 select ok(
@@ -111,6 +111,11 @@ select ok(
  (select prosecdef=false from pg_proc where oid='public.pos_reconcile_cash_drawer_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure)
  and (select prosecdef=false from pg_proc where oid='public.pos_close_shift_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure),
  'preserves SECURITY INVOKER on both atomic POS RPCs'
+);
+select alike(
+ pg_get_functiondef('public.erp_create_pos_sale_idempotent(uuid,uuid,jsonb,text,bigint,text,text,uuid,text)'::regprocedure),
+ '%insert into public.pos_sale_tenders%',
+ 'cash POS sale writes its final amount into the tender ledger'
 );
 select alike(
  pg_get_functiondef('public.pos_reconcile_cash_drawer_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure),
