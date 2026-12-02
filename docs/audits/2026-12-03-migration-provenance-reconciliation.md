@@ -168,7 +168,7 @@ Therefore the tender table's existence does not prove that cash tender allocatio
 
 ## Applied SQL body recovery and object-level attribution
 
-The migration history table `supabase_migrations.schema_migrations` contains `statements` and `rollback` arrays in addition to version/name. Read-only inspection recovered the SQL body for every one of the 30 applied-only records listed above. Each record has 1 statement(s); SQL bytes and MD5 below are computed from `array_to_string(statements, E'\\n;\\n')`. The archive source is the applied database history itself, not an inferred replacement migration.
+The migration history table `supabase_migrations.schema_migrations` contains `statements` and `rollback` arrays in addition to version/name. Read-only inspection recovered the SQL body for every one of the 30 applied-only records listed above. Each record has 1 statement(s); SQL bytes and MD5 below are computed from `array_to_string(statements, E'\\n;\\n')`. The recovered SQL bodies are preserved for provenance in `docs/audits/recovered-applied-migration-sql-2026-12-03.md`, outside `supabase/migrations/`. This archive is explicitly non-executable and is not a replacement migration.
 
 | Applied version | Recorded name | Statements | SQL bytes | SQL MD5 | DDL/object attribution |
 |---|---|---:|---:|---|---|
