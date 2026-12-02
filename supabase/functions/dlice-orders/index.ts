@@ -581,6 +581,7 @@ Deno.serve(async (req: Request) => {
     "erp-list-shifts": "pos",
     "erp-open-shift": "pos",
     "erp-close-shift": "pos",
+    "erp-reconcile-cash-drawer": "pos",
     "erp-create-pos-sale": "pos",
     "erp-list-expenses": "finance",
     "erp-create-expense": "finance",
@@ -962,12 +963,17 @@ if (action === "admin-set-profile-role") {
     // Self-service only: return active memberships belonging to the authenticated actor.
     // Do not require a global "branches" permission for a user's own membership lookup.
     // Never accept a caller-supplied user_id here; actor identity comes from the verified session.
+    const {data:profile,error:profileError}=await admin.from("admin_profiles")
+      .select("display_name,username,role")
+      .eq("user_id",actor.user.id)
+      .maybeSingle();
+    if(profileError)return fail("Profil akun belum tersedia. Pastikan migrasi platform sudah diterapkan.",503,origin);
     const {data,error}=await admin.from("tenant_memberships")
-      .select("tenant_id,user_id,role,permissions,status,created_at,tenants(slug,legal_name,status),admin_profiles(display_name,username,role)")
+      .select("tenant_id,user_id,role,permissions,status,created_at,tenants(slug,legal_name,status)")
       .eq("user_id",actor.user.id)
       .eq("status","active");
     if(error)return fail("Keanggotaan tenant belum tersedia. Pastikan migrasi platform sudah diterapkan.",503,origin);
-    return json({memberships:data||[]},200,origin);
+    return json({memberships:(data||[]).map((membership:any)=>({...membership,admin_profiles:profile}))},200,origin);
   }
 
   if (action === "erp-create-tenant") {
@@ -1573,6 +1579,34 @@ if (action === "admin-set-profile-role") {
     return json({ok:true,shift:data},201,origin);
   }
 
+  if (action === "erp-reconcile-cash-drawer") {
+    if(!hasPerm("pos")&&!isOwner)return fail("Izin POS diperlukan untuk rekonsiliasi kas.",403,origin);
+    const branchId=safeText(body.branch_id,80),shiftId=safeText(body.shift_id,80);
+    const counted=Number(body.counted_cash_idr);
+    if(!branchId||!shiftId||!Number.isSafeInteger(counted)||counted<0||counted>1000000000)return fail("Data rekonsiliasi kas tidak valid.",422,origin);
+    if(!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
+    const {data:shift}=await admin.from("pos_shifts").select("id,branch_id,opened_by,status").eq("id",shiftId).eq("branch_id",branchId).maybeSingle();
+    if(!shift)return fail("Shift tidak ditemukan di cabang ini.",404,origin);
+    if(!isOwner&&shift.opened_by!==actor.user.id&&!hasPerm("branches"))return fail("Hanya pembuka shift atau supervisor yang dapat merekonsiliasi kas.",403,origin);
+    const {data,error}=await admin.rpc("erp_reconcile_cash_drawer",{p_shift_id:shiftId,p_counted_cash_idr:counted,p_actor_user_id:actor.user.id,p_notes:safeText(body.reason||body.notes,500)||null});
+    if(error)return fail(error.message.includes("shift_not_open")?"Shift sudah tidak terbuka.":error.message.includes("reconciliation_snapshot_immutable")?"Snapshot rekonsiliasi sudah immutable dan tidak dapat dihitung ulang dengan nilai berbeda.":error.message.includes("reconciliation")?"Rekonsiliasi kas gagal disimpan.":"Rekonsiliasi kas gagal.",409,origin);
+    return json({
+      ok:true,
+      reconciliation:{
+        reconciliationId:data.reconciliationId,
+        tenantId:data.tenantId,
+        branchId:data.branchId,
+        shiftId:data.shiftId,
+        expectedCashIdr:data.expectedCashIdr,
+        countedCashIdr:data.countedCashIdr,
+        varianceIdr:data.varianceIdr,
+        ledger:data.ledger,
+        snapshotSha256:data.snapshotSha256,
+        idempotentReplay:data.idempotent_replay
+      }
+    },data.idempotent_replay?200:201,origin);
+  }
+
   if (action === "erp-close-shift") {
     const shiftId=safeText(body.shift_id,80),counted=Number(body.counted_cash_idr),note=safeText(body.notes,500);
     if(!Number.isFinite(counted)||counted<0||counted>1000000000)return fail("Kas hasil hitung tidak valid.",422,origin);
@@ -1582,9 +1616,14 @@ if (action === "admin-set-profile-role") {
     if(!await branchAccess(old.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
     if(old.status!=="open")return fail("Shift sudah ditutup.",409,origin);
     const variance=Math.round(counted)-Number(old.expected_cash_idr);
+    const {data:branch}=await admin.from("branches").select("tenant_id").eq("id",old.branch_id).maybeSingle();
+    if(!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",403,origin);
+    const {data:reconciliation}=await admin.from("cash_reconciliations").select("id,cash_counted_idr,cash_expected_idr,cash_variance_idr,status,snapshot_sha256").eq("tenant_id",branch.tenant_id).eq("branch_id",old.branch_id).eq("shift_id",shiftId).in("status",["submitted","approved"]).maybeSingle();
+    if(!reconciliation)return fail("Rekonsiliasi kas yang cocok wajib ada sebelum shift ditutup.",409,origin);
+    if(Number(reconciliation.cash_counted_idr)!==Math.round(counted))return fail("Jumlah kas hitung harus sama dengan snapshot rekonsiliasi immutable.",409,origin);
     const {data,error}=await admin.from("pos_shifts").update({status:"closed",counted_cash_idr:Math.round(counted),cash_variance_idr:variance,closed_by:actor.user.id,closed_at:new Date().toISOString(),notes:note}).eq("id",shiftId).eq("status","open").select("*").maybeSingle();
-    if(error||!data)return fail("Shift berubah saat proses berlangsung; muat ulang.",409,origin);
-    await admin.from("admin_audit_logs").insert({actor_user_id:actor.user.id,action:"pos_shift_closed",entity_type:"pos_shift",entity_id:shiftId,metadata:{expected_cash_idr:old.expected_cash_idr,counted_cash_idr:counted,cash_variance_idr:variance}});
+    if(error||!data)return fail(error?.message?.includes("cash_reconciliation_required")?"Rekonsiliasi kas yang cocok wajib ada sebelum shift ditutup.":error?.message?.includes("cash_reconciliation_count_mismatch")?"Jumlah kas hitung tidak cocok dengan snapshot rekonsiliasi.":"Shift berubah saat proses berlangsung; muat ulang.",409,origin);
+    await admin.from("admin_audit_logs").insert({actor_user_id:actor.user.id,action:"pos_shift_closed",entity_type:"pos_shift",entity_id:shiftId,metadata:{tenant_id:branch.tenant_id,branch_id:old.branch_id,expected_cash_idr:old.expected_cash_idr,counted_cash_idr:counted,cash_variance_idr:variance,reconciliation_id:reconciliation.id,snapshot_sha256:data.close_snapshot_sha256||reconciliation.snapshot_sha256}});
     return json({ok:true,shift:data},200,origin);
   }
 

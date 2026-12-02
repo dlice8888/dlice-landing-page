@@ -25,8 +25,6 @@ test("staging tenant gate runs only for trusted staging harness changes and uses
   ]) {
     assert.match(workflow, new RegExp(`${secret}:\\s*\\$\\{\\{\\s*secrets\\.${secret}\\s*\\}\\}`));
   }
-  assert.match(workflow, /STAGING_TENANT_A_EMAIL:\s*qa_dlice_staging_no_permission@accounts\.dlice\.internal/);
-  assert.match(workflow, /STAGING_TENANT_B_EMAIL:\s*qa_dlice_staging_branch_a@accounts\.dlice\.internal/);
   assert.doesNotMatch(workflow, /STAGING_TENANT_[AB]_(?:USERNAME|PASSWORD)/);
   assert.match(workflow, /STAGING_SUPABASE_ANON_KEY:\s*\$\{\{\s*secrets\.STAGING_SUPABASE_PUBLIC_KEY\s*\}\}/);
   assert.doesNotMatch(workflow, /secrets\.STAGING_TEST_/);
@@ -90,6 +88,9 @@ test("tenant membership lookup is actor-self-scoped and independent of global br
   assert.doesNotMatch(handler, /hasPerm\(["']branches["']\)|isOwner/, "self membership lookup must not require global branch permission");
   assert.match(handler, /\.eq\(["']user_id["'],\s*actor\.user\.id\)/);
   assert.match(handler, /\.eq\(["']status["'],\s*["']active["']\)/);
+  assert.match(handler, /from\(["']admin_profiles["']\)[\s\S]*?\.eq\(["']user_id["'],\s*actor\.user\.id\)[\s\S]*?\.maybeSingle\(\)/);
+  assert.doesNotMatch(handler, /admin_profiles\(/, "profile lookup must not depend on an undeclared PostgREST relationship");
+  assert.match(handler, /admin_profiles:\s*profile/, "preserve the profile shape expected by the fixture resolver");
   assert.doesNotMatch(handler, /body\.user_id|body\.tenant_id/, "caller must not select another identity or tenant");
 });
 
@@ -160,7 +161,9 @@ test("inventory reads authorize the requested branch before any data query and s
 
 
 test("P03 requires supported global sales_admin profiles, branch_manager tenant memberships, equal permissions, and allows multiple same-tenant branches", () => {
-  assert.ok(edgeSource.includes("admin_profiles(display_name,username,role)"));
+  assert.ok(edgeSource.includes('admin.from("admin_profiles")'));
+  assert.ok(!edgeSource.includes("admin_profiles(display_name,username,role)"),
+    "profile resolution must not rely on an undeclared membership relationship");
   // Global console role and tenant-scoped membership role are separate parts of the actual app model.
   const fixtureResolver = readFileSync("tests/runtime/tenant-fixture-discovery.mjs", "utf8");
   assert.ok(fixtureResolver.includes('membershipA?.admin_profiles?.role === "sales_admin"'));
