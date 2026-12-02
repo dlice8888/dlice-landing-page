@@ -128,9 +128,10 @@ insert into public.tenants(id,slug,legal_name,status,plan_code,settings) values
  ('b1000000-0000-4000-8000-000000000001','pos-cash-guard-test-a','POS Cash Guard Test A','active','starter','{}'),
  ('b1000000-0000-4000-8000-000000000002','pos-cash-guard-test-b','POS Cash Guard Test B','active','starter','{}');
 
-insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
-values ('b1000000-0000-4000-8000-000000000010','authenticated','authenticated',
- 'pos-cash-guard-test-actor@invalid.example','{}','{}',now(),now());
+insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values
+ ('b1000000-0000-4000-8000-000000000010','authenticated','authenticated','pos-cash-guard-test-actor@invalid.example','{}','{}',now(),now()),
+ ('b1000000-0000-4000-8000-000000000011','authenticated','authenticated','pos-cash-guard-test-actor-2@invalid.example','{}','{}',now(),now()),
+ ('b1000000-0000-4000-8000-000000000012','authenticated','authenticated','pos-cash-guard-test-actor-3@invalid.example','{}','{}',now(),now());
 
 insert into public.admin_profiles(user_id,role,display_name,is_active,permissions)
 values ('b1000000-0000-4000-8000-000000000010','owner','POS cash guard test actor',true,'["*"]');
@@ -146,8 +147,8 @@ insert into public.branches(id,tenant_id,code,name,status,pos_shift_variance_thr
 
 insert into public.pos_shifts(id,branch_id,opened_by,opening_cash_idr,expected_cash_idr,status) values
  ('b1000000-0000-4000-8000-000000000301','b1000000-0000-4000-8000-000000000101','b1000000-0000-4000-8000-000000000010',1000,1000,'open'),
- ('b1000000-0000-4000-8000-000000000302','b1000000-0000-4000-8000-000000000101','b1000000-0000-4000-8000-000000000010',1000,1000,'open'),
- ('b1000000-0000-4000-8000-000000000303','b1000000-0000-4000-8000-000000000101','b1000000-0000-4000-8000-000000000010',1000,1000,'open');
+ ('b1000000-0000-4000-8000-000000000302','b1000000-0000-4000-8000-000000000101','b1000000-0000-4000-8000-000000000011',1000,1000,'open'),
+ ('b1000000-0000-4000-8000-000000000303','b1000000-0000-4000-8000-000000000101','b1000000-0000-4000-8000-000000000012',1000,1000,'open');
 
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
 
