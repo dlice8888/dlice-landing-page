@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 create extension if not exists dblink with schema extensions;
-select plan(35);
+select plan(37);
 
 -- Static contracts retained as a baseline, but are not treated as behavioral proof.
 select ok(
@@ -236,7 +236,7 @@ select is(
 select pg_sleep(0.15);
 select is(extensions.dblink_is_busy('pos_close_b'),1,'second close is blocked behind the first session row lock');
 select is(
- (select result from extensions.dblink(
+ (select closed.result->'shift'->>'status' from extensions.dblink(
   'pos_close_a',
   'select public.pos_close_shift_atomic('||
   quote_literal('b1000000-0000-4000-8000-000000000001')||'::uuid,'||
@@ -244,7 +244,7 @@ select is(
   quote_literal('b1000000-0000-4000-8000-000000000010')||'::uuid,'||
   quote_literal('b1000000-0000-4000-8000-000000000304')||'::uuid,1000,'||
   quote_literal('concurrent close A')||')'
- ) as closed(result jsonb) ->'shift'->>'status'),
+ ) as closed(result jsonb)),
  'closed','first close completes while owning the shift lock'
 );
 select is(extensions.dblink_exec('pos_close_a','commit'),'COMMIT','first close commits and releases its row lock');
