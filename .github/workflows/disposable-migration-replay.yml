@@ -82,7 +82,7 @@ jobs:
           cp "$GITHUB_WORKSPACE"/supabase/tests/*.sql supabase/tests/
           echo "Replay commit: $GITHUB_SHA"
           echo "Migration files in disposable replay: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
-          supabase start
+          supabase start --password postgres
           supabase db reset
           echo "PASS: all repository migrations applied to the disposable local database."
           supabase test db
