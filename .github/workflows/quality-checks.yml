@@ -168,6 +168,10 @@ jobs:
         run: node --test tests/contracts/recipe-bom-unit-economics.test.mjs
       - name: Run Procurement supplier pricing demand and return contracts
         run: node --test tests/contracts/procurement-supplier-workflows.test.mjs
+      - name: Check purchase order approval workflow and Supabase adapter syntax
+        run: node --check src/procurement-po-approval-workflow.mjs && node --check src/supabase-purchase-order-adapter.mjs
+      - name: Run purchase order approval policy and atomic transition contracts
+        run: node --test tests/contracts/procurement-po-approval-workflow.test.mjs
       - name: Run atomic admin permission audit contract tests
         run: node --test tests/contracts/admin-permission-audit-contract.test.mjs
       - name: Verify staging secret workflow triggers
