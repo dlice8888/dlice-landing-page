@@ -281,15 +281,15 @@ select is(
 select pg_sleep(0.15);
 select is(extensions.dblink_is_busy('pos_close_b'),1,'second close is blocked behind the first session row lock');
 select is(
- (select closed.result->'shift'->>'status' from extensions.dblink(
+ (select closed.result from extensions.dblink(
   'pos_close_a',
-  'select public.pos_close_shift_atomic('||
+  'select public.test_pos_close_capture('||
   quote_literal('b2000000-0000-4000-8000-000000000001')||'::uuid,'||
   quote_literal('b2000000-0000-4000-8000-000000000101')||'::uuid,'||
   quote_literal('b2000000-0000-4000-8000-000000000010')||'::uuid,'||
   quote_literal('b2000000-0000-4000-8000-000000000304')||'::uuid,1000,'||
   quote_literal('concurrent close A')||')'
- ) as closed(result jsonb)),
+ ) as closed(result text)),
  'closed','first close completes while owning the shift lock'
 );
 select is(extensions.dblink_exec('pos_close_a','commit'),'COMMIT','first close commits and releases its row lock');
