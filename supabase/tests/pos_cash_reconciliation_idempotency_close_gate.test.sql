@@ -313,8 +313,6 @@ select is(
 );
 select is(extensions.dblink_disconnect('pos_close_a'),'OK','disconnects first database session');
 select is(extensions.dblink_disconnect('pos_close_b'),'OK','disconnects second database session');
-drop function public.test_pos_close_capture(uuid,uuid,uuid,uuid,bigint,text);
-
 select * from finish();
 rollback;
 drop function public.test_pos_close_capture(uuid,uuid,uuid,uuid,bigint,text);
