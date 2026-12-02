@@ -46,6 +46,7 @@ begin
  v_new := ' select * into v_existing from public.pos_cash_reconciliation_snapshots where shift_id=p_shift_id for update;
  if found then
   if v_existing.tenant_id=p_tenant_id and v_existing.branch_id=p_branch_id
+   and v_existing.actor_user_id=p_actor_user_id
    and v_existing.expected_cash_idr=v_expected and v_existing.counted_cash_idr=p_counted_cash_idr
    and v_existing.variance_idr=v_variance and v_existing.ledger_snapshot=v_ledger
    and v_existing.reason=left(p_reason,500) then
