@@ -53,6 +53,8 @@ let managerToken = "";
 let managerUserId = "";
 let ownerUserId = "";
 let createdShiftId = null;
+let cashReconciliationReason = "";
+let cashReconciliationCreated = false;
 let trackingTouched = false;
 let productTouched = false;
 
@@ -68,6 +70,22 @@ async function call(action, payload, token = managerToken) {
   }
   if (!response.ok) throw new Error(`${action} failed HTTP ${response.status}: ${String(body.error || "no error detail")}`);
   return body;
+}
+
+async function adminRows(table, filters) {
+  const url = new URL(`${base}/rest/v1/${table}`);
+  for (const [key, value] of Object.entries(filters)) url.searchParams.set(key, value);
+  const response = await fetch(url, {
+    headers: {
+      apikey: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
+      authorization: `Bearer ${process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY}`,
+      accept: "application/json",
+    },
+  });
+  if (!response.ok) throw new Error(`Read-only staging evidence query failed for ${table}: HTTP ${response.status}`);
+  const rows = await response.json();
+  assert.ok(Array.isArray(rows), `Staging evidence query for ${table} must return rows`);
+  return rows;
 }
 
 async function expectStatus(action, payload, token, expectedStatus) {
@@ -126,11 +144,25 @@ async function closeCreatedShift() {
     const shifts = await call("erp-list-shifts", { branch_id: branchId });
     const shift = (shifts.shifts || []).find((row) => row.id === createdShiftId);
     if (shift?.status === "open") {
-      await call("erp-close-shift", {
+      const countedCashIdr = Number(shift.expected_cash_idr);
+      assert.ok(Number.isSafeInteger(countedCashIdr) && countedCashIdr >= 0, "Cleanup expected cash must be a valid integer");
+      if (!cashReconciliationCreated) {
+        if (!cashReconciliationReason) cashReconciliationReason = `AUTOMATED QA cleanup reconciliation; ${suffix}`;
+        const reconciled = await call("erp-reconcile-cash-drawer", {
+          branch_id: branchId,
+          shift_id: createdShiftId,
+          counted_cash_idr: countedCashIdr,
+          reason: cashReconciliationReason,
+        });
+        cashReconciliationCreated = true;
+        evidence.cleanup_reconciliation_id = reconciled.reconciliation?.reconciliationId || null;
+      }
+      const closed = await call("erp-close-shift", {
         shift_id: createdShiftId,
-        counted_cash_idr: Number(shift.expected_cash_idr),
+        counted_cash_idr: countedCashIdr,
         notes: `AUTOMATED QA E2E close; ${suffix}`,
       });
+      evidence.shift_close = closed;
     }
   } catch (error) {
     evidence.cleanup_errors.push(`shift close: ${error.message}`);
@@ -251,6 +283,17 @@ async function main() {
   assert.equal(sale.payment_status || "paid", "paid");
   pass("POS sale commits with paid status", { sale_id: saleId, transaction_code: sale.transaction_code });
 
+  // Read the persisted tender allocation independently of the Edge Function response.
+  const tenderRows = await adminRows("pos_sale_tenders", {
+    select: "id,sale_id,branch_id,tender_sequence,payment_method,amount_idr,created_by",
+    sale_id: `eq.${saleId}`,
+  });
+  assert.equal(tenderRows.length, 1, "A cash POS sale must persist exactly one tender allocation");
+  assert.equal(tenderRows[0].payment_method, "cash");
+  assert.equal(Number(tenderRows[0].amount_idr), 100);
+  evidence.tender_allocation = tenderRows[0];
+  pass("Persisted cash tender allocation matches the paid sale", evidence.tender_allocation);
+
   const directReplay = await call("erp-create-pos-sale", { ...operation, idempotency_key: operationId }, managerToken);
   assert.equal(directReplay.sale_id, saleId, "Same idempotency key must return the original sale");
   assert.equal(directReplay.idempotent_replay, true);
@@ -307,18 +350,54 @@ async function main() {
     second_ingredient_before: beforeSecond, second_ingredient_after: afterSecond,
   });
 
+  // Exercise the cash movement ledger through the authenticated Edge Function before reconciliation.
+  const cashIn = await call("erp-record-cash-movement", {
+    branch_id: branchId,
+    shift_id: shift.id,
+    movement_type: "cash_in",
+    amount_idr: 50,
+    reason: `AUTOMATED QA cash-in; ${suffix}`,
+    idempotency_key: `qa-cashin-${suffix}`,
+  });
+  const cashOut = await call("erp-record-cash-movement", {
+    branch_id: branchId,
+    shift_id: shift.id,
+    movement_type: "cash_out",
+    amount_idr: 20,
+    reason: `AUTOMATED QA cash-out; ${suffix}`,
+    idempotency_key: `qa-cashout-${suffix}`,
+  });
+  assert.ok(cashIn.movement?.movementId && cashOut.movement?.movementId, "Both cash movements must return persisted IDs");
+  const cashMovementRows = await adminRows("pos_shift_cash_movements", {
+    select: "id,tenant_id,branch_id,shift_id,actor_user_id,movement_type,amount_idr,reason,idempotency_key",
+    shift_id: `eq.${shift.id}`,
+    order: "created_at.asc",
+  });
+  assert.equal(cashMovementRows.length, 2, "QA shift must contain exactly the two movements created by this run");
+  assert.equal(cashMovementRows.reduce((sum, row) => sum + (row.movement_type === "cash_in" ? Number(row.amount_idr) : 0), 0), 50);
+  assert.equal(cashMovementRows.reduce((sum, row) => sum + (row.movement_type === "cash_out" ? Number(row.amount_idr) : 0), 0), 20);
+  evidence.cash_movements = cashMovementRows;
+  pass("Cash-in and cash-out are persisted exactly once in the shift ledger", {
+    cash_in_id: cashIn.movement.movementId,
+    cash_out_id: cashOut.movement.movementId,
+    cash_in_idr: 50,
+    cash_out_idr: 20,
+  });
+
   // Persist an authenticated cash-drawer reconciliation snapshot before closing this isolated QA shift.
   const liveShifts = await call("erp-list-shifts", { branch_id: branchId }, managerToken);
   const liveShift = (liveShifts.shifts || []).find((row) => row.id === shift.id);
   assert.ok(liveShift && liveShift.status === "open", "QA shift must remain open before cash reconciliation");
   const countedCashIdr = Number(liveShift.expected_cash_idr);
   assert.ok(Number.isSafeInteger(countedCashIdr) && countedCashIdr >= 0, "Expected cash must be a valid integer amount");
+  cashReconciliationReason = `AUTOMATED QA cash drawer reconciliation; ${suffix}`;
   const cashResponse = await call("erp-reconcile-cash-drawer", {
     branch_id: branchId,
     shift_id: shift.id,
     counted_cash_idr: countedCashIdr,
-    reason: `AUTOMATED QA cash drawer reconciliation; ${suffix}`,
+    reason: cashReconciliationReason,
   }, managerToken);
+  cashReconciliationCreated = true;
   const cashReconciliation = cashResponse.reconciliation;
   assert.ok(cashReconciliation?.reconciliationId, "Cash reconciliation must persist a snapshot ID");
   assert.equal(cashReconciliation.shiftId, shift.id);
@@ -327,6 +406,9 @@ async function main() {
   assert.equal(Number(cashReconciliation.expectedCashIdr), countedCashIdr);
   assert.equal(Number(cashReconciliation.ledger?.openingCashIdr), 0);
   assert.equal(Number(cashReconciliation.ledger?.cashSalesIdr), 100, "The QA cash sale must be included exactly once");
+  assert.equal(Number(cashReconciliation.ledger?.cashInIdr), 50, "Cash-in movement must be included exactly once");
+  assert.equal(Number(cashReconciliation.ledger?.cashOutIdr), 20, "Cash-out movement must be included exactly once");
+  assert.equal(countedCashIdr, 130, "Cash drawer total must equal sale 100 + cash-in 50 - cash-out 20");
   evidence.cash_reconciliation = {
     reconciliation_id: cashReconciliation.reconciliationId,
     shift_id: shift.id,
@@ -335,6 +417,14 @@ async function main() {
     variance_idr: cashReconciliation.varianceIdr,
     ledger: cashReconciliation.ledger,
   };
+  const snapshotRows = await adminRows("pos_cash_reconciliation_snapshots", {
+    select: "id,tenant_id,branch_id,shift_id,actor_user_id,expected_cash_idr,counted_cash_idr,variance_idr,ledger_snapshot,reason,created_at",
+    id: `eq.${cashReconciliation.reconciliationId}`,
+  });
+  assert.equal(snapshotRows.length, 1, "Exactly one immutable reconciliation snapshot must be persisted");
+  assert.equal(snapshotRows[0].shift_id, shift.id);
+  assert.equal(Number(snapshotRows[0].variance_idr), 0);
+  evidence.cash_reconciliation_snapshot = snapshotRows[0];
   pass("Cash drawer snapshot persists before shift close", evidence.cash_reconciliation);
 
   // The close RPC independently recomputes the same ledger and writes its immutable close snapshot.
@@ -343,6 +433,19 @@ async function main() {
   const closedShift = (closedShifts.shifts || []).find((row) => row.id === shift.id);
   assert.equal(closedShift?.status, "closed", "The reconciled QA shift must close");
   assert.equal(Number(closedShift?.cash_variance_idr), 0, "Shift close must preserve zero variance");
+  const closeSnapshots = await adminRows("pos_shift_close_snapshots", {
+    select: "id,tenant_id,branch_id,shift_id,actor_user_id,expected_cash_idr,counted_cash_idr,variance_idr,ledger_snapshot,created_at",
+    shift_id: `eq.${shift.id}`,
+  });
+  assert.equal(closeSnapshots.length, 1, "Exactly one immutable close snapshot must be persisted");
+  assert.equal(Number(closeSnapshots[0].variance_idr), 0);
+  assert.deepEqual(closeSnapshots[0].ledger_snapshot, snapshotRows[0].ledger_snapshot);
+  evidence.shift_close_snapshot = closeSnapshots[0];
+  pass("Shift close snapshot matches the reconciled ledger", {
+    shift_id: shift.id,
+    close_snapshot_id: closeSnapshots[0].id,
+    variance_idr: closeSnapshots[0].variance_idr,
+  });
 
   const sales = await call("erp-list-sales", { branch_id: branchId }, managerToken);
   assert.equal((sales.sales || []).filter((row) => row.id === saleId).length, 1, "Sales report must show exactly one sale");
@@ -354,6 +457,24 @@ async function main() {
   assert.equal((reconciliation.stock_movements || []).length, 2);
   assert.ok((reconciliation.audit_events || []).some((event) => event.action === "pos_sale_created"));
   assert.ok((reconciliation.audit_events || []).some((event) => event.action === "kitchen_ticket_transition"));
+  const cashAuditRows = await adminRows("admin_audit_logs", {
+    select: "id,action,entity_type,entity_id,metadata,created_at",
+    entity_id: `in.(${[
+      cashIn.movement.movementId,
+      cashOut.movement.movementId,
+      cashReconciliation.reconciliationId,
+      shift.id,
+    ].join(",")})`,
+  });
+  const cashAuditActions = new Set(cashAuditRows.map((row) => row.action));
+  for (const action of ["pos_cash_cash_in", "pos_cash_cash_out", "pos_cash_reconciled", "pos_shift_closed"]) {
+    assert.ok(cashAuditActions.has(action), `Audit trail must include ${action}`);
+  }
+  evidence.cash_audit_events = cashAuditRows;
+  pass("Cash movement, reconciliation and shift-close audit events are persisted", {
+    audit_actions: [...cashAuditActions],
+    audit_event_count: cashAuditRows.length,
+  });
   pass("POS report, KDS, stock movements, balances and audit reconcile", {
     sale_id: saleId,
     ticket_id: ticket.id,
