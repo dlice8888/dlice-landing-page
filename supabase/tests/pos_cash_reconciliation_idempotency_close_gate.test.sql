@@ -13,37 +13,37 @@ select has_trigger(
  'installs immutable snapshot trigger'
 );
 
-select like(
+select alike(
  pg_get_functiondef('public.pos_reconcile_cash_drawer_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure),
  '%pos_cash_reconciliation_idempotency_conflict%',
  'rejects a repeated shift reconciliation when the payload differs'
 );
 
-select like(
+select alike(
  pg_get_functiondef('public.pos_reconcile_cash_drawer_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure),
  '%v_existing.ledger_snapshot=v_ledger%',
  'requires identical ledger payload for an idempotent replay'
 );
 
-select like(
+select alike(
  pg_get_functiondef('public.pos_close_shift_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure),
  '%pos_cash_reconciliation_required%',
  'rejects shift close when no cash reconciliation snapshot exists'
 );
 
-select like(
+select alike(
  pg_get_functiondef('public.pos_close_shift_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure),
  '%pos_cash_reconciliation_stale%',
  'rejects shift close when the reconciliation snapshot is stale or mismatched'
 );
 
-select like(
+select alike(
  pg_get_functiondef('public.pos_close_shift_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure),
  '%v_reconciliation.tenant_id<>p_tenant_id%',
  'checks reconciliation tenant scope before closing'
 );
 
-select like(
+select alike(
  pg_get_functiondef('public.pos_close_shift_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure),
  '%v_reconciliation.branch_id<>p_branch_id%',
  'checks reconciliation branch scope before closing'
@@ -61,13 +61,13 @@ select ok(
  'preserves SECURITY INVOKER on both atomic POS RPCs'
 );
 
-select like(
+select alike(
  pg_get_functiondef('public.pos_reconcile_cash_drawer_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure),
  '%where shift_id=p_shift_id for update%',
  'serializes concurrent reconciliation attempts on the shift row'
 );
 
-select like(
+select alike(
  pg_get_functiondef('public.pos_close_shift_atomic(uuid,uuid,uuid,uuid,bigint,text)'::regprocedure),
  '%where id=p_shift_id for update%',
  'serializes concurrent close attempts on the shift row'
