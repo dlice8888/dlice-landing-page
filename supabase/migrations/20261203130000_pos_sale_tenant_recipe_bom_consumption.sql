@@ -40,6 +40,114 @@ create trigger pos_sale_recipe_snapshots_immutable
 before update or delete on public.pos_sale_recipe_snapshots
 for each row execute function public.reject_pos_sale_recipe_snapshot_mutation();
 
+create or replace function public.set_tenant_recipe_bom_enforcement_atomic(
+ p_tenant_id uuid,
+ p_actor_user_id uuid,
+ p_enabled boolean,
+ p_reason text
+) returns jsonb
+language plpgsql
+security invoker
+set search_path=''
+as $
+declare
+ v_settings jsonb;
+ v_old_value boolean;
+ v_new_settings jsonb;
+begin
+ if coalesce(auth.jwt()->>'role','') <> 'service_role' then
+  raise exception 'tenant_recipe_bom_enforcement_service_role_required' using errcode='42501';
+ end if;
+ if length(btrim(coalesce(p_reason,'')))<8 then
+  raise exception 'tenant_recipe_bom_enforcement_reason_required';
+ end if;
+ if not exists (
+  select 1
+  from public.admin_profiles ap
+  join auth.users au on au.id=ap.user_id
+  where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true
+    and au.raw_app_meta_data->'platform_owner'='true'::jsonb
+ ) then
+  raise exception 'platform_owner_required' using errcode='42501';
+ end if;
+
+ select t.settings into v_settings
+ from public.tenants t where t.id=p_tenant_id for update;
+ if not found then raise exception 'tenant_not_found'; end if;
+ v_settings := coalesce(v_settings,'{}'::jsonb);
+ if v_settings ? 'features' and jsonb_typeof(v_settings->'features')<>'object' then
+  raise exception 'tenant_features_settings_invalid';
+ end if;
+ v_old_value := coalesce((v_settings->'features'->>'tenant_recipe_bom_enabled')::boolean,false);
+
+ if p_enabled and not v_old_value then
+  if exists (
+   select 1
+   from public.branch_product_availability bpa
+   join public.branches b on b.id=bpa.branch_id
+   join public.products p on p.id=bpa.product_id and p.stock_tracking_enabled=true
+   where b.tenant_id=p_tenant_id and bpa.is_available=true
+     and (bpa.starts_at is null or bpa.starts_at<=now())
+     and (bpa.ends_at is null or bpa.ends_at>now())
+     and not exists (
+      select 1
+      from public.tenant_product_catalog tpc
+      join public.tenant_recipe_scopes trs
+        on trs.tenant_id=tpc.tenant_id and trs.product_id=tpc.product_id and trs.is_active=true
+      join public.recipes r on r.id=trs.recipe_id and r.product_id=tpc.product_id
+        and r.status='active' and r.effective_from<=current_date
+        and (r.effective_to is null or r.effective_to>=current_date)
+      join public.recipe_bom_versions bv on bv.tenant_id=trs.tenant_id and bv.recipe_id=trs.recipe_id
+        and bv.status='active' and bv.effective_from<=current_date
+        and (bv.effective_to is null or bv.effective_to>=current_date)
+      where tpc.tenant_id=p_tenant_id and tpc.product_id=p.id
+        and tpc.is_active=true and tpc.mapping_status='approved'
+        and not exists (
+         select 1 from public.recipe_bom_lines l
+         where l.tenant_id=bv.tenant_id and l.recipe_id=bv.recipe_id and l.version=bv.version
+           and l.inventory_item_id is not null
+           and not exists (
+            select 1 from public.tenant_inventory_catalog tic
+            where tic.tenant_id=p_tenant_id and tic.inventory_item_id=l.inventory_item_id and tic.is_active=true
+           )
+        )
+        and not exists (
+         select 1 from public.recipe_bom_lines l
+         join public.inventory_items ii on ii.id=l.inventory_item_id
+         where l.tenant_id=bv.tenant_id and l.recipe_id=bv.recipe_id and l.version=bv.version
+           and l.inventory_item_id is not null and l.unit<>ii.unit
+           and not exists (
+            select 1 from public.inventory_uom_conversions cv
+            where cv.tenant_id=p_tenant_id and cv.inventory_item_id=l.inventory_item_id
+              and cv.from_unit=l.unit and cv.to_unit=ii.unit and cv.approved_by is not null
+              and cv.effective_from<=current_date
+              and (cv.effective_to is null or cv.effective_to>=current_date)
+           )
+        )
+     )
+  ) then
+   raise exception 'tenant_recipe_bom_setup_incomplete' using errcode='23514';
+  end if;
+ end if;
+
+ if jsonb_typeof(v_settings->'features') is distinct from 'object' then
+  v_settings := jsonb_set(v_settings,'{features}','{}'::jsonb,true);
+ end if;
+ v_new_settings := jsonb_set(v_settings,'{features,tenant_recipe_bom_enabled}',to_jsonb(p_enabled),true);
+
+ update public.tenants set settings=v_new_settings,updated_at=now() where id=p_tenant_id;
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata,created_at)
+ values(
+  p_actor_user_id,'tenant_recipe_bom_enforcement_changed','tenant',p_tenant_id::text,
+  jsonb_build_object('previous_enabled',v_old_value,'enabled',p_enabled,'reason',p_reason),
+  now()
+ );
+ return jsonb_build_object('tenantId',p_tenant_id,'previousEnabled',v_old_value,'enabled',p_enabled);
+end;
+$;
+revoke all on function public.set_tenant_recipe_bom_enforcement_atomic(uuid,uuid,boolean,text) from public,anon,authenticated;
+grant execute on function public.set_tenant_recipe_bom_enforcement_atomic(uuid,uuid,boolean,text) to service_role;
+
 create or replace function public.consume_pos_sale_recipe_bom_atomic(
  p_branch_id uuid,
  p_sale_id uuid,
@@ -51,6 +159,7 @@ set search_path=''
 as $$
 declare
  v_tenant_id uuid;
+ v_tenant_bom_enabled boolean := false;
  v_business_date date;
  v_sale public.pos_sales%rowtype;
  v_item record;
@@ -82,6 +191,13 @@ begin
 
  if not public.pos_actor_can_access_branch(p_actor_user_id,v_tenant_id,p_branch_id) then
   raise exception 'pos_sale_branch_access_denied' using errcode='42501';
+ end if;
+
+ select coalesce((t.settings->'features'->>'tenant_recipe_bom_enabled')::boolean,false)
+ into v_tenant_bom_enabled
+ from public.tenants t where t.id=v_tenant_id;
+ if not v_tenant_bom_enabled then
+  return jsonb_build_object('saleId',p_sale_id,'snapshotCount',0,'replayed',false,'skipped',true);
  end if;
 
  perform pg_advisory_xact_lock(hashtextextended('pos-sale-bom:'||p_sale_id::text,0));
@@ -404,8 +520,53 @@ declare
       end loop;
       update public.pos_sale_items set substitution_snapshot=substitutions_snapshot where id=sold.id;
     end if;$stock_anchor$;
- v_new_stock text := $stock_replacement$if sold.stock_tracking_enabled then
+ v_new_stock text := $stock_replacement$if sold.stock_tracking_enabled and not coalesce((
+      select (t.settings->'features'->>'tenant_recipe_bom_enabled')::boolean
+      from public.branches b join public.tenants t on t.id=b.tenant_id
+      where b.id=p_branch_id
+    ),false) then
+      select * into recipe_row from public.recipes
+      where product_id=sold.product_id and status='active'
+      order by version desc limit 1 for share;
+      if not found then raise exception 'active_recipe_required'; end if;
       substitutions_snapshot := '[]'::jsonb;
+      substitution_count := 0;
+      for ingredient in
+        select ri.* from public.recipe_ingredients ri
+        where ri.recipe_id=recipe_row.id order by ri.inventory_item_id,ri.id
+      loop
+        chosen_inventory_id := ingredient.inventory_item_id;
+        consumption := round((sold.quantity::numeric * ingredient.quantity_per_yield / recipe_row.yield_quantity),3);
+        requested_substitution := null;
+        if input_item is not null and jsonb_typeof(input_item->'substitutions')='array' then
+          select requested.value into requested_substitution from jsonb_array_elements(input_item->'substitutions') as requested(value)
+          where requested.value->>'recipe_ingredient_id'=ingredient.id::text limit 1;
+        end if;
+        if requested_substitution is not null then
+          select * into substitution from public.recipe_substitutions
+          where recipe_ingredient_id=ingredient.id
+            and substitute_inventory_item_id=(requested_substitution->>'substitute_inventory_item_id')::uuid
+            and is_active=true and approved_by is not null and approved_at is not null for share;
+          if not found then raise exception 'invalid_recipe_substitution'; end if;
+          chosen_inventory_id := substitution.substitute_inventory_item_id;
+          consumption := round(consumption * substitution.quantity_factor,3);
+          substitutions_snapshot := substitutions_snapshot || jsonb_build_array(jsonb_build_object(
+            'recipe_ingredient_id',ingredient.id,'original_inventory_item_id',ingredient.inventory_item_id,
+            'substitute_inventory_item_id',chosen_inventory_id,'quantity_factor',substitution.quantity_factor
+          ));
+          substitution_count := substitution_count+1;
+        end if;
+        insert into public.branch_inventory(branch_id,inventory_item_id,on_hand)
+        values(p_branch_id,chosen_inventory_id,0) on conflict(branch_id,inventory_item_id) do nothing;
+        select on_hand into available_qty from public.branch_inventory
+        where branch_id=p_branch_id and inventory_item_id=chosen_inventory_id for update;
+        if available_qty < consumption then raise exception 'insufficient_stock'; end if;
+        update public.branch_inventory set on_hand=on_hand-consumption,updated_at=now()
+        where branch_id=p_branch_id and inventory_item_id=chosen_inventory_id;
+        insert into public.stock_movements(branch_id,inventory_item_id,movement_type,quantity,reference_type,reference_id,notes,created_by)
+        values(p_branch_id,chosen_inventory_id,'issue',consumption,'pos_sale',(result->>'sale_id')::uuid,
+          left('POS sale '||(result->>'transaction_code')||'; recipe '||recipe_row.id,500),p_actor_user_id);
+      end loop;
       update public.pos_sale_items set substitution_snapshot=substitutions_snapshot where id=sold.id;
     end if;$stock_replacement$;
  v_old_after text := $after_anchor$  end loop;
