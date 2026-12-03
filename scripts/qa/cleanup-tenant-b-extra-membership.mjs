@@ -65,27 +65,32 @@ async function main() {
   const extraTenant = tenantRows.find((row) => row.id === extraTenantId);
   assert(tenantB?.slug === "qa-tenant-b" && ["active", "trial"].includes(tenantB.status), "dedicated_tenant_b_mismatch");
   assert(extraTenant?.slug === "qa-reseller-e6-20261130", "extra_membership_tenant_slug_mismatch");
-  const active = rows(memberships, "membership_lookup").filter((row) => row.status === "active");
-  assert(active.length === 2, "expected_exactly_two_active_memberships_before_cleanup");
+  const allMemberships = rows(memberships, "membership_lookup");
+  const active = allMemberships.filter((row) => row.status === "active");
   const intended = active.find((row) => row.tenant_id === tenantBId);
-  const extra = active.find((row) => row.tenant_id === extraTenantId);
+  const extra = allMemberships.find((row) => row.tenant_id === extraTenantId);
   assert(intended?.role === "branch_manager", "tenant_b_membership_role_mismatch");
-  assert(extra?.role === "branch_manager", "extra_membership_role_mismatch");
-  assert(Array.isArray(extra?.permissions) && extra.permissions.length === 0, "extra_membership_permissions_not_empty");
   assert(!active.some((row) => row.tenant_id !== tenantBId && row.tenant_id !== extraTenantId), "unexpected_active_tenant_membership");
+  assert(extra?.role === "branch_manager", "extra_membership_role_mismatch");
+  assert(Array.isArray(extra?.permissions), "extra_membership_permissions_invalid");
+  assert(extra.permissions.length === 0, "extra_membership_permissions_not_empty");
+  assert(active.length === (extra.status === "active" ? 2 : 1), "unexpected_active_membership_count");
+  assert(["active", "revoked"].includes(extra.status), "extra_membership_status_unexpected");
 
-  // The database RPC re-validates active Owner identity, tenant scope, membership,
-  // last-admin protection, and atomically retires only assignments in extraTenantId.
-  const result = await request("/rest/v1/rpc/dlice_revoke_tenant_membership_audited", {
-    method: "POST",
-    body: JSON.stringify({
-      p_actor_user_id: actorUserId,
-      p_tenant_id: extraTenantId,
-      p_target_user_id: targetUserId,
-      p_reason: reason,
-    }),
-  });
-  assert(result?.ok === true && result?.status === "revoked", "audited_revoke_rpc_not_confirmed");
+  // Idempotent replay: if already revoked, do not call the mutation RPC again.
+  // First execution uses the audited Owner RPC; database-side logic is atomic and tenant-scoped.
+  if (extra.status === "active") {
+    const result = await request("/rest/v1/rpc/dlice_revoke_tenant_membership_audited", {
+      method: "POST",
+      body: JSON.stringify({
+        p_actor_user_id: actorUserId,
+        p_tenant_id: extraTenantId,
+        p_target_user_id: targetUserId,
+        p_reason: reason,
+      }),
+    });
+    assert(result?.ok === true && result?.status === "revoked", "audited_revoke_rpc_not_confirmed");
+  }
 
   const [afterMemberships, auditRows] = await Promise.all([
     request(`/rest/v1/tenant_memberships?select=id,tenant_id,user_id,role,permissions,status&user_id=eq.${targetUserId}&tenant_id=in.(${tenantBId},${extraTenantId})`),
@@ -104,6 +109,7 @@ async function main() {
     operation: "tenant_b_extra_membership_cleanup",
     tenantBMembershipPreserved: true,
     extraMembershipRevoked: true,
+    idempotentReplaySafe: true,
     permissionsCleared: true,
     audited: true,
     authUsersCreated: 0,
