@@ -12,8 +12,9 @@ Migration `20261203120000_pos_cash_reconciliation_idempotency_close_gate.sql` ha
 
 ## Validation status
 
-- Disposable migration replay: the migration applied successfully in the repository's disposable Supabase database. The complete test job did not pass on its first attempt because the new pgTAP file used an unsupported matcher name; that test syntax is being corrected and must be rerun.
-- Behavioral pgTAP and two-session concurrency coverage are still required. Catalog/function-definition assertions are not runtime proof of duplicate replay, changed-payload rejection, close-gate behavior, or concurrent close serialization.
+- Disposable migration replay on PR #188 head `464296571066d1acdfc17d80c8b18d2e336b18ea`: PASS. All 21 pgTAP files and 1,737 assertions passed.
+- Two independent PostgreSQL sessions raced to close one shift in the disposable database: PASS; exactly one close snapshot and one close audit event persisted.
+- The current consolidated branch replays the same migrations on top of staging head `e09fc33fe98c6e56da4e1783438264113334f5ac`; this exact-head replay is pending CI. The above is disposable-only evidence, not staging runtime proof.
 - Authenticated staging POS E2E has not yet been dispatched. It must be run only against the fixed staging environment with explicit `confirm_staging_mutations=true`.
 - No migration has been applied to staging or production as part of this change.
 
