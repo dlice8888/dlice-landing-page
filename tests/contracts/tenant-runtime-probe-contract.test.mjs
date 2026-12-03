@@ -30,7 +30,8 @@ test("staging tenant gate runs only for trusted staging harness changes and uses
   assert.doesNotMatch(workflow, /secrets\.STAGING_TEST_/);
   assert.doesNotMatch(workflow, /vars\.STAGING_TENANT_(?:A|B)_(?:ID|USER_ID|BRANCH_ID)/);
   assert.ok(workflow.includes("STAGING_TENANT_A_USER_ID:  b930897c-f8fb-443b-9056-e70c08b31446"));
-  assert.ok(workflow.includes("STAGING_TENANT_B_USER_ID:  e1de1ffc-9fae-412f-9dd7-0993b54cb631"));
+  assert.match(workflow, /STAGING_TENANT_B_USER_ID:\\s*\\$\\{\\{\\s*secrets\\.STAGING_TENANT_B_USER_ID\\s*\\}\\}/);
+  assert.doesNotMatch(workflow, /e1de1ffc-9fae-412f-9dd7-0993b54cb631/);
   assert.doesNotMatch(workflow, /STAGING_TENANT_[AB]_(?:USERNAME|PASSWORD)/);
   assert.match(workflow, /STAGING_TENANT_A_BRANCH_CODE:\s*QA-DLICE-A/);
   assert.match(workflow, /STAGING_TENANT_B_BRANCH_CODE:\s*QA-TENANT-B/);
