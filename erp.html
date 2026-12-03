@@ -40,6 +40,7 @@
 <p class="muted">Hanya Platform Owner. Pembuatan akun memakai Supabase Auth Admin dan audit server-side. Akun baru belum otomatis mendapat akses tenant/cabang; undangan dan acceptance harus melalui jalur resmi. Akun yang sudah confirmed dan memiliki active tenant membership tidak perlu diundang ulang—ubah role/permission membership melalui kontrol Cashier / POS-only setelah assignment cabang siap.</p>
 <form id="staffCreateForm" class="formgrid">
 <div class="field"><label>Username</label><input id="staffCreateUsername" required minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]+" autocomplete="off"></div>
+<div class="field"><label>Email Auth staf (harus dapat diakses staf)</label><input id="staffCreateEmail" type="email" required maxlength="254" autocomplete="email"></div>
 <div class="field"><label>Nama tampilan</label><input id="staffCreateDisplayName" required maxlength="120"></div>
 <div class="field full"><label>Kata sandi awal (8–128 karakter)</label><input id="staffCreatePassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></div>
 <div class="field full"><label>Izin awal (pilih seperlunya)</label>
@@ -309,12 +310,13 @@ $('staffCreateForm').onsubmit=async ev=>{
   if(!permissions.length)throw new Error('Pilih minimal satu izin operasional.');
   const result=await call('admin-create-staff',{
    username:$('staffCreateUsername').value.trim().toLowerCase(),
+   email:$('staffCreateEmail').value.trim().toLowerCase(),
    display_name:$('staffCreateDisplayName').value.trim(),
    password:$('staffCreatePassword').value,
    permissions
   });
   $('staffCreatePassword').value='';
-  $('staffAccountResult').textContent='Akun '+result.username+' dibuat. Langkah berikutnya: undang ke tenant, minta staf menerima undangan, lalu tetapkan cabang dan jabatan.';
+  $('staffAccountResult').textContent='Akun '+result.username+' ('+result.email+') dibuat. Gunakan email Auth yang sama untuk undangan tenant; staf harus menerima undangan sebelum assignment cabang.';
   await loadStaff();
   note('Akun staf dibuat melalui Auth Admin dan profil/audit tersimpan.');
  }catch(error){$('staffAccountResult').textContent=error.message||'Akun staf gagal dibuat.';note(error.message||'Akun staf gagal dibuat.',true)}
