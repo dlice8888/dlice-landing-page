@@ -6,7 +6,7 @@ import { isServiceRoleKey, serviceRoleHeaders } from "../../tests/runtime/supaba
 const base = process.env.STAGING_SUPABASE_URL?.replace(/\/$/, "");
 const serviceRoleKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
 const actorUserId = process.env.STAGING_PLATFORM_OWNER_USER_ID;
-const targetUserId = process.env.STAGING_TENANT_B_USER_ID;
+const targetUserId = process.env.STAGING_TENANT_B_AMBIGUOUS_USER_ID;
 const tenantBId = process.env.STAGING_TENANT_B_TENANT_ID;
 const extraTenantId = process.env.STAGING_TENANT_B_EXTRA_TENANT_ID;
 const confirmation = process.env.CONFIRM_TENANT_B_FIXTURE_CLEANUP;
@@ -46,7 +46,7 @@ async function main() {
   assert(isServiceRoleKey(serviceRoleKey), "service_role_key_invalid");
   for (const [name, value] of Object.entries({
     STAGING_PLATFORM_OWNER_USER_ID: actorUserId,
-    STAGING_TENANT_B_USER_ID: targetUserId,
+    STAGING_TENANT_B_AMBIGUOUS_USER_ID: targetUserId,
     STAGING_TENANT_B_TENANT_ID: tenantBId,
     STAGING_TENANT_B_EXTRA_TENANT_ID: extraTenantId,
   })) requiredUuid(name, value);
@@ -124,7 +124,8 @@ async function main() {
   const tenantBAssignmentsAfter = finalAssignments.filter((row) => tenantBBranchIds.includes(row.branch_id));
   const extraAssignmentsAfter = finalAssignments.filter((row) => extraBranchIds.includes(row.branch_id));
   assert(tenantBAssignmentsAfter.length === tenantBAssignmentsBefore.length, "tenant_b_assignment_count_changed");
-  assert(tenantBAssignmentsAfter.every((row) => ["active", "on_leave"].includes(row.employment_status)), "tenant_b_assignment_was_retired");
+  const beforeTenantBStatuses = new Map(tenantBAssignmentsBefore.map((row) => [row.id, row.employment_status]));
+  assert(tenantBAssignmentsAfter.every((row) => beforeTenantBStatuses.get(row.id) === row.employment_status), "tenant_b_assignment_state_changed");
   assert(extraAssignmentsAfter.every((row) => row.employment_status === "inactive"), "extra_tenant_assignment_not_retired");
   const auditEvents = rows(auditRows, "audit_lookup");
   assert(extra.status === "revoked" ? auditEvents.length >= 1 : auditEvents.length === 1, "revocation_audit_event_missing");
