@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   cashier-access-acceptance:
-    if: github.ref == 'refs/heads/feat/staging-owner-staff-account-ui-20261201'
+    if: github.ref == 'refs/heads/staging'
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 20
@@ -36,8 +36,8 @@ jobs:
             echo "::error::Set confirm_staging_mutations=true to run this staging-only acceptance."
             exit 1
           }
-          [[ "${GITHUB_REF}" == "refs/heads/feat/staging-owner-staff-account-ui-20261201" ]] || {
-            echo "::error::This workflow is restricted to the reviewed PR #185 branch."
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
+            echo "::error::This workflow is restricted to the trusted staging branch."
             exit 1
           }
           [[ -n "${STAGING_SUPABASE_URL}" && -n "${STAGING_SUPABASE_ANON_KEY}" && -n "${STAGING_SUPABASE_SERVICE_ROLE_KEY}" ]] || {
