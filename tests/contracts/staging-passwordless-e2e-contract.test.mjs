@@ -49,18 +49,8 @@ test("passwordless helper uses Admin lookup + generate_link + verify without cre
 });
 
 
-test("P01-P09 acceptance reruns when Edge Function, migrations or positive E2E auth harness changes", () => {
-  assert.match(tenantWorkflow, /push:/);
-  assert.match(tenantWorkflow, /branches:\s*\n\s+- staging/);
+test("P01-P09 acceptance is manual-only and restricted to the trusted staging ref", () => {
+  assert.doesNotMatch(tenantWorkflow, /(?:^|\\n)  push:/);
   assert.match(tenantWorkflow, /workflow_dispatch:/);
-  for (const path of [
-    "supabase/functions/dlice-orders/**",
-    "supabase/migrations/**",
-    "tests/runtime/staging-passwordless-auth.mjs",
-    "tests/staging/kds-pos-stock-positive.mjs",
-    "tests/staging/procurement-receiving-positive.mjs",
-    ".github/workflows/staging-kds-pos-stock-positive-e2e.yml",
-    ".github/workflows/staging-procurement-positive-e2e.yml",
-  ]) assert.ok(tenantWorkflow.includes(path), `tenant acceptance trigger must cover ${path}`);
-  assert.match(tenantWorkflow, /github\.ref\s*==\s*'refs\/heads\/staging'/);
+  assert.match(tenantWorkflow, /github\\.ref\\s*==\\s*'refs\\/heads\\/staging'/);
 });
