@@ -2898,6 +2898,7 @@ if(action==="erp-executive-branch-kpis"){
     const {data,error}=await admin.rpc("dlice_set_tenant_cashier_access_atomic",{
       p_actor_user_id:actor.user.id,p_branch_id:branchId,p_target_user_id:userId,
     });
+    if(error?.code==="PGRST202"||error?.code==="42883")return fail("CASHIER_ACCESS_MIGRATION_NOT_APPLIED: migration cashier access belum diterapkan ke staging.",503,origin);
     if(error||!data)return fail("Perubahan membership Cashier/POS ditolak; pastikan akun sudah confirmed, membership aktif, dan hanya memiliki satu assignment Cashier/POS pada cabang ini.",409,origin);
     return json({ok:true,cashier_access:data},200,origin);
   }
