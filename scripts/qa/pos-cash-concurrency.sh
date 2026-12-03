@@ -13,8 +13,8 @@ trap 'rm -rf "$tmp_dir"' EXIT
 psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -q <<SQL
 begin;
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
-insert into public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
-values ('$tenant_id','pos-cash-concurrency-test','POS Cash Concurrency Test','active','starter','{}','standard');
+insert into public.tenants(id,slug,legal_name,status,plan_code,settings)
+values ('$tenant_id','pos-cash-concurrency-test','POS Cash Concurrency Test','active','starter','{}');
 insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 values ('$actor_id','authenticated','authenticated','pos-cash-concurrency@invalid.example','{}','{}',now(),now());
 insert into public.admin_profiles(user_id,role,display_name,is_active,permissions)
