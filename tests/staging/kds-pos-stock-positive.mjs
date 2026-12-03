@@ -219,6 +219,20 @@ async function main() {
   const recipe = (recipes.recipes || []).find((row) => row.id === recipeId);
   assert.ok(recipe, "Fixed QA recipe must exist");
   assert.equal(recipe.product_id, productId, "QA recipe must belong to the inactive QA fixture product");
+  assert.ok(Number.isInteger(Number(recipe.version)) && Number(recipe.version) >= 1, "Recipe must have an explicit positive version");
+  assert.ok(recipe.effective_from, "Recipe must have an effective-from date");
+  const branchBusinessDate = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  assert.ok(recipe.effective_from <= branchBusinessDate, "Recipe version must be effective on the QA branch business date");
+  assert.ok(!recipe.effective_to || recipe.effective_to >= branchBusinessDate, "Recipe version must not be expired on the QA branch business date");
+  assert.ok(Number(recipe.yield_quantity) > 0 && recipe.yield_unit, "Recipe yield quantity and unit must be explicit");
+  evidence.recipe_version = {
+    recipe_id: recipe.id,
+    version: Number(recipe.version),
+    effective_from: recipe.effective_from,
+    effective_to: recipe.effective_to,
+    yield_quantity: Number(recipe.yield_quantity),
+    yield_unit: recipe.yield_unit,
+  };
   const recipeIngredients = (recipe.recipe_ingredients || []).map((row) => ({
     inventory_item_id: row.inventory_item_id,
     quantity_per_yield: Number(row.quantity_per_yield),
@@ -234,7 +248,7 @@ async function main() {
   if (recipe.status !== "active") await call("erp-activate-recipe", { recipe_id: recipeId }, ownerToken);
   trackingTouched = true;
   await call("erp-set-product-stock-tracking", { product_id: productId, enabled: true }, ownerToken);
-  pass("QA fixture product has active recipe and stock tracking");
+  pass("QA fixture product has active, effective-dated recipe version and stock tracking", evidence.recipe_version);
 
   // Ensure deterministic positive stock for the two QA recipe ingredients.
   let inventory = await call("erp-list-inventory", { branch_id: branchId }, managerToken);
