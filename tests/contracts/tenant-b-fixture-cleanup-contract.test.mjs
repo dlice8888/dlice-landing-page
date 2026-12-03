@@ -20,7 +20,7 @@ test("Tenant B fixture cleanup is manual, staging-only, and exact-confirmation g
 test("cleanup requires exact Owner, Tenant B and extra Reseller tenant identity", () => {
   for (const name of [
     "STAGING_PLATFORM_OWNER_USER_ID",
-    "STAGING_TENANT_B_USER_ID",
+    "STAGING_TENANT_B_AMBIGUOUS_USER_ID",
     "STAGING_TENANT_B_TENANT_ID",
     "STAGING_TENANT_B_EXTRA_TENANT_ID",
   ]) assert.ok(script.includes(name));
@@ -43,7 +43,10 @@ test("cleanup calls only the audited tenant-scoped revoke RPC and verifies prese
   assert.match(script, /entity_id=eq\.\$\{extraTenantId\}%3A\$\{targetUserId\}/);
   assert.match(script, /branch_assignments\?select=id,branch_id,user_id,employment_status/);
   assert.match(script, /extra_tenant_assignment_not_retired/);
-  assert.match(script, /tenant_b_assignment_was_retired/);
+  assert.match(script, /tenant_b_assignment_state_changed/);
+  assert.match(workflow, /STAGING_TENANT_B_AMBIGUOUS_USER_ID:\\s*\\$\\{\\{\\s*secrets\\.STAGING_TENANT_B_AMBIGUOUS_USER_ID\\s*\\}\\}/);
+  assert.doesNotMatch(workflow, /STAGING_TENANT_B_USER_ID/);
+  assert.match(script, /beforeTenantBStatuses\.get\(row\.id\) === row\.employment_status/);
   assert.doesNotMatch(script, /auth\/v1\/admin\/users["']?\s*,\s*\{/);
   assert.doesNotMatch(script, /createUser|updateUserById|grant_type=password/);
   assert.doesNotMatch(script, /\.from\(["']tenant_memberships["']\)\.update/);
