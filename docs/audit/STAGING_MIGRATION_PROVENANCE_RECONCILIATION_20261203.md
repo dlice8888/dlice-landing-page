@@ -157,3 +157,37 @@ PR #188 includes a narrower forward-only correction at `20261203123000_pos_cash_
 ## Historical source recovery attempt
 
 The GitHub commit-history endpoint was queried for the first five canonical database-only migration filenames (order management, refund request, tenant account type authority, tenant actor FK index, and Midtrans payment intent). No commits were returned for those exact current-repository paths. This is not proof that no historical source exists: files may have used different timestamps/names, been introduced through generated SQL, or existed in a different repository/ref. These five remain provenance-unresolved; do not fabricate replacement files.
+
+
+## Cross-domain schema and RPC baseline (read-only staging)
+
+All tables listed below have RLS enabled. Row estimates are PostgreSQL statistics, not exact business counts or proof of workflow execution.
+
+| Domain | Tables | RLS tables | Forced RLS | Estimated rows |
+|---|---:|---:|---:|---:|
+| Order | 13 | 13 | 9 | 68 |
+| Menu / Recipe | 6 recipe tables | 6 | 4 | 2 |
+| Kitchen | 9 | 9 | 7 | 174 |
+| Inventory | 4 | 4 | 2 | 2 |
+| Procurement | 3 | 3 | 0 | 0 |
+| CRM / Loyalty | 20 | 20 | 3 | 0 |
+| HR / Workforce | 17 | 17 | 0 | 0 |
+| Delivery | 8 | 8 | 0 | 0 |
+| Franchise | 8 | 8 | 0 | 0 |
+| BI / Analytics | 5 | 5 | 0 | 0 |
+| SaaS | 7 | 7 | 0 | 0 |
+| Executive | 12 | 12 | 7 | 13 |
+| POS | 21 | 21 | 5 | 1,039 |
+| Production | 9 | 9 | 7 | 0 |
+
+The database has existing workflow RPCs, so the next work should extend these rather than create parallel entities:
+- CRM: 22 RPCs (loyalty ledger, consent/campaign, voucher, segmentation, financial close projection).
+- HR: 26 RPCs (employee lifecycle, attendance, leave, scheduling, timesheet, payroll and finance posting/reconciliation).
+- Delivery: 15 RPCs (quote, dispatch, provider event, proof-of-delivery, cost reconciliation, outbox).
+- Franchise: 13 RPCs (application, due diligence, agreement version/signature, opening gates, royalty statement).
+- BI: 7 RPCs (source watermarks, lineage, snapshots, reconciliation run/review).
+- SaaS: 10 RPCs (entitlements, subscription, usage, invoice, payment, offboarding).
+- Executive: 5 RPCs (branch ranking, sales monitor snapshot, alert transition/verification).
+- Procurement: 3 RPCs (supplier link approval, supplier invoice match and approval).
+
+**Acceptance interpretation:** schema and RPC presence are E2 evidence only. The zero estimated rows in CRM, HR, Delivery, Franchise, BI, SaaS and Procurement indicate that authenticated end-to-end workflows and transaction-to-Finance reconciliation are not yet evidenced in staging. Do not mark those domains complete from table/RPC presence. The 13 Executive estimated rows also do not establish source-backed KPI correctness or branch drill-down. RLS being enabled is not by itself proof of tenant/branch isolation; the role-specific two-tenant tests remain required.
