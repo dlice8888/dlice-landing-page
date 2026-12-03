@@ -2,7 +2,7 @@
 
 Repository: `dlice8888/dlice-landing-page`  
 Target integration branch: `staging`  
-Snapshot staging HEAD: `d6500e8032715c3f546954afb37b464c8731f3a0`
+Snapshot staging HEAD before this register refresh: `8ba84192e9639b270c6f2445c7a50731540c843d`
 
 ## Summary
 
@@ -13,7 +13,7 @@ The live GitHub API initially showed 38 open PRs in the user's reported queue. A
 - PR #188 closed: its migrations, concurrency script, docs, and E2E changes are carried forward by #194.
 - PR #187 closed: stale alternate `cash_reconciliations` / `erp_reconcile_cash_drawer` architecture was superseded by the existing `pos_cash_reconciliation_snapshots` and atomic RPC model.
 
-Current live open count: **33**. No other PR was closed merely to reduce the number.
+Current live open count after the additional #184 and #179 merges: **31**. No other PR was closed merely to reduce the number. No other PR was closed merely to reduce the number.
 
 ## Merge and migration evidence
 
@@ -22,7 +22,7 @@ Current live open count: **33**. No other PR was closed merely to reduce the num
 - Staging HEAD at this register: `d6500e8032715c3f546954afb37b464c8731f3a0`.
 - PR #194 exact-head CI: quality, feature acceptance/Midtrans, KDS offline, disposable migration replay, and CRM disposable replay all passed.
 - Staging push quality and feature acceptance/Midtrans checks after the documentation update passed.
-- Three targeted migrations applied to `dlice-staging`: POS cash tender forward fix, POS cash reconciliation idempotency/close gate, and Cashier membership access. Applied history is now 114 rows; source tree has 85 migration files.
+- Three targeted migrations applied individually to `dlice-staging`: POS cash tender forward fix, POS cash reconciliation idempotency/close gate, and Cashier membership access. After #179 source merge, live inventory is 110 migration files vs 114 applied rows: 92 exact version matches, 17 canonical-name alias candidates, 1 source-only file and 2 database-only applied rows (37 unpaired version entries). Alias SQL equivalence remains unproven.
 - No bulk migration apply, no replacement of the full POS sale RPC, no production mutation.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
 
@@ -93,7 +93,7 @@ Current live open count: **33**. No other PR was closed merely to reduce the num
 
 ## Ordered consolidation queue
 
-1. **Finish POS core without parallel architecture:** #190 rebase onto current staging, preserve #184 KDS FK hint, then validate sale → cash tender → recipe BOM stock issue → KDS → cash reconciliation snapshot → shift close. Do not apply the old #187 alternate ledger model.
+1. **Finish POS core without parallel architecture:** rebuild the unique #190 BOM feature on current staging, preserve the merged #184 KDS FK hint, then validate sale → cash tender → recipe BOM stock issue → KDS → cash reconciliation snapshot → shift close. Do not apply the old #187 alternate ledger model.
 2. **Resolve the Executive/POS parent stack:** repair #164 conflicts; after it merges, rebase #143/#161/#162/#163/#175 onto staging and fold overlapping changes so only one PR owns each workflow.
 3. **Consolidate payment stack:** #181 then #183; separately rebase #179, #127 and #123 with tenant isolation/public routing flags still false.
 4. **Consolidate identity/security stack:** compare #111/#116/#117; keep #119/#113/#114/#71 as security controls and require two-tenant runtime proof.
