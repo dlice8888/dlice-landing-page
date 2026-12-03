@@ -74,6 +74,7 @@ const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set([
   "admin-list-staff", "admin-create-staff", "admin-set-permissions", "admin-set-active", "admin-reset-staff-password",
   "admin-payment-settings", "admin-save-payment-settings", "admin-upload-qris",
   "erp-list-recipes", "erp-save-recipe", "erp-activate-recipe", "erp-retire-recipe",
+  "erp-publish-tenant-product-catalog", "erp-map-tenant-recipe-scope", "erp-request-recipe-change", "erp-approve-recipe-change",
   "erp-list-product-modifiers", "erp-save-product-modifier", "erp-list-recipe-substitutions", "erp-save-recipe-substitution", "erp-set-product-stock-tracking",
   "erp-list-settlements", "erp-create-settlement", "erp-match-settlement",
   "erp-list-fiscal-periods", "erp-create-fiscal-period", "erp-close-fiscal-period", "erp-reopen-fiscal-period",
@@ -586,6 +587,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-open-shift": "pos",
     "erp-close-shift": "pos",
     "erp-create-pos-sale": "pos",
+    "erp-publish-tenant-product-catalog": "production",
+    "erp-map-tenant-recipe-scope": "production",
+    "erp-request-recipe-change": "production",
+    "erp-approve-recipe-change": "production",
     "erp-list-expenses": "finance",
     "erp-create-expense": "finance",
     "erp-review-expense": "finance",
@@ -3921,6 +3926,101 @@ if(action==="erp-executive-branch-kpis"){
     if(ie){await admin.from("recipes").delete().eq("id",recipe.id);return fail("Detail bahan resep gagal disimpan.",409,origin);}
     await admin.from("admin_audit_logs").insert({actor_user_id:actor.user.id,action:"erp_recipe_draft_created",entity_type:"recipe",entity_id:recipe.id,metadata:{product_id:productId,version:recipe.version}});
     return json({ok:true,recipe},201,origin);
+  }
+
+  if (action === "erp-publish-tenant-product-catalog") {
+    if (!isOwner) return fail("Hanya Platform Owner yang dapat memublikasikan katalog tenant.",403,origin);
+    const tenantId=safeText(body.tenant_id,80);
+    const version=Number(body.catalog_version);
+    const products=body.products,categories=Array.isArray(body.categories)?body.categories:[];
+    const branchIds=Array.isArray(body.branch_ids)?body.branch_ids.map((x:any)=>safeText(x,80)):[];
+    if(!tenantId||!Number.isInteger(version)||version<1||!Array.isArray(products)||!products.length||products.length>500||!branchIds.length||branchIds.length>500||branchIds.some((x:string)=>!/^[0-9a-f-]{36}$/i.test(x))) {
+      return fail("Tenant, versi katalog, produk, dan cabang publikasi tidak valid.",422,origin);
+    }
+    const cleanedProducts=products.map((x:any)=>({
+      productId:safeText(x?.product_id??x?.productId,80),
+      sku:safeText(x?.sku,80),
+      name:safeText(x?.name,120),
+      mappingEvidence:{
+        source:"owner_approved_explicit",
+        reference:safeText(x?.evidence_reference??x?.mapping_evidence_reference,240),
+      },
+    }));
+    if(cleanedProducts.some((x:any)=>!x.productId||!x.sku||!x.name||!x.mappingEvidence.reference)||new Set(cleanedProducts.map((x:any)=>x.productId)).size!==cleanedProducts.length) {
+      return fail("Mapping produk harus eksplisit, unik, dan memiliki referensi persetujuan Owner.",422,origin);
+    }
+    const cleanedCategories=categories.map((x:any)=>({
+      code:safeText(x?.code,80),
+      name:safeText(x?.name,120),
+      parentCode:safeText(x?.parent_code??x?.parentCode,80)||null,
+      sortOrder:Number.isInteger(Number(x?.sort_order??x?.sortOrder))?Number(x?.sort_order??x?.sortOrder):0,
+    }));
+    if(cleanedCategories.length>100||cleanedCategories.some((x:any)=>!x.code||!x.name)||new Set(cleanedCategories.map((x:any)=>x.code)).size!==cleanedCategories.length) {
+      return fail("Kategori katalog tidak valid atau duplikat.",422,origin);
+    }
+    const {data,error}=await admin.rpc("publish_product_catalog",{
+      p_tenant_id:tenantId,p_actor_user_id:actor.user.id,p_version:version,
+      p_products:cleanedProducts,p_categories:cleanedCategories,p_branch_ids:branchIds,
+    });
+    if(error||!data)return fail("Publikasi katalog tenant gagal; periksa tenant, mapping evidence, dan versi katalog.",409,origin);
+    return json({ok:true,catalog:data},200,origin);
+  }
+
+  if (action === "erp-map-tenant-recipe-scope") {
+    if (!isOwner) return fail("Hanya Platform Owner yang dapat memetakan scope resep tenant.",403,origin);
+    const branchId=safeText(body.branch_id,80),recipeId=safeText(body.recipe_id,80),productId=safeText(body.product_id,80);
+    const evidence=safeText(body.evidence_reference,240);
+    if(!branchId||!recipeId||!productId||!evidence)return fail("Cabang, resep, produk, dan referensi bukti wajib diisi.",422,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",branchId).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",404,origin);
+    const {data,error}=await admin.rpc("map_tenant_recipe_scope",{
+      p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_actor_user_id:actor.user.id,
+      p_recipe_id:recipeId,p_product_id:productId,p_evidence_reference:evidence,
+    });
+    if(error||!data)return fail("Pemetaan scope resep tenant gagal; pastikan produk sudah disetujui dalam katalog tenant.",409,origin);
+    return json({ok:true,recipe_scope:data},200,origin);
+  }
+
+  if (action === "erp-request-recipe-change") {
+    if(!hasPerm("production"))return fail("Izin Production diperlukan untuk meminta perubahan BOM.",403,origin);
+    const branchId=safeText(body.branch_id,80),recipeId=safeText(body.recipe_id,80);
+    const reason=safeText(body.reason,500),idempotencyKey=safeText(body.idempotency_key,120);
+    const rawLines=body.change_set?.lines;
+    if(!branchId||!recipeId||reason.length<8||idempotencyKey.length<8||!Array.isArray(rawLines)||!rawLines.length||rawLines.length>100) {
+      return fail("Permintaan perubahan resep/BOM tidak valid.",422,origin);
+    }
+    if(!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
+    const lines=rawLines.map((x:any,index:number)=>({
+      inventoryItemId:safeText(x?.inventory_item_id??x?.inventoryItemId,80),
+      quantity:Number(x?.quantity),
+      unit:safeText(x?.unit,20),
+      position:Number.isInteger(Number(x?.position))?Number(x.position):index,
+    }));
+    if(lines.some((x:any)=>!x.inventoryItemId||!Number.isFinite(x.quantity)||x.quantity<=0||!x.unit))return fail("Baris BOM memiliki bahan, jumlah, atau satuan yang tidak valid.",422,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",branchId).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",404,origin);
+    const {data,error}=await admin.rpc("request_recipe_change",{
+      p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_actor_user_id:actor.user.id,
+      p_recipe_id:recipeId,p_change_set:{lines},p_reason:reason,p_idempotency_key:idempotencyKey,
+    });
+    if(error||!data)return fail("Permintaan perubahan resep/BOM gagal; periksa scope tenant dan inventory mapping.",409,origin);
+    return json({ok:true,recipe_change:data},201,origin);
+  }
+
+  if (action === "erp-approve-recipe-change") {
+    const tenantId=safeText(body.tenant_id,80),requestId=safeText(body.request_id,80);
+    const decision=safeText(body.decision,20),reason=safeText(body.reason,500);
+    const expectedVersion=Number(body.expected_version);
+    if(!tenantId||!requestId||!["approve","reject"].includes(decision)||reason.length<8||!Number.isInteger(expectedVersion)||expectedVersion<0) {
+      return fail("Keputusan perubahan resep/BOM tidak valid.",422,origin);
+    }
+    if(await hasHQPermissionForTenant("production",tenantId)!==true)return fail("Persetujuan BOM memerlukan kewenangan Production HQ pada tenant.",403,origin);
+    const {data,error}=await admin.rpc("approve_and_rollout_recipe_change",{
+      p_tenant_id:tenantId,p_actor_user_id:actor.user.id,p_request_id:requestId,
+      p_decision:decision,p_reason:reason,p_expected_version:expectedVersion,
+    });
+    if(error||!data)return fail("Persetujuan/rollout BOM gagal; periksa segregation of duties dan versi aktif.",409,origin);
+    return json({ok:true,rollout:data},200,origin);
   }
 
   if (action === "erp-retire-recipe") {
