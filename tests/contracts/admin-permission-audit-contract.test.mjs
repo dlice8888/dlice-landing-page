@@ -91,10 +91,10 @@ test("audited RPC is service-role-only and records before/after values transacti
 });
 
 test("staff provisioning binds the Auth account to the real invitation email", () => {
-  assert.match(createStaffBlock, /const email = safeText\\(body\\.email, 254\\)\\.toLowerCase\\(\\)/);
+  assert.match(createStaffBlock, /const email = safeText\(body\.email, 254\)\.toLowerCase\(\)/);
   assert.match(createStaffBlock, /validStaffEmail/);
-  assert.match(createStaffBlock, /admin\\.auth\\.admin\\.createUser\\(\\{ email, password, email_confirm: true/);
-  assert.match(createStaffBlock, /return json\\(\\{ ok: true, username, email \\}/);
+  assert.match(createStaffBlock, /admin\.auth\.admin\.createUser\(\{ email, password, email_confirm: true/);
+  assert.match(createStaffBlock, /return json\(\{ ok: true, username, email \}/);
   assert.ok(ui.includes('id="staffCreateEmail" type="email" required'));
   assert.ok(ui.includes("email:$('staffCreateEmail').value.trim().toLowerCase()"));
 });
