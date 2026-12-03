@@ -142,3 +142,18 @@ These findings do not change the migration inventory classifications above. No R
 | Duplicate reconciliation shift groups | 0 |
 
 These counts are a staging data snapshot only. The 156 branch records do not prove 150-branch concurrency or load acceptance; only 6 branches are currently marked active. POS E6 is not complete in shared staging: there are no persisted cash reconciliation snapshots or cash movement rows at this checkpoint. The four close snapshots do not substitute for cash reconciliation evidence.
+
+
+## Source-only cash tender migration: live behavior check
+
+The only source-only file is `20261129133000_pos_single_cash_tender_allocation.sql`. Its body replaces `public.erp_create_pos_sale_idempotent(...)` and, for cash payment, inserts the final post-modifier sale total into `public.pos_sale_tenders`.
+
+A read-only `pg_get_functiondef` inspection on shared staging showed that the currently installed `erp_create_pos_sale_idempotent` definition did **not** contain the `INSERT INTO public.pos_sale_tenders` block. This is a concrete behavioral schema drift, not merely a filename mismatch.
+
+PR #188 includes a narrower forward-only correction at `20261203123000_pos_cash_tender_allocation_forward_fix.sql`. It edits only the missing cash-tender block in the currently installed function, preserves the later function body, checks for an existing block, and adds a unique-key conflict guard. Its disposable pgTAP suite checks that the final function definition contains the cash tender write. This is the preferred repair candidate over replaying the older full function replacement.
+
+**Current state:** forward fix is in unmerged PR #188 only. It has not been applied to shared staging. Until the PR is reviewed and the staging-only migration is explicitly approved/applied, cash tender ledger parity remains a staging GAP.
+
+## Historical source recovery attempt
+
+The GitHub commit-history endpoint was queried for the first five canonical database-only migration filenames (order management, refund request, tenant account type authority, tenant actor FK index, and Midtrans payment intent). No commits were returned for those exact current-repository paths. This is not proof that no historical source exists: files may have used different timestamps/names, been introduced through generated SQL, or existed in a different repository/ref. These five remain provenance-unresolved; do not fabricate replacement files.
