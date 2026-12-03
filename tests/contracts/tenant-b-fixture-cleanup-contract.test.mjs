@@ -44,7 +44,7 @@ test("cleanup calls only the audited tenant-scoped revoke RPC and verifies prese
   assert.match(script, /branch_assignments\?select=id,branch_id,user_id,employment_status/);
   assert.match(script, /extra_tenant_assignment_not_retired/);
   assert.match(script, /tenant_b_assignment_state_changed/);
-  assert.match(workflow, /STAGING_TENANT_B_AMBIGUOUS_USER_ID:\\s*\\$\\{\\{\\s*secrets\\.STAGING_TENANT_B_AMBIGUOUS_USER_ID\\s*\\}\\}/);
+  assert.match(workflow, /STAGING_TENANT_B_AMBIGUOUS_USER_ID:\s*\$\{\{\s*secrets\\.STAGING_TENANT_B_AMBIGUOUS_USER_ID\s*\}\}/);
   assert.doesNotMatch(workflow, /STAGING_TENANT_B_USER_ID/);
   assert.match(script, /beforeTenantBStatuses\.get\(row\.id\) === row\.employment_status/);
   assert.doesNotMatch(script, /auth\/v1\/admin\/users["']?\s*,\s*\{/);
