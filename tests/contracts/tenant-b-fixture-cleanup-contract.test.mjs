@@ -17,7 +17,7 @@ test("Tenant B fixture cleanup is manual, staging-only, and exact-confirmation g
   assert.doesNotMatch(workflow, /production/i);
 });
 
-test("cleanup requires one exact Owner, Tenant B and extra Reseller tenant identity", () => {
+test("cleanup requires exact Owner, Tenant B and extra Reseller tenant identity", () => {
   for (const name of [
     "STAGING_PLATFORM_OWNER_USER_ID",
     "STAGING_TENANT_B_USER_ID",
@@ -32,7 +32,8 @@ test("cleanup requires one exact Owner, Tenant B and extra Reseller tenant ident
 });
 
 test("cleanup calls only the audited tenant-scoped revoke RPC and verifies preservation plus audit", () => {
-  assert.match(script, /if \\(extra\\.status === "active"\\)/);\n  assert.match(script, /dlice_revoke_tenant_membership_audited/);
+  assert.match(script, /if \(extra\.status === "active"\)/);
+  assert.match(script, /dlice_revoke_tenant_membership_audited/);
   assert.match(script, /p_tenant_id: extraTenantId/);
   assert.match(script, /p_target_user_id: targetUserId/);
   assert.match(script, /stillTenantB\?\.status === "active"/);
