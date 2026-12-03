@@ -83,23 +83,38 @@ async function prepareApproverAccess() {
   assert.equal(memberships.length, 1, "Approver must have exactly one active tenant membership.");
   assert.equal(memberships[0].tenant_id, tenantId, "Approver membership must belong only to the Reseller E6 tenant.");
   assert.equal(memberships[0].role, "tenant_admin", "Approver must retain the approved tenant-admin role.");
-  const permissions = Array.isArray(memberships[0].permissions) ? memberships[0].permissions : [];
-  assert.deepEqual([...permissions].sort(), ["finance"],
-    "Approver requires Finance-only tenant membership permission through an audited Owner workflow; do not grant POS to the Approver.");
+  const existingPermissions = Array.isArray(memberships[0].permissions) ? memberships[0].permissions : [];
+  assert(
+    existingPermissions.length === 0 ||
+    (existingPermissions.length === 1 && existingPermissions[0] === "finance"),
+    "Approver has unexpected tenant permissions; refusing to overwrite an unreviewed access grant."
+  );
+
+  // Preflight every existing assignment before any permission change.
   const assignments = await rest("branch_assignments?select=branch_id,job_position_id,employment_status&user_id=eq." +
     encodeURIComponent(userId) + "&employment_status=eq.active");
-  if (assignments.length === 0) {
+  assert(assignments.length <= 1, "Approver must not have multiple active branch assignments.");
+  if (assignments.length === 1) {
+    assert.equal(assignments[0].branch_id, branchId, "Approver Finance assignment is outside the Reseller QA branch.");
+    assert.equal(assignments[0].job_position_id, financeClerkPositionId,
+      "Approver has an unexpected active position; refusing to overwrite an unreviewed assignment.");
+  } else {
     const assigned = await rpc("dlice_save_branch_assignment_audited", {
       p_actor_user_id: ownerId, p_branch_id: branchId, p_user_id: userId,
       p_job_position_id: financeClerkPositionId, p_employment_status: "active",
       p_starts_on: new Date().toISOString().slice(0, 10), p_ends_on: null,
     });
     assert(assigned && assigned.ok, "Owner-audited Finance Head Office assignment failed.");
-  } else {
-    assert.equal(assignments.length, 1, "Approver must have exactly one active Finance assignment.");
-    assert.equal(assignments[0].branch_id, branchId, "Approver Finance assignment is outside the Reseller QA branch.");
-    assert.equal(assignments[0].job_position_id, financeClerkPositionId, "Approver must use the Finance Admin / Head Office position.");
   }
+
+  // Grant exactly Finance through the tenant-scoped audited RPC. The RPC
+  // rejects non-Owner actors and is idempotent; never use global profile ACLs.
+  const granted = await rpc("dlice_set_tenant_member_permissions_audited", {
+    p_actor_user_id: ownerId, p_tenant_id: tenantId, p_target_user_id: userId,
+    p_permissions: ["finance"],
+  });
+  assert(granted && granted.ok, "Owner-audited Finance-only tenant permission grant failed.");
+  assert.deepEqual(granted.permissions, ["finance"], "Approver must receive Finance-only permission.");
 }
 
 async function loadActor(kind, role) {
