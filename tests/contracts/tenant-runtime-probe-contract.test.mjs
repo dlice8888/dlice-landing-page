@@ -9,16 +9,12 @@ const probe = readFileSync("tests/runtime/dlice-tenant-jwt-isolation.mjs", "utf8
 const edgeSource = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 const actionAuthProbe = readFileSync("tests/runtime/dlice-orders-auth-action-probes.mjs", "utf8");
 
-test("staging tenant gate runs only for trusted staging harness changes and uses fixed existing Supabase Auth identities", () => {
+test("staging tenant gate runs only on trusted staging and uses a dedicated Tenant B Auth fixture", () => {
   const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
   assert.match(workflow, /^\s+environment:\s*staging\s*$/m);
   assert.ok(triggers.includes("workflow_dispatch:"));
-  assert.ok(triggers.includes("push:"));
-  assert.ok(triggers.includes("- staging"));
-  assert.ok(triggers.includes("- .github/workflows/staging-tenant-isolation-acceptance.yml"));
+  assert.ok(!triggers.includes("push:"), "tenant isolation must remain manual-only");
   assert.match(workflow, /if:\s*github\.ref\s*==\s*'refs\/heads\/staging'/);
-  assert.ok(triggers.includes("- tests/runtime/dlice-tenant-jwt-isolation.mjs"));
-  assert.ok(triggers.includes("- tests/runtime/supabase-api-key.mjs"));
   assert.doesNotMatch(triggers, /pull_request/);
   for (const secret of [
     "STAGING_SUPABASE_URL",
@@ -30,7 +26,8 @@ test("staging tenant gate runs only for trusted staging harness changes and uses
   assert.doesNotMatch(workflow, /secrets\.STAGING_TEST_/);
   assert.doesNotMatch(workflow, /vars\.STAGING_TENANT_(?:A|B)_(?:ID|USER_ID|BRANCH_ID)/);
   assert.ok(workflow.includes("STAGING_TENANT_A_USER_ID:  b930897c-f8fb-443b-9056-e70c08b31446"));
-  assert.ok(workflow.includes("STAGING_TENANT_B_USER_ID:  e1de1ffc-9fae-412f-9dd7-0993b54cb631"));
+  assert.match(workflow, /STAGING_TENANT_B_USER_ID:\s*\$\{\{\s*secrets\.STAGING_TENANT_B_USER_ID\s*\}\}/);
+  assert.doesNotMatch(workflow, /e1de1ffc-9fae-412f-9dd7-0993b54cb631/);
   assert.doesNotMatch(workflow, /STAGING_TENANT_[AB]_(?:USERNAME|PASSWORD)/);
   assert.match(workflow, /STAGING_TENANT_A_BRANCH_CODE:\s*QA-DLICE-A/);
   assert.match(workflow, /STAGING_TENANT_B_BRANCH_CODE:\s*QA-TENANT-B/);

@@ -2,22 +2,6 @@ name: Staging Tenant Isolation Acceptance
 
 # Run only from the trusted staging branch; never expose staging credentials to PR code.
 on:
-  # Run only when the trusted staging test harness itself changes.
-  push:
-    branches:
-      - staging
-    paths:
-      - .github/workflows/staging-tenant-isolation-acceptance.yml
-      - tests/runtime/dlice-tenant-jwt-isolation.mjs
-      - tests/runtime/supabase-api-key.mjs
-      - tests/runtime/dlice-orders-auth-action-probes.mjs
-      - tests/runtime/staging-passwordless-auth.mjs
-      - tests/staging/kds-pos-stock-positive.mjs
-      - tests/staging/procurement-receiving-positive.mjs
-      - .github/workflows/staging-kds-pos-stock-positive-e2e.yml
-      - .github/workflows/staging-procurement-positive-e2e.yml
-      - supabase/functions/dlice-orders/**
-      - supabase/migrations/**
   workflow_dispatch:
 
 permissions:
@@ -41,7 +25,7 @@ jobs:
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
       # Fixed, pre-existing confirmed Auth identities; no account creation or password reset.
       STAGING_TENANT_A_USER_ID:  b930897c-f8fb-443b-9056-e70c08b31446
-      STAGING_TENANT_B_USER_ID:  e1de1ffc-9fae-412f-9dd7-0993b54cb631
+      STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
       STAGING_TENANT_A_BRANCH_CODE: QA-DLICE-A
       STAGING_TENANT_B_BRANCH_CODE: QA-TENANT-B
     steps:
