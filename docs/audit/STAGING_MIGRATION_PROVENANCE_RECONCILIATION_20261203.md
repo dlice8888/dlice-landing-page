@@ -3,10 +3,10 @@
 ## Scope and immutable boundary
 
 - Repository: `dlice8888/dlice-landing-page`
-- Source ref: `staging` at `e09fc33fe98c6e56da4e1783438264113334f5ac` (refreshed after PR #185 and PR #193 merges)
+- Source ref: `staging` at `130f421d51d6cab1f723e0a37aab222feb72a5f0` (after PR #191/#194 merges and three targeted staging migrations)
 - Supabase target: `dlice-staging` (`higoadrzxnhzbbwhdbmh`)
 - Applied inventory: 114 rows returned by Supabase migration history.
-- Source inventory: 85 `supabase/migrations/*.sql` files on the exact staging tree (includes the Cashier access migration merged by PR #185).
+- Source inventory: 85 `supabase/migrations/*.sql` files on the exact staging tree (includes the PR #194 POS migrations and PR #185 Cashier access migration).
 - Production was not queried or changed.
 - No migration was applied, repaired, deleted, bulk-applied, or fabricated by this audit.
 
@@ -129,7 +129,7 @@ The largest unindexed-FK table counts in the advisor response include `hr_payrol
 These findings do not change the migration inventory classifications above. No RLS policy, Auth setting, index, or schema object was changed by the advisor inspection.
 
 
-## Current staging operational baseline (read-only, 2026-12-03)
+## Current staging operational baseline (read-only, before/after targeted migrations, 2026-12-03)
 
 | Measure | Observed |
 |---|---:|
@@ -144,16 +144,16 @@ These findings do not change the migration inventory classifications above. No R
 | Shift close snapshots | 4 |
 | Duplicate reconciliation shift groups | 0 |
 
-These counts are a staging data snapshot only. The 156 branch records do not prove 150-branch concurrency or load acceptance; only 6 branches are currently marked active. POS E6 is not complete in shared staging: there are no persisted cash reconciliation snapshots or cash movement rows at this checkpoint. The four close snapshots do not substitute for cash reconciliation evidence.
+These counts are a staging data snapshot only. The 156 branch records do not prove 150-branch concurrency or load acceptance; only 6 branches are currently marked active. After the three targeted migrations, the installed sale RPC contains the cash tender write, the Cashier assignment RPC exists, and the POS reconciliation/close RPCs have the immutable/idempotent gate. Runtime E6 is still not complete: there are no persisted cash reconciliation snapshots or cash movement rows, and the four close snapshots do not substitute for reconciliation evidence.
 
 
 ## Source-only cash tender migration: live behavior check
 
-One of the two source-only files is `20261129133000_pos_single_cash_tender_allocation.sql`. Its body replaces `public.erp_create_pos_sale_idempotent(...)` and, for cash payment, inserts the final post-modifier sale total into `public.pos_sale_tenders`.
+The remaining source-only file is `20261129133000_pos_single_cash_tender_allocation.sql`. Its body replaces `public.erp_create_pos_sale_idempotent(...)` and, for cash payment, inserts the final post-modifier sale total into `public.pos_sale_tenders`.
 
 A read-only `pg_get_functiondef` inspection on shared staging showed that the currently installed `erp_create_pos_sale_idempotent` definition did **not** contain the `INSERT INTO public.pos_sale_tenders` block. This is a concrete behavioral schema drift, not merely a filename mismatch.
 
-PR #194 carries a narrower forward-only correction at `20261203123000_pos_cash_tender_allocation_forward_fix.sql` (current candidate head `e57d3ba603d4f577bff2d9e403e2a3a812dad45c`). It edits only the missing cash-tender block in the currently installed function, preserves the later function body, checks for an existing block, and adds a unique-key conflict guard. Its disposable pgTAP suite checks that the final function definition contains the cash tender write. This is the preferred repair candidate over replaying the older full function replacement.
+PR #194 merged at `a369fb907bb062f26e442b8176f35634aaf8c16d`. Its narrow forward migration `20261203123000_pos_cash_tender_allocation_forward_fix.sql` was applied to staging under history version `20261203130700`. It edits only the missing cash-tender block, preserves the later function body, checks for an existing block, and adds a unique-key conflict guard. The installed function was read back and confirmed to contain the cash tender write.
 
 **Current state:** PR #194 is merged and its exact-head quality, feature acceptance, KDS contracts, disposable migration replay, and CRM disposable replay all passed. The narrow forward fix is applied to shared staging; the installed sale RPC now contains the cash-tender insert. POS E6 runtime acceptance remains a GAP until an authenticated sale-to-cash-reconciliation-to-shift-close workflow persists a snapshot.
 
