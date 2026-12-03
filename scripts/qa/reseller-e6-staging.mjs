@@ -204,8 +204,8 @@ async function settleManual(sale, method, approver) {
   return { settlementId: settlement.id, itemId: items[0].id, financeJournalIds: journals.map((j) => j.id), status: match.status };
 }
 
-await prepareCashierAccess();
 await prepareApproverAccess();
+await prepareCashierAccess();
 const cashier = await loadActor("cashier", "cashier");
 const approver = await loadActor("approver", "tenant_admin");
 const branchProbe = await edge("dlice-orders", cashier.accessToken, { action: "erp-list-shifts", branch_id: branchId });
