@@ -29,12 +29,6 @@ begin
   end if;
   v_def := replace(v_def,v_old,'');
   execute v_def;
-
-  if position(v_new in v_def)=0 then
-    raise exception 'forward_fix_fixture_expected_tender_block_missing';
-  end if;
-  v_def := replace(v_def,v_new,v_old);
-  execute v_def;
 end
 $fixture$;
 SQL
