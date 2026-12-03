@@ -15,14 +15,15 @@ begin
   return;
  end if;
 
- v_old := $anchor$  if p_payment_method='cash' then
-    update public.pos_shifts set expected_cash_idr=expected_cash_idr +
+ v_old := $anchor$    update public.pos_shifts set expected_cash_idr=expected_cash_idr +
       ((select total_idr from public.pos_sales where id=(result->>'sale_id')::uuid) - (result->>'total_idr')::bigint)
     where id=p_shift_id;
-  end if;$anchor$;
+    -- Record the final post-modifier cash amount exactly once in the tender ledger.
+    insert into public.pos_sale_tenders(sale_id,branch_id,tender_sequence,payment_method,amount_idr,created_by)
+    select s.id,s.branch_id,1,'cash',s.total_idr,p_actor_user_id
+    from public.pos_sales s where s.id=(result->>'sale_id')::uuid and s.branch_id=p_branch_id;$anchor$;
 
- v_new := $replacement$  if p_payment_method='cash' then
-    update public.pos_shifts set expected_cash_idr=expected_cash_idr +
+ v_new := $replacement$    update public.pos_shifts set expected_cash_idr=expected_cash_idr +
       ((select total_idr from public.pos_sales where id=(result->>'sale_id')::uuid) - (result->>'total_idr')::bigint)
     where id=p_shift_id;
 
@@ -35,8 +36,7 @@ begin
     select s.id,s.branch_id,1,'cash',s.total_idr,p_actor_user_id
     from public.pos_sales s
     where s.id=(result->>'sale_id')::uuid and s.branch_id=p_branch_id
-    on conflict (sale_id,tender_sequence) do nothing;
-  end if;$replacement$;
+    on conflict (sale_id,tender_sequence) do nothing;$replacement$;
 
  if position(v_old in v_def)=0 then
   raise exception 'pos_cash_tender_allocation_rpc_anchor_missing';
