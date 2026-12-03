@@ -32,7 +32,9 @@ insert into public.pos_shifts(id,branch_id,opened_by,opening_cash_idr,expected_c
 values ('$shift_id','$branch_id','$actor_id',1000,1000,'open');
 
 insert into public.products(id,slug,name,unit_price_idr,is_active,stock_tracking_enabled)
-values ('$product_id','pos-tenant-bom-test-product','POS Tenant BOM Test Product',100,true,true);\ninsert into public.products(id,slug,name,unit_price_idr,is_active,stock_tracking_enabled)\nvalues ('$cash_product_id','pos-tenant-bom-cash-test-product','POS Tenant BOM Cash Test Product',100,true,false);
+values ('$product_id','pos-tenant-bom-test-product','POS Tenant BOM Test Product',100,true,true);
+insert into public.products(id,slug,name,unit_price_idr,is_active,stock_tracking_enabled)
+values ('$cash_product_id','pos-tenant-bom-cash-test-product','POS Tenant BOM Cash Test Product',100,true,false);
 insert into public.inventory_items(id,sku,name,unit,category,is_active)
 values
  ('$flour_id','POS-BOM-FLOUR','POS BOM Flour','g','ingredients',true),
@@ -73,6 +75,17 @@ values
 insert into public.branch_inventory(branch_id,inventory_item_id,on_hand)
 values ('$branch_id','$flour_id',1000),('$branch_id','$sugar_id',300);
 
+insert into public.pos_sales(
+ id,transaction_code,branch_id,shift_id,cashier_user_id,subtotal_idr,discount_idr,total_idr,
+ payment_method,payment_status,business_date,created_at,paid_at
+) values (
+ '$sale_id','DLC-03/12/2026-00999','$branch_id','$shift_id','$actor_id',100,0,100,
+ 'cash','paid',current_date,now(),now()
+);
+insert into public.pos_sale_items(id,sale_id,product_id,product_name_snapshot,quantity,unit_price_idr,line_total_idr)
+values ('$sale_item_id','$sale_id','$product_id','POS Tenant BOM Test Product',1,100,100);
+commit;
+SQL
 
 cash_sale_id="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 <<SQL | tail -n1
 begin;
@@ -89,26 +102,14 @@ SQL
 cash_tender_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.pos_sale_tenders where sale_id='$cash_sale_id' and payment_method='cash' and amount_idr=100;")"
 cash_receipt_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.pos_sale_receipts where sale_id='$cash_sale_id';")"
 cash_journal_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.finance_journal_entries where source_type='pos_sale_payment' and source_id='$cash_sale_id';")"
+cash_audit_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.admin_audit_logs where action='pos_tender_recorded' and metadata->>'sale_id'='$cash_sale_id';")"
 cash_tender_idempotency_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.pos_tender_idempotency_requests where sale_id='$cash_sale_id';")"
 cash_expected_drawer="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select expected_cash_idr from public.pos_shifts where id='$shift_id';")"
-if [[ "$cash_tender_count" != "1" || "$cash_receipt_count" != "1" || "$cash_journal_count" != "1" || "$cash_tender_idempotency_count" != "1" || "$cash_expected_drawer" != "1100" ]]; then
-  echo "FAIL: preallocated cash tender was not finalized exactly once: tender=$cash_tender_count receipt=$cash_receipt_count journal=$cash_journal_count idempotency=$cash_tender_idempotency_count expected_drawer=$cash_expected_drawer"
+if [[ "$cash_tender_count" != "1" || "$cash_receipt_count" != "1" || "$cash_journal_count" != "1" || "$cash_audit_count" != "1" || "$cash_tender_idempotency_count" != "1" || "$cash_expected_drawer" != "1100" ]]; then
+  echo "FAIL: preallocated cash tender was not finalized exactly once: tender=$cash_tender_count receipt=$cash_receipt_count journal=$cash_journal_count audit=$cash_audit_count idempotency=$cash_tender_idempotency_count expected_drawer=$cash_expected_drawer"
   exit 1
 fi
 echo "PASS: preallocated cash tender finalized once with immutable receipt, Finance journal, audit/idempotency and exact drawer cash."
-
-
-insert into public.pos_sales(
- id,transaction_code,branch_id,shift_id,cashier_user_id,subtotal_idr,discount_idr,total_idr,
- payment_method,payment_status,business_date,created_at,paid_at
-) values (
- '$sale_id','DLC-03/12/2026-00999','$branch_id','$shift_id','$actor_id',100,0,100,
- 'cash','paid',current_date,now(),now()
-);
-insert into public.pos_sale_items(id,sale_id,product_id,product_name_snapshot,quantity,unit_price_idr,line_total_idr)
-values ('$sale_item_id','$sale_id','$product_id','POS Tenant BOM Test Product',1,100,100);
-commit;
-SQL
 
 psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -q <<SQL
 begin;
