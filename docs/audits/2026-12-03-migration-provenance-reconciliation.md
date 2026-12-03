@@ -216,6 +216,18 @@ Thus the 30 database-only version records represent 27 distinct SQL bodies after
 
 The one unmatched source file is `20261129133000_pos_single_cash_tender_allocation.sql`. Its intended SQL adds a cash tender insert to `erp_create_pos_sale_idempotent`. The live staging function definition has no such insert, and no `pos_sales` trigger inserts tender rows. The applied-only recovered SQL bodies do not replace this missing sale-path write: the applied tender inserts belong to provider-event/manual-tender RPCs, not the POS sale idempotent RPC. This confirms the forward-fix migration in PR #188 is a targeted functional repair, not a replay of the older source migration.
 
+## Confirmed schema parity gap: tenant account classification
+
+Read-only staging catalog inspection and the disposable replay produced a concrete example of why filename reconciliation alone is insufficient:
+
+- Staging has `public.tenants.account_type` with default `standard`, plus constraint `tenants_account_type_check`.
+- The applied SQL body that adds it is migration `20261129144343_tenant_account_type_hq_authority`; the next applied-only migration `20261129144700_tenant_account_type_actor_fk_index` adds the actor/created index for `tenant_account_type_events`.
+- These migration records are among the applied-only SQL recovered in the archival file, but neither is in the current 82-file executable source directory.
+- The canonical disposable replay therefore does not have `tenants.account_type`. The first concurrency-harness attempt failed at fixture setup with `column "account_type" of relation "tenants" does not exist`; the harness was corrected to use the canonical source schema, not to add a guessed column.
+- Applied staging functions such as `pos_create_order_with_fulfillment_atomic` and `pos_reconcile_settlement_atomic` read `tenants.account_type`, so this is a genuine staging-vs-disposable schema parity gap with runtime impact.
+
+Disposition: keep the exact recovered migration SQL in the non-executable archive until the project decides whether to restore original migration sources (same version/name and verified ordering) or provide another approved source-of-truth path. Do not create a replacement migration, rewrite applied history, or bulk-apply anything.
+
 ## Updated disposition
 
 - The 30 applied-only SQL bodies are recoverable from the database migration history; the remaining work is exact object-level reconciliation and deciding which source archives belong outside the executable migration directory.
