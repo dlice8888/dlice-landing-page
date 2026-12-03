@@ -122,11 +122,14 @@ sugar_on_hand="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select on_h
 movement_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.stock_movements where reference_type='pos_sale' and reference_id='$sale_id';")"
 snapshot_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.pos_sale_recipe_snapshots where sale_id='$sale_id';")"
 snapshot_valid="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.pos_sale_recipe_snapshots where sale_id='$sale_id' and recipe_version=1 and bom_version=1 and payload_sha256=encode(extensions.digest(bom_snapshot::text,'sha256'),'hex') and jsonb_array_length(bom_snapshot->'ingredients')=2;")"
+kds_ticket_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.kitchen_tickets where pos_sale_id='$sale_id';")"
+kds_item_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.kitchen_ticket_items where pos_sale_item_id='$sale_item_id';")"
+kds_scope_valid="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.kitchen_ticket_items where pos_sale_item_id='$sale_item_id' and tenant_id='$tenant_id' and branch_id='$branch_id';")"
 
-if [[ "$flour_on_hand" != "950" || "$sugar_on_hand" != "290" || "$movement_count" != "2" || "$snapshot_count" != "1" || "$snapshot_valid" != "1" ]]; then
-  echo "FAIL: BOM consumption reconciliation mismatch: flour=$flour_on_hand sugar=$sugar_on_hand movements=$movement_count snapshots=$snapshot_count valid=$snapshot_valid"
+if [[ "$flour_on_hand" != "950" || "$sugar_on_hand" != "290" || "$movement_count" != "2" || "$snapshot_count" != "1" || "$snapshot_valid" != "1" || "$kds_ticket_count" != "1" || "$kds_item_count" != "1" || "$kds_scope_valid" != "1" ]]; then
+  echo "FAIL: POS/KDS/BOM reconciliation mismatch: flour=$flour_on_hand sugar=$sugar_on_hand movements=$movement_count snapshots=$snapshot_count valid=$snapshot_valid kds_tickets=$kds_ticket_count kds_items=$kds_item_count kds_scope_valid=$kds_scope_valid"
   exit 1
 fi
 
 # The entire local Supabase stack is disposable and is stopped by the workflow.
-echo "PASS: tenant catalog + recipe scope + active BOM consumed 50g flour and 10g sugar exactly once; duplicate replay returned the same immutable snapshot."
+echo "PASS: POS sale dispatched one tenant-scoped KDS ticket; tenant BOM consumed 50g flour and 10g sugar exactly once; duplicate replay returned the same immutable snapshot."
