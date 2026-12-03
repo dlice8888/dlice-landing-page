@@ -151,9 +151,9 @@ One of the two source-only files is `20261129133000_pos_single_cash_tender_alloc
 
 A read-only `pg_get_functiondef` inspection on shared staging showed that the currently installed `erp_create_pos_sale_idempotent` definition did **not** contain the `INSERT INTO public.pos_sale_tenders` block. This is a concrete behavioral schema drift, not merely a filename mismatch.
 
-PR #188 includes a narrower forward-only correction at `20261203123000_pos_cash_tender_allocation_forward_fix.sql`. It edits only the missing cash-tender block in the currently installed function, preserves the later function body, checks for an existing block, and adds a unique-key conflict guard. Its disposable pgTAP suite checks that the final function definition contains the cash tender write. This is the preferred repair candidate over replaying the older full function replacement.
+PR #194 carries a narrower forward-only correction at `20261203123000_pos_cash_tender_allocation_forward_fix.sql` (current candidate head `e57d3ba603d4f577bff2d9e403e2a3a812dad45c`). It edits only the missing cash-tender block in the currently installed function, preserves the later function body, checks for an existing block, and adds a unique-key conflict guard. Its disposable pgTAP suite checks that the final function definition contains the cash tender write. This is the preferred repair candidate over replaying the older full function replacement.
 
-**Current state:** forward fix is in unmerged PR #188 only. It has not been applied to shared staging. Until the PR is reviewed and the staging-only migration is explicitly approved/applied, cash tender ledger parity remains a staging GAP.
+**Current state:** forward fix is in unmerged PR #194. Its disposable replay and full CI are still running after correcting a fixture anchor mismatch; it has not been applied to shared staging. Until PR #194 passes its exact-head gates and the staging-only migration is separately explicitly approved/applied, cash tender ledger parity remains a staging GAP.
 
 ## Historical source recovery attempt
 
