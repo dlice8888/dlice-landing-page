@@ -35,8 +35,7 @@ PR #189 closed as consolidated after its unique recovered SQL archive was copied
 | PR | Workstream | Current disposition / next action |
 |---:|---|---|
 | #195 | Tenant-scoped recipe BOM + cash tender finalization | Merged to staging after 10 exact-head checks passed. Disposable migration replay and authenticated Reseller POS E6 both PASS. Cashier cash-drawer E6 remains a separate runtime acceptance gate. |
-| #190 | Tenant-scoped recipe BOM stock consumption | Closed as superseded by #195; unique BOM work was rebuilt on current staging and carried forward. |
-| #184 | KDS ticket-item relationship disambiguation | Keep. Two-line PostgREST relationship fix is not yet present in current staging Edge Function; validate exact FK hint and E2E before merge. |
+| #184 | KDS ticket-item relationship disambiguation | Merged to staging earlier; exact FK relationship hint is now part of the current POS/KDS source path. |
 | #164 | 39 Executive/POS/Order/Kitchen/Menu/Inventory workflows | Integration parent. Exact recorded CI was green, but GitHub reports non-mergeable against staging. Resolve conflicts and re-run exact-head checks before merging. |
 | #143 | POS split tender, hold/resume, immutable receipts | Keep as child of #164. Last recorded Free quality run failed; fix before merge. |
 | #161 | POS split-tender UI and offline replay | Keep as child of #164; no current exact-head workflow evidence recorded. Reconcile overlap with #143 before deciding whether to fold or close. |
@@ -44,7 +43,7 @@ PR #189 closed as consolidated after its unique recovered SQL archive was copied
 | #163 | Executive sales monitor/approval contracts | Draft child of #164. Fold into the parent or rebase after parent integration; do not merge out of order. |
 | #167 | Staging Executive approval E6 harness | Keep as acceptance harness; run only through its explicit staging mutation gate. |
 | #175 | Tenant-scoped purchase-order approval | Keep as child of #164. Rebase after parent integration and verify procurement-to-Finance dependencies. |
-| #179 | Reseller-only manual payment methods | Keep. Non-mergeable at snapshot; resolve base conflicts and re-run policy/authorization tests. |
+| #179 | Reseller-only manual payment methods | Merged to staging earlier; retain the Reseller-only authorization and manual-payment approval gates. |
 
 ### POS payments, settlement and checkout
 
@@ -68,7 +67,6 @@ PR #189 closed as consolidated after its unique recovered SQL archive was copied
 |---:|---|---|
 | #119 | Disable automatic staging mutations / scheduled policy audit | Keep; security gate, review against current workflow protections. |
 | #117 | OIDC session broker rebase | Keep as current OIDC integration candidate; compare with #116 and #111 before merge. |
-| #116 | Backup/OIDC state before rebase | Closed as superseded by #117 after verifying its only unique migration file is byte-identical to #117's renamed source migration. |
 | #114 | Cross-module tenant acceptance | Keep; require two authenticated tenants and negative branch/tenant tests. |
 | #113 | Prevent scheduled staging E2E mutation bypass | Keep; security gate, do not weaken. |
 | #111 | OIDC tenant session broker | Keep; compare overlap with #117, consolidate after exact workflow proof. |
