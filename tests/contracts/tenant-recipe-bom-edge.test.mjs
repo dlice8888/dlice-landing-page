@@ -39,6 +39,7 @@ test("tenant catalog and recipe lifecycle actions remain closed to non-owners be
     "erp-map-tenant-recipe-scope",
     "erp-request-recipe-change",
     "erp-approve-recipe-change",
+    "erp-set-tenant-recipe-bom-enforcement",
   ]) {
     assert.match(actionSet, new RegExp(`"${name}"`));
   }
@@ -61,11 +62,14 @@ test("tenant recipe scope mapping is Owner-only and uses the audited database fu
 
 test("recipe change request and approval preserve branch scope and separation of duties", () => {
   const request = route("erp-request-recipe-change", "erp-approve-recipe-change");
-  const approval = route("erp-approve-recipe-change", "erp-retire-recipe");
+  const approval = route("erp-approve-recipe-change", "erp-set-tenant-recipe-bom-enforcement");
   assert.match(request, /branchAccess\(branchId\)/);
   assert.match(request, /admin\.rpc\("request_recipe_change"/);
   assert.match(approval, /hasHQPermissionForTenant\("production",tenantId\)/);
   assert.match(approval, /admin\.rpc\("approve_and_rollout_recipe_change"/);
+  const enforcement = route("erp-set-tenant-recipe-bom-enforcement", "erp-retire-recipe");
+  assert.match(enforcement, /if\s*\(!isOwner\)/);
+  assert.match(enforcement, /admin\.rpc\("set_tenant_recipe_bom_enforcement_atomic"/);
 });
 
 test("POS sale stock consumption is replaced with immutable tenant BOM snapshots", () => {
@@ -77,8 +81,9 @@ test("POS sale stock consumption is replaced with immutable tenant BOM snapshots
   assert.match(migration, /recipe_bom_versions/);
   assert.match(migration, /tenant_inventory_catalog/);
   assert.match(migration, /insert into public\.stock_movements/);
-  assert.match(pgTap, /POS sale calls the tenant BOM helper instead of the legacy global recipe ingredient loop/);
+  assert.match(pgTap, /legacy recipe consumption is retained only while tenant BOM enforcement is disabled/);
   assert.match(workflow, /scripts\/qa\/pos-tenant-bom-consumption\.sh/);
+  assert.match(bomScript, /set_tenant_recipe_bom_enforcement_atomic/);
   assert.match(bomScript, /consume_pos_sale_recipe_bom_atomic/);
   assert.match(bomScript, /replayed": false/);
   assert.match(bomScript, /replayed": true/);
