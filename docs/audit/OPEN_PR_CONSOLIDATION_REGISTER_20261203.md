@@ -2,7 +2,7 @@
 
 Repository: `dlice8888/dlice-landing-page`  
 Target integration branch: `staging`  
-Snapshot staging HEAD before this register refresh: `8ba84192e9639b270c6f2445c7a50731540c843d`
+Snapshot staging HEAD before this register refresh: `fdb455137c27c6b1a433f8e56a1bb3280709538e`
 
 ## Summary
 
@@ -13,7 +13,7 @@ The live GitHub API initially showed 38 open PRs in the user's reported queue. A
 - PR #188 closed: its migrations, concurrency script, docs, and E2E changes are carried forward by #194.
 - PR #187 closed: stale alternate `cash_reconciliations` / `erp_reconcile_cash_drawer` architecture was superseded by the existing `pos_cash_reconciliation_snapshots` and atomic RPC model.
 
-Current live open count after the additional #184 and #179 merges: **31**. No other PR was closed merely to reduce the number. No other PR was closed merely to reduce the number.
+PR #189 closed as consolidated after its unique recovered SQL archive was copied to `docs/audits/recovered-applied-migration-sql-2026-12-03.md`; its stale inventory summary was replaced by the current live reconciliation report.\n\nCurrent live open count after the #184/#179 merges and #189 consolidation: **30**. No other PR was closed merely to reduce the number. No other PR was closed merely to reduce the number.
 
 ## Merge and migration evidence
 
@@ -22,11 +22,11 @@ Current live open count after the additional #184 and #179 merges: **31**. No ot
 - Staging HEAD at this register: `d6500e8032715c3f546954afb37b464c8731f3a0`.
 - PR #194 exact-head CI: quality, feature acceptance/Midtrans, KDS offline, disposable migration replay, and CRM disposable replay all passed.
 - Staging push quality and feature acceptance/Midtrans checks after the documentation update passed.
-- Three targeted migrations applied individually to `dlice-staging`: POS cash tender forward fix, POS cash reconciliation idempotency/close gate, and Cashier membership access. After #179 source merge, live inventory is 110 migration files vs 114 applied rows: 92 exact version matches, 17 canonical-name alias candidates, 1 source-only file and 2 database-only applied rows (37 unpaired version entries). Alias SQL equivalence remains unproven.
+- Three targeted migrations applied individually to `dlice-staging`: POS cash tender forward fix, POS cash reconciliation idempotency/close gate, and Cashier membership access. After #179 source merge, live inventory is 110 migration files vs 114 applied rows: 92 exact version matches, 17 canonical-name alias candidates, 1 source-only file and 2 database-only applied rows (37 unpaired version entries). Body review: 11 alias pairs byte-identical, 3 divergent, 3 unresolved pending normalized comparison.
 - No bulk migration apply, no replacement of the full POS sale RPC, no production mutation.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
 
-## Active PR register
+| #189 | Closed, not merged | Unique recovered SQL archive copied to staging outside executable migration directory; stale report superseded by refreshed reconciliation. |\n\n## Active PR register
 
 ### POS, Order, Menu, Recipe, Kitchen, Inventory
 
