@@ -27,10 +27,6 @@ begin
   insert into public.job_positions(code,title,department,job_description,default_permissions,recommended_headcount_per_branch,is_head_office,is_active)
   values('cashier','Cashier / POS','Sales','Point of sale cashier','["pos"]',2,false,true);
  end if;
- if not exists(select 1 from public.job_positions where code='branch_manager' and is_active=true) then
-  insert into public.job_positions(code,title,department,job_description,default_permissions,recommended_headcount_per_branch,is_head_office,is_active)
-  values('branch_manager','Branch Manager','Branch Operations','Branch operations manager','["orders","catalog","inventory","procurement","pos","finance","reports","staff"]',1,false,true);
- end if;
 end;
 $$;
 
@@ -39,7 +35,7 @@ select 'b5000000-0000-4000-8000-000000000101','b5000000-0000-4000-8000-000000000
 from public.job_positions where code='cashier' limit 1;
 insert into public.branch_assignments(branch_id,user_id,job_position_id,employment_status,starts_on,assigned_by,created_at,updated_at)
 select 'b5000000-0000-4000-8000-000000000102','b5000000-0000-4000-8000-000000000011',id,'active',current_date,'b5000000-0000-4000-8000-000000000010',now(),now()
-from public.job_positions where code='branch_manager' limit 1;
+from public.job_positions where code='cashier' limit 1;
 
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
 
