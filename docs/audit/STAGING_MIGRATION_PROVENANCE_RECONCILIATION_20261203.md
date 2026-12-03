@@ -192,3 +192,23 @@ The database has existing workflow RPCs, so the next work should extend these ra
 - Procurement: 3 RPCs (supplier link approval, supplier invoice match and approval).
 
 **Acceptance interpretation:** schema and RPC presence are E2 evidence only. The zero estimated rows in CRM, HR, Delivery, Franchise, BI, SaaS and Procurement indicate that authenticated end-to-end workflows and transaction-to-Finance reconciliation are not yet evidenced in staging. Do not mark those domains complete from table/RPC presence. The 13 Executive estimated rows also do not establish source-backed KPI correctness or branch drill-down. RLS being enabled is not by itself proof of tenant/branch isolation; the role-specific two-tenant tests remain required.
+
+
+## Procurement–Finance live evidence and integration gap (read-only, 2026-12-03)
+
+Exact staging row counts at the refreshed checkpoint:
+
+| Entity | Rows |
+|---|---:|
+| Supplier tenant links | 0 |
+| Purchase requisitions | 0 |
+| Purchase orders | 0 |
+| Purchase receipts / GRN | 0 |
+| Supplier invoices | 0 |
+| Invoice match lines | 0 |
+| Fiscal periods | 0 |
+| Finance journal entries (all sources) | 128 |
+
+The schema contains requisition create/transition, PO receiving, supplier-link approval, supplier-invoice three-way match, and independent invoice approval RPCs. The current Edge Function exposes invoice list/match/approve actions, but no procurement invoice posting-to-AP, supplier payment, or procurement payment-to-journal action was found. The current 128 journal entries are POS sources; no procurement AP/payment source was present in the source-type inventory. There are no fiscal-period rows and no observed Accounts Payable account usage in the current journal sample.
+
+**Acceptance:** Procurement–Finance is not E6. The existing requisition → PO → GRN → invoice match → independent approval pieces are schema/RPC-level only and have no staging business rows. AP posting and supplier payment are missing integration steps. Do not fabricate payment or journal rows. Before posting implementation, Finance must define the tenant/account mapping for inventory or expense debit, input-tax treatment, AP liability, and settlement cash/bank account; the code must use that explicit mapping and an open fiscal period rather than hardcoding an assumed chart of accounts.
