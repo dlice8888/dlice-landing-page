@@ -41,7 +41,7 @@ jobs:
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
       # Fixed, pre-existing confirmed Auth identities; no account creation or password reset.
       STAGING_TENANT_A_USER_ID:  b930897c-f8fb-443b-9056-e70c08b31446
-      STAGING_TENANT_B_USER_ID:  e1de1ffc-9fae-412f-9dd7-0993b54cb631
+      STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
       STAGING_TENANT_A_BRANCH_CODE: QA-DLICE-A
       STAGING_TENANT_B_BRANCH_CODE: QA-TENANT-B
     steps:
