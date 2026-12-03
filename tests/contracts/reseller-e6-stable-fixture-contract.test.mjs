@@ -22,8 +22,16 @@ test("Reseller E6 runner requires stable cashier and approver identities", () =>
   }
   assert.match(runner, /session\.user\.id === userId/);
   assert.match(runner, /exactly one active tenant membership/);
-  assert.match(runner, /permissions must be explicitly granted through the audited Owner workflow/);
+  assert.match(runner, /dlice_save_branch_assignment_audited/);
+  assert.match(runner, /dlice_set_tenant_cashier_access_atomic/);
+  assert.match(runner, /Cashier membership must be POS-only/);
+  assert.match(runner, /Approver membership must be Finance-only/);
   assert.match(runner, /exactly one active branch assignment/);
+  assert.match(runner, /erp-create-settlement/);
+  assert.match(runner, /erp-match-settlement/);
+  assert.match(runner, /erp-reconcile-cash-drawer/);
+  assert.match(runner, /erp-close-shift/);
+  assert.doesNotMatch(runner, /rest\("payment_settlements"/);
 });
 
 test("Reseller E6 runner cannot create per-run Auth identities", () => {
