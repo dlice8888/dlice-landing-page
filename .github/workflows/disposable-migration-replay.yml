@@ -7,6 +7,7 @@ on:
     paths:
       - "supabase/migrations/**"
       - "supabase/tests/**"
+      - "scripts/qa/pos-cash-concurrency.sh"
       - ".github/workflows/disposable-migration-replay.yml"
   # Replay candidate migrations on every branch push; this uses only a disposable local database.
   push:
@@ -14,6 +15,7 @@ on:
     paths:
       - "supabase/migrations/**"
       - "supabase/tests/**"
+      - "scripts/qa/pos-cash-concurrency.sh"
       - ".github/workflows/disposable-migration-replay.yml"
 
 permissions:
@@ -86,4 +88,12 @@ jobs:
           supabase db reset
           echo "PASS: all repository migrations applied to the disposable local database."
           supabase test db
-          echo "PASS: migration and database contract tests passed."
+          echo "PASS: migration and pgTAP behavior tests passed."
+          status_env="$(supabase status -o env)"
+          eval "$status_env"
+          : "${DB_URL:?Supabase local status did not provide DB_URL}"
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            -e LOCAL_DB_URL="$DB_URL" \
+            postgres:17.11 bash scripts/qa/pos-cash-concurrency.sh
