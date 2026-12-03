@@ -13,7 +13,7 @@ test("staging tenant gate runs only on trusted staging and uses a dedicated Tena
   const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
   assert.match(workflow, /^\s+environment:\s*staging\s*$/m);
   assert.ok(triggers.includes("workflow_dispatch:"));
-  assert.ok(triggers.includes("push:"));
+  assert.ok(!triggers.includes("push:"), "tenant isolation must remain manual-only");
   assert.ok(triggers.includes("- staging"));
   assert.ok(triggers.includes("- .github/workflows/staging-tenant-isolation-acceptance.yml"));
   assert.match(workflow, /if:\s*github\.ref\s*==\s*'refs\/heads\/staging'/);
