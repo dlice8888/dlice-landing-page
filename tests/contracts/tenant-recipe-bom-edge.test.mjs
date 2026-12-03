@@ -14,6 +14,14 @@ const pgTap = await readFile(
   new URL("../../supabase/tests/pos_sale_tenant_recipe_bom.test.sql", import.meta.url),
   "utf8",
 );
+const workflow = await readFile(
+  new URL("../../.github/workflows/disposable-migration-replay.yml", import.meta.url),
+  "utf8",
+);
+const bomScript = await readFile(
+  new URL("../../scripts/qa/pos-tenant-bom-consumption.sh", import.meta.url),
+  "utf8",
+);
 
 const actionSetStart = edge.indexOf("const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set([");
 const actionSetEnd = edge.indexOf("\n]);", actionSetStart);
@@ -70,4 +78,10 @@ test("POS sale stock consumption is replaced with immutable tenant BOM snapshots
   assert.match(migration, /tenant_inventory_catalog/);
   assert.match(migration, /insert into public\.stock_movements/);
   assert.match(pgTap, /POS sale calls the tenant BOM helper instead of the legacy global recipe ingredient loop/);
+  assert.match(workflow, /scripts\/qa\/pos-tenant-bom-consumption\.sh/);
+  assert.match(bomScript, /consume_pos_sale_recipe_bom_atomic/);
+  assert.match(bomScript, /replayed": false/);
+  assert.match(bomScript, /replayed": true/);
+  assert.match(bomScript, /flour_on_hand/);
+  assert.match(bomScript, /sugar_on_hand/);
 });
