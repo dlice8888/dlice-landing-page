@@ -124,3 +124,21 @@ Read-only Supabase advisors on `dlice-staging` returned:
 The largest unindexed-FK table counts in the advisor response include `hr_payroll_runs` (7), `hr_payroll_payment_batches` (6), `delivery_dispatches` (5), `hr_employee_records` (5), and `kitchen_sla_policies` (5). This is a fresh staging snapshot, not a production finding and not a completed load test.
 
 These findings do not change the migration inventory classifications above. No RLS policy, Auth setting, index, or schema object was changed by the advisor inspection.
+
+
+## Current staging operational baseline (read-only, 2026-12-03)
+
+| Measure | Observed |
+|---|---:|
+| Tenants | 3 |
+| Branch records | 156 |
+| Active branches | 6 |
+| Active tenant memberships | 55 |
+| Active branch assignments | 29 |
+| POS sale tender rows | 80 |
+| POS cash movement rows | 0 |
+| Cash reconciliation snapshots | 0 |
+| Shift close snapshots | 4 |
+| Duplicate reconciliation shift groups | 0 |
+
+These counts are a staging data snapshot only. The 156 branch records do not prove 150-branch concurrency or load acceptance; only 6 branches are currently marked active. POS E6 is not complete in shared staging: there are no persisted cash reconciliation snapshots or cash movement rows at this checkpoint. The four close snapshots do not substitute for cash reconciliation evidence.
