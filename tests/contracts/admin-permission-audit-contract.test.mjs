@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
+const ui = await readFile(
+  new URL("../../erp.html", import.meta.url),
+  "utf8",
+);
 const source = await readFile(
   new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url),
   "utf8",
@@ -84,6 +88,15 @@ test("audited RPC is service-role-only and records before/after values transacti
   assert.match(migration, /previous_permissions/);
   assert.match(migration, /new_permissions/);
   assert.match(migration, /update public\.admin_profiles[\s\S]*?insert into public\.admin_audit_logs/i);
+});
+
+test("staff provisioning binds the Auth account to the real invitation email", () => {
+  assert.match(createStaffBlock, /const email = safeText\\(body\\.email, 254\\)\\.toLowerCase\\(\\)/);
+  assert.match(createStaffBlock, /validStaffEmail/);
+  assert.match(createStaffBlock, /admin\\.auth\\.admin\\.createUser\\(\\{ email, password, email_confirm: true/);
+  assert.match(createStaffBlock, /return json\\(\\{ ok: true, username, email \\}/);
+  assert.ok(ui.includes('id="staffCreateEmail" type="email" required'));
+  assert.ok(ui.includes("email:$('staffCreateEmail').value.trim().toLowerCase()"));
 });
 
 test("staff profile creation writes profile and audit through one RPC", () => {
