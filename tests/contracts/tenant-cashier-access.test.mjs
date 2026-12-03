@@ -52,7 +52,7 @@ test("staging cashier acceptance is manual, confirmed, and restricted to the sta
  assert.match(workflow,/workflow_dispatch/);
  assert.match(workflow,/confirm_staging_mutations/);
  assert.match(workflow,/environment: staging/);
- assert.match(workflow,/refs\/heads\/feat\/staging-owner-staff-account-ui-20261201/);
+ assert.match(workflow,/refs\/heads\/staging/);
  assert.match(workflow,/STAGING_SUPABASE_SERVICE_ROLE_KEY/);
  assert.match(stagingScript,/tokenForExistingUser/);
  assert.match(stagingScript,/erp-set-tenant-cashier-access/);
