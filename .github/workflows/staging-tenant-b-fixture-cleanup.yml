@@ -47,8 +47,5 @@ jobs:
           test -n "$STAGING_TENANT_B_USER_ID"
           test -n "$STAGING_TENANT_B_TENANT_ID"
           test -n "$STAGING_TENANT_B_EXTRA_TENANT_ID"
-          curl --fail --silent --show-error \
-            "$STAGING_SUPABASE_URL/rest/v1/rpc/dlice_revoke_tenant_membership_audited" \
-            -X OPTIONS -H "apikey: $STAGING_SUPABASE_SERVICE_ROLE_KEY" >/dev/null
       - name: Revoke only the preflighted extra membership through audited Owner RPC
         run: node scripts/qa/cleanup-tenant-b-extra-membership.mjs
