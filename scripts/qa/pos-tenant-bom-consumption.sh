@@ -76,7 +76,7 @@ insert into public.pos_sales(
  id,transaction_code,branch_id,shift_id,cashier_user_id,subtotal_idr,discount_idr,total_idr,
  payment_method,payment_status,business_date,created_at,paid_at
 ) values (
- '$sale_id','DLC-POS-TENANT-BOM-0001','$branch_id','$shift_id','$actor_id',100,0,100,
+ '$sale_id','DLC-03/12/2026-00001','$branch_id','$shift_id','$actor_id',100,0,100,
  'cash','paid',current_date,now(),now()
 );
 insert into public.pos_sale_items(id,sale_id,product_id,product_name_snapshot,quantity,unit_price_idr,line_total_idr)
