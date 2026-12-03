@@ -34,7 +34,7 @@ select ok(
 );
 select alike(
  pg_get_functiondef('public.consume_pos_sale_recipe_bom_atomic(uuid,uuid,uuid)'::regprocedure),
- '%tenant_product_catalog%tenant_recipe_scopes%recipe_bom_versions%tenant_inventory_catalog%stock_movements%',
+ '%tenant_recipe_scopes%tenant_product_catalog%recipe_bom_versions%tenant_inventory_catalog%stock_movements%',
  'BOM consumption is scoped to tenant catalog, recipe scope, active BOM and tenant inventory'
 );
 select ok(
