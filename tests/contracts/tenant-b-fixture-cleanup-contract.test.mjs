@@ -40,6 +40,10 @@ test("cleanup calls only the audited tenant-scoped revoke RPC and verifies prese
   assert.match(script, /revokedExtra\?\.status === "revoked"/);
   assert.match(script, /revokedExtra\.permissions\) === "\[\]"/);
   assert.match(script, /tenant_membership_revoked/);
+  assert.match(script, /entity_id=eq\.\$\{extraTenantId\}%3A\$\{targetUserId\}/);
+  assert.match(script, /branch_assignments\?select=id,branch_id,user_id,employment_status/);
+  assert.match(script, /extra_tenant_assignment_not_retired/);
+  assert.match(script, /tenant_b_assignment_was_retired/);
   assert.doesNotMatch(script, /auth\/v1\/admin\/users["']?\s*,\s*\{/);
   assert.doesNotMatch(script, /createUser|updateUserById|grant_type=password/);
   assert.doesNotMatch(script, /\.from\(["']tenant_memberships["']\)\.update/);
