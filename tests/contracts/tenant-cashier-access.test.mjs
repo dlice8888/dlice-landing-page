@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const edge = await readFile(new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url), "utf8");
+const migration = await readFile(new URL("../../supabase/migrations/20261203140000_tenant_cashier_membership_access_atomic.sql", import.meta.url), "utf8");
+const pgTap = await readFile(new URL("../../supabase/tests/tenant_cashier_membership_access.test.sql", import.meta.url), "utf8");
+const ui = await readFile(new URL("../../erp.html", import.meta.url), "utf8");
+const workflow = await readFile(new URL("../../.github/workflows/staging-cashier-access-acceptance.yml", import.meta.url), "utf8");
+const stagingScript = await readFile(new URL("../staging/cashier-access-positive.mjs", import.meta.url), "utf8");
+
+const gateStart=edge.indexOf("const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set([");
+const gateEnd=edge.indexOf("\n]);",gateStart);
+const gate=edge.slice(gateStart,gateEnd);
+const routeStart=edge.indexOf('if (action === "erp-set-tenant-cashier-access")');
+const routeEnd=edge.indexOf('if (action === "erp-save-assignment")',routeStart);
+const route=edge.slice(routeStart,routeEnd);
+
+test("cashier membership transition remains Owner-only before tenant isolation release",()=>{
+ assert.match(gate,/"erp-set-tenant-cashier-access"/);
+ assert.match(route,/if\s*\(!isOwner\)/);
+ assert.match(route,/dlice_set_tenant_cashier_access_atomic/);
+});
+
+test("database transition requires confirmed Auth identity and active accepted membership",()=>{
+ assert.match(migration,/confirmed_at/);
+ assert.match(migration,/active_tenant_membership_required/);
+ assert.match(migration,/platform_owner_required/);
+});
+
+test("database transition enforces exactly one active Cashier/POS assignment",()=>{
+ assert.match(migration,/cashier_assignment_not_exclusive_or_invalid/);
+ assert.match(migration,/job_code<>'cashier'/);
+ assert.match(migration,/v_job_permissions is distinct from '\["pos"\]'::jsonb/);
+});
+
+test("membership and global profile permissions are atomically narrowed to POS",()=>{
+ assert.match(migration,/role='cashier',permissions='\["pos"\]'::jsonb/);
+ assert.match(migration,/dlice_update_admin_profile_role_audited/);
+ assert.match(migration,/dlice_update_admin_permissions_audited/);
+ assert.match(pgTap,/tenant membership permissions are restricted to POS/);
+ assert.match(pgTap,/global profile permissions are restricted to POS/);
+});
+
+test("Owner UI exposes the cashier access action and avoids duplicate invites for already active members",()=>{
+ assert.match(ui,/id="applyCashierAccess"/);
+ assert.match(ui,/erp-set-tenant-cashier-access/);
+ assert.match(ui,/tidak perlu diundang ulang/);
+});
+
+test("staging cashier acceptance is manual, confirmed, and restricted to the staging environment",()=>{
+ assert.match(workflow,/workflow_dispatch/);
+ assert.match(workflow,/confirm_staging_mutations/);
+ assert.match(workflow,/environment: staging/);
+ assert.match(workflow,/refs\/heads\/feat\/staging-owner-staff-account-ui-20261201/);
+ assert.match(workflow,/STAGING_SUPABASE_SERVICE_ROLE_KEY/);
+ assert.match(stagingScript,/tokenForExistingUser/);
+ assert.match(stagingScript,/erp-set-tenant-cashier-access/);
+ assert.match(stagingScript,/QA-DLICE-A/);
+});

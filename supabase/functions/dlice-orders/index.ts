@@ -78,7 +78,7 @@ const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set([
   "erp-list-settlements", "erp-create-settlement", "erp-match-settlement",
   "erp-list-fiscal-periods", "erp-create-fiscal-period", "erp-close-fiscal-period", "erp-reopen-fiscal-period",
   "erp-list-tax-settings", "erp-save-tax-setting",
-  "erp-save-branch", "erp-list-branch-settings", "erp-save-branch-setting", "erp-save-assignment", "erp-list-assignments",
+  "erp-save-branch", "erp-list-branch-settings", "erp-save-branch-setting", "erp-save-assignment", "erp-set-tenant-cashier-access", "erp-list-assignments",
   "erp-accept-tenant-invite", "erp-save-inventory",
   "erp-list-refunds", "erp-create-refund", "erp-review-refund", "erp-process-refund",
   "erp-overview", "erp-reports", "erp-export-report", "erp-list-audit-logs", "admin-list-audit-logs",
@@ -572,6 +572,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-complete-branch-checklist": "branches",
     "erp-save-branch": "branches",
     "erp-save-assignment": "staff",
+    "erp-set-tenant-cashier-access": "staff",
     "erp-list-inventory": "inventory",
     "erp-save-inventory": "inventory",
     "erp-stock-movement": "inventory",
@@ -660,14 +661,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (action === "admin-create-staff") {
     if (!isPlatformOwner) return fail("Hanya Pemilik yang dapat membuat akun staf.", 403, origin);
     const username = safeText(body.username, 32);
+    const email = safeText(body.email, 254).toLowerCase();
     const displayName = safeText(body.display_name, 120);
     const password = typeof body.password === "string" ? body.password : "";
     const permissions = body.permissions;
     const allowed = new Set(["orders", "catalog", "finance", "reports", "settings", "staff", "branches", "inventory", "procurement", "pos", "audit", "hr", "production"]);
-    if (!validUsername(username) || !displayName || password.length < 8 || !Array.isArray(permissions) || permissions.some((p) => typeof p !== "string" || !allowed.has(p))) return fail("Nama pengguna, nama staf, kata sandi (minimal 8 karakter), atau izin akses tidak valid.", 422, origin);
+    const validStaffEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) && !email.endsWith("@accounts.dlice.internal");
+    if (!validUsername(username) || !validStaffEmail || !displayName || password.length < 8 || !Array.isArray(permissions) || permissions.some((p) => typeof p !== "string" || !allowed.has(p))) return fail("Username, email Auth staf, nama staf, kata sandi (minimal 8 karakter), atau izin akses tidak valid.", 422, origin);
     const passwordCheck = await checkNewPassword(password, origin);
     if (passwordCheck) return passwordCheck;
-    const { data: created, error: createError } = await admin.auth.admin.createUser({ email: usernameEmail(username), password, email_confirm: true, user_metadata: { username, display_name: displayName } });
+    // Use the staff member's real Auth email so the tenant invitation is accepted by this exact identity.
+    const { data: created, error: createError } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { username, display_name: displayName } });
     if (createError || !created.user) return fail(createError?.message?.includes("already") ? "Username sudah digunakan." : "Akun admin gagal dibuat.", 409, origin);
     const normalizedPermissions = [...new Set(permissions)].sort();
     const { data: profileResult, error: profileError } = await admin.rpc("dlice_create_admin_profile_audited", {
@@ -682,7 +686,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       await admin.auth.admin.deleteUser(created.user.id);
       return fail("Profil staf tidak berhasil dibuat; akun Auth sementara dibersihkan.", 409, origin);
     }
-    return json({ ok: true, username }, 201, origin);
+    return json({ ok: true, username, email }, 201, origin);
   }
 
   if (action === "admin-set-permissions") {
@@ -2888,6 +2892,18 @@ if(action==="erp-executive-branch-kpis"){
     if(error)return fail("Daftar penugasan gagal dimuat.",500,origin);
     const scoped=isOwner?data||[]:(data||[]).filter((x:any)=>x.user_id===actor.user.id);
     return json({assignments:scoped},200,origin);
+  }
+
+  if (action === "erp-set-tenant-cashier-access") {
+    if(!isOwner)return fail("Hanya Platform Owner yang dapat menetapkan membership Cashier/POS.",403,origin);
+    const userId=safeText(body.user_id,80),branchId=safeText(body.branch_id,80);
+    if(!userId||!branchId)return fail("Akun staf dan cabang wajib dipilih.",422,origin);
+    const {data,error}=await admin.rpc("dlice_set_tenant_cashier_access_atomic",{
+      p_actor_user_id:actor.user.id,p_branch_id:branchId,p_target_user_id:userId,
+    });
+    if(error?.code==="PGRST202"||error?.code==="42883")return fail("CASHIER_ACCESS_MIGRATION_NOT_APPLIED: migration cashier access belum diterapkan ke staging.",503,origin);
+    if(error||!data)return fail("Perubahan membership Cashier/POS ditolak; pastikan akun sudah confirmed, membership aktif, dan hanya memiliki satu assignment Cashier/POS pada cabang ini.",409,origin);
+    return json({ok:true,cashier_access:data},200,origin);
   }
 
   if (action === "erp-save-assignment") {
