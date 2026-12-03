@@ -82,7 +82,7 @@ Post-apply checks previously confirmed the cash tender write path, cashier acces
 
 ## Next reconciliation steps
 
-1. Compare the SQL bodies of all 17 alias candidates against recovered applied SQL, then compare live schema/function definitions; do not infer equivalence from names.
+1. Compare the SQL bodies of all 19 source alias candidates (22 applied history rows) against recovered applied SQL, then compare live schema/function definitions; do not infer equivalence from names.
 2. Recover the two database-only SQL sources and commit provenance.
 3. Keep the single source-only full POS function replacement unapplied unless a reviewed, targeted forward migration is demonstrably insufficient.
 4. PR #195 is merged. Its two targeted migrations are present in staging history; verify their live effects and finish authenticated Cashier POS E6 before claiming cash-drawer completion.
