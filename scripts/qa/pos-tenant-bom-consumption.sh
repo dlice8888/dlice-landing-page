@@ -20,7 +20,7 @@ select set_config('request.jwt.claims','{"role":"service_role"}',true);
 insert into public.tenants(id,slug,legal_name,status,plan_code,settings)
 values ('$tenant_id','pos-tenant-bom-test','POS Tenant BOM Test','active','starter','{}');
 insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
-values ('$actor_id','authenticated','authenticated','pos-tenant-bom-test@invalid.example','{}','{}',now(),now());
+values ('$actor_id','authenticated','authenticated','pos-tenant-bom-test@invalid.example','{"platform_owner":true}','{}',now(),now());
 insert into public.admin_profiles(user_id,role,display_name,is_active,permissions)
 values ('$actor_id','owner','POS tenant BOM actor',true,'["*"]');
 insert into public.tenant_memberships(tenant_id,user_id,role,permissions,status)
@@ -81,6 +81,15 @@ insert into public.pos_sales(
 );
 insert into public.pos_sale_items(id,sale_id,product_id,product_name_snapshot,quantity,unit_price_idr,line_total_idr)
 values ('$sale_item_id','$sale_id','$product_id','POS Tenant BOM Test Product',1,100,100);
+commit;
+SQL
+
+psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -q <<SQL
+begin;
+select set_config('request.jwt.claims','{"role":"service_role"}',true);
+select public.set_tenant_recipe_bom_enforcement_atomic(
+ '$tenant_id','$actor_id',true,'Disposable tenant BOM readiness verified'
+);
 commit;
 SQL
 
