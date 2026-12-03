@@ -54,8 +54,14 @@ The inventory is a provenance reconciliation, not a schema-parity assertion. Sup
 
 These 19 source files link to 22 applied history rows by canonical name. Six restored source/applied bodies and five earlier pairs are byte-identical; three earlier pairs have divergent applied bodies; five aliases (three API-applied and two PR #195 migrations) remain body-unresolved. Three source names also have duplicate applied-history rows and require row-level provenance recovery. Do not insert source timestamps into migration history or rename files to force a numerical match.
 
-## Body-equivalence review status\n\n- Byte-identical: 11 source/applied alias bodies.\n- Known divergent: 3 alias pairs (`20261128102000_executive_approval_center`, `20261128103500_order_state_transition_atomic`, `20261129050000_menu_recipe_workflows`); retain the recovered applied SQL and do not replace it with the current source file.\n- Unresolved: 5 aliases: the three targeted API-applied migrations (`20261203120000_pos_cash_reconciliation_idempotency_close_gate`, `20261203123000_pos_cash_tender_allocation_forward_fix`, `20261203140000_tenant_cashier_membership_access_atomic`) and the two PR #195 migrations (`20261203130000_pos_sale_tenant_recipe_bom_consumption`, `20261203134000_pos_cash_preallocated_tender_finalization`). Direct body hashes are not sufficient; compare normalized SQL and live function/schema effects before claiming equivalence.
-- Duplicate history candidates: three source files (`pos_cash_tender_receipt_finance_finalization`, `kds_ticket_item_tenant_scope`, `admin_profile_audited_security_definer_owner_guard`) each have two applied history rows with the same canonical name. Recover the exact statement/provenance for each row; do not choose one by timestamp alone.\n\n## Source-only migration
+## Body-equivalence review status
+
+- Byte-identical: 11 source/applied alias bodies.
+- Known divergent: 3 alias pairs (`20261128102000_executive_approval_center`, `20261128103500_order_state_transition_atomic`, `20261129050000_menu_recipe_workflows`); retain the recovered applied SQL and do not replace it with the current source file.
+- Unresolved: 5 aliases: the three targeted API-applied migrations (`20261203120000_pos_cash_reconciliation_idempotency_close_gate`, `20261203123000_pos_cash_tender_allocation_forward_fix`, `20261203140000_tenant_cashier_membership_access_atomic`) and the two PR #195 migrations (`20261203130000_pos_sale_tenant_recipe_bom_consumption`, `20261203134000_pos_cash_preallocated_tender_finalization`). Direct body hashes are not sufficient; compare normalized SQL and live function/schema effects before claiming equivalence.
+- Duplicate history candidates: three source files (`pos_cash_tender_receipt_finance_finalization`, `kds_ticket_item_tenant_scope`, `admin_profile_audited_security_definer_owner_guard`) each have two applied history rows with the same canonical name. Recover the exact statement/provenance for each row; do not choose one by timestamp alone.
+
+## Source-only migration
 
 - `20261129133000_pos_single_cash_tender_allocation.sql` — older full-function replacement intentionally not applied. Its required cash-tender allocation behavior is provided by the narrow forward-fix migration already recorded in staging. Do not apply the old full replacement over the current POS RPC.
 
