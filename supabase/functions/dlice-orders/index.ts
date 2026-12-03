@@ -572,6 +572,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-complete-branch-checklist": "branches",
     "erp-save-branch": "branches",
     "erp-save-assignment": "staff",
+    "erp-set-tenant-cashier-access": "staff",
     "erp-list-inventory": "inventory",
     "erp-save-inventory": "inventory",
     "erp-stock-movement": "inventory",
@@ -2888,6 +2889,17 @@ if(action==="erp-executive-branch-kpis"){
     if(error)return fail("Daftar penugasan gagal dimuat.",500,origin);
     const scoped=isOwner?data||[]:(data||[]).filter((x:any)=>x.user_id===actor.user.id);
     return json({assignments:scoped},200,origin);
+  }
+
+  if (action === "erp-set-tenant-cashier-access") {
+    if(!isOwner)return fail("Hanya Platform Owner yang dapat menetapkan membership Cashier/POS.",403,origin);
+    const userId=safeText(body.user_id,80),branchId=safeText(body.branch_id,80);
+    if(!userId||!branchId)return fail("Akun staf dan cabang wajib dipilih.",422,origin);
+    const {data,error}=await admin.rpc("dlice_set_tenant_cashier_access_atomic",{
+      p_actor_user_id:actor.user.id,p_branch_id:branchId,p_target_user_id:userId,
+    });
+    if(error||!data)return fail("Perubahan membership Cashier/POS ditolak; pastikan akun sudah confirmed, membership aktif, dan hanya memiliki satu assignment Cashier/POS pada cabang ini.",409,origin);
+    return json({ok:true,cashier_access:data},200,origin);
   }
 
   if (action === "erp-save-assignment") {
