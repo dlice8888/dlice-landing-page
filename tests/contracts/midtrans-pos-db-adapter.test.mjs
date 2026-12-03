@@ -31,19 +31,19 @@ test("Midtrans payment/refund/settlement adapter maps all eight atomic RPC contr
     ...base, paymentMethod: "midtrans", providerId: "midtrans",
   });
   await adapter.recordTenderAtomically({
-    ...base, paymentMethod: "midtrans", amountIdr: 125000,
-    verifiedProviderEventId: "midtrans-txn-1", reference: "MIDTRANS-1",
+    ...base, paymentMethod: "qris", amountIdr: 125000, manualApprovalId: "manual-approval-1", manualApprovedBy: "approver-qa",
+    reference: "QR-REF-1",
   });
   await adapter.applyVerifiedProviderEventAtomically({
     ...base, providerId: "midtrans", eventId: "midtrans-event-1",
     timestamp: "2026-11-29T10:00:00Z", signatureVerified: true,
-    payloadHash: "a".repeat(64), amountIdr: 125000,
+    payloadHash: "a".repeat(64), amountIdr: 125000, providerOrderId: "DLC-123", providerTransactionId: "MIDTRANS-TXN-1", transactionStatus: "settlement", statusCode: "200", fraudStatus: "accept",
   });
   await adapter.reconcileSettlementAtomically({
-    tenantId: base.tenantId, actorId: base.actorId, settlementId: "settlement-1",
+    tenantId: base.tenantId, actorId: base.actorId, settlementId: "settlement-1", items: [{ pos_sale_id: base.saleId, amount_idr: 125000 }],
   });
   await adapter.requestRefundAtomically({
-    ...base, amountIdr: 25000, reason: "customer request", items: [],
+    ...base, amountIdr: 25000, reason: "customer request", items: [{ sale_item_id: "sale-item-1", quantity: 1, amount_idr: 25000 }],
   });
   await adapter.decideRefundAtomically({
     tenantId: base.tenantId, branchId: base.branchId, actorId: base.actorId,
@@ -71,6 +71,8 @@ test("Midtrans payment/refund/settlement adapter maps all eight atomic RPC contr
   ]);
   assert.equal(client.calls[0].args.p_provider_id, "midtrans");
   assert.equal(client.calls[2].args.p_signature_verified, true);
+  assert.equal(client.calls[2].args.p_provider_order_id, "DLC-123");
+  assert.equal(client.calls[2].args.p_transaction_status, "settlement");
   assert.equal(client.calls[3].args.p_settlement_id, "settlement-1");
 });
 
