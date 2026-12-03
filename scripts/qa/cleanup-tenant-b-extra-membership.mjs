@@ -1,5 +1,5 @@
 // One-time, manual cleanup for the ambiguous Tenant B QA fixture.
-// Requires the audited Owner-only RPC introduced by migration 20261203170000.
+// Requires the audited Owner-only RPC introduced by migration 20261203183856.
 // Runs only in the trusted staging GitHub Environment; never creates Auth users.
 import { isServiceRoleKey, serviceRoleHeaders } from "../../tests/runtime/supabase-api-key.mjs";
 
