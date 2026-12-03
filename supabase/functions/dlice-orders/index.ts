@@ -74,7 +74,7 @@ const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set([
   "admin-list-staff", "admin-create-staff", "admin-set-permissions", "admin-set-active", "admin-reset-staff-password",
   "admin-payment-settings", "admin-save-payment-settings", "admin-upload-qris",
   "erp-list-recipes", "erp-save-recipe", "erp-activate-recipe", "erp-retire-recipe",
-  "erp-publish-tenant-product-catalog", "erp-map-tenant-recipe-scope", "erp-request-recipe-change", "erp-approve-recipe-change",
+  "erp-publish-tenant-product-catalog", "erp-map-tenant-recipe-scope", "erp-request-recipe-change", "erp-approve-recipe-change", "erp-set-tenant-recipe-bom-enforcement",
   "erp-list-product-modifiers", "erp-save-product-modifier", "erp-list-recipe-substitutions", "erp-save-recipe-substitution", "erp-set-product-stock-tracking",
   "erp-list-settlements", "erp-create-settlement", "erp-match-settlement",
   "erp-list-fiscal-periods", "erp-create-fiscal-period", "erp-close-fiscal-period", "erp-reopen-fiscal-period",
@@ -591,6 +591,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-map-tenant-recipe-scope": "production",
     "erp-request-recipe-change": "production",
     "erp-approve-recipe-change": "production",
+    "erp-set-tenant-recipe-bom-enforcement": "production",
     "erp-list-expenses": "finance",
     "erp-create-expense": "finance",
     "erp-review-expense": "finance",
@@ -4022,6 +4023,19 @@ if(action==="erp-executive-branch-kpis"){
     });
     if(error||!data)return fail("Persetujuan/rollout BOM gagal; periksa segregation of duties dan versi aktif.",409,origin);
     return json({ok:true,rollout:data},200,origin);
+  }
+
+  if (action === "erp-set-tenant-recipe-bom-enforcement") {
+    if(!isOwner)return fail("Hanya Platform Owner yang dapat mengubah enforcement tenant recipe BOM.",403,origin);
+    const tenantId=safeText(body.tenant_id,80);
+    const enabled=body.enabled;
+    const reason=safeText(body.reason,500);
+    if(!tenantId||typeof enabled!=="boolean"||reason.length<8)return fail("Tenant, status enforcement boolean, dan alasan minimal 8 karakter wajib diisi.",422,origin);
+    const {data,error}=await admin.rpc("set_tenant_recipe_bom_enforcement_atomic",{
+      p_tenant_id:tenantId,p_actor_user_id:actor.user.id,p_enabled:enabled,p_reason:reason,
+    });
+    if(error||!data)return fail("Perubahan enforcement tenant BOM ditolak; verifikasi metadata Platform Owner dan kesiapan katalog, resep, BOM, inventory, serta UOM.",409,origin);
+    return json({ok:true,enforcement:data},200,origin);
   }
 
   if (action === "erp-retire-recipe") {
