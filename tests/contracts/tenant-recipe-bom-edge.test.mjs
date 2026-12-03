@@ -92,4 +92,5 @@ test("POS sale gates legacy stock consumption and snapshots tenant BOM consumpti
   assert.match(bomScript, /replayed": true/);
   assert.match(bomScript, /flour_on_hand/);
   assert.match(bomScript, /sugar_on_hand/);
+  assert.match(bomScript, /kds_scope_valid/);
 });
