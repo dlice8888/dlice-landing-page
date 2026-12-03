@@ -26,6 +26,12 @@ Only Platform Owner may change the flag through `erp-set-tenant-recipe-bom-enfor
 
 Disablement remains available to Platform Owner and is audit logged. Do not enable the flag merely because the migration is applied or the preview is ready.
 
+## POS cash finalization prerequisite
+
+The current cash path preallocates one tender row inside `erp_create_pos_sale_idempotent`. The atomic order wrapper then calls `pos_record_tender_atomic` to finalize the receipt, Finance journal, audit and tender-idempotency record. The forward migration `20261203134000_pos_cash_preallocated_tender_finalization.sql` makes that RPC reuse only the exact single actor-bound preallocated cash row when no tender-finalization idempotency record exists; it does not add a second tender. The Edge Function now reads and validates that committed row instead of invoking the tender RPC a second time.
+
+The disposable integration fixture checks exactly one cash tender, immutable receipt, Finance journal, audit event, tender-idempotency record and the expected drawer balance. Do not treat the source migration as applied until the disposable replay and staging authenticated E2E pass.
+
 ## Current staging disposition
 
 Read-only inspection of QA-DLICE-A found the QA product mapping is `pending_approval` and inactive, with no tenant recipe scope and no tenant BOM version for the QA recipe. Therefore tenant BOM enforcement must remain disabled for this staging tenant until the catalog and recipe approval workflow is completed. No staging setting was changed by this PR.
