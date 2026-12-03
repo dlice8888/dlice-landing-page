@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: reseller-e6-staging-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+  group: reseller-e6-staging-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   authenticated-reseller-e6:
@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
