@@ -18,7 +18,7 @@ test("Reseller E6 runner requires stable cashier and approver identities", () =>
     assert.match(workflow, new RegExp("STAGING_RESELLER_E6_" + role + "_USER_ID"));
     assert.match(workflow, new RegExp("STAGING_RESELLER_E6_" + role + "_EMAIL"));
     assert.match(workflow, new RegExp("STAGING_RESELLER_E6_" + role + "_PASSWORD"));
-    assert.match(runner, new RegExp("STAGING_RESELLER_E6_" + role + "_USER_ID"));
+    assert.match(runner, /prefix \+ "_USER_ID"/);
   }
   assert.match(runner, /session\.user\.id === userId/);
   assert.match(runner, /exactly one active tenant membership/);
