@@ -2,27 +2,29 @@
 
 Repository: `dlice8888/dlice-landing-page`  
 Target integration branch: `staging`  
-Snapshot staging HEAD before this register refresh: `fdb455137c27c6b1a433f8e56a1bb3280709538e`
+Snapshot staging HEAD after PR #195 merge: `bf9ad97c9feb33007c0809a7f7f00c5a47a50ef2`
 
 ## Summary
 
 The live GitHub API initially showed 38 open PRs in the user's reported queue. After this consolidation pass:
 - PR #191 merged: migration provenance audit.
 - PR #194 merged: POS cash reconciliation E6 consolidation.
+- PR #195 merged: tenant-scoped recipe BOM and cash preallocated-tender finalization, after all 10 exact-head checks passed.
 - PR #186 closed: its staging E2E test is carried forward by #194.
 - PR #188 closed: its migrations, concurrency script, docs, and E2E changes are carried forward by #194.
 - PR #187 closed: stale alternate `cash_reconciliations` / `erp_reconcile_cash_drawer` architecture was superseded by the existing `pos_cash_reconciliation_snapshots` and atomic RPC model.
 
-PR #189 closed as consolidated after its unique recovered SQL archive was copied to `docs/audits/recovered-applied-migration-sql-2026-12-03.md`; its stale inventory summary was replaced by the current live reconciliation report.\n\nCurrent live open count after the #184/#179 merges and #189 consolidation: **30**. No other PR was closed merely to reduce the number. No other PR was closed merely to reduce the number.
+PR #189 closed as consolidated after its unique recovered SQL archive was copied to `docs/audits/recovered-applied-migration-sql-2026-12-03.md`; its stale inventory summary was replaced by the current live reconciliation report.\n\nCurrent live open count after PR #195 merged and #190/#116 closed: **28**. No PR was closed solely to reduce the number.
 
 ## Merge and migration evidence
 
 - PR #191 merge commit: `792c5e73772c5cf78de61553a8739a582f96d172`.
 - PR #194 merge commit: `a369fb907bb062f26e442b8176f35634aaf8c16d`.
-- Staging HEAD at this register: `d6500e8032715c3f546954afb37b464c8731f3a0`.
+- PR #195 merge commit: `bf9ad97c9feb33007c0809a7f7f00c5a47a50ef2`.
+- Staging HEAD at this register: `bf9ad97c9feb33007c0809a7f7f00c5a47a50ef2`.
 - PR #194 exact-head CI: quality, feature acceptance/Midtrans, KDS offline, disposable migration replay, and CRM disposable replay all passed.
 - Staging push quality and feature acceptance/Midtrans checks after the documentation update passed.
-- Three targeted migrations applied individually to `dlice-staging`: POS cash tender forward fix, POS cash reconciliation idempotency/close gate, and Cashier membership access. After #179 source merge, live inventory is 110 migration files vs 114 applied rows: 92 exact version matches, 17 canonical-name alias candidates, 1 source-only file and 2 database-only applied rows (37 unpaired version entries). Body review: 11 alias pairs byte-identical, 3 divergent, 3 unresolved pending normalized comparison.
+- Five targeted migrations applied individually to `dlice-staging`: POS cash tender forward fix, POS cash reconciliation idempotency/close gate, Cashier membership access, tenant recipe BOM consumption, and cash preallocated-tender finalization. After PR #195 merge, live inventory is 112 migration files vs 116 applied rows: 92 exact version matches, 19 source files linked to 22 applied history rows by canonical name (16 one-to-one and 3 ambiguous duplicate-name groups), 1 source-only file and 2 database-only applied rows (3 unpaired version entries). Body review: 11 aliases byte-identical, 3 divergent, 5 unresolved pending normalized comparison.
 - No bulk migration apply, no replacement of the full POS sale RPC, no production mutation.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
 
@@ -32,7 +34,8 @@ PR #189 closed as consolidated after its unique recovered SQL archive was copied
 
 | PR | Workstream | Current disposition / next action |
 |---:|---|---|
-| #190 | Tenant-scoped recipe BOM stock consumption | Keep. Valuable next feature; stacked on the now-closed #188 branch. Rebase/rebuild on current staging before review. Includes recovery source for KDS ticket-item tenant scope and a new BOM migration. |
+| #195 | Tenant-scoped recipe BOM + cash tender finalization | Merged to staging after 10 exact-head checks passed. Disposable migration replay and authenticated Reseller POS E6 both PASS. Cashier cash-drawer E6 remains a separate runtime acceptance gate. |
+| #190 | Tenant-scoped recipe BOM stock consumption | Closed as superseded by #195; unique BOM work was rebuilt on current staging and carried forward. |
 | #184 | KDS ticket-item relationship disambiguation | Keep. Two-line PostgREST relationship fix is not yet present in current staging Edge Function; validate exact FK hint and E2E before merge. |
 | #164 | 39 Executive/POS/Order/Kitchen/Menu/Inventory workflows | Integration parent. Exact recorded CI was green, but GitHub reports non-mergeable against staging. Resolve conflicts and re-run exact-head checks before merging. |
 | #143 | POS split tender, hold/resume, immutable receipts | Keep as child of #164. Last recorded Free quality run failed; fix before merge. |
@@ -65,7 +68,7 @@ PR #189 closed as consolidated after its unique recovered SQL archive was copied
 |---:|---|---|
 | #119 | Disable automatic staging mutations / scheduled policy audit | Keep; security gate, review against current workflow protections. |
 | #117 | OIDC session broker rebase | Keep as current OIDC integration candidate; compare with #116 and #111 before merge. |
-| #116 | Backup/OIDC state before rebase | Preserve as recovery evidence until #117 is verified; then close if no unique recovery value remains. |
+| #116 | Backup/OIDC state before rebase | Closed as superseded by #117 after verifying its only unique migration file is byte-identical to #117's renamed source migration. |
 | #114 | Cross-module tenant acceptance | Keep; require two authenticated tenants and negative branch/tenant tests. |
 | #113 | Prevent scheduled staging E2E mutation bypass | Keep; security gate, do not weaken. |
 | #111 | OIDC tenant session broker | Keep; compare overlap with #117, consolidate after exact workflow proof. |
@@ -93,7 +96,7 @@ PR #189 closed as consolidated after its unique recovered SQL archive was copied
 
 ## Ordered consolidation queue
 
-1. **Finish POS core without parallel architecture:** rebuild the unique #190 BOM feature on current staging, preserve the merged #184 KDS FK hint, then validate sale → cash tender → recipe BOM stock issue → KDS → cash reconciliation snapshot → shift close. Do not apply the old #187 alternate ledger model.
+1. **Finish POS core without parallel architecture:** #195 now integrates tenant BOM consumption and cash tender finalization. Next, execute authenticated Cashier sale → cash tender → KDS → stock consumption → persisted cash reconciliation snapshot → shift close, and reconcile receipt/Finance/audit totals. Do not apply the old #187 alternate ledger model.
 2. **Resolve the Executive/POS parent stack:** repair #164 conflicts; after it merges, rebase #143/#161/#162/#163/#175 onto staging and fold overlapping changes so only one PR owns each workflow.
 3. **Consolidate payment stack:** #181 then #183; separately rebase #179, #127 and #123 with tenant isolation/public routing flags still false.
 4. **Consolidate identity/security stack:** compare #111/#116/#117; keep #119/#113/#114/#71 as security controls and require two-tenant runtime proof.
