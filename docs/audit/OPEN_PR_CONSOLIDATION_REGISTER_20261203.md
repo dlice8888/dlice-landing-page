@@ -1,0 +1,111 @@
+# Open PR consolidation register — 2026-12-03
+
+Repository: `dlice8888/dlice-landing-page`  
+Target integration branch: `staging`  
+Snapshot staging HEAD: `d6500e8032715c3f546954afb37b464c8731f3a0`
+
+## Summary
+
+The live GitHub API initially showed 38 open PRs in the user's reported queue. After this consolidation pass:
+- PR #191 merged: migration provenance audit.
+- PR #194 merged: POS cash reconciliation E6 consolidation.
+- PR #186 closed: its staging E2E test is carried forward by #194.
+- PR #188 closed: its migrations, concurrency script, docs, and E2E changes are carried forward by #194.
+- PR #187 closed: stale alternate `cash_reconciliations` / `erp_reconcile_cash_drawer` architecture was superseded by the existing `pos_cash_reconciliation_snapshots` and atomic RPC model.
+
+Current live open count: **33**. No other PR was closed merely to reduce the number.
+
+## Merge and migration evidence
+
+- PR #191 merge commit: `792c5e73772c5cf78de61553a8739a582f96d172`.
+- PR #194 merge commit: `a369fb907bb062f26e442b8176f35634aaf8c16d`.
+- Staging HEAD at this register: `d6500e8032715c3f546954afb37b464c8731f3a0`.
+- PR #194 exact-head CI: quality, feature acceptance/Midtrans, KDS offline, disposable migration replay, and CRM disposable replay all passed.
+- Staging push quality and feature acceptance/Midtrans checks after the documentation update passed.
+- Three targeted migrations applied to `dlice-staging`: POS cash tender forward fix, POS cash reconciliation idempotency/close gate, and Cashier membership access. Applied history is now 114 rows; source tree has 85 migration files.
+- No bulk migration apply, no replacement of the full POS sale RPC, no production mutation.
+- `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
+
+## Active PR register
+
+### POS, Order, Menu, Recipe, Kitchen, Inventory
+
+| PR | Workstream | Current disposition / next action |
+|---:|---|---|
+| #190 | Tenant-scoped recipe BOM stock consumption | Keep. Valuable next feature; stacked on the now-closed #188 branch. Rebase/rebuild on current staging before review. Includes recovery source for KDS ticket-item tenant scope and a new BOM migration. |
+| #184 | KDS ticket-item relationship disambiguation | Keep. Two-line PostgREST relationship fix is not yet present in current staging Edge Function; validate exact FK hint and E2E before merge. |
+| #164 | 39 Executive/POS/Order/Kitchen/Menu/Inventory workflows | Integration parent. Exact recorded CI was green, but GitHub reports non-mergeable against staging. Resolve conflicts and re-run exact-head checks before merging. |
+| #143 | POS split tender, hold/resume, immutable receipts | Keep as child of #164. Last recorded Free quality run failed; fix before merge. |
+| #161 | POS split-tender UI and offline replay | Keep as child of #164; no current exact-head workflow evidence recorded. Reconcile overlap with #143 before deciding whether to fold or close. |
+| #162 | Executive sales monitor/POS foundations | Draft child of #164. Fold into the parent or rebase after parent integration; do not merge out of order. |
+| #163 | Executive sales monitor/approval contracts | Draft child of #164. Fold into the parent or rebase after parent integration; do not merge out of order. |
+| #167 | Staging Executive approval E6 harness | Keep as acceptance harness; run only through its explicit staging mutation gate. |
+| #175 | Tenant-scoped purchase-order approval | Keep as child of #164. Rebase after parent integration and verify procurement-to-Finance dependencies. |
+| #179 | Reseller-only manual payment methods | Keep. Non-mergeable at snapshot; resolve base conflicts and re-run policy/authorization tests. |
+
+### POS payments, settlement and checkout
+
+| PR | Workstream | Current disposition / next action |
+|---:|---|---|
+| #181 | HQ bank-transfer/QRIS manual payment | Keep as integration parent; staging-only and role/SoD checks required. |
+| #183 | Read-only Midtrans pending reconciliation | Keep as child of #181; audit-only, no settlement mutation. |
+| #127 | Atomic, retry-safe payment-proof upload | Keep. Rebase and verify Storage object ownership, idempotency, and payment state transition. |
+| #123 | Public online checkout idempotency | Keep. Remains gated by public tenant routing release flag; do not enable public routing. |
+
+### CRM, HR, Delivery, Franchise, BI, SaaS and Quality
+
+| PR | Workstream | Current disposition / next action |
+|---:|---|---|
+| #150 | Food safety, recall and supplier CAPA | Keep as child of eight-domain workflow branch; integrate after its parent is identified and rebased. |
+| #146 | Xendit payroll payout adapter | Keep as child of eight-domain workflow branch; no provider production call until sandbox and Finance mapping acceptance. |
+
+### Security, tenancy, runtime and release controls
+
+| PR | Workstream | Current disposition / next action |
+|---:|---|---|
+| #119 | Disable automatic staging mutations / scheduled policy audit | Keep; security gate, review against current workflow protections. |
+| #117 | OIDC session broker rebase | Keep as current OIDC integration candidate; compare with #116 and #111 before merge. |
+| #116 | Backup/OIDC state before rebase | Preserve as recovery evidence until #117 is verified; then close if no unique recovery value remains. |
+| #114 | Cross-module tenant acceptance | Keep; require two authenticated tenants and negative branch/tenant tests. |
+| #113 | Prevent scheduled staging E2E mutation bypass | Keep; security gate, do not weaken. |
+| #111 | OIDC tenant session broker | Keep; compare overlap with #117, consolidate after exact workflow proof. |
+| #107 | Environment-validated Supabase runtime config | Keep; verify staging/production separation and no browser service-role exposure. |
+| #104 | Production CORS contract tracking | Keep; production audit-only, no production mutation. |
+| #71 | Externalized staging tenant fixtures | Keep; verify fixture secrecy and authenticated two-tenant probes. |
+
+### Audit and evidence artifacts
+
+| PR | Workstream | Current disposition / next action |
+|---:|---|---|
+| #189 | Recovered applied-migration SQL archive | Keep. Not a duplicate of #191: includes recovered SQL evidence for database-only migration provenance. Verify source checksums/commit provenance before treating as canonical. |
+| #177 | Six-gate evidence acceptance contract | Keep; align with E0–E6 and current PRD feature IDs. |
+| #169 | 189 Feature ID crosswalk | Keep; reconcile against merged #191/#194 and current source/schema evidence. |
+| #168 | Live FnB OS audit across GitHub/Supabase/Vercel | Keep; refresh after current migrations and branch merges. |
+| #160 | 65 NOT VERIFIED remediation tickets | Keep; map each item to a single owner PR/work item to avoid duplicate implementation. |
+| #147 | 189-feature PRD evidence matrix | Keep; reconcile counts with #169 and current E0–E6 rules. |
+| #108 | PR history and file-overlap inventory | Keep; refresh this register from live PR state. |
+
+### Release promotion
+
+| PR | Workstream | Current disposition / next action |
+|---:|---|---|
+| #115 | Staging → main promotion | Keep as release promotion only; do not merge until staging acceptance and explicit release approval. |
+
+## Ordered consolidation queue
+
+1. **Finish POS core without parallel architecture:** #190 rebase onto current staging, preserve #184 KDS FK hint, then validate sale → cash tender → recipe BOM stock issue → KDS → cash reconciliation snapshot → shift close. Do not apply the old #187 alternate ledger model.
+2. **Resolve the Executive/POS parent stack:** repair #164 conflicts; after it merges, rebase #143/#161/#162/#163/#175 onto staging and fold overlapping changes so only one PR owns each workflow.
+3. **Consolidate payment stack:** #181 then #183; separately rebase #179, #127 and #123 with tenant isolation/public routing flags still false.
+4. **Consolidate identity/security stack:** compare #111/#116/#117; keep #119/#113/#114/#71 as security controls and require two-tenant runtime proof.
+5. **Consolidate domain workflows:** identify and merge the parent for #150/#146; then attach CRM/HR/Delivery/Franchise/BI/SaaS acceptance to integrated transactions and Finance reconciliation.
+6. **Merge audit artifacts together:** reconcile #189/#169/#168/#160/#147/#177/#108 so each fact has one source of truth and one evidence reference.
+7. **Promote staging to main only after all staging E6 gates and separate release approval.**
+
+## Non-negotiable acceptance rules
+
+- A PR is not complete because it is merged, a preview is READY, or source/schema exists.
+- Merge only after exact-head required checks pass and the base relationship is understood.
+- Apply only reviewed, targeted migrations in timestamp/dependency order; never bulk-apply the 30 database-only or 11 alias histories.
+- Do not fabricate provenance equivalence. Canonical-name aliases still require SQL-body and live-schema comparison.
+- Do not claim POS E6, Cashier acceptance, procurement-to-Finance, or 150-branch load acceptance without authenticated runtime artifacts and reconciliation.
+- Never mutate production, weaken RLS/tenant boundaries, expose service-role keys, or change the two release flags without a separately approved release decision.
