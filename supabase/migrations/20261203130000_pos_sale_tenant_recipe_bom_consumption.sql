@@ -78,7 +78,7 @@ begin
  if v_settings ? 'features' and jsonb_typeof(v_settings->'features')<>'object' then
   raise exception 'tenant_features_settings_invalid';
  end if;
- v_old_value := coalesce((v_settings->'features'->>'tenant_recipe_bom_enabled')::boolean,false);
+ v_old_value := coalesce(v_settings->'features'->>'tenant_recipe_bom_enabled'='true',false);
 
  if p_enabled and not v_old_value then
   if exists (
@@ -193,7 +193,7 @@ begin
   raise exception 'pos_sale_branch_access_denied' using errcode='42501';
  end if;
 
- select coalesce((t.settings->'features'->>'tenant_recipe_bom_enabled')::boolean,false)
+ select coalesce(t.settings->'features'->>'tenant_recipe_bom_enabled'='true',false)
  into v_tenant_bom_enabled
  from public.tenants t where t.id=v_tenant_id;
  if not v_tenant_bom_enabled then
@@ -521,7 +521,7 @@ declare
       update public.pos_sale_items set substitution_snapshot=substitutions_snapshot where id=sold.id;
     end if;$stock_anchor$;
  v_new_stock text := $stock_replacement$if sold.stock_tracking_enabled and not coalesce((
-      select (t.settings->'features'->>'tenant_recipe_bom_enabled')::boolean
+      select (t.settings->'features'->>'tenant_recipe_bom_enabled'='true')
       from public.branches b join public.tenants t on t.id=b.tenant_id
       where b.id=p_branch_id
     ),false) then
