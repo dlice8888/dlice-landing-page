@@ -33,7 +33,7 @@ const edge = (name, token, body) => request(base + "/functions/v1/" + name, {
   method: "POST", headers: { apikey: anon, Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body),
 });
 
-async function createActor(kind, role) {
+async function loadActor(kind, role) {
   const prefix = kind === "cashier" ? "STAGING_RESELLER_E6_CASHIER" : "STAGING_RESELLER_E6_APPROVER";
   const userId = String(process.env[prefix + "_USER_ID"] || "").trim();
   const email = String(process.env[prefix + "_EMAIL"] || "").trim().toLowerCase();
@@ -134,8 +134,8 @@ async function settleManual(sale, method, approver) {
   return { settlementId: settlement.id, itemId: items[0].id, financeJournalIds: journals.map((j) => j.id), status: match.status };
 }
 
-const cashier = await createActor("cashier", "branch_manager");
-const approver = await createActor("approver", "tenant_admin");
+const cashier = await loadActor("cashier", "branch_manager");
+const approver = await loadActor("approver", "tenant_admin");
 assert.equal(await rpc("pos_actor_can_access_branch", { p_actor_user_id: cashier.id, p_tenant_id: tenantId, p_branch_id: branchId }), true);
 const shift = await rpc("pos_open_shift_atomic", { p_tenant_id: tenantId, p_branch_id: branchId, p_actor_user_id: cashier.id, p_opening_cash_idr: 100000 });
 assert(shift && shift.id);
