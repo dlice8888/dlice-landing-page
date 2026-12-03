@@ -26,7 +26,8 @@ jobs:
       STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
       STAGING_PLATFORM_OWNER_USER_ID: ${{ secrets.STAGING_PLATFORM_OWNER_USER_ID }}
-      STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
+      # This is the legacy ambiguous identity, never the dedicated P01-P09 user.
+      STAGING_TENANT_B_AMBIGUOUS_USER_ID: ${{ secrets.STAGING_TENANT_B_AMBIGUOUS_USER_ID }}
       STAGING_TENANT_B_TENANT_ID: ${{ secrets.STAGING_TENANT_B_TENANT_ID }}
       STAGING_TENANT_B_EXTRA_TENANT_ID: ${{ secrets.STAGING_TENANT_B_EXTRA_TENANT_ID }}
       CONFIRM_TENANT_B_FIXTURE_CLEANUP: ${{ inputs.confirm_cleanup }}
@@ -44,7 +45,7 @@ jobs:
           test -n "$STAGING_SUPABASE_URL"
           test -n "$STAGING_SUPABASE_SERVICE_ROLE_KEY"
           test -n "$STAGING_PLATFORM_OWNER_USER_ID"
-          test -n "$STAGING_TENANT_B_USER_ID"
+          test -n "$STAGING_TENANT_B_AMBIGUOUS_USER_ID"
           test -n "$STAGING_TENANT_B_TENANT_ID"
           test -n "$STAGING_TENANT_B_EXTRA_TENANT_ID"
       - name: Revoke only the preflighted extra membership through audited Owner RPC
