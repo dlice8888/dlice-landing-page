@@ -11,6 +11,8 @@ const tenantId = "aa712d6a-ffc5-44c5-a15b-11054b83b26c";
 const branchId = "a4f985a5-21bd-4ec6-b3e0-627fc2c32a9a";
 const ownerId = "378f02bc-2719-4b07-9107-4ce94299aa27";
 const branchManagerPositionId = "81c829ec-8f42-437e-9b55-7cb5c3ce3ca4";
+const cashierPositionId = "8b537e68-5b3e-4072-9ce0-c482286ea531";
+const financeClerkPositionId = "6c727e47-3831-4f0d-ba44-680e78f914bf";
 const otherTenantBranchId = "90000000-0000-4000-8000-000000000004";
 const runKey = String(process.env.GITHUB_RUN_ID || Date.now()) + "-" + String(process.env.GITHUB_RUN_ATTEMPT || "1") + "-" + randomBytes(3).toString("hex");
 const results = { fixture: { tenantId, branchId }, manual: {}, cash: null, crossTenantDenied: false, midtrans: "not_run" };
@@ -33,46 +35,116 @@ const edge = (name, token, body) => request(base + "/functions/v1/" + name, {
   method: "POST", headers: { apikey: anon, Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body),
 });
 
-async function createActor(kind, role) {
-  const suffix = runKey.replace(/[^a-z0-9]/gi, "").slice(-18).toLowerCase();
-  const username = ("qa_res_e6_" + kind + "_" + suffix).slice(0, 32);
-  const email = username + "@accounts.dlice.internal";
-  const password = "QA-" + randomBytes(24).toString("base64url") + "!";
-  const created = await request(base + "/auth/v1/admin/users", {
-    method: "POST", headers: headers(service, { "Content-Type": "application/json" }),
-    body: JSON.stringify({ email, password, email_confirm: true, user_metadata: { username, display_name: "QA Reseller E6 " + kind } }),
-  });
-  const user = created.user || created;
-  assert(user && user.id, "Auth Admin createUser failed for " + kind);
-  const profile = await rpc("dlice_create_admin_profile_audited", {
-    p_actor_user_id: ownerId, p_target_user_id: user.id, p_username: username,
-    p_display_name: "QA Reseller E6 " + kind, p_permissions: ["pos", "finance"],
-  });
-  assert(profile && profile.ok, "Audited profile creation failed for " + kind);
-  const tokenHash = createHash("sha256").update(randomBytes(32)).digest("hex");
-  const invite = await rpc("dlice_create_tenant_invite_atomic", {
-    p_actor_user_id: ownerId, p_tenant_id: tenantId, p_email: email, p_role: role,
-    p_token_hash: tokenHash, p_expires_at: new Date(Date.now() + 86400000).toISOString(),
-  });
-  assert(invite && invite.ok, "Tenant invite creation failed for " + kind);
-  const accepted = await rpc("dlice_accept_tenant_invite_atomic", {
-    p_actor_user_id: user.id, p_email: email, p_token_hash: tokenHash,
-  });
-  assert(accepted && accepted.ok, "Tenant invite acceptance failed for " + kind);
-  if (role === "branch_manager") {
-    const assignment = await rpc("dlice_save_branch_assignment_audited", {
-      p_actor_user_id: ownerId, p_branch_id: branchId, p_user_id: user.id,
-      p_job_position_id: branchManagerPositionId, p_employment_status: "active",
+async function prepareCashierAccess() {
+  const userId = String(process.env.STAGING_RESELLER_E6_CASHIER_USER_ID || "").trim();
+  assert.match(userId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    "Existing Cashier fixture UUID is required; no account provisioning is permitted.");
+  const memberships = await rest("tenant_memberships?select=tenant_id,role,status&user_id=eq." +
+    encodeURIComponent(userId) + "&status=eq.active");
+  assert.equal(memberships.length, 1, "Cashier must have exactly one active tenant membership before access setup.");
+  assert.equal(memberships[0].tenant_id, tenantId, "Cashier membership must belong only to the Reseller E6 tenant.");
+  const assignments = await rest("branch_assignments?select=branch_id,job_position_id,employment_status,starts_on,ends_on&user_id=eq." +
+    encodeURIComponent(userId) + "&employment_status=eq.active");
+  assert(assignments.length <= 1, "Cashier must not have multiple active branch assignments.");
+  if (assignments.length === 1) {
+    assert.equal(assignments[0].branch_id, branchId, "Cashier assignment is outside the approved Reseller branch.");
+    if (assignments[0].job_position_id !== cashierPositionId) {
+      assert.equal(assignments[0].job_position_id, branchManagerPositionId,
+        "Unexpected active Cashier fixture position; refusing to overwrite an unreviewed assignment.");
+      const retired = await rpc("dlice_save_branch_assignment_audited", {
+        p_actor_user_id: ownerId, p_branch_id: branchId, p_user_id: userId,
+        p_job_position_id: branchManagerPositionId, p_employment_status: "inactive",
+        p_starts_on: assignments[0].starts_on, p_ends_on: assignments[0].ends_on,
+      });
+      assert(retired && retired.ok, "Owner-audited retirement of the legacy branch-manager assignment failed.");
+    }
+  }
+  if (assignments.length === 0 || assignments[0].job_position_id !== cashierPositionId) {
+    const assigned = await rpc("dlice_save_branch_assignment_audited", {
+      p_actor_user_id: ownerId, p_branch_id: branchId, p_user_id: userId,
+      p_job_position_id: cashierPositionId, p_employment_status: "active",
       p_starts_on: new Date().toISOString().slice(0, 10), p_ends_on: null,
     });
-    assert(assignment && assignment.ok, "Branch assignment failed");
+    assert(assigned && assigned.ok, "Owner-audited Cashier / POS branch assignment failed.");
   }
+  const access = await rpc("dlice_set_tenant_cashier_access_atomic", {
+    p_actor_user_id: ownerId, p_branch_id: branchId, p_target_user_id: userId,
+  });
+  assert(access && access.ok, "Owner-audited Cashier membership POS-only grant failed.");
+  assert.deepEqual(access.permissions, ["pos"], "Cashier access must be POS-only.");
+}
+
+async function prepareApproverAccess() {
+  const userId = String(process.env.STAGING_RESELLER_E6_APPROVER_USER_ID || "").trim();
+  assert.match(userId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    "Existing Approver fixture UUID is required; no account provisioning is permitted.");
+  const memberships = await rest("tenant_memberships?select=tenant_id,role,status,permissions&user_id=eq." +
+    encodeURIComponent(userId) + "&status=eq.active");
+  assert.equal(memberships.length, 1, "Approver must have exactly one active tenant membership.");
+  assert.equal(memberships[0].tenant_id, tenantId, "Approver membership must belong only to the Reseller E6 tenant.");
+  assert.equal(memberships[0].role, "tenant_admin", "Approver must retain the approved tenant-admin role.");
+  const permissions = Array.isArray(memberships[0].permissions) ? memberships[0].permissions : [];
+  assert.deepEqual([...permissions].sort(), ["finance"],
+    "Approver requires Finance-only tenant membership permission through an audited Owner workflow; do not grant POS to the Approver.");
+  const assignments = await rest("branch_assignments?select=branch_id,job_position_id,employment_status&user_id=eq." +
+    encodeURIComponent(userId) + "&employment_status=eq.active");
+  if (assignments.length === 0) {
+    const assigned = await rpc("dlice_save_branch_assignment_audited", {
+      p_actor_user_id: ownerId, p_branch_id: branchId, p_user_id: userId,
+      p_job_position_id: financeClerkPositionId, p_employment_status: "active",
+      p_starts_on: new Date().toISOString().slice(0, 10), p_ends_on: null,
+    });
+    assert(assigned && assigned.ok, "Owner-audited Finance Head Office assignment failed.");
+  } else {
+    assert.equal(assignments.length, 1, "Approver must have exactly one active Finance assignment.");
+    assert.equal(assignments[0].branch_id, branchId, "Approver Finance assignment is outside the Reseller QA branch.");
+    assert.equal(assignments[0].job_position_id, financeClerkPositionId, "Approver must use the Finance Admin / Head Office position.");
+  }
+}
+
+async function loadActor(kind, role) {
+  const prefix = kind === "cashier" ? "STAGING_RESELLER_E6_CASHIER" : "STAGING_RESELLER_E6_APPROVER";
+  const userId = String(process.env[prefix + "_USER_ID"] || "").trim();
+  const email = String(process.env[prefix + "_EMAIL"] || "").trim().toLowerCase();
+  const password = String(process.env[prefix + "_PASSWORD"] || "");
+  assert.match(userId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    prefix + "_USER_ID must be an existing Supabase Auth UUID; refusing to create an identity.");
+  assert.match(email, new RegExp("^qa_res_e6_" + kind + "_[a-z0-9]+@accounts\\.dlice\\.internal$"),
+    prefix + "_EMAIL must identify the approved QA fixture.");
+  assert(password.length >= 20, prefix + "_PASSWORD must be supplied through the protected staging environment.");
+
+  const memberships = await rest("tenant_memberships?select=tenant_id,role,status,permissions&user_id=eq." +
+    encodeURIComponent(userId) + "&status=eq.active");
+  assert.equal(memberships.length, 1, "Fixture must have exactly one active tenant membership.");
+  assert.equal(memberships[0].tenant_id, tenantId, "Fixture membership is outside the approved Reseller QA tenant.");
+  assert.equal(memberships[0].role, role, "Fixture tenant role does not match its approved role.");
+  const membershipPermissions = Array.isArray(memberships[0].permissions) ? memberships[0].permissions : [];
+  const expectedPermissions = kind === "cashier" ? ["pos"] : ["finance"];
+  assert.deepEqual([...membershipPermissions].sort(), expectedPermissions,
+    kind === "cashier"
+      ? "Cashier membership must be POS-only; Finance must not be granted to Cashier."
+      : "Approver membership must be Finance-only; POS must not be granted to Approver.");
+
+  const profiles = await rest("admin_profiles?select=user_id,role,is_active,permissions&user_id=eq." + encodeURIComponent(userId));
+  assert.equal(profiles.length, 1, "Fixture must have exactly one administrative profile.");
+  assert.equal(profiles[0].is_active, true, "Fixture administrative profile must be active.");
+  if (kind === "cashier") assert.equal(profiles[0].role, "branch_worker",
+    "Cashier profile role must be branch_worker after the Owner-audited Cashier access workflow.");
+  if (kind === "cashier") {
+    const assignments = await rest("branch_assignments?select=branch_id,job_position_id,employment_status&user_id=eq." +
+      encodeURIComponent(userId) + "&employment_status=eq.active");
+    assert.equal(assignments.length, 1, "Cashier fixture must have exactly one active branch assignment.");
+    assert.equal(assignments[0].branch_id, branchId, "Cashier fixture must be assigned only to the approved Reseller branch.");
+    assert.equal(assignments[0].job_position_id, cashierPositionId, "Cashier fixture must use the Cashier / POS job position.");
+  }
+
   const session = await request(base + "/auth/v1/token?grant_type=password", {
     method: "POST", headers: { apikey: anon, "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
-  assert(session && session.access_token, "Authenticated sign-in failed for " + kind);
-  return { id: user.id, email, accessToken: session.access_token };
+  assert(session && session.access_token && session.user && session.user.id === userId,
+    "Fixture login did not resolve to the configured stable Auth UUID.");
+  return { id: userId, email, accessToken: session.access_token };
 }
 async function verifySale(saleId, method) {
   const sales = await rest("pos_sales?select=id,payment_method,payment_status,total_idr&id=eq." + saleId);
@@ -98,31 +170,29 @@ async function verifySale(saleId, method) {
   return { saleId, method, totalIdr: Number(sales[0].total_idr), tenderId: tenders[0].id, receiptId: receipts[0].id, financeJournalId: journals[0].id, kdsTicketId: tickets[0].id };
 }
 async function createSale(actor, shiftId, method, suffix) {
-  return rpc("pos_create_order_with_fulfillment_atomic", {
-    p_tenant_id: tenantId, p_branch_id: branchId, p_actor_user_id: actor.id, p_shift_id: shiftId,
-    p_idempotency_key: "qa-reseller-e6-" + runKey + "-" + suffix,
-    p_items: [{ slug: "es-buah-premium", quantity: 1, modifiers: [], substitutions: [] }],
-    p_payment_method: method, p_discount_idr: 0, p_customer_reference: "QA-E6-" + suffix + "-" + runKey,
-    p_notes: "QA disposable payment E2E; no real customer funds", p_tenders: null,
-    p_fulfillment: { order_type: "takeaway" },
+  return edge("dlice-orders", actor.accessToken, {
+    action: "erp-create-pos-sale", branch_id: branchId, shift_id: shiftId,
+    idempotency_key: "qa-reseller-e6-" + runKey + "-" + suffix,
+    items: [{ slug: "es-buah-premium", quantity: 1, modifiers: [], substitutions: [] }],
+    payment_method: method, discount_idr: 0, customer_reference: "QA-E6-" + suffix + "-" + runKey,
+    notes: "QA disposable payment E2E; no real customer funds",
+    fulfillment: { order_type: "takeaway" },
   });
 }
 async function settleManual(sale, method, approver) {
-  const rows = await rest("payment_settlements", {
-    method: "POST", headers: { "Content-Type": "application/json", Prefer: "return=representation" },
-    body: JSON.stringify({
-      tenant_id: tenantId, settlement_code: ("QA-E6-" + method.toUpperCase() + "-" + runKey).slice(0, 60),
-      payment_method: method, provider_reference: "QA-NOT-A-REAL-SETTLEMENT",
-      settlement_date: new Date().toISOString().slice(0, 10), gross_amount_idr: sale.totalIdr,
-      fee_amount_idr: 0, received_amount_idr: sale.totalIdr,
-      notes: "QA-only settlement fixture; not a real bank/QRIS credit",
-    }),
+  const created = await edge("dlice-orders", approver.accessToken, {
+    action: "erp-create-settlement", tenant_id: tenantId,
+    settlement_code: ("QA-E6-" + method.toUpperCase() + "-" + runKey).slice(0, 60),
+    payment_method: method, provider_reference: "QA-NOT-A-REAL-SETTLEMENT",
+    settlement_date: new Date().toISOString().slice(0, 10), gross_amount_idr: sale.totalIdr,
+    fee_amount_idr: 0, received_amount_idr: sale.totalIdr,
+    notes: "QA-only settlement fixture; not a real bank/QRIS credit",
   });
-  const settlement = rows[0];
-  assert(settlement && settlement.id, "Settlement fixture insert failed");
-  const match = await rpc("pos_reconcile_settlement_atomic", {
-    p_tenant_id: tenantId, p_actor_user_id: approver.id, p_settlement_id: settlement.id,
-    p_items: [{ pos_sale_id: sale.saleId, amount_idr: sale.totalIdr }],
+  const settlement = created?.settlement;
+  assert(settlement && settlement.id, "Official Finance API settlement creation failed");
+  const match = await edge("dlice-orders", approver.accessToken, {
+    action: "erp-match-settlement", settlement_id: settlement.id,
+    items: [{ pos_sale_id: sale.saleId, amount_idr: sale.totalIdr }],
   });
   assert.equal(match.status, "matched");
   const [items, journals] = await Promise.all([
@@ -134,11 +204,15 @@ async function settleManual(sale, method, approver) {
   return { settlementId: settlement.id, itemId: items[0].id, financeJournalIds: journals.map((j) => j.id), status: match.status };
 }
 
-const cashier = await createActor("cashier", "branch_manager");
-const approver = await createActor("approver", "tenant_admin");
-assert.equal(await rpc("pos_actor_can_access_branch", { p_actor_user_id: cashier.id, p_tenant_id: tenantId, p_branch_id: branchId }), true);
-const shift = await rpc("pos_open_shift_atomic", { p_tenant_id: tenantId, p_branch_id: branchId, p_actor_user_id: cashier.id, p_opening_cash_idr: 100000 });
-assert(shift && shift.id);
+await prepareApproverAccess();
+await prepareCashierAccess();
+const cashier = await loadActor("cashier", "cashier");
+const approver = await loadActor("approver", "tenant_admin");
+const branchProbe = await edge("dlice-orders", cashier.accessToken, { action: "erp-list-shifts", branch_id: branchId });
+assert(Array.isArray(branchProbe.shifts), "Authenticated Cashier could not read the assigned Reseller branch shifts.");
+const opened = await edge("dlice-orders", cashier.accessToken, { action: "erp-open-shift", branch_id: branchId, opening_cash_idr: 100000 });
+const shift = opened?.shift;
+assert(shift && shift.id, "Official POS API failed to open the Cashier shift.");
 results.fixture.cashierUserId = cashier.id;
 results.fixture.approverUserId = approver.id;
 results.fixture.shiftId = shift.id;
@@ -208,13 +282,13 @@ const shifts = await rest("pos_shifts?select=id,expected_cash_idr,status&id=eq."
 assert.equal(Number(shifts[0].expected_cash_idr), 160000);
 results.cash.expectedDrawerCashIdr = Number(shifts[0].expected_cash_idr);
 
-const denied = await rpc("pos_create_order_with_fulfillment_atomic", {
-  p_tenant_id: "00000000-0000-4000-8000-000000000001", p_branch_id: otherTenantBranchId,
-  p_actor_user_id: cashier.id, p_shift_id: shift.id, p_idempotency_key: "qa-cross-tenant-" + runKey,
-  p_items: [{ slug: "es-buah-premium", quantity: 1, modifiers: [], substitutions: [] }],
-  p_payment_method: "cash", p_discount_idr: 0, p_customer_reference: "QA-CROSS-TENANT",
-  p_notes: "Expected denial", p_tenders: null, p_fulfillment: { order_type: "takeaway" },
-}).then(() => false).catch((error) => /POS_BRANCH_SCOPE_DENIED|permission|denied/i.test(error.message));
+const denied = await edge("dlice-orders", cashier.accessToken, {
+  action: "erp-create-pos-sale", branch_id: otherTenantBranchId, shift_id: shift.id,
+  idempotency_key: "qa-cross-tenant-" + runKey,
+  items: [{ slug: "es-buah-premium", quantity: 1, modifiers: [], substitutions: [] }],
+  payment_method: "cash", discount_idr: 0, customer_reference: "QA-CROSS-TENANT",
+  notes: "Expected authenticated cross-tenant denial", fulfillment: { order_type: "takeaway" },
+}).then(() => false).catch((error) => /403|Akses cabang|branch|tenant/i.test(error.message));
 assert.equal(denied, true);
 results.crossTenantDenied = true;
 
@@ -345,11 +419,43 @@ try {
 } catch (error) {
   results.midtrans = { status: "blocked_or_failed", reason: String(error).slice(0, 400) };
 }
+
+if (results.midtrans?.status === "provider_event_applied") {
+  const expectedCash = 100000 + results.cash.totalIdr;
+  const reconciliation = await edge("dlice-orders", cashier.accessToken, {
+    action: "erp-reconcile-cash-drawer", branch_id: branchId, shift_id: shift.id,
+    counted_cash_idr: expectedCash, reason: "QA E6 exact cash drawer count after verified payments",
+  });
+  assert(reconciliation?.reconciliation?.reconciliationId, "Cash drawer reconciliation snapshot was not persisted.");
+  const closed = await edge("dlice-orders", cashier.accessToken, {
+    action: "erp-close-shift", shift_id: shift.id, counted_cash_idr: expectedCash,
+    notes: "QA E6 shift close after verified payment and cash reconciliation",
+  });
+  assert(closed?.ok && closed?.shift?.status === "closed", "Cashier shift close did not complete.");
+  const [cashSnapshots, closeSnapshots] = await Promise.all([
+    rest("pos_cash_reconciliation_snapshots?select=id,expected_cash_idr,counted_cash_idr,variance_idr,ledger_snapshot&shift_id=eq." + shift.id),
+    rest("pos_shift_close_snapshots?select=id,expected_cash_idr,counted_cash_idr,variance_idr,ledger_snapshot&shift_id=eq." + shift.id),
+  ]);
+  assert.equal(cashSnapshots.length, 1, "Exactly one immutable cash reconciliation snapshot is required.");
+  assert.equal(closeSnapshots.length, 1, "Exactly one immutable shift-close snapshot is required.");
+  assert.equal(Number(cashSnapshots[0].expected_cash_idr), expectedCash);
+  assert.equal(Number(cashSnapshots[0].counted_cash_idr), expectedCash);
+  assert.equal(Number(closeSnapshots[0].expected_cash_idr), expectedCash);
+  assert.equal(Number(closeSnapshots[0].counted_cash_idr), expectedCash);
+  results.cashReconciliation = { status: "reconciled", snapshotId: cashSnapshots[0].id, expectedCashIdr: expectedCash, countedCashIdr: expectedCash };
+  results.shiftClose = { status: "closed", snapshotId: closeSnapshots[0].id, varianceIdr: Number(closeSnapshots[0].variance_idr) };
+} else {
+  results.cashReconciliation = { status: "blocked", reason: "Pending/unverified Midtrans payment prevents cash drawer reconciliation." };
+  results.shiftClose = { status: "blocked", reason: "Shift close requires zero pending payments and a matching cash reconciliation snapshot." };
+}
+
 console.log(JSON.stringify(results, null, 2));
 assert(results.manual.bank_transfer && results.manual.bank_transfer.settlement.status === "matched");
 assert(results.manual.qris && results.manual.qris.settlement.status === "matched");
 assert(results.cash && results.cash.receiptId);
 assert(results.crossTenantDenied);
+assert(results.cashReconciliation?.status === "reconciled", "POS E6 requires a persisted cash reconciliation snapshot.");
+assert(results.shiftClose?.status === "closed", "POS E6 requires an immutable shift-close snapshot.");
 if (!results.midtrans || results.midtrans.status !== "provider_event_applied") {
   console.error("Midtrans E6 remains BLOCKED: no applied provider event was observed.");
   process.exitCode = 2;

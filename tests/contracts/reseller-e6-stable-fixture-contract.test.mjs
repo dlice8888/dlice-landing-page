@@ -1,0 +1,44 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const workflow = await readFile(new URL("../../.github/workflows/reseller-e6-staging.yml", import.meta.url), "utf8");
+const runner = await readFile(new URL("../../scripts/qa/reseller-e6-staging.mjs", import.meta.url), "utf8");
+
+test("Reseller E6 staging is manual-only and explicitly gated", () => {
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /confirm_staging_mutations/);
+  assert.match(workflow, /vars\.RESELLER_E6_FIXTURE_PROVISIONING_READY\s*==\s*'true'/);
+  assert.doesNotMatch(workflow, /pull_request:|push:|schedule:/);
+  assert.match(workflow, /environment:\s*staging/);
+});
+
+test("Reseller E6 runner requires stable cashier and approver identities", () => {
+  for (const role of ["CASHIER", "APPROVER"]) {
+    assert.match(workflow, new RegExp("STAGING_RESELLER_E6_" + role + "_USER_ID"));
+    assert.match(workflow, new RegExp("STAGING_RESELLER_E6_" + role + "_EMAIL"));
+    assert.match(workflow, new RegExp("STAGING_RESELLER_E6_" + role + "_PASSWORD"));
+    assert.match(runner, /prefix \+ "_USER_ID"/);
+  }
+  assert.match(runner, /session\.user\.id === userId/);
+  assert.match(runner, /exactly one active tenant membership/);
+  assert.match(runner, /dlice_save_branch_assignment_audited/);
+  assert.match(runner, /dlice_set_tenant_cashier_access_atomic/);
+  assert.match(runner, /Cashier membership must be POS-only/);
+  assert.match(runner, /Approver membership must be Finance-only/);
+  assert.match(runner, /exactly one active branch assignment/);
+  assert.match(runner, /erp-create-settlement/);
+  assert.match(runner, /erp-match-settlement/);
+  assert.match(runner, /erp-reconcile-cash-drawer/);
+  assert.match(runner, /erp-close-shift/);
+  assert.doesNotMatch(runner, /rest\("payment_settlements"/);
+  assert(runner.indexOf("await prepareApproverAccess();") < runner.indexOf("await prepareCashierAccess();"),
+    "Approver Finance preflight must pass before any Cashier fixture mutation.");
+});
+
+test("Reseller E6 runner cannot create per-run Auth identities", () => {
+  assert.doesNotMatch(runner, /\/auth\/v1\/admin\/users/);
+  assert.doesNotMatch(runner, /email_confirm:\s*true/);
+  assert.doesNotMatch(runner, /qa_res_e6_\s*\+\s*kind\s*\+/);
+  assert.match(runner, /refusing to create an identity/);
+});
