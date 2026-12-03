@@ -72,33 +72,24 @@ select is(
  'false',
  'Permission grant replay is idempotent'
 );
-select throws_ok(
- $select public.dlice_set_tenant_member_permissions_audited(
-  'c6000000-0000-4000-8000-000000000010',
-  'c6000000-0000-4000-8000-000000000001',
-  'c6000000-0000-4000-8000-000000000011',
-  '["*"]'::jsonb
- )$,
+select throws_ok('''c6000000-0000-4000-8000-000000000010'',
+  ''c6000000-0000-4000-8000-000000000001'',
+  ''c6000000-0000-4000-8000-000000000011'',
+  ''["*"]''::jsonb',
  '22023','invalid_permissions',
  'Wildcard permission grants are rejected'
 );
-select throws_ok(
- $select public.dlice_set_tenant_member_permissions_audited(
-  'c6000000-0000-4000-8000-000000000010',
-  'c6000000-0000-4000-8000-000000000001',
-  'c6000000-0000-4000-8000-000000000011',
-  '{"finance":true}'::jsonb
- )$,
+select throws_ok('''c6000000-0000-4000-8000-000000000010'',
+  ''c6000000-0000-4000-8000-000000000001'',
+  ''c6000000-0000-4000-8000-000000000011'',
+  ''{"finance":true}''::jsonb',
  '22023','invalid_permissions',
  'Non-array permission payloads are rejected'
 );
-select throws_ok(
- $$select public.dlice_set_tenant_member_permissions_audited(
-  'c6000000-0000-4000-8000-000000000011',
-  'c6000000-0000-4000-8000-000000000001',
-  'c6000000-0000-4000-8000-000000000011',
-  '["pos"]'::jsonb
- )$$,
+select throws_ok('''c6000000-0000-4000-8000-000000000011'',
+  ''c6000000-0000-4000-8000-000000000001'',
+  ''c6000000-0000-4000-8000-000000000011'',
+  ''["pos"]''::jsonb',
  '42501','platform_owner_required',
  'Non-Owner cannot grant tenant permissions'
 );
@@ -151,36 +142,27 @@ select is(
  'false',
  'Membership revocation replay is idempotent'
 );
-select throws_ok(
- $$select public.dlice_revoke_tenant_membership_audited(
-  'c6000000-0000-4000-8000-000000000010',
-  'c6000000-0000-4000-8000-000000000001',
-  'c6000000-0000-4000-8000-000000000012',
-  'Attempt to revoke sole admin'
- )$$,
+select throws_ok('''c6000000-0000-4000-8000-000000000010'',
+  ''c6000000-0000-4000-8000-000000000001'',
+  ''c6000000-0000-4000-8000-000000000012'',
+  ''Attempt to revoke sole admin''',
  '23514','cannot_revoke_last_tenant_admin',
  'Last active tenant Owner/Admin cannot be revoked'
 );
 
-select throws_ok(
- $$select public.dlice_save_branch_assignment_audited(
-  'c6000000-0000-4000-8000-000000000013',
-  'c6000000-0000-4000-8000-000000000101',
-  'c6000000-0000-4000-8000-000000000011',
-  (select id from public.job_positions where code='permission-test-cashier'),
-  'active',current_date,null
- )$$,
+select throws_ok('''c6000000-0000-4000-8000-000000000013'',
+  ''c6000000-0000-4000-8000-000000000101'',
+  ''c6000000-0000-4000-8000-000000000011'',
+  (select id from public.job_positions where code=''permission-test-cashier''),
+  ''active'',current_date,null',
  '42501','platform_owner_required',
  'Inactive platform Owner cannot create branch assignments'
 );
-select throws_ok(
- $$select public.dlice_save_branch_assignment_audited(
-  'c6000000-0000-4000-8000-000000000014',
-  'c6000000-0000-4000-8000-000000000101',
-  'c6000000-0000-4000-8000-000000000011',
-  (select id from public.job_positions where code='permission-test-cashier'),
-  'active',current_date,null
- )$$,
+select throws_ok('''c6000000-0000-4000-8000-000000000014'',
+  ''c6000000-0000-4000-8000-000000000101'',
+  ''c6000000-0000-4000-8000-000000000011'',
+  (select id from public.job_positions where code=''permission-test-cashier''),
+  ''active'',current_date,null',
  '42501','platform_owner_required',
  'String platform_owner claim is not accepted as JSON boolean true'
 );
