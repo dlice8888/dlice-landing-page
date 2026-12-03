@@ -24,6 +24,11 @@ test("Reseller E6 runner requires stable cashier and approver identities", () =>
   assert.match(runner, /exactly one active tenant membership/);
   assert.match(runner, /dlice_save_branch_assignment_audited/);
   assert.match(runner, /dlice_set_tenant_cashier_access_atomic/);
+  assert.match(runner, /dlice_set_tenant_member_permissions_audited/);
+  assert.match(runner, /p_permissions:\s*\["finance"\]/);
+  assert.match(runner, /Approver must receive Finance-only permission/);
+  assert.match(runner, /unexpected tenant permissions/);
+  assert.match(runner, /unexpected active position/);
   assert.match(runner, /Cashier membership must be POS-only/);
   assert.match(runner, /Approver membership must be Finance-only/);
   assert.match(runner, /exactly one active branch assignment/);
