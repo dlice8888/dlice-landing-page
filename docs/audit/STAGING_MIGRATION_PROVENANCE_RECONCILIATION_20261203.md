@@ -147,7 +147,7 @@ These counts are a staging data snapshot only. The 156 branch records do not pro
 
 ## Source-only cash tender migration: live behavior check
 
-The only source-only file is `20261129133000_pos_single_cash_tender_allocation.sql`. Its body replaces `public.erp_create_pos_sale_idempotent(...)` and, for cash payment, inserts the final post-modifier sale total into `public.pos_sale_tenders`.
+One of the two source-only files is `20261129133000_pos_single_cash_tender_allocation.sql`. Its body replaces `public.erp_create_pos_sale_idempotent(...)` and, for cash payment, inserts the final post-modifier sale total into `public.pos_sale_tenders`.
 
 A read-only `pg_get_functiondef` inspection on shared staging showed that the currently installed `erp_create_pos_sale_idempotent` definition did **not** contain the `INSERT INTO public.pos_sale_tenders` block. This is a concrete behavioral schema drift, not merely a filename mismatch.
 
