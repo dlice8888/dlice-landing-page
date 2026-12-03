@@ -7,6 +7,7 @@ on:
     paths:
       - "supabase/migrations/**"
       - "supabase/tests/**"
+      - "scripts/qa/pos-cash-concurrency.sh"
       - ".github/workflows/disposable-migration-replay.yml"
   # Replay candidate migrations on every branch push; this uses only a disposable local database.
   push:
