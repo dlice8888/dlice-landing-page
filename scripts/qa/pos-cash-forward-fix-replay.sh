@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${LOCAL_DB_URL:?LOCAL_DB_URL must point to the disposable local Supabase database}"
+: "${FORWARD_MIGRATION_FILE:=/tmp/20261203123000_pos_cash_tender_allocation_forward_fix.sql}"
+
+# Recreate the precise live-staging drift in the disposable DB: the existing
+# cash branch updates shift expected cash but is missing its tender-ledger insert.
+psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -q <<'SQL'
+do $fixture$
+declare
+  v_def text;
+  v_old text;
+  v_new text;
+begin
+  v_def := pg_get_functiondef(
+    'public.erp_create_pos_sale_idempotent(uuid,uuid,jsonb,text,bigint,text,text,uuid,text)'::regprocedure
+  );
+  -- The full source migration already contains a cash tender write. Remove that
+  -- exact source block to reproduce the older live-staging drift, then prove the
+  -- narrow forward migration restores it without replacing the rest of the RPC.
+  v_old := $tender_block$    -- Record the final post-modifier cash amount exactly once in the tender ledger.
+    insert into public.pos_sale_tenders(sale_id,branch_id,tender_sequence,payment_method,amount_idr,created_by)
+    select s.id,s.branch_id,1,'cash',s.total_idr,p_actor_user_id
+    from public.pos_sales s where s.id=(result->>'sale_id')::uuid and s.branch_id=p_branch_id;$tender_block$;
+
+  if position(v_old in v_def)=0 then
+    raise exception 'forward_fix_fixture_expected_source_tender_block_missing';
+  end if;
+  v_def := replace(v_def,v_old,'');
+  execute v_def;
+end
+$fixture$;
+SQL
+
+# Apply the forward fix again to the intentionally drifted disposable function.
+psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -f "$FORWARD_MIGRATION_FILE"
+
+# Fail if the forward patch did not restore the tender ledger write.
+psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -Atq -c "
+  select case
+    when position('insert into public.pos_sale_tenders' in lower(pg_get_functiondef(
+      'public.erp_create_pos_sale_idempotent(uuid,uuid,jsonb,text,bigint,text,text,uuid,text)'::regprocedure
+    ))) > 0 then 'PASS'
+    else 'FAIL'
+  end;
+" | grep -qx PASS
+
+echo "PASS: forward cash-tender migration repaired a disposable live-staging-equivalent function drift."
