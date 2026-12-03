@@ -161,6 +161,12 @@ begin
     raise exception 'tenant_not_found' using errcode = 'P0002';
   end if;
 
+  -- Serialize admin revocations per tenant so concurrent requests cannot
+  -- each observe the other as the final remaining tenant administrator.
+  perform pg_advisory_xact_lock(
+    hashtextextended('tenant-membership-admin-revocation:' || p_tenant_id::text, 0)
+  );
+
   select role, status, permissions
   into v_target_role, v_previous_status, v_previous_permissions
   from public.tenant_memberships
