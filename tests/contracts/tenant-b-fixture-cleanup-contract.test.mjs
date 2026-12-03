@@ -27,8 +27,8 @@ test("cleanup requires one exact Owner, Tenant B and extra Reseller tenant ident
   assert.match(script, /owner\.app_metadata\?\.platform_owner === true/);
   assert.match(script, /tenantB\?\.slug === "qa-tenant-b"/);
   assert.match(script, /extraTenant\?\.slug === "qa-reseller-e6-20261130"/);
-  assert.match(script, /active\.length === 2/);
-  assert.match(script, /extra\?\.permissions\) && extra\.permissions\.length === 0/);
+  assert.match(script, /active\.length === \(extra\.status === "active" \? 2 : 1\)/);
+  assert.match(script, /extra\.permissions\.length === 0/);
 });
 
 test("cleanup calls only the audited tenant-scoped revoke RPC and verifies preservation plus audit", () => {
