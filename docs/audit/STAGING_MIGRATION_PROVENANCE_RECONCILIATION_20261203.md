@@ -5,8 +5,8 @@
 - Repository: `dlice8888/dlice-landing-page`
 - Source ref: `staging` at `e09fc33fe98c6e56da4e1783438264113334f5ac` (refreshed after PR #185 and PR #193 merges)
 - Supabase target: `dlice-staging` (`higoadrzxnhzbbwhdbmh`)
-- Applied inventory: 111 rows returned by Supabase migration history.
-- Source inventory: 83 `supabase/migrations/*.sql` files on the exact staging tree (includes the Cashier access migration merged by PR #185).
+- Applied inventory: 114 rows returned by Supabase migration history.
+- Source inventory: 85 `supabase/migrations/*.sql` files on the exact staging tree (includes the Cashier access migration merged by PR #185).
 - Production was not queried or changed.
 - No migration was applied, repaired, deleted, bulk-applied, or fabricated by this audit.
 
@@ -25,15 +25,15 @@ A canonical-name match with different source/applied versions is a *candidate pr
 | Classification | Count | Meaning |
 |---|---:|---|
 | Exact source-version ↔ applied-version match | 73 | Version and canonical name match |
-| Canonical-name match, version differs | 8 pairs | 8 source files and 8 applied rows represent candidate aliases; SQL equivalence remains unproven |
-| Applied versions with no source-version match | 38 | 8 alias-side versions + 30 entries with no canonical source match |
-| Source versions with no applied-version match | 10 | 8 alias-side versions + 2 files with no canonical applied-history match |
-| **Total source files** | **83** | 73 exact + 8 alias candidates + 2 source-only |
-| **Total applied rows** | **111** | 73 exact + 8 alias candidates + 30 database-only |
+| Canonical-name match, version differs | 11 pairs | 11 source files and 11 applied rows represent candidate aliases; SQL equivalence remains unproven |
+| Applied versions with no source-version match | 41 | 11 alias-side versions + 30 entries with no canonical source match |
+| Source versions with no applied-version match | 12 | 11 alias-side versions + 1 file with no canonical applied-history match |
+| **Total source files** | **85** | 73 exact + 11 alias candidates + 1 source-only |
+| **Total applied rows** | **114** | 73 exact + 11 alias candidates + 30 database-only |
 
-At the earlier 82-file snapshot, the inventory was 9 source-side unmatched versions and 38 applied-side unmatched versions (47 unpaired entries). After PR #185 added the Cashier migration to `staging`, the current exact-ref inventory is 83 source files: 10 source-side unmatched versions and 38 applied-side unmatched versions (48 unpaired entries). This one-entry increase is accounted for by `20261203140000_tenant_cashier_membership_access_atomic.sql`, which is source-only and not yet applied to staging. The 8 alias pairs remain 16 unmatched version entries but are not 16 missing features.
+Historical snapshots: the earlier 82-file inventory had 9 source-side and 38 applied-side unmatched versions (47 unpaired entries). PR #185 increased source files to 83. After PR #194, the exact staging tree has 85 source files and 114 applied rows. Three source migrations were applied through the Supabase migration API; the API assigned execution versions `20261203130700`, `20261203130729`, and `20261203130840` while preserving their canonical names. These are three additional candidate provenance aliases, not exact timestamp matches. Current unmatched version entries total 53 (12 source-side + 41 applied-side). The 11 alias pairs are version-provenance mismatches, not 11 missing features.
 
-## Eight candidate version aliases
+## Eleven candidate version aliases
 
 | Current source file | Applied version | Applied history name |
 |---|---|---|
@@ -45,6 +45,9 @@ At the earlier 82-file snapshot, the inventory was 9 source-side unmatched versi
 | `20261129050000_menu_recipe_workflows.sql` | `20261129104916` | `20261129050000_menu_recipe_workflows` |
 | `20261129051000_kitchen_production_workflows.sql` | `20261129104919` | `20261129051000_kitchen_production_workflows` |
 | `20261130120000_crm_customer_segmentation_atomic.sql` | `20261129190914` | `crm_customer_segmentation_atomic` |
+| `20261203120000_pos_cash_reconciliation_idempotency_close_gate.sql` | `20261203130840` | `pos_cash_reconciliation_idempotency_close_gate` |
+| `20261203123000_pos_cash_tender_allocation_forward_fix.sql` | `20261203130700` | `pos_cash_tender_allocation_forward_fix` |
+| `20261203140000_tenant_cashier_membership_access_atomic.sql` | `20261203130729` | `tenant_cashier_membership_access_atomic` |
 
 These are canonical-name candidates only. The source timestamp must not be inserted into migration history or rewritten to make the inventories look equal.
 
@@ -85,10 +88,9 @@ These are canonical-name candidates only. The source timestamp must not be inser
 
 "Database-only" here means absent from the current `staging` source tree under its canonical migration name. It does not assert that the source never existed in another branch, PR, commit, or archived artifact. Recover historical source/provenance before any schema repair decision.
 
-## Two source files without an applied history match
+## One source file without an applied history match
 
-- `20261129133000_pos_single_cash_tender_allocation.sql`
-- `20261203140000_tenant_cashier_membership_access_atomic.sql` (added by PR #185; not applied to shared staging)
+- `20261129133000_pos_single_cash_tender_allocation.sql` — the older full-function replacement is intentionally not applied. Its missing cash-tender behavior is now restored by the narrow forward migration `20261203123000_pos_cash_tender_allocation_forward_fix.sql`.
 
 This is not authorization to apply it. First compare its SQL against later applied migrations, the current `pos_sale_tenders` data model, and the live `erp_create_pos_sale_idempotent` definition. The current staging database already has the tender table; table existence alone does not prove that this file's complete behavior is absent.
 
@@ -102,13 +104,13 @@ This is not authorization to apply it. First compare its SQL against later appli
 
 ## Current acceptance status
 
-- Current exact-ref migration inventory: **verified** (83 source, 111 applied; staging SHA `e09fc33fe98c6e56da4e1783438264113334f5ac`).
+- Current exact-ref migration inventory: **verified** (85 source, 114 applied; staging now includes merge commit `a369fb907bb062f26e442b8176f35634aaf8c16d`).
 - Exact-version pairing: **verified** (73).
-- Canonical-name alias candidates: **identified** (8 pairs; body equivalence **not yet proven**).
-- Applied-version unmatched: **38** (8 alias versions + 30 database-only provenance entries).
-- Source-version unmatched: **10** (8 alias versions + 2 source-only files).
+- Canonical-name alias candidates: **identified** (11 pairs; body equivalence **not yet proven**).
+- Applied-version unmatched: **41** (11 alias versions + 30 database-only provenance entries).
+- Source-version unmatched: **12** (11 alias versions + 1 source-only full POS migration).
 - Full schema/object parity: **not yet proven**.
-- Shared staging or production migration changes: **none**.
+- Shared staging migrations: **3 targeted migrations applied** (POS cash tender forward fix, POS cash reconciliation idempotency/close gate, Cashier membership access). Production unchanged.
 
 
 ## Live staging advisory snapshot (2026-12-03 00:21 UTC)
@@ -153,7 +155,7 @@ A read-only `pg_get_functiondef` inspection on shared staging showed that the cu
 
 PR #194 carries a narrower forward-only correction at `20261203123000_pos_cash_tender_allocation_forward_fix.sql` (current candidate head `e57d3ba603d4f577bff2d9e403e2a3a812dad45c`). It edits only the missing cash-tender block in the currently installed function, preserves the later function body, checks for an existing block, and adds a unique-key conflict guard. Its disposable pgTAP suite checks that the final function definition contains the cash tender write. This is the preferred repair candidate over replaying the older full function replacement.
 
-**Current state:** forward fix is in unmerged PR #194. Its disposable replay and full CI are still running after correcting a fixture anchor mismatch; it has not been applied to shared staging. Until PR #194 passes its exact-head gates and the staging-only migration is separately explicitly approved/applied, cash tender ledger parity remains a staging GAP.
+**Current state:** PR #194 is merged and its exact-head quality, feature acceptance, KDS contracts, disposable migration replay, and CRM disposable replay all passed. The narrow forward fix is applied to shared staging; the installed sale RPC now contains the cash-tender insert. POS E6 runtime acceptance remains a GAP until an authenticated sale-to-cash-reconciliation-to-shift-close workflow persists a snapshot.
 
 ## Historical source recovery attempt
 
