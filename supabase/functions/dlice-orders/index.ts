@@ -666,7 +666,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const password = typeof body.password === "string" ? body.password : "";
     const permissions = body.permissions;
     const allowed = new Set(["orders", "catalog", "finance", "reports", "settings", "staff", "branches", "inventory", "procurement", "pos", "audit", "hr", "production"]);
-    const validStaffEmail = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email) && !email.endsWith("@accounts.dlice.internal");
+    const validStaffEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) && !email.endsWith("@accounts.dlice.internal");
     if (!validUsername(username) || !validStaffEmail || !displayName || password.length < 8 || !Array.isArray(permissions) || permissions.some((p) => typeof p !== "string" || !allowed.has(p))) return fail("Username, email Auth staf, nama staf, kata sandi (minimal 8 karakter), atau izin akses tidak valid.", 422, origin);
     const passwordCheck = await checkNewPassword(password, origin);
     if (passwordCheck) return passwordCheck;
