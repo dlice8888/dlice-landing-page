@@ -49,7 +49,7 @@ create or replace function public.set_tenant_recipe_bom_enforcement_atomic(
 language plpgsql
 security invoker
 set search_path=''
-as $
+as $tenant_bom$
 declare
  v_settings jsonb;
  v_old_value boolean;
@@ -144,7 +144,7 @@ begin
  );
  return jsonb_build_object('tenantId',p_tenant_id,'previousEnabled',v_old_value,'enabled',p_enabled);
 end;
-$;
+$tenant_bom$;
 revoke all on function public.set_tenant_recipe_bom_enforcement_atomic(uuid,uuid,boolean,text) from public,anon,authenticated;
 grant execute on function public.set_tenant_recipe_bom_enforcement_atomic(uuid,uuid,boolean,text) to service_role;
 
