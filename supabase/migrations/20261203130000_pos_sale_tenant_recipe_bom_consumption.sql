@@ -14,8 +14,7 @@ create table if not exists public.pos_sale_recipe_snapshots (
  sale_quantity integer not null check(sale_quantity>0),
  bom_snapshot jsonb not null,
  payload_sha256 text not null check(payload_sha256 ~ '^[a-f0-9]{64}$'),
- created_at timestamptz not null default now(),
- unique(sale_id,sale_item_id)
+ created_at timestamptz not null default now()
 );
 
 create index if not exists pos_sale_recipe_snapshots_tenant_branch_created_idx
