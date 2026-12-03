@@ -10,10 +10,10 @@ const [workflow, script] = await Promise.all([
 
 test("Tenant B fixture cleanup is manual, staging-only, and exact-confirmation gated", () => {
   assert.match(workflow, /workflow_dispatch:/);
-  assert.match(workflow, /github\\.ref == 'refs\\/heads\\/staging'/);
-  assert.match(workflow, /inputs\\.confirm_cleanup == 'REVOKE_ONLY_QA_RESELLER_E6_MEMBERSHIP'/);
+  assert.match(workflow, /github\.ref == 'refs\/heads\/staging'/);
+  assert.match(workflow, /inputs\.confirm_cleanup == 'REVOKE_ONLY_QA_RESELLER_E6_MEMBERSHIP'/);
   assert.match(workflow, /environment: staging/);
-  assert.doesNotMatch(workflow, /^\\s+push:/m);
+  assert.doesNotMatch(workflow, /^\s+push:/m);
   assert.doesNotMatch(workflow, /production/i);
 });
 
@@ -24,23 +24,23 @@ test("cleanup requires exact Owner, Tenant B and extra Reseller tenant identity"
     "STAGING_TENANT_B_TENANT_ID",
     "STAGING_TENANT_B_EXTRA_TENANT_ID",
   ]) assert.ok(script.includes(name));
-  assert.match(script, /owner\\.app_metadata\\?\\.platform_owner === true/);
-  assert.match(script, /tenantB\\?\\.slug === "dlice-qa-isolation-b"/);
-  assert.match(script, /extraTenant\\?\\.slug === "qa-reseller-e6-20261130"/);
-  assert.match(script, /active\\.length === \\(extra\\.status === "active" \\? 2 : 1\\)/);
-  assert.match(script, /extra\\.permissions\\.length === 0/);
+  assert.match(script, /owner\.app_metadata\?\.platform_owner === true/);
+  assert.match(script, /tenantB\?\.slug === "dlice-qa-isolation-b"/);
+  assert.match(script, /extraTenant\?\.slug === "qa-reseller-e6-20261130"/);
+  assert.match(script, /active\.length === \(extra\.status === "active" \? 2 : 1\)/);
+  assert.match(script, /extra\.permissions\.length === 0/);
 });
 
 test("cleanup calls only the audited tenant-scoped revoke RPC and verifies preservation plus audit", () => {
-  assert.match(script, /if \\(extra\\.status === "active"\\)/);
+  assert.match(script, /if \(extra\.status === "active"\)/);
   assert.match(script, /dlice_revoke_tenant_membership_audited/);
   assert.match(script, /p_tenant_id: extraTenantId/);
   assert.match(script, /p_target_user_id: targetUserId/);
-  assert.match(script, /stillTenantB\\?\\.status === "active"/);
-  assert.match(script, /revokedExtra\\?\\.status === "revoked"/);
-  assert.match(script, /revokedExtra\\.permissions\\) === "\\[\\]"/);
+  assert.match(script, /stillTenantB\?\.status === "active"/);
+  assert.match(script, /revokedExtra\?\.status === "revoked"/);
+  assert.match(script, /revokedExtra\.permissions\) === "\[\]"/);
   assert.match(script, /tenant_membership_revoked/);
-  assert.doesNotMatch(script, /auth\\/v1\\/admin\\/users["']?\\s*,\\s*\\{/);
+  assert.doesNotMatch(script, /auth\/v1\/admin\/users["']?\s*,\s*\{/);
   assert.doesNotMatch(script, /createUser|updateUserById|grant_type=password/);
-  assert.doesNotMatch(script, /\\.from\\(["']tenant_memberships["']\\)\\.update/);
+  assert.doesNotMatch(script, /\.from\(["']tenant_memberships["']\)\.update/);
 });
