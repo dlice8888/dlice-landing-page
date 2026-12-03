@@ -63,13 +63,14 @@ async function main() {
   const tenantRows = rows(tenants, "tenant_lookup");
   const tenantB = tenantRows.find((row) => row.id === tenantBId);
   const extraTenant = tenantRows.find((row) => row.id === extraTenantId);
-  assert(tenantB?.slug === "qa-tenant-b" && ["active", "trial"].includes(tenantB.status), "dedicated_tenant_b_mismatch");
+  assert(tenantB?.slug === "dlice-qa-isolation-b" && ["active", "trial"].includes(tenantB.status), "dedicated_tenant_b_mismatch");
   assert(extraTenant?.slug === "qa-reseller-e6-20261130", "extra_membership_tenant_slug_mismatch");
   const allMemberships = rows(memberships, "membership_lookup");
   const active = allMemberships.filter((row) => row.status === "active");
   const intended = active.find((row) => row.tenant_id === tenantBId);
   const extra = allMemberships.find((row) => row.tenant_id === extraTenantId);
   assert(intended?.role === "branch_manager", "tenant_b_membership_role_mismatch");
+  assert(JSON.stringify([...intended.permissions].sort()) === JSON.stringify(["branches","inventory","orders","pos","procurement","reports"]), "tenant_b_permission_fixture_mismatch");
   assert(!active.some((row) => row.tenant_id !== tenantBId && row.tenant_id !== extraTenantId), "unexpected_active_tenant_membership");
   assert(extra?.role === "branch_manager", "extra_membership_role_mismatch");
   assert(Array.isArray(extra?.permissions), "extra_membership_permissions_invalid");
