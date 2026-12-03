@@ -2,7 +2,7 @@
 
 ## Status
 
-Source implementation is proposed in PR #199 and is not deployed to staging or production. The migration must pass disposable Supabase replay and the pgTAP suite, then receive review before any staging migration application.
+Source implementation was merged through PR #201 and applied to staging project `higoadrzxnhzbbwhdbmh` as migration version `20261203183856` (`audited_tenant_membership_permissions`). The migration filename is aligned to the applied version. Production remains untouched.
 
 ## Permission grant
 
@@ -36,12 +36,12 @@ The migration also hardens `dlice_save_branch_assignment_audited`: the actor mus
 
 ## Validation and rollout
 
-1. Run the disposable local Supabase migration replay and `supabase test db` against the exact PR head.
-2. Review the function definitions, ACLs, test output, and migration provenance.
-3. Only after review and approval, apply the migration to staging using the repository's approved migration process.
-4. Verify the two existing fixture identities and their exact tenant-scoped permissions. Do not create Auth users.
-5. Run one authenticated POS E6 transaction only after the Approver preflight and cashier preflight pass; verify immutable receipt, tender, KDS, stock, cash reconciliation snapshot, and shift-close snapshot.
-6. Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`; do not merge or release as part of this PR.
+1. Exact staging-based PR #201 passed disposable migration replay, CRM disposable replay, Free quality checks, Feature acceptance/Midtrans contracts, and KDS Offline contracts. The canonical replay ran 26 pgTAP files / 1,788 assertions; the new migration-specific suite was included.
+2. Applied migration version `20261203183856`; verified the grant/revoke functions are SECURITY INVOKER with empty search_path, while the hardened assignment function remains SECURITY DEFINER with empty search_path.
+3. Verified ACLs: `anon` and `authenticated` cannot execute any of the three RPCs; `service_role` can.
+4. Read-only fixture reconciliation confirms the existing Cashier and Approver memberships remain active and no permissions were changed by the migration. Cashier has one active branch assignment; Approver has none and still requires the Finance assignment preflight.
+5. The authenticated Reseller E6 runner remains manual-only and has not been dispatched. Do not create Auth users. Run one authenticated POS E6 transaction only after protected staging inputs and preflight pass; verify immutable receipt, tender, KDS, stock, cash reconciliation snapshot, and shift-close snapshot.
+6. Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`.
 
 ## Rollback
 
