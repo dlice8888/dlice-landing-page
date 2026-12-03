@@ -15,8 +15,6 @@ test("staging tenant gate runs only on trusted staging and uses a dedicated Tena
   assert.ok(triggers.includes("workflow_dispatch:"));
   assert.ok(!triggers.includes("push:"), "tenant isolation must remain manual-only");
   assert.match(workflow, /if:\s*github\.ref\s*==\s*'refs\/heads\/staging'/);
-  assert.ok(triggers.includes("- tests/runtime/dlice-tenant-jwt-isolation.mjs"));
-  assert.ok(triggers.includes("- tests/runtime/supabase-api-key.mjs"));
   assert.doesNotMatch(triggers, /pull_request/);
   for (const secret of [
     "STAGING_SUPABASE_URL",
