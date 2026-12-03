@@ -53,10 +53,11 @@ async function main() {
   assert(confirmation === expectedConfirmation, "explicit_cleanup_confirmation_required");
   assert(tenantBId !== extraTenantId, "tenant_ids_must_be_distinct");
 
-  const [owner, tenants, memberships] = await Promise.all([
+  const [owner, tenants, memberships, branches] = await Promise.all([
     request(`/auth/v1/admin/users/${encodeURIComponent(actorUserId)}`),
     request(`/rest/v1/tenants?select=id,slug,status&id=in.(${tenantBId},${extraTenantId})`),
     request(`/rest/v1/tenant_memberships?select=id,tenant_id,user_id,role,permissions,status&user_id=eq.${targetUserId}`),
+    request(`/rest/v1/branches?select=id,tenant_id&tenant_id=in.(${tenantBId},${extraTenantId})`),
   ]);
   assert(owner.id === actorUserId, "owner_auth_identity_not_found");
   assert(owner.app_metadata?.platform_owner === true, "owner_platform_claim_must_be_json_boolean_true");
@@ -78,6 +79,21 @@ async function main() {
   assert(active.length === (extra.status === "active" ? 2 : 1), "unexpected_active_membership_count");
   assert(["active", "revoked"].includes(extra.status), "extra_membership_status_unexpected");
 
+  const branchRows = rows(branches, "branch_lookup");
+  const tenantBBranchIds = branchRows.filter((row) => row.tenant_id === tenantBId).map((row) => row.id);
+  const extraBranchIds = branchRows.filter((row) => row.tenant_id === extraTenantId).map((row) => row.id);
+  assert(tenantBBranchIds.length > 0 && extraBranchIds.length > 0, "tenant_branch_fixture_missing");
+  const branchIds = [...tenantBBranchIds, ...extraBranchIds];
+  const assignments = rows(await request(
+    `/rest/v1/branch_assignments?select=id,branch_id,user_id,employment_status&user_id=eq.${targetUserId}&branch_id=in.(${branchIds.join(",")})`
+  ), "assignment_lookup");
+  const tenantBAssignmentsBefore = assignments.filter((row) => tenantBBranchIds.includes(row.branch_id));
+  const extraAssignmentsBefore = assignments.filter((row) => extraBranchIds.includes(row.branch_id));
+  assert(tenantBAssignmentsBefore.some((row) => ["active", "on_leave"].includes(row.employment_status)), "tenant_b_active_assignment_missing");
+  if (extra.status === "active") {
+    assert(extraAssignmentsBefore.some((row) => ["active", "on_leave"].includes(row.employment_status)), "extra_tenant_active_assignment_missing");
+  }
+
   // Idempotent replay: if already revoked, do not call the mutation RPC again.
   // First execution uses the audited Owner RPC; database-side logic is atomic and tenant-scoped.
   if (extra.status === "active") {
@@ -93,8 +109,9 @@ async function main() {
     assert(result?.ok === true && result?.status === "revoked", "audited_revoke_rpc_not_confirmed");
   }
 
-  const [afterMemberships, auditRows] = await Promise.all([
+  const [afterMemberships, afterAssignments, auditRows] = await Promise.all([
     request(`/rest/v1/tenant_memberships?select=id,tenant_id,user_id,role,permissions,status&user_id=eq.${targetUserId}&tenant_id=in.(${tenantBId},${extraTenantId})`),
+    request(`/rest/v1/branch_assignments?select=id,branch_id,user_id,employment_status&user_id=eq.${targetUserId}&branch_id=in.(${branchIds.join(",")})`),
     request(`/rest/v1/admin_audit_logs?select=id,actor_user_id,action,entity_type,entity_id,metadata&actor_user_id=eq.${actorUserId}&action=eq.tenant_membership_revoked&entity_id=eq.${extraTenantId}%3A${targetUserId}&order=created_at.desc&limit=1`),
   ]);
   const after = rows(afterMemberships, "post_membership_lookup");
@@ -103,7 +120,14 @@ async function main() {
   assert(stillTenantB?.status === "active", "tenant_b_membership_was_not_preserved");
   assert(revokedExtra?.status === "revoked", "extra_membership_not_revoked");
   assert(JSON.stringify(revokedExtra.permissions) === "[]", "revoked_permissions_not_cleared");
-  assert(rows(auditRows, "audit_lookup").length === 1, "revocation_audit_event_missing");
+  const finalAssignments = rows(afterAssignments, "post_assignment_lookup");
+  const tenantBAssignmentsAfter = finalAssignments.filter((row) => tenantBBranchIds.includes(row.branch_id));
+  const extraAssignmentsAfter = finalAssignments.filter((row) => extraBranchIds.includes(row.branch_id));
+  assert(tenantBAssignmentsAfter.length === tenantBAssignmentsBefore.length, "tenant_b_assignment_count_changed");
+  assert(tenantBAssignmentsAfter.every((row) => ["active", "on_leave"].includes(row.employment_status)), "tenant_b_assignment_was_retired");
+  assert(extraAssignmentsAfter.every((row) => row.employment_status === "inactive"), "extra_tenant_assignment_not_retired");
+  const auditEvents = rows(auditRows, "audit_lookup");
+  assert(extra.status === "revoked" ? auditEvents.length >= 1 : auditEvents.length === 1, "revocation_audit_event_missing");
 
   console.log(JSON.stringify({
     status: "PASS",
