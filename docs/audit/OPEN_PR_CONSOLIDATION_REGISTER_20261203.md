@@ -2,7 +2,7 @@
 
 Repository: `dlice8888/dlice-landing-page`  
 Target integration branch: `staging`  
-Snapshot staging HEAD after PR #195 merge: `bf9ad97c9feb33007c0809a7f7f00c5a47a50ef2`
+Staging HEAD observed before this documentation-only refresh: `80d8617e1e95001f1c510a7b08e86e3fe4edd655` (the refresh itself creates a new docs commit; no workflow is claimed for that docs-only commit).
 
 ## Summary
 
@@ -11,10 +11,13 @@ The live GitHub API initially showed 38 open PRs in the user's reported queue. A
 - PR #194 merged: POS cash reconciliation E6 consolidation.
 - PR #195 merged: tenant-scoped recipe BOM and cash preallocated-tender finalization, after all 10 exact-head checks passed.
 - PR #186 closed: its staging E2E test is carried forward by #194.
+- PR #64 closed on 2026-12-03 as superseded: its same-tenant stock-transfer guard was implemented in merged PR #138; the stale `20261028120000` migration was not applied. The historical audit remains in PR #64/#108.
 - PR #188 closed: its migrations, concurrency script, docs, and E2E changes are carried forward by #194.
 - PR #187 closed: stale alternate `cash_reconciliations` / `erp_reconcile_cash_drawer` architecture was superseded by the existing `pos_cash_reconciliation_snapshots` and atomic RPC model.
 
-PR #189 closed as consolidated after its unique recovered SQL archive was copied to `docs/audits/recovered-applied-migration-sql-2026-12-03.md`; its stale inventory summary was replaced by the current live reconciliation report.\n\nCurrent live open count after PR #195 merged and #190/#116 closed: **28**. No PR was closed solely to reduce the number.
+PR #189 closed as consolidated after its unique recovered SQL archive was copied to `docs/audits/recovered-applied-migration-sql-2026-12-03.md`; its stale inventory summary was replaced by the current live reconciliation report.\n\nCurrent live open count after PR #195 merged and #190/#116/#64 closed: **28**. The count was re-queried after closing #64. No PR was closed solely to reduce the number.
+
+Latest stack verification: #143 and #161 both remain non-mergeable and target the same stale parent branch; #161 is 24 commits ahead and 69 behind #143's branch at their common merge base, so do not merge either directly or close either before porting/reconciling unique split-tender UI/offline changes. PR #183's three exact-head checks pass, but it is a Draft child of #181 and must remain stacked until its parent payment-policy/migration is reviewed. PR #175's Free quality check passes, but it is a child of #164 and has no standalone database RPC/migration; rebase only after parent integration. PR #164 remains non-mergeable with 210 changed files and requires a controlled rebuild/port, not a direct merge.
 
 ## Merge and migration evidence
 
@@ -30,7 +33,13 @@ PR #189 closed as consolidated after its unique recovered SQL archive was copied
 - No bulk migration apply, no replacement of the full POS sale RPC, no production mutation.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
 
-| #189 | Closed, not merged | Unique recovered SQL archive copied to staging outside executable migration directory; stale report superseded by refreshed reconciliation. |\n\n## Active PR register
+| #189 | Closed, not merged | Unique recovered SQL archive copied to staging outside executable migration directory; stale report superseded by refreshed reconciliation. |\n\n## Newly verified blockers and acceptance gates
+
+- Live staging POS counts remain: 100 sale tenders, 100 immutable receipts, 0 cash-reconciliation snapshots, 0 shift-cash movements, 4 shift-close snapshots, and 0 recipe-BOM sale snapshots. POS Cashier E6 is therefore still GAP; no synthetic transaction was inserted.
+- Cashier identity mutation is still awaiting explicit approval to remove the existing `DLC-B001` assignment, demote the `branch_manager` role/permissions, and leave the account as Cashier/POS-only on `QA-DLICE-A`. Do not mutate or duplicate-invite the existing Auth-confirmed user before approval.
+- PR #143/#161 changed-file overlap is concentrated in `erp.html`, `supabase/functions/dlice-orders/index.ts`, quality workflow and evidence matrices; the split-tender contract file is unique to #161. Preserve this unique test/UI behavior during consolidation.
+
+## Active PR register
 
 ### POS, Order, Menu, Recipe, Kitchen, Inventory
 
@@ -64,6 +73,10 @@ PR #189 closed as consolidated after its unique recovered SQL archive was copied
 | #146 | Xendit payroll payout adapter | Keep as child of eight-domain workflow branch; no provider production call until sandbox and Finance mapping acceptance. |
 
 ### Security, tenancy, runtime and release controls
+
+| PR | Workstream | Current disposition / next action |
+|---:|---|---|
+| #64 | Legacy tenant-isolation audit / stale migration | Closed without merge on 2026-12-03; same-tenant stock-transfer guard is already in merged #138. Original migration timestamp is stale and must not be applied. |
 
 | PR | Workstream | Current disposition / next action |
 |---:|---|---|
