@@ -29,7 +29,23 @@ The initial 47 unpaired version records reconcile as:
 - 1 source-only file(s) with no matching applied version or migration name;
 - 30 database-only applied record(s) with no matching source version or migration name.
 
-The 8 name/suffix matches are provenance candidates, not proof that the SQL bytes or resulting schema are equivalent. The 30 database-only records require historical source recovery or object-level attribution. No migration history row was modified.
+The eight name/suffix matches were compared at SQL-body level against the stored applied statement arrays:
+- Five pairs are byte-identical between the source file and applied body.
+- Three pairs differ; their exact applied bodies are preserved in `recovered-applied-migration-sql-2026-12-03.md`.
+The 30 database-only records also have their exact applied SQL bodies preserved in that non-executable archive. No migration history row was modified.
+
+| Source file version/name | Applied version | Content result |
+|---|---:|---|
+| `20261128101500_executive_sales_monitor` | `20261129104905` | Exact match |
+| `20261128102000_executive_approval_center` | `20261129104739` | Divergent applied body archived |
+| `20261128103000_pos_shift_cash_workflow` | `20261129104908` | Exact match |
+| `20261128103500_order_state_transition_atomic` | `20261129104911` | Divergent applied body archived |
+| `20261128104000_pos_sale_fulfillment_types` | `20261129104914` | Exact match |
+| `20261129050000_menu_recipe_workflows` | `20261129104916` | Divergent applied body archived |
+| `20261129051000_kitchen_production_workflows` | `20261129104919` | Exact match |
+| `20261130120000_crm_customer_segmentation_atomic` | `20261129190914` | Exact match |
+
+Even the five byte-identical pairs remain version-mismatched from the migration CLI's perspective. Do not run `supabase db push` or bulk migration apply until the version aliases and all unmatched records receive an approved disposition.
 
 ## Exact version matches (73)
 
@@ -230,17 +246,18 @@ Disposition: keep the exact recovered migration SQL in the non-executable archiv
 
 ## Updated disposition
 
-- The 30 applied-only SQL bodies are recoverable from the database migration history; the remaining work is exact object-level reconciliation and deciding which source archives belong outside the executable migration directory.
-- 3 identical SQL pairs are flagged as duplicate history entries.
-- The one source-only POS cash tender migration is a confirmed runtime gap and requires the narrow forward patch; do not bulk-apply the old file.
+- The exact applied SQL for all 30 database-only records and the 3 divergent alias bodies is preserved in the non-executable archive; the remaining work is commit/source provenance and object-level schema attribution.
+- The eight alias pairs are content-classified: five exact, three divergent.
+- Three identical SQL pairs among the 30 database-only records remain flagged as duplicate history entries.
+- The one source-only POS cash tender migration is not in applied history; the live POS sale RPC lacks its tender insert, so PR #188 carries a targeted forward patch rather than applying that older source file.
 - No migration history was edited; no staging migration was applied by this audit; production remains untouched.
 
 ## Reconciliation procedure still required
 
 1. Recover source SQL or immutable commit provenance for the 30 applied-only records.
 2. Compare recovered SQL with the current catalog: tables, columns, constraints, indexes, triggers, policies, grants, functions, and function ACL/security mode.
-3. Compare the 8 name/suffix-equivalent version-drift pairs against their exact source bytes and applied effects; do not change migration history based on filename alone.
-4. Inspect the 1 unmatched source file(s) to determine whether effects were superseded, manually applied, or genuinely omitted.
+3. The eight name/suffix-equivalent pairs have been byte-compared: five exact, three divergent; the three divergent applied bodies are archived. Decide the approved version-alias disposition without rewriting history.
+4. The one unmatched source file, `20261129133000_pos_single_cash_tender_allocation.sql`, is confirmed not applied and has no same-function applied body; do not apply it. Its required cash tender behavior is handled by the narrow forward fix in PR #188.
 5. Produce an object-level disposition for every applied-only migration before any further targeted migration.
 6. Keep staging migration replay, authenticated E2E, and explicit approval as release gates.
 
