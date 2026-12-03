@@ -471,7 +471,7 @@ if($('applyCashierAccess')){
   const userId=$('assignmentUser').value,branchId=$('assignmentBranch').value;
   const positionText=$('assignmentPosition').selectedOptions?.[0]?.textContent||'';
   if(!isOwner()){note('Hanya Platform Owner yang dapat menerapkan akses Cashier/POS.',true);return}
-  if(!userId||!branchId||$('assignmentStatus').value!=='active'||!(/cashier\\s*\\/\\s*pos/i.test(positionText))){
+  if(!userId||!branchId||$('assignmentStatus').value!=='active'||!(/cashier\s*\/\s*pos/i.test(positionText))){
    note('Pilih akun, cabang, jabatan Cashier / POS, dan status Aktif. Nonaktifkan assignment lain terlebih dahulu.',true);return;
   }
   const button=$('applyCashierAccess');button.disabled=true;
