@@ -244,6 +244,10 @@ Read-only staging catalog inspection and the disposable replay produced a concre
 
 Disposition: keep the exact recovered migration SQL in the non-executable archive until the project decides whether to restore original migration sources (same version/name and verified ordering) or provide another approved source-of-truth path. Do not create a replacement migration, rewrite applied history, or bulk-apply anything.
 
+## Targeted source restoration after the read-only audit
+
+PR #190 restores the exact applied migration body `20261129171529_kds_ticket_item_tenant_scope` as `supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql`. This applied record updates `dlice_dispatch_kitchen_ticket()` to populate the required `tenant_id` and `branch_id` on KDS ticket items. The restoration is source-only; it does not reapply or mutate staging. It reduces the version-only database-only count by one on the PR #190 branch (from 38 to 37), while the duplicate applied version `20261129172429` remains an unmatched duplicate and is not duplicated in source. The staging baseline inventory in this report remains 82 source files / 111 applied records as captured before that PR.
+
 ## Updated disposition
 
 - The exact applied SQL for all 30 database-only records and the 3 divergent alias bodies is preserved in the non-executable archive; the remaining work is commit/source provenance and object-level schema attribution.
