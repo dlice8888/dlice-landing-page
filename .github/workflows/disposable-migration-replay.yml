@@ -15,6 +15,7 @@ on:
     paths:
       - "supabase/migrations/**"
       - "supabase/tests/**"
+      - "scripts/qa/pos-cash-concurrency.sh"
       - ".github/workflows/disposable-migration-replay.yml"
 
 permissions:
