@@ -72,10 +72,13 @@ test("recipe change request and approval preserve branch scope and separation of
   assert.match(enforcement, /admin\.rpc\("set_tenant_recipe_bom_enforcement_atomic"/);
 });
 
-test("POS sale stock consumption is replaced with immutable tenant BOM snapshots", () => {
+test("POS sale gates legacy stock consumption and snapshots tenant BOM consumption", () => {
   assert.match(migration, /create table if not exists public\.pos_sale_recipe_snapshots/i);
   assert.match(migration, /create trigger pos_sale_recipe_snapshots_immutable/i);
   assert.match(migration, /consume_pos_sale_recipe_bom_atomic/);
+  assert.match(migration, /set_tenant_recipe_bom_enforcement_atomic/);
+  assert.match(migration, /tenant_recipe_bom_enabled/);
+  assert.match(migration, /tenant_recipe_bom_setup_incomplete/);
   assert.match(migration, /tenant_recipe_scopes/);
   assert.match(migration, /tenant_product_catalog/);
   assert.match(migration, /recipe_bom_versions/);
