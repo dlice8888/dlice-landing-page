@@ -79,7 +79,7 @@ jobs:
             supabase/config.toml
           echo "LOCAL_DB_URL=postgresql://postgres:postgres@127.0.0.1:$((base_port + 2))/postgres" >> "$GITHUB_ENV"
       - name: Start disposable local Supabase stack
-        run: supabase start --exclude inbucket --password postgres
+        run: supabase start --exclude inbucket
       - name: Replay canonical repository migrations
         run: supabase db reset
       - name: Verify canonical CRM schema after migration replay
