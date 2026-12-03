@@ -3985,7 +3985,8 @@ if(action==="erp-executive-branch-kpis"){
     if(!hasPerm("production"))return fail("Izin Production diperlukan untuk meminta perubahan BOM.",403,origin);
     const branchId=safeText(body.branch_id,80),recipeId=safeText(body.recipe_id,80);
     const reason=safeText(body.reason,500),idempotencyKey=safeText(body.idempotency_key,120);
-    const rawLines=body.change_set?.lines;
+    const changeSet=body.change_set as Record<string,unknown>|undefined;
+    const rawLines=changeSet?.lines;
     if(!branchId||!recipeId||reason.length<8||idempotencyKey.length<8||!Array.isArray(rawLines)||!rawLines.length||rawLines.length>100) {
       return fail("Permintaan perubahan resep/BOM tidak valid.",422,origin);
     }
