@@ -8,6 +8,7 @@ on:
       - "supabase/migrations/**"
       - "supabase/tests/**"
       - "scripts/qa/pos-cash-concurrency.sh"
+      - "scripts/qa/pos-tenant-bom-consumption.sh"
       - ".github/workflows/disposable-migration-replay.yml"
   # Replay candidate migrations on every branch push; this uses only a disposable local database.
   push:
@@ -16,6 +17,7 @@ on:
       - "supabase/migrations/**"
       - "supabase/tests/**"
       - "scripts/qa/pos-cash-concurrency.sh"
+      - "scripts/qa/pos-tenant-bom-consumption.sh"
       - ".github/workflows/disposable-migration-replay.yml"
 
 permissions:
@@ -97,3 +99,8 @@ jobs:
             -w /workspace \
             -e LOCAL_DB_URL="$DB_URL" \
             postgres:17.11 bash scripts/qa/pos-cash-concurrency.sh
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            -e LOCAL_DB_URL="$DB_URL" \
+            postgres:17.11 bash scripts/qa/pos-tenant-bom-consumption.sh
