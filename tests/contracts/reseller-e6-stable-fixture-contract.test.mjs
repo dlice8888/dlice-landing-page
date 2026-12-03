@@ -32,6 +32,8 @@ test("Reseller E6 runner requires stable cashier and approver identities", () =>
   assert.match(runner, /erp-reconcile-cash-drawer/);
   assert.match(runner, /erp-close-shift/);
   assert.doesNotMatch(runner, /rest\("payment_settlements"/);
+  assert(runner.indexOf("await prepareApproverAccess();") < runner.indexOf("await prepareCashierAccess();"),
+    "Approver Finance preflight must pass before any Cashier fixture mutation.");
 });
 
 test("Reseller E6 runner cannot create per-run Auth identities", () => {
