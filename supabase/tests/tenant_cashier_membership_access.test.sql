@@ -5,7 +5,7 @@ select plan(10);
 
 insert into public.tenants(id,slug,legal_name,status,plan_code,settings)
 values ('b5000000-0000-4000-8000-000000000001','cashier-access-test','Cashier Access Test','active','starter','{}');
-insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,confirmed_at,created_at,updated_at)
+insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,email_confirmed_at,created_at,updated_at)
 values
  ('b5000000-0000-4000-8000-000000000010','authenticated','authenticated','cashier-access-owner@invalid.example','{"platform_owner":true}','{}',now(),now(),now()),
  ('b5000000-0000-4000-8000-000000000011','authenticated','authenticated','cashier-access-target@invalid.example','{}','{}',now(),now(),now());
