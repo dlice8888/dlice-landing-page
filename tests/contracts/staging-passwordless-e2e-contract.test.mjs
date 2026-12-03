@@ -50,7 +50,7 @@ test("passwordless helper uses Admin lookup + generate_link + verify without cre
 
 
 test("P01-P09 acceptance is manual-only and restricted to the trusted staging ref", () => {
-  assert.doesNotMatch(tenantWorkflow, /(?:^|\\n)  push:/);
+  assert.doesNotMatch(tenantWorkflow, /^  push:/m);
   assert.match(tenantWorkflow, /workflow_dispatch:/);
-  assert.match(tenantWorkflow, /github\\.ref\\s*==\\s*'refs\\/heads\\/staging'/);
+  assert.match(tenantWorkflow, /github\.ref\s*==\s*'refs\/heads\/staging'/);
 });
