@@ -31,6 +31,13 @@ select public.pos_reconcile_cash_drawer_atomic(
 commit;
 SQL
 
+snapshot_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c \
+  "select count(*) from public.pos_cash_reconciliation_snapshots where shift_id='$shift_id';")"
+if [[ "$snapshot_count" != "1" ]]; then
+  echo "FAIL: concurrency fixture must have exactly one reconciliation snapshot; found $snapshot_count"
+  exit 1
+fi
+
 cat > "$tmp_dir/close-a.sql" <<SQL
 begin;
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
