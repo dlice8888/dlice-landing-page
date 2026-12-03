@@ -3,7 +3,7 @@
 ## Scope and immutable boundary
 
 - Repository: `dlice8888/dlice-landing-page`
-- Source ref: `staging` at `130f421d51d6cab1f723e0a37aab222feb72a5f0` (after PR #191/#194 merges and three targeted staging migrations)
+- Source tree: `staging` after PR #191/#194 merge commit `a369fb907bb062f26e442b8176f35634aaf8c16d`; three targeted migrations are recorded in the 114-row Supabase history.
 - Supabase target: `dlice-staging` (`higoadrzxnhzbbwhdbmh`)
 - Applied inventory: 114 rows returned by Supabase migration history.
 - Source inventory: 85 `supabase/migrations/*.sql` files on the exact staging tree (includes the PR #194 POS migrations and PR #185 Cashier access migration).
