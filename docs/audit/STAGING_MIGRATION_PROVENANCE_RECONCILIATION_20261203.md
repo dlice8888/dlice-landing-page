@@ -3,10 +3,10 @@
 ## Scope and immutable boundary
 
 - Repository: `dlice8888/dlice-landing-page`
-- Source ref: `staging` at `df0aa3a9e6131f1599f00c60b21de6596c37ebc4`
+- Source ref: `staging` at `e09fc33fe98c6e56da4e1783438264113334f5ac` (refreshed after PR #185 and PR #193 merges)
 - Supabase target: `dlice-staging` (`higoadrzxnhzbbwhdbmh`)
 - Applied inventory: 111 rows returned by Supabase migration history.
-- Source inventory: 82 `supabase/migrations/*.sql` files on the exact staging tree.
+- Source inventory: 83 `supabase/migrations/*.sql` files on the exact staging tree (includes the Cashier access migration merged by PR #185).
 - Production was not queried or changed.
 - No migration was applied, repaired, deleted, bulk-applied, or fabricated by this audit.
 
@@ -25,13 +25,13 @@ A canonical-name match with different source/applied versions is a *candidate pr
 | Classification | Count | Meaning |
 |---|---:|---|
 | Exact source-version ↔ applied-version match | 73 | Version and canonical name match |
-| Canonical-name match, version differs | 8 pairs | 8 source files and 8 applied rows represent candidate aliases |
-| Applied rows without a current staging source match | 30 | Historical/applied provenance remains unresolved |
-| Current staging source without an applied history match | 1 | Must not be applied until semantic coverage is reviewed |
-| **Total source files** | **82** | 73 exact + 8 alias candidates + 1 source-only |
+| Canonical-name match, version differs | 8 pairs | 8 source files and 8 applied rows represent candidate aliases; SQL equivalence remains unproven |
+| Applied versions with no source-version match | 38 | 8 alias-side versions + 30 entries with no canonical source match |
+| Source versions with no applied-version match | 10 | 8 alias-side versions + 2 files with no canonical applied-history match |
+| **Total source files** | **83** | 73 exact + 8 alias candidates + 2 source-only |
 | **Total applied rows** | **111** | 73 exact + 8 alias candidates + 30 database-only |
 
-The user's 47 unmatched *inventory entries* are thus accounted for as 8 source-side alias entries + 8 applied-side alias entries + 30 database-only entries + 1 source-only entry = 47. The 8 alias pairs should not be mistaken for 16 separate missing features.
+At the earlier 82-file snapshot, the inventory was 9 source-side unmatched versions and 38 applied-side unmatched versions (47 unpaired entries). After PR #185 added the Cashier migration to `staging`, the current exact-ref inventory is 83 source files: 10 source-side unmatched versions and 38 applied-side unmatched versions (48 unpaired entries). This one-entry increase is accounted for by `20261203140000_tenant_cashier_membership_access_atomic.sql`, which is source-only and not yet applied to staging. The 8 alias pairs remain 16 unmatched version entries but are not 16 missing features.
 
 ## Eight candidate version aliases
 
@@ -85,9 +85,10 @@ These are canonical-name candidates only. The source timestamp must not be inser
 
 "Database-only" here means absent from the current `staging` source tree under its canonical migration name. It does not assert that the source never existed in another branch, PR, commit, or archived artifact. Recover historical source/provenance before any schema repair decision.
 
-## One source file without an applied history match
+## Two source files without an applied history match
 
 - `20261129133000_pos_single_cash_tender_allocation.sql`
+- `20261203140000_tenant_cashier_membership_access_atomic.sql` (added by PR #185; not applied to shared staging)
 
 This is not authorization to apply it. First compare its SQL against later applied migrations, the current `pos_sale_tenders` data model, and the live `erp_create_pos_sale_idempotent` definition. The current staging database already has the tender table; table existence alone does not prove that this file's complete behavior is absent.
 
@@ -95,17 +96,17 @@ This is not authorization to apply it. First compare its SQL against later appli
 
 1. Recover the original source commits/PRs for the 30 applied-only history rows; record exact commit SHA and file blob SHA where found.
 2. For each of the 8 alias candidates, compare source SQL with historical PR/commit content and live database object definitions. Do not rewrite `supabase_migrations.schema_migrations`.
-3. For the one source-only file, determine whether its behavior is superseded or embedded in later applied SQL. Do not apply it solely because its version is missing.
+3. For both source-only files, determine whether their behavior is superseded or embedded in later applied SQL. The Cashier RPC is confirmed absent from live staging; the POS tender behavior is also absent from the installed sale RPC. Do not apply either migration solely because its version is missing.
 4. Compare live schema, function definitions, triggers, constraints, indexes, RLS and grants against the reconciled source set.
 5. Maintain this inventory as an evidence artifact; update it only from fresh exact-ref GitHub and staging queries.
 
 ## Current acceptance status
 
-- Migration inventory counts: **verified** (82 source, 111 applied).
+- Current exact-ref migration inventory: **verified** (83 source, 111 applied; staging SHA `e09fc33fe98c6e56da4e1783438264113334f5ac`).
 - Exact-version pairing: **verified** (73).
-- Canonical-name alias candidates: **identified** (8); body equivalence **not yet proven**.
-- Database-only provenance: **30 unresolved**.
-- Source-only provenance: **1 unresolved**.
+- Canonical-name alias candidates: **identified** (8 pairs; body equivalence **not yet proven**).
+- Applied-version unmatched: **38** (8 alias versions + 30 database-only provenance entries).
+- Source-version unmatched: **10** (8 alias versions + 2 source-only files).
 - Full schema/object parity: **not yet proven**.
 - Shared staging or production migration changes: **none**.
 
