@@ -34,45 +34,45 @@ const edge = (name, token, body) => request(base + "/functions/v1/" + name, {
 });
 
 async function createActor(kind, role) {
-  const suffix = runKey.replace(/[^a-z0-9]/gi, "").slice(-18).toLowerCase();
-  const username = ("qa_res_e6_" + kind + "_" + suffix).slice(0, 32);
-  const email = username + "@accounts.dlice.internal";
-  const password = "QA-" + randomBytes(24).toString("base64url") + "!";
-  const created = await request(base + "/auth/v1/admin/users", {
-    method: "POST", headers: headers(service, { "Content-Type": "application/json" }),
-    body: JSON.stringify({ email, password, email_confirm: true, user_metadata: { username, display_name: "QA Reseller E6 " + kind } }),
-  });
-  const user = created.user || created;
-  assert(user && user.id, "Auth Admin createUser failed for " + kind);
-  const profile = await rpc("dlice_create_admin_profile_audited", {
-    p_actor_user_id: ownerId, p_target_user_id: user.id, p_username: username,
-    p_display_name: "QA Reseller E6 " + kind, p_permissions: ["pos", "finance"],
-  });
-  assert(profile && profile.ok, "Audited profile creation failed for " + kind);
-  const tokenHash = createHash("sha256").update(randomBytes(32)).digest("hex");
-  const invite = await rpc("dlice_create_tenant_invite_atomic", {
-    p_actor_user_id: ownerId, p_tenant_id: tenantId, p_email: email, p_role: role,
-    p_token_hash: tokenHash, p_expires_at: new Date(Date.now() + 86400000).toISOString(),
-  });
-  assert(invite && invite.ok, "Tenant invite creation failed for " + kind);
-  const accepted = await rpc("dlice_accept_tenant_invite_atomic", {
-    p_actor_user_id: user.id, p_email: email, p_token_hash: tokenHash,
-  });
-  assert(accepted && accepted.ok, "Tenant invite acceptance failed for " + kind);
-  if (role === "branch_manager") {
-    const assignment = await rpc("dlice_save_branch_assignment_audited", {
-      p_actor_user_id: ownerId, p_branch_id: branchId, p_user_id: user.id,
-      p_job_position_id: branchManagerPositionId, p_employment_status: "active",
-      p_starts_on: new Date().toISOString().slice(0, 10), p_ends_on: null,
-    });
-    assert(assignment && assignment.ok, "Branch assignment failed");
+  const prefix = kind === "cashier" ? "STAGING_RESELLER_E6_CASHIER" : "STAGING_RESELLER_E6_APPROVER";
+  const userId = String(process.env[prefix + "_USER_ID"] || "").trim();
+  const email = String(process.env[prefix + "_EMAIL"] || "").trim().toLowerCase();
+  const password = String(process.env[prefix + "_PASSWORD"] || "");
+  assert.match(userId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    prefix + "_USER_ID must be an existing Supabase Auth UUID; refusing to create an identity.");
+  assert.match(email, new RegExp("^qa_res_e6_" + kind + "_[a-z0-9]+@accounts\\.dlice\\.internal$"),
+    prefix + "_EMAIL must identify the approved QA fixture.");
+  assert(password.length >= 20, prefix + "_PASSWORD must be supplied through the protected staging environment.");
+
+  const memberships = await rest("tenant_memberships?select=tenant_id,role,status,permissions&user_id=eq." +
+    encodeURIComponent(userId) + "&status=eq.active");
+  assert.equal(memberships.length, 1, "Fixture must have exactly one active tenant membership.");
+  assert.equal(memberships[0].tenant_id, tenantId, "Fixture membership is outside the approved Reseller QA tenant.");
+  assert.equal(memberships[0].role, role, "Fixture tenant role does not match its approved role.");
+  const membershipPermissions = Array.isArray(memberships[0].permissions) ? memberships[0].permissions : [];
+  assert(membershipPermissions.includes("pos") && membershipPermissions.includes("finance"),
+    "Fixture tenant permissions must be explicitly granted through the audited Owner workflow before E6 can run.");
+
+  const profiles = await rest("admin_profiles?select=user_id,role,is_active,permissions&user_id=eq." + encodeURIComponent(userId));
+  assert.equal(profiles.length, 1, "Fixture must have exactly one administrative profile.");
+  assert.equal(profiles[0].is_active, true, "Fixture administrative profile must be active.");
+  const globalPermissions = Array.isArray(profiles[0].permissions) ? profiles[0].permissions : [];
+  assert(globalPermissions.includes("pos") && globalPermissions.includes("finance"),
+    "Fixture global profile must retain explicit POS and Finance permissions.");
+  if (kind === "cashier") {
+    const assignments = await rest("branch_assignments?select=branch_id,employment_status&user_id=eq." +
+      encodeURIComponent(userId) + "&employment_status=eq.active");
+    assert.equal(assignments.length, 1, "Cashier fixture must have exactly one active branch assignment.");
+    assert.equal(assignments[0].branch_id, branchId, "Cashier fixture must be assigned only to the approved Reseller branch.");
   }
+
   const session = await request(base + "/auth/v1/token?grant_type=password", {
     method: "POST", headers: { apikey: anon, "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
-  assert(session && session.access_token, "Authenticated sign-in failed for " + kind);
-  return { id: user.id, email, accessToken: session.access_token };
+  assert(session && session.access_token && session.user && session.user.id === userId,
+    "Fixture login did not resolve to the configured stable Auth UUID.");
+  return { id: userId, email, accessToken: session.access_token };
 }
 async function verifySale(saleId, method) {
   const sales = await rest("pos_sales?select=id,payment_method,payment_status,total_idr&id=eq." + saleId);
