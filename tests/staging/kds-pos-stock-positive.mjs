@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { findActiveOwnerUserId, revokeLocalSession, tokenForExistingUser } from "../runtime/staging-passwordless-auth.mjs";
+import { serviceRoleHeaders } from "../runtime/supabase-api-key.mjs";
 
 const required = [
   "STAGING_SUPABASE_URL",
@@ -77,8 +78,7 @@ async function adminRows(table, filters) {
   for (const [key, value] of Object.entries(filters)) url.searchParams.set(key, value);
   const response = await fetch(url, {
     headers: {
-      apikey: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
-      authorization: `Bearer ${process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY}`,
+      ...serviceRoleHeaders(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY),
       accept: "application/json",
     },
   });
