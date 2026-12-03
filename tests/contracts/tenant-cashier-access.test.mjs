@@ -6,6 +6,8 @@ const edge = await readFile(new URL("../../supabase/functions/dlice-orders/index
 const migration = await readFile(new URL("../../supabase/migrations/20261203140000_tenant_cashier_membership_access_atomic.sql", import.meta.url), "utf8");
 const pgTap = await readFile(new URL("../../supabase/tests/tenant_cashier_membership_access.test.sql", import.meta.url), "utf8");
 const ui = await readFile(new URL("../../erp.html", import.meta.url), "utf8");
+const workflow = await readFile(new URL("../../.github/workflows/staging-cashier-access-acceptance.yml", import.meta.url), "utf8");
+const stagingScript = await readFile(new URL("../staging/cashier-access-positive.mjs", import.meta.url), "utf8");
 
 const gateStart=edge.indexOf("const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set([");
 const gateEnd=edge.indexOf("\n]);",gateStart);
@@ -44,4 +46,15 @@ test("Owner UI exposes the cashier access action and avoids duplicate invites fo
  assert.match(ui,/id="applyCashierAccess"/);
  assert.match(ui,/erp-set-tenant-cashier-access/);
  assert.match(ui,/tidak perlu diundang ulang/);
+});
+
+test("staging cashier acceptance is manual, confirmed, and restricted to the staging environment",()=>{
+ assert.match(workflow,/workflow_dispatch/);
+ assert.match(workflow,/confirm_staging_mutations/);
+ assert.match(workflow,/environment: staging/);
+ assert.match(workflow,/refs\/heads\/feat\/staging-owner-staff-account-ui-20261201/);
+ assert.match(workflow,/STAGING_SUPABASE_SERVICE_ROLE_KEY/);
+ assert.match(stagingScript,/tokenForExistingUser/);
+ assert.match(stagingScript,/erp-set-tenant-cashier-access/);
+ assert.match(stagingScript,/QA-DLICE-A/);
 });
