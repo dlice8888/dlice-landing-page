@@ -108,3 +108,19 @@ This is not authorization to apply it. First compare its SQL against later appli
 - Source-only provenance: **1 unresolved**.
 - Full schema/object parity: **not yet proven**.
 - Shared staging or production migration changes: **none**.
+
+
+## Live staging advisory snapshot (2026-12-03 00:21 UTC)
+
+Read-only Supabase advisors on `dlice-staging` returned:
+
+| Advisor | Findings | Interpretation |
+|---|---:|---|
+| RLS enabled, no policy | 1 INFO | `public.products`; verify intended deny-all access and grants, do not add a permissive policy just to silence the lint |
+| Leaked password protection disabled | 1 WARN | Auth security setting; requires a separate authorized Auth configuration change |
+| Unindexed foreign keys | 313 INFO | Requires per-constraint/index coverage review and query-plan/workload validation; do not bulk-create indexes |
+| Unused indexes | 137 INFO | Low/zero usage is not proof of redundancy on a low-traffic staging system; review query plans and constraints before removal |
+
+The largest unindexed-FK table counts in the advisor response include `hr_payroll_runs` (7), `hr_payroll_payment_batches` (6), `delivery_dispatches` (5), `hr_employee_records` (5), and `kitchen_sla_policies` (5). This is a fresh staging snapshot, not a production finding and not a completed load test.
+
+These findings do not change the migration inventory classifications above. No RLS policy, Auth setting, index, or schema object was changed by the advisor inspection.
