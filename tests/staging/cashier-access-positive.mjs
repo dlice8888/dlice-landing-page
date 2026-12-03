@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import {
-  adminHeaders,
   findActiveOwnerUserId,
   revokeLocalSession,
   tokenForExistingUser,
@@ -29,10 +28,16 @@ assert.ok(base && anonKey && serviceRoleKey, "Staging Supabase URL, anon key, an
 assert.equal(process.env.CONFIRM_STAGING_MUTATIONS, "true", "Explicit staging mutation confirmation is required");
 assert.match(serviceRoleKey, /^eyJ|^sb_secret_/, "Staging service-role credential is required");
 
+const serviceRoleHeaders = () => {
+  const value = serviceRoleKey;
+  if (value.startsWith("sb_secret_")) return { apikey: value };
+  return { apikey: value, authorization: `Bearer ${value}` };
+};
+
 async function adminRows(table, filters) {
   const url = new URL(`${base}/rest/v1/${table}`);
   for (const [key, value] of Object.entries(filters)) url.searchParams.set(key, value);
-  const response = await fetch(url, { headers: { ...adminHeaders(), accept: "application/json" } });
+  const response = await fetch(url, { headers: { ...serviceRoleHeaders(), accept: "application/json" } });
   if (!response.ok) throw new Error(`Read-only staging query failed for ${table}: HTTP ${response.status} ${await response.text()}`);
   const rows = await response.json();
   assert.ok(Array.isArray(rows), `Expected an array from ${table}`);
@@ -40,7 +45,7 @@ async function adminRows(table, filters) {
 }
 
 async function authUser(userId) {
-  const response = await fetch(`${base}/auth/v1/admin/users/${userId}`, { headers: adminHeaders() });
+  const response = await fetch(`${base}/auth/v1/admin/users/${userId}`, { headers: serviceRoleHeaders() });
   if (!response.ok) throw new Error(`Auth Admin lookup failed for target user: HTTP ${response.status}`);
   return response.json();
 }
@@ -67,9 +72,10 @@ async function ownerAction(action, payload, ownerToken) {
   return result.data;
 }
 
-const ownerUserId = await findActiveOwnerUserId();
-const ownerSession = await tokenForExistingUser(ownerUserId);
-const cashierSession = await tokenForExistingUser(cashierUserId);
+const authConfig = { baseUrl: base, publicKey: anonKey, serviceRoleKey };
+const ownerUserId = await findActiveOwnerUserId({ baseUrl: base, serviceRoleKey });
+const ownerSession = await tokenForExistingUser({ ...authConfig, userId: ownerUserId });
+const cashierSession = await tokenForExistingUser({ ...authConfig, userId: cashierUserId });
 evidence.owner_user_id = ownerUserId;
 evidence.cashier_auth_confirmed = true;
 
@@ -271,5 +277,5 @@ console.log(JSON.stringify({
   denied_branches: [legacyBranch.code, otherTenantBranch.code],
 }, null, 2));
 
-await revokeLocalSession(cashierSession.accessToken).catch(() => {});
-await revokeLocalSession(ownerSession.accessToken).catch(() => {});
+await revokeLocalSession({ baseUrl: base, publicKey: anonKey, accessToken: cashierSession.accessToken }).catch(() => {});
+await revokeLocalSession({ baseUrl: base, publicKey: anonKey, accessToken: ownerSession.accessToken }).catch(() => {});
