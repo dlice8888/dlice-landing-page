@@ -61,7 +61,7 @@ test("recipe change request and approval preserve branch scope and separation of
 });
 
 test("POS sale stock consumption is replaced with immutable tenant BOM snapshots", () => {
-  assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.pos_sale_recipe_snapshots/);
+  assert.match(migration, /create table if not exists public\.pos_sale_recipe_snapshots/i);
   assert.match(migration, /create trigger pos_sale_recipe_snapshots_immutable/i);
   assert.match(migration, /consume_pos_sale_recipe_bom_atomic/);
   assert.match(migration, /tenant_recipe_scopes/);
