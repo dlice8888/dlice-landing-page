@@ -113,19 +113,7 @@ if [[ "$final_status" != "closed" || "$close_snapshot_count" != "1" || "$close_a
   exit 1
 fi
 
-psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -q <<SQL
-begin;
-select set_config('session_replication_role','replica',true);
-delete from public.pos_cash_reconciliation_snapshots where shift_id='$shift_id';
-delete from public.pos_shift_close_snapshots where shift_id='$shift_id';
-delete from public.admin_audit_logs where actor_user_id='$actor_id';
-delete from public.pos_shifts where id='$shift_id';
-delete from public.branches where id='$branch_id';
-delete from public.tenant_memberships where tenant_id='$tenant_id' and user_id='$actor_id';
-delete from public.admin_profiles where user_id='$actor_id';
-delete from auth.users where id='$actor_id';
-delete from public.tenants where id='$tenant_id';
-commit;
-SQL
+# The entire local Supabase stack is disposable and is stopped by the workflow.
+# Keep the committed fixture rows until teardown; no privileged trigger bypass is needed.
 
 echo "PASS: two independent PostgreSQL sessions raced to close one shift; exactly one close snapshot and one close audit event persisted."
