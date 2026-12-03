@@ -1,4 +1,4 @@
--- POS stock consumption must use the tenant-scoped, effective-dated BOM.
+-- POS stock consumption uses a tenant-scoped, effective-dated BOM only after the Owner-controlled tenant readiness gate is enabled.
 -- The sale row, recipe snapshot, branch inventory decrement and stock movements commit atomically.
 create table if not exists public.pos_sale_recipe_snapshots (
  id uuid primary key default gen_random_uuid(),
