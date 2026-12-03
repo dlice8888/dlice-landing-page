@@ -661,14 +661,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (action === "admin-create-staff") {
     if (!isPlatformOwner) return fail("Hanya Pemilik yang dapat membuat akun staf.", 403, origin);
     const username = safeText(body.username, 32);
+    const email = safeText(body.email, 254).toLowerCase();
     const displayName = safeText(body.display_name, 120);
     const password = typeof body.password === "string" ? body.password : "";
     const permissions = body.permissions;
     const allowed = new Set(["orders", "catalog", "finance", "reports", "settings", "staff", "branches", "inventory", "procurement", "pos", "audit", "hr", "production"]);
-    if (!validUsername(username) || !displayName || password.length < 8 || !Array.isArray(permissions) || permissions.some((p) => typeof p !== "string" || !allowed.has(p))) return fail("Nama pengguna, nama staf, kata sandi (minimal 8 karakter), atau izin akses tidak valid.", 422, origin);
+    const validStaffEmail = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email) && !email.endsWith("@accounts.dlice.internal");
+    if (!validUsername(username) || !validStaffEmail || !displayName || password.length < 8 || !Array.isArray(permissions) || permissions.some((p) => typeof p !== "string" || !allowed.has(p))) return fail("Username, email Auth staf, nama staf, kata sandi (minimal 8 karakter), atau izin akses tidak valid.", 422, origin);
     const passwordCheck = await checkNewPassword(password, origin);
     if (passwordCheck) return passwordCheck;
-    const { data: created, error: createError } = await admin.auth.admin.createUser({ email: usernameEmail(username), password, email_confirm: true, user_metadata: { username, display_name: displayName } });
+    // Use the staff member's real Auth email so the tenant invitation is accepted by this exact identity.
+    const { data: created, error: createError } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { username, display_name: displayName } });
     if (createError || !created.user) return fail(createError?.message?.includes("already") ? "Username sudah digunakan." : "Akun admin gagal dibuat.", 409, origin);
     const normalizedPermissions = [...new Set(permissions)].sort();
     const { data: profileResult, error: profileError } = await admin.rpc("dlice_create_admin_profile_audited", {
@@ -683,7 +686,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       await admin.auth.admin.deleteUser(created.user.id);
       return fail("Profil staf tidak berhasil dibuat; akun Auth sementara dibersihkan.", 409, origin);
     }
-    return json({ ok: true, username }, 201, origin);
+    return json({ ok: true, username, email }, 201, origin);
   }
 
   if (action === "admin-set-permissions") {
