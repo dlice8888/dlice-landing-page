@@ -33,9 +33,10 @@ begin
     raise exception 'platform_owner_required' using errcode = '42501';
   end if;
 
-  if p_permissions is null
-     or jsonb_typeof(p_permissions) is distinct from 'array'
-     or jsonb_array_length(p_permissions) > 13
+  if p_permissions is null or jsonb_typeof(p_permissions) is distinct from 'array' then
+    raise exception 'invalid_permissions' using errcode = '22023';
+  end if;
+  if jsonb_array_length(p_permissions) > 13
      or exists (
        select 1
        from jsonb_array_elements(p_permissions) as item(value)
