@@ -1,0 +1,54 @@
+name: Staging Tenant B Fixture Cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_cleanup:
+        description: Type the exact confirmation phrase to revoke only the extra Reseller E6 membership
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-tenant-b-fixture-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: github.ref == 'refs/heads/staging' && inputs.confirm_cleanup == 'REVOKE_ONLY_QA_RESELLER_E6_MEMBERSHIP'
+    name: Audited Tenant B extra-membership cleanup
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 5
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_PLATFORM_OWNER_USER_ID: ${{ secrets.STAGING_PLATFORM_OWNER_USER_ID }}
+      STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
+      STAGING_TENANT_B_TENANT_ID: ${{ secrets.STAGING_TENANT_B_TENANT_ID }}
+      STAGING_TENANT_B_EXTRA_TENANT_ID: ${{ secrets.STAGING_TENANT_B_EXTRA_TENANT_ID }}
+      CONFIRM_TENANT_B_FIXTURE_CLEANUP: ${{ inputs.confirm_cleanup }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Require audited membership RPC migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$STAGING_SUPABASE_URL"
+          test -n "$STAGING_SUPABASE_SERVICE_ROLE_KEY"
+          test -n "$STAGING_PLATFORM_OWNER_USER_ID"
+          test -n "$STAGING_TENANT_B_USER_ID"
+          test -n "$STAGING_TENANT_B_TENANT_ID"
+          test -n "$STAGING_TENANT_B_EXTRA_TENANT_ID"
+          curl --fail --silent --show-error \
+            "$STAGING_SUPABASE_URL/rest/v1/rpc/dlice_revoke_tenant_membership_audited" \
+            -X OPTIONS -H "apikey: $STAGING_SUPABASE_SERVICE_ROLE_KEY" >/dev/null
+      - name: Revoke only the preflighted extra membership through audited Owner RPC
+        run: node scripts/qa/cleanup-tenant-b-extra-membership.mjs
