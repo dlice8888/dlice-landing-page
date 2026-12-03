@@ -1,0 +1,110 @@
+# Supabase staging migration provenance reconciliation — 2026-12-03
+
+## Scope and immutable boundary
+
+- Repository: `dlice8888/dlice-landing-page`
+- Source ref: `staging` at `df0aa3a9e6131f1599f00c60b21de6596c37ebc4`
+- Supabase target: `dlice-staging` (`higoadrzxnhzbbwhdbmh`)
+- Applied inventory: 111 rows returned by Supabase migration history.
+- Source inventory: 82 `supabase/migrations/*.sql` files on the exact staging tree.
+- Production was not queried or changed.
+- No migration was applied, repaired, deleted, bulk-applied, or fabricated by this audit.
+
+## Reconciliation method
+
+Three identifiers are kept separate:
+
+1. **Source version**: the first 14 digits in the SQL filename.
+2. **Applied version**: the version stored in Supabase migration history.
+3. **Canonical name**: the filename/history name after stripping repeated leading 14-digit timestamp prefixes.
+
+A canonical-name match with different source/applied versions is a *candidate provenance alias*, not proof that the SQL body is byte-identical or semantically equivalent. Supabase migration history returned version and name, not a source checksum or original commit SHA. Therefore no alias is promoted to proven source parity without SQL-body and live-schema verification.
+
+## Inventory result
+
+| Classification | Count | Meaning |
+|---|---:|---|
+| Exact source-version ↔ applied-version match | 73 | Version and canonical name match |
+| Canonical-name match, version differs | 8 pairs | 8 source files and 8 applied rows represent candidate aliases |
+| Applied rows without a current staging source match | 30 | Historical/applied provenance remains unresolved |
+| Current staging source without an applied history match | 1 | Must not be applied until semantic coverage is reviewed |
+| **Total source files** | **82** | 73 exact + 8 alias candidates + 1 source-only |
+| **Total applied rows** | **111** | 73 exact + 8 alias candidates + 30 database-only |
+
+The user's 47 unmatched *inventory entries* are thus accounted for as 8 source-side alias entries + 8 applied-side alias entries + 30 database-only entries + 1 source-only entry = 47. The 8 alias pairs should not be mistaken for 16 separate missing features.
+
+## Eight candidate version aliases
+
+| Current source file | Applied version | Applied history name |
+|---|---|---|
+| `20261128102000_executive_approval_center.sql` | `20261129104739` | `20261128102000_executive_approval_center` |
+| `20261128101500_executive_sales_monitor.sql` | `20261129104905` | `20261128101500_executive_sales_monitor` |
+| `20261128103000_pos_shift_cash_workflow.sql` | `20261129104908` | `20261128103000_pos_shift_cash_workflow` |
+| `20261128103500_order_state_transition_atomic.sql` | `20261129104911` | `20261128103500_order_state_transition_atomic` |
+| `20261128104000_pos_sale_fulfillment_types.sql` | `20261129104914` | `20261128104000_pos_sale_fulfillment_types` |
+| `20261129050000_menu_recipe_workflows.sql` | `20261129104916` | `20261129050000_menu_recipe_workflows` |
+| `20261129051000_kitchen_production_workflows.sql` | `20261129104919` | `20261129051000_kitchen_production_workflows` |
+| `20261130120000_crm_customer_segmentation_atomic.sql` | `20261129190914` | `crm_customer_segmentation_atomic` |
+
+These are canonical-name candidates only. The source timestamp must not be inserted into migration history or rewritten to make the inventories look equal.
+
+## Thirty applied rows without a current staging source match
+
+| Applied version | Applied history name |
+|---|---|
+| `20261129104922` | `20261129100000_order_management_workflows` |
+| `20261129104925` | `20261129153000_refund_request_atomic` |
+| `20261129144343` | `tenant_account_type_hq_authority` |
+| `20261129144700` | `tenant_account_type_actor_fk_index` |
+| `20261129145201` | `pos_payment_intent_midtrans_event_atomic` |
+| `20261129145243` | `pos_midtrans_event_guard_and_receipt_snapshot_fix` |
+| `20261129145439` | `pos_reseller_manual_approval_and_tender_atomic` |
+| `20261129145823` | `pos_midtrans_duplicate_success_guard` |
+| `20261129150019` | `pos_payment_ledger_fk_indexes` |
+| `20261129150426` | `pos_manual_proof_object_validation` |
+| `20261129150921` | `pos_midtrans_settlement_finance_reconciliation` |
+| `20261129151238` | `pos_refund_void_compensation_atomic` |
+| `20261129151338` | `pos_refund_ledger_immutability_and_limits` |
+| `20261129151410` | `pos_payment_success_dispatch_kds` |
+| `20261129151614` | `pos_refund_requires_verified_tender` |
+| `20261129152426` | `pos_midtrans_snap_transaction_persistence` |
+| `20261129152910` | `pos_refund_approval_version_and_claim_context` |
+| `20261129153253` | `pos_reseller_hq_payment_instructions` |
+| `20261129153402` | `pos_reseller_payment_instruction_vault_publish` |
+| `20261129163650` | `pos_manual_approval_atomic_tender_finalize` |
+| `20261129165134` | `pos_unified_manual_midtrans_settlement_reconciliation` |
+| `20261129165214` | `pos_settlement_actor_authorization_null_guard` |
+| `20261129171431` | `pos_cash_tender_receipt_finance_finalization` |
+| `20261129171529` | `kds_ticket_item_tenant_scope` |
+| `20261129172109` | `admin_profile_audited_security_definer_owner_guard` |
+| `20261129172425` | `20261130102000_pos_cash_tender_receipt_finance_finalization` |
+| `20261129172429` | `20261130102500_kds_ticket_item_tenant_scope` |
+| `20261129172431` | `20261130103000_admin_profile_audited_security_definer_owner_guard` |
+| `20261129172434` | `20261130110000_tenant_invite_auth_lookup_security_definer` |
+| `20261129191152` | `pos_midtrans_snap_v4_redirect_allowlist` |
+
+"Database-only" here means absent from the current `staging` source tree under its canonical migration name. It does not assert that the source never existed in another branch, PR, commit, or archived artifact. Recover historical source/provenance before any schema repair decision.
+
+## One source file without an applied history match
+
+- `20261129133000_pos_single_cash_tender_allocation.sql`
+
+This is not authorization to apply it. First compare its SQL against later applied migrations, the current `pos_sale_tenders` data model, and the live `erp_create_pos_sale_idempotent` definition. The current staging database already has the tender table; table existence alone does not prove that this file's complete behavior is absent.
+
+## Follow-up reconciliation actions
+
+1. Recover the original source commits/PRs for the 30 applied-only history rows; record exact commit SHA and file blob SHA where found.
+2. For each of the 8 alias candidates, compare source SQL with historical PR/commit content and live database object definitions. Do not rewrite `supabase_migrations.schema_migrations`.
+3. For the one source-only file, determine whether its behavior is superseded or embedded in later applied SQL. Do not apply it solely because its version is missing.
+4. Compare live schema, function definitions, triggers, constraints, indexes, RLS and grants against the reconciled source set.
+5. Maintain this inventory as an evidence artifact; update it only from fresh exact-ref GitHub and staging queries.
+
+## Current acceptance status
+
+- Migration inventory counts: **verified** (82 source, 111 applied).
+- Exact-version pairing: **verified** (73).
+- Canonical-name alias candidates: **identified** (8); body equivalence **not yet proven**.
+- Database-only provenance: **30 unresolved**.
+- Source-only provenance: **1 unresolved**.
+- Full schema/object parity: **not yet proven**.
+- Shared staging or production migration changes: **none**.
