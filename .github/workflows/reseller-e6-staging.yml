@@ -1,15 +1,12 @@
 name: Reseller authenticated POS E6 staging
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-    paths:
-      - "scripts/qa/reseller-e6-staging.mjs"
-      - ".github/workflows/reseller-e6-staging.yml"
-      - "supabase/migrations/**"
-      - "supabase/functions/pos-manual-payment/**"
-      - "supabase/functions/pos-midtrans-payment/**"
-      - "supabase/functions/midtrans-pos-webhook/**"
-      - "supabase/functions/dlice-orders/**"
+  workflow_dispatch:
+    inputs:
+      confirm_staging_mutations:
+        description: "Explicitly authorize the staging-only Reseller E6 E2E"
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -17,6 +14,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   authenticated-reseller-e6:
+    if: \${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true && vars.RESELLER_E6_FIXTURE_PROVISIONING_READY == 'true' }}
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 35
