@@ -1,7 +1,7 @@
 -- Tenant-scoped permission grant/revoke and strict Owner identity regression tests.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(18);
 
 insert into public.tenants(id,slug,legal_name,status,plan_code,settings)
 values ('c6000000-0000-4000-8000-000000000001','tenant-permission-test','Tenant Permission Test','active','starter','{}');
@@ -73,14 +73,24 @@ select is(
  'Permission grant replay is idempotent'
 );
 select throws_ok(
- $$select public.dlice_set_tenant_member_permissions_audited(
+ $select public.dlice_set_tenant_member_permissions_audited(
   'c6000000-0000-4000-8000-000000000010',
   'c6000000-0000-4000-8000-000000000001',
   'c6000000-0000-4000-8000-000000000011',
   '["*"]'::jsonb
- )$$,
+ )$,
  '22023','invalid_permissions',
  'Wildcard permission grants are rejected'
+);
+select throws_ok(
+ $select public.dlice_set_tenant_member_permissions_audited(
+  'c6000000-0000-4000-8000-000000000010',
+  'c6000000-0000-4000-8000-000000000001',
+  'c6000000-0000-4000-8000-000000000011',
+  '{"finance":true}'::jsonb
+ )$,
+ '22023','invalid_permissions',
+ 'Non-array permission payloads are rejected'
 );
 select throws_ok(
  $$select public.dlice_set_tenant_member_permissions_audited(
