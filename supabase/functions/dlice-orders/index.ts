@@ -3211,12 +3211,17 @@ if(action==="erp-executive-branch-kpis"){
     if(!saleId)return fail("POS_SALE_ID_MISSING_AFTER_CREATE",500,origin);
     let tender:any=null,receipt:any=null,paymentIntent:any=null;
     if(method==="cash"){
-      const tenderResult=await admin.rpc("pos_record_tender_atomic",{p_tenant_id:tenantId,p_branch_id:branchId,
-        p_actor_user_id:actor.user.id,p_sale_id:saleId,p_idempotency_key:idempotencyKey.slice(0,110)+"-tender",
-        p_payment_method:"cash",p_amount_idr:Number(data.total_idr),p_provider_event_id:null,
-        p_manual_approval_id:null,p_manual_approved_by:null,p_reference:null});
-      if(tenderResult.error||!tenderResult.data)return fail("POS_CASH_TENDER_ALLOCATION_FAILED",409,origin);
-      tender=tenderResult.data;
+      // The atomic order RPC already allocates/finalizes cash tender, receipt,
+      // Finance journal and audit in the same transaction. Read its committed
+      // tender row here; never invoke pos_record_tender_atomic a second time.
+      const {data:tenderRow,error:tenderError}=await admin.from("pos_sale_tenders")
+        .select("id,amount_idr,payment_method,tender_sequence,reference")
+        .eq("sale_id",saleId).eq("branch_id",branchId).eq("payment_method","cash")
+        .eq("tender_sequence",1).maybeSingle();
+      if(tenderError||!tenderRow||Number(tenderRow.amount_idr)!==Number(data.total_idr))
+        return fail("POS_CASH_TENDER_ALLOCATION_FAILED",409,origin);
+      tender={tenderId:tenderRow.id,tenantId,branchId,saleId,paymentStatus:data.payment_status,
+        allocatedTotalIdr:Number(tenderRow.amount_idr),remainingIdr:0,idempotentReplay:data?.idempotent_replay===true};
       const receiptResult=await admin.rpc("erp_get_pos_receipt",{p_branch_id:branchId,p_sale_id:saleId,p_actor_user_id:actor.user.id});
       if(receiptResult.error||!receiptResult.data?.receipt_id)return fail("POS_IMMUTABLE_RECEIPT_REQUIRED",409,origin);
       receipt=receiptResult.data;
