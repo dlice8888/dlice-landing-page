@@ -144,8 +144,8 @@ if ! grep -q '"replayed": true' <<<"$second_result"; then
   exit 1
 fi
 
-flour_on_hand="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select on_hand from public.branch_inventory where branch_id='$branch_id' and inventory_item_id='$flour_id';")"
-sugar_on_hand="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select on_hand from public.branch_inventory where branch_id='$branch_id' and inventory_item_id='$sugar_id';")"
+flour_on_hand="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select on_hand::int from public.branch_inventory where branch_id='$branch_id' and inventory_item_id='$flour_id';")"
+sugar_on_hand="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select on_hand::int from public.branch_inventory where branch_id='$branch_id' and inventory_item_id='$sugar_id';")"
 movement_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.stock_movements where reference_type='pos_sale' and reference_id='$sale_id';")"
 snapshot_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.pos_sale_recipe_snapshots where sale_id='$sale_id';")"
 snapshot_valid="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.pos_sale_recipe_snapshots where sale_id='$sale_id' and recipe_version=1 and bom_version=1 and payload_sha256=encode(extensions.digest(bom_snapshot::text,'sha256'),'hex') and jsonb_array_length(bom_snapshot->'ingredients')=2;")"
