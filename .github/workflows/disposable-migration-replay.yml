@@ -87,13 +87,16 @@ jobs:
           supabase start
           supabase db reset
           echo "PASS: all repository migrations applied to the disposable local database."
-          supabase test db
-          echo "PASS: migration and pgTAP behavior tests passed."
-          status_env="$(supabase status -o env)"
-          eval "$status_env"
-          : "${DB_URL:?Supabase local status did not provide DB_URL}"
           db_container="$(docker ps --format '{{.Names}}' | grep -E '^supabase_db_' | head -n 1)"
           : "${db_container:?Supabase local database container was not found}"
-          docker exec -i \
+          docker cp scripts/qa/pos-cash-forward-fix-replay.sh "$db_container:/tmp/pos-cash-forward-fix-replay.sh"
+          docker cp supabase/migrations/20261203123000_pos_cash_tender_allocation_forward_fix.sql "$db_container:/tmp/20261203123000_pos_cash_tender_allocation_forward_fix.sql"
+          docker exec \
             -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
-            "$db_container" bash -s < scripts/qa/pos-cash-concurrency.sh
+            "$db_container" bash /tmp/pos-cash-forward-fix-replay.sh
+          supabase test db
+          echo "PASS: migration and pgTAP behavior tests passed after the forward-drift repair probe."
+          docker cp scripts/qa/pos-cash-concurrency.sh "$db_container:/tmp/pos-cash-concurrency.sh"
+          docker exec \
+            -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
+            "$db_container" bash /tmp/pos-cash-concurrency.sh
