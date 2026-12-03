@@ -23,7 +23,7 @@ Counts were recalculated from the live `staging` migration directory and Supabas
 | Database-only | **2** | Applied rows have no exact source version or canonical source match |
 | Unpaired version entries | **37** | 17 alias pairs × 2 + 1 source-only + 2 database-only |
 
-The inventory is a provenance reconciliation, not a schema-parity assertion. Supabase history exposes version/name, not an original source checksum or commit SHA. A canonical-name alias is not proof that the SQL bodies are byte-identical or semantically equivalent.
+The inventory is a provenance reconciliation, not a schema-parity assertion. Supabase history exposes version/name, not an original source checksum or commit SHA. A canonical-name alias is not proof that the SQL bodies are byte-identical or semantically equivalent. Body-level review so far: 6 source files restored by PR #179 are byte-for-byte identical to their archived applied statements; the earlier 8 alias comparison found 5 byte-identical pairs and 3 divergent pairs; the 3 API-applied aliases created on 2026-12-03 have different direct MD5 fingerprints from their source files and require normalized SQL/semantic review. Thus 11 pairs are byte-identical, 3 are known divergent, and 3 remain body-unresolved.
 
 ## Canonical-name alias candidates
 
@@ -47,9 +47,9 @@ The inventory is a provenance reconciliation, not a schema-parity assertion. Sup
 | `20261203123000_pos_cash_tender_allocation_forward_fix.sql` | `20261203130700` | `pos_cash_tender_allocation_forward_fix` |
 | `20261203140000_tenant_cashier_membership_access_atomic.sql` | `20261203130729` | `tenant_cashier_membership_access_atomic` |
 
-These 17 pairs remain candidates only. Do not insert source timestamps into migration history or rename files to force a numerical match.
+These 17 pairs remain version aliases, not interchangeable migrations. Six restored source/applied bodies are byte-identical; five earlier pairs were also byte-identical; three earlier pairs have divergent applied bodies; and three API-applied pairs have differing direct body fingerprints pending normalized semantic review. Do not insert source timestamps into migration history or rename files to force a numerical match.
 
-## Source-only migration
+## Body-equivalence review status\n\n- Byte-identical: 11 alias pairs (6 verified against the recovered archive after PR #179; 5 from the earlier eight-pair comparison).\n- Known divergent: 3 alias pairs (`20261128102000_executive_approval_center`, `20261128103500_order_state_transition_atomic`, `20261129050000_menu_recipe_workflows`); retain the recovered applied SQL and do not replace it with the current source file.\n- Unresolved: 3 API-applied aliases (`20261203120000_pos_cash_reconciliation_idempotency_close_gate`, `20261203123000_pos_cash_tender_allocation_forward_fix`, `20261203140000_tenant_cashier_membership_access_atomic`) have direct MD5 mismatches against their current source file text. The API statement-array representation may differ; perform normalized SQL comparison and live function/schema review before claiming equivalence.\n\n## Source-only migration
 
 - `20261129133000_pos_single_cash_tender_allocation.sql` — older full-function replacement intentionally not applied. Its required cash-tender allocation behavior is provided by the narrow forward-fix migration already recorded in staging. Do not apply the old full replacement over the current POS RPC.
 
