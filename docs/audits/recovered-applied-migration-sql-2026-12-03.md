@@ -8,7 +8,7 @@
 
 - Repository: `dlice8888/dlice-landing-page`, source branch `staging`
 - Supabase staging project: `higoadrzxnhzbbwhdbmh`
-- Recovered records: 30
+- Recovered database-only records: 30; additional divergent applied alias bodies: 3
 - Duplicate SQL bodies among these records: 3 identical pairs (see provenance report)
 - Secret scan: no private-key, AWS key, JWT, 64-hex token, or obvious secret/password assignment literals detected by the audit patterns. This is not a guarantee that arbitrary SQL is free of all sensitive data.
 
@@ -3973,3 +3973,1691 @@ grant execute on function public.pos_attach_midtrans_snap_atomic(uuid,uuid,uuid,
 
 ```
 
+
+
+## Applied-version bodies that diverge from same-name source files
+
+These three records have filename-equivalent source files, but their stored applied SQL differs from the current source file. The exact applied bodies are preserved here for provenance; they are not executable migrations and must not be bulk-applied.
+
+### Applied 20261129104739 — `20261128102000_executive_approval_center`
+
+- Current source alias: `supabase/migrations/20261128102000_executive_approval_center.sql`
+- Applied body MD5 (database statement array): `bd75433760ba1938004e8c4a0b97a0ca`
+- Stored statement count: 1
+- Potential credential-pattern scan: no obvious credential pattern detected
+
+```sql
+-- T02 / D01-F07: unified approval inbox with source-entity transitions.
+-- Source migration. Apply only to the staging project after review.
+begin;
+create table if not exists public.executive_approval_policies(
+ tenant_id uuid not null references public.tenants(id) on delete restrict,category text not null check(category in ('procurement','finance','hr','branch_ops')),
+ required_roles text[] not null check(cardinality(required_roles)>0),allow_self_approval boolean not null default false,
+ expiry_after interval not null default interval '48 hours' check(expiry_after>interval '0 seconds' and expiry_after<=interval '30 days'),
+ enabled boolean not null default true,updated_by uuid references auth.users(id),updated_at timestamptz not null default now(),
+ primary key(tenant_id,category)
+);
+create table if not exists public.executive_approval_requests(
+ id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
+ category text not null check(category in ('procurement','finance','hr','branch_ops')),entity_type text not null,
+ entity_id uuid not null,branch_id uuid,created_by uuid not null references auth.users(id) on delete restrict,
+ amount_idr bigint not null default 0 check(amount_idr>=0),reason text,required_roles text[] not null,
+ allow_self_approval boolean not null default false,source_version bigint not null default 1,
+ status text not null default 'pending' check(status in ('pending','claimed','approved','rejected','expired')),
+ expires_at timestamptz not null,claimed_by uuid references auth.users(id),claimed_at timestamptz,claim_expires_at timestamptz,
+ decided_by uuid references auth.users(id),decided_at timestamptz,decision_reason text,version integer not null default 1 check(version>0),
+ created_at timestamptz not null default now(),updated_at timestamptz not null default now(),
+ unique(tenant_id,entity_type,entity_id),
+ foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict
+);
+create index if not exists executive_approval_inbox_idx on public.executive_approval_requests(tenant_id,status,expires_at,category,branch_id);
+create table if not exists public.executive_approval_delegations(
+ id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
+ delegator_user_id uuid not null references auth.users(id) on delete restrict,delegate_user_id uuid not null references auth.users(id) on delete restrict,
+ category text not null check(category in ('procurement','finance','hr','branch_ops')),branch_id uuid,
+ starts_at timestamptz not null,ends_at timestamptz not null,approved_by uuid references auth.users(id),approved_at timestamptz,
+ revoked_at timestamptz,created_at timestamptz not null default now(),
+ foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
+ check(delegator_user_id<>delegate_user_id),check(ends_at>starts_at)
+);
+create index if not exists executive_approval_delegation_lookup_idx on public.executive_approval_delegations(tenant_id,delegate_user_id,category,starts_at,ends_at) where revoked_at is null;
+create table if not exists public.executive_approval_decisions(
+ id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
+ approval_id uuid not null references public.executive_approval_requests(id) on delete restrict,
+ actor_user_id uuid not null references auth.users(id) on delete restrict,decision text not null check(decision in ('approve','reject')),
+ reason text not null,source_version bigint not null,delegated_by uuid references auth.users(id),created_at timestamptz not null default now()
+);
+create index if not exists executive_approval_decisions_history_idx on public.executive_approval_decisions(tenant_id,approval_id,created_at);
+
+alter table public.executive_approval_policies enable row level security;
+alter table public.executive_approval_policies force row level security;
+alter table public.executive_approval_requests enable row level security;
+alter table public.executive_approval_requests force row level security;
+alter table public.executive_approval_delegations enable row level security;
+alter table public.executive_approval_delegations force row level security;
+alter table public.executive_approval_decisions enable row level security;
+alter table public.executive_approval_decisions force row level security;
+do $$ declare t text; begin
+ foreach t in array array['executive_approval_policies','executive_approval_requests','executive_approval_delegations','executive_approval_decisions'] loop
+  execute format('drop policy if exists service_role_only on public.%I',t);
+  execute format('create policy service_role_only on public.%I for all to service_role using(true) with check(true)',t);
+  execute format('revoke all on public.%I from public,anon,authenticated',t);
+  execute format('grant select,insert,update,delete on public.%I to service_role',t);
+ end loop;
+end $$;
+
+insert into public.executive_approval_policies(tenant_id,category,required_roles,allow_self_approval)
+select t.id,p.category,p.roles,false from public.tenants t cross join (values
+ ('procurement',array['tenant_owner','branch_manager']::text[]),
+ ('finance',array['tenant_owner']::text[]),
+ ('hr',array['tenant_owner']::text[]),
+ ('branch_ops',array['tenant_owner','branch_manager']::text[])
+) p(category,roles)
+on conflict(tenant_id,category) do nothing;
+
+create or replace function public.trg_seed_executive_approval_policies()
+returns trigger language plpgsql security definer set search_path=''
+as $$ begin
+ insert into public.executive_approval_policies(tenant_id,category,required_roles,allow_self_approval)
+ values
+ (new.id,'procurement',array['tenant_owner','branch_manager']::text[],false),
+ (new.id,'finance',array['tenant_owner']::text[],false),
+ (new.id,'hr',array['tenant_owner']::text[],false),
+ (new.id,'branch_ops',array['tenant_owner','branch_manager']::text[],false)
+ on conflict(tenant_id,category) do nothing;
+ return new;
+end $$;
+drop trigger if exists seed_executive_approval_policies on public.tenants;
+create trigger seed_executive_approval_policies after insert on public.tenants
+for each row execute function public.trg_seed_executive_approval_policies();
+
+-- Existing tenants predate this trigger; seed their approval policies explicitly.
+insert into public.executive_approval_policies(tenant_id,category,required_roles,allow_self_approval)
+select t.id,p.category,p.required_roles,false
+from public.tenants t
+cross join (values
+ ('procurement',array['tenant_owner','branch_manager']::text[]),
+ ('finance',array['tenant_owner']::text[]),
+ ('hr',array['tenant_owner']::text[]),
+ ('branch_ops',array['tenant_owner','branch_manager']::text[])
+) as p(category,required_roles)
+on conflict(tenant_id,category) do nothing;
+
+create or replace function public.enqueue_executive_approval(
+ p_tenant_id uuid,p_category text,p_entity_type text,p_entity_id uuid,p_branch_id uuid,p_created_by uuid,p_amount_idr bigint,p_reason text
+) returns uuid language plpgsql security definer set search_path=''
+as $fn$
+declare v_policy public.executive_approval_policies%rowtype;v_id uuid;v_source_version bigint;
+begin
+ select * into v_policy from public.executive_approval_policies where tenant_id=p_tenant_id and category=p_category and enabled;
+ if not found then return null;end if;
+ if p_entity_type='purchase_requisition' then
+  select hashtextextended(to_jsonb(r)::text,0) into v_source_version from public.purchase_requisitions r
+   where r.id=p_entity_id and r.branch_id=p_branch_id and r.status='submitted';
+ elsif p_entity_type='refund_record' then
+  select hashtextextended(to_jsonb(r)::text,0) into v_source_version from public.refund_records r
+   where r.id=p_entity_id and r.branch_id=p_branch_id and r.status='requested';
+ elsif p_entity_type='hr_payroll_run' then
+  select hashtextextended(to_jsonb(r)::text,0) into v_source_version from public.hr_payroll_runs r
+   where r.id=p_entity_id and r.tenant_id=p_tenant_id and r.status='submitted';
+ elsif p_entity_type='branch_ops_compliance_check' then
+  select hashtextextended(to_jsonb(r)::text,0) into v_source_version from public.branch_ops_compliance_checks r
+   where r.id=p_entity_id and r.tenant_id=p_tenant_id and r.status='submitted';
+ else
+  raise exception using errcode='22023',message='APPROVAL_SOURCE_TYPE_UNSUPPORTED';
+ end if;
+ if v_source_version is null then raise exception using errcode='40001',message='APPROVAL_SOURCE_NOT_SUBMITTED_OR_SCOPE_MISMATCH';end if;
+ insert into public.executive_approval_requests(tenant_id,category,entity_type,entity_id,branch_id,created_by,amount_idr,reason,
+  required_roles,allow_self_approval,source_version,expires_at)
+ values(p_tenant_id,p_category,p_entity_type,p_entity_id,p_branch_id,p_created_by,greatest(coalesce(p_amount_idr,0),0),
+  left(coalesce(p_reason,''),1000),v_policy.required_roles,v_policy.allow_self_approval,v_source_version,now()+v_policy.expiry_after)
+ on conflict(tenant_id,entity_type,entity_id) do update set
+  status='pending',created_by=excluded.created_by,amount_idr=excluded.amount_idr,reason=excluded.reason,
+  required_roles=excluded.required_roles,allow_self_approval=excluded.allow_self_approval,
+  expires_at=excluded.expires_at,claimed_by=null,claimed_at=null,claim_expires_at=null,decided_by=null,decided_at=null,
+  decision_reason=null,source_version=excluded.source_version,
+  version=public.executive_approval_requests.version+1,updated_at=now()
+ where public.executive_approval_requests.status in ('rejected','expired')
+ returning id into v_id;
+ if v_id is null then select id into v_id from public.executive_approval_requests where tenant_id=p_tenant_id and entity_type=p_entity_type and entity_id=p_entity_id;end if;
+ return v_id;
+end $fn$;
+
+create or replace function public.trg_enqueue_purchase_requisition_approval()
+returns trigger language plpgsql security definer set search_path=''
+as $$ declare v_tenant_id uuid;begin
+ if new.status='submitted' and (tg_op='INSERT' or old.status is distinct from new.status) then
+  select tenant_id into v_tenant_id from public.branches where id=new.branch_id;
+  if v_tenant_id is not null then
+   perform public.enqueue_executive_approval(v_tenant_id,'procurement','purchase_requisition',new.id,new.branch_id,new.requested_by,new.estimated_total_idr,new.purpose);
+  end if;
+ end if;return new;end $$;
+drop trigger if exists enqueue_purchase_requisition_approval on public.purchase_requisitions;
+create trigger enqueue_purchase_requisition_approval after insert or update of status on public.purchase_requisitions
+for each row execute function public.trg_enqueue_purchase_requisition_approval();
+
+create or replace function public.trg_enqueue_refund_approval()
+returns trigger language plpgsql security definer set search_path=''
+as $$ declare v_branch uuid;v_tenant uuid;begin
+ if new.status='requested' and (tg_op='INSERT' or old.status is distinct from new.status) then
+  v_branch:=new.branch_id;
+  if v_branch is null and new.pos_sale_id is not null then select s.branch_id into v_branch from public.pos_sales s where s.id=new.pos_sale_id;end if;
+  if v_branch is null and new.order_id is not null then select o.branch_id into v_branch from public.orders o where o.id=new.order_id;end if;
+  select b.tenant_id into v_tenant from public.branches b where b.id=v_branch;
+  if v_tenant is not null then perform public.enqueue_executive_approval(v_tenant,'finance','refund_record',new.id,v_branch,new.requested_by,new.amount_idr,new.reason);end if;
+ end if;return new;end $$;
+drop trigger if exists enqueue_refund_approval on public.refund_records;
+create trigger enqueue_refund_approval after insert or update of status on public.refund_records
+for each row execute function public.trg_enqueue_refund_approval();
+
+create or replace function public.trg_enqueue_payroll_approval()
+returns trigger language plpgsql security definer set search_path=''
+as $$ begin
+ if new.status='submitted' and (tg_op='INSERT' or old.status is distinct from new.status) then
+  perform public.enqueue_executive_approval(new.tenant_id,'hr','hr_payroll_run',new.id,new.branch_id,new.created_by,
+   coalesce(new.net_amount_idr,new.gross_amount_idr),'Payroll approval '||new.period_start::text||' - '||new.period_end::text);
+ end if;return new;end $$;
+drop trigger if exists enqueue_payroll_approval on public.hr_payroll_runs;
+create trigger enqueue_payroll_approval after insert or update of status on public.hr_payroll_runs
+for each row execute function public.trg_enqueue_payroll_approval();
+
+create or replace function public.trg_enqueue_branch_compliance_approval()
+returns trigger language plpgsql security definer set search_path=''
+as $$ begin
+ if new.status='submitted' and new.result in ('pass','fail','not_applicable') and (tg_op='INSERT' or old.status is distinct from new.status or old.result is distinct from new.result) then
+  perform public.enqueue_executive_approval(new.tenant_id,'branch_ops','branch_ops_compliance_check',new.id,new.branch_id,new.created_by,0,new.check_key||': '||new.title);
+ end if;return new;end $$;
+drop trigger if exists enqueue_branch_compliance_approval on public.branch_ops_compliance_checks;
+create trigger enqueue_branch_compliance_approval after insert or update of status on public.branch_ops_compliance_checks
+for each row execute function public.trg_enqueue_branch_compliance_approval();
+
+create or replace function public.executive_approval_actor_role(
+ p_actor_user_id uuid,p_tenant_id uuid,p_branch_id uuid,p_required_roles text[]
+) returns text language sql security definer set search_path=''
+as $fn$
+ select coalesce(
+  (select tm.role from public.tenant_memberships tm
+   where tm.tenant_id=p_tenant_id and tm.user_id=p_actor_user_id and tm.status='active'
+    and tm.role=any(coalesce(p_required_roles,'{}'::text[])) limit 1),
+  (select jp.code from public.branch_assignments ba
+   join public.branches b on b.id=ba.branch_id and b.tenant_id=p_tenant_id
+   join public.job_positions jp on jp.id=ba.job_position_id
+   where p_branch_id is not null and ba.branch_id=p_branch_id and ba.user_id=p_actor_user_id
+    and ba.employment_status='active' and ba.starts_on<=current_date
+    and (ba.ends_on is null or ba.ends_on>=current_date)
+    and jp.code=any(coalesce(p_required_roles,'{}'::text[]))
+   order by ba.starts_on desc limit 1)
+ );
+$fn$;
+revoke all on function public.executive_approval_actor_role(uuid,uuid,uuid,text[]) from public,anon,authenticated;
+grant execute on function public.executive_approval_actor_role(uuid,uuid,uuid,text[]) to service_role;
+
+create or replace function public.list_pending_approvals(
+ p_actor_user_id uuid,p_tenant_id uuid,p_branch_ids uuid[],p_categories text[] default null
+) returns jsonb language plpgsql security definer set search_path=''
+as $$
+declare v_rows jsonb;v_role text;
+begin
+ if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception using errcode='42501',message='APPROVAL_SERVICE_ROLE_REQUIRED';end if;
+ select role into v_role from public.tenant_memberships where tenant_id=p_tenant_id and user_id=p_actor_user_id and status='active';
+ if v_role is null then raise exception using errcode='42501',message='APPROVAL_TENANT_MEMBERSHIP_REQUIRED';end if;
+ if exists(select 1 from unnest(coalesce(p_branch_ids,'{}'::uuid[])) x where not exists(select 1 from public.branches b where b.id=x and b.tenant_id=p_tenant_id))
+  then raise exception using errcode='42501',message='APPROVAL_BRANCH_SCOPE_DENIED';end if;
+ with expired as (
+  update public.executive_approval_requests set status='expired',version=version+1,updated_at=now()
+  where tenant_id=p_tenant_id and status in ('pending','claimed') and expires_at<=now()
+   and ((branch_id is not null and branch_id=any(coalesce(p_branch_ids,'{}'::uuid[]))) or (branch_id is null and v_role='tenant_owner'))
+  returning id,entity_type,entity_id,branch_id
+ )
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ select p_actor_user_id,'executive.approval.expired',e.entity_type,e.entity_id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'approval_id',e.id,'branch_id',e.branch_id)
+ from expired e;
+ select coalesce(jsonb_agg(jsonb_build_object('id',a.id,'tenant_id',a.tenant_id,'category',a.category,'source_entity',a.entity_type,
+  'source_entity_id',a.entity_id,'branch_id',a.branch_id,'created_by',a.created_by,'amount_idr',a.amount_idr,'status',a.status,
+  'source_version',a.source_version,'version',a.version,'expires_at',a.expires_at,'claimed_by',a.claimed_by,
+  'claim_expires_at',a.claim_expires_at,'required_roles',a.required_roles,'reason',a.reason)
+  order by a.expires_at asc,a.amount_idr desc),'[]'::jsonb) into v_rows
+ from public.executive_approval_requests a
+ where a.tenant_id=p_tenant_id and a.status in ('pending','claimed')
+  and ((a.branch_id is not null and a.branch_id=any(coalesce(p_branch_ids,'{}'::uuid[]))) or (a.branch_id is null and v_role='tenant_owner'))
+  and (p_categories is null or a.category=any(p_categories))
+  and (public.executive_approval_actor_role(p_actor_user_id,p_tenant_id,a.branch_id,a.required_roles) is not null or exists(
+   select 1 from public.executive_approval_delegations d
+   where d.tenant_id=a.tenant_id and d.delegate_user_id=p_actor_user_id and d.category=a.category
+    and (d.branch_id is null or d.branch_id is not distinct from a.branch_id)
+    and d.approved_at is not null and d.revoked_at is null and now() between d.starts_at and d.ends_at
+    and public.executive_approval_actor_role(d.delegator_user_id,p_tenant_id,a.branch_id,a.required_roles) is not null
+  ));
+ return jsonb_build_object('approvals',v_rows);
+end $$;
+
+create or replace function public.claim_approval(
+ p_actor_user_id uuid,p_tenant_id uuid,p_branch_ids uuid[],p_approval_id uuid,p_expected_version integer
+) returns jsonb language plpgsql security definer set search_path=''
+as $$
+declare a public.executive_approval_requests%rowtype;v_role text;v_effective_role text;v_delegator uuid;v_delegator_role text;v_limit bigint;
+begin
+ if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception using errcode='42501',message='APPROVAL_SERVICE_ROLE_REQUIRED';end if;
+ select role into v_role from public.tenant_memberships where tenant_id=p_tenant_id and user_id=p_actor_user_id and status='active';
+ if v_role is null then raise exception using errcode='42501',message='APPROVAL_TENANT_MEMBERSHIP_REQUIRED';end if;
+ select * into a from public.executive_approval_requests where id=p_approval_id and tenant_id=p_tenant_id for update;
+ if not found then raise exception using errcode='P0002',message='APPROVAL_NOT_FOUND';end if;
+ if (a.branch_id is not null and not (a.branch_id=any(coalesce(p_branch_ids,'{}'::uuid[])))) or (a.branch_id is null and v_role<>'tenant_owner') then raise exception using errcode='42501',message='APPROVAL_BRANCH_SCOPE_DENIED';end if;
+ if a.version<>p_expected_version then raise exception using errcode='40001',message='APPROVAL_STALE_VERSION';end if;
+ if a.status in ('pending','claimed') and a.expires_at<=now() then
+  update public.executive_approval_requests set status='expired',version=version+1,updated_at=now()
+   where id=a.id returning * into a;
+  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+  values(p_actor_user_id,'executive.approval.expired',a.entity_type,a.entity_id::text,
+   jsonb_build_object('tenant_id',p_tenant_id,'approval_id',a.id,'branch_id',a.branch_id,'version',a.version,'source','claim'));
+  return jsonb_build_object('approval_id',a.id,'status','expired','version',a.version);
+ end if;
+ if a.status not in ('pending','claimed') then raise exception using errcode='55000',message='APPROVAL_NOT_PENDING_OR_EXPIRED';end if;
+ if a.created_by=p_actor_user_id and not a.allow_self_approval then raise exception using errcode='42501',message='APPROVAL_SELF_APPROVAL_DENIED';end if;
+ v_effective_role:=public.executive_approval_actor_role(p_actor_user_id,p_tenant_id,a.branch_id,a.required_roles);
+ if v_effective_role is null then
+  select d.delegator_user_id into v_delegator from public.executive_approval_delegations d
+  where d.tenant_id=p_tenant_id and d.delegate_user_id=p_actor_user_id and d.category=a.category
+   and (d.branch_id is null or d.branch_id is not distinct from a.branch_id)
+   and d.approved_at is not null and d.revoked_at is null and now() between d.starts_at and d.ends_at
+   and public.executive_approval_actor_role(d.delegator_user_id,p_tenant_id,a.branch_id,a.required_roles) is not null
+  order by d.ends_at asc limit 1;
+  if v_delegator is null then raise exception using errcode='42501',message='APPROVAL_ROLE_OR_DELEGATION_REQUIRED';end if;
+  v_delegator_role:=public.executive_approval_actor_role(v_delegator,p_tenant_id,a.branch_id,a.required_roles);
+ end if;
+ v_limit:=case
+  when coalesce(v_delegator_role,v_effective_role)='tenant_owner' then 9223372036854775807::bigint
+  else coalesce((
+   select case when coalesce(tm.permissions->>'approval_limit_idr','') ~ '^[0-9]+$'
+    then (tm.permissions->>'approval_limit_idr')::bigint else 0::bigint end
+   from public.tenant_memberships tm where tm.tenant_id=p_tenant_id and tm.user_id=coalesce(v_delegator,p_actor_user_id)
+  ),0::bigint)
+ end;
+ if a.amount_idr>v_limit then raise exception using errcode='42501',message='APPROVAL_AMOUNT_LIMIT';end if;
+ if a.status='claimed' and a.claimed_by<>p_actor_user_id and a.claim_expires_at>now() then raise exception using errcode='55P03',message='APPROVAL_CLAIMED_BY_OTHER';end if;
+ update public.executive_approval_requests set status='claimed',claimed_by=p_actor_user_id,claimed_at=now(),
+  claim_expires_at=least(expires_at,now()+interval '5 minutes'),version=version+1,updated_at=now()
+ where id=a.id returning * into a;
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'executive.approval.claimed','executive_approval_request',a.id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'source_entity',a.entity_type,'source_entity_id',a.entity_id,
+   'version',a.version,'delegated_by',v_delegator,'claim_expires_at',a.claim_expires_at));
+ return jsonb_build_object('approval_id',a.id,'claimed_by',a.claimed_by,'claim_expires_at',a.claim_expires_at,'version',a.version,'delegated_by',v_delegator);
+end $$;
+
+
+
+
+
+
+
+
+
+
+
+create or replace function public.list_approval_delegations(
+ p_actor_user_id uuid,p_tenant_id uuid,p_branch_ids uuid[]
+) returns jsonb language plpgsql security definer set search_path=''
+as $$ declare v_role text;v_rows jsonb;begin
+ if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception using errcode='42501',message='APPROVAL_SERVICE_ROLE_REQUIRED';end if;
+ select role into v_role from public.tenant_memberships where tenant_id=p_tenant_id and user_id=p_actor_user_id and status='active';
+ if v_role is null then raise exception using errcode='42501',message='APPROVAL_TENANT_MEMBERSHIP_REQUIRED';end if;
+ select coalesce(jsonb_agg(jsonb_build_object('id',d.id,'delegator_user_id',d.delegator_user_id,'delegate_user_id',d.delegate_user_id,
+  'category',d.category,'branch_id',d.branch_id,'starts_at',d.starts_at,'ends_at',d.ends_at,'approved_by',d.approved_by,
+  'approved_at',d.approved_at,'revoked_at',d.revoked_at,'created_at',d.created_at) order by d.created_at desc),'[]'::jsonb)
+ into v_rows from public.executive_approval_delegations d where d.tenant_id=p_tenant_id
+ and (v_role='tenant_owner' or d.delegator_user_id=p_actor_user_id or d.delegate_user_id=p_actor_user_id)
+ and (d.branch_id is null and v_role='tenant_owner' or d.branch_id=any(coalesce(p_branch_ids,'{}'::uuid[])));
+ return jsonb_build_object('delegations',v_rows);
+end $$;
+
+
+create or replace function public.decide_approval(
+ p_actor_user_id uuid,p_tenant_id uuid,p_branch_ids uuid[],p_approval_id uuid,p_decision text,p_reason text,p_expected_version integer
+) returns jsonb language plpgsql security definer set search_path=''
+as $$
+declare
+ a public.executive_approval_requests%rowtype;
+ v_role text;v_effective_role text;v_delegator uuid;v_delegator_role text;v_limit bigint;v_updated integer:=0;v_source_version bigint;v_current_source_version bigint;
+begin
+ if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then
+  raise exception using errcode='42501',message='APPROVAL_SERVICE_ROLE_REQUIRED';
+ end if;
+ if p_decision not in ('approve','reject') or length(btrim(coalesce(p_reason,'')))<8 or p_expected_version is null or p_expected_version<1 then
+  raise exception using errcode='22023',message='APPROVAL_DECISION_INPUT_INVALID';
+ end if;
+ select role into v_role from public.tenant_memberships
+ where tenant_id=p_tenant_id and user_id=p_actor_user_id and status='active';
+ if v_role is null then raise exception using errcode='42501',message='APPROVAL_TENANT_MEMBERSHIP_REQUIRED';end if;
+ if exists(select 1 from unnest(coalesce(p_branch_ids,'{}'::uuid[])) x
+  where not exists(select 1 from public.branches b where b.id=x and b.tenant_id=p_tenant_id)) then
+  raise exception using errcode='42501',message='APPROVAL_BRANCH_SCOPE_DENIED';
+ end if;
+ select * into a from public.executive_approval_requests where id=p_approval_id and tenant_id=p_tenant_id for update;
+ if not found then raise exception using errcode='P0002',message='APPROVAL_NOT_FOUND';end if;
+ if (a.branch_id is not null and not (a.branch_id=any(coalesce(p_branch_ids,'{}'::uuid[]))))
+  or (a.branch_id is null and v_role is distinct from 'tenant_owner') then
+  raise exception using errcode='42501',message='APPROVAL_BRANCH_SCOPE_DENIED';
+ end if;
+ if a.version<>p_expected_version then raise exception using errcode='40001',message='APPROVAL_STALE_VERSION';end if;
+ if a.status in ('pending','claimed') and a.expires_at<=now() then
+  update public.executive_approval_requests set status='expired',version=version+1,updated_at=now()
+   where id=a.id returning version into a.version;
+  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+  values(p_actor_user_id,'executive.approval.expired',a.entity_type,a.entity_id::text,
+   jsonb_build_object('tenant_id',p_tenant_id,'approval_id',a.id,'branch_id',a.branch_id,'version',a.version));
+  return jsonb_build_object('approval_id',a.id,'status','expired','version',a.version);
+ end if;
+ if a.status not in ('pending','claimed') then
+  raise exception using errcode='55000',message='APPROVAL_NOT_PENDING_OR_EXPIRED';
+ end if;
+ if a.created_by=p_actor_user_id and not a.allow_self_approval then
+  raise exception using errcode='42501',message='APPROVAL_SELF_APPROVAL_DENIED';
+ end if;
+ if a.entity_type='purchase_requisition' then
+  select hashtextextended(to_jsonb(r)::text,0) into v_current_source_version from public.purchase_requisitions r
+   where r.id=a.entity_id and r.branch_id=a.branch_id and r.status='submitted' for update;
+ elsif a.entity_type='refund_record' then
+  select hashtextextended(to_jsonb(r)::text,0) into v_current_source_version from public.refund_records r
+   where r.id=a.entity_id and r.branch_id=a.branch_id and r.status='requested' for update;
+ elsif a.entity_type='hr_payroll_run' then
+  select hashtextextended(to_jsonb(r)::text,0) into v_current_source_version from public.hr_payroll_runs r
+   where r.id=a.entity_id and r.tenant_id=p_tenant_id and r.status='submitted' for update;
+ elsif a.entity_type='branch_ops_compliance_check' then
+  select hashtextextended(to_jsonb(r)::text,0) into v_current_source_version from public.branch_ops_compliance_checks r
+   where r.id=a.entity_id and r.tenant_id=p_tenant_id and r.status='submitted' for update;
+ end if;
+ if v_current_source_version is null or v_current_source_version<>a.source_version then
+  raise exception using errcode='40001',message='APPROVAL_SOURCE_VERSION_MISMATCH';
+ end if;
+ v_effective_role:=public.executive_approval_actor_role(p_actor_user_id,p_tenant_id,a.branch_id,a.required_roles);
+ if v_effective_role is null then
+  select d.delegator_user_id into v_delegator
+  from public.executive_approval_delegations d
+  where d.tenant_id=p_tenant_id and d.delegate_user_id=p_actor_user_id and d.category=a.category
+   and (d.branch_id is null or d.branch_id is not distinct from a.branch_id)
+   and d.approved_at is not null and d.revoked_at is null and now()>=d.starts_at and now()<d.ends_at
+   and public.executive_approval_actor_role(d.delegator_user_id,p_tenant_id,a.branch_id,a.required_roles) is not null
+  order by d.ends_at asc limit 1;
+  if v_delegator is null then raise exception using errcode='42501',message='APPROVAL_ROLE_OR_DELEGATION_REQUIRED';end if;
+  v_delegator_role:=public.executive_approval_actor_role(v_delegator,p_tenant_id,a.branch_id,a.required_roles);
+ end if;
+ v_limit:=case
+  when coalesce(v_delegator_role,v_effective_role)='tenant_owner' then 9223372036854775807::bigint
+  else coalesce((
+   select case when coalesce(tm.permissions->>'approval_limit_idr','') ~ '^[0-9]+$'
+    then (tm.permissions->>'approval_limit_idr')::bigint else 0::bigint end
+   from public.tenant_memberships tm
+   where tm.tenant_id=p_tenant_id and tm.user_id=coalesce(v_delegator,p_actor_user_id) and tm.status='active'
+  ),0::bigint)
+ end;
+ if a.amount_idr>v_limit then raise exception using errcode='42501',message='APPROVAL_AMOUNT_LIMIT';end if;
+ if a.status<>'claimed' or a.claimed_by is distinct from p_actor_user_id
+   or a.claim_expires_at is null or a.claim_expires_at<=now() then
+  raise exception using errcode='42501',message='APPROVAL_CLAIM_REQUIRED';
+ end if;
+ if a.entity_type='purchase_requisition' then
+  -- Reuse the authoritative Procurement transition so its state machine and
+  -- domain audit remain intact; the approval request and source change share
+  -- this transaction.
+  perform public.erp_transition_purchase_requisition(
+   a.entity_id,case when p_decision='approve' then 'approved' else 'rejected' end,p_actor_user_id,null
+  );
+  v_updated:=1;
+ elsif a.entity_type='refund_record' then
+  update public.refund_records set status=case when p_decision='approve' then 'approved' else 'rejected' end,
+   reviewed_by=p_actor_user_id,reviewed_at=now()
+  where id=a.entity_id and status='requested';
+  get diagnostics v_updated=row_count;
+ elsif a.entity_type='hr_payroll_run' then
+  if p_decision='approve' then
+   -- The existing payroll RPC independently checks creator/generated/submitted actors.
+   perform public.hr_approve_payroll_run(a.entity_id,p_actor_user_id);
+   v_updated:=1;
+  else
+   update public.hr_payroll_runs set status='cancelled',updated_at=now()
+   where id=a.entity_id and tenant_id=p_tenant_id and status='submitted' and created_by<>p_actor_user_id;
+   get diagnostics v_updated=row_count;
+  end if;
+ elsif a.entity_type='branch_ops_compliance_check' then
+  update public.branch_ops_compliance_checks set status=case when p_decision='approve' then 'approved' else 'rejected' end,
+   approved_by=case when p_decision='approve' then p_actor_user_id else approved_by end,
+   approved_at=case when p_decision='approve' then now() else approved_at end,updated_at=now()
+  where id=a.entity_id and tenant_id=p_tenant_id and status='submitted' and created_by<>p_actor_user_id;
+  get diagnostics v_updated=row_count;
+ else
+  raise exception using errcode='22023',message='APPROVAL_SOURCE_TYPE_UNSUPPORTED';
+ end if;
+ if v_updated<>1 then raise exception using errcode='40001',message='APPROVAL_SOURCE_STALE_OR_ALREADY_CHANGED';end if;
+ v_source_version:=a.source_version+1;
+ update public.executive_approval_requests set status=case when p_decision='approve' then 'approved' else 'rejected' end,
+  decided_by=p_actor_user_id,decided_at=now(),decision_reason=left(p_reason,1000),source_version=v_source_version,
+  version=version+1,updated_at=now() where id=a.id returning version into a.version;
+ insert into public.executive_approval_decisions(tenant_id,approval_id,actor_user_id,decision,reason,source_version,delegated_by)
+ values(p_tenant_id,a.id,p_actor_user_id,p_decision,left(p_reason,1000),v_source_version,v_delegator);
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'executive.approval.'||p_decision,a.entity_type,a.entity_id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'approval_id',a.id,'source_version',v_source_version,'delegated_by',v_delegator,'reason',left(p_reason,1000)));
+ return jsonb_build_object('approval_id',a.id,'decision',p_decision,'source_version',v_source_version,'version',a.version);
+end $$;
+
+create or replace function public.list_approval_decision_history(
+ p_actor_user_id uuid,p_tenant_id uuid,p_branch_ids uuid[],p_approval_id uuid
+) returns jsonb language plpgsql security definer set search_path=''
+as $$
+declare a public.executive_approval_requests%rowtype;v_role text;v_rows jsonb;v_effective_role text;
+begin
+ if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception using errcode='42501',message='APPROVAL_SERVICE_ROLE_REQUIRED';end if;
+ select role into v_role from public.tenant_memberships where tenant_id=p_tenant_id and user_id=p_actor_user_id and status='active';
+ select * into a from public.executive_approval_requests where id=p_approval_id and tenant_id=p_tenant_id;
+ if v_role is null or not found then raise exception using errcode='42501',message='APPROVAL_HISTORY_SCOPE_DENIED';end if;
+ if a.branch_id is null then
+  if v_role is distinct from 'tenant_owner' then raise exception using errcode='42501',message='APPROVAL_HISTORY_SCOPE_DENIED';end if;
+ else
+  if not a.branch_id=any(coalesce(p_branch_ids,'{}'::uuid[])) then
+   raise exception using errcode='42501',message='APPROVAL_HISTORY_SCOPE_DENIED';
+  end if;
+  v_effective_role:=public.executive_approval_actor_role(p_actor_user_id,p_tenant_id,a.branch_id,a.required_roles);
+  if v_effective_role is null and not exists(
+   select 1 from public.executive_approval_delegations d
+   where d.tenant_id=a.tenant_id and d.delegate_user_id=p_actor_user_id and d.category=a.category
+    and (d.branch_id is null or d.branch_id is not distinct from a.branch_id)
+    and d.approved_at is not null and d.revoked_at is null and now() between d.starts_at and d.ends_at
+    and public.executive_approval_actor_role(d.delegator_user_id,p_tenant_id,a.branch_id,a.required_roles) is not null
+  ) then raise exception using errcode='42501',message='APPROVAL_HISTORY_SCOPE_DENIED';end if;
+ end if;
+ select coalesce(jsonb_agg(jsonb_build_object('id',d.id,'decision',d.decision,'reason',d.reason,'actor_user_id',d.actor_user_id,
+  'source_version',d.source_version,'delegated_by',d.delegated_by,'created_at',d.created_at) order by d.created_at),'[]'::jsonb)
+ into v_rows from public.executive_approval_decisions d where d.tenant_id=p_tenant_id and d.approval_id=p_approval_id;
+ return v_rows;
+end $$;
+
+create or replace function public.create_approval_delegation(
+ p_actor_user_id uuid,p_tenant_id uuid,p_branch_ids uuid[],p_delegate_user_id uuid,p_category text,p_branch_id uuid,p_starts_at timestamptz,p_ends_at timestamptz
+) returns jsonb language plpgsql security definer set search_path=''
+as $$ declare v_role text;v_id uuid;begin
+ if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception using errcode='42501',message='APPROVAL_SERVICE_ROLE_REQUIRED';end if;
+ if p_category not in ('procurement','finance','hr','branch_ops') or p_ends_at<=p_starts_at or p_ends_at<=now() or p_ends_at-p_starts_at>interval '30 days' then
+  raise exception using errcode='22023',message='APPROVAL_DELEGATION_INPUT_INVALID';end if;
+ select public.executive_approval_actor_role(p_actor_user_id,p_tenant_id,p_branch_id,p.required_roles)
+ into v_role from public.executive_approval_policies p
+ where p.tenant_id=p_tenant_id and p.category=p_category and p.enabled;
+ if v_role is null then raise exception using errcode='42501',message='APPROVAL_DELEGATOR_ROLE_DENIED';end if;
+ if p_branch_id is not null and not (p_branch_id=any(coalesce(p_branch_ids,'{}'::uuid[]))) then raise exception using errcode='42501',message='APPROVAL_DELEGATION_BRANCH_DENIED';end if;
+ if not exists(select 1 from public.tenant_memberships where tenant_id=p_tenant_id and user_id=p_delegate_user_id and status='active') then raise exception using errcode='42501',message='APPROVAL_DELEGATE_NOT_MEMBER';end if;
+ insert into public.executive_approval_delegations(tenant_id,delegator_user_id,delegate_user_id,category,branch_id,starts_at,ends_at)
+ values(p_tenant_id,p_actor_user_id,p_delegate_user_id,p_category,p_branch_id,p_starts_at,p_ends_at) returning id into v_id;
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'executive.approval.delegation.created','executive_approval_delegations',v_id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'delegate_user_id',p_delegate_user_id,'category',p_category,'branch_id',p_branch_id,'starts_at',p_starts_at,'ends_at',p_ends_at));
+ return jsonb_build_object('delegation_id',v_id,'status','awaiting_owner_approval');
+end $$;
+
+create or replace function public.approve_approval_delegation(
+ p_actor_user_id uuid,p_tenant_id uuid,p_branch_ids uuid[],p_delegation_id uuid
+) returns jsonb language plpgsql security definer set search_path=''
+as $$ declare v_role text;v_row public.executive_approval_delegations%rowtype;begin
+ if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception using errcode='42501',message='APPROVAL_SERVICE_ROLE_REQUIRED';end if;
+ select role into v_role from public.tenant_memberships where tenant_id=p_tenant_id and user_id=p_actor_user_id and status='active';
+ if v_role is distinct from 'tenant_owner' then raise exception using errcode='42501',message='APPROVAL_DELEGATION_OWNER_REQUIRED';end if;
+ select * into v_row from public.executive_approval_delegations where id=p_delegation_id and tenant_id=p_tenant_id for update;
+ if not found or v_row.revoked_at is not null or v_row.ends_at<=now() then raise exception using errcode='P0002',message='APPROVAL_DELEGATION_NOT_ACTIVE';end if;
+ if v_row.delegator_user_id=p_actor_user_id then raise exception using errcode='42501',message='APPROVAL_DELEGATION_SELF_APPROVAL_DENIED';end if;
+ if v_row.branch_id is not null and not (v_row.branch_id=any(coalesce(p_branch_ids,'{}'::uuid[]))) then raise exception using errcode='42501',message='APPROVAL_DELEGATION_BRANCH_DENIED';end if;
+ update public.executive_approval_delegations set approved_by=p_actor_user_id,approved_at=now() where id=p_delegation_id returning * into v_row;
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'executive.approval.delegation.approved','executive_approval_delegations',v_row.id::text,jsonb_build_object('tenant_id',p_tenant_id,'delegator_user_id',v_row.delegator_user_id,'delegate_user_id',v_row.delegate_user_id));
+ return jsonb_build_object('delegation_id',v_row.id,'status','approved');
+end $$;
+
+create or replace function public.revoke_approval_delegation(
+ p_actor_user_id uuid,p_tenant_id uuid,p_delegation_id uuid
+) returns jsonb language plpgsql security definer set search_path=''
+as $$ declare v_role text;v_row public.executive_approval_delegations%rowtype;begin
+ if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception using errcode='42501',message='APPROVAL_SERVICE_ROLE_REQUIRED';end if;
+ select role into v_role from public.tenant_memberships where tenant_id=p_tenant_id and user_id=p_actor_user_id and status='active';
+ select * into v_row from public.executive_approval_delegations where id=p_delegation_id and tenant_id=p_tenant_id for update;
+ if not found or (v_row.delegator_user_id<>p_actor_user_id and v_role is distinct from 'tenant_owner') then raise exception using errcode='42501',message='APPROVAL_DELEGATION_REVOKE_DENIED';end if;
+ update public.executive_approval_delegations set revoked_at=now() where id=p_delegation_id and revoked_at is null;
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'executive.approval.delegation.revoked','executive_approval_delegations',v_row.id::text,jsonb_build_object('tenant_id',p_tenant_id));
+ return jsonb_build_object('delegation_id',v_row.id,'status','revoked');
+end $$;
+
+
+revoke all on function public.trg_seed_executive_approval_policies() from public,anon,authenticated;
+revoke all on function public.enqueue_executive_approval(uuid,text,text,uuid,uuid,uuid,bigint,text) from public,anon,authenticated;
+revoke all on function public.trg_enqueue_purchase_requisition_approval() from public,anon,authenticated;
+revoke all on function public.trg_enqueue_refund_approval() from public,anon,authenticated;
+revoke all on function public.trg_enqueue_payroll_approval() from public,anon,authenticated;
+revoke all on function public.trg_enqueue_branch_compliance_approval() from public,anon,authenticated;
+revoke all on function public.list_pending_approvals(uuid,uuid,uuid[],text[]) from public,anon,authenticated;
+revoke all on function public.claim_approval(uuid,uuid,uuid[],uuid,integer) from public,anon,authenticated;
+revoke all on function public.decide_approval(uuid,uuid,uuid[],uuid,text,text,integer) from public,anon,authenticated;
+revoke all on function public.list_approval_decision_history(uuid,uuid,uuid[],uuid) from public,anon,authenticated;
+revoke all on function public.list_approval_delegations(uuid,uuid,uuid[]) from public,anon,authenticated;
+revoke all on function public.create_approval_delegation(uuid,uuid,uuid[],uuid,text,uuid,timestamptz,timestamptz) from public,anon,authenticated;
+revoke all on function public.approve_approval_delegation(uuid,uuid,uuid[],uuid) from public,anon,authenticated;
+revoke all on function public.revoke_approval_delegation(uuid,uuid,uuid) from public,anon,authenticated;
+grant execute on function public.list_pending_approvals(uuid,uuid,uuid[],text[]) to service_role;
+grant execute on function public.claim_approval(uuid,uuid,uuid[],uuid,integer) to service_role;
+grant execute on function public.decide_approval(uuid,uuid,uuid[],uuid,text,text,integer) to service_role;
+grant execute on function public.list_approval_decision_history(uuid,uuid,uuid[],uuid) to service_role;
+grant execute on function public.list_approval_delegations(uuid,uuid,uuid[]) to service_role;
+grant execute on function public.create_approval_delegation(uuid,uuid,uuid[],uuid,text,uuid,timestamptz,timestamptz) to service_role;
+grant execute on function public.approve_approval_delegation(uuid,uuid,uuid[],uuid) to service_role;
+grant execute on function public.revoke_approval_delegation(uuid,uuid,uuid) to service_role;
+commit;
+
+```
+
+### Applied 20261129104911 — `20261128103500_order_state_transition_atomic`
+
+- Current source alias: `supabase/migrations/20261128103500_order_state_transition_atomic.sql`
+- Applied body MD5 (database statement array): `107c20754723c59cb69a96de3bee9ca7`
+- Stored statement count: 1
+- Potential credential-pattern scan: no obvious credential pattern detected
+
+```sql
+-- T09 / D02-F13: keep order, payment and fulfillment state machines independent and atomic.
+begin;
+
+alter table public.orders
+ add column if not exists state_version integer not null default 1;
+
+alter table public.orders drop constraint if exists orders_payment_status_check;
+alter table public.orders add constraint orders_payment_status_check
+ check(payment_status in ('unpaid','pending_verification','paid','rejected','partially_refunded','refunded'));
+
+create table if not exists public.order_state_transition_events(
+ id uuid primary key default gen_random_uuid(),
+ tenant_id uuid not null references public.tenants(id) on delete restrict,
+ branch_id uuid not null,
+ order_id uuid not null references public.orders(id) on delete restrict,
+ actor_user_id uuid not null references auth.users(id) on delete restrict,
+ domain text not null check(domain in ('order','payment','fulfillment')),
+ previous_status text not null,
+ next_status text not null,
+ expected_version integer not null check(expected_version>0),
+ version integer not null check(version>expected_version),
+ idempotency_key text not null check(length(idempotency_key) between 8 and 120),
+ payload_fingerprint text not null,
+ reason text,
+ evidence jsonb not null default '{}'::jsonb,
+ result jsonb not null,
+ created_at timestamptz not null default now(),
+ foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
+ unique(tenant_id,actor_user_id,idempotency_key)
+);
+create index if not exists order_state_transition_history_idx
+ on public.order_state_transition_events(tenant_id,order_id,created_at desc);
+
+alter table public.order_state_transition_events enable row level security;
+alter table public.order_state_transition_events force row level security;
+drop policy if exists service_role_only on public.order_state_transition_events;
+create policy service_role_only on public.order_state_transition_events
+ for all to service_role using(true) with check(true);
+revoke all on public.order_state_transition_events from public,anon,authenticated;
+grant select,insert on public.order_state_transition_events to service_role;
+
+create or replace function public.pos_transition_order_state_atomic(
+ p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_order_id uuid,p_domain text,p_next_status text,
+ p_expected_version integer,p_idempotency_key text,p_payment_evidence_type text default null,
+ p_handover_acknowledgement text default null,p_reason text default null
+) returns jsonb language plpgsql security invoker set search_path=''
+as $fn$
+declare
+ v_order public.orders%rowtype;
+ v_payment public.payment_records%rowtype;
+ v_current_status text;
+ v_fingerprint text;
+ v_existing public.order_state_transition_events%rowtype;
+ v_event_id uuid:=gen_random_uuid();
+ v_version integer;
+ v_refund_total bigint;v_paid_total bigint;
+ v_history_type text;
+ v_reason text:=left(coalesce(p_reason,''),500);
+ v_result jsonb;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then
+  raise exception using errcode='42501',message='ORDER_STATE_SERVICE_ROLE_REQUIRED';
+ end if;
+ if p_domain not in ('order','payment','fulfillment') or p_expected_version is null or p_expected_version<1
+   or p_idempotency_key is null or length(trim(p_idempotency_key))<8 or length(p_idempotency_key)>120 then
+  raise exception using errcode='22023',message='ORDER_STATE_INPUT_INVALID';
+ end if;
+ if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then
+  raise exception using errcode='42501',message='ORDER_STATE_BRANCH_SCOPE_DENIED';
+ end if;
+ v_fingerprint:=encode(extensions.digest(jsonb_build_object('order_id',p_order_id,'branch_id',p_branch_id,
+  'domain',p_domain,'next_status',p_next_status,'expected_version',p_expected_version,
+  'payment_evidence_type',p_payment_evidence_type,'handover_acknowledgement',p_handover_acknowledgement,
+  'reason',v_reason)::text,'sha256'),'hex');
+ select * into v_existing from public.order_state_transition_events
+ where tenant_id=p_tenant_id and actor_user_id=p_actor_user_id and idempotency_key=p_idempotency_key
+ for update;
+ if found then
+  if v_existing.payload_fingerprint<>v_fingerprint then
+   raise exception using errcode='23505',message='ORDER_STATE_IDEMPOTENCY_PAYLOAD_MISMATCH';
+  end if;
+  return v_existing.result||jsonb_build_object('idempotent_replay',true);
+ end if;
+ select o.* into v_order from public.orders o
+ join public.branches b on b.id=o.branch_id and b.tenant_id=p_tenant_id
+ where o.id=p_order_id and o.branch_id=p_branch_id
+ for update of o;
+ if not found then raise exception using errcode='P0002',message='ORDER_STATE_ORDER_NOT_FOUND';end if;
+ if v_order.state_version<>p_expected_version then
+  raise exception using errcode='40001',message='ORDER_STATE_STALE_VERSION';
+ end if;
+ v_version:=v_order.state_version+1;
+ v_history_type:=case p_domain when 'order' then 'operational' else p_domain end;
+
+ if p_domain='order' then
+  v_current_status:=v_order.operational_status;
+  if not (
+   (v_current_status='received' and p_next_status in ('confirmed','cancelled')) or
+   (v_current_status='confirmed' and p_next_status in ('preparing','cancelled')) or
+   (v_current_status='preparing' and p_next_status in ('ready_for_pickup','waiting_for_courier','in_delivery','cancelled')) or
+   (v_current_status='ready_for_pickup' and p_next_status in ('completed','cancelled')) or
+   (v_current_status='waiting_for_courier' and p_next_status in ('in_delivery','delivery_issue','cancelled')) or
+   (v_current_status='in_delivery' and p_next_status in ('completed','delivery_issue')) or
+   (v_current_status='delivery_issue' and p_next_status in ('in_delivery','cancelled'))
+  ) then raise exception using errcode='55000',message='ORDER_STATE_TRANSITION_INVALID';end if;
+  if p_next_status in ('preparing','ready_for_pickup','waiting_for_courier','in_delivery','completed')
+    and v_order.payment_status<>'paid' then
+   raise exception using errcode='55000',message='ORDER_PAYMENT_NOT_SETTLED';
+  end if;
+  if p_next_status in ('cancelled','delivery_issue') and length(btrim(v_reason))<4 then
+   raise exception using errcode='22023',message='ORDER_STATE_REASON_REQUIRED';
+  end if;
+  if v_order.payment_status='paid' and p_next_status<>v_current_status and not exists(
+   select 1 from public.notification_log n where n.order_id=p_order_id
+    and n.notification_type='payment_verified_whatsapp' and n.status='sent'
+  ) then raise exception using errcode='55000',message='ORDER_PAYMENT_NOTIFICATION_NOT_SENT';end if;
+  update public.orders set operational_status=p_next_status,state_version=v_version,updated_at=now()
+  where id=p_order_id and state_version=p_expected_version;
+
+ elsif p_domain='payment' then
+  v_current_status:=v_order.payment_status;
+  if not (
+   (v_current_status='unpaid' and p_next_status in ('pending_verification','paid','rejected')) or
+   (v_current_status='pending_verification' and p_next_status in ('paid','rejected')) or
+   (v_current_status='paid' and p_next_status in ('partially_refunded','refunded')) or
+   (v_current_status='partially_refunded' and p_next_status='refunded')
+  ) then raise exception using errcode='55000',message='ORDER_PAYMENT_TRANSITION_INVALID';end if;
+  if p_next_status in ('pending_verification','paid','rejected') then
+   select * into v_payment from public.payment_records where order_id=p_order_id
+   order by created_at desc,id desc limit 1 for update;
+   if not found then raise exception using errcode='55000',message='ORDER_PAYMENT_RECORD_REQUIRED';end if;
+   if p_next_status='pending_verification' then
+    if v_payment.status<>'pending_verification' then raise exception using errcode='55000',message='ORDER_PAYMENT_PROOF_PENDING_REQUIRED';end if;
+    update public.orders set payment_status='pending_verification',state_version=v_version,updated_at=now()
+     where id=p_order_id and state_version=p_expected_version;
+   elsif p_next_status='paid' then
+    if v_payment.status<>'pending_verification' then raise exception using errcode='55000',message='ORDER_PAYMENT_VERIFICATION_REQUIRED';end if;
+    if p_payment_evidence_type='cash_tender' then
+     if v_payment.method<>'cash' then raise exception using errcode='42501',message='ORDER_CASH_TENDER_EVIDENCE_MISMATCH';end if;
+    elsif p_payment_evidence_type='verified_provider_event' then
+     if v_payment.method='cash' or nullif(v_payment.proof_storage_path,'') is null then
+      raise exception using errcode='42501',message='ORDER_PROVIDER_PROOF_REQUIRED';
+     end if;
+    else raise exception using errcode='42501',message='ORDER_PAYMENT_PROOF_REQUIRED';end if;
+    update public.payment_records set status='paid',verified_by=p_actor_user_id,verified_at=now()
+     where id=v_payment.id and status='pending_verification';
+    update public.orders set payment_status='paid',state_version=v_version,updated_at=now()
+     where id=p_order_id and state_version=p_expected_version;
+    update public.order_reservations set status='consumed'
+     where order_id=p_order_id and status in ('held_for_verification','active');
+   else
+    if v_payment.status<>'pending_verification' then raise exception using errcode='55000',message='ORDER_PAYMENT_VERIFICATION_REQUIRED';end if;
+    update public.payment_records set status='rejected',verified_by=p_actor_user_id,verified_at=now(),
+     admin_note=nullif(v_reason,'') where id=v_payment.id and status='pending_verification';
+    update public.orders set payment_status='rejected',state_version=v_version,updated_at=now()
+     where id=p_order_id and state_version=p_expected_version;
+    update public.order_reservations set status='released',released_at=now()
+     where order_id=p_order_id and status in ('held_for_verification','active');
+   end if;
+  else
+   select coalesce(sum(p.amount_idr),0)::bigint into v_paid_total
+   from public.payment_records p where p.order_id=p_order_id and p.status in ('paid','refunded');
+   select coalesce(sum(r.amount_idr),0)::bigint into v_refund_total
+   from public.refund_records r where r.order_id=p_order_id and r.status='processed';
+   if v_paid_total<=0 then
+    raise exception using errcode='55000',message='ORDER_PAID_PAYMENT_TOTAL_REQUIRED';
+   elsif p_next_status='partially_refunded' and (v_refund_total<=0 or v_refund_total>=v_paid_total) then
+    raise exception using errcode='23514',message='ORDER_PARTIAL_REFUND_TOTAL_INVALID';
+   elsif p_next_status='refunded' and v_refund_total<v_paid_total then
+    raise exception using errcode='23514',message='ORDER_FULL_REFUND_TOTAL_REQUIRED';
+   end if;
+   update public.orders set payment_status=p_next_status,state_version=v_version,updated_at=now()
+    where id=p_order_id and state_version=p_expected_version;
+  end if;
+
+ else
+  v_current_status:=v_order.fulfillment_status;
+  if not (
+   (v_current_status='unassigned' and p_next_status in ('queued','cancelled')) or
+   (v_current_status='queued' and p_next_status in ('accepted','cancelled')) or
+   (v_current_status='accepted' and p_next_status in ('preparing','failed','cancelled')) or
+   (v_current_status='preparing' and p_next_status in ('ready','failed','cancelled')) or
+   (v_current_status='ready' and p_next_status in ('dispatched','fulfilled','cancelled')) or
+   (v_current_status='dispatched' and p_next_status in ('fulfilled','failed')) or
+   (v_current_status='failed' and p_next_status in ('queued','cancelled'))
+  ) then raise exception using errcode='55000',message='ORDER_FULFILLMENT_TRANSITION_INVALID';end if;
+  if p_next_status in ('dispatched','fulfilled') and v_order.payment_status not in ('paid','partially_refunded') then
+   raise exception using errcode='55000',message='ORDER_PAYMENT_NOT_SETTLED';
+  end if;
+  if p_next_status='dispatched' and length(btrim(coalesce(p_handover_acknowledgement,'')))<4 then
+   raise exception using errcode='22023',message='ORDER_HANDOVER_ACK_REQUIRED';
+  end if;
+  update public.orders set fulfillment_status=p_next_status,fulfillment_notes=coalesce(nullif(v_reason,''),fulfillment_notes),
+   fulfilled_at=case when p_next_status='fulfilled' then now() else fulfilled_at end,
+   state_version=v_version,updated_at=now()
+  where id=p_order_id and state_version=p_expected_version;
+ end if;
+
+ insert into public.order_status_history(order_id,status_type,old_status,new_status,changed_by,note)
+ values(p_order_id,v_history_type,v_current_status,p_next_status,p_actor_user_id,
+  coalesce(nullif(v_reason,''),nullif(p_handover_acknowledgement,''),'Atomic state transition'));
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'order.state.'||p_domain||'.'||p_next_status,'order',p_order_id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'previous_status',v_current_status,
+   'next_status',p_next_status,'expected_version',p_expected_version,'version',v_version,
+   'payment_evidence_type',p_payment_evidence_type,'handover_acknowledgement',p_handover_acknowledgement));
+ v_result:=jsonb_build_object('orderId',p_order_id,'tenantId',p_tenant_id,'branchId',p_branch_id,
+  'domain',p_domain,'status',p_next_status,'version',v_version,'transitionEventId',v_event_id);
+ insert into public.order_state_transition_events(id,tenant_id,branch_id,order_id,actor_user_id,domain,previous_status,next_status,
+  expected_version,version,idempotency_key,payload_fingerprint,reason,evidence,result)
+ values(v_event_id,p_tenant_id,p_branch_id,p_order_id,p_actor_user_id,p_domain,v_current_status,p_next_status,
+  p_expected_version,v_version,p_idempotency_key,v_fingerprint,nullif(v_reason,''),
+  jsonb_build_object('payment_evidence_type',p_payment_evidence_type,'handover_acknowledgement',p_handover_acknowledgement),v_result);
+ return v_result||jsonb_build_object('idempotent_replay',false);
+end;
+$fn$;
+
+revoke all on function public.pos_transition_order_state_atomic(uuid,uuid,uuid,uuid,text,text,integer,text,text,text,text)
+ from public,anon,authenticated;
+grant execute on function public.pos_transition_order_state_atomic(uuid,uuid,uuid,uuid,text,text,integer,text,text,text,text)
+ to service_role;
+
+commit;
+
+```
+
+### Applied 20261129104916 — `20261129050000_menu_recipe_workflows`
+
+- Current source alias: `supabase/migrations/20261129050000_menu_recipe_workflows.sql`
+- Applied body MD5 (database statement array): `affeb3d7ca446d8762f6574d0013589c`
+- Stored statement count: 1
+- Potential credential-pattern scan: no obvious credential pattern detected
+
+```sql
+-- Official Menu/Recipe tenant workflow migration; depends on tenant foundation.
+-- D05-F01/F02/F03/F04/F06/F09/F10: tenant catalog, branch availability, pricing, BOM and recipe rollout.
+-- Product master is currently global; tenant_product_catalog is required before tenant-specific rollout.
+begin;
+
+-- The legacy product master is global. Tenant membership is established only by an explicit
+-- tenant-owner-approved mapping; transaction history is never used as an implicit catalog claim.
+create table if not exists public.tenant_product_catalog (
+ tenant_id uuid not null references public.tenants(id) on delete restrict,
+ product_id uuid not null references public.products(id) on delete restrict,
+ catalog_version integer not null default 1 check(catalog_version>0),
+ is_active boolean not null default false,
+ mapping_status text not null default 'pending_approval' check(mapping_status in ('pending_approval','approved','rejected')),
+ mapping_source text not null check(mapping_source in ('owner_approved_explicit','existing_branch_product_capacity')),
+ mapping_evidence_reference text not null check(length(btrim(mapping_evidence_reference)) between 1 and 240),
+ mapped_by uuid references auth.users(id) on delete restrict,
+ mapped_at timestamptz not null default now(),
+ approved_by uuid references auth.users(id) on delete restrict,
+ approved_at timestamptz,
+ published_by uuid references auth.users(id) on delete restrict,
+ published_at timestamptz,
+ primary key(tenant_id,product_id),
+ unique(tenant_id,product_id,catalog_version)
+);
+create table if not exists public.tenant_product_catalog_mapping_events (
+ id uuid primary key default gen_random_uuid(),
+ tenant_id uuid not null,
+ product_id uuid not null,
+ catalog_version integer not null check(catalog_version>0),
+ event_type text not null check(event_type in ('source_discovered','mapped','approved','republished')),
+ mapping_source text not null check(mapping_source in ('owner_approved_explicit','existing_branch_product_capacity')),
+ evidence_reference text not null check(length(btrim(evidence_reference)) between 1 and 240),
+ actor_user_id uuid references auth.users(id) on delete restrict,
+ created_at timestamptz not null default now(),
+ foreign key(tenant_id,product_id) references public.tenant_product_catalog(tenant_id,product_id) on delete restrict
+);
+create index if not exists tenant_product_catalog_mapping_events_history_idx
+ on public.tenant_product_catalog_mapping_events(tenant_id,product_id,created_at desc);
+
+-- Safe source discovery only: a branch capacity row proves a branch/tenant association,
+-- but it does not grant catalog publication. Keep the discovered mapping pending owner approval.
+with discovered as (
+ insert into public.tenant_product_catalog(tenant_id,product_id,catalog_version,is_active,mapping_status,
+  mapping_source,mapping_evidence_reference)
+ select distinct b.tenant_id,c.product_id,1,false,'pending_approval','existing_branch_product_capacity',
+  'branch_product_capacity:'||c.branch_id::text||':'||c.service_date::text
+ from public.branch_product_capacity c
+ join public.branches b on b.id=c.branch_id
+ on conflict(tenant_id,product_id) do nothing
+ returning tenant_id,product_id,catalog_version,mapping_source,mapping_evidence_reference
+)
+insert into public.tenant_product_catalog_mapping_events(tenant_id,product_id,catalog_version,event_type,
+ mapping_source,evidence_reference,actor_user_id)
+select tenant_id,product_id,catalog_version,'source_discovered',mapping_source,mapping_evidence_reference,null
+from discovered;
+
+create table if not exists public.tenant_product_categories (
+ id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
+ category_code text not null,name text not null,parent_id uuid,
+ sort_order integer not null default 0,is_active boolean not null default true,
+ unique(tenant_id,category_code),unique(tenant_id,id),
+ foreign key(tenant_id,parent_id) references public.tenant_product_categories(tenant_id,id) on delete restrict
+);
+create table if not exists public.tenant_product_modifier_options (
+ id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
+ product_id uuid not null references public.products(id) on delete restrict,modifier_group text not null,modifier_code text not null,
+ name text not null,price_delta_idr bigint not null default 0 check(price_delta_idr>=0),is_required boolean not null default false,
+ is_active boolean not null default true,unique(tenant_id,product_id,modifier_group,modifier_code),
+ foreign key(tenant_id,product_id) references public.tenant_product_catalog(tenant_id,product_id) on delete restrict
+);
+create table if not exists public.branch_product_availability (
+ tenant_id uuid not null references public.tenants(id) on delete restrict,branch_id uuid not null,product_id uuid not null,
+ is_available boolean not null default true,starts_at timestamptz,ends_at timestamptz,reason text not null,
+ version integer not null default 1 check(version>0),updated_by uuid not null references auth.users(id) on delete restrict,
+ updated_at timestamptz not null default now(),primary key(tenant_id,branch_id,product_id),
+ foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
+ foreign key(tenant_id,product_id) references public.tenant_product_catalog(tenant_id,product_id) on delete restrict,
+ check(ends_at is null or starts_at is null or ends_at>starts_at)
+);
+create table if not exists public.tenant_regions (
+ id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
+ region_code text not null,name text not null,is_active boolean not null default true,unique(tenant_id,region_code)
+);
+alter table public.branches add column if not exists region_id uuid;
+create unique index if not exists tenant_regions_tenant_id_id_uidx on public.tenant_regions(tenant_id,id);
+do $region_fk$ begin
+ if not exists(select 1 from pg_constraint where conname='branches_tenant_region_scope_fk' and conrelid='public.branches'::regclass) then
+  alter table public.branches add constraint branches_tenant_region_scope_fk
+   foreign key(tenant_id,region_id) references public.tenant_regions(tenant_id,id) on delete restrict;
+ end if;
+end $region_fk$;
+create table if not exists public.pricing_policies (
+ id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
+ scope text not null check(scope in ('central','regional','branch')),branch_id uuid,region_id uuid,
+ product_id uuid not null references public.products(id) on delete restrict,price_idr bigint not null check(price_idr>=0),
+ effective_from timestamptz not null,effective_to timestamptz,approval_id uuid,
+ version integer not null default 1 check(version>0),created_by uuid not null references auth.users(id) on delete restrict,
+ created_at timestamptz not null default now(),check(effective_to is null or effective_to>effective_from),
+ check((scope='central' and branch_id is null and region_id is null) or
+  (scope='regional' and branch_id is null and region_id is not null) or
+  (scope='branch' and branch_id is not null and region_id is null)),
+ foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
+ foreign key(tenant_id,region_id) references public.tenant_regions(tenant_id,id) on delete restrict,
+ foreign key(tenant_id,product_id) references public.tenant_product_catalog(tenant_id,product_id) on delete restrict
+);
+create index if not exists pricing_policy_resolution_idx on public.pricing_policies(tenant_id,product_id,effective_from desc);
+-- Legacy recipes/products are global. Tenant ownership is established through the tenant catalog association,
+-- while this composite FK proves the scoped recipe belongs to exactly that catalog product.
+create unique index if not exists recipes_id_product_id_scope_uidx on public.recipes(id,product_id);
+create table if not exists public.tenant_recipe_scopes (
+ tenant_id uuid not null references public.tenants(id) on delete restrict,
+ recipe_id uuid not null,product_id uuid not null,
+ is_active boolean not null default true,
+ approved_by uuid not null references auth.users(id) on delete restrict,
+ approved_at timestamptz not null default now(),
+ primary key(tenant_id,recipe_id),
+ foreign key(recipe_id,product_id) references public.recipes(id,product_id) on delete restrict,
+ foreign key(tenant_id,product_id) references public.tenant_product_catalog(tenant_id,product_id) on delete restrict
+);
+-- Legacy inventory_items are global; tenant ownership is derived only from existing branch stock
+-- relations or an explicit owner-approved mapping. Branch balances remain branch-scoped.
+create table if not exists public.tenant_inventory_catalog (
+ tenant_id uuid not null references public.tenants(id) on delete restrict,
+ inventory_item_id uuid not null references public.inventory_items(id) on delete restrict,
+ is_active boolean not null default true,
+ mapping_source text not null check(mapping_source in ('existing_branch_inventory','owner_approved_explicit')),
+ mapping_evidence_reference text not null check(length(btrim(mapping_evidence_reference)) between 1 and 240),
+ mapped_by uuid references auth.users(id) on delete restrict,
+ mapped_at timestamptz not null default now(),
+ primary key(tenant_id,inventory_item_id)
+);
+create table if not exists public.tenant_inventory_catalog_mapping_events (
+ id uuid primary key default gen_random_uuid(),
+ tenant_id uuid not null,
+ inventory_item_id uuid not null,
+ event_type text not null check(event_type in ('source_discovered','mapped','disabled','enabled')),
+ mapping_source text not null check(mapping_source in ('existing_branch_inventory','owner_approved_explicit')),
+ evidence_reference text not null check(length(btrim(evidence_reference)) between 1 and 240),
+ actor_user_id uuid references auth.users(id) on delete restrict,
+ created_at timestamptz not null default now(),
+ foreign key(tenant_id,inventory_item_id) references public.tenant_inventory_catalog(tenant_id,inventory_item_id) on delete restrict
+);
+create index if not exists tenant_inventory_catalog_mapping_events_history_idx
+ on public.tenant_inventory_catalog_mapping_events(tenant_id,inventory_item_id,created_at desc);
+
+-- Existing branch_inventory rows are an authoritative branch-to-tenant inventory relationship.
+-- Backfill only those observed relations; never assign all global inventory items to every tenant.
+with discovered as (
+ insert into public.tenant_inventory_catalog(tenant_id,inventory_item_id,is_active,mapping_source,mapping_evidence_reference)
+ select distinct b.tenant_id,bi.inventory_item_id,true,'existing_branch_inventory','branch_inventory:'||bi.branch_id::text
+ from public.branch_inventory bi join public.branches b on b.id=bi.branch_id
+ on conflict(tenant_id,inventory_item_id) do nothing
+ returning tenant_id,inventory_item_id,mapping_source,mapping_evidence_reference
+)
+insert into public.tenant_inventory_catalog_mapping_events(tenant_id,inventory_item_id,event_type,mapping_source,evidence_reference,actor_user_id)
+select tenant_id,inventory_item_id,'source_discovered',mapping_source,mapping_evidence_reference,null
+from discovered;
+
+create table if not exists public.recipe_bom_versions (
+ tenant_id uuid not null,
+ recipe_id uuid not null,
+ version integer not null check(version>0),
+ status text not null default 'draft' check(status in ('draft','active','retired')),
+ effective_from date,
+ effective_to date,
+ payload_sha256 text not null check(payload_sha256 ~ '^[0-9a-f]{64}$'),
+ created_by uuid not null references auth.users(id) on delete restrict,
+ approved_by uuid references auth.users(id) on delete restrict,
+ approved_at timestamptz,
+ created_at timestamptz not null default now(),
+ primary key(tenant_id,recipe_id,version),
+ foreign key(tenant_id,recipe_id) references public.tenant_recipe_scopes(tenant_id,recipe_id) on delete restrict,
+ check(effective_to is null or effective_from is null or effective_to>=effective_from),
+ check((status='active' and approved_by is not null and approved_at is not null and effective_from is not null)
+    or status<>'active')
+);
+create unique index if not exists recipe_bom_one_active_version_uidx
+ on public.recipe_bom_versions(tenant_id,recipe_id) where status='active';
+create table if not exists public.recipe_bom_lines (
+ id uuid primary key default gen_random_uuid(),
+ tenant_id uuid not null,
+ recipe_id uuid not null,
+ version integer not null,
+ inventory_item_id uuid,
+ child_recipe_id uuid,
+ quantity numeric(14,4) not null check(quantity>0),
+ unit text not null check(length(btrim(unit)) between 1 and 32),
+ position integer not null default 0,
+ created_at timestamptz not null default now(),
+ foreign key(tenant_id,recipe_id,version) references public.recipe_bom_versions(tenant_id,recipe_id,version) on delete restrict,
+ foreign key(tenant_id,inventory_item_id) references public.tenant_inventory_catalog(tenant_id,inventory_item_id) on delete restrict,
+ foreign key(tenant_id,child_recipe_id) references public.tenant_recipe_scopes(tenant_id,recipe_id) on delete restrict,
+ check(num_nonnulls(inventory_item_id,child_recipe_id)=1),
+ check(child_recipe_id is null or child_recipe_id<>recipe_id)
+);
+create unique index if not exists recipe_bom_inventory_component_uidx
+ on public.recipe_bom_lines(tenant_id,recipe_id,version,inventory_item_id) where inventory_item_id is not null;
+create unique index if not exists recipe_bom_child_recipe_component_uidx
+ on public.recipe_bom_lines(tenant_id,recipe_id,version,child_recipe_id) where child_recipe_id is not null;
+create index if not exists recipe_bom_lines_version_position_idx
+ on public.recipe_bom_lines(tenant_id,recipe_id,version,position,id);
+
+create table if not exists public.recipe_change_requests (
+ id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
+ branch_id uuid not null,recipe_id uuid not null,
+ created_by uuid not null references auth.users(id) on delete restrict,change_set jsonb not null check(jsonb_typeof(change_set)='object'),
+ costing_snapshot jsonb,status text not null default 'draft' check(status in ('draft','pending_approval','approved','rejected','rolling_out','completed','failed')),
+ version integer not null default 1,idempotency_key text not null,created_at timestamptz not null default now(),
+ foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
+ foreign key(tenant_id,recipe_id) references public.tenant_recipe_scopes(tenant_id,recipe_id) on delete restrict,
+ unique(tenant_id,idempotency_key),unique(tenant_id,id)
+);
+alter table public.recipe_change_requests add column if not exists reason text;
+alter table public.recipe_change_requests add column if not exists effective_from date;
+alter table public.recipe_change_requests add column if not exists proposed_bom_version integer;
+alter table public.recipe_change_requests add column if not exists approved_by uuid references auth.users(id) on delete restrict;
+alter table public.recipe_change_requests add column if not exists approved_at timestamptz;
+alter table public.recipe_change_requests add column if not exists decision_reason text;
+create table if not exists public.recipe_change_rollout_branches (
+ id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
+ request_id uuid not null,branch_id uuid not null,
+ status text not null default 'pending' check(status in ('pending','published','acknowledged','failed')),
+ error text,updated_at timestamptz not null default now(),foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
+ foreign key(tenant_id,request_id) references public.recipe_change_requests(tenant_id,id) on delete cascade,
+ unique(request_id,branch_id)
+);
+
+
+
+create table if not exists public.pricing_change_requests (
+ id uuid primary key default gen_random_uuid(),tenant_id uuid not null references public.tenants(id) on delete restrict,
+ scope text not null check(scope in ('central','regional','branch')),branch_id uuid,region_id uuid,product_id uuid not null,
+ price_idr bigint not null check(price_idr>=0),effective_from date not null,
+ reason text not null check(length(btrim(reason)) between 8 and 1000),
+ status text not null default 'pending_approval' check(status in ('pending_approval','approved','rejected','cancelled')),
+ idempotency_key text not null,payload_sha256 text not null check(payload_sha256 ~ '^[0-9a-f]{64}$'),
+ requested_by uuid not null references auth.users(id) on delete restrict,
+ created_at timestamptz not null default now(),updated_at timestamptz not null default now(),
+ foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
+ foreign key(tenant_id,region_id) references public.tenant_regions(tenant_id,id) on delete restrict,
+ foreign key(tenant_id,product_id) references public.tenant_product_catalog(tenant_id,product_id) on delete restrict,
+ check((scope='central' and branch_id is null and region_id is null) or
+ (scope='regional' and branch_id is null and region_id is not null) or
+ (scope='branch' and branch_id is not null and region_id is null)),
+ unique(tenant_id,idempotency_key),unique(tenant_id,id)
+);
+create table if not exists public.menu_stock_availability_quotes (
+ id uuid primary key default gen_random_uuid(),tenant_id uuid not null,branch_id uuid not null,
+ idempotency_key text not null,payload_sha256 text not null check(payload_sha256 ~ '^[0-9a-f]{64}$'),
+ result jsonb not null,created_by uuid not null references auth.users(id) on delete restrict,created_at timestamptz not null default now(),
+ foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
+ unique(tenant_id,branch_id,idempotency_key)
+);
+do $extra_rls$ declare t text; begin
+ foreach t in array array['pricing_change_requests','menu_stock_availability_quotes'] loop
+  execute format('alter table public.%I enable row level security',t);
+  execute format('alter table public.%I force row level security',t);
+  execute format('drop policy if exists service_role_only on public.%I',t);
+  execute format('create policy service_role_only on public.%I for all to service_role using(true) with check(true)',t);
+  execute format('revoke all on public.%I from public,anon,authenticated',t);
+  execute format('grant select,insert,update on public.%I to service_role',t);
+ end loop;
+ revoke update,delete on public.menu_stock_availability_quotes from service_role;
+ grant select,insert on public.menu_stock_availability_quotes to service_role;
+end $extra_rls$;
+
+create or replace function public.map_tenant_inventory_item(
+ p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_inventory_item_id uuid,p_evidence_reference text
+) returns jsonb language plpgsql security invoker set search_path=''
+as $map_tenant_inventory_item$
+declare v_existing public.tenant_inventory_catalog%rowtype;v_event_type text;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then
+  raise exception using errcode='42501',message='TENANT_INVENTORY_MAP_SERVICE_ROLE_REQUIRED';
+ end if;
+ if not exists(select 1 from public.branches b where b.id=p_branch_id and b.tenant_id=p_tenant_id) then
+  raise exception using errcode='42501',message='TENANT_INVENTORY_MAP_BRANCH_SCOPE_DENIED';
+ end if;
+ if not exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id and tm.tenant_id=p_tenant_id
+   and tm.status='active' and tm.role in ('tenant_owner','tenant_admin','group_hq','head_ops'))
+  and not exists(select 1 from public.admin_profiles ap join auth.users au on au.id=ap.user_id
+   where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true
+    and au.raw_app_meta_data->'platform_owner'='true'::jsonb) then
+  raise exception using errcode='42501',message='TENANT_INVENTORY_MAP_OWNER_REQUIRED';
+ end if;
+ if p_inventory_item_id is null or length(btrim(coalesce(p_evidence_reference,''))) not between 1 and 240
+  or not exists(select 1 from public.inventory_items ii where ii.id=p_inventory_item_id) then
+  raise exception using errcode='22023',message='TENANT_INVENTORY_MAP_INPUT_INVALID';
+ end if;
+ select * into v_existing from public.tenant_inventory_catalog
+ where tenant_id=p_tenant_id and inventory_item_id=p_inventory_item_id for update;
+ if found and v_existing.is_active and v_existing.mapping_source='owner_approved_explicit'
+  and v_existing.mapping_evidence_reference=p_evidence_reference then
+  return jsonb_build_object('tenantId',p_tenant_id,'inventoryItemId',p_inventory_item_id,
+   'mappingSource','owner_approved_explicit','replayed',true);
+ end if;
+ v_event_type:=case when not found then 'mapped' when not v_existing.is_active then 'enabled' else 'mapped' end;
+ insert into public.tenant_inventory_catalog(tenant_id,inventory_item_id,is_active,mapping_source,
+  mapping_evidence_reference,mapped_by,mapped_at)
+ values(p_tenant_id,p_inventory_item_id,true,'owner_approved_explicit',left(btrim(p_evidence_reference),240),p_actor_user_id,now())
+ on conflict(tenant_id,inventory_item_id) do update set is_active=true,mapping_source='owner_approved_explicit',
+  mapping_evidence_reference=excluded.mapping_evidence_reference,mapped_by=excluded.mapped_by,mapped_at=now();
+ insert into public.tenant_inventory_catalog_mapping_events(tenant_id,inventory_item_id,event_type,
+  mapping_source,evidence_reference,actor_user_id)
+ values(p_tenant_id,p_inventory_item_id,v_event_type,'owner_approved_explicit',
+  left(btrim(p_evidence_reference),240),p_actor_user_id);
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'tenant_inventory_item_mapped','tenant_inventory_catalog',p_inventory_item_id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'mapping_source','owner_approved_explicit',
+   'evidence_reference',left(btrim(p_evidence_reference),240)));
+ return jsonb_build_object('tenantId',p_tenant_id,'inventoryItemId',p_inventory_item_id,
+  'mappingSource','owner_approved_explicit','replayed',false);
+end;
+$map_tenant_inventory_item$;
+revoke all on function public.map_tenant_inventory_item(uuid,uuid,uuid,uuid,text) from public,anon,authenticated;
+grant execute on function public.map_tenant_inventory_item(uuid,uuid,uuid,uuid,text) to service_role;
+
+create or replace function public.map_tenant_recipe_scope(
+ p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_recipe_id uuid,p_product_id uuid,p_evidence_reference text
+) returns jsonb language plpgsql security invoker set search_path=''
+as $map_tenant_recipe_scope$
+declare v_existing public.tenant_recipe_scopes%rowtype;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then
+  raise exception using errcode='42501',message='TENANT_RECIPE_SCOPE_SERVICE_ROLE_REQUIRED';
+ end if;
+ if not exists(select 1 from public.branches b where b.id=p_branch_id and b.tenant_id=p_tenant_id) then
+  raise exception using errcode='42501',message='TENANT_RECIPE_SCOPE_BRANCH_DENIED';
+ end if;
+ if not exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id and tm.tenant_id=p_tenant_id
+   and tm.status='active' and tm.role in ('tenant_owner','tenant_admin','group_hq','head_ops'))
+  and not exists(select 1 from public.admin_profiles ap join auth.users au on au.id=ap.user_id
+   where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true
+    and au.raw_app_meta_data->'platform_owner'='true'::jsonb) then
+  raise exception using errcode='42501',message='TENANT_RECIPE_SCOPE_OWNER_REQUIRED';
+ end if;
+ if p_recipe_id is null or p_product_id is null or length(btrim(coalesce(p_evidence_reference,''))) not between 1 and 240
+  or not exists(select 1 from public.tenant_product_catalog tpc where tpc.tenant_id=p_tenant_id
+   and tpc.product_id=p_product_id and tpc.is_active and tpc.mapping_status='approved')
+  or not exists(select 1 from public.recipes r where r.id=p_recipe_id and r.product_id=p_product_id and r.status='active') then
+  raise exception using errcode='22023',message='TENANT_RECIPE_SCOPE_INPUT_INVALID';
+ end if;
+ select * into v_existing from public.tenant_recipe_scopes
+ where tenant_id=p_tenant_id and recipe_id=p_recipe_id for update;
+ if found then
+  if v_existing.product_id<>p_product_id then
+   raise exception using errcode='23505',message='TENANT_RECIPE_SCOPE_PRODUCT_COLLISION';
+  end if;
+  if v_existing.is_active then
+   return jsonb_build_object('tenantId',p_tenant_id,'recipeId',p_recipe_id,'productId',p_product_id,'replayed',true);
+  end if;
+  update public.tenant_recipe_scopes set is_active=true,approved_by=p_actor_user_id,approved_at=now()
+   where tenant_id=p_tenant_id and recipe_id=p_recipe_id;
+ else
+  insert into public.tenant_recipe_scopes(tenant_id,recipe_id,product_id,is_active,approved_by,approved_at)
+  values(p_tenant_id,p_recipe_id,p_product_id,true,p_actor_user_id,now());
+ end if;
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'tenant_recipe_scope_mapped','tenant_recipe_scope',p_recipe_id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'product_id',p_product_id,
+   'evidence_reference',left(btrim(p_evidence_reference),240)));
+ return jsonb_build_object('tenantId',p_tenant_id,'recipeId',p_recipe_id,'productId',p_product_id,'replayed',false);
+end;
+$map_tenant_recipe_scope$;
+revoke all on function public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text) from public,anon,authenticated;
+grant execute on function public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text) to service_role;
+
+create or replace function public.publish_product_catalog(
+ p_tenant_id uuid,p_actor_user_id uuid,p_version integer,p_products jsonb,p_categories jsonb,p_branch_ids uuid[]
+) returns jsonb language plpgsql security invoker set search_path=''
+as $catalog$
+declare
+ v_item jsonb;v_category jsonb;v_product_id uuid;v_product public.products%rowtype;
+ v_product_ids uuid[]:='{}'::uuid[];v_skus text[]:='{}'::text[];
+ v_branch_ids uuid[]:='{}'::uuid[];v_branch_id uuid;v_category_code text;v_category_name text;
+ v_evidence text;v_mapped_count integer:=0;v_was_mapped boolean;v_prior_status text;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then
+  raise exception using errcode='42501',message='CATALOG_SERVICE_ROLE_REQUIRED';
+ end if;
+ if p_version is null or p_version<1 or coalesce(jsonb_typeof(p_products),'')<>'array'
+  or jsonb_array_length(p_products)<1 or jsonb_array_length(p_products)>500
+  or coalesce(jsonb_typeof(p_categories),'array')<>'array'
+  or coalesce(cardinality(p_branch_ids),0)>500 then
+  raise exception using errcode='22023',message='CATALOG_INPUT_INVALID';
+ end if;
+ if not exists(select 1 from public.tenant_memberships tm where tm.user_id=p_actor_user_id
+  and tm.tenant_id=p_tenant_id and tm.status='active'
+  and tm.role in ('tenant_owner','tenant_admin','group_hq','head_ops'))
+  and not exists(select 1 from public.admin_profiles ap where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true) then
+  raise exception using errcode='42501',message='CATALOG_TENANT_OWNER_REQUIRED';
+ end if;
+ for v_category in select value from jsonb_array_elements(coalesce(p_categories,'[]'::jsonb)) loop
+  v_category_code:=nullif(left(btrim(coalesce(v_category->>'code','')),80),'');
+  v_category_name:=nullif(left(btrim(coalesce(v_category->>'name','')),120),'');
+  if v_category_code is null or v_category_name is null then
+   raise exception using errcode='22023',message='CATALOG_CATEGORY_INVALID';
+  end if;
+  insert into public.tenant_product_categories(tenant_id,category_code,name,parent_id,sort_order,is_active)
+  values(p_tenant_id,v_category_code,v_category_name,nullif(v_category->>'parentId','')::uuid,
+   coalesce((v_category->>'sortOrder')::integer,0),true)
+  on conflict(tenant_id,category_code) do update set name=excluded.name,parent_id=excluded.parent_id,
+   sort_order=excluded.sort_order,is_active=true;
+ end loop;
+ foreach v_branch_id in array coalesce(p_branch_ids,'{}'::uuid[]) loop
+  if v_branch_id=any(v_branch_ids) then raise exception using errcode='22023',message='CATALOG_DUPLICATE_BRANCH';end if;
+  if not exists(select 1 from public.branches b where b.id=v_branch_id and b.tenant_id=p_tenant_id) then
+   raise exception using errcode='42501',message='CATALOG_BRANCH_SCOPE_DENIED';
+  end if;
+  v_branch_ids:=array_append(v_branch_ids,v_branch_id);
+ end loop;
+ for v_item in select value from jsonb_array_elements(p_products) loop
+  v_product_id:=nullif(v_item->>'productId','')::uuid;
+  v_evidence:=nullif(left(btrim(coalesce(v_item#>>'{mappingEvidence,reference}','')),240),'');
+  if v_product_id is null or v_evidence is null
+   or coalesce(v_item#>>'{mappingEvidence,source}','')<>'owner_approved_explicit' then
+   raise exception using errcode='22023',message='CATALOG_MAPPING_EVIDENCE_REQUIRED';
+  end if;
+  if v_product_id=any(v_product_ids) then raise exception using errcode='22023',message='CATALOG_DUPLICATE_PRODUCT';end if;
+  select * into v_product from public.products where id=v_product_id for share;
+  if not found or v_product.slug<>v_item->>'sku' or v_product.name<>v_item->>'name' then
+   raise exception using errcode='23503',message='CATALOG_GLOBAL_PRODUCT_MISMATCH';
+  end if;
+  if v_product.slug=any(v_skus) then raise exception using errcode='22023',message='CATALOG_DUPLICATE_SKU';end if;
+  select tpc.mapping_status into v_prior_status from public.tenant_product_catalog tpc
+   where tpc.tenant_id=p_tenant_id and tpc.product_id=v_product_id for update;
+  v_was_mapped:=found;
+  insert into public.tenant_product_catalog(tenant_id,product_id,catalog_version,is_active,mapping_status,mapping_source,
+   mapping_evidence_reference,mapped_by,approved_by,approved_at,published_by,published_at)
+  values(p_tenant_id,v_product_id,p_version,true,'approved','owner_approved_explicit',v_evidence,p_actor_user_id,p_actor_user_id,now(),p_actor_user_id,now())
+  on conflict(tenant_id,product_id) do update set catalog_version=excluded.catalog_version,is_active=true,
+   mapping_status='approved',mapping_source=excluded.mapping_source,mapping_evidence_reference=excluded.mapping_evidence_reference,
+   mapped_by=coalesce(public.tenant_product_catalog.mapped_by,excluded.mapped_by),mapped_at=coalesce(public.tenant_product_catalog.mapped_at,now()),
+   approved_by=excluded.mapped_by,approved_at=now(),published_by=excluded.published_by,published_at=now();
+  insert into public.tenant_product_catalog_mapping_events(tenant_id,product_id,catalog_version,event_type,
+   mapping_source,evidence_reference,actor_user_id)
+  values(p_tenant_id,v_product_id,p_version,
+   case when not v_was_mapped then 'mapped' when v_prior_status='pending_approval' then 'approved' else 'republished' end,
+   'owner_approved_explicit',v_evidence,p_actor_user_id);
+  v_product_ids:=array_append(v_product_ids,v_product_id);v_skus:=array_append(v_skus,v_product.slug);
+  v_mapped_count:=v_mapped_count+1;
+ end loop;
+ foreach v_branch_id in array v_branch_ids loop
+  foreach v_product_id in array v_product_ids loop
+   insert into public.branch_product_availability(tenant_id,branch_id,product_id,is_available,reason,version,updated_by)
+   values(p_tenant_id,v_branch_id,v_product_id,true,'catalog_published',1,p_actor_user_id)
+   on conflict(tenant_id,branch_id,product_id) do nothing;
+  end loop;
+ end loop;
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'tenant_product_catalog_published','tenant_product_catalog',p_tenant_id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'catalog_version',p_version,'product_ids',to_jsonb(v_product_ids),
+   'branch_ids',to_jsonb(v_branch_ids),'mapping_count',v_mapped_count));
+ return jsonb_build_object('tenantId',p_tenant_id,'catalogVersion',p_version,
+  'mappedProductIds',to_jsonb(v_product_ids),'publishedBranches',to_jsonb(v_branch_ids),
+  'exceptions','[]'::jsonb,'mappingSource','owner_approved_explicit');
+end $catalog$;
+revoke all on function public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[]) from public,anon,authenticated;
+grant execute on function public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[]) to service_role;
+
+do $policy$ declare t text; begin
+ foreach t in array array['tenant_product_catalog','tenant_product_catalog_mapping_events','tenant_product_categories','tenant_product_modifier_options','branch_product_availability',
+  'tenant_regions','pricing_policies','tenant_recipe_scopes','tenant_inventory_catalog','tenant_inventory_catalog_mapping_events',
+  'recipe_bom_versions','recipe_bom_lines','recipe_change_requests','recipe_change_rollout_branches'] loop
+  execute format('alter table public.%I enable row level security',t);
+  execute format('alter table public.%I force row level security',t);
+  execute format('drop policy if exists service_role_only on public.%I',t);
+  execute format('create policy service_role_only on public.%I for all to service_role using(true) with check(true)',t);
+  execute format('revoke all on public.%I from public,anon,authenticated',t);
+  execute format('grant select,insert,update on public.%I to service_role',t);
+ end loop;
+ revoke update,delete on public.tenant_product_catalog_mapping_events from service_role;
+ grant select,insert on public.tenant_product_catalog_mapping_events to service_role;
+ revoke update,delete on public.tenant_inventory_catalog_mapping_events from service_role;
+ grant select,insert on public.tenant_inventory_catalog_mapping_events to service_role;
+ revoke update,delete on public.recipe_bom_lines from service_role;
+ grant select,insert on public.recipe_bom_lines to service_role;
+end $policy$;
+
+create or replace function public.save_recipe_bom(
+ p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_recipe_id uuid,p_version integer,p_lines jsonb,p_expected_version integer
+) returns jsonb language plpgsql security invoker set search_path=''
+as $save_bom$
+declare
+ v_latest integer;v_existing public.recipe_bom_versions%rowtype;v_line jsonb;
+ v_inventory_item_id uuid;v_child_recipe_id uuid;v_quantity numeric;v_unit text;v_position integer;
+ v_payload_sha256 text;v_line_count integer:=0;v_cycle boolean;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then
+  raise exception using errcode='42501',message='RECIPE_BOM_SERVICE_ROLE_REQUIRED';
+ end if;
+ if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then
+  raise exception using errcode='42501',message='RECIPE_BOM_BRANCH_SCOPE_DENIED';
+ end if;
+ if p_version is null or p_version<1 or p_expected_version is null or p_expected_version<0
+  or p_version<>p_expected_version+1 or coalesce(jsonb_typeof(p_lines),'')<>'array'
+  or jsonb_array_length(p_lines)<1 or jsonb_array_length(p_lines)>200 then
+  raise exception using errcode='22023',message='RECIPE_BOM_INPUT_INVALID';
+ end if;
+ if not exists(select 1 from public.tenant_recipe_scopes s
+  join public.tenant_product_catalog c on c.tenant_id=s.tenant_id and c.product_id=s.product_id and c.is_active
+  where s.tenant_id=p_tenant_id and s.recipe_id=p_recipe_id and s.is_active) then
+  raise exception using errcode='42501',message='RECIPE_BOM_TENANT_RECIPE_SCOPE_DENIED';
+ end if;
+ perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||p_recipe_id::text||':recipe-bom',0));
+ v_payload_sha256:=encode(extensions.digest(p_lines::text,'sha256'),'hex');
+ select * into v_existing from public.recipe_bom_versions
+ where tenant_id=p_tenant_id and recipe_id=p_recipe_id and version=p_version for update;
+ if found then
+  if v_existing.payload_sha256<>v_payload_sha256 then
+   raise exception using errcode='23505',message='RECIPE_BOM_VERSION_PAYLOAD_MISMATCH';
+  end if;
+  select count(*)::integer into v_line_count from public.recipe_bom_lines
+   where tenant_id=p_tenant_id and recipe_id=p_recipe_id and version=p_version;
+  return jsonb_build_object('recipeId',p_recipe_id,'version',p_version,'status',v_existing.status,
+   'lineCount',v_line_count,'payloadSha256',v_payload_sha256,'replayed',true);
+ end if;
+ select coalesce(max(version),0) into v_latest from public.recipe_bom_versions
+ where tenant_id=p_tenant_id and recipe_id=p_recipe_id;
+ if v_latest<>p_expected_version then
+  raise exception using errcode='40001',message='RECIPE_BOM_STALE_VERSION';
+ end if;
+ insert into public.recipe_bom_versions(tenant_id,recipe_id,version,status,payload_sha256,created_by)
+ values(p_tenant_id,p_recipe_id,p_version,'draft',v_payload_sha256,p_actor_user_id);
+ for v_line in select value from jsonb_array_elements(p_lines) loop
+  v_inventory_item_id:=nullif(v_line->>'inventoryItemId','')::uuid;
+  v_child_recipe_id:=nullif(v_line->>'childRecipeId','')::uuid;
+  v_quantity:=nullif(v_line->>'quantity','')::numeric;
+  v_unit:=nullif(left(btrim(coalesce(v_line->>'unit','')),32),'');
+  v_position:=coalesce(nullif(v_line->>'position','')::integer,0);
+  if num_nonnulls(v_inventory_item_id,v_child_recipe_id)<>1 or v_quantity is null or v_quantity<=0
+   or v_unit is null or v_position<0 then
+   raise exception using errcode='22023',message='RECIPE_BOM_LINE_INVALID';
+  end if;
+  if v_inventory_item_id is not null and not exists(select 1 from public.tenant_inventory_catalog ic
+   where ic.tenant_id=p_tenant_id and ic.inventory_item_id=v_inventory_item_id and ic.is_active) then
+   raise exception using errcode='42501',message='RECIPE_BOM_INVENTORY_SCOPE_DENIED';
+  end if;
+  if v_child_recipe_id is not null then
+   if not exists(select 1 from public.tenant_recipe_scopes s where s.tenant_id=p_tenant_id
+    and s.recipe_id=v_child_recipe_id and s.is_active) then
+    raise exception using errcode='42501',message='RECIPE_BOM_CHILD_RECIPE_SCOPE_DENIED';
+   end if;
+   if not exists(select 1 from public.recipe_bom_versions v where v.tenant_id=p_tenant_id
+    and v.recipe_id=v_child_recipe_id and v.status='active') then
+    raise exception using errcode='23503',message='RECIPE_BOM_CHILD_RECIPE_NOT_ACTIVE';
+   end if;
+   with recursive recipe_tree(recipe_id) as (
+    select v_child_recipe_id
+    union
+    select l.child_recipe_id
+    from recipe_tree t
+    join public.recipe_bom_versions v on v.tenant_id=p_tenant_id and v.recipe_id=t.recipe_id and v.status='active'
+    join public.recipe_bom_lines l on l.tenant_id=v.tenant_id and l.recipe_id=v.recipe_id and l.version=v.version
+    where l.child_recipe_id is not null
+   )
+   select exists(select 1 from recipe_tree where recipe_id=p_recipe_id) into v_cycle;
+   if v_cycle then raise exception using errcode='23514',message='RECIPE_BOM_CYCLE_DETECTED';end if;
+  end if;
+  insert into public.recipe_bom_lines(tenant_id,recipe_id,version,inventory_item_id,child_recipe_id,quantity,unit,position)
+  values(p_tenant_id,p_recipe_id,p_version,v_inventory_item_id,v_child_recipe_id,v_quantity,v_unit,v_position);
+  v_line_count:=v_line_count+1;
+ end loop;
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'recipe_bom_draft_saved','recipe_bom_version',p_recipe_id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'version',p_version,
+   'expected_version',p_expected_version,'line_count',v_line_count,'payload_sha256',v_payload_sha256));
+ return jsonb_build_object('recipeId',p_recipe_id,'version',p_version,'status','draft',
+  'lineCount',v_line_count,'payloadSha256',v_payload_sha256,'replayed',false);
+end;
+$save_bom$;
+revoke all on function public.save_recipe_bom(uuid,uuid,uuid,uuid,integer,jsonb,integer) from public,anon,authenticated;
+grant execute on function public.save_recipe_bom(uuid,uuid,uuid,uuid,integer,jsonb,integer) to service_role;
+
+drop function if exists public.resolve_effective_product_price(uuid,uuid,uuid,timestamptz);
+create or replace function public.resolve_effective_product_price(
+ p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_product_id uuid,p_business_at timestamptz
+) returns jsonb language plpgsql security invoker set search_path=''
+as $$
+declare v_branch public.branches%rowtype;v_price public.pricing_policies%rowtype;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='PRICING_SERVICE_ROLE_REQUIRED';end if;
+ if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then
+  raise exception using errcode='42501',message='PRICING_BRANCH_SCOPE_DENIED';
+ end if;
+ select * into v_branch from public.branches where id=p_branch_id and tenant_id=p_tenant_id;
+ if not found or not exists(select 1 from public.tenant_product_catalog where tenant_id=p_tenant_id and product_id=p_product_id and is_active)
+  then raise exception using errcode='42501',message='PRICING_PRODUCT_SCOPE_DENIED';end if;
+ select * into v_price from public.pricing_policies p where p.tenant_id=p_tenant_id and p.product_id=p_product_id
+  and p.effective_from<=p_business_at and (p.effective_to is null or p.effective_to>p_business_at)
+  and (p.scope='branch' and p.branch_id=p_branch_id or p.scope='regional' and p.region_id=v_branch.region_id or p.scope='central')
+ order by case p.scope when 'branch' then 1 when 'regional' then 2 else 3 end,p.effective_from desc limit 1;
+ if not found then raise exception 'effective_price_not_found';end if;
+ return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'productId',p_product_id,'priceIdr',v_price.price_idr,
+  'scope',v_price.scope,'policyVersion',v_price.version,'effectiveFrom',v_price.effective_from);
+end $$;
+revoke all on function public.resolve_effective_product_price(uuid,uuid,uuid,uuid,timestamptz) from public,anon,authenticated;
+grant execute on function public.resolve_effective_product_price(uuid,uuid,uuid,uuid,timestamptz) to service_role;
+
+create or replace function public.set_branch_product_availability(
+ p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_product_id uuid,p_available boolean,p_starts_at timestamptz,p_ends_at timestamptz,p_reason text,p_expected_version integer
+) returns jsonb language plpgsql security invoker set search_path=''
+as $$
+declare v_version integer;v_row public.branch_product_availability%rowtype;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='CATALOG_SERVICE_ROLE_REQUIRED';end if;
+ if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='BRANCH_PRODUCT_SCOPE_DENIED';end if;
+ if not exists(select 1 from public.tenant_product_catalog where tenant_id=p_tenant_id and product_id=p_product_id and is_active) then raise exception using errcode='42501',message='TENANT_PRODUCT_SCOPE_DENIED';end if;
+ select version into v_version from public.branch_product_availability where tenant_id=p_tenant_id and branch_id=p_branch_id and product_id=p_product_id for update;
+ if not found then v_version:=0;end if;
+ if v_version<>p_expected_version then raise exception using errcode='40001',message='BRANCH_AVAILABILITY_STALE_VERSION';end if;
+ insert into public.branch_product_availability(tenant_id,branch_id,product_id,is_available,starts_at,ends_at,reason,version,updated_by)
+ values(p_tenant_id,p_branch_id,p_product_id,p_available,p_starts_at,p_ends_at,left(p_reason,500),v_version+1,p_actor_user_id)
+ on conflict(tenant_id,branch_id,product_id) do update set is_available=excluded.is_available,starts_at=excluded.starts_at,
+  ends_at=excluded.ends_at,reason=excluded.reason,version=excluded.version,updated_by=excluded.updated_by,updated_at=now()
+ returning * into v_row;
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'branch_product_availability_changed','product',p_product_id::text,jsonb_build_object('branch_id',p_branch_id,'available',p_available,'version',v_row.version,'reason',p_reason));
+ return jsonb_build_object('productId',v_row.product_id,'branchId',v_row.branch_id,'available',v_row.is_available,'version',v_row.version);
+end $$;
+revoke all on function public.set_branch_product_availability(uuid,uuid,uuid,uuid,boolean,timestamptz,timestamptz,text,integer) from public,anon,authenticated;
+grant execute on function public.set_branch_product_availability(uuid,uuid,uuid,uuid,boolean,timestamptz,timestamptz,text,integer) to service_role;
+
+create or replace function public.request_product_price_change(
+ p_tenant_id uuid,p_actor_user_id uuid,p_scope text,p_branch_id uuid,p_region_id uuid,p_product_id uuid,
+ p_price_idr bigint,p_effective_from date,p_reason text,p_idempotency_key text
+) returns jsonb language plpgsql security invoker set search_path=''
+as $$
+declare v_row public.pricing_change_requests%rowtype;v_role text;v_hash text;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='PRICING_SERVICE_ROLE_REQUIRED';end if;
+ if p_scope not in ('central','regional','branch') or p_price_idr is null or p_price_idr<0 or p_effective_from is null
+  or length(btrim(coalesce(p_reason,'')))<8 or length(btrim(coalesce(p_idempotency_key,'')))<8 then
+  raise exception using errcode='22023',message='PRICING_CHANGE_INPUT_INVALID';end if;
+ select role into v_role from public.tenant_memberships where tenant_id=p_tenant_id and user_id=p_actor_user_id and status='active';
+ if coalesce(v_role,'') not in ('tenant_owner','tenant_admin','head_ops') then raise exception using errcode='42501',message='PRICING_CHANGE_ROLE_DENIED';end if;
+ if (p_scope='central' and (p_branch_id is not null or p_region_id is not null))
+  or (p_scope='regional' and (p_branch_id is not null or p_region_id is null))
+  or (p_scope='branch' and (p_branch_id is null or p_region_id is not null)) then
+  raise exception using errcode='22023',message='PRICING_CHANGE_SCOPE_INVALID';end if;
+ if p_branch_id is not null and not exists(select 1 from public.branches where id=p_branch_id and tenant_id=p_tenant_id)
+  then raise exception using errcode='42501',message='PRICING_CHANGE_BRANCH_SCOPE_DENIED';end if;
+ if p_region_id is not null and not exists(select 1 from public.tenant_regions where id=p_region_id and tenant_id=p_tenant_id)
+  then raise exception using errcode='42501',message='PRICING_CHANGE_REGION_SCOPE_DENIED';end if;
+ if not exists(select 1 from public.tenant_product_catalog where tenant_id=p_tenant_id and product_id=p_product_id and is_active)
+  then raise exception using errcode='42501',message='PRICING_CHANGE_PRODUCT_SCOPE_DENIED';end if;
+ v_hash:=encode(extensions.digest(jsonb_build_object('scope',p_scope,'branch',p_branch_id,'region',p_region_id,
+  'product',p_product_id,'price',p_price_idr,'effective',p_effective_from,'reason',btrim(p_reason))::text,'sha256'),'hex');
+ insert into public.pricing_change_requests(tenant_id,scope,branch_id,region_id,product_id,price_idr,effective_from,reason,idempotency_key,payload_sha256,requested_by)
+ values(p_tenant_id,p_scope,p_branch_id,p_region_id,p_product_id,p_price_idr,p_effective_from,left(btrim(p_reason),1000),p_idempotency_key,v_hash,p_actor_user_id)
+ on conflict(tenant_id,idempotency_key) do nothing returning * into v_row;
+ if not found then
+  select * into v_row from public.pricing_change_requests where tenant_id=p_tenant_id and idempotency_key=p_idempotency_key for share;
+  if v_row.payload_sha256<>v_hash then raise exception using errcode='23505',message='PRICING_CHANGE_IDEMPOTENCY_MISMATCH';end if;
+  return jsonb_build_object('requestId',v_row.id,'tenantId',p_tenant_id,'status',v_row.status,'replayed',true);
+ end if;
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'pricing.change.requested','pricing_change_request',v_row.id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'scope',p_scope,'branch_id',p_branch_id,'region_id',p_region_id,'product_id',p_product_id,'price_idr',p_price_idr));
+ return jsonb_build_object('requestId',v_row.id,'tenantId',p_tenant_id,'status','pending_approval','replayed',false);
+end $$;
+revoke all on function public.request_product_price_change(uuid,uuid,text,uuid,uuid,uuid,bigint,date,text,text) from public,anon,authenticated;
+grant execute on function public.request_product_price_change(uuid,uuid,text,uuid,uuid,uuid,bigint,date,text,text) to service_role;
+
+create or replace function public.activate_recipe_version(
+ p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_recipe_id uuid,p_version integer,p_effective_from date,
+ p_expected_active_version integer,p_approval_id uuid
+) returns jsonb language plpgsql security invoker set search_path=''
+as $$
+declare v_req public.recipe_change_requests%rowtype;v_active integer;v_target public.recipe_bom_versions%rowtype;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='RECIPE_ACTIVATION_SERVICE_ROLE_REQUIRED';end if;
+ if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='RECIPE_ACTIVATION_BRANCH_SCOPE_DENIED';end if;
+ select * into v_req from public.recipe_change_requests where id=p_approval_id and tenant_id=p_tenant_id and recipe_id=p_recipe_id
+  and branch_id=p_branch_id and status='rolling_out' and approved_by=p_actor_user_id and proposed_bom_version=p_version for update;
+ if not found then raise exception using errcode='42501',message='RECIPE_ACTIVATION_APPROVAL_REQUIRED';end if;
+ if p_effective_from is null or p_expected_active_version is null or p_expected_active_version<0 then raise exception using errcode='22023',message='RECIPE_ACTIVATION_INPUT_INVALID';end if;
+ perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||p_recipe_id::text||':recipe-activate',0));
+ select version into v_active from public.recipe_bom_versions where tenant_id=p_tenant_id and recipe_id=p_recipe_id and status='active' for update;
+ v_active:=coalesce(v_active,0);
+ if v_active<>p_expected_active_version then raise exception using errcode='40001',message='RECIPE_ACTIVE_VERSION_STALE';end if;
+ select * into v_target from public.recipe_bom_versions where tenant_id=p_tenant_id and recipe_id=p_recipe_id and version=p_version for update;
+ if not found or v_target.status<>'draft' then raise exception using errcode='55000',message='RECIPE_DRAFT_VERSION_NOT_FOUND';end if;
+ if exists(select 1 from public.recipe_bom_versions where tenant_id=p_tenant_id and recipe_id=p_recipe_id and status='active' and effective_from>=p_effective_from)
+  then raise exception using errcode='22023',message='RECIPE_EFFECTIVE_DATE_NOT_AFTER_ACTIVE_VERSION';end if;
+ update public.recipe_bom_versions set status='retired',effective_to=p_effective_from-1 where tenant_id=p_tenant_id and recipe_id=p_recipe_id and status='active';
+ update public.recipe_bom_versions set status='active',effective_from=p_effective_from,effective_to=null,approved_by=p_actor_user_id,approved_at=now()
+  where tenant_id=p_tenant_id and recipe_id=p_recipe_id and version=p_version;
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'recipe.version.activated','recipe_bom_version',p_recipe_id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'version',p_version,'previous_active_version',v_active,'effective_from',p_effective_from,'approval_id',p_approval_id));
+ return jsonb_build_object('recipeId',p_recipe_id,'activeVersion',p_version,'effectiveFrom',p_effective_from,'historicalVersionsImmutable',true);
+end $$;
+revoke all on function public.activate_recipe_version(uuid,uuid,uuid,uuid,integer,date,integer,uuid) from public,anon,authenticated;
+grant execute on function public.activate_recipe_version(uuid,uuid,uuid,uuid,integer,date,integer,uuid) to service_role;
+
+create or replace function public.quote_menu_stock_availability(
+ p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_service_date date,p_items jsonb,p_idempotency_key text
+) returns jsonb language plpgsql security invoker set search_path=''
+as $$
+declare v_item jsonb;v_product uuid;v_qty integer;v_recipe uuid;v_bom integer;v_capacity numeric;
+ v_rows jsonb:='[]'::jsonb;v_available boolean:=true;v_hash text;v_saved public.menu_stock_availability_quotes%rowtype;v_result jsonb;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='MENU_STOCK_SERVICE_ROLE_REQUIRED';end if;
+ if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='MENU_STOCK_BRANCH_SCOPE_DENIED';end if;
+ if p_service_date is null or coalesce(jsonb_typeof(p_items),'')<>'array' or jsonb_array_length(p_items)<1 or jsonb_array_length(p_items)>100
+  then raise exception using errcode='22023',message='MENU_STOCK_INPUT_INVALID';end if;
+ if coalesce(length(btrim(p_idempotency_key)),0)>0 then
+  v_hash:=encode(extensions.digest(jsonb_build_object('serviceDate',p_service_date,'items',p_items)::text,'sha256'),'hex');
+  select * into v_saved from public.menu_stock_availability_quotes where tenant_id=p_tenant_id and branch_id=p_branch_id and idempotency_key=p_idempotency_key for share;
+  if found then if v_saved.payload_sha256<>v_hash then raise exception using errcode='23505',message='MENU_STOCK_IDEMPOTENCY_MISMATCH';end if;
+   return v_saved.result||jsonb_build_object('replayed',true);end if;
+ end if;
+ for v_item in select value from jsonb_array_elements(p_items) loop
+  v_product:=nullif(v_item->>'productId','')::uuid;v_qty:=nullif(v_item->>'quantity','')::integer;
+  if v_product is null or v_qty is null or v_qty<1 then raise exception using errcode='22023',message='MENU_STOCK_ITEM_INVALID';end if;
+  v_capacity:=0;
+  if exists(select 1 from public.tenant_product_catalog where tenant_id=p_tenant_id and product_id=v_product and is_active)
+   and exists(select 1 from public.branch_product_availability where tenant_id=p_tenant_id and branch_id=p_branch_id and product_id=v_product
+    and is_available and (starts_at is null or starts_at<=p_service_date::timestamptz) and (ends_at is null or ends_at>p_service_date::timestamptz)) then
+   select r.id,bv.version into v_recipe,v_bom from public.recipes r
+    join public.tenant_recipe_scopes s on s.recipe_id=r.id and s.product_id=r.product_id and s.tenant_id=p_tenant_id and s.is_active
+    join public.recipe_bom_versions bv on bv.tenant_id=s.tenant_id and bv.recipe_id=s.recipe_id and bv.status='active'
+     and bv.effective_from<=p_service_date and (bv.effective_to is null or bv.effective_to>=p_service_date)
+    where r.product_id=v_product and r.status='active' and r.effective_from<=p_service_date and (r.effective_to is null or r.effective_to>=p_service_date)
+    order by r.version desc,bv.version desc limit 1;
+   if found then
+    with recursive expanded(recipe_id,bom_version,output_qty,depth,path) as (
+     select v_recipe,v_bom,1::numeric,0,array[v_recipe]::uuid[]
+     union all
+     select l.child_recipe_id,cb.version,e.output_qty*l.quantity/pr.yield_quantity,e.depth+1,e.path||l.child_recipe_id
+     from expanded e join public.recipes pr on pr.id=e.recipe_id
+     join public.recipe_bom_lines l on l.tenant_id=p_tenant_id and l.recipe_id=e.recipe_id and l.version=e.bom_version
+     join public.recipe_bom_versions cb on cb.tenant_id=p_tenant_id and cb.recipe_id=l.child_recipe_id and cb.status='active'
+      and cb.effective_from<=p_service_date and (cb.effective_to is null or cb.effective_to>=p_service_date)
+     where l.child_recipe_id is not null and e.depth<16 and not l.child_recipe_id=any(e.path)
+    ), ingredients as (
+     select l.inventory_item_id,sum(e.output_qty*l.quantity/r.yield_quantity)::numeric required_qty,l.unit,ii.unit base_unit
+     from expanded e join public.recipes r on r.id=e.recipe_id
+     join public.recipe_bom_lines l on l.tenant_id=p_tenant_id and l.recipe_id=e.recipe_id and l.version=e.bom_version
+     join public.inventory_items ii on ii.id=l.inventory_item_id where l.inventory_item_id is not null
+     group by l.inventory_item_id,l.unit,ii.unit
+    )
+    select coalesce(min(case when ing.unit<>ing.base_unit and cv.factor is null then 0
+     else floor(greatest(coalesce(bi.on_hand,0)-coalesce(rv.reserved,0),0)/nullif(ing.required_qty*coalesce(cv.factor,1),0)) end),0)
+    into v_capacity from ingredients ing
+    left join public.branch_inventory bi on bi.branch_id=p_branch_id and bi.inventory_item_id=ing.inventory_item_id
+    left join lateral(select c.factor from public.inventory_uom_conversions c where c.tenant_id=p_tenant_id
+     and c.inventory_item_id=ing.inventory_item_id and c.from_unit=ing.unit and c.to_unit=ing.base_unit
+     and c.effective_from<=p_service_date and (c.effective_to is null or c.effective_to>=p_service_date)
+     order by c.effective_from desc limit 1) cv on true
+    left join lateral(select sum(r.planned_quantity) reserved from public.production_prep_plan_reservations r
+     where r.tenant_id=p_tenant_id and r.branch_id=p_branch_id and r.inventory_item_id=ing.inventory_item_id and r.status='reserved') rv on true;
+   end if;
+  end if;
+  v_capacity:=coalesce(v_capacity,0);v_rows:=v_rows||jsonb_build_array(jsonb_build_object('productId',v_product,'requestedQuantity',v_qty,'availableQuantity',v_capacity));
+  if v_capacity<v_qty then v_available:=false;end if;
+ end loop;
+ v_result:=jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'serviceDate',p_service_date,'available',v_available,'items',v_rows,'replayed',false);
+ if coalesce(length(btrim(p_idempotency_key)),0)>0 then
+  insert into public.menu_stock_availability_quotes(tenant_id,branch_id,idempotency_key,payload_sha256,result,created_by)
+  values(p_tenant_id,p_branch_id,p_idempotency_key,v_hash,v_result,p_actor_user_id) on conflict(tenant_id,branch_id,idempotency_key) do nothing;
+ end if;
+ return v_result;
+end $$;
+revoke all on function public.quote_menu_stock_availability(uuid,uuid,uuid,date,jsonb,text) from public,anon,authenticated;
+grant execute on function public.quote_menu_stock_availability(uuid,uuid,uuid,date,jsonb,text) to service_role;
+
+create or replace function public.request_recipe_change(
+ p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_recipe_id uuid,p_change_set jsonb,p_reason text,p_idempotency_key text
+) returns jsonb language plpgsql security invoker set search_path=''
+as $$
+declare v_row public.recipe_change_requests%rowtype;v_lines jsonb;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='RECIPE_CHANGE_SERVICE_ROLE_REQUIRED';end if;
+ if not public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,p_branch_id) then raise exception using errcode='42501',message='RECIPE_CHANGE_BRANCH_SCOPE_DENIED';end if;
+ v_lines:=coalesce(p_change_set->'lines',p_change_set->'ingredients');
+ if coalesce(jsonb_typeof(p_change_set),'')<>'object' or coalesce(jsonb_typeof(v_lines),'')<>'array' or jsonb_array_length(v_lines)<1
+  or length(btrim(coalesce(p_reason,'')))<8 or length(btrim(coalesce(p_idempotency_key,'')))<8 then
+  raise exception using errcode='22023',message='RECIPE_CHANGE_INPUT_INVALID';end if;
+ if not exists(select 1 from public.tenant_recipe_scopes s join public.tenant_product_catalog c
+  on c.tenant_id=s.tenant_id and c.product_id=s.product_id and c.is_active
+  where s.tenant_id=p_tenant_id and s.recipe_id=p_recipe_id and s.is_active) then
+  raise exception using errcode='42501',message='RECIPE_CHANGE_RECIPE_SCOPE_DENIED';end if;
+ insert into public.recipe_change_requests(tenant_id,branch_id,recipe_id,created_by,change_set,reason,effective_from,status,version,idempotency_key)
+ values(p_tenant_id,p_branch_id,p_recipe_id,p_actor_user_id,p_change_set,left(btrim(p_reason),1000),
+  coalesce(nullif(p_change_set->>'effectiveFrom','')::date,current_date),'draft',1,p_idempotency_key)
+ on conflict(tenant_id,idempotency_key) do nothing returning * into v_row;
+ if not found then
+  select * into v_row from public.recipe_change_requests where tenant_id=p_tenant_id and idempotency_key=p_idempotency_key for share;
+  if v_row.recipe_id<>p_recipe_id or v_row.branch_id<>p_branch_id or v_row.change_set<>p_change_set then
+   raise exception using errcode='23505',message='RECIPE_CHANGE_IDEMPOTENCY_MISMATCH';end if;
+  return jsonb_build_object('requestId',v_row.id,'tenantId',p_tenant_id,'status',v_row.status,'version',v_row.version,'replayed',true);
+ end if;
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'recipe.change.requested','recipe_change_request',v_row.id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'recipe_id',p_recipe_id,'reason',p_reason));
+ return jsonb_build_object('requestId',v_row.id,'tenantId',p_tenant_id,'status','draft','version',1,'replayed',false);
+end $$;
+revoke all on function public.request_recipe_change(uuid,uuid,uuid,uuid,jsonb,text,text) from public,anon,authenticated;
+grant execute on function public.request_recipe_change(uuid,uuid,uuid,uuid,jsonb,text,text) to service_role;
+
+create or replace function public.approve_and_rollout_recipe_change(
+ p_tenant_id uuid,p_actor_user_id uuid,p_request_id uuid,p_decision text,p_reason text,p_expected_version integer
+) returns jsonb language plpgsql security invoker set search_path=''
+as $$
+declare v_req public.recipe_change_requests%rowtype;v_role text;v_lines jsonb;v_latest integer;v_active integer;v_new integer;v_ack jsonb;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception using errcode='42501',message='RECIPE_ROLLOUT_SERVICE_ROLE_REQUIRED';end if;
+ if p_decision is null or p_decision not in ('approve','reject') or length(btrim(coalesce(p_reason,'')))<8 or p_expected_version<1 then
+  raise exception using errcode='22023',message='RECIPE_ROLLOUT_INPUT_INVALID';end if;
+ select * into v_req from public.recipe_change_requests where id=p_request_id and tenant_id=p_tenant_id for update;
+ if not found then raise exception using errcode='P0002',message='RECIPE_CHANGE_REQUEST_NOT_FOUND';end if;
+ if (v_req.status='rolling_out' and p_decision='approve' and v_req.approved_by=p_actor_user_id)
+  or (v_req.status='rejected' and p_decision='reject' and v_req.approved_by=p_actor_user_id) then
+  select coalesce(jsonb_agg(jsonb_build_object('branchId',branch_id,'status',status) order by branch_id),'[]'::jsonb)
+   into v_ack from public.recipe_change_rollout_branches where tenant_id=p_tenant_id and request_id=p_request_id;
+  return jsonb_build_object('requestId',p_request_id,'status',v_req.status,'version',v_req.version,
+   'bomVersion',v_req.proposed_bom_version,'branchAcknowledgements',coalesce(v_ack,'[]'::jsonb),'replayed',true);
+ end if;
+ if v_req.version<>p_expected_version then raise exception using errcode='40001',message='RECIPE_CHANGE_STALE_VERSION';end if;
+ if v_req.status<>'draft' then raise exception using errcode='55000',message='RECIPE_CHANGE_NOT_PENDING';end if;
+ select role into v_role from public.tenant_memberships where tenant_id=p_tenant_id and user_id=p_actor_user_id and status='active';
+ if coalesce(v_role,'') not in ('tenant_owner','tenant_admin','head_ops') or v_req.created_by=p_actor_user_id then
+  raise exception using errcode='42501',message='RECIPE_CHANGE_APPROVER_REQUIRED';end if;
+ if p_decision='reject' then
+  update public.recipe_change_requests set status='rejected',approved_by=p_actor_user_id,approved_at=now(),
+   decision_reason=left(p_reason,1000),version=version+1 where id=p_request_id returning * into v_req;
+  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+  values(p_actor_user_id,'recipe.change.rejected','recipe_change_request',p_request_id::text,jsonb_build_object('tenant_id',p_tenant_id,'reason',p_reason));
+  return jsonb_build_object('requestId',p_request_id,'status','rejected','version',v_req.version,'branchAcknowledgements','[]'::jsonb);
+ end if;
+ v_lines:=coalesce(v_req.change_set->'lines',v_req.change_set->'ingredients');
+ select coalesce(max(version),0) into v_latest from public.recipe_bom_versions where tenant_id=p_tenant_id and recipe_id=v_req.recipe_id;
+ select coalesce(max(version),0) into v_active from public.recipe_bom_versions where tenant_id=p_tenant_id and recipe_id=v_req.recipe_id and status='active';
+ v_new:=v_latest+1;
+ update public.recipe_change_requests set status='rolling_out',approved_by=p_actor_user_id,approved_at=now(),
+  decision_reason=left(p_reason,1000),proposed_bom_version=v_new,version=version+1 where id=p_request_id returning * into v_req;
+ perform public.save_recipe_bom(p_tenant_id,v_req.branch_id,p_actor_user_id,v_req.recipe_id,v_new,v_lines,v_latest);
+ perform public.activate_recipe_version(p_tenant_id,v_req.branch_id,p_actor_user_id,v_req.recipe_id,v_new,
+  coalesce(v_req.effective_from,current_date),v_active,p_request_id);
+ insert into public.recipe_change_rollout_branches(tenant_id,request_id,branch_id,status)
+ select p_tenant_id,p_request_id,b.id,'pending' from public.branches b where b.tenant_id=p_tenant_id
+ on conflict(request_id,branch_id) do nothing;
+ select coalesce(jsonb_agg(jsonb_build_object('branchId',branch_id,'status',status) order by branch_id),'[]'::jsonb)
+ into v_ack from public.recipe_change_rollout_branches where tenant_id=p_tenant_id and request_id=p_request_id;
+ insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+ values(p_actor_user_id,'recipe.change.rollout.started','recipe_change_request',p_request_id::text,
+  jsonb_build_object('tenant_id',p_tenant_id,'bom_version',v_new,'branch_acknowledgements',v_ack));
+ return jsonb_build_object('requestId',p_request_id,'status','rolling_out','version',v_req.version,
+  'bomVersion',v_new,'branchAcknowledgements',v_ack,'replayed',false);
+end $$;
+revoke all on function public.approve_and_rollout_recipe_change(uuid,uuid,uuid,text,text,integer) from public,anon,authenticated;
+grant execute on function public.approve_and_rollout_recipe_change(uuid,uuid,uuid,text,text,integer) to service_role;
+
+
+-- The legacy global product master must not be directly enumerable or mutable through
+-- anon/authenticated Data API roles while PUBLIC_TENANT_ROUTING_RELEASED remains false.
+-- Server-side Edge Functions continue to use the explicitly granted service_role.
+drop policy if exists "Public can read active Dlice products" on public.products;
+revoke all privileges on table public.products from public,anon,authenticated;
+revoke all privileges (id,slug,name,description,unit_price_idr,is_active,created_at,updated_at,image_path,category,display_order,badge,stock_tracking_enabled)
+ on table public.products from public,anon,authenticated;
+
+commit;
+
+```
