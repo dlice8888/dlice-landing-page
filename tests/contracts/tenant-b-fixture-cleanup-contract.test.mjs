@@ -32,7 +32,7 @@ test("cleanup requires one exact Owner, Tenant B and extra Reseller tenant ident
 });
 
 test("cleanup calls only the audited tenant-scoped revoke RPC and verifies preservation plus audit", () => {
-  assert.match(script, /dlice_revoke_tenant_membership_audited/);
+  assert.match(script, /if \\(extra\\.status === "active"\\)/);\n  assert.match(script, /dlice_revoke_tenant_membership_audited/);
   assert.match(script, /p_tenant_id: extraTenantId/);
   assert.match(script, /p_target_user_id: targetUserId/);
   assert.match(script, /stillTenantB\?\.status === "active"/);
