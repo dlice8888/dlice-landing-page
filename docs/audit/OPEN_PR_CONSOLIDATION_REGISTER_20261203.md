@@ -108,7 +108,7 @@ PR #189 closed as consolidated after its unique recovered SQL archive was copied
 
 - A PR is not complete because it is merged, a preview is READY, or source/schema exists.
 - Merge only after exact-head required checks pass and the base relationship is understood.
-- Apply only reviewed, targeted migrations in timestamp/dependency order; never bulk-apply the 30 database-only or 11 alias histories.
+- Apply only reviewed, targeted migrations in timestamp/dependency order; never bulk-apply the 2 database-only history rows or assume equivalence for the 5 body-unresolved aliases and 3 duplicate-name groups.
 - Do not fabricate provenance equivalence. Canonical-name aliases still require SQL-body and live-schema comparison.
 - Do not claim POS E6, Cashier acceptance, procurement-to-Finance, or 150-branch load acceptance without authenticated runtime artifacts and reconciliation.
 - Never mutate production, weaken RLS/tenant boundaries, expose service-role keys, or change the two release flags without a separately approved release decision.
