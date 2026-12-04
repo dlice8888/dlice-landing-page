@@ -33,6 +33,9 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Validate runtime and staging target
         shell: bash
         run: |
@@ -41,6 +44,13 @@ jobs:
           test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
           test "$CONFIRM_STAGING_MUTATIONS" = "true"
           test -n "$STAGING_SUPABASE_SERVICE_ROLE_KEY"
+          node --input-type=module <<'NODE'
+          import { isServiceRoleKey } from "./tests/runtime/supabase-api-key.mjs";
+          if (!isServiceRoleKey(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY)) {
+            throw new Error("Staging service-role key format is invalid.");
+          }
+          NODE
+          node --check tests/staging/historical-cash-tender-backfill.mjs
           echo "Staging target and explicit mutation confirmation validated; credential value is not printed."
       - name: Execute atomic backfill and independent reconciliation
         shell: bash
