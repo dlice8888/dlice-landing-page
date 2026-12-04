@@ -48,8 +48,15 @@ assert.equal(adjustments.length,7,"All seven sales need explicit prior-period ad
 const adjustmentBySale=new Map(adjustments.map(x=>[x.sale_id,x]));
 const approvalRows=await rows("executive_approval_requests",{
  entity_id:`in.(${adjustments.map(x=>x.id).join(",")})`,category:"eq.finance_prior_period_adjustment",entity_type:"eq.finance_prior_period_adjustment"
-},"id,tenant_id,category,entity_type,entity_id,branch_id,created_by,amount_idr,required_roles,allow_self_approval,status,decided_by,source_version");
+},"id,tenant_id,category,entity_type,entity_id,branch_id,created_by,amount_idr,required_roles,status,decided_by,source_version");
 assert.equal(approvalRows.length,7,"Every adjustment needs one Finance Controller approval request");
+const approvalPolicies=await rows("executive_approval_policies",{
+ tenant_id:`eq.${TENANT_ID}`,category:"eq.finance_prior_period_adjustment"
+},"tenant_id,category,enabled,allow_self_approval,required_roles");
+assert.equal(approvalPolicies.length,1,"Exactly one dedicated Finance Controller adjustment policy must exist");
+assert.equal(approvalPolicies[0].enabled,true,"Finance adjustment approval policy must be enabled");
+assert.equal(approvalPolicies[0].allow_self_approval,false,"Finance adjustment policy must prohibit self-approval");
+assert.ok(approvalPolicies[0].required_roles.includes("finance_controller"),"Finance adjustment policy must require Finance Controller");
 const approvalByEntity=new Map(approvalRows.map(x=>[x.entity_id,x]));
 const decisions=await rows("executive_approval_decisions",{approval_id:`in.(${approvalRows.map(x=>x.id).join(",")})`},
  "id,tenant_id,approval_id,actor_user_id,decision,source_version");
@@ -75,8 +82,7 @@ for(const [saleId] of TARGETS){
  assert.ok(["approved","posted"].includes(a.status),`Adjustment ${a.id} is not approved`);
  const approval=approvalByEntity.get(a.id);assert.ok(approval,`Missing approval request for ${a.id}`);
  assert.equal(approval.status,"approved");assert.equal(approval.branch_id,BRANCH_ID);
- assert.equal(approval.created_by,CASHIER_ID);assert.equal(approval.allow_self_approval,false);
- assert.ok(approval.required_roles.includes("finance_controller"));assert.notEqual(approval.decided_by,CASHIER_ID);
+ assert.equal(approval.created_by,CASHIER_ID);assert.ok(approval.required_roles.includes("finance_controller"));assert.notEqual(approval.decided_by,CASHIER_ID);
  const decision=decisionByApproval.get(approval.id);assert.ok(decision);
  assert.equal(decision.decision,"approve");assert.equal(decision.actor_user_id,approval.decided_by);
  assert.equal(Number(decision.source_version),Number(approval.source_version));
