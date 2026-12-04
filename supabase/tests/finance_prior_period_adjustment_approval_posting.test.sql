@@ -1,5 +1,5 @@
 begin;
-select plan(24);
+select plan(26);
 select has_table('public','finance_prior_period_adjustments','prior-period adjustment ledger exists');
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.finance_prior_period_adjustments'::regclass),'adjustment ledger enforces RLS and FORCE RLS');
 select ok(has_table_privilege('service_role','public.finance_prior_period_adjustments','SELECT'),'service_role can read adjustment ledger');
@@ -44,5 +44,10 @@ select ok(position('source_version=v_approval.source_version' in pg_get_function
  'approval decision must match the approved request source version');
 select ok(position('hashtextextended(v_adjustment.tenant_id::text||'':''||btrim(p_idempotency_key),0)' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0,
  'idempotency advisory lock uses the normalized key');
+select ok(position('source_version=v_approval.source_version' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0,
+ 'posting decision is bound to the approved request source version');
+select ok(position('approval_limit_idr' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0
+ and position('executive_approval_actor_role(v_decision.actor_user_id' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0,
+ 'posting revalidates current Finance Controller role and approval limit');
 select * from finish();
 rollback;
