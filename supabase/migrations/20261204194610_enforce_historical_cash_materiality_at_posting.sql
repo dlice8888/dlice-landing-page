@@ -64,7 +64,7 @@ begin
    '8b0a6dd0-ba2c-4889-a951-95340e31afdf'::uuid,'ba4f1628-b8a2-4652-8748-ab89926f8cbb'::uuid,
    'cbce8b2d-623b-45c8-9754-108903a02df9'::uuid])
   and public.executive_approval_actor_role(d.actor_user_id,a.tenant_id,a.branch_id,array['finance_controller']::text[]) is not null
-  and coalesce(case when coalesce(tm.permissions->>'approval_limit_idr','') ~ '^[0-9]{1,18} (tm.permissions->>'approval_limit_idr')::bigint else 0::bigint end,0)>=a.amount_idr
+  and coalesce(case when coalesce(tm.permissions->>'approval_limit_idr','') ~ '^[0-9]{1,18}$' then (tm.permissions->>'approval_limit_idr')::bigint else 0::bigint end,0)>=a.amount_idr
   and d.reason=r.decision_reason
   and d.reason ~* '(^|[[:space:];])AGGREGATE_AMOUNT_IDR[[:space:]]*=[[:space:]]*700([[:space:];]|$)'
   and d.reason ~* '(^|[[:space:];])MATERIALITY[[:space:]]*=[[:space:]]*IMMATERIAL([[:space:];]|$)'
