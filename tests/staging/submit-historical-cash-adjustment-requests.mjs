@@ -27,19 +27,19 @@ assert.match(periodId,/^[0-9a-f-]{36}$/i,"A real OPEN adjustment-period UUID is 
 assert.match(postingDate,/^\d{4}-\d{2}-\d{2}$/,"Posting date must be YYYY-MM-DD");
 const headers={...serviceRoleHeaders(key),accept:"application/json"};
 async function rows(table,filters,select="*"){
- const url=new URL(`\${base}/rest/v1/\${table}`);url.searchParams.set("select",select);
+ const url=new URL(`${base}/rest/v1/${table}`);url.searchParams.set("select",select);
  for(const [k,v] of Object.entries(filters))url.searchParams.set(k,v);
- const response=await fetch(url,{headers});if(!response.ok)throw new Error(`Read \${table} failed HTTP \${response.status}`);
+ const response=await fetch(url,{headers});if(!response.ok)throw new Error(`Read ${table} failed HTTP ${response.status}`);
  const data=await response.json();assert.ok(Array.isArray(data));return data;
 }
 async function rpc(name,payload){
- const response=await fetch(`\${base}/rest/v1/rpc/\${name}`,{method:"POST",headers:{...headers,"content-type":"application/json"},body:JSON.stringify(payload)});
- const body=await response.json().catch(()=>({}));if(!response.ok)throw new Error(`\${name} failed HTTP \${response.status}: \${body.message||"no detail"}`);return body;
+ const response=await fetch(`${base}/rest/v1/rpc/${name}`,{method:"POST",headers:{...headers,"content-type":"application/json"},body:JSON.stringify(payload)});
+ const body=await response.json().catch(()=>({}));if(!response.ok)throw new Error(`${name} failed HTTP ${response.status}: ${body.message||"no detail"}`);return body;
 }
 const [branches,sales,periods]=await Promise.all([
- rows("branches",{id:`eq.\${BRANCH_ID}`,tenant_id:`eq.\${TENANT_ID}`},"id,tenant_id,code,status"),
- rows("pos_sales",{id:`in.(\${TARGETS.map(x=>x[0]).join(",")})`},"id,transaction_code,branch_id,shift_id,cashier_user_id,total_idr,payment_method,payment_status,business_date"),
- rows("fiscal_periods",{id:`eq.\${periodId}`},"id,period_code,starts_on,ends_on,status"),
+ rows("branches",{id:`eq.${BRANCH_ID}`,tenant_id:`eq.${TENANT_ID}`},"id,tenant_id,code,status"),
+ rows("pos_sales",{id:`in.(${TARGETS.map(x=>x[0]).join(",")})`},"id,transaction_code,branch_id,shift_id,cashier_user_id,total_idr,payment_method,payment_status,business_date"),
+ rows("fiscal_periods",{id:`eq.${periodId}`},"id,period_code,starts_on,ends_on,status"),
 ]);
 assert.equal(branches.length,1);assert.equal(branches[0].code,"QA-DLICE-A");assert.equal(branches[0].status,"active");
 assert.equal(sales.length,7,"All seven audited sales must exist");
@@ -53,7 +53,7 @@ for(const [id,code] of TARGETS){
  assert.equal(sale.payment_method,"cash");assert.equal(sale.payment_status,"paid");assert.equal(Number(sale.total_idr),100);
  assert.ok(sale.business_date);
 }
-const existing=await rows("finance_prior_period_adjustments",{sale_id:`in.(\${TARGETS.map(x=>x[0]).join(",")})`},
+const existing=await rows("finance_prior_period_adjustments",{sale_id:`in.(${TARGETS.map(x=>x[0]).join(",")})`},
  "id,tenant_id,branch_id,sale_id,adjustment_period_id,posting_date,reason,created_by,status");
 const existingBySale=new Map(existing.map(x=>[x.sale_id,x]));
 for(const [saleId] of TARGETS){
@@ -63,12 +63,12 @@ for(const [saleId] of TARGETS){
   assert.equal(prior.created_by,CASHIER_ID);assert.equal(prior.reason,REASON);
   assert.ok(["submitted","approved","posted"].includes(prior.status));}
  const [shifts,items,tenders,receipts,journals,idempotency]=await Promise.all([
-  rows("pos_shifts",{id:`eq.\${sale.shift_id}`,branch_id:`eq.\${BRANCH_ID}`},"id,status,expected_cash_idr,counted_cash_idr,cash_variance_idr"),
-  rows("pos_sale_items",{sale_id:`eq.\${saleId}`},"id"),
-  rows("pos_sale_tenders",{sale_id:`eq.\${saleId}`},"id"),
-  rows("pos_sale_receipts",{sale_id:`eq.\${saleId}`},"id"),
-  rows("finance_journal_entries",{source_id:`eq.\${saleId}`},"id"),
-  rows("pos_tender_idempotency_requests",{sale_id:`eq.\${saleId}`},"id"),
+  rows("pos_shifts",{id:`eq.${sale.shift_id}`,branch_id:`eq.${BRANCH_ID}`},"id,status,expected_cash_idr,counted_cash_idr,cash_variance_idr"),
+  rows("pos_sale_items",{sale_id:`eq.${saleId}`},"id"),
+  rows("pos_sale_tenders",{sale_id:`eq.${saleId}`},"id"),
+  rows("pos_sale_receipts",{sale_id:`eq.${saleId}`},"id"),
+  rows("finance_journal_entries",{source_id:`eq.${saleId}`},"id"),
+  rows("pos_tender_idempotency_requests",{sale_id:`eq.${saleId}`},"id"),
  ]);
  assert.equal(shifts.length,1);assert.equal(shifts[0].status,"closed");
  assert.equal(Number(shifts[0].expected_cash_idr),100);assert.equal(Number(shifts[0].counted_cash_idr),100);
@@ -87,7 +87,7 @@ for(const [saleId,code] of TARGETS){
  assert.equal(result.adjustment_period_id,periodId);assert.equal(String(result.posting_date),postingDate);
  evidence.transactions.push({sale_id:saleId,transaction_code:code,adjustment_id:result.adjustment_id,
   approval_id:result.approval_id,status:result.status,idempotent_replay:result.idempotentReplay===true});
- console.log(`PASS adjustment approval request \${code}: \${result.status}`);
+ console.log(`PASS adjustment approval request ${code}: ${result.status}`);
 }
 evidence.status="PASS";evidence.completed_at=new Date().toISOString();
 await mkdir("artifacts",{recursive:true});
