@@ -51,6 +51,22 @@ begin
     raise exception using errcode='22023', message='POS_FINANCE_BACKFILL_APPROVAL_INPUT_INVALID';
   end if;
 
+  if btrim(p_reference) <> 'historical-cash-tender-backfill-2026-12-04' then
+    raise exception using errcode='42501', message='POS_HISTORICAL_BACKFILL_REFERENCE_NOT_ALLOWLISTED';
+  end if;
+
+  if p_sale_id not in (
+    'a563f13d-5bfc-4c8a-b5c9-5854e491f2c8'::uuid,
+    '289613a8-29e2-4545-aefb-c5b70e229609'::uuid,
+    '10772b2d-c6c0-44f8-b2fe-2e9417a16dbe'::uuid,
+    '9c9c35b1-7455-4f01-ba5c-67855d53d0bf'::uuid,
+    '8b0a6dd0-ba2c-4889-a951-95340e31afdf'::uuid,
+    'ba4f1628-b8a2-4652-8748-ab89926f8cbb'::uuid,
+    'cbce8b2d-623b-45c8-9754-108903a02df9'::uuid
+  ) then
+    raise exception using errcode='42501', message='POS_HISTORICAL_BACKFILL_SALE_NOT_ALLOWLISTED';
+  end if;
+
   if p_finance_controller_user_id = p_actor_user_id then
     raise exception using errcode='42501', message='POS_FINANCE_BACKFILL_SEPARATION_OF_DUTIES_REQUIRED';
   end if;
