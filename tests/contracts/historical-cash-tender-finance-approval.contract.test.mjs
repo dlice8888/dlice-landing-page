@@ -69,6 +69,14 @@ test("database gate disables the legacy RPC and binds allowance, separation of d
     "p_sale_id,p_approved_posting_date",
     "p_fiscal_period_id,'POSPAY-'",
     "finance.historical_cash_tender.adjustment_authorized",
+    "d.source_version=v_approval.source_version",
+    "POS_HISTORICAL_SHIFT_HAS_PENDING_SALES",
+    "POS_HISTORICAL_SALE_KDS_EVIDENCE_MISSING",
+    "POS_HISTORICAL_SALE_STOCK_EVIDENCE_MISMATCH",
     "grant execute on function public.pos_backfill_historical_cash_tender_approved_atomic",
   ]) assert.ok(migration.includes(name), `missing required migration contract: ${name}`);
+  const idempotencyLookup = migration.indexOf("from public.pos_tender_idempotency_requests");
+  const mutablePeriodGuard = migration.indexOf("POS_FINANCE_BACKFILL_REQUIRES_ONE_OPEN_PERIOD");
+  assert.ok(idempotencyLookup > 0 && idempotencyLookup < mutablePeriodGuard,
+    "idempotent replay must be resolved before mutable Finance period validation");
 });
