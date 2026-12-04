@@ -1,5 +1,5 @@
 begin;
-select plan(18);
+select plan(23);
 select has_table('public','finance_prior_period_adjustments','prior-period adjustment ledger exists');
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.finance_prior_period_adjustments'::regclass),'adjustment ledger enforces RLS and FORCE RLS');
 select ok(has_table_privilege('service_role','public.finance_prior_period_adjustments','SELECT'),'service_role can read adjustment ledger');
@@ -28,5 +28,15 @@ select ok(position('POS_HISTORICAL_ADJUSTMENT_MATERIALITY_EVIDENCE_INVALID' in p
  and position('return v_existing.response' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))
   < position('POS_HISTORICAL_ADJUSTMENT_BATCH_MATERIALITY_GATE_FAILED' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure)),
  'posting enforces aggregate Rp700 materiality/all-seven approvals after the idempotent replay return');
+select ok(position('POS_HISTORICAL_ADJUSTMENT_SHIFT_HAS_PENDING_SALES' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0,
+ 'posting rejects shifts with pending sales');
+select ok(position('POS_HISTORICAL_ADJUSTMENT_KDS_EVIDENCE_MISSING' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0,
+ 'posting requires exactly one source KDS ticket');
+select ok(position('POS_HISTORICAL_ADJUSTMENT_STOCK_EVIDENCE_MISMATCH' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0,
+ 'posting requires exactly two source stock movements');
+select ok(position('source_version=v_approval.source_version' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0,
+ 'approval decision must match the approved request source version');
+select ok(position('hashtextextended(v_adjustment.tenant_id::text||'':''||btrim(p_idempotency_key),0)' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0,
+ 'idempotency advisory lock uses the normalized key');
 select * from finish();
 rollback;
