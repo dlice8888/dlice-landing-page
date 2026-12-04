@@ -1,6 +1,6 @@
 # Staging historical Cash backfill — controlled acceptance
 
-Date: 2026-12-04  
+Date: 2026-12-04
 Target: Supabase staging project `higoadrzxnhzbbwhdbmh` only
 
 ## Accounting posting rule
