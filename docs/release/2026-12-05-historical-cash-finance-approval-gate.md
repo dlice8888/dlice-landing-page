@@ -6,7 +6,7 @@ Migration: `supabase/migrations/20261205100000_pos_historical_cash_finance_appro
 
 This migration replaces the legacy service-role-callable historical Cash tender repair path with a Finance-approval-gated atomic RPC for the seven previously audited QA-DLICE-A cash sales (7 × Rp100 = Rp700).
 
-The new path validates the original paid Cash sale, closed-shift cash evidence, tenant and branch scope, active Finance Controller identity and branch assignment, seven distinct approved Finance requests and approval decisions, the exact OPEN fiscal period, the approved posting date, idempotency, and source uniqueness. Tender, immutable receipt, Finance journal, idempotency, and audit events are written atomically.
+The new path validates the original paid Cash sale, closed-shift cash evidence, absence of pending sales, exactly one KDS ticket and two source stock movements, tenant and branch scope, active Finance Controller identity and branch assignment, the approved Finance request and a decision tied to the request source version, the exact OPEN fiscal period, the approved posting date, idempotency, and source uniqueness. Idempotent replay is resolved before mutable approval/period checks, so a retry after period close returns the original committed result. Tender, immutable receipt, Finance journal, idempotency, and audit events are written atomically.
 
 ## Security controls
 
