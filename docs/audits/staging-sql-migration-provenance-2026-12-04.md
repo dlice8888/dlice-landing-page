@@ -9,10 +9,10 @@ Scope: Supabase staging project `higoadrzxnhzbbwhdbmh`, Git ref `staging`, inspe
 - Source files with byte-identical raw-body MD5 to at least one applied record: **64**
 - Source files with matching comment/whitespace-normalized SQL token stream against a same-name/alias applied candidate: **93**
 - Applied records covered by those 93 source files: **96** (three source files map to two identical applied records each)
-- Same-name/alias candidates whose normalized bodies still differ: **19**
+- Same-name/alias candidates whose normalized bodies still differ: **18**
 - Applied-only records: **2** (both recovered bodies were compared to the archival SQL and normalized-match)
 - Source-only files: **1**
-- Full migration provenance: **PARTIAL**. The normalized comparison is strong source-to-ledger evidence, but the 19 same-name/alias body divergences still require source-history adjudication; no automatic rewrite or replay is safe.
+- Applied-ledger provenance inventory: **COMPLETE** — all 117 applied bodies are mapped to a normalized source match, a preserved divergent body, or a recovered applied-only archive. Source/applied body parity remains **PARTIAL** because 18 divergences still require source-history adjudication; no automatic rewrite or replay is safe.
 
 No migration was applied, deleted, renamed, marked applied, or bulk-replayed during this inspection.
 
@@ -47,7 +47,7 @@ For each source file, the current inspection compared its complete raw SQL body 
 
 Results: **94/113** source files matched an applied candidate after this normalization; **64/113** also matched byte-for-byte by raw MD5. A legacy stored body with escaped line-feed separators was normalized as whitespace only outside quoted literals. The three identical applied-body pairs are each matched by their corresponding single source file, giving 97 matched applied rows.
 
-The following 18 same-name/alias candidates did not match after normalization. Treat these as body divergences requiring source-history review, not as permission to replay either version:
+The following 18 same-name/alias candidates did not match after normalization. Their exact applied SQL bodies are preserved in `docs/audits/applied-migration-divergent-bodies-2026-12-04.md`. Treat these as body divergences requiring source-history review, not as permission to replay either version:
 
 | Source file | Applied version | Applied name |
 |---|---:|---|
@@ -88,16 +88,14 @@ The recovery document is archival evidence only. Do not copy it back into the ex
 
 This file is not represented as a distinct applied migration record under its source version/name. It is an older broad RPC replacement and must not be replayed wholesale over the later POS implementation. The later narrow forward-fix and preallocated-tender finalization migrations are present in the applied history.
 
-## Remaining exact-reconciliation work
+## Remaining adjudication work
 
-1. Extract every applied `statements[]` body from the staging migration ledger and every source file from the exact staging commit.
-2. Normalize only transport-level differences (UTF-8/BOM and line endings); do not strip SQL comments or rewrite SQL tokens before retaining a raw hash.
-3. Compute raw and normalized hashes for every source file and applied record; produce a one-to-many mapping where duplicates exist.
-4. Compare the two recovered applied-only bodies against the archived SQL text, retaining raw hashes and exact source line ranges.
-5. Verify the source-only legacy migration against the forward-fix lineage, then classify it as superseded/never applied only when the full body and schema effects prove that conclusion.
-6. Repeat the inventory after the proposed new migration has been applied through the reviewed staging migration process.
+1. Review the 18 preserved body divergences against Git commit history and deployed schema effects. Decide whether each source file is a later edit, an incomplete restoration, or a genuine historical drift; do not overwrite either side.
+2. Classify the single source-only legacy file `20261129133000_pos_single_cash_tender_allocation.sql` only after its forward-fix lineage and schema effects are reviewed. It must not be replayed wholesale.
+3. Keep the two applied-only SQL bodies in the archival recovery file; both normalized-match the database records. They are not executable migration sources.
+4. Re-run the full inventory after the proposed historical tender migration is reviewed and applied through the protected staging migration process.
 
-Until those steps pass, migration provenance remains **PARTIAL**. Do not use `supabase db push`, bulk apply, manual version inserts, or history rewrites to make the counts match.
+The ledger-to-source/archive inventory is complete, but semantic parity for the 18 divergent bodies is still **BLOCKED for adjudication**. Do not use `supabase db push`, bulk apply, manual version inserts, or history rewrites to make the counts match.
 
 ## Historical tender gap
 
