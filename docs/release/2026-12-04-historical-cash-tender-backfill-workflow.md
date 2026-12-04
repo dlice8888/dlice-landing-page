@@ -5,27 +5,41 @@ Target: Supabase staging project `higoadrzxnhzbbwhdbmh` only
 
 ## Accounting posting rule
 
-The approved accounting treatment is **Prior-Period Adjustment**. Each sale keeps its original business date (2026-10-25, 2026-10-27 or 2026-11-29). The Finance journal must post on a separately authorized posting date into one explicitly identified OPEN adjustment period, and preserve the original business date, original-period reference, adjustment-period ID, posting date and Finance approval reference in immutable audit linkage. It must not silently substitute the current period, use a null `fiscal_period_id`, or create/reopen a fiscal period.
+The approved treatment is **Prior-Period Adjustment**. Every sale retains its original `business_date` (2026-10-25, 2026-10-27 or 2026-11-29). Its Finance journal posts on a separately authorized `posting_date` into an explicitly identified OPEN adjustment period. The adjustment record, immutable receipt and audit event retain the original business date, original-period reference (including an explicit no-original-period marker where applicable), adjustment-period ID, posting date, approval request ID and decision ID. The workflow never silently substitutes the current period, writes a null `fiscal_period_id`, or creates/reopens a fiscal period.
 
-The existing `pos_backfill_historical_cash_tender_atomic` RPC is not yet adjustment-aware: it derives the journal date and period from the original sale date. Migration `20261204171235_pos_historical_cash_backfill_missing_period_fail_closed.sql` therefore hardens that legacy RPC to reject a missing period instead of writing a Finance journal with `fiscal_period_id = NULL`. This is a safety fix, not the final adjustment-posting implementation.
+The legacy `pos_backfill_historical_cash_tender_atomic` RPC is fail-closed by migration `20261204171235_pos_historical_cash_backfill_missing_period_fail_closed.sql`. It cannot create a Finance journal without a fiscal-period reference.
+
+## Implemented adjustment path
+
+Migration `20261204173137_finance_prior_period_adjustment_approval_and_posting.sql` adds:
+
+- A tenant/branch-scoped `finance_prior_period_adjustments` ledger with RLS + FORCE RLS and service-role-only access.
+- A separate `finance_prior_period_adjustment` approval category requiring `finance_controller` and prohibiting self-approval; existing refund Finance policy remains unchanged.
+- Approval enqueue/decision support for the adjustment source, with source-version locking and the existing immutable decision/audit ledger.
+- `submit_finance_prior_period_adjustment(...)`, which validates the sale's eligibility, cashier/branch scope, closed-shift cash count, one paid sale, sale items and OPEN adjustment period before creating the approval request; retries with the same request payload return the existing request safely.
+- A separate manual `staging-historical-cash-adjustment-submit` workflow, which preflights all seven sales and submits approval requests only after an exact OPEN period ID, posting date and explicit Finance submission authorization are provided.
+- `pos_backfill_historical_cash_adjustment_atomic(...)`, which requires the exact approved request + immutable decision, revalidates the current Finance Controller role and cashier/branch scope, rechecks closed-shift cash evidence and OPEN period/date, then atomically writes tender, immutable receipt, Finance journal, idempotency response, adjustment state and audit event.
+
+Finance Controller authorization is not inferred from a job-position label alone. The approver must have active tenant membership, an active Finance Controller tenant role or branch assignment, sufficient `approval_limit_idr`, and be distinct from the submitting cashier.
 
 ## Mutation controls
 
-- Manual `workflow_dispatch` only, from the exact `staging` branch.
-- GitHub Environment `staging`; service-role key is read only from `STAGING_SUPABASE_SERVICE_ROLE_KEY`.
-- Exact Supabase URL, fixed Tenant A / QA-DLICE-A / cashier, and seven transaction ID + code pairs.
-- Explicit staging mutation confirmation and separate Finance-period authorization.
-- Read-only preflight verifies all seven sales, one OPEN original-date fiscal period per sale, and the service-role-only historical snapshot RPC before invoking the mutator.
-- Stable per-sale idempotency key: `historical-cash-v1-<sale UUID>`; stable repair reference.
-- All writes use the existing atomic RPCs. The script verifies tender, immutable receipt, posted Finance journal, idempotency, audit, cash reconciliation snapshot and shift-close snapshot.
+- Manual `workflow_dispatch` only, from the exact `staging` branch and protected GitHub Environment `staging`.
+- Exact staging URL, fixed Tenant A / QA-DLICE-A / cashier, and seven transaction ID + code pairs.
+- Separate staging mutation and Finance adjustment authorization inputs.
+- Read-only preflight requires all seven adjustment records, approved requests, immutable approve decisions, active Finance Controller role/tenant membership, sufficient approval limits, and valid adjustment periods before importing the mutator.
+- Stable per-sale idempotency key: `historical-cash-adjustment-v1-<sale UUID>`.
+- The mutator calls only the adjustment-aware posting RPC, verifies tender/receipt/Finance/approval/audit evidence, then reconstructs historical cash reconciliation snapshots. It does not close shifts or change cash counts.
 - Sanitized evidence is retained as a workflow artifact. No secrets or bearer tokens are written to logs or artifacts.
 
 ## Current verified blocker
 
-Staging has no OPEN fiscal period covering the seven original business dates, and the Finance approval query returned no approval request/decision for this adjustment. The `finance` approval policy currently requires `tenant_owner`; although the `finance_controller` job position exists, the dedicated Finance Controller approval contract for this adjustment has not yet been wired into the approval workflow. No approval reference, OPEN adjustment-period ID or authorized posting date has been supplied.
+Staging currently has **zero OPEN fiscal periods**, no Finance Controller approval requests/decisions for these seven adjustments, and no active Finance Controller membership/branch assignment for Tenant A / QA-DLICE-A. The new adjustment migration is not applied to staging. Consequently, the request RPC cannot create approval requests until an authorized OPEN adjustment period and posting date exist; the posting workflow will fail closed until the Finance Controller has approved all seven records.
 
-The workflow runner still checks for an OPEN period covering each original business date and invokes the legacy RPC. It is therefore intentionally **not runnable for the chosen Prior-Period Adjustment method** until an adjustment-aware, approval-bound RPC and matching runner preflight are implemented and tested. Do not dispatch this workflow or set the authorization input to true as a workaround.
+Do not dispatch either mutation path, fabricate an approval reference, create/reopen a period, or change Finance Controller membership/permissions to bypass these gates. The required Finance Controller assignment and approval limit must be authorized through the existing access-control process.
 
-Local verification on the isolated native Supabase stack: all 117 migrations replayed successfully; 28 pgTAP files / 1,815 assertions passed; 730 Node contract tests passed. These are local E3/code-contract results only. The new fail-closed migration has not been applied to staging. No staging or production data/schema was mutated.
+## Local verification
 
-Production remains audit-only. This workflow does not dispatch itself, change production, or alter tenant-isolation release flags.
+On the isolated native Supabase stack (CLI 3.5.0): all 119 migrations replay successfully; 29 pgTAP files / 1,830 assertions pass; 732 Node contract tests pass; local database advisors report no issues. These are local E3/code-contract results only. No staging or production schema/data was mutated, and no Cashier E6, tenant-isolation P01–P09, or production release is claimed.
+
+Production remains audit-only. This workflow does not dispatch itself or alter tenant-isolation release flags.
