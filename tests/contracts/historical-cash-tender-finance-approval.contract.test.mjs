@@ -46,8 +46,9 @@ test("database gate disables the legacy RPC and binds controller, period, postin
   assert.match(migration, /finance_controller_approval_reference/);
   assert.match(migration, /jp\.code='finance_controller'/);
   assert.match(migration, /fp\.status='open'/);
-  assert.match(migration, /entry_date=p_approved_posting_date/);
-  assert.match(migration, /fiscal_period_id=p_fiscal_period_id/);
+  assert.match(migration, /fiscal_period_id,entry_code,branch_id,source_type,source_id,entry_date/);
+  assert.match(migration, /p_sale_id,p_approved_posting_date/);
+  assert.match(migration, /p_fiscal_period_id,'POSPAY-'/);
   assert.match(migration, /finance\.historical_cash_tender\.adjustment_authorized/);
   assert.match(migration, /grant execute on function public\.pos_backfill_historical_cash_tender_approved_atomic[\s\S]*to service_role/);
 });
