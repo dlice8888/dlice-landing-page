@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * One-shot, staging-only repair for the seven pre-identified historical cash sales.
- * All writes go through pos_backfill_historical_cash_tender_atomic (service_role RPC).
+ * All writes go through service-role-only atomic RPCs: tender/receipt/Finance backfill, then allowlisted historical cash reconciliation snapshot.
  * The RPC writes tender + immutable receipt + Finance journal + idempotency + audit atomically.
  */
 import assert from "node:assert/strict";
@@ -229,10 +229,72 @@ for (const target of TARGETS) {
   console.log(`PASS historical cash tender/receipt/Finance/audit ${sale.transaction_code}`);
 }
 
+// Reconstruct the cash reconciliation snapshot only after all seven
+// tender/receipt/Finance repairs have been verified. The RPC is allowlisted
+// to these seven historical sales and does not mutate the closed shift ledger.
+const reconciledShifts = new Set();
+for (const item of evidence.transactions) {
+  if (reconciledShifts.has(item.shift_id)) continue;
+  reconciledShifts.add(item.shift_id);
+  const result = await rpc("pos_reconcile_historical_cash_shift_atomic", {
+    p_shift_id: item.shift_id,
+    p_reference: REFERENCE,
+  });
+  assert.equal(result.shiftId, item.shift_id);
+  assert.equal(result.saleId, item.sale_id);
+  assert.ok(result.shiftCloseSnapshotId, "A historical shift-close snapshot must be persisted");
+  assert.equal(Number(result.expectedCashIdr), 100);
+  assert.equal(Number(result.countedCashIdr), 100);
+  assert.equal(Number(result.varianceIdr), 0);
+
+  const [snapshots, closeSnapshots, audit] = await Promise.all([
+    rows("pos_cash_reconciliation_snapshots", { shift_id: `eq.${item.shift_id}` },
+      "id,tenant_id,branch_id,shift_id,actor_user_id,expected_cash_idr,counted_cash_idr,variance_idr,ledger_snapshot,reason"),
+    rows("pos_shift_close_snapshots", { shift_id: `eq.${item.shift_id}` },
+      "id,tenant_id,branch_id,shift_id,actor_user_id,expected_cash_idr,counted_cash_idr,variance_idr,ledger_snapshot"),
+    rows("admin_audit_logs", {
+      action: "eq.pos_historical_cash_reconciliation_reconstructed",
+      entity_id: `eq.${result.snapshotId}`,
+    }, "id,actor_user_id,action,entity_type,entity_id,metadata,created_at"),
+  ]);
+  assert.equal(snapshots.length, 1, "Exactly one historical cash reconciliation snapshot must exist");
+  assert.equal(snapshots[0].tenant_id, TENANT_ID);
+  assert.equal(snapshots[0].branch_id, BRANCH_ID);
+  assert.equal(snapshots[0].actor_user_id, CASHIER_ID);
+  assert.equal(Number(snapshots[0].expected_cash_idr), 100);
+  assert.equal(Number(snapshots[0].counted_cash_idr), 100);
+  assert.equal(Number(snapshots[0].variance_idr), 0);
+  assert.equal(snapshots[0].ledger_snapshot.saleId, item.sale_id);
+  assert.equal(closeSnapshots.length, 1, "Exactly one historical shift-close snapshot must exist");
+  assert.equal(closeSnapshots[0].id, result.shiftCloseSnapshotId);
+  assert.equal(closeSnapshots[0].tenant_id, TENANT_ID);
+  assert.equal(closeSnapshots[0].branch_id, BRANCH_ID);
+  assert.equal(closeSnapshots[0].actor_user_id, CASHIER_ID);
+  assert.equal(Number(closeSnapshots[0].expected_cash_idr), 100);
+  assert.equal(Number(closeSnapshots[0].counted_cash_idr), 100);
+  assert.equal(Number(closeSnapshots[0].variance_idr), 0);
+  assert.equal(closeSnapshots[0].ledger_snapshot.saleId, item.sale_id);
+  assert.equal(Number(snapshots[0].ledger_snapshot.kdsTicketCount), 1);
+  assert.equal(Number(snapshots[0].ledger_snapshot.stockMovementCount), 2);
+  assert.equal(Number(snapshots[0].ledger_snapshot.tenderCount), 1);
+  assert.equal(Number(snapshots[0].ledger_snapshot.receiptCount), 1);
+  assert.equal(Number(snapshots[0].ledger_snapshot.financeJournalCount), 1);
+  assert.equal(audit.length, 1, "Historical cash reconciliation must have one audit event");
+  assert.equal(audit[0].actor_user_id, CASHIER_ID);
+  assert.equal(audit[0].entity_id, result.snapshotId);
+  item.cash_reconciliation = {
+    snapshot_id: result.snapshotId,
+    variance_idr: 0,
+    idempotent_replay: result.idempotentReplay === true,
+    verified: true,
+  };
+}
+assert.equal(reconciledShifts.size, 7, "All seven historical shifts must be reconciled exactly once");
+
 assert.equal(evidence.transactions.length, 7);
 assert.ok(evidence.transactions.every(item => item.result?.verified));
 evidence.status = "PASS";
 evidence.completed_at = new Date().toISOString();
 await mkdir("artifacts", { recursive: true });
 await writeFile("artifacts/historical-cash-tender-backfill-evidence.json", JSON.stringify(evidence, null, 2));
-console.log("PASS: all seven historical cash sales have one tender, one receipt, one business-date Finance journal, one idempotency record, and one backfill audit event.");
+console.log("PASS: all seven historical cash sales have one tender, one receipt, one business-date Finance journal, one idempotency record, one backfill audit event, and one cash reconciliation snapshot per shift.");
