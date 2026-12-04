@@ -75,7 +75,17 @@ begin
    '8b0a6dd0-ba2c-4889-a951-95340e31afdf'::uuid,'ba4f1628-b8a2-4652-8748-ab89926f8cbb'::uuid,
    'cbce8b2d-623b-45c8-9754-108903a02df9'::uuid])
   and public.executive_approval_actor_role(d.actor_user_id,a.tenant_id,a.branch_id,array['finance_controller']::text[]) is not null
-  and coalesce(case when coalesce(tm.permissions->>'approval_limit_idr','') ~ '^[0-9]+(jsonb_build_object('adjustment_id',p_adjustment_id,'approval_id',p_approval_id,
+  and coalesce(case when coalesce(tm.permissions->>'approval_limit_idr','') ~ '^[0-9]{1,18}' then (tm.permissions->>'approval_limit_idr')::bigint else 0::bigint end,0)>=a.amount_idr
+  and d.reason=r.decision_reason
+  and d.reason ~* '(^|[[:space:];])AGGREGATE_AMOUNT_IDR[[:space:]]*=[[:space:]]*700([[:space:];]|$)'
+  and d.reason ~* '(^|[[:space:];])MATERIALITY[[:space:]]*=[[:space:]]*IMMATERIAL([[:space:];]|$)'
+  and d.reason ~* '(^|[[:space:];])FINANCIAL_STATEMENTS_ISSUED[[:space:]]*=[[:space:]]*(YES|NO)([[:space:];]|$)'
+  and d.reason ~* '(^|[[:space:];])TREATMENT[[:space:]]*=[[:space:]]*ADJUSTMENT_PERIOD_POSTING([[:space:];]|$)'
+  and d.reason ~* 'MATERIALITY_BASIS[[:space:]]*=[[:space:]]*[^[:space:]][^[:cntrl:]]{18,}';
+ if v_batch_count<>7 or v_batch_total<>700 then
+  raise exception using errcode='23514',message='POS_HISTORICAL_ADJUSTMENT_BATCH_MATERIALITY_GATE_FAILED';
+ end if;
+ v_fingerprint:=encode(extensions.digest(jsonb_build_object('adjustment_id',p_adjustment_id,'approval_id',p_approval_id,
   'approval_decision_id',p_approval_decision_id,'actor_user_id',p_actor_user_id,'reference',p_reference,
   'posting_date',v_adjustment.posting_date,'adjustment_period_id',v_adjustment.adjustment_period_id)::text,'sha256'),'hex');
  perform pg_advisory_xact_lock(hashtextextended(v_adjustment.tenant_id::text||':'||p_idempotency_key,0));
