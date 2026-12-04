@@ -1,0 +1,40 @@
+# Historical Cash Finance approval gate — 2026-12-05
+
+## Scope
+
+Migration: `supabase/migrations/20261205100000_pos_historical_cash_finance_approval_gate.sql`
+
+This migration replaces the legacy service-role-callable historical Cash tender repair path with a Finance-approval-gated atomic RPC for the seven previously audited QA-DLICE-A cash sales (7 × Rp100 = Rp700).
+
+The new path validates the original paid Cash sale, closed-shift cash evidence, tenant and branch scope, active Finance Controller identity and branch assignment, seven distinct approved Finance requests and approval decisions, the exact OPEN fiscal period, the approved posting date, idempotency, and source uniqueness. Tender, immutable receipt, Finance journal, idempotency, and audit events are written atomically.
+
+## Security controls
+
+- The legacy `pos_backfill_historical_cash_tender_atomic` RPC is revoked from `PUBLIC`, `anon`, `authenticated`, and `service_role`.
+- The new `pos_backfill_historical_cash_tender_approved_atomic` RPC is executable only by `service_role`; its body independently requires the service-role JWT claim.
+- No direct client grant is added.
+- Finance Controller approval is separate from cashier acceptance; self-approval and missing/expired/inactive approver context fail closed.
+- Original sale business dates remain source evidence; Finance posting uses only the explicitly approved posting date and OPEN period.
+- Production remains audit-only. No production migration, secret, data, or deployment change is part of this PR.
+
+## Staging acceptance prerequisites
+
+The four prior historical-cash migrations are present in staging, but the new approval-gate migration is a candidate change and has not been applied by this PR.
+
+Staging currently has:
+- 0 fiscal periods and 0 OPEN fiscal periods.
+- 0 active `finance_controller` tenant memberships.
+- 0 Finance approval requests for this repair.
+- 0 prior-period adjustment rows.
+
+Therefore no staging submit, approval, posting, tender/receipt backfill, or Finance journal write is authorized or claimed. Do not dispatch the Finance adjustment operation until the migration is accepted and applied through the approved staging process, an authorized Finance Controller with sufficient approval limit exists, the exact OPEN period and posting date are authorized, and seven independent approval decisions are recorded.
+
+## Validation status
+
+- Exact-head Free quality checks: pending after the latest source/documentation changes.
+- Disposable canonical migration replay and pgTAP: pending after the latest source/documentation changes.
+- CRM disposable replay: pending after the latest source/documentation changes.
+- Cashier access and POS E6 staging runtime: not executed by this PR.
+- Historical Finance posting and reconciliation E6: blocked by the staging prerequisites above.
+
+A successful disposable replay is not staging acceptance. No merge, staging posting, E6 claim, tenant-isolation release, or production release is authorized by this document.
