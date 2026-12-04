@@ -30,6 +30,8 @@ declare
   v_shift public.pos_shifts%rowtype;
   v_existing public.pos_tender_idempotency_requests%rowtype;
   v_period public.fiscal_periods%rowtype;
+  v_approval public.executive_approval_requests%rowtype;
+  v_approval_decision_count integer;
   v_period_count integer;
   v_paid_sales integer;
   v_item_count integer;
@@ -150,6 +152,38 @@ begin
     raise exception using errcode='42501', message='POS_FINANCE_CONTROLLER_BRANCH_ASSIGNMENT_REQUIRED';
   end if;
 
+  -- The external approval reference must also resolve to a completed approval
+  -- in the tenant approval ledger, explicitly decided by this Finance Controller.
+  select * into v_approval
+  from public.executive_approval_requests ar
+  where ar.tenant_id=p_tenant_id
+    and ar.category='finance'
+    and ar.entity_type='historical_cash_tender_backfill'
+    and ar.entity_id=p_sale_id
+    and ar.branch_id=p_branch_id
+    and ar.reason=btrim(p_finance_controller_approval_reference)
+    and ar.status='approved'
+    and ar.decided_by=p_finance_controller_user_id
+    and ar.allow_self_approval=false
+    and 'finance_controller'=any(ar.required_roles)
+  for update;
+
+  if not found then
+    raise exception using errcode='42501', message='POS_FINANCE_CONTROLLER_APPROVAL_NOT_FOUND_OR_INVALID';
+  end if;
+
+  select count(*) into v_approval_decision_count
+  from public.executive_approval_decisions d
+  where d.tenant_id=p_tenant_id
+    and d.approval_id=v_approval.id
+    and d.actor_user_id=p_finance_controller_user_id
+    and d.decision='approve'
+    and length(btrim(coalesce(d.reason,'')))>=8;
+
+  if v_approval_decision_count <> 1 then
+    raise exception using errcode='42501', message='POS_FINANCE_CONTROLLER_APPROVAL_DECISION_NOT_VERIFIED';
+  end if;
+
   select count(*) into v_period_count
   from public.fiscal_periods fp
   where fp.starts_on<=p_approved_posting_date
@@ -266,6 +300,7 @@ begin
     'fiscalPeriodCode',v_period.period_code,
     'financeApprovalReference',btrim(p_finance_controller_approval_reference),
     'financeControllerUserId',p_finance_controller_user_id,
+    'financeApprovalRequestId',v_approval.id,
     'approvalGate','passed',
     'remainingIdr',0,
     'idempotentReplay',false
@@ -299,6 +334,7 @@ begin
       'cashier_user_id',p_actor_user_id,
       'finance_controller_user_id',p_finance_controller_user_id,
       'finance_controller_approval_reference',btrim(p_finance_controller_approval_reference),
+      'finance_approval_request_id',v_approval.id,
       'fiscal_period_id',p_fiscal_period_id,
       'fiscal_period_code',v_period.period_code,
       'source_business_date',v_sale.business_date,
