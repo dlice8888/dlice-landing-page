@@ -67,6 +67,7 @@ test("mutator retains stable idempotency keys and verifies payment and cash evid
 test("prior-period adjustment is Finance-Controller approved and posts only to its OPEN adjustment period", async () => {
   const migration = await readFile("supabase/migrations/20261204173137_finance_prior_period_adjustment_approval_and_posting.sql", "utf8");
   const pgTap = await readFile("supabase/tests/finance_prior_period_adjustment_approval_posting.test.sql", "utf8");
+  const materialityMigration = await readFile("supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql", "utf8");
   assert.match(migration, /finance_prior_period_adjustment/);
   assert.match(migration, /array\['finance_controller'\]::text\[\]/);
   assert.match(migration, /allow_self_approval\)\s*values[\s\S]*?finance_prior_period_adjustment[\s\S]*?false/);
@@ -74,6 +75,9 @@ test("prior-period adjustment is Finance-Controller approved and posts only to i
   assert.match(migration, /POS_HISTORICAL_ADJUSTMENT_APPROVAL_NOT_APPROVED/);
   assert.match(migration, /POS_HISTORICAL_ADJUSTMENT_PERIOD_NOT_OPEN_OR_DATE_OUTSIDE_PERIOD/);
   assert.match(migration, /POS_HISTORICAL_ADJUSTMENT_SHIFT_RECONCILIATION_MISMATCH/);
+  assert.match(materialityMigration, /POS_HISTORICAL_ADJUSTMENT_MATERIALITY_EVIDENCE_INVALID/);
+  assert.match(materialityMigration, /POS_HISTORICAL_ADJUSTMENT_BATCH_MATERIALITY_GATE_FAILED/);
+  assert.match(materialityMigration, /AGGREGATE_AMOUNT_IDR/);
   assert.match(migration, /financeEntryDate',v_adjustment\.posting_date/);
   assert.match(migration, /original_business_date/);
   assert.match(pgTap, /posting requires approved decision and OPEN adjustment period/);
