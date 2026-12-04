@@ -268,6 +268,7 @@ begin
         'reason','legacy_paid_cash_sale_missing_tender',
         'finance_controller_approval_reference',btrim(p_finance_controller_approval_reference),
         'finance_controller_user_id',p_finance_controller_user_id,
+        'finance_controller_approval_request_id',v_approval.id,
         'fiscal_period_id',p_fiscal_period_id,
         'approved_posting_date',p_approved_posting_date
       )
