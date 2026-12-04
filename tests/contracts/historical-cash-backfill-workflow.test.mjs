@@ -89,6 +89,8 @@ test("prior-period adjustment is Finance-Controller approved and posts only to i
   assert.match(sourceEvidenceMigration, /POS_HISTORICAL_ADJUSTMENT_SHIFT_HAS_PENDING_SALES/);
   assert.match(sourceEvidenceMigration, /POS_HISTORICAL_ADJUSTMENT_KDS_EVIDENCE_MISSING/);
   assert.match(sourceEvidenceMigration, /POS_HISTORICAL_ADJUSTMENT_STOCK_EVIDENCE_MISMATCH/);
+  assert.match(sourceEvidenceMigration, /revoke all on function public\.pos_backfill_historical_cash_tender_atomic[\s\S]*?from public, anon, authenticated, service_role/);
+  assert.match(pgTap, /legacy unapproved historical cash RPC is revoked from every API role/);
   assert.match(sourceEvidenceMigration, /hashtextextended\(v_adjustment\.tenant_id::text\|\|':'\|\|btrim\(p_idempotency_key\),0\)/);
   assert.match(pgTap, /posting requires exactly two source stock movements/);
 });
