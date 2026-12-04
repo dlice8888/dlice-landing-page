@@ -34,7 +34,10 @@ declare
   v_approval_decision_count integer;
   v_period_count integer;
   v_paid_sales integer;
+  v_pending_sales integer;
   v_item_count integer;
+  v_kds_ticket_count integer;
+  v_stock_movement_count integer;
   v_membership_count integer;
   v_controller_assignment_count integer;
   v_tender_id uuid;
@@ -91,6 +94,40 @@ begin
     raise exception using errcode='42501', message='POS_HISTORICAL_CASHIER_ACTOR_MISMATCH';
   end if;
 
+  -- Resolve a completed request before rechecking mutable approval/period state.
+  -- A retry after period close or later sale lifecycle changes must return the
+  -- original committed result, never attempt a second posting.
+  v_fingerprint := encode(extensions.digest(
+    jsonb_build_object(
+      'tenant_id',p_tenant_id,
+      'branch_id',p_branch_id,
+      'actor_user_id',p_actor_user_id,
+      'sale_id',p_sale_id,
+      'payment_method',v_sale.payment_method,
+      'amount_idr',v_sale.total_idr,
+      'source_business_date',v_sale.business_date,
+      'approved_posting_date',p_approved_posting_date,
+      'fiscal_period_id',p_fiscal_period_id,
+      'finance_controller_user_id',p_finance_controller_user_id,
+      'finance_controller_approval_reference',btrim(p_finance_controller_approval_reference),
+      'reference',p_reference
+    )::text,'sha256'
+  ),'hex');
+
+  perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||p_idempotency_key,0));
+
+  select * into v_existing
+  from public.pos_tender_idempotency_requests
+  where tenant_id=p_tenant_id and idempotency_key=btrim(p_idempotency_key)
+  for update;
+
+  if found then
+    if v_existing.sale_id <> p_sale_id or v_existing.payload_fingerprint <> v_fingerprint then
+      raise exception using errcode='23505', message='POS_HISTORICAL_BACKFILL_IDEMPOTENCY_MISMATCH';
+    end if;
+    return v_existing.response || jsonb_build_object('idempotentReplay',true);
+  end if;
+
   if v_sale.payment_method <> 'cash'
      or v_sale.payment_status <> 'paid'
      or v_sale.business_date is null
@@ -118,12 +155,36 @@ begin
     raise exception using errcode='23514', message='POS_HISTORICAL_SHIFT_HAS_OTHER_PAID_SALES';
   end if;
 
+  select count(*) into v_pending_sales
+  from public.pos_sales
+  where shift_id=v_sale.shift_id and payment_status='pending';
+
+  if v_pending_sales <> 0 then
+    raise exception using errcode='23514', message='POS_HISTORICAL_SHIFT_HAS_PENDING_SALES';
+  end if;
+
   select count(*) into v_item_count
   from public.pos_sale_items
   where sale_id=p_sale_id;
 
   if v_item_count < 1 then
     raise exception using errcode='23514', message='POS_HISTORICAL_SALE_ITEMS_MISSING';
+  end if;
+
+  select count(*) into v_kds_ticket_count
+  from public.kitchen_tickets
+  where pos_sale_id=p_sale_id;
+
+  if v_kds_ticket_count <> 1 then
+    raise exception using errcode='23514', message='POS_HISTORICAL_SALE_KDS_EVIDENCE_MISSING';
+  end if;
+
+  select count(*) into v_stock_movement_count
+  from public.stock_movements
+  where reference_id=p_sale_id;
+
+  if v_stock_movement_count <> 2 then
+    raise exception using errcode='23514', message='POS_HISTORICAL_SALE_STOCK_EVIDENCE_MISMATCH';
   end if;
 
   select count(*) into v_membership_count
@@ -180,6 +241,7 @@ begin
     and d.approval_id=v_approval.id
     and d.actor_user_id=p_finance_controller_user_id
     and d.decision='approve'
+    and d.source_version=v_approval.source_version
     and length(btrim(coalesce(d.reason,'')))>=8;
 
   if v_approval_decision_count <> 1 then
@@ -206,37 +268,6 @@ begin
 
   if not found then
     raise exception using errcode='23514', message='POS_FINANCE_BACKFILL_APPROVED_PERIOD_MISMATCH';
-  end if;
-
-  v_fingerprint := encode(extensions.digest(
-    jsonb_build_object(
-      'tenant_id',p_tenant_id,
-      'branch_id',p_branch_id,
-      'actor_user_id',p_actor_user_id,
-      'sale_id',p_sale_id,
-      'payment_method','cash',
-      'amount_idr',v_sale.total_idr,
-      'source_business_date',v_sale.business_date,
-      'approved_posting_date',p_approved_posting_date,
-      'fiscal_period_id',p_fiscal_period_id,
-      'finance_controller_user_id',p_finance_controller_user_id,
-      'finance_controller_approval_reference',btrim(p_finance_controller_approval_reference),
-      'reference',p_reference
-    )::text,'sha256'
-  ),'hex');
-
-  perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||p_idempotency_key,0));
-
-  select * into v_existing
-  from public.pos_tender_idempotency_requests
-  where tenant_id=p_tenant_id and idempotency_key=btrim(p_idempotency_key)
-  for update;
-
-  if found then
-    if v_existing.sale_id <> p_sale_id or v_existing.payload_fingerprint <> v_fingerprint then
-      raise exception using errcode='23505', message='POS_HISTORICAL_BACKFILL_IDEMPOTENCY_MISMATCH';
-    end if;
-    return v_existing.response || jsonb_build_object('idempotentReplay',true);
   end if;
 
   if exists(select 1 from public.pos_tender_idempotency_requests where sale_id=p_sale_id)
