@@ -340,8 +340,10 @@ begin
   and decision='approve' and actor_user_id=v_approval.decided_by and source_version=v_approval.source_version;
  if not found or v_adjustment.status not in ('approved','posted') or v_adjustment.approved_by<>v_decision.actor_user_id
   or p_actor_user_id=v_decision.actor_user_id
-  or not exists(select 1 from public.tenant_memberships tm where tm.tenant_id=v_adjustment.tenant_id and tm.user_id=v_decision.actor_user_id and tm.status='active')
-  or public.executive_approval_actor_role(v_decision.actor_user_id,v_adjustment.tenant_id,v_adjustment.branch_id,array['finance_controller']::text[]) is null then
+  or (v_adjustment.status='approved' and (
+   not exists(select 1 from public.tenant_memberships tm where tm.tenant_id=v_adjustment.tenant_id and tm.user_id=v_decision.actor_user_id and tm.status='active')
+   or public.executive_approval_actor_role(v_decision.actor_user_id,v_adjustment.tenant_id,v_adjustment.branch_id,array['finance_controller']::text[]) is null
+  )) then
   raise exception using errcode='42501',message='POS_HISTORICAL_ADJUSTMENT_APPROVAL_EVIDENCE_INVALID';end if;
  v_fingerprint:=encode(extensions.digest(jsonb_build_object('adjustment_id',p_adjustment_id,'approval_id',p_approval_id,
   'approval_decision_id',p_approval_decision_id,'actor_user_id',p_actor_user_id,'reference',p_reference,
