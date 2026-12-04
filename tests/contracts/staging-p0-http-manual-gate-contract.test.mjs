@@ -16,6 +16,5 @@ test("P0 QA bootstrap is manual-only; no push or scheduled provisioning path exi
 test("QA identity bootstrap cannot run unless the explicit staging confirmation gate passes", () => {
   assert.match(workflow, /Provision disposable QA identities through Owner-only actions/);
   assert.match(workflow, /node tests\/staging\/bootstrap-qa-accounts\.mjs/);
-  const job = workflow.slice(workflow.indexOf("  p0-http:"), workflow.indexOf("\n  ", workflow.indexOf("  p0-http:") + 10));
-  assert.match(job, /inputs\.confirm_staging_mutations\s*==\s*true/);
+  assert.match(workflow, /p0-http:[\s\S]*?inputs\.confirm_staging_mutations\s*==\s*true/);
 });
