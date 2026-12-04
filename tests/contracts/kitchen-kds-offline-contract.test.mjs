@@ -202,7 +202,7 @@ test("manual POS E2E uses the existing least-privilege Cashier identity for tran
 
 test("POS E2E is gated on the existing Cashier/POS identity and never falls back to Owner for transactions", () => {
   assert.match(kdsE2E, /token = cashierToken/);
-  assert.match(kdsE2E, /Run staging-cashier-access-acceptance\.yml with explicit confirmation/);
+  assert.match(kdsE2E, /run staging-cashier-access-acceptance\.yml with explicit confirmation/i);
   assert.match(kdsE2E, /membershipRows\[0\]\.role, "cashier"/);
   assert.match(kdsE2E, /membershipRows\[0\]\.permissions, \["pos"\]/);
   assert.match(kdsE2E, /call\("erp-create-pos-sale",[\s\S]{0,400}cashierToken\)/);
