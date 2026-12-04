@@ -8,6 +8,7 @@ const implementation = await readFile("tests/staging/historical-cash-tender-back
 const submitWorkflow = await readFile(".github/workflows/staging-historical-cash-adjustment-submit.yml", "utf8");
 const submitter = await readFile("tests/staging/submit-historical-cash-adjustment-requests.mjs", "utf8");
 const edgeFunction = await readFile("supabase/functions/dlice-orders/index.ts", "utf8");
+const erpUi = await readFile("erp.html", "utf8");
 
 test("historical cash backfill is manual, staging-only and protected by two explicit approvals", () => {
   assert.match(workflow, /workflow_dispatch:/);
@@ -71,6 +72,8 @@ test("prior-period adjustment is Finance-Controller approved and posts only to i
 test("Finance prior-period adjustments are selectable in the authenticated approval inbox", () => {
   assert.match(edgeFunction, /\["procurement","finance","finance_prior_period_adjustment","hr","branch_ops"\]/);
   assert.match(edgeFunction, /category==="finance_prior_period_adjustment"\?"finance":category/);
+  assert.match(erpUi, /categories:\[\x27procurement\x27,\x27finance\x27,\x27finance_prior_period_adjustment\x27,\x27hr\x27,\x27branch_ops\x27\]/);
+  assert.match(erpUi, /value="finance_prior_period_adjustment">Finance · Prior-Period Adjustment/);
 });
 
 test("adjustment submission is manual, period-bound and idempotent before Finance approval", () => {
