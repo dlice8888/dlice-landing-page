@@ -1,0 +1,72 @@
+name: Staging Historical Cash — Submit Finance Adjustment Requests
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_mutations:
+        description: "Create seven Finance adjustment approval requests in D'Lice staging only"
+        required: true
+        type: boolean
+        default: false
+      finance_adjustment_submission_authorized:
+        description: "Confirm Finance has authorized this adjustment period and posting date for approval submission"
+        required: true
+        type: boolean
+        default: false
+      adjustment_period_id:
+        description: "Exact OPEN fiscal_periods.id authorized for the adjustment"
+        required: true
+        type: string
+      posting_date:
+        description: "Finance-authorized posting date (YYYY-MM-DD) inside the OPEN adjustment period"
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: staging-historical-cash-adjustment-submit
+  cancel-in-progress: false
+jobs:
+  submit-adjustment-requests:
+    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true && inputs.finance_adjustment_submission_authorized == true }}
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+      FINANCE_ADJUSTMENT_SUBMISSION_AUTHORIZED: ${{ inputs.finance_adjustment_submission_authorized }}
+      FINANCE_ADJUSTMENT_PERIOD_ID: ${{ inputs.adjustment_period_id }}
+      FINANCE_ADJUSTMENT_POSTING_DATE: ${{ inputs.posting_date }}
+    steps:
+      - name: Checkout exact trusted staging commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Require staging, exact period and Finance authorization
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]]
+          [[ "${CONFIRM_STAGING_MUTATIONS}" == "true" ]]
+          [[ "${FINANCE_ADJUSTMENT_SUBMISSION_AUTHORIZED}" == "true" ]]
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]]
+          [[ -n "${STAGING_SUPABASE_SERVICE_ROLE_KEY}" ]]
+          [[ "${FINANCE_ADJUSTMENT_PERIOD_ID}" =~ ^[0-9a-fA-F-]{36}$ ]]
+          [[ "${FINANCE_ADJUSTMENT_POSTING_DATE}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
+      - name: Preflight all seven sales, closed shifts and OPEN adjustment period, then submit approval requests
+        run: node tests/staging/submit-historical-cash-adjustment-requests.mjs
+      - name: Upload sanitized approval-request evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-historical-cash-adjustment-requests-${{ github.run_id }}
+          path: artifacts/historical-cash-adjustment-requests.json
+          if-no-files-found: ignore
+          retention-days: 30
