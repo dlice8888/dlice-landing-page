@@ -242,13 +242,16 @@ for (const item of evidence.transactions) {
   });
   assert.equal(result.shiftId, item.shift_id);
   assert.equal(result.saleId, item.sale_id);
+  assert.ok(result.shiftCloseSnapshotId, "A historical shift-close snapshot must be persisted");
   assert.equal(Number(result.expectedCashIdr), 100);
   assert.equal(Number(result.countedCashIdr), 100);
   assert.equal(Number(result.varianceIdr), 0);
 
-  const [snapshots, audit] = await Promise.all([
+  const [snapshots, closeSnapshots, audit] = await Promise.all([
     rows("pos_cash_reconciliation_snapshots", { shift_id: `eq.${item.shift_id}` },
       "id,tenant_id,branch_id,shift_id,actor_user_id,expected_cash_idr,counted_cash_idr,variance_idr,ledger_snapshot,reason"),
+    rows("pos_shift_close_snapshots", { shift_id: `eq.${item.shift_id}` },
+      "id,tenant_id,branch_id,shift_id,actor_user_id,expected_cash_idr,counted_cash_idr,variance_idr,ledger_snapshot"),
     rows("admin_audit_logs", {
       action: "eq.pos_historical_cash_reconciliation_reconstructed",
       entity_id: `eq.${result.snapshotId}`,
@@ -262,6 +265,15 @@ for (const item of evidence.transactions) {
   assert.equal(Number(snapshots[0].counted_cash_idr), 100);
   assert.equal(Number(snapshots[0].variance_idr), 0);
   assert.equal(snapshots[0].ledger_snapshot.saleId, item.sale_id);
+  assert.equal(closeSnapshots.length, 1, "Exactly one historical shift-close snapshot must exist");
+  assert.equal(closeSnapshots[0].id, result.shiftCloseSnapshotId);
+  assert.equal(closeSnapshots[0].tenant_id, TENANT_ID);
+  assert.equal(closeSnapshots[0].branch_id, BRANCH_ID);
+  assert.equal(closeSnapshots[0].actor_user_id, CASHIER_ID);
+  assert.equal(Number(closeSnapshots[0].expected_cash_idr), 100);
+  assert.equal(Number(closeSnapshots[0].counted_cash_idr), 100);
+  assert.equal(Number(closeSnapshots[0].variance_idr), 0);
+  assert.equal(closeSnapshots[0].ledger_snapshot.saleId, item.sale_id);
   assert.equal(Number(snapshots[0].ledger_snapshot.kdsTicketCount), 1);
   assert.equal(Number(snapshots[0].ledger_snapshot.stockMovementCount), 2);
   assert.equal(Number(snapshots[0].ledger_snapshot.tenderCount), 1);
