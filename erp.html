@@ -243,7 +243,7 @@ const URL=PROD?'https://gdjlkrmlsurcdbwnmqgg.supabase.co':'https://higoadrzxnhzb
 const KEY=PROD?'sb_publishable_5Y2R3Z33ovSH7rC9IDImvw_hKFLdGR0':'sb_publishable_IdIMH7cyqSpQzlOttr2HNw_EA0kJOVo';
 const API=URL+'/functions/v1/dlice-orders',supabase=createClient(URL,KEY);
 const $=id=>document.getElementById(id),money=n=>'Rp'+Number(n||0).toLocaleString('id-ID'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let session=null,profile=null,branches=[],positions=[],staff=[],inventory=[],balances=[],shifts=[],sales=[],expenses=[],purchaseOrders=[],purchaseRequisitions=[],products=[],recipeCache=[],modifierCache=[],substitutionCache=[],activeView='dashboard',prLineIds=[0],prNextLineId=1,resellerPaymentInstructions=null,pendingManualPayment=null;
+let session=null,profile=null,branches=[],positions=[],staff=[],inventory=[],balances=[],shifts=[],sales=[],expenses=[],purchaseOrders=[],purchaseRequisitions=[],products=[],recipeCache=[],modifierCache=[],substitutionCache=[],activeView='dashboard',prLineIds=[0],prNextLineId=1,resellerPaymentInstructions=null,pendingManualPayment=null,posResumeIdempotencyKey=null;
 const BRANCH_OPS_WORKFLOWS_RELEASED=false; // Keep disabled until official migration, function deployment and tenant A/B acceptance.
 let branchOpsWorkflowUnmount=null,branchOpsWorkflowKey='';
 const views={fulfillment:['Order & fulfillment','Pesanan online dan status pemenuhan cabang.'],production:['Produksi & BOM','Resep, batch, dan konsumsi bahan aktual.'],dashboard:['Ringkasan usaha','Pantau kesiapan cabang, POS, stok, dan keuangan.'],pos:['Point of Sale','Penjualan kasir, shift, dan rekonsiliasi kas.'],inventory:['Persediaan','Master SKU, saldo per cabang, dan ledger stok.'],purchasing:['Purchasing','Requisition → approval → purchase order → penerimaan.'],finance:['Keuangan cabang','Biaya operasional dan pemisahan tugas approval.'],branches:['Cabang & SDM','Master cabang, jabatan, dan penugasan staf.'],operations:['Operasional cabang','Checklist pembukaan dan penutupan harian dengan kontrol item kritis.'],reports:['Laporan & kontrol','Ringkasan penjualan serta batas kesiapan sistem.'],platform:['SaaS & Tenant','Onboarding tenant, konfigurasi cabang, integrasi dan metadata backup.'],crm:['CRM & Loyalty','Pelanggan, consent, poin, dan reward tenant.'],hr:['HR & Workforce','Penugasan staf dan catatan absensi cabang.'],delivery:['Delivery & Fulfillment','Booking kurir dan status pengiriman cabang.'],franchise:['Franchise & Expansion','Aplikasi, due diligence, dan kelayakan lokasi.'],bi:['BI & Analytics','Snapshot KPI terpublikasi dan bukti rekonsiliasi.'],saas:['SaaS Tenant Management','Katalog paket dan subscription tenant.'],executive:['Executive Command Center','Alert operasional dan verifikasi independen.']};
@@ -408,7 +408,7 @@ async function loadHeldPosOrders(){
   button.disabled=true;
   try{
    const resumed=await call('erp-resume-pos-order',{branch_id:branchId(),hold_id:button.dataset.resumePosHold});
-   if(resumed.status!=='resumed'||!resumed.payload)throw new Error('Transaksi hold tidak dapat dilanjutkan.');
+   if(resumed.status!=='resumed'||!resumed.payload)throw new Error('Transaksi hold tidak dapat dilanjutkan.');posResumeIdempotencyKey=resumed.sale_idempotency_key||null;
    document.querySelectorAll('[data-pos-qty]').forEach(x=>x.value='0');
    document.querySelectorAll('[data-pos-modifier]').forEach(x=>x.value='');
    for(const item of resumed.payload.items||[]){
@@ -568,8 +568,8 @@ if(orderType==='delivery'){fulfillment.delivery_address=$('posDeliveryAddress').
 const split=$('posUseSplitTender').checked,tenders=split?[{payment_method:$('posTender1Method').value,amount_idr:Number($('posTender1Amount').value)},{payment_method:$('posTender2Method').value,amount_idr:Number($('posTender2Amount').value)}]:undefined;
 if(split&&(tenders.some(t=>!Number.isSafeInteger(t.amount_idr)||t.amount_idr<=0)||tenders[0].payment_method===tenders[1].payment_method)){note('Nominal split tender harus valid dan metode harus berbeda.',true);return}
 const operation={type:'pos-sale',branch_id:branchId(),shift_id:$('shiftSelect').value,items,payment_method:split?'split':$('posPayment').value,tenders,fulfillment,customer_reference:$('posCustomer').value,notes:$('posNotes').value,discount_idr:Number($('posDiscount').value||0)};
-const queued={client_operation_id:crypto.randomUUID(),actor_user_id:session.user.id,created_at:new Date().toISOString(),operation},b=$('submitSale');b.disabled=true;
-try{await offlineQueuePut(queued);const d=await call('erp-create-pos-sale',{...operation,idempotency_key:queued.client_operation_id});await offlineQueueDelete(queued.client_operation_id);
+const operationKey=posResumeIdempotencyKey||crypto.randomUUID(),queued={client_operation_id:operationKey,actor_user_id:session.user.id,created_at:new Date().toISOString(),operation},b=$('submitSale');b.disabled=true;
+try{await offlineQueuePut(queued);const d=await call('erp-create-pos-sale',{...operation,idempotency_key:queued.client_operation_id});await offlineQueueDelete(queued.client_operation_id);posResumeIdempotencyKey=null;
 let paymentLabel=d.payment_status==='paid'?'Lunas':'Menunggu verifikasi pembayaran';
 if(operation.payment_method==='midtrans'){
  const paymentKey=queued.client_operation_id.slice(0,108)+'-payment';
