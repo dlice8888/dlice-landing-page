@@ -162,8 +162,10 @@ begin
     and ar.entity_id=p_sale_id
     and ar.branch_id=p_branch_id
     and ar.reason=btrim(p_finance_controller_approval_reference)
+    and ar.amount_idr=v_sale.total_idr
     and ar.status='approved'
     and ar.decided_by=p_finance_controller_user_id
+    and ar.created_by<>p_finance_controller_user_id
     and ar.allow_self_approval=false
     and 'finance_controller'=any(ar.required_roles)
   for update;
