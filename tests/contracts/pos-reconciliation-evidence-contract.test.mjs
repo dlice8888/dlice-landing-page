@@ -37,3 +37,17 @@ test("POS reconciliation enforces branch access and remains read-only", () => {
   assert.match(handler, /if \(!await branchAccess\(branchId\)\) return fail\([^;]+403/);
   assert.doesNotMatch(handler, /admin\.rpc\(|\.insert\(|\.update\(|\.delete\(/);
 });
+
+const stagingE2E = readFileSync("tests/staging/kds-pos-stock-positive.mjs", "utf8");
+
+test("manual POS staging E2E asserts tender, receipt, Finance, shift and cash reconciliation evidence", () => {
+  for (const assertion of [
+    /reconciliation\.tender_source, "pos_sale_tenders"/,
+    /reconciliation\.tender_matches_sale_total, true/,
+    /reconciliation\.receipt\?\.id/,
+    /reconciliation\.finance_journal_entries[\s\S]*?status === "posted"/,
+    /reconciliation\.shift_snapshot\?\.id, shift\.id/,
+    /reconciliation\.cash_reconciliations[\s\S]*?row\.shift_id === shift\.id/,
+    /reconciliation\.reconciliation_evidence\?\.immutable_receipt_present, true/,
+  ]) assert.match(stagingE2E, assertion);
+});
