@@ -78,6 +78,28 @@ test("prior-period adjustment is Finance-Controller approved and posts only to i
   assert.match(materialityMigration, /POS_HISTORICAL_ADJUSTMENT_MATERIALITY_EVIDENCE_INVALID/);
   assert.match(materialityMigration, /POS_HISTORICAL_ADJUSTMENT_BATCH_MATERIALITY_GATE_FAILED/);
   assert.match(materialityMigration, /AGGREGATE_AMOUNT_IDR/);
+  assert.match(materialityMigration, /~ '\^\[0-9\]\{1,18\}\  assert.match(migration, /financeEntryDate',v_adjustment\.posting_date/);
+  assert.match(migration, /original_business_date/);
+  assert.match(pgTap, /posting requires approved decision and OPEN adjustment period/);
+});
+
+test("Finance prior-period adjustments are selectable in the authenticated approval inbox", () => {
+  assert.match(edgeFunction, /\["procurement","finance","finance_prior_period_adjustment","hr","branch_ops"\]/);
+  assert.match(erpUi, /categories:\[\x27procurement\x27,\x27finance\x27,\x27finance_prior_period_adjustment\x27,\x27hr\x27,\x27branch_ops\x27\]/);
+});
+
+test("adjustment submission is manual, period-bound and idempotent before Finance approval", () => {
+  assert.match(submitWorkflow, /workflow_dispatch:/);
+  assert.match(submitWorkflow, /github\.ref == 'refs\/heads\/staging'/);
+  assert.match(submitWorkflow, /environment: staging/);
+  assert.match(submitWorkflow, /adjustment_period_id/);
+  assert.match(submitter, /FINANCE_ADJUSTMENT_PERIOD_ID/);
+  assert.match(submitter, /FINANCE_ADJUSTMENT_POSTING_DATE/);
+  assert.match(submitter, /submit_finance_prior_period_adjustment/);
+  assert.match(submitter, /closed/);
+  assert.match(submitter, /No tender, receipt, Finance journal/);
+});
+ then \(tm\.permissions->>'approval_limit_idr'\)::bigint else 0::bigint/);
   assert.match(migration, /financeEntryDate',v_adjustment\.posting_date/);
   assert.match(migration, /original_business_date/);
   assert.match(pgTap, /posting requires approved decision and OPEN adjustment period/);
