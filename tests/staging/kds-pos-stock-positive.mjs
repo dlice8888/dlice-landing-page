@@ -187,11 +187,67 @@ async function main() {
     throw new Error("STAGING_AUTH_BLOCKED: Existing confirmed staging Owner identity could not authenticate through a one-time magic link.");
   }
 
-  // Feature-first E2E: use the already-provisioned staging Owner identity for this vertical slice.
-  // This removes a separate Branch A login dependency; branch-scoped behavior remains covered by
-  // the existing role/authorization contract tests. Owner's platform access is used only on staging.
-  cashierToken = ownerToken;
-  cashierUserId = ownerUserId;
+  // POS transactions must be executed by the already-provisioned Cashier/POS fixture.
+  // Owner remains limited to catalog/recipe/stock setup and Finance/report reconciliation.
+  const branchRows = await adminRows("branches", {
+    select: "id,tenant_id,code,status",
+    id: `eq.${branchId}`,
+  });
+  assert.equal(branchRows.length, 1, "Fixed QA branch must exist exactly once");
+  assert.equal(branchRows[0].code, "QA-DLICE-A");
+  assert.equal(branchRows[0].status, "active");
+
+  const membershipRows = await adminRows("tenant_memberships", {
+    select: "tenant_id,user_id,role,permissions,status",
+    tenant_id: `eq.${branchRows[0].tenant_id}`,
+    user_id: `eq.${cashierUserId}`,
+  });
+  assert.equal(membershipRows.length, 1, "Existing Cashier must have one active QA tenant membership");
+  assert.equal(membershipRows[0].status, "active");
+  assert.equal(membershipRows[0].role, "cashier", "Run the protected cashier-access acceptance before POS E2E");
+  assert.deepEqual(membershipRows[0].permissions, ["pos"], "Cashier membership must be least-privilege POS only");
+
+  const profileRows = await adminRows("admin_profiles", {
+    select: "user_id,role,permissions,is_active",
+    user_id: `eq.${cashierUserId}`,
+  });
+  assert.equal(profileRows.length, 1);
+  assert.equal(profileRows[0].is_active, true);
+  assert.equal(profileRows[0].role, "branch_worker");
+  assert.deepEqual(profileRows[0].permissions, ["pos"]);
+
+  const cashierPositions = await adminRows("job_positions", {
+    select: "id,code,default_permissions,is_active",
+    code: "eq.cashier",
+  });
+  assert.equal(cashierPositions.length, 1);
+  assert.equal(cashierPositions[0].is_active, true);
+  assert.deepEqual(cashierPositions[0].default_permissions, ["pos"]);
+  const assignmentRows = await adminRows("branch_assignments", {
+    select: "id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on",
+    user_id: `eq.${cashierUserId}`,
+    employment_status: "eq.active",
+  });
+  const branchDate = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  const effectiveAssignments = assignmentRows.filter((row) =>
+    row.starts_on <= branchDate && (!row.ends_on || row.ends_on >= branchDate)
+  );
+  assert.equal(effectiveAssignments.length, 1, "Cashier must have exactly one effective active branch assignment");
+  assert.equal(effectiveAssignments[0].branch_id, branchId);
+  assert.equal(effectiveAssignments[0].job_position_id, cashierPositions[0].id);
+
+  const cashierSession = await tokenForExistingUser({
+    baseUrl: base,
+    publicKey: anon,
+    serviceRoleKey: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
+    userId: cashierUserId,
+  });
+  assert.equal(cashierSession.userId, cashierUserId, "Auth session must belong to the designated existing Cashier");
+  cashierToken = cashierSession.accessToken;
+  evidence.cashier_user_id = cashierUserId;
+  evidence.cashier_role = membershipRows[0].role;
+  evidence.cashier_permissions = membershipRows[0].permissions;
+  evidence.cashier_branch_assignment_id = effectiveAssignments[0].id;
 
   // Preflight fixture identity and state before any write; refuse to mutate a product that is already active.
   const catalog = await call("admin-list-products", {}, ownerToken);
