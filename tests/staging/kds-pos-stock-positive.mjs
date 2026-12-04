@@ -471,6 +471,20 @@ async function main() {
   assert.equal((reconciliation.stock_movements || []).length, 2);
   assert.ok((reconciliation.audit_events || []).some((event) => event.action === "pos_sale_created"));
   assert.ok((reconciliation.audit_events || []).some((event) => event.action === "kitchen_ticket_transition"));
+  assert.equal(reconciliation.tender_source, "pos_sale_tenders");
+  assert.equal((reconciliation.tenders || []).length, 1, "Cash POS reconciliation must expose the persisted tender row");
+  assert.equal(Number(reconciliation.tender_total_idr), Number(reconciliation.sale.total_idr));
+  assert.equal(reconciliation.tender_matches_sale_total, true, "Persisted tender allocation must equal the sale total");
+  assert.ok(reconciliation.receipt?.id, "Immutable receipt snapshot must be returned");
+  assert.equal(reconciliation.receipt.sale_id, saleId);
+  assert.ok((reconciliation.finance_journal_entries || []).some((entry) => entry.source_id === saleId && entry.status === "posted"),
+    "Finance journal must include the posted POS payment source");
+  assert.equal(reconciliation.shift_snapshot?.id, shift.id, "POS reconciliation must return the exact cashier shift");
+  assert.ok((reconciliation.cash_reconciliations || []).some((row) => row.shift_id === shift.id),
+    "Cash reconciliation must include the transaction's shift");
+  assert.equal(reconciliation.reconciliation_evidence?.tender_matches_sale_total, true);
+  assert.equal(reconciliation.reconciliation_evidence?.immutable_receipt_present, true);
+  assert.equal(reconciliation.reconciliation_evidence?.finance_journal_present, true);
   const cashAuditRows = await adminRows("admin_audit_logs", {
     select: "id,action,entity_type,entity_id,metadata,created_at",
     entity_id: `in.(${[
