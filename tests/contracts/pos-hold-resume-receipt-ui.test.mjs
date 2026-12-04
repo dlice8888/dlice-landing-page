@@ -6,6 +6,8 @@ const edge=readFileSync("supabase/functions/dlice-orders/index.ts","utf8");
 test("POS UI exposes branch-scoped hold listing and resume controls",()=>{
  assert.match(html,/id="holdPosOrder"/);assert.match(html,/id="refreshHeldPosOrders"/);
  for(const action of ["erp-list-held-pos-orders","erp-hold-pos-order","erp-resume-pos-order"])assert.match(html,new RegExp(action));
+ assert.match(html,/posResumeIdempotencyKey=resumed\.sale_idempotency_key/);
+ assert.match(html,/operationKey=posResumeIdempotencyKey\|\|crypto\.randomUUID\(\)/);
 });
 test("Hold persists a cart snapshot only and does not create a sale or tender",()=>{
  const start=html.indexOf("$('holdPosOrder').onclick"),end=html.indexOf("$('refreshHeldPosOrders').onclick",start);
