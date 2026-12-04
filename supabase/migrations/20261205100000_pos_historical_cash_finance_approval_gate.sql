@@ -110,11 +110,11 @@ begin
       'fiscal_period_id',p_fiscal_period_id,
       'finance_controller_user_id',p_finance_controller_user_id,
       'finance_controller_approval_reference',btrim(p_finance_controller_approval_reference),
-      'reference',p_reference
+      'reference',btrim(p_reference)
     )::text,'sha256'
   ),'hex');
 
-  perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||p_idempotency_key,0));
+  perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||btrim(p_idempotency_key),0));
 
   select * into v_existing
   from public.pos_tender_idempotency_requests
@@ -280,7 +280,7 @@ begin
   insert into public.pos_sale_tenders(
     sale_id,branch_id,tender_sequence,payment_method,amount_idr,reference,created_by
   ) values (
-    p_sale_id,p_branch_id,1,'cash',v_sale.total_idr,left(p_reference,120),p_actor_user_id
+    p_sale_id,p_branch_id,1,'cash',v_sale.total_idr,left(btrim(p_reference),120),p_actor_user_id
   ) returning id into v_tender_id;
 
   insert into public.pos_sale_receipts(
