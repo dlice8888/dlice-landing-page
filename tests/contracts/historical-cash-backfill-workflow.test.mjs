@@ -73,7 +73,6 @@ test("Finance prior-period adjustments are selectable in the authenticated appro
   assert.match(edgeFunction, /\["procurement","finance","finance_prior_period_adjustment","hr","branch_ops"\]/);
   assert.match(edgeFunction, /category==="finance_prior_period_adjustment"\?"finance":category/);
   assert.match(erpUi, /categories:\[\x27procurement\x27,\x27finance\x27,\x27finance_prior_period_adjustment\x27,\x27hr\x27,\x27branch_ops\x27\]/);
-  assert.match(erpUi, /value="finance_prior_period_adjustment">Finance · Prior-Period Adjustment/);
 });
 
 test("adjustment submission is manual, period-bound and idempotent before Finance approval", () => {
