@@ -38,6 +38,9 @@ test("backfill script validates active Finance Controller assignment, approval l
     "FINANCE_APPROVED_POSTING_DATE",
     "executive_approval_requests",
     "executive_approval_decisions",
+    "finance.historical_cash_tender.adjustment_authorized",
+    "fiscal_period_id,amount_idr,status,debit_account",
+    "financeApprovalAudit",
     "pos_backfill_historical_cash_tender_approved_atomic",
   ]) assert.ok(script.includes(name), `missing required script contract: ${name}`);
   assert.ok(script.includes('status: "eq.approved"'));
