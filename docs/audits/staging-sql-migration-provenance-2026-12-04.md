@@ -5,11 +5,14 @@ Scope: Supabase staging project `higoadrzxnhzbbwhdbmh`, Git ref `staging`, inspe
 ## Reconciled counts
 
 - Applied records in `supabase_migrations.schema_migrations`: **117**
-- SQL files under `supabase/migrations` in the staging tree: **113**
-- Name/alias heuristic pairs: **115 applied records**
-- Applied-only records: **2**
+- SQL files under `supabase/migrations` in the inspected staging tree: **113**
+- Source files with byte-identical raw-body MD5 to at least one applied record: **64**
+- Source files with matching comment/whitespace-normalized SQL token stream against a same-name/alias applied candidate: **93**
+- Applied records covered by those 93 source files: **96** (three source files map to two identical applied records each)
+- Same-name/alias candidates whose normalized bodies still differ: **19**
+- Applied-only records: **2** (both recovered bodies were compared to the archival SQL and normalized-match)
 - Source-only files: **1**
-- Full exact body reconciliation: **PARTIAL**. The counts and alias pairs are not proof that every stored SQL statement is byte-for-byte equivalent to its source file.
+- Full migration provenance: **PARTIAL**. The normalized comparison is strong source-to-ledger evidence, but the 19 same-name/alias body divergences still require source-history adjudication; no automatic rewrite or replay is safe.
 
 No migration was applied, deleted, renamed, marked applied, or bulk-replayed during this inspection.
 
@@ -33,6 +36,40 @@ The following pairs have identical stored SQL-body MD5 values (computed from the
 | `20261129172429` | `20261130102500_kds_ticket_item_tenant_scope` | `cef0ce5f2cafbe4fff1424f2109628e1` |
 
 These are duplicate applied bodies, not authorization to delete migration history. Preserve both records until the original deployment history and all dependent environments have been reconciled.
+
+## Normalized body comparison
+
+For each source file, the current inspection compared its complete raw SQL body with the applied `statements[1]` body for same-name or filename-alias candidates. The normalization:
+- preserves single-quoted strings and double-quoted identifiers;
+- preserves dollar-quoted function bodies while normalizing code whitespace inside them;
+- removes SQL line/block comments;
+- collapses code whitespace and removes formatting whitespace around `(),;[]`.
+
+Results: **93/113** source files matched an applied candidate after this normalization; **64/113** also matched byte-for-byte by raw MD5. The three identical applied-body pairs are each matched by their corresponding single source file, giving 96 matched applied rows.
+
+The following 19 same-name/alias candidates did not match after normalization. Treat these as body divergences requiring source-history review, not as permission to replay either version:
+
+| Source file | Applied version | Applied name |
+|---|---:|---|
+| `20261017183537_seed_dlice_catalog.sql` | `20261017183537` | `seed_dlice_catalog` |
+| `20261019184047_add_privacy_preserving_funnel_metrics.sql` | `20261019184047` | `add_privacy_preserving_funnel_metrics` |
+| `20261019185240_atomic_payment_verification.sql` | `20261019185240` | `atomic_payment_verification` |
+| `20261020195004_atomic_purchase_receiving_and_production_consumption.sql` | `20261020195004` | `atomic_purchase_receiving_and_production_consumption` |
+| `20261020201601_branch_routed_online_checkout_capacity.sql` | `20261020201601` | `branch_routed_online_checkout_capacity` |
+| `20261020201654_finance_refund_settlement_and_period_guards.sql` | `20261020201654` | `finance_refund_settlement_and_period_guards` |
+| `20261020202830_atomic_recipe_version_activation.sql` | `20261020202830` | `atomic_recipe_version_activation` |
+| `20261021151524_index_remaining_erp_foreign_keys.sql` | `20261021151524` | `index_remaining_erp_foreign_keys` |
+| `20261022124132_stock_transfers_and_counts.sql` | `20261022124132` | `stock_transfers_and_counts` |
+| `20261022130135_stock_transfer_approval_pick_reconcile.sql` | `20261022130135` | `stock_transfer_approval_pick_reconcile` |
+| `20261124121053_atomic_admin_permission_audit.sql` | `20261124121053` | `atomic_admin_permission_audit` |
+| `20261124121118_atomic_admin_profile_mutation_audit.sql` | `20261124121118` | `atomic_admin_profile_mutation_audit` |
+| `20261124121124_atomic_branch_assignment_audit.sql` | `20261124121124` | `atomic_branch_assignment_audit` |
+| `20261124134101_20261124193500_pos_checkout_lifecycle.sql` | `20261124134101` | `20261124193500_pos_checkout_lifecycle` |
+| `20261128102000_executive_approval_center.sql` | `20261129104739` | `20261128102000_executive_approval_center` |
+| `20261128103500_order_state_transition_atomic.sql` | `20261129104911` | `20261128103500_order_state_transition_atomic` |
+| `20261129050000_menu_recipe_workflows.sql` | `20261129104916` | `20261129050000_menu_recipe_workflows` |
+| `20261129151238_pos_refund_void_compensation_atomic.sql` | `20261129151238` | `pos_refund_void_compensation_atomic` |
+| `20261203134000_pos_cash_preallocated_tender_finalization.sql` | `20261203140629` | `pos_cash_preallocated_tender_finalization` |
 
 ## Applied-only records
 
