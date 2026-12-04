@@ -55,6 +55,10 @@ begin
     raise exception using errcode='P0002', message='POS_SALE_NOT_FOUND';
   end if;
 
+  if v_sale.cashier_user_id is distinct from p_actor_user_id then
+    raise exception using errcode='42501', message='POS_HISTORICAL_CASHIER_ACTOR_MISMATCH';
+  end if;
+
   if v_sale.payment_method <> 'cash'
      or v_sale.payment_status <> 'paid'
      or v_sale.business_date is null
