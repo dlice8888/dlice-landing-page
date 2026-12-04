@@ -4,15 +4,15 @@ Scope: Supabase staging project `higoadrzxnhzbbwhdbmh`, Git ref `staging`, inspe
 
 ## Reconciled counts
 
-- Applied records in `supabase_migrations.schema_migrations`: **117**
-- SQL files under `supabase/migrations` in the inspected staging tree: **113**
-- Source files with byte-identical raw-body MD5 to at least one applied record: **64**
+- Applied records in `supabase_migrations.schema_migrations`: **118**
+- SQL files under `supabase/migrations` in the inspected staging tree: **114**
+- Source files with byte-identical raw-body MD5 to at least one applied record: **65**
 - Source files with matching comment/whitespace-normalized SQL token stream against a same-name/alias applied candidate: **93**
 - Applied records covered by those 93 source files: **96** (three source files map to two identical applied records each)
 - Same-name/alias candidates whose normalized bodies still differ: **18**
 - Applied-only records: **2** (both recovered bodies were compared to the archival SQL and normalized-match)
 - Source-only files: **1**
-- Applied-ledger provenance inventory: **COMPLETE** — all 117 applied bodies are mapped to a normalized source match, a preserved divergent body, or a recovered applied-only archive. Source/applied body parity remains **PARTIAL** because 18 divergences still require source-history adjudication; no automatic rewrite or replay is safe.
+- Applied-ledger provenance inventory: **COMPLETE** — all 118 applied bodies are mapped to a normalized source match, a preserved divergent body, or a recovered applied-only archive. Source/applied body parity remains **PARTIAL** because 18 divergences still require source-history adjudication; no automatic rewrite or replay is safe.
 
 No migration was applied, deleted, renamed, marked applied, or bulk-replayed during this inspection.
 
@@ -45,7 +45,7 @@ For each source file, the current inspection compared its complete raw SQL body 
 - removes SQL line/block comments;
 - collapses code whitespace and removes formatting whitespace around `(),;[]`.
 
-Results: **94/113** source files matched an applied candidate after this normalization; **64/113** also matched byte-for-byte by raw MD5. A legacy stored body with escaped line-feed separators was normalized as whitespace only outside quoted literals. The three identical applied-body pairs are each matched by their corresponding single source file, giving 97 matched applied rows.
+Results: **95/114** source files matched an applied candidate after this normalization; **65/114** also matched byte-for-byte by raw MD5. A legacy stored body with escaped line-feed separators was normalized as whitespace only outside quoted literals. The three identical applied-body pairs are each matched by their corresponding single source file, giving 98 matched applied rows. The newly applied historical tender repair migration is byte-identical to its source after aligning the source filename to the version assigned by Supabase (`20261204151154`).
 
 The following 18 same-name/alias candidates did not match after normalization. Their exact applied SQL bodies are preserved in `docs/audits/applied-migration-divergent-bodies-2026-12-04.md`. Treat these as body divergences requiring source-history review, not as permission to replay either version:
 
@@ -99,4 +99,4 @@ The ledger-to-source/archive inventory is complete, but semantic parity for the 
 
 ## Historical tender gap
 
-The seven known QA-DLICE-A cash-paid sales have a separate controlled repair path in migration `20261204150000_pos_historical_cash_tender_backfill_atomic`. It uses the sale's `business_date` for Finance posting, checks the closed-shift cash evidence and fiscal-period status, and writes tender, receipt snapshot, Finance journal, idempotency record, and audit event in one transaction. The migration and runner are proposed source only until reviewed, replayed, and executed through the protected staging workflow.
+The seven known QA-DLICE-A cash-paid sales have a separate controlled repair path in migration `20261204151154_pos_historical_cash_tender_backfill_atomic`. It uses the sale's `business_date` for Finance posting, checks the closed-shift cash evidence and fiscal-period status, and writes tender, receipt snapshot, Finance journal, idempotency record, and audit event in one transaction. The migration and runner are proposed source only until reviewed, replayed, and executed through the protected staging workflow.
