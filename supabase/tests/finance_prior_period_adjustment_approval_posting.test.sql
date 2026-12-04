@@ -1,5 +1,5 @@
 begin;
-select plan(23);
+select plan(24);
 select has_table('public','finance_prior_period_adjustments','prior-period adjustment ledger exists');
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.finance_prior_period_adjustments'::regclass),'adjustment ledger enforces RLS and FORCE RLS');
 select ok(has_table_privilege('service_role','public.finance_prior_period_adjustments','SELECT'),'service_role can read adjustment ledger');
@@ -8,6 +8,12 @@ select ok(exists(select 1 from public.executive_approval_policies where category
 select ok(has_function_privilege('service_role','public.submit_finance_prior_period_adjustment(uuid,uuid,uuid,uuid,date,uuid,text)','EXECUTE'),'service_role can submit prior-period adjustment');
 select ok(not has_function_privilege('anon','public.submit_finance_prior_period_adjustment(uuid,uuid,uuid,uuid,date,uuid,text)','EXECUTE') and not has_function_privilege('authenticated','public.submit_finance_prior_period_adjustment(uuid,uuid,uuid,uuid,date,uuid,text)','EXECUTE'),'clients cannot submit privileged adjustment');
 select ok(has_function_privilege('service_role','public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)','EXECUTE'),'service_role can post approved adjustment');
+select ok(
+ not has_function_privilege('service_role','public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)','EXECUTE')
+ and not has_function_privilege('anon','public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)','EXECUTE')
+ and not has_function_privilege('authenticated','public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)','EXECUTE'),
+ 'legacy unapproved historical cash RPC is revoked from every API role'
+);
 select ok(not has_function_privilege('anon','public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)','EXECUTE') and not has_function_privilege('authenticated','public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)','EXECUTE'),'clients cannot post adjustment');
 select ok(position('finance_prior_period_adjustment' in pg_get_functiondef('public.enqueue_executive_approval(uuid,text,text,uuid,uuid,uuid,bigint,text)'::regprocedure))>0,'approval enqueue fingerprints adjustment source');
 select ok(position('finance_prior_period_adjustment' in pg_get_functiondef('public.decide_approval(uuid,uuid,uuid[],uuid,text,text,integer)'::regprocedure))>0,'approval decision transitions adjustment state');
