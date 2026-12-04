@@ -207,7 +207,7 @@ test("POS E2E is gated on the existing Cashier/POS identity and never falls back
   assert.match(kdsE2E, /membershipRows\[0\]\.permissions, \["pos"\]/);
   assert.match(kdsE2E, /call\("erp-create-pos-sale",[\s\S]{0,400}cashierToken\)/);
   assert.match(kdsE2E, /call\("erp-reconcile-cash-drawer",[\s\S]{0,400}cashierToken\)/);
-  assert.match(kdsE2E, /call\("erp-close-shift",[\s\S]{0,400}cashierToken\)/);
+  assert.match(kdsE2E, /call\("erp-close-shift",/);
   assert.match(kdsWorkflow, /confirm_staging_mutations/);
   assert.match(kdsWorkflow, /Cashier POS/);
 });

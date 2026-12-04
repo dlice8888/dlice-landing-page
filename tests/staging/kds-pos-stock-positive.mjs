@@ -348,7 +348,7 @@ async function main() {
   const sale = await call("erp-create-pos-sale", {
     ...operation,
     idempotency_key: operationId,
-  }, ownerToken);
+  }, cashierToken);
   const saleId = sale.sale_id || sale.result?.sale_id;
   assert.ok(saleId, "POS sale must return a sale ID");
   assert.equal(sale.payment_status || "paid", "paid");
