@@ -247,18 +247,23 @@ for (const target of TARGETS) {
   assert.equal(String(result.financeControllerUserId), FINANCE_CONTROLLER_USER_ID);
   assert.equal(String(result.financeApprovalRequestId), approval.id);
 
-  const [tenders, receipts, journals, idem, audit] = await Promise.all([
+  const [tenders, receipts, journals, idem, audit, financeApprovalAudit] = await Promise.all([
     rows("pos_sale_tenders", { sale_id: `eq.${sale.id}` },
       "id,sale_id,branch_id,tender_sequence,payment_method,amount_idr,created_by,reference"),
     rows("pos_sale_receipts", { sale_id: `eq.${sale.id}` },
       "id,sale_id,branch_id,receipt_version,snapshot,created_by"),
     rows("finance_journal_entries", { source_id: `eq.${sale.id}` },
-      "id,entry_code,branch_id,source_type,source_id,entry_date,amount_idr,status,debit_account,credit_account,created_by"),
+      "id,entry_code,branch_id,source_type,source_id,entry_date,fiscal_period_id,amount_idr,status,debit_account,credit_account,created_by"),
     rows("pos_tender_idempotency_requests", { sale_id: `eq.${sale.id}` },
       "id,tenant_id,sale_id,idempotency_key,payload_fingerprint,response"),
     rows("admin_audit_logs", {
       action: "eq.pos_historical_cash_tender_backfilled",
       entity_id: `eq.${result.tenderId}`,
+    }, "id,actor_user_id,action,entity_type,entity_id,metadata,created_at"),
+    rows("admin_audit_logs", {
+      action: "eq.finance.historical_cash_tender.adjustment_authorized",
+      entity_type: "eq.pos_sale",
+      entity_id: `eq.${sale.id}`,
     }, "id,actor_user_id,action,entity_type,entity_id,metadata,created_at"),
   ]);
 
@@ -276,6 +281,11 @@ for (const target of TARGETS) {
   assert.equal(receipts[0].snapshot.tenders.length, 1);
   assert.equal(receipts[0].snapshot.tenders[0].id, tenders[0].id);
   assert.equal(receipts[0].snapshot.historical_backfill.reference, REFERENCE);
+  assert.equal(receipts[0].snapshot.historical_backfill.finance_controller_approval_reference, FINANCE_APPROVAL_REFERENCE);
+  assert.equal(receipts[0].snapshot.historical_backfill.finance_controller_user_id, FINANCE_CONTROLLER_USER_ID);
+  assert.equal(receipts[0].snapshot.historical_backfill.finance_controller_approval_request_id, approval.id);
+  assert.equal(receipts[0].snapshot.historical_backfill.fiscal_period_id, FISCAL_PERIOD_ID);
+  assert.equal(receipts[0].snapshot.historical_backfill.approved_posting_date, APPROVED_POSTING_DATE);
   assert.equal(journals.length, 1, "Exactly one Finance journal must be persisted");
   assert.equal(journals[0].branch_id, BRANCH_ID);
   assert.equal(journals[0].source_type, "pos_sale_payment");
@@ -297,6 +307,12 @@ for (const target of TARGETS) {
   assert.equal(audit[0].entity_id, tenders[0].id);
   assert.equal(audit[0].metadata.sale_id, sale.id);
   assert.equal(String(audit[0].metadata.business_date), String(sale.business_date));
+  assert.equal(financeApprovalAudit.length, 1, "Finance Controller approval must produce exactly one audit event");
+  assert.equal(financeApprovalAudit[0].actor_user_id, FINANCE_CONTROLLER_USER_ID);
+  assert.equal(financeApprovalAudit[0].metadata.finance_controller_approval_reference, FINANCE_APPROVAL_REFERENCE);
+  assert.equal(financeApprovalAudit[0].metadata.finance_approval_request_id, approval.id);
+  assert.equal(financeApprovalAudit[0].metadata.fiscal_period_id, FISCAL_PERIOD_ID);
+  assert.equal(String(financeApprovalAudit[0].metadata.approved_posting_date), APPROVED_POSTING_DATE);
   const closedShiftAfter = await rows("pos_shifts", { id: `eq.${sale.shift_id}`, branch_id: `eq.${BRANCH_ID}` },
     "id,status,expected_cash_idr,counted_cash_idr,cash_variance_idr");
   assert.equal(closedShiftAfter.length, 1);
@@ -314,6 +330,7 @@ for (const target of TARGETS) {
     fiscal_period_id: journals[0].fiscal_period_id,
     finance_approval_reference: FINANCE_APPROVAL_REFERENCE,
     finance_approval_request_id: approval.id,
+    finance_approval_audit_event_id: financeApprovalAudit[0].id,
     idempotency_key: idempotencyKey,
     audit_event_id: audit[0].id,
     idempotent_replay: result.idempotentReplay === true,
