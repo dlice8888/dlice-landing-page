@@ -23,7 +23,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: staging-historical-cash-adjustment-submit
+  group: staging-pos-acceptance
   cancel-in-progress: false
 jobs:
   submit-adjustment-requests:
