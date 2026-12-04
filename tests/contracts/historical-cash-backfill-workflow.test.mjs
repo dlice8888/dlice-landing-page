@@ -9,6 +9,7 @@ const submitWorkflow = await readFile(".github/workflows/staging-historical-cash
 const submitter = await readFile("tests/staging/submit-historical-cash-adjustment-requests.mjs", "utf8");
 const edgeFunction = await readFile("supabase/functions/dlice-orders/index.ts", "utf8");
 const erpUi = await readFile("erp.html", "utf8");
+const releaseDoc = await readFile("docs/release/2026-12-04-historical-cash-tender-backfill-workflow.md", "utf8");
 
 test("historical cash backfill is manual, staging-only and protected by two explicit approvals", () => {
   assert.match(workflow, /workflow_dispatch:/);
@@ -93,6 +94,13 @@ test("prior-period adjustment is Finance-Controller approved and posts only to i
   assert.match(pgTap, /legacy unapproved historical cash RPC is revoked from every API role/);
   assert.match(sourceEvidenceMigration, /hashtextextended\(v_adjustment\.tenant_id::text\|\|':'\|\|btrim\(p_idempotency_key\),0\)/);
   assert.match(pgTap, /posting requires exactly two source stock movements/);
+});
+
+test("release evidence records current staging blockers and the legacy RPC revocation gate", () => {
+  assert.match(releaseDoc, /Staging snapshot verified 2026-12-05/);
+  assert.match(releaseDoc, /OPEN fiscal periods: 0/);
+  assert.match(releaseDoc, /pos_backfill_historical_cash_tender_atomic[\s\S]*?service_role/);
+  assert.match(releaseDoc, /candidate forward migration revokes it from all API roles/);
 });
 
 test("Finance prior-period adjustments are selectable in the authenticated approval inbox", () => {
