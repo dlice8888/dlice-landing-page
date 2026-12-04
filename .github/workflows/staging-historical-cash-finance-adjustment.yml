@@ -1,0 +1,105 @@
+name: Staging Historical Cash Tender Finance Adjustment Acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_mutations:
+        description: "Confirm seven historical cash tender/Finance adjustments in STAGING only"
+        required: true
+        type: boolean
+        default: false
+      finance_controller_approval_reference:
+        description: "Finance Controller approval reference (recorded in audit evidence)"
+        required: true
+        type: string
+      finance_controller_user_id:
+        description: "Existing Auth user UUID with active Finance Controller branch assignment"
+        required: true
+        type: string
+      fiscal_period_id:
+        description: "Exact fiscal period UUID approved by Finance and currently OPEN"
+        required: true
+        type: string
+      approved_posting_date:
+        description: "Finance-approved posting date (YYYY-MM-DD) inside the OPEN period"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-historical-cash-finance-adjustment
+  cancel-in-progress: false
+
+jobs:
+  historical-finance-adjustment:
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 20
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+      FINANCE_CONTROLLER_APPROVAL_REFERENCE: ${{ inputs.finance_controller_approval_reference }}
+      FINANCE_CONTROLLER_USER_ID: ${{ inputs.finance_controller_user_id }}
+      FINANCE_FISCAL_PERIOD_ID: ${{ inputs.fiscal_period_id }}
+      FINANCE_APPROVED_POSTING_DATE: ${{ inputs.approved_posting_date }}
+    steps:
+      - name: Validate explicit staging and Finance approval inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${CONFIRM_STAGING_MUTATIONS}" == "true" ]] || {
+            echo "::error::Explicit staging mutation confirmation is required."
+            exit 1
+          }
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
+            echo "::error::Historical Finance adjustments are restricted to the trusted staging branch."
+            exit 1
+          }
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
+            echo "::error::The exact D'Lice staging project is required."
+            exit 1
+          }
+          [[ -n "${STAGING_SUPABASE_SERVICE_ROLE_KEY}" ]] || {
+            echo "::error::The staging-only service credential is missing."
+            exit 1
+          }
+          [[ "${FINANCE_CONTROLLER_APPROVAL_REFERENCE}" =~ ^[A-Za-z0-9][A-Za-z0-9._:/-]{5,119}$ ]] || {
+            echo "::error::A Finance Controller approval reference is required."
+            exit 1
+          }
+          [[ "${FINANCE_CONTROLLER_USER_ID}" =~ ^[0-9a-fA-F-]{36}$ ]] || {
+            echo "::error::A Finance Controller user UUID is required."
+            exit 1
+          }
+          [[ "${FINANCE_FISCAL_PERIOD_ID}" =~ ^[0-9a-fA-F-]{36}$ ]] || {
+            echo "::error::An approved fiscal period UUID is required."
+            exit 1
+          }
+          [[ "${FINANCE_APPROVED_POSTING_DATE}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || {
+            echo "::error::A Finance-approved YYYY-MM-DD posting date is required."
+            exit 1
+          }
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Backfill seven historical cash tenders with Finance approval gate
+        run: node tests/staging/historical-cash-tender-backfill.mjs
+
+      - name: Upload Finance adjustment and reconciliation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-historical-cash-finance-adjustment-evidence
+          path: artifacts/historical-cash-tender-backfill-evidence.json
+          if-no-files-found: ignore
+          retention-days: 90
