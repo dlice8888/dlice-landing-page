@@ -9,7 +9,7 @@ create or replace function public.pos_reconcile_historical_cash_shift_atomic(
 )
 returns jsonb
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $function$
 declare
@@ -31,7 +31,9 @@ declare
   v_pending_count integer;
   v_refund_count integer;
   v_existing public.pos_cash_reconciliation_snapshots%rowtype;
+  v_close_existing public.pos_shift_close_snapshots%rowtype;
   v_snapshot_id uuid;
+  v_close_snapshot_id uuid;
   v_ledger jsonb;
 begin
   if coalesce(auth.jwt()->>'role','') <> 'service_role' then
@@ -169,8 +171,30 @@ begin
        or v_existing.variance_idr <> 0 then
       raise exception using errcode='23514', message='POS_HISTORICAL_CASH_SNAPSHOT_CONFLICT';
     end if;
+    select * into v_close_existing
+    from public.pos_shift_close_snapshots c
+    where c.shift_id=p_shift_id
+    limit 1;
+    if found then
+      if v_close_existing.tenant_id <> v_tenant_id
+         or v_close_existing.branch_id <> v_sale.branch_id
+         or v_close_existing.expected_cash_idr <> v_expected
+         or v_close_existing.counted_cash_idr <> v_shift.counted_cash_idr
+         or v_close_existing.variance_idr <> 0 then
+        raise exception using errcode='23514', message='POS_HISTORICAL_SHIFT_CLOSE_SNAPSHOT_CONFLICT';
+      end if;
+    else
+      insert into public.pos_shift_close_snapshots(
+        tenant_id,branch_id,shift_id,actor_user_id,expected_cash_idr,
+        counted_cash_idr,variance_idr,ledger_snapshot
+      ) values (
+        v_tenant_id,v_sale.branch_id,p_shift_id,v_shift.closed_by,v_expected,
+        v_shift.counted_cash_idr,0,v_existing.ledger_snapshot
+      ) returning id into v_close_snapshot_id;
+    end if;
     return jsonb_build_object(
-      'snapshotId',v_existing.id,'shiftId',p_shift_id,'saleId',v_sale.id,
+      'snapshotId',v_existing.id,'shiftCloseSnapshotId',coalesce(v_close_existing.id,v_close_snapshot_id),
+      'shiftId',p_shift_id,'saleId',v_sale.id,
       'expectedCashIdr',v_expected,'countedCashIdr',v_shift.counted_cash_idr,
       'varianceIdr',0,'idempotentReplay',true
     );
@@ -212,6 +236,14 @@ begin
     v_shift.counted_cash_idr,0,v_ledger,left(p_reference,500)
   ) returning id into v_snapshot_id;
 
+  insert into public.pos_shift_close_snapshots(
+    tenant_id,branch_id,shift_id,actor_user_id,expected_cash_idr,
+    counted_cash_idr,variance_idr,ledger_snapshot
+  ) values (
+    v_tenant_id,v_sale.branch_id,p_shift_id,v_shift.closed_by,v_expected,
+    v_shift.counted_cash_idr,0,v_ledger
+  ) returning id into v_close_snapshot_id;
+
   insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
   values (
     v_shift.closed_by,'pos_historical_cash_reconciliation_reconstructed',
@@ -220,12 +252,14 @@ begin
       'tenant_id',v_tenant_id,'branch_id',v_sale.branch_id,'shift_id',p_shift_id,
       'sale_id',v_sale.id,'transaction_code',v_sale.transaction_code,
       'expected_cash_idr',v_expected,'counted_cash_idr',v_shift.counted_cash_idr,
-      'variance_idr',0,'reference',p_reference
+      'variance_idr',0,'reference',p_reference,
+      'shift_close_snapshot_id',v_close_snapshot_id
     )
   );
 
   return jsonb_build_object(
-    'snapshotId',v_snapshot_id,'shiftId',p_shift_id,'saleId',v_sale.id,
+    'snapshotId',v_snapshot_id,'shiftCloseSnapshotId',v_close_snapshot_id,
+    'shiftId',p_shift_id,'saleId',v_sale.id,
     'expectedCashIdr',v_expected,'countedCashIdr',v_shift.counted_cash_idr,
     'varianceIdr',0,'idempotentReplay',false
   );
