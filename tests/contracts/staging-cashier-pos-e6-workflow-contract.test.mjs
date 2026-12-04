@@ -39,3 +39,18 @@ test("Cashier E6 workflow checks out the trusted source before loading local key
   assert.ok(workflow.indexOf("actions/checkout@") < workflow.indexOf("isServiceRoleKey"));
   assert.ok(workflow.indexOf("actions/setup-node@") < workflow.indexOf("isServiceRoleKey"));
 });
+
+test("Cashier access script revokes both temporary sessions even when acceptance fails", () => {
+  const accessScript = readFileSync("tests/staging/cashier-access-positive.mjs", "utf8");
+  assert.match(accessScript, /let ownerSession = null/);
+  assert.match(accessScript, /let cashierSession = null/);
+  assert.match(accessScript, /try \{/);
+  assert.match(accessScript, /finally \{/);
+  assert.match(accessScript, /cashierSession\?\.accessToken/);
+  assert.match(accessScript, /ownerSession\?\.accessToken/);
+});
+
+test("combined workflow skips POS artifact validation if cashier access acceptance prevented the E2E from starting", () => {
+  assert.match(workflow, /id: cashier_pos_e2e/);
+  assert.match(workflow, /steps\.cashier_pos_e2e\.outcome != 'skipped'/);
+});

@@ -82,10 +82,11 @@ jobs:
           NODE
 
       - name: Run Cashier POS → offline replay → KDS → stock → cash reconciliation → shift close E2E
+        id: cashier_pos_e2e
         run: node tests/staging/kds-pos-stock-positive.mjs
 
       - name: Validate Cashier POS E2E reconciliation evidence
-        if: always()
+        if: always() && steps.cashier_pos_e2e.outcome != 'skipped'
         run: |
           node --input-type=module <<'NODE'
           import { existsSync, readFileSync } from "node:fs";
