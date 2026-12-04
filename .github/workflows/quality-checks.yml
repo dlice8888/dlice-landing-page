@@ -35,6 +35,8 @@ jobs:
         run: node --test tests/contracts/staging-p0-http-manual-gate-contract.test.mjs
       - name: Run KDS POS stock and offline recovery contract
         run: node --test tests/contracts/kitchen-kds-offline-contract.test.mjs
+      - name: Run POS hold/resume and immutable receipt UI contracts
+        run: node --test tests/contracts/pos-hold-resume-receipt-ui.test.mjs
       - name: Verify atomic tenant bootstrap contract
         run: node --test tests/contracts/tenant-bootstrap-atomic-contract.test.mjs
       - name: Verify Owner metadata JSON boolean and current JWT role claim contract
