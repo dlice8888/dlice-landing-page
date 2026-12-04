@@ -2153,7 +2153,7 @@ if (action === "admin-set-profile-role") {
     if(action==="erp-executive-create-approval-delegation"){
       const delegateUserId=safeText(body.delegate_user_id,64),category=safeText(body.category,30),branchId=safeText(body.branch_id,64)||null;
       const startsAt=safeText(body.starts_at,40),endsAt=safeText(body.ends_at,40);
-      const permission=category==="branch_ops"?"branches":category;
+      const permission=category==="branch_ops"?"branches":category==="finance_prior_period_adjustment"?"finance":category;
       if(!/^[0-9a-f-]{36}$/i.test(delegateUserId)||!["procurement","finance","finance_prior_period_adjustment","hr","branch_ops"].includes(category)||
         !Number.isFinite(Date.parse(startsAt))||!Number.isFinite(Date.parse(endsAt))||Date.parse(endsAt)<=Date.parse(startsAt))
         return fail("Delegasi approval tidak valid.",422,origin);
