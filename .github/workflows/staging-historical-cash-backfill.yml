@@ -7,8 +7,8 @@ on:
         required: true
         type: boolean
         default: false
-      finance_periods_authorized:
-        description: "Finance Controller confirms one matching OPEN fiscal period per original business date and authorizes posting"
+      finance_adjustments_authorized:
+        description: "Finance Controller confirms all seven adjustment records are approved with an OPEN adjustment period and authorized posting date"
         required: true
         type: boolean
         default: false
@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   historical-cash-backfill:
-    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true && inputs.finance_periods_authorized == true }}
+    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true && inputs.finance_adjustments_authorized == true }}
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 20
@@ -27,7 +27,7 @@ jobs:
       STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
       CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
-      FINANCE_PERIODS_AUTHORIZED: ${{ inputs.finance_periods_authorized }}
+      FINANCE_ADJUSTMENTS_AUTHORIZED: ${{ inputs.finance_adjustments_authorized }}
     steps:
       - name: Checkout exact trusted staging commit
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -51,8 +51,8 @@ jobs:
             echo "::error::Explicit staging mutation confirmation is required."
             exit 1
           }
-          [[ "${FINANCE_PERIODS_AUTHORIZED}" == "true" ]] || {
-            echo "::error::Finance Controller authorization for original-date OPEN fiscal periods is required."
+          [[ "${FINANCE_ADJUSTMENTS_AUTHORIZED}" == "true" ]] || {
+            echo "::error::Finance Controller approval evidence and OPEN adjustment-period authorization are required."
             exit 1
           }
           [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
@@ -63,9 +63,9 @@ jobs:
             echo "::error::Staging service-role secret is missing from the protected staging Environment."
             exit 1
           }
-      - name: Preflight all seven sales, fiscal periods and snapshot RPC before any write
+      - name: Preflight all seven sales, Finance Controller decisions, adjustment periods and snapshot RPC before any write
         run: node tests/staging/run-historical-cash-tender-backfill.mjs --preflight-only
-      - name: Execute allowlisted backfill and verify tender, receipt, Finance, audit and cash snapshots
+      - name: Post approved adjustments and verify tender, receipt, Finance, audit and cash snapshots
         id: backfill
         continue-on-error: true
         run: node tests/staging/run-historical-cash-tender-backfill.mjs
