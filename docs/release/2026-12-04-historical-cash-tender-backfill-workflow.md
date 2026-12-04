@@ -53,6 +53,7 @@ Staging snapshot verified 2026-12-05:
 - Active Tenant A Finance Controller memberships: 0.
 - Finance approval requests for the seven adjustments: 0.
 - The seven audited cash sales remain missing tender, receipt and Finance journal evidence; aggregate value Rp700.
+- The legacy `pos_backfill_historical_cash_tender_atomic` RPC remains EXECUTE-granted to `service_role` in current staging. Do not call it; the candidate forward migration revokes it from all API roles.
 - New forward migration `20261205120000_harden_historical_cash_backfill_source_evidence.sql` is candidate-only and has not been applied to staging. It adds database-enforced rejection of pending sales and requires exactly one KDS ticket and two source stock movements before posting.
 
 The previously applied Finance adjustment and materiality migrations are already present in staging; the earlier statement that the adjustment ledger migration was not applied is superseded by this live snapshot. The request workflow still cannot proceed because there is no OPEN period, no authorized posting date, no Finance Controller assignment/approval limit, and no approved requests.
