@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: staging-cashier-access-acceptance
+  group: staging-pos-acceptance
   cancel-in-progress: false
 
 jobs:

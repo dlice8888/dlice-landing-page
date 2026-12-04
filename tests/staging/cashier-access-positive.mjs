@@ -74,8 +74,11 @@ async function ownerAction(action, payload, ownerToken) {
 
 const authConfig = { baseUrl: base, publicKey: anonKey, serviceRoleKey };
 const ownerUserId = await findActiveOwnerUserId({ baseUrl: base, serviceRoleKey });
-const ownerSession = await tokenForExistingUser({ ...authConfig, userId: ownerUserId });
-const cashierSession = await tokenForExistingUser({ ...authConfig, userId: cashierUserId });
+let ownerSession = null;
+let cashierSession = null;
+try {
+ownerSession = await tokenForExistingUser({ ...authConfig, userId: ownerUserId });
+cashierSession = await tokenForExistingUser({ ...authConfig, userId: cashierUserId });
 evidence.owner_user_id = ownerUserId;
 evidence.cashier_auth_confirmed = true;
 
@@ -277,5 +280,11 @@ console.log(JSON.stringify({
   denied_branches: [legacyBranch.code, otherTenantBranch.code],
 }, null, 2));
 
-await revokeLocalSession({ baseUrl: base, publicKey: anonKey, accessToken: cashierSession.accessToken }).catch(() => {});
-await revokeLocalSession({ baseUrl: base, publicKey: anonKey, accessToken: ownerSession.accessToken }).catch(() => {});
+} finally {
+  if (cashierSession?.accessToken) {
+    await revokeLocalSession({ baseUrl: base, publicKey: anonKey, accessToken: cashierSession.accessToken }).catch(() => {});
+  }
+  if (ownerSession?.accessToken) {
+    await revokeLocalSession({ baseUrl: base, publicKey: anonKey, accessToken: ownerSession.accessToken }).catch(() => {});
+  }
+}

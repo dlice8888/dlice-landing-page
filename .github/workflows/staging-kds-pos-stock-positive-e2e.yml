@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: staging-kds-pos-stock-positive-e2e
+  group: staging-pos-acceptance
   cancel-in-progress: false
 jobs:
   kds-pos-stock:
