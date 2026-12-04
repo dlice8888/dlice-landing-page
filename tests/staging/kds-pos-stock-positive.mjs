@@ -187,6 +187,7 @@ async function main() {
     throw new Error("STAGING_AUTH_BLOCKED: Existing confirmed staging Owner identity could not authenticate through a one-time magic link.");
   }
 
+  // Prerequisite: run staging-cashier-access-acceptance.yml with explicit confirmation.
   // POS transactions must be executed by the already-provisioned Cashier/POS fixture.
   // Owner remains limited to catalog/recipe/stock setup and Finance/report reconciliation.
   const branchRows = await adminRows("branches", {
