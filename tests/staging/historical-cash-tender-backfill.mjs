@@ -197,6 +197,34 @@ for (const target of TARGETS) {
 for (const target of TARGETS) {
   const sale = salesById.get(target.id);
   const idempotencyKey = `historical-cash-v1-${sale.id}`;
+
+  const approvalRows = await rows("executive_approval_requests", {
+    tenant_id: `eq.${TENANT_ID}`,
+    category: "eq.finance",
+    entity_type: "eq.historical_cash_tender_backfill",
+    entity_id: `eq.${sale.id}`,
+    branch_id: `eq.${BRANCH_ID}`,
+    reason: `eq.${FINANCE_APPROVAL_REFERENCE}`,
+    status: "eq.approved",
+    decided_by: `eq.${FINANCE_CONTROLLER_USER_ID}`,
+    allow_self_approval: "eq.false",
+  }, "id,tenant_id,category,entity_type,entity_id,branch_id,reason,required_roles,allow_self_approval,status,decided_by,version");
+  assert.equal(approvalRows.length, 1,
+    "Each historical sale must have one approved Finance Controller request in the approval ledger");
+  const approval = approvalRows[0];
+  assert.ok(Array.isArray(approval.required_roles) && approval.required_roles.includes("finance_controller"),
+    "Approval request must require the Finance Controller role");
+  const approvalDecisions = await rows("executive_approval_decisions", {
+    tenant_id: `eq.${TENANT_ID}`,
+    approval_id: `eq.${approval.id}`,
+    actor_user_id: `eq.${FINANCE_CONTROLLER_USER_ID}`,
+    decision: "eq.approve",
+  }, "id,tenant_id,approval_id,actor_user_id,decision,reason,source_version");
+  assert.equal(approvalDecisions.length, 1,
+    "Finance Controller approval must have one persisted approve decision");
+  assert.ok(approvalDecisions[0].reason.trim().length >= 8,
+    "Finance Controller approval decision must include a substantive reason");
+
   const result = await rpc("pos_backfill_historical_cash_tender_approved_atomic", {
     p_tenant_id: TENANT_ID,
     p_branch_id: BRANCH_ID,
@@ -217,6 +245,7 @@ for (const target of TARGETS) {
   assert.equal(String(result.fiscalPeriodId), FISCAL_PERIOD_ID);
   assert.equal(result.financeApprovalReference, FINANCE_APPROVAL_REFERENCE);
   assert.equal(String(result.financeControllerUserId), FINANCE_CONTROLLER_USER_ID);
+  assert.equal(String(result.financeApprovalRequestId), approval.id);
 
   const [tenders, receipts, journals, idem, audit] = await Promise.all([
     rows("pos_sale_tenders", { sale_id: `eq.${sale.id}` },
@@ -284,6 +313,7 @@ for (const target of TARGETS) {
     finance_entry_date: journals[0].entry_date,
     fiscal_period_id: journals[0].fiscal_period_id,
     finance_approval_reference: FINANCE_APPROVAL_REFERENCE,
+    finance_approval_request_id: approval.id,
     idempotency_key: idempotencyKey,
     audit_event_id: audit[0].id,
     idempotent_replay: result.idempotentReplay === true,
