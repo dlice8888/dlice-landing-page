@@ -119,9 +119,10 @@ for (const target of TARGETS) {
   assert.equal(Number(decision.source_version), Number(approval.source_version));
   assert.equal(adjustment.approved_by, approval.decided_by);
 
-  const [shiftRows, itemRows, kdsRows, stockRows, tenderRows, receiptRows, journalRows, idemRows] = await Promise.all([
+  const [shiftRows, pendingSales, itemRows, kdsRows, stockRows, tenderRows, receiptRows, journalRows, idemRows] = await Promise.all([
     rows("pos_shifts", { id: `eq.${sale.shift_id}`, branch_id: `eq.${BRANCH_ID}` },
       "id,branch_id,status,expected_cash_idr,counted_cash_idr,cash_variance_idr"),
+    rows("pos_sales", { shift_id: `eq.${sale.shift_id}`, payment_status: "eq.pending" }, "id,shift_id,payment_status"),
     rows("pos_sale_items", { sale_id: `eq.${sale.id}` }, "id,sale_id"),
     rows("kitchen_tickets", { pos_sale_id: `eq.${sale.id}` }, "id,pos_sale_id"),
     rows("stock_movements", { reference_id: `eq.${sale.id}` }, "id,reference_id"),
@@ -139,6 +140,7 @@ for (const target of TARGETS) {
   assert.equal(Number(shift.expected_cash_idr), 100);
   assert.equal(Number(shift.counted_cash_idr), 100);
   assert.equal(Number(shift.cash_variance_idr), 0);
+  assert.equal(pendingSales.length, 0, "Closed historical shift must not contain pending sales");
   assert.equal(itemRows.length, 1);
   assert.equal(kdsRows.length, 1);
   assert.equal(stockRows.length, 2);
