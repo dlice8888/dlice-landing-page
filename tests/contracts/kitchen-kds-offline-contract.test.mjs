@@ -185,3 +185,29 @@ test("staging KDS E2E keeps the QA recipe reusable and deactivates its product f
   assert.match(kdsE2E, /assert\.ok\(\["draft", "active"\]\.includes\(recipe\.status\)/);
   assert.doesNotMatch(kdsE2E, /recipeWasDraft|retireQaRecipe|erp-retire-recipe/);
 });
+
+test("manual POS E2E uses the existing least-privilege Cashier identity for transaction and shift mutations", () => {
+  assert.match(kdsE2E, /const cashierUserId = "b930897c-f8fb-443b-9056-e70c08b31446"/);
+  assert.match(kdsE2E, /membershipRows\[0\]\.role, "cashier"/);
+  assert.match(kdsE2E, /membershipRows\[0\]\.permissions, \["pos"\]/);
+  assert.match(kdsE2E, /profileRows\[0\]\.role, "branch_worker"/);
+  assert.match(kdsE2E, /effectiveAssignments\.length, 1/);
+  assert.match(kdsE2E, /cashierToken = cashierSession\.accessToken/);
+  assert.match(kdsE2E, /erp-create-pos-sale/);
+  assert.match(kdsE2E, /erp-close-shift/);
+  assert.match(kdsE2E, /erp-reconcile-cash-drawer/);
+  assert.match(kdsE2E, /call\("erp-list-inventory", \{ branch_id: branchId \}, ownerToken\)/);
+  assert.match(kdsE2E, /call\("erp-reconcile-pos-sale", \{ branch_id: branchId, sale_id: saleId \}, ownerToken\)/);
+});
+
+test("POS E2E is gated on the existing Cashier/POS identity and never falls back to Owner for transactions", () => {
+  assert.match(kdsE2E, /token = cashierToken/);
+  assert.match(kdsE2E, /run staging-cashier-access-acceptance\.yml with explicit confirmation/i);
+  assert.match(kdsE2E, /membershipRows\[0\]\.role, "cashier"/);
+  assert.match(kdsE2E, /membershipRows\[0\]\.permissions, \["pos"\]/);
+  assert.match(kdsE2E, /call\("erp-create-pos-sale",[\s\S]{0,400}cashierToken\)/);
+  assert.match(kdsE2E, /call\("erp-reconcile-cash-drawer",[\s\S]{0,400}cashierToken\)/);
+  assert.match(kdsE2E, /call\("erp-close-shift",/);
+  assert.match(kdsWorkflow, /confirm_staging_mutations/);
+  assert.match(kdsWorkflow, /Cashier POS/);
+});

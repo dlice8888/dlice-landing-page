@@ -50,8 +50,8 @@ const evidence = {
   cleanup_errors: [],
 };
 let ownerToken = "";
-let managerToken = "";
-let managerUserId = "";
+let cashierToken = "";
+const cashierUserId = "b930897c-f8fb-443b-9056-e70c08b31446";
 let ownerUserId = "";
 let createdShiftId = null;
 let cashReconciliationReason = "";
@@ -59,7 +59,7 @@ let cashReconciliationCreated = false;
 let trackingTouched = false;
 let productTouched = false;
 
-async function call(action, payload, token = managerToken) {
+async function call(action, payload, token = cashierToken) {
   const response = await fetch(edge, {
     method: "POST",
     headers: { apikey: anon, authorization: `Bearer ${token}`, "content-type": "application/json" },
@@ -139,7 +139,7 @@ async function restoreQaProduct() {
 }
 
 async function closeCreatedShift() {
-  if (!createdShiftId || !managerToken) return;
+  if (!createdShiftId || !cashierToken) return;
   try {
     const shifts = await call("erp-list-shifts", { branch_id: branchId });
     const shift = (shifts.shifts || []).find((row) => row.id === createdShiftId);
@@ -187,11 +187,68 @@ async function main() {
     throw new Error("STAGING_AUTH_BLOCKED: Existing confirmed staging Owner identity could not authenticate through a one-time magic link.");
   }
 
-  // Feature-first E2E: use the already-provisioned staging Owner identity for this vertical slice.
-  // This removes a separate Branch A login dependency; branch-scoped behavior remains covered by
-  // the existing role/authorization contract tests. Owner's platform access is used only on staging.
-  managerToken = ownerToken;
-  managerUserId = ownerUserId;
+  // Prerequisite: run staging-cashier-access-acceptance.yml with explicit confirmation.
+  // POS transactions must be executed by the already-provisioned Cashier/POS fixture.
+  // Owner remains limited to catalog/recipe/stock setup and Finance/report reconciliation.
+  const branchRows = await adminRows("branches", {
+    select: "id,tenant_id,code,status",
+    id: `eq.${branchId}`,
+  });
+  assert.equal(branchRows.length, 1, "Fixed QA branch must exist exactly once");
+  assert.equal(branchRows[0].code, "QA-DLICE-A");
+  assert.equal(branchRows[0].status, "active");
+
+  const membershipRows = await adminRows("tenant_memberships", {
+    select: "tenant_id,user_id,role,permissions,status",
+    tenant_id: `eq.${branchRows[0].tenant_id}`,
+    user_id: `eq.${cashierUserId}`,
+  });
+  assert.equal(membershipRows.length, 1, "Existing Cashier must have one active QA tenant membership");
+  assert.equal(membershipRows[0].status, "active");
+  assert.equal(membershipRows[0].role, "cashier", "Run the protected cashier-access acceptance before POS E2E");
+  assert.deepEqual(membershipRows[0].permissions, ["pos"], "Cashier membership must be least-privilege POS only");
+
+  const profileRows = await adminRows("admin_profiles", {
+    select: "user_id,role,permissions,is_active",
+    user_id: `eq.${cashierUserId}`,
+  });
+  assert.equal(profileRows.length, 1);
+  assert.equal(profileRows[0].is_active, true);
+  assert.equal(profileRows[0].role, "branch_worker");
+  assert.deepEqual(profileRows[0].permissions, ["pos"]);
+
+  const cashierPositions = await adminRows("job_positions", {
+    select: "id,code,default_permissions,is_active",
+    code: "eq.cashier",
+  });
+  assert.equal(cashierPositions.length, 1);
+  assert.equal(cashierPositions[0].is_active, true);
+  assert.deepEqual(cashierPositions[0].default_permissions, ["pos"]);
+  const assignmentRows = await adminRows("branch_assignments", {
+    select: "id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on",
+    user_id: `eq.${cashierUserId}`,
+    employment_status: "eq.active",
+  });
+  const branchDate = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  const effectiveAssignments = assignmentRows.filter((row) =>
+    row.starts_on <= branchDate && (!row.ends_on || row.ends_on >= branchDate)
+  );
+  assert.equal(effectiveAssignments.length, 1, "Cashier must have exactly one effective active branch assignment");
+  assert.equal(effectiveAssignments[0].branch_id, branchId);
+  assert.equal(effectiveAssignments[0].job_position_id, cashierPositions[0].id);
+
+  const cashierSession = await tokenForExistingUser({
+    baseUrl: base,
+    publicKey: anon,
+    serviceRoleKey: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
+    userId: cashierUserId,
+  });
+  assert.equal(cashierSession.userId, cashierUserId, "Auth session must belong to the designated existing Cashier");
+  cashierToken = cashierSession.accessToken;
+  evidence.cashier_user_id = cashierUserId;
+  evidence.cashier_role = membershipRows[0].role;
+  evidence.cashier_permissions = membershipRows[0].permissions;
+  evidence.cashier_branch_assignment_id = effectiveAssignments[0].id;
 
   // Preflight fixture identity and state before any write; refuse to mutate a product that is already active.
   const catalog = await call("admin-list-products", {}, ownerToken);
@@ -251,7 +308,7 @@ async function main() {
   pass("QA fixture product has active, effective-dated recipe version and stock tracking", evidence.recipe_version);
 
   // Ensure deterministic positive stock for the two QA recipe ingredients.
-  let inventory = await call("erp-list-inventory", { branch_id: branchId }, managerToken);
+  let inventory = await call("erp-list-inventory", { branch_id: branchId }, ownerToken);
   const targets = [{ id: flourId, target: 1000 }, { id: secondIngredientId, target: 300 }];
   for (const item of targets) {
     const current = balanceOf(inventory, item.id);
@@ -265,15 +322,15 @@ async function main() {
       }, ownerToken);
     }
   }
-  inventory = await call("erp-list-inventory", { branch_id: branchId }, managerToken);
+  inventory = await call("erp-list-inventory", { branch_id: branchId }, ownerToken);
   const beforeFlour = balanceOf(inventory, flourId);
   const beforeSecond = balanceOf(inventory, secondIngredientId);
   assert.ok(beforeFlour >= 100 && beforeSecond >= 20, "QA recipe stock must be available");
 
-  const shifts = await call("erp-list-shifts", { branch_id: branchId }, managerToken);
-  const existingActorShift = (shifts.shifts || []).find((row) => row.status === "open" && row.opened_by === managerUserId);
+  const shifts = await call("erp-list-shifts", { branch_id: branchId }, cashierToken);
+  const existingActorShift = (shifts.shifts || []).find((row) => row.status === "open" && row.opened_by === cashierUserId);
   assert.ok(!existingActorShift, "Refuse to reuse a pre-existing operational shift; reconcile/close it through normal operations first");
-  const opened = await call("erp-open-shift", { branch_id: branchId, opening_cash_idr: 0 }, managerToken);
+  const opened = await call("erp-open-shift", { branch_id: branchId, opening_cash_idr: 0 }, cashierToken);
   const shift = opened.shift;
   createdShiftId = shift.id;
   assert.ok(shift?.id && shift.status === "open", "A fresh isolated QA shift must be created for this run");
@@ -291,7 +348,7 @@ async function main() {
   const sale = await call("erp-create-pos-sale", {
     ...operation,
     idempotency_key: operationId,
-  }, managerToken);
+  }, cashierToken);
   const saleId = sale.sale_id || sale.result?.sale_id;
   assert.ok(saleId, "POS sale must return a sale ID");
   assert.equal(sale.payment_status || "paid", "paid");
@@ -308,14 +365,14 @@ async function main() {
   evidence.tender_allocation = tenderRows[0];
   pass("Persisted cash tender allocation matches the paid sale", evidence.tender_allocation);
 
-  const directReplay = await call("erp-create-pos-sale", { ...operation, idempotency_key: operationId }, managerToken);
+  const directReplay = await call("erp-create-pos-sale", { ...operation, idempotency_key: operationId }, cashierToken);
   assert.equal(directReplay.sale_id, saleId, "Same idempotency key must return the original sale");
   assert.equal(directReplay.idempotent_replay, true);
   await expectStatus("erp-create-pos-sale", {
     ...operation,
     items: [{ slug: productSlug, quantity: 2 }],
     idempotency_key: operationId,
-  }, managerToken, 409);
+  }, cashierToken, 409);
   pass("POS idempotency replays exactly once and rejects changed payload");
 
   // Simulate a response lost after server commit: replay the exact operation through the offline sync API.
@@ -323,42 +380,42 @@ async function main() {
     device_id: deviceId,
     client_operation_id: operationId,
     operation,
-  }, managerToken);
+  }, cashierToken);
   assert.equal(synced.result?.sale_id, saleId, "Offline replay must return the same committed sale");
   const syncedReplay = await call("erp-sync-offline-operation", {
     device_id: deviceId,
     client_operation_id: operationId,
     operation,
-  }, managerToken);
+  }, cashierToken);
   assert.equal(syncedReplay.replayed, true, "Repeated offline replay must use the receipt");
   await expectStatus("erp-sync-offline-operation", {
     device_id: deviceId,
     client_operation_id: operationId,
     operation: { ...operation, notes: note + " changed" },
-  }, managerToken, 409);
+  }, cashierToken, 409);
   pass("Offline recovery shares the POS idempotency key and deduplicates receipt replay");
 
   const holdKey = `hold-${suffix}`;
   const holdPayload = { items: [{ slug: productSlug, quantity: 1 }], payment_method: "cash", notes: note, discount_idr: 0 };
   const held = await call("erp-hold-pos-order", {
     branch_id: branchId, shift_id: shift.id, hold_key: holdKey, payload: holdPayload,
-  }, managerToken);
+  }, cashierToken);
   assert.equal(held.status, "held");
-  const heldList = await call("erp-list-held-pos-orders", { branch_id: branchId }, managerToken);
+  const heldList = await call("erp-list-held-pos-orders", { branch_id: branchId }, cashierToken);
   assert.ok((heldList.held_orders || []).some((row) => row.id === held.hold_id), "Current cashier must see its active branch hold");
   const heldReplay = await call("erp-hold-pos-order", {
     branch_id: branchId, shift_id: shift.id, hold_key: holdKey, payload: holdPayload,
-  }, managerToken);
+  }, cashierToken);
   assert.equal(heldReplay.hold_id, held.hold_id);
   assert.equal(heldReplay.idempotent_replay, true);
   await expectStatus("erp-hold-pos-order", {
     branch_id: branchId, shift_id: shift.id, hold_key: holdKey,
     payload: { ...holdPayload, items: [{ slug: productSlug, quantity: 2 }] },
-  }, managerToken, 409);
-  const resumed = await call("erp-resume-pos-order", { branch_id: branchId, hold_id: held.hold_id }, managerToken);
+  }, cashierToken, 409);
+  const resumed = await call("erp-resume-pos-order", { branch_id: branchId, hold_id: held.hold_id }, cashierToken);
   assert.equal(resumed.status, "resumed");
   assert.deepEqual(resumed.payload, holdPayload);
-  const resumedReplay = await call("erp-resume-pos-order", { branch_id: branchId, hold_id: held.hold_id }, managerToken);
+  const resumedReplay = await call("erp-resume-pos-order", { branch_id: branchId, hold_id: held.hold_id }, cashierToken);
   assert.equal(resumedReplay.sale_idempotency_key, resumed.sale_idempotency_key);
   assert.equal(resumedReplay.idempotent_replay, true);
   pass("POS hold/resume is actor-scoped, payload-idempotent and returns a stable sale key", {
@@ -366,7 +423,7 @@ async function main() {
     sale_idempotency_key: resumed.sale_idempotency_key,
   });
 
-  const ticketResponse = await call("erp-list-kitchen-tickets", { branch_id: branchId }, managerToken);
+  const ticketResponse = await call("erp-list-kitchen-tickets", { branch_id: branchId }, cashierToken);
   const ticket = (ticketResponse.tickets || []).find((row) => row.pos_sale_id === saleId);
   assert.ok(ticket, "A paid POS sale must create exactly one KDS ticket");
   assert.equal((ticket.kitchen_ticket_items || []).length, 1, "KDS ticket must contain the committed sale line");
@@ -374,15 +431,15 @@ async function main() {
   const ticketCount = (ticketResponse.tickets || []).filter((row) => row.pos_sale_id === saleId).length;
   assert.equal(ticketCount, 1, "POS sale must create exactly one ticket");
   for (const status of ["accepted", "preparing", "ready", "served"]) {
-    await call("erp-transition-kitchen-ticket", { ticket_id: ticket.id, status }, managerToken);
+    await call("erp-transition-kitchen-ticket", { ticket_id: ticket.id, status }, cashierToken);
   }
-  const afterKitchen = await call("erp-list-kitchen-tickets", { branch_id: branchId }, managerToken);
+  const afterKitchen = await call("erp-list-kitchen-tickets", { branch_id: branchId }, cashierToken);
   const served = (afterKitchen.tickets || []).find((row) => row.id === ticket.id);
   assert.equal(served?.status, "served");
   assert.ok(Number(served.version) >= 5);
   pass("KDS ticket contains sale lines and transitions queued → accepted → preparing → ready → served", { ticket_id: ticket.id });
 
-  const afterInventory = await call("erp-list-inventory", { branch_id: branchId }, managerToken);
+  const afterInventory = await call("erp-list-inventory", { branch_id: branchId }, ownerToken);
   const afterFlour = balanceOf(afterInventory, flourId);
   const afterSecond = balanceOf(afterInventory, secondIngredientId);
   assert.equal(Number((beforeFlour - afterFlour).toFixed(3)), 50, "Recipe must consume 50g flour for one unit");
@@ -427,7 +484,7 @@ async function main() {
   });
 
   // Persist an authenticated cash-drawer reconciliation snapshot before closing this isolated QA shift.
-  const liveShifts = await call("erp-list-shifts", { branch_id: branchId }, managerToken);
+  const liveShifts = await call("erp-list-shifts", { branch_id: branchId }, cashierToken);
   const liveShift = (liveShifts.shifts || []).find((row) => row.id === shift.id);
   assert.ok(liveShift && liveShift.status === "open", "QA shift must remain open before cash reconciliation");
   const countedCashIdr = Number(liveShift.expected_cash_idr);
@@ -438,7 +495,7 @@ async function main() {
     shift_id: shift.id,
     counted_cash_idr: countedCashIdr,
     reason: cashReconciliationReason,
-  }, managerToken);
+  }, cashierToken);
   cashReconciliationCreated = true;
   const cashReconciliation = cashResponse.reconciliation;
   assert.ok(cashReconciliation?.reconciliationId, "Cash reconciliation must persist a snapshot ID");
@@ -471,7 +528,7 @@ async function main() {
 
   // The close RPC independently recomputes the same ledger and writes its immutable close snapshot.
   await closeCreatedShift();
-  const closedShifts = await call("erp-list-shifts", { branch_id: branchId }, managerToken);
+  const closedShifts = await call("erp-list-shifts", { branch_id: branchId }, cashierToken);
   const closedShift = (closedShifts.shifts || []).find((row) => row.id === shift.id);
   assert.equal(closedShift?.status, "closed", "The reconciled QA shift must close");
   assert.equal(Number(closedShift?.cash_variance_idr), 0, "Shift close must preserve zero variance");
@@ -489,7 +546,7 @@ async function main() {
     variance_idr: closeSnapshots[0].variance_idr,
   });
 
-  const sales = await call("erp-list-sales", { branch_id: branchId }, managerToken);
+  const sales = await call("erp-list-sales", { branch_id: branchId }, ownerToken);
   assert.equal((sales.sales || []).filter((row) => row.id === saleId).length, 1, "Sales report must show exactly one sale");
   const reconciliation = await call("erp-reconcile-pos-sale", { branch_id: branchId, sale_id: saleId }, ownerToken);
   assert.equal(reconciliation.sale?.payment_status, "paid");
@@ -569,6 +626,18 @@ try {
 } finally {
   await closeCreatedShift();
   await restoreQaProduct();
+  if (cashierToken) {
+    try {
+      const revoked = await revokeLocalSession({
+        baseUrl: base,
+        publicKey: anon,
+        accessToken: cashierToken,
+      });
+      if (!revoked) evidence.cleanup_errors.push("Cashier temporary session revocation was not confirmed");
+    } catch {
+      evidence.cleanup_errors.push("Cashier temporary session revocation failed");
+    }
+  }
   if (ownerToken) {
     try {
       const revoked = await revokeLocalSession({
