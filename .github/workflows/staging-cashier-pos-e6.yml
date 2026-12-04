@@ -1,0 +1,110 @@
+name: Staging Cashier POS E6 Acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_mutations:
+        description: "Confirm existing-user Cashier assignment and QA POS/KDS/stock/cash mutations in staging only"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-cashier-pos-e6
+  cancel-in-progress: false
+
+jobs:
+  cashier-pos-e6:
+    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true }}
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 30
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+    steps:
+      - name: Require explicit confirmation and exact staging target
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          [[ "${CONFIRM_STAGING_MUTATIONS}" == "true" ]] || {
+            echo "::error::Set confirm_staging_mutations=true to run this staging-only acceptance."
+            exit 1
+          }
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
+            echo "::error::This workflow is restricted to the trusted staging branch."
+            exit 1
+          }
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
+            echo "::error::Supabase URL does not match the approved D'Lice staging project."
+            exit 1
+          }
+          for key in STAGING_SUPABASE_ANON_KEY STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY; do
+            if [[ -z "${!key}" ]]; then
+              echo "::error title=STAGING PREFLIGHT BLOCKED::${key} is missing; no mutations may run."
+              exit 1
+            fi
+          done
+          node --input-type=module <<'NODE'
+          import { isServiceRoleKey } from "./tests/runtime/supabase-api-key.mjs";
+          if (!isServiceRoleKey(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY)) {
+            throw new Error("Staging service-role key format is invalid.");
+          }
+          NODE
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Assign the existing confirmed user to Cashier/POS and verify branch isolation
+        run: node tests/staging/cashier-access-positive.mjs
+
+      - name: Validate Cashier access acceptance evidence
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const evidence = JSON.parse(readFileSync("artifacts/cashier-access-evidence.json", "utf8"));
+          if (evidence.result !== "PASS" || evidence.target_user_id !== "b930897c-f8fb-443b-9056-e70c08b31446") {
+            throw new Error("Cashier access acceptance did not produce PASS for the designated existing user.");
+          }
+          NODE
+
+      - name: Run Cashier POS → offline replay → KDS → stock → cash reconciliation → shift close E2E
+        run: node tests/staging/kds-pos-stock-positive.mjs
+
+      - name: Validate Cashier POS E2E reconciliation evidence
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import { existsSync, readFileSync } from "node:fs";
+          const path = "artifacts/kds-pos-stock-reconciliation.json";
+          if (!existsSync(path)) throw new Error("Cashier POS reconciliation artifact is missing.");
+          const evidence = JSON.parse(readFileSync(path, "utf8"));
+          if (evidence.status !== "PASS" || !evidence.cashier_user_id || !evidence.sale_id ||
+              !evidence.ticket_id || !evidence.cash_reconciliation_id || !evidence.shift_close) {
+            throw new Error("Cashier POS E2E did not produce complete reconciliation evidence.");
+          }
+          NODE
+
+      - name: Upload sanitized Cashier access and POS E6 evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-cashier-pos-e6-${{ github.run_id }}
+          path: |
+            artifacts/cashier-access-evidence.json
+            artifacts/kds-pos-stock-reconciliation.json
+          if-no-files-found: warn
+          retention-days: 30
