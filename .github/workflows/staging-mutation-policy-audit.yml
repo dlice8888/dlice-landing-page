@@ -14,6 +14,7 @@ on:
       - ".github/workflows/staging-procurement-positive-e2e.yml"
       - ".github/workflows/staging-tenant-isolation-acceptance.yml"
       - ".github/workflows/staging-mutation-policy-audit.yml"
+      - "tests/contracts/staging-scheduled-mutation-gate.test.mjs"
   push:
     branches:
       - main
@@ -40,6 +41,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Run dedicated scheduled mutation gate contracts
+        run: node --test tests/contracts/staging-scheduled-mutation-gate.test.mjs
       - name: Enforce workflow trigger and permission policy
         shell: bash
         run: |
