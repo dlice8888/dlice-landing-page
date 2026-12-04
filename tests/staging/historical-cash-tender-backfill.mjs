@@ -96,7 +96,7 @@ for (const target of TARGETS) {
     rows("pos_sale_tenders", { sale_id: `eq.${sale.id}` }, "id,sale_id,tender_sequence,payment_method,amount_idr,created_by,reference"),
     rows("pos_sale_receipts", { sale_id: `eq.${sale.id}` }, "id,sale_id,receipt_version,snapshot,created_by"),
     rows("finance_journal_entries", { source_id: `eq.${sale.id}` },
-      "id,entry_code,source_id,entry_date,amount_idr,status,debit_account,credit_account,created_by"),
+      "id,entry_code,branch_id,source_type,source_id,entry_date,amount_idr,status,debit_account,credit_account,created_by"),
     rows("pos_tender_idempotency_requests", { sale_id: `eq.${sale.id}` },
       "id,tenant_id,sale_id,idempotency_key,payload_fingerprint,response"),
   ]);
@@ -176,16 +176,22 @@ for (const target of TARGETS) {
   ]);
 
   assert.equal(tenders.length, 1, "Exactly one tender must be persisted");
+  assert.equal(tenders[0].branch_id, BRANCH_ID);
+  assert.equal(Number(tenders[0].tender_sequence), 1);
   assert.equal(tenders[0].payment_method, "cash");
   assert.equal(Number(tenders[0].amount_idr), Number(sale.total_idr));
   assert.equal(tenders[0].created_by, CASHIER_ID);
   assert.equal(receipts.length, 1, "Exactly one immutable receipt snapshot must be persisted");
   assert.equal(Number(receipts[0].receipt_version), 1);
+  assert.equal(receipts[0].branch_id, BRANCH_ID);
   assert.equal(receipts[0].created_by, CASHIER_ID);
   assert.equal(receipts[0].snapshot.sale.id, sale.id);
   assert.equal(receipts[0].snapshot.tenders.length, 1);
   assert.equal(receipts[0].snapshot.tenders[0].id, tenders[0].id);
+  assert.equal(receipts[0].snapshot.historical_backfill.reference, REFERENCE);
   assert.equal(journals.length, 1, "Exactly one Finance journal must be persisted");
+  assert.equal(journals[0].branch_id, BRANCH_ID);
+  assert.equal(journals[0].source_type, "pos_sale_payment");
   assert.equal(journals[0].entry_code, `POSPAY-${sale.transaction_code.slice(0,45)}`);
   assert.equal(String(journals[0].entry_date), String(sale.business_date),
     "Finance journal must use the original sale business date");
@@ -198,8 +204,17 @@ for (const target of TARGETS) {
   assert.equal(idem[0].idempotency_key, idempotencyKey);
   assert.equal(audit.length, 1, "Exactly one historical tender audit event must be persisted");
   assert.equal(audit[0].actor_user_id, CASHIER_ID);
+  assert.equal(audit[0].entity_type, "pos_sale_tender");
+  assert.equal(audit[0].entity_id, tenders[0].id);
   assert.equal(audit[0].metadata.sale_id, sale.id);
   assert.equal(String(audit[0].metadata.business_date), String(sale.business_date));
+  const closedShiftAfter = await rows("pos_shifts", { id: `eq.${sale.shift_id}`, branch_id: `eq.${BRANCH_ID}` },
+    "id,status,expected_cash_idr,counted_cash_idr,cash_variance_idr");
+  assert.equal(closedShiftAfter.length, 1);
+  assert.equal(closedShiftAfter[0].status, "closed");
+  assert.equal(Number(closedShiftAfter[0].expected_cash_idr), Number(sale.total_idr));
+  assert.equal(Number(closedShiftAfter[0].counted_cash_idr), Number(sale.total_idr));
+  assert.equal(Number(closedShiftAfter[0].cash_variance_idr), 0);
 
   evidence.transactions.find(x => x.sale_id === sale.id).result = {
     tender_id: tenders[0].id,
