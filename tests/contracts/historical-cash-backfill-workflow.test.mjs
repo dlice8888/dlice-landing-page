@@ -12,6 +12,8 @@ const erpUi = await readFile("erp.html", "utf8");
 
 test("historical cash backfill is manual, staging-only and protected by two explicit approvals", () => {
   assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /group: staging-pos-acceptance/);
+  assert.match(submitWorkflow, /group: staging-pos-acceptance/);
   assert.doesNotMatch(workflow, /^\s*(push|pull_request):/m);
   assert.match(workflow, /github\.ref == 'refs\/heads\/staging'/);
   assert.match(workflow, /environment: staging/);
@@ -62,12 +64,14 @@ test("mutator retains stable idempotency keys and verifies payment and cash evid
   assert.match(implementation, /pos_historical_cash_reconciliation_reconstructed/);
   assert.match(implementation, /financeJournalCount/);
   assert.match(implementation, /cash_reconciliation/);
+  assert.match(implementation, /pendingSales\.length, 0/);
 });
 
 test("prior-period adjustment is Finance-Controller approved and posts only to its OPEN adjustment period", async () => {
   const migration = await readFile("supabase/migrations/20261204173137_finance_prior_period_adjustment_approval_and_posting.sql", "utf8");
   const pgTap = await readFile("supabase/tests/finance_prior_period_adjustment_approval_posting.test.sql", "utf8");
   const materialityMigration = await readFile("supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql", "utf8");
+  const sourceEvidenceMigration = await readFile("supabase/migrations/20261205120000_harden_historical_cash_backfill_source_evidence.sql", "utf8");
   assert.match(migration, /finance_prior_period_adjustment/);
   assert.match(migration, /array\['finance_controller'\]::text\[\]/);
   assert.match(migration, /allow_self_approval\)\s*values[\s\S]*?finance_prior_period_adjustment[\s\S]*?false/);
@@ -82,6 +86,11 @@ test("prior-period adjustment is Finance-Controller approved and posts only to i
   assert.match(migration, /financeEntryDate',v_adjustment\.posting_date/);
   assert.match(migration, /original_business_date/);
   assert.match(pgTap, /posting requires approved decision and OPEN adjustment period/);
+  assert.match(sourceEvidenceMigration, /POS_HISTORICAL_ADJUSTMENT_SHIFT_HAS_PENDING_SALES/);
+  assert.match(sourceEvidenceMigration, /POS_HISTORICAL_ADJUSTMENT_KDS_EVIDENCE_MISSING/);
+  assert.match(sourceEvidenceMigration, /POS_HISTORICAL_ADJUSTMENT_STOCK_EVIDENCE_MISMATCH/);
+  assert.match(sourceEvidenceMigration, /hashtextextended\(v_adjustment\.tenant_id::text\|\|':'\|\|btrim\(p_idempotency_key\),0\)/);
+  assert.match(pgTap, /posting requires exactly two source stock movements/);
 });
 
 test("Finance prior-period adjustments are selectable in the authenticated approval inbox", () => {
