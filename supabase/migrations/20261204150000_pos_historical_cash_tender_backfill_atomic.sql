@@ -124,7 +124,7 @@ begin
     raise exception using errcode='23514', message='POS_HISTORICAL_BACKFILL_PARTIAL_OR_ALREADY_FINALIZED';
   end if;
 
-  select count(*), min(id), min(status)
+  select count(*), (array_agg(id))[1], (array_agg(status))[1]
     into v_period_count, v_period_id, v_period_status
   from public.fiscal_periods
   where v_sale.business_date between starts_on and ends_on;
