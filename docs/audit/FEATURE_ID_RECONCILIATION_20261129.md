@@ -8,8 +8,8 @@
 
 | Status | Count |
 |---|---:|
-| PARTIAL | 136 |
-| NOT VERIFIED | 52 |
+| PARTIAL | 139 |
+| NOT VERIFIED | 49 |
 | BLOCKED | 1 |
 | DONE | 0 |
 | **TOTAL** | **189** |
@@ -23,7 +23,7 @@ The staging ledger `docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json` contai
 | Historical nested matrix checkpoint | 145 | 39 | 5 | 0 | Historical; superseded by later row-level ledger |
 | Ledger row-level (2026-11-28 checkpoint) | 123 | 65 | 1 | 0 | Prior canonical checkpoint; superseded by POS implementation increment |
 | Matrix row-level (2026-11-28 checkpoint) | 123 | 65 | 1 | 0 | Matched prior ledger checkpoint |
-| Current ledger + matrix row-level (2026-11-29) | 136 | 52 | 1 | 0 | **Current canonical counts after 13 features entered PARTIAL** |
+| Current ledger + matrix row-level (2026-12-04) | 139 | 49 | 1 | 0 | **Current canonical counts after reconciling three additional feature-specific source/test mappings** |
 | Matrix `snapshot_at` historical narrative | 188 | 0 | 1 | 0 | **Rejected: contradicts its own 189 feature rows** |
 
 The matrix also contains older nested `audit_reconciliation` / `current_reaudit` snapshots with 95/88/6. Those are historical checkpoints, not the current row-level count. These nested historical summaries must not be treated as live totals.
@@ -258,7 +258,7 @@ The canonical ledger and matrix have been refreshed after feature-specific POS i
 | DONE | 0 |
 | **TOTAL** | **189** |
 
-The 13 reclassified Feature IDs are D02-F01, D02-F02, D02-F03, D02-F06, D02-F09, D02-F11, D02-F13, D01-F02, D01-F07, D10-F05, D07-F03, D08-F02 and D08-F06. All 13 POS features are now in active implementation (13 PARTIAL / 0 NOT VERIFIED); this is implementation-start coverage, not completion.
+The 13 previously reclassified Feature IDs are D02-F01, D02-F02, D02-F03, D02-F06, D02-F09, D02-F11, D02-F13, D01-F02, D01-F07, D10-F05, D07-F03, D08-F02 and D08-F06. All 13 POS features are now in active implementation (13 PARTIAL / 0 NOT VERIFIED); this is implementation-start coverage, not completion.
 
 ### Applied migration source mapping
 
@@ -298,3 +298,14 @@ The migration inventory now contains **82/82 applied migration rows with a Featu
 ### Exact-head disposable validation completed
 
 PR #164 exact head `ecb53604b879ed28dc70ec4c121487eaf126f0ab` passed all nine workflow runs. In particular, the additive POS receipt migration passed disposable local Supabase migration replay (`46262006088`), the CRM disposable database replay passed (`46262006056`), and Free quality checks passed (`46262006023`). Procurement requisition/receiving, same-tenant stock-transfer boundary, KDS offline contract and staging CORS probes also passed. The CORS probe is not a business transaction test. No authenticated shared-staging POS sale was executed and POS E6 remains NOT PROVEN.
+
+
+## Canonical matrix/ledger parity correction — 2026-12-04
+
+The ledger and matrix are reconciled to the ledger's feature-level evidence. Three matrix rows were stale and now match the canonical ledger:
+
+- **D07-F05 — Purchase order draft, submit, approval, ordered:** remains PARTIAL because PR #175 supplies a feature-specific workflow module and passing contract tests (685/685); tenant-scoped PO persistence, policy tables/RPC, RLS/ACL, UI and authenticated PO→GRN→AP E6 remain unproven.
+- **D07-F06 — Approval limits by value/category:** remains PARTIAL for the same mapped PR #175 source/test evidence; configurable thresholds, persistence, delegation and runtime acceptance remain unproven.
+- **D10-F03 — Customer segments:** remains PARTIAL because PR #176 supplies segmentation engine source and passing contract tests; segment persistence, Supabase adapter/RPC, UI, RLS/ACL and authenticated E6 remain unproven.
+
+The corrected canonical totals are **139 PARTIAL / 49 NOT VERIFIED / 1 BLOCKED / 0 DONE = 189**. This is an audit-row reconciliation, not progress awarded for a merge or Preview deployment. No feature is marked DONE; no E2E/E6 evidence was added by this correction.

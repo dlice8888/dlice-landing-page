@@ -1,7 +1,7 @@
 {
   "repository": "dlice8888/dlice-landing-page",
   "target_branch": "staging",
-  "snapshot_at": "2026-11-29 — POS and secondary-domain source-to-database implementation increment; current canonical counts 136 PARTIAL / 52 NOT VERIFIED / 1 BLOCKED / 0 DONE.",
+  "snapshot_at": "2026-12-04 — canonical 189-row ledger and matrix reconciled; 139 PARTIAL / 49 NOT VERIFIED / 1 BLOCKED / 0 DONE. Three matrix rows (D07-F05, D07-F06, D10-F03) synchronized to feature-specific source/test evidence already present in the canonical ledger.",
   "baseline_commit": "aed9353d2d2daac57462a108beb43d983ec54946",
   "method": "Stable PRD feature IDs reconciled row-by-row against PRD_FEATURE_EVIDENCE_LEDGER_20261126.json; current GitHub PR/code/CI, live Supabase staging schema/data/Auth/Edge Function/Advisor, and Vercel preview/deployment evidence checked. Draft PRs and READY previews do not earn DONE. PARTIAL coverage is not a weighted completion score. Live checkpoint 2026-11-28: exact-head CI and Vercel status rechecked; no feature progress awarded without concrete integration/runtime evidence. Branch Operations candidate batch adds a canonical SQL persistence draft, service-role-only atomic RPCs, explicit Edge Auth/tenant/branch authorization, private server-uploaded evidence, lifecycle UI and contract tests. Draft is not a CLI-generated migration and is not applied; Edge Function is not deployed; ERP mount remains behind BRANCH_OPS_WORKFLOWS_RELEASED=false. No progress score changes until exact-head CI and staging runtime acceptance. Exact-head Free quality checks run 46089862837 completed PASS on commit 01255157a504800612982e908e11b1c9061a822f, including Node syntax, repository/static contracts and Deno type-check for Branch Operations. Disposable migration replay is separate and pending; no branch_ops migration was applied. New Branch Ops evidence download route uses 60-second signed URLs after tenant/branch-scoped metadata and retention lookup. Exact-head Free quality check steps through migration/docs coverage all PASS on 02a072bb99ffdba131e0aa1e3384c17e19316dbc; final cleanup step was still running at snapshot. Latest batch: exact-head Free quality checks PASS and CRM/HR disposable replay + pgTAP PASS; Branch Operations now has concrete server adapter, private Storage verification, UI and workflow source, but its SQL remains a draft and has not been migrated/replayed. Exact-head implementation validation at c9a3065: Free quality checks PASS and disposable canonical migration replay/schema verification/CRM+HR+eight-domain pgTAP PASS. Branch Operations remains a SQL draft and is intentionally excluded from canonical replay until the final migration batch. Latest 2026-11-29 POS increment: seven POS rows moved from NOT VERIFIED to PARTIAL only after feature-specific source, applied migration, authorization and test references were linked; no E2E/E6 credit was awarded.",
   "release_flags": {
@@ -4839,13 +4839,13 @@
         {
           "requirement": "Purchase order draft, submit, approval, ordered",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
-          "evidence_or_gap": "PO state transitions exist; positive-path test still needed.",
+          "audit_status": "PARTIAL",
+          "evidence_or_gap": "PO approval policy preview and submit/approve/reject/issue/cancel state-machine domain module implemented in PR #175 with 685 passing contract tests. Live purchase_orders and purchase_order_items lack tenant_id, and the atomic PO transition RPC, policy persistence, composite tenant/branch FKs, RLS/ACL, UI wiring, authenticated E2E and PO→GRN→AP E6 remain unproven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 126
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D07-F05",
           "progress_pct": null,
@@ -4853,8 +4853,12 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "src/procurement-po-approval-workflow.mjs",
+                "src/supabase-purchase-order-adapter.mjs",
+                "PR #175; PO UI not wired"
+              ]
             },
             "database": {
               "weight": 20,
@@ -4868,8 +4872,11 @@
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "tests/contracts/procurement-po-approval-workflow.test.mjs",
+                "Free quality checks run 46266980724 PASS, 685/685"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -4883,23 +4890,34 @@
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
+            "status": "OPEN_PR_SOURCE_IMPLEMENTATION",
+            "matched_prs": [
+              175
+            ],
             "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
+            "notes": "Policy preview and atomic adapter contract are implemented; authoritative policy tables/RPC, tenant-scoped PO persistence, UI, RLS/ACL and runtime E6 remain unproven.",
+            "pr_evidence": [
+              {
+                "pr_number": 175,
+                "head_sha": "680949d3f05ee784c8e3e0681debd056008c8838",
+                "test_run_id": 46266980724,
+                "quality": "PASS",
+                "url": "https://github.com/dlice8888/dlice-landing-page/pull/175"
+              }
+            ],
+            "latest_implementation_commit": "680949d3f05ee784c8e3e0681debd056008c8838"
           }
         },
         {
           "requirement": "Approval limits by value/category",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
-          "evidence_or_gap": "Approval actions exist; configurable thresholds/delegation not proven.",
+          "audit_status": "PARTIAL",
+          "evidence_or_gap": "PO approval policy preview and submit/approve/reject/issue/cancel state-machine domain module implemented in PR #175 with 685 passing contract tests. Live purchase_orders and purchase_order_items lack tenant_id, and the atomic PO transition RPC, policy persistence, composite tenant/branch FKs, RLS/ACL, UI wiring, authenticated E2E and PO→GRN→AP E6 remain unproven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 127
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D07-F06",
           "progress_pct": null,
@@ -4907,8 +4925,12 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "src/procurement-po-approval-workflow.mjs",
+                "src/supabase-purchase-order-adapter.mjs",
+                "PR #175; PO UI not wired"
+              ]
             },
             "database": {
               "weight": 20,
@@ -4922,8 +4944,11 @@
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "tests/contracts/procurement-po-approval-workflow.test.mjs",
+                "Free quality checks run 46266980724 PASS, 685/685"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -4937,11 +4962,22 @@
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
+            "status": "OPEN_PR_SOURCE_IMPLEMENTATION",
+            "matched_prs": [
+              175
+            ],
             "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
+            "notes": "Policy preview and atomic adapter contract are implemented; authoritative policy tables/RPC, tenant-scoped PO persistence, UI, RLS/ACL and runtime E6 remain unproven.",
+            "pr_evidence": [
+              {
+                "pr_number": 175,
+                "head_sha": "680949d3f05ee784c8e3e0681debd056008c8838",
+                "test_run_id": 46266980724,
+                "quality": "PASS",
+                "url": "https://github.com/dlice8888/dlice-landing-page/pull/175"
+              }
+            ],
+            "latest_implementation_commit": "680949d3f05ee784c8e3e0681debd056008c8838"
           }
         },
         {
@@ -6752,13 +6788,13 @@
         {
           "requirement": "Customer segments",
           "source_status": "NOT EVIDENCED",
-          "audit_status": "NOT VERIFIED",
-          "evidence_or_gap": "Segment rules and refresh jobs missing.",
+          "audit_status": "PARTIAL",
+          "evidence_or_gap": "Tenant-scoped segment rule evaluation and transaction-bound refresh orchestration are implemented in PR #173 with passing contract tests. Segment/rule/membership/snapshot persistence, Supabase RPC/adapter, UI, RLS/ACL, SQL tests and authenticated E6 remain unproven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 164
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "work_started_at": "2026-11-25",
           "work_evidence": "PR #145 adds source-level orchestration/schema/UI drafts for CRM consent/segmentation/loyalty/campaign ROI; HR payroll-to-Finance posting; Delivery quote/booking, dispatch/webhook, POD and cost reconciliation; Franchise due diligence/agreement/royalty/territory; BI facts/snapshots/ranking; Procurement AP payment intent; Executive branch ranking/targets; SaaS entitlement and usage metering. Draft PR only; no schema replay or staging E2E yet.",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
@@ -6768,8 +6804,11 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "src/crm-customer-segmentation.mjs",
+                "PR #173; CRM UI wiring remains unimplemented"
+              ]
             },
             "database": {
               "weight": 20,
@@ -6783,8 +6822,11 @@
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "tests/contracts/crm-customer-segmentation.test.mjs",
+                "Free Quality Checks run 46264754181 PASS"
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -6798,13 +6840,27 @@
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
+            "status": "OPEN_PR_SOURCE_IMPLEMENTATION",
+            "matched_prs": [
+              176
+            ],
             "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": [],
-            "latest_implementation_commit": "e8858252242ed0e2f7525fee63f403ee8485d1f5"
-          }
+            "notes": "Domain engine and contract suite are implemented and pass exact-head quality; database persistence, concrete adapter/UI, RLS/ACL and E6 remain unproven.",
+            "pr_evidence": [
+              {
+                "pr_number": 176,
+                "head_sha": "dbd8cffeb4593f4e634a5fa6636cd4bf5dc3cc21",
+                "test_run_id": 46267370544,
+                "quality": "PASS",
+                "url": "https://github.com/dlice8888/dlice-landing-page/pull/176"
+              }
+            ],
+            "latest_implementation_commit": "53dd9f82a0a923bc0c8ad2f847f437c8070c594f"
+          },
+          "candidate_prs": [
+            176
+          ],
+          "latest_implementation_commit": "dbd8cffeb4593f4e634a5fa6636cd4bf5dc3cc21"
         },
         {
           "requirement": "Loyalty points and tiers",
@@ -14477,8 +14533,8 @@
     "updated_at": "2026-11-24 after PR #136 merge; PR #137 inventory refresh"
   },
   "feature_status_counts_current": {
-    "PARTIAL": 136,
-    "NOT VERIFIED": 52,
+    "PARTIAL": 139,
+    "NOT VERIFIED": 49,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -14532,8 +14588,8 @@
     },
     "award_rule": "Award points only where repository, database, authorization and test evidence exists; missing evidence scores zero. A feature becomes DONE only when all six layers and release acceptance pass.",
     "scored_partial_features": 53,
-    "unscored_partial_features": 83,
-    "status": "53 PARTIAL features have numeric evidence-weighted scores; 83 PARTIAL features remain unscored. 52 NOT VERIFIED and 1 BLOCKED rows are not included in PARTIAL scoring.",
+    "unscored_partial_features": 86,
+    "status": "53 PARTIAL features have numeric evidence-weighted scores; 86 PARTIAL features remain unscored. 49 NOT VERIFIED and 1 BLOCKED rows are not included in PARTIAL scoring.",
     "scoring_status_counts": {
       "NOT_SCORED_FEATURE_LEVEL": 136,
       "SCORED_PROVISIONAL": 7,
@@ -16057,30 +16113,30 @@
   "audit_method": "189 PRD rows cross-checked against the canonical evidence ledger and feature-specific implementation PR/evidence. PARTIAL is assigned only where a concrete implementation path is mapped; features with no feature-specific PR or evidence remain NOT VERIFIED. BLOCKED remains explicit. No feature is DONE without complete E0-E6 acceptance.",
   "current_totals": {
     "total": 189,
-    "partial": 136,
-    "not_verified": 52,
+    "partial": 139,
+    "not_verified": 49,
     "blocked": 1,
     "done": 0
   },
   "crosswalk_ledger": {
     "path": "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
-    "blob_sha": "188dfc17d94551dd9196a3ff0497dcd44454f62f",
+    "blob_sha": "1850f2232937bacc99ded2b5c4bede43f4263302",
     "feature_count": 189,
     "stable_id_scheme": "D{domain_number_2_digits}-F{feature_number_2_digits}",
-    "validation": "All 189 matrix rows matched exactly one ledger row by domain and requirement; feature IDs are unique; audit_status values match. Statuses remain PARTIAL/NOT VERIFIED/BLOCKED; no feature promoted to DONE."
+    "validation": "All 189 matrix rows match exactly one ledger row by stable Feature ID; IDs unique; audit_status and evidence mapping reconciled to canonical ledger. Current counts: 139 PARTIAL / 49 NOT VERIFIED / 1 BLOCKED / 0 DONE."
   },
   "status_counts": {
-    "PARTIAL": 136,
-    "NOT VERIFIED": 52,
+    "PARTIAL": 139,
+    "NOT VERIFIED": 49,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
   },
-  "reconciliation_note": "Canonical row-level counts refreshed 2026-11-29 after 13 features moved into active implementation: 136 PARTIAL / 52 NOT VERIFIED / 1 BLOCKED / 0 DONE. E2E/E6 remain unverified.",
+  "reconciliation_note": "Canonical 189-row ledger is the source of truth. As of 2026-12-04, ledger and matrix agree at 139 PARTIAL / 49 NOT VERIFIED / 1 BLOCKED / 0 DONE. The three previously mismatched rows D07-F05, D07-F06 and D10-F03 retain PARTIAL because feature-specific source modules and exact-head contract tests are mapped; database persistence, authorization, UI/runtime E2E and E6 remain unproven.",
   "feature_totals": {
     "total": 189,
-    "partial": 136,
-    "not_verified": 52,
+    "partial": 139,
+    "not_verified": 49,
     "blocked": 1,
     "done": 0
   },
