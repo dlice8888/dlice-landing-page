@@ -43,6 +43,17 @@ test("all seven Finance Controller approvals and adjustment periods are checked 
   assert.match(runner, /--preflight-only/);
 });
 
+test("posting gate requires an aggregate immateriality assessment and blocks material errors", () => {
+  assert.match(runner, /aggregateAmountIdr[\s\S]*?700/);
+  assert.match(runner, /decision\.reason/);
+  assert.match(runner, /AGGREGATE_AMOUNT_IDR/);
+  assert.match(runner, /MATERIALITY\\s\*=\\s\*IMMATERIAL/);
+  assert.match(runner, /FINANCIAL_STATEMENTS_ISSUED/);
+  assert.match(runner, /TREATMENT\\s\*=\\s\*ADJUSTMENT_PERIOD_POSTING/);
+  assert.match(runner, /MATERIALITY_BASIS/);
+  assert.match(submitter, /Finance Controller must document MATERIALITY=IMMATERIAL/);
+});
+
 test("mutator retains stable idempotency keys and verifies payment and cash evidence", () => {
   assert.match(implementation, /historical-cash-adjustment-v1-\$\{sale\.id\}/);
   assert.match(implementation, /pos_backfill_historical_cash_adjustment_atomic/);
@@ -67,7 +78,6 @@ test("prior-period adjustment is Finance-Controller approved and posts only to i
   assert.match(migration, /original_business_date/);
   assert.match(pgTap, /posting requires approved decision and OPEN adjustment period/);
 });
-
 
 test("Finance prior-period adjustments are selectable in the authenticated approval inbox", () => {
   assert.match(edgeFunction, /\["procurement","finance","finance_prior_period_adjustment","hr","branch_ops"\]/);
