@@ -49,6 +49,7 @@ begin
  end if;
  if v_adjustment.status<>'approved' then raise exception using errcode='55000',message='POS_HISTORICAL_ADJUSTMENT_NOT_APPROVED';end if;
  -- Enforce materiality at the database boundary, not only in workflow preflight.
+ -- The approval-limit numeric guard intentionally bounds the cast to 18 digits.
  if v_decision.reason is null or v_decision.reason is distinct from v_approval.decision_reason
   or v_decision.reason !~* '(^|[[:space:];])AGGREGATE_AMOUNT_IDR[[:space:]]*=[[:space:]]*700([[:space:];]|$)'
   or v_decision.reason !~* '(^|[[:space:];])MATERIALITY[[:space:]]*=[[:space:]]*IMMATERIAL([[:space:];]|$)'
