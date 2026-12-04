@@ -46,7 +46,16 @@ Finance Controller authorization is not inferred from a job-position label alone
 
 ## Current verified blocker
 
-Staging currently has **zero OPEN fiscal periods**, no Finance Controller approval requests/decisions for these seven adjustments, and no active Finance Controller membership/branch assignment for Tenant A / QA-DLICE-A. The new adjustment migration is not applied to staging. Consequently, the request RPC cannot create approval requests until an authorized OPEN adjustment period and posting date exist; the posting workflow will fail closed until the Finance Controller has approved all seven records and documented the aggregate materiality treatment.
+Staging snapshot verified 2026-12-05:
+- 122 migration records are applied, including `20261204171235`, `20261204173137`, and `20261204194610`.
+- `finance_prior_period_adjustments` exists with RLS and FORCE RLS enabled; it currently has 0 rows.
+- Fiscal periods: 0; OPEN fiscal periods: 0.
+- Active Tenant A Finance Controller memberships: 0.
+- Finance approval requests for the seven adjustments: 0.
+- The seven audited cash sales remain missing tender, receipt and Finance journal evidence; aggregate value Rp700.
+- New forward migration `20261205120000_harden_historical_cash_backfill_source_evidence.sql` is candidate-only and has not been applied to staging. It adds database-enforced rejection of pending sales and requires exactly one KDS ticket and two source stock movements before posting.
+
+The previously applied Finance adjustment and materiality migrations are already present in staging; the earlier statement that the adjustment ledger migration was not applied is superseded by this live snapshot. The request workflow still cannot proceed because there is no OPEN period, no authorized posting date, no Finance Controller assignment/approval limit, and no approved requests.
 
 Do not dispatch either mutation path, fabricate an approval reference, create/reopen a period, or change Finance Controller membership/permissions to bypass these gates. The required Finance Controller assignment and approval limit must be authorized through the existing access-control process.
 
