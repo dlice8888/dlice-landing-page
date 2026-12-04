@@ -36,6 +36,18 @@ begin
    or public.executive_approval_actor_role(v_decision.actor_user_id,v_adjustment.tenant_id,v_adjustment.branch_id,array['finance_controller']::text[]) is null
   )) then
   raise exception using errcode='42501',message='POS_HISTORICAL_ADJUSTMENT_APPROVAL_EVIDENCE_INVALID';end if;
+ v_fingerprint:=encode(extensions.digest(jsonb_build_object('adjustment_id',p_adjustment_id,'approval_id',p_approval_id,
+  'approval_decision_id',p_approval_decision_id,'actor_user_id',p_actor_user_id,'reference',p_reference,
+  'posting_date',v_adjustment.posting_date,'adjustment_period_id',v_adjustment.adjustment_period_id)::text,'sha256'),'hex');
+ perform pg_advisory_xact_lock(hashtextextended(v_adjustment.tenant_id::text||':'||p_idempotency_key,0));
+ select * into v_existing from public.pos_tender_idempotency_requests
+ where tenant_id=v_adjustment.tenant_id and idempotency_key=btrim(p_idempotency_key) for update;
+ if found then
+  if v_existing.sale_id<>v_adjustment.sale_id or v_existing.payload_fingerprint<>v_fingerprint then
+   raise exception using errcode='23505',message='POS_HISTORICAL_ADJUSTMENT_IDEMPOTENCY_MISMATCH';end if;
+  return v_existing.response||jsonb_build_object('idempotentReplay',true);
+ end if;
+ if v_adjustment.status<>'approved' then raise exception using errcode='55000',message='POS_HISTORICAL_ADJUSTMENT_NOT_APPROVED';end if;
  -- Enforce materiality at the database boundary, not only in workflow preflight.
  if v_decision.reason is null or v_decision.reason is distinct from v_approval.decision_reason
   or v_decision.reason !~* '(^|[[:space:];])AGGREGATE_AMOUNT_IDR[[:space:]]*=[[:space:]]*700([[:space:];]|$)'
@@ -139,7 +151,7 @@ begin
    'adjustment_period_id',v_adjustment.adjustment_period_id,'amount_idr',v_sale.total_idr));
  return v_response;
 end;
-$$;
+$;
  then (tm.permissions->>'approval_limit_idr')::bigint else 0::bigint end,0)>=a.amount_idr
   and d.reason=r.decision_reason
   and d.reason ~* '(^|[[:space:];])AGGREGATE_AMOUNT_IDR[[:space:]]*=[[:space:]]*700([[:space:];]|$)'
@@ -150,18 +162,6 @@ $$;
  if v_batch_count<>7 or v_batch_total<>700 then
   raise exception using errcode='23514',message='POS_HISTORICAL_ADJUSTMENT_BATCH_MATERIALITY_GATE_FAILED';
  end if;
- v_fingerprint:=encode(extensions.digest(jsonb_build_object('adjustment_id',p_adjustment_id,'approval_id',p_approval_id,
-  'approval_decision_id',p_approval_decision_id,'actor_user_id',p_actor_user_id,'reference',p_reference,
-  'posting_date',v_adjustment.posting_date,'adjustment_period_id',v_adjustment.adjustment_period_id)::text,'sha256'),'hex');
- perform pg_advisory_xact_lock(hashtextextended(v_adjustment.tenant_id::text||':'||p_idempotency_key,0));
- select * into v_existing from public.pos_tender_idempotency_requests
- where tenant_id=v_adjustment.tenant_id and idempotency_key=btrim(p_idempotency_key) for update;
- if found then
-  if v_existing.sale_id<>v_adjustment.sale_id or v_existing.payload_fingerprint<>v_fingerprint then
-   raise exception using errcode='23505',message='POS_HISTORICAL_ADJUSTMENT_IDEMPOTENCY_MISMATCH';end if;
-  return v_existing.response||jsonb_build_object('idempotentReplay',true);
- end if;
- if v_adjustment.status<>'approved' then raise exception using errcode='55000',message='POS_HISTORICAL_ADJUSTMENT_NOT_APPROVED';end if;
  select * into v_sale from public.pos_sales where id=v_adjustment.sale_id and branch_id=v_adjustment.branch_id for update;
  if not found then raise exception using errcode='P0002',message='POS_HISTORICAL_ADJUSTMENT_SALE_NOT_FOUND';end if;
  select * into v_shift from public.pos_shifts where id=v_sale.shift_id and branch_id=v_adjustment.branch_id for update;
