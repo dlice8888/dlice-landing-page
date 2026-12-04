@@ -1,5 +1,5 @@
 begin;
-select plan(15);
+select plan(17);
 select has_table('public','finance_prior_period_adjustments','prior-period adjustment ledger exists');
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.finance_prior_period_adjustments'::regclass),'adjustment ledger enforces RLS and FORCE RLS');
 select ok(has_table_privilege('service_role','public.finance_prior_period_adjustments','SELECT'),'service_role can read adjustment ledger');
@@ -15,5 +15,11 @@ select ok(position('FINANCE_ADJUSTMENT_SUBMISSION_IDEMPOTENCY_MISMATCH' in pg_ge
 select ok(position('executive_approval_actor_role(v_decision.actor_user_id' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0,'posting revalidates the approved Finance Controller role');
 select ok(position('POS_HISTORICAL_ADJUSTMENT_SHIFT_RECONCILIATION_MISMATCH' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0,'posting revalidates closed shift cash reconciliation');
 select ok(position('POS_HISTORICAL_ADJUSTMENT_APPROVAL_NOT_APPROVED' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0 and position('POS_HISTORICAL_ADJUSTMENT_PERIOD_NOT_OPEN_OR_DATE_OUTSIDE_PERIOD' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0,'posting requires approved decision and OPEN adjustment period');
+select ok(position('pos_sale_payment' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0
+ and position('v_sale.id' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0,
+ 'adjustment journal is linked to the original POS sale source, not a synthetic duplicate sale');
+select ok(position('UNIQUE INDEX' in pg_get_indexdef('public.finance_journal_pos_payment_source_uidx'::regclass))>0
+ and position('source_type, source_id' in pg_get_indexdef('public.finance_journal_pos_payment_source_uidx'::regclass))>0,
+ 'one POS payment journal per source prevents duplicate revenue recognition');
 select * from finish();
 rollback;
