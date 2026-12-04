@@ -119,6 +119,7 @@ for (const target of TARGETS) {
     "Partial tender/receipt/Finance/idempotency state found; stop for manual reconciliation");
 
   if (alreadyFinalized) {
+    assert.equal(idemRows[0].idempotency_key, `historical-cash-v1-${sale.id}`, "Existing completion must use the stable repair key");
     assert.equal(tenderRows[0].payment_method, "cash");
     assert.equal(Number(tenderRows[0].amount_idr), Number(sale.total_idr));
     assert.equal(journalRows[0].entry_code, `POSPAY-${sale.transaction_code.slice(0,45)}`);
