@@ -1,5 +1,5 @@
 begin;
-select plan(17);
+select plan(18);
 select has_table('public','finance_prior_period_adjustments','prior-period adjustment ledger exists');
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.finance_prior_period_adjustments'::regclass),'adjustment ledger enforces RLS and FORCE RLS');
 select ok(has_table_privilege('service_role','public.finance_prior_period_adjustments','SELECT'),'service_role can read adjustment ledger');
@@ -21,5 +21,8 @@ select ok(position('pos_sale_payment' in pg_get_functiondef('public.pos_backfill
 select ok(position('UNIQUE INDEX' in pg_get_indexdef('public.finance_journal_pos_payment_source_uidx'::regclass))>0
  and position('source_type, source_id' in pg_get_indexdef('public.finance_journal_pos_payment_source_uidx'::regclass))>0,
  'one POS payment journal per source prevents duplicate revenue recognition');
+select ok(position('POS_HISTORICAL_ADJUSTMENT_MATERIALITY_EVIDENCE_INVALID' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0
+ and position('POS_HISTORICAL_ADJUSTMENT_BATCH_MATERIALITY_GATE_FAILED' in pg_get_functiondef('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)'::regprocedure))>0,
+ 'posting enforces immutable aggregate Rp700 materiality assessment and all-seven approval evidence inside the database RPC');
 select * from finish();
 rollback;
