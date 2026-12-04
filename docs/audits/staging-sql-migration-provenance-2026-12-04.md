@@ -45,9 +45,9 @@ For each source file, the current inspection compared its complete raw SQL body 
 - removes SQL line/block comments;
 - collapses code whitespace and removes formatting whitespace around `(),;[]`.
 
-Results: **93/113** source files matched an applied candidate after this normalization; **64/113** also matched byte-for-byte by raw MD5. The three identical applied-body pairs are each matched by their corresponding single source file, giving 96 matched applied rows.
+Results: **94/113** source files matched an applied candidate after this normalization; **64/113** also matched byte-for-byte by raw MD5. A legacy stored body with escaped line-feed separators was normalized as whitespace only outside quoted literals. The three identical applied-body pairs are each matched by their corresponding single source file, giving 97 matched applied rows.
 
-The following 19 same-name/alias candidates did not match after normalization. Treat these as body divergences requiring source-history review, not as permission to replay either version:
+The following 18 same-name/alias candidates did not match after normalization. Treat these as body divergences requiring source-history review, not as permission to replay either version:
 
 | Source file | Applied version | Applied name |
 |---|---:|---|
