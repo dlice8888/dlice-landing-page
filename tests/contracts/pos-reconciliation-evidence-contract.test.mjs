@@ -51,3 +51,16 @@ test("manual POS staging E2E asserts tender, receipt, Finance, shift and cash re
     /reconciliation\.reconciliation_evidence\?\.immutable_receipt_present, true/,
   ]) assert.match(stagingE2E, assertion);
 });
+
+test("manual POS staging E2E verifies hold/list/resume idempotency and immutable receipt replay", () => {
+  for (const assertion of [
+    /erp-hold-pos-order/,
+    /erp-list-held-pos-orders/,
+    /erp-resume-pos-order/,
+    /heldReplay\.idempotent_replay, true/,
+    /resumedReplay\.sale_idempotency_key, resumed\.sale_idempotency_key/,
+    /erp-get-pos-receipt/,
+    /receiptReplay\.receipt_id, receipt\.receipt_id/,
+    /receiptReplay\.snapshot, receipt\.snapshot/,
+  ]) assert.match(stagingE2E, assertion);
+});

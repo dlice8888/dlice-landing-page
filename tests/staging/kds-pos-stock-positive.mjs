@@ -338,6 +338,34 @@ async function main() {
   }, managerToken, 409);
   pass("Offline recovery shares the POS idempotency key and deduplicates receipt replay");
 
+  const holdKey = `hold-${suffix}`;
+  const holdPayload = { items: [{ slug: productSlug, quantity: 1 }], payment_method: "cash", notes: note, discount_idr: 0 };
+  const held = await call("erp-hold-pos-order", {
+    branch_id: branchId, shift_id: shift.id, hold_key: holdKey, payload: holdPayload,
+  }, managerToken);
+  assert.equal(held.status, "held");
+  const heldList = await call("erp-list-held-pos-orders", { branch_id: branchId }, managerToken);
+  assert.ok((heldList.held_orders || []).some((row) => row.id === held.hold_id), "Current cashier must see its active branch hold");
+  const heldReplay = await call("erp-hold-pos-order", {
+    branch_id: branchId, shift_id: shift.id, hold_key: holdKey, payload: holdPayload,
+  }, managerToken);
+  assert.equal(heldReplay.hold_id, held.hold_id);
+  assert.equal(heldReplay.idempotent_replay, true);
+  await expectStatus("erp-hold-pos-order", {
+    branch_id: branchId, shift_id: shift.id, hold_key: holdKey,
+    payload: { ...holdPayload, items: [{ slug: productSlug, quantity: 2 }] },
+  }, managerToken, 409);
+  const resumed = await call("erp-resume-pos-order", { branch_id: branchId, hold_id: held.hold_id }, managerToken);
+  assert.equal(resumed.status, "resumed");
+  assert.deepEqual(resumed.payload, holdPayload);
+  const resumedReplay = await call("erp-resume-pos-order", { branch_id: branchId, hold_id: held.hold_id }, managerToken);
+  assert.equal(resumedReplay.sale_idempotency_key, resumed.sale_idempotency_key);
+  assert.equal(resumedReplay.idempotent_replay, true);
+  pass("POS hold/resume is actor-scoped, payload-idempotent and returns a stable sale key", {
+    hold_id: held.hold_id,
+    sale_idempotency_key: resumed.sale_idempotency_key,
+  });
+
   const ticketResponse = await call("erp-list-kitchen-tickets", { branch_id: branchId }, managerToken);
   const ticket = (ticketResponse.tickets || []).find((row) => row.pos_sale_id === saleId);
   assert.ok(ticket, "A paid POS sale must create exactly one KDS ticket");
@@ -485,6 +513,17 @@ async function main() {
   assert.equal(reconciliation.reconciliation_evidence?.tender_matches_sale_total, true);
   assert.equal(reconciliation.reconciliation_evidence?.immutable_receipt_present, true);
   assert.equal(reconciliation.reconciliation_evidence?.finance_journal_present, true);
+  const receipt = await call("erp-get-pos-receipt", { branch_id: branchId, sale_id: saleId }, ownerToken);
+  assert.equal(receipt.replayed, true, "Cash tender finalization should already have created the immutable receipt");
+  assert.equal(receipt.receipt_id, reconciliation.receipt.id);
+  assert.equal(receipt.snapshot.transaction_code, sale.transaction_code);
+  const receiptReplay = await call("erp-get-pos-receipt", { branch_id: branchId, sale_id: saleId }, ownerToken);
+  assert.equal(receiptReplay.receipt_id, receipt.receipt_id);
+  assert.equal(receiptReplay.replayed, true);
+  assert.deepEqual(receiptReplay.snapshot, receipt.snapshot, "Receipt replay must return the exact immutable snapshot");
+  evidence.receipt_replay = { receipt_id: receipt.receipt_id, replayed: receiptReplay.replayed };
+  evidence.pos_hold_resume = { hold_id: held.hold_id, sale_idempotency_key: resumed.sale_idempotency_key };
+  pass("Immutable POS receipt retrieval is stable across repeated reads", { receipt_id: receipt.receipt_id });
   const cashAuditRows = await adminRows("admin_audit_logs", {
     select: "id,action,entity_type,entity_id,metadata,created_at",
     entity_id: `in.(${[
