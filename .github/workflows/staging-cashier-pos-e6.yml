@@ -29,6 +29,15 @@ jobs:
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
       CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Require explicit confirmation and exact staging target
         shell: bash
         run: |
@@ -58,15 +67,6 @@ jobs:
             throw new Error("Staging service-role key format is invalid.");
           }
           NODE
-
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
 
       - name: Assign the existing confirmed user to Cashier/POS and verify branch isolation
         run: node tests/staging/cashier-access-positive.mjs

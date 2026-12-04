@@ -34,3 +34,8 @@ test("Cashier POS E2E requires complete persisted reconciliation evidence and up
   assert.match(workflow, /retention-days: 30/);
   assert.doesNotMatch(workflow, /::add-mask::|echo .*SERVICE_ROLE_KEY/);
 });
+
+test("Cashier E6 workflow checks out the trusted source before loading local key validation helpers", () => {
+  assert.ok(workflow.indexOf("actions/checkout@") < workflow.indexOf("isServiceRoleKey"));
+  assert.ok(workflow.indexOf("actions/setup-node@") < workflow.indexOf("isServiceRoleKey"));
+});
