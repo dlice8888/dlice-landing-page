@@ -3500,7 +3500,7 @@ if(action==="erp-executive-branch-kpis"){
       tender_rows_present: tenderRows.length > 0,
       tender_matches_sale_total: tenderMatchesSaleTotal,
       immutable_receipt_present: Boolean(receiptResult.data?.id),
-      finance_journal_present: includeFinance ? journalRows.length > 0 : null,
+      finance_journal_present: includeFinance ? (journalRows || []).length > 0 : null,
       finance_details_authorized: includeFinance,
       shift_snapshot_present: Boolean(shiftResult.data?.id),
       cash_reconciliation_count: (cashResult.data || []).length,
