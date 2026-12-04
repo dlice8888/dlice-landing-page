@@ -52,7 +52,7 @@ Do not dispatch either mutation path, fabricate an approval reference, create/re
 
 ## Local verification
 
-On the isolated native Supabase stack (CLI 3.5.0): all 119 migrations replay successfully; 29 pgTAP files / 1,830 assertions pass; 733 Node contract tests pass; local database advisors report no issues. These are local E3/code-contract results only. No staging or production schema/data was mutated, and no Cashier E6, tenant-isolation P01–P09, or production release is claimed.
+On the isolated native Supabase stack (CLI 3.5.0): all 119 migrations replay successfully; 29 pgTAP files / 1,830 assertions pass; 734 Node contract tests pass; local database advisors report no issues. These are local E3/code-contract results only. No staging or production schema/data was mutated, and no Cashier E6, tenant-isolation P01–P09, or production release is claimed.
 
 ## Accounting references
 
