@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 
 const script = readFileSync("tests/staging/historical-cash-tender-backfill.mjs", "utf8");
 const cashierWorkflow = readFileSync(".github/workflows/staging-cashier-access-acceptance.yml", "utf8");
-const financeWorkflow = readFileSync(".github/workflows/staging-historical-cash-finance-adjustment.yml", "utf8");
 const migration = readFileSync("supabase/migrations/20261205100000_pos_historical_cash_finance_approval_gate.sql", "utf8");
 
 test("cashier access acceptance cannot trigger historical Finance posting", () => {
