@@ -158,4 +158,7 @@ begin
 end;
 $$;
 
+revoke all on function public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)
+  from public, anon, authenticated, service_role;
+
 commit;
