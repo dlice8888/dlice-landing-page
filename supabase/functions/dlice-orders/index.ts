@@ -3459,7 +3459,7 @@ if(action==="erp-executive-branch-kpis"){
         .eq("pos_sale_id", saleId).maybeSingle(),
       admin.from("stock_movements")
         .select("id,inventory_item_id,movement_type,quantity,reference_type,reference_id,notes,created_at")
-        .eq("branch_id", branchId).eq("reference_type", "pos_sale").eq("reference_id", saleId).order("created_at"),
+        .eq("branch_id", branchId).eq("reference_type","pos_sale").eq("reference_id", saleId).order("created_at"),
       admin.from("pos_sale_tenders")
         .select("id,sale_id,branch_id,tender_sequence,payment_method,amount_idr,reference,created_by,created_at")
         .eq("branch_id", branchId).eq("sale_id", saleId).order("tender_sequence"),
