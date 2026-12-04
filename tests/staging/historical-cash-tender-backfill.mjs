@@ -166,7 +166,7 @@ for (const target of TARGETS) {
     rows("pos_sale_receipts", { sale_id: `eq.${sale.id}` },
       "id,sale_id,receipt_version,snapshot,created_by"),
     rows("finance_journal_entries", { source_id: `eq.${sale.id}` },
-      "id,entry_code,source_id,entry_date,amount_idr,status,debit_account,credit_account,created_by"),
+      "id,entry_code,branch_id,source_type,source_id,entry_date,amount_idr,status,debit_account,credit_account,created_by"),
     rows("pos_tender_idempotency_requests", { sale_id: `eq.${sale.id}` },
       "id,tenant_id,sale_id,idempotency_key,payload_fingerprint,response"),
     rows("admin_audit_logs", {
