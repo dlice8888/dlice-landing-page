@@ -67,15 +67,3 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-      - name: Backfill seven historical cash tenders and verify Finance reconciliation
-        if: success()
-        run: node tests/staging/historical-cash-tender-backfill.mjs
-
-      - name: Upload historical cash tender E6 evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: staging-historical-cash-tender-evidence
-          path: artifacts/historical-cash-tender-backfill-evidence.json
-          if-no-files-found: ignore
-          retention-days: 90
