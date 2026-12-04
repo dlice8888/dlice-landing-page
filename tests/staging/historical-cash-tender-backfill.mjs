@@ -58,7 +58,7 @@ async function rpc(name, payload) {
 const evidence = {
   status: "running",
   project: "dlice-staging",
-  migration: "20261204150000_pos_historical_cash_tender_backfill_atomic",
+  migration: "20261204151154_pos_historical_cash_tender_backfill_atomic",
   branch_id: BRANCH_ID,
   tenant_id: TENANT_ID,
   actor_user_id: CASHIER_ID,
