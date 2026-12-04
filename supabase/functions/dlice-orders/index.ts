@@ -2109,7 +2109,7 @@ if (action === "admin-set-profile-role") {
       return json({snapshot:data},200,origin);
     }
     if(action==="erp-executive-list-pending-approvals"){
-      const categories=Array.isArray(body.categories)?body.categories.filter((x:any)=>["procurement","finance","hr","branch_ops"].includes(x)):null;
+      const categories=Array.isArray(body.categories)?body.categories.filter((x:any)=>["procurement","finance","finance_prior_period_adjustment","hr","branch_ops"].includes(x)):null;
       const {data,error}=await admin.rpc("list_pending_approvals",{
         p_actor_user_id:actor.user.id,p_tenant_id:tenantId,p_branch_ids:allowedBranchIds,p_categories:categories,
       });
@@ -2154,7 +2154,7 @@ if (action === "admin-set-profile-role") {
       const delegateUserId=safeText(body.delegate_user_id,64),category=safeText(body.category,30),branchId=safeText(body.branch_id,64)||null;
       const startsAt=safeText(body.starts_at,40),endsAt=safeText(body.ends_at,40);
       const permission=category==="branch_ops"?"branches":category;
-      if(!/^[0-9a-f-]{36}$/i.test(delegateUserId)||!["procurement","finance","hr","branch_ops"].includes(category)||
+      if(!/^[0-9a-f-]{36}$/i.test(delegateUserId)||!["procurement","finance","finance_prior_period_adjustment","hr","branch_ops"].includes(category)||
         !Number.isFinite(Date.parse(startsAt))||!Number.isFinite(Date.parse(endsAt))||Date.parse(endsAt)<=Date.parse(startsAt))
         return fail("Delegasi approval tidak valid.",422,origin);
       if(!hasPerm(permission))return fail("Izin membuat delegasi untuk domain ini ditolak.",403,origin);
