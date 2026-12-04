@@ -1,3 +1,5 @@
+-- Controlled repair path for the seven reviewed QA-DLICE-A paid cash sales.
+-- This is a forward-only RPC; it does not mutate or rewrite prior migration history.
 -- Controlled repair path for historical paid cash sales whose original POS flow
 -- persisted the sale/KDS/stock/shift evidence but omitted tender, receipt and Finance.
 -- The posting date is the sale's business_date (not the repair execution date).
