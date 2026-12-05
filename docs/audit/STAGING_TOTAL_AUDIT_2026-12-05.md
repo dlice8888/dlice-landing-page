@@ -83,4 +83,4 @@ POS and Finance have existing staging records, but the presence of records alone
 
 ## 6. Change and safety log
 
-This audit branch changes only the canonical evidence matrix and adds this audit report. It does not modify application runtime, database schema/data, Auth metadata, secrets, environment variables, deployments, release flags, or production. No PR was merged and no migration was applied by this audit update.
+This audit branch updates the canonical evidence ledger and matrix, adjusts the matching contract test, and adds this audit report. It does not modify application runtime, database schema/data, Auth metadata, secrets, environment variables, deployments, release flags, or production. No PR was merged and no migration was applied by this audit update.
