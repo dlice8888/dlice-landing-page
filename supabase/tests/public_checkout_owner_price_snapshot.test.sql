@@ -17,33 +17,33 @@ SELECT has_column('public', 'order_items', 'price_resolved_at',
 SELECT has_column('public', 'order_items', 'price_snapshot',
   'Retail order items retain the immutable structured price snapshot');
 
-DO $$
-DECLARE
-  v_definition text;
-BEGIN
-  SELECT pg_get_functiondef(
+SELECT ok(
+  position('dlice_resolve_customer_product_price' IN pg_get_functiondef(
     'public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure
-  ) INTO v_definition;
-
-  PERFORM ok(
-    position('dlice_resolve_customer_product_price' IN v_definition) > 0,
-    'Public checkout calls the authoritative customer price resolver'
-  );
-  PERFORM ok(
-    position('v_product.unit_price_idr' IN v_definition) = 0,
-    'Public checkout never falls back to the legacy product base price'
-  );
-  PERFORM ok(
-    position('v_branch.tenant_id' IN v_definition) > 0,
-    'Seller tenant is derived from the locked branch, not browser input'
-  );
-  PERFORM ok(
-    position('price_snapshot' IN v_definition) > 0
-      AND position('price_policy_version' IN v_definition) > 0,
-    'Resolved policy identity and version are persisted with each order item'
-  );
-END;
-$$;
+  )) > 0,
+  'Public checkout calls the authoritative customer price resolver'
+);
+SELECT ok(
+  position('v_product.unit_price_idr' IN pg_get_functiondef(
+    'public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure
+  )) = 0,
+  'Public checkout never falls back to the legacy product base price'
+);
+SELECT ok(
+  position('v_branch.tenant_id' IN pg_get_functiondef(
+    'public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure
+  )) > 0,
+  'Seller tenant is derived from the locked branch, not browser input'
+);
+SELECT ok(
+  position('price_snapshot' IN pg_get_functiondef(
+    'public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure
+  )) > 0
+  AND position('price_policy_version' IN pg_get_functiondef(
+    'public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure
+  )) > 0,
+  'Resolved policy identity and version are persisted with each order item'
+);
 
 SELECT * FROM finish();
 ROLLBACK;
