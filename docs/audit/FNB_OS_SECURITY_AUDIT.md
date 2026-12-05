@@ -248,18 +248,27 @@ PR #218 adds `shouldBlockTenantSensitiveAction(action, isPlatformOwner)`. The gl
 
 - PR: [#218](https://github.com/dlice8888/dlice-landing-page/pull/218)
 - Current head: `cb86182900b496f888a8140ea08b1e1959043ccf`
-- Free quality checks: PASS, 86 successful steps, 0 failed, 0 skipped.
+- PR #218 merged to `staging` as `e2a1abc652c1625e1cdcf4d1f18776a17ca6ed1b`.
+- All exact-head status checks, including disposable CRM migration replay, completed successfully.
 - Tenant permission Deno tests, tenant release-gate Node contract, refund scope, service-role scope, command-center, cashier access, and recipe lifecycle contracts passed in the exact-head quality run.
 - Stock-transfer same-tenant boundary, procurement requisition, procurement receiving, Midtrans/feature acceptance, KDS offline, and staging CORS workflows: PASS.
-- CRM disposable migration replay: still running at the time of this update; do not treat as PASS until its exact-head result completes.
+- Independent security review: no exploitable vulnerability found in the PR changes.
 - Vercel commit status: success. No Edge Function deploy, staging data mutation, migration, Auth metadata mutation, or production change was performed.
 
 ### Acceptance state
 
-- Code remediation: implemented in PR #218.
+- Code remediation: integrated into `staging`.
 - Exact-head quality: PASS.
-- Full exact-head CI: PENDING CRM disposable replay.
-- Independent security review: PENDING.
+- Full exact-head CI: PASS.
+- Independent security review: PASS; no findings.
 - Staging Edge Function deployment/runtime retest: NOT RUN.
 - Tenant release flags: remain false.
 - Release decision: HOLD.
+
+### Controlled staging deployment and fixture path — 5 December 2026
+
+- Extended the existing manual-only workflow at `.github/workflows/staging-tenant-isolation-acceptance.yml`. It is restricted to the `staging` ref, checks the fixed staging project and both release flags, deploys `dlice-orders` with `verify_jwt=false` preserved, then runs the existing unauthenticated-action and P01–P09/RLS probes. Manual dispatch is the explicit run authorization.
+- Before any fixture mutation, the workflow requires the existing staging service-role, Platform Owner identity, Tenant B identity, public key, and `SUPABASE_ACCESS_TOKEN`. Secret names/values could not be inspected through the connected integration; no secret values were read.
+- The fixture helper permits only audited permission-copy and branch-assignment RPCs for the existing Tenant B identity. It refuses to create users, tenants, or branches; change global profiles, membership status, or membership role; or revoke unrelated memberships. It also checks the existing Tenant A baseline permission set and verifies audit records and postconditions.
+- The last staging P03 evidence showed Tenant B did not meet the supported `sales_admin` profile requirement. The repair workflow intentionally stops without mutation if that remains true; correcting a global profile or choosing another existing identity requires owner action outside this fixture repair.
+- Staging deployment and runtime acceptance remain NOT RUN. The release flags remain false and production release remains HOLD until the workflow completes with P01–P09 and supplemental probes all passing.
