@@ -844,6 +844,16 @@ if (action === "admin-set-profile-role") {
     if (name.length < 2 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !["fresh","pastry","other"].includes(category) || !Number.isInteger(displayOrder) || displayOrder < 0 || (price !== null && (!Number.isInteger(price) || price < 0 || price > 100000000))) return fail("Periksa nama menu, kode internal, kategori, urutan, dan harga.", 422, origin);
     if (imagePath && (!imagePath.startsWith("products/") || imagePath.includes(".."))) return fail("Referensi foto tidak valid.", 422, origin);
     const values = { name, slug, description: description || null, category, display_order: displayOrder, unit_price_idr: price, is_active: isActive, badge, image_path: imagePath };
+    // Catalog staff may maintain product metadata, but only the Platform Owner may change price.
+    if (!isPlatformOwner) {
+      if (!id && price !== null) return fail("Harga produk hanya dapat ditetapkan oleh Owner.", 403, origin);
+      if (id) {
+        const { data: currentProduct, error: currentProductError } = await admin
+          .from("products").select("unit_price_idr").eq("id", id).maybeSingle();
+        if (currentProductError || !currentProduct) return fail("Produk tidak ditemukan.", 404, origin);
+        if (price !== currentProduct.unit_price_idr) return fail("Harga produk hanya dapat diubah oleh Owner.", 403, origin);
+      }
+    }
     let saved;
     let error;
     if (id) {
@@ -865,8 +875,13 @@ if (action === "admin-set-profile-role") {
     const date = safeText(body.service_date, 10);
     const capacity = Number(body.capacity);
     if (!/^[a-z0-9-]+$/.test(slug) || !Number.isInteger(price) || price < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isInteger(capacity) || capacity < 0 || capacity > 10000) return fail("Harga, tanggal, atau batas jumlah item tidak valid.", 422, origin);
-    const { data: product, error: pError } = await admin.from("products").update({ unit_price_idr: price }).eq("slug", slug).select("id").single();
+    const { data: product, error: pError } = await admin.from("products").select("id,unit_price_idr").eq("slug", slug).maybeSingle();
     if (pError || !product) return fail("Menu tidak ditemukan.", 404, origin);
+    if (!isPlatformOwner && price !== product.unit_price_idr) return fail("Harga produk hanya dapat diubah oleh Owner.", 403, origin);
+    if (isPlatformOwner) {
+      const { error: priceError } = await admin.from("products").update({ unit_price_idr: price }).eq("id", product.id);
+      if (priceError) return fail("Harga produk gagal disimpan.", 500, origin);
+    }
     const { error: cError } = await admin.from("product_capacity").upsert({ product_id: product.id, service_date: date, capacity }, { onConflict: "product_id,service_date" });
     if (cError) return fail("Kapasitas gagal disimpan.", 500, origin);
     await admin.from("admin_audit_logs").insert({ actor_user_id: actor.user.id, action: "configure_product_capacity_price", entity_type: "product", entity_id: product.id, metadata: { slug, unit_price_idr: price, service_date: date, capacity } });
