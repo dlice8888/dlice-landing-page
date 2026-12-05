@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(13);
+SELECT plan(15);
 
 -- Deterministic fixtures; the transaction is rolled back after assertions.
 INSERT INTO public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
@@ -74,8 +74,18 @@ SELECT ok(
 SELECT ok(
   NOT has_table_privilege('anon','public.reseller_sales_orders','SELECT')
   AND NOT has_table_privilege('authenticated','public.reseller_sales_orders','SELECT')
+  AND NOT has_table_privilege('anon','public.reseller_sales_order_items','SELECT')
+  AND NOT has_table_privilege('authenticated','public.reseller_sales_order_items','SELECT')
+  AND NOT has_table_privilege('anon','public.reseller_order_price_snapshots','SELECT')
+  AND NOT has_table_privilege('authenticated','public.reseller_order_price_snapshots','SELECT')
+  AND NOT has_table_privilege('anon','public.reseller_order_events','SELECT')
+  AND NOT has_table_privilege('authenticated','public.reseller_order_events','SELECT')
+  AND NOT has_table_privilege('anon','public.reseller_order_approvals','SELECT')
+  AND NOT has_table_privilege('authenticated','public.reseller_order_approvals','SELECT')
+  AND NOT has_table_privilege('anon','public.reseller_order_idempotency','SELECT')
+  AND NOT has_table_privilege('authenticated','public.reseller_order_idempotency','SELECT')
   AND has_table_privilege('service_role','public.reseller_sales_orders','SELECT'),
-  'direct client table access is denied while trusted service role retains access'
+  'all six reseller order tables deny direct client reads while trusted service role retains access'
 );
 
 SELECT ok(
@@ -189,9 +199,29 @@ SELECT throws_ok(
 );
 
 SELECT ok(
- NOT has_function_privilege('authenticated','public.dlice_list_reseller_order_catalog(uuid,uuid)','EXECUTE')
+ has_function_privilege('service_role','public.dlice_list_reseller_order_catalog(uuid,uuid)','EXECUTE')
+ AND has_function_privilege('service_role','public.dlice_list_reseller_sales_orders(uuid,uuid,integer)','EXECUTE')
+ AND NOT has_function_privilege('anon','public.dlice_list_reseller_order_catalog(uuid,uuid)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','public.dlice_list_reseller_order_catalog(uuid,uuid)','EXECUTE')
+ AND NOT has_function_privilege('anon','public.dlice_list_reseller_sales_orders(uuid,uuid,integer)','EXECUTE')
  AND NOT has_function_privilege('authenticated','public.dlice_list_reseller_sales_orders(uuid,uuid,integer)','EXECUTE'),
- 'catalog and order-history RPCs are not directly executable by authenticated clients'
+ 'catalog and order-history RPCs are executable only by service_role'
+);
+
+SELECT throws_ok(
+ $UPDATE public.reseller_order_price_snapshots
+   SET unit_price_idr=unit_price_idr+1
+   WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_order_created)$,
+ '55000','RESELLER_ORDER_EVIDENCE_IMMUTABLE',
+ 'rejects mutation of the historical price snapshot'
+);
+
+SELECT throws_ok(
+ $UPDATE public.reseller_order_events
+   SET metadata='{"tampered":true}'::jsonb
+   WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_order_created)$,
+ '55000','RESELLER_ORDER_EVIDENCE_IMMUTABLE',
+ 'rejects mutation of the immutable order timeline'
 );
 
 SELECT * FROM finish();
