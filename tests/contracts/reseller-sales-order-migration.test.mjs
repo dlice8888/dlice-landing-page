@@ -38,8 +38,8 @@ test("all reseller order tables deny direct anon and authenticated access", () =
 });
 
 test("order creation authenticates caller and checks reseller membership and assigned branch", () => {
-  assert.match(migration, /auth\.uid\(\)/i);
-  assert.match(migration, /auth\.jwt\(\) ->> 'role'.*authenticated/is);
+  assert.match(migration, /p_actor_user_id uuid/i);
+  assert.match(migration, /auth\.jwt\(\) ->> 'role'.*service_role/is);
   assert.match(migration, /tenant\.account_type = 'reseller'/i);
   assert.match(migration, /membership\.tenant_id = v_reseller_tenant_id/i);
   assert.match(migration, /assignment\.branch_id = p_reseller_branch_id/i);
@@ -81,7 +81,7 @@ test("creation is atomic, idempotent, and writes timeline and price snapshots", 
 });
 
 test("immutable evidence trigger helper is not a callable API", () => {
-  assert.match(migration, /REVOKE ALL ON FUNCTION public\\.dlice_reject_reseller_evidence_mutation\\(\\)[\\s\\S]*FROM PUBLIC, anon, authenticated, service_role/i);
+  assert.match(migration, /REVOKE ALL ON FUNCTION public\.dlice_reject_reseller_evidence_mutation\(\)[\s\S]*FROM PUBLIC, anon, authenticated, service_role/i);
 });
  
 test("RPC is executable only by the trusted service-role Edge Function", () => {
