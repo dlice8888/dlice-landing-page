@@ -51,6 +51,7 @@ test("requisition creation and submission check branch membership before service
   assert.match(transition, /tenantOwnerBranchAccess\(old\.branch_id\)/);
   assert.match(edge, /const tenantOwnerBranchAccess = async \(branchId: string\): Promise<boolean>/);
   assert.match(edge, /action !== "erp-transition-purchase-requisition"/);
+  assert.match(edge, /action !== "erp-update-purchase-order"/);
 });
 
 test("PO reads and transitions are restricted to active branch assignments and scoped permissions", () => {
