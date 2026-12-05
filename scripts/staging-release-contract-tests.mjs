@@ -34,7 +34,8 @@ const erpAuthorizationCoverage = () => {
     const action = actions[i][1];
     if (!action.startsWith("erp-") || centrallyGated.has(action)) continue;
     const start = actions[i].index;
-    const end = i + 1 < actions.length ? actions[i + 1].index : edge.length;
+    const nextAction = actions.slice(i + 1).find((candidate) => candidate.index > start);
+    const end = nextAction ? nextAction.index : edge.length;
     const block = edge.slice(start, end);
     // Self-membership reads are explicitly authorized by the verified actor UUID and active status.
     if (action === "erp-list-tenant-memberships" &&
