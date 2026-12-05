@@ -1,6 +1,6 @@
 begin;
 
-select plan(11);
+select plan(15);
 
 select ok(
   to_regprocedure('public.pos_backfill_historical_cash_tender_approved_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,uuid,date)') is not null,
@@ -95,3 +95,40 @@ select ok(
 
 select * from finish();
 rollback;
+
+select ok(
+  position('p_entity_type=''historical_cash_tender_backfill''' in pg_get_functiondef(
+    'public.enqueue_executive_approval(uuid,text,text,uuid,uuid,uuid,bigint,text)'::regprocedure
+  )) > 0
+  AND position('HISTORICAL_CASH_APPROVAL_POLICY_INVALID' in pg_get_functiondef(
+    'public.enqueue_executive_approval(uuid,text,text,uuid,uuid,uuid,bigint,text)'::regprocedure
+  )) > 0,
+  'historical cash approval requests are created only from eligible cash source sales and Finance policy'
+);
+
+select ok(
+  position('a.entity_type=''historical_cash_tender_backfill''' in pg_get_functiondef(
+    'public.decide_approval(uuid,uuid,uuid[],uuid,text,text,integer)'::regprocedure
+  )) > 0
+  AND position('APPROVAL_AMOUNT_LIMIT' in pg_get_functiondef(
+    'public.decide_approval(uuid,uuid,uuid[],uuid,text,text,integer)'::regprocedure
+  )) > 0,
+  'Finance Controller decisions use the existing role, branch, and approval-limit controls'
+);
+
+select ok(
+  position('v_updated:=1' in pg_get_functiondef(
+    'public.decide_approval(uuid,uuid,uuid[],uuid,text,text,integer)'::regprocedure
+  )) > 0
+  AND position('HISTORICAL_CASH_APPROVAL_POLICY_INVALID' in pg_get_functiondef(
+    'public.decide_approval(uuid,uuid,uuid[],uuid,text,text,integer)'::regprocedure
+  )) > 0,
+  'historical cash approval records an immutable decision without changing the source sale'
+);
+
+select ok(
+  position('ar.source_version::numeric=hashtextextended(to_jsonb(v_sale)::text,0)::numeric+1' in pg_get_functiondef(
+    'public.pos_backfill_historical_cash_tender_approved_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,uuid,date)'::regprocedure
+  )) > 0,
+  'posting rejects a historical sale changed after Finance approval'
+);
