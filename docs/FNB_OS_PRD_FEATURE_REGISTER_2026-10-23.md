@@ -126,7 +126,7 @@
 | Purchase order draft, submit, approval, ordered | PARTIAL | PO state transitions exist; positive-path test still needed. |
 | Approval limits by value/category | PARTIAL | Approval actions exist; configurable thresholds/delegation not proven. |
 | Goods received note and quantity/quality inspection | PARTIAL | Atomic receiving RPC and GRN structures exist; live positive E2E pending. |
-| Three-way match: PO, receipt, supplier invoice | NOT EVIDENCED | Invoice matching and tolerance/exception handling missing. |
+| Three-way match: PO, receipt, supplier invoice | PARTIAL | Supplier invoice intake now has a tenant/branch-scoped API, private proof upload, hash verification, and idempotent database receipt. Matching/approval remain gated for tenant users pending separate scope acceptance; positive match and PO→GRN→invoice/AP reconciliation are still unproven. |
 | AP handoff and supplier payment | NOT EVIDENCED | Procurement-to-AP-to-payment reconciliation missing. |
 | Supplier return and supplier performance | NOT EVIDENCED | Return and scorecard workflows missing. |
 

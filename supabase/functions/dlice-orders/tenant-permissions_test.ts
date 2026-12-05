@@ -116,9 +116,16 @@ Deno.test("only the narrow tenant-scoped P01-P09 probe surface is available befo
     "erp-list-branches",
     "erp-list-inventory",
     "erp-create-stock-transfer",
+    "erp-procurement-list-invoices",
+    "erp-procurement-create-invoice",
   ];
   if (scopedAcceptanceActions.some((action) => isTenantSensitiveAction(action))) {
-    throw new Error("Only the four branch/tenant-scoped P01-P09 probes may pass the pre-release gate");
+    throw new Error("Only separately tested branch/tenant-scoped acceptance actions may pass the pre-release gate");
+  }
+  const uncertifiedInvoiceActions = ["erp-procurement-match-invoice", "erp-procurement-approve-invoice"];
+  if (uncertifiedInvoiceActions.some((action) => !isTenantSensitiveAction(action) ||
+      !shouldBlockTenantSensitiveAction(action, false))) {
+    throw new Error("Invoice matching and approval must remain protected until their own tenant-scope acceptance");
   }
   const exemptActions = ["admin-login", "admin-session-info", "track-order"];
   if (exemptActions.some((action) => isTenantSensitiveAction(action))) {

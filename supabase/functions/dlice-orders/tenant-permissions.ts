@@ -79,7 +79,9 @@ export function resolveTenantScopedPermissions(
  * - branch listing derives IDs from active memberships and assignments;
  * - inventory reads require branchAccess for the requested branch;
  * - stock-transfer creation checks access to BOTH source and destination before
- *   validation or mutation. These four routes are the P01-P09 isolation probes.
+ *   validation or mutation;
+ * - supplier invoice intake and listing validate tenant/branch scope at the Edge
+ *   and in the database; matching and approval remain gated pending acceptance.
  *
  * All other admin/ERP routes remain fail-closed until separately certified.
  */
@@ -88,6 +90,8 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-list-branches",
   "erp-list-inventory",
   "erp-create-stock-transfer",
+  "erp-procurement-list-invoices",
+  "erp-procurement-create-invoice",
 ]);
 
 export function isTenantSensitiveAction(action: string): boolean {
