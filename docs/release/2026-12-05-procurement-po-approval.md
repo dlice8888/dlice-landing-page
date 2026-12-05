@@ -32,8 +32,9 @@ Finance approver.
 ## 2026-12-05 local follow-up
 
 Scope: D07-F05/F06, purchase-order draft, submit, approval, issue and cancel.
-The source worktree is based on commit `f014ee9693cc5b65163c5b14a1eacbb75db7d878`;
-all changes below remain uncommitted, so this is not a new exact commit SHA.
+The source worktree was based on commit `f014ee9693cc5b65163c5b14a1eacbb75db7d878`.
+The implementation was published to PR #224 as commit
+`0efcd4773d4cc6cdbafed8a5a88290459363545a`.
 
 Local-only evidence:
 
@@ -46,6 +47,7 @@ Local-only evidence:
   policy and PO access are denied; Tenant B/Finance PO path passes.
 - `node scripts/quality-checks.mjs`: PASS.
 - `git diff --check`: PASS.
+- Full repository contract suite: 745 tests, PASS.
 
 The updated source and route surface include a branch-scoped approval-policy
 list, a tenant-scoped idempotency key for policy creation, and an ERP view for
@@ -55,11 +57,15 @@ tenant-derived filtering are retained. The candidate migration was replayed
 from zero and all database tests passed.
 
 Status: PARTIAL. The source and disposable-local checks pass, but CI has not
-run on these uncommitted changes. No staging or production runtime was
-accessed, and no staging transaction, Finance reconciliation, or PO-to-GRN E2E
-is claimed. PR #224 remains blocked until the changes are committed/published,
-checks pass on that exact head, and separately authorized staging acceptance
-and reconciliation evidence is retained.
+passed on the published head yet. Both migration-replay checks and the
+procurement contracts passed, but static-checks failed because the auth action
+probe still expected 259 handlers after this route added the 260th. The
+probe's expected inventory and its contract are corrected in the follow-up;
+the updated head must pass CI before merge. No staging or production runtime
+was accessed, and no staging transaction, Finance reconciliation, or PO-to-GRN
+E2E is claimed. PR #224 remains blocked until CI passes on the corrected head
+and separately authorized staging acceptance and reconciliation evidence is
+retained.
 
 The migration is forward-only; this batch did not add or test a down migration.
 Do not delete policy, transition, or audit rows to recover. Any post-promotion
