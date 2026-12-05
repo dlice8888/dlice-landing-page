@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(15);
+SELECT plan(13);
 
 -- Deterministic fixtures; the transaction is rolled back after assertions.
 INSERT INTO public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
@@ -10,7 +10,7 @@ ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
 VALUES
- ('c6000000-0000-4000-8000-000000000002','dlice-default','D''Lice Default','active','starter','{}','standard')
+ ('00000000-0000-4000-8000-000000000001','dlice-default','D''Lice Default','active','starter','{}','standard')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,email_confirmed_at,created_at,updated_at)
@@ -35,7 +35,7 @@ SELECT 'c6000000-0000-4000-8000-000000000101','c6000000-0000-4000-8000-000000000
        position.id,'active',current_date,'c6000000-0000-4000-8000-000000000010',now(),now()
 FROM public.job_positions position
 WHERE position.is_active IS TRUE
-ORDER BY position.created_at NULLS LAST, position.id
+ORDER BY position.id
 LIMIT 1
 ON CONFLICT DO NOTHING;
 
@@ -45,7 +45,7 @@ VALUES ('c6000000-0000-4000-8000-000000000201','reseller-order-qa-product','Rese
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.tenant_product_catalog(tenant_id,product_id,catalog_version,is_active,mapping_status,mapping_source)
-VALUES ('c6000000-0000-4000-8000-000000000002','c6000000-0000-4000-8000-000000000201',1,true,'published','pgtap')
+VALUES ('00000000-0000-4000-8000-000000000001','c6000000-0000-4000-8000-000000000201',1,true,'published','pgtap')
 ON CONFLICT (tenant_id,product_id) DO UPDATE
 SET is_active=true,mapping_status='published';
 
@@ -54,7 +54,7 @@ INSERT INTO public.customer_price_policies(
  effective_from,effective_to,version,idempotency_key,payload_sha256,created_by
 )
 VALUES (
- 'c6000000-0000-4000-8000-000000000301','c6000000-0000-4000-8000-000000000002',
+ 'c6000000-0000-4000-8000-000000000301','00000000-0000-4000-8000-000000000001',
  'reseller','central','c6000000-0000-4000-8000-000000000201',10,20,900,
  now()-interval '1 day',NULL,1,'rso-price-tier-qa-01',repeat('a',64),
  'c6000000-0000-4000-8000-000000000010'
@@ -189,8 +189,8 @@ SELECT throws_ok(
 );
 
 SELECT ok(
- NOT has_function_privilege('authenticated','public.dlice_list_reseller_order_catalog(uuid)','EXECUTE')
- AND NOT has_function_privilege('authenticated','public.dlice_list_reseller_sales_orders(uuid,integer)','EXECUTE'),
+ NOT has_function_privilege('authenticated','public.dlice_list_reseller_order_catalog(uuid,uuid)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','public.dlice_list_reseller_sales_orders(uuid,uuid,integer)','EXECUTE'),
  'catalog and order-history RPCs are not directly executable by authenticated clients'
 );
 
