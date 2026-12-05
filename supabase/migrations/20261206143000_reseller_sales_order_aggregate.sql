@@ -305,7 +305,7 @@ BEGIN
     JOIN public.tenant_product_catalog catalog
       ON catalog.product_id=product.id AND catalog.tenant_id=v_seller_tenant_id
     WHERE product.id=v_product_id AND product.is_active IS TRUE
-      AND catalog.is_active IS TRUE AND catalog.mapping_status='published';
+      AND catalog.is_active IS TRUE AND catalog.mapping_status='approved';
     IF v_product_name IS NULL THEN
       RAISE EXCEPTION 'RESELLER_PRODUCT_NOT_AVAILABLE' USING ERRCODE = 'P0002';
     END IF;
@@ -419,7 +419,7 @@ BEGIN
       AND price.effective_from <= statement_timestamp()
       AND (price.effective_to IS NULL OR price.effective_to > statement_timestamp())
   ) tiers ON tiers.tiers IS NOT NULL
-  WHERE p.is_active IS TRUE AND c.is_active IS TRUE AND c.mapping_status='published';
+  WHERE p.is_active IS TRUE AND c.is_active IS TRUE AND c.mapping_status='approved';
   RETURN jsonb_build_object('seller_tenant_id',v_seller_tenant_id,
     'reseller_tenant_id',v_reseller_tenant_id,'branch_id',p_reseller_branch_id,'catalog',v_catalog);
 END;
