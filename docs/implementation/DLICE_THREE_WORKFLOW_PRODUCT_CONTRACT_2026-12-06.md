@@ -29,14 +29,14 @@ The three workflows are entry experiences over shared product, order, payment, p
 
 ## 3. Reseller PO lead-time and cutoff
 
-The current implementation slice defines this interpretation:
+**Confirmed business rule:** reseller orders must be submitted before 00:00 local time on H-2. The implementation slice defines:
 
 - Minimum lead time: two calendar days.
 - Timezone: `Asia/Jakarta` by default; production policy must use the configured tenant/business timezone.
 - Cutoff: strictly before 00:00 local time on the date two calendar days before fulfillment.
 - At exactly 00:00 on H-2, the order window is closed.
 - This is a calendar-date rule, not a rolling 48-hour duration.
-- The server must evaluate the rule at PO creation and again before any state transition that changes fulfillment date or quantity/capacity.
+- The authoritative order-creation RPC must evaluate the rule using database time and the tenant/business IANA timezone; re-evaluate before any state transition that changes fulfillment date or quantity/capacity.
 - Cutoff rejection must not create a PO, reserve stock/capacity, create payment intent or enqueue production work.
 
 This H-2 interpretation must be confirmed against D’Lice's operational SOP before production release if the intended policy instead means end-of-day H-2.
