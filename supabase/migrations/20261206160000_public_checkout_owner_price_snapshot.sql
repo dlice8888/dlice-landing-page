@@ -182,7 +182,7 @@ BEGIN
     v_line_total := (v_price->>'lineTotalIdr')::bigint;
 
     IF v_unit_price < 0 OR v_unit_price > 2147483647
-       OR v_line_total < 0 OR v_line_total > 9223372036854775807 THEN
+       OR v_line_total < 0 OR v_line_total > 2147483647 THEN
       RAISE EXCEPTION 'customer_price_out_of_range' USING ERRCODE = '22003';
     END IF;
 
