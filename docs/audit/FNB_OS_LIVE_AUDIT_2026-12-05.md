@@ -112,7 +112,7 @@ Important unresolved items:
 
 - Project `dlice-landing-page`; latest deployment points to branch `staging`, commit `158ab9904a76479fc76f5d9aa30dd50623766014`, state READY.
 - Deployment target is null (not a Production promotion). The project reports `live=false`.
-- SSO protection is enabled for deployments except custom domains.
+- SSO protection is enabled for deployments except custom domains. The verified custom domain `dlice.vercel.app` is attached with no branch-specific mapping; Vercel SSO therefore does not protect requests through that custom domain. Confirm whether it is intentionally public and ensure ERP routes enforce application-level Auth/RLS independently. No domain/protection setting was changed.
 - No custom Vercel environment exists. The staging branch currently uses Preview/Development environment variables; Production has separate Production-only Supabase URL and publishable-key variables. No secret values were read or copied into this report.
 - The custom domain inventory currently exposes `dlice.vercel.app`; the latest deployment is still Preview/build evidence, not authenticated browser acceptance.
 
