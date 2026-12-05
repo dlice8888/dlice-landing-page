@@ -84,10 +84,10 @@ test("database gate disables the legacy RPC and binds allowance, separation of d
 
 test("Finance posting date validator accepts ISO dates and rejects malformed values", () => {
   const match = script.match(
-    /assert\\.match\\(APPROVED_POSTING_DATE,\\s*(\\/[^/]+\\/),\\s*"Approved YYYY-MM-DD posting date is required"\\)/
+    /assert\.match\(APPROVED_POSTING_DATE,\s*(\/[^/]+\/),\s*"Approved YYYY-MM-DD posting date is required"\)/
   );
   assert.ok(match, "posting date validation must use an explicit regular expression");
-  assert.equal(match[1], "/^\\\\d{4}-\\\\d{2}-\\\\d{2}$/");
+  assert.equal(match[1], "/^\\d{4}-\\d{2}-\\d{2}$/");
   const validator = new RegExp(match[1].slice(1, -1));
   assert.ok(validator.test("2026-12-05"), "valid ISO calendar date must pass the format check");
   assert.ok(!validator.test("2026/12/05"), "slash-separated date must fail");
