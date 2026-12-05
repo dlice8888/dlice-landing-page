@@ -1,5 +1,5 @@
 begin;
-select plan(15);
+select plan(16);
 
 select ok(
   to_regprocedure('public.dlice_activate_branch_manager_sales_admin_audited(uuid,uuid,uuid,uuid)') is not null,
