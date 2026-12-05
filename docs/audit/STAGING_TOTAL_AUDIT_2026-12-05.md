@@ -61,12 +61,15 @@ POS/Finance read-only reconciliation: 130 sales total; 107 paid; 100 paid sales 
 
 ## 4. GitHub and Vercel
 
-- 23 open PRs were found at this checkpoint.
+- 23 pre-existing open PRs were found in the initial scan; after adding audit PR #221 and pgTAP PR #222, the live open count is 25.
 - PR #219 is merged to staging, but its own description says manual runtime acceptance is not claimed.
 - PR #220 is merged to staging; its description says the fixture activation migration was source-only and was not replayed/applied.
-- PR #215 and #216 remain Draft/open and overlap on historical Cash repair. They must not become two concurrent posting paths.
-- PR #217 targets `main`, is not mergeable, and is not part of the staging implementation queue.
-- PR #164 is a 39-workflow stacked implementation PR with no recorded review approvals; it explicitly identifies migration/RPC parity, authenticated tenant E2E, and E6 gaps.
+- PR #215 and #216 remain Draft/open and overlap on historical Cash repair, including the cashier access workflow and Finance adjustment flow. They must not become two concurrent posting paths.
+- PR #217 targets `main`, is not mergeable, and contains 1,227 commits / 657 changed files. Its file set overlaps broadly with #164, #181 and #215; keep it HOLD and do not use it as a bulk production promotion.
+- PR #117 also targets `main`, is non-mergeable, and contains 180 changed files; it is a broad historical OIDC/staging stack, not a safe isolated promotion.
+- PR #181 is a 68-file Draft staging PR that overlaps #164 in `erp.html`, `dlice-orders`, tenant permissions and POS adapters/migrations. Resolve source/migration ownership before integrating it.
+- PRs #162 and #163 are stacked on the #164 feature branch rather than independently based on `staging`; PR #175 is also stacked on #164 and its PO approval adapter has no matching live staging RPC/schema. Do not merge these independently into `staging`.
+- PR #164 is a 39-workflow implementation stack (210 changed files) with no recorded review approvals; it explicitly identifies migration/RPC parity, authenticated tenant E2E, and E6 gaps.
 - PR #175 is stacked on PR #164 and states that the live staging schema lacks the PO transition/approval persistence and atomic RPC required by its adapter.
 - Vercel latest staging deployment is READY at the audited commit. Its target is null (not a production deployment). SSO protection is enabled. READY is preview/build evidence only.
 
