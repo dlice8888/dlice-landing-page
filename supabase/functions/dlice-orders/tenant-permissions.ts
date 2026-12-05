@@ -96,6 +96,8 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-procurement-approve-invoice",
   "erp-procurement-prepare-ap",
   "erp-procurement-finalize-ap",
+  "erp-procurement-record-payment",
+  "erp-procurement-reconcile-payment",
 ]);
 
 export function isTenantSensitiveAction(action: string): boolean {

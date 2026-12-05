@@ -1889,7 +1889,7 @@ if (action === "admin-set-profile-role") {
     }
   }
 
-    const procurementInvoiceActions=new Set(["erp-procurement-list-invoices","erp-procurement-create-invoice","erp-procurement-match-invoice","erp-procurement-approve-invoice","erp-procurement-prepare-ap","erp-procurement-finalize-ap"]);
+    const procurementInvoiceActions=new Set(["erp-procurement-list-invoices","erp-procurement-create-invoice","erp-procurement-match-invoice","erp-procurement-approve-invoice","erp-procurement-prepare-ap","erp-procurement-finalize-ap","erp-procurement-record-payment","erp-procurement-reconcile-payment"]);
   if(procurementInvoiceActions.has(action)){
     if(!hasPerm("procurement"))return fail("Izin invoice procurement tidak diizinkan.",403,origin);
     const branchId=safeText(body.branch_id,64),invoiceId=safeText(body.invoice_id,64);
@@ -2045,6 +2045,46 @@ if (action === "admin-set-profile-role") {
       const {data,error}=await admin.rpc("procurement_finalize_supplier_ap_journal",{p_posting_id:postingId,p_actor_user_id:actor.user.id});
       if(error)return fail("Posting AP ditolak. Perlu approver Finance independen dari penyusun draft dan periode fiskal terbuka.",409,origin);
       return json({posting:data},200,origin);
+    }
+    if(action==="erp-procurement-record-payment"){
+      const apPostingId=safeText(body.ap_posting_id,64);
+      const method=safeText(body.payment_method,32).toLowerCase();
+      const providerReference=safeText(body.provider_reference,180);
+      const idempotencyKey=safeText(body.idempotency_key,160);
+      const amount=typeof body.amount_idr==="number"||typeof body.amount_idr==="string"?Number(body.amount_idr):Number.NaN;
+      if(!/^[0-9a-f-]{36}$/i.test(invoiceId)||!/^[0-9a-f-]{36}$/i.test(apPostingId)
+        ||!["bank_transfer","qris"].includes(method)||providerReference.length<1
+        ||idempotencyKey.length<8||!Number.isSafeInteger(amount)||amount<=0)
+        return fail("Data pembayaran supplier tidak valid.",422,origin);
+      const {data:posting,error:postingError}=await admin.from("procurement_ap_postings")
+        .select("id,tenant_id,branch_id,invoice_id,status,amount_idr")
+        .eq("id",apPostingId).eq("invoice_id",invoiceId).maybeSingle();
+      if(postingError||!posting)return fail("Posting AP pembayaran belum dapat diverifikasi.",postingError?503:404,origin);
+      if(!await procurementInvoiceBranchAccess(posting.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data,error}=await admin.rpc("procurement_record_supplier_payment",{
+        p_invoice_id:invoiceId,p_ap_posting_id:apPostingId,p_payment_method:method,
+        p_amount_idr:amount,p_provider_reference:providerReference,
+        p_idempotency_key:idempotencyKey,p_actor_user_id:actor.user.id
+      });
+      if(error)return fail("Pembayaran supplier ditolak. Invoice/AP harus posted, jumlah harus tepat, dan eksekutor harus independen.",409,origin);
+      return json({payment:data},200,origin);
+    }
+    if(action==="erp-procurement-reconcile-payment"){
+      const paymentId=safeText(body.payment_id,64);
+      const evidenceSha256=safeText(body.evidence_sha256,64).toLowerCase();
+      const idempotencyKey=safeText(body.idempotency_key,160);
+      if(!/^[0-9a-f-]{36}$/i.test(paymentId)||!/^[0-9a-f]{64}$/.test(evidenceSha256)||idempotencyKey.length<8)
+        return fail("Bukti settlement supplier tidak valid.",422,origin);
+      const {data:payment,error:paymentError}=await admin.from("procurement_supplier_payments")
+        .select("id,tenant_id,branch_id,status").eq("id",paymentId).maybeSingle();
+      if(paymentError||!payment)return fail("Pembayaran supplier belum dapat diverifikasi.",paymentError?503:404,origin);
+      if(!await procurementInvoiceBranchAccess(payment.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data,error}=await admin.rpc("procurement_reconcile_supplier_payment",{
+        p_payment_id:paymentId,p_evidence_sha256:evidenceSha256,
+        p_idempotency_key:idempotencyKey,p_actor_user_id:actor.user.id
+      });
+      if(error)return fail("Settlement supplier ditolak. Wajib bukti hash cocok, payment executed, AP posted, dan reconciler independen.",409,origin);
+      return json({settlement:data},200,origin);
     }
     if(!/^[0-9a-f-]{36}$/i.test(invoiceId)||!Array.isArray(body.lines)||body.lines.length<1||body.lines.length>100)
       return fail("Invoice atau baris pencocokan tidak valid.",422,origin);

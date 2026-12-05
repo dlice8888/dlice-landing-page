@@ -122,6 +122,8 @@ Deno.test("only the narrow tenant-scoped P01-P09 probe surface is available befo
     "erp-procurement-approve-invoice",
     "erp-procurement-prepare-ap",
     "erp-procurement-finalize-ap",
+    "erp-procurement-record-payment",
+    "erp-procurement-reconcile-payment",
   ];
   if (scopedAcceptanceActions.some((action) => isTenantSensitiveAction(action))) {
     throw new Error("Only separately tested branch/tenant-scoped acceptance actions may pass the pre-release gate");

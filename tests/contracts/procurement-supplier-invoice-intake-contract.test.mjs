@@ -9,6 +9,7 @@ const ui = readFileSync("erp.html", "utf8");
 const runtimeProbe = readFileSync("tests/runtime/procurement-supplier-invoice-intake-local.mjs", "utf8");
 const replayWorkflow = readFileSync(".github/workflows/disposable-migration-replay.yml", "utf8");
 const apMigration = readFileSync("supabase/migrations/20261205173000_procurement_supplier_three_way_ap.sql", "utf8");
+const paymentMigration = readFileSync("supabase/migrations/20261205174500_procurement_supplier_payment_settlement.sql", "utf8");
 
 test("supplier invoice proof storage is private, bounded, and restricted to supported MIME types", () => {
   assert.match(migration, /'dlice-supplier-invoice-proofs'\s*,\s*'dlice-supplier-invoice-proofs'\s*,\s*false\s*,\s*5242880/s);
@@ -66,6 +67,20 @@ test("three-way match and AP posting require independent tenant-scoped approval"
   assert.match(apMigration, /source_type='procurement_supplier_invoice'/);
   assert.match(apMigration, /status='draft'/);
   assert.match(apMigration, /status='posted'/);
+});
+
+test("supplier payment and settlement remain posted-AP, tenant, independent and immutable", () => {
+  assert.match(paymentMigration, /procurement_supplier_payments/);
+  assert.match(paymentMigration, /procurement_supplier_payment_settlements/);
+  assert.match(paymentMigration, /POSTED_SUPPLIER_INVOICE_REQUIRED/);
+  assert.match(paymentMigration, /POSTED_TENANT_AP_JOURNAL_REQUIRED/);
+  assert.match(paymentMigration, /INDEPENDENT_SUPPLIER_PAYMENT_EXECUTOR_REQUIRED/);
+  assert.match(paymentMigration, /INDEPENDENT_SUPPLIER_SETTLEMENT_RECONCILER_REQUIRED/);
+  assert.match(paymentMigration, /SUPPLIER_PAYMENT_AMOUNT_MISMATCH/);
+  assert.match(paymentMigration, /SETTLEMENT_RECONCILER_REQUIRED|SUPPLIER_SETTLEMENT/);
+  assert.match(paymentMigration, /PROCUREMENT_SUPPLIER_PAYMENT_RECORD_IMMUTABLE/);
+  assert.match(paymentMigration, /revoke all on function public\.procurement_record_supplier_payment[\s\S]*from public,anon,authenticated/);
+  assert.match(paymentMigration, /grant execute on function public\.procurement_reconcile_supplier_payment[\s\S]*to service_role/);
 });
 
 test("invoice actions remain narrowly tenant-scoped and the UI retains idempotency across identical retries", () => {

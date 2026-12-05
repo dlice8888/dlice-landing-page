@@ -33,6 +33,7 @@ If the Edge Function must be rolled back, restore the previous function version 
 - Repository contract tests and quality checks passed. Deno tenant-permission tests and Edge type-check passed.
 - Three-way match/AP forward migration replay: **29 pgTAP files, 1,849 assertions passed**.
 - The new match/approval/AP migration passed service-role-only, RLS, RPC grant, fiscal-period and posting contract replay locally.
+- Supplier payment/settlement forward migration replay: **30 pgTAP files, 1,863 assertions passed**. Payment and settlement tables, immutable triggers, RPC grants, RLS and cross-tenant direct-client denial were replayed locally.
 - No staging runtime acceptance was run. No production systems were accessed or changed.
 
 ## Remaining acceptance
@@ -40,5 +41,5 @@ If the Edge Function must be rolled back, restore the previous function version 
 - **BLOCKED:** Deploy to staging and repeat positive/negative runtime acceptance against the verified QA Standard and QA Reseller identities; preserve their configured tenant identities.
 - **BLOCKED:** Tenant-scope acceptance for invoice match and independent approval.
 - **PARTIAL:** AP journal draft/final posting is implemented with independent tenant/Finance gates, but staging posting and PO→GRN→invoice→Finance reconciliation remain unverified.
-- **NOT BUILT / NOT EVIDENCED:** Supplier bank payment execution and final provider/bank settlement reconciliation. Do not mark the overall Procure-to-Pay workflow DONE.
+- **PARTIAL:** Supplier payment execution and bank/provider settlement reconciliation are implemented through immutable tenant-scoped service-role RPC records. Real bank/provider evidence and staging reconciliation remain blocked.
 - **BLOCKED:** Merge readiness pending staging evidence, match/approval acceptance, exact-HEAD CI, and Finance reconciliation.
