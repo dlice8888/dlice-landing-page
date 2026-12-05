@@ -88,6 +88,19 @@ async function createUser(label, { platformOwner = false } = {}) {
   if (result.status !== 200 && result.status !== 201) {
     throw new Error(`Local Auth fixture creation failed with HTTP ${result.status}.`);
   }
+  if (platformOwner) {
+    const metadataUpdate = await jsonRequest(`${base}/auth/v1/admin/users/${result.data.id}`, {
+      method: "PUT",
+      headers: {
+        apikey: serviceRoleKey,
+        authorization: `Bearer ${serviceRoleKey}`,
+      },
+      body: { app_metadata: { platform_owner: true } },
+    });
+    if (metadataUpdate.status < 200 || metadataUpdate.status >= 300) {
+      throw new Error(`Local platform-owner app metadata update failed with HTTP ${metadataUpdate.status}.`);
+    }
+  }
   const user = { id: result.data.id, email, password, label };
   fixture.users.push(user);
   return user;
@@ -235,6 +248,7 @@ async function seed() {
 
 try {
   const users = await seed();
+  const ownerToken = await signIn(users.platformOwner);
   const requesterAToken = await signIn(users.requesterA);
   const requesterBToken = await signIn(users.requesterB);
   const financeAToken = await signIn(users.financeA);
@@ -330,12 +344,12 @@ try {
   expectStatus(await callEdge("erp-transition-purchase-requisition", {
     id: requisitionId,
     status: "approved",
-  }, tenantOwnerB2Token), 200, "Tenant B independent requisition approval");
+  }, ownerToken), 200, "Platform Owner requisition approval");
   const converted = await callEdge("erp-transition-purchase-requisition", {
     id: requisitionId,
     status: "converted",
-  }, tenantOwnerB2Token);
-  expectStatus(converted, 200, "Tenant B independent requisition conversion");
+  }, ownerToken);
+  expectStatus(converted, 200, "Platform Owner requisition conversion");
   const purchaseOrderId = converted.data.purchase_order?.id;
   assert.ok(purchaseOrderId);
 
