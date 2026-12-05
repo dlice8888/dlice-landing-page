@@ -36,7 +36,7 @@ select ok(
 with fn as (
   select pg_get_functiondef(to_regprocedure('public.dlice_activate_branch_manager_sales_admin_audited(uuid,uuid,uuid,uuid)')) as body
 )
-select ok((select body ilike '%auth.jwt() ->> ''role'' is distinct from ''service_role''%' from fn),
+select ok((select body ilike '%auth.jwt()%' and body ilike '%is distinct from ''service_role''%' and body ilike '%service_role_required%' from fn),
   'RPC independently verifies the service_role JWT claim');
 
 with fn as (
