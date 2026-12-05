@@ -1,6 +1,6 @@
 begin;
 
-select plan(19);
+select plan(20);
 
 select ok(
   to_regprocedure('public.pos_backfill_historical_cash_tender_approved_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,uuid,date)') is not null,
@@ -125,6 +125,17 @@ select ok(
     'public.enqueue_executive_approval(uuid,text,text,uuid,uuid,uuid,bigint,text)'::regprocedure
   )) > 0,
   'rejected or expired historical cash requests cannot be silently re-opened by retry'
+);
+
+
+select ok(
+  position('ba.starts_on<=current_date' in pg_get_functiondef(
+    'public.pos_backfill_historical_cash_tender_approved_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,uuid,date)'::regprocedure
+  )) > 0
+  AND position('ba.ends_on>=current_date' in pg_get_functiondef(
+    'public.pos_backfill_historical_cash_tender_approved_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,uuid,date)'::regprocedure
+  )) > 0,
+  'Finance Controller assignment must remain active on the actual posting date'
 );
 
 select * from finish();
