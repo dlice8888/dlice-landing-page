@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(11);
+SELECT plan(12);
 
 SELECT has_column('public', 'order_items', 'price_policy_id',
   'Retail order items retain the exact customer price policy row');
@@ -16,6 +16,8 @@ SELECT has_column('public', 'order_items', 'price_resolved_at',
   'Retail order items retain the database resolution timestamp');
 SELECT has_column('public', 'order_items', 'price_snapshot',
   'Retail order items retain the immutable structured price snapshot');
+SELECT has_trigger('public', 'order_items', 'order_items_price_snapshot_immutable',
+  'Resolved checkout price snapshots cannot be rewritten');
 
 SELECT ok(
   position('dlice_resolve_customer_product_price' IN pg_get_functiondef(
