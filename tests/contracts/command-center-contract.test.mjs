@@ -7,6 +7,7 @@ const migration = readFileSync(
   "utf8",
 );
 const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
+const tenantPermissions = readFileSync("supabase/functions/dlice-orders/tenant-permissions.ts", "utf8");
 const ui = readFileSync("erp.html", "utf8");
 
 test("command-center summary is service-role-only and validates bounded date and branch input", () => {
