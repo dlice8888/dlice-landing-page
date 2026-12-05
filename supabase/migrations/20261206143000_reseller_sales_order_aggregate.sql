@@ -167,29 +167,33 @@ BEGIN
     RAISE EXCEPTION 'RESELLER_ORDER_INPUT_INVALID' USING ERRCODE = '22023';
   END IF;
 
-  SELECT membership.tenant_id INTO v_reseller_tenant_id
-  FROM public.tenant_memberships membership
-  JOIN public.tenants tenant ON tenant.id = membership.tenant_id
-  WHERE membership.user_id = v_actor
-    AND membership.status = 'active'
+  SELECT branch.tenant_id, branch.timezone INTO v_reseller_tenant_id, v_timezone
+  FROM public.branches branch
+  JOIN public.tenants tenant ON tenant.id = branch.tenant_id
+  WHERE branch.id = p_reseller_branch_id
+    AND branch.status = 'active'
     AND tenant.account_type = 'reseller'
-    AND tenant.status IN ('active','trial')
-  ORDER BY membership.created_at
-  LIMIT 1;
+    AND tenant.status IN ('active','trial');
   IF v_reseller_tenant_id IS NULL THEN
+    RAISE EXCEPTION 'RESELLER_BRANCH_SCOPE_DENIED' USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.tenant_memberships membership
+    WHERE membership.user_id = v_actor
+      AND membership.tenant_id = v_reseller_tenant_id
+      AND membership.status = 'active'
+  ) THEN
     RAISE EXCEPTION 'ACTIVE_RESELLER_MEMBERSHIP_REQUIRED' USING ERRCODE = '42501';
   END IF;
 
   IF NOT EXISTS (
     SELECT 1 FROM public.branch_assignments assignment
-    JOIN public.branches branch ON branch.id = assignment.branch_id
     WHERE assignment.user_id = v_actor
       AND assignment.branch_id = p_reseller_branch_id
       AND assignment.employment_status = 'active'
-      AND assignment.starts_on <= (v_now AT TIME ZONE 'UTC')::date
-      AND (assignment.ends_on IS NULL OR assignment.ends_on >= (v_now AT TIME ZONE 'UTC')::date)
-      AND branch.tenant_id = v_reseller_tenant_id
-      AND branch.status = 'active'
+      AND assignment.starts_on <= (v_now AT TIME ZONE v_timezone)::date
+      AND (assignment.ends_on IS NULL OR assignment.ends_on >= (v_now AT TIME ZONE v_timezone)::date)
   ) THEN
     RAISE EXCEPTION 'RESELLER_BRANCH_SCOPE_DENIED' USING ERRCODE = '42501';
   END IF;
@@ -202,9 +206,6 @@ BEGIN
     RAISE EXCEPTION 'DLICE_SELLER_TENANT_NOT_CONFIGURED' USING ERRCODE = '55000';
   END IF;
 
-  SELECT branch.timezone INTO v_timezone
-  FROM public.branches branch
-  WHERE branch.id = p_reseller_branch_id AND branch.tenant_id = v_reseller_tenant_id;
   IF v_timezone IS NULL OR v_timezone NOT IN ('Asia/Jakarta','Asia/Makassar','Asia/Jayapura') THEN
     RAISE EXCEPTION 'RESELLER_BRANCH_TIMEZONE_INVALID' USING ERRCODE = '22023';
   END IF;
