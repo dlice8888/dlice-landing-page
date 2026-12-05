@@ -31,10 +31,13 @@ Therefore no staging approval request, approval decision, posting, tender/receip
 
 ## Validation status
 
-- Exact-head Free quality checks: pending after the latest source/documentation changes.
-- Disposable canonical migration replay and pgTAP: pending after the latest source/documentation changes.
-- CRM disposable replay: pending after the latest source/documentation changes.
+- Exact-head Free quality checks: PASS.
+- Disposable canonical migration replay and pgTAP: PASS — 28 SQL test files, 1,831 assertions/tests, `Result: PASS`.
+- CRM disposable database replay: PASS — all 20 canonical CRM tables verified; segmentation RPC ACL verified; 28 SQL test files and 1,831 assertions/tests passed.
+- Feature acceptance and Midtrans provider contracts: PASS.
+- Staging Kitchen/KDS offline contract tests: PASS.
+- Vercel preview deployment for exact commit `a0679e1ef37f92a608bf1b5ec661a50fb1b95828` is READY. Preview is SSO-protected; no authenticated browser workflow or staging runtime acceptance is claimed.
 - Cashier access and POS E6 staging runtime: not executed by this PR.
-- Historical Finance posting and reconciliation E6: blocked by the staging prerequisites above.
+- Historical Finance posting and reconciliation E6: BLOCKED by the staging prerequisites above.
 
 A successful disposable replay is not staging acceptance. No merge, staging posting, E6 claim, tenant-isolation release, or production release is authorized by this document.
