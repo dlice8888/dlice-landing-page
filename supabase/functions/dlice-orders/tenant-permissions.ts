@@ -96,6 +96,15 @@ export function isTenantSensitiveAction(action: string): boolean {
   return action.startsWith("admin-") || action.startsWith("erp-");
 }
 
+/**
+ * Global tenant release is not proof that every individual admin/ERP action is
+ * tenant-scoped. Keep each uncertified action blocked until it is explicitly
+ * added to TENANT_SCOPED_ACCEPTANCE_ACTIONS after its own negative E2E evidence.
+ */
+export function shouldBlockTenantSensitiveAction(action: string, isPlatformOwner: boolean): boolean {
+  return !isPlatformOwner && isTenantSensitiveAction(action);
+}
+
 export type TenantBranchMembership = {
   tenant_id?: string;
   role?: string;
