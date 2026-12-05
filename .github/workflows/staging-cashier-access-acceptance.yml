@@ -97,32 +97,32 @@ jobs:
     environment: staging
     timeout-minutes: 15
     env:
-      STAGING_SUPABASE_URL: \${{ secrets.STAGING_SUPABASE_URL }}
-      STAGING_SUPABASE_SERVICE_ROLE_KEY: \${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-      CONFIRM_STAGING_MUTATIONS: \${{ inputs.confirm_staging_mutations }}
-      FINANCE_CONTROLLER_APPROVAL_REFERENCE: \${{ inputs.finance_controller_approval_reference }}
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+      FINANCE_CONTROLLER_APPROVAL_REFERENCE: ${{ inputs.finance_controller_approval_reference }}
     steps:
       - name: Validate explicit staging-only approval request submission
         shell: bash
         run: |
           set -euo pipefail
-          [[ "\${CONFIRM_STAGING_MUTATIONS}" == "true" ]] || {
+          [[ "${CONFIRM_STAGING_MUTATIONS}" == "true" ]] || {
             echo "::error::Explicit staging mutation confirmation is required."
             exit 1
           }
-          [[ "\${GITHUB_REF}" == "refs/heads/staging" ]] || {
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
             echo "::error::Approval requests are restricted to the trusted staging branch."
             exit 1
           }
-          [[ "\${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
             echo "::error::The exact D'Lice staging project is required."
             exit 1
           }
-          [[ -n "\${STAGING_SUPABASE_SERVICE_ROLE_KEY}" ]] || {
+          [[ -n "${STAGING_SUPABASE_SERVICE_ROLE_KEY}" ]] || {
             echo "::error::The staging-only service credential is missing."
             exit 1
           }
-          [[ "\${FINANCE_CONTROLLER_APPROVAL_REFERENCE}" =~ ^[A-Za-z0-9][A-Za-z0-9._:/-]{5,119}$ ]] || {
+          [[ "${FINANCE_CONTROLLER_APPROVAL_REFERENCE}" =~ ^[A-Za-z0-9][A-Za-z0-9._:/-]{5,119}$ ]] || {
             echo "::error::A Finance approval reference is required."
             exit 1
           }
