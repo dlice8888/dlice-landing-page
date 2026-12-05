@@ -53,7 +53,7 @@ end;
 $$;
 
 revoke all on function public.dlice_assert_reseller_order_cutoff(date, text) from public, anon, authenticated;
-grant execute on function public.dlice_assert_reseller_order_cutoff(date, text, timestamptz) to service_role;
+grant execute on function public.dlice_assert_reseller_order_cutoff(date, text) to service_role;
 
-comment on function public.dlice_assert_reseller_order_cutoff(date, text, timestamptz) is
+comment on function public.dlice_assert_reseller_order_cutoff(date, text) is
   'Fail-closed H-2 reseller order cutoff guard. Must be called inside the authoritative reseller order creation transaction using database statement time and tenant business timezone.';
