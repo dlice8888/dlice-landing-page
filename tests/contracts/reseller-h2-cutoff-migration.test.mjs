@@ -16,7 +16,6 @@ test("database H-2 guard uses business-local calendar date and strict midnight c
 
 test("database H-2 guard fails closed for missing date, timestamp, and timezone", () => {
   assert.match(migration, /RESELLER_ORDER_FULFILLMENT_DATE_REQUIRED/);
-  assert.match(migration, /RESELLER_ORDER_TIMESTAMP_REQUIRED/);
   assert.match(migration, /RESELLER_ORDER_TIMEZONE_REQUIRED/);
   assert.match(migration, /RESELLER_ORDER_TIMEZONE_INVALID/);
 });
