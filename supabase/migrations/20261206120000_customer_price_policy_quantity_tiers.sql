@@ -99,8 +99,8 @@ BEGIN
   END IF;
 
   IF p_actor_user_id IS NULL OR p_seller_tenant_id IS NULL OR p_product_id IS NULL
-     OR p_customer_type NOT IN ('standard', 'reseller')
-     OR p_scope NOT IN ('central', 'regional', 'branch')
+     OR p_customer_type IS NULL OR p_customer_type NOT IN ('standard', 'reseller')
+     OR p_scope IS NULL OR p_scope NOT IN ('central', 'regional', 'branch')
      OR p_min_quantity IS NULL OR p_min_quantity < 1
      OR (p_max_quantity IS NOT NULL AND p_max_quantity < p_min_quantity)
      OR p_unit_price_idr IS NULL OR p_unit_price_idr < 0
@@ -327,7 +327,7 @@ BEGIN
   END IF;
 
   IF p_seller_tenant_id IS NULL OR p_product_id IS NULL
-     OR p_customer_type NOT IN ('standard', 'reseller')
+     OR p_customer_type IS NULL OR p_customer_type NOT IN ('standard', 'reseller')
      OR p_quantity IS NULL OR p_quantity < 1
      OR p_business_at IS NULL
   THEN
