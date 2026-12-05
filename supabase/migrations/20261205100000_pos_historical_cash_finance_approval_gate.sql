@@ -404,6 +404,7 @@ declare
  v_id uuid;
  v_source_version bigint;
  v_historical_sale public.pos_sales%rowtype;
+ v_created boolean:=false;
 begin
  select * into v_policy from public.executive_approval_policies
  where tenant_id=p_tenant_id and category=p_category and enabled;
@@ -489,10 +490,17 @@ begin
   version=public.executive_approval_requests.version+1,updated_at=now()
  where public.executive_approval_requests.status in ('rejected','expired')
  returning id into v_id;
+ v_created:=v_id is not null;
 
  if v_id is null then
   select id into v_id from public.executive_approval_requests
   where tenant_id=p_tenant_id and entity_type=p_entity_type and entity_id=p_entity_id;
+ end if;
+ if v_created and p_entity_type='historical_cash_tender_backfill' then
+  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+  values(p_created_by,'executive.approval.requested',p_entity_type,p_entity_id::text,
+   jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,'approval_id',v_id,
+    'amount_idr',p_amount_idr,'approval_reference',left(p_reason,120),'required_roles',v_policy.required_roles));
  end if;
  return v_id;
 end $function$;
