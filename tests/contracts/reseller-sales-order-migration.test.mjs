@@ -43,6 +43,7 @@ test("order creation authenticates caller and checks reseller membership and ass
   assert.match(migration, /tenant\.account_type = 'reseller'/i);
   assert.match(migration, /membership\.tenant_id = v_reseller_tenant_id/i);
   assert.match(migration, /assignment\.branch_id = p_reseller_branch_id/i);
+  assert.match(migration, /membership.role IN ('tenant_admin','tenant_owner')/i);
   assert.match(migration, /SELECT branch\\.tenant_id, branch\\.timezone INTO v_reseller_tenant_id, v_timezone/i);
 });
 
