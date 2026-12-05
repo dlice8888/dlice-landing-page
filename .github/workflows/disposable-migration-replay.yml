@@ -7,9 +7,11 @@ on:
     paths:
       - "supabase/migrations/**"
       - "supabase/tests/**"
+      - "supabase/functions/**"
       - "scripts/qa/pos-cash-concurrency.sh"
       - "scripts/qa/pos-cash-forward-fix-replay.sh"
       - "scripts/qa/pos-tenant-bom-consumption.sh"
+      - "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
       - ".github/workflows/disposable-migration-replay.yml"
   # Replay candidate migrations on every branch push; this uses only a disposable local database.
   push:
@@ -17,8 +19,10 @@ on:
     paths:
       - "supabase/migrations/**"
       - "supabase/tests/**"
+      - "supabase/functions/**"
       - "scripts/qa/pos-cash-concurrency.sh"
       - "scripts/qa/pos-tenant-bom-consumption.sh"
+      - "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
       - ".github/workflows/disposable-migration-replay.yml"
 
 permissions:
@@ -82,9 +86,10 @@ jobs:
             -e "s/^port = 54323$/port = $((base_port + 3))/" \
             -e "s/^port = 54324$/port = $((base_port + 4))/" \
             supabase/config.toml
-          mkdir -p supabase/migrations supabase/tests
+          mkdir -p supabase/migrations supabase/tests supabase/functions
           cp "$GITHUB_WORKSPACE"/supabase/migrations/*.sql supabase/migrations/
           cp "$GITHUB_WORKSPACE"/supabase/tests/*.sql supabase/tests/
+          cp -R "$GITHUB_WORKSPACE"/supabase/functions/. supabase/functions/
           echo "Replay commit: $GITHUB_SHA"
           echo "Migration files in disposable replay: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
           supabase start
@@ -107,3 +112,4 @@ jobs:
           docker exec \
             -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
             "$db_container" bash /tmp/pos-tenant-bom-consumption.sh
+          SUPABASE_PROJECT_DIR="$tmp" node "$GITHUB_WORKSPACE/tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"

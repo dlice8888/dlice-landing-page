@@ -121,7 +121,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (length > 7_000_000) return fail("Permintaan terlalu besar.", 413, origin);
     body = await req.json();
   } catch { return fail("Format permintaan tidak valid.", 400, origin); }
-  const action = safeText(body.action, 40);
+  const action = safeText(body.action, 80);
 
   // Public catalog and checkout still use the legacy global product/branch model.
   // Keep them closed until host/domain -> tenant resolution and tenant-scoped
@@ -583,9 +583,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-create-purchase-requisition": "procurement",
     "erp-transition-purchase-requisition": "procurement",
     "erp-reconcile-purchase-requisition": "procurement",
-    "erp-list-purchase-orders": "procurement",
+    "erp-create-purchase-order-approval-policy": "branches",
+    "erp-approve-purchase-order-approval-policy": "branches",
     "erp-create-purchase-order": "procurement",
-    "erp-update-purchase-order": "procurement",
     "erp-executive-sales-monitor": "reports",
     "erp-executive-branch-kpis": "reports",
     "erp-executive-list-branch-rankings": "reports",
@@ -937,6 +937,7 @@ if (action === "admin-set-profile-role") {
     return [...new Set((data||[]).map((x:{tenant_id:string})=>x.tenant_id))];
   };
   const branchAccess = async (branchId: string): Promise<boolean> => {
+    if (isOwner) return true;
     const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",branchId).maybeSingle();
     if(branchError||!branch)return false;
     const {data:membership,error:membershipError}=await admin.from("tenant_memberships").select("role").eq("tenant_id",branch.tenant_id).eq("user_id",actor.user.id).eq("status","active").maybeSingle();
@@ -3688,12 +3689,54 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-list-purchase-orders") {
+    if(!hasPerm("procurement")&&!hasPerm("finance"))return fail("Izin procurement atau Finance diperlukan untuk melihat purchase order.",403,origin);
     const branchId=safeText(body.branch_id,80),ids=await branchIdsForActor().catch(()=>[]);
-    let q=admin.from("purchase_orders").select("id,po_number,branch_id,supplier_id,status,subtotal_idr,requested_by,approved_by,notes,created_at,branches(code,name),purchase_order_items(id,inventory_item_id,item_name_snapshot,quantity,unit_cost_idr,line_total_idr)").order("created_at",{ascending:false}).limit(200);
+    let q=admin.from("purchase_orders").select("id,po_number,branch_id,supplier_id,status,version,subtotal_idr,requested_by,approved_by,notes,created_at,branches(code,name),purchase_order_items(id,inventory_item_id,item_name_snapshot,category_snapshot,quantity,unit_cost_idr,line_total_idr)").order("created_at",{ascending:false}).limit(200);
     if(branchId&&!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
     if(branchId)q=q.eq("branch_id",branchId);else q=ids?.length?q.in("branch_id",ids):q.eq("branch_id","00000000-0000-0000-0000-000000000000");
     const {data,error}=await q;if(error)return fail("Purchase order gagal dimuat.",500,origin);
     return json({purchase_orders:data||[]},200,origin);
+  }
+
+  if (action === "erp-create-purchase-order-approval-policy") {
+    const branchId=safeText(body.branch_id,80),categoryId=safeText(body.category_id,80);
+    const minAmount=Number(body.min_amount_idr),maxAmount=body.max_amount_idr==null||body.max_amount_idr===""?null:Number(body.max_amount_idr);
+    const priority=Number(body.priority??0),requiredRole=safeText(body.required_role,80);
+    const requiredApprovals=Number(body.required_approvals);
+    if(!/^[0-9a-f-]{36}$/i.test(branchId)||!categoryId||!requiredRole||
+      !Number.isSafeInteger(minAmount)||minAmount<0||
+      (maxAmount!==null&&(!Number.isSafeInteger(maxAmount)||maxAmount<minAmount))||
+      !Number.isSafeInteger(priority)||!Number.isInteger(requiredApprovals))
+      return fail("Policy approval PO tidak valid.",422,origin);
+    if(!await branchAccess(branchId))return fail("Akses tenant/cabang tidak diizinkan.",403,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id")
+      .eq("id",branchId).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",503,origin);
+    const {data,error}=await admin.rpc("procurement_create_purchase_order_approval_policy",{
+      p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_category_id:categoryId,
+      p_min_amount_idr:minAmount,p_max_amount_idr:maxAmount,p_priority:priority,
+      p_required_role:requiredRole,p_required_approvals:requiredApprovals,p_actor_user_id:actor.user.id
+    });
+    if(error){
+      const status=error.message?.includes("TENANT_OWNER_REQUIRED")?403:422;
+      return fail("Policy PO hanya dapat dibuat oleh Tenant Owner yang aktif; periksa juga nilai, kategori, dan role.",status,origin);
+    }
+    return json({ok:true,policy:data},201,origin);
+  }
+
+  if (action === "erp-approve-purchase-order-approval-policy") {
+    const policyId=safeText(body.policy_id,80);
+    if(!/^[0-9a-f-]{36}$/i.test(policyId))return fail("ID policy PO tidak valid.",422,origin);
+    const {data,error}=await admin.rpc("procurement_approve_purchase_order_approval_policy",{
+      p_policy_id:policyId,p_actor_user_id:actor.user.id
+    });
+    if(error){
+      const message=error.message||"";
+      const status=message.includes("TENANT_OWNER_REQUIRED")||message.includes("INDEPENDENT_REQUIRED")?403:
+        message.includes("NOT_FOUND")?404:409;
+      return fail("Policy PO memerlukan Tenant Owner aktif yang berbeda dari pembuat dan harus dapat disetujui.",status,origin);
+    }
+    return json({ok:true,policy:data},200,origin);
   }
 
   if (action === "erp-create-purchase-order") {
@@ -3719,17 +3762,41 @@ if(action==="erp-executive-branch-kpis"){
 
   if (action === "erp-update-purchase-order") {
     const id=safeText(body.id,80),next=safeText(body.status,20);
-    if(!["submitted","approved","ordered","cancelled"].includes(next))return fail("Status purchase order tidak valid.",422,origin);
-    const {data:old}=await admin.from("purchase_orders").select("id,status,branch_id,requested_by").eq("id",id).maybeSingle();
+    const transitionByStatus:Record<string,string>={submitted:"submit",approved:"approve",rejected:"reject",ordered:"issue",cancelled:"cancel"};
+    const poAction=transitionByStatus[next];
+    if(!/^[0-9a-f-]{36}$/i.test(id)||!poAction)return fail("ID atau status purchase order tidak valid.",422,origin);
+    const expectedVersion=Number(body.expected_version),idempotencyKey=safeText(body.idempotency_key,160);
+    if(!Number.isSafeInteger(expectedVersion)||expectedVersion<0||idempotencyKey.length<8)
+      return fail("Versi purchase order atau kunci idempotensi tidak valid.",422,origin);
+    const permission=["approve","reject"].includes(poAction)?"finance":"procurement";
+    if(!hasPerm(permission))return fail(permission==="finance"?"Izin Finance diperlukan untuk keputusan approval PO.":"Izin procurement diperlukan untuk transisi PO.",403,origin);
+    const reason=safeText(body.reason,500);
+    const {data:old,error:poError}=await admin.from("purchase_orders")
+      .select("id,status,branch_id,version").eq("id",id).maybeSingle();
+    if(poError)return fail("Purchase order belum dapat diverifikasi.",503,origin);
     if(!old)return fail("Purchase order tidak ditemukan.",404,origin);
     if(!await branchAccess(old.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
-    if(next==="approved"&&!isOwner)return fail("Hanya Owner dapat menyetujui purchase order pada tahap ini.",403,origin);
-    const valid=(old.status==="draft"&&["submitted","cancelled"].includes(next))||(old.status==="submitted"&&["approved","cancelled"].includes(next))||(old.status==="approved"&&["ordered","cancelled"].includes(next));
-    if(!valid)return fail("Perubahan status tidak diizinkan dari status saat ini.",409,origin);
-    const {data,error}=await admin.from("purchase_orders").update({status:next,approved_by:next==="approved"?actor.user.id:undefined,updated_at:new Date().toISOString()}).eq("id",id).eq("status",old.status).select("*").maybeSingle();
-    if(error||!data)return fail("Purchase order berubah; muat ulang.",409,origin);
-    await admin.from("admin_audit_logs").insert({actor_user_id:actor.user.id,action:"erp_purchase_order_"+next,entity_type:"purchase_order",entity_id:id,metadata:{previous_status:old.status}});
-    return json({ok:true,purchase_order:data},200,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id")
+      .eq("id",old.branch_id).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",503,origin);
+    const {data,error}=await admin.rpc("procurement_transition_purchase_order_atomic",{
+      p_tenant_id:branch.tenant_id,p_branch_id:old.branch_id,p_purchase_order_id:id,
+      p_actor_user_id:actor.user.id,p_action:poAction,
+      p_decision:poAction==="approve"?"approve":poAction==="reject"?"reject":null,
+      p_reason:reason,p_expected_version:expectedVersion,p_idempotency_key:idempotencyKey
+    });
+    if(error){
+      const message=error.message||"";
+      if(message.includes("VERSION_STALE"))return fail("PO berubah; muat ulang sebelum mencoba lagi.",409,origin);
+      if(message.includes("APPROVAL_POLICY_MISSING"))return fail("PO tidak memiliki policy approval yang disetujui.",409,origin);
+      if(message.includes("APPROVER_ROLE_REQUIRED")||message.includes("SELF_APPROVAL_DENIED")||
+        message.includes("BRANCH_ASSIGNMENT_REQUIRED")||message.includes("ACTIVE_TENANT_MEMBERSHIP_REQUIRED"))
+        return fail("Identitas tidak memenuhi otorisasi atau pemisahan tugas untuk PO ini.",403,origin);
+      if(message.includes("TRANSITION_NOT_ALLOWED")||message.includes("APPROVER_ALREADY_RECORDED"))
+        return fail("Transisi PO tidak diizinkan untuk status atau aktor saat ini.",409,origin);
+      return fail("Transisi PO atomik gagal. Periksa policy, versi, dan jejak audit.",409,origin);
+    }
+    return json({ok:true,transition:data},200,origin);
   }
 
 

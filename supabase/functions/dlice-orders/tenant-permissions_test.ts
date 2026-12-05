@@ -98,7 +98,7 @@ Deno.test("inactive memberships cannot contribute permissions", () => {
   }
 });
 
-Deno.test("only the narrow tenant-scoped P01-P09 probe surface is available before release", () => {
+Deno.test("only individually scoped P01-P09 and PO acceptance actions are available before release", () => {
   const protectedActions = [
     "admin-list-orders",
     "admin-set-permissions",
@@ -107,6 +107,8 @@ Deno.test("only the narrow tenant-scoped P01-P09 probe surface is available befo
     "erp-accept-tenant-invite",
     "erp-stock-movement",
     "erp-save-inventory",
+    "erp-create-purchase-order",
+    "erp-receive-purchase-order",
   ];
   if (protectedActions.some((action) => !isTenantSensitiveAction(action))) {
     throw new Error("Uncertified admin/ERP routes must remain tenant-sensitive");
@@ -116,9 +118,15 @@ Deno.test("only the narrow tenant-scoped P01-P09 probe surface is available befo
     "erp-list-branches",
     "erp-list-inventory",
     "erp-create-stock-transfer",
+    "erp-create-purchase-requisition",
+    "erp-transition-purchase-requisition",
+    "erp-list-purchase-orders",
+    "erp-create-purchase-order-approval-policy",
+    "erp-approve-purchase-order-approval-policy",
+    "erp-update-purchase-order",
   ];
   if (scopedAcceptanceActions.some((action) => isTenantSensitiveAction(action))) {
-    throw new Error("Only the four branch/tenant-scoped P01-P09 probes may pass the pre-release gate");
+    throw new Error("Only certified P01-P09 and PO acceptance actions may pass the pre-release gate");
   }
   const exemptActions = ["admin-login", "admin-session-info", "track-order"];
   if (exemptActions.some((action) => isTenantSensitiveAction(action))) {
@@ -227,6 +235,12 @@ Deno.test("global tenant release never bypasses per-action tenant-scope certific
     "erp-list-branches",
     "erp-list-inventory",
     "erp-create-stock-transfer",
+    "erp-create-purchase-requisition",
+    "erp-transition-purchase-requisition",
+    "erp-list-purchase-orders",
+    "erp-create-purchase-order-approval-policy",
+    "erp-approve-purchase-order-approval-policy",
+    "erp-update-purchase-order",
     "admin-login",
     "admin-session-info",
   ];
