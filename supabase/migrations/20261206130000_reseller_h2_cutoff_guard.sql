@@ -4,8 +4,7 @@
 
 create or replace function public.dlice_assert_reseller_order_cutoff(
   p_fulfillment_date date,
-  p_timezone text,
-  p_placed_at timestamptz default statement_timestamp()
+  p_timezone text
 )
 returns jsonb
 language plpgsql
@@ -15,20 +14,18 @@ set search_path = pg_catalog, public
 as $$
 declare
   v_timezone text := nullif(btrim(p_timezone), '');
+  v_placed_at timestamptz := statement_timestamp();
   v_placed_local timestamp without time zone;
   v_cutoff_date date;
 begin
   if p_fulfillment_date is null then
     raise exception using errcode = '22004', message = 'RESELLER_ORDER_FULFILLMENT_DATE_REQUIRED';
   end if;
-  if p_placed_at is null then
-    raise exception using errcode = '22004', message = 'RESELLER_ORDER_TIMESTAMP_REQUIRED';
-  end if;
   if v_timezone is null then
     raise exception using errcode = '22023', message = 'RESELLER_ORDER_TIMEZONE_REQUIRED';
   end if;
   begin
-    v_placed_local := p_placed_at at time zone v_timezone;
+    v_placed_local := v_placed_at at time zone v_timezone;
   exception when invalid_parameter_value then
     raise exception using errcode = '22023', message = 'RESELLER_ORDER_TIMEZONE_INVALID';
   end;
@@ -55,8 +52,8 @@ begin
 end;
 $$;
 
-revoke all on function public.dlice_assert_reseller_order_cutoff(date, text, timestamptz) from public, anon, authenticated;
+revoke all on function public.dlice_assert_reseller_order_cutoff(date, text) from public, anon, authenticated;
 grant execute on function public.dlice_assert_reseller_order_cutoff(date, text, timestamptz) to service_role;
 
 comment on function public.dlice_assert_reseller_order_cutoff(date, text, timestamptz) is
-  'Fail-closed H-2 reseller order cutoff guard. Must be called inside the authoritative reseller order creation transaction using database time and tenant business timezone.';
+  'Fail-closed H-2 reseller order cutoff guard. Must be called inside the authoritative reseller order creation transaction using database statement time and tenant business timezone.';
