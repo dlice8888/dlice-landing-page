@@ -248,7 +248,6 @@ async function seed() {
 
 try {
   const users = await seed();
-  const ownerToken = await signIn(users.platformOwner);
   const requesterAToken = await signIn(users.requesterA);
   const requesterBToken = await signIn(users.requesterB);
   const financeAToken = await signIn(users.financeA);
@@ -344,12 +343,12 @@ try {
   expectStatus(await callEdge("erp-transition-purchase-requisition", {
     id: requisitionId,
     status: "approved",
-  }, ownerToken), 200, "Platform Owner requisition approval");
+  }, tenantOwnerB2Token), 200, "Tenant B independent requisition approval");
   const converted = await callEdge("erp-transition-purchase-requisition", {
     id: requisitionId,
     status: "converted",
-  }, ownerToken);
-  expectStatus(converted, 200, "Platform Owner requisition conversion");
+  }, tenantOwnerB2Token);
+  expectStatus(converted, 200, "Tenant B independent requisition conversion");
   const purchaseOrderId = converted.data.purchase_order?.id;
   assert.ok(purchaseOrderId);
 

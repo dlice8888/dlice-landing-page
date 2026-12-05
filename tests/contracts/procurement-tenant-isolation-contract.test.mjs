@@ -48,7 +48,8 @@ test("requisition creation and submission check branch membership before service
   assertBefore(create, "branchAccess(branchId)", 'admin.rpc("erp_create_purchase_requisition"', "requisition creation");
   const transition = route("erp-transition-purchase-requisition");
   assertBefore(transition, "branchAccess(old.branch_id)", 'admin.rpc("erp_transition_purchase_requisition"', "requisition transition");
-  assert.match(transition, /if \(\["approved", "rejected", "converted"\]\.includes\(next\) && !isOwner\)/);
+  assert.match(transition, /tenantOwnerBranchAccess\(old\.branch_id\)/);
+  assert.match(edge, /const tenantOwnerBranchAccess = async \(branchId: string\): Promise<boolean>/);
 });
 
 test("PO reads and transitions are restricted to active branch assignments and scoped permissions", () => {

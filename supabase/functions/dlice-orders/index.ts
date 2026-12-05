@@ -960,6 +960,14 @@ if (action === "admin-set-profile-role") {
     const {data,error}=await admin.from("branch_assignments").select("id").eq("branch_id",branchId).eq("user_id",actor.user.id).eq("employment_status","active").lte("starts_on",todayDate()).or(`ends_on.is.null,ends_on.gte.${todayDate()}`).limit(1);
     return !error&&!!data?.length;
   };
+  const tenantOwnerBranchAccess = async (branchId: string): Promise<boolean> => {
+    if (isOwner) return true;
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id,status").eq("id",branchId).maybeSingle();
+    if(branchError||!branch||branch.status!=="active")return false;
+    const {data:membership,error:membershipError}=await admin.from("tenant_memberships").select("role")
+      .eq("tenant_id",branch.tenant_id).eq("user_id",actor.user.id).eq("status","active").maybeSingle();
+    return !membershipError&&!!membership&&["tenant_owner","tenant_admin"].includes(String(membership.role));
+  };
   const procurementInvoiceBranchAccess = async (branchId: string): Promise<boolean> => {
     const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id,status").eq("id",branchId).maybeSingle();
     if(branchError||!branch||branch.status!=="active")return false;
@@ -3863,8 +3871,8 @@ if(action==="erp-executive-branch-kpis"){
       .eq("id", id).maybeSingle();
     if (oldError || !old) return fail("Purchase requisition tidak ditemukan.", 404, origin);
     if (!await branchAccess(old.branch_id)) return fail("Akses cabang tidak diizinkan.", 403, origin);
-    if (["approved", "rejected", "converted"].includes(next) && !isOwner) {
-      return fail("Persetujuan, penolakan, dan konversi requisition hanya dapat dilakukan Owner.", 403, origin);
+    if (["approved", "rejected", "converted"].includes(next) && !await tenantOwnerBranchAccess(old.branch_id)) {
+      return fail("Persetujuan, penolakan, dan konversi requisition hanya dapat dilakukan Tenant Owner/Admin aktif pada cabang atau Platform Owner.", 403, origin);
     }
     if (["approved", "rejected"].includes(next) && old.requested_by === actor.user.id) {
       return fail("Pembuat requisition tidak boleh menyetujui atau menolak requisition sendiri.", 403, origin);
