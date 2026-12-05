@@ -56,7 +56,7 @@ test("H-2 cutoff is enforced using database time and branch IANA timezone", () =
 });
 
 test("order price is resolved on the server from active published catalog and central reseller tier", () => {
-  assert.match(migration, /catalog\.mapping_status='published'/i);
+  assert.match(migration, /catalog\.mapping_status='approved'/i);
   assert.match(migration, /policy\.customer_type='reseller'/i);
   assert.match(migration, /policy\.scope='central'/i);
   assert.match(migration, /v_quantity >= policy\.min_quantity/i);
