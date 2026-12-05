@@ -138,9 +138,6 @@ select ok(
   'Finance Controller assignment must remain active on the actual posting date'
 );
 
-select * from finish();
-rollback;
-
 select ok(
   position('p_entity_type=''historical_cash_tender_backfill''' in pg_get_functiondef(
     'public.enqueue_executive_approval(uuid,text,text,uuid,uuid,uuid,bigint,text)'::regprocedure
@@ -177,3 +174,6 @@ select ok(
   )) > 0,
   'posting rejects a historical sale changed after Finance approval'
 );
+
+select * from finish();
+rollback;
