@@ -532,6 +532,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "admin-proof-url": "orders",
     "admin-configure-product": "catalog",
     "admin-list-products": "catalog",
+    "admin-list-customer-price-policies": "catalog",
+    "admin-set-customer-price-tier": "catalog",
     "admin-save-product": "catalog",
     "admin-upload-product-photo": "catalog",
     "admin-list-staff": "staff",
@@ -812,6 +814,83 @@ if (action === "admin-set-profile-role") {
     if (error) return fail("Katalog gagal dimuat.", 500, origin);
     const products = (data ?? []).map((p) => ({ ...p, image_url: p.image_path ? admin.storage.from("dlice-product-photos").getPublicUrl(p.image_path).data.publicUrl : null }));
     return json({ products }, 200, origin);
+  }
+
+  if (action === "admin-list-customer-price-policies") {
+    if (!isPlatformOwner) return fail("Hanya Owner yang dapat melihat kebijakan harga.", 403, origin);
+    const customerType = safeText(body.customer_type, 20) || null;
+    const sellerTenantId = safeText(body.seller_tenant_id, 80) || null;
+    const { data, error } = await admin.rpc("dlice_list_customer_price_policies", {
+      p_actor_user_id: actor.user.id,
+      p_seller_tenant_id: sellerTenantId,
+      p_customer_type: customerType,
+    });
+    if (error || !data) return fail("Kebijakan harga gagal dimuat.", 500, origin);
+    return json(data, 200, origin);
+  }
+
+  if (action === "admin-set-customer-price-tier") {
+    if (!isPlatformOwner) return fail("Hanya Owner yang dapat mengubah harga produk.", 403, origin);
+    const sellerTenantId = safeText(body.seller_tenant_id, 80);
+    const customerType = safeText(body.customer_type, 20);
+    const scope = safeText(body.scope, 20) || "central";
+    const branchId = safeText(body.branch_id, 80) || null;
+    const regionId = safeText(body.region_id, 80) || null;
+    const productId = safeText(body.product_id, 80);
+    const minQuantity = Number(body.min_quantity);
+    const maxQuantity = body.max_quantity === null || body.max_quantity === "" || typeof body.max_quantity === "undefined"
+      ? null : Number(body.max_quantity);
+    const unitPriceIdr = Number(body.unit_price_idr);
+    const effectiveFromRaw = safeText(body.effective_from, 80);
+    const effectiveToRaw = safeText(body.effective_to, 80) || null;
+    const reason = safeText(body.reason, 1000);
+    const idempotencyKey = safeText(body.idempotency_key, 160);
+    const effectiveFrom = new Date(effectiveFromRaw);
+    const effectiveTo = effectiveToRaw ? new Date(effectiveToRaw) : null;
+    if (!productId || !["standard", "reseller"].includes(customerType) ||
+        !["central", "regional", "branch"].includes(scope) ||
+        !Number.isSafeInteger(minQuantity) || minQuantity < 1 ||
+        (maxQuantity !== null && (!Number.isSafeInteger(maxQuantity) || maxQuantity < minQuantity)) ||
+        !Number.isSafeInteger(unitPriceIdr) || unitPriceIdr < 0 ||
+        !Number.isFinite(effectiveFrom.getTime()) ||
+        (effectiveTo && !Number.isFinite(effectiveTo.getTime())) ||
+        reason.length < 8 || idempotencyKey.length < 8) {
+      return fail("Periksa tipe pelanggan, quantity, harga, masa berlaku, alasan, dan kunci idempotensi.", 422, origin);
+    }
+    let resolvedSellerTenantId = sellerTenantId;
+    if (!resolvedSellerTenantId) {
+      const { data: seller, error: sellerError } = await admin.from("tenants")
+        .select("id").eq("slug", "dlice-default").maybeSingle();
+      if (sellerError || !seller?.id) return fail("Tenant penjual D'Lice tidak ditemukan.", 409, origin);
+      resolvedSellerTenantId = seller.id;
+    }
+    const { data, error } = await admin.rpc("dlice_set_customer_price_tier", {
+      p_actor_user_id: actor.user.id,
+      p_seller_tenant_id: resolvedSellerTenantId,
+      p_customer_type: customerType,
+      p_scope: scope,
+      p_branch_id: branchId,
+      p_region_id: regionId,
+      p_product_id: productId,
+      p_min_quantity: minQuantity,
+      p_max_quantity: maxQuantity,
+      p_unit_price_idr: unitPriceIdr,
+      p_effective_from: effectiveFrom.toISOString(),
+      p_effective_to: effectiveTo?.toISOString() ?? null,
+      p_reason: reason,
+      p_idempotency_key: idempotencyKey,
+    });
+    if (error || !data) {
+      const message = error?.message || "";
+      if (message.includes("ACTIVE_PLATFORM_OWNER_REQUIRED") || message.includes("SCOPE_DENIED")) {
+        return fail("Owner atau cakupan tenant/cabang tidak diizinkan.", 403, origin);
+      }
+      if (message.includes("OVERLAP") || message.includes("IDEMPOTENCY_MISMATCH")) {
+        return fail("Rentang quantity/tanggal bertabrakan atau kunci idempotensi digunakan untuk data berbeda.", 409, origin);
+      }
+      return fail("Kebijakan harga gagal disimpan. Periksa produk dan rentang harga.", 422, origin);
+    }
+    return json({ policy: data }, 200, origin);
   }
 
   if (action === "admin-upload-product-photo") {
