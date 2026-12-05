@@ -154,7 +154,7 @@ BEGIN
     WHERE catalog.tenant_id = p_seller_tenant_id
       AND catalog.product_id = p_product_id
       AND catalog.is_active IS TRUE
-      AND catalog.mapping_status = 'published'
+      AND catalog.mapping_status = 'approved'
   ) THEN
     RAISE EXCEPTION 'CUSTOMER_PRICE_PRODUCT_NOT_PUBLISHED' USING ERRCODE = '42501';
   END IF;
@@ -348,7 +348,7 @@ BEGIN
     WHERE catalog.tenant_id = p_seller_tenant_id
       AND catalog.product_id = p_product_id
       AND catalog.is_active IS TRUE
-      AND catalog.mapping_status = 'published'
+      AND catalog.mapping_status = 'approved'
   ) THEN
     RAISE EXCEPTION 'CUSTOMER_PRICE_PRODUCT_NOT_PUBLISHED' USING ERRCODE = '42501';
   END IF;
