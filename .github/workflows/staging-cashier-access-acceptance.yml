@@ -9,6 +9,7 @@ on:
         type: choice
         options:
           - cashier_access
+          - historical_cash_finance_request
           - historical_cash_finance_adjustment
         default: cashier_access
       confirm_staging_mutations:
@@ -88,6 +89,63 @@ jobs:
           path: artifacts/cashier-access-evidence.json
           if-no-files-found: ignore
           retention-days: 30
+
+
+  historical-cash-finance-approval-request:
+    if: github.ref == 'refs/heads/staging' && inputs.operation == 'historical_cash_finance_request'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    env:
+      STAGING_SUPABASE_URL: \${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: \${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      CONFIRM_STAGING_MUTATIONS: \${{ inputs.confirm_staging_mutations }}
+      FINANCE_CONTROLLER_APPROVAL_REFERENCE: \${{ inputs.finance_controller_approval_reference }}
+    steps:
+      - name: Validate explicit staging-only approval request submission
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "\${CONFIRM_STAGING_MUTATIONS}" == "true" ]] || {
+            echo "::error::Explicit staging mutation confirmation is required."
+            exit 1
+          }
+          [[ "\${GITHUB_REF}" == "refs/heads/staging" ]] || {
+            echo "::error::Approval requests are restricted to the trusted staging branch."
+            exit 1
+          }
+          [[ "\${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
+            echo "::error::The exact D'Lice staging project is required."
+            exit 1
+          }
+          [[ -n "\${STAGING_SUPABASE_SERVICE_ROLE_KEY}" ]] || {
+            echo "::error::The staging-only service credential is missing."
+            exit 1
+          }
+          [[ "\${FINANCE_CONTROLLER_APPROVAL_REFERENCE}" =~ ^[A-Za-z0-9][A-Za-z0-9._:/-]{5,119}$ ]] || {
+            echo "::error::A Finance approval reference is required."
+            exit 1
+          }
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Submit seven historical cash requests to the Finance approval inbox only
+        run: node tests/staging/historical-cash-finance-approval-request.mjs
+
+      - name: Upload Finance approval request evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-historical-cash-finance-approval-requests
+          path: artifacts/historical-cash-finance-approval-request-evidence.json
+          if-no-files-found: ignore
+          retention-days: 90
 
   historical-cash-finance-adjustment:
     if: github.ref == 'refs/heads/staging' && inputs.operation == 'historical_cash_finance_adjustment'
