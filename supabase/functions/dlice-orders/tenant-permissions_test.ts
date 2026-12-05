@@ -2,6 +2,7 @@ import {
   hasTenantScopedHeadOfficePermission,
   isPlatformOwnerIdentity,
   isTenantSensitiveAction,
+  shouldBlockTenantSensitiveAction,
   resolveTenantScopedBranchIds,
   resolveTenantScopedPermissions,
 } from "./tenant-permissions.ts";
@@ -198,5 +199,38 @@ Deno.test("Platform Owner allowlist accepts both readonly arrays and readonly se
   const arrayDenied = isPlatformOwnerIdentity({ ...base, allowlistedUserIds: ["owner-2"] as const });
   if (!arrayAllowed || !setAllowed || arrayDenied) {
     throw new Error("Readonly allowlist inputs must preserve exact-match semantics");
+  }
+});
+
+
+Deno.test("global tenant release never bypasses per-action tenant-scope certification", () => {
+  const uncertifiedActions = [
+    "admin-list-products",
+    "admin-save-product",
+    "admin-list-orders",
+    "erp-create-pos-sale",
+    "erp-list-fiscal-periods",
+    "erp-list-audit-logs",
+    "erp-hr-list-employees",
+    "erp-franchise-list-agreements",
+    "erp-bi-list-snapshots",
+  ];
+  if (uncertifiedActions.some((action) => !shouldBlockTenantSensitiveAction(action, false))) {
+    throw new Error("Uncertified admin/ERP actions must remain blocked for tenant users");
+  }
+  if (uncertifiedActions.some((action) => shouldBlockTenantSensitiveAction(action, true))) {
+    throw new Error("A verified Platform Owner must retain the controlled bypass");
+  }
+
+  const certifiedAcceptanceActions = [
+    "erp-list-tenant-memberships",
+    "erp-list-branches",
+    "erp-list-inventory",
+    "erp-create-stock-transfer",
+    "admin-login",
+    "admin-session-info",
+  ];
+  if (certifiedAcceptanceActions.some((action) => shouldBlockTenantSensitiveAction(action, false))) {
+    throw new Error("The narrow acceptance and authentication surface must remain available");
   }
 });
