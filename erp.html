@@ -736,6 +736,7 @@ function syncCustomerPriceQuantityFields(){
  if(standard){$('customerPriceMinQty').value='1';$('customerPriceMaxQty').value='';}
  else if(!$('customerPriceMinQty').value||$('customerPriceMinQty').value==='1')$('customerPriceMinQty').value='1';
 }
+syncCustomerPriceQuantityFields();
 $('customerPriceType').onchange=syncCustomerPriceQuantityFields;
 $('customerPriceForm').addEventListener('submit',async event=>{
  event.preventDefault();
