@@ -85,6 +85,37 @@ async function request(path, init = {}) {
   return payload;
 }
 
+async function verifyProfileActivationRpcAvailable() {
+  const response = await fetch(`${base}/rest/v1/rpc/dlice_activate_branch_manager_sales_admin_audited`, {
+    method: "POST",
+    headers: {
+      ...serviceRoleHeaders(serviceRoleKey),
+      "content-type": "application/json",
+      accept: "application/json",
+    },
+    body: JSON.stringify({
+      p_actor_user_id: null,
+      p_tenant_id: null,
+      p_branch_id: null,
+      p_target_user_id: null,
+    }),
+    redirect: "manual",
+  });
+  const text = await response.text();
+  let payload = null;
+  try {
+    payload = text ? JSON.parse(text) : null;
+  } catch {
+    payload = null;
+  }
+  assert(
+    response.status === 400 &&
+      payload?.code === "22023" &&
+      payload.message === "profile_activation_required_ids",
+    "audited_profile_activation_rpc_not_deployed",
+  );
+}
+
 function activeAssignment(row) {
   return row.employment_status === "active" &&
     row.starts_on <= today &&
@@ -119,7 +150,7 @@ async function main() {
         user_id: `in.(${userIdA},${userIdB})`,
       })),
       request(queryPath("branch_assignments", {
-        select: "id,branch_id,user_id,employment_status,starts_on,ends_on",
+        select: "id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on",
         user_id: `in.(${userIdA},${userIdB})`,
       })),
       request(queryPath("job_positions", {
@@ -142,8 +173,8 @@ async function main() {
     "tenant_a_profile_must_already_be_active_sales_admin",
   );
   assert(
-    profileB?.role === "sales_admin" && profileB.is_active === true,
-    "target_profile_must_already_be_active_sales_admin",
+    profileB && profileB.role !== "owner",
+    "target_profile_must_be_existing_non_owner",
   );
 
   const branchRows = requireRows(branches, "branch_lookup");
@@ -185,6 +216,10 @@ async function main() {
     "tenant_a_permission_fixture_mismatch",
   );
   const permissionSetsMatch = JSON.stringify(permissionsA) === JSON.stringify(permissionsB);
+  assert(
+    profileB.is_active === true || permissionSetsMatch,
+    "inactive_target_profile_permissions_must_match_before_activation",
+  );
 
   const assignmentRows = requireRows(assignments, "assignment_lookup");
   const assignmentsA = assignmentRows.filter(
@@ -192,29 +227,22 @@ async function main() {
   );
   assert(assignmentsA.length > 0, "tenant_a_active_branch_assignment_required");
   const assignmentsB = assignmentRows.filter(
-    (assignment) => assignment.user_id === userIdB && assignment.branch_id === branchB.id && activeAssignment(assignment),
+    (assignment) => assignment.user_id === userIdB && activeAssignment(assignment),
   );
-  assert(assignmentsB.length <= 1, "tenant_b_has_ambiguous_active_branch_assignments");
+  assert(
+    assignmentsB.length <= 1 && assignmentsB.every((assignment) => assignment.branch_id === branchB.id),
+    "tenant_b_has_ambiguous_active_branch_assignments",
+  );
 
   const positionRows = requireRows(positions, "position_lookup");
   const branchManagerPosition = positionRows.find((position) => position.code === "branch_manager" && position.is_active === true);
   assert(branchManagerPosition, "active_branch_manager_position_required");
+  assert(
+    assignmentsB.length === 0 || assignmentsB[0].job_position_id === branchManagerPosition.id,
+    "tenant_b_active_branch_manager_assignment_required",
+  );
 
-  let permissionsChanged = false;
-  let permissionChangeAudited = false;
-  if (!permissionSetsMatch) {
-    const result = await request("/rest/v1/rpc/dlice_set_tenant_member_permissions_audited", {
-      method: "POST",
-      body: JSON.stringify({
-        p_actor_user_id: actorUserId,
-        p_tenant_id: branchB.tenant_id,
-        p_target_user_id: userIdB,
-        p_permissions: permissionsA,
-      }),
-    });
-    assert(result?.ok === true, "audited_permission_repair_not_confirmed");
-    permissionsChanged = result.changed === true;
-  }
+  await verifyProfileActivationRpcAvailable();
 
   let assignmentChanged = false;
   let branchBManagerAssignmentId = assignmentsB[0]?.id ?? null;
@@ -236,7 +264,42 @@ async function main() {
     assignmentChanged = result.changed === true;
   }
 
-  const [afterMemberships, afterAssignments] = await Promise.all([
+  let permissionsChanged = false;
+  let permissionChangeAudited = false;
+  if (!permissionSetsMatch) {
+    const result = await request("/rest/v1/rpc/dlice_set_tenant_member_permissions_audited", {
+      method: "POST",
+      body: JSON.stringify({
+        p_actor_user_id: actorUserId,
+        p_tenant_id: branchB.tenant_id,
+        p_target_user_id: userIdB,
+        p_permissions: permissionsA,
+      }),
+    });
+    assert(result?.ok === true, "audited_permission_repair_not_confirmed");
+    permissionsChanged = result.changed === true;
+  }
+
+  let profileChanged = false;
+  let profileChangeAudited = false;
+  if (profileB.role !== "sales_admin" || profileB.is_active !== true) {
+    const result = await request("/rest/v1/rpc/dlice_activate_branch_manager_sales_admin_audited", {
+      method: "POST",
+      body: JSON.stringify({
+        p_actor_user_id: actorUserId,
+        p_tenant_id: branchB.tenant_id,
+        p_branch_id: branchB.id,
+        p_target_user_id: userIdB,
+      }),
+    });
+    assert(
+      result?.ok === true && result.role === "sales_admin" && result.is_active === true,
+      "audited_profile_activation_not_confirmed",
+    );
+    profileChanged = result.changed === true;
+  }
+
+  const [afterMemberships, afterAssignments, afterProfiles] = await Promise.all([
     request(queryPath("tenant_memberships", {
       select: "id,tenant_id,user_id,role,permissions,status",
       user_id: `eq.${userIdB}`,
@@ -246,6 +309,10 @@ async function main() {
       select: "id,branch_id,user_id,employment_status,starts_on,ends_on",
       user_id: `eq.${userIdB}`,
       branch_id: `eq.${branchB.id}`,
+    })),
+    request(queryPath("admin_profiles", {
+      select: "user_id,role,is_active",
+      user_id: `eq.${userIdB}`,
     })),
   ]);
   const finalMemberships = requireRows(afterMemberships, "post_membership_lookup");
@@ -259,6 +326,27 @@ async function main() {
     "tenant_b_permission_match_postcondition_failed",
   );
   assert(finalAssignment?.branch_id === branchB.id, "tenant_b_branch_assignment_postcondition_failed");
+  const finalProfiles = requireRows(afterProfiles, "post_profile_lookup");
+  assert(
+    finalProfiles.length === 1 &&
+      finalProfiles[0].role === "sales_admin" &&
+      finalProfiles[0].is_active === true,
+    "tenant_b_sales_admin_profile_postcondition_failed",
+  );
+
+  if (profileChanged) {
+    const profileAudit = requireRows(await request(queryPath("admin_audit_logs", {
+      select: "id",
+      actor_user_id: `eq.${actorUserId}`,
+      action: "eq.activate_branch_manager_sales_admin",
+      entity_type: "eq.admin_profile",
+      entity_id: `eq.${userIdB}`,
+      order: "created_at.desc",
+      limit: "1",
+    })), "profile_audit_lookup");
+    assert(profileAudit.length === 1, "tenant_b_profile_activation_audit_missing");
+    profileChangeAudited = true;
+  }
 
   if (permissionsChanged) {
     const permissionAudit = requireRows(await request(queryPath("admin_audit_logs", {
@@ -296,12 +384,13 @@ async function main() {
     permissionsChanged,
     branchAssignmentPresent: true,
     assignmentChanged,
+    profileChanged,
+    profileChangeAudited,
     permissionChangeAudited,
     assignmentChangeAudited,
     authUsersCreated: 0,
     tenantsCreated: 0,
     branchesCreated: 0,
-    globalProfilesChanged: 0,
     secretValuesPrinted: false,
     userIdsPrinted: false,
     tenantIdsPrinted: false,
