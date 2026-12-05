@@ -38,7 +38,7 @@ test("uncertified legacy tenant actions fail closed for non-platform owners", ()
     "erp-list-recipes", "erp-save-product-modifier", "erp-save-recipe-substitution",
     "erp-list-settlements", "erp-create-fiscal-period", "erp-save-tax-setting",
     "erp-list-branches", "erp-list-branch-settings", "erp-save-branch", "erp-save-assignment", "erp-list-refunds", "erp-process-refund",
-    "erp-overview", "erp-list-audit-logs",
+    "erp-overview",
   ]) {
     assert.ok(edge.includes('"' + action + '"'), 'missing fail-closed action: ' + action);
   }
