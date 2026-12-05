@@ -41,7 +41,15 @@ The current implementation slice defines this interpretation:
 
 This H-2 interpretation must be confirmed against D’Lice's operational SOP before production release if the intended policy instead means end-of-day H-2.
 
-## 4. Reseller PO versus supplier PO\n\n- A Reseller PO is an outbound B2B sales order: D’Lice sells its own products to a reseller.\n- A supplier PO is an inbound procurement order: D’Lice buys ingredients or goods from a supplier.\n- Do not store reseller sales orders in `purchase_orders`; that table belongs to procure-to-pay.\n- The reseller workflow needs a tenant-scoped outbound sales-order aggregate (or a rigorously tenant-scoped canonical order aggregate) with immutable price/tier snapshots. It must emit the same canonical order/payment/fulfillment events used by the shared operating model.\n- The existing public `orders` table currently lacks `tenant_id` and `channel`; do not reuse it for reseller traffic until tenant ownership, channel semantics, RLS and migration/backfill are explicitly designed and tested.\n\n## 5. Order lifecycle
+## 4. Reseller PO versus supplier PO
+
+- A Reseller PO is an outbound B2B sales order: D’Lice sells its own products to a reseller.
+- A supplier PO is an inbound procurement order: D’Lice buys ingredients or goods from a supplier.
+- Do not store reseller sales orders in `purchase_orders`; that table belongs to procure-to-pay.
+- The reseller workflow needs a tenant-scoped outbound sales-order aggregate (or a rigorously tenant-scoped canonical order aggregate) with immutable price/tier snapshots. It must emit the same canonical order/payment/fulfillment events used by the shared operating model.
+- The existing public `orders` table currently lacks `tenant_id` and `channel`; do not reuse it for reseller traffic until tenant ownership, channel semantics, RLS and migration/backfill are explicitly designed and tested.
+
+## 5. Order lifecycle
 
 Retail and reseller order channels share a canonical order lifecycle, but preserve channel and commercial terms:
 
@@ -83,8 +91,27 @@ Before enabling the reseller workflow:
 - Current public catalog handler reads `products.unit_price_idr`; the tiered customer pricing path is not integrated into the public order handler.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`; public catalog/order routing must remain fail-closed until the route-by-route acceptance gates pass.
 - Staging has no live procurement purchase orders, receipts or supplier invoices; do not claim reseller PO-to-fulfillment E6. No dedicated reseller sales-order table was found. The supplier `purchase_orders` table is empty and must not be reused for reseller sales.
-- The public `orders` table has 7 rows but no `tenant_id` or `channel`; a tenant-safe reseller sales-order aggregate or carefully migrated canonical order model is required.\n- D’Lice Standard has 154 branch records: 4 active and 150 planned. The two QA tenants each have one active branch. The target branch records exist, but 150-branch operational readiness is not proven.\n- Staging has 17 job-position definitions, 39 branch assignments and 73 tenant memberships, but 0 HR employee records. Job-description templates therefore are not yet tied to a complete employee/workforce lifecycle.\n- Supabase migration history has 122 rows while the staging branch has 118 migration files. Three applied historical-cash/Finance migrations are present in open PR #215 but absent from staging source; two source files in staging do not match the applied history and need explicit disposition. Do not replay migrations until this provenance is reconciled.\n- The current PRD evidence ledger records 189 requirements: 139 PARTIAL, 49 GAP, 1 BLOCKED and 0 DONE. The evidence ledger is on an unmerged audit branch and describes the live staging checkpoint, not a merged release.
+- The public `orders` table has 7 rows but no `tenant_id` or `channel`; a tenant-safe reseller sales-order aggregate or carefully migrated canonical order model is required.
+- D’Lice Standard has 154 branch records: 4 active and 150 planned. The two QA tenants each have one active branch. The target branch records exist, but 150-branch operational readiness is not proven.
+- Staging has 17 job-position definitions, 39 branch assignments and 73 tenant memberships, but 0 HR employee records. Job-description templates therefore are not yet tied to a complete employee/workforce lifecycle.
+- Supabase migration history has 122 rows while the staging branch has 118 migration files. Three applied historical-cash/Finance migrations are present in open PR #215 but absent from staging source; two source files in staging do not match the applied history and need explicit disposition. Do not replay migrations until this provenance is reconciled.
+- The current PRD evidence ledger records 189 requirements: 139 PARTIAL, 49 GAP, 1 BLOCKED and 0 DONE. The evidence ledger is on an unmerged audit branch and describes the live staging checkpoint, not a merged release.
 
 ## 9. Release boundary
 
 This contract and the pure domain-rule module do not authorize a staging migration, Edge Function deployment, public tenant routing, tenant-isolation release, production change, historical payment repair or financial posting. These require separate exact-head code review, disposable migration replay, security tests and authenticated staging acceptance.
+
+## 10. Feature-branch implementation delta — not yet deployed
+
+The isolated feature branch now contains the first Owner pricing control slice:
+
+- `customer_price_policies` stores seller-tenant scoped, effective-dated prices for Standard fixed retail and Reseller quantity tiers.
+- `dlice_set_customer_price_tier` is service-role-only and checks both an active Owner profile and the JSON boolean `app_metadata.platform_owner=true`.
+- `dlice_list_customer_price_policies` is Owner-only and defaults to the `dlice-default` seller tenant.
+- `dlice_resolve_customer_product_price` resolves branch, then regional, then central policy and fails closed when no published policy matches.
+- The existing ERP source now includes an Owner-only Harga Produk view with Standard/Reseller selection, quantity boundaries, effective dates, reason and policy history.
+- Existing Catalog staff can maintain product metadata and capacity but cannot change `products.unit_price_idr`; only the Platform Owner may change that legacy base price.
+
+This feature-branch code is not live in staging: the migration has not been replayed, the Edge Function has not been deployed, and no authenticated Owner browser test has been run. The first UI slice supports central pricing only; regional/branch policy support exists in the schema/RPC but still needs UI and tests.
+
+The existing `reseller-e6-staging.yml` workflow is a POS Cashier/Finance payment E6 workflow, not proof of a D’Lice product reseller placing an outbound sales order. A separate reseller sales-order aggregate and E2E workflow remain required.
