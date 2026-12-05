@@ -8,6 +8,7 @@ const permissions = readFileSync("supabase/functions/dlice-orders/tenant-permiss
 const ui = readFileSync("erp.html", "utf8");
 const runtimeProbe = readFileSync("tests/runtime/procurement-supplier-invoice-intake-local.mjs", "utf8");
 const replayWorkflow = readFileSync(".github/workflows/disposable-migration-replay.yml", "utf8");
+const apMigration = readFileSync("supabase/migrations/20261205173000_procurement_supplier_three_way_ap.sql", "utf8");
 
 test("supplier invoice proof storage is private, bounded, and restricted to supported MIME types", () => {
   assert.match(migration, /'dlice-supplier-invoice-proofs'\s*,\s*'dlice-supplier-invoice-proofs'\s*,\s*false\s*,\s*5242880/s);
@@ -53,12 +54,30 @@ test("database intake is service-role-only, branch-scoped, idempotent and audite
   assert.match(migration, /insert into public\.admin_audit_logs/);
 });
 
+test("three-way match and AP posting require independent tenant-scoped approval", () => {
+  assert.match(apMigration, /procurement_match_supplier_invoice[\s\S]*SUPPLIER_INVOICE_BRANCH_ASSIGNMENT_REQUIRED/);
+  assert.match(apMigration, /procurement_approve_supplier_invoice[\s\S]*INDEPENDENT_INVOICE_APPROVER_REQUIRED/);
+  assert.match(apMigration, /procurement_invoice_match_lines[\s\S]*reviewed_by=p_actor_user_id/);
+  assert.match(apMigration, /procurement_prepare_supplier_ap_journal[\s\S]*SUPPLIER_AP_FINANCE_PERMISSION_REQUIRED/);
+  assert.match(apMigration, /procurement_finalize_supplier_ap_journal[\s\S]*INDEPENDENT_SUPPLIER_AP_POSTER_REQUIRED/);
+  assert.match(apMigration, /procurement_ap_finance_account_mappings/);
+  assert.match(apMigration, /procurement_ap_postings/);
+  assert.match(apMigration, /OPEN_FISCAL_PERIOD_REQUIRED/);
+  assert.match(apMigration, /source_type='procurement_supplier_invoice'/);
+  assert.match(apMigration, /status='draft'/);
+  assert.match(apMigration, /status='posted'/);
+});
+
 test("invoice actions remain narrowly tenant-scoped and the UI retains idempotency across identical retries", () => {
-  for (const action of ["erp-procurement-list-invoices", "erp-procurement-create-invoice"]) {
+  for (const action of [
+    "erp-procurement-list-invoices",
+    "erp-procurement-create-invoice",
+    "erp-procurement-match-invoice",
+    "erp-procurement-approve-invoice",
+    "erp-procurement-prepare-ap",
+    "erp-procurement-finalize-ap",
+  ]) {
     assert.ok(permissions.includes(`"${action}"`), `${action} must use the scoped acceptance gate`);
-  }
-  for (const action of ["erp-procurement-match-invoice", "erp-procurement-approve-invoice"]) {
-    assert.ok(!permissions.includes(`"${action}"`), `${action} must stay behind the tenant-scope gate`);
   }
   assert.match(ui, /id="supplierInvoiceIntakeForm"/);
   assert.match(ui, /id="supplierInvoiceProof" type="file"/);

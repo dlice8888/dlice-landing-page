@@ -80,8 +80,8 @@ export function resolveTenantScopedPermissions(
  * - inventory reads require branchAccess for the requested branch;
  * - stock-transfer creation checks access to BOTH source and destination before
  *   validation or mutation;
- * - supplier invoice intake and listing validate tenant/branch scope at the Edge
- *   and in the database; matching and approval remain gated pending acceptance.
+ * - supplier invoice intake, matching, approval and AP preparation/finalization
+ *   validate tenant/branch scope at the Edge and in the database.
  *
  * All other admin/ERP routes remain fail-closed until separately certified.
  */
@@ -92,6 +92,10 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-create-stock-transfer",
   "erp-procurement-list-invoices",
   "erp-procurement-create-invoice",
+  "erp-procurement-match-invoice",
+  "erp-procurement-approve-invoice",
+  "erp-procurement-prepare-ap",
+  "erp-procurement-finalize-ap",
 ]);
 
 export function isTenantSensitiveAction(action: string): boolean {

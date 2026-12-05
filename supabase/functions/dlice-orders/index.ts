@@ -1889,7 +1889,7 @@ if (action === "admin-set-profile-role") {
     }
   }
 
-    const procurementInvoiceActions=new Set(["erp-procurement-list-invoices","erp-procurement-create-invoice","erp-procurement-match-invoice","erp-procurement-approve-invoice"]);
+    const procurementInvoiceActions=new Set(["erp-procurement-list-invoices","erp-procurement-create-invoice","erp-procurement-match-invoice","erp-procurement-approve-invoice","erp-procurement-prepare-ap","erp-procurement-finalize-ap"]);
   if(procurementInvoiceActions.has(action)){
     if(!hasPerm("procurement"))return fail("Izin invoice procurement tidak diizinkan.",403,origin);
     const branchId=safeText(body.branch_id,64),invoiceId=safeText(body.invoice_id,64);
@@ -2019,6 +2019,32 @@ if (action === "admin-set-profile-role") {
       const {data,error}=await admin.rpc("procurement_approve_supplier_invoice",{p_invoice_id:invoiceId,p_actor_user_id:actor.user.id,p_reason:reason});
       if(error)return fail("Persetujuan invoice ditolak. Pastikan three-way match bersih dan approver berbeda dari penerima invoice.",409,origin);
       return json({approval:data},200,origin);
+    }
+    if(action==="erp-procurement-prepare-ap"){
+      const fiscalPeriodId=safeText(body.fiscal_period_id,64);
+      const idempotencyKey=safeText(body.idempotency_key,160).toLowerCase();
+      if(!/^[0-9a-f-]{36}$/i.test(invoiceId)||!/^[0-9a-f-]{36}$/i.test(fiscalPeriodId)||idempotencyKey.length<8)
+        return fail("Invoice, periode fiskal, atau kunci AP tidak valid.",422,origin);
+      const {data:invoice,error:invoiceError}=await admin.from("procurement_supplier_invoices").select("id,tenant_id,branch_id,status").eq("id",invoiceId).maybeSingle();
+      if(invoiceError||!invoice)return fail("Invoice belum dapat diverifikasi.",invoiceError?503:404,origin);
+      if(!await procurementInvoiceBranchAccess(invoice.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data,error}=await admin.rpc("procurement_prepare_supplier_ap_journal",{
+        p_invoice_id:invoiceId,p_fiscal_period_id:fiscalPeriodId,
+        p_idempotency_key:idempotencyKey,p_actor_user_id:actor.user.id
+      });
+      if(error)return fail("Draft jurnal AP ditolak. Pastikan invoice approved, match bersih, periode terbuka, mapping approved, dan izin Finance.",409,origin);
+      return json({posting:data},200,origin);
+    }
+    if(action==="erp-procurement-finalize-ap"){
+      const postingId=safeText(body.posting_id,64);
+      if(!/^[0-9a-f-]{36}$/i.test(postingId))
+        return fail("Posting ID tidak valid.",422,origin);
+      const {data:posting,error:postingError}=await admin.from("procurement_ap_postings").select("id,tenant_id,branch_id,status").eq("id",postingId).maybeSingle();
+      if(postingError||!posting)return fail("Posting AP belum dapat diverifikasi.",postingError?503:404,origin);
+      if(!await procurementInvoiceBranchAccess(posting.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data,error}=await admin.rpc("procurement_finalize_supplier_ap_journal",{p_posting_id:postingId,p_actor_user_id:actor.user.id});
+      if(error)return fail("Posting AP ditolak. Perlu approver Finance independen dari penyusun draft dan periode fiskal terbuka.",409,origin);
+      return json({posting:data},200,origin);
     }
     if(!/^[0-9a-f-]{36}$/i.test(invoiceId)||!Array.isArray(body.lines)||body.lines.length<1||body.lines.length>100)
       return fail("Invoice atau baris pencocokan tidak valid.",422,origin);

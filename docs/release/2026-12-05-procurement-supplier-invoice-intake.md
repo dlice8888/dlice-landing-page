@@ -13,6 +13,11 @@ PRD traceability: Section 7, “Three-way match: PO, receipt, supplier invoice.�
 - Added the tenant-user invoice list and intake actions. These require active tenant membership and either tenant-owner/admin scope or a current active branch assignment. Invoice match and approval remain gated pending their own tenant-scope acceptance.
 - Added the ERP intake form with private proof upload and browser-side retry-key persistence for an unchanged payload.
 - Kept the migration additive and existing invoice records intact. No production or staging data/configuration was changed.
+- Added a forward migration for tenant-scoped three-way match, independent invoice approval, AP account mappings, draft AP preparation and independent Finance finalization. The matching/approval/posting RPCs require active tenant membership, branch scope/assignment and the relevant procurement/finance permission.
+
+## Current batch status
+
+**PARTIAL — supplier invoice intake, match, independent approval and AP posting preparation/finalization are implemented and locally replayed; staging real-identity acceptance and supplier settlement reconciliation remain blocked.**
 
 ## Migration recovery strategy
 
@@ -26,11 +31,14 @@ If the Edge Function must be rolled back, restore the previous function version 
 - `supabase test db`: **28 files, 1,833 pgTAP assertions passed**, including schema/ACL, valid receipt, identical retry, payload-mismatch conflict, duplicate invoice number, cross-tenant branch, unassigned branch and cross-branch PO cases.
 - Local Edge runtime probe: **PASS**. Tenant A upload returned 201; identical replay returned 200 with the same invoice ID; changed payload with the same key returned 409; Tenant A and Tenant B saw only their own invoice lists; cross-tenant creates and reads returned 403.
 - Repository contract tests and quality checks passed. Deno tenant-permission tests and Edge type-check passed.
+- Three-way match/AP forward migration replay: **29 pgTAP files, 1,849 assertions passed**.
+- The new match/approval/AP migration passed service-role-only, RLS, RPC grant, fiscal-period and posting contract replay locally.
 - No staging runtime acceptance was run. No production systems were accessed or changed.
 
 ## Remaining acceptance
 
 - **BLOCKED:** Deploy to staging and repeat positive/negative runtime acceptance against the verified QA Standard and QA Reseller identities; preserve their configured tenant identities.
 - **BLOCKED:** Tenant-scope acceptance for invoice match and independent approval.
-- **NOT BUILT / NOT EVIDENCED:** AP journal posting, supplier payment, and full PO→GRN→invoice→Finance reconciliation. Do not mark the overall Procure-to-Pay workflow DONE.
+- **PARTIAL:** AP journal draft/final posting is implemented with independent tenant/Finance gates, but staging posting and PO→GRN→invoice→Finance reconciliation remain unverified.
+- **NOT BUILT / NOT EVIDENCED:** Supplier bank payment execution and final provider/bank settlement reconciliation. Do not mark the overall Procure-to-Pay workflow DONE.
 - **BLOCKED:** Merge readiness pending staging evidence, match/approval acceptance, exact-HEAD CI, and Finance reconciliation.
