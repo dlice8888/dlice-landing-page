@@ -19,6 +19,12 @@ VALUES
  ('c6000000-0000-4000-8000-000000000011','authenticated','authenticated','reseller-order-unassigned@invalid.example','{}','{}',now(),now(),now())
 ON CONFLICT (id) DO NOTHING;
 
+INSERT INTO public.admin_profiles(user_id,role,display_name,is_active,permissions)
+VALUES
+ ('c6000000-0000-4000-8000-000000000010','branch_worker','Reseller Order QA Owner',true,'["orders"]'),
+ ('c6000000-0000-4000-8000-000000000011','branch_worker','Reseller Order QA Unassigned',true,'["orders"]')
+ON CONFLICT (user_id) DO NOTHING;
+
 INSERT INTO public.tenant_memberships(tenant_id,user_id,role,permissions,status)
 VALUES
  ('c6000000-0000-4000-8000-000000000001','c6000000-0000-4000-8000-000000000010','branch_manager','["orders"]','active'),
