@@ -115,8 +115,8 @@ The following representative lifecycle tables currently contain zero rows: CRM c
 
 ### Open PR inventory
 
-23 open PRs at audit time:  
-`#177 #216 #215 #217 #175 #161 #119 #164 #181 #163 #162 #167 #160 #150 #146 #123 #127 #111 #108 #71 #107 #117 #104`.
+24 open PRs at latest recheck:  
+`#223 #177 #216 #215 #217 #175 #161 #119 #164 #181 #163 #162 #167 #160 #150 #146 #123 #127 #111 #108 #71 #107 #117 #104`.
 
 Merged into `staging` in the latest integration chain:
 - #218 — per-action tenant-sensitive route gate.
@@ -126,6 +126,7 @@ Merged into `staging` in the latest integration chain:
 Important unresolved items:
 - **#219:** its workflow is manual. No `workflow_dispatch` run exists for the merged commit; do not report P01–P09 as PASS. The fixture helper explicitly preflights the audited profile-activation RPC added by #220; because that migration is not applied, the workflow must stop before fixture mutation until the migration is applied through the exact-version CLI path.
 - **#220:** exact-head CI passed (Free quality, KDS offline, Feature/Midtrans contracts, disposable migration replay and CRM disposable replay). No PR review submission is recorded. Migration is still source-only and not applied to staging. The function is narrowly scoped to the existing QA-TENANT-B branch-manager fixture; it must not be generalized as a production profile-management RPC.
+- **#223 (new Draft):** source recovery for deployed `midtrans-status-audit` v12. Exact-head Free quality checks PASS; Vercel preview is blocked by the project build-rate limit. The PR is mergeable to `staging`, but remains Draft and has not been deployed.
 - **#215/#216:** both are historical Cash repair paths for the same seven QA-DLICE-A sales. Keep one canonical posting/approval path; do not merge or execute both. Finance posting remains blocked by 0 fiscal periods, 0 OPEN periods and no authorized Finance Controller branch assignment/approval.
 - **#217:** targets `main`, is not mergeable, and carries 657 changed files / 155,764 additions / 24 deletions / 1,227 commits. Treat as an anomalous branch-history candidate; do not merge into `main` or `staging` as-is.
 - Exact-head automation rechecked: #215 has 9/9 workflows PASS; #216 has 5/5 PASS; #164 has 9/9 PASS; #181 has 9/9 PASS; #163 has 8/8 PASS; #162 has 7/7 PASS. These are code/contract/disposable-replay results, not authenticated staging E2E.
