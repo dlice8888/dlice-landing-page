@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const authorization = req.headers.get("Authorization") ?? "";
-  const token = authorization.match(/^Bearer\\s+(.+)$/i)?.[1] ?? "";
+  const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1] ?? "";
   if (!token) return json({ error: "authentication_required" }, 401, origin);
 
   const authClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
