@@ -99,6 +99,15 @@ The following representative lifecycle tables currently contain zero rows: CRM c
 - Deployed source for the seven tracked functions byte-matches their `staging` source, including the Branch Operations shared repository module. **Exception:** `midtrans-status-audit` v12 is active but has no corresponding source file in the `staging` repository. The deployed function is JWT-protected, requires `app_metadata.platform_owner=true` and an explicit read-only confirmation, is sandbox-only, and performs GET status lookups for 18 fixed order IDs. It does not write D’Lice or Midtrans records. Still, its source provenance is missing: recover it into version control or retire it after confirming the audit is no longer needed. No function was deleted or changed.
 - One active `pg_cron` job, `dlice-operational-retention`, runs daily at 03:17 UTC. The last 10 recorded runs succeeded. Its function deletes rate-limit rows older than 30 days and funnel metrics older than 730 days; the function documents orders, payment proofs, notifications and audit logs as preserved.
 
+### Runtime log window (last 24 hours)
+
+- Supabase function-edge logs contain 147 requests, all `OPTIONS` preflights to `dlice-orders`: 98 returned 200 and 49 returned 403. No POST invocation was present in this log window.
+- Function lifecycle logs show 47 `Boot` and 47 `Shutdown/EarlyDrop` events for `dlice-orders`; no function-level ERROR event appeared in the returned sample.
+- Gateway logs show one network-ban retrieval request. No current authenticated business-operation traffic was evidenced in this 24-hour window.
+- The 403 preflights need origin-level review before changing CORS; do not broaden `DLICE_ALLOWED_ORIGINS` blindly. The lack of POST requests means runtime E2E must be run explicitly rather than inferred from healthy function deployment.
+
+
+
 ## 3. GitHub — branch and pull-request audit
 
 ### Open PR inventory
