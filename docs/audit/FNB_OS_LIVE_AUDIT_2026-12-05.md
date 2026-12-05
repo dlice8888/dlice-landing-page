@@ -83,6 +83,14 @@ The following representative lifecycle tables currently contain zero rows: CRM c
 - Preserve `verify_jwt=false` until every route is reviewed: this function uses custom bearer verification and has mixed public/authenticated route contracts. Do not flip the flag globally.
 - Source constants keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`. The authenticated P01–P09 acceptance workflow remains unexecuted.
 
+### Storage, scheduled jobs and complete Edge Function inventory
+
+- 4 Storage buckets exist: `branch-ops-evidence`, `dlice-payment-assets`, `dlice-payment-proofs` are private; `dlice-product-photos` is public. `storage.objects` has RLS enabled and no Storage policies. Direct `anon`/`authenticated` object operations therefore remain policy-denied; private evidence/proof upload and download must go through a deliberately authorized server-side path. Public product-photo downloads are intentionally public; verify that no private object is ever placed in that bucket.
+- 8 Edge Functions are ACTIVE: `dlice-orders` v102, `pos-midtrans-payment` v15, `midtrans-pos-webhook` v11, `hr-payroll-provider-webhook` v13, `pos-refund` v11, `pos-manual-payment` v14, `midtrans-status-audit` v12, and `branch-operations` v13.
+- `verify_jwt=false` is used by `dlice-orders`, `midtrans-pos-webhook`, and `hr-payroll-provider-webhook`. Source inspection confirms custom bearer/Auth checks in `dlice-orders`, Midtrans SHA-512 notification signature verification, and payroll raw-body HMAC-SHA256 verification. Preserve these route-specific controls; do not change the JWT setting globally.
+- Deployed source for the seven tracked functions byte-matches their `staging` source, including the Branch Operations shared repository module. **Exception:** `midtrans-status-audit` v12 is active but has no corresponding source file in the `staging` repository. The deployed function is JWT-protected, requires `app_metadata.platform_owner=true` and an explicit read-only confirmation, is sandbox-only, and performs GET status lookups for 18 fixed order IDs. It does not write D’Lice or Midtrans records. Still, its source provenance is missing: recover it into version control or retire it after confirming the audit is no longer needed. No function was deleted or changed.
+- One active `pg_cron` job, `dlice-operational-retention`, runs daily at 03:17 UTC. The last 10 recorded runs succeeded. Its function deletes rate-limit rows older than 30 days and funnel metrics older than 730 days; the function documents orders, payment proofs, notifications and audit logs as preserved.
+
 ## 3. GitHub — branch and pull-request audit
 
 ### Open PR inventory
