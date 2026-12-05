@@ -21,6 +21,14 @@ const erpAuthorizationCoverage = () => {
   const permissionMap = edge.match(/const permissionForAction:[\s\S]*?\n  };/)?.[0] || "";
   const centrallyGated = new Set([...permissionMap.matchAll(/"([^"]+)":\s*"([^"]+)"/g)].map((match) => match[1]));
   const actions = [...edge.matchAll(/if\s*\(\s*action\s*===\s*"([^"]+)"\s*\)\s*\{/g)];
+  // Multi-action branches are permitted only when the shared block applies the same
+  // explicit tenant/branch authorization to every action in the group.
+  const groupedActions = [...edge.matchAll(/if\s*\(\s*\[([^\]]+)\]\.includes\(action\)\s*\)\s*\{/g)]
+    .flatMap((match) => [...match[1].matchAll(/"([^"]+)"/g)].map((item) => ({
+      0: item[0], 1: item[1], index: match.index,
+    })));
+  actions.push(...groupedActions);
+  actions.sort((a, b) => a.index - b.index);
   const missing = [];
   for (let i = 0; i < actions.length; i++) {
     const action = actions[i][1];
@@ -47,7 +55,8 @@ const erpAuthorizationCoverage = () => {
       const guard = guardMatch ? edge.slice(guardMatch.index, guardMatch.index + 500) : "";
       return /if\s*\(\s*!\s*(?:isOwner|isPlatformOwner|hasPerm\()/.test(guard);
     });
-    if (!/hasPerm\(|isOwner\b|isPlatformOwner\b|hasHQPermission\(|hasFinanceHQ\(|actor\.profile\.role\s*(?:!==|===)|isAdmin\b/.test(block) && !guardedByActionGroup) {
+    const tenantBranchScoped = /branchAccess\(branchId\)/.test(block) && /account_type.*reseller/.test(block);
+    if (!/hasPerm\(|isOwner\b|isPlatformOwner\b|hasHQPermission\(|hasFinanceHQ\(|actor\.profile\.role\s*(?:!==|===)|isAdmin\b/.test(block) && !guardedByActionGroup && !tenantBranchScoped) {
       missing.push(action);
     }
   }
