@@ -526,6 +526,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
   };
 
   const permissionForAction: Record<string, string> = {
+    "erp-list-reseller-order-catalog": "orders",
+    "erp-list-reseller-sales-orders": "orders",
+    "erp-create-reseller-sales-order": "orders",
     "admin-list-orders": "orders",
     "admin-update-status": "orders",
     "admin-verify-payment": "orders",
@@ -613,7 +616,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const requiredPermission = permissionForAction[action];
-  if (requiredPermission && !isPlatformOwner && !actor.profile.permissions.includes("*") && !actor.profile.permissions.includes(requiredPermission)) {
+  const resellerOrderActions = new Set(["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order"]);
+  if (requiredPermission && !isPlatformOwner && !actor.profile.permissions.includes("*") &&
+      !actor.profile.permissions.includes(requiredPermission) && !resellerOrderActions.has(action)) {
     return fail("Akses ditolak. Pemilik belum memberikan izin untuk bagian ini.", 403, origin);
   }
 
@@ -2941,9 +2946,73 @@ if(action==="erp-executive-branch-kpis"){
     return json(result, 200, origin);
   }
 
+  if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order"].includes(action)) {
+    if (!actor) return fail("Sesi operasional tidak valid.", 401, origin);
+    const branchId = safeText(body.branch_id, 80);
+    const hasScopedBranchAccess = branchId ? await branchAccess(branchId) : false;
+    if (!isOwner && !hasPerm("orders") && !hasScopedBranchAccess)
+      return fail("Akses sales order reseller tidak diizinkan.", 403, origin);
+    if (!branchId || !hasScopedBranchAccess) return fail("Akses cabang reseller tidak diizinkan.", 403, origin);
+    const { data: branch, error: branchError } = await admin.from("branches")
+      .select("id,tenant_id,status").eq("id",branchId).maybeSingle();
+    if (branchError || !branch || branch.status !== "active") return fail("Cabang reseller tidak ditemukan atau tidak aktif.", 404, origin);
+    const { data: tenant, error: tenantError } = await admin.from("tenants")
+      .select("id,account_type,status").eq("id",branch.tenant_id).maybeSingle();
+    if (tenantError || !tenant || tenant.account_type !== "reseller" || !["active","trial"].includes(tenant.status))
+      return fail("Workspace ini hanya tersedia untuk tenant Reseller aktif.", 403, origin);
+    if (action === "erp-list-reseller-order-catalog") {
+      const { data, error } = await admin.rpc("dlice_list_reseller_order_catalog", {
+        p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
+      });
+      if (error) return fail("Katalog reseller belum tersedia atau akses ditolak.", 409, origin);
+      return json(data, 200, origin);
+    }
+    if (action === "erp-list-reseller-sales-orders") {
+      const { data, error } = await admin.rpc("dlice_list_reseller_sales_orders", {
+        p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
+        p_limit: Math.min(100, Math.max(1, Number(body.limit) || 50)),
+      });
+      if (error) return fail("Riwayat sales order reseller gagal dimuat.", 409, origin);
+      return json(data, 200, origin);
+    }
+    if (action === "erp-create-reseller-sales-order") {
+    const limited = await consumeRateLimit("reseller-sales-order:"+actor.user.id, branchId, 12, 60);
+    if (limited === null) return fail("Layanan keamanan sementara tidak tersedia.", 503, origin);
+    if (!limited) return fail("Terlalu banyak permintaan order. Coba lagi sebentar.", 429, origin);
+    const fulfillmentDate = safeText(body.fulfillment_date, 10);
+    const items = body.items;
+    const key = safeText(body.idempotency_key, 160);
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(fulfillmentDate) || !Array.isArray(items) || !key)
+      return fail("Tanggal, item, dan kunci idempotensi wajib diisi.", 422, origin);
+    const { data, error } = await admin.rpc("dlice_create_reseller_sales_order", {
+      p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
+      p_fulfillment_date: fulfillmentDate, p_items: items,
+      p_idempotency_key: key, p_customer_reference: safeText(body.customer_reference,160) || null,
+    });
+    if (error) {
+      const message = error.message || "";
+      return fail(message.includes("RESELLER_H2_CUTOFF_PASSED") ? "Cutoff pemesanan H-2 sudah lewat untuk tanggal tersebut."
+        : message.includes("RESELLER_PRICE_TIER_NOT_FOUND") ? "Quantity tidak memiliki tier harga reseller yang aktif."
+        : message.includes("RESELLER_PRODUCT_NOT_AVAILABLE") ? "Produk tidak tersedia pada katalog D’Lice yang dipublikasikan."
+        : message.includes("RESELLER_ORDER_IDEMPOTENCY_MISMATCH") ? "Kunci retry sudah terpakai untuk isi pesanan berbeda."
+        : "Sales order reseller gagal dibuat. Periksa akses cabang, katalog, dan kebijakan harga.", 409, origin);
+    }
+    return json(data, data?.replayed ? 200 : 201, origin);
+    }
+  }
+
   if (action === "erp-list-branches") {
-    if(!isOwner&&!["branches","pos","inventory","procurement","finance","reports","hr","staff"].some(hasPerm))return fail("Izin cabang tidak diizinkan.",403,origin);
     const ids=await branchIdsForActor().catch(()=>[]);
+    let resellerWorkspaceAllowed=false;
+    if(!isOwner&&!["branches","pos","inventory","procurement","finance","reports","hr","staff"].some(hasPerm)&&ids.length){
+      const scopedBranches=await admin.from("branches").select("tenant_id").in("id",ids);
+      const scopedTenantIds=[...new Set((scopedBranches.data||[]).map((row:any)=>row.tenant_id))];
+      if(!scopedBranches.error&&scopedTenantIds.length){
+        const resellerTenants=await admin.from("tenants").select("id").in("id",scopedTenantIds).eq("account_type","reseller").in("status",["active","trial"]);
+        resellerWorkspaceAllowed=!resellerTenants.error&&!!resellerTenants.data?.length;
+      }
+    }
+    if(!isOwner&&!["branches","pos","inventory","procurement","finance","reports","hr","staff"].some(hasPerm)&&!resellerWorkspaceAllowed)return fail("Izin cabang tidak diizinkan.",403,origin);
     let q=admin.from("branches").select("id,tenant_id,code,name,status,address,city,province,timezone,opening_date,notes,created_at").order("code");
     q=ids?.length?q.in("id",ids):q.eq("id","00000000-0000-0000-0000-000000000000");
     const {data,error}=await q;
