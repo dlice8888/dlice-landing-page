@@ -1,0 +1,49 @@
+BEGIN;
+
+SELECT plan(11);
+
+SELECT has_column('public', 'order_items', 'price_policy_id',
+  'Retail order items retain the exact customer price policy row');
+SELECT has_column('public', 'order_items', 'price_policy_version',
+  'Retail order items retain the policy version');
+SELECT has_column('public', 'order_items', 'price_customer_type',
+  'Retail order items retain the customer type');
+SELECT has_column('public', 'order_items', 'price_scope',
+  'Retail order items retain central/regional/branch resolution scope');
+SELECT has_column('public', 'order_items', 'price_effective_from',
+  'Retail order items retain the policy effective time');
+SELECT has_column('public', 'order_items', 'price_resolved_at',
+  'Retail order items retain the database resolution timestamp');
+SELECT has_column('public', 'order_items', 'price_snapshot',
+  'Retail order items retain the immutable structured price snapshot');
+
+DO $$
+DECLARE
+  v_definition text;
+BEGIN
+  SELECT pg_get_functiondef(
+    'public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure
+  ) INTO v_definition;
+
+  PERFORM ok(
+    position('dlice_resolve_customer_product_price' IN v_definition) > 0,
+    'Public checkout calls the authoritative customer price resolver'
+  );
+  PERFORM ok(
+    position('v_product.unit_price_idr' IN v_definition) = 0,
+    'Public checkout never falls back to the legacy product base price'
+  );
+  PERFORM ok(
+    position('v_branch.tenant_id' IN v_definition) > 0,
+    'Seller tenant is derived from the locked branch, not browser input'
+  );
+  PERFORM ok(
+    position('price_snapshot' IN v_definition) > 0
+      AND position('price_policy_version' IN v_definition) > 0,
+    'Resolved policy identity and version are persisted with each order item'
+  );
+END;
+$$;
+
+SELECT * FROM finish();
+ROLLBACK;
