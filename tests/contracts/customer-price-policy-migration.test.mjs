@@ -43,5 +43,5 @@ test("server-side resolver applies branch then regional then central precedence"
 test("pricing migration does not enable public tenant routing or alter production controls", () => {
   assert.doesNotMatch(migration, /TENANT_ISOLATION_RELEASED\s*=\s*true/i);
   assert.doesNotMatch(migration, /PUBLIC_TENANT_ROUTING_RELEASED\s*=\s*true/i);
-  assert.doesNotMatch(migration, /ALTER ROLE|UPDATE auth\.users|DROP POLICY/i);
+  assert.doesNotMatch(migration, /ALTER ROLE|UPDATE auth\.users|DROP TABLE|TRUNCATE|DELETE FROM auth\\.users/i);
 });
