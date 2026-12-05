@@ -532,6 +532,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "admin-proof-url": "orders",
     "admin-configure-product": "catalog",
     "admin-list-products": "catalog",
+    "admin-list-customer-price-policies": "catalog",
+    "admin-set-customer-price-tier": "catalog",
     "admin-save-product": "catalog",
     "admin-upload-product-photo": "catalog",
     "admin-list-staff": "staff",
@@ -814,6 +816,83 @@ if (action === "admin-set-profile-role") {
     return json({ products }, 200, origin);
   }
 
+  if (action === "admin-list-customer-price-policies") {
+    if (!isPlatformOwner) return fail("Hanya Owner yang dapat melihat kebijakan harga.", 403, origin);
+    const customerType = safeText(body.customer_type, 20) || null;
+    const sellerTenantId = safeText(body.seller_tenant_id, 80) || null;
+    const { data, error } = await admin.rpc("dlice_list_customer_price_policies", {
+      p_actor_user_id: actor.user.id,
+      p_seller_tenant_id: sellerTenantId,
+      p_customer_type: customerType,
+    });
+    if (error || !data) return fail("Kebijakan harga gagal dimuat.", 500, origin);
+    return json(data, 200, origin);
+  }
+
+  if (action === "admin-set-customer-price-tier") {
+    if (!isPlatformOwner) return fail("Hanya Owner yang dapat mengubah harga produk.", 403, origin);
+    const sellerTenantId = safeText(body.seller_tenant_id, 80);
+    const customerType = safeText(body.customer_type, 20);
+    const scope = safeText(body.scope, 20) || "central";
+    const branchId = safeText(body.branch_id, 80) || null;
+    const regionId = safeText(body.region_id, 80) || null;
+    const productId = safeText(body.product_id, 80);
+    const minQuantity = Number(body.min_quantity);
+    const maxQuantity = body.max_quantity === null || body.max_quantity === "" || typeof body.max_quantity === "undefined"
+      ? null : Number(body.max_quantity);
+    const unitPriceIdr = Number(body.unit_price_idr);
+    const effectiveFromRaw = safeText(body.effective_from, 80);
+    const effectiveToRaw = safeText(body.effective_to, 80) || null;
+    const reason = safeText(body.reason, 1000);
+    const idempotencyKey = safeText(body.idempotency_key, 160);
+    const effectiveFrom = new Date(effectiveFromRaw);
+    const effectiveTo = effectiveToRaw ? new Date(effectiveToRaw) : null;
+    if (!productId || !["standard", "reseller"].includes(customerType) ||
+        !["central", "regional", "branch"].includes(scope) ||
+        !Number.isSafeInteger(minQuantity) || minQuantity < 1 ||
+        (maxQuantity !== null && (!Number.isSafeInteger(maxQuantity) || maxQuantity < minQuantity)) ||
+        !Number.isSafeInteger(unitPriceIdr) || unitPriceIdr < 0 ||
+        !Number.isFinite(effectiveFrom.getTime()) ||
+        (effectiveTo && !Number.isFinite(effectiveTo.getTime())) ||
+        reason.length < 8 || idempotencyKey.length < 8) {
+      return fail("Periksa tipe pelanggan, quantity, harga, masa berlaku, alasan, dan kunci idempotensi.", 422, origin);
+    }
+    let resolvedSellerTenantId = sellerTenantId;
+    if (!resolvedSellerTenantId) {
+      const { data: seller, error: sellerError } = await admin.from("tenants")
+        .select("id").eq("slug", "dlice-default").maybeSingle();
+      if (sellerError || !seller?.id) return fail("Tenant penjual D'Lice tidak ditemukan.", 409, origin);
+      resolvedSellerTenantId = seller.id;
+    }
+    const { data, error } = await admin.rpc("dlice_set_customer_price_tier", {
+      p_actor_user_id: actor.user.id,
+      p_seller_tenant_id: resolvedSellerTenantId,
+      p_customer_type: customerType,
+      p_scope: scope,
+      p_branch_id: branchId,
+      p_region_id: regionId,
+      p_product_id: productId,
+      p_min_quantity: minQuantity,
+      p_max_quantity: maxQuantity,
+      p_unit_price_idr: unitPriceIdr,
+      p_effective_from: effectiveFrom.toISOString(),
+      p_effective_to: effectiveTo?.toISOString() ?? null,
+      p_reason: reason,
+      p_idempotency_key: idempotencyKey,
+    });
+    if (error || !data) {
+      const message = error?.message || "";
+      if (message.includes("ACTIVE_PLATFORM_OWNER_REQUIRED") || message.includes("SCOPE_DENIED")) {
+        return fail("Owner atau cakupan tenant/cabang tidak diizinkan.", 403, origin);
+      }
+      if (message.includes("OVERLAP") || message.includes("IDEMPOTENCY_MISMATCH")) {
+        return fail("Rentang quantity/tanggal bertabrakan atau kunci idempotensi digunakan untuk data berbeda.", 409, origin);
+      }
+      return fail("Kebijakan harga gagal disimpan. Periksa produk dan rentang harga.", 422, origin);
+    }
+    return json({ policy: data }, 200, origin);
+  }
+
   if (action === "admin-upload-product-photo") {
     const mime = safeText(body.mime_type, 50);
     const encoded = safeText(body.file_base64, 6_500_000);
@@ -837,13 +916,29 @@ if (action === "admin-set-profile-role") {
     const category = safeText(body.category, 20);
     const displayOrder = Number(body.display_order);
     const priceRaw = body.unit_price_idr;
-    const price = priceRaw === null || priceRaw === "" || typeof priceRaw === "undefined" ? null : Number(priceRaw);
+    const hasPriceInput = Object.prototype.hasOwnProperty.call(body, "unit_price_idr");
+    let price = priceRaw === null || priceRaw === "" || typeof priceRaw === "undefined" ? null : Number(priceRaw);
     const isActive = body.is_active === true;
     const badge = safeText(body.badge, 60) || null;
     const imagePath = safeText(body.image_path, 500) || null;
     if (name.length < 2 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !["fresh","pastry","other"].includes(category) || !Number.isInteger(displayOrder) || displayOrder < 0 || (price !== null && (!Number.isInteger(price) || price < 0 || price > 100000000))) return fail("Periksa nama menu, kode internal, kategori, urutan, dan harga.", 422, origin);
     if (imagePath && (!imagePath.startsWith("products/") || imagePath.includes(".."))) return fail("Referensi foto tidak valid.", 422, origin);
     const values = { name, slug, description: description || null, category, display_order: displayOrder, unit_price_idr: price, is_active: isActive, badge, image_path: imagePath };
+    // Catalog staff may maintain product metadata, but only the Platform Owner may change price.
+    if (!isPlatformOwner) {
+      if (!id && price !== null) return fail("Harga produk hanya dapat ditetapkan oleh Owner.", 403, origin);
+      if (id) {
+        const { data: currentProduct, error: currentProductError } = await admin
+          .from("products").select("unit_price_idr").eq("id", id).maybeSingle();
+        if (currentProductError || !currentProduct) return fail("Produk tidak ditemukan.", 404, origin);
+        if (!hasPriceInput) {
+          price = currentProduct.unit_price_idr;
+          values.unit_price_idr = currentProduct.unit_price_idr;
+        } else if (price !== currentProduct.unit_price_idr) {
+          return fail("Harga produk hanya dapat diubah oleh Owner.", 403, origin);
+        }
+      }
+    }
     let saved;
     let error;
     if (id) {
@@ -865,8 +960,13 @@ if (action === "admin-set-profile-role") {
     const date = safeText(body.service_date, 10);
     const capacity = Number(body.capacity);
     if (!/^[a-z0-9-]+$/.test(slug) || !Number.isInteger(price) || price < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isInteger(capacity) || capacity < 0 || capacity > 10000) return fail("Harga, tanggal, atau batas jumlah item tidak valid.", 422, origin);
-    const { data: product, error: pError } = await admin.from("products").update({ unit_price_idr: price }).eq("slug", slug).select("id").single();
+    const { data: product, error: pError } = await admin.from("products").select("id,unit_price_idr").eq("slug", slug).maybeSingle();
     if (pError || !product) return fail("Menu tidak ditemukan.", 404, origin);
+    if (!isPlatformOwner && price !== product.unit_price_idr) return fail("Harga produk hanya dapat diubah oleh Owner.", 403, origin);
+    if (isPlatformOwner) {
+      const { error: priceError } = await admin.from("products").update({ unit_price_idr: price }).eq("id", product.id);
+      if (priceError) return fail("Harga produk gagal disimpan.", 500, origin);
+    }
     const { error: cError } = await admin.from("product_capacity").upsert({ product_id: product.id, service_date: date, capacity }, { onConflict: "product_id,service_date" });
     if (cError) return fail("Kapasitas gagal disimpan.", 500, origin);
     await admin.from("admin_audit_logs").insert({ actor_user_id: actor.user.id, action: "configure_product_capacity_price", entity_type: "product", entity_id: product.id, metadata: { slug, unit_price_idr: price, service_date: date, capacity } });
