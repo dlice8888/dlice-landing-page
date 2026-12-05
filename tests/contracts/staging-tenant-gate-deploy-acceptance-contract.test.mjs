@@ -49,10 +49,13 @@ test("fixture repair changes only existing Tenant B permissions and branch assig
     "branch_manager",
     "sales_admin",
     "tenant_a_permission_fixture_mismatch",
+    "dlice_activate_branch_manager_sales_admin_audited",
     "dlice_set_tenant_member_permissions_audited",
     "dlice_save_branch_assignment_audited",
     "tenant_member_permissions_updated",
+    "activate_branch_manager_sales_admin",
     "erp_assign_job_position",
+    "profileChangeAudited",
     "secretValuesPrinted: false",
     "userIdsPrinted: false",
     "tenantIdsPrinted: false",
@@ -62,9 +65,10 @@ test("fixture repair changes only existing Tenant B permissions and branch assig
   assert.match(repair, /CONFIRM_STAGING_TENANT_B_FIXTURE/);
   assert.match(repair, /REPAIR_ONLY_EXISTING_QA_TENANT_B_FIXTURE/);
   assert.match(repair, /tenant_b_membership_must_already_be_active/);
-  assert.match(repair, /target_profile_must_already_be_active_sales_admin/);
+  assert.match(repair, /target_profile_must_be_existing_non_owner/);
   assert.doesNotMatch(repair, /\.from\(["']tenant_memberships["']\)\.update/);
   assert.doesNotMatch(repair, /\.from\(["']branch_assignments["']\)\.(?:insert|update|delete)/);
+  assert.doesNotMatch(repair, /\.from\(["']admin_profiles["']\)\.update/);
   assert.doesNotMatch(repair, /createUser|updateUserById|auth\/v1\/admin\/users["']?\s*,\s*\{/);
   assert.doesNotMatch(repair, /console\.(?:log|error)\([^)]*(?:serviceRoleKey|access_token|permissionsA|permissionsB)/);
 });
