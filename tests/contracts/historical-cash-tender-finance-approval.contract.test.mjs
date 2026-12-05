@@ -115,3 +115,10 @@ test("historical cash approval submission is audited only on first request creat
   assert.ok(migration.includes("executive.approval.requested"));
   assert.ok(migration.includes("if v_created and p_entity_type='historical_cash_tender_backfill'"));
 });
+
+test("staging approval request workflow uses real GitHub expressions without escaped literals", () => {
+  assert.ok(!workflow.includes("\\${{"));
+  assert.ok(workflow.includes("${{ secrets.STAGING_SUPABASE_URL }}"));
+  assert.ok(workflow.includes("${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}"));
+  assert.ok(workflow.includes("${{ inputs.confirm_staging_mutations }}"));
+});
