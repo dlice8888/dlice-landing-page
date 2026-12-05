@@ -37,7 +37,7 @@ assert.match(FINANCE_APPROVAL_REFERENCE, /^[A-Za-z0-9][A-Za-z0-9._:/-]{5,119}$/,
   "Finance Controller approval reference is required");
 assert.match(FINANCE_CONTROLLER_USER_ID, UUID, "Finance Controller user UUID is required");
 assert.match(FISCAL_PERIOD_ID, UUID, "Approved OPEN fiscal period UUID is required");
-assert.match(APPROVED_POSTING_DATE, /^\\d{4}-\\d{2}-\\d{2}$/, "Approved YYYY-MM-DD posting date is required");
+assert.match(APPROVED_POSTING_DATE, /^\d{4}-\d{2}-\d{2}$/, "Approved YYYY-MM-DD posting date is required");
 assert.equal(new Date(`${APPROVED_POSTING_DATE}T00:00:00.000Z`).toISOString().slice(0,10), APPROVED_POSTING_DATE,
   "Approved posting date must be a real calendar date");
 const headers = { ...serviceRoleHeaders(key), accept: "application/json" };
