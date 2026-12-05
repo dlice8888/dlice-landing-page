@@ -1,5 +1,5 @@
 begin;
-select plan(5);
+select plan(6);
 
 select ok(
   position(
@@ -27,13 +27,21 @@ select ok(
 
 select ok(
   not has_function_privilege('anon', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE')
-  and not has_function_privilege('authenticated', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE'),
-  'historical Cash backfill remains unavailable to client API roles'
+  and not has_function_privilege('authenticated', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE')
+  and not has_function_privilege('service_role', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE'),
+  'legacy historical Cash backfill is disabled for every API role'
 );
 
 select ok(
-  has_function_privilege('service_role', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE'),
-  'historical Cash backfill remains callable by service_role only'
+  to_regprocedure('public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)') is not null,
+  'approval-bound historical Cash adjustment RPC exists'
+);
+
+select ok(
+  has_function_privilege('service_role', 'public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE'),
+  'approval-bound historical Cash adjustment RPC is service-role only'
 );
 
 select * from finish();
