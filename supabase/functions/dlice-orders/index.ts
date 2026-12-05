@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 import {
   hasTenantScopedHeadOfficePermission,
-  isTenantSensitiveAction,
+  shouldBlockTenantSensitiveAction,
   isPlatformOwnerIdentity,
   resolveTenantScopedBranchIds,
   resolveTenantScopedPermissions,
@@ -66,25 +66,7 @@ const TENANT_ISOLATION_RELEASED = false;
 const PLATFORM_OWNER_USER_IDS = new Set(
   (Deno.env.get("DLICE_PLATFORM_OWNER_USER_IDS") ?? "").split(",").map((value) => value.trim()).filter((value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)),
 );
-// Legacy actions whose data model/query paths are not yet certified tenant-scoped.
-// Keep non-platform-owner access closed until each action has a passing negative test.
-const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set([
-  "admin-list-orders", "admin-update-status", "admin-verify-payment", "admin-proof-url",
-  "admin-list-products", "admin-configure-product", "admin-save-product", "admin-upload-product-photo",
-  "admin-list-staff", "admin-create-staff", "admin-set-permissions", "admin-set-active", "admin-reset-staff-password",
-  "admin-payment-settings", "admin-save-payment-settings", "admin-upload-qris",
-  "erp-list-recipes", "erp-save-recipe", "erp-activate-recipe", "erp-retire-recipe",
-  "erp-publish-tenant-product-catalog", "erp-map-tenant-recipe-scope", "erp-request-recipe-change", "erp-approve-recipe-change", "erp-set-tenant-recipe-bom-enforcement",
-  "erp-list-product-modifiers", "erp-save-product-modifier", "erp-list-recipe-substitutions", "erp-save-recipe-substitution", "erp-set-product-stock-tracking",
-  "erp-list-settlements", "erp-create-settlement", "erp-match-settlement",
-  "erp-list-fiscal-periods", "erp-create-fiscal-period", "erp-close-fiscal-period", "erp-reopen-fiscal-period",
-  "erp-list-tax-settings", "erp-save-tax-setting",
-  "erp-save-branch", "erp-list-branch-settings", "erp-save-branch-setting", "erp-save-assignment", "erp-set-tenant-cashier-access", "erp-list-assignments",
-  "erp-accept-tenant-invite", "erp-save-inventory",
-  "erp-list-refunds", "erp-create-refund", "erp-review-refund", "erp-process-refund",
-  "erp-overview", "erp-reports", "erp-export-report", "erp-list-audit-logs", "admin-list-audit-logs",
-  "admin-upload-media", "admin-delete-media", "erp-upload-media",
-]);
+
 const requestIp = (req: Request) => req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 const consumeRateLimit = async (scope: string, key: string, limit: number, windowSeconds: number): Promise<boolean | null> => {
   const bucket = await sha256(`${scope}:${key}`);
@@ -474,12 +456,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const actor = await getAdmin(req);
   if (!actor) return fail("Silakan masuk terlebih dahulu untuk mengakses operasional.", 401, origin);
   const isPlatformOwner = isPlatformOwnerIdentity({ userId: actor.user.id, profileRole: actor.profile.role, profileIsActive: actor.profile.is_active, appMetadata: actor.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS });
-  if (
-    !TENANT_ISOLATION_RELEASED &&
-    !isPlatformOwner &&
-    (isTenantSensitiveAction(action) || TENANT_SCOPE_UNCERTIFIED_ACTIONS.has(action))
-  ) {
-    return fail("Akses sementara ditutup sampai cakupan tenant untuk tindakan ini lolos pengujian isolasi.", 423, origin);
+  if (shouldBlockTenantSensitiveAction(action, isPlatformOwner)) {
+    return fail("Akses sementara ditutup sampai tindakan ini memiliki sertifikasi isolasi tenant/cabang tersendiri.", 423, origin);
   }
 
   const actorCanAccessBranch = async (branchId: string | null | undefined): Promise<boolean> => {

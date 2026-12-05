@@ -226,3 +226,40 @@ P01–P09 remain NOT RUN. The passwordless workflow is still only on the PR bran
 
 The repository rulesets API currently returns zero rulesets, and PR #120 has no requested reviewers. Commit signatures and independent review are informational, not acceptance gates; exact-head CI is the engineering gate. PR #120 head `4c12e4b2371ba11525a4e2c0c8bd5177259a2f6f` and PR #121 head `7c8f68debe170912de1ba7c2d8cd346ade2dc760` had all applicable checks passing. The `staging` Environment exists with no protection rules or deployment-branch policy. Classic branch-protection settings and Environment secret names are not readable through the connected integration (HTTP 403); no secret values were read. Staging run `45017642887` yielded P01/P02 PASS, P03 FAIL (HTTP 503 membership lookups), P04–P09 BLOCKED, and six supplemental BLOCKED probes. No staging or production deployment occurred.
 
+## Per-action tenant release gate hardening — 5 December 2026
+
+### Current staging read-only evidence
+
+- Supabase project: `higoadrzxnhzbbwhdbmh`.
+- Public schema: 219/219 tables have RLS enabled; 218 tables have at least one policy; 62 tables use FORCE RLS.
+- The `products` table has RLS enabled but no policy and no direct `anon`/`authenticated` table grant in the inspected ACL.
+- 47 public `SECURITY DEFINER` functions were inspected; none lacked a configured `search_path`. No public function EXECUTE privilege was found for `anon` or `authenticated`.
+- Active `dlice-orders` Edge Function: version 101, `verify_jwt=false`, with custom bearer-token verification through Supabase Auth. The configuration is intentional for the mixed public/authenticated handler and must not be changed without action-by-action endpoint review.
+- Deployed Edge Function source and current `staging` repository source are not byte-identical. Deployment/source parity remains a separate acceptance item.
+- `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
+
+### Finding and remediation
+
+The prior pre-dispatch gate coupled all tenant-sensitive `admin-*`/`erp-*` routes to the single global `TENANT_ISOLATION_RELEASED` flag. Enabling that flag would have removed the global deny for every route at once, including routes without individual tenant/branch negative-test certification. This did not satisfy the helper's stated policy that only the narrow acceptance surface may pass before release and all other routes remain fail-closed until separately certified.
+
+PR #218 adds `shouldBlockTenantSensitiveAction(action, isPlatformOwner)`. The global release flag no longer unlocks uncertified admin/ERP routes. The verified Platform Owner bypass remains explicit. Only the four existing P01–P09 acceptance actions are exempt from this per-action block; their own actor/tenant/branch checks remain required.
+
+### Exact-head validation
+
+- PR: [#218](https://github.com/dlice8888/dlice-landing-page/pull/218)
+- Current head: `cb86182900b496f888a8140ea08b1e1959043ccf`
+- Free quality checks: PASS, 86 successful steps, 0 failed, 0 skipped.
+- Tenant permission Deno tests, tenant release-gate Node contract, refund scope, service-role scope, command-center, cashier access, and recipe lifecycle contracts passed in the exact-head quality run.
+- Stock-transfer same-tenant boundary, procurement requisition, procurement receiving, Midtrans/feature acceptance, KDS offline, and staging CORS workflows: PASS.
+- CRM disposable migration replay: still running at the time of this update; do not treat as PASS until its exact-head result completes.
+- Vercel commit status: success. No Edge Function deploy, staging data mutation, migration, Auth metadata mutation, or production change was performed.
+
+### Acceptance state
+
+- Code remediation: implemented in PR #218.
+- Exact-head quality: PASS.
+- Full exact-head CI: PENDING CRM disposable replay.
+- Independent security review: PENDING.
+- Staging Edge Function deployment/runtime retest: NOT RUN.
+- Tenant release flags: remain false.
+- Release decision: HOLD.

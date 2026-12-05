@@ -7,15 +7,21 @@ const source = await readFile(
   "utf8",
 );
 
-const gate = source.match(/const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set\(\[([\s\S]*?)\]\);/)?.[1] ?? "";
-const gatedActions = new Set([...gate.matchAll(/"([^"]+)"/g)].map((match) => match[1]));
+const tenantPermissions = await readFile(
+  new URL("../../supabase/functions/dlice-orders/tenant-permissions.ts", import.meta.url),
+  "utf8",
+);
+const acceptance = tenantPermissions.match(/const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set\(\[([\s\S]*?)\]\);/)?.[1] ?? "";
+const certifiedActions = new Set([...acceptance.matchAll(/"([^"]+)"/g)].map((match) => match[1]));
 
-test("unscoped service-role inventory writes and tenant invites remain closed before tenant isolation release", () => {
+test("unscoped service-role inventory writes and tenant invites remain blocked until individually certified", () => {
   for (const action of ["erp-accept-tenant-invite", "erp-save-inventory"]) {
-    assert.ok(gatedActions.has(action), `missing tenant isolation gate for ${action}`);
+    assert.ok(source.includes('"' + action + '"'), `missing handler for ${action}`);
+    assert.equal(certifiedActions.has(action), false, `${action} must not be in the certified acceptance allowlist`);
   }
-  assert.match(source, /!TENANT_ISOLATION_RELEASED/);
-  assert.ok(source.includes("isTenantSensitiveAction(action) || TENANT_SCOPE_UNCERTIFIED_ACTIONS.has(action)"));
+  assert.match(source, /if \(shouldBlockTenantSensitiveAction\(action, isPlatformOwner\)\)/);
+  assert.match(tenantPermissions, /return !isPlatformOwner && isTenantSensitiveAction\(action\)/);
+  assert.match(tenantPermissions, /return action\.startsWith\("admin-"\) \|\| action\.startsWith\("erp-"\)/);
 });
 
 test("branch ID resolution is explicitly delegated to tenant-scoped membership helper", () => {
@@ -23,8 +29,8 @@ test("branch ID resolution is explicitly delegated to tenant-scoped membership h
 });
 
 test("branch and inventory reads use tenant membership and branch assignment guards", () => {
-  assert.equal(gatedActions.has("erp-list-branches"), false);
-  assert.equal(gatedActions.has("erp-list-inventory"), false);
+  assert.equal(certifiedActions.has("erp-list-branches"), true);
+  assert.equal(certifiedActions.has("erp-list-inventory"), true);
 
   const branchListStart = source.indexOf('if (action === "erp-list-branches")');
   const branchListEnd = source.indexOf("\n  if (action ===", branchListStart + 1);
@@ -73,7 +79,7 @@ test("service-role branch mutations derive scope from a database-backed branch a
 });
 
 
-test("every handler using unscoped Head Office helpers remains behind the tenant-isolation release gate", () => {
+test("every handler using unscoped Head Office helpers remains behind per-action tenant-scope certification", () => {
   const starts = [...source.matchAll(/^  if\s*\(action\s*===\s*"([^"]+)"\)/gm)];
   for (let index = 0; index < starts.length; index++) {
     const action = starts[index][1];
@@ -82,7 +88,7 @@ test("every handler using unscoped Head Office helpers remains behind the tenant
     const block = source.slice(start, end);
     if (/hasHQPermission\(|hasFinanceHQ\(/.test(block)) {
       assert.ok(
-        gatedActions.has(action) ||
+        !certifiedActions.has(action) ||
         ((action.startsWith("admin-") || action.startsWith("erp-")) && !["admin-login", "admin-session-info"].includes(action)),
         `unscoped HQ helper action is not gated: ${action}`,
       );

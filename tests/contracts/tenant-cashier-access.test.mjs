@@ -3,21 +3,23 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const edge = await readFile(new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url), "utf8");
+const tenantPermissions = await readFile(new URL("../../supabase/functions/dlice-orders/tenant-permissions.ts", import.meta.url), "utf8");
+const acceptance = tenantPermissions.match(/const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set\(\[([\s\S]*?)\]\);/)?.[1] ?? "";
 const migration = await readFile(new URL("../../supabase/migrations/20261203140000_tenant_cashier_membership_access_atomic.sql", import.meta.url), "utf8");
 const pgTap = await readFile(new URL("../../supabase/tests/tenant_cashier_membership_access.test.sql", import.meta.url), "utf8");
 const ui = await readFile(new URL("../../erp.html", import.meta.url), "utf8");
 const workflow = await readFile(new URL("../../.github/workflows/staging-cashier-access-acceptance.yml", import.meta.url), "utf8");
 const stagingScript = await readFile(new URL("../staging/cashier-access-positive.mjs", import.meta.url), "utf8");
 
-const gateStart=edge.indexOf("const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set([");
-const gateEnd=edge.indexOf("\n]);",gateStart);
-const gate=edge.slice(gateStart,gateEnd);
 const routeStart=edge.indexOf('if (action === "erp-set-tenant-cashier-access")');
 const routeEnd=edge.indexOf('if (action === "erp-save-assignment")',routeStart);
 const route=edge.slice(routeStart,routeEnd);
 
-test("cashier membership transition remains Owner-only before tenant isolation release",()=>{
- assert.match(gate,/"erp-set-tenant-cashier-access"/);
+test("cashier membership transition remains blocked until individually tenant-certified",()=>{
+  assert.ok(edge.includes("shouldBlockTenantSensitiveAction(action, isPlatformOwner)"));
+ assert.match(tenantPermissions,/return !isPlatformOwner && isTenantSensitiveAction\(action\)/);
+ assert.match(tenantPermissions,/return action\.startsWith\("admin-"\) \|\| action\.startsWith\("erp-"\)/);
+ assert.doesNotMatch(acceptance,/"erp-set-tenant-cashier-access"/);
  assert.match(route,/if\s*\(!isOwner\)/);
  assert.match(route,/dlice_set_tenant_cashier_access_atomic/);
 });

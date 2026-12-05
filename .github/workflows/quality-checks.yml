@@ -55,6 +55,8 @@ jobs:
           deno-version: v2.9.8
       - name: Run tenant permission unit tests
         run: deno test supabase/functions/dlice-orders/tenant-permissions_test.ts
+      - name: Verify global tenant release cannot bypass per-action scope certification
+        run: node --test tests/contracts/tenant-release-gate-contract.test.mjs
       - name: Run breached-password guard unit tests
         run: deno test supabase/functions/dlice-orders/password-security_test.ts
       - name: Verify leaked-password guard on Auth flows

@@ -7,6 +7,7 @@ const migration = readFileSync(
   "utf8",
 );
 const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
+const tenantPermissions = readFileSync("supabase/functions/dlice-orders/tenant-permissions.ts", "utf8");
 const ui = readFileSync("erp.html", "utf8");
 
 test("command-center summary is service-role-only and validates bounded date and branch input", () => {
@@ -36,7 +37,9 @@ test("summary uses branch-local dates and actual operational tables", () => {
 
 test("command-center API remains release-gated and reports database errors", () => {
   assert.match(edge, /const TENANT_ISOLATION_RELEASED = false/);
-  assert.match(edge, /"erp-overview"[\s\S]{0,80}"erp-reports"/);
+  assert.ok(edge.includes("shouldBlockTenantSensitiveAction(action, isPlatformOwner)"));
+  assert.ok(tenantPermissions.includes('return action.startsWith("admin-") || action.startsWith("erp-")'));
+  assert.ok(tenantPermissions.includes("return !isPlatformOwner && isTenantSensitiveAction(action)"));
   assert.match(edge, /if \(action === "erp-overview"\)[\s\S]*?if \(!isOwner\)/);
   assert.match(edge, /dlice_get_command_center_summary/);
   assert.match(edge, /ringkasan operasional gagal dimuat/i);
