@@ -1,0 +1,123 @@
+# D’Lice FnB OS — Live Platform Audit
+**Audit date:** 2026-12-05  
+**Repository:** `dlice8888/dlice-landing-page`  
+**Audited branch head:** `158ab9904a76479fc76f5d9aa30dd50623766014` (Vercel deployment metadata for `staging`)  
+**Supabase target:** `dlice-staging` / `higoadrzxnhzbbwhdbmh`  
+**Production:** read-only; no production mutation or release performed.
+
+## 1. Executive result
+
+The platform has substantial schema and source implementation, but it is **not yet accepted as a 150-branch operating system**. The current evidence supports a staging engineering baseline, not production readiness.
+
+| Area | Live finding | Acceptance |
+|---|---|---|
+| Supabase schema | 219/219 public tables have RLS; 218 tables have policies; 62 use FORCE RLS | Partial; table-policy intent and role access still require review |
+| Privileged SQL | 47 public SECURITY DEFINER functions; all have a configured search_path; none are executable by anon/authenticated | Pass for this narrow static ACL check only |
+| Edge Function | `dlice-orders` active v102, `verify_jwt=false`; all 3 deployed source files byte-match `staging` | Source/runtime parity verified; authenticated route E2E still open |
+| Tenant acceptance | P01–P09 workflow_dispatch has no run for merged PR #219 | Not run; tenant release remains HOLD |
+| Branch scale | 156 branch rows, only 6 active across 3 tenants; D’Lice tenant has 154 rows, 4 active | Not ready for 150 active branches |
+| POS/Finance data | 130 POS sales, 100 tenders, 100 receipts, 66 settlements, 166 journals; 0 fiscal periods | Data exists; end-to-end reconciliation not established |
+| Domain lifecycle data | CRM, HR, Delivery, Franchise, BI, SaaS subscription, procurement PO/GRN, stock transfer/count and branch task sample tables have zero rows | No lifecycle E2E evidence in these tables |
+| Vercel | Latest staging-branch deployment READY, target=null; SSO enabled; no custom environment | Preview/build evidence only, not a dedicated staging runtime |
+| PR hygiene | 23 open PRs | Consolidation and base-branch correction required |
+
+## 2. Supabase — live staging audit
+
+### Database and authorization
+
+- PostgreSQL 17.11; 219 public base tables.
+- RLS enabled on 219/219 tables; FORCE RLS on 62; 218 tables have at least one policy.
+- `products` is the one RLS-enabled table without a policy. Current inspected table grants show no direct `anon` or `authenticated` access; this is deny-by-default, but the catalog access path must be explicitly confirmed as server-only or given a least-privilege policy.
+- 47 public SECURITY DEFINER functions were counted. All have a configured `search_path`; none has EXECUTE for `anon` or `authenticated` in the inspected role check.
+- Supabase security advisor: one warning — leaked-password protection is disabled; one informational RLS-without-policy finding for `products`.
+- Performance advisor: 323 unindexed foreign keys and 135 unused-index suggestions. These are review candidates, not blanket instructions to create/drop indexes. Query workload, existing composite indexes, write cost and migration replay must be checked first.
+- Migration history contains 122 records; latest applied version is `20261204194610`. PR #220 migration `20261205150000_audited_branch_manager_sales_admin_activation` is present in the repository but **not applied** to staging; its RPC is absent. Do not use MCP `apply_migration` to bypass source migration provenance. Apply through the repository’s Supabase CLI migration workflow after the migration is reviewed and exact-version replay is confirmed.
+
+### Tenant and branch topology
+
+- 3 tenants and 156 branch rows.
+- `dlice-default`: 154 branch rows, 4 active.
+- `dlice-qa-isolation-b`: 1 active branch, tenant status `trial`.
+- `qa-reseller-e6-20261130`: 1 active branch, tenant status `trial`.
+- Total active branches: 6. This is not evidence of 150 operating branches. The D’Lice tenant has 150 non-active branch rows relative to the current 154-row count; their intended status and rollout plan must be reconciled before load/scale acceptance.
+
+### Persisted workflow data (row counts, read-only)
+
+| Entity | Rows |
+|---|---:|
+| Orders | 7 |
+| POS sales | 130 |
+| POS sale tenders | 100 |
+| POS sale receipts | 100 |
+| Payment settlements | 66 |
+| Finance journal entries | 166 |
+| Kitchen tickets | 107 |
+| Stock movements | 46 |
+| Fiscal periods / OPEN periods | 0 / 0 |
+
+The following representative lifecycle tables currently contain zero rows: CRM customers and loyalty ledger; HR employee records, attendance and payroll runs; delivery dispatches; franchise applications; BI metric snapshots; SaaS tenant subscriptions; executive operational alerts; branch operations tasks; purchase requisitions, purchase orders and purchase receipts; stock transfers and stock counts. Empty tables do not prove that code is absent, but they do mean these staging datasets cannot demonstrate those lifecycle workflows.
+
+### Edge Function parity
+
+- `dlice-orders`: ACTIVE, version 102, `verify_jwt=false`.
+- Deployed `index.ts`, `tenant-permissions.ts`, and `password-security.ts` byte-match the corresponding files on `staging`.
+- Deployed source contains `shouldBlockTenantSensitiveAction`; the stale `TENANT_SCOPE_UNCERTIFIED_ACTIONS` gate is absent.
+- Preserve `verify_jwt=false` until every route is reviewed: this function uses custom bearer verification and has mixed public/authenticated route contracts. Do not flip the flag globally.
+- Source constants keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`. The authenticated P01–P09 acceptance workflow remains unexecuted.
+
+## 3. GitHub — branch and pull-request audit
+
+### Open PR inventory
+
+23 open PRs at audit time:  
+`#177 #216 #215 #217 #175 #161 #119 #164 #181 #163 #162 #167 #160 #150 #146 #123 #127 #111 #108 #71 #107 #117 #104`.
+
+Merged into `staging` in the latest integration chain:
+- #218 — per-action tenant-sensitive route gate.
+- #219 — manual staging tenant-isolation acceptance workflow.
+- #220 — audited Tenant B branch-manager profile activation path.
+
+Important unresolved items:
+- **#219:** its workflow is manual. No `workflow_dispatch` run exists for the merged commit; do not report P01–P09 as PASS.
+- **#220:** exact-head CI passed (Free quality, KDS offline, Feature/Midtrans contracts, disposable migration replay and CRM disposable replay). No PR review submission is recorded. Migration is still source-only and not applied to staging. The function is narrowly scoped to the existing QA-TENANT-B branch-manager fixture; it must not be generalized as a production profile-management RPC.
+- **#215/#216:** both are historical Cash repair paths for the same seven QA-DLICE-A sales. Keep one canonical posting/approval path; do not merge or execute both. Finance posting remains blocked by 0 fiscal periods, 0 OPEN periods and no authorized Finance Controller branch assignment/approval.
+- **#217:** targets `main`, is not mergeable, and carries 657 changed files / 155,764 additions / 24 deletions / 1,227 commits. Treat as an anomalous branch-history candidate; do not merge into `main` or `staging` as-is.
+- **#164:** 39-workflow foundation, 26,836 additions / 272 deletions, not currently mergeable. #175 and #161 are stacked on #164; validate/rebase the stack as one dependency chain rather than merging children independently.
+- **#162/#163:** both are stacked on the same Executive/POS feature base and overlap in sales-monitor/approval work. Reconcile into one canonical implementation.
+- **#181:** its Standard-tenant HQ manual bank/QRIS path must be reconciled against the approved payment direction: Standard non-cash via Midtrans; Reseller transfer/static QRIS with proof and HQ approval. Do not activate conflicting payment paths.
+- **#119/#104/#117/#217:** target `main`; no production merge or deployment is authorized by this audit.
+
+## 4. Vercel — live project audit
+
+- Project `dlice-landing-page`; latest deployment points to branch `staging`, commit `158ab9904a76479fc76f5d9aa30dd50623766014`, state READY.
+- Deployment target is null (not a Production promotion). The project reports `live=false`.
+- SSO protection is enabled for deployments except custom domains.
+- No custom Vercel environment exists. The staging branch currently uses Preview/Development environment variables; Production has separate Production-only Supabase URL and publishable-key variables. No secret values were read or copied into this report.
+- The custom domain inventory currently exposes `dlice.vercel.app`; the latest deployment is still Preview/build evidence, not authenticated browser acceptance.
+
+## 5. PRD matrix integrity
+
+The repository contains 189 feature records across 18 domains, but its rollups are not reconciled:
+- `current_totals`: 139 PARTIAL / 49 NOT VERIFIED / 1 BLOCKED / 0 DONE.
+- `latest_reaudit.feature_distribution`: 95 PARTIAL / 88 NOT VERIFIED / 6 BLOCKED / 0 DONE.
+- Nested domain feature entries account for 139 PARTIAL / 39 NOT VERIFIED / 1 BLOCKED; 10 feature records have no recognized `audit_status` value in that nested view.
+- All 18 domain-level summaries are PARTIAL.
+
+These are conflicting snapshots, not a valid single current status distribution. No feature may be promoted to DONE because of PR presence, migration existence, preview readiness or unit/contract tests alone. Reconcile all 189 Feature IDs and their six evidence dimensions before publishing a new completion percentage.
+
+## 6. Implementation sequence and acceptance gates
+
+1. **P0 — tenant isolation:** review and apply the exact PR #220 migration through Supabase CLI; manually run the merged staging-only workflow from `staging`; capture P01–P09 and supplemental probes. Keep both release flags false until every required negative test passes.
+2. **P0 — identity and leaked-password protection:** enable Supabase native leaked-password protection through Auth configuration, then verify direct Auth password-update paths. The Edge Function Pwned Password check is not a substitute for the native Auth setting.
+3. **P1 — POS and Finance:** reconcile each eligible POS sale to tender, immutable receipt, settlement and Finance source journal; separate historical adjustment approvals from live sales. Create/authorize an OPEN fiscal period only through Finance's legitimate control process.
+4. **P1 — order/KDS/stock:** prove order/payment/fulfillment state separation, idempotent payment callback, one-time stock consumption, kitchen handover and stock ledger reconciliation with a real authenticated staging order.
+5. **P2 — procurement:** complete PR → PO → approval → GRN → invoice/AP lifecycle with branch/tenant scope and three-way match.
+6. **P2 — CRM/HR/Delivery/Franchise/BI/SaaS:** move from source/contract-only implementations to persisted, authenticated tenant workflows and reconciliation evidence; zero-row representative tables need real staging lifecycle evidence.
+7. **P3 — scale and resilience:** reconcile the 150-branch inventory/status model, run peak concurrency/load tests, backup/restore, offline retry, webhook replay, monitoring and pilot rollback.
+8. **PR consolidation:** rebase feature stacks onto current `staging`, remove duplicate Finance and Executive paths, and keep all `main`/production PRs audit-only until separate release authorization.
+
+## 7. Safety and work performed
+
+This audit used read-only Supabase queries, GitHub source/PR/CI inspection and Vercel metadata inspection. No business rows, Auth identities, secrets, fiscal periods, approval records, migration history, production resources or release flags were mutated. No production deployment was triggered.
+
+**Current decision: STAGING ENGINEERING IN PROGRESS; TENANT RELEASE HOLD; FINANCE POSTING HOLD; PRODUCTION RELEASE HOLD.**
