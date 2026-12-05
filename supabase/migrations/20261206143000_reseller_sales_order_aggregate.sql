@@ -361,7 +361,7 @@ REVOKE ALL ON FUNCTION public.dlice_create_reseller_sales_order(uuid,uuid,date,j
 GRANT EXECUTE ON FUNCTION public.dlice_create_reseller_sales_order(uuid,uuid,date,jsonb,text,text)
   TO service_role;
 
-COMMENT ON FUNCTION public.dlice_create_reseller_sales_order(uuid,date,jsonb,text,text) IS
+COMMENT ON FUNCTION public.dlice_create_reseller_sales_order(uuid,uuid,date,jsonb,text,text) IS
   'Authenticated reseller outbound order creation. Server resolves central reseller quantity-tier pricing, enforces H-2 cutoff, membership and branch assignment, immutable snapshots and idempotency.';
 
 
