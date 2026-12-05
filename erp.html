@@ -705,6 +705,60 @@ async function loadReconciliations(){const d=await call('erp-list-cash-reconcili
 $('loadReconciliations').onclick=()=>loadReconciliations().catch(err=>note(err.message,true));
 
 async function loadTenants(){const d=await call('erp-list-tenants');const tenants=d.tenants||[];fillSelect('inviteTenant',tenants,'id',x=>x.legal_name+' · '+x.slug,'Pilih tenant');fillSelect('integrationTenant',tenants,'id',x=>x.legal_name+' · '+x.slug,'Pilih tenant');fillSelect('backupTenant',tenants,'id',x=>x.legal_name+' · '+x.slug,'Semua tenant / platform');fillSelect('crmTenant',tenants,'id',x=>x.legal_name+' · '+x.slug,'Pilih tenant');fillSelect('crmCustomerBranch',branches,'id',b=>b.code+' · '+b.name,'Tanpa cabang');$('tenantList').innerHTML=tenants.map(t=>'<div class="listitem"><div><strong>'+esc(t.legal_name)+' · '+esc(t.status)+'</strong><small>'+esc(t.slug)+' · paket '+esc(t.plan_code)+' · '+(t.tenant_memberships||[]).length+' anggota yang ditampilkan</small></div></div>').join('')||'<p class="muted">Belum ada tenant yang dapat diakses.</p>';fillSelect('settingBranch',branches,'id',b=>b.code+' · '+b.name,'Pilih cabang')}
+function customerPriceWibIso(value){
+ const date=new Date(value+':00+07:00');
+ if(!Number.isFinite(date.getTime()))throw new Error('Tanggal berlaku tidak valid.');
+ return date.toISOString();
+}
+function renderCustomerPricePolicies(policies){
+ const productName=id=>products.find(p=>p.id===id)?.name||id;
+ $('customerPricePolicyList').innerHTML=(policies||[]).map(p=>{
+  const quantity=p.customerType==='standard'?'Retail · semua quantity':('Reseller · '+p.minQuantity+'–'+(p.maxQuantity??'∞')+' unit');
+  const period=new Date(p.effectiveFrom).toLocaleString('id-ID')+' – '+(p.effectiveTo?new Date(p.effectiveTo).toLocaleString('id-ID'):'tanpa akhir');
+  return '<div class="listitem"><div><strong>'+esc(productName(p.productId))+' · '+esc(p.customerType==='standard'?'Pembeli biasa':'Reseller')+'</strong><small>'+esc(quantity)+' · '+money(p.unitPriceIdr)+'/unit</small><small>'+esc(p.scope)+' · v'+esc(p.version)+' · '+esc(period)+'</small></div></div>';
+ }).join('')||'<p class="muted">Belum ada kebijakan harga. Tetapkan harga retail dan tier reseller pertama dari formulir di atas.</p>';
+}
+async function loadCustomerPricePolicies(){
+ const d=await call('admin-list-customer-price-policies');
+ renderCustomerPricePolicies(d.policies||[]);
+}
+async function loadCustomerPriceView(){
+ if(!isOwner())throw new Error('Menu harga hanya dapat diakses Owner.');
+ const d=await call('admin-list-products');
+ products=d.products||[];
+ fillSelect('customerPriceProduct',products,'id',p=>p.name+' · '+money(p.unit_price_idr),'Pilih produk');
+ await loadCustomerPricePolicies();
+}
+function syncCustomerPriceQuantityFields(){
+ const standard=$('customerPriceType').value==='standard';
+ $('customerPriceMinQty').disabled=standard;
+ $('customerPriceMaxQty').disabled=standard;
+ if(standard){$('customerPriceMinQty').value='1';$('customerPriceMaxQty').value='';}
+ else if(!$('customerPriceMinQty').value||$('customerPriceMinQty').value==='1')$('customerPriceMinQty').value='1';
+}
+$('customerPriceType').onchange=syncCustomerPriceQuantityFields;
+$('customerPriceForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const button=$('saveCustomerPrice');button.disabled=true;
+ try{
+  const customerType=$('customerPriceType').value;
+  const minQuantity=customerType==='standard'?1:Number($('customerPriceMinQty').value);
+  const maxRaw=$('customerPriceMaxQty').value;
+  const maxQuantity=customerType==='standard'||!maxRaw?null:Number(maxRaw);
+  const effectiveFrom=customerPriceWibIso($('customerPriceFrom').value);
+  const effectiveTo=$('customerPriceTo').value?customerPriceWibIso($('customerPriceTo').value):null;
+  await call('admin-set-customer-price-tier',{
+   customer_type:customerType,scope:'central',product_id:$('customerPriceProduct').value,
+   min_quantity:minQuantity,max_quantity:maxQuantity,unit_price_idr:Number($('customerPriceUnit').value),
+   effective_from:effectiveFrom,effective_to:effectiveTo,reason:$('customerPriceReason').value.trim(),
+   idempotency_key:crypto.randomUUID()
+  });
+  note('Kebijakan harga tersimpan dan tercatat di audit log.');
+  $('customerPriceReason').value='';
+  await loadCustomerPricePolicies();
+ }catch(error){note(error.message,true)}finally{button.disabled=false}
+});
+$('reloadCustomerPrices').onclick=()=>loadCustomerPriceView().then(()=>note('Kebijakan harga diperbarui.')).catch(error=>note(error.message,true));
 async function loadSaasOffboarding(){
  const tenant=$('saasTenant').value;if(!tenant){$('saasOffboardingList').innerHTML='<p class="muted">Pilih tenant.</p>';return}
  const d=await call('erp-saas-list-offboarding',{tenant_id:tenant});
