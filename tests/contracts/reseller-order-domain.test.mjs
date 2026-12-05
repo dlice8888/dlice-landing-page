@@ -22,9 +22,10 @@ test("reseller H-2 order is accepted before the local midnight cutoff", () => {
   assert.equal(result.timeZone, "Asia/Jakarta");
 });
 
-test("reseller H-2 order is rejected at and after 00:00 on H-2", () => {
+test("reseller H-2 order is rejected at the exact 00:00:00 cutoff and throughout H-2", () => {
   for (const placedAt of [
     "2026-12-06T00:00:00+07:00",
+    "2026-12-06T00:00:01+07:00",
     "2026-12-06T12:00:00+07:00",
     "2026-12-07T08:00:00+07:00",
   ]) {
@@ -32,6 +33,13 @@ test("reseller H-2 order is rejected at and after 00:00 on H-2", () => {
     assert.equal(result.eligible, false);
     assert.equal(result.reason, "H2_CUTOFF_PASSED");
   }
+});
+
+test("the final second before H-2 is accepted, but the first second of H-2 is rejected", () => {
+  const lastSecond = evaluateResellerOrderWindow({ placedAt: "2026-12-05T23:59:59+07:00", fulfillmentDate: "2026-12-08" });
+  const firstSecond = evaluateResellerOrderWindow({ placedAt: "2026-12-06T00:00:00+07:00", fulfillmentDate: "2026-12-08" });
+  assert.equal(lastSecond.eligible, true);
+  assert.equal(firstSecond.eligible, false);
 });
 
 test("H-2 cutoff uses the supplied IANA timezone rather than the runtime timezone", () => {
