@@ -55,6 +55,18 @@ The platform has substantial schema and source implementation, but it is **not y
 | Stock movements | 46 |
 | Fiscal periods / OPEN periods | 0 / 0 |
 
+### POS-to-Finance reconciliation detail
+
+A read-only join across POS sales, tenders, receipts and POS-sourced Finance journals found:
+
+- 130 POS sales: 107 marked paid (Rp5,761,100 total) and 23 pending (Rp1,380,000 total).
+- 100 sales have a tender, immutable receipt and POS-sourced journal. All 100 tender allocations sum exactly to their sale total.
+- **7 paid Cash sales at QA-DLICE-A, Rp100 each (Rp700 total), have no tender, receipt or POS-sourced journal.** They match the historical-cash repair population already tracked by PR #215/#216. This is a known reconciliation gap, not a permission to backfill.
+- The 7 online orders are in operational status `received`; 3 paid, 3 unpaid and 1 pending verification. All 7 still have fulfillment status `unassigned`.
+- KDS has 99 `queued` tickets and 8 `served` tickets; no other ticket statuses were present in this snapshot.
+
+This snapshot does not prove the 100 matched sales are fully reconciled to provider bank settlement, and the 166 total Finance journal rows include sources other than POS. The seven historical Cash sales must remain blocked until the authorized Finance Controller, approval decisions, OPEN fiscal period and posting date exist.
+
 The following representative lifecycle tables currently contain zero rows: CRM customers and loyalty ledger; HR employee records, attendance and payroll runs; delivery dispatches; franchise applications; BI metric snapshots; SaaS tenant subscriptions; executive operational alerts; branch operations tasks; purchase requisitions, purchase orders and purchase receipts; stock transfers and stock counts. Empty tables do not prove that code is absent, but they do mean these staging datasets cannot demonstrate those lifecycle workflows.
 
 ### Edge Function parity
