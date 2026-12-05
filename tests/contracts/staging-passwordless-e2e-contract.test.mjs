@@ -33,7 +33,15 @@ test("E2E scripts authenticate only pre-existing Auth identities via one-time ma
     assert.doesNotMatch(script, /STAGING_TEST_OWNER_(?:USERNAME|PASSWORD)/);
     assert.doesNotMatch(script, /STAGING_TEST_BRANCH_A_(?:USERNAME|PASSWORD)/);
   }
-  assert.match(procurementScript, /STAGING_TENANT_A_USER_ID/);
+  assert.match(procurementScript, /STAGING_TENANT_B_USER_ID/);
+  assert.match(procurementWorkflow, /STAGING_TENANT_B_USER_ID:\s*\$\{\{\s*secrets\.STAGING_TENANT_B_USER_ID\s*\}\}/);
+});
+
+test("procurement acceptance uses distinct Tenant B and Finance identities and revokes both sessions", () => {
+  assert.ok(procurementScript.includes('const branchId = "90000000-0000-4000-8000-000000000002"; // QA-DLICE-B'));
+  assert.ok(procurementScript.includes("process.env.STAGING_FINANCE_USER_ID === process.env.STAGING_TENANT_B_USER_ID"));
+  assert.ok(procurementScript.includes("[ownerToken, managerToken, financeToken]"));
+  assert.ok(procurementWorkflow.includes("STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}"));
 });
 
 test("passwordless helper uses Admin lookup + generate_link + verify without creating or mutating accounts", () => {
