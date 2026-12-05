@@ -80,6 +80,10 @@ test("creation is atomic, idempotent, and writes timeline and price snapshots", 
   assert.match(migration, /CREATE OR REPLACE FUNCTION public\.dlice_list_reseller_sales_orders/i);
 });
 
+test("immutable evidence trigger helper is not a callable API", () => {
+  assert.match(migration, /REVOKE ALL ON FUNCTION public\\.dlice_reject_reseller_evidence_mutation\\(\\)[\\s\\S]*FROM PUBLIC, anon, authenticated, service_role/i);
+});
+ 
 test("RPC is executable only by the trusted service-role Edge Function", () => {
   assert.match(migration, /REVOKE ALL ON FUNCTION public\.dlice_create_reseller_sales_order\(uuid,uuid,date,jsonb,text,text\)[\s\S]*FROM PUBLIC, anon, authenticated/i);
   assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.dlice_create_reseller_sales_order\(uuid,uuid,date,jsonb,text,text\)[\s\S]*TO service_role/i);
