@@ -210,14 +210,6 @@ BEGIN
     RAISE EXCEPTION 'RESELLER_BRANCH_TIMEZONE_INVALID' USING ERRCODE = '22023';
   END IF;
 
-  -- Cutoff is strict: order must be received before 00:00 local on fulfillment_date - 2.
-  v_cutoff_date := p_fulfillment_date - 2;
-  IF (v_now AT TIME ZONE v_timezone)::date >= v_cutoff_date THEN
-    RAISE EXCEPTION 'RESELLER_H2_CUTOFF_PASSED'
-      USING ERRCODE = 'P0001',
-      DETAIL = jsonb_build_object('cutoff_local', v_cutoff_date::text || 'T00:00:00', 'timezone', v_timezone)::text;
-  END IF;
-
   v_payload_hash := encode(extensions.digest(
     jsonb_build_object('branch',p_reseller_branch_id,'fulfillment_date',p_fulfillment_date,
       'items',p_items,'customer_reference',p_customer_reference)::text,'sha256'),'hex');
@@ -234,6 +226,15 @@ BEGIN
     END IF;
     SELECT order_number INTO v_order_number FROM public.reseller_sales_orders WHERE id=v_existing.order_id;
     RETURN jsonb_build_object('orderId',v_existing.order_id,'orderNumber',v_order_number,'replayed',true);
+  END IF;
+
+  -- Evaluate cutoff only for a new order. A retry of a previously accepted order
+  -- must remain idempotent even after the fulfillment cutoff passes.
+  v_cutoff_date := p_fulfillment_date - 2;
+  IF (v_now AT TIME ZONE v_timezone)::date >= v_cutoff_date THEN
+    RAISE EXCEPTION 'RESELLER_H2_CUTOFF_PASSED'
+      USING ERRCODE = 'P0001',
+      DETAIL = jsonb_build_object('cutoff_local', v_cutoff_date::text || 'T00:00:00', 'timezone', v_timezone)::text;
   END IF;
 
   INSERT INTO public.reseller_sales_orders(
@@ -325,5 +326,116 @@ GRANT EXECUTE ON FUNCTION public.dlice_create_reseller_sales_order(uuid,date,jso
 
 COMMENT ON FUNCTION public.dlice_create_reseller_sales_order(uuid,date,jsonb,text,text) IS
   'Authenticated reseller outbound order creation. Server resolves central reseller quantity-tier pricing, enforces H-2 cutoff, membership and branch assignment, immutable snapshots and idempotency.';
+
+
+CREATE OR REPLACE FUNCTION public.dlice_list_reseller_order_catalog(
+  p_reseller_branch_id uuid
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_actor uuid := auth.uid();
+  v_reseller_tenant_id uuid;
+  v_seller_tenant_id uuid;
+  v_timezone text;
+  v_catalog jsonb;
+BEGIN
+  IF coalesce(auth.jwt() ->> 'role','') <> 'authenticated' OR v_actor IS NULL THEN
+    RAISE EXCEPTION 'AUTHENTICATED_RESELLER_REQUIRED' USING ERRCODE='42501';
+  END IF;
+  SELECT branch.tenant_id,branch.timezone INTO v_reseller_tenant_id,v_timezone
+  FROM public.branches branch JOIN public.tenants tenant ON tenant.id=branch.tenant_id
+  WHERE branch.id=p_reseller_branch_id AND branch.status='active'
+    AND tenant.account_type='reseller' AND tenant.status IN ('active','trial');
+  IF v_reseller_tenant_id IS NULL THEN RAISE EXCEPTION 'RESELLER_BRANCH_SCOPE_DENIED' USING ERRCODE='42501'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.tenant_memberships m WHERE m.user_id=v_actor AND m.tenant_id=v_reseller_tenant_id AND m.status='active')
+     OR NOT EXISTS (SELECT 1 FROM public.branch_assignments a WHERE a.user_id=v_actor AND a.branch_id=p_reseller_branch_id
+       AND a.employment_status='active' AND a.starts_on <= (statement_timestamp() AT TIME ZONE v_timezone)::date
+       AND (a.ends_on IS NULL OR a.ends_on >= (statement_timestamp() AT TIME ZONE v_timezone)::date)) THEN
+    RAISE EXCEPTION 'RESELLER_BRANCH_SCOPE_DENIED' USING ERRCODE='42501';
+  END IF;
+  SELECT t.id INTO v_seller_tenant_id FROM public.tenants t
+  WHERE t.slug='dlice-default' AND t.account_type='standard' AND t.status IN ('active','trial');
+  SELECT coalesce(jsonb_agg(jsonb_build_object(
+    'product_id',p.id,'product_name',p.name,'description',p.description,
+    'tiers',tiers.tiers
+  ) ORDER BY p.name),'[]'::jsonb) INTO v_catalog
+  FROM public.products p
+  JOIN public.tenant_product_catalog c ON c.product_id=p.id AND c.tenant_id=v_seller_tenant_id
+  JOIN LATERAL (
+    SELECT jsonb_agg(jsonb_build_object(
+      'policy_id',price.id,'policy_version',price.version,
+      'min_quantity',price.min_quantity,'max_quantity',price.max_quantity,
+      'unit_price_idr',price.unit_price_idr
+    ) ORDER BY price.min_quantity) AS tiers
+    FROM public.customer_price_policies price
+    WHERE price.seller_tenant_id=v_seller_tenant_id AND price.customer_type='reseller'
+      AND price.scope='central' AND price.product_id=p.id
+      AND price.effective_from <= statement_timestamp()
+      AND (price.effective_to IS NULL OR price.effective_to > statement_timestamp())
+  ) tiers ON tiers.tiers IS NOT NULL
+  WHERE p.is_active IS TRUE AND c.is_active IS TRUE AND c.mapping_status='published';
+  RETURN jsonb_build_object('seller_tenant_id',v_seller_tenant_id,
+    'reseller_tenant_id',v_reseller_tenant_id,'branch_id',p_reseller_branch_id,'catalog',v_catalog);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.dlice_list_reseller_sales_orders(
+  p_reseller_branch_id uuid,
+  p_limit integer DEFAULT 50
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_actor uuid := auth.uid();
+  v_reseller_tenant_id uuid;
+  v_timezone text;
+  v_orders jsonb;
+BEGIN
+  IF coalesce(auth.jwt() ->> 'role','') <> 'authenticated' OR v_actor IS NULL THEN
+    RAISE EXCEPTION 'AUTHENTICATED_RESELLER_REQUIRED' USING ERRCODE='42501';
+  END IF;
+  IF p_limit IS NULL OR p_limit < 1 OR p_limit > 100 THEN
+    RAISE EXCEPTION 'RESELLER_ORDER_LIMIT_INVALID' USING ERRCODE='22023';
+  END IF;
+  SELECT branch.tenant_id,branch.timezone INTO v_reseller_tenant_id,v_timezone
+  FROM public.branches branch JOIN public.tenants tenant ON tenant.id=branch.tenant_id
+  WHERE branch.id=p_reseller_branch_id AND branch.status='active'
+    AND tenant.account_type='reseller' AND tenant.status IN ('active','trial');
+  IF v_reseller_tenant_id IS NULL THEN RAISE EXCEPTION 'RESELLER_BRANCH_SCOPE_DENIED' USING ERRCODE='42501'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.tenant_memberships m WHERE m.user_id=v_actor AND m.tenant_id=v_reseller_tenant_id AND m.status='active')
+     OR NOT EXISTS (SELECT 1 FROM public.branch_assignments a WHERE a.user_id=v_actor AND a.branch_id=p_reseller_branch_id
+       AND a.employment_status='active' AND a.starts_on <= (statement_timestamp() AT TIME ZONE v_timezone)::date
+       AND (a.ends_on IS NULL OR a.ends_on >= (statement_timestamp() AT TIME ZONE v_timezone)::date)) THEN
+    RAISE EXCEPTION 'RESELLER_BRANCH_SCOPE_DENIED' USING ERRCODE='42501';
+  END IF;
+  SELECT coalesce(jsonb_agg(row_data ORDER BY submitted_at DESC),'[]'::jsonb) INTO v_orders
+  FROM (
+    SELECT o.submitted_at,jsonb_build_object(
+      'id',o.id,'order_number',o.order_number,'fulfillment_date',o.fulfillment_date,
+      'order_status',o.order_status,'payment_status',o.payment_status,
+      'fulfillment_status',o.fulfillment_status,'subtotal_idr',o.subtotal_idr,
+      'currency',o.currency,'submitted_at',o.submitted_at,
+      'items',(SELECT coalesce(jsonb_agg(jsonb_build_object(
+        'product_name',i.product_name_snapshot,'quantity',i.quantity,
+        'unit_price_idr',i.unit_price_idr,'line_total_idr',i.line_total_idr
+      ) ORDER BY i.created_at),'[]'::jsonb) FROM public.reseller_sales_order_items i WHERE i.order_id=o.id)
+    ) AS row_data
+    FROM public.reseller_sales_orders o
+    WHERE o.reseller_tenant_id=v_reseller_tenant_id AND o.reseller_branch_id=p_reseller_branch_id
+    ORDER BY o.submitted_at DESC LIMIT p_limit
+  ) rows;
+  RETURN jsonb_build_object('branch_id',p_reseller_branch_id,'orders',v_orders);
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.dlice_list_reseller_order_catalog(uuid) FROM PUBLIC,anon,service_role;
+GRANT EXECUTE ON FUNCTION public.dlice_list_reseller_order_catalog(uuid) TO authenticated;
+REVOKE ALL ON FUNCTION public.dlice_list_reseller_sales_orders(uuid,integer) FROM PUBLIC,anon,service_role;
+GRANT EXECUTE ON FUNCTION public.dlice_list_reseller_sales_orders(uuid,integer) TO authenticated;
 
 COMMIT;
