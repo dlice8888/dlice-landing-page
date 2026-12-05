@@ -273,7 +273,7 @@ BEGIN
     v_subtotal := v_subtotal + v_line_total;
 
     v_priced_items := v_priced_items || jsonb_build_array(
-      jsonb_build_object('item', v_item, 'price', v_price)
+      jsonb_build_object('item', v_item, 'price', v_price, 'productName', v_product.name)
     );
   END LOOP;
 
@@ -319,11 +319,6 @@ BEGIN
     v_price := v_priced_item->'price';
     v_qty := (v_item->>'quantity')::integer;
 
-    SELECT *
-      INTO v_product
-      FROM public.products
-     WHERE id = (v_item->>'product_id')::uuid;
-
     INSERT INTO public.order_items (
       order_id,
       product_id,
@@ -339,8 +334,8 @@ BEGIN
       price_snapshot
     ) VALUES (
       v_order_id,
-      v_product.id,
-      v_product.name,
+      (v_item->>'product_id')::uuid,
+      v_priced_item->>'productName',
       v_qty,
       (v_price->>'unitPriceIdr')::integer,
       (v_price->>'policyId')::uuid,
@@ -368,7 +363,7 @@ BEGIN
     INSERT INTO public.order_reservations (
       order_id, product_id, service_date, quantity, status, expires_at, branch_id
     ) VALUES (
-      v_order_id, v_product.id, v_requested_date, v_qty, 'active', v_now + interval '15 minutes', v_branch.id
+      v_order_id, (v_item->>'product_id')::uuid, v_requested_date, v_qty, 'active', v_now + interval '15 minutes', v_branch.id
     );
   END LOOP;
 
