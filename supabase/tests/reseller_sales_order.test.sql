@@ -215,17 +215,17 @@ SELECT ok(
 );
 
 SELECT throws_ok(
- $UPDATE public.reseller_order_price_snapshots
+ $$UPDATE public.reseller_order_price_snapshots
    SET unit_price_idr=unit_price_idr+1
-   WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_order_created)$,
+   WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_order_created)$$,
  '55000','RESELLER_ORDER_EVIDENCE_IMMUTABLE',
  'rejects mutation of the historical price snapshot'
 );
 
 SELECT throws_ok(
- $UPDATE public.reseller_order_events
+ $$UPDATE public.reseller_order_events
    SET metadata='{"tampered":true}'::jsonb
-   WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_order_created)$,
+   WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_order_created)$$,
  '55000','RESELLER_ORDER_EVIDENCE_IMMUTABLE',
  'rejects mutation of the immutable order timeline'
 );
