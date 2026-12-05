@@ -324,8 +324,7 @@ async function loadResellerOrderCatalog(){
  resellerCatalog=[];$('resellerOrderEstimate').textContent=money(0);
  if(!branch?.id){root.textContent='Pilih cabang reseller yang ditugaskan.';return}
  root.textContent='Memuat katalog dan harga resmi…';
- const {data,error}=await supabase.rpc('dlice_list_reseller_order_catalog',{p_reseller_branch_id:branch.id});
- if(error){root.textContent='Katalog reseller belum tersedia: '+error.message;return}
+ let data;try{data=await call('erp-list-reseller-order-catalog',{branch_id:branch.id})}catch(error){root.textContent='Katalog reseller belum tersedia: '+error.message;return}
  resellerCatalog=data?.catalog||[];
  if(!resellerCatalog.length){root.textContent='Belum ada produk dengan katalog published dan kebijakan harga reseller aktif. Owner perlu mempublikasikan produk serta menetapkan quantity tier terlebih dahulu.';return}
  root.innerHTML=resellerCatalog.map(p=>'<div class="listitem"><div><strong>'+esc(p.product_name)+'</strong><small>'+esc(p.description||'Produk D’Lice')+'</small><small>'+((p.tiers||[]).map(t=>esc(t.min_quantity)+'–'+(t.max_quantity===null?'∞':esc(t.max_quantity))+' unit · '+money(t.unit_price_idr)).join(' | '))+'</small></div><div style="min-width:110px"><label class="muted" for="resellerQty_'+esc(p.product_id)+'">Quantity</label><input id="resellerQty_'+esc(p.product_id)+'" data-reseller-qty="'+esc(p.product_id)+'" type="number" min="0" max="999999" step="1" value="0" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:8px"></div></div>').join('');
@@ -333,8 +332,7 @@ async function loadResellerOrderCatalog(){
 }
 async function loadResellerOrderHistory(){
  const root=$('resellerOrderHistory');if(!root)return;const branch=activeBranch();if(!branch?.id){root.textContent='Pilih cabang reseller yang ditugaskan.';return}
- root.textContent='Memuat riwayat…';const {data,error}=await supabase.rpc('dlice_list_reseller_sales_orders',{p_reseller_branch_id:branch.id,p_limit:50});
- if(error){root.textContent='Riwayat belum tersedia: '+error.message;return}
+ root.textContent='Memuat riwayat…';let data;try{data=await call('erp-list-reseller-sales-orders',{branch_id:branch.id,limit:50})}catch(error){root.textContent='Riwayat belum tersedia: '+error.message;return}
  const orders=data?.orders||[];root.innerHTML=orders.map(o=>'<div class="listitem"><div><strong>RSO-'+esc(o.order_number)+' <span class="pill">'+esc(o.order_status)+'</span></strong><small>'+esc(o.fulfillment_date)+' · '+new Date(o.submitted_at).toLocaleString('id-ID')+'</small><small>Payment: '+esc(o.payment_status)+' · Fulfillment: '+esc(o.fulfillment_status)+'</small><small>'+((o.items||[]).map(i=>esc(i.product_name)+' × '+i.quantity+' · '+money(i.line_total_idr)).join(' | '))+'</small></div><strong>'+money(o.subtotal_idr)+'</strong></div>').join('')||'<p class="muted">Belum ada sales order reseller.</p>';
 }
 $('loadResellerCatalog')?.addEventListener('click',()=>loadResellerOrderCatalog().catch(e=>note(e.message,true)));
@@ -345,8 +343,7 @@ $('submitResellerOrder')?.addEventListener('click',async()=>{
  if(!branch?.id||!fulfillmentDate||!items.length){result.textContent='Pilih cabang, tanggal pemenuhan dan minimal satu produk.';return}
  button.disabled=true;
  try{
-  const {data,error}=await supabase.rpc('dlice_create_reseller_sales_order',{p_reseller_branch_id:branch.id,p_fulfillment_date:fulfillmentDate,p_items:items,p_idempotency_key:crypto.randomUUID(),p_customer_reference:$('resellerCustomerReference').value.trim()||null});
-  if(error)throw error;
+  const {data}=await call('erp-create-reseller-sales-order',{branch_id:branch.id,fulfillment_date:fulfillmentDate,items,idempotency_key:crypto.randomUUID(),customer_reference:$('resellerCustomerReference').value.trim()||null});
   result.textContent='Sales order tersimpan: RSO-'+data.orderNumber+' · '+money(data.subtotalIdr||0)+' · '+(data.replayed?'Permintaan idempoten diputar ulang.':'Menunggu instruksi pembayaran / proses HQ.');
   document.querySelectorAll('[data-reseller-qty]').forEach(el=>el.value='0');resellerEstimate();await loadResellerOrderHistory();
  }catch(e){result.textContent='Order tidak dibuat: '+(e.message||'Kesalahan server.');}
