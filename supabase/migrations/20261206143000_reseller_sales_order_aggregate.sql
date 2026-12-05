@@ -123,6 +123,39 @@ BEGIN
   END LOOP;
 END $$;
 
+
+CREATE OR REPLACE FUNCTION public.dlice_reject_reseller_evidence_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'RESELLER_ORDER_EVIDENCE_IMMUTABLE'
+    USING ERRCODE = '55000';
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS reseller_order_items_immutable ON public.reseller_sales_order_items;
+CREATE TRIGGER reseller_order_items_immutable
+  BEFORE UPDATE OR DELETE ON public.reseller_sales_order_items
+  FOR EACH ROW EXECUTE FUNCTION public.dlice_reject_reseller_evidence_mutation();
+
+DROP TRIGGER IF EXISTS reseller_order_price_snapshots_immutable ON public.reseller_order_price_snapshots;
+CREATE TRIGGER reseller_order_price_snapshots_immutable
+  BEFORE UPDATE OR DELETE ON public.reseller_order_price_snapshots
+  FOR EACH ROW EXECUTE FUNCTION public.dlice_reject_reseller_evidence_mutation();
+
+DROP TRIGGER IF EXISTS reseller_order_events_immutable ON public.reseller_order_events;
+CREATE TRIGGER reseller_order_events_immutable
+  BEFORE UPDATE OR DELETE ON public.reseller_order_events
+  FOR EACH ROW EXECUTE FUNCTION public.dlice_reject_reseller_evidence_mutation();
+
+DROP TRIGGER IF EXISTS reseller_order_idempotency_immutable ON public.reseller_order_idempotency;
+CREATE TRIGGER reseller_order_idempotency_immutable
+  BEFORE UPDATE OR DELETE ON public.reseller_order_idempotency
+  FOR EACH ROW EXECUTE FUNCTION public.dlice_reject_reseller_evidence_mutation();
+
+
 CREATE OR REPLACE FUNCTION public.dlice_create_reseller_sales_order(
   p_reseller_branch_id uuid,
   p_fulfillment_date date,
