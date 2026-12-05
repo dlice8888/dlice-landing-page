@@ -40,7 +40,7 @@ test("uncertified legacy tenant actions fail closed for non-platform owners", ()
     "erp-list-branches", "erp-list-branch-settings", "erp-save-branch", "erp-save-assignment", "erp-list-refunds", "erp-process-refund",
     "erp-overview", "erp-list-audit-logs",
   ]) {
-    assert.ok(edge.includes(\`"\${action}"\`), \`missing fail-closed action: \${action}\`);
+    assert.ok(edge.includes('"' + action + '"'), 'missing fail-closed action: ' + action);
   }
   assert.match(edge, /Akses sementara ditutup sampai tindakan ini memiliki sertifikasi isolasi tenant\/cabang tersendiri\./);
 });
