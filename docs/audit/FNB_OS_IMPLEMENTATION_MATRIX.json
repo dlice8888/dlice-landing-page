@@ -14534,7 +14534,7 @@
   },
   "feature_status_counts_current": {
     "PARTIAL": 139,
-    "NOT VERIFIED": 49,
+    "GAP": 49,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -16114,7 +16114,7 @@
   "current_totals": {
     "total": 189,
     "partial": 139,
-    "not_verified": 49,
+    "gap": 49,
     "blocked": 1,
     "done": 0
   },
@@ -16127,7 +16127,7 @@
   },
   "status_counts": {
     "PARTIAL": 139,
-    "NOT VERIFIED": 49,
+    "GAP": 49,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -16136,7 +16136,7 @@
   "feature_totals": {
     "total": 189,
     "partial": 139,
-    "not_verified": 49,
+    "gap": 49,
     "blocked": 1,
     "done": 0
   },
