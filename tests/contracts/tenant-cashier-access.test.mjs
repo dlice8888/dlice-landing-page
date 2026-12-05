@@ -16,7 +16,7 @@ const routeEnd=edge.indexOf('if (action === "erp-save-assignment")',routeStart);
 const route=edge.slice(routeStart,routeEnd);
 
 test("cashier membership transition remains blocked until individually tenant-certified",()=>{
- assert.match(edge,/shouldBlockTenantSensitiveAction\(action,\\s*isPlatformOwner\)/);
+  assert.ok(edge.includes("shouldBlockTenantSensitiveAction(action, isPlatformOwner)"));
  assert.match(tenantPermissions,/return !isPlatformOwner && isTenantSensitiveAction\(action\)/);
  assert.match(tenantPermissions,/return action\.startsWith\("admin-"\) \|\| action\.startsWith\("erp-"\)/);
  assert.doesNotMatch(acceptance,/"erp-set-tenant-cashier-access"/);
