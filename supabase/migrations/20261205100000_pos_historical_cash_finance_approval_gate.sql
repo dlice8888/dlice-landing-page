@@ -497,6 +497,7 @@ begin
   decision_reason=null,source_version=excluded.source_version,
   version=public.executive_approval_requests.version+1,updated_at=now()
  where public.executive_approval_requests.status in ('rejected','expired')
+  and p_entity_type<>'historical_cash_tender_backfill'
  returning id into v_id;
  v_created:=v_id is not null;
 
