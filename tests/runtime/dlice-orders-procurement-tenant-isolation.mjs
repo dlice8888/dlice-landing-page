@@ -1,0 +1,395 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { execFileSync, spawn } from "node:child_process";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const projectDir = process.env.SUPABASE_PROJECT_DIR;
+if (!projectDir) throw new Error("SUPABASE_PROJECT_DIR is required for local isolation acceptance.");
+
+const statusText = execFileSync(
+  "npx",
+  ["--yes", "supabase@2.122.0", "--workdir", projectDir, "status", "-o", "env"],
+  { cwd: projectDir, encoding: "utf8" },
+);
+const localValues = Object.fromEntries(statusText.split(/\r?\n/).flatMap((line) => {
+  const separator = line.indexOf("=");
+  if (separator < 0) return [];
+  return [[line.slice(0, separator), line.slice(separator + 1).replace(/^"|"$/g, "")]];
+}));
+const base = localValues.API_URL;
+const anonKey = localValues.ANON_KEY;
+const serviceRoleKey = localValues.SERVICE_ROLE_KEY;
+const localUrl = base ? new URL(base) : null;
+if (!localUrl || !["127.0.0.1", "localhost"].includes(localUrl.hostname) ||
+    !anonKey || !serviceRoleKey) {
+  throw new Error("Refusing procurement isolation tests without a disposable local Supabase stack.");
+}
+
+const suffix = randomUUID().replaceAll("-", "").slice(0, 10);
+const tenantAId = randomUUID();
+const tenantBId = randomUUID();
+const branchAId = randomUUID();
+const branchBId = randomUUID();
+const inventoryItemId = randomUUID();
+const fixture = { users: [], tokens: [] };
+const functionEnvDir = await mkdtemp(join(tmpdir(), "dlice-po-edge-env-"));
+const functionEnvFile = join(functionEnvDir, "dlice-orders.env");
+let edgeServer;
+
+async function jsonRequest(url, { method = "GET", headers = {}, body } = {}) {
+  const response = await fetch(url, {
+    method,
+    headers: { "content-type": "application/json", ...headers },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  let data = {};
+  try {
+    data = await response.json();
+  } catch {
+    data = {};
+  }
+  return { status: response.status, data };
+}
+
+async function serviceRequest(path, { method = "GET", body } = {}) {
+  const result = await jsonRequest(`${base}/rest/v1/${path}`, {
+    method,
+    headers: {
+      apikey: serviceRoleKey,
+      authorization: `Bearer ${serviceRoleKey}`,
+      ...(method === "POST" ? { prefer: "return=representation" } : {}),
+    },
+    body,
+  });
+  if (result.status < 200 || result.status >= 300) {
+    throw new Error(`Local fixture ${method} ${path.split("?")[0]} failed with HTTP ${result.status}.`);
+  }
+  return result.data;
+}
+
+async function createUser(label, { platformOwner = false } = {}) {
+  const email = `po-${label}-${suffix}-${randomUUID().slice(0, 8)}@invalid.example`;
+  const password = `Local-${randomUUID()}-aA9!`;
+  const result = await jsonRequest(`${base}/auth/v1/admin/users`, {
+    method: "POST",
+    headers: {
+      apikey: serviceRoleKey,
+      authorization: `Bearer ${serviceRoleKey}`,
+    },
+    body: {
+      email,
+      password,
+      email_confirm: true,
+      app_metadata: platformOwner ? { platform_owner: true } : {},
+    },
+  });
+  if (result.status !== 200 && result.status !== 201) {
+    throw new Error(`Local Auth fixture creation failed with HTTP ${result.status}.`);
+  }
+  const user = { id: result.data.id, email, password, label };
+  fixture.users.push(user);
+  return user;
+}
+
+async function signIn(user) {
+  const result = await jsonRequest(`${base}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { apikey: anonKey },
+    body: { email: user.email, password: user.password },
+  });
+  if (result.status !== 200 || !result.data.access_token) {
+    throw new Error(`Local Auth fixture sign-in failed for ${user.label}.`);
+  }
+  fixture.tokens.push(result.data.access_token);
+  return result.data.access_token;
+}
+
+async function callEdge(action, payload, token) {
+  return jsonRequest(`${base}/functions/v1/dlice-orders`, {
+    method: "POST",
+    headers: {
+      apikey: anonKey,
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    },
+    body: { action, ...payload },
+  });
+}
+
+function expectStatus(result, status, label) {
+  assert.equal(result.status, status,
+    `${label} must return HTTP ${status}; received ${result.status}: ${String(result.data.error || "no error detail")}`);
+}
+
+async function waitForExit(timeoutMs) {
+  let timeout;
+  const exited = new Promise((resolve) => edgeServer.once("exit", () => resolve(true)));
+  return Promise.race([
+    exited,
+    new Promise((resolve) => {
+      timeout = setTimeout(() => resolve(false), timeoutMs);
+    }),
+  ]).finally(() => clearTimeout(timeout));
+}
+
+async function waitForEdge() {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    if (edgeServer.exitCode !== null) throw new Error("Local dlice-orders function exited before readiness.");
+    try {
+      const response = await callEdge("erp-list-purchase-orders", {}, "");
+      if (response.status === 401) return;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      continue;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  throw new Error("Local dlice-orders function did not become ready.");
+}
+
+async function seed() {
+  const platformOwner = await createUser("platform-owner", { platformOwner: true });
+  const requesterA = await createUser("requester-a");
+  const requesterB = await createUser("requester-b");
+  const financeA = await createUser("finance-a");
+  const financeB = await createUser("finance-b");
+  const tenantOwnerA = await createUser("tenant-owner-a");
+  const tenantOwnerB1 = await createUser("tenant-owner-b1");
+  const tenantOwnerB2 = await createUser("tenant-owner-b2");
+
+  const users = [
+    { user: platformOwner, role: "owner", permissions: ["*"] },
+    { user: requesterA, role: "sales_admin", permissions: [] },
+    { user: requesterB, role: "sales_admin", permissions: [] },
+    { user: financeA, role: "sales_admin", permissions: [] },
+    { user: financeB, role: "sales_admin", permissions: [] },
+    { user: tenantOwnerA, role: "owner", permissions: [] },
+    { user: tenantOwnerB1, role: "owner", permissions: [] },
+    { user: tenantOwnerB2, role: "owner", permissions: [] },
+  ];
+  await serviceRequest("tenants", {
+    method: "POST",
+    body: [
+      { id: tenantAId, slug: `po-scope-a-${suffix}`, legal_name: `PO Scope A ${suffix}`, status: "active", plan_code: "starter" },
+      { id: tenantBId, slug: `po-scope-b-${suffix}`, legal_name: `PO Scope B ${suffix}`, status: "active", plan_code: "starter" },
+    ],
+  });
+  await serviceRequest("branches", {
+    method: "POST",
+    body: [
+      { id: branchAId, tenant_id: tenantAId, code: `POQA${suffix.toUpperCase()}A`, name: "Local PO Branch A", status: "active" },
+      { id: branchBId, tenant_id: tenantBId, code: `POQA${suffix.toUpperCase()}B`, name: "Local PO Branch B", status: "active" },
+    ],
+  });
+  await serviceRequest("admin_profiles", {
+    method: "POST",
+    body: users.map(({ user, role, permissions }) => ({
+      user_id: user.id,
+      role,
+      display_name: `Local ${user.label}`,
+      is_active: true,
+      permissions,
+    })),
+  });
+  await serviceRequest("tenant_memberships", {
+    method: "POST",
+    body: [
+      { tenant_id: tenantAId, user_id: requesterA.id, role: "branch_manager", permissions: ["procurement"], status: "active" },
+      { tenant_id: tenantAId, user_id: financeA.id, role: "finance", permissions: ["finance"], status: "active" },
+      { tenant_id: tenantAId, user_id: tenantOwnerA.id, role: "tenant_owner", permissions: ["branches"], status: "active" },
+      { tenant_id: tenantBId, user_id: requesterB.id, role: "branch_manager", permissions: ["procurement"], status: "active" },
+      { tenant_id: tenantBId, user_id: financeB.id, role: "finance", permissions: ["finance"], status: "active" },
+      { tenant_id: tenantBId, user_id: tenantOwnerB1.id, role: "tenant_owner", permissions: ["branches"], status: "active" },
+      { tenant_id: tenantBId, user_id: tenantOwnerB2.id, role: "tenant_owner", permissions: ["branches"], status: "active" },
+    ],
+  });
+
+  const procurementPositions = await serviceRequest("job_positions?select=id&code=eq.procurement_officer");
+  const financePositions = await serviceRequest("job_positions?select=id&code=eq.finance_controller");
+  assert.equal(procurementPositions.length, 1);
+  assert.equal(financePositions.length, 1);
+  await serviceRequest("branch_assignments", {
+    method: "POST",
+    body: [
+      { branch_id: branchAId, user_id: requesterA.id, job_position_id: procurementPositions[0].id, employment_status: "active", starts_on: new Date().toISOString().slice(0, 10), assigned_by: tenantOwnerA.id },
+      { branch_id: branchAId, user_id: financeA.id, job_position_id: financePositions[0].id, employment_status: "active", starts_on: new Date().toISOString().slice(0, 10), assigned_by: tenantOwnerA.id },
+      { branch_id: branchBId, user_id: requesterB.id, job_position_id: procurementPositions[0].id, employment_status: "active", starts_on: new Date().toISOString().slice(0, 10), assigned_by: tenantOwnerB1.id },
+      { branch_id: branchBId, user_id: financeB.id, job_position_id: financePositions[0].id, employment_status: "active", starts_on: new Date().toISOString().slice(0, 10), assigned_by: tenantOwnerB1.id },
+    ],
+  });
+  await serviceRequest("inventory_items", {
+    method: "POST",
+    body: {
+      id: inventoryItemId,
+      sku: `PO-${suffix}`,
+      name: "Local PO Ingredient",
+      unit: "kg",
+      category: "food",
+      is_active: true,
+    },
+  });
+
+  return { platformOwner, requesterA, requesterB, financeA, financeB, tenantOwnerA, tenantOwnerB1, tenantOwnerB2 };
+}
+
+try {
+  const users = await seed();
+  const ownerToken = await signIn(users.platformOwner);
+  const requesterAToken = await signIn(users.requesterA);
+  const requesterBToken = await signIn(users.requesterB);
+  const financeAToken = await signIn(users.financeA);
+  const financeBToken = await signIn(users.financeB);
+  const tenantOwnerAToken = await signIn(users.tenantOwnerA);
+  const tenantOwnerB1Token = await signIn(users.tenantOwnerB1);
+  const tenantOwnerB2Token = await signIn(users.tenantOwnerB2);
+
+  await writeFile(functionEnvFile, [
+    `SUPABASE_URL=${base}`,
+    `SUPABASE_ANON_KEY=${anonKey}`,
+    `SUPABASE_SERVICE_ROLE_KEY=${serviceRoleKey}`,
+    `DLICE_PLATFORM_OWNER_USER_IDS=${users.platformOwner.id}`,
+    "",
+  ].join("\n"), { mode: 0o600 });
+  edgeServer = spawn("npx", [
+    "--yes", "supabase@2.122.0", "--workdir", projectDir,
+    "functions", "serve", "dlice-orders", "--no-verify-jwt", "--env-file", functionEnvFile,
+  ], { cwd: projectDir, stdio: "ignore", detached: true });
+  await waitForEdge();
+
+  expectStatus(await callEdge("erp-list-purchase-orders", { branch_id: branchBId }, financeBToken), 200, "Tenant B Finance PO listing");
+  expectStatus(await callEdge("erp-list-purchase-orders", { branch_id: branchBId }, financeAToken), 403, "Tenant A Finance cross-tenant PO listing");
+  expectStatus(await callEdge("erp-create-purchase-requisition", {
+    branch_id: branchBId,
+    purpose: "Local tenant isolation requisition",
+    needed_by: new Date().toISOString().slice(0, 10),
+    items: [{ inventory_item_id: inventoryItemId, quantity: 1, estimated_unit_cost_idr: 100 }],
+  }, requesterAToken), 403, "Tenant A cross-tenant requisition creation");
+  const created = await callEdge("erp-create-purchase-requisition", {
+    branch_id: branchBId,
+    purpose: "Local tenant isolation requisition",
+    needed_by: new Date().toISOString().slice(0, 10),
+    items: [{ inventory_item_id: inventoryItemId, quantity: 1, estimated_unit_cost_idr: 100 }],
+  }, requesterBToken);
+  expectStatus(created, 201, "Tenant B requisition creation");
+  const requisitionId = created.data.requisition?.id;
+  assert.ok(requisitionId);
+
+  expectStatus(await callEdge("erp-create-purchase-order-approval-policy", {
+    branch_id: branchBId,
+    category_id: "food",
+    min_amount_idr: 0,
+    max_amount_idr: 2000000,
+    priority: 1,
+    required_role: "finance",
+    required_approvals: 1,
+    idempotency_key: `po-policy-cross-tenant-${suffix}`,
+  }, tenantOwnerAToken), 403, "Tenant A owner cross-tenant policy creation");
+  const policyIdempotencyKey = `po-policy-create-${suffix}`;
+  const policyInput = {
+    branch_id: branchBId,
+    category_id: "food",
+    min_amount_idr: 0,
+    max_amount_idr: 2000000,
+    priority: 1,
+    required_role: "finance",
+    required_approvals: 1,
+    idempotency_key: policyIdempotencyKey,
+  };
+  const policyCreated = await callEdge("erp-create-purchase-order-approval-policy", {
+    ...policyInput,
+  }, tenantOwnerB1Token);
+  expectStatus(policyCreated, 201, "Tenant B owner policy creation");
+  const policyId = policyCreated.data.policy?.policy_id;
+  assert.ok(policyId);
+  assert.equal(policyCreated.data.policy?.created, true);
+  const policyRetry = await callEdge("erp-create-purchase-order-approval-policy", policyInput, tenantOwnerB1Token);
+  expectStatus(policyRetry, 200, "Tenant B idempotent policy creation retry");
+  assert.equal(policyRetry.data.policy?.policy_id, policyId);
+  assert.equal(policyRetry.data.policy?.created, false);
+  const policyList = await callEdge("erp-list-purchase-order-approval-policies", { branch_id: branchBId }, tenantOwnerB1Token);
+  expectStatus(policyList, 200, "Tenant B branch-scoped PO policy listing");
+  assert.equal(policyList.data.policies?.filter((policy) => policy.id === policyId).length, 1);
+  expectStatus(await callEdge("erp-list-purchase-order-approval-policies", { branch_id: branchBId }, tenantOwnerAToken), 403,
+    "Tenant A owner cross-tenant PO policy listing");
+  expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, tenantOwnerAToken), 403,
+    "Tenant A owner cross-tenant policy approval");
+  expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, tenantOwnerB2Token), 200,
+    "independent Tenant B owner policy approval");
+  const approvedPolicyList = await callEdge("erp-list-purchase-order-approval-policies", { branch_id: branchBId }, tenantOwnerB2Token);
+  expectStatus(approvedPolicyList, 200, "Tenant B policy listing after approval");
+  assert.equal(approvedPolicyList.data.policies?.find((policy) => policy.id === policyId)?.status, "approved");
+
+  expectStatus(await callEdge("erp-transition-purchase-requisition", {
+    id: requisitionId,
+    status: "submitted",
+  }, requesterBToken), 200, "Tenant B requester submission");
+  expectStatus(await callEdge("erp-transition-purchase-requisition", {
+    id: requisitionId,
+    status: "cancelled",
+  }, requesterAToken), 403, "Tenant A cross-tenant requisition transition");
+  expectStatus(await callEdge("erp-transition-purchase-requisition", {
+    id: requisitionId,
+    status: "approved",
+  }, ownerToken), 200, "Platform Owner requisition approval");
+  const converted = await callEdge("erp-transition-purchase-requisition", {
+    id: requisitionId,
+    status: "converted",
+  }, ownerToken);
+  expectStatus(converted, 200, "Platform Owner requisition conversion");
+  const purchaseOrderId = converted.data.purchase_order?.id;
+  assert.ok(purchaseOrderId);
+
+  const listed = await callEdge("erp-list-purchase-orders", { branch_id: branchBId }, requesterBToken);
+  expectStatus(listed, 200, "Tenant B requester PO listing");
+  const purchaseOrder = listed.data.purchase_orders?.find((po) => po.id === purchaseOrderId);
+  assert.ok(purchaseOrder, "Tenant B requester must see the generated PO");
+  expectStatus(await callEdge("erp-update-purchase-order", {
+    id: purchaseOrderId,
+    status: "submitted",
+    expected_version: purchaseOrder.version,
+    idempotency_key: `po-cross-tenant-${suffix}`,
+  }, requesterAToken), 403, "Tenant A cross-tenant PO transition");
+  expectStatus(await callEdge("erp-update-purchase-order", {
+    id: purchaseOrderId,
+    status: "submitted",
+    expected_version: purchaseOrder.version,
+    idempotency_key: `po-submit-${suffix}`,
+  }, requesterBToken), 200, "Tenant B requester PO submission");
+  expectStatus(await callEdge("erp-update-purchase-order", {
+    id: purchaseOrderId,
+    status: "approved",
+    expected_version: purchaseOrder.version + 1,
+    idempotency_key: `po-finance-${suffix}`,
+    reason: "Local independent Finance approval",
+  }, financeBToken), 200, "Tenant B Finance PO approval");
+  expectStatus(await callEdge("erp-update-purchase-order", {
+    id: purchaseOrderId,
+    status: "ordered",
+    expected_version: purchaseOrder.version + 2,
+    idempotency_key: `po-issue-${suffix}`,
+  }, requesterBToken), 200, "Tenant B requester PO issue");
+
+  console.log("PASS local Tenant B/Finance PO positive path and cross-tenant denial probes.");
+} finally {
+  if (edgeServer && edgeServer.exitCode === null && edgeServer.signalCode === null) {
+    try {
+      process.kill(-edgeServer.pid, "SIGTERM");
+    } catch (error) {
+      if (error.code !== "ESRCH") throw error;
+    }
+    if (!(await waitForExit(5000))) {
+      process.kill(-edgeServer.pid, "SIGKILL");
+      if (!(await waitForExit(5000))) {
+        throw new Error("Local dlice-orders function did not stop after the isolation tests.");
+      }
+    }
+  }
+  for (const token of fixture.tokens) {
+    await jsonRequest(`${base}/auth/v1/logout`, {
+      method: "POST",
+      headers: { apikey: anonKey, authorization: `Bearer ${token}` },
+    }).catch(() => {});
+  }
+  await rm(functionEnvDir, { recursive: true, force: true });
+}
