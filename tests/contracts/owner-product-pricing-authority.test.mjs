@@ -26,3 +26,10 @@ test("head-office product capacity configuration cannot mutate prices without Ow
   assert.match(handler, /product_capacity/);
   assert.match(handler, /Harga produk hanya dapat diubah oleh Owner/);
 });
+
+test("catalog editor preserves current price when price field is omitted", () => {
+  const handler = edge.slice(edge.indexOf('if (action === "admin-save-product")'), edge.indexOf('if (action === "admin-configure-product")'));
+  assert.match(handler, /hasPriceInput = Object\.prototype\.hasOwnProperty\.call\(body, "unit_price_idr"\)/);
+  assert.match(handler, /if \(!hasPriceInput\)/);
+  assert.match(handler, /values\.unit_price_idr = currentProduct\.unit_price_idr/);
+});
