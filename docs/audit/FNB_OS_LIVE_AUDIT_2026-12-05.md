@@ -96,7 +96,7 @@ Merged into `staging` in the latest integration chain:
 - #220 — audited Tenant B branch-manager profile activation path.
 
 Important unresolved items:
-- **#219:** its workflow is manual. No `workflow_dispatch` run exists for the merged commit; do not report P01–P09 as PASS.
+- **#219:** its workflow is manual. No `workflow_dispatch` run exists for the merged commit; do not report P01–P09 as PASS. The fixture helper explicitly preflights the audited profile-activation RPC added by #220; because that migration is not applied, the workflow must stop before fixture mutation until the migration is applied through the exact-version CLI path.
 - **#220:** exact-head CI passed (Free quality, KDS offline, Feature/Midtrans contracts, disposable migration replay and CRM disposable replay). No PR review submission is recorded. Migration is still source-only and not applied to staging. The function is narrowly scoped to the existing QA-TENANT-B branch-manager fixture; it must not be generalized as a production profile-management RPC.
 - **#215/#216:** both are historical Cash repair paths for the same seven QA-DLICE-A sales. Keep one canonical posting/approval path; do not merge or execute both. Finance posting remains blocked by 0 fiscal periods, 0 OPEN periods and no authorized Finance Controller branch assignment/approval.
 - **#217:** targets `main`, is not mergeable, and carries 657 changed files / 155,764 additions / 24 deletions / 1,227 commits. Treat as an anomalous branch-history candidate; do not merge into `main` or `staging` as-is.
