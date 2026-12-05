@@ -26,7 +26,7 @@ No feature is marked DONE based only on a table, UI, PR, green CI, or Vercel REA
 
 - Project status: `ACTIVE_HEALTHY`; PostgreSQL 17.11.
 - Public tables: 219; RLS enabled: 219; FORCE RLS: 62.
-- RLS-enabled table without a policy: 1 — `public.products`. This is deny-by-default and must be evaluated against the intended catalog read path before changing policy.
+- RLS-enabled table without a policy: 1 — `public.products`. A direct privilege probe confirms `anon SELECT=false`, `authenticated SELECT=false`, and `service_role SELECT=true`; this is a server-only catalog table, not an open read path. Do not add a client policy without an approved catalog access design.
 - Public functions: 255; public `SECURITY DEFINER` functions: 47.
 - Explicit privilege audit: **0** public `SECURITY DEFINER` functions executable by `anon` or `authenticated`.
 - Public RLS tables not FORCE RLS: 157. This is not automatically a vulnerability; assess owner/BYPASSRLS execution context and service-role access before adding FORCE.
@@ -57,7 +57,7 @@ Exact row counts returned zero for the checked lifecycle tables in these domains
 
 These zero counts mean the corresponding positive staging workflows are not demonstrated by those tables. They do not prove the source code is absent.
 
-POS and Finance have existing staging records, but the presence of records alone does not prove a complete order-to-cash or record-to-report E6 reconciliation.
+POS/Finance read-only reconciliation: 130 sales total; 107 paid; 100 paid sales have tender + receipt + Finance journal; 7 paid Cash sales lack all three records. Those seven are all in `QA-DLICE-A`, aggregate Rp700, across business dates 2026-10-25 to 2026-11-29. They are the historical Cash repair population tracked by PR #215/#216; no backfill was executed. There are 66 matched settlement rows with Rp3,960,000 gross/received and 166 posted Finance journal rows totaling Rp9,720,400 (journal total includes non-POS sources). This is reconciliation evidence, not a claim that every settlement or journal is E6-complete.
 
 ## 4. GitHub and Vercel
 
