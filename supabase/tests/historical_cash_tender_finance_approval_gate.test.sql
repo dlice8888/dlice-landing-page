@@ -1,6 +1,6 @@
 begin;
 
-select plan(15);
+select plan(16);
 
 select ok(
   to_regprocedure('public.pos_backfill_historical_cash_tender_approved_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,uuid,date)') is not null,
@@ -91,6 +91,13 @@ select ok(
     to_regprocedure('public.pos_backfill_historical_cash_tender_approved_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,uuid,date)')
   )),
   'idempotent replay is resolved before mutable Finance period validation'
+);
+
+select ok(
+  position('executive.approval.requested' in pg_get_functiondef(
+    'public.enqueue_executive_approval(uuid,text,text,uuid,uuid,uuid,bigint,text)'::regprocedure
+  )) > 0,
+  'new historical cash Finance approval requests emit an audit event'
 );
 
 select * from finish();
