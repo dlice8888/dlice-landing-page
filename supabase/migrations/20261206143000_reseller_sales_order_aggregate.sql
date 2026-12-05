@@ -135,6 +135,9 @@ BEGIN
 END;
 $function$;
 
+REVOKE ALL ON FUNCTION public.dlice_reject_reseller_evidence_mutation()
+  FROM PUBLIC, anon, authenticated, service_role;
+
 DROP TRIGGER IF EXISTS reseller_order_items_immutable ON public.reseller_sales_order_items;
 CREATE TRIGGER reseller_order_items_immutable
   BEFORE UPDATE OR DELETE ON public.reseller_sales_order_items
