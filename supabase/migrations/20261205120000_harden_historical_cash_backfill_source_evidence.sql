@@ -161,4 +161,11 @@ $$;
 revoke all on function public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)
   from public, anon, authenticated, service_role;
 
+-- The replacement adjustment RPC is the only callable historical-cash posting path.
+-- Keep it unavailable to client roles and grant execution only to the trusted server role.
+revoke all on function public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)
+  from public, anon, authenticated;
+grant execute on function public.pos_backfill_historical_cash_adjustment_atomic(uuid,uuid,uuid,uuid,text,text)
+  to service_role;
+
 commit;
