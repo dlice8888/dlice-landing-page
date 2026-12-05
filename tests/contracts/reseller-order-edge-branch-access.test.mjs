@@ -19,3 +19,13 @@ test("reseller workspace branch listing does not grant cross-tenant access", () 
   assert.match(edge, /resellerWorkspaceAllowed/);
   assert.match(edge, /Izin cabang tidak diizinkan/);
 });
+
+test("reseller order RPCs are invoked only by the authenticated Edge Function service-role boundary", () => {
+  assert.match(edge, /erp-list-reseller-order-catalog/);
+  assert.match(edge, /erp-list-reseller-sales-orders/);
+  assert.match(edge, /erp-create-reseller-sales-order/);
+  assert.match(edge, /branchAccess\(branchId\)/);
+  assert.match(edge, /account_type.*reseller/);
+  assert.match(edge, /p_actor_user_id: actor\.user\.id/);
+  assert.match(edge, /admin\.rpc\("dlice_create_reseller_sales_order"/);
+});
