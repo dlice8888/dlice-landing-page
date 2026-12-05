@@ -19,7 +19,7 @@ The new path validates the original paid Cash sale, closed-shift cash evidence, 
 
 ## Staging acceptance prerequisites
 
-The four prior historical-cash migrations are present in staging, but the new approval-gate migration is a candidate change and has not been applied by this PR.
+The four prior historical-cash migrations are present in staging, but the new approval-gate migration is a candidate change and has not been applied by this PR. The candidate adds a separate staging-only request operation that writes only seven Finance approval requests; posting remains a second, independent operation.
 
 Staging currently has:
 - 0 fiscal periods and 0 OPEN fiscal periods.
@@ -27,7 +27,7 @@ Staging currently has:
 - 0 Finance approval requests for this repair.
 - 0 prior-period adjustment rows.
 
-Therefore no staging submit, approval, posting, tender/receipt backfill, or Finance journal write is authorized or claimed. Do not dispatch the Finance adjustment operation until the migration is accepted and applied through the approved staging process, an authorized Finance Controller with sufficient approval limit exists, the exact OPEN period and posting date are authorized, and seven independent approval decisions are recorded.
+Therefore no staging approval request, approval decision, posting, tender/receipt backfill, or Finance journal write is authorized or claimed. The request-only workflow must be explicitly dispatched after the migration is accepted; the Finance Controller must then claim and decide each request in the existing approval inbox. Do not dispatch the Finance adjustment operation until the migration is accepted and applied through the approved staging process, an authorized Finance Controller with sufficient approval limit exists, the exact OPEN period and posting date are authorized, and seven independent approval decisions are recorded.
 
 ## Validation status
 
