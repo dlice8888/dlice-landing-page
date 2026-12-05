@@ -461,10 +461,12 @@ begin
    raise exception using errcode='40001',message='HISTORICAL_CASH_APPROVAL_SOURCE_NOT_ELIGIBLE';
   end if;
   if p_amount_idr is distinct from v_historical_sale.total_idr
-    or v_policy.allow_self_approval
-    or not ('finance_controller'=any(coalesce(v_policy.required_roles,'{}'::text[]))) then
+    or v_policy.allow_self_approval then
    raise exception using errcode='42501',message='HISTORICAL_CASH_APPROVAL_POLICY_INVALID';
   end if;
+  -- This one-off historical repair always requires the Finance Controller,
+  -- regardless of the broader tenant finance policy's default role.
+  v_policy.required_roles:=array['finance_controller']::text[];
   v_source_version:=hashtextextended(to_jsonb(v_historical_sale)::text,0);
  else
   raise exception using errcode='22023',message='APPROVAL_SOURCE_TYPE_UNSUPPORTED';
