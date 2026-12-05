@@ -206,6 +206,8 @@ begin
     and ba.employment_status='active'
     and ba.starts_on<=p_approved_posting_date
     and (ba.ends_on is null or ba.ends_on>=p_approved_posting_date)
+    and ba.starts_on<=current_date
+    and (ba.ends_on is null or ba.ends_on>=current_date)
     and jp.code='finance_controller'
     and jp.is_active=true;
 
