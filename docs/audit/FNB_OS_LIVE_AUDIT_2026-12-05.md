@@ -71,7 +71,13 @@ A read-only join across POS sales, tenders, receipts and POS-sourced Finance jou
 - The 7 online orders are in operational status `received`; 3 paid, 3 unpaid and 1 pending verification. All 7 still have fulfillment status `unassigned`.
 - KDS has 99 `queued` tickets and 8 `served` tickets; no other ticket statuses were present in this snapshot.
 
-This snapshot does not prove the 100 matched sales are fully reconciled to provider bank settlement, and the 166 total Finance journal rows include sources other than POS. The seven historical Cash sales must remain blocked until the authorized Finance Controller, approval decisions, OPEN fiscal period and posting date exist.
+Branch-level detail clarifies the operational gap:
+
+- `QA-DLICE-A`: 11 paid Cash sales; 4 have tender/receipt/journal and 7 are the historical Rp100 exceptions. All 11 have stock-issue movements; 8 KDS tickets are served and 3 remain queued.
+- `QA-RESELLER-E6`: 96 paid sales — 34 bank transfer, 26 Cash, 3 Midtrans and 33 QRIS. All 96 have tender/receipt/journal, but **all 96 KDS tickets remain queued and zero have a POS stock-issue movement**. The 22 unpaid Midtrans attempts and one unpaid bank-transfer sale have no tender and no KDS ticket.
+- Therefore the 99 queued KDS tickets are exactly 96 at `QA-RESELLER-E6` plus 3 at `QA-DLICE-A`. The 23 pending sales have no tender; payment verification is not being mistaken for a paid sale in this sample.
+
+This snapshot does not prove the 100 matched sales are fully reconciled to provider bank settlement, and the 166 total Finance journal rows include sources other than POS. The seven historical Cash sales must remain blocked until the authorized Finance Controller, approval decisions, OPEN fiscal period and posting date exist. The 96 Reseller sales also require an authenticated KDS → stock consumption → fulfillment reconciliation before the Reseller workflow can be accepted.
 
 The following representative lifecycle tables currently contain zero rows: CRM customers and loyalty ledger; HR employee records, attendance and payroll runs; delivery dispatches; franchise applications; BI metric snapshots; SaaS tenant subscriptions; executive operational alerts; branch operations tasks; purchase requisitions, purchase orders and purchase receipts; stock transfers and stock counts. Empty tables do not prove that code is absent, but they do mean these staging datasets cannot demonstrate those lifecycle workflows.
 
