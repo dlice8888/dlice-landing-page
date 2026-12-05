@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+const ui = readFileSync(new URL("../../erp.html", import.meta.url), "utf8");
+
 const edge = readFileSync(
   new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url),
   "utf8",
@@ -28,4 +30,11 @@ test("reseller order RPCs are invoked only by the authenticated Edge Function se
   assert.match(edge, /account_type.*reseller/);
   assert.match(edge, /p_actor_user_id: actor\.user\.id/);
   assert.match(edge, /admin\.rpc\("dlice_create_reseller_sales_order"/);
+});
+
+test("reseller workspace calls authenticated Edge actions and never calls privileged RPCs directly", () => {
+  assert.match(ui, /call\('erp-list-reseller-order-catalog'/);
+  assert.match(ui, /call\('erp-list-reseller-sales-orders'/);
+  assert.match(ui, /call\('erp-create-reseller-sales-order'/);
+  assert.doesNotMatch(ui, /supabase\.rpc\('dlice_(?:list_reseller_order_catalog|list_reseller_sales_orders|create_reseller_sales_order)'/);
 });
