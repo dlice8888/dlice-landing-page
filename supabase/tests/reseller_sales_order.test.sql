@@ -50,8 +50,8 @@ VALUES ('c6000000-0000-4000-8000-000000000201','reseller-order-qa-product','Rese
  'Disposable product fixture',1000,true)
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO public.tenant_product_catalog(tenant_id,product_id,catalog_version,is_active,mapping_status,mapping_source)
-VALUES ('00000000-0000-4000-8000-000000000001','c6000000-0000-4000-8000-000000000201',1,true,'published','pgtap')
+INSERT INTO public.tenant_product_catalog(tenant_id,product_id,catalog_version,is_active,mapping_status,mapping_source,mapping_evidence_reference)
+VALUES ('00000000-0000-4000-8000-000000000001','c6000000-0000-4000-8000-000000000201',1,true,'published','pgtap','pgtap://reseller-sales-order-fixture')
 ON CONFLICT (tenant_id,product_id) DO UPDATE
 SET is_active=true,mapping_status='published';
 
