@@ -13,7 +13,9 @@ The order has independent `order_status`, `payment_status`, and `fulfillment_sta
 - The caller must have an active membership in that exact reseller tenant.
 - `tenant_admin` and `tenant_owner` memberships can operate branches within their own tenant.
 - Other members require an active, date-valid `branch_assignments` row for the selected branch.
-- Every read and write RPC repeats these checks. Direct table access for anon/authenticated is denied by RLS and table ACL.
+- The browser calls only authenticated `dlice-orders` Edge actions. The Edge Function validates the bearer session, active membership and branch scope before invoking the database functions with the verified actor UUID.
+- The three reseller order database functions are executable only by `service_role`; they independently repeat tenant membership and branch-assignment checks against the supplied actor UUID. They reject calls whose JWT role is not `service_role`.
+- The immutable evidence trigger helper is not directly executable by API roles. Direct table access for anon/authenticated is denied by RLS and table ACL.
 
 ## Pricing
 
