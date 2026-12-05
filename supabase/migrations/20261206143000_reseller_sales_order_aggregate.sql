@@ -157,6 +157,7 @@ CREATE TRIGGER reseller_order_idempotency_immutable
 
 
 CREATE OR REPLACE FUNCTION public.dlice_create_reseller_sales_order(
+  p_actor_user_id uuid,
   p_reseller_branch_id uuid,
   p_fulfillment_date date,
   p_items jsonb,
@@ -168,7 +169,7 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
-  v_actor uuid := auth.uid();
+  v_actor uuid := p_actor_user_id;
   v_reseller_tenant_id uuid;
   v_seller_tenant_id uuid;
   v_timezone text;
@@ -188,8 +189,8 @@ DECLARE
   v_line_total bigint;
   v_item_count integer := 0;
 BEGIN
-  IF coalesce(auth.jwt() ->> 'role', '') <> 'authenticated' OR v_actor IS NULL THEN
-    RAISE EXCEPTION 'AUTHENTICATED_RESELLER_REQUIRED' USING ERRCODE = '42501';
+  IF coalesce(auth.jwt() ->> 'role', '') <> 'service_role' OR v_actor IS NULL THEN
+    RAISE EXCEPTION 'TRUSTED_RESELLER_EDGE_CALL_REQUIRED' USING ERRCODE = '42501';
   END IF;
   IF p_reseller_branch_id IS NULL OR p_fulfillment_date IS NULL
      OR jsonb_typeof(p_items) <> 'array'
@@ -355,16 +356,17 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.dlice_create_reseller_sales_order(uuid,date,jsonb,text,text)
-  FROM PUBLIC, anon, service_role;
-GRANT EXECUTE ON FUNCTION public.dlice_create_reseller_sales_order(uuid,date,jsonb,text,text)
-  TO authenticated;
+REVOKE ALL ON FUNCTION public.dlice_create_reseller_sales_order(uuid,uuid,date,jsonb,text,text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.dlice_create_reseller_sales_order(uuid,uuid,date,jsonb,text,text)
+  TO service_role;
 
 COMMENT ON FUNCTION public.dlice_create_reseller_sales_order(uuid,date,jsonb,text,text) IS
   'Authenticated reseller outbound order creation. Server resolves central reseller quantity-tier pricing, enforces H-2 cutoff, membership and branch assignment, immutable snapshots and idempotency.';
 
 
 CREATE OR REPLACE FUNCTION public.dlice_list_reseller_order_catalog(
+  p_actor_user_id uuid,
   p_reseller_branch_id uuid
 ) RETURNS jsonb
 LANGUAGE plpgsql
@@ -372,14 +374,14 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
-  v_actor uuid := auth.uid();
+  v_actor uuid := p_actor_user_id;
   v_reseller_tenant_id uuid;
   v_seller_tenant_id uuid;
   v_timezone text;
   v_catalog jsonb;
 BEGIN
-  IF coalesce(auth.jwt() ->> 'role','') <> 'authenticated' OR v_actor IS NULL THEN
-    RAISE EXCEPTION 'AUTHENTICATED_RESELLER_REQUIRED' USING ERRCODE='42501';
+  IF coalesce(auth.jwt() ->> 'role','') <> 'service_role' OR v_actor IS NULL THEN
+    RAISE EXCEPTION 'TRUSTED_RESELLER_EDGE_CALL_REQUIRED' USING ERRCODE='42501';
   END IF;
   SELECT branch.tenant_id,branch.timezone INTO v_reseller_tenant_id,v_timezone
   FROM public.branches branch JOIN public.tenants tenant ON tenant.id=branch.tenant_id
@@ -421,6 +423,7 @@ END;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.dlice_list_reseller_sales_orders(
+  p_actor_user_id uuid,
   p_reseller_branch_id uuid,
   p_limit integer DEFAULT 50
 ) RETURNS jsonb
@@ -429,13 +432,13 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
-  v_actor uuid := auth.uid();
+  v_actor uuid := p_actor_user_id;
   v_reseller_tenant_id uuid;
   v_timezone text;
   v_orders jsonb;
 BEGIN
-  IF coalesce(auth.jwt() ->> 'role','') <> 'authenticated' OR v_actor IS NULL THEN
-    RAISE EXCEPTION 'AUTHENTICATED_RESELLER_REQUIRED' USING ERRCODE='42501';
+  IF coalesce(auth.jwt() ->> 'role','') <> 'service_role' OR v_actor IS NULL THEN
+    RAISE EXCEPTION 'TRUSTED_RESELLER_EDGE_CALL_REQUIRED' USING ERRCODE='42501';
   END IF;
   IF p_limit IS NULL OR p_limit < 1 OR p_limit > 100 THEN
     RAISE EXCEPTION 'RESELLER_ORDER_LIMIT_INVALID' USING ERRCODE='22023';
@@ -473,9 +476,9 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.dlice_list_reseller_order_catalog(uuid) FROM PUBLIC,anon,service_role;
-GRANT EXECUTE ON FUNCTION public.dlice_list_reseller_order_catalog(uuid) TO authenticated;
-REVOKE ALL ON FUNCTION public.dlice_list_reseller_sales_orders(uuid,integer) FROM PUBLIC,anon,service_role;
-GRANT EXECUTE ON FUNCTION public.dlice_list_reseller_sales_orders(uuid,integer) TO authenticated;
+REVOKE ALL ON FUNCTION public.dlice_list_reseller_order_catalog(uuid,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.dlice_list_reseller_order_catalog(uuid,uuid) TO service_role;
+REVOKE ALL ON FUNCTION public.dlice_list_reseller_sales_orders(uuid,uuid,integer) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.dlice_list_reseller_sales_orders(uuid,uuid,integer) TO service_role;
 
 COMMIT;
