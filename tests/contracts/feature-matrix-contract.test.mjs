@@ -16,7 +16,7 @@ const weightDimensions = [
 ];
 
 const statusCounts = (rows) => Object.fromEntries(
-  ["PARTIAL", "NOT VERIFIED", "BLOCKED", "DONE"].map((status) => [
+  ["PARTIAL", "GAP", "BLOCKED", "DONE"].map((status) => [
     status,
     rows.filter((feature) => feature.audit_status === status).length,
   ]),
@@ -38,7 +38,7 @@ test("the evidence ledger is the single canonical source for all 189 stable PRD 
   const canonicalCounts = statusCounts(ledgerFeatures);
   assert.deepEqual(canonicalCounts, {
     PARTIAL: ledger.source_counts.PARTIAL,
-    "NOT VERIFIED": ledger.source_counts["NOT VERIFIED"],
+    GAP: ledger.source_counts.GAP,
     BLOCKED: ledger.source_counts.BLOCKED,
     DONE: ledger.source_counts.DONE,
   });
@@ -60,7 +60,7 @@ test("all matrix status rollups and scoring counts are derived from the canonica
   const expectedTotals = {
     total: ledgerFeatures.length,
     partial: canonicalCounts.PARTIAL,
-    not_verified: canonicalCounts["NOT VERIFIED"],
+    gap: canonicalCounts.GAP,
     blocked: canonicalCounts.BLOCKED,
     done: canonicalCounts.DONE,
   };
