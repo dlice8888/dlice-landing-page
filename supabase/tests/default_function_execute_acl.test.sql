@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT ok(NOT has_function_privilege('anon', 'public.erp_guard_journal_period()', 'EXECUTE'),
   'anon cannot execute journal-period trigger function');
@@ -40,6 +40,7 @@ SELECT diag('Callable public functions missing service_role EXECUTE: ' || coales
     AND p.prorettype <> 'trigger'::regtype
     -- The legacy no-actor overload is deliberately disabled; only the audited overload is callable.
     AND p.oid <> to_regprocedure('public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)')
+    AND p.oid <> to_regprocedure('public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)')
     AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
 ), '(none)'));
 
@@ -54,6 +55,7 @@ SELECT ok(NOT EXISTS (
     AND p.prorettype <> 'trigger'::regtype
     -- The legacy no-actor overload is intentionally disabled and tested below.
     AND p.oid <> to_regprocedure('public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)')
+    AND p.oid <> to_regprocedure('public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)')
     AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
 ), 'service_role retains EXECUTE on all callable public-schema RPCs');
 
@@ -81,6 +83,13 @@ SELECT ok(NOT EXISTS (
     AND a.grantee IN (0, 'anon'::regrole, 'authenticated'::regrole)
     AND a.privilege_type = 'EXECUTE'
 ), 'postgres default privileges do not grant public RPC EXECUTE to client roles');
+
+SELECT ok(
+  NOT has_function_privilege('service_role', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE'),
+  'legacy historical Cash backfill RPC is disabled for every API role'
+);
 
 SELECT * FROM finish();
 ROLLBACK;

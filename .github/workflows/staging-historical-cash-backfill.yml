@@ -1,0 +1,88 @@
+name: Staging Historical Cash Tender Backfill
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_mutations:
+        description: "Authorize the seven allowlisted historical Cash repairs in D'Lice staging only"
+        required: true
+        type: boolean
+        default: false
+      finance_adjustments_authorized:
+        description: "Finance Controller confirms all seven adjustment records are approved with an OPEN adjustment period and authorized posting date"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: staging-pos-acceptance
+  cancel-in-progress: false
+jobs:
+  historical-cash-backfill:
+    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true && inputs.finance_adjustments_authorized == true }}
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 20
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+      FINANCE_ADJUSTMENTS_AUTHORIZED: ${{ inputs.finance_adjustments_authorized }}
+    steps:
+      - name: Checkout exact trusted staging commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Require staging, service-role and Finance authorization
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
+            echo "::error::This workflow may run only from the trusted staging branch."
+            exit 1
+          }
+          [[ "${CONFIRM_STAGING_MUTATIONS}" == "true" ]] || {
+            echo "::error::Explicit staging mutation confirmation is required."
+            exit 1
+          }
+          [[ "${FINANCE_ADJUSTMENTS_AUTHORIZED}" == "true" ]] || {
+            echo "::error::Finance Controller approval evidence and OPEN adjustment-period authorization are required."
+            exit 1
+          }
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
+            echo "::error::Supabase URL does not match the approved D'Lice staging project."
+            exit 1
+          }
+          [[ -n "${STAGING_SUPABASE_SERVICE_ROLE_KEY}" ]] || {
+            echo "::error::Staging service-role secret is missing from the protected staging Environment."
+            exit 1
+          }
+      - name: Preflight all seven sales, Finance Controller decisions, adjustment periods and snapshot RPC before any write
+        run: node tests/staging/run-historical-cash-tender-backfill.mjs --preflight-only
+      - name: Post approved adjustments and verify tender, receipt, Finance, audit and cash snapshots
+        id: backfill
+        continue-on-error: true
+        run: node tests/staging/run-historical-cash-tender-backfill.mjs
+      - name: Upload sanitized reconciliation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-historical-cash-backfill-${{ github.run_id }}
+          path: artifacts/historical-cash-tender-backfill-evidence.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Enforce complete seven-sale acceptance
+        if: always()
+        env:
+          BACKFILL_OUTCOME: ${{ steps.backfill.outcome }}
+        run: |
+          [[ "${BACKFILL_OUTCOME}" == "success" ]] || {
+            echo "::error::Historical Cash backfill did not complete. Review the preflight and reconciliation logs; do not mark any transaction complete."
+            exit 1
+          }
