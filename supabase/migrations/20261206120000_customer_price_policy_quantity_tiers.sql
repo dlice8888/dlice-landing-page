@@ -402,4 +402,91 @@ GRANT EXECUTE ON FUNCTION public.dlice_resolve_customer_product_price(
   uuid, text, uuid, uuid, integer, timestamptz
 ) TO service_role;
 
+CREATE OR REPLACE FUNCTION public.dlice_list_customer_price_policies(
+  p_actor_user_id uuid,
+  p_seller_tenant_id uuid DEFAULT NULL,
+  p_customer_type text DEFAULT NULL
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_seller_tenant_id uuid;
+  v_policies jsonb;
+BEGIN
+  IF coalesce(auth.jwt() ->> 'role', '') <> 'service_role' THEN
+    RAISE EXCEPTION 'CUSTOMER_PRICE_SERVICE_ROLE_REQUIRED' USING ERRCODE = '42501';
+  END IF;
+
+  IF p_actor_user_id IS NULL OR
+     (p_customer_type IS NOT NULL AND p_customer_type NOT IN ('standard', 'reseller')) THEN
+    RAISE EXCEPTION 'CUSTOMER_PRICE_LIST_INPUT_INVALID' USING ERRCODE = '22023';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.admin_profiles profile
+    JOIN auth.users auth_user ON auth_user.id = profile.user_id
+    WHERE profile.user_id = p_actor_user_id
+      AND profile.role = 'owner'
+      AND profile.is_active IS TRUE
+      AND auth_user.raw_app_meta_data -> 'platform_owner' = 'true'::jsonb
+  ) THEN
+    RAISE EXCEPTION 'ACTIVE_PLATFORM_OWNER_REQUIRED' USING ERRCODE = '42501';
+  END IF;
+
+  IF p_seller_tenant_id IS NULL THEN
+    SELECT tenant.id INTO v_seller_tenant_id
+    FROM public.tenants tenant
+    WHERE tenant.slug = 'dlice-default';
+  ELSE
+    v_seller_tenant_id := p_seller_tenant_id;
+  END IF;
+
+  IF v_seller_tenant_id IS NULL OR NOT EXISTS (
+    SELECT 1 FROM public.tenants tenant
+    WHERE tenant.id = v_seller_tenant_id AND tenant.status IN ('active', 'trial')
+  ) THEN
+    RAISE EXCEPTION 'CUSTOMER_PRICE_SELLER_TENANT_INVALID' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT coalesce(
+    jsonb_agg(
+      jsonb_build_object(
+        'id', policy.id,
+        'customerType', policy.customer_type,
+        'scope', policy.scope,
+        'branchId', policy.branch_id,
+        'regionId', policy.region_id,
+        'productId', policy.product_id,
+        'minQuantity', policy.min_quantity,
+        'maxQuantity', policy.max_quantity,
+        'unitPriceIdr', policy.unit_price_idr,
+        'effectiveFrom', policy.effective_from,
+        'effectiveTo', policy.effective_to,
+        'version', policy.version,
+        'createdBy', policy.created_by,
+        'createdAt', policy.created_at
+      )
+      ORDER BY policy.customer_type, policy.product_id, policy.min_quantity, policy.effective_from DESC
+    ),
+    '[]'::jsonb
+  ) INTO v_policies
+  FROM public.customer_price_policies policy
+  WHERE policy.seller_tenant_id = v_seller_tenant_id
+    AND (p_customer_type IS NULL OR policy.customer_type = p_customer_type);
+
+  RETURN jsonb_build_object(
+    'sellerTenantId', v_seller_tenant_id,
+    'policies', v_policies
+  );
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.dlice_list_customer_price_policies(uuid, uuid, text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.dlice_list_customer_price_policies(uuid, uuid, text)
+  TO service_role;
+
 COMMIT;
