@@ -13,7 +13,7 @@ The new path validates the original paid Cash sale, closed-shift cash evidence, 
 - The legacy `pos_backfill_historical_cash_tender_atomic` RPC is revoked from `PUBLIC`, `anon`, `authenticated`, and `service_role`.
 - The new `pos_backfill_historical_cash_tender_approved_atomic` RPC is executable only by `service_role`; its body independently requires the service-role JWT claim.
 - No direct client grant is added.
-- Finance Controller approval is separate from cashier acceptance; the special historical-cash request overrides the broader tenant Finance policy role, self-approval is disabled, and the existing claim/decision flow enforces branch assignment, approval limit, expiry, and source version.
+- Finance Controller approval is separate from cashier acceptance; the special historical-cash request overrides the broader tenant Finance policy role, requires an active branch-assigned Finance Controller with sufficient approval limit before request creation, disables self-approval, and uses the existing claim/decision flow for expiry and source-version checks.
 - Original sale business dates remain source evidence; Finance posting uses only the explicitly approved posting date and OPEN period.
 - Production remains audit-only. No production migration, secret, data, or deployment change is part of this PR.
 
