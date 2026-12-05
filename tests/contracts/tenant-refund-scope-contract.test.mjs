@@ -24,13 +24,14 @@ test("tenant onboarding stays fail-closed until cross-tenant negative tests are 
 });
 
 test("uncertified legacy tenant actions fail closed for non-platform owners", () => {
-  assert.match(edge, /const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set\(\[/);
   assert.match(edge, /const PLATFORM_OWNER_USER_IDS = new Set\(/);
   assert.match(edge, /DLICE_PLATFORM_OWNER_USER_IDS/);
   assert.match(edge, /\[0-9a-f\]\{8\}-\[0-9a-f\]\{4\}-\[0-9a-f\]\{4\}-\[0-9a-f\]\{4\}-\[0-9a-f\]\{12\}/i, "platform-owner allowlist accepts only canonical UUID-shaped IDs");
-  assert.match(edge, /!TENANT_ISOLATION_RELEASED &&\s*!isPlatformOwner &&\s*\(isTenantSensitiveAction\(action\) \|\| TENANT_SCOPE_UNCERTIFIED_ACTIONS\.has\(action\)\)/);
-  assert.match(edge, /isTenantSensitiveAction\(action\)/);
+  assert.match(edge, /shouldBlockTenantSensitiveAction\(action,\s*isPlatformOwner\)/);
+  assert.doesNotMatch(edge, /!TENANT_ISOLATION_RELEASED[\s\S]{0,400}isTenantSensitiveAction/);
+  assert.doesNotMatch(edge, /TENANT_SCOPE_UNCERTIFIED_ACTIONS/);
   assert.match(tenantPermissions, /return action\.startsWith\("admin-"\) \|\| action\.startsWith\("erp-"\)/);
+  assert.match(tenantPermissions, /return !isPlatformOwner && isTenantSensitiveAction\(action\)/);
   assert.doesNotMatch(edge, /TENANT_ISOLATION_RELEASED && actor\.profile\.role !== "owner"/);
   for (const action of [
     "admin-list-orders", "admin-list-products", "admin-save-product", "admin-upload-product-photo", "admin-set-permissions",
@@ -39,9 +40,9 @@ test("uncertified legacy tenant actions fail closed for non-platform owners", ()
     "erp-list-branches", "erp-list-branch-settings", "erp-save-branch", "erp-save-assignment", "erp-list-refunds", "erp-process-refund",
     "erp-overview", "erp-list-audit-logs",
   ]) {
-    assert.ok(edge.includes(`"${action}"`), `missing fail-closed action: ${action}`);
+    assert.ok(edge.includes(\`"\${action}"\`), \`missing fail-closed action: \${action}\`);
   }
-  assert.match(edge, /Akses sementara ditutup sampai cakupan tenant untuk tindakan ini lolos pengujian isolasi\./);
+  assert.match(edge, /Akses sementara ditutup sampai tindakan ini memiliki sertifikasi isolasi tenant\/cabang tersendiri\./);
 });
 
 
