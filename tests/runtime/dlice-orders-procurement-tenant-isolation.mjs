@@ -283,8 +283,10 @@ try {
     priority: 1,
     required_role: "finance",
     required_approvals: 1,
+    idempotency_key: `po-policy-cross-tenant-${suffix}`,
   }, tenantOwnerAToken), 403, "Tenant A owner cross-tenant policy creation");
-  const policyCreated = await callEdge("erp-create-purchase-order-approval-policy", {
+  const policyIdempotencyKey = `po-policy-create-${suffix}`;
+  const policyInput = {
     branch_id: branchBId,
     category_id: "food",
     min_amount_idr: 0,
@@ -292,14 +294,31 @@ try {
     priority: 1,
     required_role: "finance",
     required_approvals: 1,
+    idempotency_key: policyIdempotencyKey,
+  };
+  const policyCreated = await callEdge("erp-create-purchase-order-approval-policy", {
+    ...policyInput,
   }, tenantOwnerB1Token);
   expectStatus(policyCreated, 201, "Tenant B owner policy creation");
   const policyId = policyCreated.data.policy?.policy_id;
   assert.ok(policyId);
+  assert.equal(policyCreated.data.policy?.created, true);
+  const policyRetry = await callEdge("erp-create-purchase-order-approval-policy", policyInput, tenantOwnerB1Token);
+  expectStatus(policyRetry, 200, "Tenant B idempotent policy creation retry");
+  assert.equal(policyRetry.data.policy?.policy_id, policyId);
+  assert.equal(policyRetry.data.policy?.created, false);
+  const policyList = await callEdge("erp-list-purchase-order-approval-policies", { branch_id: branchBId }, tenantOwnerB1Token);
+  expectStatus(policyList, 200, "Tenant B branch-scoped PO policy listing");
+  assert.equal(policyList.data.policies?.filter((policy) => policy.id === policyId).length, 1);
+  expectStatus(await callEdge("erp-list-purchase-order-approval-policies", { branch_id: branchBId }, tenantOwnerAToken), 403,
+    "Tenant A owner cross-tenant PO policy listing");
   expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, tenantOwnerAToken), 403,
     "Tenant A owner cross-tenant policy approval");
   expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, tenantOwnerB2Token), 200,
     "independent Tenant B owner policy approval");
+  const approvedPolicyList = await callEdge("erp-list-purchase-order-approval-policies", { branch_id: branchBId }, tenantOwnerB2Token);
+  expectStatus(approvedPolicyList, 200, "Tenant B policy listing after approval");
+  assert.equal(approvedPolicyList.data.policies?.find((policy) => policy.id === policyId)?.status, "approved");
 
   expectStatus(await callEdge("erp-transition-purchase-requisition", {
     id: requisitionId,

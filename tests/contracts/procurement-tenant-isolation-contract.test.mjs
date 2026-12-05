@@ -3,11 +3,12 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const root = new URL("../../", import.meta.url);
-const [edge, tenantPermissions, migration, pgTap] = await Promise.all([
+const [edge, tenantPermissions, migration, pgTap, ui] = await Promise.all([
   readFile(new URL("supabase/functions/dlice-orders/index.ts", root), "utf8"),
   readFile(new URL("supabase/functions/dlice-orders/tenant-permissions.ts", root), "utf8"),
   readFile(new URL("supabase/migrations/20261205151704_procurement_po_approval.sql", root), "utf8"),
   readFile(new URL("supabase/tests/procurement_purchase_order_approval.test.sql", root), "utf8"),
+  readFile(new URL("erp.html", root), "utf8"),
 ]);
 
 const route = (action) => {
@@ -32,6 +33,7 @@ test("PO acceptance exposes only the individually scoped procurement routes", ()
     "erp-create-purchase-requisition",
     "erp-transition-purchase-requisition",
     "erp-list-purchase-orders",
+    "erp-list-purchase-order-approval-policies",
     "erp-create-purchase-order-approval-policy",
     "erp-approve-purchase-order-approval-policy",
     "erp-update-purchase-order",
@@ -63,12 +65,26 @@ test("PO reads and transitions are restricted to active branch assignments and s
 });
 
 test("policy routes require branch scope at the Edge and active Tenant Owner scope in RPC", () => {
+  const list = route("erp-list-purchase-order-approval-policies");
+  assertBefore(list, "branchAccess(branchId)", 'admin.from("procurement_purchase_order_approval_policies")', "PO policy list");
+  assert.match(list, /\.eq\("tenant_id",branch\.tenant_id\)\.eq\("branch_id",branchId\)/);
   const create = route("erp-create-purchase-order-approval-policy");
   assertBefore(create, "branchAccess(branchId)", 'admin.rpc("procurement_create_purchase_order_approval_policy"', "policy creation");
+  assert.match(create, /p_idempotency_key:idempotencyKey/);
+  assert.match(migration, /unique \(tenant_id,create_idempotency_key\)/);
+  assert.match(migration, /PROCUREMENT_PO_POLICY_IDEMPOTENCY_KEY_REUSED/);
   const approval = route("erp-approve-purchase-order-approval-policy");
   assert.ok(approval.includes('admin.rpc("procurement_approve_purchase_order_approval_policy"'));
   assert.match(migration, /tm\.tenant_id=v_policy\.tenant_id and tm\.user_id=p_actor_user_id\s+and tm\.status='active' and tm\.role='tenant_owner'/);
   assert.match(migration, /if v_policy\.created_by=p_actor_user_id then/);
   assert.match(pgTap, /policy creation cannot cross tenant and branch scope/);
   assert.match(pgTap, /owner from another tenant cannot approve a PO policy/);
+});
+
+test("branch-scoped purchasing UI supports policy creation, review and independent approval", () => {
+  assert.match(ui, /id="poApprovalPolicyForm"/);
+  assert.match(ui, /erp-create-purchase-order-approval-policy/);
+  assert.match(ui, /erp-list-purchase-order-approval-policies/);
+  assert.match(ui, /created_by!==session\.user\.id/);
+  assert.match(ui, /idempotency_key:idempotencyKey/);
 });

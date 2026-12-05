@@ -92,6 +92,7 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-create-purchase-requisition",
   "erp-transition-purchase-requisition",
   "erp-list-purchase-orders",
+  "erp-list-purchase-order-approval-policies",
   "erp-create-purchase-order-approval-policy",
   "erp-approve-purchase-order-approval-policy",
   "erp-update-purchase-order",

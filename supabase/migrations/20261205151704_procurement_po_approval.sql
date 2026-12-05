@@ -58,6 +58,7 @@ create table if not exists public.procurement_purchase_order_approval_policies (
   effective_from timestamptz not null default now(),
   effective_to timestamptz,
   policy_version integer not null default 1 check (policy_version>0),
+  create_idempotency_key text,
   created_by uuid references auth.users(id) on delete restrict,
   approved_by uuid references auth.users(id) on delete restrict,
   approved_at timestamptz,
@@ -67,6 +68,9 @@ create table if not exists public.procurement_purchase_order_approval_policies (
   check (effective_to is null or effective_to>=effective_from),
   check (status<>'approved' or (approved_by is not null and approved_at is not null))
 );
+alter table public.procurement_purchase_order_approval_policies
+  add constraint procurement_po_policy_create_idempotency_unique
+  unique (tenant_id,create_idempotency_key);
 create index if not exists procurement_po_approval_policy_lookup_idx
   on public.procurement_purchase_order_approval_policies
     (tenant_id,status,branch_id,category_id,priority desc,effective_from desc);
@@ -114,7 +118,8 @@ create or replace function public.procurement_create_purchase_order_approval_pol
   p_priority integer,
   p_required_role text,
   p_required_approvals integer,
-  p_actor_user_id uuid
+  p_actor_user_id uuid,
+  p_idempotency_key text default null
 ) returns jsonb
 language plpgsql
 security invoker
@@ -122,6 +127,7 @@ set search_path = ''
 as $$
 declare
   v_policy public.procurement_purchase_order_approval_policies%rowtype;
+  v_idempotency_key text;
 begin
   if p_tenant_id is null or p_branch_id is null or p_actor_user_id is null
      or p_category_id is null or length(btrim(p_category_id))=0
@@ -145,12 +151,37 @@ begin
     raise exception using errcode='42501', message='PROCUREMENT_PO_TENANT_OWNER_REQUIRED';
   end if;
 
+  v_idempotency_key := case when p_idempotency_key is null
+    then gen_random_uuid()::text else btrim(p_idempotency_key) end;
+  if length(v_idempotency_key) not between 8 and 160 then
+    raise exception using errcode='22023', message='PROCUREMENT_PO_POLICY_IDEMPOTENCY_INVALID';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||v_idempotency_key,0));
+  select * into v_policy
+  from public.procurement_purchase_order_approval_policies p
+  where p.tenant_id=p_tenant_id and p.create_idempotency_key=v_idempotency_key;
+  if found then
+    if v_policy.created_by is distinct from p_actor_user_id
+       or v_policy.branch_id is distinct from p_branch_id
+       or v_policy.category_id is distinct from p_category_id
+       or v_policy.min_amount_idr is distinct from p_min_amount_idr
+       or v_policy.max_amount_idr is distinct from p_max_amount_idr
+       or v_policy.priority is distinct from p_priority
+       or v_policy.required_role is distinct from btrim(p_required_role)
+       or v_policy.required_approvals is distinct from p_required_approvals then
+      raise exception using errcode='23505', message='PROCUREMENT_PO_POLICY_IDEMPOTENCY_KEY_REUSED';
+    end if;
+    return jsonb_build_object('policy_id',v_policy.id,'status',v_policy.status,
+      'tenant_id',v_policy.tenant_id,'branch_id',v_policy.branch_id,
+      'policy_version',v_policy.policy_version,'created',false);
+  end if;
+
   insert into public.procurement_purchase_order_approval_policies(
     tenant_id,branch_id,category_id,min_amount_idr,max_amount_idr,priority,
-    required_role,required_approvals,status,policy_version,created_by
+    required_role,required_approvals,status,policy_version,create_idempotency_key,created_by
   ) values (
     p_tenant_id,p_branch_id,p_category_id,p_min_amount_idr,p_max_amount_idr,p_priority,
-    btrim(p_required_role),p_required_approvals,'draft',1,p_actor_user_id
+    btrim(p_required_role),p_required_approvals,'draft',1,v_idempotency_key,p_actor_user_id
   ) returning * into v_policy;
 
   insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
@@ -162,12 +193,12 @@ begin
       'required_approvals',v_policy.required_approvals));
   return jsonb_build_object('policy_id',v_policy.id,'status',v_policy.status,
     'tenant_id',v_policy.tenant_id,'branch_id',v_policy.branch_id,
-    'policy_version',v_policy.policy_version);
+    'policy_version',v_policy.policy_version,'created',true);
 end;
 $$;
-revoke all on function public.procurement_create_purchase_order_approval_policy(uuid,uuid,text,bigint,bigint,integer,text,integer,uuid)
+revoke all on function public.procurement_create_purchase_order_approval_policy(uuid,uuid,text,bigint,bigint,integer,text,integer,uuid,text)
   from public,anon,authenticated;
-grant execute on function public.procurement_create_purchase_order_approval_policy(uuid,uuid,text,bigint,bigint,integer,text,integer,uuid)
+grant execute on function public.procurement_create_purchase_order_approval_policy(uuid,uuid,text,bigint,bigint,integer,text,integer,uuid,text)
   to service_role;
 
 create or replace function public.procurement_approve_purchase_order_approval_policy(

@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(56);
+select plan(62);
 
 select ok(to_regclass('public.procurement_purchase_order_approval_policies') is not null,
   'PO approval policies table exists');
@@ -10,6 +10,11 @@ select ok((select relrowsecurity from pg_class where oid=to_regclass('public.pro
   'PO approval policies enable RLS');
 select ok((select relrowsecurity from pg_class where oid=to_regclass('public.procurement_purchase_order_transitions')),
   'PO transition audit enables RLS');
+select ok(exists (
+  select 1 from pg_constraint
+  where conrelid=to_regclass('public.procurement_purchase_order_approval_policies')
+    and conname='procurement_po_policy_create_idempotency_unique'
+), 'policy creation keys are unique within each tenant');
 select ok(not has_table_privilege('anon','public.procurement_purchase_order_approval_policies','SELECT'),
   'anon cannot read PO approval policies');
 select ok(not has_table_privilege('authenticated','public.procurement_purchase_order_approval_policies','SELECT'),
@@ -34,13 +39,13 @@ select ok(has_function_privilege('service_role',
   'public.procurement_transition_purchase_order_atomic(uuid,uuid,uuid,uuid,text,text,text,integer,text)','EXECUTE'),
   'service_role can execute PO transition RPC');
 select ok(not has_function_privilege('anon',
-  'public.procurement_create_purchase_order_approval_policy(uuid,uuid,text,bigint,bigint,integer,text,integer,uuid)','EXECUTE'),
+  'public.procurement_create_purchase_order_approval_policy(uuid,uuid,text,bigint,bigint,integer,text,integer,uuid,text)','EXECUTE'),
   'anon cannot create PO approval policies');
 select ok(not has_function_privilege('authenticated',
-  'public.procurement_create_purchase_order_approval_policy(uuid,uuid,text,bigint,bigint,integer,text,integer,uuid)','EXECUTE'),
+  'public.procurement_create_purchase_order_approval_policy(uuid,uuid,text,bigint,bigint,integer,text,integer,uuid,text)','EXECUTE'),
   'authenticated cannot create PO approval policies');
 select ok(has_function_privilege('service_role',
-  'public.procurement_create_purchase_order_approval_policy(uuid,uuid,text,bigint,bigint,integer,text,integer,uuid)','EXECUTE'),
+  'public.procurement_create_purchase_order_approval_policy(uuid,uuid,text,bigint,bigint,integer,text,integer,uuid,text)','EXECUTE'),
   'service_role can invoke the policy creation RPC');
 select ok(not has_function_privilege('anon',
   'public.procurement_approve_purchase_order_approval_policy(uuid,uuid)','EXECUTE'),
@@ -150,9 +155,36 @@ select throws_ok(
 create temporary table po_policy_create_result as
 select public.procurement_create_purchase_order_approval_policy(
  'd7000000-0000-4000-8000-000000000001','d7000000-0000-4000-8000-000000000101',
- 'food',0,2000000,1,'finance',2,'d7000000-0000-4000-8000-000000000013') as result;
+ 'food',0,2000000,1,'finance',2,'d7000000-0000-4000-8000-000000000013',
+ 'policy-create-idempotency-0001') as result;
 select is((select result->>'status' from po_policy_create_result),'draft',
   'tenant owner creates policy in draft state');
+create temporary table po_policy_create_replay as
+select public.procurement_create_purchase_order_approval_policy(
+ 'd7000000-0000-4000-8000-000000000001','d7000000-0000-4000-8000-000000000101',
+ 'food',0,2000000,1,'finance',2,'d7000000-0000-4000-8000-000000000013',
+ 'policy-create-idempotency-0001') as result;
+select is((select result->>'policy_id' from po_policy_create_replay),
+  (select result->>'policy_id' from po_policy_create_result),
+  'policy creation retry returns the original policy');
+select is((select result->>'created' from po_policy_create_replay),'false',
+  'policy creation retry reports that no new policy was created');
+select is((select count(*)::integer from public.procurement_purchase_order_approval_policies
+  where create_idempotency_key='policy-create-idempotency-0001'),1,
+  'policy creation retry does not duplicate policy rows');
+select throws_ok(
+ $$select public.procurement_create_purchase_order_approval_policy(
+  'd7000000-0000-4000-8000-000000000001','d7000000-0000-4000-8000-000000000101',
+  'food',100,2000000,1,'finance',2,'d7000000-0000-4000-8000-000000000013',
+  'policy-create-idempotency-0001')$$,
+ '23505','PROCUREMENT_PO_POLICY_IDEMPOTENCY_KEY_REUSED','policy creation rejects key reuse with changed input'
+);
+select throws_ok(
+ $$select public.procurement_create_purchase_order_approval_policy(
+  'd7000000-0000-4000-8000-000000000001','d7000000-0000-4000-8000-000000000101',
+  'food',0,2000000,1,'finance',2,'d7000000-0000-4000-8000-000000000013','short')$$,
+ '22023','PROCUREMENT_PO_POLICY_IDEMPOTENCY_INVALID','policy creation rejects short idempotency keys'
+);
 select throws_ok(
  $$select public.procurement_approve_purchase_order_approval_policy(
   (select (result->>'policy_id')::uuid from po_policy_create_result),
