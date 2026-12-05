@@ -5,6 +5,12 @@
 **Supabase target:** `dlice-staging` / `higoadrzxnhzbbwhdbmh`  
 **Production:** read-only; no production mutation or release performed.
 
+## 0. PRD source and snapshot freshness
+
+- Canonical source register: `docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md`, snapshot dated 2026-10-23. It contains 18 domain sections and 189 feature rows; it explicitly says no domain is fully complete and treats tables, menu items, handlers and green builds as insufficient acceptance evidence.
+- The source register's old release caveats still cite `dlice-orders` v51 and 69 unused-index findings. Those figures are superseded by this live audit: Edge Function v102 and 135 unused-index advisor suggestions.
+- The PRD register and implementation matrix are evidence baselines, not a fresh confirmation that the full blueprint is implemented. The live audit below is the current platform checkpoint; all conflicting historical rollups remain visible until the 189 Feature IDs are reconciled.
+
 ## 1. Executive result
 
 The platform has substantial schema and source implementation, but it is **not yet accepted as a 150-branch operating system**. The current evidence supports a staging engineering baseline, not production readiness.
