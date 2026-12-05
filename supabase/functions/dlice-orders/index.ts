@@ -837,7 +837,8 @@ if (action === "admin-set-profile-role") {
     const category = safeText(body.category, 20);
     const displayOrder = Number(body.display_order);
     const priceRaw = body.unit_price_idr;
-    const price = priceRaw === null || priceRaw === "" || typeof priceRaw === "undefined" ? null : Number(priceRaw);
+    const hasPriceInput = Object.prototype.hasOwnProperty.call(body, "unit_price_idr");
+    let price = priceRaw === null || priceRaw === "" || typeof priceRaw === "undefined" ? null : Number(priceRaw);
     const isActive = body.is_active === true;
     const badge = safeText(body.badge, 60) || null;
     const imagePath = safeText(body.image_path, 500) || null;
@@ -851,7 +852,12 @@ if (action === "admin-set-profile-role") {
         const { data: currentProduct, error: currentProductError } = await admin
           .from("products").select("unit_price_idr").eq("id", id).maybeSingle();
         if (currentProductError || !currentProduct) return fail("Produk tidak ditemukan.", 404, origin);
-        if (price !== currentProduct.unit_price_idr) return fail("Harga produk hanya dapat diubah oleh Owner.", 403, origin);
+        if (!hasPriceInput) {
+          price = currentProduct.unit_price_idr;
+          values.unit_price_idr = currentProduct.unit_price_idr;
+        } else if (price !== currentProduct.unit_price_idr) {
+          return fail("Harga produk hanya dapat diubah oleh Owner.", 403, origin);
+        }
       }
     }
     let saved;
