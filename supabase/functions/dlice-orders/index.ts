@@ -2944,7 +2944,10 @@ if(action==="erp-executive-branch-kpis"){
   if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order"].includes(action)) {
     if (!actor) return fail("Sesi operasional tidak valid.", 401, origin);
     const branchId = safeText(body.branch_id, 80);
-    if (!branchId || !await branchAccess(branchId)) return fail("Akses cabang reseller tidak diizinkan.", 403, origin);
+    const hasScopedBranchAccess = branchId ? await branchAccess(branchId) : false;
+    if (!isOwner && !hasPerm("orders") && !hasScopedBranchAccess)
+      return fail("Akses sales order reseller tidak diizinkan.", 403, origin);
+    if (!branchId || !hasScopedBranchAccess) return fail("Akses cabang reseller tidak diizinkan.", 403, origin);
     const { data: branch, error: branchError } = await admin.from("branches")
       .select("id,tenant_id,status").eq("id",branchId).maybeSingle();
     if (branchError || !branch || branch.status !== "active") return fail("Cabang reseller tidak ditemukan atau tidak aktif.", 404, origin);
