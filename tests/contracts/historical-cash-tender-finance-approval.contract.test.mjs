@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const script = readFileSync("tests/staging/historical-cash-tender-backfill.mjs", "utf8");
+const requestScript = readFileSync("tests/staging/historical-cash-finance-approval-request.mjs", "utf8");
 const workflow = readFileSync(".github/workflows/staging-cashier-access-acceptance.yml", "utf8");
 const migration = readFileSync("supabase/migrations/20261205100000_pos_historical_cash_finance_approval_gate.sql", "utf8");
 
@@ -92,4 +93,25 @@ test("Finance posting date validator accepts ISO dates and rejects malformed val
   assert.ok(validator.test("2026-12-05"), "valid ISO calendar date must pass the format check");
   assert.ok(!validator.test("2026/12/05"), "slash-separated date must fail");
   assert.ok(!validator.test("not-a-date"), "non-date input must fail");
+});
+
+
+test("historical cash Finance approval requests are a separate non-posting staging operation", () => {
+  assert.ok(workflow.includes("- historical_cash_finance_request"));
+  assert.ok(workflow.includes("operation == 'historical_cash_finance_request'"));
+  assert.ok(workflow.includes("Submit seven historical cash requests to the Finance approval inbox only"));
+  assert.ok(requestScript.includes('rpc("enqueue_executive_approval"'));
+  assert.ok(requestScript.includes('p_entity_type: "historical_cash_tender_backfill"'));
+  assert.ok(requestScript.includes('p_category: "finance"'));
+  assert.ok(requestScript.includes('approval.required_roles.includes("finance_controller")'));
+  assert.ok(requestScript.includes('approval.allow_self_approval, false'));
+  assert.ok(!requestScript.includes("pos_backfill_historical_cash_tender_approved_atomic"));
+  assert.ok(!requestScript.includes("pos_reconcile_historical_cash_shift_atomic"));
+  assert.ok(!requestScript.includes('rpc("pos_record_tender_atomic"'));
+  assert.ok(requestScript.includes("SUBMITTED_FOR_INDEPENDENT_FINANCE_APPROVAL"));
+});
+
+test("historical cash approval submission is audited only on first request creation", () => {
+  assert.ok(migration.includes("executive.approval.requested"));
+  assert.ok(migration.includes("if v_created and p_entity_type='historical_cash_tender_backfill'"));
 });
