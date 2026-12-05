@@ -56,16 +56,17 @@ remains forced-RLS and service-role-only; Edge branch authorization and
 tenant-derived filtering are retained. The candidate migration was replayed
 from zero and all database tests passed.
 
-Status: PARTIAL. The source and disposable-local checks pass, but CI has not
-passed on the published head yet. Both migration-replay checks and the
-procurement contracts passed, but static-checks failed because the auth action
-probe still expected 259 handlers after this route added the 260th. The
-probe's expected inventory and its contract are corrected in the follow-up;
-the updated head must pass CI before merge. No staging or production runtime
-was accessed, and no staging transaction, Finance reconciliation, or PO-to-GRN
-E2E is claimed. PR #224 remains blocked until CI passes on the corrected head
-and separately authorized staging acceptance and reconciliation evidence is
-retained.
+The first published commit had a static-check failure because the auth action
+probe still expected 259 handlers after this route added the 260th. The probe
+inventory and contract were corrected in commit
+`63142a17b83f1c3d369f3f788a488e4bd0f207a0`. CI on that exact head passed:
+migration replay, replay/security, both static checks, procurement contracts,
+and staging boundary checks.
+
+Status: PARTIAL. No staging or production runtime was accessed, and no staging
+transaction, Finance reconciliation, or PO-to-GRN E2E is claimed. PR #224 is
+not ready to merge until separately authorized staging acceptance and
+reconciliation evidence is retained.
 
 The migration is forward-only; this batch did not add or test a down migration.
 Do not delete policy, transition, or audit rows to recover. Any post-promotion
