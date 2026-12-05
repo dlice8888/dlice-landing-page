@@ -9,10 +9,10 @@
 D’Lice has three primary business workflows:
 
 1. **Retail buyer:** public Landing Page, public catalog, retail price, online order, payment and order tracking.
-2. **Reseller:** the existing Login Operasional entry point, reseller workspace, D’Lice-owned catalog, reseller price tiers, purchase order, payment, production/fulfillment tracking and order history.
+2. **Reseller:** the existing Login Operasional entry point, reseller workspace, D’Lice-owned catalog, reseller price tiers, outbound Reseller PO (sales order), payment, production/fulfillment tracking and order history.
 3. **Owner and workforce:** one operational workspace with navigation, actions and data scope derived from assigned job position, tenant membership, branch/region scope and explicit action permissions.
 
-The three workflows are entry experiences over shared product, order, payment, production, inventory and finance services. They must not create independent product or transaction ledgers.
+The three workflows are entry experiences over shared product, order, payment, production, inventory and finance services. They must not create independent product or payment ledgers. The reseller sales-order aggregate must remain distinct from inbound supplier procurement.
 
 ## 2. Pricing authority
 
@@ -41,7 +41,7 @@ The current implementation slice defines this interpretation:
 
 This H-2 interpretation must be confirmed against D’Lice's operational SOP before production release if the intended policy instead means end-of-day H-2.
 
-## 4. Order lifecycle
+## 4. Reseller PO versus supplier PO\n\n- A Reseller PO is an outbound B2B sales order: D’Lice sells its own products to a reseller.\n- A supplier PO is an inbound procurement order: D’Lice buys ingredients or goods from a supplier.\n- Do not store reseller sales orders in `purchase_orders`; that table belongs to procure-to-pay.\n- The reseller workflow needs a tenant-scoped outbound sales-order aggregate (or a rigorously tenant-scoped canonical order aggregate) with immutable price/tier snapshots. It must emit the same canonical order/payment/fulfillment events used by the shared operating model.\n- The existing public `orders` table currently lacks `tenant_id` and `channel`; do not reuse it for reseller traffic until tenant ownership, channel semantics, RLS and migration/backfill are explicitly designed and tested.\n\n## 5. Order lifecycle
 
 Retail and reseller order channels share a canonical order lifecycle, but preserve channel and commercial terms:
 
@@ -53,7 +53,7 @@ Retail and reseller order channels share a canonical order lifecycle, but preser
 
 A payment success event does not itself mark fulfillment complete. A submitted PO is not automatically paid. Provider events must be verified and idempotent.
 
-## 5. Workspace and access
+## 6. Workspace and access
 
 - Retail buyers do not need an operational dashboard.
 - Reseller users enter through Login Operasional and see only reseller ordering, price/quantity, PO, payment, fulfillment and history capabilities granted to their reseller tenant/membership.
@@ -62,7 +62,7 @@ A payment success event does not itself mark fulfillment complete. A submitted P
 - The existing 18 FnB OS domains remain the operational capability map for Owner and workforce. Navigation is permission-filtered; server and database enforce the same rules.
 - `account_type` on a tenant is not a replacement for an individual user's membership role or branch assignment.
 
-## 6. Required acceptance
+## 7. Required acceptance
 
 Before enabling the reseller workflow:
 
@@ -74,7 +74,7 @@ Before enabling the reseller workflow:
 6. Browser E2E proves Landing Page retail order and Login Operasional reseller PO.
 7. POS/production/stock/payment/Finance reconciliation proves the downstream workflow without duplicate stock consumption or unverified revenue.
 
-## 7. Current blockers observed at baseline
+## 8. Current blockers observed at baseline
 
 - `pricing_policies` and `pricing_change_requests` are empty in staging.
 - Existing price policy schema has central/regional/branch scope but no customer type or quantity range.
@@ -85,6 +85,6 @@ Before enabling the reseller workflow:
 - Staging has no live procurement purchase orders, receipts or supplier invoices; do not claim reseller PO-to-fulfillment E6.
 - The current PRD evidence ledger records 189 requirements: 139 PARTIAL, 49 GAP, 1 BLOCKED and 0 DONE. The evidence ledger is on an unmerged audit branch and describes the live staging checkpoint, not a merged release.
 
-## 8. Release boundary
+## 9. Release boundary
 
 This contract and the pure domain-rule module do not authorize a staging migration, Edge Function deployment, public tenant routing, tenant-isolation release, production change, historical payment repair or financial posting. These require separate exact-head code review, disposable migration replay, security tests and authenticated staging acceptance.
