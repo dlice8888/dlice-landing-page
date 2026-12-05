@@ -36,7 +36,7 @@ const route = (name, nextName) => {
 };
 
 test("tenant catalog and recipe lifecycle actions remain blocked until individually certified", () => {
-  assert.match(edge, /shouldBlockTenantSensitiveAction\(action,\\s*isPlatformOwner\)/);
+  assert.ok(edge.includes("shouldBlockTenantSensitiveAction(action, isPlatformOwner)"));
   assert.match(tenantPermissions, /return !isPlatformOwner && isTenantSensitiveAction\(action\)/);
   for (const name of [
     "erp-publish-tenant-product-catalog",
