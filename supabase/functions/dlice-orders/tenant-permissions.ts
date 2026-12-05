@@ -73,13 +73,16 @@ export function resolveTenantScopedPermissions(
 }
 
 /**
- * Admin and ERP actions are tenant-sensitive by default. Only the narrow
- * acceptance surface below is allowed before the global release flag is enabled:
+ * Admin and ERP actions are tenant-sensitive by default. Only individually
+ * scoped acceptance actions below are allowed before the global release flag is enabled:
  * - membership lookup is self-only (actor user_id is never caller supplied);
  * - branch listing derives IDs from active memberships and assignments;
  * - inventory reads require branchAccess for the requested branch;
  * - stock-transfer creation checks access to BOTH source and destination before
- *   validation or mutation. These four routes are the P01-P09 isolation probes.
+ *   validation or mutation. Procurement routes are allowed only after checking
+ *   the active membership permission, assigned branch, and database RPC scope.
+ * - supplier invoice, AP, payment and settlement routes also validate tenant,
+ *   branch, membership, assignment and database RPC scope.
  *
  * All other admin/ERP routes remain fail-closed until separately certified.
  */
@@ -88,6 +91,21 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-list-branches",
   "erp-list-inventory",
   "erp-create-stock-transfer",
+  "erp-procurement-list-invoices",
+  "erp-procurement-create-invoice",
+  "erp-procurement-match-invoice",
+  "erp-procurement-approve-invoice",
+  "erp-procurement-prepare-ap",
+  "erp-procurement-finalize-ap",
+  "erp-procurement-record-payment",
+  "erp-procurement-reconcile-payment",
+  "erp-create-purchase-requisition",
+  "erp-transition-purchase-requisition",
+  "erp-list-purchase-orders",
+  "erp-list-purchase-order-approval-policies",
+  "erp-create-purchase-order-approval-policy",
+  "erp-approve-purchase-order-approval-policy",
+  "erp-update-purchase-order",
 ]);
 
 export function isTenantSensitiveAction(action: string): boolean {

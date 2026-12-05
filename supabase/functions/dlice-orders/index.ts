@@ -42,6 +42,10 @@ const sha256 = async (value: string) => {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map((v) => v.toString(16).padStart(2, "0")).join("");
 };
+const sha256Bytes = async (value: Uint8Array) => {
+  const digest = await crypto.subtle.digest("SHA-256", value.slice().buffer);
+  return [...new Uint8Array(digest)].map((v) => v.toString(16).padStart(2, "0")).join("");
+};
 const checkNewPassword = async (password: string, origin: string | null): Promise<Response | null> => {
   const result = await checkPwnedPassword(password);
   if (result === "compromised") return fail("Kata sandi ini terdeteksi dalam daftar kebocoran. Gunakan kata sandi baru yang unik.", 422, origin);
@@ -121,7 +125,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (length > 7_000_000) return fail("Permintaan terlalu besar.", 413, origin);
     body = await req.json();
   } catch { return fail("Format permintaan tidak valid.", 400, origin); }
-  const action = safeText(body.action, 40);
+  const action = safeText(body.action, 80);
 
   // Public catalog and checkout still use the legacy global product/branch model.
   // Keep them closed until host/domain -> tenant resolution and tenant-scoped
@@ -583,9 +587,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-create-purchase-requisition": "procurement",
     "erp-transition-purchase-requisition": "procurement",
     "erp-reconcile-purchase-requisition": "procurement",
-    "erp-list-purchase-orders": "procurement",
+    "erp-list-purchase-order-approval-policies": "branches",
+    "erp-create-purchase-order-approval-policy": "branches",
+    "erp-approve-purchase-order-approval-policy": "branches",
     "erp-create-purchase-order": "procurement",
     "erp-update-purchase-order": "procurement",
+    "erp-procurement-list-invoices": "procurement",
+    "erp-procurement-create-invoice": "procurement",
+    "erp-procurement-match-invoice": "procurement",
+    "erp-procurement-approve-invoice": "procurement",
+    "erp-procurement-prepare-ap": "finance",
+    "erp-procurement-finalize-ap": "finance",
+    "erp-procurement-record-payment": "finance",
+    "erp-procurement-reconcile-payment": "finance",
     "erp-executive-sales-monitor": "reports",
     "erp-executive-branch-kpis": "reports",
     "erp-executive-list-branch-rankings": "reports",
@@ -611,7 +625,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const requiredPermission = permissionForAction[action];
-  if (requiredPermission && !isPlatformOwner && !actor.profile.permissions.includes("*") && !actor.profile.permissions.includes(requiredPermission)) {
+  if (requiredPermission && action !== "erp-transition-purchase-requisition" && action !== "erp-update-purchase-order" && !isPlatformOwner && !actor.profile.permissions.includes("*") && !actor.profile.permissions.includes(requiredPermission)) {
     return fail("Akses ditolak. Pemilik belum memberikan izin untuk bagian ini.", 403, origin);
   }
 
@@ -937,12 +951,34 @@ if (action === "admin-set-profile-role") {
     return [...new Set((data||[]).map((x:{tenant_id:string})=>x.tenant_id))];
   };
   const branchAccess = async (branchId: string): Promise<boolean> => {
+    if (isOwner) return true;
     const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",branchId).maybeSingle();
     if(branchError||!branch)return false;
     const {data:membership,error:membershipError}=await admin.from("tenant_memberships").select("role").eq("tenant_id",branch.tenant_id).eq("user_id",actor.user.id).eq("status","active").maybeSingle();
     if(membershipError||!membership)return false;
     if(["tenant_owner","tenant_admin"].includes(String(membership.role)))return true;
     const {data,error}=await admin.from("branch_assignments").select("id").eq("branch_id",branchId).eq("user_id",actor.user.id).eq("employment_status","active").lte("starts_on",todayDate()).or(`ends_on.is.null,ends_on.gte.${todayDate()}`).limit(1);
+    return !error&&!!data?.length;
+  };
+  const tenantOwnerBranchAccess = async (branchId: string): Promise<boolean> => {
+    if (isOwner) return true;
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id,status").eq("id",branchId).maybeSingle();
+    if(branchError||!branch||branch.status!=="active")return false;
+    const {data:membership,error:membershipError}=await admin.from("tenant_memberships").select("role")
+      .eq("tenant_id",branch.tenant_id).eq("user_id",actor.user.id).eq("status","active").maybeSingle();
+    return !membershipError&&!!membership&&["tenant_owner","tenant_admin"].includes(String(membership.role));
+  };
+  const procurementInvoiceBranchAccess = async (branchId: string): Promise<boolean> => {
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id,status").eq("id",branchId).maybeSingle();
+    if(branchError||!branch||branch.status!=="active")return false;
+    const {data:membership,error:membershipError}=await admin.from("tenant_memberships").select("role")
+      .eq("tenant_id",branch.tenant_id).eq("user_id",actor.user.id).eq("status","active").maybeSingle();
+    if(membershipError||!membership)return false;
+    if(["tenant_owner","tenant_admin"].includes(String(membership.role)))return true;
+    const today=todayDate();
+    const {data,error}=await admin.from("branch_assignments").select("id").eq("branch_id",branchId)
+      .eq("user_id",actor.user.id).eq("employment_status","active").lte("starts_on",today)
+      .or(`ends_on.is.null,ends_on.gte.${today}`).limit(1);
     return !error&&!!data?.length;
   };
   const branchIdsForActor = async (): Promise<string[]> => {
@@ -1868,13 +1904,122 @@ if (action === "admin-set-profile-role") {
     }
   }
 
-    const procurementInvoiceActions=new Set(["erp-procurement-list-invoices","erp-procurement-match-invoice","erp-procurement-approve-invoice"]);
+    const procurementInvoiceActions=new Set(["erp-procurement-list-invoices","erp-procurement-create-invoice","erp-procurement-match-invoice","erp-procurement-approve-invoice","erp-procurement-prepare-ap","erp-procurement-finalize-ap","erp-procurement-record-payment","erp-procurement-reconcile-payment"]);
   if(procurementInvoiceActions.has(action)){
     if(!hasPerm("procurement"))return fail("Izin invoice procurement tidak diizinkan.",403,origin);
     const branchId=safeText(body.branch_id,64),invoiceId=safeText(body.invoice_id,64);
+    if(action==="erp-procurement-create-invoice"){
+      const purchaseOrderId=safeText(body.purchase_order_id,64);
+      const invoiceNumber=safeText(body.supplier_invoice_number,120);
+      const invoiceDate=safeText(body.invoice_date,10);
+      const dueDate=safeText(body.due_date,10)||null;
+      const idempotencyKey=safeText(body.idempotency_key,64).toLowerCase();
+      const mime=typeof body.mime_type==="string"?body.mime_type:"";
+      const encoded=typeof body.file_base64==="string"?body.file_base64:"";
+      const extensionByMime:Record<string,string>={"application/pdf":"pdf","image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+      const extension=extensionByMime[mime];
+      const parseAmount=(value:unknown)=>typeof value==="number"||typeof value==="string"&&value.trim().length>0?Number(value):Number.NaN;
+      const subtotal=parseAmount(body.subtotal_idr),tax=parseAmount(body.tax_idr??0);
+      const isIsoDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(`${value}T00:00:00.000Z`))&&new Date(`${value}T00:00:00.000Z`).toISOString().slice(0,10)===value;
+      if(!/^[0-9a-f-]{36}$/i.test(branchId)||!/^[0-9a-f-]{36}$/i.test(purchaseOrderId)||
+        invoiceNumber.length<1||!isIsoDate(invoiceDate)||(dueDate!==null&&(!isIsoDate(dueDate)||dueDate<invoiceDate))||
+        !Number.isSafeInteger(subtotal)||subtotal<0||!Number.isSafeInteger(tax)||tax<0||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(idempotencyKey)||
+        !extension||encoded.length<4||encoded.length>7_000_000||
+        !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded))
+        return fail("Data invoice atau bukti supplier tidak valid.",422,origin);
+      if(!await procurementInvoiceBranchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data:branch,error:branchError}=await admin.from("branches").select("id,tenant_id,status").eq("id",branchId).maybeSingle();
+      if(branchError)return fail("Kepemilikan tenant/cabang belum dapat diverifikasi.",503,origin);
+      if(!branch||branch.status!=="active")return fail("Cabang aktif tidak ditemukan.",404,origin);
+      const {data:purchaseOrder,error:purchaseOrderError}=await admin.from("purchase_orders")
+        .select("id,branch_id,supplier_id,status").eq("id",purchaseOrderId).eq("branch_id",branchId).maybeSingle();
+      if(purchaseOrderError)return fail("Purchase order belum dapat diverifikasi.",503,origin);
+      if(!purchaseOrder||!purchaseOrder.supplier_id||!["ordered","partially_received","received"].includes(purchaseOrder.status))
+        return fail("Invoice hanya dapat diterima untuk PO vendor yang sudah dipesan.",409,origin);
+      const {data:supplierLink,error:supplierLinkError}=await admin.from("supplier_tenant_links")
+        .select("id").eq("tenant_id",branch.tenant_id).eq("supplier_id",purchaseOrder.supplier_id).eq("status","active").maybeSingle();
+      if(supplierLinkError)return fail("Relasi supplier belum dapat diverifikasi.",503,origin);
+      if(!supplierLink)return fail("Supplier belum aktif pada tenant ini.",403,origin);
+      let bytes:Uint8Array;
+      try{bytes=Uint8Array.from(atob(encoded),character=>character.charCodeAt(0));}
+      catch{return fail("Format file bukti supplier tidak valid.",422,origin);}
+      if(bytes.byteLength<1)return fail("File bukti supplier kosong.",422,origin);
+      if(bytes.byteLength>5*1024*1024)return fail("Ukuran bukti supplier maksimal 5 MB.",413,origin);
+      const startsWith=(signature:number[])=>signature.every((byte,index)=>bytes[index]===byte);
+      const asciiAt=(offset:number,expected:string)=>[...expected].every((character,index)=>bytes[offset+index]===character.charCodeAt(0));
+      const signatureMatches:Record<string,boolean>={
+        "application/pdf":asciiAt(0,"%PDF-"),
+        "image/jpeg":startsWith([0xff,0xd8,0xff]),
+        "image/png":startsWith([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]),
+        "image/webp":asciiAt(0,"RIFF")&&asciiAt(8,"WEBP")
+      };
+      if(!signatureMatches[mime])return fail("Isi file tidak sesuai dengan format bukti supplier.",422,origin);
+      const digest=await sha256Bytes(bytes);
+      const proofPath=`tenants/${branch.tenant_id}/branches/${branchId}/invoice-proofs/${idempotencyKey}-${digest}.${extension}`;
+      const {data:existingInvoice,error:existingInvoiceError}=await admin.from("procurement_supplier_invoices")
+        .select("id,status,supplier_invoice_number,branch_id,purchase_order_id,supplier_id,invoice_date,due_date,subtotal_idr,tax_idr,attachment_object_path,attachment_sha256,attachment_mime_type,attachment_size_bytes,received_by,total_idr")
+        .eq("tenant_id",branch.tenant_id).eq("idempotency_key",idempotencyKey).maybeSingle();
+      if(existingInvoiceError)return fail("Invoice sebelumnya belum dapat diverifikasi.",503,origin);
+      if(existingInvoice){
+        if(existingInvoice.branch_id!==branchId||existingInvoice.purchase_order_id!==purchaseOrderId||
+          existingInvoice.supplier_id!==purchaseOrder.supplier_id||existingInvoice.supplier_invoice_number!==invoiceNumber||
+          existingInvoice.invoice_date!==invoiceDate||existingInvoice.due_date!==(dueDate??null)||
+          Number(existingInvoice.subtotal_idr)!==subtotal||Number(existingInvoice.tax_idr)!==tax||
+          existingInvoice.attachment_object_path!==proofPath||existingInvoice.attachment_sha256!==digest||
+          existingInvoice.attachment_mime_type!==mime||Number(existingInvoice.attachment_size_bytes)!==bytes.byteLength||
+          existingInvoice.received_by!==actor.user.id)
+          return fail("Kunci idempotensi sudah dipakai untuk invoice atau bukti yang berbeda.",409,origin);
+        const {data:existingProof,error:existingProofError}=await admin.storage.from("dlice-supplier-invoice-proofs").download(proofPath);
+        if(existingProofError||!existingProof)return fail("Invoice tercatat tetapi bukti privat tidak dapat diverifikasi.",503,origin);
+        if(await sha256Bytes(new Uint8Array(await existingProof.arrayBuffer()))!==digest)
+          return fail("Hash bukti privat tidak cocok dengan invoice.",409,origin);
+        return json({invoice:{invoice_id:existingInvoice.id,status:existingInvoice.status,
+          supplier_invoice_number:existingInvoice.supplier_invoice_number,total_idr:existingInvoice.total_idr,created:false}},200,origin);
+      }
+      const storage=admin.storage.from("dlice-supplier-invoice-proofs");
+      const folder=`tenants/${branch.tenant_id}/branches/${branchId}/invoice-proofs`;
+      const filename=`${idempotencyKey}-${digest}.${extension}`;
+      const {data:proofList,error:proofListError}=await storage.list(folder,{search:filename,limit:10});
+      if(proofListError)return fail("Bukti supplier belum dapat diperiksa.",503,origin);
+      let uploadedNow=false;
+      if((proofList||[]).some(object=>object.name===filename)){
+        const {data:existingProof,error:existingProofError}=await storage.download(proofPath);
+        if(existingProofError||!existingProof)return fail("Bukti supplier yang sudah ada belum dapat dibaca.",503,origin);
+        if(await sha256Bytes(new Uint8Array(await existingProof.arrayBuffer()))!==digest)
+          return fail("Hash bukti supplier yang tersimpan tidak cocok.",409,origin);
+      }else{
+        const {error:uploadError}=await storage.upload(proofPath,bytes,{contentType:mime,upsert:false});
+        if(uploadError)return fail("Bukti supplier gagal diunggah; ulangi permintaan dengan kunci idempotensi yang sama.",503,origin);
+        uploadedNow=true;
+      }
+      const {data,error}=await admin.rpc("procurement_receive_supplier_invoice",{
+        p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_purchase_order_id:purchaseOrderId,
+        p_supplier_id:purchaseOrder.supplier_id,p_supplier_invoice_number:invoiceNumber,
+        p_invoice_date:invoiceDate,p_due_date:dueDate,p_subtotal_idr:subtotal,p_tax_idr:tax,
+        p_attachment_object_path:proofPath,p_attachment_sha256:digest,
+        p_attachment_mime_type:mime,p_attachment_size_bytes:bytes.byteLength,
+        p_idempotency_key:idempotencyKey,p_actor_user_id:actor.user.id
+      });
+      if(error){
+        let cleanupFailed=false;
+        if(uploadedNow){
+          const {error:cleanupError}=await storage.remove([proofPath]);
+          cleanupFailed=!!cleanupError;
+        }
+        const status=error.code==="23505"?409:error.code==="42501"?403:
+          ["22023","23503","23514"].includes(error.code||"")?422:500;
+        return fail(cleanupFailed
+          ?"Invoice ditolak dan bukti sementara tidak dapat dibersihkan; hubungi administrator."
+          :"Invoice supplier ditolak. Periksa PO, supplier aktif, tanggal, nilai, dan bukti.",
+          status,origin);
+      }
+      const created=data?.created===true;
+      return json({invoice:data},created?201:200,origin);
+    }
     if(action==="erp-procurement-list-invoices"){
-      if(!branchId||!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
-      const {data,error}=await admin.from("procurement_supplier_invoices").select("id,supplier_id,purchase_order_id,supplier_invoice_number,invoice_date,due_date,subtotal_idr,tax_idr,total_idr,status,received_by,approved_by,created_at,procurement_invoice_match_lines(id,match_status,quantity_variance,unit_cost_variance_idr)").eq("branch_id",branchId).order("created_at",{ascending:false}).limit(100);
+      if(!branchId||!await procurementInvoiceBranchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data,error}=await admin.from("procurement_supplier_invoices").select("id,branch_id,supplier_id,purchase_order_id,supplier_invoice_number,invoice_date,due_date,subtotal_idr,tax_idr,total_idr,status,received_by,approved_by,created_at,procurement_invoice_match_lines(id,match_status,quantity_variance,unit_cost_variance_idr)").eq("branch_id",branchId).order("created_at",{ascending:false}).limit(100);
       if(error)return fail("Invoice supplier belum tersedia. Terapkan migrasi pada batch final.",503,origin);
       return json({invoices:data||[]},200,origin);
     }
@@ -1885,10 +2030,76 @@ if (action === "admin-set-profile-role") {
       const {data:invoice,error:invoiceError}=await admin.from("procurement_supplier_invoices").select("id,tenant_id,branch_id,status,received_by").eq("id",invoiceId).maybeSingle();
       if(invoiceError)return fail("Invoice belum dapat diverifikasi.",503,origin);
       if(!invoice)return fail("Invoice tidak ditemukan.",404,origin);
-      if(!await branchAccess(invoice.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+      if(!await procurementInvoiceBranchAccess(invoice.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
       const {data,error}=await admin.rpc("procurement_approve_supplier_invoice",{p_invoice_id:invoiceId,p_actor_user_id:actor.user.id,p_reason:reason});
       if(error)return fail("Persetujuan invoice ditolak. Pastikan three-way match bersih dan approver berbeda dari penerima invoice.",409,origin);
       return json({approval:data},200,origin);
+    }
+    if(action==="erp-procurement-prepare-ap"){
+      const fiscalPeriodId=safeText(body.fiscal_period_id,64);
+      const idempotencyKey=safeText(body.idempotency_key,160).toLowerCase();
+      if(!/^[0-9a-f-]{36}$/i.test(invoiceId)||!/^[0-9a-f-]{36}$/i.test(fiscalPeriodId)||idempotencyKey.length<8)
+        return fail("Invoice, periode fiskal, atau kunci AP tidak valid.",422,origin);
+      const {data:invoice,error:invoiceError}=await admin.from("procurement_supplier_invoices").select("id,tenant_id,branch_id,status").eq("id",invoiceId).maybeSingle();
+      if(invoiceError||!invoice)return fail("Invoice belum dapat diverifikasi.",invoiceError?503:404,origin);
+      if(!await procurementInvoiceBranchAccess(invoice.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data,error}=await admin.rpc("procurement_prepare_supplier_ap_journal",{
+        p_invoice_id:invoiceId,p_fiscal_period_id:fiscalPeriodId,
+        p_idempotency_key:idempotencyKey,p_actor_user_id:actor.user.id
+      });
+      if(error)return fail("Draft jurnal AP ditolak. Pastikan invoice approved, match bersih, periode terbuka, mapping approved, dan izin Finance.",409,origin);
+      return json({posting:data},200,origin);
+    }
+    if(action==="erp-procurement-finalize-ap"){
+      const postingId=safeText(body.posting_id,64);
+      if(!/^[0-9a-f-]{36}$/i.test(postingId))
+        return fail("Posting ID tidak valid.",422,origin);
+      const {data:posting,error:postingError}=await admin.from("procurement_ap_postings").select("id,tenant_id,branch_id,status").eq("id",postingId).maybeSingle();
+      if(postingError||!posting)return fail("Posting AP belum dapat diverifikasi.",postingError?503:404,origin);
+      if(!await procurementInvoiceBranchAccess(posting.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data,error}=await admin.rpc("procurement_finalize_supplier_ap_journal",{p_posting_id:postingId,p_actor_user_id:actor.user.id});
+      if(error)return fail("Posting AP ditolak. Perlu approver Finance independen dari penyusun draft dan periode fiskal terbuka.",409,origin);
+      return json({posting:data},200,origin);
+    }
+    if(action==="erp-procurement-record-payment"){
+      const apPostingId=safeText(body.ap_posting_id,64);
+      const method=safeText(body.payment_method,32).toLowerCase();
+      const providerReference=safeText(body.provider_reference,180);
+      const idempotencyKey=safeText(body.idempotency_key,160);
+      const amount=typeof body.amount_idr==="number"||typeof body.amount_idr==="string"?Number(body.amount_idr):Number.NaN;
+      if(!/^[0-9a-f-]{36}$/i.test(invoiceId)||!/^[0-9a-f-]{36}$/i.test(apPostingId)
+        ||!["bank_transfer","qris"].includes(method)||providerReference.length<1
+        ||idempotencyKey.length<8||!Number.isSafeInteger(amount)||amount<=0)
+        return fail("Data pembayaran supplier tidak valid.",422,origin);
+      const {data:posting,error:postingError}=await admin.from("procurement_ap_postings")
+        .select("id,tenant_id,branch_id,invoice_id,status,amount_idr")
+        .eq("id",apPostingId).eq("invoice_id",invoiceId).maybeSingle();
+      if(postingError||!posting)return fail("Posting AP pembayaran belum dapat diverifikasi.",postingError?503:404,origin);
+      if(!await procurementInvoiceBranchAccess(posting.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data,error}=await admin.rpc("procurement_record_supplier_payment",{
+        p_invoice_id:invoiceId,p_ap_posting_id:apPostingId,p_payment_method:method,
+        p_amount_idr:amount,p_provider_reference:providerReference,
+        p_idempotency_key:idempotencyKey,p_actor_user_id:actor.user.id
+      });
+      if(error)return fail("Pembayaran supplier ditolak. Invoice/AP harus posted, jumlah harus tepat, dan eksekutor harus independen.",409,origin);
+      return json({payment:data},200,origin);
+    }
+    if(action==="erp-procurement-reconcile-payment"){
+      const paymentId=safeText(body.payment_id,64);
+      const evidenceSha256=safeText(body.evidence_sha256,64).toLowerCase();
+      const idempotencyKey=safeText(body.idempotency_key,160);
+      if(!/^[0-9a-f-]{36}$/i.test(paymentId)||!/^[0-9a-f]{64}$/.test(evidenceSha256)||idempotencyKey.length<8)
+        return fail("Bukti settlement supplier tidak valid.",422,origin);
+      const {data:payment,error:paymentError}=await admin.from("procurement_supplier_payments")
+        .select("id,tenant_id,branch_id,status").eq("id",paymentId).maybeSingle();
+      if(paymentError||!payment)return fail("Pembayaran supplier belum dapat diverifikasi.",paymentError?503:404,origin);
+      if(!await procurementInvoiceBranchAccess(payment.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data,error}=await admin.rpc("procurement_reconcile_supplier_payment",{
+        p_payment_id:paymentId,p_evidence_sha256:evidenceSha256,
+        p_idempotency_key:idempotencyKey,p_actor_user_id:actor.user.id
+      });
+      if(error)return fail("Settlement supplier ditolak. Wajib bukti hash cocok, payment executed, AP posted, dan reconciler independen.",409,origin);
+      return json({settlement:data},200,origin);
     }
     if(!/^[0-9a-f-]{36}$/i.test(invoiceId)||!Array.isArray(body.lines)||body.lines.length<1||body.lines.length>100)
       return fail("Invoice atau baris pencocokan tidak valid.",422,origin);
@@ -1898,7 +2109,7 @@ if (action === "admin-set-profile-role") {
     const {data:invoice,error:invoiceError}=await admin.from("procurement_supplier_invoices").select("id,tenant_id,branch_id,status").eq("id",invoiceId).maybeSingle();
     if(invoiceError)return fail("Invoice belum dapat diverifikasi.",503,origin);
     if(!invoice)return fail("Invoice tidak ditemukan.",404,origin);
-    if(!await branchAccess(invoice.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+    if(!await procurementInvoiceBranchAccess(invoice.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
     const tolerance=Number(body.tolerance_idr??0);
     if(!Number.isSafeInteger(tolerance)||tolerance<0||tolerance>1000000)return fail("Toleransi harga tidak valid.",422,origin);
     const {data,error}=await admin.rpc("procurement_match_supplier_invoice",{p_invoice_id:invoiceId,p_lines:lines,p_tolerance_idr:tolerance,p_actor_user_id:actor.user.id});
@@ -3660,8 +3871,8 @@ if(action==="erp-executive-branch-kpis"){
       .eq("id", id).maybeSingle();
     if (oldError || !old) return fail("Purchase requisition tidak ditemukan.", 404, origin);
     if (!await branchAccess(old.branch_id)) return fail("Akses cabang tidak diizinkan.", 403, origin);
-    if (["approved", "rejected", "converted"].includes(next) && !isOwner) {
-      return fail("Persetujuan, penolakan, dan konversi requisition hanya dapat dilakukan Owner.", 403, origin);
+    if (["approved", "rejected", "converted"].includes(next) && !await tenantOwnerBranchAccess(old.branch_id)) {
+      return fail("Persetujuan, penolakan, dan konversi requisition hanya dapat dilakukan Tenant Owner/Admin aktif pada cabang atau Platform Owner.", 403, origin);
     }
     if (["approved", "rejected"].includes(next) && old.requested_by === actor.user.id) {
       return fail("Pembuat requisition tidak boleh menyetujui atau menolak requisition sendiri.", 403, origin);
@@ -3688,12 +3899,73 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-list-purchase-orders") {
+    if(!hasPerm("procurement")&&!hasPerm("finance"))return fail("Izin procurement atau Finance diperlukan untuk melihat purchase order.",403,origin);
     const branchId=safeText(body.branch_id,80),ids=await branchIdsForActor().catch(()=>[]);
-    let q=admin.from("purchase_orders").select("id,po_number,branch_id,supplier_id,status,subtotal_idr,requested_by,approved_by,notes,created_at,branches(code,name),purchase_order_items(id,inventory_item_id,item_name_snapshot,quantity,unit_cost_idr,line_total_idr)").order("created_at",{ascending:false}).limit(200);
+    let q=admin.from("purchase_orders").select("id,po_number,branch_id,supplier_id,status,version,subtotal_idr,requested_by,approved_by,notes,created_at,branches(code,name),purchase_order_items(id,inventory_item_id,item_name_snapshot,quantity,unit_cost_idr,line_total_idr,category_snapshot)").order("created_at",{ascending:false}).limit(200);
     if(branchId&&!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
     if(branchId)q=q.eq("branch_id",branchId);else q=ids?.length?q.in("branch_id",ids):q.eq("branch_id","00000000-0000-0000-0000-000000000000");
     const {data,error}=await q;if(error)return fail("Purchase order gagal dimuat.",500,origin);
     return json({purchase_orders:data||[]},200,origin);
+  }
+
+  if (action === "erp-list-purchase-order-approval-policies") {
+    const branchId=safeText(body.branch_id,80);
+    if(!/^[0-9a-f-]{36}$/i.test(branchId))return fail("ID cabang tidak valid.",422,origin);
+    if(!await branchAccess(branchId))return fail("Akses tenant/cabang tidak diizinkan.",403,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id")
+      .eq("id",branchId).eq("status","active").maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",503,origin);
+    const {data,error}=await admin.from("procurement_purchase_order_approval_policies")
+      .select("id,branch_id,category_id,min_amount_idr,max_amount_idr,priority,required_role,required_approvals,status,effective_from,effective_to,policy_version,created_by,approved_by,approved_at,created_at")
+      .eq("tenant_id",branch.tenant_id).eq("branch_id",branchId)
+      .order("created_at",{ascending:false}).limit(100);
+    if(error)return fail("Kebijakan approval PO gagal dimuat.",500,origin);
+    return json({policies:data||[]},200,origin);
+  }
+
+  if (action === "erp-create-purchase-order-approval-policy") {
+    const branchId=safeText(body.branch_id,80),categoryId=safeText(body.category_id,80);
+    const minAmount=Number(body.min_amount_idr),maxAmount=body.max_amount_idr==null||body.max_amount_idr===""?null:Number(body.max_amount_idr);
+    const priority=Number(body.priority??0),requiredRole=safeText(body.required_role,80);
+    const requiredApprovals=Number(body.required_approvals);
+    const idempotencyKey=typeof body.idempotency_key==="string"?body.idempotency_key.trim():"";
+    if(!/^[0-9a-f-]{36}$/i.test(branchId)||!categoryId||!requiredRole||
+      !Number.isSafeInteger(minAmount)||minAmount<0||
+      (maxAmount!==null&&(!Number.isSafeInteger(maxAmount)||maxAmount<minAmount))||
+      !Number.isSafeInteger(priority)||!Number.isInteger(requiredApprovals)||
+      requiredApprovals<1||requiredApprovals>2||idempotencyKey.length<8||idempotencyKey.length>160)
+      return fail("Policy approval PO tidak valid.",422,origin);
+    if(!await branchAccess(branchId))return fail("Akses tenant/cabang tidak diizinkan.",403,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id")
+      .eq("id",branchId).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",503,origin);
+    const {data,error}=await admin.rpc("procurement_create_purchase_order_approval_policy",{
+      p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_category_id:categoryId,
+      p_min_amount_idr:minAmount,p_max_amount_idr:maxAmount,p_priority:priority,
+      p_required_role:requiredRole,p_required_approvals:requiredApprovals,p_actor_user_id:actor.user.id,
+      p_idempotency_key:idempotencyKey
+    });
+    if(error){
+      if(error.message?.includes("POLICY_IDEMPOTENCY_KEY_REUSED"))return fail("Kunci idempotensi sudah digunakan untuk kebijakan lain.",409,origin);
+      const status=error.message?.includes("TENANT_OWNER_REQUIRED")?403:422;
+      return fail("Policy PO hanya dapat dibuat oleh Tenant Owner yang aktif; periksa juga nilai, kategori, dan role.",status,origin);
+    }
+    return json({ok:true,policy:data},data?.created===false?200:201,origin);
+  }
+
+  if (action === "erp-approve-purchase-order-approval-policy") {
+    const policyId=safeText(body.policy_id,80);
+    if(!/^[0-9a-f-]{36}$/i.test(policyId))return fail("ID policy PO tidak valid.",422,origin);
+    const {data,error}=await admin.rpc("procurement_approve_purchase_order_approval_policy",{
+      p_policy_id:policyId,p_actor_user_id:actor.user.id
+    });
+    if(error){
+      const message=error.message||"";
+      const status=message.includes("TENANT_OWNER_REQUIRED")||message.includes("INDEPENDENT_REQUIRED")?403:
+        message.includes("NOT_FOUND")?404:409;
+      return fail("Policy PO memerlukan Tenant Owner aktif yang berbeda dari pembuat dan harus dapat disetujui.",status,origin);
+    }
+    return json({ok:true,policy:data},200,origin);
   }
 
   if (action === "erp-create-purchase-order") {
@@ -3719,17 +3991,41 @@ if(action==="erp-executive-branch-kpis"){
 
   if (action === "erp-update-purchase-order") {
     const id=safeText(body.id,80),next=safeText(body.status,20);
-    if(!["submitted","approved","ordered","cancelled"].includes(next))return fail("Status purchase order tidak valid.",422,origin);
-    const {data:old}=await admin.from("purchase_orders").select("id,status,branch_id,requested_by").eq("id",id).maybeSingle();
+    const transitionByStatus:Record<string,string>={submitted:"submit",approved:"approve",rejected:"reject",ordered:"issue",cancelled:"cancel"};
+    const poAction=transitionByStatus[next];
+    if(!/^[0-9a-f-]{36}$/i.test(id)||!poAction)return fail("ID atau status purchase order tidak valid.",422,origin);
+    const expectedVersion=Number(body.expected_version),idempotencyKey=safeText(body.idempotency_key,160);
+    if(!Number.isSafeInteger(expectedVersion)||expectedVersion<0||idempotencyKey.length<8)
+      return fail("Versi purchase order atau kunci idempotensi tidak valid.",422,origin);
+    const permission=["approve","reject"].includes(poAction)?"finance":"procurement";
+    if(!hasPerm(permission))return fail(permission==="finance"?"Izin Finance diperlukan untuk keputusan approval PO.":"Izin procurement diperlukan untuk transisi PO.",403,origin);
+    const reason=safeText(body.reason,500);
+    const {data:old,error:poError}=await admin.from("purchase_orders")
+      .select("id,status,branch_id,version").eq("id",id).maybeSingle();
+    if(poError)return fail("Purchase order belum dapat diverifikasi.",503,origin);
     if(!old)return fail("Purchase order tidak ditemukan.",404,origin);
     if(!await branchAccess(old.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
-    if(next==="approved"&&!isOwner)return fail("Hanya Owner dapat menyetujui purchase order pada tahap ini.",403,origin);
-    const valid=(old.status==="draft"&&["submitted","cancelled"].includes(next))||(old.status==="submitted"&&["approved","cancelled"].includes(next))||(old.status==="approved"&&["ordered","cancelled"].includes(next));
-    if(!valid)return fail("Perubahan status tidak diizinkan dari status saat ini.",409,origin);
-    const {data,error}=await admin.from("purchase_orders").update({status:next,approved_by:next==="approved"?actor.user.id:undefined,updated_at:new Date().toISOString()}).eq("id",id).eq("status",old.status).select("*").maybeSingle();
-    if(error||!data)return fail("Purchase order berubah; muat ulang.",409,origin);
-    await admin.from("admin_audit_logs").insert({actor_user_id:actor.user.id,action:"erp_purchase_order_"+next,entity_type:"purchase_order",entity_id:id,metadata:{previous_status:old.status}});
-    return json({ok:true,purchase_order:data},200,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id")
+      .eq("id",old.branch_id).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",503,origin);
+    const {data,error}=await admin.rpc("procurement_transition_purchase_order_atomic",{
+      p_tenant_id:branch.tenant_id,p_branch_id:old.branch_id,p_purchase_order_id:id,
+      p_actor_user_id:actor.user.id,p_action:poAction,
+      p_decision:poAction==="approve"?"approve":poAction==="reject"?"reject":null,
+      p_reason:reason,p_expected_version:expectedVersion,p_idempotency_key:idempotencyKey
+    });
+    if(error){
+      const message=error.message||"";
+      if(message.includes("VERSION_STALE"))return fail("PO berubah; muat ulang sebelum mencoba lagi.",409,origin);
+      if(message.includes("APPROVAL_POLICY_MISSING"))return fail("PO tidak memiliki policy approval yang disetujui.",409,origin);
+      if(message.includes("APPROVER_ROLE_REQUIRED")||message.includes("SELF_APPROVAL_DENIED")||
+        message.includes("BRANCH_ASSIGNMENT_REQUIRED")||message.includes("ACTIVE_TENANT_MEMBERSHIP_REQUIRED"))
+        return fail("Identitas tidak memenuhi otorisasi atau pemisahan tugas untuk PO ini.",403,origin);
+      if(message.includes("TRANSITION_NOT_ALLOWED")||message.includes("APPROVER_ALREADY_RECORDED"))
+        return fail("Transisi PO tidak diizinkan untuk status atau aktor saat ini.",409,origin);
+      return fail("Transisi PO atomik gagal. Periksa policy, versi, dan jejak audit.",409,origin);
+    }
+    return json({ok:true,transition:data},200,origin);
   }
 
 
