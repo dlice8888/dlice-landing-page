@@ -2975,6 +2975,7 @@ if(action==="erp-executive-branch-kpis"){
       if (error) return fail("Riwayat sales order reseller gagal dimuat.", 409, origin);
       return json(data, 200, origin);
     }
+    if (action === "erp-create-reseller-sales-order") {
     const limited = await consumeRateLimit("reseller-sales-order:"+actor.user.id, branchId, 12, 60);
     if (limited === null) return fail("Layanan keamanan sementara tidak tersedia.", 503, origin);
     if (!limited) return fail("Terlalu banyak permintaan order. Coba lagi sebentar.", 429, origin);
@@ -2997,6 +2998,7 @@ if(action==="erp-executive-branch-kpis"){
         : "Sales order reseller gagal dibuat. Periksa akses cabang, katalog, dan kebijakan harga.", 409, origin);
     }
     return json(data, data?.replayed ? 200 : 201, origin);
+    }
   }
 
   if (action === "erp-list-branches") {
