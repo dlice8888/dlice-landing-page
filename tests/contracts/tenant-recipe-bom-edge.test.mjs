@@ -6,6 +6,11 @@ const edge = await readFile(
   new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url),
   "utf8",
 );
+const tenantPermissions = await readFile(
+  new URL("../../supabase/functions/dlice-orders/tenant-permissions.ts", import.meta.url),
+  "utf8",
+);
+const acceptance = tenantPermissions.match(/const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set\(\[([\s\S]*?)\]\);/)?.[1] ?? "";
 const migration = await readFile(
   new URL("../../supabase/migrations/20261203130000_pos_sale_tenant_recipe_bom_consumption.sql", import.meta.url),
   "utf8",
@@ -23,9 +28,6 @@ const bomScript = await readFile(
   "utf8",
 );
 
-const actionSetStart = edge.indexOf("const TENANT_SCOPE_UNCERTIFIED_ACTIONS = new Set([");
-const actionSetEnd = edge.indexOf("\n]);", actionSetStart);
-const actionSet = edge.slice(actionSetStart, actionSetEnd);
 const route = (name, nextName) => {
   const start = edge.indexOf(`if (action === "${name}")`);
   const end = nextName ? edge.indexOf(`if (action === "${nextName}")`, start) : edge.length;
@@ -33,7 +35,9 @@ const route = (name, nextName) => {
   return edge.slice(start, end);
 };
 
-test("tenant catalog and recipe lifecycle actions remain closed to non-owners before isolation release", () => {
+test("tenant catalog and recipe lifecycle actions remain blocked until individually certified", () => {
+  assert.match(edge, /shouldBlockTenantSensitiveAction\(action,\\s*isPlatformOwner\)/);
+  assert.match(tenantPermissions, /return !isPlatformOwner && isTenantSensitiveAction\(action\)/);
   for (const name of [
     "erp-publish-tenant-product-catalog",
     "erp-map-tenant-recipe-scope",
@@ -41,7 +45,8 @@ test("tenant catalog and recipe lifecycle actions remain closed to non-owners be
     "erp-approve-recipe-change",
     "erp-set-tenant-recipe-bom-enforcement",
   ]) {
-    assert.match(actionSet, new RegExp(`"${name}"`));
+    assert.ok(edge.includes('"' + name + '"'), "missing route: " + name);
+    assert.doesNotMatch(acceptance, new RegExp('"' + name + '"'));
   }
 });
 
