@@ -526,6 +526,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
   };
 
   const permissionForAction: Record<string, string> = {
+    "erp-list-reseller-order-catalog": "orders",
+    "erp-list-reseller-sales-orders": "orders",
+    "erp-create-reseller-sales-order": "orders",
     "admin-list-orders": "orders",
     "admin-update-status": "orders",
     "admin-verify-payment": "orders",
@@ -613,7 +616,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const requiredPermission = permissionForAction[action];
-  if (requiredPermission && !isPlatformOwner && !actor.profile.permissions.includes("*") && !actor.profile.permissions.includes(requiredPermission)) {
+  const resellerOrderActions = new Set(["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order"]);
+  if (requiredPermission && !isPlatformOwner && !actor.profile.permissions.includes("*") &&
+      !actor.profile.permissions.includes(requiredPermission) && !resellerOrderActions.has(action)) {
     return fail("Akses ditolak. Pemilik belum memberikan izin untuk bagian ini.", 403, origin);
   }
 
