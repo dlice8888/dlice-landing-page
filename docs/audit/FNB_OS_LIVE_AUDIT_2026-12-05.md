@@ -79,6 +79,8 @@ Branch-level detail clarifies the operational gap:
 
 This snapshot does not prove the 100 matched sales are fully reconciled to provider bank settlement, and the 166 total Finance journal rows include sources other than POS. The seven historical Cash sales must remain blocked until the authorized Finance Controller, approval decisions, OPEN fiscal period and posting date exist. The 96 Reseller sales also require an authenticated KDS → stock consumption → fulfillment reconciliation before the Reseller workflow can be accepted.
 
+The recipe/inventory data explains why that path cannot currently complete: `pos_sale_recipe_snapshots` = 0, `recipe_bom_versions` = 0, `recipe_bom_lines` = 0, `tenant_recipe_scopes` = 0, and only one recipe row exists globally. `tenant_inventory_catalog` has two active mappings each for `dlice-default` and `dlice-qa-isolation-b`, but no mapping for the Reseller QA tenant. The Reseller sales have 119 sale-item rows, yet no approved tenant recipe/BOM/inventory mapping to support stock consumption. Do not invent those mappings; they require verified product, recipe, ingredient, UOM and effective-date decisions.
+
 The following representative lifecycle tables currently contain zero rows: CRM customers and loyalty ledger; HR employee records, attendance and payroll runs; delivery dispatches; franchise applications; BI metric snapshots; SaaS tenant subscriptions; executive operational alerts; branch operations tasks; purchase requisitions, purchase orders and purchase receipts; stock transfers and stock counts. Empty tables do not prove that code is absent, but they do mean these staging datasets cannot demonstrate those lifecycle workflows.
 
 ### Edge Function parity
