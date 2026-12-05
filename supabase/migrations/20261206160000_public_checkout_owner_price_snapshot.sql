@@ -30,6 +30,39 @@ COMMENT ON COLUMN public.order_items.price_snapshot IS
 COMMENT ON COLUMN public.order_items.price_policy_id IS
   'Customer price policy row used by the authoritative database checkout transaction.';
 
+-- Once a checkout snapshot exists, even privileged operational code cannot rewrite its price basis.
+CREATE OR REPLACE FUNCTION public.dlice_reject_order_item_price_snapshot_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path TO ''
+AS $function$
+BEGIN
+  IF OLD.price_snapshot IS NOT NULL AND (
+    NEW.unit_price_idr IS DISTINCT FROM OLD.unit_price_idr
+    OR NEW.price_policy_id IS DISTINCT FROM OLD.price_policy_id
+    OR NEW.price_policy_version IS DISTINCT FROM OLD.price_policy_version
+    OR NEW.price_customer_type IS DISTINCT FROM OLD.price_customer_type
+    OR NEW.price_scope IS DISTINCT FROM OLD.price_scope
+    OR NEW.price_effective_from IS DISTINCT FROM OLD.price_effective_from
+    OR NEW.price_resolved_at IS DISTINCT FROM OLD.price_resolved_at
+    OR NEW.price_snapshot IS DISTINCT FROM OLD.price_snapshot
+  ) THEN
+    RAISE EXCEPTION 'order_item_price_snapshot_immutable' USING ERRCODE = '55000';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.dlice_reject_order_item_price_snapshot_mutation()
+  FROM PUBLIC, anon, authenticated, service_role;
+
+DROP TRIGGER IF EXISTS order_items_price_snapshot_immutable ON public.order_items;
+CREATE TRIGGER order_items_price_snapshot_immutable
+  BEFORE UPDATE ON public.order_items
+  FOR EACH ROW
+  EXECUTE FUNCTION public.dlice_reject_order_item_price_snapshot_mutation();
+
 CREATE OR REPLACE FUNCTION public.create_order_with_reservations(
   p_order jsonb,
   p_items jsonb,
