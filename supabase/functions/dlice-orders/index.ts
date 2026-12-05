@@ -2942,8 +2942,17 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-list-branches") {
-    if(!isOwner&&!["branches","pos","inventory","procurement","finance","reports","hr","staff"].some(hasPerm))return fail("Izin cabang tidak diizinkan.",403,origin);
     const ids=await branchIdsForActor().catch(()=>[]);
+    let resellerWorkspaceAllowed=false;
+    if(!isOwner&&!["branches","pos","inventory","procurement","finance","reports","hr","staff"].some(hasPerm)&&ids.length){
+      const scopedBranches=await admin.from("branches").select("tenant_id").in("id",ids);
+      const scopedTenantIds=[...new Set((scopedBranches.data||[]).map((row:any)=>row.tenant_id))];
+      if(!scopedBranches.error&&scopedTenantIds.length){
+        const resellerTenants=await admin.from("tenants").select("id").in("id",scopedTenantIds).eq("account_type","reseller").in("status",["active","trial"]);
+        resellerWorkspaceAllowed=!resellerTenants.error&&!!resellerTenants.data?.length;
+      }
+    }
+    if(!isOwner&&!["branches","pos","inventory","procurement","finance","reports","hr","staff"].some(hasPerm)&&!resellerWorkspaceAllowed)return fail("Izin cabang tidak diizinkan.",403,origin);
     let q=admin.from("branches").select("id,tenant_id,code,name,status,address,city,province,timezone,opening_date,notes,created_at").order("code");
     q=ids?.length?q.in("id",ids):q.eq("id","00000000-0000-0000-0000-000000000000");
     const {data,error}=await q;
