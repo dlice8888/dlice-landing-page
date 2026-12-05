@@ -70,6 +70,13 @@ test("creation is atomic, idempotent, and writes timeline and price snapshots", 
   assert.match(migration, /INSERT INTO public\.reseller_order_price_snapshots/i);
   assert.match(migration, /INSERT INTO public\.reseller_order_events/i);
   assert.match(migration, /INSERT INTO public\.reseller_order_idempotency/i);
+  assert.match(migration, /CREATE TRIGGER reseller_order_items_immutable/i);
+  assert.match(migration, /CREATE TRIGGER reseller_order_price_snapshots_immutable/i);
+  assert.match(migration, /CREATE TRIGGER reseller_order_events_immutable/i);
+  assert.match(migration, /RESELLER_ORDER_EVIDENCE_IMMUTABLE/i);
+  assert.match(migration, /A retry of a previously accepted order[\s\S]*?RESELLER_H2_CUTOFF_PASSED/i);
+  assert.match(migration, /CREATE OR REPLACE FUNCTION public\.dlice_list_reseller_order_catalog/i);
+  assert.match(migration, /CREATE OR REPLACE FUNCTION public\.dlice_list_reseller_sales_orders/i);
 });
 
 test("RPC is executable only by authenticated users", () => {
