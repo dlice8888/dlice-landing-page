@@ -1443,6 +1443,7 @@ if (action === "admin-set-profile-role") {
   // derived from the database; no caller-supplied tenant_id is trusted.
   const hrActions = new Set([
     "erp-hr-list-employees",
+    "erp-hr-onboard-employee",
     "erp-hr-create-employee-record",
     "erp-hr-apply-employee-lifecycle-event",
     "erp-hr-list-attendance",
@@ -1489,6 +1490,49 @@ if (action === "admin-set-profile-role") {
     const { data: branch, error: branchError } = await admin.from("branches").select("id,tenant_id,status").eq("id", branchId).maybeSingle();
     if (branchError) return fail("Cabang belum dapat diverifikasi.", 503, origin);
     if (!branch || !branch.tenant_id) return fail("Cabang tidak ditemukan.", 404, origin);
+
+    if (action === "erp-hr-onboard-employee") {
+      const email=safeText(body.email,254).toLowerCase();
+      const username=safeText(body.username,32).toLowerCase();
+      const displayName=safeText(body.display_name,120);
+      const password=typeof body.password==="string"?body.password:"";
+      const employeeNumber=safeText(body.employee_number,80);
+      const positionId=safeText(body.job_position_id,64);
+      const hiredOn=safeText(body.hired_on,10);
+      const idempotencyKey=safeText(body.idempotency_key,120);
+      const validEmail=/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)&&!email.endsWith("@accounts.dlice.internal");
+      if(!validEmail||!validUsername(username)||!displayName||password.length<8||password.length>128||
+         !employeeNumber||!/^[0-9a-f-]{36}$/i.test(positionId)||
+         !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(hiredOn)||idempotencyKey.length<8)
+        return fail("Data akun dan identitas karyawan tidak valid.",422,origin);
+      const limited=await consumeRateLimit("hr-employee-onboarding",actor.user.id,5,60*60);
+      if(limited===null)return fail("Layanan keamanan sementara tidak tersedia.",503,origin);
+      if(!limited)return fail("Batas pembuatan akun karyawan tercapai. Coba lagi nanti.",429,origin);
+      const passwordCheck=await checkNewPassword(password,origin);
+      if(passwordCheck)return passwordCheck;
+      const {data:created,error:createError}=await admin.auth.admin.createUser({
+        email,password,email_confirm:true,user_metadata:{username,display_name:displayName},
+      });
+      if(createError||!created?.user)return fail("Akun Auth karyawan gagal dibuat. Periksa email yang sudah terdaftar.",409,origin);
+      const {data:result,error}=await admin.rpc("hr_onboard_employee_atomic",{
+        p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_actor_user_id:actor.user.id,
+        p_employee_user_id:created.user.id,p_username:username,p_display_name:displayName,
+        p_employee_number:employeeNumber,p_job_position_id:positionId,p_hired_on:hiredOn,
+        p_idempotency_key:idempotencyKey,
+      });
+      if(error){
+        // A PostgreSQL SQLSTATE proves the RPC statement rolled back. A transport error
+        // is ambiguous, so preserve the Auth identity and require operator reconciliation.
+        if(typeof error.code==="string"&&/^[0-9A-Z]{5}$/.test(error.code)){
+          const {error:cleanupError}=await admin.auth.admin.deleteUser(created.user.id);
+          if(cleanupError)return fail("Provisioning DB gagal dan akun Auth sementara belum dapat dibersihkan. Jangan ulangi pembuatan; lakukan rekonsiliasi akun.",503,origin);
+          return fail("Provisioning karyawan ditolak oleh validasi database; tidak ada membership atau employee record yang tersimpan.",409,origin);
+        }
+        return fail("Hasil provisioning belum dapat dipastikan. Akun Auth dipertahankan untuk rekonsiliasi; jangan membuat akun kedua.",503,origin);
+      }
+      if(!result?.ok)return fail("Provisioning karyawan belum menghasilkan konfirmasi database.",503,origin);
+      return json({ok:true,employee:result},201,origin);
+    }
 
     if (action === "erp-hr-create-employee-record") {
       const employeeId=safeText(body.employee_user_id,64),employeeNumber=safeText(body.employee_number,80);
