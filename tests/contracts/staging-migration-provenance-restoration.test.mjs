@@ -47,7 +47,7 @@ const verifiedGitBlobs = [
 test("restored and duplicate-pair counterpart sources retain their reviewed Git blob identities", async () => {
   for (const [path, expected] of verifiedGitBlobs) {
     const content = await readFile(new URL(path, import.meta.url));
-    const header = Buffer.from(`blob ${content.length}\\0`);
+    const header = Buffer.concat([Buffer.from(`blob ${content.length}`), Buffer.from([0])]);
     const actual = createHash("sha1").update(Buffer.concat([header, content])).digest("hex");
     assert.equal(actual, expected, `Git blob provenance mismatch: ${path}`);
   }
