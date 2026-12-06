@@ -88,5 +88,9 @@ for (const file of [
   } catch (error) { fail(`${file}: ${error.message}`); }
 }
 
+const hrE2EContract = spawnSync(process.execPath, ["--test", "tests/contracts/staging-hr-onboarding-e2e-contract.test.mjs"], { encoding: "utf8" });
+if (hrE2EContract.status !== 0) fail(`Staging HR authenticated E2E contract: ${hrE2EContract.stderr || hrE2EContract.stdout}`);
+else pass("Staging HR authenticated E2E workflow and sanitized evidence contract");
+
 if (process.exitCode) process.exit(process.exitCode);
 console.log("Quality checks completed.");
