@@ -11,7 +11,7 @@ create or replace function public.hr_onboard_employee_atomic(
 as $function$
 declare
  v_tenant public.tenants%rowtype; v_branch public.branches%rowtype;
- v_position public.job_positions%rowtype; v_auth_email text; v_auth_username text;
+ v_position public.job_positions%rowtype; v_auth_email text; v_auth_username text; v_auth_idempotency_key text;
  v_profile public.admin_profiles%rowtype; v_membership public.tenant_memberships%rowtype;
  v_assignment public.branch_assignments%rowtype; v_employee public.hr_employee_records%rowtype;
  v_event public.hr_employee_lifecycle_events%rowtype; v_membership_role text; v_permissions jsonb;
@@ -37,12 +37,15 @@ begin
  select * into v_position from public.job_positions where id=p_job_position_id and is_active=true for share;
  if not found or v_position.is_head_office or v_position.code='owner' then
   raise exception using errcode='22023',message='HR_ONBOARD_BRANCH_POSITION_REQUIRED'; end if;
- select lower(email),raw_user_meta_data->>'username' into v_auth_email,v_auth_username
+ select lower(email),raw_user_meta_data->>'username',raw_user_meta_data->>'hr_onboarding_idempotency_key'
+ into v_auth_email,v_auth_username,v_auth_idempotency_key
  from auth.users where id=p_employee_user_id and email_confirmed_at is not null;
  if not found or v_auth_email is null then
   raise exception using errcode='42501',message='HR_ONBOARD_CONFIRMED_AUTH_USER_REQUIRED'; end if;
  if v_auth_username is distinct from p_username then
   raise exception using errcode='42501',message='HR_ONBOARD_AUTH_USERNAME_MISMATCH'; end if;
+ if v_auth_idempotency_key is distinct from p_idempotency_key then
+  raise exception using errcode='42501',message='HR_ONBOARD_AUTH_IDEMPOTENCY_MISMATCH'; end if;
  perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||p_employee_user_id::text,0));
  select * into v_event from public.hr_employee_lifecycle_events
   where tenant_id=p_tenant_id and idempotency_key=p_idempotency_key for update;
@@ -117,4 +120,27 @@ revoke all on function public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,tex
  from public,anon,authenticated;
 grant execute on function public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)
  to service_role;
+
+create or replace function public.hr_find_employee_auth_identity(
+ p_email text,p_username text,p_idempotency_key text
+) returns uuid
+language plpgsql security invoker set search_path=''
+as $function$
+declare v_user_id uuid;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then
+  raise exception using errcode='42501',message='HR_ONBOARD_SERVICE_ROLE_REQUIRED'; end if;
+ if p_email is null or p_username is null or p_idempotency_key is null then
+  raise exception using errcode='22023',message='HR_ONBOARD_IDENTITY_LOOKUP_INVALID'; end if;
+ select id into v_user_id from auth.users
+ where lower(email)=lower(trim(p_email)) and email_confirmed_at is not null
+  and raw_user_meta_data->>'username'=p_username
+  and raw_user_meta_data->>'hr_onboarding_idempotency_key'=p_idempotency_key
+ limit 1;
+ return v_user_id;
+end;
+$function$;
+revoke all on function public.hr_find_employee_auth_identity(text,text,text) from public,anon,authenticated;
+grant execute on function public.hr_find_employee_auth_identity(text,text,text) to service_role;
+
 commit;
