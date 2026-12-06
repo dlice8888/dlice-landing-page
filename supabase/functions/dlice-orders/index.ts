@@ -1510,28 +1510,47 @@ if (action === "admin-set-profile-role") {
       if(!limited)return fail("Batas pembuatan akun karyawan tercapai. Coba lagi nanti.",429,origin);
       const passwordCheck=await checkNewPassword(password,origin);
       if(passwordCheck)return passwordCheck;
+
+      let employeeUser=null;
+      let authIdentityCreated=false;
       const {data:created,error:createError}=await admin.auth.admin.createUser({
-        email,password,email_confirm:true,user_metadata:{username,display_name:displayName},
+        email,password,email_confirm:true,
+        user_metadata:{username,display_name:displayName,hr_onboarding_idempotency_key:idempotencyKey},
       });
-      if(createError||!created?.user)return fail("Akun Auth karyawan gagal dibuat. Periksa email yang sudah terdaftar.",409,origin);
+      if(!createError&&created?.user){
+        employeeUser=created.user;
+        authIdentityCreated=true;
+      }else{
+        // Resume only the exact identity created by this idempotency key. A matching
+        // email alone is never sufficient to adopt an existing Auth account.
+        const {data:existingId,error:lookupError}=await admin.rpc("hr_find_employee_auth_identity",{
+          p_email:email,p_username:username,p_idempotency_key:idempotencyKey,
+        });
+        if(lookupError)return fail("Identitas Auth belum dapat diverifikasi untuk retry. Jangan membuat akun baru; lakukan rekonsiliasi.",503,origin);
+        if(!existingId)return fail("Email sudah digunakan oleh identitas Auth lain atau percobaan sebelumnya tidak cocok dengan idempotency key.",409,origin);
+        const {data:existing,error:existingError}=await admin.auth.admin.getUserById(existingId);
+        if(existingError||!existing?.user)return fail("Identitas Auth untuk retry tidak dapat dimuat.",503,origin);
+        employeeUser=existing.user;
+      }
+
       const {data:result,error}=await admin.rpc("hr_onboard_employee_atomic",{
         p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_actor_user_id:actor.user.id,
-        p_employee_user_id:created.user.id,p_username:username,p_display_name:displayName,
+        p_employee_user_id:employeeUser.id,p_username:username,p_display_name:displayName,
         p_employee_number:employeeNumber,p_job_position_id:positionId,p_hired_on:hiredOn,
         p_idempotency_key:idempotencyKey,
       });
       if(error){
-        // A PostgreSQL SQLSTATE proves the RPC statement rolled back. A transport error
-        // is ambiguous, so preserve the Auth identity and require operator reconciliation.
-        if(typeof error.code==="string"&&/^[0-9A-Z]{5}$/.test(error.code)){
-          const {error:cleanupError}=await admin.auth.admin.deleteUser(created.user.id);
+        // A PostgreSQL SQLSTATE proves the RPC statement rolled back. Only delete an
+        // identity created in this request; never delete an identity reused for retry.
+        if(authIdentityCreated&&typeof error.code==="string"&&/^[0-9A-Z]{5}$/.test(error.code)){
+          const {error:cleanupError}=await admin.auth.admin.deleteUser(employeeUser.id);
           if(cleanupError)return fail("Provisioning DB gagal dan akun Auth sementara belum dapat dibersihkan. Jangan ulangi pembuatan; lakukan rekonsiliasi akun.",503,origin);
           return fail("Provisioning karyawan ditolak oleh validasi database; tidak ada membership atau employee record yang tersimpan.",409,origin);
         }
-        return fail("Hasil provisioning belum dapat dipastikan. Akun Auth dipertahankan untuk rekonsiliasi; jangan membuat akun kedua.",503,origin);
+        return fail("Hasil provisioning belum dapat dipastikan. Identitas Auth dipertahankan untuk retry dengan idempotency key yang sama.",503,origin);
       }
       if(!result?.ok)return fail("Provisioning karyawan belum menghasilkan konfirmasi database.",503,origin);
-      return json({ok:true,employee:result},201,origin);
+      return json({ok:true,employee:result},result.replayed?200:201,origin);
     }
 
     if (action === "erp-hr-create-employee-record") {
