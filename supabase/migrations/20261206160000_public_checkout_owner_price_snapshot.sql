@@ -37,6 +37,12 @@ LANGUAGE plpgsql
 SET search_path TO ''
 AS $function$
 BEGIN
+  -- Snapshots are created only by the atomic checkout INSERT. An UPDATE must never
+  -- backfill a snapshot onto a historical row or manufacture its evidence.
+  IF OLD.price_snapshot IS NULL AND NEW.price_snapshot IS NOT NULL THEN
+    RAISE EXCEPTION 'order_item_price_snapshot_backfill_forbidden' USING ERRCODE = '55000';
+  END IF;
+
   IF OLD.price_snapshot IS NOT NULL AND (
     NEW.unit_price_idr IS DISTINCT FROM OLD.unit_price_idr
     OR NEW.price_policy_id IS DISTINCT FROM OLD.price_policy_id
@@ -95,6 +101,15 @@ BEGIN
      OR jsonb_array_length(p_items) < 1
      OR jsonb_array_length(p_items) > 20 THEN
     RAISE EXCEPTION 'invalid_items' USING ERRCODE = '22023';
+  END IF;
+
+  -- Capacity is reserved per product. Reject duplicate lines to prevent over-reservation.
+  IF EXISTS (
+    SELECT 1 FROM jsonb_array_elements(p_items) AS line(value)
+     GROUP BY line.value->>'product_id'
+    HAVING count(*) > 1
+  ) THEN
+    RAISE EXCEPTION 'duplicate_product_line' USING ERRCODE = '22023';
   END IF;
 
   IF nullif(trim(p_order->>'customer_name'), '') IS NULL
