@@ -6,6 +6,7 @@ const edge=readFileSync(new URL("../../supabase/functions/dlice-orders/index.ts"
 const erp=readFileSync(new URL("../../erp.html",import.meta.url),"utf8");
 const migration=readFileSync(new URL("../../supabase/migrations/20261206190000_hr_employee_onboarding_atomic.sql",import.meta.url),"utf8");
 const lifecycle=readFileSync(new URL("../../docs/implementation/sql/HR_EMPLOYEE_LIFECYCLE_EXTENSION_DRAFT.sql",import.meta.url),"utf8");
+const hrMigration=readFileSync(new URL("../../supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",import.meta.url),"utf8");
 
 test("new employee onboarding is registered behind the Platform Owner HR gate and branch authorization",()=>{
  assert.match(edge,/"erp-hr-onboard-employee"/);
@@ -62,10 +63,10 @@ test("HR UI exposes a branch onboarding form and does not accept arbitrary permi
 test("hire and lifecycle transitions preserve separation of duties",()=>{
  assert.match(lifecycle,/INDEPENDENT_HR_EMPLOYEE_CREATOR_REQUIRED/);
  assert.match(lifecycle,/INDEPENDENT_HR_LIFECYCLE_ACTOR_REQUIRED/);
- assert.match(lifecycle,/EMPLOYEE_SELF_REQUEST_REQUIRED/);
- assert.match(lifecycle,/INDEPENDENT_LEAVE_REVIEW_REQUIRED/);
- assert.match(lifecycle,/LEAVE_COVERAGE_NOT_CONFIRMED/);
- assert.match(lifecycle,/ONLY_COVERAGE_EMPLOYEE_CAN_CONFIRM/);
+ assert.match(hrMigration,/EMPLOYEE_SELF_REQUEST_REQUIRED/);
+ assert.match(hrMigration,/INDEPENDENT_LEAVE_REVIEW_REQUIRED/);
+ assert.match(hrMigration,/LEAVE_COVERAGE_NOT_CONFIRMED/);
+ assert.match(hrMigration,/ONLY_COVERAGE_EMPLOYEE_CAN_CONFIRM/);
  assert.match(lifecycle,/status='approved' for update/);
  assert.match(lifecycle,/INDEPENDENT_OFFBOARDING_APPROVER_REQUIRED/);
  assert.match(lifecycle,/HR_AUTH_PROFILE_MUST_BE_REACTIVATED_FIRST/);
