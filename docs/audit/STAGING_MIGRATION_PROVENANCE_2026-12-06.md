@@ -82,3 +82,18 @@ A read-only query against staging project `higoadrzxnhzbbwhdbmh` confirmed neith
 ## Required next provenance gate
 
 Before staging replay, recover or reconstruct the three earlier duplicate migration bodies from an authoritative immutable artifact (CI artifact, deployment bundle, commit object, or database catalog evidence), compare their effects against the later source and current schema, and record a reviewer-approved disposition. Separately diff the live POS function against all applied forward-fix migrations. Keep the QA-only branch-manager activation migration out of general staging replay until redesigned or explicitly scoped to a disposable QA fixture.
+
+
+## Disposable replay evidence — 2026-12-06
+
+- Exact PR head: `5dccd2e01c26167f47c9112ac9cb746f8d7b8662`.
+- GitHub Actions run: `47599990208` — **completed / SUCCESS**.
+- Job: `migration-replay` (`145925821402`) — **completed / SUCCESS**.
+- Disposable local Supabase replay completed, followed by **27 pgTAP files / 1,810 assertions / PASS**.
+- Additional runtime-style database probes in the job passed: cash-drawer reconciliation with zero variance; two-session concurrent shift close produced exactly one close snapshot and audit event; preallocated cash tender finalized once with immutable receipt, Finance journal and audit/idempotency; POS sale dispatched one tenant-scoped KDS ticket and consumed tenant BOM exactly once on duplicate replay.
+- This is repository/disposable-database evidence only. It does not prove the current staging database is safe to replay, resolve the three missing earlier duplicate migration bodies, or authorize staging/production mutation.
+- PR #227's Vercel preview was separately reported **Ready** at deployment `8w3AMqVMVN9oLRtAujKFYDRk2WxH`; this is a preview deployment, not production release or E6 operational acceptance.
+
+## Current gate decision
+
+Disposable migration replay is now **PASS** at the exact head above. Staging replay remains **BLOCKED** pending authoritative recovery/reconstruction and review of the three earlier duplicate migration bodies, plus the live POS function forward-fix lineage diff. The QA-only branch-manager activation migration remains excluded from general staging replay. No staging migration or release flag was changed by this run.
