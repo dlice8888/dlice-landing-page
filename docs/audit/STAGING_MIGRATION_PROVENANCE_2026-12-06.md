@@ -171,3 +171,25 @@ Staging proves substantial partial O2C evidence (paid tender, immutable receipt,
 The previously described onboarding gap now has a repository implementation candidate in [PR #230](https://github.com/dlice8888/dlice-landing-page/pull/230): `hr_onboard_employee_atomic`, a Platform Owner-only Edge action, an HR onboarding form, and pgTAP/Node contract coverage. It atomically provisions branch-worker profile, tenant membership, branch assignment, employee record, hire event and audit after Auth Admin creates a confirmed identity. The PR remains Draft; its exact-head disposable migration replay and static checks must pass before any staging consideration. The lifecycle event RPC itself already covers transfer, approved leave start/end, offboarding, termination and reactivation, but these transitions still require authenticated staging E2E to prove real-world separation of duties.
 
 No migration was applied to staging, no Auth metadata was modified, no production action occurred, and no release gate was changed in this work.
+
+
+## Follow-up recovery search — 2026-12-06
+
+The three earlier duplicate migration bodies were searched again against the available repository history:
+
+- GitHub commit-path history for the exact earlier filenames returned no commits.
+- PR #215's 71-commit change set does not include any of the three earlier filenames.
+- PR search for the three version identifiers and all three migration names returned no matching pull requests.
+- The active branch refs most relevant to migration history/reconciliation were inspected recursively: `audit/migration-provenance-reconciliation-20261203`, `audit/staging-migration-provenance-20261203`, `chore/align-applied-migration-version`, `audit/migration-parity-20261124`, `feat/pos-cash-reconciliation-e6-forward-20261203`, and `audit/combined-migration-replay-20261121`. None contains the earlier source filenames.
+
+**Recovery disposition:** no authoritative original source body has been recovered. Do not synthesize a source file and label it byte-identical. A catalog-based reconstruction could document current object state, but cannot establish what those historical migrations executed. The three earlier applied versions therefore remain **SOURCE RECOVERY BLOCKED** pending an immutable deployment artifact, CI artifact, backup, or other authoritative source outside the currently inspected Git refs.
+
+## HR onboarding PR #230 — pgTAP correction follow-up
+
+The first disposable replay for PR #230 (run `47603584006`) reached the pgTAP suite but failed because the two HR SQL test files called a nonexistent three-argument `like(text, pattern, description)` function. The SQL migration itself replayed far enough for the test suite to inspect the new RPCs; the failure was in the test harness syntax. Both `hr_employee_lifecycle_governance.test.sql` and `hr_employee_onboarding.test.sql` were corrected to use `ok(expression LIKE pattern, description)` / `ok(expression NOT LIKE pattern, description)`. New exact-head CI is required; no PASS is claimed until the rerun completes.
+
+## Staging O2C scope clarification
+
+Read-only reconciliation confirms that staging contains useful evidence but no single completed E6 order across all requested stages. The three paid Midtrans samples have verified/applied provider capture events, exact tender totals, immutable receipts, Finance journals, fulfillment rows and KDS tickets; however their fulfillment and KDS states remain queued and they have no POS stock movements. The Standard QA branch's four fully tendered paid examples have receipts, Finance journals, KDS tickets and stock movements, but fulfillment is still queued. Seven older paid QA cash rows have no tender/receipt/Finance evidence. These are not suitable to relabel as a completed Order-to-Cash E6.
+
+The repository has explicit, manually dispatched staging-only workflows for Cashier POS/KDS/stock/cash reconciliation and Reseller payment-proof/HQ approval/settlement/Finance. They require `confirm_staging_mutations=true`, the trusted `staging` ref and configured staging Environment secrets/fixtures. No workflow-dispatch action is available in the current connected GitHub tool surface, so this session did not trigger those mutation workflows. No direct SQL state changes were used to fake fulfillment or stock evidence.
