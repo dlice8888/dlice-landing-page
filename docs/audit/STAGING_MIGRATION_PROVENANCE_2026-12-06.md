@@ -193,3 +193,18 @@ The first disposable replay for PR #230 (run `47603584006`) reached the pgTAP su
 Read-only reconciliation confirms that staging contains useful evidence but no single completed E6 order across all requested stages. The three paid Midtrans samples have verified/applied provider capture events, exact tender totals, immutable receipts, Finance journals, fulfillment rows and KDS tickets; however their fulfillment and KDS states remain queued and they have no POS stock movements. The Standard QA branch's four fully tendered paid examples have receipts, Finance journals, KDS tickets and stock movements, but fulfillment is still queued. Seven older paid QA cash rows have no tender/receipt/Finance evidence. These are not suitable to relabel as a completed Order-to-Cash E6.
 
 The repository has explicit, manually dispatched staging-only workflows for Cashier POS/KDS/stock/cash reconciliation and Reseller payment-proof/HQ approval/settlement/Finance. They require `confirm_staging_mutations=true`, the trusted `staging` ref and configured staging Environment secrets/fixtures. No workflow-dispatch action is available in the current connected GitHub tool surface, so this session did not trigger those mutation workflows. No direct SQL state changes were used to fake fulfillment or stock evidence.
+
+
+## Resolution: earlier duplicate SQL recovered from the immutable staging migration ledger — 2026-12-06
+
+The staging migration ledger contains a `statements text[]` column. The exact single SQL statement for each earlier applied version was read from `supabase_migrations.schema_migrations` and restored to its original timestamped source path in this PR.
+
+| Earlier applied version | Restored source file | Ledger SQL length | Git blob SHA-1 | Comparison with later source |
+|---|---|---:|---|---|
+| `20261129171431` | `20261129171431_pos_cash_tender_receipt_finance_finalization.sql` | 7,646 chars | `8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5` | Byte-string identical to `20261130102000_pos_cash_tender_receipt_finance_finalization.sql` |
+| `20261129171529` | `20261129171529_kds_ticket_item_tenant_scope.sql` | 2,201 chars | `89af45d083c8ab02fabac72734c47674b4fc2d2e` | Byte-string identical to `20261130102500_kds_ticket_item_tenant_scope.sql` |
+| `20261129172109` | `20261129172109_admin_profile_audited_security_definer_owner_guard.sql` | 3,745 chars | `5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34` | Byte-string identical to `20261130103000_admin_profile_audited_security_definer_owner_guard.sql` |
+
+The restored files were fetched back from the PR branch and compared as complete strings against the ledger `statements[1]` values: **all three exact comparisons returned true**. Each restored file also has the same Git blob SHA-1 as its later-named counterpart, proving the SQL source contents are byte-identical.
+
+**Disposition:** the three duplicate-history source recovery blockers are **RESOLVED**. The earlier and later applied migration versions execute identical SQL. No migration history row was changed, deleted, renamed, or reinserted. This is source restoration only; it does not authorize replaying any of the already-applied versions.
