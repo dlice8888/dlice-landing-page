@@ -83,8 +83,8 @@ async function main() {
   const accessToken = login.payload.session.access_token;
 
   const unique = `${runId}-${runAttempt}`;
-  const username = `hre2e${runId}`.slice(0, 32).toLowerCase();
-  const email = `hr-e2e+${unique}@example.invalid`;
+  const username = `hre2e${runId}a${runAttempt}`.slice(0, 32).toLowerCase();
+  const email = `hr-e2e+${unique}@example.com`;
   const displayName = `STAGING HR E2E ${unique}`;
   const employeeNumber = `HR-E2E-${unique}`.slice(0, 80);
   const password = `Hre2e!${randomBytes(28).toString("base64url")}9a`;
@@ -137,6 +137,7 @@ async function main() {
   assert(memberships.length === 1 && memberships[0].status === "active" &&
     memberships[0].role === employee.membership_role,
     "Tenant membership was not provisioned with the role derived from the job position.");
+  assert(positionAfter.length === 1, "Selected job position disappeared during onboarding.");
   assert(JSON.stringify(memberships[0].permissions) === JSON.stringify(positionAfter[0].default_permissions),
     "Membership permissions do not match the selected job position defaults.");
   assert(assignments.length === 1 && assignments[0].employment_status === "active" &&
