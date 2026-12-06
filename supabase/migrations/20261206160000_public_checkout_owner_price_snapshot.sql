@@ -363,7 +363,7 @@ BEGIN
         'sellerTenantId', v_branch.tenant_id,
         'customerType', 'standard',
         'branchId', v_branch.id,
-        'productId', v_product.id,
+        'productId', (v_item->>'product_id')::uuid,
         'quantity', v_qty,
         'unitPriceIdr', (v_price->>'unitPriceIdr')::bigint,
         'lineTotalIdr', (v_price->>'lineTotalIdr')::bigint,
