@@ -19,6 +19,7 @@ test("new employee onboarding is registered behind the Platform Owner HR gate an
 test("onboarding creates a confirmed Auth identity without writing Auth metadata or accepting caller permissions",()=>{
  assert.match(edge,/email_confirm:true,\s*user_metadata:\{username,display_name:displayName,hr_onboarding_idempotency_key:idempotencyKey\}/);
  assert.match(edge,/checkNewPassword\(password,origin\)/);
+ assert.ok(edge.includes(String.raw`const validEmail=/^[^@\s]+@[^@\s]+\.[^@\s]+$/`));
  const onboardStart=edge.indexOf('if (action === "erp-hr-onboard-employee")');
  const onboardEnd=edge.indexOf('if (action === "erp-hr-create-employee-record")',onboardStart);
  const onboardHandler=edge.slice(onboardStart,onboardEnd);
