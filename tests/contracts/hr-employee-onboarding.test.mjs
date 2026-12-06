@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const edge=readFileSync(new URL("../../supabase/functions/dlice-orders/index.ts",import.meta.url),"utf8");
 const erp=readFileSync(new URL("../../erp.html",import.meta.url),"utf8");
-const migration=readFileSync(new URL("../../supabase/migrations/20261206190000_hr_employee_onboarding_atomic.sql",import.meta.url),"utf8");
+const migration=readFileSync(new URL("../../supabase/migrations/20261206070554_hr_employee_onboarding_atomic.sql",import.meta.url),"utf8");
 const lifecycle=readFileSync(new URL("../../docs/implementation/sql/HR_EMPLOYEE_LIFECYCLE_EXTENSION_DRAFT.sql",import.meta.url),"utf8");
 const hrMigration=readFileSync(new URL("../../supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",import.meta.url),"utf8");
 
