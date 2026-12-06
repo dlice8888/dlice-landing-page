@@ -208,3 +208,8 @@ The staging migration ledger contains a `statements text[]` column. The exact si
 The restored files were fetched back from the PR branch and compared as complete strings against the ledger `statements[1]` values: **all three exact comparisons returned true**. Each restored file also has the same Git blob SHA-1 as its later-named counterpart, proving the SQL source contents are byte-identical.
 
 **Disposition:** the three duplicate-history source recovery blockers are **RESOLVED**. The earlier and later applied migration versions execute identical SQL. No migration history row was changed, deleted, renamed, or reinserted. This is source restoration only; it does not authorize replaying any of the already-applied versions.
+
+
+### Supersession note
+
+This ledger-recovery resolution supersedes earlier sections of this report that described the three duplicate migration source bodies as unrecovered or unresolved. Those statements were accurate before the `schema_migrations.statements[1]` payloads were inspected; they are no longer the current disposition. The POS cash-tender lineage diff is also complete against the applied 2026-12-03 forward-fix sources. The remaining staging-push gate is limited to reviewed disposition of the two migration files that are present in the source tree but absent from staging applied history.
