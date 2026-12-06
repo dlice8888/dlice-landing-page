@@ -430,6 +430,61 @@ async function main() {
   assert.equal(ticket.kitchen_ticket_items[0].product_name_snapshot, "[TEST ONLY] Staging QA Fixture Product");
   const ticketCount = (ticketResponse.tickets || []).filter((row) => row.pos_sale_id === saleId).length;
   assert.equal(ticketCount, 1, "POS sale must create exactly one ticket");
+
+  const fulfillmentRows = await adminRows("pos_sale_fulfillments", {
+    select: "id,tenant_id,branch_id,sale_id,order_type,order_status,fulfillment_status,version",
+    sale_id: `eq.${saleId}`,
+  });
+  assert.equal(fulfillmentRows.length, 1, "POS sale must create exactly one fulfillment aggregate");
+  let fulfillment = fulfillmentRows[0];
+  assert.equal(fulfillment.fulfillment_status, "queued");
+  assert.equal(fulfillment.order_status, "received");
+  const fulfillmentTransitions = [
+    ["accepted", "confirmed"],
+    ["preparing", "preparing"],
+    ["ready", "ready_for_pickup"],
+    ["fulfilled", "completed"],
+  ];
+  const fulfillmentEvidence = [];
+  for (const [nextStatus, expectedOrderStatus] of fulfillmentTransitions) {
+    const transition = await call("erp-transition-pos-fulfillment", {
+      branch_id: branchId,
+      sale_id: saleId,
+      expected_version: Number(fulfillment.version),
+      fulfillment_status: nextStatus,
+      idempotency_key: `qa-fulfillment-${nextStatus}-${suffix}`,
+      reason: `AUTOMATED QA POS fulfillment transition ${nextStatus}; ${suffix}`,
+    }, cashierToken);
+    assert.equal(transition.fulfillment_status, nextStatus);
+    assert.equal(transition.order_status, expectedOrderStatus);
+    assert.equal(Number(transition.version), Number(fulfillment.version) + 1);
+    fulfillmentEvidence.push(transition);
+    fulfillment = { ...fulfillment, fulfillment_status: nextStatus, order_status: expectedOrderStatus, version: transition.version };
+  }
+  const fulfillmentEvents = await adminRows("pos_sale_fulfillment_events", {
+    select: "id,sale_id,fulfillment_id,domain,previous_status,next_status,version,event_type",
+    sale_id: `eq.${saleId}`,
+    order: "version.asc,domain.asc",
+  });
+  assert.equal(fulfillmentEvents.length, 8, "Each of four transitions must append independent order and fulfillment events");
+  assert.equal(fulfillmentEvents.filter((row) => row.domain === "fulfillment").length, 4);
+  assert.equal(fulfillmentEvents.filter((row) => row.domain === "order").length, 4);
+  const fulfillmentAudit = await adminRows("admin_audit_logs", {
+    select: "id,action,entity_type,entity_id,metadata",
+    action: "eq.pos_sale_fulfillment_transitioned",
+    entity_id: `eq.${fulfillment.id}`,
+  });
+  assert.equal(fulfillmentAudit.length, 4, "Every fulfillment transition must have a matching audit event");
+  evidence.fulfillment = {
+    fulfillment_id: fulfillment.id,
+    order_status: fulfillment.order_status,
+    fulfillment_status: fulfillment.fulfillment_status,
+    version: fulfillment.version,
+    transitions: fulfillmentEvidence,
+    event_count: fulfillmentEvents.length,
+    audit_event_count: fulfillmentAudit.length,
+  };
+  pass("POS fulfillment advances queued → accepted → preparing → ready → fulfilled with separate order status and audit trail", evidence.fulfillment);
   for (const status of ["accepted", "preparing", "ready", "served"]) {
     await call("erp-transition-kitchen-ticket", { ticket_id: ticket.id, status }, cashierToken);
   }
