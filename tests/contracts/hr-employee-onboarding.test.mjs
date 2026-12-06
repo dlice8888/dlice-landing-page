@@ -17,7 +17,7 @@ test("new employee onboarding is registered behind the Platform Owner HR gate an
 });
 
 test("onboarding creates a confirmed Auth identity without writing Auth metadata or accepting caller permissions",()=>{
- assert.match(edge,/email_confirm:true,user_metadata:\\{username,display_name:displayName,hr_onboarding_idempotency_key:idempotencyKey\\}/);
+ assert.match(edge,/email_confirm:true,user_metadata:\{username,display_name:displayName,hr_onboarding_idempotency_key:idempotencyKey\}/);
  assert.match(edge,/checkNewPassword\(password,origin\)/);
  const onboardStart=edge.indexOf('if (action === "erp-hr-onboard-employee")');
  const onboardEnd=edge.indexOf('if (action === "erp-hr-create-employee-record")',onboardStart);
@@ -26,10 +26,11 @@ test("onboarding creates a confirmed Auth identity without writing Auth metadata
  assert.doesNotMatch(onboardHandler,/p_permissions/);
 });
 
-test("ambiguous RPC transport failures preserve the Auth identity for reconciliation",()=>{
+test("ambiguous RPC transport failures preserve the Auth identity and exact idempotency key for retry",()=>{
  assert.match(edge,/PostgreSQL SQLSTATE proves the RPC statement rolled back/);
- assert.match(edge,/admin\.auth\.admin\.deleteUser\(created\.user\.id\)/);
- assert.match(edge,/hr_find_employee_auth_identity/);\n assert.match(edge,/same idempotency key/);
+ assert.match(edge,/admin\.auth\.admin\.deleteUser\(employeeUser\.id\)/);
+ assert.match(edge,/hr_find_employee_auth_identity/);
+ assert.match(edge,/retry with the same idempotency key/);
 });
 
 test("database onboarding atomically creates profile, membership, assignment, employee, hire event and audit",()=>{
@@ -40,7 +41,9 @@ test("database onboarding atomically creates profile, membership, assignment, em
  ]) assert.ok(migration.toLowerCase().includes(marker),marker);
  assert.match(migration,/p_actor_user_id=p_employee_user_id/);
  assert.match(migration,/raw_app_meta_data->'platform_owner'='true'::jsonb/);
- assert.match(migration,/email_confirmed_at is not null/);\n assert.match(migration,/raw_user_meta_data->>'hr_onboarding_idempotency_key'/);\n assert.match(migration,/hr_find_employee_auth_identity/);
+ assert.match(migration,/email_confirmed_at is not null/);
+ assert.match(migration,/raw_user_meta_data->>'hr_onboarding_idempotency_key'/);
+ assert.match(migration,/hr_find_employee_auth_identity/);
  assert.match(migration,/v_position\.is_head_office/);
  assert.match(migration,/hr_onboard_idempotency_collision/i);
  assert.match(migration,/revoke all on function public\.hr_onboard_employee_atomic[\s\S]*from public,anon,authenticated/);
