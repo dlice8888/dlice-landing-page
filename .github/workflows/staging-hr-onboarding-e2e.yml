@@ -1,0 +1,93 @@
+name: Staging HR Authenticated Onboarding E2E
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_mutations:
+        description: "Confirm creation of one persistent QA employee/Auth identity in QA-DLICE-A"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-hr-onboarding-e2e
+  cancel-in-progress: false
+
+jobs:
+  hr-onboarding-e2e:
+    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true }}
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_PLATFORM_OWNER_USERNAME: ${{ secrets.STAGING_PLATFORM_OWNER_USERNAME }}
+      STAGING_PLATFORM_OWNER_PASSWORD: ${{ secrets.STAGING_PLATFORM_OWNER_PASSWORD }}
+      STAGING_HR_TEST_BRANCH_ID: "90000000-0000-4000-8000-000000000001"
+      STAGING_HR_TEST_POSITION_ID: "8b537e68-5b3e-4072-9ce0-c482286ea531"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Require explicit confirmation and exact staging target
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
+            echo "::error::This workflow is restricted to the trusted staging branch."
+            exit 1
+          }
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
+            echo "::error::Supabase URL does not match the approved D'Lice staging project."
+            exit 1
+          }
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_PLATFORM_OWNER_USERNAME STAGING_PLATFORM_OWNER_PASSWORD; do
+            if [[ -z "${!key}" ]]; then
+              echo "::error title=STAGING PREFLIGHT BLOCKED::${key} is missing; no employee or Auth identity may be created."
+              exit 1
+            fi
+          done
+          node --input-type=module <<'NODE'
+          import { isServiceRoleKey } from "./tests/runtime/supabase-api-key.mjs";
+          if (!isServiceRoleKey(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY)) {
+            throw new Error("Staging service-role key format is invalid.");
+          }
+          NODE
+
+      - name: Run authenticated Platform Owner → HR onboarding → DB/RLS evidence
+        id: hr_e2e
+        run: node tests/staging/hr-onboarding-positive.mjs
+
+      - name: Validate sanitized HR E2E evidence
+        if: always() && steps.hr_e2e.outcome != 'skipped'
+        run: |
+          node --input-type=module <<'NODE'
+          import { existsSync, readFileSync } from "node:fs";
+          const path = "artifacts/hr-onboarding-e2e.json";
+          if (!existsSync(path)) throw new Error("HR onboarding evidence artifact is missing.");
+          const evidence = JSON.parse(readFileSync(path, "utf8"));
+          if (evidence.result !== "PASS" || evidence.project_ref !== "higoadrzxnhzbbwhdbmh") {
+            throw new Error("Authenticated HR onboarding E2E did not produce PASS for staging.");
+          }
+          NODE
+
+      - name: Upload sanitized HR E2E evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-hr-onboarding-e2e-${{ github.run_id }}
+          path: artifacts/hr-onboarding-e2e.json
+          if-no-files-found: warn
+          retention-days: 30
