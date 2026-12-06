@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const edge=readFileSync(new URL("../../supabase/functions/dlice-orders/index.ts",import.meta.url),"utf8");
-const migration=readFileSync(new URL("../../supabase/migrations/20261206200000_pos_sale_fulfillment_transition_atomic.sql",import.meta.url),"utf8");
+const migration=readFileSync(new URL("../../supabase/migrations/20261206070601_pos_sale_fulfillment_transition_atomic.sql",import.meta.url),"utf8");
 const e2e=readFileSync(new URL("../../tests/staging/kds-pos-stock-positive.mjs",import.meta.url),"utf8");
 
 test("POS fulfillment transition action is permission- and branch-scoped",()=>{
