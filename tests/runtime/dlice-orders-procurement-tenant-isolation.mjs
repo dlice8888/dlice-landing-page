@@ -116,6 +116,17 @@ async function callEdge(action, payload, token) {
   });
 }
 
+async function callReadOnlyEdgeRetry(action, payload, token, maxGatewayRetries = 2) {
+  // Reads have no side effects; retry transient local Supabase gateway failures.
+  let result;
+  for (let attempt = 0; attempt <= maxGatewayRetries; attempt++) {
+    result = await callEdge(action, payload, token);
+    if (![502, 503, 504].includes(result.status) || attempt === maxGatewayRetries) return result;
+    await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+  }
+  return result;
+}
+
 async function callIdempotentEdgeRetry(action, payload, token, maxGatewayRetries = 2) {
   // A gateway 502 can occur after the function has committed the idempotent operation.
   // Retry only the explicit same-key replay; never retry arbitrary mutation requests.
@@ -268,8 +279,8 @@ try {
   ], { cwd: projectDir, stdio: "ignore", detached: true });
   await waitForEdge();
 
-  expectStatus(await callEdge("erp-list-purchase-orders", { branch_id: branchBId }, financeBToken), 200, "Tenant B Finance PO listing");
-  expectStatus(await callEdge("erp-list-purchase-orders", { branch_id: branchBId }, financeAToken), 403, "Tenant A Finance cross-tenant PO listing");
+  expectStatus(await callReadOnlyEdgeRetry("erp-list-purchase-orders", { branch_id: branchBId }, financeBToken), 200, "Tenant B Finance PO listing");
+  expectStatus(await callReadOnlyEdgeRetry("erp-list-purchase-orders", { branch_id: branchBId }, financeAToken), 403, "Tenant A Finance cross-tenant PO listing");
   expectStatus(await callEdge("erp-create-purchase-requisition", {
     branch_id: branchBId,
     purpose: "Local tenant isolation requisition",
@@ -318,16 +329,16 @@ try {
   expectStatus(policyRetry, 200, "Tenant B idempotent policy creation retry");
   assert.equal(policyRetry.data.policy?.policy_id, policyId);
   assert.equal(policyRetry.data.policy?.created, false);
-  const policyList = await callEdge("erp-list-purchase-order-approval-policies", { branch_id: branchBId }, tenantOwnerB1Token);
+  const policyList = await callReadOnlyEdgeRetry("erp-list-purchase-order-approval-policies", { branch_id: branchBId }, tenantOwnerB1Token);
   expectStatus(policyList, 200, "Tenant B branch-scoped PO policy listing");
   assert.equal(policyList.data.policies?.filter((policy) => policy.id === policyId).length, 1);
-  expectStatus(await callEdge("erp-list-purchase-order-approval-policies", { branch_id: branchBId }, tenantOwnerAToken), 403,
+  expectStatus(await callReadOnlyEdgeRetry("erp-list-purchase-order-approval-policies", { branch_id: branchBId }, tenantOwnerAToken), 403,
     "Tenant A owner cross-tenant PO policy listing");
   expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, tenantOwnerAToken), 403,
     "Tenant A owner cross-tenant policy approval");
   expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, tenantOwnerB2Token), 200,
     "independent Tenant B owner policy approval");
-  const approvedPolicyList = await callEdge("erp-list-purchase-order-approval-policies", { branch_id: branchBId }, tenantOwnerB2Token);
+  const approvedPolicyList = await callReadOnlyEdgeRetry("erp-list-purchase-order-approval-policies", { branch_id: branchBId }, tenantOwnerB2Token);
   expectStatus(approvedPolicyList, 200, "Tenant B policy listing after approval");
   assert.equal(approvedPolicyList.data.policies?.find((policy) => policy.id === policyId)?.status, "approved");
 
