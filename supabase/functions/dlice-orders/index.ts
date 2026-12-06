@@ -1500,7 +1500,7 @@ if (action === "admin-set-profile-role") {
       const positionId=safeText(body.job_position_id,64);
       const hiredOn=safeText(body.hired_on,10);
       const idempotencyKey=safeText(body.idempotency_key,120);
-      const validEmail=/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)&&!email.endsWith("@accounts.dlice.internal");
+      const validEmail=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)&&!email.endsWith("@accounts.dlice.internal");
       if(!validEmail||!validUsername(username)||!displayName||password.length<8||password.length>128||
          !employeeNumber||!/^[0-9a-f-]{36}$/i.test(positionId)||
          !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(hiredOn)||idempotencyKey.length<8)
