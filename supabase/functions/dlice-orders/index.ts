@@ -3801,7 +3801,10 @@ if(action==="erp-executive-branch-kpis"){
     let q=admin.from("purchase_orders").select("id,po_number,branch_id,supplier_id,status,version,subtotal_idr,requested_by,approved_by,notes,created_at,branches(code,name),purchase_order_items(id,inventory_item_id,item_name_snapshot,quantity,unit_cost_idr,line_total_idr,category_snapshot)").order("created_at",{ascending:false}).limit(200);
     if(branchId&&!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
     if(branchId)q=q.eq("branch_id",branchId);else q=ids?.length?q.in("branch_id",ids):q.eq("branch_id","00000000-0000-0000-0000-000000000000");
-    const {data,error}=await q;if(error)return fail("Purchase order gagal dimuat.",500,origin);
+    let data, error;
+    try { const result=await q; data=result.data; error=result.error; }
+    catch { return fail("Layanan daftar purchase order sementara tidak tersedia.",503,origin); }
+    if(error)return fail("Purchase order gagal dimuat.",500,origin);
     return json({purchase_orders:data||[]},200,origin);
   }
 
@@ -3809,13 +3812,18 @@ if(action==="erp-executive-branch-kpis"){
     const branchId=safeText(body.branch_id,80);
     if(!/^[0-9a-f-]{36}$/i.test(branchId))return fail("ID cabang tidak valid.",422,origin);
     const accessFailure=await requireBranchAccess(branchId);if(accessFailure)return accessFailure;
-    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id")
-      .eq("id",branchId).eq("status","active").maybeSingle();
+    let branch, branchError;
+    try { const result=await admin.from("branches").select("tenant_id").eq("id",branchId).eq("status","active").maybeSingle(); branch=result.data; branchError=result.error; }
+    catch { return fail("Tenant cabang sementara tidak dapat diverifikasi.",503,origin); }
     if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",503,origin);
-    const {data,error}=await admin.from("procurement_purchase_order_approval_policies")
-      .select("id,branch_id,category_id,min_amount_idr,max_amount_idr,priority,required_role,required_approvals,status,effective_from,effective_to,policy_version,created_by,approved_by,approved_at,created_at")
-      .eq("tenant_id",branch.tenant_id).eq("branch_id",branchId)
-      .order("created_at",{ascending:false}).limit(100);
+    let data, error;
+    try {
+      const result=await admin.from("procurement_purchase_order_approval_policies")
+        .select("id,branch_id,category_id,min_amount_idr,max_amount_idr,priority,required_role,required_approvals,status,effective_from,effective_to,policy_version,created_by,approved_by,approved_at,created_at")
+        .eq("tenant_id",branch.tenant_id).eq("branch_id",branchId)
+        .order("created_at",{ascending:false}).limit(100);
+      data=result.data; error=result.error;
+    } catch { return fail("Layanan daftar kebijakan approval PO sementara tidak tersedia.",503,origin); }
     if(error)return fail("Kebijakan approval PO gagal dimuat.",500,origin);
     return json({policies:data||[]},200,origin);
   }
@@ -3833,10 +3841,11 @@ if(action==="erp-executive-branch-kpis"){
       requiredApprovals<1||requiredApprovals>2||idempotencyKey.length<8||idempotencyKey.length>160)
       return fail("Policy approval PO tidak valid.",422,origin);
     const accessFailure=await requireBranchAccess(branchId);if(accessFailure)return accessFailure;
-    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id")
-      .eq("id",branchId).maybeSingle();
+    let branch, branchError;
+    try { const result=await admin.from("branches").select("tenant_id").eq("id",branchId).maybeSingle(); branch=result.data; branchError=result.error; }
+    catch { return fail("Tenant cabang sementara tidak dapat diverifikasi.",503,origin); }
     if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",503,origin);
-    let rpcResult;
+    let rpcResult: { data: any; error: any };
     try {
       rpcResult=await admin.rpc("procurement_create_purchase_order_approval_policy",{
         p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_category_id:categoryId,
