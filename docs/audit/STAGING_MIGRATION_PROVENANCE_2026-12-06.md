@@ -125,3 +125,49 @@ RLS is enabled but `FORCE ROW LEVEL SECURITY` is false on both HR tables; this i
 A source review of the exact audit branch confirms the previous paragraph's wording must be narrowed: the employee lifecycle UI and Edge actions are already present in `erp.html` and `supabase/functions/dlice-orders/index.ts` (`erp-hr-create-employee-record`, `erp-hr-apply-employee-lifecycle-event`). They are currently guarded by a Platform Owner-only 423 gate while tenant-isolation validation remains unreleased, and the Edge handler also verifies branch access before using the branch's database-derived tenant ID. The UI creates employee records only from already-assigned staff.
 
 The remaining gap is therefore **not absence of the UI/Edge routes**. It is the upstream onboarding orchestration and operational acceptance: no candidate-to-Auth invitation/account lifecycle adapter has been proven, no membership + branch assignment + admin profile + employee record are provisioned as one governed hire workflow, and no authenticated staging E2E has exercised these actions. The recruitment/offboarding/training/performance module in `src/hr-recruitment-training-performance-workflows.mjs` is adapter-driven domain logic; its own documentation still lists concrete Supabase adapters, authenticated Edge routes, canonical schemas, approval UX and staging E2E as remaining acceptance. Do not duplicate the existing lifecycle UI/routes; implement the missing orchestrator/adapters and role policy only after tenant-isolation release criteria are met.
+
+
+## POS cash tender lineage — staging read-only diff, 2026-12-06
+
+The current staging definitions were compared with the forward-fix source files in the repository. This is a targeted anchor/behavior diff, not a byte-for-byte reconstruction of the missing historical migration bodies.
+
+- `20261203123000_pos_cash_tender_allocation_forward_fix.sql` (recorded in staging history under migration version `20261203130700`) patches the current `erp_create_pos_sale_idempotent` definition by inserting one cash tender for the final sale total, scoped to the sale branch, with `ON CONFLICT (sale_id,tender_sequence) DO NOTHING`. The live function contains this exact tender write and conflict guard.
+- `20261203130000_pos_sale_tenant_recipe_bom_consumption.sql` adds the tenant BOM consumer and replaces the legacy stock path with a feature-flag guard. The live POS sale function contains both `tenant_recipe_bom_enabled` gating and the `consume_pos_sale_recipe_bom_atomic` call.
+- `20261203134000_pos_cash_preallocated_tender_finalization.sql` (recorded in staging history under version `20261203140629`) changes `pos_record_tender_atomic` to reuse the single actor-bound preallocated cash tender and fail with `POS_TENDER_PREALLOCATED_MISMATCH` when it does not match. The live tender RPC contains this guard, receipt finalization and Finance journal finalization.
+- The original `20261129133000_pos_single_cash_tender_allocation.sql` remains present in repository source but absent from staging migration history. The live POS function is evolved beyond that source, so it must not be replayed as a standalone migration over staging.
+
+**Lineage result:** the live cash tender, BOM guard/consumer and preallocated tender finalization behaviors are consistent with the available forward-fix sources. No evidence indicates that a full historical POS RPC body should be replayed. This does not resolve the three duplicate-history earlier SQL bodies described above.
+
+## E6 staging evidence — read-only reconciliation snapshot, 2026-12-06
+
+Supabase project `higoadrzxnhzbbwhdbmh`; all queries were read-only. No transaction, fulfillment, KDS, settlement or Finance data was changed.
+
+| Evidence table | Rows |
+|---|---:|
+| POS sales / sale items | 130 / 130 |
+| POS tenders / immutable receipts | 100 / 100 |
+| POS fulfillments / fulfillment events | 123 / 246 |
+| KDS tickets / ticket items | 107 / 107 |
+| Stock movements / POS recipe snapshots | 46 / 0 |
+| Finance journal entries | 166 |
+| POS payment intents | 21 |
+| Payment settlements / settlement items | 66 / 66 |
+
+### Paid-sale reconciliation
+
+- **Cash:** 37 paid sales. Seven historical QA-DLICE-A cash transactions of IDR 100 each have no tender, receipt, fulfillment, or posted Finance journal. They are not safe to silently backfill; retain as historical exceptions until Finance Controller approval and an OPEN adjustment period/date are supplied.
+- **Bank transfer:** 34 paid sales. One reseller transaction has no linked settlement item; the other 33 have matched settlement coverage.
+- **Midtrans:** 3 paid reseller sales. All three have a paid intent and one provider event each with `signature_verified=true` and `applied=true`; all three have tender, receipt, fulfillment row, KDS ticket and posted Finance journal, but **zero linked settlement items** and no Midtrans settlement batch in the current settlement table.
+- **QRIS:** 33 paid sales; tender, receipt, fulfillment, KDS, Finance and matched settlement checks have no missing records in the aggregate reconciliation.
+- Every paid sale in the four payment-method groups has a KDS ticket, but the sampled paid reseller bank-transfer and Midtrans orders remain `order_status=received`, `fulfillment_status=queued`, and KDS `queued`; no accepted/started/ready/served timestamps are recorded.
+- There are currently **zero POS sale lines with `stock_tracking_enabled=true`** across the queried sales. Consequently, zero POS recipe snapshots and no POS stock consumption in these sales are not proof of a broken stock deduction; they mean the current staging sales do not exercise the inventory-consumption branch at all.
+
+### E6 conclusion
+
+Staging proves substantial partial O2C evidence (paid tender, immutable receipt, KDS ticket creation, fulfillment aggregate, Finance journal, and three signature-verified/applied Midtrans events). It does **not** prove E6 completion: Midtrans settlement is missing, one bank-transfer settlement is missing, queued KDS/fulfillment has not reached completion, seven historical cash records remain unreconciled, and no stock-tracked sale exercises inventory consumption. Do not label the staging O2C workflow DONE or E6.
+
+## HR onboarding implementation update — PR #230
+
+The previously described onboarding gap now has a repository implementation candidate in [PR #230](https://github.com/dlice8888/dlice-landing-page/pull/230): `hr_onboard_employee_atomic`, a Platform Owner-only Edge action, an HR onboarding form, and pgTAP/Node contract coverage. It atomically provisions branch-worker profile, tenant membership, branch assignment, employee record, hire event and audit after Auth Admin creates a confirmed identity. The PR remains Draft; its exact-head disposable migration replay and static checks must pass before any staging consideration. The lifecycle event RPC itself already covers transfer, approved leave start/end, offboarding, termination and reactivation, but these transitions still require authenticated staging E2E to prove real-world separation of duties.
+
+No migration was applied to staging, no Auth metadata was modified, no production action occurred, and no release gate was changed in this work.
