@@ -2,7 +2,7 @@
 
 ## Scope
 
-Migration `20261206200000_pos_sale_fulfillment_transition_atomic.sql` introduces an atomic, service-role-only POS fulfillment transition RPC. The authenticated Edge action is `erp-transition-pos-fulfillment`; it requires the caller's POS or Orders permission and verifies the requested branch before deriving tenant scope from the database.
+Migration `20261206070601_pos_sale_fulfillment_transition_atomic.sql` introduces an atomic, service-role-only POS fulfillment transition RPC. The authenticated Edge action is `erp-transition-pos-fulfillment`; it requires the caller's POS or Orders permission and verifies the requested branch before deriving tenant scope from the database.
 
 The RPC enforces:
 - active tenant/branch membership through `pos_actor_can_access_branch`;
