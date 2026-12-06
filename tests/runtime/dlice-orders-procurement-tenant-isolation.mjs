@@ -37,6 +37,8 @@ const fixture = { users: [], tokens: [] };
 const functionEnvDir = await mkdtemp(join(tmpdir(), "dlice-po-edge-env-"));
 const functionEnvFile = join(functionEnvDir, "dlice-orders.env");
 let edgeServer;
+let edgeStdout = "";
+let edgeStderr = "";
 
 async function jsonRequest(url, { method = "GET", headers = {}, body } = {}) {
   const response = await fetch(url, {
@@ -44,13 +46,10 @@ async function jsonRequest(url, { method = "GET", headers = {}, body } = {}) {
     headers: { "content-type": "application/json", ...headers },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
+  const raw = await response.text();
   let data = {};
-  try {
-    data = await response.json();
-  } catch {
-    data = {};
-  }
-  return { status: response.status, data };
+  try { data = raw ? JSON.parse(raw) : {}; } catch { data = { raw }; }
+  return { status: response.status, data, raw };
 }
 
 async function serviceRequest(path, { method = "GET", body } = {}) {
@@ -119,7 +118,7 @@ async function callEdge(action, payload, token) {
 
 function expectStatus(result, status, label) {
   assert.equal(result.status, status,
-    `${label} must return HTTP ${status}; received ${result.status}: ${String(result.data.error || "no error detail")}`);
+    `${label} must return HTTP ${status}; received ${result.status}: ${String(result.data.error || result.raw || "no error detail")}\nEdge stdout:\n${edgeStdout}\nEdge stderr:\n${edgeStderr}`);
 }
 
 async function waitForExit(timeoutMs) {
