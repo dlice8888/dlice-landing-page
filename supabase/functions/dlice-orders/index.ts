@@ -3832,7 +3832,7 @@ if(action==="erp-executive-branch-kpis"){
       !Number.isSafeInteger(priority)||!Number.isInteger(requiredApprovals)||
       requiredApprovals<1||requiredApprovals>2||idempotencyKey.length<8||idempotencyKey.length>160)
       return fail("Policy approval PO tidak valid.",422,origin);
-    if(!await branchAccess(branchId))return fail("Akses tenant/cabang tidak diizinkan.",403,origin);
+    const accessFailure=await requireBranchAccess(branchId);if(accessFailure)return accessFailure;
     const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id")
       .eq("id",branchId).maybeSingle();
     if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",503,origin);
