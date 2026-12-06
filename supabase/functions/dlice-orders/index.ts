@@ -566,6 +566,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-open-shift": "pos",
     "erp-close-shift": "pos",
     "erp-create-pos-sale": "pos",
+    "erp-transition-pos-fulfillment": "pos",
     "erp-list-held-pos-orders": "pos",
     "erp-create-pos-sale-split": "pos",
     "erp-hold-pos-order": "pos",
@@ -1445,6 +1446,7 @@ if (action === "admin-set-profile-role") {
   // derived from the database; no caller-supplied tenant_id is trusted.
   const hrActions = new Set([
     "erp-hr-list-employees",
+    "erp-hr-onboard-employee",
     "erp-hr-create-employee-record",
     "erp-hr-apply-employee-lifecycle-event",
     "erp-hr-list-attendance",
@@ -1491,6 +1493,68 @@ if (action === "admin-set-profile-role") {
     const { data: branch, error: branchError } = await admin.from("branches").select("id,tenant_id,status").eq("id", branchId).maybeSingle();
     if (branchError) return fail("Cabang belum dapat diverifikasi.", 503, origin);
     if (!branch || !branch.tenant_id) return fail("Cabang tidak ditemukan.", 404, origin);
+
+    if (action === "erp-hr-onboard-employee") {
+      const email=safeText(body.email,254).toLowerCase();
+      const username=safeText(body.username,32).toLowerCase();
+      const displayName=safeText(body.display_name,120);
+      const password=typeof body.password==="string"?body.password:"";
+      const employeeNumber=safeText(body.employee_number,80);
+      const positionId=safeText(body.job_position_id,64);
+      const hiredOn=safeText(body.hired_on,10);
+      const idempotencyKey=safeText(body.idempotency_key,120);
+      const validEmail=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)&&!email.endsWith("@accounts.dlice.internal");
+      if(!validEmail||!validUsername(username)||!displayName||password.length<8||password.length>128||
+         !employeeNumber||!/^[0-9a-f-]{36}$/i.test(positionId)||
+         !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(hiredOn)||idempotencyKey.length<8)
+        return fail("Data akun dan identitas karyawan tidak valid.",422,origin);
+      const limited=await consumeRateLimit("hr-employee-onboarding",actor.user.id,5,60*60);
+      if(limited===null)return fail("Layanan keamanan sementara tidak tersedia.",503,origin);
+      if(!limited)return fail("Batas pembuatan akun karyawan tercapai. Coba lagi nanti.",429,origin);
+      const passwordCheck=await checkNewPassword(password,origin);
+      if(passwordCheck)return passwordCheck;
+
+      let employeeUser=null;
+      let authIdentityCreated=false;
+      const {data:created,error:createError}=await admin.auth.admin.createUser({
+        email,password,email_confirm:true,
+        user_metadata:{username,display_name:displayName,hr_onboarding_idempotency_key:idempotencyKey},
+      });
+      if(!createError&&created?.user){
+        employeeUser=created.user;
+        authIdentityCreated=true;
+      }else{
+        // Resume only the exact identity created by this idempotency key. A matching
+        // email alone is never sufficient to adopt an existing Auth account.
+        const {data:existingId,error:lookupError}=await admin.rpc("hr_find_employee_auth_identity",{
+          p_email:email,p_username:username,p_idempotency_key:idempotencyKey,
+        });
+        if(lookupError)return fail("Identitas Auth belum dapat diverifikasi untuk retry. Jangan membuat akun baru; lakukan rekonsiliasi.",503,origin);
+        if(!existingId)return fail("Email sudah digunakan oleh identitas Auth lain atau percobaan sebelumnya tidak cocok dengan idempotency key.",409,origin);
+        const {data:existing,error:existingError}=await admin.auth.admin.getUserById(existingId);
+        if(existingError||!existing?.user)return fail("Identitas Auth untuk retry tidak dapat dimuat.",503,origin);
+        employeeUser=existing.user;
+      }
+
+      const {data:result,error}=await admin.rpc("hr_onboard_employee_atomic",{
+        p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_actor_user_id:actor.user.id,
+        p_employee_user_id:employeeUser.id,p_username:username,p_display_name:displayName,
+        p_employee_number:employeeNumber,p_job_position_id:positionId,p_hired_on:hiredOn,
+        p_idempotency_key:idempotencyKey,
+      });
+      if(error){
+        // A PostgreSQL SQLSTATE proves the RPC statement rolled back. Only delete an
+        // identity created in this request; never delete an identity reused for retry.
+        if(authIdentityCreated&&typeof error.code==="string"&&/^[0-9A-Z]{5}$/.test(error.code)){
+          const {error:cleanupError}=await admin.auth.admin.deleteUser(employeeUser.id);
+          if(cleanupError)return fail("Provisioning DB gagal dan akun Auth sementara belum dapat dibersihkan. Jangan ulangi pembuatan; lakukan rekonsiliasi akun.",503,origin);
+          return fail("Provisioning karyawan ditolak oleh validasi database; tidak ada membership atau employee record yang tersimpan.",409,origin);
+        }
+        return fail("Hasil provisioning belum dapat dipastikan. Identitas Auth dipertahankan untuk retry dengan idempotency key yang sama.",503,origin);
+      }
+      if(!result?.ok)return fail("Provisioning karyawan belum menghasilkan konfirmasi database.",503,origin);
+      return json({ok:true,employee:result},result.replayed?200:201,origin);
+    }
 
     if (action === "erp-hr-create-employee-record") {
       const employeeId=safeText(body.employee_user_id,64),employeeNumber=safeText(body.employee_number,80);
@@ -3346,6 +3410,38 @@ if(action==="erp-executive-branch-kpis"){
     return json({...data,tenant_id:tenantId,branch_id:branchId,tender,receipt,payment_intent:paymentIntent,idempotency_key:idempotencyKey},data?.idempotent_replay?200:201,origin);
   }
 
+
+  if (action === "erp-transition-pos-fulfillment") {
+    if(!hasPerm("pos")&&!hasPerm("orders"))return fail("Izin fulfillment POS tidak diizinkan.",403,origin);
+    const branchId=safeText(body.branch_id,80),saleId=safeText(body.sale_id,80);
+    const nextStatus=safeText(body.fulfillment_status,20);
+    const expectedVersion=Number(body.expected_version);
+    const idempotencyKey=safeText(body.idempotency_key,120);
+    const reason=safeText(body.reason,500);
+    if(!branchId||!/^[0-9a-f-]{36}$/i.test(saleId)||!Number.isInteger(expectedVersion)||expectedVersion<1||
+      !["accepted","preparing","ready","dispatched","fulfilled","failed","cancelled"].includes(nextStatus)||
+      idempotencyKey.length<8||reason.length<3)
+      return fail("Data transisi fulfillment tidak valid.",422,origin);
+    if(!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
+    const {data:branchMeta,error:branchMetaError}=await admin.from("branches").select("tenant_id").eq("id",branchId).maybeSingle();
+    if(branchMetaError||!branchMeta?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",503,origin);
+    const {data,error}=await admin.rpc("pos_transition_sale_fulfillment_atomic",{
+      p_tenant_id:branchMeta.tenant_id,p_branch_id:branchId,p_sale_id:saleId,
+      p_actor_user_id:actor.user.id,p_expected_version:expectedVersion,
+      p_next_fulfillment_status:nextStatus,p_idempotency_key:idempotencyKey,p_reason:reason,
+    });
+    if(error){
+      const message=String(error.message||"");
+      const status=message.includes("VERSION_CONFLICT")?409:
+        message.includes("TRANSITION_NOT_ALLOWED")?409:
+        message.includes("NOT_FOUND")?404:
+        message.includes("BRANCH_SCOPE_DENIED")?403:422;
+      return fail(message.includes("VERSION_CONFLICT")?"Status fulfillment berubah. Muat ulang pesanan sebelum melanjutkan.":
+        message.includes("TRANSITION_NOT_ALLOWED")?"Perubahan status fulfillment tidak mengikuti urutan operasional.":
+        message.includes("NOT_FOUND")?"Pesanan POS tidak ditemukan.":"Transisi fulfillment gagal divalidasi.",status,origin);
+    }
+    return json(data, data?.idempotent_replay===true?200:200, origin);
+  }
 
   if (action === "erp-list-kitchen-tickets") {
     if(!hasPerm("production")&&!hasPerm("pos")&&!hasPerm("orders"))return fail("Izin KDS tidak diizinkan.",403,origin);
