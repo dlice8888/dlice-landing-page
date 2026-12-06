@@ -566,6 +566,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-open-shift": "pos",
     "erp-close-shift": "pos",
     "erp-create-pos-sale": "pos",
+    "erp-transition-pos-fulfillment": "pos",
     "erp-list-held-pos-orders": "pos",
     "erp-create-pos-sale-split": "pos",
     "erp-hold-pos-order": "pos",
@@ -3344,6 +3345,38 @@ if(action==="erp-executive-branch-kpis"){
     return json({...data,tenant_id:tenantId,branch_id:branchId,tender,receipt,payment_intent:paymentIntent,idempotency_key:idempotencyKey},data?.idempotent_replay?200:201,origin);
   }
 
+
+  if (action === "erp-transition-pos-fulfillment") {
+    if(!hasPerm("pos")&&!hasPerm("orders"))return fail("Izin fulfillment POS tidak diizinkan.",403,origin);
+    const branchId=safeText(body.branch_id,80),saleId=safeText(body.sale_id,80);
+    const nextStatus=safeText(body.fulfillment_status,20);
+    const expectedVersion=Number(body.expected_version);
+    const idempotencyKey=safeText(body.idempotency_key,120);
+    const reason=safeText(body.reason,500);
+    if(!branchId||!/^[0-9a-f-]{36}$/i.test(saleId)||!Number.isInteger(expectedVersion)||expectedVersion<1||
+      !["accepted","preparing","ready","dispatched","fulfilled","failed","cancelled"].includes(nextStatus)||
+      idempotencyKey.length<8||reason.length<3)
+      return fail("Data transisi fulfillment tidak valid.",422,origin);
+    if(!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
+    const {data:branchMeta,error:branchMetaError}=await admin.from("branches").select("tenant_id").eq("id",branchId).maybeSingle();
+    if(branchMetaError||!branchMeta?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",503,origin);
+    const {data,error}=await admin.rpc("pos_transition_sale_fulfillment_atomic",{
+      p_tenant_id:branchMeta.tenant_id,p_branch_id:branchId,p_sale_id:saleId,
+      p_actor_user_id:actor.user.id,p_expected_version:expectedVersion,
+      p_next_fulfillment_status:nextStatus,p_idempotency_key:idempotencyKey,p_reason:reason,
+    });
+    if(error){
+      const message=String(error.message||"");
+      const status=message.includes("VERSION_CONFLICT")?409:
+        message.includes("TRANSITION_NOT_ALLOWED")?409:
+        message.includes("NOT_FOUND")?404:
+        message.includes("BRANCH_SCOPE_DENIED")?403:422;
+      return fail(message.includes("VERSION_CONFLICT")?"Status fulfillment berubah. Muat ulang pesanan sebelum melanjutkan.":
+        message.includes("TRANSITION_NOT_ALLOWED")?"Perubahan status fulfillment tidak mengikuti urutan operasional.":
+        message.includes("NOT_FOUND")?"Pesanan POS tidak ditemukan.":"Transisi fulfillment gagal divalidasi.",status,origin);
+    }
+    return json(data, data?.idempotent_replay===true?200:200, origin);
+  }
 
   if (action === "erp-list-kitchen-tickets") {
     if(!hasPerm("production")&&!hasPerm("pos")&&!hasPerm("orders"))return fail("Izin KDS tidak diizinkan.",403,origin);
