@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(14);
+SELECT plan(15);
 
 SELECT has_column('public', 'order_items', 'price_policy_id',
   'Retail order items retain the exact customer price policy row');
@@ -49,6 +49,12 @@ SELECT ok(
     'public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure
   )) > 0,
   'Seller tenant is derived from the locked branch, not browser input'
+);
+SELECT ok(
+  position('''productId'', (v_item->>''product_id'')::uuid' IN pg_get_functiondef(
+    'public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure
+  )) > 0,
+  'Each item snapshot uses that item product id, not the final loop product'
 );
 SELECT ok(
   position('price_snapshot' IN pg_get_functiondef(
