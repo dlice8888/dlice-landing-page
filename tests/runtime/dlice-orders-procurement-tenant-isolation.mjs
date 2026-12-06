@@ -116,6 +116,18 @@ async function callEdge(action, payload, token) {
   });
 }
 
+async function callIdempotentEdgeRetry(action, payload, token, maxGatewayRetries = 2) {
+  // A gateway 502 can occur after the function has committed the idempotent operation.
+  // Retry only the explicit same-key replay; never retry arbitrary mutation requests.
+  let result;
+  for (let attempt = 0; attempt <= maxGatewayRetries; attempt++) {
+    result = await callEdge(action, payload, token);
+    if (![502, 503, 504].includes(result.status) || attempt === maxGatewayRetries) return result;
+    await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+  }
+  return result;
+}
+
 function expectStatus(result, status, label) {
   assert.equal(result.status, status,
     `${label} must return HTTP ${status}; received ${result.status}: ${String(result.data.error || result.raw || "no error detail")}\nEdge stdout:\n${edgeStdout}\nEdge stderr:\n${edgeStderr}`);
@@ -302,7 +314,7 @@ try {
   const policyId = policyCreated.data.policy?.policy_id;
   assert.ok(policyId);
   assert.equal(policyCreated.data.policy?.created, true);
-  const policyRetry = await callEdge("erp-create-purchase-order-approval-policy", policyInput, tenantOwnerB1Token);
+  const policyRetry = await callIdempotentEdgeRetry("erp-create-purchase-order-approval-policy", policyInput, tenantOwnerB1Token);
   expectStatus(policyRetry, 200, "Tenant B idempotent policy creation retry");
   assert.equal(policyRetry.data.policy?.policy_id, policyId);
   assert.equal(policyRetry.data.policy?.created, false);
