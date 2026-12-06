@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(12);
+SELECT plan(14);
 
 SELECT has_column('public', 'order_items', 'price_policy_id',
   'Retail order items retain the exact customer price policy row');
@@ -18,6 +18,19 @@ SELECT has_column('public', 'order_items', 'price_snapshot',
   'Retail order items retain the immutable structured price snapshot');
 SELECT has_trigger('public', 'order_items', 'order_items_price_snapshot_immutable',
   'Resolved checkout price snapshots cannot be rewritten');
+
+SELECT ok(
+  position('order_item_price_snapshot_backfill_forbidden' IN pg_get_functiondef(
+    'public.dlice_reject_order_item_price_snapshot_mutation()'::regprocedure
+  )) > 0,
+  'Historical rows cannot receive fabricated price snapshots through UPDATE'
+);
+SELECT ok(
+  position('duplicate_product_line' IN pg_get_functiondef(
+    'public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure
+  )) > 0,
+  'Checkout rejects duplicate product lines that could bypass aggregate capacity'
+);
 
 SELECT ok(
   position('dlice_resolve_customer_product_price' IN pg_get_functiondef(
