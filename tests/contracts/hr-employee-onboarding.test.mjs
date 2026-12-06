@@ -62,6 +62,10 @@ test("HR UI exposes a branch onboarding form and does not accept arbitrary permi
 test("hire and lifecycle transitions preserve separation of duties",()=>{
  assert.match(lifecycle,/INDEPENDENT_HR_EMPLOYEE_CREATOR_REQUIRED/);
  assert.match(lifecycle,/INDEPENDENT_HR_LIFECYCLE_ACTOR_REQUIRED/);
+ assert.match(lifecycle,/EMPLOYEE_SELF_REQUEST_REQUIRED/);
+ assert.match(lifecycle,/INDEPENDENT_LEAVE_REVIEW_REQUIRED/);
+ assert.match(lifecycle,/LEAVE_COVERAGE_NOT_CONFIRMED/);
+ assert.match(lifecycle,/ONLY_COVERAGE_EMPLOYEE_CAN_CONFIRM/);
  assert.match(lifecycle,/status='approved' for update/);
  assert.match(lifecycle,/INDEPENDENT_OFFBOARDING_APPROVER_REQUIRED/);
  assert.match(lifecycle,/HR_AUTH_PROFILE_MUST_BE_REACTIVATED_FIRST/);
