@@ -1,12 +1,9 @@
 begin;
-select plan(24);
+select plan(23);
 select ok(to_regprocedure('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)') is not null,
  'atomic employee onboarding RPC exists');
 select ok(not (select prosecdef from pg_proc where oid='public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure),
  'employee onboarding RPC uses SECURITY INVOKER');
-select like(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)),
- '%auth.jwt()->>''role'','' '') is false,
- 'placeholder');
 select like(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)),
  '%hr_onboard_service_role_required%','service role is enforced');
 select like(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)),
