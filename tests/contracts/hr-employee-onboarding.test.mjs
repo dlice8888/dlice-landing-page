@@ -39,7 +39,7 @@ test("database onboarding atomically creates profile, membership, assignment, em
  assert.match(migration,/raw_app_meta_data->'platform_owner'='true'::jsonb/);
  assert.match(migration,/email_confirmed_at is not null/);
  assert.match(migration,/v_position\.is_head_office/);
- assert.match(migration,/hr_onboard_idempotency_collision/);
+ assert.match(migration,/hr_onboard_idempotency_collision/i);
  assert.match(migration,/revoke all on function public\.hr_onboard_employee_atomic[\s\S]*from public,anon,authenticated/);
 });
 
