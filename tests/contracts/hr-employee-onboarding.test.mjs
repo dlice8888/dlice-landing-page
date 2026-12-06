@@ -19,8 +19,11 @@ test("new employee onboarding is registered behind the Platform Owner HR gate an
 test("onboarding creates a confirmed Auth identity without writing Auth metadata or accepting caller permissions",()=>{
  assert.match(edge,/email_confirm:true,user_metadata:\{username,display_name:displayName\}/);
  assert.match(edge,/checkNewPassword\(password,origin\)/);
- assert.doesNotMatch(edge,/app_metadata:\s*\{[^}]*platform_owner/);
- assert.doesNotMatch(edge,/p_permissions:/);
+ const onboardStart=edge.indexOf('if (action === "erp-hr-onboard-employee")');
+ const onboardEnd=edge.indexOf('if (action === "erp-hr-create-employee-record")',onboardStart);
+ const onboardHandler=edge.slice(onboardStart,onboardEnd);
+ assert.doesNotMatch(onboardHandler,/app_metadata|raw_app_meta_data/);
+ assert.doesNotMatch(onboardHandler,/p_permissions/);
 });
 
 test("ambiguous RPC transport failures preserve the Auth identity for reconciliation",()=>{
