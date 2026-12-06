@@ -17,7 +17,7 @@ test("new employee onboarding is registered behind the Platform Owner HR gate an
 });
 
 test("onboarding creates a confirmed Auth identity without writing Auth metadata or accepting caller permissions",()=>{
- assert.match(edge,/email_confirm:true,user_metadata:\{username,display_name:displayName,hr_onboarding_idempotency_key:idempotencyKey\}/);
+ assert.match(edge,/email_confirm:true,\\s*user_metadata:\{username,display_name:displayName,hr_onboarding_idempotency_key:idempotencyKey\}/);
  assert.match(edge,/checkNewPassword\(password,origin\)/);
  const onboardStart=edge.indexOf('if (action === "erp-hr-onboard-employee")');
  const onboardEnd=edge.indexOf('if (action === "erp-hr-create-employee-record")',onboardStart);
@@ -30,7 +30,7 @@ test("ambiguous RPC transport failures preserve the Auth identity and exact idem
  assert.match(edge,/PostgreSQL SQLSTATE proves the RPC statement rolled back/);
  assert.match(edge,/admin\.auth\.admin\.deleteUser\(employeeUser\.id\)/);
  assert.match(edge,/hr_find_employee_auth_identity/);
- assert.match(edge,/retry with the same idempotency key/);
+ assert.match(edge,/dipertahankan untuk retry dengan idempotency key yang sama/);
 });
 
 test("database onboarding atomically creates profile, membership, assignment, employee, hire event and audit",()=>{
