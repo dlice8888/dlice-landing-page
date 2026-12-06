@@ -17,7 +17,7 @@ test("new employee onboarding is registered behind the Platform Owner HR gate an
 });
 
 test("onboarding creates a confirmed Auth identity without writing Auth metadata or accepting caller permissions",()=>{
- assert.match(edge,/email_confirm:true,user_metadata:\{username,display_name:displayName\}/);
+ assert.match(edge,/email_confirm:true,user_metadata:\\{username,display_name:displayName,hr_onboarding_idempotency_key:idempotencyKey\\}/);
  assert.match(edge,/checkNewPassword\(password,origin\)/);
  const onboardStart=edge.indexOf('if (action === "erp-hr-onboard-employee")');
  const onboardEnd=edge.indexOf('if (action === "erp-hr-create-employee-record")',onboardStart);
@@ -29,7 +29,7 @@ test("onboarding creates a confirmed Auth identity without writing Auth metadata
 test("ambiguous RPC transport failures preserve the Auth identity for reconciliation",()=>{
  assert.match(edge,/PostgreSQL SQLSTATE proves the RPC statement rolled back/);
  assert.match(edge,/admin\.auth\.admin\.deleteUser\(created\.user\.id\)/);
- assert.match(edge,/transport error[\s\S]*preserve the Auth identity/);
+ assert.match(edge,/hr_find_employee_auth_identity/);\n assert.match(edge,/same idempotency key/);
 });
 
 test("database onboarding atomically creates profile, membership, assignment, employee, hire event and audit",()=>{
