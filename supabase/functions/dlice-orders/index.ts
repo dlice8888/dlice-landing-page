@@ -948,6 +948,16 @@ if (action === "admin-set-profile-role") {
     const {data,error}=await admin.from("branch_assignments").select("id").eq("branch_id",branchId).eq("user_id",actor.user.id).eq("employment_status","active").lte("starts_on",todayDate()).or(`ends_on.is.null,ends_on.gte.${todayDate()}`).limit(1);
     return !error&&!!data?.length;
   };
+  const requireBranchAccess = async (branchId: string): Promise<Response | null> => {
+    try {
+      if (await branchAccess(branchId)) return null;
+      return fail("Akses tenant/cabang tidak diizinkan.", 403, origin);
+    } catch {
+      // Distinguish an upstream lookup failure from an authorization denial.
+      // Callers may safely retry a read or an idempotent mutation after 503.
+      return fail("Akses cabang sementara tidak dapat diverifikasi. Coba ulang dengan aman.", 503, origin);
+    }
+  };
   const branchIdsForActor = async (): Promise<string[]> => {
     const {data:memberships,error:membershipError}=await admin.from("tenant_memberships").select("tenant_id,role").eq("user_id",actor.user.id).eq("status","active");
     if(membershipError)throw new Error("Keanggotaan tenant gagal dimuat.");
@@ -2648,7 +2658,7 @@ if(action==="erp-executive-branch-kpis"){
   if (action === "erp-list-shift-handovers") {
     if(!hasPerm("branches")&&!hasPerm("pos")&&!hasPerm("reports"))return fail("Izin operasional cabang diperlukan.",403,origin);
     const branchId=safeText(body.branch_id,80),ids=await branchIdsForActor().catch(()=>[]);
-    if(branchId&&!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
+    if(branchId){const accessFailure=await requireBranchAccess(branchId);if(accessFailure)return accessFailure;}
     let q=admin.from("shift_handover_records").select("*,branches(code,name),pos_shifts(status,opened_at,closed_at)").order("created_at",{ascending:false}).limit(300);
     if(branchId)q=q.eq("branch_id",branchId);else q=ids.length?q.in("branch_id",ids):q.eq("branch_id","00000000-0000-0000-0000-000000000000");
     const {data,error}=await q;if(error)return fail("Serah terima shift belum tersedia.",503,origin);
@@ -3798,7 +3808,7 @@ if(action==="erp-executive-branch-kpis"){
   if (action === "erp-list-purchase-order-approval-policies") {
     const branchId=safeText(body.branch_id,80);
     if(!/^[0-9a-f-]{36}$/i.test(branchId))return fail("ID cabang tidak valid.",422,origin);
-    if(!await branchAccess(branchId))return fail("Akses tenant/cabang tidak diizinkan.",403,origin);
+    const accessFailure=await requireBranchAccess(branchId);if(accessFailure)return accessFailure;
     const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id")
       .eq("id",branchId).eq("status","active").maybeSingle();
     if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",503,origin);
@@ -3826,12 +3836,18 @@ if(action==="erp-executive-branch-kpis"){
     const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id")
       .eq("id",branchId).maybeSingle();
     if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",503,origin);
-    const {data,error}=await admin.rpc("procurement_create_purchase_order_approval_policy",{
-      p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_category_id:categoryId,
-      p_min_amount_idr:minAmount,p_max_amount_idr:maxAmount,p_priority:priority,
-      p_required_role:requiredRole,p_required_approvals:requiredApprovals,p_actor_user_id:actor.user.id,
-      p_idempotency_key:idempotencyKey
-    });
+    let rpcResult;
+    try {
+      rpcResult=await admin.rpc("procurement_create_purchase_order_approval_policy",{
+        p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_category_id:categoryId,
+        p_min_amount_idr:minAmount,p_max_amount_idr:maxAmount,p_priority:priority,
+        p_required_role:requiredRole,p_required_approvals:requiredApprovals,p_actor_user_id:actor.user.id,
+        p_idempotency_key:idempotencyKey
+      });
+    } catch {
+      return fail("Layanan pembuatan policy PO sementara tidak tersedia. Ulangi dengan idempotency key yang sama.",503,origin);
+    }
+    const {data,error}=rpcResult;
     if(error){
       if(error.message?.includes("POLICY_IDEMPOTENCY_KEY_REUSED"))return fail("Kunci idempotensi sudah digunakan untuk kebijakan lain.",409,origin);
       const status=error.message?.includes("TENANT_OWNER_REQUIRED")?403:422;
