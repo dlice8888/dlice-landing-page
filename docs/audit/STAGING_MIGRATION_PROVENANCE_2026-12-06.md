@@ -97,3 +97,23 @@ Before staging replay, recover or reconstruct the three earlier duplicate migrat
 ## Current gate decision
 
 Disposable migration replay is now **PASS** at the exact head above. Staging replay remains **BLOCKED** pending authoritative recovery/reconstruction and review of the three earlier duplicate migration bodies, plus the live POS function forward-fix lineage diff. The QA-only branch-manager activation migration remains excluded from general staging replay. No staging migration or release flag was changed by this run.
+
+
+
+## HR lifecycle staging read-only verification — 2026-12-06
+
+Project: `higoadrzxnhzbbwhdbmh`. Read-only SQL inspection only; no records or schema were changed.
+
+- `hr_employee_records`: table exists, RLS enabled, 0 rows.
+- `hr_employee_lifecycle_events`: table exists, RLS enabled, 0 rows; UPDATE/DELETE rejected by append-only trigger.
+- `hr_leave_requests`: 0 rows; `hr_timesheets`: 0 rows.
+- `tenant_memberships`: 73 rows; `branch_assignments`: 39 rows.
+- `hr_create_employee_record` and `hr_apply_employee_lifecycle_event` exist as SECURITY INVOKER functions with empty search_path. EXECUTE is denied to `anon` and `authenticated`, granted to `service_role` only.
+- Employee creation requires a separate active admin actor and an already-existing employee-side active tenant membership, active branch assignment and active admin profile matching the job position. The RPC creates a hire event and audit record atomically; idempotency collision checks are present.
+- Lifecycle RPC supports transfer, position change, leave start/end, offboarding request, termination and reactivation; it requires an independent active admin actor and rejects future-effective changes unless a scheduled worker is implemented.
+
+### HR gap classification
+
+The zero employee/event rows are not evidence of a missing schema. They indicate that no employee records have been provisioned and that the current hire RPC is not a complete staff-onboarding workflow: it depends on membership, branch assignment and admin profile being created beforehand. The missing integration to prove/build is the authorized onboarding orchestrator (identity/account provisioning or invitation, tenant membership, branch assignment, admin profile/role, employee record and hire audit) plus authenticated UI/Edge action and end-to-end tests. Do not seed fake employees or change auth metadata directly in SQL. Future-dated lifecycle events also remain blocked until a trusted scheduled worker exists.
+
+RLS is enabled but `FORCE ROW LEVEL SECURITY` is false on both HR tables; this is not by itself a finding of exposure, but owner/service-role bypass behavior must be included in security review and tests.
