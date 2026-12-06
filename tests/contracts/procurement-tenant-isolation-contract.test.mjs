@@ -6,7 +6,7 @@ const root = new URL("../../", import.meta.url);
 const [edge, tenantPermissions, migration, pgTap, ui] = await Promise.all([
   readFile(new URL("supabase/functions/dlice-orders/index.ts", root), "utf8"),
   readFile(new URL("supabase/functions/dlice-orders/tenant-permissions.ts", root), "utf8"),
-  readFile(new URL("supabase/migrations/20261205151704_procurement_po_approval.sql", root), "utf8"),
+  readFile(new URL("supabase/migrations/20261206063012_procurement_po_approval.sql", root), "utf8"),
   readFile(new URL("supabase/tests/procurement_purchase_order_approval.test.sql", root), "utf8"),
   readFile(new URL("erp.html", root), "utf8"),
 ]);
