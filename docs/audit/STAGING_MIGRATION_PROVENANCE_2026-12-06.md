@@ -19,9 +19,9 @@ The following applied source files are restored byte-for-byte from open PR #215 
 
 This PR restores source provenance only. It does not re-run these migrations or mutate the staging database.
 
-## Duplicate migration-history pairs requiring further review
+## Duplicate migration-history pairs — source recovery resolved
 
-Three pairs have two applied history versions but one timestamp-prefixed source file in the current repository:
+Three pairs have two applied history versions. The exact SQL for each earlier applied version was recovered from the immutable staging migration ledger `statements[1]`; the complete strings were compared and matched. The earlier and later source files are byte-identical:
 
 | Earlier applied version/name | Later applied version/name | Current source file |
 |---|---|---|
@@ -29,7 +29,7 @@ Three pairs have two applied history versions but one timestamp-prefixed source 
 | `20261129171529 / kds_ticket_item_tenant_scope` | `20261129172429 / 20261130102500_kds_ticket_item_tenant_scope` | `20261130102500_kds_ticket_item_tenant_scope.sql` |
 | `20261129172109 / admin_profile_audited_security_definer_owner_guard` | `20261129172431 / 20261130103000_admin_profile_audited_security_definer_owner_guard` | `20261130103000_admin_profile_audited_security_definer_owner_guard.sql` |
 
-Do not assume that the SQL bodies are identical merely because the names correspond. The original applied source for the earlier version must be recovered or the duplicate application must be proven harmless from historical commit/artifact evidence. Do not delete or rewrite migration history rows.
+The source equivalence is proven by full-string comparison against the applied staging ledger, not inferred from matching names. No migration history row may be deleted, renamed, rewritten, or reinserted.
 
 ## Source files not recorded as applied
 
@@ -61,7 +61,7 @@ The following Git blob IDs were independently fetched from both PR #227's restor
 | `20261130102500_kds_ticket_item_tenant_scope.sql` | `89af45d083c8ab02fabac72734c47674b4fc2d2e` | Current later-named source matches PR #215 |
 | `20261130103000_admin_profile_audited_security_definer_owner_guard.sql` | `5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34` | Current later-named source matches PR #215 |
 
-**Important limitation:** the first applied version in each duplicate pair (versions `20261129171431`, `20261129171529`, `20261129172109`) has no separately recovered original source in the compared repository refs. The hashes above prove the later-named source is consistent with PR #215; they do **not** prove the earlier applied SQL bodies were identical. Therefore the duplicate-history disposition remains **BLOCKED / unresolved**. No history row may be deleted, renamed, or edited to make counts align.
+**Resolution:** the three earlier applied source bodies were recovered from staging `supabase_migrations.schema_migrations.statements[1]`, restored as their original timestamped files, and each complete SQL string compared exactly with the corresponding ledger statement. The matching Git blob hashes also prove each earlier source is byte-identical to its later-named counterpart. Duplicate-history source recovery is **RESOLVED**. No migration history row was changed.
 
 ## Disposition of the two source files without applied history rows
 
@@ -79,9 +79,11 @@ A read-only query against staging project `higoadrzxnhzbbwhdbmh` confirmed neith
 - `public.hr_employee_records` exists but contains 0 rows. It has columns for tenant, Auth user, employee number, primary branch, job position and employment status. The workforce gap is therefore **empty employee lifecycle data / missing account-to-employee activation**, not a missing base table.
 - The current staging PR #226 and #227 heads remain unmerged; no migration, schema, data, Edge deployment or release flag was changed during this audit.
 
-## Required next provenance gate
+## Remaining migration promotion gates
 
-Before staging replay, recover or reconstruct the three earlier duplicate migration bodies from an authoritative immutable artifact (CI artifact, deployment bundle, commit object, or database catalog evidence), compare their effects against the later source and current schema, and record a reviewer-approved disposition. Separately diff the live POS function against all applied forward-fix migrations. Keep the QA-only branch-manager activation migration out of general staging replay until redesigned or explicitly scoped to a disposable QA fixture.
+- Do not replay the six restored migrations: all six are already recorded as applied in staging.
+- The live POS cash-tender function lineage diff against the applied 2026-12-03 forward-fix sources is complete; do not replay the stale `20261129133000` source.
+- Keep the QA-only branch-manager activation migration `20261205150000` out of general staging promotion until its QA-only lifecycle is separately scoped and approved.
 
 
 ## Disposable replay evidence — 2026-12-06
@@ -91,7 +93,7 @@ Before staging replay, recover or reconstruct the three earlier duplicate migrat
 - Job: `migration-replay` (`145925821402`) — **completed / SUCCESS**.
 - Disposable local Supabase replay completed, followed by **27 pgTAP files / 1,810 assertions / PASS**.
 - Additional runtime-style database probes in the job passed: cash-drawer reconciliation with zero variance; two-session concurrent shift close produced exactly one close snapshot and audit event; preallocated cash tender finalized once with immutable receipt, Finance journal and audit/idempotency; POS sale dispatched one tenant-scoped KDS ticket and consumed tenant BOM exactly once on duplicate replay.
-- This is repository/disposable-database evidence only. It does not prove the current staging database is safe to replay, resolve the three missing earlier duplicate migration bodies, or authorize staging/production mutation.
+- This is repository/disposable-database evidence only. It does not authorize replaying already-applied migrations, applying any new staging migration, or mutating production.
 - PR #227's Vercel preview was separately reported **Ready** at deployment `8w3AMqVMVN9oLRtAujKFYDRk2WxH`; this is a preview deployment, not production release or E6 operational acceptance.
 
 ## Current gate decision
@@ -168,21 +170,14 @@ Staging proves substantial partial O2C evidence (paid tender, immutable receipt,
 
 ## HR onboarding implementation update — PR #230
 
-The previously described onboarding gap now has a repository implementation candidate in [PR #230](https://github.com/dlice8888/dlice-landing-page/pull/230): `hr_onboard_employee_atomic`, a Platform Owner-only Edge action, an HR onboarding form, and pgTAP/Node contract coverage. It atomically provisions branch-worker profile, tenant membership, branch assignment, employee record, hire event and audit after Auth Admin creates a confirmed identity. The PR remains Draft; its exact-head disposable migration replay and static checks must pass before any staging consideration. The lifecycle event RPC itself already covers transfer, approved leave start/end, offboarding, termination and reactivation, but these transitions still require authenticated staging E2E to prove real-world separation of duties.
+The previously described onboarding gap now has a repository implementation candidate in [PR #230](https://github.com/dlice8888/dlice-landing-page/pull/230): `hr_onboard_employee_atomic`, a Platform Owner-only Edge action, an HR onboarding form, and pgTAP/Node contract coverage. It atomically provisions branch-worker profile, tenant membership, branch assignment, employee record, hire event and audit after Auth Admin creates a confirmed identity. Its exact-head disposable migration replay and static checks passed; authenticated staging E2E remains a separate acceptance gate. The lifecycle event RPC itself already covers transfer, approved leave start/end, offboarding, termination and reactivation, but these transitions still require authenticated staging E2E to prove real-world separation of duties.
 
 No migration was applied to staging, no Auth metadata was modified, no production action occurred, and no release gate was changed in this work.
 
 
-## Follow-up recovery search — 2026-12-06
+## Follow-up recovery search — superseded by ledger recovery
 
-The three earlier duplicate migration bodies were searched again against the available repository history:
-
-- GitHub commit-path history for the exact earlier filenames returned no commits.
-- PR #215's 71-commit change set does not include any of the three earlier filenames.
-- PR search for the three version identifiers and all three migration names returned no matching pull requests.
-- The active branch refs most relevant to migration history/reconciliation were inspected recursively: `audit/migration-provenance-reconciliation-20261203`, `audit/staging-migration-provenance-20261203`, `chore/align-applied-migration-version`, `audit/migration-parity-20261124`, `feat/pos-cash-reconciliation-e6-forward-20261203`, and `audit/combined-migration-replay-20261121`. None contains the earlier source filenames.
-
-**Recovery disposition:** no authoritative original source body has been recovered. Do not synthesize a source file and label it byte-identical. A catalog-based reconstruction could document current object state, but cannot establish what those historical migrations executed. The three earlier applied versions therefore remain **SOURCE RECOVERY BLOCKED** pending an immutable deployment artifact, CI artifact, backup, or other authoritative source outside the currently inspected Git refs.
+The repository-history search did not locate the three original timestamped files. The authoritative source was subsequently found in the staging migration ledger itself: `supabase_migrations.schema_migrations.statements[1]`. The exact SQL statements were restored and fully compared; see **Resolution: earlier duplicate SQL recovered from the immutable staging migration ledger** below. The former `SOURCE RECOVERY BLOCKED` disposition is obsolete.
 
 ## HR onboarding PR #230 — pgTAP correction follow-up
 
