@@ -581,7 +581,7 @@ create or replace function public.map_tenant_recipe_scope(
 language plpgsql
 security invoker
 set search_path = ''
-as $
+as $$
 declare
   v_existing public.tenant_recipe_scopes%rowtype;
 begin
@@ -641,7 +641,7 @@ begin
   return jsonb_build_object('tenantId',p_tenant_id,'recipeId',p_recipe_id,
     'productId',p_product_id,'replayed',false);
 end;
-$;
+$$;
 revoke all on function public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)
   from public,anon,authenticated;
 grant execute on function public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)
