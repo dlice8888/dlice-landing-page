@@ -2,7 +2,7 @@
 
 **Target:** staging only.  
 **Migration:** `20261207124419_production_floor_finished_goods_separation.sql`  
-**Status:** applied to Supabase staging as migration `20261207124419`; service-role ledger ACL forward-fix is pending exact-head CI before application.
+**Status:** applied to Supabase staging as migration `20261207124419`; service-role ledger ACL forward-fix `20261207125258` is applied and verified in staging.
 
 ## Operating model
 
@@ -39,7 +39,7 @@ Disabling the policy is blocked while POS Finished Goods reservations remain ope
 - Existing production outputs receive an opening `production_output` ledger event so their current balances can be reconciled.
 - The old order payment/fulfillment trigger is removed; the POS BOM helper becomes inert; the legacy POS ingredient-consumption block is removed from `erp_create_pos_sale_idempotent`.
 - Supabase staging only: migration `20261207124419` applied after disposable replay and explicit user authorization; no business data was seeded or rewritten (preflight found zero production outputs).
-- Forward-fix `20261207130000_finished_goods_ledger_service_role_acl.sql` is pending exact-head CI and staging application.
+- Forward-fix `20261207125258_finished_goods_ledger_service_role_acl.sql` is pending exact-head CI and staging application.
 - No production database, secret, environment, deployment, or release is modified. Do not apply any of these migrations to production.
 
 ## Validation still required
