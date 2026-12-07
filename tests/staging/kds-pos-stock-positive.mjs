@@ -310,9 +310,7 @@ async function main() {
   "QA recipe ingredients and units must match the reviewed 500g/100g fixture before stock writes");
   assert.ok(["draft", "active"].includes(recipe.status), "QA recipe must be draft or active; retired fixtures require a one-time staging reset");
   if (recipe.status !== "active") await call("erp-activate-recipe", { recipe_id: recipeId }, ownerToken);
-  trackingTouched = true;
-  await call("erp-set-product-stock-tracking", { product_id: productId, enabled: true }, ownerToken);
-  pass("QA fixture product has active, effective-dated recipe version and stock tracking", evidence.recipe_version);
+  pass("QA fixture product has an active, effective-dated recipe version for the production floor", evidence.recipe_version);
 
   // Seed raw materials, then execute one production batch. POS must not consume these materials.
   let inventory = await call("erp-list-inventory", { branch_id: branchId }, ownerToken);
