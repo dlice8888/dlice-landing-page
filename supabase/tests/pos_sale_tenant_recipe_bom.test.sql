@@ -1,7 +1,7 @@
 -- Contract checks for tenant-scoped POS recipe/BOM consumption.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(18);
 
 select ok(
  exists(select 1 from information_schema.tables where table_schema='public' and table_name='pos_sale_recipe_snapshots'),
@@ -69,6 +69,12 @@ select alike(
  pg_get_functiondef('public.save_recipe_bom(uuid,uuid,uuid,uuid,integer,jsonb,integer)'::regprocedure),
  '%PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED%',
  'database recipe authoring RPC requires Platform Owner even when invoked with service role'
+);
+select ok(
+ exists(select 1 from pg_trigger where tgrelid='public.finished_goods_movements'::regclass and tgname='finished_goods_movements_immutable' and not tgisinternal)
+ and not has_function_privilege('authenticated','public.reject_finished_goods_movement_mutation()','EXECUTE')
+ and not has_function_privilege('service_role','public.reject_finished_goods_movement_mutation()','EXECUTE'),
+ 'finished-goods movement ledger is append-only and trigger function is not directly executable'
 );
 select ok(
  not (select prosecdef from pg_proc where oid='public.set_tenant_recipe_bom_enforcement_atomic(uuid,uuid,boolean,text)'::regprocedure),
