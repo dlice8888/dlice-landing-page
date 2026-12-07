@@ -2,7 +2,7 @@
 
 **Target:** staging only.  
 **Migration:** `20261207124419_production_floor_finished_goods_separation.sql`  
-**Status:** applied to Supabase staging as migration `20261207124419`; service-role ledger ACL forward-fix `20261207125258` is applied and verified in staging.
+**Status:** migration `20261207124419` and ACL forward-fix `20261207125258` are applied to Supabase staging and recorded in migration history. The Finished Goods ledger ACL is verified: `service_role` has SELECT/INSERT only; UPDATE/DELETE are denied.
 
 ## Operating model
 
@@ -38,17 +38,17 @@ Disabling the policy is blocked while POS Finished Goods reservations remain ope
 - No historical paid sale, tender, receipt, Finance journal, or raw-material ledger is backfilled or rewritten.
 - Existing production outputs receive an opening `production_output` ledger event so their current balances can be reconciled.
 - The old order payment/fulfillment trigger is removed; the POS BOM helper becomes inert; the legacy POS ingredient-consumption block is removed from `erp_create_pos_sale_idempotent`.
-- Supabase staging only: migration `20261207124419` applied after disposable replay and explicit user authorization; no business data was seeded or rewritten (preflight found zero production outputs).
-- Forward-fix `20261207125258_finished_goods_ledger_service_role_acl.sql` is pending exact-head CI and staging application.
+- Supabase staging only: both migrations were applied after disposable replay and explicit user authorization; preflight found zero production outputs, so no business data was seeded or rewritten.
+- The service-role ACL forward-fix is applied and verified in staging. `service_role` cannot UPDATE or DELETE Finished Goods ledger rows.
 - No production database, secret, environment, deployment, or release is modified. Do not apply any of these migrations to production.
 
-## Validation still required
+## Validation status
 
-- Exact-head disposable migration replay and pgTAP after the service-role ACL forward-fix.
-- Node contract tests for Owner-only recipe access, production floor separation, reservation lifecycle, and immutable Finished Goods ledger.
-- Staging E2E: production batch issues raw materials → finished goods output → POS sale consumes finished goods only → KDS/fulfillment and ledger reconciliation.
-- Protected Cashier POS E6 acceptance workflow on exact staging SHA.
-- Reconcile payment/tender/receipt/Finance separately from Finished Goods stock movements.
+- Exact-head disposable migration replay, pgTAP, repository contracts, KDS/offline, procurement, tenant-boundary and CORS workflows: **PASS** on implementation head `eefc89d9018bcd6d324af20ae605c90f5c6388cf` (9/9 workflows).
+- Vercel Preview: **READY** on the implementation head; Preview only.
+- Staging read-only schema/ACL preflight: **PASS**; production batch/output/Finished Goods ledger/reservation/policy rows are currently zero.
+- Staging positive E2E is **NOT RUN**. The protected Cashier POS E6 workflow must run on the trusted `staging` branch after this implementation is accepted there. It must prove production batch → raw-material issue → Finished Goods output → POS sale → KDS/fulfillment → cash close and Finished Goods ledger reconciliation.
+- Payment/tender/receipt/Finance reconciliation remains a separate required evidence chain; do not infer it from Finished Goods stock reconciliation.
 
 ## Rollback considerations
 
