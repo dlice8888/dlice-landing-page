@@ -1,0 +1,52 @@
+# D’Lice Production Floor: Raw Material and Finished Goods Separation
+
+**Target:** staging only, pending PR #239 review and exact-head migration replay.  
+**Migration:** `20261207100000_production_floor_finished_goods_separation.sql`  
+**Status:** source change only; this migration has not been applied to Supabase staging or production.
+
+## Operating model
+
+`Raw Material → Production Batch → Finished Goods → POS`
+
+- Raw-material stock is issued only when an authorized production batch is completed.
+- Production completion records an immutable `production_output` event and creates a branch-scoped Finished Goods output balance.
+- POS never reads or executes recipe/BOM to consume raw materials.
+- POS reserves Finished Goods for pending payments, consumes the reservation on paid status, and releases unconsumed reservations on void/refund/partial-refund status.
+- A paid refund does not automatically restock Finished Goods; returned product must pass inspection and a separately authorized restock workflow.
+
+## Confidential recipe/BOM controls
+
+- Recipe list, authoring, costing, mapping, activation, approval, production prep/routing, and raw-material consumption RPCs require the Platform Owner identity at both Edge Function and database RPC boundaries.
+- Recipe tables remain inaccessible directly to authenticated clients.
+- Production batch list responses expose product/batch details only; they do not include ingredient lines or BOM quantities.
+- Until a sealed production-kit/work-instruction workflow is implemented, the payload containing raw-material IDs and quantities for batch completion remains Platform Owner-only. Production staff may view and start batches but cannot submit the confidential consumption payload.
+
+## Finished Goods policy activation
+
+Tenant/product Finished Goods tracking is disabled by default. The Platform Owner may enable it only after:
+1. The tenant product catalog mapping is active and approved.
+2. A completed production batch has a positive, unreserved Finished Goods output.
+3. There are no unresolved pending POS sales for that tenant/product.
+
+Disabling the policy is blocked while POS Finished Goods reservations remain open. Policy changes are audited with actor, tenant, product, prior/new state, and reason.
+
+## Data and release safety
+
+- No historical paid sale, tender, receipt, Finance journal, or raw-material ledger is backfilled or rewritten.
+- Existing production outputs receive an opening `production_output` ledger event so their current balances can be reconciled.
+- The old order payment/fulfillment trigger is removed; the POS BOM helper becomes inert; the legacy POS ingredient-consumption block is removed from `erp_create_pos_sale_idempotent`.
+- No production database, secret, environment, deployment, or release is modified.
+- Do not apply this migration to Supabase staging until repository migration replay, exact-head CI, review, and explicit staging authorization have passed.
+- Do not apply this migration to production.
+
+## Validation required before staging release
+
+- Disposable full migration replay and pgTAP.
+- Node contract tests for Owner-only recipe access, production floor separation, reservation lifecycle, and immutable Finished Goods ledger.
+- Staging E2E: production batch issues raw materials → finished goods output → POS sale consumes finished goods only → KDS/fulfillment and ledger reconciliation.
+- Protected Cashier POS E6 acceptance workflow on exact staging SHA.
+- Reconcile payment/tender/receipt/Finance separately from Finished Goods stock movements.
+
+## Rollback considerations
+
+This migration is forward-only in the application lineage. Do not drop or rewrite ledger rows to roll back. If a release blocker is found, disable the tenant/product Finished Goods policy after all pending reservations are resolved, preserve immutable ledger evidence, and ship a reviewed forward-fix migration. Never restore POS-side raw-material consumption as a rollback.
