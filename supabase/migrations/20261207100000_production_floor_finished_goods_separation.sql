@@ -567,6 +567,85 @@ end;
 $migration$;
 
 
+-- Restore the staging-only recipe-scope mapper into the migration lineage.
+-- This source is now explicit and Owner-only so a clean disposable replay has the same contract.
+create or replace function public.map_tenant_recipe_scope(
+  p_tenant_id uuid,
+  p_branch_id uuid,
+  p_actor_user_id uuid,
+  p_recipe_id uuid,
+  p_product_id uuid,
+  p_evidence_reference text
+) returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $
+declare
+  v_existing public.tenant_recipe_scopes%rowtype;
+begin
+  if coalesce(auth.jwt()->>'role','')<>'service_role' then
+    raise exception using errcode='42501',message='TENANT_RECIPE_SCOPE_SERVICE_ROLE_REQUIRED';
+  end if;
+  if not exists (
+    select 1 from public.admin_profiles ap
+    join auth.users au on au.id=ap.user_id
+    where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true
+      and au.raw_app_meta_data->'platform_owner'='true'::jsonb
+  ) then
+    raise exception using errcode='42501',message='PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED';
+  end if;
+  if not exists (
+    select 1 from public.branches b where b.id=p_branch_id and b.tenant_id=p_tenant_id
+  ) then
+    raise exception using errcode='42501',message='TENANT_RECIPE_SCOPE_BRANCH_DENIED';
+  end if;
+  if p_recipe_id is null or p_product_id is null
+    or length(btrim(coalesce(p_evidence_reference,''))) not between 1 and 240
+    or not exists (
+      select 1 from public.tenant_product_catalog tpc
+      where tpc.tenant_id=p_tenant_id and tpc.product_id=p_product_id
+        and tpc.is_active=true and tpc.mapping_status='approved'
+    )
+    or not exists (
+      select 1 from public.recipes r
+      where r.id=p_recipe_id and r.product_id=p_product_id and r.status='active'
+    ) then
+    raise exception using errcode='22023',message='TENANT_RECIPE_SCOPE_INPUT_INVALID';
+  end if;
+
+  select * into v_existing from public.tenant_recipe_scopes
+  where tenant_id=p_tenant_id and recipe_id=p_recipe_id for update;
+  if found then
+    if v_existing.product_id<>p_product_id then
+      raise exception using errcode='23505',message='TENANT_RECIPE_SCOPE_PRODUCT_COLLISION';
+    end if;
+    if v_existing.is_active then
+      return jsonb_build_object('tenantId',p_tenant_id,'recipeId',p_recipe_id,
+        'productId',p_product_id,'replayed',true);
+    end if;
+    update public.tenant_recipe_scopes
+    set is_active=true,approved_by=p_actor_user_id,approved_at=now()
+    where tenant_id=p_tenant_id and recipe_id=p_recipe_id;
+  else
+    insert into public.tenant_recipe_scopes(
+      tenant_id,recipe_id,product_id,is_active,approved_by,approved_at
+    ) values(p_tenant_id,p_recipe_id,p_product_id,true,p_actor_user_id,now());
+  end if;
+
+  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+  values(p_actor_user_id,'tenant_recipe_scope_mapped','tenant_recipe_scope',p_recipe_id::text,
+    jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,
+      'product_id',p_product_id,'evidence_reference',left(btrim(p_evidence_reference),240)));
+  return jsonb_build_object('tenantId',p_tenant_id,'recipeId',p_recipe_id,
+    'productId',p_product_id,'replayed',false);
+end;
+$;
+revoke all on function public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)
+  from public,anon,authenticated;
+grant execute on function public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)
+  to service_role;
+
 -- Defense in depth: all recipe/BOM authoring, approval, activation, mapping and costing RPCs
 -- require the Platform Owner identity even when invoked through a service-role Edge Function.
 do $owner_recipe_guard$
