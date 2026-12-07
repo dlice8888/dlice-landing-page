@@ -450,7 +450,10 @@ declare
     'public.approve_and_rollout_recipe_change(uuid,uuid,uuid,text,text,integer)',
     'public.request_recipe_change(uuid,uuid,uuid,uuid,jsonb,text,text)',
     'public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric,date)',
-    'public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)'
+    'public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)',
+    'public.complete_production_batch_scoped(uuid,uuid,uuid,numeric,numeric,jsonb,uuid)',
+    'public.create_production_prep_plan(uuid,uuid,uuid,date,uuid,text,jsonb,text)',
+    'public.route_production_mode(uuid,uuid,uuid,uuid,numeric,uuid,text)'
   ];
 begin
   foreach v_signature in array v_signatures loop
