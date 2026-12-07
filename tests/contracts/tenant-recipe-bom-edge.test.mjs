@@ -74,7 +74,7 @@ test("recipe change request and approval preserve branch scope and separation of
   const approval = route("erp-approve-recipe-change", "erp-set-tenant-recipe-bom-enforcement");
   assert.match(request, /branchAccess\(branchId\)/);
   assert.match(request, /admin\.rpc\("request_recipe_change"/);
-  assert.match(approval, /hasHQPermissionForTenant\("production",tenantId\)/);
+  assert.match(approval, /if\s*\(!isOwner\)/);
   assert.match(approval, /admin\.rpc\("approve_and_rollout_recipe_change"/);
   const enforcement = route("erp-set-tenant-recipe-bom-enforcement", "erp-retire-recipe");
   assert.match(enforcement, /if\s*\(!isOwner\)/);
@@ -82,10 +82,10 @@ test("recipe change request and approval preserve branch scope and separation of
 });
 
 test("POS consumes finished goods only; production batches consume raw materials", () => {
-  assert.match(migration, /create table if not exists public\\.pos_sale_recipe_snapshots/i);
-  assert.match(productionFloorMigration, /create table if not exists public\\.finished_goods_movements/i);
-  assert.match(productionFloorMigration, /create table if not exists public\\.tenant_finished_goods_policies/i);
-  assert.match(productionFloorMigration, /drop trigger if exists dlice_order_recipe_stock_consumption on public\\.orders/i);
+  assert.match(migration, /create table if not exists public\.pos_sale_recipe_snapshots/i);
+  assert.match(productionFloorMigration, /create table if not exists public\.finished_goods_movements/i);
+  assert.match(productionFloorMigration, /create table if not exists public\.tenant_finished_goods_policies/i);
+  assert.match(productionFloorMigration, /drop trigger if exists dlice_order_recipe_stock_consumption on public\.orders/i);
   assert.match(productionFloorMigration, /production_floor_consumes_raw_materials/);
   assert.match(productionFloorMigration, /POS_LEGACY_RAW_MATERIAL_CONSUMPTION_ANCHOR_MISSING/);
   assert.match(productionFloorMigration, /pos_sales_consume_finished_goods/);
@@ -96,6 +96,6 @@ test("POS consumes finished goods only; production batches consume raw materials
   assert.match(edge, /Hanya Platform Owner yang dapat membuat atau mengubah resep rahasia/);
   assert.match(edge, /erp-set-tenant-finished-goods-tracking/);
   assert.match(edge, /Hanya Platform Owner yang dapat mengaktifkan stok Finished Goods per tenant/);
-  assert.match(edge, /recipes\\(products\\(name\\)\\)/);
-  assert.doesNotMatch(edge, /recipes\\(version,yield_quantity,yield_unit,products\\(name\\)\\),production_consumptions/);
+  assert.match(edge, /recipes\(products\\(name\)\)/);
+  assert.doesNotMatch(edge, /recipes\(version,yield_quantity,yield_unit,products\\(name\)\),production_consumptions/);
 });
