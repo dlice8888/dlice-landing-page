@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Positive-path staging E2E for POS -> payment -> KDS -> recipe stock -> report.
+ * Positive-path staging E2E for production raw-material issue -> finished goods -> POS -> KDS -> report.
  * Uses only the fixed QA-DLICE-A branch and inactive QA fixture product. The product is
  * activated only for the duration of this test and is restored to inactive in finally.
  */
@@ -56,7 +56,8 @@ let ownerUserId = "";
 let createdShiftId = null;
 let cashReconciliationReason = "";
 let cashReconciliationCreated = false;
-let trackingTouched = false;
+let finishedGoodsPolicyTouched = false;
+let qaTenantId = "";
 let productTouched = false;
 
 async function call(action, payload, token = cashierToken) {
@@ -111,11 +112,16 @@ function pass(name, details = {}) {
 
 async function restoreQaProduct() {
   if (!ownerToken) return;
-  if (trackingTouched) {
+  if (finishedGoodsPolicyTouched && qaTenantId) {
     try {
-      await call("erp-set-product-stock-tracking", { product_id: productId, enabled: false }, ownerToken);
+      await call("erp-set-tenant-finished-goods-tracking", {
+        tenant_id: qaTenantId,
+        product_id: productId,
+        enabled: false,
+        reason: `AUTOMATED QA cleanup: disable tenant finished-goods tracking; ${suffix}`,
+      }, ownerToken);
     } catch (error) {
-      evidence.cleanup_errors.push(`stock tracking disable: ${error.message}`);
+      evidence.cleanup_errors.push(`finished-goods policy disable: ${error.message}`);
     }
   }
   if (productTouched) {
@@ -197,6 +203,7 @@ async function main() {
   assert.equal(branchRows.length, 1, "Fixed QA branch must exist exactly once");
   assert.equal(branchRows[0].code, "QA-DLICE-A");
   assert.equal(branchRows[0].status, "active");
+  qaTenantId = branchRows[0].tenant_id;
 
   const membershipRows = await adminRows("tenant_memberships", {
     select: "tenant_id,user_id,role,permissions,status",
@@ -307,7 +314,7 @@ async function main() {
   await call("erp-set-product-stock-tracking", { product_id: productId, enabled: true }, ownerToken);
   pass("QA fixture product has active, effective-dated recipe version and stock tracking", evidence.recipe_version);
 
-  // Ensure deterministic positive stock for the two QA recipe ingredients.
+  // Seed raw materials, then execute one production batch. POS must not consume these materials.
   let inventory = await call("erp-list-inventory", { branch_id: branchId }, ownerToken);
   const targets = [{ id: flourId, target: 1000 }, { id: secondIngredientId, target: 300 }];
   for (const item of targets) {
@@ -318,14 +325,105 @@ async function main() {
         inventory_item_id: item.id,
         movement_type: current === 0 ? "opening_balance" : "adjustment_in",
         quantity: item.target - current,
-        notes: `AUTOMATED QA seed stock; ${suffix}`,
+        notes: `AUTOMATED QA seed raw material; ${suffix}`,
       }, ownerToken);
     }
   }
   inventory = await call("erp-list-inventory", { branch_id: branchId }, ownerToken);
-  const beforeFlour = balanceOf(inventory, flourId);
-  const beforeSecond = balanceOf(inventory, secondIngredientId);
-  assert.ok(beforeFlour >= 100 && beforeSecond >= 20, "QA recipe stock must be available");
+  const rawBeforeProduction = {
+    flour: balanceOf(inventory, flourId),
+    second: balanceOf(inventory, secondIngredientId),
+  };
+  assert.ok(rawBeforeProduction.flour >= 500 && rawBeforeProduction.second >= 100, "Raw materials must cover the QA production batch");
+
+  // The QA product must be explicitly published into this tenant catalog before production output is allowed.
+  const tenantCatalog = await adminRows("tenant_product_catalog", {
+    select: "tenant_id,product_id,catalog_version,is_active,mapping_status",
+    tenant_id: `eq.${qaTenantId}`,
+  });
+  const currentMapping = tenantCatalog.find((row) => row.product_id === productId && row.is_active && row.mapping_status === "approved");
+  if (!currentMapping) {
+    const nextCatalogVersion = Math.max(0, ...tenantCatalog.map((row) => Number(row.catalog_version) || 0)) + 1;
+    await call("erp-publish-tenant-product-catalog", {
+      tenant_id: qaTenantId,
+      catalog_version: nextCatalogVersion,
+      products: [{
+        product_id: productId,
+        sku: fixtureProduct.sku || productSlug,
+        name: fixtureProduct.name,
+        evidence_reference: `QA owner-approved fixture catalog mapping ${suffix}`,
+      }],
+      categories: [],
+      branch_ids: [branchId],
+    }, ownerToken);
+  }
+  const recipeScopes = await adminRows("tenant_recipe_scopes", {
+    select: "tenant_id,recipe_id,product_id,is_active",
+    tenant_id: `eq.${qaTenantId}`,
+    recipe_id: `eq.${recipeId}`,
+  });
+  if (!recipeScopes.some((row) => row.is_active && row.product_id === productId)) {
+    await call("erp-map-tenant-recipe-scope", {
+      branch_id: branchId,
+      recipe_id: recipeId,
+      product_id: productId,
+      evidence_reference: `QA owner-approved production recipe scope ${suffix}`,
+    }, ownerToken);
+  }
+
+  const plannedOutput = Number(recipe.yield_quantity);
+  const batchCreated = await call("erp-create-production-batch", {
+    branch_id: branchId,
+    recipe_id: recipeId,
+    planned_quantity: plannedOutput,
+    notes: `AUTOMATED QA production-floor batch; ${suffix}`,
+  }, ownerToken);
+  const productionBatchId = batchCreated.batch?.id;
+  assert.ok(productionBatchId, "Production batch must be created");
+  await call("erp-start-production-batch", { batch_id: productionBatchId }, ownerToken);
+  const productionConsumptionInput = recipeIngredients.map((row) => ({
+    inventory_item_id: row.inventory_item_id,
+    actual_quantity: row.quantity_per_yield,
+  }));
+  const completedBatch = await call("erp-complete-production-batch", {
+    batch_id: productionBatchId,
+    actual_good_quantity: plannedOutput,
+    waste_quantity: 0,
+    actual_consumptions: productionConsumptionInput,
+  }, ownerToken);
+  assert.equal(completedBatch.status, "completed");
+  const productionOutputs = await adminRows("production_batch_outputs", {
+    select: "id,tenant_id,branch_id,batch_id,product_id,available_quantity,reserved_quantity",
+    batch_id: `eq.${productionBatchId}`,
+  });
+  assert.equal(productionOutputs.length, 1, "Completed batch must create one finished-goods output row");
+  assert.equal(Number(productionOutputs[0].available_quantity), plannedOutput);
+  const afterProductionInventory = await call("erp-list-inventory", { branch_id: branchId }, ownerToken);
+  const afterProductionFlour = balanceOf(afterProductionInventory, flourId);
+  const afterProductionSecond = balanceOf(afterProductionInventory, secondIngredientId);
+  const flourIngredient = recipeIngredients.find((row) => row.inventory_item_id === flourId);
+  const secondIngredient = recipeIngredients.find((row) => row.inventory_item_id === secondIngredientId);
+  assert.equal(Number((rawBeforeProduction.flour - afterProductionFlour).toFixed(3)), flourIngredient.quantity_per_yield,
+    "Raw material must be issued by production batch, not POS");
+  assert.equal(Number((rawBeforeProduction.second - afterProductionSecond).toFixed(3)), secondIngredient.quantity_per_yield,
+    "Second raw material must be issued by production batch");
+  await call("erp-set-tenant-finished-goods-tracking", {
+    tenant_id: qaTenantId,
+    product_id: productId,
+    enabled: true,
+    reason: `Enable QA Finished Goods deduction after initial production output; ${suffix}`,
+  }, ownerToken);
+  finishedGoodsPolicyTouched = true;
+  const beforeFlour = afterProductionFlour;
+  const beforeSecond = afterProductionSecond;
+  evidence.production_batch = {
+    batch_id: productionBatchId,
+    planned_output: plannedOutput,
+    finished_goods_output_id: productionOutputs[0].id,
+    raw_materials_before: rawBeforeProduction,
+    raw_materials_after_production: { flour: afterProductionFlour, second: afterProductionSecond },
+  };
+  pass("Production batch issues raw materials and creates finished-goods stock", evidence.production_batch);
 
   const shifts = await call("erp-list-shifts", { branch_id: branchId }, cashierToken);
   const existingActorShift = (shifts.shifts || []).find((row) => row.status === "open" && row.opened_by === cashierUserId);
@@ -497,11 +595,27 @@ async function main() {
   const afterInventory = await call("erp-list-inventory", { branch_id: branchId }, ownerToken);
   const afterFlour = balanceOf(afterInventory, flourId);
   const afterSecond = balanceOf(afterInventory, secondIngredientId);
-  assert.equal(Number((beforeFlour - afterFlour).toFixed(3)), 50, "Recipe must consume 50g flour for one unit");
-  assert.equal(Number((beforeSecond - afterSecond).toFixed(3)), 10, "Recipe must consume 10g second ingredient for one unit");
-  pass("Recipe stock ledger deducts the exact recipe quantity once", {
-    flour_before: beforeFlour, flour_after: afterFlour,
-    second_ingredient_before: beforeSecond, second_ingredient_after: afterSecond,
+  assert.equal(afterFlour, beforeFlour, "POS sale must not consume raw materials");
+  assert.equal(afterSecond, beforeSecond, "POS sale must not consume raw materials");
+  const finishedGoodsAfterSale = await adminRows("production_batch_outputs", {
+    select: "id,batch_id,available_quantity,reserved_quantity",
+    batch_id: `eq.${productionBatchId}`,
+  });
+  assert.equal(finishedGoodsAfterSale.length, 1);
+  assert.equal(Number(finishedGoodsAfterSale[0].available_quantity), plannedOutput - 1,
+    "POS sale must deduct one unit from finished goods");
+  const finishedGoodsSaleMovements = await adminRows("finished_goods_movements", {
+    select: "id,tenant_id,branch_id,product_id,output_id,batch_id,sale_id,sale_item_id,movement_type,quantity",
+    sale_id: `eq.${saleId}`,
+  });
+  assert.equal(finishedGoodsSaleMovements.length, 1, "POS must append exactly one finished-goods movement");
+  assert.equal(Number(finishedGoodsSaleMovements[0].quantity), 1);
+  evidence.finished_goods_sale_movement = finishedGoodsSaleMovements[0];
+  pass("POS deducts Finished Goods only; raw-material balance remains unchanged", {
+    raw_materials_unchanged: true,
+    finished_goods_before: plannedOutput,
+    finished_goods_after: Number(finishedGoodsAfterSale[0].available_quantity),
+    finished_goods_movement_id: finishedGoodsSaleMovements[0].id,
   });
 
   // Exercise the cash movement ledger through the authenticated Edge Function before reconciliation.
@@ -608,7 +722,7 @@ async function main() {
   assert.equal(reconciliation.kitchen_ticket?.id, ticket.id);
   assert.equal(reconciliation.kitchen_ticket?.status, "served");
   assert.equal((reconciliation.items || []).length, 1);
-  assert.equal((reconciliation.stock_movements || []).length, 2);
+  assert.equal((reconciliation.stock_movements || []).length, 0, "POS sale must not create raw-material stock movements");
   assert.ok((reconciliation.audit_events || []).some((event) => event.action === "pos_sale_created"));
   assert.ok((reconciliation.audit_events || []).some((event) => event.action === "kitchen_ticket_transition"));
   assert.equal(reconciliation.tender_source, "pos_sale_tenders");
@@ -658,6 +772,7 @@ async function main() {
     sale_id: saleId,
     ticket_id: ticket.id,
     stock_movement_count: reconciliation.stock_movements.length,
+    finished_goods_movement_count: finishedGoodsSaleMovements.length,
     audit_actions: [...new Set((reconciliation.audit_events || []).map((event) => event.action))],
   });
 
@@ -666,7 +781,7 @@ async function main() {
   evidence.transaction_code = sale.transaction_code;
   evidence.ticket_id = ticket.id;
   evidence.cash_reconciliation_id = evidence.cash_reconciliation?.reconciliation_id || null;
-  evidence.stock_before = { flour_g: beforeFlour, second_ingredient_g: beforeSecond };
+  evidence.stock_before_sale = { flour_g: beforeFlour, second_ingredient_g: beforeSecond };
   evidence.stock_after_sale = { flour_g: afterFlour, second_ingredient_g: afterSecond };
 }
 
