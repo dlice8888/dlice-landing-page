@@ -4530,7 +4530,7 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-complete-production-batch") {
-    if(!hasPerm("production"))return fail("Izin produksi diperlukan.",403,origin);
+    if(!isOwner)return fail("Hanya Platform Owner yang dapat mencatat konsumsi bahan rahasia dan menyelesaikan batch produksi.",403,origin);
     const id=safeText(body.batch_id,80),good=Number(body.actual_good_quantity),waste=Number(body.waste_quantity||0),consumptions=body.actual_consumptions;
     const {data:batch}=await admin.from("production_batches").select("id,branch_id").eq("id",id).maybeSingle();
     if(!batch)return fail("Batch tidak ditemukan.",404,origin);if(!await branchAccess(batch.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
