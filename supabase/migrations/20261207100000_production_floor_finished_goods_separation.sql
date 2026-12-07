@@ -12,6 +12,24 @@ create table if not exists public.tenant_finished_goods_policies (
   updated_at timestamptz not null default now(),
   primary key (tenant_id, product_id)
 );
+
+-- Preserve legacy product tracking only where a tenant already has approved catalog
+-- mapping and a positive, unreserved finished-goods production output balance.
+insert into public.tenant_finished_goods_policies(
+  tenant_id,product_id,tracking_enabled,reason,updated_at
+)
+select distinct tpc.tenant_id,tpc.product_id,true,
+  'Migrated from legacy product tracking after verified finished-goods production output',now()
+from public.tenant_product_catalog tpc
+join public.products p on p.id=tpc.product_id and p.stock_tracking_enabled=true
+where tpc.is_active=true and tpc.mapping_status='approved'
+  and exists (
+    select 1 from public.production_batch_outputs pbo
+    where pbo.tenant_id=tpc.tenant_id and pbo.product_id=tpc.product_id
+      and pbo.available_quantity>pbo.reserved_quantity
+  )
+on conflict (tenant_id,product_id) do nothing;
+
 alter table public.tenant_finished_goods_policies enable row level security;
 drop policy if exists tenant_finished_goods_policies_service_role_only on public.tenant_finished_goods_policies;
 create policy tenant_finished_goods_policies_service_role_only
