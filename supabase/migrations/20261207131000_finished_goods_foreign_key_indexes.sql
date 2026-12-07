@@ -32,4 +32,14 @@ create index if not exists tenant_finished_goods_policies_product_id_idx
 create index if not exists tenant_finished_goods_policies_updated_by_idx
   on public.tenant_finished_goods_policies(updated_by);
 
+-- RLS deny policies remain defense in depth, but secret recipe and raw-consumption
+-- tables must not be directly exposed through the Data API to anon/authenticated.
+revoke all on table
+  public.recipes,
+  public.recipe_ingredients,
+  public.recipe_substitutions,
+  public.production_batches,
+  public.production_consumptions
+from public, anon, authenticated;
+
 commit;
