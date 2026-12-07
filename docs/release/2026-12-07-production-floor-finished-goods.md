@@ -1,8 +1,8 @@
 # D’Lice Production Floor: Raw Material and Finished Goods Separation
 
-**Target:** staging only, pending PR #239 review and exact-head migration replay.  
-**Migration:** `20261207100000_production_floor_finished_goods_separation.sql`  
-**Status:** source change only; this migration has not been applied to Supabase staging or production.
+**Target:** staging only.  
+**Migration:** `20261207124419_production_floor_finished_goods_separation.sql`  
+**Status:** applied to Supabase staging as migration `20261207124419`; service-role ledger ACL forward-fix is pending exact-head CI before application.
 
 ## Operating model
 
@@ -38,13 +38,13 @@ Disabling the policy is blocked while POS Finished Goods reservations remain ope
 - No historical paid sale, tender, receipt, Finance journal, or raw-material ledger is backfilled or rewritten.
 - Existing production outputs receive an opening `production_output` ledger event so their current balances can be reconciled.
 - The old order payment/fulfillment trigger is removed; the POS BOM helper becomes inert; the legacy POS ingredient-consumption block is removed from `erp_create_pos_sale_idempotent`.
-- No production database, secret, environment, deployment, or release is modified.
-- Do not apply this migration to Supabase staging until repository migration replay, exact-head CI, review, and explicit staging authorization have passed.
-- Do not apply this migration to production.
+- Supabase staging only: migration `20261207124419` applied after disposable replay and explicit user authorization; no business data was seeded or rewritten (preflight found zero production outputs).
+- Forward-fix `20261207130000_finished_goods_ledger_service_role_acl.sql` is pending exact-head CI and staging application.
+- No production database, secret, environment, deployment, or release is modified. Do not apply any of these migrations to production.
 
-## Validation required before staging release
+## Validation still required
 
-- Disposable full migration replay and pgTAP.
+- Exact-head disposable migration replay and pgTAP after the service-role ACL forward-fix.
 - Node contract tests for Owner-only recipe access, production floor separation, reservation lifecycle, and immutable Finished Goods ledger.
 - Staging E2E: production batch issues raw materials → finished goods output → POS sale consumes finished goods only → KDS/fulfillment and ledger reconciliation.
 - Protected Cashier POS E6 acceptance workflow on exact staging SHA.
