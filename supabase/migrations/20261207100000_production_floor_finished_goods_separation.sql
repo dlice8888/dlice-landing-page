@@ -60,11 +60,11 @@ create or replace function public.reject_finished_goods_movement_mutation()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   raise exception using errcode='55000', message='FINISHED_GOODS_MOVEMENT_IMMUTABLE';
 end;
-$;
+$$;
 revoke all on function public.reject_finished_goods_movement_mutation() from public,anon,authenticated,service_role;
 drop trigger if exists finished_goods_movements_immutable on public.finished_goods_movements;
 create trigger finished_goods_movements_immutable
