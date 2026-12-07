@@ -11,6 +11,7 @@
 - Raw-material stock is issued only when an authorized production batch is completed.
 - Production completion records an immutable `production_output` event and creates a branch-scoped Finished Goods output balance.
 - POS never reads or executes recipe/BOM to consume raw materials.
+- The legacy global `products.stock_tracking_enabled` toggle is retired for POS stock control; tenant-scoped Finished Goods policy replaces it.
 - POS reserves Finished Goods for pending payments, consumes the reservation on paid status, and releases unconsumed reservations on void/refund/partial-refund status.
 - A paid refund does not automatically restock Finished Goods; returned product must pass inspection and a separately authorized restock workflow.
 
