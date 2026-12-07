@@ -6,14 +6,17 @@
  * these variables at production.
  */
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { findActiveOwnerUserId, revokeLocalSession, tokenForExistingUser } from "../runtime/staging-passwordless-auth.mjs";
+import { revokeLocalSession, tokenForExistingUser } from "../runtime/staging-passwordless-auth.mjs";
 
 const required = [
   "STAGING_SUPABASE_URL",
   "STAGING_SUPABASE_PUBLIC_KEY",
   "STAGING_SUPABASE_SERVICE_ROLE_KEY",
   "STAGING_TENANT_B_USER_ID",
+  "STAGING_TENANT_B_OWNER1_USER_ID",
+  "STAGING_TENANT_B_OWNER2_USER_ID",
   "STAGING_FINANCE_USER_ID",
 ];
 const missing = required.filter((key) => !process.env[key]);
@@ -66,23 +69,27 @@ async function expectStatus(action, payload, token, expectedStatus) {
   return body;
 }
 
-let ownerToken = "";
+let ownerOneToken = "";
+let ownerTwoToken = "";
 let managerToken = "";
 let financeToken = "";
 
 async function main() {
   try {
-    const ownerUserId = await findActiveOwnerUserId({
-      baseUrl: base,
-      serviceRoleKey: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
-    });
-    const ownerSession = await tokenForExistingUser({
+    const ownerOneSession = await tokenForExistingUser({
       baseUrl: base,
       publicKey: anon,
       serviceRoleKey: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
-      userId: ownerUserId,
+      userId: process.env.STAGING_TENANT_B_OWNER1_USER_ID,
     });
-    ownerToken = ownerSession.accessToken;
+    ownerOneToken = ownerOneSession.accessToken;
+    const ownerTwoSession = await tokenForExistingUser({
+      baseUrl: base,
+      publicKey: anon,
+      serviceRoleKey: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
+      userId: process.env.STAGING_TENANT_B_OWNER2_USER_ID,
+    });
+    ownerTwoToken = ownerTwoSession.accessToken;
     const managerSession = await tokenForExistingUser({
       baseUrl: base,
       publicKey: anon,
@@ -97,9 +104,14 @@ async function main() {
       userId: process.env.STAGING_FINANCE_USER_ID,
     });
     financeToken = financeSession.accessToken;
-    if (process.env.STAGING_FINANCE_USER_ID === process.env.STAGING_TENANT_B_USER_ID ||
-        process.env.STAGING_FINANCE_USER_ID === ownerUserId) {
-      throw new Error("Finance approver must be distinct from requester and platform Owner.");
+    const identityIds = [
+      process.env.STAGING_TENANT_B_OWNER1_USER_ID,
+      process.env.STAGING_TENANT_B_OWNER2_USER_ID,
+      process.env.STAGING_TENANT_B_USER_ID,
+      process.env.STAGING_FINANCE_USER_ID,
+    ];
+    if (new Set(identityIds).size !== identityIds.length) {
+      throw new Error("Tenant Owner 1, Tenant Owner 2, requester and Finance must be four distinct existing Auth identities.");
     }
   } catch {
     throw new Error("STAGING_AUTH_BLOCKED: Existing confirmed Owner, Tenant B requester and separate Finance identities could not authenticate through one-time magic links.");
@@ -137,21 +149,21 @@ async function main() {
 
   const approved = await call("erp-transition-purchase-requisition", {
     id: requisition.id, status: "approved",
-  }, ownerToken);
+  }, ownerOneToken);
   assert.equal(approved.requisition?.status, "approved");
   assert.ok(approved.requisition?.approved_by);
   console.log("PASS P2P-04 Owner approval and separation of duties");
 
   const converted = await call("erp-transition-purchase-requisition", {
     id: requisition.id, status: "converted",
-  }, ownerToken);
+  }, ownerOneToken);
   assert.equal(converted.requisition?.status, "converted");
   assert.ok(converted.requisition?.converted_purchase_order_id);
   const po = converted.purchase_order;
   assert.ok(po?.id, "Approved requisition must generate a purchase order");
   assert.equal(po.status, "draft");
   assert.equal(Number(po.subtotal_idr), quantity * 150);
-  const reqReconciled = await call("erp-reconcile-purchase-requisition", { id: requisition.id }, ownerToken);
+  const reqReconciled = await call("erp-reconcile-purchase-requisition", { id: requisition.id }, ownerOneToken);
   assert.equal(reqReconciled.requisition?.id, requisition.id);
   assert.equal(reqReconciled.requisition?.status, "converted");
   assert.equal(reqReconciled.purchase_order?.id, po.id);
@@ -178,6 +190,32 @@ async function main() {
   assert.ok(currentPo, "Generated PO must be available to its assigned requester");
   let version = Number(currentPo.version);
   assert.ok(Number.isSafeInteger(version) && version > 0, "Generated PO must expose its current version");
+  const policyKey = randomUUID();
+  const policyCreated = await call("erp-create-purchase-order-approval-policy", {
+    branch_id: branchId,
+    category_id: "food",
+    min_amount_idr: 0,
+    max_amount_idr: 2000000,
+    priority: Math.floor(Date.now() / 1000),
+    required_role: "finance",
+    required_approvals: 1,
+    idempotency_key: policyKey,
+  }, ownerOneToken);
+  assert.equal(policyCreated.policy?.status, "draft");
+  assert.equal(policyCreated.policy?.created, true);
+  const approvalPolicyId = policyCreated.policy?.policy_id;
+  assert.ok(approvalPolicyId, "Tenant Owner 1 must create the QA branch approval policy");
+  const policyApproved = await call("erp-approve-purchase-order-approval-policy", {
+    policy_id: approvalPolicyId,
+  }, ownerTwoToken);
+  assert.equal(policyApproved.policy?.status, "approved");
+  const policyList = await call("erp-list-purchase-order-approval-policies", { branch_id: branchId }, ownerTwoToken);
+  const approvedPolicy = policyList.policies?.find((entry) => entry.id === approvalPolicyId);
+  assert.equal(approvedPolicy?.status, "approved");
+  assert.notEqual(approvedPolicy?.created_by, approvedPolicy?.approved_by,
+    "Approval policy must be approved by a different Tenant Owner");
+  console.log("PASS P2P-06A independent Tenant Owner policy creation and approval");
+
   const submittedPo = await call("erp-update-purchase-order", {
     id: po.id, status: "submitted", expected_version: version,
     idempotency_key: `p2p-${suffix}-submit`,
@@ -198,7 +236,7 @@ async function main() {
   assert.equal(issuedPo.transition?.status, "ordered");
   console.log("PASS P2P-06 generated PO submit -> independent Finance approval -> issue");
 
-  const listed = await call("erp-list-purchase-orders", { branch_id: branchId }, ownerToken);
+  const listed = await call("erp-list-purchase-orders", { branch_id: branchId }, ownerOneToken);
   const listedPo = listed.purchase_orders.find((x) => x.id === po.id);
   assert.ok(listedPo, "PO must be visible in branch-scoped list");
   const line = (listedPo.purchase_order_items || []).find((x) => x.inventory_item_id === inventoryItemId);
@@ -212,7 +250,7 @@ async function main() {
     supplier_delivery_reference: `QA-DELIVERY-${suffix}`,
     notes: note,
     items: [{ purchase_order_item_id: line.id, quantity_received: quantity }],
-  }, ownerToken);
+  }, ownerOneToken);
   assert.equal(received.purchase_order_status, "received", "PO must become fully received");
   assert.equal(received.lines_received, 1, "Exactly one receipt line must post");
   assert.ok(received.receipt_id, "Receipt ID must be returned for independent reconciliation");
@@ -221,7 +259,7 @@ async function main() {
   const reconciled = await call("erp-reconcile-purchase-receipt", {
     receipt_id: received.receipt_id,
     purchase_order_id: po.id,
-  }, ownerToken);
+  }, ownerOneToken);
   assert.equal(reconciled.receipt?.id, received.receipt_id, "Reconciled receipt ID must match response");
   assert.equal(reconciled.receipt?.receipt_number, receiptNumber, "Receipt number must match test input");
   assert.equal(reconciled.receipt?.purchase_order_id, po.id, "Receipt must reference this PO");
@@ -261,6 +299,7 @@ async function main() {
     requisition_audit_events: reqAudits.map((a) => ({ id: a.id, action: a.action, entity_type: a.entity_type, entity_id: a.entity_id, metadata: a.metadata })),
     purchase_order_id: po.id,
     purchase_order_number: po.po_number,
+    approval_policy: { id: approvalPolicyId, status: approvedPolicy.status, created_by: approvedPolicy.created_by, approved_by: approvedPolicy.approved_by },
     receipt_id: received.receipt_id,
     receipt_number: receiptNumber,
     expected_quantity: quantity,
@@ -301,7 +340,7 @@ main().catch(async (error) => {
   }, null, 2), { mode: 0o600 });
 }).finally(async () => {
   const cleanupErrors = [];
-  for (const token of [...new Set([ownerToken, managerToken, financeToken].filter(Boolean))]) {
+  for (const token of [...new Set([ownerOneToken, ownerTwoToken, managerToken, financeToken].filter(Boolean))]) {
     try {
       const revoked = await revokeLocalSession({ baseUrl: base, publicKey: anon, accessToken: token });
       if (!revoked) cleanupErrors.push("temporary Auth session revocation was not confirmed");
