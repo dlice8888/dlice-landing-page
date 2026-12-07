@@ -90,11 +90,14 @@ test("POS consumes finished goods only; production batches consume raw materials
   assert.match(productionFloorMigration, /POS_LEGACY_RAW_MATERIAL_CONSUMPTION_ANCHOR_MISSING/);
   assert.match(productionFloorMigration, /pos_sales_consume_finished_goods/);
   assert.match(productionFloorMigration, /FINISHED_GOODS_INSUFFICIENT_STOCK/);
+  assert.match(productionFloorMigration, /production_output/);
+  assert.match(productionFloorMigration, /reconcile_finished_goods_ledger/);
   assert.match(productionFloorMigration, /set_tenant_finished_goods_tracking_atomic/);
   assert.match(productionFloorMigration, /PLATFORM_OWNER_REQUIRED/);
   assert.match(edge, /Hanya Platform Owner yang dapat melihat resep dan komposisi BOM/);
   assert.match(edge, /Hanya Platform Owner yang dapat membuat atau mengubah resep rahasia/);
   assert.match(edge, /erp-set-tenant-finished-goods-tracking/);
+  assert.match(edge, /erp-reconcile-finished-goods/);
   assert.match(edge, /Hanya Platform Owner yang dapat mengaktifkan stok Finished Goods per tenant/);
   assert.ok(edge.includes('recipes(products(name))'), "production batch view may expose product name only");
   assert.ok(!edge.includes("production_consumptions(inventory_item_id,planned_quantity,actual_quantity,unit,inventory_items(name,sku))"), "production batch view must not expose BOM ingredient lines");
