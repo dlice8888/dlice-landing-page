@@ -84,6 +84,8 @@ test("recipe change request and approval preserve branch scope and separation of
 test("POS consumes finished goods only; production batches consume raw materials", () => {
   assert.match(migration, /create table if not exists public\.pos_sale_recipe_snapshots/i);
   assert.match(productionFloorMigration, /create table if not exists public\.finished_goods_movements/i);
+  assert.match(productionFloorMigration, /create table if not exists public\.finished_goods_reservations/i);
+  assert.match(productionFloorMigration, /FINISHED_GOODS_PENDING_SALES_EXIST/);
   assert.match(productionFloorMigration, /create table if not exists public\.tenant_finished_goods_policies/i);
   assert.match(productionFloorMigration, /drop trigger if exists dlice_order_recipe_stock_consumption on public\.orders/i);
   assert.match(productionFloorMigration, /production_floor_consumes_raw_materials/);
