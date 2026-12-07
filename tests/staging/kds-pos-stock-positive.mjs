@@ -396,6 +396,13 @@ async function main() {
   });
   assert.equal(productionOutputs.length, 1, "Completed batch must create one finished-goods output row");
   assert.equal(Number(productionOutputs[0].available_quantity), plannedOutput);
+  const productionOutputMovements = await adminRows("finished_goods_movements", {
+    select: "id,tenant_id,branch_id,product_id,output_id,batch_id,movement_type,quantity",
+    batch_id: `eq.${productionBatchId}`,
+    movement_type: "eq.production_output",
+  });
+  assert.equal(productionOutputMovements.length, 1, "Production completion must append one output ledger event");
+  assert.equal(Number(productionOutputMovements[0].quantity), plannedOutput);
   const afterProductionInventory = await call("erp-list-inventory", { branch_id: branchId }, ownerToken);
   const afterProductionFlour = balanceOf(afterProductionInventory, flourId);
   const afterProductionSecond = balanceOf(afterProductionInventory, secondIngredientId);
@@ -621,7 +628,15 @@ async function main() {
   });
   assert.ok(finishedGoodsSaleMovements.length >= 1, "POS must append a finished-goods movement");
   assert.equal(Number(finishedGoodsSaleMovements.reduce((sum, row) => sum + Number(row.quantity), 0).toFixed(3)), 1);
+  const finishedGoodsReconciliation = await call("erp-reconcile-finished-goods", {
+    tenant_id: qaTenantId,
+    branch_id: branchId,
+    product_id: productId,
+  }, ownerToken);
+  assert.equal(finishedGoodsReconciliation.reconciliation?.reconciled, true);
+  assert.equal(Number(finishedGoodsReconciliation.reconciliation?.mismatchCount), 0);
   evidence.finished_goods_sale_movements = finishedGoodsSaleMovements;
+  evidence.finished_goods_reconciliation = finishedGoodsReconciliation.reconciliation;
   pass("POS deducts Finished Goods only; raw-material balance remains unchanged", {
     raw_materials_unchanged: true,
     finished_goods_before: finishedGoodsAvailableBeforeSale,
