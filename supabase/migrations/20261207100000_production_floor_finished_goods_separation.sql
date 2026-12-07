@@ -317,6 +317,54 @@ create constraint trigger pos_sales_consume_finished_goods
   deferrable initially deferred
   for each row execute function public.consume_finished_goods_for_pos_sale();
 
+create or replace function public.reconcile_finished_goods_ledger(
+  p_tenant_id uuid,
+  p_branch_id uuid,
+  p_product_id uuid
+) returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $
+declare
+  v_rows jsonb;
+  v_bad integer;
+begin
+  if coalesce(auth.jwt()->>'role','') <> 'service_role' then
+    raise exception using errcode='42501',message='FINISHED_GOODS_RECONCILIATION_SERVICE_ROLE_REQUIRED';
+  end if;
+  if not exists (
+    select 1 from public.branches b
+    where b.id=p_branch_id and b.tenant_id=p_tenant_id
+  ) then
+    raise exception using errcode='42501',message='FINISHED_GOODS_RECONCILIATION_BRANCH_SCOPE_DENIED';
+  end if;
+  select
+    count(*) filter(where coalesce(l.ledger_balance,0)<>pbo.available_quantity)::integer,
+    coalesce(jsonb_agg(jsonb_build_object(
+      'outputId',pbo.id,'batchId',pbo.batch_id,'productId',pbo.product_id,
+      'availableQuantity',pbo.available_quantity,'reservedQuantity',pbo.reserved_quantity,
+      'ledgerBalance',coalesce(l.ledger_balance,0),
+      'matches',coalesce(l.ledger_balance,0)=pbo.available_quantity
+    ) order by pbo.created_at,pbo.id),'[]'::jsonb)
+  into v_bad,v_rows
+  from public.production_batch_outputs pbo
+  left join lateral (
+    select sum(case when fgm.movement_type='production_output' then fgm.quantity
+                    when fgm.movement_type='sale' then -fgm.quantity
+                    else 0 end) as ledger_balance
+    from public.finished_goods_movements fgm
+    where fgm.output_id=pbo.id
+  ) l on true
+  where pbo.tenant_id=p_tenant_id and pbo.branch_id=p_branch_id
+    and pbo.product_id=p_product_id;
+  return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'productId',p_product_id,
+    'reconciled',coalesce(v_bad,0)=0,'mismatchCount',coalesce(v_bad,0),'outputs',coalesce(v_rows,'[]'::jsonb));
+end;
+$;
+revoke all on function public.reconcile_finished_goods_ledger(uuid,uuid,uuid) from public,anon,authenticated;
+grant execute on function public.reconcile_finished_goods_ledger(uuid,uuid,uuid) to service_role;
+
 -- Retire the legacy order trigger that consumed raw-material BOM at payment/fulfillment.
 drop trigger if exists dlice_order_recipe_stock_consumption on public.orders;
 
