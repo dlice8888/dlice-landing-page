@@ -85,8 +85,9 @@ select alike(
 select ok(
  position('PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED' in pg_get_functiondef('public.complete_production_batch_scoped(uuid,uuid,uuid,numeric,numeric,jsonb,uuid)'::regprocedure))>0
  and position('PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED' in pg_get_functiondef('public.create_production_prep_plan(uuid,uuid,uuid,date,uuid,text,jsonb,text)'::regprocedure))>0
- and position('PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED' in pg_get_functiondef('public.route_production_mode(uuid,uuid,uuid,uuid,numeric,uuid,text)'::regprocedure))>0,
- 'all recipe-derived prep, routing and consumption RPCs require Platform Owner'
+ and position('PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED' in pg_get_functiondef('public.route_production_mode(uuid,uuid,uuid,uuid,numeric,uuid,text)'::regprocedure))>0
+ and position('PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED' in pg_get_functiondef('public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)'::regprocedure))>0,
+ 'all recipe-derived prep, routing, mapping and consumption RPCs require Platform Owner'
 );
 select ok(
  exists(select 1 from pg_trigger where tgrelid='public.finished_goods_movements'::regclass and tgname='finished_goods_movements_immutable' and not tgisinternal)
