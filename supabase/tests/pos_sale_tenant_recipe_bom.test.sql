@@ -1,7 +1,7 @@
 -- Contract checks for tenant-scoped POS recipe/BOM consumption.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(19);
+select plan(20);
 
 select ok(
  exists(select 1 from information_schema.tables where table_schema='public' and table_name='pos_sale_recipe_snapshots'),
@@ -81,6 +81,12 @@ select ok(
  and not has_function_privilege('service_role','public.reject_finished_goods_movement_mutation()','EXECUTE'),
  'finished-goods movement ledger is append-only and trigger function is not directly executable'
 );
+select alike(
+ pg_get_functiondef('public.record_production_batch_output()'::regprocedure),
+ '%finished_goods_movements%production_output%',
+ 'production completion appends Finished Goods output to the immutable ledger'
+);
+
 select ok(
  not (select prosecdef from pg_proc where oid='public.set_tenant_recipe_bom_enforcement_atomic(uuid,uuid,boolean,text)'::regprocedure),
  'tenant BOM enforcement toggle remains SECURITY INVOKER'
