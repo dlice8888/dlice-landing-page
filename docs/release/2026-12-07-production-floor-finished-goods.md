@@ -18,6 +18,7 @@
 ## Confidential recipe/BOM controls
 
 - Recipe list, authoring, costing, mapping, activation, approval, production prep/routing, and raw-material consumption RPCs require the Platform Owner identity at both Edge Function and database RPC boundaries.
+- The staging-only tenant recipe-scope mapper is restored into the migration lineage and made Owner-only.
 - Recipe tables remain inaccessible directly to authenticated clients.
 - Production batch list responses expose product/batch details only; they do not include ingredient lines or BOM quantities.
 - Until a sealed production-kit/work-instruction workflow is implemented, the payload containing raw-material IDs and quantities for batch completion remains Platform Owner-only. Production staff may view and start batches but cannot submit the confidential consumption payload.
