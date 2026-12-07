@@ -38,6 +38,33 @@ create policy tenant_finished_goods_policies_service_role_only
 revoke all on public.tenant_finished_goods_policies from public, anon, authenticated;
 grant select, insert, update on public.tenant_finished_goods_policies to service_role;
 
+create table if not exists public.finished_goods_reservations (
+  id uuid primary key default gen_random_uuid(),
+  tenant_id uuid not null references public.tenants(id) on delete restrict,
+  branch_id uuid not null references public.branches(id) on delete restrict,
+  product_id uuid not null references public.products(id) on delete restrict,
+  output_id uuid not null references public.production_batch_outputs(id) on delete restrict,
+  batch_id uuid not null references public.production_batches(id) on delete restrict,
+  sale_id uuid not null references public.pos_sales(id) on delete restrict,
+  sale_item_id uuid not null references public.pos_sale_items(id) on delete restrict,
+  quantity numeric(14,3) not null check (quantity > 0),
+  status text not null default 'reserved' check (status in ('reserved','consumed','released')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (sale_item_id,output_id)
+);
+create index if not exists finished_goods_reservations_sale_item_idx
+  on public.finished_goods_reservations(sale_item_id,status);
+create index if not exists finished_goods_reservations_tenant_branch_idx
+  on public.finished_goods_reservations(tenant_id,branch_id,status,created_at);
+alter table public.finished_goods_reservations enable row level security;
+drop policy if exists finished_goods_reservations_service_role_only on public.finished_goods_reservations;
+create policy finished_goods_reservations_service_role_only
+  on public.finished_goods_reservations for all to service_role
+  using (true) with check (true);
+revoke all on public.finished_goods_reservations from public,anon,authenticated;
+grant select,insert,update on public.finished_goods_reservations to service_role;
+
 create table if not exists public.finished_goods_movements (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants(id) on delete restrict,
@@ -204,6 +231,21 @@ begin
   ) then
     raise exception using errcode='23514', message='FINISHED_GOODS_INITIAL_PRODUCTION_OUTPUT_REQUIRED';
   end if;
+  if p_enabled and exists (
+    select 1 from public.pos_sales s
+    join public.branches b on b.id=s.branch_id
+    join public.pos_sale_items si on si.sale_id=s.id
+    where b.tenant_id=p_tenant_id and si.product_id=p_product_id
+      and s.payment_status='pending'
+  ) then
+    raise exception using errcode='23514', message='FINISHED_GOODS_PENDING_SALES_EXIST';
+  end if;
+  if not p_enabled and exists (
+    select 1 from public.finished_goods_reservations r
+    where r.tenant_id=p_tenant_id and r.product_id=p_product_id and r.status='reserved'
+  ) then
+    raise exception using errcode='23514', message='FINISHED_GOODS_PENDING_RESERVATIONS_EXIST';
+  end if;
   select coalesce(tfp.tracking_enabled,false) into v_old
   from public.tenant_finished_goods_policies tfp
   where tfp.tenant_id=p_tenant_id and tfp.product_id=p_product_id
@@ -240,13 +282,13 @@ declare
   v_tenant_id uuid;
   v_item record;
   v_output record;
+  v_reservation record;
   v_remaining numeric(14,3);
   v_take numeric(14,3);
-  v_already numeric(14,3);
+  v_reserved_total numeric(14,3);
+  v_movement_total numeric(14,3);
 begin
-  if new.payment_status <> 'paid' then return new; end if;
-  if tg_op = 'UPDATE' and old.payment_status = 'paid' then return new; end if;
-
+  if tg_op='UPDATE' and old.payment_status='paid' and new.payment_status='paid' then return new; end if;
   select b.tenant_id into v_tenant_id
   from public.branches b where b.id=new.branch_id;
   if v_tenant_id is null then
@@ -254,7 +296,7 @@ begin
   end if;
 
   for v_item in
-    select si.id as sale_item_id, si.product_id, si.quantity::numeric as quantity
+    select si.id as sale_item_id,si.product_id,si.quantity::numeric as quantity
     from public.pos_sale_items si
     join public.tenant_finished_goods_policies tfp
       on tfp.tenant_id=v_tenant_id and tfp.product_id=si.product_id
@@ -262,50 +304,143 @@ begin
     where si.sale_id=new.id
     order by si.id
   loop
-    select coalesce(sum(fgm.quantity),0) into v_already
-    from public.finished_goods_movements fgm
-    where fgm.sale_item_id=v_item.sale_item_id and fgm.movement_type='sale';
-    if v_already > 0 then
-      if v_already <> v_item.quantity then
-        raise exception using errcode='23514', message='FINISHED_GOODS_PARTIAL_SALE_LEDGER';
-      end if;
-      continue;
+    if not exists (
+      select 1 from public.tenant_product_catalog tpc
+      where tpc.tenant_id=v_tenant_id and tpc.product_id=v_item.product_id
+        and tpc.is_active=true and tpc.mapping_status='approved'
+    ) then
+      raise exception using errcode='23514',message='FINISHED_GOODS_PRODUCT_CATALOG_NOT_APPROVED';
     end if;
 
-    v_remaining := v_item.quantity;
-    for v_output in
-      select pbo.id,pbo.batch_id,pbo.available_quantity,pbo.reserved_quantity
-      from public.production_batch_outputs pbo
-      where pbo.tenant_id=v_tenant_id
-        and pbo.branch_id=new.branch_id
-        and pbo.product_id=v_item.product_id
-        and pbo.available_quantity > pbo.reserved_quantity
-      order by pbo.created_at,pbo.id
-      for update
-    loop
-      exit when v_remaining <= 0;
-      v_take := least(v_remaining, v_output.available_quantity-v_output.reserved_quantity);
-      if v_take <= 0 then continue; end if;
+    select coalesce(sum(fgm.quantity),0) into v_movement_total
+    from public.finished_goods_movements fgm
+    where fgm.sale_item_id=v_item.sale_item_id and fgm.movement_type='sale';
+    select coalesce(sum(fgr.quantity),0) into v_reserved_total
+    from public.finished_goods_reservations fgr
+    where fgr.sale_item_id=v_item.sale_item_id and fgr.status='reserved';
 
-      update public.production_batch_outputs
-      set available_quantity=available_quantity-v_take,updated_at=now()
-      where id=v_output.id
-        and available_quantity-reserved_quantity >= v_take;
-      if not found then
-        raise exception using errcode='40001', message='FINISHED_GOODS_STOCK_CONCURRENTLY_CHANGED';
+    if new.payment_status='pending' then
+      if v_movement_total>0 then
+        raise exception using errcode='23514',message='FINISHED_GOODS_PAID_SALE_CANNOT_RETURN_TO_PENDING';
+      end if;
+      if v_reserved_total>0 then
+        if v_reserved_total<>v_item.quantity then
+          raise exception using errcode='23514',message='FINISHED_GOODS_PARTIAL_RESERVATION';
+        end if;
+        continue;
+      end if;
+      v_remaining:=v_item.quantity;
+      for v_output in
+        select pbo.id,pbo.batch_id,pbo.available_quantity,pbo.reserved_quantity
+        from public.production_batch_outputs pbo
+        where pbo.tenant_id=v_tenant_id and pbo.branch_id=new.branch_id
+          and pbo.product_id=v_item.product_id
+          and pbo.available_quantity>pbo.reserved_quantity
+        order by pbo.created_at,pbo.id
+        for update
+      loop
+        exit when v_remaining<=0;
+        v_take:=least(v_remaining,v_output.available_quantity-v_output.reserved_quantity);
+        if v_take<=0 then continue; end if;
+        update public.production_batch_outputs
+        set reserved_quantity=reserved_quantity+v_take,updated_at=now()
+        where id=v_output.id and available_quantity-reserved_quantity>=v_take;
+        if not found then
+          raise exception using errcode='40001',message='FINISHED_GOODS_RESERVATION_CONCURRENTLY_CHANGED';
+        end if;
+        insert into public.finished_goods_reservations(
+          tenant_id,branch_id,product_id,output_id,batch_id,sale_id,sale_item_id,quantity,status
+        ) values(v_tenant_id,new.branch_id,v_item.product_id,v_output.id,v_output.batch_id,
+          new.id,v_item.sale_item_id,v_take,'reserved');
+        v_remaining:=v_remaining-v_take;
+      end loop;
+      if v_remaining>0 then
+        raise exception using errcode='23514',message='FINISHED_GOODS_INSUFFICIENT_STOCK';
       end if;
 
-      insert into public.finished_goods_movements(
-        tenant_id,branch_id,product_id,output_id,batch_id,sale_id,sale_item_id,movement_type,quantity
-      ) values (
-        v_tenant_id,new.branch_id,v_item.product_id,v_output.id,v_output.batch_id,
-        new.id,v_item.sale_item_id,'sale',v_take
-      );
-      v_remaining := v_remaining-v_take;
-    end loop;
+    elsif new.payment_status='paid' then
+      if v_movement_total>0 then
+        if v_movement_total<>v_item.quantity then
+          raise exception using errcode='23514',message='FINISHED_GOODS_PARTIAL_SALE_LEDGER';
+        end if;
+        continue;
+      end if;
+      if v_reserved_total>0 then
+        if v_reserved_total<>v_item.quantity then
+          raise exception using errcode='23514',message='FINISHED_GOODS_PARTIAL_RESERVATION';
+        end if;
+        for v_reservation in
+          select fgr.* from public.finished_goods_reservations fgr
+          where fgr.sale_item_id=v_item.sale_item_id and fgr.status='reserved'
+          order by fgr.created_at,fgr.id
+          for update
+        loop
+          update public.production_batch_outputs
+          set available_quantity=available_quantity-v_reservation.quantity,
+              reserved_quantity=reserved_quantity-v_reservation.quantity,
+              updated_at=now()
+          where id=v_reservation.output_id
+            and available_quantity>=v_reservation.quantity
+            and reserved_quantity>=v_reservation.quantity;
+          if not found then
+            raise exception using errcode='40001',message='FINISHED_GOODS_RESERVED_STOCK_CONCURRENTLY_CHANGED';
+          end if;
+          insert into public.finished_goods_movements(
+            tenant_id,branch_id,product_id,output_id,batch_id,sale_id,sale_item_id,movement_type,quantity
+          ) values(v_tenant_id,new.branch_id,v_item.product_id,v_reservation.output_id,
+            v_reservation.batch_id,new.id,v_item.sale_item_id,'sale',v_reservation.quantity);
+          update public.finished_goods_reservations
+          set status='consumed',updated_at=now()
+          where id=v_reservation.id and status='reserved';
+        end loop;
+      else
+        v_remaining:=v_item.quantity;
+        for v_output in
+          select pbo.id,pbo.batch_id,pbo.available_quantity,pbo.reserved_quantity
+          from public.production_batch_outputs pbo
+          where pbo.tenant_id=v_tenant_id and pbo.branch_id=new.branch_id
+            and pbo.product_id=v_item.product_id
+            and pbo.available_quantity>pbo.reserved_quantity
+          order by pbo.created_at,pbo.id
+          for update
+        loop
+          exit when v_remaining<=0;
+          v_take:=least(v_remaining,v_output.available_quantity-v_output.reserved_quantity);
+          if v_take<=0 then continue; end if;
+          update public.production_batch_outputs
+          set available_quantity=available_quantity-v_take,updated_at=now()
+          where id=v_output.id and available_quantity-reserved_quantity>=v_take;
+          if not found then
+            raise exception using errcode='40001',message='FINISHED_GOODS_STOCK_CONCURRENTLY_CHANGED';
+          end if;
+          insert into public.finished_goods_movements(
+            tenant_id,branch_id,product_id,output_id,batch_id,sale_id,sale_item_id,movement_type,quantity
+          ) values(v_tenant_id,new.branch_id,v_item.product_id,v_output.id,v_output.batch_id,
+            new.id,v_item.sale_item_id,'sale',v_take);
+          v_remaining:=v_remaining-v_take;
+        end loop;
+        if v_remaining>0 then
+          raise exception using errcode='23514',message='FINISHED_GOODS_INSUFFICIENT_STOCK';
+        end if;
+      end if;
 
-    if v_remaining > 0 then
-      raise exception using errcode='23514', message='FINISHED_GOODS_INSUFFICIENT_STOCK';
+    elsif new.payment_status in ('voided','refunded','partially_refunded') then
+      for v_reservation in
+        select fgr.* from public.finished_goods_reservations fgr
+        where fgr.sale_item_id=v_item.sale_item_id and fgr.status='reserved'
+        order by fgr.created_at,fgr.id
+        for update
+      loop
+        update public.production_batch_outputs
+        set reserved_quantity=reserved_quantity-v_reservation.quantity,updated_at=now()
+        where id=v_reservation.output_id and reserved_quantity>=v_reservation.quantity;
+        if not found then
+          raise exception using errcode='40001',message='FINISHED_GOODS_RESERVATION_RELEASE_CONCURRENTLY_CHANGED';
+        end if;
+        update public.finished_goods_reservations
+        set status='released',updated_at=now()
+        where id=v_reservation.id and status='reserved';
+      end loop;
     end if;
   end loop;
   return new;
