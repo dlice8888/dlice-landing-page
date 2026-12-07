@@ -1,0 +1,273 @@
+-- Production-floor inventory separation:
+-- Raw materials are consumed only by production batches. POS consumes finished-goods
+-- outputs from completed batches; it never executes a recipe/BOM.
+begin;
+
+create table if not exists public.tenant_finished_goods_policies (
+  tenant_id uuid not null references public.tenants(id) on delete restrict,
+  product_id uuid not null references public.products(id) on delete restrict,
+  tracking_enabled boolean not null default false,
+  reason text not null check (length(btrim(reason)) >= 8),
+  updated_by uuid references auth.users(id) on delete set null,
+  updated_at timestamptz not null default now(),
+  primary key (tenant_id, product_id)
+);
+alter table public.tenant_finished_goods_policies enable row level security;
+drop policy if exists tenant_finished_goods_policies_service_role_only on public.tenant_finished_goods_policies;
+create policy tenant_finished_goods_policies_service_role_only
+  on public.tenant_finished_goods_policies for all to service_role
+  using (true) with check (true);
+revoke all on public.tenant_finished_goods_policies from public, anon, authenticated;
+grant select, insert, update on public.tenant_finished_goods_policies to service_role;
+
+create table if not exists public.finished_goods_movements (
+  id uuid primary key default gen_random_uuid(),
+  tenant_id uuid not null references public.tenants(id) on delete restrict,
+  branch_id uuid not null references public.branches(id) on delete restrict,
+  product_id uuid not null references public.products(id) on delete restrict,
+  output_id uuid not null references public.production_batch_outputs(id) on delete restrict,
+  batch_id uuid not null references public.production_batches(id) on delete restrict,
+  sale_id uuid not null references public.pos_sales(id) on delete restrict,
+  sale_item_id uuid not null references public.pos_sale_items(id) on delete restrict,
+  movement_type text not null check (movement_type = 'sale'),
+  quantity numeric(14,3) not null check (quantity > 0),
+  created_at timestamptz not null default now(),
+  unique (sale_item_id, output_id, movement_type)
+);
+create index if not exists finished_goods_movements_tenant_branch_created_idx
+  on public.finished_goods_movements(tenant_id, branch_id, created_at desc);
+create index if not exists finished_goods_movements_sale_item_idx
+  on public.finished_goods_movements(sale_item_id);
+alter table public.finished_goods_movements enable row level security;
+drop policy if exists finished_goods_movements_service_role_only on public.finished_goods_movements;
+create policy finished_goods_movements_service_role_only
+  on public.finished_goods_movements for all to service_role
+  using (true) with check (true);
+revoke all on public.finished_goods_movements from public, anon, authenticated;
+grant select, insert on public.finished_goods_movements to service_role;
+
+create or replace function public.set_tenant_finished_goods_tracking_atomic(
+  p_tenant_id uuid,
+  p_product_id uuid,
+  p_actor_user_id uuid,
+  p_enabled boolean,
+  p_reason text
+) returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare v_old boolean := false;
+begin
+  if coalesce(auth.jwt()->>'role','') <> 'service_role' then
+    raise exception using errcode='42501', message='FINISHED_GOODS_POLICY_SERVICE_ROLE_REQUIRED';
+  end if;
+  if p_enabled is null or length(btrim(coalesce(p_reason,''))) < 8 then
+    raise exception using errcode='22023', message='FINISHED_GOODS_POLICY_INPUT_INVALID';
+  end if;
+  if not exists (
+    select 1
+    from public.admin_profiles ap
+    join auth.users au on au.id=ap.user_id
+    where ap.user_id=p_actor_user_id
+      and ap.role='owner'
+      and ap.is_active=true
+      and au.raw_app_meta_data->'platform_owner'='true'::jsonb
+  ) then
+    raise exception using errcode='42501', message='PLATFORM_OWNER_REQUIRED';
+  end if;
+  if not exists (
+    select 1 from public.tenant_product_catalog tpc
+    where tpc.tenant_id=p_tenant_id and tpc.product_id=p_product_id
+      and tpc.is_active=true and tpc.mapping_status='approved'
+  ) then
+    raise exception using errcode='23514', message='FINISHED_GOODS_PRODUCT_CATALOG_NOT_APPROVED';
+  end if;
+  if p_enabled and not exists (
+    select 1 from public.production_batch_outputs pbo
+    where pbo.tenant_id=p_tenant_id and pbo.product_id=p_product_id
+      and pbo.available_quantity > 0
+  ) then
+    raise exception using errcode='23514', message='FINISHED_GOODS_INITIAL_PRODUCTION_OUTPUT_REQUIRED';
+  end if;
+  select coalesce(tfp.tracking_enabled,false) into v_old
+  from public.tenant_finished_goods_policies tfp
+  where tfp.tenant_id=p_tenant_id and tfp.product_id=p_product_id
+  for update;
+  insert into public.tenant_finished_goods_policies(
+    tenant_id,product_id,tracking_enabled,reason,updated_by,updated_at
+  ) values (p_tenant_id,p_product_id,p_enabled,left(btrim(p_reason),500),p_actor_user_id,now())
+  on conflict (tenant_id,product_id) do update
+    set tracking_enabled=excluded.tracking_enabled,
+        reason=excluded.reason,
+        updated_by=excluded.updated_by,
+        updated_at=now();
+  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+  values(p_actor_user_id,'tenant_finished_goods_tracking_changed','tenant_product',p_product_id::text,
+    jsonb_build_object('tenant_id',p_tenant_id,'product_id',p_product_id,
+      'previous_enabled',v_old,'enabled',p_enabled,'reason',left(btrim(p_reason),500)));
+  return jsonb_build_object('tenantId',p_tenant_id,'productId',p_product_id,
+    'previousEnabled',v_old,'enabled',p_enabled);
+end;
+$$;
+revoke all on function public.set_tenant_finished_goods_tracking_atomic(uuid,uuid,uuid,boolean,text)
+  from public, anon, authenticated;
+grant execute on function public.set_tenant_finished_goods_tracking_atomic(uuid,uuid,uuid,boolean,text)
+  to service_role;
+
+create or replace function public.consume_finished_goods_for_pos_sale()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_tenant_id uuid;
+  v_item record;
+  v_output record;
+  v_remaining numeric(14,3);
+  v_take numeric(14,3);
+  v_already numeric(14,3);
+begin
+  if new.payment_status <> 'paid' then return new; end if;
+  if tg_op = 'UPDATE' and old.payment_status = 'paid' then return new; end if;
+
+  select b.tenant_id into v_tenant_id
+  from public.branches b where b.id=new.branch_id;
+  if v_tenant_id is null then
+    raise exception using errcode='23503', message='FINISHED_GOODS_TENANT_SCOPE_UNRESOLVED';
+  end if;
+
+  for v_item in
+    select si.id as sale_item_id, si.product_id, si.quantity::numeric as quantity
+    from public.pos_sale_items si
+    join public.tenant_finished_goods_policies tfp
+      on tfp.tenant_id=v_tenant_id and tfp.product_id=si.product_id
+     and tfp.tracking_enabled=true
+    where si.sale_id=new.id
+    order by si.id
+  loop
+    select coalesce(sum(fgm.quantity),0) into v_already
+    from public.finished_goods_movements fgm
+    where fgm.sale_item_id=v_item.sale_item_id and fgm.movement_type='sale';
+    if v_already > 0 then
+      if v_already <> v_item.quantity then
+        raise exception using errcode='23514', message='FINISHED_GOODS_PARTIAL_SALE_LEDGER';
+      end if;
+      continue;
+    end if;
+
+    v_remaining := v_item.quantity;
+    for v_output in
+      select pbo.id,pbo.batch_id,pbo.available_quantity,pbo.reserved_quantity
+      from public.production_batch_outputs pbo
+      where pbo.tenant_id=v_tenant_id
+        and pbo.branch_id=new.branch_id
+        and pbo.product_id=v_item.product_id
+        and pbo.available_quantity > pbo.reserved_quantity
+      order by pbo.created_at,pbo.id
+      for update
+    loop
+      exit when v_remaining <= 0;
+      v_take := least(v_remaining, v_output.available_quantity-v_output.reserved_quantity);
+      if v_take <= 0 then continue; end if;
+
+      update public.production_batch_outputs
+      set available_quantity=available_quantity-v_take,updated_at=now()
+      where id=v_output.id
+        and available_quantity-reserved_quantity >= v_take;
+      if not found then
+        raise exception using errcode='40001', message='FINISHED_GOODS_STOCK_CONCURRENTLY_CHANGED';
+      end if;
+
+      insert into public.finished_goods_movements(
+        tenant_id,branch_id,product_id,output_id,batch_id,sale_id,sale_item_id,movement_type,quantity
+      ) values (
+        v_tenant_id,new.branch_id,v_item.product_id,v_output.id,v_output.batch_id,
+        new.id,v_item.sale_item_id,'sale',v_take
+      );
+      v_remaining := v_remaining-v_take;
+    end loop;
+
+    if v_remaining > 0 then
+      raise exception using errcode='23514', message='FINISHED_GOODS_INSUFFICIENT_STOCK';
+    end if;
+  end loop;
+  return new;
+end;
+$$;
+revoke all on function public.consume_finished_goods_for_pos_sale() from public, anon, authenticated, service_role;
+drop trigger if exists pos_sales_consume_finished_goods on public.pos_sales;
+create constraint trigger pos_sales_consume_finished_goods
+  after insert or update of payment_status on public.pos_sales
+  deferrable initially deferred
+  for each row execute function public.consume_finished_goods_for_pos_sale();
+
+-- Retire the legacy order trigger that consumed raw-material BOM at payment/fulfillment.
+drop trigger if exists dlice_order_recipe_stock_consumption on public.orders;
+
+create or replace function public.dlice_consume_order_recipe_stock()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  return new;
+end;
+$$;
+revoke all on function public.dlice_consume_order_recipe_stock() from public, anon, authenticated, service_role;
+
+-- The POS BOM helper is deliberately inert: recipe/BOM is a production-only secret,
+-- never a sale-time stock calculation.
+create or replace function public.consume_pos_sale_recipe_bom_atomic(
+  p_branch_id uuid, p_sale_id uuid, p_actor_user_id uuid
+) returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if coalesce(auth.jwt()->>'role','') <> 'service_role' then
+    raise exception using errcode='42501', message='POS_RECIPE_BOM_HELPER_SERVICE_ROLE_REQUIRED';
+  end if;
+  if not exists (
+    select 1 from public.pos_sales s
+    join public.branches b on b.id=s.branch_id
+    where s.id=p_sale_id and s.branch_id=p_branch_id
+  ) then
+    raise exception using errcode='42501', message='POS_RECIPE_BOM_SALE_SCOPE_DENIED';
+  end if;
+  return jsonb_build_object('saleId',p_sale_id,'snapshotCount',0,
+    'replayed',false,'skipped',true,'reason','production_floor_consumes_raw_materials');
+end;
+$$;
+revoke all on function public.consume_pos_sale_recipe_bom_atomic(uuid,uuid,uuid)
+  from public, anon, authenticated;
+grant execute on function public.consume_pos_sale_recipe_bom_atomic(uuid,uuid,uuid)
+  to service_role;
+
+-- Remove both legacy POS ingredient-consumption paths from the idempotent checkout.
+do $migration$
+declare
+  v_def text;
+  v_start integer;
+  v_end integer;
+  v_anchor text := '  -- Deduct theoretical recipe consumption only for products explicitly enabled for stock tracking.';
+  v_after text := '  update public.kitchen_ticket_items kti set';
+begin
+  v_def := pg_get_functiondef(
+    'public.erp_create_pos_sale_idempotent(uuid,uuid,jsonb,text,bigint,text,text,uuid,text)'::regprocedure
+  );
+  v_start := position(v_anchor in v_def);
+  v_end := position(v_after in v_def);
+  if v_start = 0 or v_end = 0 or v_end <= v_start then
+    raise exception 'POS_LEGACY_RAW_MATERIAL_CONSUMPTION_ANCHOR_MISSING';
+  end if;
+  v_def := substring(v_def from 1 for v_start-1)
+    || '  -- Raw materials are issued only by production batch completion. POS consumes finished goods via deferred ledger trigger.\n\n'
+    || substring(v_def from v_end);
+  execute v_def;
+end;
+$migration$;
+
+commit;
