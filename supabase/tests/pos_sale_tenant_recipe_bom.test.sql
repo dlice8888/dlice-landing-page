@@ -1,7 +1,7 @@
 -- Contract checks for tenant-scoped POS recipe/BOM consumption.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(21);
 
 select ok(
  exists(select 1 from information_schema.tables where table_schema='public' and table_name='pos_sale_recipe_snapshots'),
@@ -74,6 +74,11 @@ select alike(
  pg_get_functiondef('public.approve_and_rollout_recipe_change(uuid,uuid,uuid,text,text,integer)'::regprocedure),
  '%PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED%raw_app_meta_data%v_req.created_by=p_actor_user_id%',
  'Platform Owner approval remains separated from the Owner who created the change request'
+);
+select alike(
+ pg_get_functiondef('public.erp_complete_production_batch(uuid,numeric,numeric,jsonb,uuid)'::regprocedure),
+ '%PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED%',
+ 'raw-material consumption payload for production completion is Owner-only'
 );
 select ok(
  exists(select 1 from pg_trigger where tgrelid='public.finished_goods_movements'::regclass and tgname='finished_goods_movements_immutable' and not tgisinternal)
