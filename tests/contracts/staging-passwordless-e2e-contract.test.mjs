@@ -44,6 +44,11 @@ test("E2E scripts authenticate only pre-existing Auth identities via one-time ma
   assert.match(procurementWorkflow, /STAGING_TENANT_B_USER_ID:\s*\$\{\{\s*secrets\.STAGING_TENANT_B_USER_ID\s*\}\}/);
   assert.match(procurementWorkflow, /STAGING_TENANT_B_OWNER1_USER_ID:\s*\$\{\{\s*secrets\.STAGING_TENANT_B_OWNER1_USER_ID\s*\}\}/);
   assert.match(procurementWorkflow, /STAGING_TENANT_B_OWNER2_USER_ID:\s*\$\{\{\s*secrets\.STAGING_TENANT_B_OWNER2_USER_ID\s*\}\}/);
+  for (const key of ["STAGING_TENANT_B_OWNER1_USER_ID", "STAGING_TENANT_B_OWNER2_USER_ID"]) {
+    const wired = `${key}: ${"${{ secrets."}${key}${" }}"}`;
+    assert.equal(procurementWorkflow.split(wired).length - 1, 2, `${key} must be passed to preflight and E2E steps`);
+    assert.match(procurementWorkflow, new RegExp(`for key in [^\\n]*${key}`));
+  }
 });
 
 test("procurement acceptance uses four distinct Tenant B and Finance identities and revokes all sessions", () => {
