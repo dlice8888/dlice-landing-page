@@ -52,13 +52,15 @@ select ok(
 );
 select ok(
  exists(select 1 from information_schema.tables where table_schema='public' and table_name='finished_goods_movements')
- and exists(select 1 from information_schema.tables where table_schema='public' and table_name='tenant_finished_goods_policies'),
- 'finished goods have a tenant-scoped policy and immutable movement ledger'
+ and exists(select 1 from information_schema.tables where table_schema='public' and table_name='tenant_finished_goods_policies')
+ and exists(select 1 from information_schema.tables where table_schema='public' and table_name='finished_goods_reservations'),
+ 'finished goods have tenant policy, payment reservations, and immutable movement ledger'
 );
 select ok(
  not has_table_privilege('authenticated','public.finished_goods_movements','SELECT')
- and not has_table_privilege('authenticated','public.tenant_finished_goods_policies','SELECT'),
- 'finished-goods ledger and policy are not directly readable by authenticated clients'
+ and not has_table_privilege('authenticated','public.tenant_finished_goods_policies','SELECT')
+ and not has_table_privilege('authenticated','public.finished_goods_reservations','SELECT'),
+ 'finished-goods ledger, reservations and policy are not directly readable by authenticated clients'
 );
 select alike(
  pg_get_functiondef('public.set_tenant_finished_goods_tracking_atomic(uuid,uuid,uuid,boolean,text)'::regprocedure),
