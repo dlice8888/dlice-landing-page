@@ -513,6 +513,30 @@ begin
   end if;
   execute 'revoke all on function public.erp_activate_recipe(uuid,uuid) from public,anon,authenticated';
   execute 'grant execute on function public.erp_activate_recipe(uuid,uuid) to service_role';
+
+  -- Production completion accepts raw-material ingredient IDs/quantities; until a sealed
+  -- production-kit workflow exists, only the Owner may submit that confidential payload.
+  v_def := pg_get_functiondef('public.erp_complete_production_batch(uuid,numeric,numeric,jsonb,uuid)'::regprocedure);
+  if position('PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED' in v_def)=0 then
+    v_anchor := E'begin
+';
+    v_marker := position(v_anchor in v_def);
+    if v_marker=0 then raise exception 'PLATFORM_OWNER_PRODUCTION_COMPLETION_ANCHOR_MISSING';end if;
+    v_cut := v_marker+length(v_anchor)-1;
+    v_def := substring(v_def from 1 for v_cut)
+      || E' if coalesce(auth.jwt()->>''role'','''')<>''service_role'' then raise exception using errcode=''42501'',message=''PRODUCTION_COMPLETION_SERVICE_ROLE_REQUIRED'';end if;
+ if not exists (
+  select 1 from public.admin_profiles ap
+  join auth.users au on au.id=ap.user_id
+  where ap.user_id=p_actor_user_id and ap.role=''owner'' and ap.is_active=true
+    and au.raw_app_meta_data->''platform_owner''=''true''::jsonb
+ ) then raise exception using errcode=''42501'',message=''PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED'';end if;
+'
+      || substring(v_def from v_cut+1);
+    execute v_def;
+  end if;
+  execute 'revoke all on function public.erp_complete_production_batch(uuid,numeric,numeric,jsonb,uuid) from public,anon,authenticated';
+  execute 'grant execute on function public.erp_complete_production_batch(uuid,numeric,numeric,jsonb,uuid) to service_role';
 end;
 $owner_recipe_guard$;
 
