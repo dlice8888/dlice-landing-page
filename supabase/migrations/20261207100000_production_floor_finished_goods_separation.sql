@@ -110,7 +110,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_tenant uuid;
   v_product uuid;
@@ -326,7 +326,7 @@ create or replace function public.reconcile_finished_goods_ledger(
 language plpgsql
 security invoker
 set search_path = ''
-as $
+as $$
 declare
   v_rows jsonb;
   v_bad integer;
