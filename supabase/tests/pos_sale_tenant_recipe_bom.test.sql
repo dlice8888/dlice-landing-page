@@ -1,7 +1,7 @@
 -- Contract checks for tenant-scoped POS recipe/BOM consumption.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(19);
 
 select ok(
  exists(select 1 from information_schema.tables where table_schema='public' and table_name='pos_sale_recipe_snapshots'),
@@ -69,6 +69,11 @@ select alike(
  pg_get_functiondef('public.save_recipe_bom(uuid,uuid,uuid,uuid,integer,jsonb,integer)'::regprocedure),
  '%PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED%',
  'database recipe authoring RPC requires Platform Owner even when invoked with service role'
+);
+select alike(
+ pg_get_functiondef('public.approve_and_rollout_recipe_change(uuid,uuid,uuid,text,text,integer)'::regprocedure),
+ '%PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED%raw_app_meta_data%v_req.created_by=p_actor_user_id%',
+ 'Platform Owner approval remains separated from the Owner who created the change request'
 );
 select ok(
  exists(select 1 from pg_trigger where tgrelid='public.finished_goods_movements'::regclass and tgname='finished_goods_movements_immutable' and not tgisinternal)
