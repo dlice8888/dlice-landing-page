@@ -96,6 +96,7 @@ test("POS consumes finished goods only; production batches consume raw materials
   assert.match(productionFloorMigration, /PLATFORM_OWNER_REQUIRED/);
   assert.match(edge, /Hanya Platform Owner yang dapat melihat resep dan komposisi BOM/);
   assert.match(edge, /Hanya Platform Owner yang dapat membuat atau mengubah resep rahasia/);
+  assert.match(edge, /Hanya Platform Owner yang dapat mencatat konsumsi bahan rahasia dan menyelesaikan batch produksi/);
   assert.match(edge, /erp-set-tenant-finished-goods-tracking/);
   assert.match(edge, /erp-reconcile-finished-goods/);
   assert.match(edge, /Hanya Platform Owner yang dapat mengaktifkan stok Finished Goods per tenant/);
