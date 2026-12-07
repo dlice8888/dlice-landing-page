@@ -223,6 +223,21 @@ begin
   ) then
     raise exception using errcode='23514', message='FINISHED_GOODS_PENDING_SALES_EXIST';
   end if;
+  if p_enabled and exists (
+    select 1
+    from public.production_batch_outputs pbo
+    left join lateral (
+      select sum(case when fgm.movement_type='production_output' then fgm.quantity
+                      when fgm.movement_type='sale' then -fgm.quantity
+                      else 0 end) as ledger_balance
+      from public.finished_goods_movements fgm
+      where fgm.output_id=pbo.id
+    ) l on true
+    where pbo.tenant_id=p_tenant_id and pbo.product_id=p_product_id
+      and coalesce(l.ledger_balance,0)<>pbo.available_quantity
+  ) then
+    raise exception using errcode='23514', message='FINISHED_GOODS_LEDGER_RECONCILIATION_REQUIRED';
+  end if;
   if not p_enabled and exists (
     select 1 from public.finished_goods_reservations r
     where r.tenant_id=p_tenant_id and r.product_id=p_product_id and r.status='reserved'
