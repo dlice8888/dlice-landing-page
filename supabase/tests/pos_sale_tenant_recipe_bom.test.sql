@@ -1,7 +1,7 @@
 -- Contract checks for tenant-scoped POS recipe/BOM consumption.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(22);
 
 select ok(
  exists(select 1 from information_schema.tables where table_schema='public' and table_name='pos_sale_recipe_snapshots'),
@@ -79,6 +79,12 @@ select alike(
  pg_get_functiondef('public.erp_complete_production_batch(uuid,numeric,numeric,jsonb,uuid)'::regprocedure),
  '%PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED%',
  'raw-material consumption payload for production completion is Owner-only'
+);
+select ok(
+ position('PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED' in pg_get_functiondef('public.complete_production_batch_scoped(uuid,uuid,uuid,numeric,numeric,jsonb,uuid)'::regprocedure))>0
+ and position('PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED' in pg_get_functiondef('public.create_production_prep_plan(uuid,uuid,uuid,date,uuid,text,jsonb,text)'::regprocedure))>0
+ and position('PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED' in pg_get_functiondef('public.route_production_mode(uuid,uuid,uuid,uuid,numeric,uuid,text)'::regprocedure))>0,
+ 'all recipe-derived prep, routing and consumption RPCs require Platform Owner'
 );
 select ok(
  exists(select 1 from pg_trigger where tgrelid='public.finished_goods_movements'::regclass and tgname='finished_goods_movements_immutable' and not tgisinternal)
