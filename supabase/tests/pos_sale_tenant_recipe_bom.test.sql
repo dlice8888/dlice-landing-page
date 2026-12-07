@@ -1,7 +1,7 @@
 -- Contract checks for tenant-scoped POS recipe/BOM consumption.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(13);
 
 select ok(
  exists(select 1 from information_schema.tables where table_schema='public' and table_name='pos_sale_recipe_snapshots'),
@@ -34,20 +34,36 @@ select ok(
 );
 select alike(
  pg_get_functiondef('public.consume_pos_sale_recipe_bom_atomic(uuid,uuid,uuid)'::regprocedure),
- '%tenant_recipe_scopes%tenant_product_catalog%recipe_bom_versions%tenant_inventory_catalog%stock_movements%',
- 'BOM consumption is scoped to tenant catalog, recipe scope, active BOM and tenant inventory'
-);
-select alike(
- pg_get_functiondef('public.consume_pos_sale_recipe_bom_atomic(uuid,uuid,uuid)'::regprocedure),
- '%tenant_recipe_bom_enabled%',
- 'BOM consumer remains dormant until the tenant enforcement flag is explicitly enabled'
+ '%production_floor_consumes_raw_materials%',
+ 'POS BOM helper is inert because raw materials are consumed by production batches'
 );
 select ok(
- position('consume_pos_sale_recipe_bom_atomic' in pg_get_functiondef('public.erp_create_pos_sale_idempotent(uuid,uuid,jsonb,text,bigint,text,text,uuid,text)'::regprocedure))>0
- and position('tenant_recipe_bom_enabled' in lower(pg_get_functiondef('public.erp_create_pos_sale_idempotent(uuid,uuid,jsonb,text,bigint,text,text,uuid,text)'::regprocedure)))>0
- and position('if sold.stock_tracking_enabled and not coalesce' in lower(pg_get_functiondef('public.erp_create_pos_sale_idempotent(uuid,uuid,jsonb,text,bigint,text,text,uuid,text)'::regprocedure)))>0
- and position('from public.recipe_ingredients' in lower(pg_get_functiondef('public.erp_create_pos_sale_idempotent(uuid,uuid,jsonb,text,bigint,text,text,uuid,text)'::regprocedure)))>0,
- 'legacy recipe consumption is retained only while tenant BOM enforcement is disabled'
+ position('Deduct theoretical recipe consumption' in pg_get_functiondef('public.erp_create_pos_sale_idempotent(uuid,uuid,jsonb,text,bigint,text,text,uuid,text)'::regprocedure))=0
+ and position('from public.recipe_ingredients' in lower(pg_get_functiondef('public.erp_create_pos_sale_idempotent(uuid,uuid,jsonb,text,bigint,text,text,uuid,text)'::regprocedure)))=0,
+ 'POS checkout contains no direct recipe ingredient consumption'
+);
+select ok(
+ not exists(select 1 from pg_trigger where tgrelid='public.orders'::regclass and tgname='dlice_order_recipe_stock_consumption' and not tgisinternal),
+ 'legacy order payment trigger no longer consumes raw materials'
+);
+select ok(
+ exists(select 1 from pg_trigger where tgrelid='public.pos_sales'::regclass and tgname='pos_sales_consume_finished_goods' and not tgisinternal),
+ 'paid POS sales defer finished-goods consumption until sale items exist'
+);
+select ok(
+ exists(select 1 from information_schema.tables where table_schema='public' and table_name='finished_goods_movements')
+ and exists(select 1 from information_schema.tables where table_schema='public' and table_name='tenant_finished_goods_policies'),
+ 'finished goods have a tenant-scoped policy and immutable movement ledger'
+);
+select ok(
+ not has_table_privilege('authenticated','public.finished_goods_movements','SELECT')
+ and not has_table_privilege('authenticated','public.tenant_finished_goods_policies','SELECT'),
+ 'finished-goods ledger and policy are not directly readable by authenticated clients'
+);
+select alike(
+ pg_get_functiondef('public.set_tenant_finished_goods_tracking_atomic(uuid,uuid,uuid,boolean,text)'::regprocedure),
+ '%platform_owner_required%FINISHED_GOODS_INITIAL_PRODUCTION_OUTPUT_REQUIRED%',
+ 'only Platform Owner can enable finished-goods tracking after approved catalog and initial production output'
 );
 select ok(
  not (select prosecdef from pg_proc where oid='public.set_tenant_recipe_bom_enforcement_atomic(uuid,uuid,boolean,text)'::regprocedure),
