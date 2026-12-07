@@ -347,7 +347,7 @@ async function main() {
       catalog_version: nextCatalogVersion,
       products: [{
         product_id: productId,
-        sku: fixtureProduct.sku || productSlug,
+        sku: productSlug,
         name: fixtureProduct.name,
         evidence_reference: `QA owner-approved fixture catalog mapping ${suffix}`,
       }],
