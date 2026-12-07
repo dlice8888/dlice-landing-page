@@ -4436,9 +4436,9 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-reconcile-finished-goods") {
-    if(!isOwner&&await hasHQPermissionForTenant("inventory",tenantId)!==true)return fail("Akses Owner atau Inventory Head Office tenant diperlukan untuk rekonsiliasi Finished Goods.",403,origin);
     const tenantId=safeText(body.tenant_id,80),branchId=safeText(body.branch_id,80),productId=safeText(body.product_id,80);
     if(!tenantId||!branchId||!productId)return fail("Tenant, cabang, dan produk wajib diisi.",422,origin);
+    if(!isOwner&&await hasHQPermissionForTenant("inventory",tenantId)!==true)return fail("Akses Owner atau Inventory Head Office tenant diperlukan untuk rekonsiliasi Finished Goods.",403,origin);
     const {data,error}=await admin.rpc("reconcile_finished_goods_ledger",{
       p_tenant_id:tenantId,p_branch_id:branchId,p_product_id:productId,
     });
