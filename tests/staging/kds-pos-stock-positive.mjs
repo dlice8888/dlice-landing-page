@@ -403,6 +403,27 @@ async function main() {
   });
   assert.equal(productionOutputMovements.length, 1, "Production completion must append one output ledger event");
   assert.equal(Number(productionOutputMovements[0].quantity), plannedOutput);
+
+  const policyBeforeEnable = await adminRows("tenant_finished_goods_policies", {
+    select: "tenant_id,product_id,tracking_enabled",
+    tenant_id: `eq.${qaTenantId}`,
+    product_id: `eq.${productId}`,
+  });
+  assert.ok(
+    policyBeforeEnable.length === 0 || policyBeforeEnable.every((row) => row.tracking_enabled === false),
+    "Finished Goods tracking must remain disabled until Owner approval after opening-output reconciliation",
+  );
+  const openingFinishedGoodsReconciliation = await call("erp-reconcile-finished-goods", {
+    tenant_id: qaTenantId,
+    branch_id: branchId,
+    product_id: productId,
+  }, ownerToken);
+  assert.equal(openingFinishedGoodsReconciliation.reconciliation?.reconciled, true,
+    "Opening production output must reconcile to the immutable Finished Goods ledger before tracking is enabled");
+  assert.equal(Number(openingFinishedGoodsReconciliation.reconciliation?.mismatchCount), 0);
+  evidence.opening_finished_goods_reconciliation = openingFinishedGoodsReconciliation.reconciliation;
+  pass("Opening Finished Goods output reconciles before tenant tracking is enabled", evidence.opening_finished_goods_reconciliation);
+
   const afterProductionInventory = await call("erp-list-inventory", { branch_id: branchId }, ownerToken);
   const afterProductionFlour = balanceOf(afterProductionInventory, flourId);
   const afterProductionSecond = balanceOf(afterProductionInventory, secondIngredientId);
