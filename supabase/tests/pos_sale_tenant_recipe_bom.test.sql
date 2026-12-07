@@ -64,7 +64,7 @@ select ok(
 );
 select alike(
  pg_get_functiondef('public.set_tenant_finished_goods_tracking_atomic(uuid,uuid,uuid,boolean,text)'::regprocedure),
- '%platform_owner_required%FINISHED_GOODS_INITIAL_PRODUCTION_OUTPUT_REQUIRED%',
+ '%PLATFORM_OWNER_REQUIRED%FINISHED_GOODS_INITIAL_PRODUCTION_OUTPUT_REQUIRED%FINISHED_GOODS_LEDGER_RECONCILIATION_REQUIRED%',
  'only Platform Owner can enable finished-goods tracking after approved catalog and initial production output'
 );
 select alike(
