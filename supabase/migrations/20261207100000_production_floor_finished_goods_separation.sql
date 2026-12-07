@@ -45,17 +45,41 @@ create table if not exists public.finished_goods_movements (
   product_id uuid not null references public.products(id) on delete restrict,
   output_id uuid not null references public.production_batch_outputs(id) on delete restrict,
   batch_id uuid not null references public.production_batches(id) on delete restrict,
-  sale_id uuid not null references public.pos_sales(id) on delete restrict,
-  sale_item_id uuid not null references public.pos_sale_items(id) on delete restrict,
-  movement_type text not null check (movement_type = 'sale'),
+  sale_id uuid references public.pos_sales(id) on delete restrict,
+  sale_item_id uuid references public.pos_sale_items(id) on delete restrict,
+  movement_type text not null check (movement_type in ('production_output','sale')),
   quantity numeric(14,3) not null check (quantity > 0),
   created_at timestamptz not null default now(),
-  unique (sale_item_id, output_id, movement_type)
+  check (
+    (movement_type='production_output' and sale_id is null and sale_item_id is null)
+    or (movement_type='sale' and sale_id is not null and sale_item_id is not null)
+  )
 );
 create index if not exists finished_goods_movements_tenant_branch_created_idx
   on public.finished_goods_movements(tenant_id, branch_id, created_at desc);
 create index if not exists finished_goods_movements_sale_item_idx
-  on public.finished_goods_movements(sale_item_id);
+  on public.finished_goods_movements(sale_item_id) where movement_type='sale';
+create index if not exists finished_goods_movements_output_idx
+  on public.finished_goods_movements(output_id, created_at);
+create unique index if not exists finished_goods_movements_sale_output_key
+  on public.finished_goods_movements(sale_item_id, output_id) where movement_type='sale';
+create unique index if not exists finished_goods_movements_batch_output_key
+  on public.finished_goods_movements(batch_id, output_id) where movement_type='production_output';
+
+-- Backfill the production-output side of the ledger from already completed batches.
+insert into public.finished_goods_movements(
+  tenant_id,branch_id,product_id,output_id,batch_id,movement_type,quantity
+)
+select pbo.tenant_id,pbo.branch_id,pbo.product_id,pbo.id,pbo.batch_id,'production_output',
+  coalesce(pb.actual_good_quantity,pbo.available_quantity)
+from public.production_batch_outputs pbo
+join public.production_batches pb on pb.id=pbo.batch_id
+where coalesce(pb.actual_good_quantity,pbo.available_quantity)>0
+  and not exists (
+    select 1 from public.finished_goods_movements fgm
+    where fgm.output_id=pbo.id and fgm.movement_type='production_output'
+  )
+on conflict do nothing;
 create or replace function public.reject_finished_goods_movement_mutation()
 returns trigger
 language plpgsql
