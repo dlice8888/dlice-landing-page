@@ -38,6 +38,8 @@ test("E2E scripts authenticate only pre-existing Auth identities via one-time ma
   assert.match(procurementScript, /STAGING_TENANT_B_OWNER2_USER_ID/);
   assert.match(procurementScript, /erp-create-purchase-order-approval-policy/);
   assert.match(procurementScript, /erp-approve-purchase-order-approval-policy/);
+  assert.match(procurementScript, /policyInput,[\s\S]*?managerToken, 403/);
+  assert.match(procurementScript, /policy_id: approvalPolicyId,[\s\S]*?ownerOneToken, 403/);
   assert.match(procurementScript, /approvedPolicy\?\.created_by, approvedPolicy\?\.approved_by/);
   assert.match(procurementWorkflow, /STAGING_TENANT_B_USER_ID:\s*\$\{\{\s*secrets\.STAGING_TENANT_B_USER_ID\s*\}\}/);
   assert.match(procurementWorkflow, /STAGING_TENANT_B_OWNER1_USER_ID:\s*\$\{\{\s*secrets\.STAGING_TENANT_B_OWNER1_USER_ID\s*\}\}/);
