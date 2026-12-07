@@ -26,7 +26,8 @@
 Tenant/product Finished Goods tracking is disabled by default. The Platform Owner may enable it only after:
 1. The tenant product catalog mapping is active and approved.
 2. A completed production batch has a positive, unreserved Finished Goods output.
-3. There are no unresolved pending POS sales for that tenant/product.
+3. The Finished Goods output balance reconciles to the immutable production-output/sale ledger.
+4. There are no unresolved pending POS sales for that tenant/product.
 
 Disabling the policy is blocked while POS Finished Goods reservations remain open. Policy changes are audited with actor, tenant, product, prior/new state, and reason.
 
