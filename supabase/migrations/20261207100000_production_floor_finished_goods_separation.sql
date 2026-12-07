@@ -270,4 +270,76 @@ begin
 end;
 $migration$;
 
+
+-- Defense in depth: all recipe/BOM authoring, approval, activation, mapping and costing RPCs
+-- require the Platform Owner identity even when invoked through a service-role Edge Function.
+do $owner_recipe_guard$
+declare
+  v_signature text;
+  v_def text;
+  v_marker integer;
+  v_end_pos integer;
+  v_cut integer;
+  v_anchor text;
+  v_signatures text[] := array[
+    'public.save_recipe_bom(uuid,uuid,uuid,uuid,integer,jsonb,integer)',
+    'public.activate_recipe_version(uuid,uuid,uuid,uuid,integer,date,integer,uuid)',
+    'public.approve_and_rollout_recipe_change(uuid,uuid,uuid,text,text,integer)',
+    'public.request_recipe_change(uuid,uuid,uuid,uuid,jsonb,text,text)',
+    'public.calculate_recipe_yield_cost(uuid,uuid,uuid,uuid,integer,numeric,numeric,date)',
+    'public.map_tenant_recipe_scope(uuid,uuid,uuid,uuid,uuid,text)'
+  ];
+begin
+  foreach v_signature in array v_signatures loop
+    v_def := pg_get_functiondef(v_signature::regprocedure);
+    if position('PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED' in v_def)=0 then
+      v_marker := position('if coalesce(auth.jwt()->>' in lower(v_def));
+      if v_marker=0 then
+        raise exception 'PLATFORM_OWNER_RECIPE_GUARD_SERVICE_ROLE_ANCHOR_MISSING:%',v_signature;
+      end if;
+      v_end_pos := position('end if;' in substring(v_def from v_marker));
+      if v_end_pos=0 then
+        raise exception 'PLATFORM_OWNER_RECIPE_GUARD_END_ANCHOR_MISSING:%',v_signature;
+      end if;
+      v_cut := v_marker+v_end_pos-1+length('end if;');
+      v_def := substring(v_def from 1 for v_cut)
+        || E'
+ if not exists (
+  select 1 from public.admin_profiles ap
+  join auth.users au on au.id=ap.user_id
+  where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true
+    and au.raw_app_meta_data->'platform_owner'='true'::jsonb
+ ) then raise exception using errcode='42501',message='PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED';end if;
+'
+        || substring(v_def from v_cut+1);
+      execute v_def;
+    end if;
+    execute format('revoke all on function %s from public,anon,authenticated',v_signature::regprocedure);
+    execute format('grant execute on function %s to service_role',v_signature::regprocedure);
+  end loop;
+
+  v_def := pg_get_functiondef('public.erp_activate_recipe(uuid,uuid)'::regprocedure);
+  if position('PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED' in v_def)=0 then
+    v_anchor := E'begin
+';
+    v_marker := position(v_anchor in v_def);
+    if v_marker=0 then raise exception 'PLATFORM_OWNER_RECIPE_ACTIVATION_ANCHOR_MISSING';end if;
+    v_cut := v_marker+length(v_anchor)-1;
+    v_def := substring(v_def from 1 for v_cut)
+      || E' if coalesce(auth.jwt()->>''role'','''')<>''service_role'' then raise exception using errcode=''42501'',message=''RECIPE_ACTIVATION_SERVICE_ROLE_REQUIRED'';end if;
+ if not exists (
+  select 1 from public.admin_profiles ap
+  join auth.users au on au.id=ap.user_id
+  where ap.user_id=p_actor_user_id and ap.role=''owner'' and ap.is_active=true
+    and au.raw_app_meta_data->''platform_owner''=''true''::jsonb
+ ) then raise exception using errcode=''42501'',message=''PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED'';end if;
+'
+      || substring(v_def from v_cut+1);
+    execute v_def;
+  end if;
+  execute 'revoke all on function public.erp_activate_recipe(uuid,uuid) from public,anon,authenticated';
+  execute 'grant execute on function public.erp_activate_recipe(uuid,uuid) to service_role';
+end;
+$owner_recipe_guard$;
+
 commit;
