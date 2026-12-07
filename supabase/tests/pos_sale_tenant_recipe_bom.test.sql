@@ -1,7 +1,7 @@
 -- Contract checks for tenant-scoped POS recipe/BOM consumption.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(24);
 
 select ok(
  exists(select 1 from information_schema.tables where table_schema='public' and table_name='pos_sale_recipe_snapshots'),
@@ -94,6 +94,13 @@ select ok(
  and not has_function_privilege('authenticated','public.reject_finished_goods_movement_mutation()','EXECUTE')
  and not has_function_privilege('service_role','public.reject_finished_goods_movement_mutation()','EXECUTE'),
  'finished-goods movement ledger is append-only and trigger function is not directly executable'
+);
+select ok(
+ has_table_privilege('service_role','public.finished_goods_movements','SELECT')
+ and has_table_privilege('service_role','public.finished_goods_movements','INSERT')
+ and not has_table_privilege('service_role','public.finished_goods_movements','UPDATE')
+ and not has_table_privilege('service_role','public.finished_goods_movements','DELETE'),
+ 'service role can append/read Finished Goods ledger but cannot mutate or delete ledger rows'
 );
 select alike(
  pg_get_functiondef('public.record_production_batch_output()'::regprocedure),
