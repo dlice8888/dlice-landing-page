@@ -157,7 +157,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function public.record_production_batch_output() from public,anon,authenticated,service_role;
 
 create or replace function public.set_tenant_finished_goods_tracking_atomic(
@@ -362,7 +362,7 @@ begin
   return jsonb_build_object('tenantId',p_tenant_id,'branchId',p_branch_id,'productId',p_product_id,
     'reconciled',coalesce(v_bad,0)=0,'mismatchCount',coalesce(v_bad,0),'outputs',coalesce(v_rows,'[]'::jsonb));
 end;
-$;
+$$;
 revoke all on function public.reconcile_finished_goods_ledger(uuid,uuid,uuid) from public,anon,authenticated;
 grant execute on function public.reconcile_finished_goods_ledger(uuid,uuid,uuid) to service_role;
 
