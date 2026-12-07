@@ -183,7 +183,8 @@ test("legacy branch access helpers require active tenant membership before grant
 
 test("staging KDS E2E keeps the QA recipe reusable and deactivates its product fixture", () => {
   assert.match(kdsE2E, /async function restoreQaProduct\(\)/);
-  assert.match(kdsE2E, /erp-set-product-stock-tracking[\s\S]{0,160}enabled: false/);
+  assert.match(kdsE2E, /erp-set-tenant-finished-goods-tracking[\s\S]{0,220}enabled: false/);
+  assert.doesNotMatch(kdsE2E, /erp-set-product-stock-tracking/);
   assert.match(kdsE2E, /is_active: false/);
   assert.match(kdsE2E, /assert\.ok\(\["draft", "active"\]\.includes\(recipe\.status\)/);
   assert.doesNotMatch(kdsE2E, /recipeWasDraft|retireQaRecipe|erp-retire-recipe/);
