@@ -191,7 +191,7 @@ async function main() {
   let version = Number(currentPo.version);
   assert.ok(Number.isSafeInteger(version) && version > 0, "Generated PO must expose its current version");
   const policyKey = randomUUID();
-  const policyCreated = await call("erp-create-purchase-order-approval-policy", {
+  const policyInput = {
     branch_id: branchId,
     category_id: "food",
     min_amount_idr: 0,
@@ -200,11 +200,19 @@ async function main() {
     required_role: "finance",
     required_approvals: 1,
     idempotency_key: policyKey,
-  }, ownerOneToken);
+  };
+  await expectStatus("erp-create-purchase-order-approval-policy", {
+    ...policyInput,
+    idempotency_key: randomUUID(),
+  }, managerToken, 403);
+  const policyCreated = await call("erp-create-purchase-order-approval-policy", policyInput, ownerOneToken);
   assert.equal(policyCreated.policy?.status, "draft");
   assert.equal(policyCreated.policy?.created, true);
   const approvalPolicyId = policyCreated.policy?.policy_id;
   assert.ok(approvalPolicyId, "Tenant Owner 1 must create the QA branch approval policy");
+  await expectStatus("erp-approve-purchase-order-approval-policy", {
+    policy_id: approvalPolicyId,
+  }, ownerOneToken, 403);
   const policyApproved = await call("erp-approve-purchase-order-approval-policy", {
     policy_id: approvalPolicyId,
   }, ownerTwoToken);
