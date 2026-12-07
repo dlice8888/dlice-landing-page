@@ -38,6 +38,21 @@ create index if not exists finished_goods_movements_tenant_branch_created_idx
   on public.finished_goods_movements(tenant_id, branch_id, created_at desc);
 create index if not exists finished_goods_movements_sale_item_idx
   on public.finished_goods_movements(sale_item_id);
+create or replace function public.reject_finished_goods_movement_mutation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  raise exception using errcode='55000', message='FINISHED_GOODS_MOVEMENT_IMMUTABLE';
+end;
+$;
+revoke all on function public.reject_finished_goods_movement_mutation() from public,anon,authenticated,service_role;
+drop trigger if exists finished_goods_movements_immutable on public.finished_goods_movements;
+create trigger finished_goods_movements_immutable
+  before update or delete on public.finished_goods_movements
+  for each row execute function public.reject_finished_goods_movement_mutation();
+
 alter table public.finished_goods_movements enable row level security;
 drop policy if exists finished_goods_movements_service_role_only on public.finished_goods_movements;
 create policy finished_goods_movements_service_role_only
@@ -76,7 +91,7 @@ begin
   ) then
     raise exception using errcode='42501', message='PLATFORM_OWNER_REQUIRED';
   end if;
-  if not exists (
+  if p_enabled and not exists (
     select 1 from public.tenant_product_catalog tpc
     where tpc.tenant_id=p_tenant_id and tpc.product_id=p_product_id
       and tpc.is_active=true and tpc.mapping_status='approved'
@@ -86,7 +101,7 @@ begin
   if p_enabled and not exists (
     select 1 from public.production_batch_outputs pbo
     where pbo.tenant_id=p_tenant_id and pbo.product_id=p_product_id
-      and pbo.available_quantity > 0
+      and pbo.available_quantity > pbo.reserved_quantity
   ) then
     raise exception using errcode='23514', message='FINISHED_GOODS_INITIAL_PRODUCTION_OUTPUT_REQUIRED';
   end if;
