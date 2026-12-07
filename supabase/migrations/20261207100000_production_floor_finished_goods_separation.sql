@@ -103,6 +103,63 @@ create policy finished_goods_movements_service_role_only
 revoke all on public.finished_goods_movements from public, anon, authenticated;
 grant select, insert on public.finished_goods_movements to service_role;
 
+-- Production batch completion is the only normal source of Finished Goods.
+-- Keep the existing production output trigger, but append its immutable ledger event.
+create or replace function public.record_production_batch_output()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_tenant uuid;
+  v_product uuid;
+  v_output_id uuid;
+begin
+  if new.status='completed' and old.status is distinct from 'completed'
+     and coalesce(new.actual_good_quantity,0)>0 then
+    select b.tenant_id,r.product_id into v_tenant,v_product
+    from public.branches b
+    join public.recipes r on r.id=new.recipe_id
+    where b.id=new.branch_id;
+    if v_tenant is null or v_product is null then
+      raise exception 'production_batch_tenant_or_product_missing';
+    end if;
+    if not exists (
+      select 1 from public.tenant_product_catalog tpc
+      where tpc.tenant_id=v_tenant and tpc.product_id=v_product and tpc.is_active
+    ) then
+      raise exception using errcode='42501',message='PRODUCTION_OUTPUT_PRODUCT_NOT_IN_TENANT_CATALOG';
+    end if;
+    if not exists (
+      select 1 from public.tenant_recipe_scopes trs
+      where trs.tenant_id=v_tenant and trs.recipe_id=new.recipe_id
+        and trs.product_id=v_product and trs.is_active
+    ) then
+      raise exception using errcode='42501',message='PRODUCTION_OUTPUT_RECIPE_NOT_IN_TENANT_SCOPE';
+    end if;
+
+    insert into public.production_batch_outputs(
+      tenant_id,branch_id,batch_id,product_id,available_quantity
+    ) values(v_tenant,new.branch_id,new.id,v_product,new.actual_good_quantity)
+    on conflict(batch_id) do nothing
+    returning id into v_output_id;
+    if v_output_id is null then
+      select pbo.id into v_output_id
+      from public.production_batch_outputs pbo where pbo.batch_id=new.id;
+    end if;
+    if v_output_id is null then raise exception 'production_finished_goods_output_missing';end if;
+
+    insert into public.finished_goods_movements(
+      tenant_id,branch_id,product_id,output_id,batch_id,movement_type,quantity
+    ) values(v_tenant,new.branch_id,v_product,v_output_id,new.id,'production_output',new.actual_good_quantity)
+    on conflict do nothing;
+  end if;
+  return new;
+end;
+$;
+revoke all on function public.record_production_batch_output() from public,anon,authenticated,service_role;
+
 create or replace function public.set_tenant_finished_goods_tracking_atomic(
   p_tenant_id uuid,
   p_product_id uuid,
