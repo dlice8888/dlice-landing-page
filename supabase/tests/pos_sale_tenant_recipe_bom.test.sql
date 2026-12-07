@@ -1,7 +1,7 @@
 -- Contract checks for tenant-scoped POS recipe/BOM consumption.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(23);
 
 select ok(
  exists(select 1 from information_schema.tables where table_schema='public' and table_name='pos_sale_recipe_snapshots'),
@@ -96,6 +96,11 @@ select alike(
  pg_get_functiondef('public.record_production_batch_output()'::regprocedure),
  '%finished_goods_movements%production_output%',
  'production completion appends Finished Goods output to the immutable ledger'
+);
+select alike(
+ pg_get_functiondef('public.consume_finished_goods_for_pos_sale()'::regprocedure),
+ '%FINISHED_GOODS_INSUFFICIENT_STOCK%status=''reserved''%status=''consumed''%status=''released''%',
+ 'pending sales reserve finished goods, paid sales consume them, and void/refund releases unconsumed reservations'
 );
 
 select ok(
