@@ -208,6 +208,7 @@ begin
   from public.tenant_finished_goods_policies tfp
   where tfp.tenant_id=p_tenant_id and tfp.product_id=p_product_id
   for update;
+  v_old := coalesce(v_old,false);
   insert into public.tenant_finished_goods_policies(
     tenant_id,product_id,tracking_enabled,reason,updated_by,updated_at
   ) values (p_tenant_id,p_product_id,p_enabled,left(btrim(p_reason),500),p_actor_user_id,now())
