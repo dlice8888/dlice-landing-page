@@ -4480,9 +4480,15 @@ if(action==="erp-executive-branch-kpis"){
     if(recipe.status==="retired")return json({ok:true,recipe_id:id,status:"retired",unchanged:true},200,origin);
     if(recipe.status==="draft")return json({ok:true,recipe_id:id,status:"draft",unchanged:true},200,origin);
     if(recipe.status!=="active")return fail("Only an active recipe can be retired.",409,origin);
-    const {data:product,error:productError}=await admin.from("products").select("is_active,stock_tracking_enabled").eq("id",recipe.product_id).maybeSingle();
+    const {data:product,error:productError}=await admin.from("products").select("is_active").eq("id",recipe.product_id).maybeSingle();
     if(productError||!product)return fail("Recipe product not found.",404,origin);
-    if(product.is_active||product.stock_tracking_enabled)return fail("Deactivate the product and disable stock tracking before retiring its recipe.",409,origin);
+    if(product.is_active)return fail("Deactivate the product before retiring its production recipe.",409,origin);
+    const {data:finishedGoodsPolicies,error:policyError}=await admin.from("tenant_finished_goods_policies").select("tenant_id").eq("product_id",recipe.product_id).eq("tracking_enabled",true).limit(1);
+    if(policyError)return fail("Finished Goods policy could not be verified.",409,origin);
+    if(finishedGoodsPolicies?.length)return fail("Disable tenant Finished Goods tracking before retiring the production recipe.",409,origin);
+    const {data:openBatches,error:batchError}=await admin.from("production_batches").select("id").eq("recipe_id",id).in("status",["planned","in_progress"]).limit(1);
+    if(batchError)return fail("Open production batches could not be verified.",409,origin);
+    if(openBatches?.length)return fail("Complete or cancel open production batches before retiring the recipe.",409,origin);
     const {data:retired,error:retireError}=await admin.from("recipes").update({status:"retired"}).eq("id",id).eq("status","active").select("id,status").maybeSingle();
     if(retireError||!retired)return fail("Recipe retirement failed; refresh and reconcile its state.",409,origin);
     await admin.from("admin_audit_logs").insert({actor_user_id:actor.user.id,action:"erp_recipe_retired",entity_type:"recipe",entity_id:id,metadata:{product_id:recipe.product_id,reason:"qa_fixture_cleanup"}});
