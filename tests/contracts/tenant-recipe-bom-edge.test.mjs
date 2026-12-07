@@ -16,7 +16,7 @@ const migration = await readFile(
   "utf8",
 );
 const productionFloorMigration = await readFile(
-  new URL("../../supabase/migrations/20261207100000_production_floor_finished_goods_separation.sql", import.meta.url),
+  new URL("../../supabase/migrations/20261207124419_production_floor_finished_goods_separation.sql", import.meta.url),
   "utf8",
 );
 const pgTap = await readFile(
