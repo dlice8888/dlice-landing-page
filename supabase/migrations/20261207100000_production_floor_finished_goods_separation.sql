@@ -137,7 +137,8 @@ begin
     end if;
     if not exists (
       select 1 from public.tenant_product_catalog tpc
-      where tpc.tenant_id=v_tenant and tpc.product_id=v_product and tpc.is_active
+      where tpc.tenant_id=v_tenant and tpc.product_id=v_product
+        and tpc.is_active=true and tpc.mapping_status='approved'
     ) then
       raise exception using errcode='42501',message='PRODUCTION_OUTPUT_PRODUCT_NOT_IN_TENANT_CATALOG';
     end if;
