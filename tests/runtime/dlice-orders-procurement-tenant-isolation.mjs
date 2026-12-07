@@ -37,6 +37,14 @@ const fixture = { users: [], tokens: [] };
 const functionEnvDir = await mkdtemp(join(tmpdir(), "dlice-po-edge-env-"));
 const functionEnvFile = join(functionEnvDir, "dlice-orders.env");
 let edgeServer;
+let edgeOutput = "";
+
+function captureEdgeOutput(chunk) {
+  const safe = String(chunk)
+    .replace(/\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, "[REDACTED_JWT]")
+    .replace(/((?:authorization|apikey|service[_-]?role[_-]?key|anon[_-]?key)\s*[:=]\s*)[^\s,;]+/gi, "$1[REDACTED]");
+  edgeOutput = (edgeOutput + safe).slice(-12000);
+}
 
 async function jsonRequest(url, { method = "GET", headers = {}, body } = {}) {
   const response = await fetch(url, {
@@ -131,8 +139,12 @@ async function callEdge(action, payload, token) {
 }
 
 function expectStatus(result, status, label) {
+  const diagnostics = result.status >= 500 && edgeOutput.trim()
+    ? "\nRecent local Edge logs (secrets redacted):\n" + edgeOutput.trim()
+    : "";
   assert.equal(result.status, status,
-    `${label} must return HTTP ${status}; received ${result.status}: ${String(result.data.error || "no error detail")}`);
+    label + " must return HTTP " + status + "; received " + result.status + ": " +
+    String(result.data.error || "no error detail") + diagnostics);
 }
 
 async function waitForExit(timeoutMs) {
@@ -266,7 +278,9 @@ try {
   edgeServer = spawn("npx", [
     "--yes", "supabase@2.122.0", "--workdir", projectDir,
     "functions", "serve", "dlice-orders", "--no-verify-jwt", "--env-file", functionEnvFile,
-  ], { cwd: projectDir, stdio: "ignore", detached: true });
+  ], { cwd: projectDir, stdio: ["ignore", "pipe", "pipe"], detached: true });
+  edgeServer.stdout?.on("data", captureEdgeOutput);
+  edgeServer.stderr?.on("data", captureEdgeOutput);
   await waitForEdge();
 
   expectStatus(await callEdge("erp-list-purchase-orders", { branch_id: branchBId }, financeBToken), 200, "Tenant B Finance PO listing");
