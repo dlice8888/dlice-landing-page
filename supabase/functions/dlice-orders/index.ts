@@ -4434,6 +4434,17 @@ if(action==="erp-executive-branch-kpis"){
     return json({ok:true,rollout:data},200,origin);
   }
 
+  if (action === "erp-reconcile-finished-goods") {
+    if(!isOwner&&!await hasHQPermission("inventory"))return fail("Akses Owner atau Inventory Head Office diperlukan untuk rekonsiliasi Finished Goods.",403,origin);
+    const tenantId=safeText(body.tenant_id,80),branchId=safeText(body.branch_id,80),productId=safeText(body.product_id,80);
+    if(!tenantId||!branchId||!productId)return fail("Tenant, cabang, dan produk wajib diisi.",422,origin);
+    const {data,error}=await admin.rpc("reconcile_finished_goods_ledger",{
+      p_tenant_id:tenantId,p_branch_id:branchId,p_product_id:productId,
+    });
+    if(error||!data)return fail("Rekonsiliasi ledger Finished Goods gagal.",409,origin);
+    return json({ok:true,reconciliation:data},200,origin);
+  }
+
   if (action === "erp-set-tenant-finished-goods-tracking") {
     if(!isOwner)return fail("Hanya Platform Owner yang dapat mengaktifkan stok Finished Goods per tenant.",403,origin);
     const tenantId=safeText(body.tenant_id,80),productId=safeText(body.product_id,80),enabled=body.enabled;
