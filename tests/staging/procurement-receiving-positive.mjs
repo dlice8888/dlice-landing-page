@@ -114,7 +114,7 @@ async function main() {
       throw new Error("Tenant Owner 1, Tenant Owner 2, requester and Finance must be four distinct existing Auth identities.");
     }
   } catch {
-    throw new Error("STAGING_AUTH_BLOCKED: Existing confirmed Owner, Tenant B requester and separate Finance identities could not authenticate through one-time magic links.");
+    throw new Error("STAGING_AUTH_BLOCKED: Existing Tenant B Owner 1, Tenant B Owner 2, requester and separate Finance identities could not authenticate through one-time magic links.");
   }
   // The Tenant B identity must prove its assigned QA-DLICE-B branch before any write.
   const before = await call("erp-list-inventory", { branch_id: branchId }, managerToken);
