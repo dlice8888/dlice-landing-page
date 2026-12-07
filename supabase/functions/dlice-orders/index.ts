@@ -4263,6 +4263,7 @@ if(action==="erp-executive-branch-kpis"){
 
 
   if (action === "erp-set-product-stock-tracking") {
+    if(!isOwner)return fail("Hanya Platform Owner yang dapat mengubah kebijakan inventori produk.",403,origin);
     return fail("Pelacakan stok global produk telah dihentikan. Gunakan kebijakan stok Finished Goods per tenant; stok bahan baku hanya berubah melalui batch produksi.",410,origin);
   }
 
