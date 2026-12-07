@@ -264,7 +264,7 @@ begin
     raise exception 'POS_LEGACY_RAW_MATERIAL_CONSUMPTION_ANCHOR_MISSING';
   end if;
   v_def := substring(v_def from 1 for v_start-1)
-    || '  -- Raw materials are issued only by production batch completion. POS consumes finished goods via deferred ledger trigger.\n\n'
+    || E'  -- Raw materials are issued only by production batch completion. POS consumes finished goods via deferred ledger trigger.\n\n'
     || substring(v_def from v_end);
   execute v_def;
 end;
