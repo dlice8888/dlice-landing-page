@@ -351,6 +351,17 @@ begin
     execute format('grant execute on function %s to service_role',v_signature::regprocedure);
   end loop;
 
+  -- Keep separation of duties, but allow an independently acting Platform Owner to approve.
+  v_def := pg_get_functiondef('public.approve_and_rollout_recipe_change(uuid,uuid,uuid,text,text,integer)'::regprocedure);
+  if position('if coalesce(v_role,'''') not in (''tenant_owner'',''tenant_admin'',''head_ops'') or v_req.created_by=p_actor_user_id then' in v_def)>0 then
+    v_def := replace(v_def,
+      'if coalesce(v_role,'''') not in (''tenant_owner'',''tenant_admin'',''head_ops'') or v_req.created_by=p_actor_user_id then',
+      'if (coalesce(v_role,'''') not in (''tenant_owner'',''tenant_admin'',''head_ops'') and not exists(select 1 from public.admin_profiles ap join auth.users au on au.id=ap.user_id where ap.user_id=p_actor_user_id and ap.role=''owner'' and ap.is_active=true and au.raw_app_meta_data->''platform_owner''=''true''::jsonb)) or v_req.created_by=p_actor_user_id then');
+    execute v_def;
+  else
+    raise exception 'PLATFORM_OWNER_RECIPE_APPROVAL_ROLE_ANCHOR_MISSING';
+  end if;
+
   v_def := pg_get_functiondef('public.erp_activate_recipe(uuid,uuid)'::regprocedure);
   if position('PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED' in v_def)=0 then
     v_anchor := E'begin
