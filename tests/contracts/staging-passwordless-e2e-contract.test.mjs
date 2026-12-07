@@ -40,9 +40,11 @@ test("E2E scripts authenticate only pre-existing Auth identities via one-time ma
   assert.match(procurementScript, /erp-approve-purchase-order-approval-policy/);
   assert.match(procurementScript, /approvedPolicy\?\.created_by, approvedPolicy\?\.approved_by/);
   assert.match(procurementWorkflow, /STAGING_TENANT_B_USER_ID:\s*\$\{\{\s*secrets\.STAGING_TENANT_B_USER_ID\s*\}\}/);
+  assert.match(procurementWorkflow, /STAGING_TENANT_B_OWNER1_USER_ID:\s*\$\{\{\s*secrets\.STAGING_TENANT_B_OWNER1_USER_ID\s*\}\}/);
+  assert.match(procurementWorkflow, /STAGING_TENANT_B_OWNER2_USER_ID:\s*\$\{\{\s*secrets\.STAGING_TENANT_B_OWNER2_USER_ID\s*\}\}/);
 });
 
-test("procurement acceptance uses distinct Tenant B and Finance identities and revokes both sessions", () => {
+test("procurement acceptance uses four distinct Tenant B and Finance identities and revokes all sessions", () => {
   assert.ok(procurementScript.includes('const branchId = "90000000-0000-4000-8000-000000000002"; // QA-DLICE-B'));
   assert.ok(procurementScript.includes("new Set(identityIds).size !== identityIds.length"));
   assert.ok(procurementScript.includes("[ownerOneToken, ownerTwoToken, managerToken, financeToken]"));
