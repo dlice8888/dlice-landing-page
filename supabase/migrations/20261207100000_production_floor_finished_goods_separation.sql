@@ -314,7 +314,7 @@ $$;
 revoke all on function public.consume_finished_goods_for_pos_sale() from public, anon, authenticated, service_role;
 drop trigger if exists pos_sales_consume_finished_goods on public.pos_sales;
 create constraint trigger pos_sales_consume_finished_goods
-  after insert or update of payment_status on public.pos_sales
+  after insert or update on public.pos_sales
   deferrable initially deferred
   for each row execute function public.consume_finished_goods_for_pos_sale();
 
