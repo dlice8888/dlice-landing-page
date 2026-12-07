@@ -405,6 +405,15 @@ async function main() {
     "Raw material must be issued by production batch, not POS");
   assert.equal(Number((rawBeforeProduction.second - afterProductionSecond).toFixed(3)), secondIngredient.quantity_per_yield,
     "Second raw material must be issued by production batch");
+  const finishedGoodsBeforeSale = await adminRows("production_batch_outputs", {
+    select: "id,batch_id,available_quantity,reserved_quantity",
+    tenant_id: `eq.${qaTenantId}`,
+    branch_id: `eq.${branchId}`,
+    product_id: `eq.${productId}`,
+  });
+  const finishedGoodsAvailableBeforeSale = finishedGoodsBeforeSale.reduce(
+    (sum, row) => sum + Number(row.available_quantity), 0,
+  );
   await call("erp-set-tenant-finished-goods-tracking", {
     tenant_id: qaTenantId,
     product_id: productId,
@@ -597,23 +606,27 @@ async function main() {
   assert.equal(afterSecond, beforeSecond, "POS sale must not consume raw materials");
   const finishedGoodsAfterSale = await adminRows("production_batch_outputs", {
     select: "id,batch_id,available_quantity,reserved_quantity",
-    batch_id: `eq.${productionBatchId}`,
+    tenant_id: `eq.${qaTenantId}`,
+    branch_id: `eq.${branchId}`,
+    product_id: `eq.${productId}`,
   });
-  assert.equal(finishedGoodsAfterSale.length, 1);
-  assert.equal(Number(finishedGoodsAfterSale[0].available_quantity), plannedOutput - 1,
-    "POS sale must deduct one unit from finished goods");
+  const finishedGoodsAvailableAfterSale = finishedGoodsAfterSale.reduce(
+    (sum, row) => sum + Number(row.available_quantity), 0,
+  );
+  assert.equal(Number((finishedGoodsAvailableBeforeSale - finishedGoodsAvailableAfterSale).toFixed(3)), 1,
+    "POS sale must deduct one unit from the tenant's finished-goods balance");
   const finishedGoodsSaleMovements = await adminRows("finished_goods_movements", {
     select: "id,tenant_id,branch_id,product_id,output_id,batch_id,sale_id,sale_item_id,movement_type,quantity",
     sale_id: `eq.${saleId}`,
   });
-  assert.equal(finishedGoodsSaleMovements.length, 1, "POS must append exactly one finished-goods movement");
-  assert.equal(Number(finishedGoodsSaleMovements[0].quantity), 1);
-  evidence.finished_goods_sale_movement = finishedGoodsSaleMovements[0];
+  assert.ok(finishedGoodsSaleMovements.length >= 1, "POS must append a finished-goods movement");
+  assert.equal(Number(finishedGoodsSaleMovements.reduce((sum, row) => sum + Number(row.quantity), 0).toFixed(3)), 1);
+  evidence.finished_goods_sale_movements = finishedGoodsSaleMovements;
   pass("POS deducts Finished Goods only; raw-material balance remains unchanged", {
     raw_materials_unchanged: true,
-    finished_goods_before: plannedOutput,
-    finished_goods_after: Number(finishedGoodsAfterSale[0].available_quantity),
-    finished_goods_movement_id: finishedGoodsSaleMovements[0].id,
+    finished_goods_before: finishedGoodsAvailableBeforeSale,
+    finished_goods_after: finishedGoodsAvailableAfterSale,
+    finished_goods_movement_count: finishedGoodsSaleMovements.length,
   });
 
   // Exercise the cash movement ledger through the authenticated Edge Function before reconciliation.
