@@ -307,9 +307,9 @@ begin
  if not exists (
   select 1 from public.admin_profiles ap
   join auth.users au on au.id=ap.user_id
-  where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true
-    and au.raw_app_meta_data->'platform_owner'='true'::jsonb
- ) then raise exception using errcode='42501',message='PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED';end if;
+  where ap.user_id=p_actor_user_id and ap.role=''owner'' and ap.is_active=true
+    and au.raw_app_meta_data->''platform_owner''=''true''::jsonb
+ ) then raise exception using errcode=''42501'',message=''PLATFORM_OWNER_RECIPE_ACCESS_REQUIRED'';end if;
 '
         || substring(v_def from v_cut+1);
       execute v_def;
