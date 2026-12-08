@@ -4596,10 +4596,10 @@ if(action==="erp-executive-branch-kpis"){
     }
     if(new Set(branchIds).size!==branchIds.length)return fail("Cabang publikasi tidak boleh duplikat.",422,origin);
     const {data:publishableBranches,error:publishableBranchError}=await admin.from("branches")
-      .select("id,tenant_id,status").in("id",branchIds);
+      .select("id,tenant_id,status,accepts_online_orders,code,name").in("id",branchIds);
     if(publishableBranchError||!publishableBranches||publishableBranches.length!==branchIds.length
-      ||publishableBranches.some((b:any)=>b.tenant_id!==tenantId||b.status!=="active")) {
-      return fail("Katalog hanya boleh dipublikasikan ke cabang aktif dalam tenant yang dipilih.",422,origin);
+      ||publishableBranches.some((b:any)=>b.tenant_id!==tenantId||b.status!=="active"||b.accepts_online_orders!==true||/^QA-/i.test(b.code||"")||/^\[test\]/i.test(b.name||""))) {
+      return fail("Katalog buyer hanya boleh dipublikasikan ke cabang aktif non-QA yang menerima pesanan online dalam tenant yang dipilih.",422,origin);
     }
     const cleanedCategories=categories.map((x:any)=>({
       code:safeText(x?.code,80),

@@ -918,8 +918,8 @@ async function loadOwnerCatalogTenant(){
  ownerCatalogMappings=mappingData.mappings||[];
  const nextVersion=Math.max(0,...ownerCatalogMappings.map(x=>Number(x.catalog_version)||0))+1;
  $('ownerCatalogVersion').value=String(nextVersion);
- const scoped=ownerCatalogBranches.filter(b=>b.tenant_id===tenantId&&b.status==='active');
- $('ownerCatalogBranches').innerHTML=scoped.map(b=>'<label class="listitem"><span><strong>'+esc(b.code)+' · '+esc(b.name)+'</strong><small>'+esc(b.city||'Kota belum diisi')+' · '+esc(b.timezone||'Asia/Jakarta')+'</small></span><input type="checkbox" data-owner-catalog-branch="'+esc(b.id)+'"></label>').join('')||'<p class="muted">Tenant ini belum memiliki cabang aktif. Aktifkan cabang dan lengkapi alamat melalui Master Cabang sebelum publikasi.</p>';
+ const scoped=ownerCatalogBranches.filter(b=>b.tenant_id===tenantId&&b.status==='active'&&b.accepts_online_orders===true&&!/^QA-/i.test(b.code||'')&&!/^\[test\]/i.test(b.name||''));
+ $('ownerCatalogBranches').innerHTML=scoped.map(b=>'<label class="listitem"><span><strong>'+esc(b.code)+' · '+esc(b.name)+'</strong><small>'+esc(b.city||'Kota belum diisi')+' · '+esc(b.timezone||'Asia/Jakarta')+'</small></span><input type="checkbox" data-owner-catalog-branch="'+esc(b.id)+'"></label>').join('')||'<p class="muted">Belum ada cabang aktif non-QA yang menerima pesanan online. Aktifkan cabang riil, alamat, online ordering, dan kapasitas melalui Master Cabang sebelum publikasi.</p>';
  $('ownerCatalogMappingList').innerHTML=ownerCatalogMappings.map(m=>'<div class="listitem"><div><strong>'+esc(m.products?.name||m.product_id)+' <span class="pill '+(m.mapping_status==='approved'&&m.is_active?'good':'warn')+'">'+esc(m.mapping_status)+'</span></strong><small>Versi '+esc(m.catalog_version)+' · '+(m.is_active?'Aktif':'Nonaktif')+' · '+esc(m.mapping_source||'')+'</small><small>Bukti: '+esc(m.mapping_evidence_reference||'—')+' · published: '+esc(m.published_at||'belum dipublikasikan')+'</small></div></div>').join('')||'<p class="muted">Belum ada mapping katalog untuk tenant ini.</p>';
 }
 $('ownerCatalogTenant').onchange=()=>loadOwnerCatalogTenant().catch(e=>note(e.message,true));
