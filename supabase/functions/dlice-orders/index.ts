@@ -213,9 +213,37 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   if (action === "list-products") {
-    const { data, error } = await admin.from("products").select("id,slug,name,description,unit_price_idr,is_active,image_path,category,display_order,badge").eq("is_active", true).order("display_order").order("name");
+    // Public landing catalog is the Owner-published D'Lice seller catalog only.
+    // Do not expose every active global product or the legacy products.unit_price_idr.
+    const { data: seller, error: sellerError } = await admin.from("tenants")
+      .select("id").eq("slug", "dlice-default").maybeSingle();
+    if (sellerError) return fail("Katalog D'Lice belum dapat diverifikasi.", 503, origin);
+    if (!seller?.id) return fail("Katalog D'Lice belum dipublikasikan.", 409, origin);
+
+    const { data: mappings, error: mappingError } = await admin.from("tenant_product_catalog")
+      .select("product_id")
+      .eq("tenant_id", seller.id)
+      .eq("is_active", true)
+      .eq("mapping_status", "approved");
+    if (mappingError) return fail("Katalog D'Lice belum dapat dimuat.", 503, origin);
+
+    const productIds = [...new Set((mappings ?? []).map((mapping) => mapping.product_id).filter(Boolean))];
+    if (!productIds.length) return json({ products: [] }, 200, origin);
+
+    const { data, error } = await admin.from("products")
+      .select("id,slug,name,description,is_active,image_path,category,display_order,badge")
+      .in("id", productIds)
+      .eq("is_active", true)
+      .order("display_order")
+      .order("name");
     if (error) return fail("Menu belum dapat dimuat.", 500, origin);
-    const products = (data ?? []).map((p) => ({ ...p, image_url: p.image_path ? admin.storage.from("dlice-product-photos").getPublicUrl(p.image_path).data.publicUrl : null }));
+    const products = (data ?? []).map((p) => ({
+      ...p,
+      // Checkout resolves the current Owner policy in the database. Never send a legacy
+      // global product price to the public page as if it were the buyer's final price.
+      unit_price_idr: null,
+      image_url: p.image_path ? admin.storage.from("dlice-product-photos").getPublicUrl(p.image_path).data.publicUrl : null,
+    }));
     return json({ products }, 200, origin);
   }
 
@@ -300,9 +328,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
       const existing = normalized.find((i) => i.slug === slug);
       if (existing) existing.quantity += quantity; else normalized.push({ slug, quantity });
     }
-    const { data: products, error: productError } = await admin.from("products").select("id,slug,unit_price_idr,is_active").in("slug", normalized.map((i) => i.slug));
+    const { data: products, error: productError } = await admin.from("products").select("id,slug,is_active").in("slug", normalized.map((i) => i.slug));
     if (productError || !products || products.length !== normalized.length) return fail("Ada menu yang tidak dikenal.", 422, origin);
-    if (products.some((p) => !p.is_active || p.unit_price_idr == null)) return fail("Harga menu belum ditetapkan. Silakan hubungi D’Lice melalui WhatsApp.", 409, origin);
+    if (products.some((p) => !p.is_active)) return fail("Produk tidak aktif. Silakan pilih menu yang tersedia.", 409, origin);
+    // Price presence and amount are resolved only by create_order_with_reservations from
+    // the current Owner policy; never gate or price checkout from products.unit_price_idr.
     const receivingMethodKey=receivingMethod;
     const requestedBranchId=safeText(body.branch_id,80);
     const cityHint=safeText(req.headers.get("cf-ipcity")||req.headers.get("x-vercel-ip-city")||"",80).toLowerCase();
