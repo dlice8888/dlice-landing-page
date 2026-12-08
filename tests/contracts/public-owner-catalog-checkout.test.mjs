@@ -34,7 +34,7 @@ test("public checkout resolves Standard price from the database policy and snaps
 
 test("public order creation does not require or trust legacy products.unit_price_idr", () => {
   const start = edge.indexOf('if (action === "create-order") {', edge.indexOf('if (action === "confirm-receipt")'));
-  const end = edge.indexOf('if (action === "record-funnel-event")', start);
+  const end = edge.indexOf('if (action === "declare-payment" || action === "upload-proof")', start);
   const handler = edge.slice(start, end);
   assert.match(handler, /select\("id,slug,is_active"\)/);
   assert.match(handler, /create_order_with_reservations/);
