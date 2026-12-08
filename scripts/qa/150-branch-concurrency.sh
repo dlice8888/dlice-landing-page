@@ -107,7 +107,26 @@ run_probe() {
     printf 'LOAD_ASSERT_FAILED tenant=%s failed_transactions=%s\n' "$tenant" "${failed:-missing}" >&2
     return 1
   fi
-  printf 'tenant=%s: use the pgbench latency average and TPS reported above; per-transaction percentile is not emitted by this probe.\\n' "$tenant"
+  shopt -s nullglob
+  local log_files=("$LOG_DIR/$tenant".[0-9]*)
+  local latency_file="$LOG_DIR/$tenant-latencies.txt"
+  if [[ "${#log_files[@]}" -eq 0 ]]; then
+    printf 'LOAD_ASSERT_FAILED tenant=%s pgbench_transaction_logs_missing\\n' "$tenant" >&2
+    return 1
+  fi
+  awk 'NF >= 3 && $3 ~ /^[0-9]+([.][0-9]+)?$/ { print $3 }' "${log_files[@]}" > "$latency_file"
+  sort -n "$latency_file" -o "$latency_file"
+  local samples p95_index p99_index p95 p99
+  samples="$(wc -l < "$latency_file" | tr -d ' ')"
+  if [[ "$samples" -lt 1 ]]; then
+    printf 'LOAD_ASSERT_FAILED tenant=%s pgbench_latency_samples_missing\\n' "$tenant" >&2
+    return 1
+  fi
+  p95_index="$(((samples * 95 + 99) / 100))"
+  p99_index="$(((samples * 99 + 99) / 100))"
+  p95="$(sed -n "${p95_index}p" "$latency_file")"
+  p99="$(sed -n "${p99_index}p" "$latency_file")"
+  printf 'tenant=%s transaction_samples=%s p95_latency_ms=%s p99_latency_ms=%s\\n' "$tenant" "$samples" "$p95" "$p99"
 }
 
 run_probe tenant-a "$LOG_DIR/tenant-a.sql"
