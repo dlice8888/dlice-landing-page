@@ -53,7 +53,7 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.tenant_product_catalog(tenant_id,product_id,catalog_version,is_active,mapping_status,mapping_source,mapping_evidence_reference)
 VALUES ('00000000-0000-4000-8000-000000000001','c6000000-0000-4000-8000-000000000201',1,true,'approved','owner_approved_explicit','pgtap://reseller-sales-order-fixture')
 ON CONFLICT (tenant_id,product_id) DO UPDATE
-SET is_active=true,mapping_status='published';
+SET is_active=true,mapping_status='approved';
 
 INSERT INTO public.customer_price_policies(
  id,seller_tenant_id,customer_type,scope,product_id,min_quantity,max_quantity,unit_price_idr,
