@@ -73,13 +73,14 @@ export function resolveTenantScopedPermissions(
 }
 
 /**
- * Admin and ERP actions are tenant-sensitive by default. Only the narrow
- * acceptance surface below is allowed before the global release flag is enabled:
+ * Admin and ERP actions are tenant-sensitive by default. Only individually
+ * scoped acceptance actions below are allowed before the global release flag is enabled:
  * - membership lookup is self-only (actor user_id is never caller supplied);
  * - branch listing derives IDs from active memberships and assignments;
  * - inventory reads require branchAccess for the requested branch;
  * - stock-transfer creation checks access to BOTH source and destination before
- *   validation or mutation. These four routes are the P01-P09 isolation probes.
+ *   validation or mutation. Procurement routes are allowed only after checking
+ *   the active membership permission, assigned branch, and database RPC scope.
  *
  * All other admin/ERP routes remain fail-closed until separately certified.
  */
@@ -88,12 +89,28 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-list-branches",
   "erp-list-inventory",
   "erp-create-stock-transfer",
+  "erp-create-purchase-requisition",
+  "erp-transition-purchase-requisition",
+  "erp-list-purchase-orders",
+  "erp-list-purchase-order-approval-policies",
+  "erp-create-purchase-order-approval-policy",
+  "erp-approve-purchase-order-approval-policy",
+  "erp-update-purchase-order",
 ]);
 
 export function isTenantSensitiveAction(action: string): boolean {
   if (action === "admin-login" || action === "admin-session-info") return false;
   if (TENANT_SCOPED_ACCEPTANCE_ACTIONS.has(action)) return false;
   return action.startsWith("admin-") || action.startsWith("erp-");
+}
+
+/**
+ * Global tenant release is not proof that every individual admin/ERP action is
+ * tenant-scoped. Keep each uncertified action blocked until it is explicitly
+ * added to TENANT_SCOPED_ACCEPTANCE_ACTIONS after its own negative E2E evidence.
+ */
+export function shouldBlockTenantSensitiveAction(action: string, isPlatformOwner: boolean): boolean {
+  return !isPlatformOwner && isTenantSensitiveAction(action);
 }
 
 export type TenantBranchMembership = {
@@ -146,4 +163,23 @@ export function resolveTenantScopedBranchIds(
       )
       .map((branch) => branch.id),
   )].sort();
+}
+
+export type PlatformOwnerIdentityInput = {
+  userId: string;
+  profileRole: string;
+  profileIsActive: boolean;
+  appMetadata?: Record<string, unknown> | null;
+  allowlistedUserIds: ReadonlySet<string> | readonly string[];
+};
+
+/** Platform Owner bypass requires all four server-verified identity conditions. */
+export function isPlatformOwnerIdentity(input: PlatformOwnerIdentityInput): boolean {
+  // Spreading the ReadonlySet/readonly-array union gives one type-safe iterable path.
+  // Exact string matching is retained; no normalization or prefix matching is allowed.
+  const allowlisted = [...input.allowlistedUserIds].includes(input.userId);
+  return input.profileIsActive === true &&
+    input.profileRole === "owner" &&
+    allowlisted &&
+    input.appMetadata?.platform_owner === true;
 }

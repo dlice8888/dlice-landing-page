@@ -9,16 +9,12 @@ const probe = readFileSync("tests/runtime/dlice-tenant-jwt-isolation.mjs", "utf8
 const edgeSource = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 const actionAuthProbe = readFileSync("tests/runtime/dlice-orders-auth-action-probes.mjs", "utf8");
 
-test("staging tenant gate runs only for trusted staging harness changes and uses fixed existing Supabase Auth identities", () => {
+test("staging tenant gate runs only on trusted staging and uses a dedicated Tenant B Auth fixture", () => {
   const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
   assert.match(workflow, /^\s+environment:\s*staging\s*$/m);
   assert.ok(triggers.includes("workflow_dispatch:"));
-  assert.ok(triggers.includes("push:"));
-  assert.ok(triggers.includes("- staging"));
-  assert.ok(triggers.includes("- .github/workflows/staging-tenant-isolation-acceptance.yml"));
+  assert.ok(!triggers.includes("push:"), "tenant isolation must remain manual-only");
   assert.match(workflow, /if:\s*github\.ref\s*==\s*'refs\/heads\/staging'/);
-  assert.ok(triggers.includes("- tests/runtime/dlice-tenant-jwt-isolation.mjs"));
-  assert.ok(triggers.includes("- tests/runtime/supabase-api-key.mjs"));
   assert.doesNotMatch(triggers, /pull_request/);
   for (const secret of [
     "STAGING_SUPABASE_URL",
@@ -30,7 +26,8 @@ test("staging tenant gate runs only for trusted staging harness changes and uses
   assert.doesNotMatch(workflow, /secrets\.STAGING_TEST_/);
   assert.doesNotMatch(workflow, /vars\.STAGING_TENANT_(?:A|B)_(?:ID|USER_ID|BRANCH_ID)/);
   assert.ok(workflow.includes("STAGING_TENANT_A_USER_ID:  b930897c-f8fb-443b-9056-e70c08b31446"));
-  assert.ok(workflow.includes("STAGING_TENANT_B_USER_ID:  e1de1ffc-9fae-412f-9dd7-0993b54cb631"));
+  assert.match(workflow, /STAGING_TENANT_B_USER_ID:\s*\$\{\{\s*secrets\.STAGING_TENANT_B_USER_ID\s*\}\}/);
+  assert.doesNotMatch(workflow, /e1de1ffc-9fae-412f-9dd7-0993b54cb631/);
   assert.doesNotMatch(workflow, /STAGING_TENANT_[AB]_(?:USERNAME|PASSWORD)/);
   assert.match(workflow, /STAGING_TENANT_A_BRANCH_CODE:\s*QA-DLICE-A/);
   assert.match(workflow, /STAGING_TENANT_B_BRANCH_CODE:\s*QA-TENANT-B/);
@@ -94,7 +91,7 @@ test("tenant membership lookup is actor-self-scoped and independent of global br
 test("verify_jwt=false custom auth negative probes cover every deployed admin and ERP action", () => {
   assert.ok(workflow.includes("tests/runtime/dlice-orders-auth-action-probes.mjs"));
   assert.ok(workflow.includes("Verify missing and invalid authentication across all admin and ERP actions"));
-  assert.ok(actionAuthProbe.includes("actions.length !== 115"));
+  assert.ok(actionAuthProbe.includes("actions.length !== 269"));
   assert.ok(actionAuthProbe.includes('credential: "missing"'));
   assert.ok(actionAuthProbe.includes('credential: "invalid"'));
   assert.ok(actionAuthProbe.includes('current.action === "admin-bootstrap-owner" ? 403 : 401'));
@@ -108,7 +105,12 @@ test("verify_jwt=false custom auth negative probes cover every deployed admin an
   const actionNames = [...new Set([...edgeSource.matchAll(/action\s*===\s*"([^"]+)"/g)]
     .map((match) => match[1])
     .filter((action) => action.startsWith("admin-") || action.startsWith("erp-")))];
-  assert.equal(actionNames.length, 115, "action probe inventory must match the 115 current staging admin/ERP actions");
+  assert.equal(actionNames.length, 269, "action probe inventory must match the 269 current staging admin/ERP actions");
+  assert.ok(actionNames.includes("admin-list-customer-price-policies"));
+  assert.ok(actionNames.includes("admin-set-customer-price-tier"));
+  assert.ok(actionNames.includes("erp-list-reseller-order-catalog"));
+  assert.ok(actionNames.includes("erp-list-reseller-sales-orders"));
+  assert.ok(actionNames.includes("erp-create-reseller-sales-order"));
 });
 
 test("all admin and ERP action handlers are behind explicit actor authentication", () => {
@@ -250,4 +252,23 @@ test("staging passwordless harness accepts modern Supabase secret keys without B
   assert.equal(isServiceRoleKey(legacy), true);
   assert.deepEqual(serviceRoleHeaders(legacy), { apikey: legacy, authorization: `Bearer ${legacy}` });
   assert.equal(isServiceRoleKey(`sb_publishable_${"B".repeat(32)}`), false);
+});
+
+
+
+test("closed PR #31 cross-module negative scenarios are carried forward using dynamic A/B fixtures", () => {
+  assert.match(probe, /verifyBranchScopedList\("A", "erp-list-purchase-orders", "purchase_orders", "P2P"\)/);
+  assert.match(probe, /verifyBranchScopedList\("B", "erp-list-purchase-orders", "purchase_orders", "P2P"\)/);
+  assert.match(probe, /verifyBranchScopedList\("A", "erp-list-fulfillment-orders", "orders", "O2C"\)/);
+  assert.match(probe, /verifyBranchScopedList\("B", "erp-list-fulfillment-orders", "orders", "O2C"\)/);
+  assert.match(probe, /verifyFinanceLeastPrivilege\("A"\)/);
+  assert.match(probe, /verifyFinanceLeastPrivilege\("B"\)/);
+  assert.match(probe, /erp-create-settlement/);
+  assert.match(probe, /erp-create-cash-reconciliation/);
+  assert.match(probe, /erp-receive-purchase-order/);
+  assert.match(probe, /erp-update-fulfillment/);
+  assert.match(probe, /erp-transition-stock-transfer/);
+  assert.match(probe, /erp-post-stock-count/);
+  assert.match(probe, /impossibleIdUsed: true/);
+  assert.match(probe, /supplementalResults\.every\(\(result\) => result\.status === "PASS"\)/);
 });

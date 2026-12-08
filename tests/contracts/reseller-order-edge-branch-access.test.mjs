@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const ui = readFileSync(new URL("../../erp.html", import.meta.url), "utf8");
+
+const edge = readFileSync(
+  new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url),
+  "utf8",
+);
+
+test("reseller tenant members can load only branches returned by their tenant/assignment scope", () => {
+  assert.match(edge, /const ids=await branchIdsForActor\(\)/i);
+  assert.match(edge, /scopedBranches=await admin\.from\("branches"\)\.select\("tenant_id"\)\.in\("id",ids\)/i);
+  assert.match(edge, /from\("tenants"\).*eq\("account_type","reseller"\)/i);
+  assert.match(edge, /q=ids\?\.length\?q\.in\("id",ids\)/i);
+});
+
+test("reseller workspace branch listing does not grant cross-tenant access", () => {
+  assert.match(edge, /branchIdsForActor/);
+  assert.match(edge, /resellerWorkspaceAllowed/);
+  assert.match(edge, /Izin cabang tidak diizinkan/);
+});
+
+test("reseller order RPCs are invoked only by the authenticated Edge Function service-role boundary", () => {
+  assert.match(edge, /erp-list-reseller-order-catalog/);
+  assert.match(edge, /erp-list-reseller-sales-orders/);
+  assert.match(edge, /erp-create-reseller-sales-order/);
+  assert.match(edge, /branchAccess\(branchId\)/);
+  assert.match(edge, /account_type.*reseller/);
+  assert.match(edge, /p_actor_user_id: actor\.user\.id/);
+  assert.match(edge, /admin\.rpc\("dlice_create_reseller_sales_order"/);
+});
+
+test("reseller workspace calls authenticated Edge actions and never calls privileged RPCs directly", () => {
+  assert.match(ui, /call\('erp-list-reseller-order-catalog'/);
+  assert.match(ui, /call\('erp-list-reseller-sales-orders'/);
+  assert.match(ui, /call\('erp-create-reseller-sales-order'/);
+  assert.doesNotMatch(ui, /supabase\.rpc\('dlice_(?:list_reseller_order_catalog|list_reseller_sales_orders|create_reseller_sales_order)'/);
+});

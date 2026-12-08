@@ -226,3 +226,50 @@ P01–P09 remain NOT RUN. The passwordless workflow is still only on the PR bran
 
 The repository rulesets API currently returns zero rulesets, and PR #120 has no requested reviewers. Commit signatures and independent review are informational, not acceptance gates; exact-head CI is the engineering gate. PR #120 head `4c12e4b2371ba11525a4e2c0c8bd5177259a2f6f` and PR #121 head `7c8f68debe170912de1ba7c2d8cd346ade2dc760` had all applicable checks passing. The `staging` Environment exists with no protection rules or deployment-branch policy. Classic branch-protection settings and Environment secret names are not readable through the connected integration (HTTP 403); no secret values were read. Staging run `45017642887` yielded P01/P02 PASS, P03 FAIL (HTTP 503 membership lookups), P04–P09 BLOCKED, and six supplemental BLOCKED probes. No staging or production deployment occurred.
 
+## Per-action tenant release gate hardening — 5 December 2026
+
+### Current staging read-only evidence
+
+- Supabase project: `higoadrzxnhzbbwhdbmh`.
+- Public schema: 219/219 tables have RLS enabled; 218 tables have at least one policy; 62 tables use FORCE RLS.
+- The `products` table has RLS enabled but no policy and no direct `anon`/`authenticated` table grant in the inspected ACL.
+- 47 public `SECURITY DEFINER` functions were inspected; none lacked a configured `search_path`. No public function EXECUTE privilege was found for `anon` or `authenticated`.
+- Active `dlice-orders` Edge Function: version 101, `verify_jwt=false`, with custom bearer-token verification through Supabase Auth. The configuration is intentional for the mixed public/authenticated handler and must not be changed without action-by-action endpoint review.
+- Deployed Edge Function source and current `staging` repository source are not byte-identical. Deployment/source parity remains a separate acceptance item.
+- `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
+
+### Finding and remediation
+
+The prior pre-dispatch gate coupled all tenant-sensitive `admin-*`/`erp-*` routes to the single global `TENANT_ISOLATION_RELEASED` flag. Enabling that flag would have removed the global deny for every route at once, including routes without individual tenant/branch negative-test certification. This did not satisfy the helper's stated policy that only the narrow acceptance surface may pass before release and all other routes remain fail-closed until separately certified.
+
+PR #218 adds `shouldBlockTenantSensitiveAction(action, isPlatformOwner)`. The global release flag no longer unlocks uncertified admin/ERP routes. The verified Platform Owner bypass remains explicit. Only the four existing P01–P09 acceptance actions are exempt from this per-action block; their own actor/tenant/branch checks remain required.
+
+### Exact-head validation
+
+- PR: [#218](https://github.com/dlice8888/dlice-landing-page/pull/218)
+- Current head: `cb86182900b496f888a8140ea08b1e1959043ccf`
+- PR #218 merged to `staging` as `e2a1abc652c1625e1cdcf4d1f18776a17ca6ed1b`.
+- All exact-head status checks, including disposable CRM migration replay, completed successfully.
+- Tenant permission Deno tests, tenant release-gate Node contract, refund scope, service-role scope, command-center, cashier access, and recipe lifecycle contracts passed in the exact-head quality run.
+- Stock-transfer same-tenant boundary, procurement requisition, procurement receiving, Midtrans/feature acceptance, KDS offline, and staging CORS workflows: PASS.
+- Independent security review: no exploitable vulnerability found in the PR changes.
+- Vercel commit status: success. No Edge Function deploy, staging data mutation, migration, Auth metadata mutation, or production change was performed.
+
+### Acceptance state
+
+- Code remediation: integrated into `staging`.
+- Exact-head quality: PASS.
+- Full exact-head CI: PASS.
+- Independent security review: PASS; no findings.
+- Staging Edge Function deployment/runtime retest: NOT RUN.
+- Tenant release flags: remain false.
+- Release decision: HOLD.
+
+### Controlled staging deployment and fixture path — 5 December 2026
+
+- Extended the existing manual-only workflow at `.github/workflows/staging-tenant-isolation-acceptance.yml`. It is restricted to the `staging` ref, checks the fixed staging project and both release flags, deploys `dlice-orders` with `verify_jwt=false` preserved, then runs the existing unauthenticated-action and P01–P09/RLS probes. Manual dispatch is the explicit run authorization.
+- Before any fixture mutation, the workflow requires the existing staging service-role, Platform Owner identity, Tenant B identity, public key, and `SUPABASE_ACCESS_TOKEN`. Secret names/values could not be inspected through the connected integration; no secret values were read.
+- The fixture helper uses audited permission-copy, branch-assignment, and profile-activation RPCs for the existing Tenant B identity. It refuses to create users, tenants, or branches; change membership status or role; or revoke unrelated memberships. The profile RPC may change only `admin_profiles.role` to `sales_admin` and `is_active` to `true`; it requires a confirmed existing Auth user, an active Platform Owner, exactly one active `branch_manager` membership and assignment on the active `QA-TENANT-B` branch, and writes before/after audit metadata. Global profile permissions are untouched.
+- If Tenant B's profile is inactive, the helper requires its tenant permissions already match the Tenant A baseline before activation, preventing a temporary activation with broader membership permissions. A null-argument RPC preflight verifies the migration is applied before any fixture mutation.
+- The new audited profile migration is source-only. PR #220's disposable migration replay and exact-head CI passed; independent review and staging migration application remain pending. No migration, profile, membership, assignment, or permission mutation has been made on staging.
+- Staging deployment and runtime acceptance remain NOT RUN. The connected GitHub integration's manual dispatch attempt returned HTTP 403; the Owner/Operator will use the GitHub Actions UI on `staging` after migration review/application. Release flags remain false and production release remains HOLD until P01–P09 and supplemental probes all pass.

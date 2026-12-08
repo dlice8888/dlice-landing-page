@@ -1,6 +1,8 @@
 import {
   hasTenantScopedHeadOfficePermission,
+  isPlatformOwnerIdentity,
   isTenantSensitiveAction,
+  shouldBlockTenantSensitiveAction,
   resolveTenantScopedBranchIds,
   resolveTenantScopedPermissions,
 } from "./tenant-permissions.ts";
@@ -96,7 +98,7 @@ Deno.test("inactive memberships cannot contribute permissions", () => {
   }
 });
 
-Deno.test("only the narrow tenant-scoped P01-P09 probe surface is available before release", () => {
+Deno.test("only individually scoped P01-P09 and PO acceptance actions are available before release", () => {
   const protectedActions = [
     "admin-list-orders",
     "admin-set-permissions",
@@ -105,6 +107,8 @@ Deno.test("only the narrow tenant-scoped P01-P09 probe surface is available befo
     "erp-accept-tenant-invite",
     "erp-stock-movement",
     "erp-save-inventory",
+    "erp-create-purchase-order",
+    "erp-receive-purchase-order",
   ];
   if (protectedActions.some((action) => !isTenantSensitiveAction(action))) {
     throw new Error("Uncertified admin/ERP routes must remain tenant-sensitive");
@@ -114,9 +118,16 @@ Deno.test("only the narrow tenant-scoped P01-P09 probe surface is available befo
     "erp-list-branches",
     "erp-list-inventory",
     "erp-create-stock-transfer",
+    "erp-create-purchase-requisition",
+    "erp-transition-purchase-requisition",
+    "erp-list-purchase-orders",
+    "erp-list-purchase-order-approval-policies",
+    "erp-create-purchase-order-approval-policy",
+    "erp-approve-purchase-order-approval-policy",
+    "erp-update-purchase-order",
   ];
   if (scopedAcceptanceActions.some((action) => isTenantSensitiveAction(action))) {
-    throw new Error("Only the four branch/tenant-scoped P01-P09 probes may pass the pre-release gate");
+    throw new Error("Only certified P01-P09 and PO acceptance actions may pass the pre-release gate");
   }
   const exemptActions = ["admin-login", "admin-session-info", "track-order"];
   if (exemptActions.some((action) => isTenantSensitiveAction(action))) {
@@ -173,4 +184,69 @@ Deno.test("missing tenant membership or malformed branch scope fails closed", ()
     [{ id: "branch-a-1", tenant_id: "tenant-a" }],
   );
   if (ids.length !== 0) throw new Error("Inactive membership must produce an empty branch scope");
+});
+
+Deno.test("Platform Owner bypass requires active owner profile, exact UUID allowlist, and boolean app_metadata claim", () => {
+  const valid = { userId: "owner-1", profileRole: "owner", profileIsActive: true, appMetadata: { platform_owner: true }, allowlistedUserIds: new Set(["owner-1"]) };
+  if (!isPlatformOwnerIdentity(valid)) throw new Error("Expected a fully verified Platform Owner identity");
+  const denied = [
+    { ...valid, profileRole: "sales_admin" },
+    { ...valid, profileIsActive: false },
+    { ...valid, allowlistedUserIds: new Set(["another-user"]) },
+    { ...valid, appMetadata: { platform_owner: false } },
+    { ...valid, appMetadata: { platform_owner: "true" } },
+    { ...valid, appMetadata: {} },
+  ];
+  if (denied.some((identity) => isPlatformOwnerIdentity(identity))) throw new Error("A missing or invalid Owner trust condition must fail closed");
+});
+
+
+Deno.test("Platform Owner allowlist accepts both readonly arrays and readonly sets", () => {
+  const base = { userId: "owner-1", profileRole: "owner", profileIsActive: true, appMetadata: { platform_owner: true } };
+  const arrayAllowed = isPlatformOwnerIdentity({ ...base, allowlistedUserIds: ["owner-1"] as const });
+  const setAllowed = isPlatformOwnerIdentity({ ...base, allowlistedUserIds: new Set<string>(["owner-1"]) as ReadonlySet<string> });
+  const arrayDenied = isPlatformOwnerIdentity({ ...base, allowlistedUserIds: ["owner-2"] as const });
+  if (!arrayAllowed || !setAllowed || arrayDenied) {
+    throw new Error("Readonly allowlist inputs must preserve exact-match semantics");
+  }
+});
+
+
+Deno.test("global tenant release never bypasses per-action tenant-scope certification", () => {
+  const uncertifiedActions = [
+    "admin-list-products",
+    "admin-save-product",
+    "admin-list-orders",
+    "erp-create-pos-sale",
+    "erp-list-fiscal-periods",
+    "erp-list-audit-logs",
+    "erp-hr-list-employees",
+    "erp-franchise-list-agreements",
+    "erp-bi-list-snapshots",
+  ];
+  if (uncertifiedActions.some((action) => !shouldBlockTenantSensitiveAction(action, false))) {
+    throw new Error("Uncertified admin/ERP actions must remain blocked for tenant users");
+  }
+  if (uncertifiedActions.some((action) => shouldBlockTenantSensitiveAction(action, true))) {
+    throw new Error("A verified Platform Owner must retain the controlled bypass");
+  }
+
+  const certifiedAcceptanceActions = [
+    "erp-list-tenant-memberships",
+    "erp-list-branches",
+    "erp-list-inventory",
+    "erp-create-stock-transfer",
+    "erp-create-purchase-requisition",
+    "erp-transition-purchase-requisition",
+    "erp-list-purchase-orders",
+    "erp-list-purchase-order-approval-policies",
+    "erp-create-purchase-order-approval-policy",
+    "erp-approve-purchase-order-approval-policy",
+    "erp-update-purchase-order",
+    "admin-login",
+    "admin-session-info",
+  ];
+  if (certifiedAcceptanceActions.some((action) => shouldBlockTenantSensitiveAction(action, false))) {
+    throw new Error("The narrow acceptance and authentication surface must remain available");
+  }
 });

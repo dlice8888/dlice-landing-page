@@ -1,0 +1,81 @@
+name: Staging Cashier Auth and POS-Only Assignment Acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_mutations:
+        description: "Confirm mutations to Supabase STAGING only"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-pos-acceptance
+  cancel-in-progress: false
+
+jobs:
+  cashier-access-acceptance:
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 20
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+    steps:
+      - name: Require explicit staging mutation confirmation
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${CONFIRM_STAGING_MUTATIONS}" == "true" ]] || {
+            echo "::error::Set confirm_staging_mutations=true to run this staging-only acceptance."
+            exit 1
+          }
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
+            echo "::error::This workflow is restricted to the trusted staging branch."
+            exit 1
+          }
+          [[ -n "${STAGING_SUPABASE_URL}" && -n "${STAGING_SUPABASE_ANON_KEY}" && -n "${STAGING_SUPABASE_SERVICE_ROLE_KEY}" ]] || {
+            echo "::error::Missing staging-only Supabase environment secrets."
+            exit 1
+          }
+          [[ "${STAGING_SUPABASE_URL}" == *"higoadrzxnhzbbwhdbmh"* ]] || {
+            echo "::error::Supabase project ref is not the approved D' Lice staging project."
+            exit 1
+          }
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run official Auth login, Cashier/POS assignment and branch isolation acceptance
+        run: node tests/staging/cashier-access-positive.mjs
+
+      - name: Upload cashier access acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-cashier-access-evidence
+          path: artifacts/cashier-access-evidence.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Backfill seven historical cash tenders and verify Finance reconciliation
+        if: success()
+        run: node tests/staging/historical-cash-tender-backfill.mjs
+
+      - name: Upload historical cash tender E6 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-historical-cash-tender-evidence
+          path: artifacts/historical-cash-tender-backfill-evidence.json
+          if-no-files-found: ignore
+          retention-days: 90

@@ -21,12 +21,21 @@ const erpAuthorizationCoverage = () => {
   const permissionMap = edge.match(/const permissionForAction:[\s\S]*?\n  };/)?.[0] || "";
   const centrallyGated = new Set([...permissionMap.matchAll(/"([^"]+)":\s*"([^"]+)"/g)].map((match) => match[1]));
   const actions = [...edge.matchAll(/if\s*\(\s*action\s*===\s*"([^"]+)"\s*\)\s*\{/g)];
+  // Multi-action branches are permitted only when the shared block applies the same
+  // explicit tenant/branch authorization to every action in the group.
+  const groupedActions = [...edge.matchAll(/if\s*\(\s*\[([^\]]+)\]\.includes\(action\)\s*\)\s*\{/g)]
+    .flatMap((match) => [...match[1].matchAll(/"([^"]+)"/g)].map((item) => ({
+      0: item[0], 1: item[1], index: match.index,
+    })));
+  actions.push(...groupedActions);
+  actions.sort((a, b) => a.index - b.index);
   const missing = [];
   for (let i = 0; i < actions.length; i++) {
     const action = actions[i][1];
     if (!action.startsWith("erp-") || centrallyGated.has(action)) continue;
     const start = actions[i].index;
-    const end = i + 1 < actions.length ? actions[i + 1].index : edge.length;
+    const nextAction = actions.slice(i + 1).find((candidate) => candidate.index > start);
+    const end = nextAction ? nextAction.index : edge.length;
     const block = edge.slice(start, end);
     // Self-membership reads are explicitly authorized by the verified actor UUID and active status.
     if (action === "erp-list-tenant-memberships" &&
@@ -40,7 +49,15 @@ const erpAuthorizationCoverage = () => {
       /admin\.rpc\("dlice_accept_tenant_invite_atomic"/.test(block) &&
       /p_actor_user_id:\s*actor\.user\.id/.test(block) &&
       /tokenHash/.test(block)) continue;
-    if (!/hasPerm\(|isOwner\b|hasHQPermission\(|hasFinanceHQ\(|actor\.profile\.role\s*(?:!==|===)|isAdmin\b/.test(block)) {
+    const guardedByActionGroup = [...edge.matchAll(/const\s+(\w+)\s*=\s*new Set\(\[([\s\S]*?)\]\);/g)].some(([, groupName, groupBody]) => {
+      if (!groupBody.includes('"' + action + '"')) return false;
+      const guardPattern = new RegExp("if\\s*\\(\\s*" + groupName + "\\.has\\(action\\)\\s*\\)");
+      const guardMatch = guardPattern.exec(edge);
+      const guard = guardMatch ? edge.slice(guardMatch.index, guardMatch.index + 500) : "";
+      return /if\s*\(\s*!\s*(?:isOwner|isPlatformOwner|hasPerm\()/.test(guard);
+    });
+    const tenantBranchScoped = /branchAccess\(branchId\)/.test(block) && /account_type.*reseller/.test(block);
+    if (!/hasPerm\(|isOwner\b|isPlatformOwner\b|hasHQPermission\(|hasFinanceHQ\(|actor\.profile\.role\s*(?:!==|===)|isAdmin\b/.test(block) && !guardedByActionGroup && !tenantBranchScoped) {
       missing.push(action);
     }
   }
@@ -62,8 +79,9 @@ const checks = [
   ["payment proof rejects malformed base64 payloads", edge.includes("const payload = encoded.replace") && edge.includes("payload.length > 7_000_000") && edge.includes("Data bukti pembayaran tidak valid.")],
   ["payment proof validates actual file signatures, not only claimed MIME", edge.includes("const signatureMatches") && edge.includes("asciiAt(0, \"RIFF\")") && edge.includes("asciiAt(0, \"%PDF-\")") && edge.includes("if (!signatureMatches[mime])")],
   ["payment proof rejects empty files before storage", /binary\.byteLength\s*===\s*0/.test(edge)],
-  ["payment verification uses the atomic database RPC", /rpc\("admin_apply_payment_verification"/.test(edge)],
-  ["operational status uses the atomic database RPC", /rpc\("admin_apply_operational_status_change"/.test(edge)],
+  ["payment verification uses the versioned atomic database RPC", /rpc\("pos_transition_order_state_atomic"/.test(edge) && /p_domain:"payment"/.test(edge)],
+  ["operational status uses the versioned atomic database RPC", /rpc\("pos_transition_order_state_atomic"/.test(edge) && /p_domain:"order"/.test(edge)],
+  ["POS checkout persists order type and fulfillment atomically", /rpc\("pos_create_order_with_fulfillment_atomic"/.test(edge) && /pos_sale_fulfillments/.test(edge)],
   ["order creation has server-side rate limiting", /action === "create-order"[\s\S]{0,250}consumeRateLimit\("create-order"/.test(edge)],
   ["tracking has server-side rate limiting", /consumeRateLimit\("track-order-by-code"/.test(edge)],
   ["server computes authoritative order totals from product data", /unit_price_idr|line_total_idr/.test(edge) && /create-order/.test(edge)],

@@ -1,0 +1,38 @@
+name: Feature acceptance and Midtrans contracts
+on:
+  pull_request:
+  push:
+    branches:
+      - staging
+      - main
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: feature-acceptance-midtrans-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  feature-evidence-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Enforce six evidence gates for every PRD Feature ID
+        run: node scripts/verify-feature-evidence-gates.mjs
+  midtrans-provider-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test Midtrans sandbox Snap and webhook contract
+        run: node --test tests/contracts/midtrans-provider.test.mjs tests/contracts/midtrans-pos-db-adapter.test.mjs

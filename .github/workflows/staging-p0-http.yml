@@ -2,21 +2,16 @@ name: Staging P0 HTTP security
 on:
   workflow_dispatch:
     inputs:
+      confirm_staging_mutations:
+        description: "Explicitly authorize the disposable staging QA identity bootstrap and P0 probes"
+        required: true
+        type: boolean
+        default: false
       preview_url:
         description: "Exact Vercel Preview URL for this staging branch (never production)"
         required: true
         type: string
         default: "https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app"
-  push:
-    branches:
-      - staging
-    paths:
-      - .github/workflows/staging-p0-http.yml
-      - tests/staging/run-p0-with-login.mjs
-      - tests/staging/p0-http-smoke.mjs
-      - tests/staging/bootstrap-qa-accounts.mjs
-      - tests/staging/timezone-cutoff-contract.mjs
-      - supabase/functions/dlice-orders/index.ts
 
 permissions:
   contents: read
@@ -27,6 +22,7 @@ concurrency:
 
 jobs:
   p0-http:
+    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: staging

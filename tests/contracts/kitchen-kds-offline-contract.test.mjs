@@ -33,7 +33,7 @@ test("POS retry key returns the original result and rejects changed payloads", (
   assert.match(migration, /payload_fingerprint/i);
   assert.match(migration, /create or replace function public\.erp_create_pos_sale_idempotent/i);
   assert.match(edge, /erp-create-pos-sale/);
-  assert.match(edge, /erp_create_pos_sale_idempotent/);
+  assert.match(edge, /pos_create_order_with_fulfillment_atomic/);
   assert.match(edge, /idempotency_key/);
 });
 
@@ -87,6 +87,13 @@ test("ERP UI exposes KDS, offline replay, modifiers, substitutions, waste and ha
   assert.match(ui, /indexedDB\.open\(OFFLINE_DB/);
   assert.match(ui, /TRANSAKSI BELUM DIKONFIRMASI SERVER/);
   assert.match(ui, /erp-sync-offline-operation/);
+  assert.match(ui, /actor_user_id:session\.user\.id/);
+  assert.match(ui, /item\.actor_user_id!==session\.user\.id/);
+  assert.match(ui, /if\(\[401,403,409\]\.includes\(e\.status\)\)/);
+  const offlineSync = ui.slice(ui.indexOf("async function syncOfflineSales"), ui.indexOf("\n$('syncOfflineSales').onclick"));
+  assert.match(offlineSync, /if\(e\.status&&e\.status<500\)\{note\(/);
+  assert.match(offlineSync, /antrean tidak dihapus|tidak dihapus otomatis/);
+  assert.doesNotMatch(offlineSync, /if\(e\.status&&e\.status<500\)\{await offlineQueueDelete/);
 });
 
 test("tenant migration has balanced SQL dollar quotes and no duplicated table declarations", () => {
@@ -126,8 +133,11 @@ test("manual staging E2E covers the required POS to report vertical slice", () =
     assert.match(kdsE2E, new RegExp(action));
   }
   assert.match(kdsE2E, /idempotent_replay/);
-  assert.match(kdsE2E, /50, "Recipe must consume 50g flour/);
-  assert.match(kdsE2E, /10, "Recipe must consume 10g second ingredient/);
+  assert.match(kdsE2E, /erp-complete-production-batch/);
+  assert.match(kdsE2E, /Raw material must be issued by production batch, not POS/);
+  assert.match(kdsE2E, /POS sale must not consume raw materials/);
+  assert.match(kdsE2E, /finished_goods_movements/);
+  assert.match(kdsE2E, /erp-reconcile-finished-goods/);
   assert.match(kdsE2E, /finally/);
   for (const unrelatedAction of ["erp-record-waste","erp-create-shift-handover","erp-acknowledge-shift-handover","erp-start-branch-checklist","erp-update-branch-checklist-item","erp-complete-branch-checklist"]) {
     assert.doesNotMatch(kdsE2E, new RegExp(unrelatedAction));
@@ -173,8 +183,35 @@ test("legacy branch access helpers require active tenant membership before grant
 
 test("staging KDS E2E keeps the QA recipe reusable and deactivates its product fixture", () => {
   assert.match(kdsE2E, /async function restoreQaProduct\(\)/);
-  assert.match(kdsE2E, /erp-set-product-stock-tracking[\s\S]{0,160}enabled: false/);
+  assert.match(kdsE2E, /erp-set-tenant-finished-goods-tracking[\s\S]{0,220}enabled: false/);
+  assert.doesNotMatch(kdsE2E, /erp-set-product-stock-tracking/);
   assert.match(kdsE2E, /is_active: false/);
   assert.match(kdsE2E, /assert\.ok\(\["draft", "active"\]\.includes\(recipe\.status\)/);
   assert.doesNotMatch(kdsE2E, /recipeWasDraft|retireQaRecipe|erp-retire-recipe/);
+});
+
+test("manual POS E2E uses the existing least-privilege Cashier identity for transaction and shift mutations", () => {
+  assert.match(kdsE2E, /const cashierUserId = "b930897c-f8fb-443b-9056-e70c08b31446"/);
+  assert.match(kdsE2E, /membershipRows\[0\]\.role, "cashier"/);
+  assert.match(kdsE2E, /membershipRows\[0\]\.permissions, \["pos"\]/);
+  assert.match(kdsE2E, /profileRows\[0\]\.role, "branch_worker"/);
+  assert.match(kdsE2E, /effectiveAssignments\.length, 1/);
+  assert.match(kdsE2E, /cashierToken = cashierSession\.accessToken/);
+  assert.match(kdsE2E, /erp-create-pos-sale/);
+  assert.match(kdsE2E, /erp-close-shift/);
+  assert.match(kdsE2E, /erp-reconcile-cash-drawer/);
+  assert.match(kdsE2E, /call\("erp-list-inventory", \{ branch_id: branchId \}, ownerToken\)/);
+  assert.match(kdsE2E, /call\("erp-reconcile-pos-sale", \{ branch_id: branchId, sale_id: saleId \}, ownerToken\)/);
+});
+
+test("POS E2E is gated on the existing Cashier/POS identity and never falls back to Owner for transactions", () => {
+  assert.match(kdsE2E, /token = cashierToken/);
+  assert.match(kdsE2E, /run staging-cashier-access-acceptance\.yml with explicit confirmation/i);
+  assert.match(kdsE2E, /membershipRows\[0\]\.role, "cashier"/);
+  assert.match(kdsE2E, /membershipRows\[0\]\.permissions, \["pos"\]/);
+  assert.match(kdsE2E, /call\("erp-create-pos-sale",[\s\S]{0,400}cashierToken\)/);
+  assert.match(kdsE2E, /call\("erp-reconcile-cash-drawer",[\s\S]{0,400}cashierToken\)/);
+  assert.match(kdsE2E, /call\("erp-close-shift",/);
+  assert.match(kdsWorkflow, /confirm_staging_mutations/);
+  assert.match(kdsWorkflow, /Cashier POS/);
 });

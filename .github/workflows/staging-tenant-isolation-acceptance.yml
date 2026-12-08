@@ -1,23 +1,7 @@
 name: Staging Tenant Isolation Acceptance
 
-# Run only from the trusted staging branch; never expose staging credentials to PR code.
+# Manual dispatch from staging deploys the reviewed function and runs tenant acceptance.
 on:
-  # Run only when the trusted staging test harness itself changes.
-  push:
-    branches:
-      - staging
-    paths:
-      - .github/workflows/staging-tenant-isolation-acceptance.yml
-      - tests/runtime/dlice-tenant-jwt-isolation.mjs
-      - tests/runtime/supabase-api-key.mjs
-      - tests/runtime/dlice-orders-auth-action-probes.mjs
-      - tests/runtime/staging-passwordless-auth.mjs
-      - tests/staging/kds-pos-stock-positive.mjs
-      - tests/staging/procurement-receiving-positive.mjs
-      - .github/workflows/staging-kds-pos-stock-positive-e2e.yml
-      - .github/workflows/staging-procurement-positive-e2e.yml
-      - supabase/functions/dlice-orders/**
-      - supabase/migrations/**
   workflow_dispatch:
 
 permissions:
@@ -29,29 +13,92 @@ concurrency:
 
 jobs:
   tenant-isolation:
-    # Manual dispatch is accepted only when the selected ref is the trusted staging branch.
     if: github.ref == 'refs/heads/staging'
-    name: Authenticated tenant isolation P01-P09
+    name: Repair fixture, deploy and run P01-P09
     runs-on: ubuntu-latest
     environment: staging
-    timeout-minutes: 10
-    env:
-      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
-      STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
-      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-      # Fixed, pre-existing confirmed Auth identities; no account creation or password reset.
-      STAGING_TENANT_A_USER_ID:  b930897c-f8fb-443b-9056-e70c08b31446
-      STAGING_TENANT_B_USER_ID:  e1de1ffc-9fae-412f-9dd7-0993b54cb631
-      STAGING_TENANT_A_BRANCH_CODE: QA-DLICE-A
-      STAGING_TENANT_B_BRANCH_CODE: QA-TENANT-B
+    timeout-minutes: 20
     steps:
+      - name: Require trusted staging ref
+        run: |
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
+            echo "::error::This workflow can run only from the trusted staging branch."
+            exit 1
+          }
+
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+
+      - name: Require fail-closed flags and staging credentials before mutation
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_PLATFORM_OWNER_USER_ID: ${{ secrets.STAGING_PLATFORM_OWNER_USER_ID }}
+          STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+          test -n "$STAGING_SUPABASE_PUBLIC_KEY"
+          test -n "$STAGING_SUPABASE_SERVICE_ROLE_KEY"
+          test -n "$STAGING_PLATFORM_OWNER_USER_ID"
+          test -n "$STAGING_TENANT_B_USER_ID"
+          test -n "$SUPABASE_ACCESS_TOKEN" || {
+            echo "::error::The staging Environment must provide SUPABASE_ACCESS_TOKEN; no staging changes were made."
+            exit 1
+          }
+          grep -Fq 'const TENANT_ISOLATION_RELEASED = false;' supabase/functions/dlice-orders/index.ts
+          grep -Fq 'const PUBLIC_TENANT_ROUTING_RELEASED = false;' supabase/functions/dlice-orders/index.ts
+          node --input-type=module <<'NODE'
+          const value = process.env.STAGING_SUPABASE_PUBLIC_KEY ?? "";
+          let payload = null;
+          try {
+            const parts = value.split(".");
+            if (parts.length === 3) payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+          } catch {
+            payload = null;
+          }
+          const supported = !value.startsWith("sb_secret_") &&
+            (payload?.role === "anon" || /^sb_publishable_[A-Za-z0-9_-]{20,}$/.test(value));
+          if (!supported) {
+            console.error("::error::STAGING_SUPABASE_PUBLIC_KEY must be a supported public key; no staging changes were made.");
+            process.exit(1);
+          }
+          NODE
+
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb
+        with:
+          version: 3.5.0
+
+      - name: Repair only the pre-existing Tenant B fixture through audited RPCs
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_PLATFORM_OWNER_USER_ID: ${{ secrets.STAGING_PLATFORM_OWNER_USER_ID }}
+          STAGING_TENANT_A_USER_ID:  b930897c-f8fb-443b-9056-e70c08b31446
+          STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
+          CONFIRM_STAGING_TENANT_B_FIXTURE: REPAIR_ONLY_EXISTING_QA_TENANT_B_FIXTURE
+        run: node scripts/qa/repair-tenant-isolation-b-fixture.mjs
+
+      - name: Deploy dlice-orders to the fixed staging project
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy dlice-orders --project-ref higoadrzxnhzbbwhdbmh --no-verify-jwt
+
       - name: Verify missing and invalid authentication across all admin and ERP actions
         id: edge-auth
         continue-on-error: true
         shell: bash
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
         run: |
           set +e
           node tests/runtime/dlice-orders-auth-action-probes.mjs > dlice-orders-auth-action-evidence.jsonl 2>&1
@@ -60,10 +107,19 @@ jobs:
           cat dlice-orders-auth-action-evidence.jsonl
           echo "exit_code=$result" >> "$GITHUB_OUTPUT"
           exit "$result"
-      - name: Preflight and execute all tenant-isolation probes
+
+      - name: Execute P01-P09 and tenant/RLS boundary probes
         id: probes
         continue-on-error: true
         shell: bash
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_TENANT_A_USER_ID:  b930897c-f8fb-443b-9056-e70c08b31446
+          STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
+          STAGING_TENANT_A_BRANCH_CODE: QA-DLICE-A
+          STAGING_TENANT_B_BRANCH_CODE: QA-TENANT-B
         run: |
           set +e
           node tests/runtime/dlice-tenant-jwt-isolation.mjs > staging-tenant-isolation-evidence.jsonl 2>&1
@@ -72,18 +128,21 @@ jobs:
           cat staging-tenant-isolation-evidence.jsonl
           echo "exit_code=$result" >> "$GITHUB_OUTPUT"
           exit "$result"
+
       - name: Summarize P01-P09 and configuration preflight
         if: always()
         env:
           PROBE_EXIT_CODE: ${{ steps.probes.outputs.exit_code }}
+          EDGE_AUTH_EXIT_CODE: ${{ steps.edge-auth.outputs.exit_code }}
           GITHUB_SHA: ${{ github.sha }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           node --input-type=module <<'NODE'
-          import { appendFileSync, readFileSync } from "node:fs";
+          import { appendFileSync, existsSync, readFileSync } from "node:fs";
           const output = process.env.GITHUB_STEP_SUMMARY;
-          const records = readFileSync("staging-tenant-isolation-evidence.jsonl", "utf8")
+          const evidencePath = "staging-tenant-isolation-evidence.jsonl";
+          const records = (existsSync(evidencePath) ? readFileSync(evidencePath, "utf8") : "")
             .split(/\r?\n/)
             .flatMap((line) => {
               try { return [JSON.parse(line)]; } catch { return []; }
@@ -91,18 +150,19 @@ jobs:
           const probes = records.filter((record) => /^P\d\d$/.test(record.probeId));
           const summary = records.find((record) => record.probeId === "SUMMARY");
           const preflight = records.filter((record) => record.probeId === "PREFLIGHT");
-          const status = summary?.status ?? "BLOCKED";
           const rows = probes.map((probe) =>
             `| ${probe.probeId} | ${probe.status} | ${probe.timestamp ?? "not recorded"} | ${String(probe.actualResult ?? "No probe result").replaceAll("|", "\\|")} |`
           );
           appendFileSync(output, [
             "## Staging tenant-isolation acceptance",
             "",
-            `- Result: **${status}**`,
+            `- Result: **${summary?.status ?? "BLOCKED"}**`,
             `- Commit: \`${process.env.GITHUB_SHA}\``,
             `- Workflow run: ${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`,
             `- Configuration inputs individually checked: ${preflight.length}; values were not logged`,
             `- Counts: PASS ${summary?.pass ?? 0}, FAILED ${summary?.fail ?? 0}, BLOCKED ${summary?.blocked ?? 9}, SKIPPED ${summary?.skipped ?? 0}`,
+            `- Admin/ERP authentication probe exit code: ${process.env.EDGE_AUTH_EXIT_CODE ?? "not run"}`,
+            `- Tenant probe exit code: ${process.env.PROBE_EXIT_CODE ?? "not run"}`,
             "",
             "| Probe | Status | Timestamp (UTC) | Result |",
             "|---|---|---|---|",
@@ -112,6 +172,7 @@ jobs:
             "",
           ].join("\n"));
           NODE
+
       - name: Upload sanitized tenant-isolation evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -122,14 +183,15 @@ jobs:
             dlice-orders-auth-action-evidence.jsonl
           if-no-files-found: warn
           retention-days: 30
-      - name: Enforce complete P01-P09 acceptance
+
+      - name: Enforce complete authentication and tenant-isolation acceptance
         if: always()
         env:
           PROBE_EXIT_CODE: ${{ steps.probes.outputs.exit_code }}
           EDGE_AUTH_EXIT_CODE: ${{ steps.edge-auth.outputs.exit_code }}
         run: |
           if [ "${EDGE_AUTH_EXIT_CODE:-}" != "0" ]; then
-            echo "::error::At least one admin/ERP action accepted missing or invalid authentication, or the auth probe preflight failed."
+            echo "::error::Admin/ERP missing or invalid authentication probes failed."
             exit 1
           fi
           if [ "${PROBE_EXIT_CODE:-}" != "0" ]; then

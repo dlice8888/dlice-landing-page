@@ -33,7 +33,15 @@ test("E2E scripts authenticate only pre-existing Auth identities via one-time ma
     assert.doesNotMatch(script, /STAGING_TEST_OWNER_(?:USERNAME|PASSWORD)/);
     assert.doesNotMatch(script, /STAGING_TEST_BRANCH_A_(?:USERNAME|PASSWORD)/);
   }
-  assert.match(procurementScript, /STAGING_TENANT_A_USER_ID/);
+  assert.match(procurementScript, /STAGING_TENANT_B_USER_ID/);
+  assert.match(procurementWorkflow, /STAGING_TENANT_B_USER_ID:\s*\$\{\{\s*secrets\.STAGING_TENANT_B_USER_ID\s*\}\}/);
+});
+
+test("procurement acceptance uses distinct Tenant B and Finance identities and revokes both sessions", () => {
+  assert.ok(procurementScript.includes('const branchId = "90000000-0000-4000-8000-000000000002"; // QA-DLICE-B'));
+  assert.ok(procurementScript.includes("process.env.STAGING_FINANCE_USER_ID === process.env.STAGING_TENANT_B_USER_ID"));
+  assert.ok(procurementScript.includes("[ownerToken, managerToken, financeToken]"));
+  assert.ok(procurementWorkflow.includes("STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}"));
 });
 
 test("passwordless helper uses Admin lookup + generate_link + verify without creating or mutating accounts", () => {
@@ -49,18 +57,8 @@ test("passwordless helper uses Admin lookup + generate_link + verify without cre
 });
 
 
-test("P01-P09 acceptance reruns when Edge Function, migrations or positive E2E auth harness changes", () => {
-  assert.match(tenantWorkflow, /push:/);
-  assert.match(tenantWorkflow, /branches:\s*\n\s+- staging/);
+test("P01-P09 acceptance is manual-only and restricted to the trusted staging ref", () => {
+  assert.doesNotMatch(tenantWorkflow, /^  push:/m);
   assert.match(tenantWorkflow, /workflow_dispatch:/);
-  for (const path of [
-    "supabase/functions/dlice-orders/**",
-    "supabase/migrations/**",
-    "tests/runtime/staging-passwordless-auth.mjs",
-    "tests/staging/kds-pos-stock-positive.mjs",
-    "tests/staging/procurement-receiving-positive.mjs",
-    ".github/workflows/staging-kds-pos-stock-positive-e2e.yml",
-    ".github/workflows/staging-procurement-positive-e2e.yml",
-  ]) assert.ok(tenantWorkflow.includes(path), `tenant acceptance trigger must cover ${path}`);
   assert.match(tenantWorkflow, /github\.ref\s*==\s*'refs\/heads\/staging'/);
 });

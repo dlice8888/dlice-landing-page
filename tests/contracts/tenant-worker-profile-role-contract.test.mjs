@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const edge = await readFile("supabase/functions/dlice-orders/index.ts", "utf8");
+const permissions = await readFile("supabase/functions/dlice-orders/tenant-permissions.ts", "utf8");
 const erp = await readFile("erp.html", "utf8");
 const migration = await readFile("supabase/migrations/20261119155309_add_branch_worker_profile_role.sql", "utf8");
 const workflow = await readFile(".github/workflows/quality-checks.yml", "utf8");
@@ -10,7 +11,14 @@ const assignmentMigration = await readFile("supabase/migrations/20261124121124_a
 
 test("branch_worker is a non-owner identity classification, not a permission grant", () => {
   assert.match(migration, /'sales_admin'::text,\s*'branch_worker'::text,\s*'owner'::text/);
-  assert.match(edge, /profile\.role === "owner" && PLATFORM_OWNER_USER_IDS\.has\(userData\.user\.id\) && userData\.user\.app_metadata\?\.platform_owner === true/);
+  assert.match(edge, /isPlatformOwnerIdentity\(\{/);
+  assert.match(edge, /profileRole:\s*profile\.role/);
+  assert.match(edge, /profileIsActive:\s*profile\.is_active/);
+  assert.match(edge, /appMetadata:\s*userData\.user\.app_metadata/);
+  assert.match(edge, /allowlistedUserIds:\s*PLATFORM_OWNER_USER_IDS/);
+  assert.match(permissions, /profileRole\s*===\s*"owner"/);
+  assert.match(permissions, /allowlisted\s*&&/);
+  assert.match(permissions, /appMetadata\?\.platform_owner\s*===\s*true/);
   assert.match(edge, /resolveTenantScopedPermissions\(memberships\)/);
   assert.match(edge, /Never authorize tenant actions from global admin_profiles\.permissions/);
 });
@@ -20,7 +28,7 @@ test("only a verified platform Owner can change a non-owner profile classificati
   const end = edge.indexOf('if (action === "admin-set-active")', start);
   assert.ok(start >= 0 && end > start, "profile-role handler must exist");
   const handler = edge.slice(start, end);
-  assert.match(handler, /if \(!isPlatformOwner\)/);
+  assert.match(handler, /if\s*\(!isPlatformOwner\)/);
   assert.match(handler, /\["sales_admin", "branch_worker"\]/);
   assert.match(handler, /target\.role === "owner"/);
   assert.match(handler, /tenant_memberships/);

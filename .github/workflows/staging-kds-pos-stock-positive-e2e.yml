@@ -3,14 +3,14 @@ on:
   workflow_dispatch:
     inputs:
       confirm_staging_mutations:
-        description: "Confirm QA-only POS/KDS/stock mutations in staging"
+        description: "Confirm QA-only Cashier POS/KDS/stock and cash-drawer mutations in staging; cashier assignment acceptance must already pass"
         required: true
         type: boolean
         default: false
 permissions:
   contents: read
 concurrency:
-  group: staging-kds-pos-stock-positive-e2e
+  group: staging-pos-acceptance
   cancel-in-progress: false
 jobs:
   kds-pos-stock:
@@ -61,7 +61,7 @@ jobs:
             echo "::error title=STAGING PREFLIGHT BLOCKED::Service-role key format is invalid; no business-flow mutations ran."
             exit 2
           fi
-      - name: Run POS → payment → KDS → recipe stock → report and offline replay E2E
+      - name: Run Cashier POS → payment → KDS → recipe stock → cash reconciliation → shift close E2E
         env:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
