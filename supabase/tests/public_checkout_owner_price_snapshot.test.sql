@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(15);
+SELECT plan(16);
 
 SELECT has_column('public', 'order_items', 'price_policy_id',
   'Retail order items retain the exact customer price policy row');
@@ -18,6 +18,16 @@ SELECT has_column('public', 'order_items', 'price_snapshot',
   'Retail order items retain the immutable structured price snapshot');
 SELECT has_trigger('public', 'order_items', 'order_items_price_snapshot_immutable',
   'Resolved checkout price snapshots cannot be rewritten');
+
+SELECT ok(
+  position('TG_OP = ''DELETE''' IN pg_get_functiondef(
+    'public.dlice_reject_order_item_price_snapshot_mutation()'::regprocedure
+  )) > 0
+  AND position('BEFORE UPDATE OR DELETE' IN pg_get_triggerdef(
+    'public.order_items_price_snapshot_immutable'::regclass
+  )) > 0,
+  'a persisted checkout price snapshot cannot be deleted'
+);
 
 SELECT ok(
   position('order_item_price_snapshot_backfill_forbidden' IN pg_get_functiondef(
