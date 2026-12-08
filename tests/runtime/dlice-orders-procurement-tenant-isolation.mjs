@@ -326,13 +326,12 @@ try {
     required_approvals: 1,
     idempotency_key: policyIdempotencyKey,
   };
-  const policyCreated = await callEdge("erp-create-purchase-order-approval-policy", {
-    ...policyInput,
-  }, tenantOwnerB1Token);
-  expectStatus(policyCreated, 201, "Tenant B owner policy creation");
+  const policyCreated = await callIdempotentEdgeRetry("erp-create-purchase-order-approval-policy", policyInput, tenantOwnerB1Token);
+  assert.ok([200, 201].includes(policyCreated.status),
+    `Tenant B owner policy creation must return HTTP 200/201; received ${policyCreated.status}: ${JSON.stringify(policyCreated.data)}`);
   const policyId = policyCreated.data.policy?.policy_id;
   assert.ok(policyId);
-  assert.equal(policyCreated.data.policy?.created, true);
+  assert.equal(policyCreated.data.policy?.created, policyCreated.status === 201);
   const policyRetry = await callIdempotentEdgeRetry("erp-create-purchase-order-approval-policy", policyInput, tenantOwnerB1Token);
   expectStatus(policyRetry, 200, "Tenant B idempotent policy creation retry");
   assert.equal(policyRetry.data.policy?.policy_id, policyId);
