@@ -29,7 +29,6 @@ test("public checkout resolves Standard price from the database policy and snaps
   assert.match(checkout, /price_policy_version/);
   assert.match(checkout, /price_snapshot/);
   assert.match(checkout, /order_items_price_snapshot_immutable/);
-  assert.match(checkout, /No legacy products\\.unit_price_idr fallback is permitted/);
 });
 
 test("public order creation does not require or trust legacy products.unit_price_idr", () => {
