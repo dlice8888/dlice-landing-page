@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(16);
+SELECT plan(17);
 
 SELECT has_column('public', 'order_items', 'price_policy_id',
   'Retail order items retain the exact customer price policy row');
@@ -27,6 +27,16 @@ SELECT ok(
     'public.order_items_price_snapshot_immutable'::regclass
   )) > 0,
   'a persisted checkout price snapshot cannot be deleted'
+);
+
+SELECT ok(
+  position('NEW.quantity IS DISTINCT FROM OLD.quantity' IN pg_get_functiondef(
+    'public.dlice_reject_order_item_price_snapshot_mutation()'::regprocedure
+  )) > 0
+  AND position('NEW.product_id IS DISTINCT FROM OLD.product_id' IN pg_get_functiondef(
+    'public.dlice_reject_order_item_price_snapshot_mutation()'::regprocedure
+  )) > 0,
+  'snapshot identity, product and quantity cannot diverge from the recorded price basis'
 );
 
 SELECT ok(
