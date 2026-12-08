@@ -4594,6 +4594,13 @@ if(action==="erp-executive-branch-kpis"){
       ||publishableProducts.some((p:any)=>p.is_active!==true||/^qa-/i.test(p.slug||"")||/^\[test only\]/i.test(p.name||""))) {
       return fail("Katalog hanya boleh memuat produk aktif non-QA yang terverifikasi.",422,origin);
     }
+    if(new Set(branchIds).size!==branchIds.length)return fail("Cabang publikasi tidak boleh duplikat.",422,origin);
+    const {data:publishableBranches,error:publishableBranchError}=await admin.from("branches")
+      .select("id,tenant_id,status").in("id",branchIds);
+    if(publishableBranchError||!publishableBranches||publishableBranches.length!==branchIds.length
+      ||publishableBranches.some((b:any)=>b.tenant_id!==tenantId||b.status!=="active")) {
+      return fail("Katalog hanya boleh dipublikasikan ke cabang aktif dalam tenant yang dipilih.",422,origin);
+    }
     const cleanedCategories=categories.map((x:any)=>({
       code:safeText(x?.code,80),
       name:safeText(x?.name,120),
