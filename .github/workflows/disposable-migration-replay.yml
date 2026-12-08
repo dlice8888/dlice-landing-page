@@ -114,4 +114,14 @@ jobs:
             "$db_container" bash /tmp/pos-tenant-bom-consumption.sh
           # pgTAP may leave gateway services unavailable; restart the local stack before Auth/REST/Edge probes.
           supabase start
+          api_url="$(supabase status -o env | sed -n 's/^API_URL="\(.*\)"/\1/p')"
+          : "${api_url:?Supabase API URL is unavailable after restart}"
+          for attempt in $(seq 1 30); do
+            if curl --silent --show-error --fail "${api_url}/auth/v1/health" >/dev/null; then
+              echo "PASS: local Supabase Auth/API gateway is healthy."
+              break
+            fi
+            sleep 1
+          done
+          curl --silent --show-error --fail "${api_url}/auth/v1/health" >/dev/null
           SUPABASE_PROJECT_DIR="$tmp" node "$GITHUB_WORKSPACE/tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
