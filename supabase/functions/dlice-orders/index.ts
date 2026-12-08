@@ -38,6 +38,11 @@ const corsHeaders = (origin: string | null) => ({
 const json = (body: unknown, status = 200, origin: string | null = null) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders(origin), "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const fail = (message: string, status = 400, origin: string | null = null) => json({ error: message }, status, origin);
+const logEdgeDiagnostic = (event: string, details: Record<string, unknown> = {}) => {
+  if (Deno.env.get("DLICE_EDGE_DIAGNOSTICS") === "1") {
+    console.log(`[dlice-orders] ${event} ${JSON.stringify(details)}`);
+  }
+};
 const sha256 = async (value: string) => {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map((v) => v.toString(16).padStart(2, "0")).join("");
@@ -122,6 +127,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     body = await req.json();
   } catch { return fail("Format permintaan tidak valid.", 400, origin); }
   const action = safeText(body.action, 80);
+  logEdgeDiagnostic("request_received", { action });
 
   // Public catalog and checkout still use the legacy global product/branch model.
   // Keep them closed until host/domain -> tenant resolution and tenant-scoped
@@ -1098,9 +1104,12 @@ if (action === "admin-set-profile-role") {
     // never turn an unverifiable membership lookup into an authorization grant.
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        if (await branchAccess(branchId)) return null;
+        const allowed = await branchAccess(branchId);
+        logEdgeDiagnostic("branch_access_checked", { action, allowed });
+        if (allowed) return null;
         return fail("Akses tenant/cabang tidak diizinkan.", 403, origin);
-      } catch {
+      } catch (error) {
+        logEdgeDiagnostic("branch_access_error", { action, attempt, error: String(error).slice(0, 240) });
         if (attempt === 2) {
           return fail("Akses cabang sementara tidak dapat diverifikasi. Tidak ada perubahan yang dilakukan; coba ulang.", 503, origin);
         }
