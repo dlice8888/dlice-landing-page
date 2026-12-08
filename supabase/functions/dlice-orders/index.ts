@@ -1054,14 +1054,20 @@ if (action === "admin-set-profile-role") {
     return !error&&!!data?.length;
   };
   const requireBranchAccess = async (branchId: string): Promise<Response | null> => {
-    try {
-      if (await branchAccess(branchId)) return null;
-      return fail("Akses tenant/cabang tidak diizinkan.", 403, origin);
-    } catch {
-      // Distinguish an upstream lookup failure from an authorization denial.
-      // Callers may safely retry a read or an idempotent mutation after 503.
-      return fail("Akses cabang sementara tidak dapat diverifikasi. Coba ulang dengan aman.", 503, origin);
+    // Branch authorization is read-only. Retry transient gateway failures, but
+    // never turn an unverifiable membership lookup into an authorization grant.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        if (await branchAccess(branchId)) return null;
+        return fail("Akses tenant/cabang tidak diizinkan.", 403, origin);
+      } catch {
+        if (attempt === 2) {
+          return fail("Akses cabang sementara tidak dapat diverifikasi. Tidak ada perubahan yang dilakukan; coba ulang.", 503, origin);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)));
+      }
     }
+    return fail("Akses cabang sementara tidak dapat diverifikasi. Tidak ada perubahan yang dilakukan; coba ulang.", 503, origin);
   };
   const branchIdsForActor = async (): Promise<string[]> => {
     const {data:memberships,error:membershipError}=await admin.from("tenant_memberships").select("tenant_id,role").eq("user_id",actor.user.id).eq("status","active");
@@ -3889,7 +3895,9 @@ if(action==="erp-executive-branch-kpis"){
     const purpose = safeText(body.purpose, 200);
     const neededBy = safeText(body.needed_by, 10);
     const items = body.items;
-    if (!branchId || !await branchAccess(branchId)) return fail("Akses cabang tidak diizinkan.", 403, origin);
+    if (!branchId) return fail("Akses cabang tidak diizinkan.", 403, origin);
+    const accessFailure = await requireBranchAccess(branchId);
+    if (accessFailure) return accessFailure;
     if (purpose.length < 3) return fail("Tujuan pembelian minimal 3 karakter.", 422, origin);
     if (neededBy && !/^\d{4}-\d{2}-\d{2}$/.test(neededBy)) return fail("Tanggal kebutuhan tidak valid.", 422, origin);
     if (!Array.isArray(items) || items.length < 1 || items.length > 100) return fail("Tambahkan 1–100 item kebutuhan.", 422, origin);
