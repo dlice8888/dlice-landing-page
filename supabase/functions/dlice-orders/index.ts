@@ -1046,12 +1046,15 @@ if (action === "admin-set-profile-role") {
   const branchAccess = async (branchId: string): Promise<boolean> => {
     if (isOwner) return true;
     const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",branchId).maybeSingle();
-    if(branchError||!branch)return false;
+    if(branchError)throw new Error("Verifikasi tenant cabang gagal dimuat.");
+    if(!branch)return false;
     const {data:membership,error:membershipError}=await admin.from("tenant_memberships").select("role").eq("tenant_id",branch.tenant_id).eq("user_id",actor.user.id).eq("status","active").maybeSingle();
-    if(membershipError||!membership)return false;
+    if(membershipError)throw new Error("Verifikasi membership tenant gagal dimuat.");
+    if(!membership)return false;
     if(["tenant_owner","tenant_admin"].includes(String(membership.role)))return true;
     const {data,error}=await admin.from("branch_assignments").select("id").eq("branch_id",branchId).eq("user_id",actor.user.id).eq("employment_status","active").lte("starts_on",todayDate()).or(`ends_on.is.null,ends_on.gte.${todayDate()}`).limit(1);
-    return !error&&!!data?.length;
+    if(error)throw new Error("Verifikasi assignment cabang gagal dimuat.");
+    return !!data?.length;
   };
   const requireBranchAccess = async (branchId: string): Promise<Response | null> => {
     // Branch authorization is read-only. Retry transient gateway failures, but
