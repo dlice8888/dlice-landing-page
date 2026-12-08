@@ -297,7 +297,7 @@ try {
   const requisitionId = created.data.requisition?.id;
   assert.ok(requisitionId);
 
-  expectStatus(await callEdge("erp-create-purchase-order-approval-policy", {
+  expectStatus(await callIdempotentEdgeRetry("erp-create-purchase-order-approval-policy", {
     branch_id: branchBId,
     category_id: "food",
     min_amount_idr: 0,
