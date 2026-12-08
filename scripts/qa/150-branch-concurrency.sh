@@ -116,7 +116,7 @@ run_probe() {
   fi
   awk 'NF >= 3 && $3 ~ /^[0-9]+([.][0-9]+)?$/ { print $3 }' "${log_files[@]}" > "$latency_file"
   sort -n "$latency_file" -o "$latency_file"
-  local samples p95_index p99_index p95 p99
+  local samples p95_index p99_index p95_us p99_us p95_ms p99_ms
   samples="$(wc -l < "$latency_file" | tr -d ' ')"
   if [[ "$samples" -lt 1 ]]; then
     printf 'LOAD_ASSERT_FAILED tenant=%s pgbench_latency_samples_missing\\n' "$tenant" >&2
@@ -124,9 +124,11 @@ run_probe() {
   fi
   p95_index="$(((samples * 95 + 99) / 100))"
   p99_index="$(((samples * 99 + 99) / 100))"
-  p95="$(sed -n "${p95_index}p" "$latency_file")"
-  p99="$(sed -n "${p99_index}p" "$latency_file")"
-  printf 'tenant=%s transaction_samples=%s p95_latency_ms=%s p99_latency_ms=%s\\n' "$tenant" "$samples" "$p95" "$p99"
+  p95_us="$(sed -n "${p95_index}p" "$latency_file")"
+  p99_us="$(sed -n "${p99_index}p" "$latency_file")"
+  p95_ms="$(awk -v us="$p95_us" 'BEGIN { printf "%.3f", us/1000 }')"
+  p99_ms="$(awk -v us="$p99_us" 'BEGIN { printf "%.3f", us/1000 }')"
+  printf 'tenant=%s transaction_samples=%s p95_latency_ms=%s p99_latency_ms=%s\\n' "$tenant" "$samples" "$p95_ms" "$p99_ms"
 }
 
 run_probe tenant-a "$LOG_DIR/tenant-a.sql"

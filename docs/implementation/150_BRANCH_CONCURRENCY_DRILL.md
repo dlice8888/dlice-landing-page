@@ -18,4 +18,4 @@ This is not a complete D’Lice application/API benchmark. It does not cover POS
 
 ## 2026-12-08 acceptance execution
 
-The pull-request path trigger runs this script against a fresh local PostgreSQL 17 service on the exact PR head. The script reports transaction sample count and p95/p99 latency in milliseconds for each tenant. This is a synthetic database/RLS concurrency probe only; it does not certify application/API performance or a production SLO.
+The pull-request path trigger runs this script against a fresh local PostgreSQL 17 service on the exact PR head. The script reads pgbench's per-transaction elapsed-time field (microseconds), converts it to milliseconds, and reports sample count plus p95/p99 latency in milliseconds for each tenant. This is a synthetic database/RLS concurrency probe only; it does not certify application/API performance or a production SLO.
