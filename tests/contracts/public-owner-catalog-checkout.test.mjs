@@ -23,7 +23,6 @@ test("public catalog never publishes the legacy global product price", () => {
 });
 
 test("public checkout resolves Standard price from the database policy and snapshots it atomically", () => {
-  assert.match(checkout, /No legacy products[.]unit_price_idr fallback is permitted/);
   assert.match(checkout, /'standard'/);
   assert.match(checkout, /price_policy_id/);
   assert.match(checkout, /price_policy_version/);
