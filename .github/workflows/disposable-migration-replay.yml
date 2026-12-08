@@ -112,4 +112,6 @@ jobs:
           docker exec \
             -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
             "$db_container" bash /tmp/pos-tenant-bom-consumption.sh
+          # pgTAP may leave gateway services unavailable; restart the local stack before Auth/REST/Edge probes.
+          supabase start
           SUPABASE_PROJECT_DIR="$tmp" node "$GITHUB_WORKSPACE/tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
