@@ -39,6 +39,13 @@ AS $function$
 BEGIN
   -- Snapshots are created only by the atomic checkout INSERT. An UPDATE must never
   -- backfill a snapshot onto a historical row or manufacture its evidence.
+  IF TG_OP = 'DELETE' THEN
+    IF OLD.price_snapshot IS NOT NULL THEN
+      RAISE EXCEPTION 'order_item_price_snapshot_immutable' USING ERRCODE = '55000';
+    END IF;
+    RETURN OLD;
+  END IF;
+
   IF OLD.price_snapshot IS NULL AND NEW.price_snapshot IS NOT NULL THEN
     RAISE EXCEPTION 'order_item_price_snapshot_backfill_forbidden' USING ERRCODE = '55000';
   END IF;
@@ -65,7 +72,7 @@ REVOKE ALL ON FUNCTION public.dlice_reject_order_item_price_snapshot_mutation()
 
 DROP TRIGGER IF EXISTS order_items_price_snapshot_immutable ON public.order_items;
 CREATE TRIGGER order_items_price_snapshot_immutable
-  BEFORE UPDATE ON public.order_items
+  BEFORE UPDATE OR DELETE ON public.order_items
   FOR EACH ROW
   EXECUTE FUNCTION public.dlice_reject_order_item_price_snapshot_mutation();
 
