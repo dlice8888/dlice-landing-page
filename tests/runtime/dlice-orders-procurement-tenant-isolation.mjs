@@ -278,7 +278,7 @@ try {
     "functions", "serve", "dlice-orders", "--no-verify-jwt", "--env-file", functionEnvFile,
   ], { cwd: projectDir, stdio: ["ignore", "pipe", "pipe"], detached: true });
   const appendSafeLog = (current, chunk) => (current + String(chunk)
-    .replace(/Bearer\\s+[^\\s]+/gi, "Bearer [redacted]")
+    .replace(/Bearer\s+[^\s]+/gi, "Bearer [redacted]")
     .replace(/(SUPABASE_[A-Z0-9_]+)=([^\\s]+)/g, "$1=[redacted]"))
     .slice(-6000);
   edgeServer.stdout?.setEncoding("utf8");
