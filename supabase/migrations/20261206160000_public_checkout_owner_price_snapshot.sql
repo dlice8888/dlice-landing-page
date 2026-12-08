@@ -51,7 +51,11 @@ BEGIN
   END IF;
 
   IF OLD.price_snapshot IS NOT NULL AND (
-    NEW.unit_price_idr IS DISTINCT FROM OLD.unit_price_idr
+    NEW.order_id IS DISTINCT FROM OLD.order_id
+    OR NEW.product_id IS DISTINCT FROM OLD.product_id
+    OR NEW.product_name_snapshot IS DISTINCT FROM OLD.product_name_snapshot
+    OR NEW.quantity IS DISTINCT FROM OLD.quantity
+    OR NEW.unit_price_idr IS DISTINCT FROM OLD.unit_price_idr
     OR NEW.price_policy_id IS DISTINCT FROM OLD.price_policy_id
     OR NEW.price_policy_version IS DISTINCT FROM OLD.price_policy_version
     OR NEW.price_customer_type IS DISTINCT FROM OLD.price_customer_type
