@@ -16,7 +16,7 @@ test("customer price policy migration keeps retail and reseller tiers tenant sco
 });
 
 test("only active platform Owner may mutate customer pricing", () => {
-  assert.match(migration, /profile\.role = 'owner'/);
+  assert.match(migration, /profile\.role\s*=\s*'owner'/);
   assert.match(migration, /profile\.is_active IS TRUE/);
   assert.match(migration, /raw_app_meta_data -> 'platform_owner' = 'true'::jsonb/);
   assert.match(migration, /CUSTOMER_PRICE_SERVICE_ROLE_REQUIRED/);
