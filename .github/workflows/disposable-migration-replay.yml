@@ -131,9 +131,9 @@ jobs:
             for container in $(docker ps -a --format '{{.Names}}' | grep -F "dlice-migration-${GITHUB_RUN_ID}" || true); do
               echo "=== Logs: ${container} ==="
               docker logs --tail 160 "$container" 2>&1 | sed -E \
-                -e 's/(Bearer )[[:graph:]]+/\\1[REDACTED]/Ig' \
-                -e 's/eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]+/[JWT_REDACTED]/g' \
-                -e 's/(SUPABASE_[A-Z0-9_]+=)[^[:space:]]+/\\1[REDACTED]/g' \
+                -e 's/(Bearer )[[:graph:]]+/\1[REDACTED]/Ig' \
+                -e 's/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/[JWT_REDACTED]/g' \
+                -e 's/(SUPABASE_[A-Z0-9_]+=)[^[:space:]]+/\1[REDACTED]/g' \
                 -e 's/(sb_secret_|sb_publishable_)[A-Za-z0-9_-]+/[SUPABASE_KEY_REDACTED]/g'
             done
             exit 1
