@@ -175,7 +175,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const method=safeText(body.receiving_method,20);
     if(!["pickup","delivery"].includes(method))return fail("Metode penerimaan tidak valid.",422,origin);
     const city=safeText(req.headers.get("cf-ipcity")||req.headers.get("x-vercel-ip-city")||"",80).toLowerCase();
-    let q=admin.from("branches").select("id,code,name,address,city,province,pickup_enabled,delivery_enabled").eq("status","active").eq("accepts_online_orders",true);
+    const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
+    if(sellerError)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
+    if(!seller?.id)return fail("Tenant penjual D'Lice belum dikonfigurasi.",409,origin);
+    let q=admin.from("branches").select("id,code,name,address,city,province,pickup_enabled,delivery_enabled").eq("tenant_id",seller.id).eq("status","active").eq("accepts_online_orders",true);
     q=method==="pickup"?q.eq("pickup_enabled",true):q.eq("delivery_enabled",true);
     const {data,error}=await q.order("name");if(error)return fail("Cabang online belum dapat dimuat.",500,origin);
     const branches=data||[],matched=city?branches.filter((b:any)=>String(b.city||"").toLowerCase()===city):[];
@@ -336,7 +339,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const receivingMethodKey=receivingMethod;
     const requestedBranchId=safeText(body.branch_id,80);
     const cityHint=safeText(req.headers.get("cf-ipcity")||req.headers.get("x-vercel-ip-city")||"",80).toLowerCase();
-    let branchQuery=admin.from("branches").select("id,city,status,accepts_online_orders,pickup_enabled,delivery_enabled,daily_order_capacity").eq("status","active").eq("accepts_online_orders",true);
+    const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
+    if(sellerError)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
+    if(!seller?.id)return fail("Tenant penjual D'Lice belum dikonfigurasi.",409,origin);
+    let branchQuery=admin.from("branches").select("id,city,status,accepts_online_orders,pickup_enabled,delivery_enabled,daily_order_capacity").eq("tenant_id",seller.id).eq("status","active").eq("accepts_online_orders",true);
     branchQuery=receivingMethodKey==="pickup"?branchQuery.eq("pickup_enabled",true):branchQuery.eq("delivery_enabled",true);
     const {data:eligibleBranches,error:branchError}=await branchQuery;
     if(branchError)return fail("Cabang pemenuhan belum dapat diverifikasi.",503,origin);
