@@ -276,7 +276,15 @@ try {
   edgeServer = spawn("npx", [
     "--yes", "supabase@2.122.0", "--workdir", projectDir,
     "functions", "serve", "dlice-orders", "--no-verify-jwt", "--env-file", functionEnvFile,
-  ], { cwd: projectDir, stdio: "ignore", detached: true });
+  ], { cwd: projectDir, stdio: ["ignore", "pipe", "pipe"], detached: true });
+  const appendSafeLog = (current, chunk) => (current + String(chunk)
+    .replace(/Bearer\s+[^\s]+/gi, "Bearer [redacted]")
+    .replace(/(SUPABASE_[A-Z0-9_]+)=([^\s]+)/g, "$1=[redacted]"))
+    .slice(-6000);
+  edgeServer.stdout?.setEncoding("utf8");
+  edgeServer.stderr?.setEncoding("utf8");
+  edgeServer.stdout?.on("data", (chunk) => { edgeStdout = appendSafeLog(edgeStdout, chunk); });
+  edgeServer.stderr?.on("data", (chunk) => { edgeStderr = appendSafeLog(edgeStderr, chunk); });
   await waitForEdge();
 
   expectStatus(await callReadOnlyEdgeRetry("erp-list-purchase-orders", { branch_id: branchBId }, financeBToken), 200, "Tenant B Finance PO listing");
@@ -297,7 +305,7 @@ try {
   const requisitionId = created.data.requisition?.id;
   assert.ok(requisitionId);
 
-  expectStatus(await callEdge("erp-create-purchase-order-approval-policy", {
+  expectStatus(await callIdempotentEdgeRetry("erp-create-purchase-order-approval-policy", {
     branch_id: branchBId,
     category_id: "food",
     min_amount_idr: 0,

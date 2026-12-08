@@ -45,7 +45,7 @@ test("PO acceptance exposes only the individually scoped procurement routes", ()
 
 test("requisition creation and submission check branch membership before service-role RPCs", () => {
   const create = route("erp-create-purchase-requisition");
-  assertBefore(create, "branchAccess(branchId)", 'admin.rpc("erp_create_purchase_requisition"', "requisition creation");
+  assertBefore(create, "requireBranchAccess(branchId)", 'admin.rpc("erp_create_purchase_requisition"', "requisition creation");
   const transition = route("erp-transition-purchase-requisition");
   assertBefore(transition, "branchAccess(old.branch_id)", 'admin.rpc("erp_transition_purchase_requisition"', "requisition transition");
   assert.match(transition, /if \(\["approved", "rejected", "converted"\]\.includes\(next\) && !isOwner\)/);
@@ -73,7 +73,7 @@ test("policy routes require branch scope at the Edge and active Tenant Owner sco
   assert.match(create, /p_idempotency_key:idempotencyKey/);
   assert.match(migration, /unique \(tenant_id,create_idempotency_key\)/);
   assert.match(migration, /PROCUREMENT_PO_POLICY_IDEMPOTENCY_KEY_REUSED/);
-  assert.match(edge, /const requireBranchAccess = async[\s\S]*?return fail\("Akses tenant\/cabang tidak diizinkan\.", 403, origin\)[\s\S]*?return fail\("Akses cabang sementara tidak dapat diverifikasi\. Coba ulang dengan aman\.", 503, origin\)/);
+  assert.match(edge, /const requireBranchAccess = async[\s\S]*?for \(let attempt = 0; attempt < 3; attempt\+\+\)[\s\S]*?branchAccess\(branchId\)[\s\S]*?return fail\("Akses tenant\/cabang tidak diizinkan\.", 403, origin\)[\s\S]*?return fail\("Akses cabang sementara tidak dapat diverifikasi\.[^"]*", 503, origin\)/);
   assert.match(create, /catch \{\s*return fail\("Layanan pembuatan policy PO sementara tidak tersedia\.[^"]*",503,origin\)/);
   const approval = route("erp-approve-purchase-order-approval-policy");
   assert.ok(approval.includes('admin.rpc("procurement_approve_purchase_order_approval_policy"'));
