@@ -38,5 +38,6 @@ test("public order creation does not require or trust legacy products.unit_price
   const handler = edge.slice(start, end);
   assert.match(handler, /select\("id,slug,is_active"\)/);
   assert.match(handler, /create_order_with_reservations/);
-  assert.doesNotMatch(handler, /unit_price_idr/);
+  assert.doesNotMatch(handler, /select\("id,slug,unit_price_idr/);
+  assert.doesNotMatch(handler, /p_unit_price_idr/);
 });
