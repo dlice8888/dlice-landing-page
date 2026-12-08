@@ -328,9 +328,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
       const existing = normalized.find((i) => i.slug === slug);
       if (existing) existing.quantity += quantity; else normalized.push({ slug, quantity });
     }
-    const { data: products, error: productError } = await admin.from("products").select("id,slug,unit_price_idr,is_active").in("slug", normalized.map((i) => i.slug));
+    const { data: products, error: productError } = await admin.from("products").select("id,slug,is_active").in("slug", normalized.map((i) => i.slug));
     if (productError || !products || products.length !== normalized.length) return fail("Ada menu yang tidak dikenal.", 422, origin);
-    if (products.some((p) => !p.is_active || p.unit_price_idr == null)) return fail("Harga menu belum ditetapkan. Silakan hubungi D’Lice melalui WhatsApp.", 409, origin);
+    if (products.some((p) => !p.is_active)) return fail("Produk tidak aktif. Silakan pilih menu yang tersedia.", 409, origin);
+    // Price presence and amount are resolved only by create_order_with_reservations from
+    // the current Owner policy; never gate or price checkout from products.unit_price_idr.
     const receivingMethodKey=receivingMethod;
     const requestedBranchId=safeText(body.branch_id,80);
     const cityHint=safeText(req.headers.get("cf-ipcity")||req.headers.get("x-vercel-ip-city")||"",80).toLowerCase();
