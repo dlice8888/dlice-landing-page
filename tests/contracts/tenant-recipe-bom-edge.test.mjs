@@ -56,7 +56,7 @@ test("tenant catalog and recipe lifecycle actions remain blocked until individua
 
 test("tenant product catalog publication requires Platform Owner and calls the atomic publisher", () => {
   const r = route("erp-publish-tenant-product-catalog", "erp-map-tenant-recipe-scope");
-  assert.match(r, /if\s*\(!isOwner\)/);
+  assert.match(r, /if\s*\(!isPlatformOwner\)/);
   assert.match(r, /source:"owner_approved_explicit"/);
   assert.match(r, /admin\.rpc\("publish_product_catalog"/);
   assert.match(r, /p_branch_ids:branchIds/);
