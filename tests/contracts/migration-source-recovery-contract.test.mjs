@@ -21,3 +21,17 @@ test("recovered staging migration preserves all nine recorded FK indexes", async
   assert.equal((sql.match(/CREATE INDEX IF NOT EXISTS/g) || []).length, 9);
   assert.doesNotMatch(sql, /DROP\s+TABLE|DELETE\s+FROM|UPDATE\s+public\./i);
 });
+
+
+test("three earlier applied duplicate migrations are restored byte-identically from the staging ledger source", async () => {
+  const pairs = [
+    ["20261129171431_pos_cash_tender_receipt_finance_finalization.sql", "20261130102000_pos_cash_tender_receipt_finance_finalization.sql"],
+    ["20261129171529_kds_ticket_item_tenant_scope.sql", "20261130102500_kds_ticket_item_tenant_scope.sql"],
+    ["20261129172109_admin_profile_audited_security_definer_owner_guard.sql", "20261130103000_admin_profile_audited_security_definer_owner_guard.sql"],
+  ];
+  for (const [earlier, later] of pairs) {
+    const earlierSql = await readFile("supabase/migrations/" + earlier, "utf8");
+    const laterSql = await readFile("supabase/migrations/" + later, "utf8");
+    assert.equal(earlierSql, laterSql, earlier + " must match the recovered applied statement exactly");
+  }
+});

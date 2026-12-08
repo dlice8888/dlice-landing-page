@@ -26,7 +26,7 @@ assert.match(edge, /Pembuat requisition tidak boleh menyetujui atau menolak requ
 assert.match(ui, /r\.requested_by!==session\.user\.id/);
 assert.match(e2e, /findActiveOwnerUserId/);
 assert.match(e2e, /tokenForExistingUser/);
-assert.match(e2e, /STAGING_TENANT_A_USER_ID/);
+assert.match(e2e, /STAGING_TENANT_B_USER_ID/);
 assert.match(e2e, /erp-create-purchase-requisition/);
 assert.match(e2e, /erp-transition-purchase-requisition/);
 assert.match(e2e, /non-Owner cannot approve requisition/);
