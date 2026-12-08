@@ -17,6 +17,7 @@ test("Owner catalog publisher is explicit, tenant-scoped, and excludes QA produc
   assert.match(edge, /action === "erp-list-tenant-product-catalog"[\s\S]{0,140}isPlatformOwner/);
   assert.match(edge, /action === "admin-list-products"[\s\S]{0,160}isPlatformOwner/);
   assert.match(edge, /publishableProducts\.some/);
+  assert.match(edge, /publishableBranches\.some/);
   assert.match(edge, /CATALOG_MAPPING_EVIDENCE_REQUIRED|owner_approved_explicit/);
   assert.match(edge, /!isOwner/);
 });
