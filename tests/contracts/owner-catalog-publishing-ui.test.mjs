@@ -20,5 +20,7 @@ test("Owner catalog publisher is explicit, tenant-scoped, and excludes QA produc
   assert.match(edge, /publishableBranches\.some/);
   assert.match(edge, /accepts_online_orders!==true/);
   assert.match(edge, /CATALOG_MAPPING_EVIDENCE_REQUIRED|owner_approved_explicit/);
-  assert.match(edge, /!isOwner/);
+  // The handler enforces the stronger server-derived Platform Owner identity,
+  // not the legacy/global isOwner UI helper.
+  assert.match(edge, /if \(!isPlatformOwner\)/);
 });
