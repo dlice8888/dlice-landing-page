@@ -2,7 +2,7 @@ import { isServiceRoleKey, serviceRoleHeaders } from "../../tests/runtime/supaba
 
 const base = process.env.STAGING_SUPABASE_URL?.replace(/\/$/, "");
 const serviceRoleKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
-const actorUserId = process.env.STAGING_PLATFORM_OWNER_USER_ID;
+const actorUserId = process.env.STAGING_OWNER_USER_ID;
 const userIdA = process.env.STAGING_TENANT_A_USER_ID;
 const userIdB = process.env.STAGING_TENANT_B_USER_ID;
 const confirmation = process.env.CONFIRM_STAGING_TENANT_B_FIXTURE;
@@ -126,7 +126,7 @@ async function main() {
   assert(base === "https://higoadrzxnhzbbwhdbmh.supabase.co", "staging_project_mismatch");
   assert(isServiceRoleKey(serviceRoleKey), "service_role_key_invalid");
   assert(confirmation === expectedConfirmation, "explicit_fixture_repair_confirmation_required");
-  validateUuid("STAGING_PLATFORM_OWNER_USER_ID", actorUserId);
+  validateUuid("STAGING_OWNER_USER_ID", actorUserId);
   validateUuid("STAGING_TENANT_A_USER_ID", userIdA);
   validateUuid("STAGING_TENANT_B_USER_ID", userIdB);
   assert(actorUserId !== userIdA && actorUserId !== userIdB, "owner_and_tenant_users_must_be_distinct");

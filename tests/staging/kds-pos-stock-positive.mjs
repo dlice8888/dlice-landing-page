@@ -13,6 +13,7 @@ const required = [
   "STAGING_SUPABASE_URL",
   "STAGING_SUPABASE_PUBLIC_KEY",
   "STAGING_SUPABASE_SERVICE_ROLE_KEY",
+  "STAGING_CASHIER_USER_ID",
 ];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) {
@@ -51,7 +52,11 @@ const evidence = {
 };
 let ownerToken = "";
 let cashierToken = "";
-const cashierUserId = "b930897c-f8fb-443b-9056-e70c08b31446";
+const cashierUserId = process.env.STAGING_CASHIER_USER_ID;
+if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(cashierUserId || "")) {
+  console.error("BLOCKED: STAGING_CASHIER_USER_ID must be a valid UUID; no QA mutations were made.");
+  process.exit(2);
+}
 let ownerUserId = "";
 let createdShiftId = null;
 let cashReconciliationReason = "";

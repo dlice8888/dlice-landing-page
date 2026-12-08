@@ -31,10 +31,11 @@ jobs:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
         run: |
           set +x
           missing=0
-          for key in STAGING_SUPABASE_URL STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY; do
+          for key in STAGING_SUPABASE_URL STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_CASHIER_USER_ID; do
             if [ -z "${!key}" ]; then
               echo "::error title=STAGING PREFLIGHT BLOCKED::$key is missing; no business-flow mutations may run."
               missing=1
@@ -66,6 +67,7 @@ jobs:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
         run: node tests/staging/kds-pos-stock-positive.mjs
       - name: Validate reconciliation artifact even when the E2E fails
         if: always()

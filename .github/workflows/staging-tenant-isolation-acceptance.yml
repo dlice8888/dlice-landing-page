@@ -40,7 +40,8 @@ jobs:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          STAGING_PLATFORM_OWNER_USER_ID: ${{ secrets.STAGING_PLATFORM_OWNER_USER_ID }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_TENANT_A_USER_ID: ${{ secrets.STAGING_TENANT_A_USER_ID }}
           STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
@@ -48,7 +49,8 @@ jobs:
           test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
           test -n "$STAGING_SUPABASE_PUBLIC_KEY"
           test -n "$STAGING_SUPABASE_SERVICE_ROLE_KEY"
-          test -n "$STAGING_PLATFORM_OWNER_USER_ID"
+          test -n "$STAGING_OWNER_USER_ID"
+          test -n "$STAGING_TENANT_A_USER_ID"
           test -n "$STAGING_TENANT_B_USER_ID"
           test -n "$SUPABASE_ACCESS_TOKEN" || {
             echo "::error::The staging Environment must provide SUPABASE_ACCESS_TOKEN; no staging changes were made."
@@ -81,8 +83,8 @@ jobs:
         env:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          STAGING_PLATFORM_OWNER_USER_ID: ${{ secrets.STAGING_PLATFORM_OWNER_USER_ID }}
-          STAGING_TENANT_A_USER_ID:  b930897c-f8fb-443b-9056-e70c08b31446
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_TENANT_A_USER_ID: ${{ secrets.STAGING_TENANT_A_USER_ID }}
           STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
           CONFIRM_STAGING_TENANT_B_FIXTURE: REPAIR_ONLY_EXISTING_QA_TENANT_B_FIXTURE
         run: node scripts/qa/repair-tenant-isolation-b-fixture.mjs
@@ -116,7 +118,7 @@ jobs:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          STAGING_TENANT_A_USER_ID:  b930897c-f8fb-443b-9056-e70c08b31446
+          STAGING_TENANT_A_USER_ID: ${{ secrets.STAGING_TENANT_A_USER_ID }}
           STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
           STAGING_TENANT_A_BRANCH_CODE: QA-DLICE-A
           STAGING_TENANT_B_BRANCH_CODE: QA-TENANT-B

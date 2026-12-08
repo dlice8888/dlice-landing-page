@@ -13,7 +13,7 @@ const required = [
   "STAGING_SUPABASE_URL",
   "STAGING_SUPABASE_PUBLIC_KEY",
   "STAGING_SUPABASE_SERVICE_ROLE_KEY",
-  "STAGING_TENANT_B_USER_ID",
+  "STAGING_BRANCH_MANAGER_USER_ID",
   "STAGING_FINANCE_USER_ID",
 ];
 const missing = required.filter((key) => !process.env[key]);
@@ -87,7 +87,7 @@ async function main() {
       baseUrl: base,
       publicKey: anon,
       serviceRoleKey: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
-      userId: process.env.STAGING_TENANT_B_USER_ID,
+      userId: process.env.STAGING_BRANCH_MANAGER_USER_ID,
     });
     managerToken = managerSession.accessToken;
     const financeSession = await tokenForExistingUser({
@@ -97,7 +97,7 @@ async function main() {
       userId: process.env.STAGING_FINANCE_USER_ID,
     });
     financeToken = financeSession.accessToken;
-    if (process.env.STAGING_FINANCE_USER_ID === process.env.STAGING_TENANT_B_USER_ID ||
+    if (process.env.STAGING_FINANCE_USER_ID === process.env.STAGING_BRANCH_MANAGER_USER_ID ||
         process.env.STAGING_FINANCE_USER_ID === ownerUserId) {
       throw new Error("Finance approver must be distinct from requester and platform Owner.");
     }
