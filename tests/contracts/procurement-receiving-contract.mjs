@@ -9,7 +9,7 @@ const ui = readFileSync("erp.html", "utf8");
 // both the line ID and inventory item ID so the existing ERP form can submit it.
 assert.match(
   api,
-  /purchase_order_items\(id,inventory_item_id,item_name_snapshot,quantity,unit_cost_idr,line_total_idr\)/,
+  /purchase_order_items\(id,inventory_item_id,item_name_snapshot,quantity,unit_cost_idr,line_total_idr(?:,category_snapshot)?\)/,
   "PO list response must expose purchase-order line IDs and item quantities for GRN posting",
 );
 assert.match(

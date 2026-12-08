@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Manual positive-path staging E2E for PO -> approval -> receipt -> stock ledger.
- * It writes only to the explicitly seeded QA-DLICE-A branch and QA flour item.
+ * It writes only to the explicitly seeded QA-DLICE-B branch and QA flour item.
  * Records are retained for audit and carry an AUTOMATED QA note; never point
  * these variables at production.
  */
@@ -13,7 +13,8 @@ const required = [
   "STAGING_SUPABASE_URL",
   "STAGING_SUPABASE_PUBLIC_KEY",
   "STAGING_SUPABASE_SERVICE_ROLE_KEY",
-  "STAGING_TENANT_A_USER_ID",
+  "STAGING_TENANT_B_USER_ID",
+  "STAGING_FINANCE_USER_ID",
 ];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) {
@@ -29,7 +30,7 @@ if (base !== expected || edge.origin !== expected || edge.pathname !== "/functio
   process.exit(2);
 }
 
-const branchId = "90000000-0000-4000-8000-000000000001"; // QA-DLICE-A
+const branchId = "90000000-0000-4000-8000-000000000002"; // QA-DLICE-B
 const inventoryItemId = "90000000-0000-4000-8000-000000000201"; // QA-DLICE-FLOUR
 const quantity = 7;
 const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -67,6 +68,7 @@ async function expectStatus(action, payload, token, expectedStatus) {
 
 let ownerToken = "";
 let managerToken = "";
+let financeToken = "";
 
 async function main() {
   try {
@@ -85,14 +87,26 @@ async function main() {
       baseUrl: base,
       publicKey: anon,
       serviceRoleKey: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
-      userId: process.env.STAGING_TENANT_A_USER_ID,
+      userId: process.env.STAGING_TENANT_B_USER_ID,
     });
     managerToken = managerSession.accessToken;
+    const financeSession = await tokenForExistingUser({
+      baseUrl: base,
+      publicKey: anon,
+      serviceRoleKey: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
+      userId: process.env.STAGING_FINANCE_USER_ID,
+    });
+    financeToken = financeSession.accessToken;
+    if (process.env.STAGING_FINANCE_USER_ID === process.env.STAGING_TENANT_B_USER_ID ||
+        process.env.STAGING_FINANCE_USER_ID === ownerUserId) {
+      throw new Error("Finance approver must be distinct from requester and platform Owner.");
+    }
   } catch {
-    throw new Error("STAGING_AUTH_BLOCKED: Existing confirmed Owner and Tenant A identities could not authenticate through one-time magic links.");
+    throw new Error("STAGING_AUTH_BLOCKED: Existing confirmed Owner, Tenant B requester and separate Finance identities could not authenticate through one-time magic links.");
   }
-  // The Tenant A identity must prove its assigned QA-DLICE-A branch before any write.
+  // The Tenant B identity must prove its assigned QA-DLICE-B branch before any write.
   const before = await call("erp-list-inventory", { branch_id: branchId }, managerToken);
+  await call("erp-list-purchase-orders", { branch_id: branchId }, financeToken);
   const previous = Number(before.balances.find((x) => x.inventory_item_id === inventoryItemId)?.on_hand ?? 0);
 
   const createdReq = await call("erp-create-purchase-requisition", {
@@ -159,10 +173,30 @@ async function main() {
   console.log("PASS P2P-05R requisition -> PO lines -> lifecycle audit reconciliation");
   console.log("PASS P2P-05 approved requisition converts to draft PO");
 
-  await call("erp-update-purchase-order", { id: po.id, status: "submitted" }, ownerToken);
-  await call("erp-update-purchase-order", { id: po.id, status: "approved" }, ownerToken);
-  await call("erp-update-purchase-order", { id: po.id, status: "ordered" }, ownerToken);
-  console.log("PASS P2P-06 generated PO submit -> Owner approval -> ordered");
+  const beforePoTransition = await call("erp-list-purchase-orders", { branch_id: branchId }, managerToken);
+  const currentPo = beforePoTransition.purchase_orders.find((entry) => entry.id === po.id);
+  assert.ok(currentPo, "Generated PO must be available to its assigned requester");
+  let version = Number(currentPo.version);
+  assert.ok(Number.isSafeInteger(version) && version > 0, "Generated PO must expose its current version");
+  const submittedPo = await call("erp-update-purchase-order", {
+    id: po.id, status: "submitted", expected_version: version,
+    idempotency_key: `p2p-${suffix}-submit`,
+  }, managerToken);
+  assert.equal(submittedPo.transition?.status, "submitted");
+  version += 1;
+  const approvedPo = await call("erp-update-purchase-order", {
+    id: po.id, status: "approved", expected_version: version,
+    idempotency_key: `p2p-${suffix}-finance-approve`, reason: `QA Finance approval ${suffix}`,
+  }, financeToken);
+  assert.equal(approvedPo.transition?.status, "approved",
+    "QA policy must permit this separate Finance identity to complete approval");
+  version += 1;
+  const issuedPo = await call("erp-update-purchase-order", {
+    id: po.id, status: "ordered", expected_version: version,
+    idempotency_key: `p2p-${suffix}-issue`,
+  }, managerToken);
+  assert.equal(issuedPo.transition?.status, "ordered");
+  console.log("PASS P2P-06 generated PO submit -> independent Finance approval -> issue");
 
   const listed = await call("erp-list-purchase-orders", { branch_id: branchId }, ownerToken);
   const listedPo = listed.purchase_orders.find((x) => x.id === po.id);
@@ -242,8 +276,7 @@ async function main() {
       stock_movement_matches_receipt: true,
       audit_event_matches_receipt: true,
     },
-  }, null, 2) + "
-", { mode: 0o600 });
+  }, null, 2) + "\n", { mode: 0o600 });
 
   const after = await call("erp-list-inventory", { branch_id: branchId }, managerToken);
   const current = Number(after.balances.find((x) => x.inventory_item_id === inventoryItemId)?.on_hand ?? 0);
@@ -268,7 +301,7 @@ main().catch(async (error) => {
   }, null, 2), { mode: 0o600 });
 }).finally(async () => {
   const cleanupErrors = [];
-  for (const token of [...new Set([ownerToken, managerToken].filter(Boolean))]) {
+  for (const token of [...new Set([ownerToken, managerToken, financeToken].filter(Boolean))]) {
     try {
       const revoked = await revokeLocalSession({ baseUrl: base, publicKey: anon, accessToken: token });
       if (!revoked) cleanupErrors.push("temporary Auth session revocation was not confirmed");

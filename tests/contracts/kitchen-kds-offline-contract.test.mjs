@@ -133,8 +133,11 @@ test("manual staging E2E covers the required POS to report vertical slice", () =
     assert.match(kdsE2E, new RegExp(action));
   }
   assert.match(kdsE2E, /idempotent_replay/);
-  assert.match(kdsE2E, /50, "Recipe must consume 50g flour/);
-  assert.match(kdsE2E, /10, "Recipe must consume 10g second ingredient/);
+  assert.match(kdsE2E, /erp-complete-production-batch/);
+  assert.match(kdsE2E, /Raw material must be issued by production batch, not POS/);
+  assert.match(kdsE2E, /POS sale must not consume raw materials/);
+  assert.match(kdsE2E, /finished_goods_movements/);
+  assert.match(kdsE2E, /erp-reconcile-finished-goods/);
   assert.match(kdsE2E, /finally/);
   for (const unrelatedAction of ["erp-record-waste","erp-create-shift-handover","erp-acknowledge-shift-handover","erp-start-branch-checklist","erp-update-branch-checklist-item","erp-complete-branch-checklist"]) {
     assert.doesNotMatch(kdsE2E, new RegExp(unrelatedAction));
@@ -180,7 +183,8 @@ test("legacy branch access helpers require active tenant membership before grant
 
 test("staging KDS E2E keeps the QA recipe reusable and deactivates its product fixture", () => {
   assert.match(kdsE2E, /async function restoreQaProduct\(\)/);
-  assert.match(kdsE2E, /erp-set-product-stock-tracking[\s\S]{0,160}enabled: false/);
+  assert.match(kdsE2E, /erp-set-tenant-finished-goods-tracking[\s\S]{0,220}enabled: false/);
+  assert.doesNotMatch(kdsE2E, /erp-set-product-stock-tracking/);
   assert.match(kdsE2E, /is_active: false/);
   assert.match(kdsE2E, /assert\.ok\(\["draft", "active"\]\.includes\(recipe\.status\)/);
   assert.doesNotMatch(kdsE2E, /recipeWasDraft|retireQaRecipe|erp-retire-recipe/);

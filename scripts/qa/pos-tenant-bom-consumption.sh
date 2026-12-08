@@ -127,8 +127,8 @@ select public.consume_pos_sale_recipe_bom_atomic('$branch_id','$sale_id','$actor
 commit;
 SQL
 )"
-if ! grep -q '"replayed": false' <<<"$first_result"; then
-  echo "FAIL: first BOM consumption did not create a new snapshot: $first_result"
+if ! grep -q '"skipped": true' <<<"$first_result" || ! grep -q '"reason": "production_floor_consumes_raw_materials"' <<<"$first_result"; then
+  echo "FAIL: POS legacy BOM helper was not inert under the production-floor model: $first_result"
   exit 1
 fi
 
@@ -139,8 +139,8 @@ select public.consume_pos_sale_recipe_bom_atomic('$branch_id','$sale_id','$actor
 commit;
 SQL
 )"
-if ! grep -q '"replayed": true' <<<"$second_result"; then
-  echo "FAIL: duplicate BOM consumption did not return the existing snapshot: $second_result"
+if ! grep -q '"skipped": true' <<<"$second_result" || ! grep -q '"snapshotCount": 0' <<<"$second_result"; then
+  echo "FAIL: duplicate POS BOM helper call must remain inert without creating recipe snapshots: $second_result"
   exit 1
 fi
 
@@ -148,15 +148,15 @@ flour_on_hand="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select on_h
 sugar_on_hand="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select on_hand::int from public.branch_inventory where branch_id='$branch_id' and inventory_item_id='$sugar_id';")"
 movement_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.stock_movements where reference_type='pos_sale' and reference_id='$sale_id';")"
 snapshot_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.pos_sale_recipe_snapshots where sale_id='$sale_id';")"
-snapshot_valid="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.pos_sale_recipe_snapshots where sale_id='$sale_id' and recipe_version=1 and bom_version=1 and payload_sha256=encode(extensions.digest(bom_snapshot::text,'sha256'),'hex') and jsonb_array_length(bom_snapshot->'ingredients')=2;")"
 kds_ticket_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.kitchen_tickets where pos_sale_id='$sale_id';")"
 kds_item_count="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.kitchen_ticket_items where pos_sale_item_id='$sale_item_id';")"
 kds_scope_valid="$(psql "$LOCAL_DB_URL" -X -Atq -v ON_ERROR_STOP=1 -c "select count(*) from public.kitchen_ticket_items where pos_sale_item_id='$sale_item_id' and tenant_id='$tenant_id' and branch_id='$branch_id';")"
 
-if [[ "$flour_on_hand" != "950" || "$sugar_on_hand" != "290" || "$movement_count" != "2" || "$snapshot_count" != "1" || "$snapshot_valid" != "1" || "$kds_ticket_count" != "1" || "$kds_item_count" != "1" || "$kds_scope_valid" != "1" ]]; then
-  echo "FAIL: POS/KDS/BOM reconciliation mismatch: flour=$flour_on_hand sugar=$sugar_on_hand movements=$movement_count snapshots=$snapshot_count valid=$snapshot_valid kds_tickets=$kds_ticket_count kds_items=$kds_item_count kds_scope_valid=$kds_scope_valid"
+if [[ "$flour_on_hand" != "1000" || "$sugar_on_hand" != "300" || "$movement_count" != "0" || "$snapshot_count" != "0" || "$kds_ticket_count" != "1" || "$kds_item_count" != "1" || "$kds_scope_valid" != "1" ]]; then
+  echo "FAIL: production-floor POS boundary mismatch: raw_material_flour=$flour_on_hand raw_material_sugar=$sugar_on_hand POS_raw_movements=$movement_count recipe_snapshots=$snapshot_count kds_tickets=$kds_ticket_count kds_items=$kds_item_count kds_scope_valid=$kds_scope_valid"
   exit 1
 fi
 
 # The entire local Supabase stack is disposable and is stopped by the workflow.
-echo "PASS: POS sale dispatched one tenant-scoped KDS ticket; tenant BOM consumed 50g flour and 10g sugar exactly once; duplicate replay returned the same immutable snapshot."
+echo "PASS: POS/KDS dispatch is tenant-scoped; legacy POS BOM helper is inert; raw-material balances remain unchanged; no POS raw-material movements or recipe snapshots were created."
+
