@@ -23,9 +23,16 @@ SELECT ok(
   position('TG_OP = ''DELETE''' IN pg_get_functiondef(
     'public.dlice_reject_order_item_price_snapshot_mutation()'::regprocedure
   )) > 0
-  AND position('BEFORE UPDATE OR DELETE' IN pg_get_triggerdef(
-    'public.order_items_price_snapshot_immutable'::regclass
-  )) > 0,
+  AND EXISTS (
+    SELECT 1 FROM pg_trigger trigger_row
+    JOIN pg_class table_row ON table_row.oid = trigger_row.tgrelid
+    JOIN pg_namespace namespace_row ON namespace_row.oid = table_row.relnamespace
+    WHERE namespace_row.nspname = 'public'
+      AND table_row.relname = 'order_items'
+      AND trigger_row.tgname = 'order_items_price_snapshot_immutable'
+      AND NOT trigger_row.tgisinternal
+      AND pg_get_triggerdef(trigger_row.oid) ILIKE '%BEFORE UPDATE OR DELETE%'
+  ),
   'a persisted checkout price snapshot cannot be deleted'
 );
 
