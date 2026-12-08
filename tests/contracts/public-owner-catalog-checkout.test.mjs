@@ -39,3 +39,17 @@ test("public order creation does not require or trust legacy products.unit_price
   assert.doesNotMatch(handler, /select\("id,slug,unit_price_idr/);
   assert.doesNotMatch(handler, /p_unit_price_idr/);
 });
+
+test("public branch discovery and checkout are restricted to the D'Lice seller tenant", () => {
+  const branchStart = edge.indexOf('if (action === "list-online-branches")');
+  const branchEnd = edge.indexOf('if (action === "create-order")', branchStart);
+  const branchHandler = edge.slice(branchStart, branchEnd);
+  assert.match(branchHandler, /eq\("slug","dlice-default"\)/);
+  assert.match(branchHandler, /eq\("tenant_id",seller\.id\)/);
+
+  const checkoutStart = edge.indexOf('if (action === "create-order") {', edge.indexOf('if (action === "confirm-receipt")'));
+  const checkoutEnd = edge.indexOf('if (action === "declare-payment" || action === "upload-proof")', checkoutStart);
+  const checkoutHandler = edge.slice(checkoutStart, checkoutEnd);
+  assert.match(checkoutHandler, /eq\("slug","dlice-default"\)/);
+  assert.match(checkoutHandler, /eq\("tenant_id",seller\.id\)/);
+});
