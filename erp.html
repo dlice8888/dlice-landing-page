@@ -942,6 +942,8 @@ $('ownerCatalogPublishForm').addEventListener('submit',async event=>{
   const result=await call('erp-publish-tenant-product-catalog',{tenant_id:tenantId,catalog_version:version,products:selectedProducts,categories:[],branch_ids:branchIds});
   $('ownerCatalogPublishResult').textContent='Katalog versi '+result.catalog.catalogVersion+' dipublikasikan untuk '+result.catalog.mappedProductIds.length+' produk dan '+result.catalog.publishedBranches.length+' cabang.';
   note('Publikasi katalog berhasil dan tercatat pada audit log.');
+  document.querySelectorAll('[data-owner-catalog-product],[data-owner-catalog-branch]').forEach(x=>x.checked=false);
+  document.querySelectorAll('[data-owner-catalog-evidence]').forEach(x=>x.value='');
   await loadOwnerCatalogTenant();
  }catch(error){$('ownerCatalogPublishResult').textContent=error.message;note(error.message,true)}finally{button.disabled=false}
 });

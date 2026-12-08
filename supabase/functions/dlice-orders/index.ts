@@ -853,6 +853,7 @@ if (action === "admin-set-profile-role") {
   }
 
   if (action === "admin-list-products") {
+    if (!isPlatformOwner) return fail("Hanya Platform Owner yang dapat memuat master produk dan harga.",403,origin);
     const { data, error } = await admin.from("products").select("id,slug,name,description,unit_price_idr,is_active,image_path,category,display_order,badge").order("display_order").order("name");
     if (error) return fail("Katalog gagal dimuat.", 500, origin);
     const products = (data ?? []).map((p) => ({ ...p, image_url: p.image_path ? admin.storage.from("dlice-product-photos").getPublicUrl(p.image_path).data.publicUrl : null }));
