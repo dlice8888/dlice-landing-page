@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const migration = await readFile(new URL("../../supabase/migrations/20261206120000_customer_price_policy_quantity_tiers.sql", import.meta.url), "utf8");
+const migration = await readFile(new URL("../../supabase/migrations/20261208141147_customer_price_policy_quantity_tiers.sql", import.meta.url), "utf8");
 
 test("customer price policy migration keeps retail and reseller tiers tenant scoped", () => {
   assert.match(migration, /seller_tenant_id uuid NOT NULL REFERENCES public\.tenants/);
