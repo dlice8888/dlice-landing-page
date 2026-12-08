@@ -946,8 +946,9 @@ $('ownerCatalogPublishForm').addEventListener('submit',async event=>{
   if(mappedProducts.length!==selectedIds.length)throw new Error('Daftar produk berubah. Muat ulang sebelum publikasi.');
   await call('erp-publish-tenant-product-catalog',{tenant_id:tenantId,catalog_version:version,products:mappedProducts,categories:[],branch_ids:branchIds});
   note('Katalog berhasil dipublikasikan dengan audit mapping dan branch availability.');
-  $('ownerCatalogVersion').value='';
   $('ownerCatalogPublishForm').reset();
+  $('ownerCatalogTenant').value=tenantId;
+  $('ownerCatalogVersion').value='';
   renderOwnerCatalogBranches();
   renderOwnerCatalogProducts();
  }catch(error){note(error.message,true)}finally{updateOwnerCatalogPublishButton()}
