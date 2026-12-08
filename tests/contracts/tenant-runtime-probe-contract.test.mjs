@@ -91,7 +91,7 @@ test("tenant membership lookup is actor-self-scoped and independent of global br
 test("verify_jwt=false custom auth negative probes cover every deployed admin and ERP action", () => {
   assert.ok(workflow.includes("tests/runtime/dlice-orders-auth-action-probes.mjs"));
   assert.ok(workflow.includes("Verify missing and invalid authentication across all admin and ERP actions"));
-  assert.ok(actionAuthProbe.includes("actions.length !== 264"));
+  assert.ok(actionAuthProbe.includes("actions.length !== 266"));
   assert.ok(actionAuthProbe.includes('credential: "missing"'));
   assert.ok(actionAuthProbe.includes('credential: "invalid"'));
   assert.ok(actionAuthProbe.includes('current.action === "admin-bootstrap-owner" ? 403 : 401'));
@@ -105,7 +105,9 @@ test("verify_jwt=false custom auth negative probes cover every deployed admin an
   const actionNames = [...new Set([...edgeSource.matchAll(/action\s*===\s*"([^"]+)"/g)]
     .map((match) => match[1])
     .filter((action) => action.startsWith("admin-") || action.startsWith("erp-")))];
-  assert.equal(actionNames.length, 264, "action probe inventory must match the 264 current staging admin/ERP actions");
+  assert.equal(actionNames.length, 266, "action probe inventory must match the 266 merged staging admin/ERP actions");
+  assert.ok(actionNames.includes("admin-list-customer-price-policies"));
+  assert.ok(actionNames.includes("admin-set-customer-price-tier"));
 });
 
 test("all admin and ERP action handlers are behind explicit actor authentication", () => {
