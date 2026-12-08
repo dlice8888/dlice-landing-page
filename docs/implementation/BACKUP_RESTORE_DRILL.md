@@ -21,3 +21,7 @@ Exercise a PostgreSQL 17 custom-format dump, restore into a fresh database, chec
 
 ## Limitations
 This is a local disposable PostgreSQL restore rehearsal. It is not evidence of Supabase managed backup availability, point-in-time recovery, platform RPO/RTO, Storage backup, Auth backup, or a production restore. Those remain separate acceptance requirements and must not be claimed from this workflow.
+
+## 2026-12-08 acceptance execution
+
+The pull-request path trigger runs the dump/restore rehearsal against a fresh local PostgreSQL 17 service on the exact PR head. The run validates checksum parity, pre-snapshot row retention, expected post-snapshot omission, RLS restoration, and Tenant A/B isolation. The measured local restore duration is diagnostic only and is not a managed Supabase RTO commitment.
