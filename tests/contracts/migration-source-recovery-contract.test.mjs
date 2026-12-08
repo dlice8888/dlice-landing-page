@@ -23,15 +23,15 @@ test("recovered staging migration preserves all nine recorded FK indexes", async
 });
 
 
-test("three earlier applied duplicate migrations are restored byte-identically from the staging ledger source", async () => {
+test("byte-identical duplicate migration sources are removed while canonical sources remain", async () => {
   const pairs = [
     ["20261129171431_pos_cash_tender_receipt_finance_finalization.sql", "20261130102000_pos_cash_tender_receipt_finance_finalization.sql"],
     ["20261129171529_kds_ticket_item_tenant_scope.sql", "20261130102500_kds_ticket_item_tenant_scope.sql"],
     ["20261129172109_admin_profile_audited_security_definer_owner_guard.sql", "20261130103000_admin_profile_audited_security_definer_owner_guard.sql"],
   ];
-  for (const [earlier, later] of pairs) {
-    const earlierSql = await readFile("supabase/migrations/" + earlier, "utf8");
-    const laterSql = await readFile("supabase/migrations/" + later, "utf8");
-    assert.equal(earlierSql, laterSql, earlier + " must match the recovered applied statement exactly");
+  for (const [canonical, duplicate] of pairs) {
+    const canonicalSql = await readFile("supabase/migrations/" + canonical, "utf8");
+    assert.ok(canonicalSql.length > 0, canonical + " must remain as the canonical migration source");
+    await assert.rejects(readFile("supabase/migrations/" + duplicate, "utf8"), { code: "ENOENT" });
   }
 });
