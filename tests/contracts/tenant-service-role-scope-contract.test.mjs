@@ -67,7 +67,7 @@ test("service-role branch mutations derive scope from a database-backed branch a
     ["erp-open-shift", "branchAccess(branchId)"],
     ["erp-create-pos-sale", "branchAccess(branchId)"],
     ["erp-create-expense", "branchAccess(branchId)"],
-    ["erp-create-purchase-requisition", "branchAccess(branchId)"],
+    ["erp-create-purchase-requisition", "requireBranchAccess(branchId)"],
     ["erp-create-production-batch", "branchAccess(branchId)"],
     ["erp-create-cash-reconciliation", "branchAccess(branchId)"],
   ]) {
@@ -76,6 +76,10 @@ test("service-role branch mutations derive scope from a database-backed branch a
     const block = source.slice(start, next === -1 ? undefined : next);
     assert.ok(start >= 0 && block.includes(marker), `missing server-side scope guard for ${action}`);
   }
+  const branchGuard = source.slice(source.indexOf("const requireBranchAccess"), source.indexOf("const branchIdsForActor"));
+  assert.match(branchGuard, /for \(let attempt = 0; attempt < 3; attempt\+\+\)/);
+  assert.match(branchGuard, /branchAccess\(branchId\)/);
+  assert.match(branchGuard, /return fail\([\s\S]*?503/);
 });
 
 
