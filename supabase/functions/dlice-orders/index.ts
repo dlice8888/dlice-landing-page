@@ -4590,7 +4590,7 @@ if(action==="erp-executive-branch-kpis"){
     const {data:publishableProducts,error:publishableError}=await admin.from("products")
       .select("id,slug,name,is_active").in("id",cleanedProducts.map((x:any)=>x.productId));
     if(publishableError||!publishableProducts||publishableProducts.length!==cleanedProducts.length
-      ||publishableProducts.some((p:any)=>p.is_active!==true||/^qa-/i.test(p.slug||"")||/^\\[test only\\]/i.test(p.name||""))) {
+      ||publishableProducts.some((p:any)=>p.is_active!==true||/^qa-/i.test(p.slug||"")||/^\[test only\]/i.test(p.name||""))) {
       return fail("Katalog hanya boleh memuat produk aktif non-QA yang terverifikasi.",422,origin);
     }
     const cleanedCategories=categories.map((x:any)=>({
