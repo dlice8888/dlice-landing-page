@@ -15,6 +15,10 @@ const migration = await readFile(
   new URL("../../supabase/migrations/20261203130000_pos_sale_tenant_recipe_bom_consumption.sql", import.meta.url),
   "utf8",
 );
+const productionFloorMigration = await readFile(
+  new URL("../../supabase/migrations/20261207124419_production_floor_finished_goods_separation.sql", import.meta.url),
+  "utf8",
+);
 const pgTap = await readFile(
   new URL("../../supabase/tests/pos_sale_tenant_recipe_bom.test.sql", import.meta.url),
   "utf8",
@@ -70,32 +74,35 @@ test("recipe change request and approval preserve branch scope and separation of
   const approval = route("erp-approve-recipe-change", "erp-set-tenant-recipe-bom-enforcement");
   assert.match(request, /branchAccess\(branchId\)/);
   assert.match(request, /admin\.rpc\("request_recipe_change"/);
-  assert.match(approval, /hasHQPermissionForTenant\("production",tenantId\)/);
+  assert.match(approval, /if\s*\(!isOwner\)/);
   assert.match(approval, /admin\.rpc\("approve_and_rollout_recipe_change"/);
   const enforcement = route("erp-set-tenant-recipe-bom-enforcement", "erp-retire-recipe");
   assert.match(enforcement, /if\s*\(!isOwner\)/);
   assert.match(enforcement, /admin\.rpc\("set_tenant_recipe_bom_enforcement_atomic"/);
 });
 
-test("POS sale gates legacy stock consumption and snapshots tenant BOM consumption", () => {
+test("POS consumes finished goods only; production batches consume raw materials", () => {
   assert.match(migration, /create table if not exists public\.pos_sale_recipe_snapshots/i);
-  assert.match(migration, /create trigger pos_sale_recipe_snapshots_immutable/i);
-  assert.match(migration, /consume_pos_sale_recipe_bom_atomic/);
-  assert.match(migration, /set_tenant_recipe_bom_enforcement_atomic/);
-  assert.match(migration, /tenant_recipe_bom_enabled/);
-  assert.match(migration, /tenant_recipe_bom_setup_incomplete/);
-  assert.match(migration, /tenant_recipe_scopes/);
-  assert.match(migration, /tenant_product_catalog/);
-  assert.match(migration, /recipe_bom_versions/);
-  assert.match(migration, /tenant_inventory_catalog/);
-  assert.match(migration, /insert into public\.stock_movements/);
-  assert.match(pgTap, /legacy recipe consumption is retained only while tenant BOM enforcement is disabled/);
-  assert.match(workflow, /scripts\/qa\/pos-tenant-bom-consumption\.sh/);
-  assert.match(bomScript, /set_tenant_recipe_bom_enforcement_atomic/);
-  assert.match(bomScript, /consume_pos_sale_recipe_bom_atomic/);
-  assert.match(bomScript, /replayed": false/);
-  assert.match(bomScript, /replayed": true/);
-  assert.match(bomScript, /flour_on_hand/);
-  assert.match(bomScript, /sugar_on_hand/);
-  assert.match(bomScript, /kds_scope_valid/);
+  assert.match(productionFloorMigration, /create table if not exists public\.finished_goods_movements/i);
+  assert.match(productionFloorMigration, /create table if not exists public\.finished_goods_reservations/i);
+  assert.match(productionFloorMigration, /FINISHED_GOODS_PENDING_SALES_EXIST/);
+  assert.match(productionFloorMigration, /FINISHED_GOODS_LEDGER_RECONCILIATION_REQUIRED/);
+  assert.match(productionFloorMigration, /create table if not exists public\.tenant_finished_goods_policies/i);
+  assert.match(productionFloorMigration, /drop trigger if exists dlice_order_recipe_stock_consumption on public\.orders/i);
+  assert.match(productionFloorMigration, /production_floor_consumes_raw_materials/);
+  assert.match(productionFloorMigration, /POS_LEGACY_RAW_MATERIAL_CONSUMPTION_ANCHOR_MISSING/);
+  assert.match(productionFloorMigration, /pos_sales_consume_finished_goods/);
+  assert.match(productionFloorMigration, /FINISHED_GOODS_INSUFFICIENT_STOCK/);
+  assert.match(productionFloorMigration, /production_output/);
+  assert.match(productionFloorMigration, /reconcile_finished_goods_ledger/);
+  assert.match(productionFloorMigration, /set_tenant_finished_goods_tracking_atomic/);
+  assert.match(productionFloorMigration, /PLATFORM_OWNER_REQUIRED/);
+  assert.match(edge, /Hanya Platform Owner yang dapat melihat resep dan komposisi BOM/);
+  assert.match(edge, /Hanya Platform Owner yang dapat membuat atau mengubah resep rahasia/);
+  assert.match(edge, /Hanya Platform Owner yang dapat mencatat konsumsi bahan rahasia dan menyelesaikan batch produksi/);
+  assert.match(edge, /erp-set-tenant-finished-goods-tracking/);
+  assert.match(edge, /erp-reconcile-finished-goods/);
+  assert.match(edge, /Hanya Platform Owner yang dapat mengaktifkan stok Finished Goods per tenant/);
+  assert.ok(edge.includes('recipes(products(name))'), "production batch view may expose product name only");
+  assert.ok(!edge.includes("production_consumptions(inventory_item_id,planned_quantity,actual_quantity,unit,inventory_items(name,sku))"), "production batch view must not expose BOM ingredient lines");
 });

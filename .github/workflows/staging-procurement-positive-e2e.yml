@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_staging_mutations:
-        description: "Confirm this writes QA-prefixed records to QA-DLICE-A in staging only"
+        description: "Confirm this writes QA-prefixed records to QA-DLICE-B in staging only"
         required: true
         type: boolean
         default: false
@@ -26,16 +26,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Preflight fixed staging target, existing identities and passwordless auth
+      - name: Preflight fixed staging target, requester and Finance identities
         env:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          STAGING_TENANT_A_USER_ID: b930897c-f8fb-443b-9056-e70c08b31446
+          STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
+          STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}
         run: |
           set +x
           missing=0
-          for key in STAGING_SUPABASE_URL STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_TENANT_A_USER_ID; do
+          for key in STAGING_SUPABASE_URL STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_TENANT_B_USER_ID STAGING_FINANCE_USER_ID; do
             if [ -z "${!key}" ]; then
               echo "::error title=STAGING PREFLIGHT BLOCKED::$key is missing; no business-flow mutations may run."
               missing=1
@@ -62,12 +63,13 @@ jobs:
             echo "::error title=STAGING PREFLIGHT BLOCKED::Service-role key format is invalid; no business-flow mutations ran."
             exit 2
           fi
-      - name: Run positive P2P E2E against the fixed staging project and existing QA identity
+      - name: Run positive P2P E2E with separate existing Finance identity
         env:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          STAGING_TENANT_A_USER_ID: b930897c-f8fb-443b-9056-e70c08b31446
+          STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
+          STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}
         run: node tests/staging/procurement-receiving-positive.mjs
       - name: Validate reconciliation artifact even when the E2E fails
         if: always()
