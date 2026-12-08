@@ -4555,6 +4555,17 @@ if(action==="erp-executive-branch-kpis"){
     return json({ok:true,recipe},201,origin);
   }
 
+  if (action === "erp-list-tenant-product-catalog") {
+    if (!isOwner) return fail("Hanya Platform Owner yang dapat melihat mapping katalog tenant.",403,origin);
+    const tenantId=safeText(body.tenant_id,80);
+    if(!tenantId)return fail("Tenant katalog wajib dipilih.",422,origin);
+    const {data,error}=await admin.from("tenant_product_catalog")
+      .select("tenant_id,product_id,catalog_version,is_active,mapping_status,mapping_source,mapping_evidence_reference,mapped_at,approved_at,published_at,products(slug,name,is_active)")
+      .eq("tenant_id",tenantId).order("catalog_version",{ascending:false}).order("product_id");
+    if(error)return fail("Mapping katalog tenant gagal dimuat.",503,origin);
+    return json({mappings:data||[]},200,origin);
+  }
+
   if (action === "erp-publish-tenant-product-catalog") {
     if (!isOwner) return fail("Hanya Platform Owner yang dapat memublikasikan katalog tenant.",403,origin);
     const tenantId=safeText(body.tenant_id,80);
@@ -4575,6 +4586,12 @@ if(action==="erp-executive-branch-kpis"){
     }));
     if(cleanedProducts.some((x:any)=>!x.productId||!x.sku||!x.name||!x.mappingEvidence.reference)||new Set(cleanedProducts.map((x:any)=>x.productId)).size!==cleanedProducts.length) {
       return fail("Mapping produk harus eksplisit, unik, dan memiliki referensi persetujuan Owner.",422,origin);
+    }
+    const {data:publishableProducts,error:publishableError}=await admin.from("products")
+      .select("id,slug,name,is_active").in("id",cleanedProducts.map((x:any)=>x.productId));
+    if(publishableError||!publishableProducts||publishableProducts.length!==cleanedProducts.length
+      ||publishableProducts.some((p:any)=>p.is_active!==true||/^qa-/i.test(p.slug||"")||/^\\[test only\\]/i.test(p.name||""))) {
+      return fail("Katalog hanya boleh memuat produk aktif non-QA yang terverifikasi.",422,origin);
     }
     const cleanedCategories=categories.map((x:any)=>({
       code:safeText(x?.code,80),

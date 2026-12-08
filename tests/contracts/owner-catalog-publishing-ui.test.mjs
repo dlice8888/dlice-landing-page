@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const root = new URL("../../", import.meta.url);
+
+test("Owner catalog publisher is explicit, tenant-scoped, and excludes QA products", async () => {
+  const html = await readFile(new URL("erp.html", root), "utf8");
+  const edge = await readFile(new URL("supabase/functions/dlice-orders/index.ts", root), "utf8");
+  assert.match(html, /id="catalogView"/);
+  assert.match(html, /ownerCatalogPublishForm/);
+  assert.match(html, /data-owner-catalog-evidence/);
+  assert.match(html, /data-owner-catalog-branch/);
+  assert.match(html, /erp-publish-tenant-product-catalog/);
+  assert.match(edge, /action === "erp-list-tenant-product-catalog"/);
+  assert.match(edge, /action === "erp-publish-tenant-product-catalog"/);
+  assert.match(edge, /publishableProducts\.some/);
+  assert.match(edge, /CATALOG_MAPPING_EVIDENCE_REQUIRED|owner_approved_explicit/);
+  assert.match(edge, /!isOwner/);
+});
