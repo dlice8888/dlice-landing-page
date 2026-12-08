@@ -31,7 +31,9 @@ SELECT ok(
       AND table_row.relname = 'order_items'
       AND trigger_row.tgname = 'order_items_price_snapshot_immutable'
       AND NOT trigger_row.tgisinternal
-      AND pg_get_triggerdef(trigger_row.oid) ILIKE '%BEFORE UPDATE OR DELETE%'
+      AND (trigger_row.tgtype & 2) = 2
+      AND (trigger_row.tgtype & 8) = 8
+      AND (trigger_row.tgtype & 16) = 16
   ),
   'a persisted checkout price snapshot cannot be deleted'
 );
