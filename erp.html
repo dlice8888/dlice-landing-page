@@ -935,7 +935,7 @@ $('ownerCatalogPublishForm').addEventListener('submit',async event=>{
   const selectedProducts=productIds.map(id=>{
    const product=ownerCatalogProducts.find(p=>p.id===id);
    const evidence=document.querySelector('[data-owner-catalog-evidence="'+id+'"]')?.value.trim()||'';
-   if(!product||!evidence)throw new Error('Setiap produk terpilih wajib memiliki referensi persetujuan Owner.');
+   if(!product||evidence.length<8)throw new Error('Setiap produk terpilih wajib memiliki referensi persetujuan Owner minimal 8 karakter.');
    return {product_id:product.id,sku:product.slug,name:product.name,evidence_reference:evidence};
   });
   if(!tenantId||!Number.isInteger(version)||version<1||!selectedProducts.length||!branchIds.length)throw new Error('Pilih tenant, versi valid, minimal satu produk dan minimal satu cabang aktif.');
@@ -952,7 +952,7 @@ async function loadCustomerPriceView(){
  if(!isOwner())throw new Error('Menu harga hanya dapat diakses Owner.');
  const d=await call('admin-list-products');
  products=d.products||[];
- fillSelect('customerPriceProduct',products,'id',p=>p.name+' · '+money(p.unit_price_idr),'Pilih produk');
+ fillSelect('customerPriceProduct',products,'id',p=>p.name,'Pilih produk');
  await loadCustomerPricePolicies();
 }
 function syncCustomerPriceQuantityFields(){
