@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const edge = await readFile(new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url), "utf8");
-const checkout = await readFile(new URL("../../supabase/migrations/20261206160000_public_checkout_owner_price_snapshot.sql", import.meta.url), "utf8");
+const checkout = await readFile(new URL("../../supabase/migrations/20261208144423_public_checkout_owner_price_snapshot.sql", import.meta.url), "utf8");
 
 test("public landing catalog exposes only active Owner-approved D'Lice tenant mappings", () => {
   const handler = edge.slice(edge.indexOf('if (action === "list-products")'), edge.indexOf('if (action === "get-payment-instructions")'));
