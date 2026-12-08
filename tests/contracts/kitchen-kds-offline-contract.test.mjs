@@ -191,7 +191,10 @@ test("staging KDS E2E keeps the QA recipe reusable and deactivates its product f
 });
 
 test("manual POS E2E uses the existing least-privilege Cashier identity for transaction and shift mutations", () => {
-  assert.match(kdsE2E, /const cashierUserId = "b930897c-f8fb-443b-9056-e70c08b31446"/);
+  assert.match(kdsE2E, /const cashierUserId = process\.env\.STAGING_CASHIER_USER_ID/);
+  assert.match(kdsE2E, /STAGING_CASHIER_USER_ID must be a valid UUID/);
+  assert.match(kdsWorkflow, /STAGING_CASHIER_USER_ID/);
+  assert.doesNotMatch(kdsE2E, /b930897c-f8fb-443b-9056-e70c08b31446/);
   assert.match(kdsE2E, /membershipRows\[0\]\.role, "cashier"/);
   assert.match(kdsE2E, /membershipRows\[0\]\.permissions, \["pos"\]/);
   assert.match(kdsE2E, /profileRows\[0\]\.role, "branch_worker"/);
