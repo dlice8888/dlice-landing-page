@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 
 const edge=await readFile(new URL("../../supabase/functions/dlice-orders/index.ts",import.meta.url),"utf8");
-const migration=await readFile(new URL("../../supabase/migrations/20261128102000_executive_approval_center.sql",import.meta.url),"utf8");
+const migration=await readFile(new URL("../../supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",import.meta.url),"utf8");
 test("refund review claims the tenant-scoped unified approval before deciding",()=>{
  const start=edge.indexOf('if (action === "erp-review-refund")');
  const end=edge.indexOf('if (action === "erp-process-refund")',start);
