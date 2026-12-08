@@ -12,7 +12,7 @@ const tenantPermissions = await readFile(
 );
 const acceptance = tenantPermissions.match(/const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set\(\[([\s\S]*?)\]\);/)?.[1] ?? "";
 const migration = await readFile(
-  new URL("../../supabase/migrations/20261203130000_pos_sale_tenant_recipe_bom_consumption.sql", import.meta.url),
+  new URL("../../supabase/migrations/20261203140622_pos_sale_tenant_recipe_bom_consumption.sql", import.meta.url),
   "utf8",
 );
 const productionFloorMigration = await readFile(
