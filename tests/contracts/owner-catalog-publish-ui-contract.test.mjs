@@ -10,18 +10,20 @@ test("Owner pricing workspace exposes an explicit tenant catalog publishing flow
     'id="ownerCatalogPublishForm"',
     'id="ownerCatalogTenant"',
     'id="ownerCatalogVersion"',
-    'id="ownerCatalogBranchChoices"',
-    'id="ownerCatalogProductChoices"',
+    'id="ownerCatalogBranches"',
+    'id="ownerCatalogProducts"',
     'id="publishOwnerCatalog"',
     "erp-publish-tenant-product-catalog",
   ]) assert.ok(html.includes(token), "missing Owner catalog UI token: " + token);
 });
 
-test("catalog UI only offers active branches and active products", () => {
-  assert.match(html, /branches\.filter\(b=>b\.tenant_id===tenantId&&b\.status==='active'\)/);
-  assert.match(html, /products\.filter\(p=>p\.is_active===true\)/);
+test("catalog UI only offers active online-enabled non-QA branches and active non-QA products", () => {
+  assert.match(html, /ownerCatalogBranches\.filter\(b=>b\.tenant_id===tenantId&&b\.status==='active'&&b\.accepts_online_orders===true/);
+  assert.match(html, /ownerCatalogProducts=\(productData\.products\|\|\[\]\)\.filter\(p=>p\.is_active===true&&!\/\^qa-\/i\.test/);
   assert.match(html, /branchIds\.length/);
-  assert.match(html, /selectedIds\.length/);
+  assert.match(html, /selectedProducts\.length/);
+  assert.match(edge, /publishableBranches\.some/);
+  assert.match(edge, /accepts_online_orders!==true/);
 });
 
 test("catalog mapping requires per-product evidence before publishing", () => {
@@ -29,6 +31,7 @@ test("catalog mapping requires per-product evidence before publishing", () => {
   assert.match(html, /evidence\.length<8/);
   assert.match(html, /mapping_evidence|evidence_reference/);
   assert.match(html, /catalog_version:version/);
+  assert.match(edge, /owner_approved_explicit/);
 });
 
 test("catalog publication remains Platform Owner-only and server-authorized", () => {
@@ -36,8 +39,8 @@ test("catalog publication remains Platform Owner-only and server-authorized", ()
     edge.indexOf('if (action === "erp-publish-tenant-product-catalog")'),
     edge.indexOf('if (action === "erp-map-tenant-recipe-scope")')
   );
-  assert.match(action, /if \(!isOwner\)/);
-  assert.match(action, /owner_approved_explicit/);
+  assert.match(action, /if \(!isPlatformOwner\)/);
+  assert.match(action, /publishableProducts\.some/);
   assert.match(action, /publish_product_catalog/);
   assert.match(action, /p_branch_ids:branchIds/);
 });

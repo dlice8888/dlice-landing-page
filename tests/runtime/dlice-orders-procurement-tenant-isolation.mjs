@@ -270,6 +270,7 @@ try {
     `SUPABASE_URL=${base}`,
     `SUPABASE_ANON_KEY=${anonKey}`,
     `SUPABASE_SERVICE_ROLE_KEY=${serviceRoleKey}`,
+    "DLICE_EDGE_DIAGNOSTICS=1",
     `DLICE_PLATFORM_OWNER_USER_IDS=${users.platformOwner.id}`,
     "",
   ].join("\n"), { mode: 0o600 });

@@ -6,7 +6,7 @@ const erp = await readFile(new URL("../../erp.html", import.meta.url), "utf8");
 
 test("Owner-only pricing view is hidden from workforce roles", () => {
   assert.match(erp, /\['pricing','Harga Produk','catalog'\]/);
-  assert.match(erp, /if\(item\[0\]==='pricing'\)return isOwner\(\)/);
+  assert.match(erp, /if\(item\[0\]==='pricing'\|\|item\[0\]==='catalog'\)return isOwner\(\)/);
   assert.match(erp, /<section id="pricingView" class="hidden">/);
 });
 

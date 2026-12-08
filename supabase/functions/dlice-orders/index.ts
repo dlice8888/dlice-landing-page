@@ -38,6 +38,11 @@ const corsHeaders = (origin: string | null) => ({
 const json = (body: unknown, status = 200, origin: string | null = null) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders(origin), "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const fail = (message: string, status = 400, origin: string | null = null) => json({ error: message }, status, origin);
+const logEdgeDiagnostic = (event: string, details: Record<string, unknown> = {}) => {
+  if (Deno.env.get("DLICE_EDGE_DIAGNOSTICS") === "1") {
+    console.log(`[dlice-orders] ${event} ${JSON.stringify(details)}`);
+  }
+};
 const sha256 = async (value: string) => {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map((v) => v.toString(16).padStart(2, "0")).join("");
@@ -122,6 +127,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     body = await req.json();
   } catch { return fail("Format permintaan tidak valid.", 400, origin); }
   const action = safeText(body.action, 80);
+  logEdgeDiagnostic("request_received", { action });
 
   // Public catalog and checkout still use the legacy global product/branch model.
   // Keep them closed until host/domain -> tenant resolution and tenant-scoped
@@ -853,6 +859,7 @@ if (action === "admin-set-profile-role") {
   }
 
   if (action === "admin-list-products") {
+    if (!isPlatformOwner) return fail("Hanya Platform Owner yang dapat memuat master produk dan harga.",403,origin);
     const { data, error } = await admin.from("products").select("id,slug,name,description,unit_price_idr,is_active,image_path,category,display_order,badge").order("display_order").order("name");
     if (error) return fail("Katalog gagal dimuat.", 500, origin);
     const products = (data ?? []).map((p) => ({ ...p, image_url: p.image_path ? admin.storage.from("dlice-product-photos").getPublicUrl(p.image_path).data.publicUrl : null }));
@@ -1097,9 +1104,12 @@ if (action === "admin-set-profile-role") {
     // never turn an unverifiable membership lookup into an authorization grant.
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        if (await branchAccess(branchId)) return null;
+        const allowed = await branchAccess(branchId);
+        logEdgeDiagnostic("branch_access_checked", { allowed });
+        if (allowed) return null;
         return fail("Akses tenant/cabang tidak diizinkan.", 403, origin);
-      } catch {
+      } catch (error) {
+        logEdgeDiagnostic("branch_access_error", { attempt, error: String(error).slice(0, 240) });
         if (attempt === 2) {
           return fail("Akses cabang sementara tidak dapat diverifikasi. Tidak ada perubahan yang dilakukan; coba ulang.", 503, origin);
         }
@@ -4555,8 +4565,19 @@ if(action==="erp-executive-branch-kpis"){
     return json({ok:true,recipe},201,origin);
   }
 
+  if (action === "erp-list-tenant-product-catalog") {
+    if (!isPlatformOwner) return fail("Hanya Platform Owner yang dapat melihat mapping katalog tenant.",403,origin);
+    const tenantId=safeText(body.tenant_id,80);
+    if(!tenantId)return fail("Tenant katalog wajib dipilih.",422,origin);
+    const {data,error}=await admin.from("tenant_product_catalog")
+      .select("tenant_id,product_id,catalog_version,is_active,mapping_status,mapping_source,mapping_evidence_reference,mapped_at,approved_at,published_at,products(slug,name,is_active)")
+      .eq("tenant_id",tenantId).order("catalog_version",{ascending:false}).order("product_id");
+    if(error)return fail("Mapping katalog tenant gagal dimuat.",503,origin);
+    return json({mappings:data||[]},200,origin);
+  }
+
   if (action === "erp-publish-tenant-product-catalog") {
-    if (!isOwner) return fail("Hanya Platform Owner yang dapat memublikasikan katalog tenant.",403,origin);
+    if (!isPlatformOwner) return fail("Hanya Platform Owner yang dapat memublikasikan katalog tenant.",403,origin);
     const tenantId=safeText(body.tenant_id,80);
     const version=Number(body.catalog_version);
     const products=body.products,categories=Array.isArray(body.categories)?body.categories:[];
@@ -4575,6 +4596,19 @@ if(action==="erp-executive-branch-kpis"){
     }));
     if(cleanedProducts.some((x:any)=>!x.productId||!x.sku||!x.name||!x.mappingEvidence.reference)||new Set(cleanedProducts.map((x:any)=>x.productId)).size!==cleanedProducts.length) {
       return fail("Mapping produk harus eksplisit, unik, dan memiliki referensi persetujuan Owner.",422,origin);
+    }
+    const {data:publishableProducts,error:publishableError}=await admin.from("products")
+      .select("id,slug,name,is_active").in("id",cleanedProducts.map((x:any)=>x.productId));
+    if(publishableError||!publishableProducts||publishableProducts.length!==cleanedProducts.length
+      ||publishableProducts.some((p:any)=>p.is_active!==true||/^qa-/i.test(p.slug||"")||/^\[test only\]/i.test(p.name||""))) {
+      return fail("Katalog hanya boleh memuat produk aktif non-QA yang terverifikasi.",422,origin);
+    }
+    if(new Set(branchIds).size!==branchIds.length)return fail("Cabang publikasi tidak boleh duplikat.",422,origin);
+    const {data:publishableBranches,error:publishableBranchError}=await admin.from("branches")
+      .select("id,tenant_id,status,accepts_online_orders,code,name").in("id",branchIds);
+    if(publishableBranchError||!publishableBranches||publishableBranches.length!==branchIds.length
+      ||publishableBranches.some((b:any)=>b.tenant_id!==tenantId||b.status!=="active"||b.accepts_online_orders!==true||/^QA-/i.test(b.code||"")||/^\[test\]/i.test(b.name||""))) {
+      return fail("Katalog buyer hanya boleh dipublikasikan ke cabang aktif non-QA yang menerima pesanan online dalam tenant yang dipilih.",422,origin);
     }
     const cleanedCategories=categories.map((x:any)=>({
       code:safeText(x?.code,80),
