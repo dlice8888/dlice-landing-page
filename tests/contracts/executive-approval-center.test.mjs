@@ -81,7 +81,7 @@ test("tenant-wide approvals are visible only to tenant owners",async()=>{
 
 
 test("approval decision history RPC uses balanced dollar-quoted PL/pgSQL body",async()=>{
- const sql=await readFile(new URL("../../supabase/migrations/20261128102000_executive_approval_center.sql",import.meta.url),"utf8");
+ const sql=await readFile(new URL("../../supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",import.meta.url),"utf8");
  const start=sql.indexOf("create or replace function public.list_approval_decision_history");
  const end=sql.indexOf("create or replace function public.create_approval_delegation",start);
  assert.ok(start>=0&&end>start,"approval history RPC must exist before delegation RPC");
@@ -93,7 +93,7 @@ test("approval decision history RPC uses balanced dollar-quoted PL/pgSQL body",a
 
 
 test("official T02 approval decision reuses source-domain transitions and locks source versions",async()=>{
- const sql=await readFile(new URL("../../supabase/migrations/20261128102000_executive_approval_center.sql",import.meta.url),"utf8");
+ const sql=await readFile(new URL("../../supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",import.meta.url),"utf8");
  const start=sql.indexOf("create or replace function public.decide_approval");
  const end=sql.indexOf("create or replace function public.list_approval_decision_history",start);
  assert.ok(start>=0&&end>start,"official decide_approval RPC must exist");

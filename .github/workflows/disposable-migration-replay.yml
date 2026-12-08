@@ -98,7 +98,7 @@ jobs:
           db_container="$(docker ps --format '{{.Names}}' | grep -E '^supabase_db_' | head -n 1)"
           : "${db_container:?Supabase local database container was not found}"
           docker cp "$GITHUB_WORKSPACE/scripts/qa/pos-cash-forward-fix-replay.sh" "$db_container:/tmp/pos-cash-forward-fix-replay.sh"
-          docker cp "$GITHUB_WORKSPACE/supabase/migrations/20261203123000_pos_cash_tender_allocation_forward_fix.sql" "$db_container:/tmp/20261203123000_pos_cash_tender_allocation_forward_fix.sql"
+          docker cp "$GITHUB_WORKSPACE/supabase/migrations/20261203130700_pos_cash_tender_allocation_forward_fix.sql" "$db_container:/tmp/20261203130700_pos_cash_tender_allocation_forward_fix.sql"
           docker exec \
             -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
             "$db_container" bash /tmp/pos-cash-forward-fix-replay.sh

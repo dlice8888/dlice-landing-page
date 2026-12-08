@@ -2,7 +2,7 @@
 set -euo pipefail
 
 : "${LOCAL_DB_URL:?LOCAL_DB_URL must point to the disposable local Supabase database}"
-: "${FORWARD_MIGRATION_FILE:=/tmp/20261203123000_pos_cash_tender_allocation_forward_fix.sql}"
+: "${FORWARD_MIGRATION_FILE:=/tmp/20261203130700_pos_cash_tender_allocation_forward_fix.sql}"
 
 # Recreate the precise live-staging drift in the disposable DB: the existing
 # cash branch updates shift expected cash but is missing its tender-ledger insert.

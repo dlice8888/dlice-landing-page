@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
-const sql=readFileSync(new URL("../../supabase/migrations/20261128103500_order_state_transition_atomic.sql",import.meta.url),"utf8");
+const sql=readFileSync(new URL("../../supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql",import.meta.url),"utf8");
 const edge=readFileSync(new URL("../../supabase/functions/dlice-orders/index.ts",import.meta.url),"utf8");
 const ui=readFileSync(new URL("../../erp.html",import.meta.url),"utf8");
 

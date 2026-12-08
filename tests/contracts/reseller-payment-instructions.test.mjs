@@ -42,7 +42,7 @@ test("Reseller instruction retrieval is branch-authorized and signed URL is shor
 });
 
 const manualFinalizer = await readFile(
-  new URL("../../supabase/migrations/20261129153600_pos_manual_approval_atomic_tender_finalize.sql", import.meta.url),
+  new URL("../../supabase/migrations/20261129163650_pos_manual_approval_atomic_tender_finalize.sql", import.meta.url),
   "utf8",
 );
 
