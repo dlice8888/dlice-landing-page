@@ -4557,7 +4557,7 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-list-tenant-product-catalog") {
-    if (!isOwner) return fail("Hanya Platform Owner yang dapat melihat mapping katalog tenant.",403,origin);
+    if (!isPlatformOwner) return fail("Hanya Platform Owner yang dapat melihat mapping katalog tenant.",403,origin);
     const tenantId=safeText(body.tenant_id,80);
     if(!tenantId)return fail("Tenant katalog wajib dipilih.",422,origin);
     const {data,error}=await admin.from("tenant_product_catalog")
@@ -4568,7 +4568,7 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-publish-tenant-product-catalog") {
-    if (!isOwner) return fail("Hanya Platform Owner yang dapat memublikasikan katalog tenant.",403,origin);
+    if (!isPlatformOwner) return fail("Hanya Platform Owner yang dapat memublikasikan katalog tenant.",403,origin);
     const tenantId=safeText(body.tenant_id,80);
     const version=Number(body.catalog_version);
     const products=body.products,categories=Array.isArray(body.categories)?body.categories:[];
