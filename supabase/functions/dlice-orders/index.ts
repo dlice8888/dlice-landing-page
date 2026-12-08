@@ -1105,11 +1105,11 @@ if (action === "admin-set-profile-role") {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const allowed = await branchAccess(branchId);
-        logEdgeDiagnostic("branch_access_checked", { action, allowed });
+        logEdgeDiagnostic("branch_access_checked", { allowed });
         if (allowed) return null;
         return fail("Akses tenant/cabang tidak diizinkan.", 403, origin);
       } catch (error) {
-        logEdgeDiagnostic("branch_access_error", { action, attempt, error: String(error).slice(0, 240) });
+        logEdgeDiagnostic("branch_access_error", { attempt, error: String(error).slice(0, 240) });
         if (attempt === 2) {
           return fail("Akses cabang sementara tidak dapat diverifikasi. Tidak ada perubahan yang dilakukan; coba ulang.", 503, origin);
         }
