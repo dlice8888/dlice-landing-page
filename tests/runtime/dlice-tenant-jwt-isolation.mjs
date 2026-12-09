@@ -23,7 +23,8 @@ async function main(){
    const profile=await rows("admin_profiles",{select:"user_id,role,is_active",user_id:"eq."+userId,limit:"2"});
    if(profile.length>1)throw Error(role+"_profile_ambiguous");
    if(role==="owner"&&(profile[0]?.role!=="owner"||profile[0]?.is_active!==true||decodeJwt(tokens[role])?.app_metadata?.platform_owner!==true))throw Error("owner_profile_or_platform_claim_invalid");
-   if(role==="branchManager"&&(profile[0]?.role!=="sales_admin"||profile[0]?.is_active!==true))throw Error("branch_manager_profile_invalid");
+   if(role==="branchManager"&&(profile[0]?.role!=="branch_worker"||profile[0]?.is_active!==true))throw Error("branch_manager_profile_invalid");
+   if(role==="it"&&profile.length!==0)throw Error("STAGING_IT_must_have_no_operational_profile");
    emit(role==="owner"?"P01":role==="branchManager"?"P02":"P03","PASS",role+" Auth identity and profile verified",{userIdMasked:mask(userId),profileRole:profile[0]?.role??null,profileActive:profile[0]?.is_active??null});
   }
   const memberships=await rows("tenant_memberships",{select:"id,tenant_id,user_id,role,permissions,status",user_id:"eq."+ids.branchManager,status:"eq.active"});
