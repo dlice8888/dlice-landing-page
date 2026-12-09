@@ -8,12 +8,13 @@
  */
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { findActiveOwnerUserId, revokeLocalSession, tokenForExistingUser } from "../runtime/staging-passwordless-auth.mjs";
+import { revokeLocalSession, tokenForExistingUser } from "../runtime/staging-passwordless-auth.mjs";
 
 const required = [
   "STAGING_SUPABASE_URL",
   "STAGING_SUPABASE_PUBLIC_KEY",
   "STAGING_SUPABASE_SERVICE_ROLE_KEY",
+  "STAGING_OWNER_USER_ID",
   "STAGING_BRANCH_MANAGER_USER_ID",
   "STAGING_FINANCE_USER_ID",
 ];
@@ -103,7 +104,7 @@ async function resolveAssignedProcurementFixture() {
   }
 
   const financeAssignments = await readRows("branch_assignments", {
-    select: "branch_id,job_position_id,employment_status,starts_on,ends_on",
+    select: "branch_id,job_position_id,employment_status,starts_on,ends_on,branches!inner(tenant_id,code,status)",
     user_id: `eq.${financeId}`,
     employment_status: "eq.active",
   });
@@ -115,12 +116,22 @@ async function resolveAssignedProcurementFixture() {
     throw new Error("STAGING_AUTH_BLOCKED: STAGING_FINANCE has no current active Finance Controller assignment.");
   }
   const financePositions = await readRows("job_positions", {
-    select: "id,code,is_active,is_head_office",
+    select: "id,code,is_active,is_head_office,default_permissions",
     id: `in.(${financePositionIds.join(",")})`,
     is_active: "eq.true",
   });
-  if (!financePositions.some((row) => row.code === "finance_controller" && row.is_head_office === true)) {
-    throw new Error("STAGING_AUTH_BLOCKED: STAGING_FINANCE must hold the active Head Office Finance Controller job position.");
+  const financeControllerPositionIds = new Set(financePositions
+    .filter((row) => row.code === "finance_controller" && row.is_head_office === true &&
+      Array.isArray(row.default_permissions) && row.default_permissions.includes("finance"))
+    .map((row) => row.id));
+  const financeHqAssignments = activeFinanceAssignments.filter((row) =>
+    financeControllerPositionIds.has(row.job_position_id) &&
+    row.branches?.tenant_id === branch.tenant_id &&
+    row.branches?.code === "DLC-HQ" &&
+    row.branches?.status === "active"
+  );
+  if (financeHqAssignments.length !== 1) {
+    throw new Error("STAGING_AUTH_BLOCKED: STAGING_FINANCE must have exactly one active Finance Controller assignment at the active DLC-HQ branch of the procurement tenant.");
   }
   const financeMemberships = await readRows("tenant_memberships", {
     select: "tenant_id,role,permissions,status",
@@ -129,10 +140,21 @@ async function resolveAssignedProcurementFixture() {
   });
   if (!financeMemberships.some((membership) =>
     membership.tenant_id === branch.tenant_id &&
+    membership.role === "finance" &&
+    membership.status === "active" &&
     Array.isArray(membership.permissions) &&
     membership.permissions.includes("finance")
   )) {
-    throw new Error("STAGING_AUTH_BLOCKED: STAGING_FINANCE has no active Finance permission in the procurement tenant.");
+    throw new Error("STAGING_AUTH_BLOCKED: STAGING_FINANCE requires active Finance membership and permission in the procurement tenant.");
+  }
+  const financeProfiles = await readRows("admin_profiles", {
+    select: "user_id,role,permissions,is_active",
+    user_id: `eq.${financeId}`,
+  });
+  if (financeProfiles.length !== 1 || financeProfiles[0].role !== "branch_worker" ||
+      financeProfiles[0].is_active !== true || !Array.isArray(financeProfiles[0].permissions) ||
+      !financeProfiles[0].permissions.includes("finance")) {
+    throw new Error("STAGING_AUTH_BLOCKED: STAGING_FINANCE profile must be an active branch_worker with Finance capability.");
   }
 
   const branchInventory = await readRows("branch_inventory", {
@@ -190,10 +212,15 @@ let financeToken = "";
 
 async function main() {
   try {
-    const ownerUserId = await findActiveOwnerUserId({
-      baseUrl: base,
-      serviceRoleKey: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
+    const ownerUserId = process.env.STAGING_OWNER_USER_ID;
+    if (!ownerUserId) throw new Error("STAGING_AUTH_BLOCKED: STAGING_OWNER_USER_ID is required.");
+    const ownerProfiles = await readRows("admin_profiles", {
+      select: "user_id,role,is_active",
+      user_id: `eq.${ownerUserId}`,
     });
+    if (ownerProfiles.length !== 1 || ownerProfiles[0].role !== "owner" || ownerProfiles[0].is_active !== true) {
+      throw new Error("STAGING_AUTH_BLOCKED: STAGING_OWNER_USER_ID must resolve to one active Owner profile.");
+    }
     const ownerSession = await tokenForExistingUser({
       baseUrl: base,
       publicKey: anon,
@@ -216,7 +243,8 @@ async function main() {
     });
     financeToken = financeSession.accessToken;
     if (process.env.STAGING_FINANCE_USER_ID === process.env.STAGING_BRANCH_MANAGER_USER_ID ||
-        process.env.STAGING_FINANCE_USER_ID === ownerUserId) {
+        process.env.STAGING_FINANCE_USER_ID === ownerUserId ||
+        process.env.STAGING_BRANCH_MANAGER_USER_ID === ownerUserId) {
       throw new Error("Finance approver must be distinct from requester and platform Owner.");
     }
 
