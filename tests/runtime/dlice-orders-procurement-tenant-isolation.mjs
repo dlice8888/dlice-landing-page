@@ -161,6 +161,21 @@ async function expectDeniedMutationWithReconciliation(action, payload, token, { 
   return result;
 }
 
+async function expectDeniedCreateWithReconciliation(action, payload, token, { table, filter, label }) {
+  let result = await callEdge(action, payload, token);
+  if ([502, 503, 504].includes(result.status)) {
+    // Do not retry an ambiguous create until authoritative DB state proves no row was created.
+    const rows = await serviceRequest(table + "?select=id&" + filter);
+    assert.equal(rows.length, 0, label + " must not create a row when the gateway returns " + result.status);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    result = await callEdge(action, payload, token);
+  }
+  expectStatus(result, 403, label);
+  const rowsAfter = await serviceRequest(table + "?select=id&" + filter);
+  assert.equal(rowsAfter.length, 0, label + " denied create must leave no row");
+  return result;
+}
+
 async function waitForExit(timeoutMs) {
   let timeout;
   const exited = new Promise((resolve) => edgeServer.once("exit", () => resolve(true)));
@@ -307,12 +322,16 @@ try {
 
   expectStatus(await callReadOnlyEdgeRetry("erp-list-purchase-orders", { branch_id: branchBId }, financeBToken), 200, "Tenant B Finance PO listing");
   expectStatus(await callReadOnlyEdgeRetry("erp-list-purchase-orders", { branch_id: branchBId }, financeAToken), 403, "Tenant A Finance cross-tenant PO listing");
-  expectStatus(await callEdge("erp-create-purchase-requisition", {
+  await expectDeniedCreateWithReconciliation("erp-create-purchase-requisition", {
     branch_id: branchBId,
     purpose: "Local tenant isolation requisition",
     needed_by: new Date().toISOString().slice(0, 10),
     items: [{ inventory_item_id: inventoryItemId, quantity: 1, estimated_unit_cost_idr: 100 }],
-  }, requesterAToken), 403, "Tenant A cross-tenant requisition creation");
+  }, requesterAToken, {
+    table: "purchase_requisitions",
+    filter: "requested_by=eq." + encodeURIComponent(users.requesterA.id) + "&branch_id=eq." + encodeURIComponent(branchBId),
+    label: "Tenant A cross-tenant requisition creation",
+  });
   const created = await callEdge("erp-create-purchase-requisition", {
     branch_id: branchBId,
     purpose: "Local tenant isolation requisition",
