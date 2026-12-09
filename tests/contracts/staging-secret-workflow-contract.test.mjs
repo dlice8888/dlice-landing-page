@@ -20,7 +20,7 @@ test("legacy Tenant A/B authenticated workflow is removed from active workflow p
 });
 
 test("role-based P01-P09 requires distinct Owner, Branch Manager, and Auth-only IT identities", () => {
-  assert.match(probe, /const ids=\{owner:process\.env\.STAGING_OWNER_USER_ID,branchManager:process\.env\.STAGING_BRANCH_MANAGER_USER_ID,it:process\.env\.STAGING_IT_USER_ID\}/);
+  assert.match(probe, /const ids=\{owner:process\.env\.STAGING_OWNER_USER_ID,reseller:process\.env\.STAGING_RESELLER_USER_ID,branchManager:process\.env\.STAGING_BRANCH_MANAGER_USER_ID,cashier:process\.env\.STAGING_CASHIER_USER_ID,finance:process\.env\.STAGING_FINANCE_USER_ID,it:process\.env\.STAGING_IT_USER_ID\}/);
   assert.match(probe, /new Set\(Object\.values\(ids\)\)\.size!==3/);
   assert.match(probe, /STAGING_IT_must_have_no_operational_profile/);
   assert.match(probe, /STAGING_IT_must_have_zero_memberships_and_branch_assignments/);
