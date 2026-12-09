@@ -44,6 +44,9 @@ test("Owner UI exposes an audited Finance membership workflow with server-side v
   assert.match(ui, /id="loadFinanceAccessCandidates"/);
   assert.match(ui, /id="tenantFinanceAccessForm"/);
   assert.match(ui, /admin-set-tenant-finance-access/);
+  assert.match(ui, /staff\.filter\(s=>s\.role===\'branch_worker\'&&s\.is_active===true/);
+  assert.match(ui, /s\.permissions\.includes\(\'finance\'\)/);
+  assert.match(ui, /fillSelect\(\'financeAccessTenant\'/);
   assert.match(ui, /tenant_id:tenantId,user_id:userId/);
   assert.match(ui, /Profil global tidak diubah/);
 });
