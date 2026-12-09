@@ -11,6 +11,7 @@ test("migration history repair is manual, staging-only, and explicitly approved"
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
   assert.match(workflow, /SUPABASE_ACCESS_TOKEN/);
+  assert.match(workflow, /SUPABASE_DB_PASSWORD: \\$\\{\\{ secrets\\.STAGING_DB_PASSWORD \\}\\}/);
   assert.doesNotMatch(workflow, /push:|pull_request:|target: production/i);
 });
 
@@ -18,7 +19,9 @@ test("repair uses the official CLI for only the five duplicate history versions"
   assert.match(workflow, /supabase\/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520/);
   assert.match(workflow, /version: 3\.5\.0/);
   assert.match(workflow, /migration repair/);
-  assert.match(workflow, /--status reverted --yes --remote=higoadrzxnhzbbwhdbmh/);
+  assert.match(workflow, /supabase link --project-ref higoadrzxnhzbbwhdbmh/);
+  assert.match(workflow, /--status reverted --yes/);
+  assert.doesNotMatch(workflow, /--remote=/);
   for (const version of ["20261129172425", "20261129172429", "20261129172431", "20261208141450", "20261208144511"]) {
     assert.ok(workflow.includes(version));
   }
