@@ -37,3 +37,13 @@ test("duplicate migration sources are removed while canonical sources remain", a
     await assert.rejects(readFile("supabase/migrations/" + duplicate, "utf8"), { code: "ENOENT" });
   }
 });
+
+
+test("retired fixture activation migration is archived, not executable or pending", async () => {
+  const retired = "20261205150000_audited_branch_manager_sales_admin_activation.sql";
+  const archived = await readFile("docs/migration-source-archive/20261208/" + retired, "utf8");
+  assert.ok(archived.length > 0);
+  await assert.rejects(readFile("supabase/migrations/" + retired, "utf8"), { code: "ENOENT" });
+  const pending = await readFile("supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql", "utf8");
+  assert.ok(pending.length > 0);
+});

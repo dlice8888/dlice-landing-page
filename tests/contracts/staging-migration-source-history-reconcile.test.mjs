@@ -49,7 +49,8 @@ const archived = [
   "20261129172429_20261130102500_kds_ticket_item_tenant_scope.sql",
   "20261129172431_20261130103000_admin_profile_audited_security_definer_owner_guard.sql",
   "20261208141450_reseller_sales_order_aggregate.sql",
-  "20261208144511_public_checkout_owner_price_snapshot.sql"
+  "20261208144511_public_checkout_owner_price_snapshot.sql",
+  "20261205150000_audited_branch_manager_sales_admin_activation.sql"
 ];
 const duplicatePairs = [
   [
@@ -100,10 +101,9 @@ test("each duplicate archive is byte-identical to its retained canonical migrati
   }
 });
 
-test("the two intentionally pending migrations remain pending and are not silently applied", async () => {
+test("the one intentionally pending migration remains pending and is not silently applied", async () => {
   for (const file of [
     "20261129133000_pos_single_cash_tender_allocation.sql",
-    "20261205150000_audited_branch_manager_sales_admin_activation.sql",
   ]) {
     const sql = await readFile(new URL("../../supabase/migrations/" + file, import.meta.url), "utf8");
     assert.ok(sql.length > 0);
