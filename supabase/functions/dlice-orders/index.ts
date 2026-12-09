@@ -2323,7 +2323,7 @@ if (action === "admin-set-profile-role") {
       return json({snapshot:data},200,origin);
     }
     if(action==="erp-executive-list-pending-approvals"){
-      const categories=Array.isArray(body.categories)?body.categories.filter((x:any)=>["procurement","finance","hr","branch_ops"].includes(x)):null;
+      const categories=Array.isArray(body.categories)?body.categories.filter((x:any)=>["procurement","finance","finance_prior_period_adjustment","hr","branch_ops"].includes(x)):null;
       const {data,error}=await admin.rpc("list_pending_approvals",{
         p_actor_user_id:actor.user.id,p_tenant_id:tenantId,p_branch_ids:allowedBranchIds,p_categories:categories,
       });
