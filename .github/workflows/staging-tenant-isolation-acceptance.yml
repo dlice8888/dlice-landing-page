@@ -14,7 +14,7 @@ concurrency:
 jobs:
   tenant-isolation:
     if: github.ref == 'refs/heads/staging'
-    name: Repair fixture, deploy and run P01-P09
+    name: Deploy and run role-based P01-P09
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 20
@@ -41,8 +41,8 @@ jobs:
           STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
           STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
-          STAGING_TENANT_A_USER_ID: ${{ secrets.STAGING_TENANT_A_USER_ID }}
-          STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_IT_USER_ID: ${{ secrets.STAGING_IT_USER_ID }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           set -euo pipefail
@@ -50,8 +50,8 @@ jobs:
           test -n "$STAGING_SUPABASE_PUBLIC_KEY"
           test -n "$STAGING_SUPABASE_SERVICE_ROLE_KEY"
           test -n "$STAGING_OWNER_USER_ID"
-          test -n "$STAGING_TENANT_A_USER_ID"
-          test -n "$STAGING_TENANT_B_USER_ID"
+          test -n "$STAGING_BRANCH_MANAGER_USER_ID"
+          test -n "$STAGING_IT_USER_ID"
           test -n "$SUPABASE_ACCESS_TOKEN" || {
             echo "::error::The staging Environment must provide SUPABASE_ACCESS_TOKEN; no staging changes were made."
             exit 1
@@ -78,16 +78,6 @@ jobs:
       - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb
         with:
           version: 3.5.0
-
-      - name: Repair only the pre-existing Tenant B fixture through audited RPCs
-        env:
-          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
-          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
-          STAGING_TENANT_A_USER_ID: ${{ secrets.STAGING_TENANT_A_USER_ID }}
-          STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
-          CONFIRM_STAGING_TENANT_B_FIXTURE: REPAIR_ONLY_EXISTING_QA_TENANT_B_FIXTURE
-        run: node scripts/qa/repair-tenant-isolation-b-fixture.mjs
 
       - name: Deploy dlice-orders to the fixed staging project
         env:
@@ -118,11 +108,9 @@ jobs:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          STAGING_TENANT_A_USER_ID: ${{ secrets.STAGING_TENANT_A_USER_ID }}
-          STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
-          STAGING_TENANT_A_BRANCH_CODE: QA-DLICE-A
-          STAGING_TENANT_B_BRANCH_CODE: QA-TENANT-B
-        run: |
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_IT_USER_ID: ${{ secrets.STAGING_IT_USER_ID }}
+                            run: |
           set +e
           node tests/runtime/dlice-tenant-jwt-isolation.mjs > staging-tenant-isolation-evidence.jsonl 2>&1
           result=$?

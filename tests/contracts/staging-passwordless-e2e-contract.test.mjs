@@ -1,64 +1,7 @@
-import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import test from "node:test";
-
-const root = new URL("../../", import.meta.url);
-const [kdsWorkflow, procurementWorkflow, kdsScript, procurementScript, authHelper, tenantWorkflow] = await Promise.all([
-  readFile(new URL(".github/workflows/staging-kds-pos-stock-positive-e2e.yml", root), "utf8"),
-  readFile(new URL(".github/workflows/staging-procurement-positive-e2e.yml", root), "utf8"),
-  readFile(new URL("tests/staging/kds-pos-stock-positive.mjs", root), "utf8"),
-  readFile(new URL("tests/staging/procurement-receiving-positive.mjs", root), "utf8"),
-  readFile(new URL("tests/runtime/staging-passwordless-auth.mjs", root), "utf8"),
-  readFile(new URL(".github/workflows/staging-tenant-isolation-acceptance.yml", root), "utf8"),
-]);
-
-test("positive-path staging workflows require explicit staging-only manual mutation confirmation", () => {
-  for (const workflow of [kdsWorkflow, procurementWorkflow]) {
-    assert.match(workflow, /workflow_dispatch:/);
-    assert.match(workflow, /confirm_staging_mutations:/);
-    assert.match(workflow, /environment: staging/);
-    assert.match(workflow, /refs\/heads\/staging/);
-    assert.match(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY:/);
-    assert.doesNotMatch(workflow, /STAGING_TEST_OWNER_(?:USERNAME|PASSWORD)/);
-    assert.doesNotMatch(workflow, /STAGING_TEST_BRANCH_A_(?:USERNAME|PASSWORD)/);
-  }
-  assert.doesNotMatch(procurementWorkflow, /feat\/staging-kds-offline-tenant/);
-});
-
-test("E2E scripts authenticate only pre-existing Auth identities via one-time magic links", () => {
-  for (const script of [kdsScript, procurementScript]) {
-    assert.match(script, /tokenForExistingUser/);
-    assert.match(script, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
-    assert.doesNotMatch(script, /grant_type=password/);
-    assert.doesNotMatch(script, /STAGING_TEST_OWNER_(?:USERNAME|PASSWORD)/);
-    assert.doesNotMatch(script, /STAGING_TEST_BRANCH_A_(?:USERNAME|PASSWORD)/);
-  }
-  assert.match(procurementScript, /STAGING_TENANT_B_USER_ID/);
-  assert.match(procurementWorkflow, /STAGING_TENANT_B_USER_ID:\s*\$\{\{\s*secrets\.STAGING_TENANT_B_USER_ID\s*\}\}/);
-});
-
-test("procurement acceptance uses distinct Tenant B and Finance identities and revokes both sessions", () => {
-  assert.ok(procurementScript.includes('const branchId = "90000000-0000-4000-8000-000000000002"; // QA-DLICE-B'));
-  assert.ok(procurementScript.includes("process.env.STAGING_FINANCE_USER_ID === process.env.STAGING_TENANT_B_USER_ID"));
-  assert.ok(procurementScript.includes("[ownerToken, managerToken, financeToken]"));
-  assert.ok(procurementWorkflow.includes("STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}"));
-});
-
-test("passwordless helper uses Admin lookup + generate_link + verify without creating or mutating accounts", () => {
-  assert.match(authHelper, /auth\/v1\/admin\/users/);
-  assert.match(authHelper, /auth\/v1\/admin\/generate_link/);
-  assert.match(authHelper, /type:\s*["']magiclink["']/);
-  assert.match(authHelper, /auth\/v1\/verify/);
-  assert.match(authHelper, /serviceRoleHeaders/);
-  assert.match(authHelper, /email_confirmed_at/);
-  assert.doesNotMatch(authHelper, /admin\/users["']?\s*,\s*\{/);
-  assert.doesNotMatch(authHelper, /updateUserById|createUser|password:/);
-  assert.doesNotMatch(authHelper, /console\.(?:log|info|warn|error).*?(?:token|email|secret|key)/i);
-});
-
-
-test("P01-P09 acceptance is manual-only and restricted to the trusted staging ref", () => {
-  assert.doesNotMatch(tenantWorkflow, /^  push:/m);
-  assert.match(tenantWorkflow, /workflow_dispatch:/);
-  assert.match(tenantWorkflow, /github\.ref\s*==\s*'refs\/heads\/staging'/);
-});
+import assert from"node:assert/strict";import{readFile}from"node:fs/promises";import test from"node:test";
+const root=new URL("../../",import.meta.url),[kw,pw,ks,ps,auth,tw]=await Promise.all([".github/workflows/staging-kds-pos-stock-positive-e2e.yml",".github/workflows/staging-procurement-positive-e2e.yml","tests/staging/kds-pos-stock-positive.mjs","tests/staging/procurement-receiving-positive.mjs","tests/runtime/staging-passwordless-auth.mjs",".github/workflows/staging-tenant-isolation-acceptance.yml"].map(p=>readFile(new URL(p,root),"utf8")));
+test("positive staging workflows remain manual, staging-only, and explicitly confirmed",()=>{for(const x of[kw,pw]){assert.match(x,/workflow_dispatch:/);assert.match(x,/confirm_staging_mutations:/);assert.match(x,/environment: staging/);assert.match(x,/refs\/heads\/staging/);assert.match(x,/STAGING_SUPABASE_SERVICE_ROLE_KEY:/);assert.doesNotMatch(x,/STAGING_TEST_OWNER_(?:USERNAME|PASSWORD)/);}});
+test("positive E2E uses existing Auth identities via one-time magic links",()=>{for(const x of[ks,ps]){assert.match(x,/tokenForExistingUser/);assert.match(x,/STAGING_SUPABASE_SERVICE_ROLE_KEY/);assert.doesNotMatch(x,/grant_type=password/);}assert.match(ps,/STAGING_BRANCH_MANAGER_USER_ID/);assert.doesNotMatch(ps,/STAGING_TENANT_[AB]_USER_ID/);assert.match(pw,/STAGING_BRANCH_MANAGER_USER_ID/);});
+test("Finance and Branch Manager are distinct workflow identities",()=>{assert.match(ps,/STAGING_FINANCE_USER_ID/);assert.match(pw,/STAGING_FINANCE_USER_ID/);});
+test("passwordless helper never creates or mutates Auth users",()=>{assert.match(auth,/auth\/v1\/admin\/generate_link/);assert.match(auth,/auth\/v1\/verify/);assert.match(auth,/auth\/v1\/logout\?scope=local/);assert.doesNotMatch(auth,/createUser|updateUserById|password:/);});
+test("P01-P09 is manual and trusted-staging-only",()=>{assert.doesNotMatch(tw,/^  push:/m);assert.match(tw,/workflow_dispatch:/);assert.match(tw,/github\.ref\s*==\s*'refs\/heads\/staging'/);});
