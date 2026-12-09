@@ -757,6 +757,12 @@ if (action === "admin-set-tenant-finance-access") {
     const userId = safeText(body.user_id, 80);
     if (!tenantId || !userId) return fail("Tenant dan akun Finance wajib ditentukan.", 422, origin);
 
+    const { data: targetAuth, error: targetAuthError } = await admin.auth.admin.getUserById(userId);
+    if (targetAuthError || !targetAuth?.user) return fail("Identitas Auth Finance belum dapat diverifikasi.", 503, origin);
+    if (targetAuth.user.app_metadata?.platform_owner === true) {
+      return fail("Akun Platform Owner tidak dapat dijadikan Finance Controller operasional.", 409, origin);
+    }
+
     const { data: membership, error: membershipError } = await admin
       .from("tenant_memberships")
       .select("id,role,status")
@@ -781,7 +787,7 @@ if (action === "admin-set-tenant-finance-access") {
 
     const { data: assignments, error: assignmentError } = await admin
       .from("branch_assignments")
-      .select("id,branch_id,employment_status,starts_on,ends_on,branches!inner(tenant_id),job_positions!inner(code,is_head_office,is_active,default_permissions)")
+      .select("id,branch_id,employment_status,starts_on,ends_on,branches!inner(tenant_id,code,status),job_positions!inner(code,is_head_office,is_active,default_permissions)")
       .eq("user_id", userId)
       .eq("employment_status", "active")
       .lte("starts_on", todayDate())
@@ -789,6 +795,7 @@ if (action === "admin-set-tenant-finance-access") {
     if (assignmentError) return fail("Penugasan Finance Controller belum dapat diverifikasi.", 503, origin);
     const validAssignments = (assignments || []).filter((assignment: any) =>
       assignment.branches?.tenant_id === tenantId &&
+      assignment.branches?.code === "DLC-HQ" && assignment.branches?.status === "active" &&
       assignment.job_positions?.code === "finance_controller" &&
       assignment.job_positions?.is_head_office === true &&
       assignment.job_positions?.is_active === true &&
@@ -796,7 +803,7 @@ if (action === "admin-set-tenant-finance-access") {
       assignment.job_positions.default_permissions.includes("finance")
     );
     if ((assignments || []).length !== 1 || validAssignments.length !== 1) {
-      return fail("Finance memerlukan tepat satu assignment Finance Controller aktif di Head Office tenant yang sama.", 409, origin);
+      return fail("Finance memerlukan tepat satu assignment Finance Controller pada cabang Head Office aktif DLC-HQ di tenant yang sama.", 409, origin);
     }
 
     const { data: result, error } = await admin.rpc("dlice_set_tenant_member_permissions_audited", {
