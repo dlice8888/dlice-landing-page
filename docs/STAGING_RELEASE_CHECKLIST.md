@@ -31,7 +31,7 @@ The Edge Function must fail closed if its required URL/key variables are missing
 ## Staging acceptance sequence
 
 1. Enable Supabase Auth leaked-password protection manually in staging (Authentication → Security/Password Security); use test credentials only.
-2. After independent review and official integration, run the authenticated tenant-isolation workflow from a push to the trusted `staging` branch. The canonical workflow does not support arbitrary manual dispatch. Tenant A and Tenant B must log in with their own canonical credentials; verify expected Auth IDs, active memberships, and branch assignments before tenant-scoped probes. The gate must fail closed on missing/empty configuration or fixture mismatch, print no credentials or JWTs, and keep `TENANT_ISOLATION_RELEASED=false` until all required probes pass.
+2. After independent review, run the protected role-based P01–P09 acceptance workflow from the trusted `staging` branch or reviewed candidate branch. It uses `STAGING_OWNER`, `STAGING_BRANCH_MANAGER`, and `STAGING_IT`; verify each Auth identity and its required scope before probes. `STAGING_IT` must have zero operational profiles, tenant memberships, and branch assignments. The gate must fail closed on missing/empty configuration or identity mismatch, print no credentials or JWTs, and keep `TENANT_ISOLATION_RELEASED=false` until all nine probes pass.
 3. Test Owner login, invalid login, account/IP rate limiting, staff permission boundaries, logout and expired session behavior.
 4. Test valid/invalid order tracking by transaction code + full WhatsApp number and by private token. Invalid lookups must not reveal order data.
 5. Create a multi-item order. Check server-calculated prices, receipt version, transaction code format, date/time (WITA), pickup/delivery, and address validation.
@@ -51,37 +51,47 @@ The Edge Function must fail closed if its required URL/key variables are missing
 5. Deploy the reviewed code, verify production health and order flow, and retain the previous working deployment for rollback.
 6. If any critical order/payment/tracking test fails, stop rollout and revert code or apply a reviewed forward-fix. Never try untested schema rollback against live orders.
 
-## GitHub Actions staging tenant-isolation fixtures
+## GitHub Actions staging identities
 
-The trusted `staging` Environment must contain these six secrets (values are never printed by the workflow):
+Use the six canonical role/channel identities. Account identity is never a Tenant A/B alias:
+
+| Identity | Required scope |
+| --- | --- |
+| `STAGING_OWNER` | Platform Owner / HQ |
+| `STAGING_RESELLER` | Reseller channel; not an employee job position |
+| `STAGING_BRANCH_MANAGER` | Branch Manager job position and explicitly assigned branch(es) |
+| `STAGING_CASHIER` | Cashier job position and assigned POS branch |
+| `STAGING_FINANCE` | Finance Controller scope at Head Office |
+| `STAGING_IT` | Technical verification only; no operational profile, tenant membership, branch assignment, or business permissions |
+
+The protected GitHub `staging` Environment must contain these secrets (values must never be printed, committed, or copied into logs):
 
 - `STAGING_SUPABASE_URL`
 - `STAGING_SUPABASE_PUBLIC_KEY`
-- `STAGING_TENANT_A_USERNAME`
-- `STAGING_TENANT_A_PASSWORD`
-- `STAGING_TENANT_B_USERNAME`
-- `STAGING_TENANT_B_PASSWORD`
+- `STAGING_SUPABASE_SERVICE_ROLE_KEY`
+- `SUPABASE_ACCESS_TOKEN`
+- `STAGING_OWNER_USER_ID`
+- `STAGING_RESELLER_USER_ID`
+- `STAGING_BRANCH_MANAGER_USER_ID`
+- `STAGING_CASHIER_USER_ID`
+- `STAGING_FINANCE_USER_ID`
+- `STAGING_IT_USER_ID`
 
-Keep fixture identifiers in Environment variables, not in workflow YAML. The
-identifiers previously listed in this checklist are historical clues only and
-are not verified against current staging. Do not copy them into the Environment
-without confirming the actual tenant, branch, and Auth records and their
-relationships. The current verification state is documented in
-[docs/release/staging-configuration-report.md](./release/staging-configuration-report.md).
+Provision identities only through the authenticated Owner-authorized workflow and audited Auth/database lifecycle. Never insert directly into `auth.users`, repair fixtures by SQL, reuse real staff credentials, or grant operational membership/assignment to `STAGING_IT`. Use passwordless temporary sessions for approved tests and revoke them after each run.
 
-| Variable | Required value |
-| --- | --- |
-| `STAGING_TENANT_A_ID` | Actual verified Tenant A UUID |
-| `STAGING_TENANT_B_ID` | Actual verified, distinct Tenant B UUID |
-| `STAGING_TENANT_A_BRANCH_ID` | Actual branch UUID owned by Tenant A |
-| `STAGING_TENANT_B_BRANCH_ID` | Actual branch UUID owned by Tenant B |
-| `STAGING_TENANT_A_USER_ID` | Auth UUID for the actual Tenant A QA identity |
-| `STAGING_TENANT_B_USER_ID` | Auth UUID for the actual Tenant B QA identity |
+P01–P09 role isolation contract:
 
-All six values must be confirmed from current staging records and identity
-relationships through authorized read paths. The runtime workflow must fail
-closed when any variable is missing or mismatched; do not restore hard-coded
-fallbacks or use the Owner account as Tenant A.
+- P01: `STAGING_OWNER` authenticates and has the active Owner profile plus boolean `app_metadata.platform_owner=true` and server allowlist match.
+- P02: `STAGING_BRANCH_MANAGER` authenticates with active Branch Manager profile, active membership, and valid job-position/branch assignment.
+- P03: `STAGING_IT` authenticates as a technical identity with no operational profile.
+- P04: Branch Manager can read inventory only for an assigned active branch.
+- P05: Branch Manager is denied access to an unassigned same-tenant branch and a foreign-tenant branch.
+- P06: IT has zero tenant memberships and zero branch assignments; membership API and database postconditions confirm the absence.
+- P07: IT is denied operational inventory actions.
+- P08: IT is denied direct REST/RLS branch-data access.
+- P09: IT cannot invoke server-only stock-transfer RPCs.
+
+The P01–P09 workflow is read-only against business data. Missing identity IDs, inactive/mismatched profile or assignments, unexpected IT access, skipped probes, or blocked probes must fail acceptance. Never enable `TENANT_ISOLATION_RELEASED` or `PUBLIC_TENANT_ROUTING_RELEASED` from this workflow alone; positive business E2E and database reconciliation remain separate gates.
 
 ## Environment variable policy
 
