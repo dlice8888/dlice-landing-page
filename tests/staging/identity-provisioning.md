@@ -1,6 +1,6 @@
 # Staging test identities — role-based model
 
-Use only these identities; account identity is a workflow/job function, never a Tenant A/B alias.
+Use only these identities; account identity follows the workflow or job function and is not derived from tenant naming.
 
 | Identity | Scope |
 |---|---|
