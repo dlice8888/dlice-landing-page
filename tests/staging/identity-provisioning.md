@@ -30,7 +30,7 @@ Also configure `STAGING_SUPABASE_URL`, `STAGING_SUPABASE_PUBLIC_KEY`, `STAGING_S
 - P03: IT authentication; technical identity only.
 - P04: Branch Manager reads only its assigned branch inventory.
 - P05: Branch Manager is denied a branch belonging to a different tenant.
-- P06: IT has zero memberships and zero active branch assignments, verified through both DB and self-membership API.
+- P06: IT has no operational profile, zero tenant memberships, and zero branch assignments; DB confirms zero rows and the authenticated membership API is denied because IT has no operational profile.
 - P07: IT is denied operational inventory action.
 - P08: IT is denied direct REST/RLS branch data.
 - P09: IT cannot invoke the server-only stock-transfer RPC.
