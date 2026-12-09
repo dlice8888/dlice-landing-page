@@ -7,8 +7,7 @@ declare
   v_count integer;
   v_permissions jsonb;
 begin
-  select count(*), max(default_permissions)
-    into v_count, v_permissions
+  select count(*) into v_count
   from public.job_positions
   where code = 'branch_manager'
     and is_active is true;
@@ -17,6 +16,11 @@ begin
     raise exception 'expected exactly one active branch_manager job position; found %', v_count;
   end if;
 
+  select default_permissions into v_permissions
+  from public.job_positions
+  where code = 'branch_manager'
+    and is_active is true;
+
   if jsonb_typeof(v_permissions) is distinct from 'array' then
     raise exception 'branch_manager default_permissions must be a JSON array';
   end if;
@@ -24,8 +28,7 @@ end;
 $$;
 
 update public.job_positions
-set default_permissions = coalesce(default_permissions, '[]'::jsonb) - 'finance',
-    updated_at = now()
+set default_permissions = coalesce(default_permissions, '[]'::jsonb) - 'finance'
 where code = 'branch_manager'
   and is_active is true
   and default_permissions ? 'finance';
