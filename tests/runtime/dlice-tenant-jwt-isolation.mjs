@@ -25,7 +25,7 @@ async function main(){
    if(role==="owner"&&(profile[0]?.role!=="owner"||profile[0]?.is_active!==true||decodeJwt(tokens[role])?.app_metadata?.platform_owner!==true))throw Error("owner_profile_or_platform_claim_invalid");
    if(role==="branchManager"&&(profile[0]?.role!=="branch_worker"||profile[0]?.is_active!==true))throw Error("branch_manager_profile_invalid");
    if(role==="it"&&profile.length!==0)throw Error("STAGING_IT_must_have_no_operational_profile");
-   emit(role==="owner"?"P01":role==="branchManager"?"P02":"P03","PASS",role+" Auth identity and profile verified",{userIdMasked:mask(userId),profileRole:profile[0]?.role??null,profileActive:profile[0]?.is_active??null});
+   if(role==="owner"){const ownerStaff=await invoke(tokens.owner,{action:"admin-list-staff"});if(ownerStaff.status!==200||!Array.isArray(ownerStaff.payload?.staff))throw Error("owner_allowlisted_staff_admin_action_denied");emit("P01","PASS","Owner allowlisted staff-administration action verified",{userIdMasked:mask(userId),profileRole:profile[0]?.role??null,profileActive:profile[0]?.is_active??null,ownerAction:"admin-list-staff",ownerActionHttpStatus:ownerStaff.status,staffCount:ownerStaff.payload.staff.length});}else emit(role==="branchManager"?"P02":"P03","PASS",role+" Auth identity and profile verified",{userIdMasked:mask(userId),profileRole:profile[0]?.role??null,profileActive:profile[0]?.is_active??null});
   }
   const memberships=await rows("tenant_memberships",{select:"id,tenant_id,user_id,role,permissions,status",user_id:"eq."+ids.branchManager,status:"eq.active"});
   if(!memberships.length||memberships.some(m=>m.role!=="branch_manager"))throw Error("branch_manager_active_membership_required");
