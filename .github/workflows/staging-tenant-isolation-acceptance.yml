@@ -14,7 +14,7 @@ concurrency:
 jobs:
   tenant-isolation:
     if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers'
-    name: Deploy and run role-based P01-P09
+    name: Run read-only role-based P01-P09
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 20
