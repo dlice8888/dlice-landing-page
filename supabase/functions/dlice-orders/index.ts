@@ -100,7 +100,7 @@ const getAdmin = async (req: Request) => {
   }
   // Never authorize tenant actions from global admin_profiles.permissions or position defaults.
   // The intersection is deliberately fail-closed for users with multiple tenant memberships:
-  // a permission granted in Tenant A cannot silently become a grant in Tenant B.
+  // a permission granted in one tenant cannot silently become a grant in another tenant.
   const { data: memberships, error: membershipError } = await admin
     .from("tenant_memberships")
     .select("tenant_id,role,permissions,status")

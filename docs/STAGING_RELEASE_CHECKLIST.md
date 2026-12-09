@@ -25,7 +25,7 @@ The Edge Function must fail closed if its required URL/key variables are missing
 - [ ] Checkout/payment/fulfillment E2E checklist is completed on staging with test data.
 - [ ] Mobile landing, product image loading, checkout summary, upload errors, and tracking are checked at narrow viewport widths.
 - [ ] Request/response logs do not include passwords, tokens, full payment proof, full WhatsApp numbers, or other unnecessary customer data.
-- [ ] Tenant-isolation runtime workflow uses only the six canonical staging secrets, verifies the expected A/B user and branch fixtures, and records all nine required probes with identity, tenant/branch scope, operation, expected/actual result, HTTP status, sanitized evidence, duration, and `PASS`/`FAIL`/`BLOCKED` status. No required probe may be skipped or blocked.
+- [ ] Tenant-isolation runtime workflow uses only the six canonical staging secrets, verifies each role-based identity and its active job/branch scope, and records all nine required probes with identity, tenant/branch scope, operation, expected/actual result, HTTP status, sanitized evidence, duration, and `PASS`/`FAIL`/`BLOCKED` status. No required probe may be skipped or blocked.
 - [ ] No new paid service, billing-enabled API, or paid Vercel feature was introduced.
 
 ## Staging acceptance sequence
@@ -142,7 +142,7 @@ Some controls cannot be enforced by repository code alone:
 ## 2026-12-09 — Role-based staging identity and Branch Manager permission boundary
 
 - PR #247 establishes the six canonical role/channel identities; P01–P09 explicitly require `STAGING_IT` to have zero tenant memberships and zero branch assignments.
-- Branch Manager and Cashier operational assignments target `QA-DLICE-A`; Finance Controller is scoped to Head Office branch `DLC-HQ`. Reseller remains a business-channel identity and is not assigned an employee job position. IT receives no operational profile, membership, branch assignment, or permissions.
+- Branch Manager and Cashier acceptance resolves active branches from their job assignments; Finance Controller resolves Head Office scope from its approved assignment. Reseller remains a business-channel identity and is not assigned an employee job position. IT receives no operational profile, membership, branch assignment, or permissions.
 - Migration `20261209010000_branch_manager_remove_finance_permission.sql` removes the `finance` permission from the active Branch Manager job-position defaults and fails closed if the position is missing, duplicated, or has an invalid permission-array shape.
 - The migration source has been corrected to match the live `job_positions` schema (which has no `updated_at` column). Disposable migration replay and all required CI must pass before application.
 - This migration is not yet applied to staging. The live staging value remains unchanged until role provisioning, P01–P09, positive-path E2E, database reconciliation, and independent review pass. Both tenant/public routing release gates remain `false`; production remains audit-only.

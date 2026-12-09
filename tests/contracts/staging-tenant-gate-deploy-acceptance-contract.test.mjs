@@ -1,7 +1,43 @@
-import assert from "node:assert/strict";import{readFile}from"node:fs/promises";import test from"node:test";
-const root=new URL("../../",import.meta.url),workflow=await readFile(new URL(".github/workflows/staging-tenant-isolation-acceptance.yml",root),"utf8"),repair=await readFile(new URL("scripts/qa/repair-tenant-isolation-b-fixture.mjs",root),"utf8"),procurement=await readFile(new URL("tests/staging/procurement-receiving-positive.mjs",root),"utf8");
-test("P01-P09 is manual, read-only, and restricted to staging or the reviewed candidate branch",()=>{const triggers=workflow.slice(0,workflow.indexOf("permissions:"));assert.match(triggers,/workflow_dispatch:/);assert.doesNotMatch(triggers,/push:|pull_request:/);assert.match(workflow,/refs\/heads\/staging/);assert.match(workflow,/refs\/heads\/chore\/staging-role-account-identifiers/);assert.match(workflow,/environment:\s*staging/);assert.match(workflow,/TENANT_ISOLATION_RELEASED = false/);assert.match(workflow,/PUBLIC_TENANT_ROUTING_RELEASED = false/);assert.match(workflow,/tests\/runtime\/dlice-tenant-jwt-isolation\.mjs/);assert.doesNotMatch(workflow,/functions deploy dlice-orders|SUPABASE_ACCESS_TOKEN/);});
-test("fixture repair is retired and never invoked",()=>{assert.match(repair,/RETIRED/);assert.match(repair,/throw new Error/);assert.doesNotMatch(workflow,/repair-tenant-isolation-b-fixture\.mjs/);assert.doesNotMatch(workflow,/CONFIRM_STAGING_TENANT_B_FIXTURE/);});
-test("role identities replace Tenant A/B account aliases",()=>{for(const x of["STAGING_OWNER_USER_ID","STAGING_BRANCH_MANAGER_USER_ID","STAGING_IT_USER_ID"])assert.ok(workflow.includes(x));assert.doesNotMatch(workflow,/STAGING_TENANT_[AB]_(?:USER_ID|BRANCH_CODE)|QA-DLICE-A|QA-TENANT-B/);});
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
 
-test("procurement E2E resolves its QA branch and item from role assignments",()=>{assert.match(procurement,/resolveAssignedProcurementFixture/);assert.match(procurement,/STAGING_BRANCH_MANAGER_USER_ID/);assert.match(procurement,/STAGING_FINANCE_USER_ID/);assert.match(procurement,/branch_assignments/);assert.match(procurement,/job_positions/);assert.match(procurement,/tenant_memberships/);assert.match(procurement,/branch_inventory/);assert.match(procurement,/QA-DLICE-FLOUR/);assert.doesNotMatch(procurement,/90000000-0000-4000-8000-00000000000[12]|QA-DLICE-B|Tenant B/);});
+const root = new URL("../../", import.meta.url);
+const workflow = await readFile(new URL(".github/workflows/staging-tenant-isolation-acceptance.yml", root), "utf8");
+const procurement = await readFile(new URL("tests/staging/procurement-receiving-positive.mjs", root), "utf8");
+
+test("P01-P09 is manual, read-only, and restricted to staging or the reviewed candidate branch", () => {
+  const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
+  assert.match(triggers, /workflow_dispatch:/);
+  assert.doesNotMatch(triggers, /push:|pull_request:/);
+  assert.match(workflow, /refs\/heads\/staging/);
+  assert.match(workflow, /refs\/heads\/chore\/staging-role-account-identifiers/);
+  assert.match(workflow, /environment:\s*staging/);
+  assert.match(workflow, /TENANT_ISOLATION_RELEASED = false/);
+  assert.match(workflow, /PUBLIC_TENANT_ROUTING_RELEASED = false/);
+  assert.match(workflow, /tests\/runtime\/dlice-tenant-jwt-isolation\.mjs/);
+  assert.doesNotMatch(workflow, /functions deploy dlice-orders|SUPABASE_ACCESS_TOKEN|repair.*fixture/i);
+});
+
+test("legacy fixture-repair mechanism is absent from the acceptance workflow", () => {
+  assert.doesNotMatch(workflow, /repair.*fixture|CONFIRM_STAGING_TENANT_[A-Z]/i);
+});
+
+test("role identities replace legacy tenant-coded account aliases", () => {
+  for (const identity of ["STAGING_OWNER_USER_ID", "STAGING_BRANCH_MANAGER_USER_ID", "STAGING_IT_USER_ID"]) {
+    assert.ok(workflow.includes(identity));
+  }
+  assert.doesNotMatch(workflow, /STAGING_TENANT_[A-Z]_|QA-(?:DLICE|TENANT)-[A-Z]/);
+});
+
+test("procurement E2E resolves its active branch and item from role assignments", () => {
+  assert.match(procurement, /resolveAssignedProcurementFixture/);
+  assert.match(procurement, /STAGING_BRANCH_MANAGER_USER_ID/);
+  assert.match(procurement, /STAGING_FINANCE_USER_ID/);
+  assert.match(procurement, /branch_assignments/);
+  assert.match(procurement, /job_positions/);
+  assert.match(procurement, /tenant_memberships/);
+  assert.match(procurement, /branch_inventory/);
+  assert.match(procurement, /QA-DLICE-FLOUR/);
+  assert.doesNotMatch(procurement, /90000000-0000-4000-8000-00000000000[12]|QA-(?:DLICE|TENANT)-[A-Z]|Tenant [AB]/);
+});

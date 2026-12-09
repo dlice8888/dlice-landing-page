@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_staging_mutations:
-        description: "Confirm creation of one persistent QA employee/Auth identity in QA-DLICE-A"
+        description: "Confirm creation of one persistent QA employee/Auth identity in the active branch assigned to STAGING_CASHIER"
         required: true
         type: boolean
         default: false
@@ -29,8 +29,7 @@ jobs:
       STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
       STAGING_OWNER_USERNAME: ${{ secrets.STAGING_OWNER_USERNAME }}
       STAGING_OWNER_PASSWORD: ${{ secrets.STAGING_OWNER_PASSWORD }}
-      STAGING_HR_TEST_BRANCH_ID: "90000000-0000-4000-8000-000000000001"
-      STAGING_HR_TEST_POSITION_ID: "8b537e68-5b3e-4072-9ce0-c482286ea531"
+      STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -54,7 +53,7 @@ jobs:
             echo "::error::Supabase URL does not match the approved D'Lice staging project."
             exit 1
           }
-          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_OWNER_USERNAME STAGING_OWNER_PASSWORD; do
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_OWNER_USERNAME STAGING_OWNER_PASSWORD STAGING_CASHIER_USER_ID; do
             if [[ -z "${!key}" ]]; then
               echo "::error title=STAGING PREFLIGHT BLOCKED::${key} is missing; no employee or Auth identity may be created."
               exit 1
