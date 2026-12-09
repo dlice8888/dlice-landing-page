@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Manual positive-path staging E2E for PO -> approval -> receipt -> stock ledger.
- * It writes only to the explicitly seeded QA-DLICE-B branch and QA flour item.
+ * It writes only to the active branch assigned to STAGING_BRANCH_MANAGER and
+ * an active QA flour item already present in that branch inventory.
  * Records are retained for audit and carry an AUTOMATED QA note; never point
  * these variables at production.
  */
@@ -30,13 +31,130 @@ if (base !== expected || edge.origin !== expected || edge.pathname !== "/functio
   process.exit(2);
 }
 
-const branchId = "90000000-0000-4000-8000-000000000002"; // QA-DLICE-B
-const inventoryItemId = "90000000-0000-4000-8000-000000000201"; // QA-DLICE-FLOUR
+let branchId = "";
+let inventoryItemId = "";
+const serviceRoleKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
 const quantity = 7;
 const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const receiptNumber = `QA-RCV-${suffix}`;
 const note = `AUTOMATED QA E2E; procurement receiving; ${suffix}`;
 const anon = process.env.STAGING_SUPABASE_PUBLIC_KEY;
+
+async function readRows(table, filters) {
+  const url = new URL(`${base}/rest/v1/${table}`);
+  for (const [key, value] of Object.entries(filters)) url.searchParams.set(key, String(value));
+  const response = await fetch(url, {
+    headers: {
+      apikey: serviceRoleKey,
+      authorization: `Bearer ${serviceRoleKey}`,
+      accept: "application/json",
+    },
+  });
+  const rows = await response.json().catch(() => null);
+  if (!response.ok || !Array.isArray(rows)) {
+    throw new Error(`STAGING_AUTH_BLOCKED: read-only identity preflight failed for ${table} (HTTP ${response.status}).`);
+  }
+  return rows;
+}
+
+async function resolveAssignedProcurementFixture() {
+  const managerId = process.env.STAGING_BRANCH_MANAGER_USER_ID;
+  const financeId = process.env.STAGING_FINANCE_USER_ID;
+  const today = new Date().toISOString().slice(0, 10);
+  const managerAssignments = await readRows("branch_assignments", {
+    select: "branch_id,job_position_id,employment_status,starts_on,ends_on",
+    user_id: `eq.${managerId}`,
+    employment_status: "eq.active",
+  });
+  const activeManagerAssignments = managerAssignments.filter((row) =>
+    row.starts_on <= today && (!row.ends_on || row.ends_on >= today)
+  );
+  const managerPositionIds = [...new Set(activeManagerAssignments.map((row) => row.job_position_id))];
+  if (!managerPositionIds.length) {
+    throw new Error("STAGING_AUTH_BLOCKED: STAGING_BRANCH_MANAGER has no current active branch assignment.");
+  }
+  const managerPositions = await readRows("job_positions", {
+    select: "id,code,is_active",
+    id: `in.(${managerPositionIds.join(",")})`,
+    is_active: "eq.true",
+  });
+  const branchManagerPositionIds = new Set(managerPositions.filter((row) => row.code === "branch_manager").map((row) => row.id));
+  const managerMemberships = await readRows("tenant_memberships", {
+    select: "tenant_id,role,permissions,status",
+    user_id: `eq.${managerId}`,
+    status: "eq.active",
+  });
+  const managerBranches = [...new Set(activeManagerAssignments
+    .filter((row) => branchManagerPositionIds.has(row.job_position_id))
+    .map((row) => row.branch_id))];
+  const branches = managerBranches.length ? await readRows("branches", {
+    select: "id,tenant_id,status",
+    id: `in.(${managerBranches.join(",")})`,
+    status: "eq.active",
+  }) : [];
+  const branch = branches.find((candidate) => managerMemberships.some((membership) =>
+    membership.tenant_id === candidate.tenant_id &&
+    membership.role === "branch_manager" &&
+    Array.isArray(membership.permissions) &&
+    membership.permissions.includes("procurement")
+  ));
+  if (!branch) {
+    throw new Error("STAGING_AUTH_BLOCKED: STAGING_BRANCH_MANAGER lacks an active Branch Manager membership, assigned active branch, or procurement permission in the same tenant.");
+  }
+
+  const financeAssignments = await readRows("branch_assignments", {
+    select: "branch_id,job_position_id,employment_status,starts_on,ends_on",
+    user_id: `eq.${financeId}`,
+    employment_status: "eq.active",
+  });
+  const activeFinanceAssignments = financeAssignments.filter((row) =>
+    row.starts_on <= today && (!row.ends_on || row.ends_on >= today)
+  );
+  const financePositionIds = [...new Set(activeFinanceAssignments.map((row) => row.job_position_id))];
+  if (!financePositionIds.length) {
+    throw new Error("STAGING_AUTH_BLOCKED: STAGING_FINANCE has no current active Finance Controller assignment.");
+  }
+  const financePositions = await readRows("job_positions", {
+    select: "id,code,is_active,is_head_office",
+    id: `in.(${financePositionIds.join(",")})`,
+    is_active: "eq.true",
+  });
+  if (!financePositions.some((row) => row.code === "finance_controller" && row.is_head_office === true)) {
+    throw new Error("STAGING_AUTH_BLOCKED: STAGING_FINANCE must hold the active Head Office Finance Controller job position.");
+  }
+  const financeMemberships = await readRows("tenant_memberships", {
+    select: "tenant_id,role,permissions,status",
+    user_id: `eq.${financeId}`,
+    status: "eq.active",
+  });
+  if (!financeMemberships.some((membership) =>
+    membership.tenant_id === branch.tenant_id &&
+    Array.isArray(membership.permissions) &&
+    membership.permissions.includes("finance")
+  )) {
+    throw new Error("STAGING_AUTH_BLOCKED: STAGING_FINANCE has no active Finance permission in the procurement tenant.");
+  }
+
+  const branchInventory = await readRows("branch_inventory", {
+    select: "inventory_item_id",
+    branch_id: `eq.${branch.id}`,
+  });
+  const inventoryIds = [...new Set(branchInventory.map((row) => row.inventory_item_id))];
+  if (!inventoryIds.length) {
+    throw new Error("STAGING_AUTH_BLOCKED: assigned branch has no inventory rows for the QA procurement test.");
+  }
+  const qaItems = await readRows("inventory_items", {
+    select: "id,sku,is_active",
+    id: `in.(${inventoryIds.join(",")})`,
+    sku: "eq.QA-DLICE-FLOUR",
+    is_active: "eq.true",
+  });
+  const item = qaItems[0];
+  if (!item) {
+    throw new Error("STAGING_AUTH_BLOCKED: assigned branch has no active QA-DLICE-FLOUR inventory item.");
+  }
+  return { branchId: branch.id, inventoryItemId: item.id };
+}
 
 async function call(action, payload, token) {
   const response = await fetch(edge, {
@@ -101,10 +219,14 @@ async function main() {
         process.env.STAGING_FINANCE_USER_ID === ownerUserId) {
       throw new Error("Finance approver must be distinct from requester and platform Owner.");
     }
+
+    const fixture = await resolveAssignedProcurementFixture();
+    branchId = fixture.branchId;
+    inventoryItemId = fixture.inventoryItemId;
   } catch {
-    throw new Error("STAGING_AUTH_BLOCKED: Existing confirmed Owner, Tenant B requester and separate Finance identities could not authenticate through one-time magic links.");
+    throw new Error("STAGING_AUTH_BLOCKED: Existing confirmed Owner, Branch Manager and Finance Controller identities could not authenticate through one-time magic links.");
   }
-  // The Tenant B identity must prove its assigned QA-DLICE-B branch before any write.
+  // The Branch Manager identity must prove its assigned active branch before any write.
   const before = await call("erp-list-inventory", { branch_id: branchId }, managerToken);
   await call("erp-list-purchase-orders", { branch_id: branchId }, financeToken);
   const previous = Number(before.balances.find((x) => x.inventory_item_id === inventoryItemId)?.on_hand ?? 0);
@@ -229,7 +351,7 @@ async function main() {
   assert.equal(reconciled.receipt_items?.length, 1, "Exactly one receipt item must exist");
   const receiptLine = reconciled.receipt_items[0];
   assert.equal(receiptLine.receipt_id, received.receipt_id);
-  assert.equal(receiptLine.inventory_item_id, inventoryItemId, "Receipt line must match QA flour item");
+  assert.equal(receiptLine.inventory_item_id, inventoryItemId, "Receipt line must match the active QA flour item");
   assert.equal(Number(receiptLine.quantity_received), quantity, "Receipt line quantity must match expected quantity");
   const movements = reconciled.stock_movements || [];
   assert.equal(movements.length, 1, "Exactly one receipt stock movement must match this receipt");
@@ -283,7 +405,7 @@ async function main() {
   assert.ok(Math.abs((current - previous) - quantity) < 0.0001,
     `Stock ledger delta must be ${quantity}; observed ${current - previous}`);
   console.log("PASS P2P-05 stock balance delta matches receipt quantity");
-  console.log(`PASS P2P E2E complete; PO ${po.po_number}; receipt ${receiptNumber}; QA branch only.`);
+  console.log(`PASS P2P E2E complete; PO ${po.po_number}; receipt ${receiptNumber}; assigned QA branch only.`);
 }
 
 main().catch(async (error) => {
