@@ -9,9 +9,11 @@ Use only these identities; account identity follows the workflow or job function
 | `STAGING_BRANCH_MANAGER` | Assigned branch(es), Branch Manager membership and job assignment |
 | `STAGING_CASHIER` | Assigned POS branch, Cashier permissions only |
 | `STAGING_FINANCE` | Finance Controller scope only |
+
+The Finance identity must be a `branch_worker` profile with an active `finance` tenant membership, tenant permission `finance` only, and the `finance_controller` Head Office job position. Profile permissions are limited to `finance`, `reports`, and `audit`. Do not use `tenant_admin` or the legacy `finance_clerk` position for `STAGING_FINANCE`.
 | `STAGING_IT` | Technical verification only; no admin profile, no tenant membership, no branch assignment, no operational permissions |
 
-Provision employee identities (Branch Manager, Cashier, Finance Controller) through the staging Owner staff workflow with the correct job position, active membership, and active branch assignment. Provision Reseller through its customer-channel onboarding, not as an employee. Keep the existing allowlisted Platform Owner account. Never insert directly into `auth.users`, reuse real staff credentials, or commit passwords/JWTs.
+Provision employee identities (Branch Manager, Cashier, Finance Controller) through the staging Owner staff workflow with the correct job position, active membership, and active branch assignment. Provision Reseller through its customer-channel onboarding, not as an employee. The Reseller E6 acceptance fixture uses the separately approved disposable QA Reseller tenant; do not infer a reseller tenant from a generic QA tenant or from tenant labels. Keep the existing allowlisted Platform Owner account. Never insert directly into `auth.users`, reuse real staff credentials, or commit passwords/JWTs.
 
 Provision `STAGING_IT` only through `.github/workflows/staging-provision-it-identity.yml`. It creates an Auth-only account through Supabase Auth Admin, sets `app_metadata.platform_owner` to boolean `false`, and verifies zero admin profiles, memberships, and branch assignments. The workflow is manual, staging-only, and requires explicit confirmation plus a unique email. It prints the resulting user ID; add that ID manually as `STAGING_IT_USER_ID` in the protected GitHub staging environment. Do not grant IT an operational profile or scope.
 
@@ -38,3 +40,8 @@ Also configure `STAGING_SUPABASE_URL`, `STAGING_SUPABASE_PUBLIC_KEY`, `STAGING_S
 - P09: IT cannot invoke the server-only stock-transfer RPC.
 
 No fixture-repair script may create or grant Branch Manager membership/assignment to IT. Do not enable either release gate until CI, P01–P09, positive-path E2E, and database reconciliation all pass. Production remains audit-only.
+
+
+## Reseller E6 release blocker
+
+The current `scripts/qa/reseller-e6-staging.mjs` and `.github/workflows/reseller-e6-staging.yml` still require legacy cashier/finance email-password credentials and configure the approver as `tenant_admin` / `finance_clerk`. They are not aligned with the passwordless role-based identity contract or the Finance Controller job description. Do not run this E6 workflow until the runner is updated to use the existing `STAGING_*_USER_ID` identities, passwordless sessions, Owner-authenticated provisioning actions, and the Finance Controller / `finance` membership contract. No Auth accounts should be created by this E6 runner.
