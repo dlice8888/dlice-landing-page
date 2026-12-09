@@ -1,6 +1,6 @@
 begin;
 
-select plan(4);
+select plan(5);
 
 select ok(
   exists (
@@ -31,6 +31,15 @@ select ok(
     where id = 'delivery-proof'
   ),
   'delivery proof bucket allows only the handler-supported image formats'
+);
+
+select ok(
+  (
+    select relrowsecurity
+    from pg_class
+    where oid = 'storage.objects'::regclass
+  ),
+  'Storage object RLS remains enabled'
 );
 
 select * from finish();
