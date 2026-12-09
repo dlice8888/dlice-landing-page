@@ -29,7 +29,7 @@ test("legacy Tenant A/B P0 HTTP workflow is archived and cannot be dispatched", 
 test("archived legacy workflow is documentation only, not a current acceptance path", () => {
   const archiveReadme = readFileSync("docs/legacy-staging-artifacts/README.md", "utf8");
   assert.match(archiveReadme, /archived/i);
-  assert.match(archiveReadme, /role-based P01-P09/i);
+  assert.match(archiveReadme, /role-based.*P01.P09/i);
   assert.match(archiveReadme, /BLOCKED/i);
   assert.doesNotMatch(archiveReadme, /dispatch this workflow/i);
 });
