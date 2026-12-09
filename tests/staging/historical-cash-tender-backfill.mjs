@@ -13,6 +13,11 @@ const BRANCH_ID = "90000000-0000-4000-8000-000000000001";
 const TENANT_ID = "00000000-0000-4000-8000-000000000001";
 const CASHIER_ID = "378f02bc-2719-4b07-9107-4ce94299aa27";
 const REFERENCE = "historical-cash-tender-backfill-2026-12-04";
+const FINANCE_APPROVAL_REFERENCE = (process.env.FINANCE_CONTROLLER_APPROVAL_REFERENCE || "").trim();
+const FINANCE_CONTROLLER_USER_ID = (process.env.FINANCE_CONTROLLER_USER_ID || "").trim();
+const FISCAL_PERIOD_ID = (process.env.FINANCE_FISCAL_PERIOD_ID || "").trim();
+const APPROVED_POSTING_DATE = (process.env.FINANCE_APPROVED_POSTING_DATE || "").trim();
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TARGETS = [
   { id: "a563f13d-5bfc-4c8a-b5c9-5854e491f2c8", code: "POS-QA-DLICE-A-20261025-B0F49B" },
   { id: "289613a8-29e2-4545-aefb-c5b70e229609", code: "POS-QA-DLICE-A-20261025-63E532" },
@@ -28,6 +33,13 @@ const key = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY || "";
 assert.equal(base, PROJECT_URL, "Refusing to run outside the exact D'Lice staging project");
 assert.equal(process.env.CONFIRM_STAGING_MUTATIONS, "true", "Explicit staging mutation confirmation is required");
 assert.ok(key, "STAGING_SUPABASE_SERVICE_ROLE_KEY is required");
+assert.match(FINANCE_APPROVAL_REFERENCE, /^[A-Za-z0-9][A-Za-z0-9._:/-]{5,119}$/,
+  "Finance Controller approval reference is required");
+assert.match(FINANCE_CONTROLLER_USER_ID, UUID, "Finance Controller user UUID is required");
+assert.match(FISCAL_PERIOD_ID, UUID, "Approved OPEN fiscal period UUID is required");
+assert.match(APPROVED_POSTING_DATE, /^\d{4}-\d{2}-\d{2}$/, "Approved YYYY-MM-DD posting date is required");
+assert.equal(new Date(`${APPROVED_POSTING_DATE}T00:00:00.000Z`).toISOString().slice(0,10), APPROVED_POSTING_DATE,
+  "Approved posting date must be a real calendar date");
 const headers = { ...serviceRoleHeaders(key), accept: "application/json" };
 
 async function rows(table, filters, select = "*") {
@@ -63,6 +75,10 @@ const evidence = {
   tenant_id: TENANT_ID,
   actor_user_id: CASHIER_ID,
   reference: REFERENCE,
+  finance_controller_approval_reference: FINANCE_APPROVAL_REFERENCE,
+  finance_controller_user_id: FINANCE_CONTROLLER_USER_ID,
+  fiscal_period_id: FISCAL_PERIOD_ID,
+  approved_posting_date: APPROVED_POSTING_DATE,
   transactions: [],
 };
 
@@ -70,6 +86,41 @@ const branchRows = await rows("branches", { id: `eq.${BRANCH_ID}`, tenant_id: `e
 assert.equal(branchRows.length, 1, "QA-DLICE-A branch/tenant mapping must exist exactly once");
 assert.equal(branchRows[0].code, "QA-DLICE-A");
 assert.equal(branchRows[0].status, "active");
+
+// Require an approved OPEN period and an independent Finance Controller assignment.
+const periods = await rows("fiscal_periods", {
+  id: `eq.${FISCAL_PERIOD_ID}`,
+  status: "eq.open",
+}, "id,period_code,starts_on,ends_on,status");
+assert.equal(periods.length, 1, "Finance-approved fiscal period must exist exactly once and be OPEN");
+const financePeriod = periods[0];
+assert.ok(APPROVED_POSTING_DATE >= financePeriod.starts_on && APPROVED_POSTING_DATE <= financePeriod.ends_on,
+  "Approved posting date must fall inside the selected OPEN fiscal period");
+
+const controllerMemberships = await rows("tenant_memberships", {
+  tenant_id: `eq.${TENANT_ID}`,
+  user_id: `eq.${FINANCE_CONTROLLER_USER_ID}`,
+  status: "eq.active",
+}, "id,tenant_id,user_id,role,status");
+assert.equal(controllerMemberships.length, 1, "Finance Controller must have one active tenant membership");
+assert.notEqual(FINANCE_CONTROLLER_USER_ID, CASHIER_ID, "Approval must be independent from the cashier");
+
+const controllerPositions = await rows("job_positions", {
+  code: "eq.finance_controller",
+  is_active: "eq.true",
+}, "id,code,is_active");
+assert.equal(controllerPositions.length, 1, "Active Finance Controller position must exist");
+const assignments = await rows("branch_assignments", {
+  user_id: `eq.${FINANCE_CONTROLLER_USER_ID}`,
+  branch_id: `eq.${BRANCH_ID}`,
+  employment_status: "eq.active",
+}, "id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on");
+const effectiveAssignments = assignments.filter((a) =>
+  a.job_position_id === controllerPositions[0].id &&
+  a.starts_on <= APPROVED_POSTING_DATE &&
+  (!a.ends_on || a.ends_on >= APPROVED_POSTING_DATE)
+);
+assert.equal(effectiveAssignments.length, 1, "Approver must have exactly one effective Finance Controller assignment on QA-DLICE-A");
 
 const sales = await rows("pos_sales", { id: `in.(${TARGETS.map(x => x.id).join(",")})` },
   "id,transaction_code,branch_id,shift_id,cashier_user_id,total_idr,payment_method,payment_status,business_date,paid_at");
@@ -96,7 +147,7 @@ for (const target of TARGETS) {
     rows("pos_sale_tenders", { sale_id: `eq.${sale.id}` }, "id,sale_id,tender_sequence,payment_method,amount_idr,created_by,reference"),
     rows("pos_sale_receipts", { sale_id: `eq.${sale.id}` }, "id,sale_id,branch_id,receipt_version,snapshot,created_by"),
     rows("finance_journal_entries", { source_id: `eq.${sale.id}` },
-      "id,entry_code,branch_id,source_type,source_id,entry_date,amount_idr,status,debit_account,credit_account,created_by"),
+      "id,entry_code,branch_id,source_type,source_id,entry_date,fiscal_period_id,amount_idr,status,debit_account,credit_account,created_by"),
     rows("pos_tender_idempotency_requests", { sale_id: `eq.${sale.id}` },
       "id,tenant_id,sale_id,idempotency_key,payload_fingerprint,response"),
   ]);
@@ -146,32 +197,73 @@ for (const target of TARGETS) {
 for (const target of TARGETS) {
   const sale = salesById.get(target.id);
   const idempotencyKey = `historical-cash-v1-${sale.id}`;
-  const result = await rpc("pos_backfill_historical_cash_tender_atomic", {
+
+  const approvalRows = await rows("executive_approval_requests", {
+    tenant_id: `eq.${TENANT_ID}`,
+    category: "eq.finance",
+    entity_type: "eq.historical_cash_tender_backfill",
+    entity_id: `eq.${sale.id}`,
+    branch_id: `eq.${BRANCH_ID}`,
+    reason: `eq.${FINANCE_APPROVAL_REFERENCE}`,
+    status: "eq.approved",
+    decided_by: `eq.${FINANCE_CONTROLLER_USER_ID}`,
+    allow_self_approval: "eq.false",
+  }, "id,tenant_id,category,entity_type,entity_id,branch_id,reason,required_roles,allow_self_approval,status,decided_by,version");
+  assert.equal(approvalRows.length, 1,
+    "Each historical sale must have one approved Finance Controller request in the approval ledger");
+  const approval = approvalRows[0];
+  assert.ok(Array.isArray(approval.required_roles) && approval.required_roles.includes("finance_controller"),
+    "Approval request must require the Finance Controller role");
+  const approvalDecisions = await rows("executive_approval_decisions", {
+    tenant_id: `eq.${TENANT_ID}`,
+    approval_id: `eq.${approval.id}`,
+    actor_user_id: `eq.${FINANCE_CONTROLLER_USER_ID}`,
+    decision: "eq.approve",
+  }, "id,tenant_id,approval_id,actor_user_id,decision,reason,source_version");
+  assert.equal(approvalDecisions.length, 1,
+    "Finance Controller approval must have one persisted approve decision");
+  assert.ok(approvalDecisions[0].reason.trim().length >= 8,
+    "Finance Controller approval decision must include a substantive reason");
+
+  const result = await rpc("pos_backfill_historical_cash_tender_approved_atomic", {
     p_tenant_id: TENANT_ID,
     p_branch_id: BRANCH_ID,
     p_actor_user_id: CASHIER_ID,
     p_sale_id: sale.id,
     p_idempotency_key: idempotencyKey,
     p_reference: REFERENCE,
+    p_finance_controller_approval_reference: FINANCE_APPROVAL_REFERENCE,
+    p_finance_controller_user_id: FINANCE_CONTROLLER_USER_ID,
+    p_fiscal_period_id: FISCAL_PERIOD_ID,
+    p_approved_posting_date: APPROVED_POSTING_DATE,
   });
   assert.equal(result.saleId, sale.id);
   assert.equal(result.paymentStatus, "paid");
   assert.equal(Number(result.allocatedTotalIdr), Number(sale.total_idr));
   assert.equal(String(result.businessDate), String(sale.business_date));
-  assert.equal(String(result.financeEntryDate), String(sale.business_date));
+  assert.equal(String(result.financeEntryDate), APPROVED_POSTING_DATE);
+  assert.equal(String(result.fiscalPeriodId), FISCAL_PERIOD_ID);
+  assert.equal(result.financeApprovalReference, FINANCE_APPROVAL_REFERENCE);
+  assert.equal(String(result.financeControllerUserId), FINANCE_CONTROLLER_USER_ID);
+  assert.equal(String(result.financeApprovalRequestId), approval.id);
 
-  const [tenders, receipts, journals, idem, audit] = await Promise.all([
+  const [tenders, receipts, journals, idem, audit, financeApprovalAudit] = await Promise.all([
     rows("pos_sale_tenders", { sale_id: `eq.${sale.id}` },
       "id,sale_id,branch_id,tender_sequence,payment_method,amount_idr,created_by,reference"),
     rows("pos_sale_receipts", { sale_id: `eq.${sale.id}` },
       "id,sale_id,branch_id,receipt_version,snapshot,created_by"),
     rows("finance_journal_entries", { source_id: `eq.${sale.id}` },
-      "id,entry_code,branch_id,source_type,source_id,entry_date,amount_idr,status,debit_account,credit_account,created_by"),
+      "id,entry_code,branch_id,source_type,source_id,entry_date,fiscal_period_id,amount_idr,status,debit_account,credit_account,created_by"),
     rows("pos_tender_idempotency_requests", { sale_id: `eq.${sale.id}` },
       "id,tenant_id,sale_id,idempotency_key,payload_fingerprint,response"),
     rows("admin_audit_logs", {
       action: "eq.pos_historical_cash_tender_backfilled",
       entity_id: `eq.${result.tenderId}`,
+    }, "id,actor_user_id,action,entity_type,entity_id,metadata,created_at"),
+    rows("admin_audit_logs", {
+      action: "eq.finance.historical_cash_tender.adjustment_authorized",
+      entity_type: "eq.pos_sale",
+      entity_id: `eq.${sale.id}`,
     }, "id,actor_user_id,action,entity_type,entity_id,metadata,created_at"),
   ]);
 
@@ -189,12 +281,19 @@ for (const target of TARGETS) {
   assert.equal(receipts[0].snapshot.tenders.length, 1);
   assert.equal(receipts[0].snapshot.tenders[0].id, tenders[0].id);
   assert.equal(receipts[0].snapshot.historical_backfill.reference, REFERENCE);
+  assert.equal(receipts[0].snapshot.historical_backfill.finance_controller_approval_reference, FINANCE_APPROVAL_REFERENCE);
+  assert.equal(receipts[0].snapshot.historical_backfill.finance_controller_user_id, FINANCE_CONTROLLER_USER_ID);
+  assert.equal(receipts[0].snapshot.historical_backfill.finance_controller_approval_request_id, approval.id);
+  assert.equal(receipts[0].snapshot.historical_backfill.fiscal_period_id, FISCAL_PERIOD_ID);
+  assert.equal(receipts[0].snapshot.historical_backfill.approved_posting_date, APPROVED_POSTING_DATE);
   assert.equal(journals.length, 1, "Exactly one Finance journal must be persisted");
   assert.equal(journals[0].branch_id, BRANCH_ID);
   assert.equal(journals[0].source_type, "pos_sale_payment");
   assert.equal(journals[0].entry_code, `POSPAY-${sale.transaction_code.slice(0,45)}`);
-  assert.equal(String(journals[0].entry_date), String(sale.business_date),
-    "Finance journal must use the original sale business date");
+  assert.equal(String(journals[0].entry_date), APPROVED_POSTING_DATE,
+    "Finance journal must use the explicit Finance-approved posting date");
+  assert.equal(journals[0].fiscal_period_id, FISCAL_PERIOD_ID,
+    "Finance journal must reference the exact approved OPEN period");
   assert.equal(Number(journals[0].amount_idr), Number(sale.total_idr));
   assert.equal(journals[0].status, "posted");
   assert.equal(journals[0].debit_account, "Cash on Hand");
@@ -208,6 +307,12 @@ for (const target of TARGETS) {
   assert.equal(audit[0].entity_id, tenders[0].id);
   assert.equal(audit[0].metadata.sale_id, sale.id);
   assert.equal(String(audit[0].metadata.business_date), String(sale.business_date));
+  assert.equal(financeApprovalAudit.length, 1, "Finance Controller approval must produce exactly one audit event");
+  assert.equal(financeApprovalAudit[0].actor_user_id, FINANCE_CONTROLLER_USER_ID);
+  assert.equal(financeApprovalAudit[0].metadata.finance_controller_approval_reference, FINANCE_APPROVAL_REFERENCE);
+  assert.equal(financeApprovalAudit[0].metadata.finance_approval_request_id, approval.id);
+  assert.equal(financeApprovalAudit[0].metadata.fiscal_period_id, FISCAL_PERIOD_ID);
+  assert.equal(String(financeApprovalAudit[0].metadata.approved_posting_date), APPROVED_POSTING_DATE);
   const closedShiftAfter = await rows("pos_shifts", { id: `eq.${sale.shift_id}`, branch_id: `eq.${BRANCH_ID}` },
     "id,status,expected_cash_idr,counted_cash_idr,cash_variance_idr");
   assert.equal(closedShiftAfter.length, 1);
@@ -220,7 +325,12 @@ for (const target of TARGETS) {
     tender_id: tenders[0].id,
     receipt_id: receipts[0].id,
     finance_journal_id: journals[0].id,
+    source_business_date: sale.business_date,
     finance_entry_date: journals[0].entry_date,
+    fiscal_period_id: journals[0].fiscal_period_id,
+    finance_approval_reference: FINANCE_APPROVAL_REFERENCE,
+    finance_approval_request_id: approval.id,
+    finance_approval_audit_event_id: financeApprovalAudit[0].id,
     idempotency_key: idempotencyKey,
     audit_event_id: audit[0].id,
     idempotent_replay: result.idempotentReplay === true,
