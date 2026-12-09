@@ -12,6 +12,8 @@ const retiredPaths = [
   "scripts/qa/cleanup-tenant-b-extra-membership.mjs",
   ".github/workflows/staging-auth-tenant-negative.yml",
   ".github/workflows/staging-tenant-b-fixture-cleanup.yml",
+  ".github/workflows/staging-p0-http.yml",
+  "tests/staging/run-p0-with-login.mjs",
 ];
 
 async function walk(dir) {
@@ -38,9 +40,12 @@ test("legacy Tenant A/B fixture scripts and workflows are not executable from ac
 
 test("current identity provisioning is role-based and IT has no tenant/branch scope requirement", async () => {
   const workflow=await readFile(path.join(root,".github/workflows/staging-provision-it-identity.yml"),"utf8");
+  const provisioner=await readFile(path.join(root,"tests/staging/provision-it-auth-only.mjs"),"utf8");
   const probe=await readFile(path.join(root,"tests/runtime/dlice-tenant-jwt-isolation.mjs"),"utf8");
   assert.match(workflow,/STAGING_IT/);
-  assert.match(workflow,/zero.*membership|zero_memberships/i);
+  assert.match(provisioner,/memberships\.length, 0/);
+  assert.match(provisioner,/assignments\.length, 0/);
+  assert.match(provisioner,/profiles\.length, 0/);
   assert.match(probe,/STAGING_BRANCH_MANAGER_USER_ID/);
   assert.match(probe,/STAGING_IT_USER_ID/);
   assert.doesNotMatch(probe,/STAGING_TENANT_[AB]|QA-TENANT-B|QA-DLICE-[AB]\b/);
