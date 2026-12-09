@@ -39,5 +39,5 @@ test("procurement E2E resolves its active branch and item from role assignments"
   assert.match(procurement, /tenant_memberships/);
   assert.match(procurement, /branch_inventory/);
   assert.match(procurement, /QA-DLICE-FLOUR/);
-  assert.doesNotMatch(procurement, /90000000-0000-4000-8000-00000000000[12]|QA-(?:DLICE|TENANT)-[A-Z]|Tenant [AB]/);
+  assert.doesNotMatch(procurement, /90000000-0000-4000-8000-00000000000[12]|QA-(?:DLICE|TENANT)-[A-Z]\\b|Tenant [A-Z]\\b/);
 });
