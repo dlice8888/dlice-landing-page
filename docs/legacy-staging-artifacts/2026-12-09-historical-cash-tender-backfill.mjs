@@ -1,3 +1,10 @@
+/* ARCHIVED 2026-12-09 — DO NOT EXECUTE.
+ * This one-off script does not verify Finance Controller approval.
+ * The underlying RPC checks fiscal period OPEN, but that is not sufficient authorization.
+ * A replacement must require an audited Finance Controller approval for each target sale,
+ * verify the approver's active Finance membership and DLC-HQ assignment, and consume approval
+ * atomically with the tender/receipt/ledger writes.
+ */
 #!/usr/bin/env node
 /**
  * One-shot, staging-only repair for the seven pre-identified historical cash sales.
