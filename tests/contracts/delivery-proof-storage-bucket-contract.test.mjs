@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const root = new URL("../../", import.meta.url);
-const migration = await readFile(new URL("supabase/migrations/20261208150000_delivery_proof_private_bucket.sql", root), "utf8");
+const migration = await readFile(new URL("supabase/migrations/20261209182140_delivery_proof_private_bucket.sql", root), "utf8");
 const pgTap = await readFile(new URL("supabase/tests/delivery_proof_private_bucket.test.sql", root), "utf8");
 const edge = await readFile(new URL("supabase/functions/dlice-orders/index.ts", root), "utf8");
 
