@@ -1,61 +1,58 @@
-# Staging migration source/history reconciliation — 2026-12-08
+# Staging migration source/history reconciliation — 2026-12-09
 
-**Scope:** staging project `higoadrzxnhzbbwhdbmh` only. Production is out of scope.
+**Scope:** Supabase staging project `higoadrzxnhzbbwhdbmh` only. Production is out of scope.
 
-## Baseline
+## Verified baseline
 
-- Staging Git HEAD after PR #229: `9c1755e4ddbd71aa649722287c36202d0628597a`.
-- PR #226, #228 and #229 are merged.
-- Full disposable migration replay, CRM replay and all nine PR #229 workflow checks passed at integrated head `b719df223504e3fabe071f898476d7852352f4c8`.
-- The public checkout snapshot migration is present in staging schema. Do not reapply it.
+- Staging Git HEAD: `3a4feac6eeb9be1c7893e2fb297a8f77821b280e`.
+- Supabase migration history: 134 rows.
+- Repository migration source files: 136.
+- Every applied history version has a source file; two source files have no staging history row and remain intentionally pending.
+- Five pairs of migration source files have byte-identical SQL bodies, while both version IDs in each pair are recorded in the remote history.
 
-## Byte-identical duplicate source files removed by this PR
+## Canonical sources and duplicate sources
 
-The following files were byte-identical to their retained canonical source files. SHA values are the identical Git blob SHA for each pair.
+Keep the earlier canonical source in each pair and remove the later duplicate source file. The blob SHA is identical within each pair.
 
-| Retained source | Removed duplicate source | Identical blob SHA |
+| Keep canonical source | Remove duplicate source | Identical Git blob SHA |
 | --- | --- | --- |
-| `20261129171431_pos_cash_tender_receipt_finance_finalization.sql` | `20261130102000_pos_cash_tender_receipt_finance_finalization.sql` | `8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5` |
-| `20261129171529_kds_ticket_item_tenant_scope.sql` | `20261130102500_kds_ticket_item_tenant_scope.sql` | `89af45d083c8ab02fabac72734c47674b4fc2d2e` |
-| `20261129172109_admin_profile_audited_security_definer_owner_guard.sql` | `20261130103000_admin_profile_audited_security_definer_owner_guard.sql` | `5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34` |
+| `20261129171431_pos_cash_tender_receipt_finance_finalization.sql` | `20261129172425_20261130102000_pos_cash_tender_receipt_finance_finalization.sql` | `8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5` |
+| `20261129171529_kds_ticket_item_tenant_scope.sql` | `20261129172429_20261130102500_kds_ticket_item_tenant_scope.sql` | `89af45d083c8ab02fabac72734c47674b4fc2d2e` |
+| `20261129172109_admin_profile_audited_security_definer_owner_guard.sql` | `20261129172431_20261130103000_admin_profile_audited_security_definer_owner_guard.sql` | `5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34` |
+| `20261208141428_reseller_sales_order_aggregate.sql` | `20261208141450_reseller_sales_order_aggregate.sql` | `ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74` |
+| `20261208144423_public_checkout_owner_price_snapshot.sql` | `20261208144511_public_checkout_owner_price_snapshot.sql` | `b8fff9ba12cb1b25680d5541dd75e18fb7444597` |
 
-## Remote history duplicates requiring official CLI repair
+The canonical versions above are already present in the staging migration ledger. Do not reapply their DDL.
 
-No SQL updates or deletes against `supabase_migrations.schema_migrations` are authorized. After this source-cleanup PR is merged, use Supabase CLI `migration repair` against the linked staging project only.
+## Official Supabase CLI history repair — staging only
 
-| Keep/canonical source version | Remote history versions to mark reverted |
-| --- | --- |
-| `20261129171431` | `20261129172425` |
-| `20261129171529` | `20261129172429` |
-| `20261129172109` | `20261129172431` |
-| `20261206143000` (`reseller_sales_order_aggregate`) | `20261208141428`, `20261208141450` |
-| `20261206160000` (`public_checkout_owner_price_snapshot`) | `20261208144423`, `20261208144511` |
-
-The reseller aggregate and public checkout schema objects already exist. After removing the generated history versions above, record the original source versions as applied using the CLI. This is a history-only repair; do not rerun either DDL migration.
+Do not execute SQL against `supabase_migrations.schema_migrations`. After this source-cleanup PR is merged and independently accepted, use the official Supabase CLI against the verified staging project to mark only the duplicate version IDs as reverted:
 
 ```bash
 supabase link --project-ref higoadrzxnhzbbwhdbmh
 supabase migration list
-supabase migration repair 20261129172425 20261129172429 20261129172431 20261208141428 20261208141450 20261208144423 20261208144511 --status reverted
-supabase migration repair 20261206143000 20261206160000 --status applied
+supabase migration repair 20261129172425 20261129172429 20261129172431 20261208141450 20261208144511 --status reverted
 supabase migration list
 ```
 
-Verify the CLI is linked to `higoadrzxnhzbbwhdbmh` before running any repair command. Do not run `supabase db push` as part of this repair.
+There is no `20261206143000` or `20261206160000` canonical source/version in the current repository or staging ledger. Do not attempt to mark either version applied. The canonical versions to retain are the five source versions listed in the table above.
+
+This is a migration-history-only repair. Do not run `supabase db push`, reapply DDL, change application data, or make any production change as part of the repair.
 
 ## Intentionally pending source files
 
-These two source files have no corresponding staging history row and remain pending; this PR does not authorize applying or deleting them:
+These source files have no corresponding staging history row. Keep them pending and review them separately; this PR does not authorize applying or deleting them:
 
 - `20261129133000_pos_single_cash_tender_allocation.sql`
 - `20261205150000_audited_branch_manager_sales_admin_activation.sql`
 
-Their disposition must be reviewed separately before any future `db push`.
+## Expected state after source cleanup and approved CLI repair
 
-## Expected reconciliation after CLI repair
+- 131 repository migration source files.
+- 129 applied migration history rows.
+- Two source files intentionally pending with no staging history row.
+- No duplicate source files for the five logical migrations above.
+- No duplicate applied history versions for those five logical migrations.
+- Verify the result with `supabase migration list` and read-only database checks.
 
-- 131 source files after the three byte-identical duplicate files are removed.
-- 129 distinct applied source versions in remote history.
-- Two source files remain intentionally pending.
-- No duplicate history rows for the five logical migrations listed above.
-- Verify with `supabase migration list` and read-only SQL checks; never edit the history table directly.
+Do not run the CLI repair until the PR has passed exact-head disposable replay, independent review, and staging release acceptance. The repair does not authorize changing either release gate.

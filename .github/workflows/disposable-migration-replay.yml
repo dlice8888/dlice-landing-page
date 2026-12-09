@@ -98,7 +98,7 @@ jobs:
           db_container="$(docker ps --format '{{.Names}}' | grep -E '^supabase_db_' | head -n 1)"
           : "${db_container:?Supabase local database container was not found}"
           docker cp "$GITHUB_WORKSPACE/scripts/qa/pos-cash-forward-fix-replay.sh" "$db_container:/tmp/pos-cash-forward-fix-replay.sh"
-          docker cp "$GITHUB_WORKSPACE/supabase/migrations/20261203123000_pos_cash_tender_allocation_forward_fix.sql" "$db_container:/tmp/20261203123000_pos_cash_tender_allocation_forward_fix.sql"
+          docker cp "$GITHUB_WORKSPACE/supabase/migrations/20261203130700_pos_cash_tender_allocation_forward_fix.sql" "$db_container:/tmp/20261203130700_pos_cash_tender_allocation_forward_fix.sql"
           docker exec \
             -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
             "$db_container" bash /tmp/pos-cash-forward-fix-replay.sh
@@ -124,4 +124,17 @@ jobs:
             sleep 1
           done
           curl --silent --show-error --fail "${api_url}/auth/v1/health" >/dev/null
-          SUPABASE_PROJECT_DIR="$tmp" node "$GITHUB_WORKSPACE/tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+          if ! SUPABASE_PROJECT_DIR="$tmp" node "$GITHUB_WORKSPACE/tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"; then
+            echo "FAIL: local procurement isolation runtime probe."
+            echo "=== Disposable Supabase container state ==="
+            docker ps -a --format '{{.Names}} {{.Status}}' | grep -F "dlice-migration-${GITHUB_RUN_ID}" || true
+            for container in $(docker ps -a --format '{{.Names}}' | grep -F "dlice-migration-${GITHUB_RUN_ID}" || true); do
+              echo "=== Logs: ${container} ==="
+              docker logs --tail 160 "$container" 2>&1 | sed -E \
+                -e 's/(Bearer )[[:graph:]]+/\1[REDACTED]/Ig' \
+                -e 's/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/[JWT_REDACTED]/g' \
+                -e 's/(SUPABASE_[A-Z0-9_]+=)[^[:space:]]+/\1[REDACTED]/g' \
+                -e 's/(sb_secret_|sb_publishable_)[A-Za-z0-9_-]+/[SUPABASE_KEY_REDACTED]/g'
+            done
+            exit 1
+          fi

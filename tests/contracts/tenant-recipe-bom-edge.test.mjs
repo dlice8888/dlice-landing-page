@@ -12,7 +12,7 @@ const tenantPermissions = await readFile(
 );
 const acceptance = tenantPermissions.match(/const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set\(\[([\s\S]*?)\]\);/)?.[1] ?? "";
 const migration = await readFile(
-  new URL("../../supabase/migrations/20261203130000_pos_sale_tenant_recipe_bom_consumption.sql", import.meta.url),
+  new URL("../../supabase/migrations/20261203140622_pos_sale_tenant_recipe_bom_consumption.sql", import.meta.url),
   "utf8",
 );
 const productionFloorMigration = await readFile(
@@ -56,7 +56,7 @@ test("tenant catalog and recipe lifecycle actions remain blocked until individua
 
 test("tenant product catalog publication requires Platform Owner and calls the atomic publisher", () => {
   const r = route("erp-publish-tenant-product-catalog", "erp-map-tenant-recipe-scope");
-  assert.match(r, /if\s*\(!isOwner\)/);
+  assert.match(r, /if\s*\(!isPlatformOwner\)/);
   assert.match(r, /source:"owner_approved_explicit"/);
   assert.match(r, /admin\.rpc\("publish_product_catalog"/);
   assert.match(r, /p_branch_ids:branchIds/);
