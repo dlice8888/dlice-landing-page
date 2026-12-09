@@ -4345,7 +4345,7 @@ if(action==="erp-executive-branch-kpis"){
     const evidenceId=safeText(body.evidence_id,64);
     if(!/^[0-9a-f-]{36}$/i.test(evidenceId))return fail("Identitas bukti delivery tidak valid.",422,origin);
     const {data:evidence,error:evidenceError}=await admin.from("delivery_storage_evidence")
-      .select("id,tenant_id,branch_id,dispatch_id,bucket_id,object_path,content_type,size_bytes,sha256")
+      .select("id,tenant_id,branch_id,dispatch_id,evidence_type,bucket_id,object_path,content_type,size_bytes,sha256")
       .eq("id",evidenceId).maybeSingle();
     if(evidenceError)return fail("Bukti delivery belum dapat diverifikasi.",503,origin);
     if(!evidence||evidence.bucket_id!=="delivery-proof")return fail("Bukti delivery tidak ditemukan.",404,origin);
