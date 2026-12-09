@@ -108,9 +108,10 @@ jobs:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
           STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
           STAGING_IT_USER_ID: ${{ secrets.STAGING_IT_USER_ID }}
-                            run: |
+        run: |
           set +e
           node tests/runtime/dlice-tenant-jwt-isolation.mjs > staging-tenant-isolation-evidence.jsonl 2>&1
           result=$?

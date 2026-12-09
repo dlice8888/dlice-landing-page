@@ -5,7 +5,7 @@ import { tokenForExistingUser, revokeLocalSession } from "./staging-passwordless
 import { isServiceRoleKey, serviceRoleHeaders } from "./supabase-api-key.mjs";
 const base=process.env.STAGING_SUPABASE_URL?.replace(/\/$/,""), publicKey=process.env.STAGING_SUPABASE_ANON_KEY, serviceRoleKey=process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
 const ids={owner:process.env.STAGING_OWNER_USER_ID,branchManager:process.env.STAGING_BRANCH_MANAGER_USER_ID,it:process.env.STAGING_IT_USER_ID};
-const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i, mask=v=>typeof v==="string"&&v.length>4?"…"+v.slice(-4):"unconfigured";
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i, decodeJwt=v=>{try{return JSON.parse(Buffer.from(v.split(".")[1],"base64url").toString("utf8"))}catch{return null}}, mask=v=>typeof v==="string"&&v.length>4?"…"+v.slice(-4):"unconfigured";
 const specs=[["P01","STAGING_OWNER"],["P02","STAGING_BRANCH_MANAGER"],["P03","STAGING_IT"],["P04","STAGING_BRANCH_MANAGER"],["P05","STAGING_BRANCH_MANAGER"],["P06","STAGING_IT"],["P07","STAGING_IT"],["P08","STAGING_IT"],["P09","STAGING_IT"]];
 const results=[],tokens={}; let ownBranch=null,ownTenant=null,foreignBranch=null;
 function emit(id,status,actual,evidence={},start=performance.now()){const row={probeId:id,timestamp:new Date().toISOString(),status,actualResult:actual,evidence,durationMs:Math.max(0,Math.round(performance.now()-start)),executed:status!=="BLOCKED",secretValuesPrinted:false};results.push(row);console.log(JSON.stringify(row));}
@@ -22,20 +22,20 @@ async function main(){
    tokens[role]=(await tokenForExistingUser({baseUrl:base,publicKey,serviceRoleKey,userId})).accessToken;
    const profile=await rows("admin_profiles",{select:"user_id,role,is_active",user_id:"eq."+userId,limit:"2"});
    if(profile.length>1)throw Error(role+"_profile_ambiguous");
-   if(role==="owner"&&(profile[0]?.role!=="owner"||profile[0]?.is_active!==true))throw Error("owner_profile_invalid");
+   if(role==="owner"&&(profile[0]?.role!=="owner"||profile[0]?.is_active!==true||decodeJwt(tokens[role])?.app_metadata?.platform_owner!==true))throw Error("owner_profile_or_platform_claim_invalid");
    if(role==="branchManager"&&(profile[0]?.role!=="sales_admin"||profile[0]?.is_active!==true))throw Error("branch_manager_profile_invalid");
    emit(role==="owner"?"P01":role==="branchManager"?"P02":"P03","PASS",role+" Auth identity and profile verified",{userIdMasked:mask(userId),profileRole:profile[0]?.role??null,profileActive:profile[0]?.is_active??null});
   }
-  const memberships=await rows("tenant_memberships",{select:"id,tenant_id,user_id,role,status",user_id:"eq."+ids.branchManager,status:"eq.active"});
+  const memberships=await rows("tenant_memberships",{select:"id,tenant_id,user_id,role,permissions,status",user_id:"eq."+ids.branchManager,status:"eq.active"});
   if(!memberships.length||memberships.some(m=>m.role!=="branch_manager"))throw Error("branch_manager_active_membership_required");
-  const assignments=await rows("branch_assignments",{select:"id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on",user_id:"eq."+ids.branchManager,employment_status:"eq.active"});
+  const assignments=await rows("branch_assignments",{select:"id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on",user_id:"eq."+ids.branchManager,employment_status:"eq.active"}),positions=await rows("job_positions",{select:"id,code,is_active",code:"eq.branch_manager",is_active:"eq.true"});
   const today=new Date().toISOString().slice(0,10),valid=assignments.filter(a=>a.starts_on<=today&&(!a.ends_on||a.ends_on>=today));
-  if(!valid.length)throw Error("branch_manager_active_assignment_required");
+  if(!valid.length)throw Error("branch_manager_active_assignment_required");if(!positions.length||valid.some(a=>!positions.some(p=>p.id===a.job_position_id)))throw Error("branch_manager_job_position_not_verified");if(!memberships.some(m=>m.role==="branch_manager"&&Array.isArray(m.permissions)&&m.permissions.includes("inventory")))throw Error("branch_manager_inventory_permission_missing");
   const branchIds=[...new Set(valid.map(a=>a.branch_id))],branches=await rows("branches",{select:"id,tenant_id,status",id:"in.("+branchIds.join(",")+")",status:"eq.active"});
   const own=branches.find(b=>branchIds.includes(b.id));if(!own)throw Error("assigned_branch_not_active");ownBranch=own.id;ownTenant=own.tenant_id;
   const all=await rows("branches",{select:"id,tenant_id,status",status:"eq.active",limit:"1000"}),foreign=all.find(b=>b.tenant_id!==ownTenant);if(!foreign)throw Error("active_foreign_tenant_branch_missing");foreignBranch=foreign.id;
-  const itMemberships=await rows("tenant_memberships",{select:"id,status",user_id:"eq."+ids.it}),itAssignments=await rows("branch_assignments",{select:"id,employment_status",user_id:"eq."+ids.it,employment_status:"eq.active"});
-  if(itMemberships.length||itAssignments.length)throw Error("STAGING_IT_must_have_zero_memberships_and_active_branch_assignments");
+  const itMemberships=await rows("tenant_memberships",{select:"id,status",user_id:"eq."+ids.it}),itAssignments=await rows("branch_assignments",{select:"id,employment_status",user_id:"eq."+ids.it});
+  if(itMemberships.length||itAssignments.length)throw Error("STAGING_IT_must_have_zero_memberships_and_branch_assignments");
   const ownRead=await invoke(tokens.branchManager,{action:"erp-list-inventory",branch_id:ownBranch}),balances=ownRead.payload?.balances,ownScoped=Array.isArray(balances)&&balances.every(x=>x.branch_id===ownBranch);
   emit("P04",ownRead.status===200&&ownScoped?"PASS":"FAIL","Branch Manager assigned-branch inventory read",{httpStatus:ownRead.status,rowCount:Array.isArray(balances)?balances.length:null,rowsScoped:ownScoped,branchIdMasked:mask(ownBranch)});
   const cross=await invoke(tokens.branchManager,{action:"erp-list-inventory",branch_id:foreignBranch});
