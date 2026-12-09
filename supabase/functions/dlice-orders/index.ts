@@ -584,6 +584,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "admin-list-staff": "staff",
     "admin-create-staff": "staff",
     "admin-set-permissions": "staff",
+    "admin-set-tenant-finance-access": "staff",
     "admin-set-active": "staff",
     "admin-reset-staff-password": "staff",
     "admin-payment-settings": "settings",
@@ -749,6 +750,65 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return json({ ok: true, permissions: result.permissions }, 200, origin);
   }
 
+
+if (action === "admin-set-tenant-finance-access") {
+    if (!isPlatformOwner) return fail("Hanya Platform Owner yang dapat menetapkan izin Finance tenant.", 403, origin);
+    const tenantId = safeText(body.tenant_id, 80);
+    const userId = safeText(body.user_id, 80);
+    if (!tenantId || !userId) return fail("Tenant dan akun Finance wajib ditentukan.", 422, origin);
+
+    const { data: membership, error: membershipError } = await admin
+      .from("tenant_memberships")
+      .select("id,role,status")
+      .eq("tenant_id", tenantId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (membershipError) return fail("Membership Finance belum dapat diverifikasi.", 503, origin);
+    if (!membership || membership.status !== "active" || membership.role !== "finance") {
+      return fail("Akun harus memiliki membership Finance aktif; Tenant Admin/Owner tidak dapat digunakan sebagai Finance Controller.", 409, origin);
+    }
+
+    const { data: profile, error: profileError } = await admin
+      .from("admin_profiles")
+      .select("user_id,role,is_active,permissions")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (profileError) return fail("Profil Finance belum dapat diverifikasi.", 503, origin);
+    if (!profile || profile.role !== "branch_worker" || profile.is_active !== true ||
+        !Array.isArray(profile.permissions) || !profile.permissions.includes("finance")) {
+      return fail("Finance Controller memerlukan profil pekerja aktif dan izin Finance pada profil.", 409, origin);
+    }
+
+    const { data: assignments, error: assignmentError } = await admin
+      .from("branch_assignments")
+      .select("id,branch_id,employment_status,starts_on,ends_on,branches!inner(tenant_id),job_positions!inner(code,is_head_office,is_active,default_permissions)")
+      .eq("user_id", userId)
+      .eq("employment_status", "active")
+      .lte("starts_on", todayDate())
+      .or(`ends_on.is.null,ends_on.gte.${todayDate()}`);
+    if (assignmentError) return fail("Penugasan Finance Controller belum dapat diverifikasi.", 503, origin);
+    const validAssignments = (assignments || []).filter((assignment: any) =>
+      assignment.branches?.tenant_id === tenantId &&
+      assignment.job_positions?.code === "finance_controller" &&
+      assignment.job_positions?.is_head_office === true &&
+      assignment.job_positions?.is_active === true &&
+      Array.isArray(assignment.job_positions?.default_permissions) &&
+      assignment.job_positions.default_permissions.includes("finance")
+    );
+    if ((assignments || []).length !== 1 || validAssignments.length !== 1) {
+      return fail("Finance memerlukan tepat satu assignment Finance Controller aktif di Head Office tenant yang sama.", 409, origin);
+    }
+
+    const { data: result, error } = await admin.rpc("dlice_set_tenant_member_permissions_audited", {
+      p_actor_user_id: actor.user.id,
+      p_tenant_id: tenantId,
+      p_target_user_id: userId,
+      p_permissions: ["finance"],
+    });
+    if (error) return fail("Izin Finance tenant dan audit tidak dapat disimpan.", 500, origin);
+    if (!result?.ok) return fail("Izin Finance tenant tidak berhasil diperbarui.", 409, origin);
+    return json({ ok: true, tenant_id: tenantId, user_id: userId, role: "finance", permissions: result.permissions }, 200, origin);
+  }
 
 if (action === "admin-set-profile-role") {
     if (!isPlatformOwner) return fail("Hanya Pemilik platform yang dapat mengubah klasifikasi profil.", 403, origin);
