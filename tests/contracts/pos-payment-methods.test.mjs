@@ -141,8 +141,8 @@ test("ERP Finance settlement UI binds tenant and Edge API routes POS matches thr
 });
 
 test("cash checkout atomically records cash tender, immutable receipt, Finance journal and KDS scope",async()=>{
- const cash=await readFile(new URL("../../supabase/migrations/20261129172425_20261130102000_pos_cash_tender_receipt_finance_finalization.sql",import.meta.url),"utf8");
- const kds=await readFile(new URL("../../supabase/migrations/20261129172429_20261130102500_kds_ticket_item_tenant_scope.sql",import.meta.url),"utf8");
+ const cash=await readFile(new URL("../../supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",import.meta.url),"utf8");
+ const kds=await readFile(new URL("../../supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",import.meta.url),"utf8");
  assert.match(cash,/pos_record_tender_atomic/);
  assert.match(cash,/p_payment_method=>'cash'/);
  assert.match(kds,/kitchen_ticket_items\(tenant_id,branch_id,kitchen_ticket_id,pos_sale_item_id/);

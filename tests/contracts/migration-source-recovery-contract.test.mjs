@@ -23,15 +23,27 @@ test("recovered staging migration preserves all nine recorded FK indexes", async
 });
 
 
-test("three earlier applied duplicate migrations are restored byte-identically from the staging ledger source", async () => {
+test("duplicate migration sources are removed while canonical sources remain", async () => {
   const pairs = [
     ["20261129171431_pos_cash_tender_receipt_finance_finalization.sql", "20261129172425_20261130102000_pos_cash_tender_receipt_finance_finalization.sql"],
     ["20261129171529_kds_ticket_item_tenant_scope.sql", "20261129172429_20261130102500_kds_ticket_item_tenant_scope.sql"],
     ["20261129172109_admin_profile_audited_security_definer_owner_guard.sql", "20261129172431_20261130103000_admin_profile_audited_security_definer_owner_guard.sql"],
+    ["20261208141428_reseller_sales_order_aggregate.sql", "20261208141450_reseller_sales_order_aggregate.sql"],
+    ["20261208144423_public_checkout_owner_price_snapshot.sql", "20261208144511_public_checkout_owner_price_snapshot.sql"],
   ];
-  for (const [earlier, later] of pairs) {
-    const earlierSql = await readFile("supabase/migrations/" + earlier, "utf8");
-    const laterSql = await readFile("supabase/migrations/" + later, "utf8");
-    assert.equal(earlierSql, laterSql, earlier + " must match the recovered applied statement exactly");
+  for (const [canonical, duplicate] of pairs) {
+    const canonicalSql = await readFile("supabase/migrations/" + canonical, "utf8");
+    assert.ok(canonicalSql.length > 0, canonical + " must remain as the canonical migration source");
+    await assert.rejects(readFile("supabase/migrations/" + duplicate, "utf8"), { code: "ENOENT" });
   }
+});
+
+
+test("retired fixture activation migration is archived, not executable or pending", async () => {
+  const retired = "20261205150000_audited_branch_manager_sales_admin_activation.sql";
+  const archived = await readFile("docs/migration-source-archive/20261208/" + retired, "utf8");
+  assert.ok(archived.length > 0);
+  await assert.rejects(readFile("supabase/migrations/" + retired, "utf8"), { code: "ENOENT" });
+  const pending = await readFile("supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql", "utf8");
+  assert.ok(pending.length > 0);
 });
