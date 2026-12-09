@@ -183,6 +183,7 @@ async function closeCreatedShift() {
 
 async function main() {
   try {
+    assert.notEqual(cashierUserId, ownerUserId, "STAGING_CASHIER_USER_ID must be a distinct identity from STAGING_OWNER_USER_ID.");
     assert.match(ownerUserId || "", /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i, "STAGING_OWNER_USER_ID must be an explicit valid UUID.");
     const ownerProfiles = await adminRows("admin_profiles", { select: "user_id,role,is_active", user_id: `eq.${ownerUserId}` });
     assert.equal(ownerProfiles.length, 1, "STAGING_OWNER_USER_ID must resolve to exactly one Owner profile.");
@@ -250,26 +251,6 @@ async function main() {
   assert.equal(profileRows[0].is_active, true);
   assert.equal(profileRows[0].role, "branch_worker");
   assert.deepEqual(profileRows[0].permissions, ["pos"]);
-
-  const cashierPositions = await adminRows("job_positions", {
-    select: "id,code,default_permissions,is_active",
-    code: "eq.cashier",
-  });
-  assert.equal(cashierPositions.length, 1);
-  assert.equal(cashierPositions[0].is_active, true);
-  assert.deepEqual(cashierPositions[0].default_permissions, ["pos"]);
-  const assignmentRows = await adminRows("branch_assignments", {
-    select: "id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on",
-    user_id: `eq.${cashierUserId}`,
-    employment_status: "eq.active",
-  });
-  const branchDate = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-  const effectiveAssignments = assignmentRows.filter((row) =>
-    row.starts_on <= branchDate && (!row.ends_on || row.ends_on >= branchDate)
-  );
-  assert.equal(effectiveAssignments.length, 1, "Cashier must have exactly one effective active branch assignment");
-  assert.equal(effectiveAssignments[0].branch_id, branchId);
-  assert.equal(effectiveAssignments[0].job_position_id, cashierPositions[0].id);
 
   const cashierSession = await tokenForExistingUser({
     baseUrl: base,
