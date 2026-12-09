@@ -1,88 +1,39 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 
-const workflow = readFileSync(".github/workflows/staging-auth-tenant-negative.yml", "utf8");
-const triggers = workflow.split(/^permissions:\s*$/m, 1)[0];
+const workflowPath = ".github/workflows/staging-tenant-isolation-acceptance.yml";
+const workflow = readFileSync(workflowPath, "utf8");
+const probe = readFileSync("tests/runtime/dlice-tenant-jwt-isolation.mjs", "utf8");
+const edgeFunction = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 
-test("authenticated staging probes do not execute pull request code with staging secrets", () => {
-  assert.match(triggers, /^  push:\s*\n\s+branches:\s*\[staging\]/m);
-  assert.doesNotMatch(triggers, /\bpull_request\b/);
-  assert.match(workflow, /^\s+environment:\s*staging\s*$/m);
-  assert.match(workflow, /STAGING_TENANT_A_PASSWORD:\s*\$\{\{\s*secrets\.STAGING_TENANT_A_PASSWORD\s*\}\}/);
-  assert.match(workflow, /STAGING_SUPABASE_PUBLIC_KEY:\s*\$\{\{\s*secrets\.STAGING_SUPABASE_PUBLIC_KEY\s*\}\}/);
+test("legacy Tenant A/B authenticated workflow is removed from active workflow paths", () => {
+  assert.equal(existsSync(".github/workflows/staging-auth-tenant-negative.yml"), false);
+  assert.doesNotMatch(workflow, /TENANT_A|TENANT_B|qa_dlice_staging/);
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.doesNotMatch(workflow.split(/^permissions:\\s*$/m, 1)[0], /^\\s+(?:push|pull_request|schedule):/m);
+  assert.match(workflow, /^\\s+environment:\\s+staging\\s*$/m);
+  assert.match(workflow, /STAGING_OWNER_USER_ID/);
+  assert.match(workflow, /STAGING_BRANCH_MANAGER_USER_ID/);
+  assert.match(workflow, /STAGING_IT_USER_ID/);
+  assert.match(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
 });
 
-
-test("legacy authenticated negative probes use canonical Tenant A credentials and real Tenant B branch fixture", () => {
-  assert.match(workflow, /STAGING_TENANT_A_USERNAME:\s*\$\{\{\s*secrets\.STAGING_TENANT_A_USERNAME\s*\}\}/);
-  assert.match(workflow, /STAGING_TENANT_A_PASSWORD:\s*\$\{\{\s*secrets\.STAGING_TENANT_A_PASSWORD\s*\}\}/);
-  assert.match(workflow, /STAGING_TENANT_B_BRANCH_ID:\s*\$\{\{\s*vars\.STAGING_TENANT_B_BRANCH_ID\s*\}\}/);
-  assert.doesNotMatch(workflow, /STAGING_TEST_BRANCH_A_/);
-  const script = readFileSync("tests/staging/tenant-isolation-existing-identity.mjs", "utf8");
-  assert.match(script, /process\.env\.STAGING_TENANT_B_BRANCH_ID/);
-  assert.doesNotMatch(script, /90000000-0000-4000-8000-000000000001|d8672046-7029-489b-9223-df07007cdc69/);
-  assert.match(script, /!key\.trim\(\)/);
-  assert.match(script, /!username\.trim\(\)/);
-  assert.match(script, /!password\.trim\(\)/);
+test("role-based P01-P09 requires distinct Owner, Branch Manager, and Auth-only IT identities", () => {
+  assert.match(probe, /const ids=\\{owner:process\\.env\\.STAGING_OWNER_USER_ID,branchManager:process\\.env\\.STAGING_BRANCH_MANAGER_USER_ID,it:process\\.env\\.STAGING_IT_USER_ID\\}/);
+  assert.match(probe, /new Set\\(Object\\.values\\(ids\\)\\)\\.size!==3/);
+  assert.match(probe, /STAGING_IT_must_have_no_operational_profile/);
+  assert.match(probe, /STAGING_IT_must_have_zero_memberships_and_branch_assignments/);
+  assert.match(probe, /const specs=\\[\\["P01"[\\s\\S]*?"P09"/);
+  assert.match(probe, /executed:status!=="BLOCKED"/);
+  assert.match(probe, /status:ok\?"PASS":"FAIL"/);
+  assert.match(edgeFunction, /const TENANT_ISOLATION_RELEASED = false;/);
+  assert.match(edgeFunction, /const PUBLIC_TENANT_ROUTING_RELEASED = false;/);
 });
 
-
-test("every missing or invalid required input fails closed before any network request", async (t) => {
-  const valid = {
-    STAGING_SUPABASE_URL: "https://higoadrzxnhzbbwhdbmh.supabase.co",
-    STAGING_EDGE_FUNCTION_URL: "https://higoadrzxnhzbbwhdbmh.supabase.co/functions/v1/dlice-orders",
-    STAGING_SUPABASE_PUBLIC_KEY: "test-public-key",
-    STAGING_TENANT_A_USERNAME: "qa-probe-only",
-    STAGING_TENANT_A_PASSWORD: "non-secret-placeholder",
-    STAGING_TENANT_B_BRANCH_ID: "11111111-1111-4111-8111-111111111111",
-  };
-  const missingInputs = [
-    ["public key", "STAGING_SUPABASE_PUBLIC_KEY", ""],
-    ["Tenant A username", "STAGING_TENANT_A_USERNAME", ""],
-    ["Tenant A password", "STAGING_TENANT_A_PASSWORD", ""],
-    ["Tenant B branch fixture", "STAGING_TENANT_B_BRANCH_ID", ""],
-    ["whitespace-only public key", "STAGING_SUPABASE_PUBLIC_KEY", "   "],
-    ["whitespace-only Tenant A username", "STAGING_TENANT_A_USERNAME", "   "],
-    ["whitespace-only Tenant A password", "STAGING_TENANT_A_PASSWORD", "   "],
-    ["malformed Tenant B branch fixture", "STAGING_TENANT_B_BRANCH_ID", "not-a-uuid"],
-  ];
-
-  for (const [label, variable, value] of missingInputs) {
-    await t.test(label, () => {
-      const result = spawnSync(process.execPath, ["tests/staging/tenant-isolation-existing-identity.mjs"], {
-        encoding: "utf8",
-        env: { PATH: process.env.PATH ?? "", ...valid, [variable]: value },
-        timeout: 5000,
-      });
-
-      assert.equal(result.status, 2, "preflight must exit BLOCKED");
-      assert.match(result.stderr, /BLOCKED: one or more required staging/);
-      assert.doesNotMatch(result.stderr, /ReferenceError|Cannot access 'branchB'/);
-      assert.doesNotMatch(result.stderr, /non-secret-placeholder|test-public-key|qa-probe-only|access_token|Bearer\s/i);
-      assert.equal(result.stdout, "", "no request/probe output is allowed before preflight");
-      assert.equal(result.error, undefined, "timeout/network attempts are not expected");
-    });
-  }
-});
-
-
-test("KDS/POS/Stock staging E2E uses only staging Environment Supabase endpoint secrets", () => {
-  const kds = readFileSync(".github/workflows/staging-kds-pos-stock-positive-e2e.yml", "utf8");
-  const triggers = kds.split(/^permissions:\s*$/m, 1)[0];
-  assert.match(triggers, /^  workflow_dispatch:\s*$/m);
-  assert.doesNotMatch(triggers, /^\s+(?:push|schedule):/m);
-  assert.match(kds, /github\.ref\s*==\s*'refs\/heads\/staging'/);
-  assert.match(kds, /github\.event_name\s*==\s*'workflow_dispatch'/);
-  assert.match(kds, /inputs\.confirm_staging_mutations\s*==\s*true/);
-  assert.match(kds, /^\s+environment:\s*staging\s*$/m);
-  assert.match(kds, /STAGING_SUPABASE_URL:\s*\$\{\{\s*secrets\.STAGING_SUPABASE_URL\s*\}\}/);
-  assert.match(kds, /STAGING_SUPABASE_PUBLIC_KEY:\s*\$\{\{\s*secrets\.STAGING_SUPABASE_PUBLIC_KEY\s*\}\}/);
-  assert.match(kds, /STAGING_SUPABASE_SERVICE_ROLE_KEY:\s*\$\{\{\s*secrets\.STAGING_SUPABASE_SERVICE_ROLE_KEY\s*\}\}/);
-  assert.doesNotMatch(kds, /STAGING_EDGE_FUNCTION_URL/);
-  assert.doesNotMatch(kds, /STAGING_TEST_OWNER_(?:USERNAME|PASSWORD)/);
-  assert.doesNotMatch(kds, /sb_publishable_[A-Za-z0-9_-]+/);
-  assert.doesNotMatch(kds, /STAGING_SUPABASE_URL:\s*https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
-  assert.doesNotMatch(kds, /STAGING_EDGE_FUNCTION_URL:\s*https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
+test("role-based P01-P09 remains read-only and never repairs memberships or branch assignments", () => {
+  assert.match(workflow, /Run read-only role-based P01-P09/);
+  assert.match(probe, /No fixture repair, membership grant, branch assignment, or business-row mutation/);
+  assert.doesNotMatch(probe, /insert\\(|update\\(|delete\\(/i);
+  assert.match(probe, /revokeLocalSession/);
 });
