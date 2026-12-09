@@ -1,20 +1,35 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
-const workflow = readFileSync(".github/workflows/staging-p0-http.yml", "utf8");
-const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
+const archivedWorkflowPath = "docs/legacy-staging-artifacts/staging-p0-http-tenant-a-b.yml";
+const archivedRunnerPath = "docs/legacy-staging-artifacts/run-p0-with-login-tenant-a-b.mjs";
 
-test("P0 QA bootstrap is manual-only; no push or scheduled provisioning path exists", () => {
-  assert.match(triggers, /^  workflow_dispatch:/m);
-  assert.doesNotMatch(triggers, /^  (?:push|schedule|pull_request|pull_request_target):/m);
-  assert.match(workflow, /confirm_staging_mutations:\s*\n\s+description:[^\n]*\n\s+required:\s*true\n\s+type:\s*boolean\n\s+default:\s*false/);
-  assert.match(workflow, /if:\s*\$\{\{\s*github\.ref\s*==\s*'refs\/heads\/staging'\s*&&\s*github\.event_name\s*==\s*'workflow_dispatch'\s*&&\s*inputs\.confirm_staging_mutations\s*==\s*true\s*\}\}/);
-  assert.match(workflow, /^\s+environment:\s*staging\s*$/m);
+test("legacy Tenant A/B P0 HTTP workflow is archived and cannot be dispatched", () => {
+  assert.equal(existsSync(".github/workflows/staging-p0-http.yml"), false);
+  assert.equal(existsSync(archivedWorkflowPath), true);
+  assert.equal(existsSync(archivedRunnerPath), true);
+
+  const archivedWorkflow = readFileSync(archivedWorkflowPath, "utf8");
+  assert.match(archivedWorkflow, /^name:\s*Staging P0 HTTP security/m);
+  assert.match(archivedWorkflow, /qa_dlice_staging_branch_a/);
+  assert.match(archivedWorkflow, /TEST_BRANCH_B_ID/);
+
+  const activeWorkflows = [
+    ".github/workflows/staging-role-identity-provisioning.yml",
+    ".github/workflows/staging-provision-it-identity.yml",
+    ".github/workflows/staging-p01-p09.yml",
+  ].filter(existsSync);
+  for (const path of activeWorkflows) {
+    const source = readFileSync(path, "utf8");
+    assert.doesNotMatch(source, /qa_dlice_staging_branch_a|TEST_BRANCH_B_ID/);
+  }
 });
 
-test("QA identity bootstrap cannot run unless the explicit staging confirmation gate passes", () => {
-  assert.match(workflow, /Provision disposable QA identities through Owner-only actions/);
-  assert.match(workflow, /node tests\/staging\/bootstrap-qa-accounts\.mjs/);
-  assert.match(workflow, /p0-http:[\s\S]*?inputs\.confirm_staging_mutations\s*==\s*true/);
+test("archived legacy workflow is documentation only, not a current acceptance path", () => {
+  const archiveReadme = readFileSync("docs/legacy-staging-artifacts/README.md", "utf8");
+  assert.match(archiveReadme, /archived/i);
+  assert.match(archiveReadme, /role-based P01-P09/i);
+  assert.match(archiveReadme, /BLOCKED/i);
+  assert.doesNotMatch(archiveReadme, /dispatch this workflow/i);
 });
