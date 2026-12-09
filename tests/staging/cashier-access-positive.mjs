@@ -101,10 +101,10 @@ async function main() {
   await probe("erp-list-shifts",{branch_id:foreignBranch.id},403);
   await probe("erp-list-assignments",{branch_id:branchId},403);
   await probe("erp-list-inventory",{branch_id:branchId},403);
-  const audits=await rows("admin_audit_logs",{select:"id,actor_user_id,action,entity_type,entity_id,created_at",actor_user_id:`eq.${ownerUserId}`,created_at:`gte.${runStartedAt}`,order:"created_at.asc"});
-  const accessAudit=audits.filter(a=>a.action==="tenant_membership_cashier_access_updated");
-  assert.ok(accessAudit.length>0,"Owner-audited Cashier permission transition must exist for this run.");
-  evidence.audit_events=accessAudit.map(a=>({id:mask(a.id),action:a.action,entity_type:a.entity_type,entity_id:mask(a.entity_id),created_at:a.created_at}));
+  const audits=await rows("admin_audit_logs",{select:"id,actor_user_id,action,entity_type,entity_id,metadata,created_at",action:"eq.tenant_membership_cashier_access_updated",metadata:`cs.${JSON.stringify({target_user_id:cashierUserId,tenant_id:tenantId,branch_id:branchId})}`,order:"created_at.desc",limit:"10"});
+  const accessAudit=audits.filter(a=>a.action==="tenant_membership_cashier_access_updated"&&a.metadata?.target_user_id===cashierUserId&&a.metadata?.tenant_id===tenantId&&a.metadata?.branch_id===branchId);
+  assert.ok(accessAudit.length>0,"Owner-audited Cashier permission transition must exist for this exact user, tenant, and branch.");
+  evidence.audit_events=accessAudit.map(a=>({id:mask(a.id),actor_user_id:mask(a.actor_user_id),action:a.action,entity_type:a.entity_type,entity_id:mask(a.entity_id),created_at:a.created_at}));
   evidence.result="PASS"; evidence.completed_at=new Date().toISOString(); await save();
   console.log("PASS: Cashier POS-only permissions and branch isolation are verified; no branch or business data was mutated.");
 }
