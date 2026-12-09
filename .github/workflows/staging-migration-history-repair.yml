@@ -127,7 +127,7 @@ jobs:
             20261129172431 \
             20261208141450 \
             20261208144511 \
-            --status reverted --yes
+            --status reverted
 
       - name: Verify remote history and expected single pending source
         env:
