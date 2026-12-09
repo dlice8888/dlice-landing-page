@@ -8,7 +8,7 @@
 - Supabase migration history: 134 rows.
 - Repository migration source files: 136.
 - Every applied history version has a source file; two source files have no staging history row and remain intentionally pending.
-- Five pairs of migration source files have byte-identical SQL bodies, while both version IDs in each pair are recorded in the remote history.
+- Five pairs of migration source files have byte-identical SQL bodies, while both version IDs in each pair are recorded in the remote history. The later duplicate source files are removed from the migration directory and retained under `docs/migration-source-archive/20261208/` for provenance.
 
 ## Canonical sources and duplicate sources
 
@@ -22,7 +22,7 @@ Keep the earlier canonical source in each pair and remove the later duplicate so
 | `20261208141428_reseller_sales_order_aggregate.sql` | `20261208141450_reseller_sales_order_aggregate.sql` | `ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74` |
 | `20261208144423_public_checkout_owner_price_snapshot.sql` | `20261208144511_public_checkout_owner_price_snapshot.sql` | `b8fff9ba12cb1b25680d5541dd75e18fb7444597` |
 
-The canonical versions above are already present in the staging migration ledger. Do not reapply their DDL.
+The canonical versions above are already present in the staging migration ledger. Do not reapply their DDL. The archived copies are evidence only and must never be replayed by Supabase CLI.
 
 ## Official Supabase CLI history repair — staging only
 
@@ -51,7 +51,8 @@ These source files have no corresponding staging history row. Keep them pending 
 - 131 repository migration source files.
 - 129 applied migration history rows.
 - Two source files intentionally pending with no staging history row.
-- No duplicate source files for the five logical migrations above.
+- Five duplicate source files are preserved in the migration-source archive, not in `supabase/migrations/`.
+- No duplicate source files remain in the executable migration directory for the five logical migrations above.
 - No duplicate applied history versions for those five logical migrations.
 - Verify the result with `supabase migration list` and read-only database checks.
 
