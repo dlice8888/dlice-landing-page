@@ -11,8 +11,8 @@ test("legacy Tenant A/B authenticated workflow is removed from active workflow p
   assert.equal(existsSync(".github/workflows/staging-auth-tenant-negative.yml"), false);
   assert.doesNotMatch(workflow, /TENANT_A|TENANT_B|qa_dlice_staging/);
   assert.match(workflow, /workflow_dispatch:/);
-  assert.doesNotMatch(workflow.split(/^permissions:\\s*$/m, 1)[0], /^\\s+(?:push|pull_request|schedule):/m);
-  assert.match(workflow, /^\\s+environment:\\s+staging\\s*$/m);
+  assert.doesNotMatch(workflow.split(/^permissions:\s*$/m, 1)[0], /^\s+(?:push|pull_request|schedule):/m);
+  assert.match(workflow, /^\s+environment:\s+staging\s*$/m);
   assert.match(workflow, /STAGING_OWNER_USER_ID/);
   assert.match(workflow, /STAGING_BRANCH_MANAGER_USER_ID/);
   assert.match(workflow, /STAGING_IT_USER_ID/);
@@ -20,11 +20,11 @@ test("legacy Tenant A/B authenticated workflow is removed from active workflow p
 });
 
 test("role-based P01-P09 requires distinct Owner, Branch Manager, and Auth-only IT identities", () => {
-  assert.match(probe, /const ids=\\{owner:process\\.env\\.STAGING_OWNER_USER_ID,branchManager:process\\.env\\.STAGING_BRANCH_MANAGER_USER_ID,it:process\\.env\\.STAGING_IT_USER_ID\\}/);
-  assert.match(probe, /new Set\\(Object\\.values\\(ids\\)\\)\\.size!==3/);
+  assert.match(probe, /const ids=\{owner:process\.env\.STAGING_OWNER_USER_ID,branchManager:process\.env\.STAGING_BRANCH_MANAGER_USER_ID,it:process\.env\.STAGING_IT_USER_ID\}/);
+  assert.match(probe, /new Set\(Object\.values\(ids\)\)\.size!==3/);
   assert.match(probe, /STAGING_IT_must_have_no_operational_profile/);
   assert.match(probe, /STAGING_IT_must_have_zero_memberships_and_branch_assignments/);
-  assert.match(probe, /const specs=\\[\\["P01"[\\s\\S]*?"P09"/);
+  assert.match(probe, /const specs=\[\["P01"[\s\S]*?"P09"/);
   assert.match(probe, /executed:status!=="BLOCKED"/);
   assert.match(probe, /status:ok\?"PASS":"FAIL"/);
   assert.match(edgeFunction, /const TENANT_ISOLATION_RELEASED = false;/);
@@ -34,6 +34,6 @@ test("role-based P01-P09 requires distinct Owner, Branch Manager, and Auth-only 
 test("role-based P01-P09 remains read-only and never repairs memberships or branch assignments", () => {
   assert.match(workflow, /Run read-only role-based P01-P09/);
   assert.match(probe, /No fixture repair, membership grant, branch assignment, or business-row mutation/);
-  assert.doesNotMatch(probe, /insert\\(|update\\(|delete\\(/i);
+  assert.doesNotMatch(probe, /insert\(|update\(|delete\(/i);
   assert.match(probe, /revokeLocalSession/);
 });
