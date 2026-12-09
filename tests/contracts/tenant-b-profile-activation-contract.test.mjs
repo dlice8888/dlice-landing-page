@@ -34,21 +34,11 @@ test("profile activation RPC is owner-audited, tenant-bound, and limited to an e
   assert.match(migration, /grant execute on function public\.dlice_activate_branch_manager_sales_admin_audited[\s\S]*?to service_role/i);
 });
 
-test("fixture repair activates the existing profile only after safe identity and branch preflight", () => {
-  const rpcPreflight = repair.indexOf("await verifyProfileActivationRpcAvailable();");
-  const assignmentRpc = repair.indexOf('request("/rest/v1/rpc/dlice_save_branch_assignment_audited"');
-  const profileRpc = repair.indexOf('request("/rest/v1/rpc/dlice_activate_branch_manager_sales_admin_audited"');
-  const permissionsRpc = repair.indexOf('request("/rest/v1/rpc/dlice_set_tenant_member_permissions_audited"');
-
-  assert.ok(rpcPreflight >= 0 && rpcPreflight < assignmentRpc);
-  assert.ok(permissionsRpc > assignmentRpc);
-  assert.ok(profileRpc > permissionsRpc);
-  assert.match(repair, /audited_profile_activation_rpc_not_deployed/);
-  assert.match(repair, /target_profile_must_be_existing_non_owner/);
-  assert.match(repair, /profileB\.is_active === true \|\| permissionSetsMatch/);
-  assert.match(repair, /profileChangeAudited/);
-  assert.match(repair, /activate_branch_manager_sales_admin/);
-  assert.match(repair, /admin_profiles/);
-  assert.doesNotMatch(repair, /\.from\(["']admin_profiles["']\)\.update/);
-  assert.doesNotMatch(repair, /updateUserById|createUser/);
+test("legacy profile activation fixture repair is retired and cannot mutate any account", () => {
+  assert.match(repair, /RETIRED/);
+  assert.match(repair, /throw new Error/);
+  assert.doesNotMatch(repair, /dlice_save_branch_assignment_audited/);
+  assert.doesNotMatch(repair, /dlice_activate_branch_manager_sales_admin_audited/);
+  assert.doesNotMatch(repair, /dlice_set_tenant_member_permissions_audited/);
+  assert.doesNotMatch(repair, /STAGING_IT/);
 });
