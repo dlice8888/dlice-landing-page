@@ -91,7 +91,7 @@ test("tenant membership lookup is actor-self-scoped and independent of global br
 test("verify_jwt=false custom auth negative probes cover every deployed admin and ERP action", () => {
   assert.ok(workflow.includes("tests/runtime/dlice-orders-auth-action-probes.mjs"));
   assert.ok(workflow.includes("Verify missing and invalid authentication across all admin and ERP actions"));
-  assert.ok(actionAuthProbe.includes("actions.length !== 270"));
+  assert.ok(actionAuthProbe.includes("actions.length !== 271"));
   assert.ok(actionAuthProbe.includes('credential: "missing"'));
   assert.ok(actionAuthProbe.includes('credential: "invalid"'));
   assert.ok(actionAuthProbe.includes('current.action === "admin-bootstrap-owner" ? 403 : 401'));
