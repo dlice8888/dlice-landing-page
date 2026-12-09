@@ -1,3 +1,4 @@
+/* ARCHIVED 2026-12-09 — DO NOT EXECUTE. Superseded by role-based STAGING_* identities and the current manual staging workflows. */
 #!/usr/bin/env node
 /**
  * Idempotently provision disposable QA identities through the Owner-only

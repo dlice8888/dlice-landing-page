@@ -1,3 +1,4 @@
+/* ARCHIVED 2026-12-09 — DO NOT EXECUTE. Legacy Tenant B membership cleanup script; no longer part of active staging automation. */
 // One-time, manual cleanup for the ambiguous Tenant B QA fixture.
 // Requires the audited Owner-only RPC introduced by migration 20261203183856.
 // Runs only in the trusted staging GitHub Environment; never creates Auth users.

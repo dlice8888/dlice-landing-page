@@ -1,3 +1,4 @@
+/* ARCHIVED 2026-12-09 — DO NOT EXECUTE. Legacy Tenant A/B fixture discovery helper; current probes discover tenant/branch scope from role identities. */
 export function resolveTenantFixtures({
   userA,
   userB,

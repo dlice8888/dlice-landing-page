@@ -13,3 +13,8 @@ A replacement is blocked until all of the following exist and are independently 
 5. End-to-end reconciliation of tender, receipt, settlement, cash ledger, and general ledger without duplicate writes.
 
 No historical cash tender backfill was run during the role-based identity refactor. Production remains untouched.
+
+
+## Retired Tenant A/B fixture automation
+
+The former QA-account bootstrap, existing-identity isolation test, Tenant A/B fixture discovery helper, and Tenant B extra-membership cleanup script are archived for provenance only. Their active scripts, contracts, and manual workflows have been removed. They must not be run or reintroduced; current staging tests use role identities (`STAGING_OWNER`, `STAGING_RESELLER`, `STAGING_BRANCH_MANAGER`, `STAGING_CASHIER`, `STAGING_FINANCE`, `STAGING_IT`) and discover tenant/branch scope from actual memberships and job assignments.
