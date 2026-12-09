@@ -53,7 +53,7 @@ The Edge Function must fail closed if its required URL/key variables are missing
 
 ## GitHub Actions staging identities
 
-Use the six canonical role/channel identities. Account identity is never a Tenant A/B alias:
+Use the six canonical role/channel identities. Account identity follows the workflow or job function and is not derived from tenant naming:
 
 | Identity | Required scope |
 | --- | --- |
@@ -141,7 +141,7 @@ Some controls cannot be enforced by repository code alone:
 
 ## 2026-12-09 — Role-based staging identity and Branch Manager permission boundary
 
-- PR #247 replaces Tenant A/B account aliases with `STAGING_OWNER`, `STAGING_RESELLER`, `STAGING_BRANCH_MANAGER`, `STAGING_CASHIER`, `STAGING_FINANCE`, and `STAGING_IT`; P01–P09 explicitly require IT to have zero tenant memberships and zero branch assignments.
+- PR #247 establishes the six canonical role/channel identities; P01–P09 explicitly require `STAGING_IT` to have zero tenant memberships and zero branch assignments.
 - Branch Manager and Cashier operational assignments target `QA-DLICE-A`; Finance Controller is scoped to Head Office branch `DLC-HQ`. Reseller remains a business-channel identity and is not assigned an employee job position. IT receives no operational profile, membership, branch assignment, or permissions.
 - Migration `20261209010000_branch_manager_remove_finance_permission.sql` removes the `finance` permission from the active Branch Manager job-position defaults and fails closed if the position is missing, duplicated, or has an invalid permission-array shape.
 - The migration source has been corrected to match the live `job_positions` schema (which has no `updated_at` column). Disposable migration replay and all required CI must pass before application.
