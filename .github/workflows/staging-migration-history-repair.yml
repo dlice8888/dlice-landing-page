@@ -28,6 +28,7 @@ jobs:
         env:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
@@ -47,6 +48,10 @@ jobs:
             echo "::error::Missing protected SUPABASE_ACCESS_TOKEN."
             exit 1
           }
+          [[ -n "${SUPABASE_DB_PASSWORD}" ]] || {
+            echo "::error::Missing protected STAGING_DB_PASSWORD; the Supabase CLI cannot establish its linked database connection."
+            exit 1
+          }
 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -55,6 +60,15 @@ jobs:
       - uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520
         with:
           version: 3.5.0
+
+      - name: Link Supabase CLI to the exact staging project
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase link --project-ref higoadrzxnhzbbwhdbmh
 
       - name: Preflight exact migration source and archive state
         shell: bash
@@ -91,7 +105,7 @@ jobs:
         run: |
           set -euo pipefail
           supabase --version
-          supabase migration list --remote=higoadrzxnhzbbwhdbmh | tee /tmp/staging-migrations-before.txt
+          supabase migration list | tee /tmp/staging-migrations-before.txt
           for version in 20261129172425 20261129172429 20261129172431 20261208141450 20261208144511; do
             grep -q "${version}" /tmp/staging-migrations-before.txt || {
               echo "::error::Expected duplicate history version ${version} was not found remotely."
@@ -111,7 +125,7 @@ jobs:
             20261129172431 \
             20261208141450 \
             20261208144511 \
-            --status reverted --yes --remote=higoadrzxnhzbbwhdbmh
+            --status reverted --yes
 
       - name: Verify remote history and expected single pending source
         env:
@@ -119,7 +133,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          supabase migration list --remote=higoadrzxnhzbbwhdbmh | tee /tmp/staging-migrations-after.txt
+          supabase migration list | tee /tmp/staging-migrations-after.txt
           for version in 20261129172425 20261129172429 20261129172431 20261208141450 20261208144511 20261205150000; do
             if grep -q "${version}" /tmp/staging-migrations-after.txt; then
               echo "::error::Retired or duplicate version ${version} remains in local/remote migration list."
