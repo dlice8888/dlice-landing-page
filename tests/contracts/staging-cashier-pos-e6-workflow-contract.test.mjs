@@ -28,7 +28,9 @@ test("Cashier access acceptance must PASS before the Cashier POS transaction E2E
   const posStep = workflow.indexOf("node tests/staging/kds-pos-stock-positive.mjs");
   assert.ok(accessStep >= 0 && accessValidation > accessStep && posStep > accessValidation);
   assert.match(workflow, /evidence\.result !== "PASS"/);
-  assert.match(workflow, /evidence\.target_user_id !== "b930897c-f8fb-443b-9056-e70c08b31446"/);
+  assert.match(workflow, /const expectedTarget = cashierId\.length > 12/);
+  assert.match(workflow, /evidence\.target_user_id !== expectedTarget/);
+  assert.doesNotMatch(workflow, /b930897c-f8fb-443b-9056-e70c08b31446/);
 });
 
 test("Cashier POS E2E requires complete persisted reconciliation evidence and uploads sanitized artifacts", () => {
