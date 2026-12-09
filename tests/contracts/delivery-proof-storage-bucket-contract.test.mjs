@@ -9,7 +9,8 @@ const edge = await readFile(new URL("supabase/functions/dlice-orders/index.ts", 
 
 test("delivery proof storage is private, bounded, and MIME-aligned with the handler", () => {
   assert.match(migration, /'delivery-proof'/);
-  assert.match(migration, /public,\s*\n\s*false/);
+  assert.match(migration, /public\s*=\s*false/);
+  assert.match(migration, /values\s*\([\s\S]*'delivery-proof',[\s\S]*false,[\s\S]*5242880/);
   assert.match(migration, /5242880/);
   for (const mime of ["image/jpeg", "image/png", "image/webp"]) {
     assert.ok(migration.includes(mime), "migration must allow " + mime);
