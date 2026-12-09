@@ -21,8 +21,9 @@ test("delivery proof storage is private, bounded, and MIME-aligned with the hand
 });
 
 test("pgTAP verifies bucket existence, privacy, size, and allowed MIME types", () => {
-  assert.match(pgTap, /select plan\(4\)/);
+  assert.match(pgTap, /select plan\(5\)/);
   assert.match(pgTap, /delivery proof bucket is private/);
   assert.match(pgTap, /five MiB upload limit/);
-  assert.match(pgTap, /handler-supported image formats/);\n  assert.match(pgTap, /Storage object RLS remains enabled/);
+  assert.match(pgTap, /handler-supported image formats/);
+  assert.match(pgTap, /Storage object RLS remains enabled/);
 });
