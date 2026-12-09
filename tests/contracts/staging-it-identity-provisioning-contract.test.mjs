@@ -17,7 +17,9 @@ test("IT identity provisioning is manual, staging-only, and explicitly confirmed
 });
 
 test("STAGING_IT is created through Supabase Auth Admin with a boolean non-owner claim", () => {
-  assert.match(script, /auth\/v1\/admin\/users/);
+  assert.match(script, /auth\/v1\/admin/);
+  assert.match(script, /authAdmin\("users\?page=1&per_page=1000"/);
+  assert.match(script, /authAdmin\("users",\s*\{\s*method: "POST"/);
   assert.match(script, /method: "POST"/);
   assert.match(script, /email_confirm: true/);
   assert.match(script, /username: "STAGING_IT"/);
