@@ -9,7 +9,7 @@ Use only these identities; account identity is a workflow/job function, never a 
 | `STAGING_BRANCH_MANAGER` | Assigned branch(es), Branch Manager membership and job assignment |
 | `STAGING_CASHIER` | Assigned POS branch, Cashier permissions only |
 | `STAGING_FINANCE` | Finance Controller scope only |
-| `STAGING_IT` | Technical verification only; no tenant membership, no branch assignment, no operational permissions |
+| `STAGING_IT` | Technical verification only; no admin profile, no tenant membership, no branch assignment, no operational permissions |
 
 Create disposable identities through the approved staging Owner workflow. Never insert directly into `auth.users`, reuse real staff credentials, or commit passwords/JWTs. Keep credentials in a password manager and IDs only in the protected GitHub `staging` environment.
 
