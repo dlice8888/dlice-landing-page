@@ -17,6 +17,9 @@ test("Cashier POS E6 workflow is manual-only and requires explicit staging mutat
   assert.match(workflow, /STAGING_OWNER_USER_ID/);
   assert.match(workflow, /STAGING_CASHIER_USER_ID/);
   assert.doesNotMatch(workflow, /historical-cash-tender-backfill/);
+  assert.match(workflow, /STAGING_OWNER_USER_ID/);
+  assert.match(workflow, /STAGING_CASHIER_USER_ID/);
+  assert.doesNotMatch(workflow, /historical-cash-tender-backfill/);
 });
 
 test("Cashier access acceptance must PASS before the Cashier POS transaction E2E starts", () => {
@@ -49,8 +52,9 @@ test("Cashier access script revokes both temporary sessions even when acceptance
   assert.match(accessScript, /let cashierSession = null/);
   assert.match(accessScript, /try \{/);
   assert.match(accessScript, /finally \{/);
-  assert.match(accessScript, /cashierSession\?\.accessToken/);
-  assert.match(accessScript, /ownerSession\?\.accessToken/);
+  assert.match(accessScript, /revokeLocalSession/);
+  assert.match(accessScript, /for\(const session of \[cashierSession,ownerSession\]\)/);
+  assert.match(accessScript, /session\?\.accessToken/);
 });
 
 test("combined workflow skips POS artifact validation if cashier access acceptance prevented the E2E from starting", () => {
