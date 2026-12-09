@@ -202,7 +202,7 @@ jobs:
         run: |
           node --check tests/runtime/dlice-tenant-jwt-isolation.mjs
           node --test tests/contracts/tenant-runtime-probe-contract.test.mjs
-      - name: Verify legacy Tenant A/B fixture automation is retired and role provisioning is enforced
+      - name: Verify retired fixture automation is absent and role provisioning is enforced
         run: node --test tests/contracts/no-legacy-staging-fixture-automation.test.mjs
       - name: Verify public tenant routing release gate
         run: node --test tests/contracts/public-tenant-routing-gate-contract.test.mjs
