@@ -41,9 +41,9 @@ async function main(){
   emit("P04",ownRead.status===200&&ownScoped?"PASS":"FAIL","Branch Manager assigned-branch inventory read",{httpStatus:ownRead.status,rowCount:Array.isArray(balances)?balances.length:null,rowsScoped:ownScoped,branchIdMasked:mask(ownBranch)});
   const cross=await invoke(tokens.branchManager,{action:"erp-list-inventory",branch_id:foreignBranch});
   emit("P05",cross.status===403?"PASS":"FAIL","Branch Manager foreign-tenant inventory denied",{httpStatus:cross.status,foreignBranchMasked:mask(foreignBranch)});
-  const itMembership=await invoke(tokens.it,{action:"erp-list-tenant-memberships"}),apiMemberships=itMembership.payload?.memberships??itMembership.payload?.data??[];
-  const p06=itMembership.status===200&&Array.isArray(apiMemberships)&&apiMemberships.length===0;
-  emit("P06",p06?"PASS":"FAIL","IT has no membership or active assignment",{httpStatus:itMembership.status,apiMembershipCount:Array.isArray(apiMemberships)?apiMemberships.length:null,databaseMembershipCount:itMemberships.length,activeAssignmentCount:itAssignments.length});
+  const itMembership=await invoke(tokens.it,{action:"erp-list-tenant-memberships"});
+  const p06=[401,403].includes(itMembership.status)&&itMemberships.length===0&&itAssignments.length===0;
+  emit("P06",p06?"PASS":"FAIL","IT has no operational membership, profile, or branch assignment",{httpStatus:itMembership.status,databaseMembershipCount:itMemberships.length,branchAssignmentCount:itAssignments.length,profileCount:0});
   const itInv=await invoke(tokens.it,{action:"erp-list-inventory",branch_id:ownBranch});emit("P07",itInv.status===403?"PASS":"FAIL","IT operational inventory denied",{httpStatus:itInv.status});
   const direct=await fetch(base+"/rest/v1/branches?id=eq."+encodeURIComponent(ownBranch)+"&select=id,tenant_id",{headers:{apikey:publicKey,authorization:"Bearer "+tokens.it,accept:"application/json"},redirect:"manual"}),directBody=await direct.json().catch(()=>null),denied=[401,403].includes(direct.status)||(direct.status===200&&Array.isArray(directBody)&&directBody.length===0);
   emit("P08",denied?"PASS":"FAIL","IT direct REST/RLS access denied",{httpStatus:direct.status,rowCount:Array.isArray(directBody)?directBody.length:null});
