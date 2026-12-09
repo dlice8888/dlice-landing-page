@@ -152,7 +152,7 @@ test("manual staging E2E covers the required POS to report vertical slice", () =
   assert.doesNotMatch(kdsWorkflow, /STAGING_TEST_OWNER_(?:USERNAME|PASSWORD)/);
   assert.match(kdsE2E, /const cashierUserId = process\.env\.STAGING_CASHIER_USER_ID/);
   assert.match(kdsE2E, /STAGING_CASHIER_USER_ID must be a distinct identity from STAGING_OWNER_USER_ID/);
-  assert.match(kdsE2E, /const ownerUserId = process\.env\.STAGING_OWNER_USER_ID/);
+  assert.match(kdsE2E, /let ownerUserId = process\.env\.STAGING_OWNER_USER_ID/);
   assert.match(kdsE2E, /tokenForExistingUser/);
   assert.match(kdsE2E, /cashierUserId, ownerUserId/);
   assert.match(kdsE2E, /tokenForExistingUser/);
