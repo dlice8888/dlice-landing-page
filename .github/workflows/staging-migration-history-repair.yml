@@ -1,0 +1,150 @@
+name: Repair Staging Migration History
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_history_repair:
+        description: "Confirm metadata-only repair of five duplicate staging migration history rows"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-migration-history-repair
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    if: github.ref == 'refs/heads/staging' && inputs.confirm_history_repair == true
+    name: Repair duplicate history rows with Supabase CLI
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    steps:
+      - name: Require staging ref, explicit confirmation, and exact project
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
+            echo "::error::Migration history repair is restricted to the staging branch."
+            exit 1
+          }
+          [[ "${{ inputs.confirm_history_repair }}" == "true" ]] || {
+            echo "::error::Explicit confirmation is required."
+            exit 1
+          }
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
+            echo "::error::Refusing to repair a project other than the approved staging Supabase project."
+            exit 1
+          }
+          [[ -n "${SUPABASE_ACCESS_TOKEN}" ]] || {
+            echo "::error::Missing protected SUPABASE_ACCESS_TOKEN."
+            exit 1
+          }
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520
+        with:
+          version: 3.5.0
+
+      - name: Preflight exact migration source and archive state
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected_source_count=130
+          source_count="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
+          [[ "${source_count}" == "${expected_source_count}" ]] || {
+            echo "::error::Expected 130 executable migration sources after reviewed PR #240; found ${source_count}."
+            exit 1
+          }
+          versions=(
+            20261129172425
+            20261129172429
+            20261129172431
+            20261208141450
+            20261208144511
+          )
+          for version in "${versions[@]}"; do
+            if find supabase/migrations -maxdepth 1 -type f -name "${version}*.sql" | grep -q .; then
+              echo "::error::Duplicate migration source ${version} is still executable."
+              exit 1
+            fi
+          done
+          test -f docs/migration-source-archive/20261208/20261205150000_audited_branch_manager_sales_admin_activation.sql
+          test ! -f supabase/migrations/20261205150000_audited_branch_manager_sales_admin_activation.sql
+          test -f supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql
+          echo "Migration source/archive preflight passed."
+
+      - name: Inspect remote history before repair
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase --version
+          supabase migration list --remote=higoadrzxnhzbbwhdbmh | tee /tmp/staging-migrations-before.txt
+          for version in 20261129172425 20261129172429 20261129172431 20261208141450 20261208144511; do
+            grep -q "${version}" /tmp/staging-migrations-before.txt || {
+              echo "::error::Expected duplicate history version ${version} was not found remotely."
+              exit 1
+            }
+          done
+
+      - name: Mark only the five duplicate history versions as reverted
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase migration repair \
+            20261129172425 \
+            20261129172429 \
+            20261129172431 \
+            20261208141450 \
+            20261208144511 \
+            --status reverted --yes --remote=higoadrzxnhzbbwhdbmh
+
+      - name: Verify remote history and expected single pending source
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase migration list --remote=higoadrzxnhzbbwhdbmh | tee /tmp/staging-migrations-after.txt
+          for version in 20261129172425 20261129172429 20261129172431 20261208141450 20261208144511 20261205150000; do
+            if grep -q "${version}" /tmp/staging-migrations-after.txt; then
+              echo "::error::Retired or duplicate version ${version} remains in local/remote migration list."
+              exit 1
+            fi
+          done
+          grep -q "20261129133000" /tmp/staging-migrations-after.txt || {
+            echo "::error::The intentionally pending POS cash tender allocation source disappeared from the migration list."
+            exit 1
+          }
+          remote_count="$(awk -F'│' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
+          local_only_count="$(awk -F'│' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
+          remote_only_count="$(awk -F'│' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
+          [[ "${remote_count}" == "129" && "${local_only_count}" == "1" && "${remote_only_count}" == "0" ]] || {
+            echo "::error::Unexpected migration reconciliation counts: remote=${remote_count}, local_only=${local_only_count}, remote_only=${remote_only_count}."
+            exit 1
+          }
+          {
+            echo "## Staging migration history repair"
+            echo "- Project: `higoadrzxnhzbbwhdbmh`"
+            echo "- Supabase CLI: `$(supabase --version)`"
+            echo "- Duplicate history versions marked reverted: 5"
+            echo "- Remote applied history rows: ${remote_count}"
+            echo "- Local-only pending source: `20261129133000_pos_single_cash_tender_allocation.sql`"
+            echo "- Remote-only history rows: ${remote_only_count}"
+            echo "- Schema DDL executed: no"
+            echo "- Release gates changed: no"
+          } >> "${GITHUB_STEP_SUMMARY}"

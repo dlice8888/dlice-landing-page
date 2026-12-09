@@ -63,3 +63,8 @@ This source file has no corresponding staging history row. Keep it pending and r
 - Verify the result with `supabase migration list` and read-only database checks.
 
 Do not run the CLI repair until the PR has passed exact-head disposable replay, independent review, and staging release acceptance. The repair does not authorize changing either release gate.
+
+
+## Protected post-merge repair workflow
+
+The repository now includes `.github/workflows/staging-migration-history-repair.yml`. It is a manual, staging-only GitHub Environment workflow that uses Supabase CLI 3.5.0 and the official `supabase migration repair` command to mark only the five duplicate remote history versions as reverted. It does not execute DDL, apply pending migrations, or change either release gate. The workflow refuses to run unless the reviewed source cleanup is present (130 source files), then verifies 129 remote history rows, one local-only pending source (`20261129133000`), and zero remote-only rows. It has not been dispatched; independent review and merge of this PR must happen first.
