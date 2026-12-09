@@ -28,8 +28,8 @@ Also configure `STAGING_SUPABASE_URL`, `STAGING_SUPABASE_PUBLIC_KEY`, `STAGING_S
 - P01: Owner authentication and active Owner profile.
 - P02: Branch Manager authentication, active profile, active Branch Manager membership and assignment.
 - P03: IT authentication; technical identity only.
-- P04: Branch Manager reads only its assigned branch inventory.
-- P05: Branch Manager is denied a branch belonging to a different tenant.
+- P04: Branch Manager reads a non-empty inventory result for an active assigned branch whose tenant matches its active membership.
+- P05: Branch Manager is denied both an unassigned branch in the same tenant and a branch belonging to a different tenant.
 - P06: IT has no operational profile, zero tenant memberships, and zero branch assignments; DB confirms zero rows and the authenticated membership API is denied because IT has no operational profile.
 - P07: IT is denied operational inventory action.
 - P08: IT is denied direct REST/RLS branch data.
