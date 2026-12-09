@@ -57,6 +57,10 @@ test("staging cashier acceptance is manual, confirmed, and restricted to the sta
  assert.match(workflow,/refs\/heads\/staging/);
  assert.match(workflow,/STAGING_SUPABASE_SERVICE_ROLE_KEY/);
  assert.match(stagingScript,/tokenForExistingUser/);
- assert.match(stagingScript,/erp-set-tenant-cashier-access/);
- assert.match(stagingScript,/QA-DLICE-A/);
+ assert.match(stagingScript,/admin-list-staff/);
+ assert.match(stagingScript,/same_tenant_unassigned/);
+ assert.doesNotMatch(stagingScript,/QA-DLICE-A|QA-TENANT-B|DLC-B001|erp-save-assignment|deactivate_assignment|activate_cashier_assignment/);
+ assert.match(stagingScript,/STAGING_CASHIER_USER_ID/);
+ assert.match(stagingScript,/STAGING_OWNER_USER_ID/);
+ assert.doesNotMatch(workflow,/historical-cash-tender-backfill/);
 });
