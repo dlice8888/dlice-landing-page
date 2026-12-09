@@ -11,7 +11,7 @@ test("migration history repair is manual, staging-only, and explicitly approved"
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
   assert.match(workflow, /SUPABASE_ACCESS_TOKEN/);
-  assert.match(workflow, /SUPABASE_DB_PASSWORD: \\$\\{\\{ secrets\\.STAGING_DB_PASSWORD \\}\\}/);
+  assert.ok(workflow.includes("SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}"));
   assert.doesNotMatch(workflow, /push:|pull_request:|target: production/i);
 });
 
