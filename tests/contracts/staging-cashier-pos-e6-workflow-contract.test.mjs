@@ -14,6 +14,9 @@ test("Cashier POS E6 workflow is manual-only and requires explicit staging mutat
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
   assert.match(workflow, /isServiceRoleKey/);
+  assert.match(workflow, /STAGING_OWNER_USER_ID/);
+  assert.match(workflow, /STAGING_CASHIER_USER_ID/);
+  assert.doesNotMatch(workflow, /historical-cash-tender-backfill/);
 });
 
 test("Cashier access acceptance must PASS before the Cashier POS transaction E2E starts", () => {
