@@ -3,6 +3,7 @@ import { randomBytes, createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
+import { tokenForExistingUser, revokeLocalSession } from "../../tests/runtime/staging-passwordless-auth.mjs";
 
 const base = (process.env.STAGING_SUPABASE_URL || "").replace(/\/+$/, "");
 const anon = process.env.STAGING_SUPABASE_ANON_KEY || process.env.STAGING_SUPABASE_PUBLIC_KEY || "";
@@ -10,7 +11,9 @@ const service = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY || "";
 const tenantId = "aa712d6a-ffc5-44c5-a15b-11054b83b26c";
 const branchId = "a4f985a5-21bd-4ec6-b3e0-627fc2c32a9a";
 const ownerId = String(process.env.STAGING_OWNER_USER_ID || "").trim();
+const resellerUserId = String(process.env.STAGING_RESELLER_USER_ID || "").trim();
 assert.match(ownerId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i, "STAGING_OWNER_USER_ID must identify the existing staging Owner.");
+assert.match(resellerUserId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i, "STAGING_RESELLER_USER_ID must identify the existing reseller-channel identity.");
 const branchManagerPositionId = "81c829ec-8f42-437e-9b55-7cb5c3ce3ca4";
 const cashierPositionId = "8b537e68-5b3e-4072-9ce0-c482286ea531";
 const financeClerkPositionId = "6c727e47-3831-4f0d-ba44-680e78f914bf";
@@ -35,6 +38,35 @@ const rest = (path, options = {}) => request(base + "/rest/v1/" + path, { ...opt
 const edge = (name, token, body) => request(base + "/functions/v1/" + name, {
   method: "POST", headers: { apikey: anon, Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body),
 });
+
+async function verifyResellerChannelAccess() {
+  const memberships = await rest("tenant_memberships?select=tenant_id,role,status&user_id=eq." +
+    encodeURIComponent(resellerUserId) + "&status=eq.active");
+  assert.equal(memberships.length, 1, "Reseller must have exactly one active membership in the approved reseller tenant.");
+  assert.equal(memberships[0].tenant_id, tenantId, "Reseller membership is outside the approved reseller tenant.");
+  const session = await tokenForExistingUser({
+    baseUrl: base, publicKey: anon, serviceRoleKey: service, userId: resellerUserId,
+  });
+  try {
+    const catalog = await edge("dlice-orders", session.accessToken, {
+      action: "erp-list-reseller-order-catalog", branch_id: branchId,
+    });
+    assert(catalog && typeof catalog === "object", "Reseller could not read its published order catalog.");
+    const salesOrders = await edge("dlice-orders", session.accessToken, {
+      action: "erp-list-reseller-sales-orders", branch_id: branchId, limit: 10,
+    });
+    assert(salesOrders && typeof salesOrders === "object", "Reseller could not read its own sales-order history.");
+    results.resellerChannel = {
+      authenticated: true,
+      membershipTenantMatches: true,
+      catalogRead: true,
+      ownSalesOrderHistoryRead: true,
+      userIdMasked: "…" + resellerUserId.slice(-4),
+    };
+  } finally {
+    await revokeLocalSession({ baseUrl: base, publicKey: anon, accessToken: session.accessToken }).catch(() => false);
+  }
+}
 
 async function prepareCashierAccess() {
   const userId = String(process.env.STAGING_CASHIER_USER_ID || "").trim();
@@ -220,6 +252,7 @@ async function settleManual(sale, method, approver) {
   return { settlementId: settlement.id, itemId: items[0].id, financeJournalIds: journals.map((j) => j.id), status: match.status };
 }
 
+await verifyResellerChannelAccess();
 await prepareApproverAccess();
 await prepareCashierAccess();
 const cashier = await loadActor("cashier", "cashier");

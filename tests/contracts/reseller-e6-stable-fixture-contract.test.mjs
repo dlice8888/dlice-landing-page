@@ -13,7 +13,16 @@ test("Reseller E6 staging is manual-only and explicitly gated", () => {
   assert.match(workflow, /environment:\s*staging/);
 });
 
-test("Reseller E6 runner requires stable cashier and approver identities", () => {
+test("Reseller E6 runner requires role-based Owner, Reseller, Cashier and Finance identities", () => {
+  assert.match(workflow, /STAGING_OWNER_USER_ID/);
+  assert.match(workflow, /STAGING_RESELLER_USER_ID/);
+  assert.match(runner, /STAGING_OWNER_USER_ID/);
+  assert.match(runner, /STAGING_RESELLER_USER_ID/);
+  assert.match(runner, /verifyResellerChannelAccess/);
+  assert.match(runner, /erp-list-reseller-order-catalog/);
+  assert.match(runner, /erp-list-reseller-sales-orders/);
+  assert.match(runner, /tokenForExistingUser/);
+  assert.match(runner, /revokeLocalSession/);
   for (const role of ["CASHIER", "FINANCE"]) {
     assert.match(workflow, new RegExp("STAGING_" + role + "_USER_ID"));
     assert.match(workflow, new RegExp("STAGING_" + role + "_EMAIL"));
