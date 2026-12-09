@@ -208,9 +208,9 @@ async function seed() {
   const foreignRequester = await createUser("requester-b");
   const primaryFinance = await createUser("finance-a");
   const foreignFinance = await createUser("finance-b");
-  const primaryTenantOwner = await createUser("tenant-owner-a");
-  const foreignTenantOwner = await createUser("tenant-owner-b1");
-  const additionalForeignTenantOwner = await createUser("tenant-owner-b2");
+  const primaryTenantOwner = await createUser("primary-tenant-owner");
+  const foreignTenantOwner = await createUser("foreign-tenant-owner");
+  const additionalForeignTenantOwner = await createUser("additional-foreign-tenant-owner");
 
   const users = [
     { user: platformOwner, role: "owner", permissions: ["*"] },
@@ -225,15 +225,15 @@ async function seed() {
   await serviceRequest("tenants", {
     method: "POST",
     body: [
-      { id: primaryTenantId, slug: `po-scope-a-${suffix}`, legal_name: `PO Scope A ${suffix}`, status: "active", plan_code: "starter" },
-      { id: foreignTenantId, slug: `po-scope-b-${suffix}`, legal_name: `PO Scope B ${suffix}`, status: "active", plan_code: "starter" },
+      { id: primaryTenantId, slug: `po-scope-primary-${suffix}`, legal_name: `PO Scope Primary ${suffix}`, status: "active", plan_code: "starter" },
+      { id: foreignTenantId, slug: `po-scope-foreign-${suffix}`, legal_name: `PO Scope Foreign ${suffix}`, status: "active", plan_code: "starter" },
     ],
   });
   await serviceRequest("branches", {
     method: "POST",
     body: [
-      { id: primaryBranchId, tenant_id: primaryTenantId, code: `POQA${suffix.toUpperCase()}A`, name: "Local PO Branch A", status: "active" },
-      { id: foreignBranchId, tenant_id: foreignTenantId, code: `POQA${suffix.toUpperCase()}B`, name: "Local PO Branch B", status: "active" },
+      { id: primaryBranchId, tenant_id: primaryTenantId, code: `POQA${suffix.toUpperCase()}P`, name: "Local PO Primary Branch", status: "active" },
+      { id: foreignBranchId, tenant_id: foreignTenantId, code: `POQA${suffix.toUpperCase()}F`, name: "Local PO Foreign Branch", status: "active" },
     ],
   });
   await serviceRequest("admin_profiles", {
