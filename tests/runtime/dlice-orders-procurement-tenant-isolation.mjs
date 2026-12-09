@@ -144,6 +144,23 @@ function expectStatus(result, status, label) {
     `${label} must return HTTP ${status}; received ${result.status}: ${String(result.data.error || result.raw || "no error detail")}\nEdge stdout:\n${edgeStdout}\nEdge stderr:\n${edgeStderr}`);
 }
 
+async function expectDeniedMutationWithReconciliation(action, payload, token, { table, rowId, expectedStatus }) {
+  let result = await callEdge(action, payload, token);
+  if ([502, 503, 504].includes(result.status)) {
+    // A gateway error is ambiguous: inspect authoritative DB state before retrying.
+    const rows = await serviceRequest(table + "?select=id,status&id=eq." + encodeURIComponent(rowId));
+    assert.equal(rows.length, 1, action + " must resolve to exactly one protected row after gateway error");
+    assert.equal(rows[0].status, expectedStatus, action + " must not mutate the row when the gateway fails");
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    result = await callEdge(action, payload, token);
+  }
+  expectStatus(result, 403, action);
+  const rowsAfter = await serviceRequest(table + "?select=id,status&id=eq." + encodeURIComponent(rowId));
+  assert.equal(rowsAfter.length, 1, action + " must preserve the protected row");
+  assert.equal(rowsAfter[0].status, expectedStatus, action + " denied mutation must leave row status unchanged");
+  return result;
+}
+
 async function waitForExit(timeoutMs) {
   let timeout;
   const exited = new Promise((resolve) => edgeServer.once("exit", () => resolve(true)));
@@ -354,10 +371,14 @@ try {
     id: requisitionId,
     status: "submitted",
   }, requesterBToken), 200, "Tenant B requester submission");
-  expectStatus(await callEdge("erp-transition-purchase-requisition", {
+  await expectDeniedMutationWithReconciliation("erp-transition-purchase-requisition", {
     id: requisitionId,
     status: "cancelled",
-  }, requesterAToken), 403, "Tenant A cross-tenant requisition transition");
+  }, requesterAToken, {
+    table: "purchase_requisitions",
+    rowId: requisitionId,
+    expectedStatus: "submitted",
+  });
   expectStatus(await callEdge("erp-transition-purchase-requisition", {
     id: requisitionId,
     status: "approved",
