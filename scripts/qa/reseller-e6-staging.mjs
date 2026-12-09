@@ -9,7 +9,8 @@ const anon = process.env.STAGING_SUPABASE_ANON_KEY || process.env.STAGING_SUPABA
 const service = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY || "";
 const tenantId = "aa712d6a-ffc5-44c5-a15b-11054b83b26c";
 const branchId = "a4f985a5-21bd-4ec6-b3e0-627fc2c32a9a";
-const ownerId = "378f02bc-2719-4b07-9107-4ce94299aa27";
+const ownerId = String(process.env.STAGING_OWNER_USER_ID || "").trim();
+assert.match(ownerId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i, "STAGING_OWNER_USER_ID must identify the existing staging Owner.");
 const branchManagerPositionId = "81c829ec-8f42-437e-9b55-7cb5c3ce3ca4";
 const cashierPositionId = "8b537e68-5b3e-4072-9ce0-c482286ea531";
 const financeClerkPositionId = "6c727e47-3831-4f0d-ba44-680e78f914bf";
@@ -36,7 +37,7 @@ const edge = (name, token, body) => request(base + "/functions/v1/" + name, {
 });
 
 async function prepareCashierAccess() {
-  const userId = String(process.env.STAGING_RESELLER_E6_CASHIER_USER_ID || "").trim();
+  const userId = String(process.env.STAGING_CASHIER_USER_ID || "").trim();
   assert.match(userId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     "Existing Cashier fixture UUID is required; no account provisioning is permitted.");
   const memberships = await rest("tenant_memberships?select=tenant_id,role,status&user_id=eq." +
@@ -75,7 +76,7 @@ async function prepareCashierAccess() {
 }
 
 async function prepareApproverAccess() {
-  const userId = String(process.env.STAGING_RESELLER_E6_APPROVER_USER_ID || "").trim();
+  const userId = String(process.env.STAGING_FINANCE_USER_ID || "").trim();
   assert.match(userId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     "Existing Approver fixture UUID is required; no account provisioning is permitted.");
   const memberships = await rest("tenant_memberships?select=tenant_id,role,status,permissions&user_id=eq." +
@@ -118,7 +119,7 @@ async function prepareApproverAccess() {
 }
 
 async function loadActor(kind, role) {
-  const prefix = kind === "cashier" ? "STAGING_RESELLER_E6_CASHIER" : "STAGING_RESELLER_E6_APPROVER";
+  const prefix = kind === "cashier" ? "STAGING_CASHIER" : "STAGING_FINANCE";
   const userId = String(process.env[prefix + "_USER_ID"] || "").trim();
   const email = String(process.env[prefix + "_EMAIL"] || "").trim().toLowerCase();
   const password = String(process.env[prefix + "_PASSWORD"] || "");

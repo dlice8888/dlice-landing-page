@@ -26,6 +26,8 @@ jobs:
       STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
       STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
       CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
     steps:
       - name: Require explicit staging mutation confirmation
@@ -40,7 +42,7 @@ jobs:
             echo "::error::This workflow is restricted to the trusted staging branch."
             exit 1
           }
-          [[ -n "${STAGING_SUPABASE_URL}" && -n "${STAGING_SUPABASE_ANON_KEY}" && -n "${STAGING_SUPABASE_SERVICE_ROLE_KEY}" ]] || {
+          [[ -n "${STAGING_SUPABASE_URL}" && -n "${STAGING_SUPABASE_ANON_KEY}" && -n "${STAGING_SUPABASE_SERVICE_ROLE_KEY}" && -n "${STAGING_OWNER_USER_ID}" && -n "${STAGING_CASHIER_USER_ID}" ]] || {
             echo "::error::Missing staging-only Supabase environment secrets."
             exit 1
           }

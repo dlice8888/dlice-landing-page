@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import {
-  findActiveOwnerUserId,
   revokeLocalSession,
   tokenForExistingUser,
 } from "../runtime/staging-passwordless-auth.mjs";
@@ -10,7 +9,8 @@ import {
 const base = (process.env.STAGING_SUPABASE_URL || "").replace(/\/$/, "");
 const anonKey = process.env.STAGING_SUPABASE_ANON_KEY || "";
 const serviceRoleKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY || "";
-const cashierUserId = "b930897c-f8fb-443b-9056-e70c08b31446";
+const cashierUserId = process.env.STAGING_CASHIER_USER_ID || "";
+const ownerUserId = process.env.STAGING_OWNER_USER_ID || "";
 const runStartedAt = new Date().toISOString();
 const today = new Date().toISOString().slice(0, 10);
 const evidence = {
@@ -24,7 +24,7 @@ const evidence = {
   audit_events: [],
 };
 
-assert.ok(base && anonKey && serviceRoleKey, "Staging Supabase URL, anon key, and service role key are required");
+assert.ok(base && anonKey && serviceRoleKey && ownerUserId && cashierUserId, "Staging Supabase URL, anon key, and service role key are required");
 assert.equal(process.env.CONFIRM_STAGING_MUTATIONS, "true", "Explicit staging mutation confirmation is required");
 assert.match(serviceRoleKey, /^eyJ|^sb_secret_/, "Staging service-role credential is required");
 
@@ -73,7 +73,8 @@ async function ownerAction(action, payload, ownerToken) {
 }
 
 const authConfig = { baseUrl: base, publicKey: anonKey, serviceRoleKey };
-const ownerUserId = await findActiveOwnerUserId({ baseUrl: base, serviceRoleKey });
+assert.match(ownerUserId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i, "STAGING_OWNER_USER_ID must be a valid UUID");
+assert.match(cashierUserId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i, "STAGING_CASHIER_USER_ID must be a valid UUID");
 let ownerSession = null;
 let cashierSession = null;
 try {

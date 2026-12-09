@@ -12,8 +12,9 @@ test("HR staging E2E is manual, staging-only, and requires explicit mutation con
   assert.match(workflow, /inputs\.confirm_staging_mutations == true/);
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
-  assert.match(workflow, /STAGING_PLATFORM_OWNER_USERNAME/);
-  assert.match(workflow, /STAGING_PLATFORM_OWNER_PASSWORD/);
+  assert.match(workflow, /STAGING_OWNER_USER_ID/);
+  assert.match(workflow, /STAGING_OWNER_USERNAME/);
+  assert.match(workflow, /STAGING_OWNER_PASSWORD/);
 });
 
 test("HR E2E authenticates as Platform Owner and provisions only the QA-DLICE-A cashier fixture", () => {
@@ -32,5 +33,5 @@ test("HR E2E never writes credentials to artifacts and uses one idempotency key 
   assert.match(script, /\[502, 503, 504\]/);
   assert.match(script, /employee_user_id/);
   assert.doesNotMatch(script, /writeFile\([^\n]*(password|serviceKey|accessToken)/i);
-  assert.doesNotMatch(workflow, /echo .*STAGING_PLATFORM_OWNER_PASSWORD/);
+  assert.doesNotMatch(workflow, /echo .*STAGING_OWNER_PASSWORD/);
 });

@@ -5,8 +5,9 @@ import { isServiceRoleKey } from "../runtime/supabase-api-key.mjs";
 const base = process.env.STAGING_SUPABASE_URL?.replace(/\/$/, "");
 const publicKey = process.env.STAGING_SUPABASE_PUBLIC_KEY || process.env.STAGING_SUPABASE_ANON_KEY;
 const serviceKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
-const ownerUsername = process.env.STAGING_PLATFORM_OWNER_USERNAME;
-const ownerPassword = process.env.STAGING_PLATFORM_OWNER_PASSWORD;
+const ownerUsername = process.env.STAGING_OWNER_USERNAME;
+const ownerPassword = process.env.STAGING_OWNER_PASSWORD;
+const ownerUserId = process.env.STAGING_OWNER_USER_ID;
 const branchId = process.env.STAGING_HR_TEST_BRANCH_ID || "90000000-0000-4000-8000-000000000001";
 const positionId = process.env.STAGING_HR_TEST_POSITION_ID || "8b537e68-5b3e-4072-9ce0-c482286ea531";
 const runId = process.env.GITHUB_RUN_ID || String(Date.now());
@@ -59,7 +60,7 @@ function safeError(result) {
 
 async function main() {
   assert(base === "https://higoadrzxnhzbbwhdbmh.supabase.co", "Refusing to run outside the approved D'Lice staging project.");
-  assert(publicKey && serviceKey && ownerUsername && ownerPassword, "Missing staging public/service key or Platform Owner login secrets.");
+  assert(publicKey && serviceKey && ownerUserId && ownerUsername && ownerPassword, "Missing staging public/service key or Platform Owner login secrets.");
   assert(isServiceRoleKey(serviceKey), "Staging service-role key format is invalid.");
   assert(/^[0-9a-f-]{36}$/i.test(branchId) && /^[0-9a-f-]{36}$/i.test(positionId), "Invalid HR branch or position UUID.");
 
@@ -81,6 +82,7 @@ async function main() {
   assert(login.ok && login.payload?.session?.access_token,
     `Platform Owner authentication failed: ${safeError(login)}`);
   const accessToken = login.payload.session.access_token;
+  assert(login.payload.session.user?.id === ownerUserId, "Authenticated staging identity does not match STAGING_OWNER_USER_ID.");
 
   const unique = `${runId}-${runAttempt}`;
   const username = `hre2e${runId}a${runAttempt}`.slice(0, 32).toLowerCase();
