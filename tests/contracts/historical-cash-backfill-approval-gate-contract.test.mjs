@@ -22,6 +22,6 @@ test("retired backfill is archived until Finance Controller approval and OPEN-pe
   assert.match(archive, /ARCHIVED 2026-12-09/);
   assert.match(archive, /DO NOT EXECUTE/);
   assert.match(readme, /Finance Controller approval/);
-  assert.match(readme, /period OPEN/);
+  assert.match(readme, /fiscal period is OPEN/i);
   await assert.rejects(readFile(new URL("../staging/historical-cash-tender-backfill.mjs", import.meta.url)));
 });
