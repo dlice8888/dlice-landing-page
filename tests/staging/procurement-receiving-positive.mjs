@@ -195,6 +195,15 @@ async function call(action, payload, token) {
   return body;
 }
 
+async function authIdentity(token) {
+  const response = await fetch(`${base}/auth/v1/user`, {
+    headers: { apikey: anon, authorization: `Bearer ${token}` },
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(`STAGING_AUTH_BLOCKED: Auth identity verification failed (HTTP ${response.status}).`);
+  return body;
+}
+
 async function expectStatus(action, payload, token, expectedStatus) {
   const response = await fetch(edge, {
     method: "POST",
@@ -242,6 +251,18 @@ async function main() {
       userId: process.env.STAGING_FINANCE_USER_ID,
     });
     financeToken = financeSession.accessToken;
+    const [ownerAuth, managerAuth, financeAuth] = await Promise.all([
+      authIdentity(ownerToken), authIdentity(managerToken), authIdentity(financeToken),
+    ]);
+    if (ownerAuth.id !== ownerUserId || ownerAuth.app_metadata?.platform_owner !== true) {
+      throw new Error("STAGING_AUTH_BLOCKED: STAGING_OWNER must be the allowlisted Owner with boolean platform_owner=true.");
+    }
+    if (managerAuth.id !== process.env.STAGING_BRANCH_MANAGER_USER_ID || managerAuth.app_metadata?.platform_owner === true) {
+      throw new Error("STAGING_AUTH_BLOCKED: STAGING_BRANCH_MANAGER must be a distinct non-Owner Auth identity.");
+    }
+    if (financeAuth.id !== process.env.STAGING_FINANCE_USER_ID || financeAuth.app_metadata?.platform_owner === true) {
+      throw new Error("STAGING_AUTH_BLOCKED: STAGING_FINANCE must be a distinct non-Owner Auth identity.");
+    }
     if (process.env.STAGING_FINANCE_USER_ID === process.env.STAGING_BRANCH_MANAGER_USER_ID ||
         process.env.STAGING_FINANCE_USER_ID === ownerUserId ||
         process.env.STAGING_BRANCH_MANAGER_USER_ID === ownerUserId) {
@@ -251,8 +272,8 @@ async function main() {
     const fixture = await resolveAssignedProcurementFixture();
     branchId = fixture.branchId;
     inventoryItemId = fixture.inventoryItemId;
-  } catch {
-    throw new Error("STAGING_AUTH_BLOCKED: Existing confirmed Owner, Branch Manager and Finance Controller identities could not authenticate through one-time magic links.");
+  } catch (error) {
+    throw new Error(`STAGING_AUTH_BLOCKED: ${String(error?.message || error).slice(0, 400)}`);
   }
   // The Branch Manager identity must prove its assigned active branch before any write.
   const before = await call("erp-list-inventory", { branch_id: branchId }, managerToken);
