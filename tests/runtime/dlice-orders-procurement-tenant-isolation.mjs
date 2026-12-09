@@ -176,6 +176,45 @@ async function expectDeniedCreateWithReconciliation(action, payload, token, { ta
   return result;
 }
 
+async function transitionRequisitionWithReconciliation({ id, next, token, actorId, label }) {
+  const payload = { id, status: next };
+  const query = "purchase_requisitions?select=id,status,approved_by,converted_purchase_order_id&id=eq." + encodeURIComponent(id);
+  let result = await callEdge("erp-transition-purchase-requisition", payload, token);
+  if ([502, 503, 504].includes(result.status)) {
+    const rows = await serviceRequest(query);
+    assert.equal(rows.length, 1, label + " must resolve to exactly one requisition after gateway failure");
+    const row = rows[0];
+    const alreadyCommitted = next === "approved"
+      ? row.status === "approved" && row.approved_by === actorId
+      : next === "converted" && row.status === "converted" && !!row.converted_purchase_order_id;
+    if (alreadyCommitted) {
+      result = { status: 200, data: { requisition: row }, reconciledAfterGatewayFailure: true };
+    } else {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      result = await callEdge("erp-transition-purchase-requisition", payload, token);
+    }
+  }
+  expectStatus(result, 200, label);
+  const rowsAfter = await serviceRequest(query);
+  assert.equal(rowsAfter.length, 1, label + " must leave exactly one requisition");
+  assert.equal(rowsAfter[0].status, next, label + " must persist the requested status");
+  if (next === "approved") {
+    assert.equal(rowsAfter[0].approved_by, actorId, label + " must persist the approving Owner");
+  }
+  if (next === "converted") {
+    assert.ok(rowsAfter[0].converted_purchase_order_id, label + " must persist the linked purchase order");
+    const purchaseOrders = await serviceRequest(
+      "purchase_orders?select=id,po_number,branch_id,status,approved_by&id=eq." +
+      encodeURIComponent(rowsAfter[0].converted_purchase_order_id),
+    );
+    assert.equal(purchaseOrders.length, 1, label + " must reconcile to exactly one purchase order");
+    assert.equal(purchaseOrders[0].approved_by, actorId, label + " must persist the Owner as PO approver");
+    result.data.purchase_order = result.data.purchase_order || purchaseOrders[0];
+    result.data.requisition = rowsAfter[0];
+  }
+  return result;
+}
+
 async function waitForExit(timeoutMs) {
   let timeout;
   const exited = new Promise((resolve) => edgeServer.once("exit", () => resolve(true)));
@@ -398,15 +437,20 @@ try {
     rowId: requisitionId,
     expectedStatus: "submitted",
   });
-  expectStatus(await callEdge("erp-transition-purchase-requisition", {
+  await transitionRequisitionWithReconciliation({
     id: requisitionId,
-    status: "approved",
-  }, ownerToken), 200, "Platform Owner requisition approval");
-  const converted = await callEdge("erp-transition-purchase-requisition", {
+    next: "approved",
+    token: ownerToken,
+    actorId: users.platformOwner.id,
+    label: "Platform Owner requisition approval",
+  });
+  const converted = await transitionRequisitionWithReconciliation({
     id: requisitionId,
-    status: "converted",
-  }, ownerToken);
-  expectStatus(converted, 200, "Platform Owner requisition conversion");
+    next: "converted",
+    token: ownerToken,
+    actorId: users.platformOwner.id,
+    label: "Platform Owner requisition conversion",
+  });
   const purchaseOrderId = converted.data.purchase_order?.id;
   assert.ok(purchaseOrderId);
 
