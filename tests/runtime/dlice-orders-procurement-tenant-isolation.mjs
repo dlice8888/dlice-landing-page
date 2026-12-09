@@ -28,10 +28,10 @@ if (!localUrl || !["127.0.0.1", "localhost"].includes(localUrl.hostname) ||
 }
 
 const suffix = randomUUID().replaceAll("-", "").slice(0, 10);
-const tenantAId = randomUUID();
-const tenantBId = randomUUID();
-const branchAId = randomUUID();
-const branchBId = randomUUID();
+const primaryTenantId = randomUUID();
+const foreignTenantId = randomUUID();
+const primaryBranchId = randomUUID();
+const foreignBranchId = randomUUID();
 const inventoryItemId = randomUUID();
 const fixture = { users: [], tokens: [] };
 const functionEnvDir = await mkdtemp(join(tmpdir(), "dlice-po-edge-env-"));
@@ -204,36 +204,36 @@ async function waitForEdge() {
 
 async function seed() {
   const platformOwner = await createUser("platform-owner", { platformOwner: true });
-  const requesterA = await createUser("requester-a");
-  const requesterB = await createUser("requester-b");
-  const financeA = await createUser("finance-a");
-  const financeB = await createUser("finance-b");
-  const tenantOwnerA = await createUser("tenant-owner-a");
-  const tenantOwnerB1 = await createUser("tenant-owner-b1");
-  const tenantOwnerB2 = await createUser("tenant-owner-b2");
+  const primaryRequester = await createUser("requester-a");
+  const foreignRequester = await createUser("requester-b");
+  const primaryFinance = await createUser("finance-a");
+  const foreignFinance = await createUser("finance-b");
+  const primaryTenantOwner = await createUser("tenant-owner-a");
+  const foreignTenantOwner = await createUser("tenant-owner-b1");
+  const additionalForeignTenantOwner = await createUser("tenant-owner-b2");
 
   const users = [
     { user: platformOwner, role: "owner", permissions: ["*"] },
-    { user: requesterA, role: "sales_admin", permissions: [] },
-    { user: requesterB, role: "sales_admin", permissions: [] },
-    { user: financeA, role: "sales_admin", permissions: [] },
-    { user: financeB, role: "sales_admin", permissions: [] },
-    { user: tenantOwnerA, role: "owner", permissions: [] },
-    { user: tenantOwnerB1, role: "owner", permissions: [] },
-    { user: tenantOwnerB2, role: "owner", permissions: [] },
+    { user: primaryRequester, role: "sales_admin", permissions: [] },
+    { user: foreignRequester, role: "sales_admin", permissions: [] },
+    { user: primaryFinance, role: "sales_admin", permissions: [] },
+    { user: foreignFinance, role: "sales_admin", permissions: [] },
+    { user: primaryTenantOwner, role: "owner", permissions: [] },
+    { user: foreignTenantOwner, role: "owner", permissions: [] },
+    { user: additionalForeignTenantOwner, role: "owner", permissions: [] },
   ];
   await serviceRequest("tenants", {
     method: "POST",
     body: [
-      { id: tenantAId, slug: `po-scope-a-${suffix}`, legal_name: `PO Scope A ${suffix}`, status: "active", plan_code: "starter" },
-      { id: tenantBId, slug: `po-scope-b-${suffix}`, legal_name: `PO Scope B ${suffix}`, status: "active", plan_code: "starter" },
+      { id: primaryTenantId, slug: `po-scope-a-${suffix}`, legal_name: `PO Scope A ${suffix}`, status: "active", plan_code: "starter" },
+      { id: foreignTenantId, slug: `po-scope-b-${suffix}`, legal_name: `PO Scope B ${suffix}`, status: "active", plan_code: "starter" },
     ],
   });
   await serviceRequest("branches", {
     method: "POST",
     body: [
-      { id: branchAId, tenant_id: tenantAId, code: `POQA${suffix.toUpperCase()}A`, name: "Local PO Branch A", status: "active" },
-      { id: branchBId, tenant_id: tenantBId, code: `POQA${suffix.toUpperCase()}B`, name: "Local PO Branch B", status: "active" },
+      { id: primaryBranchId, tenant_id: primaryTenantId, code: `POQA${suffix.toUpperCase()}A`, name: "Local PO Branch A", status: "active" },
+      { id: foreignBranchId, tenant_id: foreignTenantId, code: `POQA${suffix.toUpperCase()}B`, name: "Local PO Branch B", status: "active" },
     ],
   });
   await serviceRequest("admin_profiles", {
@@ -249,13 +249,13 @@ async function seed() {
   await serviceRequest("tenant_memberships", {
     method: "POST",
     body: [
-      { tenant_id: tenantAId, user_id: requesterA.id, role: "branch_manager", permissions: ["procurement"], status: "active" },
-      { tenant_id: tenantAId, user_id: financeA.id, role: "finance", permissions: ["finance"], status: "active" },
-      { tenant_id: tenantAId, user_id: tenantOwnerA.id, role: "tenant_owner", permissions: ["branches"], status: "active" },
-      { tenant_id: tenantBId, user_id: requesterB.id, role: "branch_manager", permissions: ["procurement"], status: "active" },
-      { tenant_id: tenantBId, user_id: financeB.id, role: "finance", permissions: ["finance"], status: "active" },
-      { tenant_id: tenantBId, user_id: tenantOwnerB1.id, role: "tenant_owner", permissions: ["branches"], status: "active" },
-      { tenant_id: tenantBId, user_id: tenantOwnerB2.id, role: "tenant_owner", permissions: ["branches"], status: "active" },
+      { tenant_id: primaryTenantId, user_id: primaryRequester.id, role: "branch_manager", permissions: ["procurement"], status: "active" },
+      { tenant_id: primaryTenantId, user_id: primaryFinance.id, role: "finance", permissions: ["finance"], status: "active" },
+      { tenant_id: primaryTenantId, user_id: primaryTenantOwner.id, role: "tenant_owner", permissions: ["branches"], status: "active" },
+      { tenant_id: foreignTenantId, user_id: foreignRequester.id, role: "branch_manager", permissions: ["procurement"], status: "active" },
+      { tenant_id: foreignTenantId, user_id: foreignFinance.id, role: "finance", permissions: ["finance"], status: "active" },
+      { tenant_id: foreignTenantId, user_id: foreignTenantOwner.id, role: "tenant_owner", permissions: ["branches"], status: "active" },
+      { tenant_id: foreignTenantId, user_id: additionalForeignTenantOwner.id, role: "tenant_owner", permissions: ["branches"], status: "active" },
     ],
   });
 
@@ -266,10 +266,10 @@ async function seed() {
   await serviceRequest("branch_assignments", {
     method: "POST",
     body: [
-      { branch_id: branchAId, user_id: requesterA.id, job_position_id: procurementPositions[0].id, employment_status: "active", starts_on: new Date().toISOString().slice(0, 10), assigned_by: tenantOwnerA.id },
-      { branch_id: branchAId, user_id: financeA.id, job_position_id: financePositions[0].id, employment_status: "active", starts_on: new Date().toISOString().slice(0, 10), assigned_by: tenantOwnerA.id },
-      { branch_id: branchBId, user_id: requesterB.id, job_position_id: procurementPositions[0].id, employment_status: "active", starts_on: new Date().toISOString().slice(0, 10), assigned_by: tenantOwnerB1.id },
-      { branch_id: branchBId, user_id: financeB.id, job_position_id: financePositions[0].id, employment_status: "active", starts_on: new Date().toISOString().slice(0, 10), assigned_by: tenantOwnerB1.id },
+      { branch_id: primaryBranchId, user_id: primaryRequester.id, job_position_id: procurementPositions[0].id, employment_status: "active", starts_on: new Date().toISOString().slice(0, 10), assigned_by: primaryTenantOwner.id },
+      { branch_id: primaryBranchId, user_id: primaryFinance.id, job_position_id: financePositions[0].id, employment_status: "active", starts_on: new Date().toISOString().slice(0, 10), assigned_by: primaryTenantOwner.id },
+      { branch_id: foreignBranchId, user_id: foreignRequester.id, job_position_id: procurementPositions[0].id, employment_status: "active", starts_on: new Date().toISOString().slice(0, 10), assigned_by: foreignTenantOwner.id },
+      { branch_id: foreignBranchId, user_id: foreignFinance.id, job_position_id: financePositions[0].id, employment_status: "active", starts_on: new Date().toISOString().slice(0, 10), assigned_by: foreignTenantOwner.id },
     ],
   });
   await serviceRequest("inventory_items", {
@@ -284,19 +284,19 @@ async function seed() {
     },
   });
 
-  return { platformOwner, requesterA, requesterB, financeA, financeB, tenantOwnerA, tenantOwnerB1, tenantOwnerB2 };
+  return { platformOwner, primaryRequester, foreignRequester, primaryFinance, foreignFinance, primaryTenantOwner, foreignTenantOwner, additionalForeignTenantOwner };
 }
 
 try {
   const users = await seed();
   const ownerToken = await signIn(users.platformOwner);
-  const requesterAToken = await signIn(users.requesterA);
-  const requesterBToken = await signIn(users.requesterB);
-  const financeAToken = await signIn(users.financeA);
-  const financeBToken = await signIn(users.financeB);
-  const tenantOwnerAToken = await signIn(users.tenantOwnerA);
-  const tenantOwnerB1Token = await signIn(users.tenantOwnerB1);
-  const tenantOwnerB2Token = await signIn(users.tenantOwnerB2);
+  const primaryRequesterToken = await signIn(users.primaryRequester);
+  const foreignRequesterToken = await signIn(users.foreignRequester);
+  const primaryFinanceToken = await signIn(users.primaryFinance);
+  const foreignFinanceToken = await signIn(users.foreignFinance);
+  const primaryTenantOwnerToken = await signIn(users.primaryTenantOwner);
+  const foreignTenantOwnerToken = await signIn(users.foreignTenantOwner);
+  const additionalForeignTenantOwnerToken = await signIn(users.additionalForeignTenantOwner);
 
   await writeFile(functionEnvFile, [
     `SUPABASE_URL=${base}`,
@@ -320,30 +320,30 @@ try {
   edgeServer.stderr?.on("data", (chunk) => { edgeStderr = appendSafeLog(edgeStderr, chunk); });
   await waitForEdge();
 
-  expectStatus(await callReadOnlyEdgeRetry("erp-list-purchase-orders", { branch_id: branchBId }, financeBToken), 200, "Tenant B Finance PO listing");
-  expectStatus(await callReadOnlyEdgeRetry("erp-list-purchase-orders", { branch_id: branchBId }, financeAToken), 403, "Tenant A Finance cross-tenant PO listing");
+  expectStatus(await callReadOnlyEdgeRetry("erp-list-purchase-orders", { branch_id: foreignBranchId }, foreignFinanceToken), 200, "Foreign tenant Finance PO listing");
+  expectStatus(await callReadOnlyEdgeRetry("erp-list-purchase-orders", { branch_id: foreignBranchId }, primaryFinanceToken), 403, "Primary tenant Finance cross-tenant PO listing");
   await expectDeniedCreateWithReconciliation("erp-create-purchase-requisition", {
-    branch_id: branchBId,
+    branch_id: foreignBranchId,
     purpose: "Local tenant isolation requisition",
     needed_by: new Date().toISOString().slice(0, 10),
     items: [{ inventory_item_id: inventoryItemId, quantity: 1, estimated_unit_cost_idr: 100 }],
-  }, requesterAToken, {
+  }, primaryRequesterToken, {
     table: "purchase_requisitions",
-    filter: "requested_by=eq." + encodeURIComponent(users.requesterA.id) + "&branch_id=eq." + encodeURIComponent(branchBId),
-    label: "Tenant A cross-tenant requisition creation",
+    filter: "requested_by=eq." + encodeURIComponent(users.primaryRequester.id) + "&branch_id=eq." + encodeURIComponent(foreignBranchId),
+    label: "Primary tenant cross-tenant requisition creation",
   });
   const created = await callEdge("erp-create-purchase-requisition", {
-    branch_id: branchBId,
+    branch_id: foreignBranchId,
     purpose: "Local tenant isolation requisition",
     needed_by: new Date().toISOString().slice(0, 10),
     items: [{ inventory_item_id: inventoryItemId, quantity: 1, estimated_unit_cost_idr: 100 }],
-  }, requesterBToken);
-  expectStatus(created, 201, "Tenant B requisition creation");
+  }, foreignRequesterToken);
+  expectStatus(created, 201, "Foreign tenant requisition creation");
   const requisitionId = created.data.requisition?.id;
   assert.ok(requisitionId);
 
   expectStatus(await callIdempotentEdgeRetry("erp-create-purchase-order-approval-policy", {
-    branch_id: branchBId,
+    branch_id: foreignBranchId,
     category_id: "food",
     min_amount_idr: 0,
     max_amount_idr: 2000000,
@@ -351,10 +351,10 @@ try {
     required_role: "finance",
     required_approvals: 1,
     idempotency_key: `po-policy-cross-tenant-${suffix}`,
-  }, tenantOwnerAToken), 403, "Tenant A owner cross-tenant policy creation");
+  }, primaryTenantOwnerToken), 403, "Primary tenant owner cross-tenant policy creation");
   const policyIdempotencyKey = `po-policy-create-${suffix}`;
   const policyInput = {
-    branch_id: branchBId,
+    branch_id: foreignBranchId,
     category_id: "food",
     min_amount_idr: 0,
     max_amount_idr: 2000000,
@@ -363,37 +363,37 @@ try {
     required_approvals: 1,
     idempotency_key: policyIdempotencyKey,
   };
-  const policyCreated = await callIdempotentEdgeRetry("erp-create-purchase-order-approval-policy", policyInput, tenantOwnerB1Token);
+  const policyCreated = await callIdempotentEdgeRetry("erp-create-purchase-order-approval-policy", policyInput, foreignTenantOwnerToken);
   assert.ok([200, 201].includes(policyCreated.status),
-    `Tenant B owner policy creation must return HTTP 200/201; received ${policyCreated.status}: ${JSON.stringify(policyCreated.data)}`);
+    `Foreign tenant owner policy creation must return HTTP 200/201; received ${policyCreated.status}: ${JSON.stringify(policyCreated.data)}`);
   const policyId = policyCreated.data.policy?.policy_id;
   assert.ok(policyId);
   assert.equal(policyCreated.data.policy?.created, policyCreated.status === 201);
-  const policyRetry = await callIdempotentEdgeRetry("erp-create-purchase-order-approval-policy", policyInput, tenantOwnerB1Token);
-  expectStatus(policyRetry, 200, "Tenant B idempotent policy creation retry");
+  const policyRetry = await callIdempotentEdgeRetry("erp-create-purchase-order-approval-policy", policyInput, foreignTenantOwnerToken);
+  expectStatus(policyRetry, 200, "Foreign tenant idempotent policy creation retry");
   assert.equal(policyRetry.data.policy?.policy_id, policyId);
   assert.equal(policyRetry.data.policy?.created, false);
-  const policyList = await callReadOnlyEdgeRetry("erp-list-purchase-order-approval-policies", { branch_id: branchBId }, tenantOwnerB1Token);
-  expectStatus(policyList, 200, "Tenant B branch-scoped PO policy listing");
+  const policyList = await callReadOnlyEdgeRetry("erp-list-purchase-order-approval-policies", { branch_id: foreignBranchId }, foreignTenantOwnerToken);
+  expectStatus(policyList, 200, "Foreign tenant branch-scoped PO policy listing");
   assert.equal(policyList.data.policies?.filter((policy) => policy.id === policyId).length, 1);
-  expectStatus(await callReadOnlyEdgeRetry("erp-list-purchase-order-approval-policies", { branch_id: branchBId }, tenantOwnerAToken), 403,
-    "Tenant A owner cross-tenant PO policy listing");
-  expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, tenantOwnerAToken), 403,
-    "Tenant A owner cross-tenant policy approval");
-  expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, tenantOwnerB2Token), 200,
-    "independent Tenant B owner policy approval");
-  const approvedPolicyList = await callReadOnlyEdgeRetry("erp-list-purchase-order-approval-policies", { branch_id: branchBId }, tenantOwnerB2Token);
-  expectStatus(approvedPolicyList, 200, "Tenant B policy listing after approval");
+  expectStatus(await callReadOnlyEdgeRetry("erp-list-purchase-order-approval-policies", { branch_id: foreignBranchId }, primaryTenantOwnerToken), 403,
+    "Primary tenant owner cross-tenant PO policy listing");
+  expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, primaryTenantOwnerToken), 403,
+    "Primary tenant owner cross-tenant policy approval");
+  expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, additionalForeignTenantOwnerToken), 200,
+    "independent Foreign tenant owner policy approval");
+  const approvedPolicyList = await callReadOnlyEdgeRetry("erp-list-purchase-order-approval-policies", { branch_id: foreignBranchId }, additionalForeignTenantOwnerToken);
+  expectStatus(approvedPolicyList, 200, "Foreign tenant policy listing after approval");
   assert.equal(approvedPolicyList.data.policies?.find((policy) => policy.id === policyId)?.status, "approved");
 
   expectStatus(await callEdge("erp-transition-purchase-requisition", {
     id: requisitionId,
     status: "submitted",
-  }, requesterBToken), 200, "Tenant B requester submission");
+  }, foreignRequesterToken), 200, "Foreign tenant requester submission");
   await expectDeniedMutationWithReconciliation("erp-transition-purchase-requisition", {
     id: requisitionId,
     status: "cancelled",
-  }, requesterAToken, {
+  }, primaryRequesterToken, {
     table: "purchase_requisitions",
     rowId: requisitionId,
     expectedStatus: "submitted",
@@ -410,37 +410,37 @@ try {
   const purchaseOrderId = converted.data.purchase_order?.id;
   assert.ok(purchaseOrderId);
 
-  const listed = await callEdge("erp-list-purchase-orders", { branch_id: branchBId }, requesterBToken);
-  expectStatus(listed, 200, "Tenant B requester PO listing");
+  const listed = await callEdge("erp-list-purchase-orders", { branch_id: foreignBranchId }, foreignRequesterToken);
+  expectStatus(listed, 200, "Foreign tenant requester PO listing");
   const purchaseOrder = listed.data.purchase_orders?.find((po) => po.id === purchaseOrderId);
-  assert.ok(purchaseOrder, "Tenant B requester must see the generated PO");
+  assert.ok(purchaseOrder, "Foreign tenant requester must see the generated PO");
   expectStatus(await callEdge("erp-update-purchase-order", {
     id: purchaseOrderId,
     status: "submitted",
     expected_version: purchaseOrder.version,
     idempotency_key: `po-cross-tenant-${suffix}`,
-  }, requesterAToken), 403, "Tenant A cross-tenant PO transition");
+  }, primaryRequesterToken), 403, "Primary tenant cross-tenant PO transition");
   expectStatus(await callEdge("erp-update-purchase-order", {
     id: purchaseOrderId,
     status: "submitted",
     expected_version: purchaseOrder.version,
     idempotency_key: `po-submit-${suffix}`,
-  }, requesterBToken), 200, "Tenant B requester PO submission");
+  }, foreignRequesterToken), 200, "Foreign tenant requester PO submission");
   expectStatus(await callEdge("erp-update-purchase-order", {
     id: purchaseOrderId,
     status: "approved",
     expected_version: purchaseOrder.version + 1,
     idempotency_key: `po-finance-${suffix}`,
     reason: "Local independent Finance approval",
-  }, financeBToken), 200, "Tenant B Finance PO approval");
+  }, foreignFinanceToken), 200, "Foreign tenant Finance PO approval");
   expectStatus(await callEdge("erp-update-purchase-order", {
     id: purchaseOrderId,
     status: "ordered",
     expected_version: purchaseOrder.version + 2,
     idempotency_key: `po-issue-${suffix}`,
-  }, requesterBToken), 200, "Tenant B requester PO issue");
+  }, foreignRequesterToken), 200, "Foreign tenant requester PO issue");
 
-  console.log("PASS local Tenant B/Finance PO positive path and cross-tenant denial probes.");
+  console.log("PASS local Foreign tenant/Finance PO positive path and cross-tenant denial probes.");
 } finally {
   if (edgeServer && edgeServer.exitCode === null && edgeServer.signalCode === null) {
     try {
