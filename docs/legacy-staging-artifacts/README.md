@@ -18,3 +18,12 @@ No historical cash tender backfill was run during the role-based identity refact
 ## Retired Tenant A/B fixture automation
 
 The former QA-account bootstrap, existing-identity isolation test, Tenant A/B fixture discovery helper, and Tenant B extra-membership cleanup script are archived for provenance only. Their active scripts, contracts, and manual workflows have been removed. They must not be run or reintroduced; current staging tests use role identities (`STAGING_OWNER`, `STAGING_RESELLER`, `STAGING_BRANCH_MANAGER`, `STAGING_CASHIER`, `STAGING_FINANCE`, `STAGING_IT`) and discover tenant/branch scope from actual memberships and job assignments.
+
+
+## Retired legacy P0 HTTP workflow
+
+The former `staging-p0-http.yml` workflow and `run-p0-with-login.mjs` runner depended on password-based disposable identities and fixed Tenant A/B branch fixtures. They have been removed from executable workflow/test paths and preserved here as:
+- `staging-p0-http-tenant-a-b.yml`
+- `run-p0-with-login-tenant-a-b.mjs`
+
+Do not dispatch or restore them. The current role-based, read-only P01–P09 tenant/branch probes are the only isolation acceptance path. They require real, distinct staging identities and verified memberships/assignments; missing prerequisites must produce BLOCKED, never PASS.
