@@ -1,291 +1,119 @@
+#!/usr/bin/env node
+/**
+ * Read-only staging Cashier access acceptance.
+ * It never creates, moves, deactivates, or reactivates assignments or business transactions.
+ * Owner must have configured the active Cashier membership and POS-only permissions beforehand.
+ */
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import {
-  revokeLocalSession,
-  tokenForExistingUser,
-} from "../runtime/staging-passwordless-auth.mjs";
+import { tokenForExistingUser, revokeLocalSession } from "../runtime/staging-passwordless-auth.mjs";
+import { serviceRoleHeaders } from "../runtime/supabase-api-key.mjs";
 
 const base = (process.env.STAGING_SUPABASE_URL || "").replace(/\/$/, "");
-const anonKey = process.env.STAGING_SUPABASE_ANON_KEY || "";
-const serviceRoleKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY || "";
-const cashierUserId = process.env.STAGING_CASHIER_USER_ID || "";
-const ownerUserId = process.env.STAGING_OWNER_USER_ID || "";
-const runStartedAt = new Date().toISOString();
+const publicKey = process.env.STAGING_SUPABASE_PUBLIC_KEY;
+const serviceRoleKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
+const ownerUserId = process.env.STAGING_OWNER_USER_ID;
+const cashierUserId = process.env.STAGING_CASHIER_USER_ID;
+const expectedUrl = "https://higoadrzxnhzbbwhdbmh.supabase.co";
+const edgeUrl = new URL(`${base}/functions/v1/dlice-orders`);
 const today = new Date().toISOString().slice(0, 10);
-const evidence = {
-  run_started_at: runStartedAt,
-  environment: "staging",
-  mutation_confirmation: process.env.CONFIRM_STAGING_MUTATIONS === "true",
-  target_user_id: cashierUserId,
-  invitation_acceptance: "not_required_existing_confirmed_user_and_active_membership",
-  mutations: [],
-  access_checks: [],
-  audit_events: [],
-};
-
-assert.ok(base && anonKey && serviceRoleKey && ownerUserId && cashierUserId, "Staging Supabase URL, anon key, and service role key are required");
-assert.equal(process.env.CONFIRM_STAGING_MUTATIONS, "true", "Explicit staging mutation confirmation is required");
-assert.match(serviceRoleKey, /^eyJ|^sb_secret_/, "Staging service-role credential is required");
-
-const serviceRoleHeaders = () => {
-  const value = serviceRoleKey;
-  if (value.startsWith("sb_secret_")) return { apikey: value };
-  return { apikey: value, authorization: `Bearer ${value}` };
-};
-
-async function adminRows(table, filters) {
-  const url = new URL(`${base}/rest/v1/${table}`);
-  for (const [key, value] of Object.entries(filters)) url.searchParams.set(key, value);
-  const response = await fetch(url, { headers: { ...serviceRoleHeaders(), accept: "application/json" } });
-  if (!response.ok) throw new Error(`Read-only staging query failed for ${table}: HTTP ${response.status} ${await response.text()}`);
-  const rows = await response.json();
-  assert.ok(Array.isArray(rows), `Expected an array from ${table}`);
-  return rows;
-}
-
-async function authUser(userId) {
-  const response = await fetch(`${base}/auth/v1/admin/users/${userId}`, { headers: serviceRoleHeaders() });
-  if (!response.ok) throw new Error(`Auth Admin lookup failed for target user: HTTP ${response.status}`);
-  return response.json();
-}
-
-async function edge(action, payload, accessToken) {
-  const response = await fetch(`${base}/functions/v1/dlice-orders`, {
-    method: "POST",
-    headers: {
-      apikey: anonKey,
-      authorization: `Bearer ${accessToken}`,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({ action, ...payload }),
-  });
-  const data = await response.json().catch(() => ({}));
-  return { status: response.status, data };
-}
-
-async function ownerAction(action, payload, ownerToken) {
-  const result = await edge(action, payload, ownerToken);
-  if (result.status !== 200 || result.data?.ok !== true) {
-    throw new Error(`Owner action ${action} failed: HTTP ${result.status} ${JSON.stringify(result.data)}`);
-  }
-  return result.data;
-}
-
-const authConfig = { baseUrl: base, publicKey: anonKey, serviceRoleKey };
-assert.match(ownerUserId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i, "STAGING_OWNER_USER_ID must be a valid UUID");
-assert.match(cashierUserId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i, "STAGING_CASHIER_USER_ID must be a valid UUID");
+const runStartedAt = new Date().toISOString();
+const evidence = { schema_version: 1, result: "RUNNING", project_ref: "higoadrzxnhzbbwhdbmh", target_user_id: null,
+  tenant_id: null, assigned_branch_id: null, same_tenant_unassigned_branch_id: null, foreign_tenant_branch_id: null,
+  access_checks: [], audit_events: [], started_at: runStartedAt };
 let ownerSession = null;
 let cashierSession = null;
-try {
-ownerSession = await tokenForExistingUser({ ...authConfig, userId: ownerUserId });
-cashierSession = await tokenForExistingUser({ ...authConfig, userId: cashierUserId });
-evidence.owner_user_id = ownerUserId;
-evidence.cashier_auth_confirmed = true;
 
-const authUserRecord = await authUser(cashierUserId);
-assert.equal(authUserRecord.id, cashierUserId, "Cashier Auth identity must be the designated existing user");
-assert.ok(authUserRecord.confirmed_at, "Cashier Auth identity must already be confirmed");
-
-const qaRows = await adminRows("branches", {
-  select: "id,tenant_id,code,name,status",
-  code: "eq.QA-DLICE-A",
-});
-const legacyRows = await adminRows("branches", {
-  select: "id,tenant_id,code,name,status",
-  code: "eq.DLC-B001",
-});
-const otherTenantRows = await adminRows("branches", {
-  select: "id,tenant_id,code,name,status",
-  code: "eq.QA-TENANT-B",
-});
-assert.equal(qaRows.length, 1, "QA-DLICE-A must resolve to exactly one staging branch");
-assert.equal(legacyRows.length, 1, "DLC-B001 must resolve to exactly one staging branch");
-assert.equal(otherTenantRows.length, 1, "QA-TENANT-B must resolve to exactly one second-tenant branch");
-const qaBranch = qaRows[0], legacyBranch = legacyRows[0], otherTenantBranch = otherTenantRows[0];
-assert.notEqual(qaBranch.tenant_id, otherTenantBranch.tenant_id, "Cross-tenant probe branch must belong to another tenant");
-
-const membershipRows = await adminRows("tenant_memberships", {
-  select: "id,tenant_id,user_id,role,permissions,status",
-  tenant_id: `eq.${qaBranch.tenant_id}`,
-  user_id: `eq.${cashierUserId}`,
-});
-assert.equal(membershipRows.length, 1, "Target must have exactly one tenant membership for QA-DLICE-A");
-assert.equal(membershipRows[0].status, "active", "Existing membership must already be accepted and active");
-evidence.membership_before = membershipRows[0];
-
-const cashierPositions = await adminRows("job_positions", {
-  select: "id,code,title,default_permissions,is_active",
-  code: "eq.cashier",
-});
-assert.equal(cashierPositions.length, 1, "Exactly one Cashier job position must exist");
-const cashierPosition = cashierPositions[0];
-assert.equal(cashierPosition.is_active, true);
-assert.deepEqual(cashierPosition.default_permissions, ["pos"]);
-evidence.cashier_job_position = cashierPosition;
-
-const profileRows = await adminRows("admin_profiles", {
-  select: "user_id,role,permissions,is_active",
-  user_id: `eq.${cashierUserId}`,
-});
-assert.equal(profileRows.length, 1, "Target must have an active staff profile");
-assert.equal(profileRows[0].is_active, true);
-evidence.profile_before = profileRows[0];
-
-const assignmentsBefore = await adminRows("branch_assignments", {
-  select: "id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on",
-  user_id: `eq.${cashierUserId}`,
-  employment_status: "eq.active",
-});
-const effectiveAssignments = assignmentsBefore.filter((row) =>
-  row.starts_on <= today && (!row.ends_on || row.ends_on >= today)
-);
-const allowedBranchIds = new Set([qaBranch.id, legacyBranch.id]);
-const unexpected = effectiveAssignments.filter((row) => !allowedBranchIds.has(row.branch_id));
-assert.equal(unexpected.length, 0, "Unexpected active assignment found; stop for manual review before mutating");
-evidence.assignments_before = effectiveAssignments;
-
-const preflight = await edge("erp-set-tenant-cashier-access", {
-  user_id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
-  branch_id: qaBranch.id,
-}, ownerSession.accessToken);
-assert.equal(preflight.status, 409, "Cashier access RPC must exist; expected a no-op rejection for the deliberately nonexistent user");
-assert.match(String(preflight.data?.error || ""), /membership Cashier\/POS ditolak/i,
-  "Preflight must fail on the missing Auth user, not on missing migration or action");
-
-for (const assignment of effectiveAssignments) {
-  const isDesired = assignment.branch_id === qaBranch.id && assignment.job_position_id === cashierPosition.id;
-  if (isDesired) continue;
-  await ownerAction("erp-save-assignment", {
-    user_id: cashierUserId,
-    branch_id: assignment.branch_id,
-    job_position_id: assignment.job_position_id,
-    employment_status: "inactive",
-    starts_on: assignment.starts_on || today,
-    ends_on: today,
-  }, ownerSession.accessToken);
-  evidence.mutations.push({
-    action: "deactivate_assignment",
-    branch_id: assignment.branch_id,
-    job_position_id: assignment.job_position_id,
-    assignment_id: assignment.id,
-  });
+function mask(value) { const s=String(value||""); return s.length>12?`${s.slice(0,8)}…${s.slice(-4)}`:s; }
+function checkEnv() {
+  const missing=["STAGING_SUPABASE_URL","STAGING_SUPABASE_PUBLIC_KEY","STAGING_SUPABASE_SERVICE_ROLE_KEY","STAGING_OWNER_USER_ID","STAGING_CASHIER_USER_ID"].filter(k=>!process.env[k]);
+  assert.equal(missing.length,0,`Missing required staging variables: ${missing.join(", ")}`);
+  assert.equal(base,expectedUrl,"Refusing to run outside the approved staging project.");
+  assert.equal(edgeUrl.origin,expectedUrl,"Edge Function origin mismatch.");
+  assert.match(ownerUserId,/^[0-9a-f-]{36}$/i); assert.match(cashierUserId,/^[0-9a-f-]{36}$/i);
+  assert.notEqual(ownerUserId,cashierUserId);
 }
-
-const afterDeactivation = await adminRows("branch_assignments", {
-  select: "id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on",
-  user_id: `eq.${cashierUserId}`,
-  branch_id: `eq.${qaBranch.id}`,
-  job_position_id: `eq.${cashierPosition.id}`,
-});
-const desiredActive = afterDeactivation.some((row) =>
-  row.employment_status === "active" && row.starts_on <= today && (!row.ends_on || row.ends_on >= today)
-);
-if (!desiredActive) {
-  await ownerAction("erp-save-assignment", {
-    user_id: cashierUserId,
-    branch_id: qaBranch.id,
-    job_position_id: cashierPosition.id,
-    employment_status: "active",
-    starts_on: today,
-    ends_on: null,
-  }, ownerSession.accessToken);
-  evidence.mutations.push({
-    action: "activate_cashier_assignment",
-    branch_id: qaBranch.id,
-    job_position_id: cashierPosition.id,
-  });
+async function rows(table,filters) {
+  const url=new URL(`${base}/rest/v1/${table}`);
+  for(const [k,v] of Object.entries(filters))url.searchParams.set(k,v);
+  const response=await fetch(url,{headers:{...serviceRoleHeaders(serviceRoleKey),accept:"application/json"},signal:AbortSignal.timeout(20000)});
+  const body=await response.json().catch(()=>[]);
+  assert.equal(response.ok,true,`Read-only query ${table} failed HTTP ${response.status}`);
+  assert.ok(Array.isArray(body),`Read-only query ${table} returned invalid data`);
+  return body;
 }
-
-const accessResult = await ownerAction("erp-set-tenant-cashier-access", {
-  user_id: cashierUserId,
-  branch_id: qaBranch.id,
-}, ownerSession.accessToken);
-evidence.membership_transition = accessResult.cashier_access;
-
-const [membershipAfter, profileAfter, assignmentsAfter] = await Promise.all([
-  adminRows("tenant_memberships", {
-    select: "id,tenant_id,user_id,role,permissions,status",
-    tenant_id: `eq.${qaBranch.tenant_id}`,
-    user_id: `eq.${cashierUserId}`,
-  }),
-  adminRows("admin_profiles", {
-    select: "user_id,role,permissions,is_active",
-    user_id: `eq.${cashierUserId}`,
-  }),
-  adminRows("branch_assignments", {
-    select: "id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on",
-    user_id: `eq.${cashierUserId}`,
-    employment_status: "eq.active",
-  }),
-]);
-assert.equal(membershipAfter.length, 1);
-assert.equal(membershipAfter[0].role, "cashier");
-assert.deepEqual(membershipAfter[0].permissions, ["pos"]);
-assert.equal(profileAfter[0].role, "branch_worker");
-assert.deepEqual(profileAfter[0].permissions, ["pos"]);
-const effectiveAfter = assignmentsAfter.filter((row) =>
-  row.starts_on <= today && (!row.ends_on || row.ends_on >= today)
-);
-assert.equal(effectiveAfter.length, 1, "Cashier must have exactly one effective active branch assignment");
-assert.equal(effectiveAfter[0].branch_id, qaBranch.id);
-assert.equal(effectiveAfter[0].job_position_id, cashierPosition.id);
-evidence.membership_after = membershipAfter[0];
-evidence.profile_after = profileAfter[0];
-evidence.assignments_after = effectiveAfter;
-
-const cashierQa = await edge("erp-list-shifts", { branch_id: qaBranch.id }, cashierSession.accessToken);
-assert.equal(cashierQa.status, 200, "Cashier must be able to use POS on QA-DLICE-A");
-evidence.access_checks.push({ action: "erp-list-shifts", branch: qaBranch.code, status: cashierQa.status, allowed: true });
-
-const cashierLegacy = await edge("erp-list-shifts", { branch_id: legacyBranch.id }, cashierSession.accessToken);
-assert.equal(cashierLegacy.status, 403, "Cashier must be denied access to former DLC-B001 assignment");
-evidence.access_checks.push({ action: "erp-list-shifts", branch: legacyBranch.code, status: cashierLegacy.status, allowed: false });
-
-const cashierOtherTenant = await edge("erp-list-shifts", { branch_id: otherTenantBranch.id }, cashierSession.accessToken);
-assert.equal(cashierOtherTenant.status, 403, "Cashier must be denied access to another tenant");
-evidence.access_checks.push({ action: "erp-list-shifts", branch: otherTenantBranch.code, status: cashierOtherTenant.status, allowed: false });
-
-const noStaffPermission = await edge("erp-list-assignments", { branch_id: qaBranch.id }, cashierSession.accessToken);
-assert.equal(noStaffPermission.status, 403, "Cashier POS-only profile must not access staff assignments");
-evidence.access_checks.push({ action: "erp-list-assignments", branch: qaBranch.code, status: noStaffPermission.status, allowed: false });
-
-const noInventoryPermission = await edge("erp-list-inventory", { branch_id: qaBranch.id }, cashierSession.accessToken);
-assert.equal(noInventoryPermission.status, 403, "Cashier POS-only profile must not access inventory");
-evidence.access_checks.push({ action: "erp-list-inventory", branch: qaBranch.code, status: noInventoryPermission.status, allowed: false });
-
-const auditRows = await adminRows("admin_audit_logs", {
-  select: "id,actor_user_id,action,entity_type,entity_id,metadata,created_at",
-  actor_user_id: `eq.${ownerUserId}`,
-  created_at: `gte.${runStartedAt}`,
-  order: "created_at.asc",
-});
-assert.ok(auditRows.some((row) => row.action === "tenant_membership_cashier_access_updated"),
-  "Owner-audited membership access transition must be persisted");
-evidence.audit_events = auditRows.filter((row) =>
-  row.action === "tenant_membership_cashier_access_updated" ||
-  /assignment|profile|permission/i.test(row.action)
-);
-evidence.result = "PASS";
-evidence.completed_at = new Date().toISOString();
-
-await mkdir(resolve("artifacts"), { recursive: true });
-await writeFile(resolve("artifacts/cashier-access-evidence.json"), JSON.stringify(evidence, null, 2));
-console.log("PASS: existing confirmed Auth user is active tenant member; no duplicate invitation sent; assignment is exactly Cashier/POS on QA-DLICE-A; former and cross-tenant branches denied; non-POS permissions denied.");
-console.log(JSON.stringify({
-  membership_role: membershipAfter[0].role,
-  membership_permissions: membershipAfter[0].permissions,
-  profile_role: profileAfter[0].role,
-  profile_permissions: profileAfter[0].permissions,
-  active_branch: qaBranch.code,
-  denied_branches: [legacyBranch.code, otherTenantBranch.code],
-}, null, 2));
-
-} finally {
-  if (cashierSession?.accessToken) {
-    await revokeLocalSession({ baseUrl: base, publicKey: anonKey, accessToken: cashierSession.accessToken }).catch(() => {});
+async function authUser(session) {
+  const response=await fetch(`${base}/auth/v1/user`,{headers:{apikey:publicKey,authorization:`Bearer ${session.accessToken}`},signal:AbortSignal.timeout(20000)});
+  const body=await response.json().catch(()=>({}));
+  assert.equal(response.ok,true,`Auth user check failed HTTP ${response.status}`);
+  return body;
+}
+async function edge(action,payload,token) {
+  const response=await fetch(edgeUrl,{method:"POST",headers:{apikey:publicKey,authorization:`Bearer ${token}`,"content-type":"application/json"},body:JSON.stringify({action,...payload}),signal:AbortSignal.timeout(20000)});
+  const body=await response.json().catch(()=>({}));
+  return {status:response.status,body};
+}
+async function probe(action,payload,expectedStatus) {
+  const result=await edge(action,payload,cashierSession.accessToken);
+  assert.equal(result.status,expectedStatus,`${action} expected HTTP ${expectedStatus}; received ${result.status}`);
+  evidence.access_checks.push({action,expected_status:expectedStatus,actual_status:result.status});
+}
+async function save() {
+  await mkdir(resolve("artifacts"),{recursive:true});
+  await writeFile(resolve("artifacts/cashier-access-evidence.json"),JSON.stringify(evidence,null,2));
+}
+async function main() {
+  checkEnv();
+  ownerSession=await tokenForExistingUser({baseUrl:base,publicKey,serviceRoleKey,userId:ownerUserId});
+  cashierSession=await tokenForExistingUser({baseUrl:base,publicKey,serviceRoleKey,userId:cashierUserId});
+  const [ownerAuth,cashierAuth]=await Promise.all([authUser(ownerSession),authUser(cashierSession)]);
+  assert.equal(ownerAuth.id,ownerUserId);
+  assert.equal(ownerAuth.app_metadata?.platform_owner,true,"Owner must have boolean platform_owner=true.");
+  assert.equal(cashierAuth.id,cashierUserId);
+  assert.notEqual(cashierAuth.app_metadata?.platform_owner,true,"Platform Owner cannot be used as Cashier.");
+  evidence.target_user_id=mask(cashierUserId);
+  const ownerProbe=await edge("admin-list-staff",{},ownerSession.accessToken);
+  assert.equal(ownerProbe.status,200,"Owner allowlist positive authorization probe must pass.");
+  const [profiles,memberships,assignments]=await Promise.all([
+    rows("admin_profiles",{select:"user_id,role,permissions,is_active",user_id:`eq.${cashierUserId}`}),
+    rows("tenant_memberships",{select:"id,user_id,tenant_id,role,permissions,status",user_id:`eq.${cashierUserId}`,status:"eq.active"}),
+    rows("branch_assignments",{select:"id,user_id,branch_id,job_position_id,employment_status,starts_on,ends_on,branches!inner(tenant_id,status),job_positions!inner(code,is_active,default_permissions)",user_id:`eq.${cashierUserId}`,employment_status:"eq.active"})
+  ]);
+  assert.equal(profiles.length,1); assert.equal(profiles[0].role,"branch_worker"); assert.equal(profiles[0].is_active,true); assert.deepEqual(profiles[0].permissions,["pos"]);
+  assert.equal(memberships.length,1); assert.equal(memberships[0].role,"cashier"); assert.equal(memberships[0].status,"active"); assert.deepEqual(memberships[0].permissions,["pos"]);
+  const tenantId=memberships[0].tenant_id;
+  const activeAssignments=assignments.filter(a=>a.starts_on<=today&&(!a.ends_on||a.ends_on>=today)&&a.branches?.tenant_id===tenantId&&a.branches?.status==="active"&&a.job_positions?.code==="cashier"&&a.job_positions?.is_active===true&&JSON.stringify(a.job_positions?.default_permissions)===JSON.stringify(["pos"]));
+  assert.equal(activeAssignments.length,1,"Cashier must have exactly one effective active Cashier/POS assignment.");
+  const branchId=activeAssignments[0].branch_id;
+  evidence.tenant_id=mask(tenantId); evidence.assigned_branch_id=mask(branchId);
+  const [sameTenant,foreign]=await Promise.all([
+    rows("branches",{select:"id,tenant_id,status",tenant_id:`eq.${tenantId}`,status:"eq.active"}),
+    rows("branches",{select:"id,tenant_id,status",tenant_id:`neq.${tenantId}`,status:"eq.active"})
+  ]);
+  const unassigned=sameTenant.find(b=>b.id!==branchId);
+  const foreignBranch=foreign.find(b=>b.tenant_id!==tenantId);
+  assert.ok(unassigned,"An active unassigned branch in the same tenant is required.");
+  assert.ok(foreignBranch,"An active branch in another tenant is required.");
+  evidence.same_tenant_unassigned_branch_id=mask(unassigned.id); evidence.foreign_tenant_branch_id=mask(foreignBranch.id);
+  await probe("erp-list-shifts",{branch_id:branchId},200);
+  await probe("erp-list-shifts",{branch_id:unassigned.id},403);
+  await probe("erp-list-shifts",{branch_id:foreignBranch.id},403);
+  await probe("erp-list-assignments",{branch_id:branchId},403);
+  await probe("erp-list-inventory",{branch_id:branchId},403);
+  const audits=await rows("admin_audit_logs",{select:"id,actor_user_id,action,entity_type,entity_id,created_at",actor_user_id:`eq.${ownerUserId}`,created_at:`gte.${runStartedAt}`,order:"created_at.asc"});
+  const accessAudit=audits.filter(a=>a.action==="tenant_membership_cashier_access_updated");
+  assert.ok(accessAudit.length>0,"Owner-audited Cashier permission transition must exist for this run.");
+  evidence.audit_events=accessAudit.map(a=>({id:mask(a.id),action:a.action,entity_type:a.entity_type,entity_id:mask(a.entity_id),created_at:a.created_at}));
+  evidence.result="PASS"; evidence.completed_at=new Date().toISOString(); await save();
+  console.log("PASS: Cashier POS-only permissions and branch isolation are verified; no branch or business data was mutated.");
+}
+try { await main(); }
+catch(error) { evidence.result="FAIL"; evidence.error=String(error?.message||error).slice(0,500); evidence.completed_at=new Date().toISOString(); await save().catch(()=>{}); console.error("FAIL:",evidence.error); process.exitCode=1; }
+finally {
+  for(const session of [cashierSession,ownerSession]) if(session?.accessToken) {
+    try { await revokeLocalSession({baseUrl:base,publicKey,accessToken:session.accessToken}); }
+    catch(error) { evidence.cleanup_errors=(evidence.cleanup_errors||[]).concat(String(error?.message||error).slice(0,200)); }
   }
-  if (ownerSession?.accessToken) {
-    await revokeLocalSession({ baseUrl: base, publicKey: anonKey, accessToken: ownerSession.accessToken }).catch(() => {});
-  }
+  if(evidence.cleanup_errors?.length) await save().catch(()=>{});
 }
