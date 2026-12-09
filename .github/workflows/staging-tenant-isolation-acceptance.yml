@@ -41,7 +41,10 @@ jobs:
           STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
           STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
           STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+          STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}
           STAGING_IT_USER_ID: ${{ secrets.STAGING_IT_USER_ID }}
         run: |
           set -euo pipefail
@@ -49,7 +52,10 @@ jobs:
           test -n "$STAGING_SUPABASE_PUBLIC_KEY"
           test -n "$STAGING_SUPABASE_SERVICE_ROLE_KEY"
           test -n "$STAGING_OWNER_USER_ID"
+          test -n "$STAGING_RESELLER_USER_ID"
           test -n "$STAGING_BRANCH_MANAGER_USER_ID"
+          test -n "$STAGING_CASHIER_USER_ID"
+          test -n "$STAGING_FINANCE_USER_ID"
           test -n "$STAGING_IT_USER_ID"
           grep -Fq 'const TENANT_ISOLATION_RELEASED = false;' supabase/functions/dlice-orders/index.ts
           grep -Fq 'const PUBLIC_TENANT_ROUTING_RELEASED = false;' supabase/functions/dlice-orders/index.ts
@@ -95,7 +101,10 @@ jobs:
           STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
           STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
           STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+          STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}
           STAGING_IT_USER_ID: ${{ secrets.STAGING_IT_USER_ID }}
         run: |
           set +e
