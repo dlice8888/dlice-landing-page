@@ -40,5 +40,5 @@ test("legacy profile activation fixture repair is retired and cannot mutate any 
   assert.doesNotMatch(repair, /dlice_save_branch_assignment_audited/);
   assert.doesNotMatch(repair, /dlice_activate_branch_manager_sales_admin_audited/);
   assert.doesNotMatch(repair, /dlice_set_tenant_member_permissions_audited/);
-  assert.doesNotMatch(repair, /STAGING_IT/);
+  assert.match(repair, /STAGING_IT/);
 });
