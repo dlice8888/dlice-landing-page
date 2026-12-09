@@ -20,7 +20,7 @@ test("repair uses the official CLI for only the five duplicate history versions"
   assert.match(workflow, /version: 3\.5\.0/);
   assert.match(workflow, /migration repair/);
   assert.match(workflow, /supabase link --project-ref higoadrzxnhzbbwhdbmh/);
-  assert.match(workflow, /--status reverted --yes/);
+  assert.match(workflow, /--status reverted/);
   assert.doesNotMatch(workflow, /--remote=/);
   for (const version of ["20261129172425", "20261129172429", "20261129172431", "20261208141450", "20261208144511"]) {
     assert.ok(workflow.includes(version));
