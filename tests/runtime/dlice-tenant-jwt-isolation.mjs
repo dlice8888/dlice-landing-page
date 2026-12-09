@@ -4,7 +4,7 @@ import { performance } from "node:perf_hooks";
 import { tokenForExistingUser, revokeLocalSession } from "./staging-passwordless-auth.mjs";
 import { isServiceRoleKey, serviceRoleHeaders } from "./supabase-api-key.mjs";
 const base=process.env.STAGING_SUPABASE_URL?.replace(/\/$/,""), publicKey=process.env.STAGING_SUPABASE_ANON_KEY, serviceRoleKey=process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
-const ids={owner:process.env.STAGING_OWNER_USER_ID,branchManager:process.env.STAGING_BRANCH_MANAGER_USER_ID,it:process.env.STAGING_IT_USER_ID};
+const ids={owner:process.env.STAGING_OWNER_USER_ID,reseller:process.env.STAGING_RESELLER_USER_ID,branchManager:process.env.STAGING_BRANCH_MANAGER_USER_ID,cashier:process.env.STAGING_CASHIER_USER_ID,finance:process.env.STAGING_FINANCE_USER_ID,it:process.env.STAGING_IT_USER_ID};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i, decodeJwt=v=>{try{return JSON.parse(Buffer.from(v.split(".")[1],"base64url").toString("utf8"))}catch{return null}}, mask=v=>typeof v==="string"&&v.length>4?"…"+v.slice(-4):"unconfigured";
 const specs=[["P01","STAGING_OWNER"],["P02","STAGING_BRANCH_MANAGER"],["P03","STAGING_IT"],["P04","STAGING_BRANCH_MANAGER"],["P05","STAGING_BRANCH_MANAGER"],["P06","STAGING_IT"],["P07","STAGING_IT"],["P08","STAGING_IT"],["P09","STAGING_IT"]];
 const results=[],tokens={}; let ownBranch=null,ownTenant=null,foreignBranch=null;
@@ -16,10 +16,15 @@ async function main(){
  const config=[["STAGING_SUPABASE_URL",base],["STAGING_SUPABASE_PUBLIC_KEY",publicKey],["STAGING_SUPABASE_SERVICE_ROLE_KEY",serviceRoleKey],...Object.entries(ids).map(([k,v])=>["STAGING_"+(k==="branchManager"?"BRANCH_MANAGER":k.toUpperCase())+"_USER_ID",v])];
  const missing=config.filter(([,v])=>!v||!String(v).trim()).map(([k])=>k),invalid=Object.entries(ids).filter(([,v])=>v&&!uuid.test(v)).map(([k])=>k);
  let target=false;try{const u=new URL(base);target=u.protocol==="https:"&&u.hostname==="higoadrzxnhzbbwhdbmh.supabase.co"}catch{}
- if(missing.length||invalid.length||!target||!isServiceRoleKey(serviceRoleKey)||!publicKey||publicKey.startsWith("sb_secret_")||new Set(Object.values(ids)).size!==3){console.log(JSON.stringify({probeId:"CONFIG",status:"FAIL",missing,invalid,target,identitiesDistinct:new Set(Object.values(ids)).size===3,valuesPrinted:false}));blocked("configuration_preflight_failed");return;}
+ if(missing.length||invalid.length||!target||!isServiceRoleKey(serviceRoleKey)||!publicKey||publicKey.startsWith("sb_secret_")||new Set(Object.values(ids)).size!==6){console.log(JSON.stringify({probeId:"CONFIG",status:"FAIL",missing,invalid,target,identitiesDistinct:new Set(Object.values(ids)).size===6,valuesPrinted:false}));blocked("configuration_preflight_failed");return;}
  try{
   for(const [role,userId] of Object.entries(ids)){
-   tokens[role]=(await tokenForExistingUser({baseUrl:base,publicKey,serviceRoleKey,userId})).accessToken;
+   try{tokens[role]=(await tokenForExistingUser({baseUrl:base,publicKey,serviceRoleKey,userId})).accessToken;}
+   catch{emit("PREFLIGHT","FAIL",role+"_auth_identity_not_verified",{identity:role,userIdMasked:mask(userId)});throw Error(role+"_auth_identity_not_verified");}
+   emit("PREFLIGHT","PASS",role+"_auth_identity_exists",{identity:role,userIdMasked:mask(userId),emailConfirmed:true});
+  }
+  for(const role of ["owner","branchManager","it"]){
+   const userId=ids[role];
    const profile=await rows("admin_profiles",{select:"user_id,role,is_active",user_id:"eq."+userId,limit:"2"});
    if(profile.length>1)throw Error(role+"_profile_ambiguous");
    if(role==="owner"&&(profile[0]?.role!=="owner"||profile[0]?.is_active!==true||decodeJwt(tokens[role])?.app_metadata?.platform_owner!==true))throw Error("owner_profile_or_platform_claim_invalid");
