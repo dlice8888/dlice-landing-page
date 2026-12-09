@@ -128,3 +128,12 @@ Some controls cannot be enforced by repository code alone:
 - PostgreSQL invokes this function through the receipt trigger binding; API roles do not require direct invocation rights. The existing pgTAP ACL contract asserts that all four roles lack direct `EXECUTE`.
 - Applied to `dlice-staging` on 2026-11-28 as migration version `20261128083515` (Supabase-generated migration history version). Disposable local migration replay passed on PR #156 merge candidate. Direct staging verification: `proacl={postgres=X/postgres}`; `anon`, `authenticated`, and `service_role` all have `EXECUTE=false`; the immutable `BEFORE UPDATE OR DELETE` trigger remains attached to `public.pos_sale_receipts`. The migration source filename in this PR is aligned to the applied version.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged. No production changes or operational data mutations are authorized by this PR.
+
+## 2026-12-09 — Role-based staging identity and Branch Manager permission boundary
+
+- PR #247 replaces Tenant A/B account aliases with `STAGING_OWNER`, `STAGING_RESELLER`, `STAGING_BRANCH_MANAGER`, `STAGING_CASHIER`, `STAGING_FINANCE`, and `STAGING_IT`; P01–P09 explicitly require IT to have zero tenant memberships and zero branch assignments.
+- Branch Manager and Cashier operational assignments target `QA-DLICE-A`; Finance Controller is scoped to Head Office branch `DLC-HQ`. Reseller remains a business-channel identity and is not assigned an employee job position. IT receives no operational profile, membership, branch assignment, or permissions.
+- Migration `20261209010000_branch_manager_remove_finance_permission.sql` removes the `finance` permission from the active Branch Manager job-position defaults and fails closed if the position is missing, duplicated, or has an invalid permission-array shape.
+- The migration source has been corrected to match the live `job_positions` schema (which has no `updated_at` column). Disposable migration replay and all required CI must pass before application.
+- This migration is not yet applied to staging. The live staging value remains unchanged until role provisioning, P01–P09, positive-path E2E, database reconciliation, and independent review pass. Both tenant/public routing release gates remain `false`; production remains audit-only.
+- Do not activate or assign any role from an unreviewed fixture. All provisioning must use authenticated Owner-authorized Auth Admin and audited database onboarding paths; never write directly to `auth.users`.
