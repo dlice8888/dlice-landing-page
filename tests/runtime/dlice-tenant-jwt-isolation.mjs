@@ -51,16 +51,20 @@ async function main(){
   emit("P06",p06?"PASS":"FAIL","IT has no operational membership, profile, or branch assignment",{httpStatus:itMembership.status,databaseMembershipCount:itMemberships.length,branchAssignmentCount:itAssignments.length,profileCount:0});
   const itInv=await invoke(tokens.it,{action:"erp-list-inventory",branch_id:ownBranch});emit("P07",itInv.status===403?"PASS":"FAIL","IT operational inventory denied",{httpStatus:itInv.status});
   const direct=await fetch(base+"/rest/v1/branches?id=eq."+encodeURIComponent(ownBranch)+"&select=id,tenant_id",{headers:{apikey:publicKey,authorization:"Bearer "+tokens.it,accept:"application/json"},redirect:"manual"}),directBody=await direct.json().catch(()=>null),denied=[401,403].includes(direct.status)||(direct.status===200&&Array.isArray(directBody)&&directBody.length===0);
+  const storagePath=base+"/storage/v1/object/list/dlice-payment-proofs",storageBodyInput=JSON.stringify({prefix:"",limit:1,offset:0,sortBy:{column:"name",order:"asc"}});
+  const adminStorage=await fetch(storagePath,{method:"POST",headers:{...serviceRoleHeaders(serviceRoleKey),"content-type":"application/json"},body:storageBodyInput,redirect:"manual"});
+  const adminStorageBody=await adminStorage.json().catch(()=>null),adminStorageRows=Array.isArray(adminStorageBody)?adminStorageBody:Array.isArray(adminStorageBody?.data)?adminStorageBody.data:null;
+  const storageBaselineVerified=adminStorage.status===200&&Array.isArray(adminStorageRows)&&adminStorageRows.length>0;
   const storageChecks=[];
   for(const role of ["branchManager","it"]){
-   const storage=await fetch(base+"/storage/v1/object/list/dlice-payment-proofs",{method:"POST",headers:{apikey:publicKey,authorization:"Bearer "+tokens[role],"content-type":"application/json"},body:JSON.stringify({prefix:"",limit:1,offset:0,sortBy:{column:"name",order:"asc"}}),redirect:"manual"});
+   const storage=await fetch(storagePath,{method:"POST",headers:{apikey:publicKey,authorization:"Bearer "+tokens[role],"content-type":"application/json"},body:storageBodyInput,redirect:"manual"});
    const storageBody=await storage.json().catch(()=>null);
    const storageRows=Array.isArray(storageBody)?storageBody:Array.isArray(storageBody?.data)?storageBody.data:null;
-   const storageDenied=[400,401,403].includes(storage.status)||(storage.status===200&&Array.isArray(storageRows)&&storageRows.length===0);
+   const storageDenied=[400,401,403].includes(storage.status)||(storage.status===200&&storageBaselineVerified&&Array.isArray(storageRows)&&storageRows.length===0);
    storageChecks.push({role,httpStatus:storage.status,visibleRows:Array.isArray(storageRows)?storageRows.length:null,denied:storageDenied});
   }
-  const storageDenied=storageChecks.length===2&&storageChecks.every(x=>x.denied);
-  emit("P08",denied&&storageDenied?"PASS":"FAIL","IT direct REST/RLS and direct Storage access denied",{restHttpStatus:direct.status,restRowCount:Array.isArray(directBody)?directBody.length:null,storageBucket:"dlice-payment-proofs",storageChecks});
+  const storageDenied=storageBaselineVerified&&storageChecks.length===2&&storageChecks.every(x=>x.denied);
+  emit("P08",denied&&storageDenied?"PASS":"FAIL","IT direct REST/RLS and direct Storage access denied",{restHttpStatus:direct.status,restRowCount:Array.isArray(directBody)?directBody.length:null,storageBucket:"dlice-payment-proofs",adminListHttpStatus:adminStorage.status,adminVisibleRows:Array.isArray(adminStorageRows)?adminStorageRows.length:null,storageBaselineVerified,storageChecks});
   const rpc=await fetch(base+"/rest/v1/rpc/erp_create_stock_transfer",{method:"POST",headers:{apikey:publicKey,authorization:"Bearer "+tokens.it,"content-type":"application/json"},body:JSON.stringify({p_transfer_number:"SECURITY-IT-DENY-"+crypto.randomUUID(),p_source_branch_id:ownBranch,p_destination_branch_id:foreignBranch,p_items:[],p_actor_user_id:ids.it,p_idempotency_key:"security-it-"+crypto.randomUUID(),p_notes:"IT must not invoke server-only RPC"}),redirect:"manual"});
   emit("P09",[401,403,404,405].includes(rpc.status)?"PASS":"FAIL","IT direct stock-transfer RPC inaccessible",{httpStatus:rpc.status});
  }catch(e){const pending=specs.find(([id])=>!results.some(x=>x.probeId===id));if(pending)emit(pending[0],"FAIL","Probe stopped: "+(e instanceof Error?e.message:"unknown_error"),{noSecretsLogged:true});for(const [id,role] of specs)if(!results.some(x=>x.probeId===id))emit(id,"BLOCKED","not_run_after_prior_failure",{identity:role});}
