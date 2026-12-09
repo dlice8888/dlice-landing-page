@@ -11,7 +11,9 @@ Use only these identities; account identity follows the workflow or job function
 | `STAGING_FINANCE` | Finance Controller scope only |
 | `STAGING_IT` | Technical verification only; no admin profile, no tenant membership, no branch assignment, no operational permissions |
 
-Create disposable identities through the approved staging Owner workflow. Never insert directly into `auth.users`, reuse real staff credentials, or commit passwords/JWTs. Keep credentials in a password manager and IDs only in the protected GitHub `staging` environment.
+Provision employee identities (Branch Manager, Cashier, Finance Controller) through the staging Owner staff workflow with the correct job position, active membership, and active branch assignment. Provision Reseller through its customer-channel onboarding, not as an employee. Keep the existing allowlisted Platform Owner account. Never insert directly into `auth.users`, reuse real staff credentials, or commit passwords/JWTs.
+
+Provision `STAGING_IT` only through `.github/workflows/staging-provision-it-identity.yml`. It creates an Auth-only account through Supabase Auth Admin, sets `app_metadata.platform_owner` to boolean `false`, and verifies zero admin profiles, memberships, and branch assignments. The workflow is manual, staging-only, and requires explicit confirmation plus a unique email. It prints the resulting user ID; add that ID manually as `STAGING_IT_USER_ID` in the protected GitHub staging environment. Do not grant IT an operational profile or scope.
 
 Required ID secrets:
 - `STAGING_OWNER_USER_ID`
@@ -21,7 +23,7 @@ Required ID secrets:
 - `STAGING_FINANCE_USER_ID`
 - `STAGING_IT_USER_ID`
 
-Also configure `STAGING_SUPABASE_URL`, `STAGING_SUPABASE_PUBLIC_KEY`, `STAGING_SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_ACCESS_TOKEN` in the protected staging environment. Never paste secret values into chat, source, issues, or logs.
+Also configure `STAGING_SUPABASE_URL`, `STAGING_SUPABASE_PUBLIC_KEY`, `STAGING_SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_ACCESS_TOKEN` in the protected staging environment. The HR onboarding E2E derives branch and Cashier position from `STAGING_CASHIER_USER_ID`; that identity must have one active `branch_worker` profile, one active Cashier membership, and one effective active branch assignment. No fixed QA branch or position IDs are used. Never paste secret values into chat, source, issues, or logs.
 
 ## P01–P09 acceptance
 
