@@ -45,3 +45,15 @@ No fixture-repair script may create or grant Branch Manager membership/assignmen
 ## Reseller E6 release blocker
 
 The current `scripts/qa/reseller-e6-staging.mjs` and `.github/workflows/reseller-e6-staging.yml` still require legacy cashier/finance email-password credentials and configure the approver as `tenant_admin` / `finance_clerk`. They are not aligned with the passwordless role-based identity contract or the Finance Controller job description. Do not run this E6 workflow until the runner is updated to use the existing `STAGING_*_USER_ID` identities, passwordless sessions, Owner-authenticated provisioning actions, and the Finance Controller / `finance` membership contract. No Auth accounts should be created by this E6 runner.
+
+
+## Live staging identity preflight — 2026-12-09
+
+Read-only Supabase checks found:
+
+- Six active Auth users and 75 banned users; the five non-Owner active identities are not mapped to canonical role labels in the inspected metadata.
+- Two active tenant-membership rows exist across the Standard and dedicated Reseller QA tenants, but they belong to **one distinct Auth user** with the `tenant_owner` role in both tenants.
+- Only one active `admin_profiles` row exists (Owner); the 73 `sales_admin` profiles are inactive.
+- There are zero effective active branch assignments.
+
+Consequently, the current Reseller tenant membership is not a distinct `STAGING_RESELLER` identity. The E6 runner must never reuse `STAGING_OWNER_USER_ID` as `STAGING_RESELLER_USER_ID`; it currently lacks that explicit guard. Provision a separate Reseller Auth identity and its own active operational profile before E6. Cashier, Finance Controller, and Branch Manager positive-path identities are also not yet provisioned. P01–P09 have not been executed; do not treat these preflight counts as probe results.
