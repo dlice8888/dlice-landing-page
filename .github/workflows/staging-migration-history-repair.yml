@@ -122,7 +122,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          supabase migration repair \
+          supabase migration repair --remote \
             20261129172425 \
             20261129172429 \
             20261129172431 \
