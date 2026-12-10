@@ -21,8 +21,21 @@ test("repair uses official CLI for exactly five retired remote-only versions", (
   assert.ok(!workflow.includes("supabase db push"));
 });
 
-test("workflow reconciles 134 sources to 132 applied plus two pending, without schema DDL", () => {
-  for (const value of ["expected_source_count=134", "20261129133000_pos_single_cash_tender_allocation.sql", "20261209030000_retire_legacy_staging_tenant_branch_labels.sql", 'remote_count}" == "132"', 'local_only_count}" == "2"', 'remote_only_count}" == "0"', "Schema DDL executed: no", "Release gates changed: no"]) {
+test("workflow reconciles tracked applied label source and both valid HR migration states", () => {
+  for (const value of [
+    "expected_source_count=135",
+    "20261129133000_pos_single_cash_tender_allocation.sql",
+    "20261211020000_hr_job_position_head_office_onboarding.sql",
+    "20261210172847_retire_legacy_staging_tenant_branch_labels.sql",
+    "docs/migration-source-archive/20261211/20261209030000_retire_legacy_staging_tenant_branch_labels.sql",
+    'remote_count}" == "133"',
+    'remote_count}" == "134"',
+    'local_only_count}" == "2"',
+    'local_only_count}" == "1"',
+    'remote_only_count}" == "0"',
+    "Schema DDL executed: no",
+    "Release gates changed: no"
+  ]) {
     assert.ok(workflow.includes(value), "missing reconciliation contract: " + value);
   }
 });
