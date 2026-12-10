@@ -100,6 +100,7 @@ jobs:
           echo "Migration source/archive preflight passed: 134 executable sources."
 
       - name: Inspect remote history before repair
+        id: inspect
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
@@ -108,14 +109,32 @@ jobs:
           set -euo pipefail
           supabase --version
           supabase migration list --remote | tee /tmp/staging-migrations-before.txt
-          for version in 20261129172425 20261129172429 20261129172431 20261208141450 20261208144511; do
-            grep -q "${version}" /tmp/staging-migrations-before.txt || {
-              echo "::error::Expected remote-only history version ${version} was not found."
-              exit 1
-            }
+          versions=(
+            20261129172425
+            20261129172429
+            20261129172431
+            20261208141450
+            20261208144511
+          )
+          found_count=0
+          for version in "${versions[@]}"; do
+            if grep -Fq "${version}" /tmp/staging-migrations-before.txt; then
+              found_count=$((found_count + 1))
+            fi
           done
+          if [[ "${found_count}" == "5" ]]; then
+            echo "repair_required=true" >> "${GITHUB_OUTPUT}"
+            echo "All five retired remote-only versions are still present; metadata repair is required."
+          elif [[ "${found_count}" == "0" ]]; then
+            echo "repair_required=false" >> "${GITHUB_OUTPUT}"
+            echo "All five retired versions are already absent from the active history; skipping mutation and verifying target state."
+          else
+            echo "::error::Found only ${found_count}/5 retired versions. Refusing partial or ambiguous history repair."
+            exit 1
+          fi
 
       - name: Mark only the five retired remote-only history versions as reverted
+        if: steps.inspect.outputs.repair_required == 'true'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
@@ -134,6 +153,7 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+          REPAIR_REQUIRED: ${{ steps.inspect.outputs.repair_required }}
         shell: bash
         run: |
           set -euo pipefail
@@ -150,9 +170,9 @@ jobs:
               exit 1
             }
           done
-          remote_count="$(awk -F'│' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
-          local_only_count="$(awk -F'│' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
-          remote_only_count="$(awk -F'│' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
+          remote_count="$(awk -F'|' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
+          local_only_count="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
+          remote_only_count="$(awk -F'|' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
           [[ "${remote_count}" == "132" && "${local_only_count}" == "2" && "${remote_only_count}" == "0" ]] || {
             echo "::error::Expected 132 applied + 2 pending + 0 remote-only; found applied=${remote_count}, pending=${local_only_count}, remote_only=${remote_only_count}."
             exit 1
@@ -161,7 +181,8 @@ jobs:
             echo "## Staging migration history repair"
             echo "- Project: `higoadrzxnhzbbwhdbmh`"
             echo "- Supabase CLI: `$(supabase --version)`"
-            echo "- Remote-only history versions marked reverted: 5"
+            echo "- Metadata repair mutation required: ${REPAIR_REQUIRED}"
+            echo "- Retired versions: all five absent from active history"
             echo "- Remote applied history rows: ${remote_count}"
             echo "- Local-only pending sources: `20261129133000_pos_single_cash_tender_allocation.sql`, `20261209030000_retire_legacy_staging_tenant_branch_labels.sql`"
             echo "- Remote-only history rows: ${remote_only_count}"
