@@ -150,7 +150,11 @@ test("manual staging E2E covers the required POS to report vertical slice", () =
   assert.match(kdsWorkflow, /inputs\.confirm_staging_mutations\s*==\s*true/);
   assert.match(kdsWorkflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
   assert.doesNotMatch(kdsWorkflow, /STAGING_TEST_OWNER_(?:USERNAME|PASSWORD)/);
-  assert.match(kdsE2E, /findActiveOwnerUserId/);
+  assert.match(kdsE2E, /const cashierUserId = process\.env\.STAGING_CASHIER_USER_ID/);
+  assert.match(kdsE2E, /STAGING_CASHIER_USER_ID must be a distinct identity from STAGING_OWNER_USER_ID/);
+  assert.match(kdsE2E, /let ownerUserId = process\.env\.STAGING_OWNER_USER_ID/);
+  assert.match(kdsE2E, /tokenForExistingUser/);
+  assert.match(kdsE2E, /cashierUserId, ownerUserId/);
   assert.match(kdsE2E, /tokenForExistingUser/);
   assert.match(kdsE2E, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
   assert.doesNotMatch(kdsE2E, /STAGING_TEST_OWNER_(?:USERNAME|PASSWORD)/);
@@ -191,7 +195,10 @@ test("staging KDS E2E keeps the QA recipe reusable and deactivates its product f
 });
 
 test("manual POS E2E uses the existing least-privilege Cashier identity for transaction and shift mutations", () => {
-  assert.match(kdsE2E, /const cashierUserId = "b930897c-f8fb-443b-9056-e70c08b31446"/);
+  assert.match(kdsE2E, /const cashierUserId = process\.env\.STAGING_CASHIER_USER_ID/);
+  assert.match(kdsE2E, /STAGING_CASHIER_USER_ID must be a valid UUID/);
+  assert.match(kdsWorkflow, /STAGING_CASHIER_USER_ID/);
+  assert.doesNotMatch(kdsE2E, /b930897c-f8fb-443b-9056-e70c08b31446/);
   assert.match(kdsE2E, /membershipRows\[0\]\.role, "cashier"/);
   assert.match(kdsE2E, /membershipRows\[0\]\.permissions, \["pos"\]/);
   assert.match(kdsE2E, /profileRows\[0\]\.role, "branch_worker"/);
@@ -206,7 +213,6 @@ test("manual POS E2E uses the existing least-privilege Cashier identity for tran
 
 test("POS E2E is gated on the existing Cashier/POS identity and never falls back to Owner for transactions", () => {
   assert.match(kdsE2E, /token = cashierToken/);
-  assert.match(kdsE2E, /run staging-cashier-access-acceptance\.yml with explicit confirmation/i);
   assert.match(kdsE2E, /membershipRows\[0\]\.role, "cashier"/);
   assert.match(kdsE2E, /membershipRows\[0\]\.permissions, \["pos"\]/);
   assert.match(kdsE2E, /call\("erp-create-pos-sale",[\s\S]{0,400}cashierToken\)/);
