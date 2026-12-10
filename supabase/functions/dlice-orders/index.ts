@@ -707,7 +707,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if(!uuid.test(userId)||!uuid.test(branchId))return fail("ID Auth dan cabang harus UUID valid.",422,origin);
     const {data:authData,error:authError}=await admin.auth.admin.getUserById(userId);
     const target=authData?.user;
-    if(authError||!target||target.deleted_at||target.banned_until||target.app_metadata?.platform_owner===true||!target.email)
+    if(authError||!target||target.deleted_at||target.app_metadata?.platform_owner===true||!target.email)
       return fail("Akun Auth target tidak memenuhi syarat provisioning.",409,origin);
     const raw=String(target.email).split("@")[0].toLowerCase().replace(/[^a-z0-9._-]/g,".").replace(/^[._-]+|[._-]+$/g,"");
     const username=raw.slice(0,32),displayName=safeText(target.user_metadata?.display_name||target.user_metadata?.full_name||target.user_metadata?.name||raw,120);
