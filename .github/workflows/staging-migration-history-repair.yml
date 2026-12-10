@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_history_repair:
-        description: "Confirm metadata-only repair of five duplicate staging migration history rows"
+        description: "Confirm metadata-only retirement of five remote-only staging history entries"
         required: true
         default: false
         type: boolean
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   repair:
     if: github.ref == 'refs/heads/staging' && inputs.confirm_history_repair == true
-    name: Repair duplicate history rows with Supabase CLI
+    name: Reconcile staging migration history with Supabase CLI
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 15
@@ -74,10 +74,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected_source_count=131
+          expected_source_count=134
           source_count="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
           [[ "${source_count}" == "${expected_source_count}" ]] || {
-            echo "::error::Expected 131 executable migration sources after #248 delivery-proof source reconciliation; found ${source_count}."
+            echo "::error::Expected 134 executable migration sources; found ${source_count}."
             exit 1
           }
           versions=(
@@ -89,14 +89,15 @@ jobs:
           )
           for version in "${versions[@]}"; do
             if find supabase/migrations -maxdepth 1 -type f -name "${version}*.sql" | grep -q .; then
-              echo "::error::Duplicate migration source ${version} is still executable."
+              echo "::error::Retired remote-only version ${version} unexpectedly has an executable source."
               exit 1
             fi
           done
           test -f docs/migration-source-archive/20261208/20261205150000_audited_branch_manager_sales_admin_activation.sql
           test ! -f supabase/migrations/20261205150000_audited_branch_manager_sales_admin_activation.sql
           test -f supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql
-          echo "Migration source/archive preflight passed."
+          test -f supabase/migrations/20261209030000_retire_legacy_staging_tenant_branch_labels.sql
+          echo "Migration source/archive preflight passed: 134 executable sources."
 
       - name: Inspect remote history before repair
         env:
@@ -109,12 +110,12 @@ jobs:
           supabase migration list | tee /tmp/staging-migrations-before.txt
           for version in 20261129172425 20261129172429 20261129172431 20261208141450 20261208144511; do
             grep -q "${version}" /tmp/staging-migrations-before.txt || {
-              echo "::error::Expected duplicate history version ${version} was not found remotely."
+              echo "::error::Expected remote-only history version ${version} was not found."
               exit 1
             }
           done
 
-      - name: Mark only the five duplicate history versions as reverted
+      - name: Mark only the five retired remote-only history versions as reverted
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
@@ -129,7 +130,7 @@ jobs:
             20261208144511 \
             --status reverted
 
-      - name: Verify remote history and expected single pending source
+      - name: Verify exact 132 applied plus two pending sources
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
@@ -139,28 +140,30 @@ jobs:
           supabase migration list | tee /tmp/staging-migrations-after.txt
           for version in 20261129172425 20261129172429 20261129172431 20261208141450 20261208144511 20261205150000; do
             if grep -q "${version}" /tmp/staging-migrations-after.txt; then
-              echo "::error::Retired or duplicate version ${version} remains in local/remote migration list."
+              echo "::error::Retired or archived version ${version} remains in the active migration list."
               exit 1
             fi
           done
-          grep -q "20261129133000" /tmp/staging-migrations-after.txt || {
-            echo "::error::The intentionally pending POS cash tender allocation source disappeared from the migration list."
-            exit 1
-          }
+          for version in 20261129133000 20261209030000; do
+            grep -q "${version}" /tmp/staging-migrations-after.txt || {
+              echo "::error::Expected pending source ${version} is missing from the migration list."
+              exit 1
+            }
+          done
           remote_count="$(awk -F'│' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
           local_only_count="$(awk -F'│' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
           remote_only_count="$(awk -F'│' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
-          [[ "${remote_count}" == "130" && "${local_only_count}" == "1" && "${remote_only_count}" == "0" ]] || {
-            echo "::error::Unexpected migration reconciliation counts: remote=${remote_count}, local_only=${local_only_count}, remote_only=${remote_only_count}."
+          [[ "${remote_count}" == "132" && "${local_only_count}" == "2" && "${remote_only_count}" == "0" ]] || {
+            echo "::error::Expected 132 applied + 2 pending + 0 remote-only; found applied=${remote_count}, pending=${local_only_count}, remote_only=${remote_only_count}."
             exit 1
           }
           {
             echo "## Staging migration history repair"
             echo "- Project: `higoadrzxnhzbbwhdbmh`"
             echo "- Supabase CLI: `$(supabase --version)`"
-            echo "- Duplicate history versions marked reverted: 5"
+            echo "- Remote-only history versions marked reverted: 5"
             echo "- Remote applied history rows: ${remote_count}"
-            echo "- Local-only pending source: `20261129133000_pos_single_cash_tender_allocation.sql`"
+            echo "- Local-only pending sources: `20261129133000_pos_single_cash_tender_allocation.sql`, `20261209030000_retire_legacy_staging_tenant_branch_labels.sql`"
             echo "- Remote-only history rows: ${remote_only_count}"
             echo "- Schema DDL executed: no"
             echo "- Release gates changed: no"
