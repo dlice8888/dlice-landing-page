@@ -128,3 +128,11 @@ Some controls cannot be enforced by repository code alone:
 - PostgreSQL invokes this function through the receipt trigger binding; API roles do not require direct invocation rights. The existing pgTAP ACL contract asserts that all four roles lack direct `EXECUTE`.
 - Applied to `dlice-staging` on 2026-11-28 as migration version `20261128083515` (Supabase-generated migration history version). Disposable local migration replay passed on PR #156 merge candidate. Direct staging verification: `proacl={postgres=X/postgres}`; `anon`, `authenticated`, and `service_role` all have `EXECUTE=false`; the immutable `BEFORE UPDATE OR DELETE` trigger remains attached to `public.pos_sale_receipts`. The migration source filename in this PR is aligned to the applied version.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged. No production changes or operational data mutations are authorized by this PR.
+
+
+## 2026-12-10 — Branch Manager least-privilege migration provenance
+
+- PR #253 merged to `staging` at `3e76ab4cbf8404474031643b806c42a908ea5b3f`; the migration was applied through the official Supabase migration operation to staging project `higoadrzxnhzbbwhdbmh` as version `20261210132610` (`branch_manager_remove_finance_permission`).
+- The migration removes only the `finance` entry from the active `branch_manager` job-position default permissions. Post-application verification confirms Branch Manager no longer has `finance`; `finance_controller` retains `finance`.
+- The repository source is aligned to the exact applied version at `supabase/migrations/20261210132610_branch_manager_remove_finance_permission.sql`. This is a source filename reconciliation only; do not replay or reapply the migration and do not edit `schema_migrations` manually.
+- No Auth identity, admin profile, tenant membership, branch assignment, inventory, or release-gate value was changed. `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain in force.
