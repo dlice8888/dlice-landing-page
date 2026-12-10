@@ -23,7 +23,7 @@ test("Finance Controller receives the dedicated Finance membership role", () => 
 });
 
 test("onboarding RPC remains service-role-only and preserves atomic audit", () => {
-  assert.match(migration, /auth\.jwt\(\)->>'role'<>'service_role'/);
+  assert.match(migration, /coalesce\(auth\.jwt\(\)->>'role',''\)<>'service_role'/);
   assert.match(migration, /pg_advisory_xact_lock/);
   assert.match(migration, /hr_employee_lifecycle_events/);
   assert.match(migration, /admin_audit_logs/);
