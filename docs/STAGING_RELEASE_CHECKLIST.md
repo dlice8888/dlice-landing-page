@@ -147,3 +147,13 @@ Some controls cannot be enforced by repository code alone:
 - The migration source has been corrected to match the live `job_positions` schema (which has no `updated_at` column). Disposable migration replay and all required CI must pass before application.
 - This migration is not yet applied to staging. The live staging value remains unchanged until role provisioning, P01–P09, positive-path E2E, database reconciliation, and independent review pass. Both tenant/public routing release gates remain `false`; production remains audit-only.
 - Do not activate or assign any role from an unreviewed fixture. All provisioning must use authenticated Owner-authorized Auth Admin and audited database onboarding paths; never write directly to `auth.users`.
+
+
+## 2026-12-10 — Owner-audited Branch Manager provisioning migration provenance
+
+- Supabase staging records `owner_audited_existing_branch_manager_provisioning` at migration version `20261210140511`.
+- The canonical repository source is `supabase/migrations/20261210140511_owner_audited_existing_branch_manager_provisioning.sql`.
+- The previous `20261210150000_...` source filename was removed to prevent source/history drift. Do not reapply this migration; it is already applied once.
+- The migration only installs the audited atomic RPC. It does not create an Auth user or provision operational access until the authenticated Platform Owner invokes the Edge action.
+- The separate legacy staging-label retirement migration remains unapplied until role-based P01–P09 acceptance and database reconciliation pass.
+- `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain mandatory until E6 evidence is complete.
