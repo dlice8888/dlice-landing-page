@@ -61,6 +61,11 @@ begin
   or (v_position.is_head_office and v_branch.code<>'DLC-HQ')
   or (not v_position.is_head_office and v_branch.code='DLC-HQ') then
   raise exception using errcode='22023',message='HR_ONBOARD_POSITION_BRANCH_SCOPE_MISMATCH'; end if;
+ v_permissions:=coalesce(v_position.default_permissions,'[]'::jsonb);
+ if jsonb_typeof(v_permissions)<>'array' or exists(select 1 from jsonb_array_elements(v_permissions) as p(value)
+  where jsonb_typeof(p.value)<>'string' or p.value #>> '{}' not in
+   ('orders','catalog','finance','reports','settings','staff','branches','inventory','procurement','pos','audit','hr','production')) then
+  raise exception using errcode='23514',message='HR_ONBOARD_POSITION_PERMISSIONS_INVALID'; end if;
  select lower(email),raw_user_meta_data->>'username',raw_user_meta_data->>'hr_onboarding_idempotency_key'
  into v_auth_email,v_auth_username,v_auth_idempotency_key
  from auth.users where id=p_employee_user_id and email_confirmed_at is not null;
@@ -111,11 +116,6 @@ begin
   when 'cashier' then 'cashier' when 'finance_controller' then 'finance' when 'inventory_controller' then 'inventory'
   when 'kitchen_lead' then 'production' when 'kitchen_staff' then 'production'
   else 'tenant_member' end;
- v_permissions:=coalesce(v_position.default_permissions,'[]'::jsonb);
- if jsonb_typeof(v_permissions)<>'array' or exists(select 1 from jsonb_array_elements(v_permissions) as p(value)
-  where jsonb_typeof(p.value)<>'string' or p.value #>> '{}' not in
-   ('orders','catalog','finance','reports','settings','staff','branches','inventory','procurement','pos','audit','hr','production')) then
-  raise exception using errcode='23514',message='HR_ONBOARD_POSITION_PERMISSIONS_INVALID'; end if;
  insert into public.tenant_memberships(tenant_id,user_id,role,permissions,status,created_at,updated_at)
  values(p_tenant_id,p_employee_user_id,v_membership_role,v_permissions,'active',now(),now()) returning * into v_membership;
  insert into public.branch_assignments(branch_id,user_id,job_position_id,employment_status,starts_on,ends_on,assigned_by,created_at,updated_at)
