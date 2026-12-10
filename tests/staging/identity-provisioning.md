@@ -1,124 +1,59 @@
-# Disposable Auth identities — staging only
+# Staging test identities — role-based model
 
-This procedure is intentionally manual because the connected Supabase tools do not expose Auth Admin user creation or token minting. Do not insert directly into `auth.users`, do not reuse real staff accounts, and never place passwords or JWTs in Git.
+Use only these identities; account identity follows the workflow or job function and is not derived from tenant naming.
 
-## 1. Create disposable accounts through the D’Lice operational account workflow — STAGING only
+| Identity | Scope |
+|---|---|
+| `STAGING_OWNER` | Platform Owner / HQ |
+| `STAGING_RESELLER` | Reseller customer channel; not an employee job position |
+| `STAGING_BRANCH_MANAGER` | Assigned branch(es), Branch Manager membership and job assignment |
+| `STAGING_CASHIER` | Assigned POS branch, Cashier permissions only |
+| `STAGING_FINANCE` | Finance Controller scope only |
 
-Use the Owner/Head account in the staging ERP to create disposable test accounts with **username + password**, matching the actual D’Lice login model. Do not create test users manually through Supabase Authentication and do not require email addresses for this test procedure. Use unique test usernames and strong passwords; keep passwords in a local password manager. Suggested usernames:
+The Finance identity must be a `branch_worker` profile with an active `finance` tenant membership, tenant permission `finance` only, and the `finance_controller` Head Office job position. Profile permissions are limited to `finance`, `reports`, and `audit`. Do not use `tenant_admin` or the legacy `finance_clerk` position for `STAGING_FINANCE`.
+| `STAGING_IT` | Technical verification only; no admin profile, no tenant membership, no branch assignment, no operational permissions |
 
-| Fixture | Username | Profile / branch scope |
-|---|---|---|
-| Owner | `qa-owner-20261021` | `owner`, global |
-| Branch A manager | `qa-manager-a-20261021` | `sales_admin`, QA-DLICE-A |
-| Branch B manager | `qa-manager-b-20261021` | `sales_admin`, QA-DLICE-B |
-| Cashier A | `qa-cashier-a-20261021` | `sales_admin`, POS only, QA-DLICE-A |
-| Insufficient-permission staff | `qa-no-permission-20261021` | `sales_admin`, empty permissions, QA-DLICE-A |
-| Inactive staff | `qa-inactive-20261021` | `sales_admin`, inactive, QA-DLICE-A |
+Provision employee identities (Branch Manager, Cashier, Finance Controller) through the staging Owner staff workflow with the correct job position, active membership, and active branch assignment. Provision Reseller through its customer-channel onboarding, not as an employee. The Reseller E6 acceptance fixture uses the separately approved disposable QA Reseller tenant; do not infer a reseller tenant from a generic QA tenant or from tenant labels. Keep the existing allowlisted Platform Owner account. Never insert directly into `auth.users`, reuse real staff credentials, or commit passwords/JWTs.
 
-Record each account’s internal Auth user UUID only for staging profile/assignment setup. Never commit passwords, refresh tokens, access tokens, or a full user export.
+Provision `STAGING_IT` only through `.github/workflows/staging-provision-it-identity.yml`. It creates an Auth-only account through Supabase Auth Admin, sets `app_metadata.platform_owner` to boolean `false`, and verifies zero admin profiles, memberships, and branch assignments. The workflow is manual, staging-only, and requires explicit confirmation plus a unique email. It prints the resulting user ID; add that ID manually as `STAGING_IT_USER_ID` in the protected GitHub staging environment. Do not grant IT an operational profile or scope.
 
-## 2. Create profile and branch assignments
+Required ID secrets:
+- `STAGING_OWNER_USER_ID`
+- `STAGING_RESELLER_USER_ID`
+- `STAGING_BRANCH_MANAGER_USER_ID`
+- `STAGING_CASHIER_USER_ID`
+- `STAGING_FINANCE_USER_ID`
+- `STAGING_IT_USER_ID`
 
-After creating the accounts through the staging ERP, look up their existing IDs in the staging SQL editor by username (never use production):
+Also configure `STAGING_SUPABASE_URL`, `STAGING_SUPABASE_PUBLIC_KEY`, `STAGING_SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_ACCESS_TOKEN` in the protected staging environment. The HR onboarding E2E derives branch and Cashier position from `STAGING_CASHIER_USER_ID`; that identity must have one active `branch_worker` profile, one active Cashier membership, and one effective active branch assignment. No fixed QA branch or position IDs are used. Never paste secret values into chat, source, issues, or logs.
 
-```sql
-select user_id, username, role, is_active
-from public.admin_profiles
-where username in (
-  'qa-owner-20261021', 'qa-manager-a-20261021', 'qa-manager-b-20261021',
-  'qa-cashier-a-20261021', 'qa-no-permission-20261021', 'qa-inactive-20261021'
-);
-```
+## P01–P09 acceptance
 
-Replace each `<..._USER_UUID>` placeholder with the matching `user_id`, then run the SQL below in staging only. It is idempotent for the profile rows and removes/recreates assignments only for these disposable users and QA fixture branches.
+- P01: Owner authentication and active Owner profile.
+- P02: Branch Manager authentication, active profile, active Branch Manager membership and assignment.
+- P03: IT authentication; technical identity only.
+- P04: Branch Manager reads a non-empty inventory result for an active assigned branch whose tenant matches its active membership.
+- P05: Branch Manager is denied both an unassigned branch in the same tenant and a branch belonging to a different tenant.
+- P06: IT has no operational profile, zero tenant memberships, and zero branch assignments; DB confirms zero rows and the authenticated membership API is denied because IT has no operational profile.
+- P07: IT is denied operational inventory action.
+- P08: IT is denied direct REST/RLS branch data.
+- P09: IT cannot invoke the server-only stock-transfer RPC.
 
-```sql
-begin;
-
-insert into public.admin_profiles
-  (user_id, role, display_name, is_active, permissions, username)
-values
-  ('<OWNER_USER_UUID>'::uuid, 'owner', 'QA Owner (Disposable)', true,
-   '[]'::jsonb, 'qa-owner-20261021'),
-  ('<MANAGER_A_USER_UUID>'::uuid, 'sales_admin', 'QA Branch A Manager', true,
-   '["orders","inventory","procurement","pos","finance","reports","branches"]'::jsonb, 'qa-manager-a-20261021'),
-  ('<MANAGER_B_USER_UUID>'::uuid, 'sales_admin', 'QA Branch B Manager', true,
-   '["orders","inventory","procurement","pos","finance","reports","branches"]'::jsonb, 'qa-manager-b-20261021'),
-  ('<CASHIER_A_USER_UUID>'::uuid, 'sales_admin', 'QA Cashier A', true,
-   '["pos"]'::jsonb, 'qa-cashier-a-20261021'),
-  ('<NO_PERMISSION_USER_UUID>'::uuid, 'sales_admin', 'QA No Permission', true,
-   '[]'::jsonb, 'qa-no-permission-20261021'),
-  ('<INACTIVE_USER_UUID>'::uuid, 'sales_admin', 'QA Inactive Staff', false,
-   '["orders"]'::jsonb, 'qa-inactive-20261021')
-on conflict (user_id) do update set
-  role = excluded.role,
-  display_name = excluded.display_name,
-  is_active = excluded.is_active,
-  permissions = excluded.permissions,
-  username = excluded.username,
-  updated_at = now();
-
-delete from public.branch_assignments
-where user_id in (
-  '<MANAGER_A_USER_UUID>'::uuid, '<MANAGER_B_USER_UUID>'::uuid,
-  '<CASHIER_A_USER_UUID>'::uuid, '<NO_PERMISSION_USER_UUID>'::uuid,
-  '<INACTIVE_USER_UUID>'::uuid
-)
-and branch_id in (
-  '90000000-0000-4000-8000-000000000001'::uuid,
-  '90000000-0000-4000-8000-000000000002'::uuid,
-  '90000000-0000-4000-8000-000000000003'::uuid
-);
-
-insert into public.branch_assignments
-  (branch_id, user_id, job_position_id, employment_status, starts_on, assigned_by)
-values
-  ('90000000-0000-4000-8000-000000000001'::uuid, '<MANAGER_A_USER_UUID>'::uuid, '81c829ec-8f42-437e-9b55-7cb5c3ce3ca4'::uuid, 'active', current_date, '<OWNER_USER_UUID>'::uuid),
-  ('90000000-0000-4000-8000-000000000002'::uuid, '<MANAGER_B_USER_UUID>'::uuid, '81c829ec-8f42-437e-9b55-7cb5c3ce3ca4'::uuid, 'active', current_date, '<OWNER_USER_UUID>'::uuid),
-  ('90000000-0000-4000-8000-000000000001'::uuid, '<CASHIER_A_USER_UUID>'::uuid, '8b537e68-5b3e-4072-9ce0-c482286ea531'::uuid, 'active', current_date, '<OWNER_USER_UUID>'::uuid),
-  ('90000000-0000-4000-8000-000000000001'::uuid, '<NO_PERMISSION_USER_UUID>'::uuid, '038c6cb8-ca3e-4bd8-82a0-bbd9f09379db'::uuid, 'active', current_date, '<OWNER_USER_UUID>'::uuid),
-  ('90000000-0000-4000-8000-000000000001'::uuid, '<INACTIVE_USER_UUID>'::uuid, '038c6cb8-ca3e-4bd8-82a0-bbd9f09379db'::uuid, 'active', current_date, '<OWNER_USER_UUID>'::uuid);
-
-commit;
-```
-
-**Do not execute this template until all six placeholders are replaced with real UUIDs from the staging Auth Users page.** Never run it against production. The Owner profile is intentionally global; keep its credentials only in the password manager and revoke/delete the disposable user after acceptance testing.
-
-## 3. Obtain short-lived access tokens through username login
-
-The CI runner calls the staging Edge Function’s `admin-login` action with the Owner, Branch A manager, and no-permission username/password pairs, keeping returned access tokens in process memory only. Because `admin-login` correctly blocks inactive accounts, the inactive-profile negative test obtains a normal staging Auth token using the app’s internal synthetic email mapping derived from that username; no email field or email secret is required. Do not manually export JWTs or paste credentials/tokens into chat, issues, logs, or repository files. Use the Branch A manager token with `TEST_BRANCH_B_ID=90000000-0000-4000-8000-000000000002` to test cross-branch denial. The HTTP runner's results are not evidence until actually executed from a networked environment.
-
-## 4. Expected IDs
-
-- QA-DLICE-A / WIB: `90000000-0000-4000-8000-000000000001`
-- QA-DLICE-B / WITA: `90000000-0000-4000-8000-000000000002`
-- QA-DLICE-C / WIT: `90000000-0000-4000-8000-000000000003`
-- Inactive test product: `90000000-0000-4000-8000-000000000100`
-- Branch B capacity fixture: `90000000-0000-4000-8000-000000000601`
-
-These fixture branches are active for internal ERP tests only. Online checkout remains disabled on all three.
+No fixture-repair script may create or grant Branch Manager membership/assignment to IT. Do not enable either release gate until CI, P01–P09, positive-path E2E, and database reconciliation all pass. Production remains audit-only.
 
 
-## 5. Browser and CI smoke runner
+## Reseller E6 release blocker
 
-The staging branch now includes a manual GitHub Actions workflow at `.github/workflows/staging-p0-smoke.yml`. Before dispatching it:
+The current `scripts/qa/reseller-e6-staging.mjs` and `.github/workflows/reseller-e6-staging.yml` still require legacy cashier/finance email-password credentials and configure the approver as `tenant_admin` / `finance_clerk`. They are not aligned with the passwordless role-based identity contract or the Finance Controller job description. Do not run this E6 workflow until the runner is updated to use the existing `STAGING_*_USER_ID` identities, passwordless sessions, Owner-authenticated provisioning actions, and the Finance Controller / `finance` membership contract. No Auth accounts should be created by this E6 runner.
 
-1. In GitHub → Settings → Environments, configure the `staging` environment (or remove the environment gate only if repository policy allows).
-2. Add these environment secrets to the `staging` environment. Account credentials are username/password pairs (not email/password). Never store access tokens in source files:
-   - `STAGING_SUPABASE_URL` — `https://higoadrzxnhzbbwhdbmh.supabase.co`
-   - `STAGING_SUPABASE_PUBLIC_KEY` — staging publishable/anon key only
-   - `STAGING_EDGE_FUNCTION_URL` — `https://higoadrzxnhzbbwhdbmh.supabase.co/functions/v1/dlice-orders`
-   - `STAGING_TEST_OWNER_USERNAME` and `STAGING_TEST_OWNER_PASSWORD`
-   - `STAGING_TEST_BRANCH_A_USERNAME` and `STAGING_TEST_BRANCH_A_PASSWORD`
-   - `STAGING_TEST_NO_PERMISSION_USERNAME` and `STAGING_TEST_NO_PERMISSION_PASSWORD`
-   - `STAGING_TEST_INACTIVE_USERNAME` and `STAGING_TEST_INACTIVE_PASSWORD`
 
-   The workflow uses `tests/staging/run-p0-with-login.mjs` to obtain short-lived tokens through the D’Lice `admin-login` action at runtime. Do not store bearer tokens as secrets; keep only disposable username/password credentials in the protected GitHub `staging` environment.
-3. Add the current stable branch Preview alias to the staging Edge Function secret `DLICE_ALLOWED_ORIGINS`, preserving existing entries:
-   `https://dlice-landing-page-git-feat-fnb-os-stagin-f4a8a6-dlice8888-7332.vercel.app`
-   The current deployment-specific Preview URL is `https://dlice-landing-page-1u0n1aix1-dlice8888-7332.vercel.app`; use the stable branch alias as the browser target so subsequent deployments keep the same origin. Recheck the alias before running.
-4. In GitHub → Actions → **Staging P0 and browser smoke** → Run workflow, enter:
-   `https://dlice-landing-page-git-feat-fnb-os-stagin-f4a8a6-dlice8888-7332.vercel.app`
-5. Download the two workflow artifacts. The P0 job must have no FAIL or BLOCKED checks. A job that exits with code 2 means prerequisites are missing; do not report it as a pass.
+## Live staging identity preflight — 2026-12-09
 
-The browser job only checks Preview reachability, login shell, and desktop/mobile layout. It does not perform authenticated business transactions or replace the four cross-module acceptance tests.
+Read-only Supabase checks found:
+
+- Six active Auth users and 75 banned users; the five non-Owner active identities are not mapped to canonical role labels in the inspected metadata.
+- Two active tenant-membership rows exist across the Standard and dedicated Reseller QA tenants, but they belong to **one distinct Auth user** with the `tenant_owner` role in both tenants.
+- Only one active `admin_profiles` row exists (Owner); the 73 `sales_admin` profiles are inactive.
+- There are zero effective active branch assignments.
+
+Consequently, the current Reseller tenant membership is not a distinct `STAGING_RESELLER` identity. The E6 runner must never reuse `STAGING_OWNER_USER_ID` as `STAGING_RESELLER_USER_ID`; it currently lacks that explicit guard. Provision a separate Reseller Auth identity and its own active operational profile before E6. Cashier, Finance Controller, and Branch Manager positive-path identities are also not yet provisioned. P01–P09 have not been executed; do not treat these preflight counts as probe results.

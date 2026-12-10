@@ -5,10 +5,10 @@ import { isServiceRoleKey } from "../runtime/supabase-api-key.mjs";
 const base = process.env.STAGING_SUPABASE_URL?.replace(/\/$/, "");
 const publicKey = process.env.STAGING_SUPABASE_PUBLIC_KEY || process.env.STAGING_SUPABASE_ANON_KEY;
 const serviceKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
-const ownerUsername = process.env.STAGING_PLATFORM_OWNER_USERNAME;
-const ownerPassword = process.env.STAGING_PLATFORM_OWNER_PASSWORD;
-const branchId = process.env.STAGING_HR_TEST_BRANCH_ID || "90000000-0000-4000-8000-000000000001";
-const positionId = process.env.STAGING_HR_TEST_POSITION_ID || "8b537e68-5b3e-4072-9ce0-c482286ea531";
+const ownerUsername = process.env.STAGING_OWNER_USERNAME;
+const ownerPassword = process.env.STAGING_OWNER_PASSWORD;
+const ownerUserId = process.env.STAGING_OWNER_USER_ID;
+const cashierUserId = process.env.STAGING_CASHIER_USER_ID;
 const runId = process.env.GITHUB_RUN_ID || String(Date.now());
 const runAttempt = process.env.GITHUB_RUN_ATTEMPT || "1";
 const artifactPath = "artifacts/hr-onboarding-e2e.json";
@@ -59,20 +59,36 @@ function safeError(result) {
 
 async function main() {
   assert(base === "https://higoadrzxnhzbbwhdbmh.supabase.co", "Refusing to run outside the approved D'Lice staging project.");
-  assert(publicKey && serviceKey && ownerUsername && ownerPassword, "Missing staging public/service key or Platform Owner login secrets.");
+  assert(publicKey && serviceKey && ownerUserId && ownerUsername && ownerPassword && cashierUserId, "Missing staging keys, Platform Owner credentials, or STAGING_CASHIER_USER_ID.");
   assert(isServiceRoleKey(serviceKey), "Staging service-role key format is invalid.");
-  assert(/^[0-9a-f-]{36}$/i.test(branchId) && /^[0-9a-f-]{36}$/i.test(positionId), "Invalid HR branch or position UUID.");
 
+  assert(/^[0-9a-f-]{36}$/i.test(cashierUserId), "STAGING_CASHIER_USER_ID must be a valid UUID.");
+
+  const [cashierProfiles, cashierMemberships, cashierAssignments] = await Promise.all([
+    restRows("admin_profiles", `user_id=eq.${cashierUserId}&select=user_id,role,is_active`),
+    restRows("tenant_memberships", `user_id=eq.${cashierUserId}&status=eq.active&select=tenant_id,role,permissions,status`),
+    restRows("branch_assignments", `user_id=eq.${cashierUserId}&employment_status=eq.active&select=branch_id,job_position_id,employment_status,starts_on,ends_on`),
+  ]);
+  assert(cashierProfiles.length === 1 && cashierProfiles[0].role === "branch_worker" &&
+    cashierProfiles[0].is_active === true, "STAGING_CASHIER must have one active branch_worker profile.");
+  assert(cashierMemberships.length === 1 && cashierMemberships[0].role === "cashier" &&
+    cashierMemberships[0].status === "active", "STAGING_CASHIER must have exactly one active Cashier membership.");
+  const today = new Date().toISOString().slice(0, 10);
+  const activeCashierAssignments = cashierAssignments.filter((row) =>
+    row.starts_on <= today && (!row.ends_on || row.ends_on >= today));
+  assert(activeCashierAssignments.length === 1, "STAGING_CASHIER must have exactly one effective active branch assignment.");
+  const branchId = activeCashierAssignments[0].branch_id;
+  const positionId = activeCashierAssignments[0].job_position_id;
+  const tenantId = cashierMemberships[0].tenant_id;
   const [branchRows, positionRows] = await Promise.all([
-    restRows("branches", `id=eq.${branchId}&select=id,code,tenant_id,status`),
+    restRows("branches", `id=eq.${branchId}&tenant_id=eq.${tenantId}&select=id,tenant_id,status`),
     restRows("job_positions", `id=eq.${positionId}&select=id,code,title,is_active,is_head_office,default_permissions`),
   ]);
-  assert(branchRows.length === 1 && branchRows[0].code === "QA-DLICE-A" && branchRows[0].status === "active",
-    "HR E2E is restricted to the active QA-DLICE-A branch.");
+  assert(branchRows.length === 1 && branchRows[0].status === "active",
+    "STAGING_CASHIER assigned branch must exist, be active, and belong to its active membership tenant.");
   assert(positionRows.length === 1 && positionRows[0].code === "cashier" &&
     positionRows[0].is_active === true && positionRows[0].is_head_office === false,
-    "HR E2E requires the active non-HQ Cashier job position.");
-  const tenantId = branchRows[0].tenant_id;
+    "STAGING_CASHIER assignment must resolve to the active non-HQ Cashier job position.");
 
   const login = await edgeAction("admin-login", {
     username: ownerUsername,
@@ -81,6 +97,7 @@ async function main() {
   assert(login.ok && login.payload?.session?.access_token,
     `Platform Owner authentication failed: ${safeError(login)}`);
   const accessToken = login.payload.session.access_token;
+  assert(login.payload.session.user?.id === ownerUserId, "Authenticated staging identity does not match STAGING_OWNER_USER_ID.");
 
   const unique = `${runId}-${runAttempt}`;
   const username = `hre2e${runId}a${runAttempt}`.slice(0, 32).toLowerCase();
@@ -154,7 +171,7 @@ async function main() {
     project_ref: "higoadrzxnhzbbwhdbmh",
     workflow_run_id: runId,
     workflow_run_attempt: runAttempt,
-    branch_code: "QA-DLICE-A",
+    cashier_identity_verified: true,
     branch_id: branchId,
     tenant_id: tenantId,
     job_position_code: "cashier",
