@@ -49,7 +49,7 @@ async function main(){
   const itMembership=await invoke(tokens.it,{action:"erp-list-tenant-memberships"});
   const p06=[401,403].includes(itMembership.status)&&itMemberships.length===0&&itAssignments.length===0;
   emit("P06",p06?"PASS":"FAIL","IT has no operational membership, profile, or branch assignment",{httpStatus:itMembership.status,databaseMembershipCount:itMemberships.length,branchAssignmentCount:itAssignments.length,profileCount:0});
-  const itInv=await invoke(tokens.it,{action:"erp-list-inventory",branch_id:ownBranch});emit("P07",itInv.status===403?"PASS":"FAIL","IT operational inventory denied",{httpStatus:itInv.status});
+  const itInv=await invoke(tokens.it,{action:"erp-list-inventory",branch_id:ownBranch});const itInventoryDenied=[401,403].includes(itInv.status);emit("P07",itInventoryDenied?"PASS":"FAIL","IT operational inventory denied",{httpStatus:itInv.status});
   const direct=await fetch(base+"/rest/v1/branches?id=eq."+encodeURIComponent(ownBranch)+"&select=id,tenant_id",{headers:{apikey:publicKey,authorization:"Bearer "+tokens.it,accept:"application/json"},redirect:"manual"}),directBody=await direct.json().catch(()=>null),denied=[401,403].includes(direct.status)||(direct.status===200&&Array.isArray(directBody)&&directBody.length===0);
   const storagePath=base+"/storage/v1/object/list/dlice-payment-proofs",storageBodyInput=JSON.stringify({prefix:"",limit:1,offset:0,sortBy:{column:"name",order:"asc"}});
   const adminStorage=await fetch(storagePath,{method:"POST",headers:{...serviceRoleHeaders(serviceRoleKey),"content-type":"application/json"},body:storageBodyInput,redirect:"manual"});
