@@ -25,7 +25,6 @@ on conflict (code) do update set
 -- Auth user creation remains in the Edge Function; all database-side authorization,
 -- tenant membership, branch assignment, employee record, lifecycle event and audit
 -- commit in one transaction. This function never edits Auth metadata.
-begin;
 create or replace function public.hr_onboard_employee_atomic(
  p_tenant_id uuid,p_branch_id uuid,p_actor_user_id uuid,p_employee_user_id uuid,
  p_username text,p_display_name text,p_employee_number text,p_job_position_id uuid,
@@ -167,7 +166,5 @@ end;
 $function$;
 revoke all on function public.hr_find_employee_auth_identity(text,text,text) from public,anon,authenticated;
 grant execute on function public.hr_find_employee_auth_identity(text,text,text) to service_role;
-
-commit;
 
 commit;
