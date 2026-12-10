@@ -74,10 +74,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected_source_count=130
+          expected_source_count=131
           source_count="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
           [[ "${source_count}" == "${expected_source_count}" ]] || {
-            echo "::error::Expected 130 executable migration sources after reviewed PR #240; found ${source_count}."
+            echo "::error::Expected 131 executable migration sources after #248 delivery-proof source reconciliation; found ${source_count}."
             exit 1
           }
           versions=(
@@ -150,7 +150,7 @@ jobs:
           remote_count="$(awk -F'│' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
           local_only_count="$(awk -F'│' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
           remote_only_count="$(awk -F'│' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
-          [[ "${remote_count}" == "129" && "${local_only_count}" == "1" && "${remote_only_count}" == "0" ]] || {
+          [[ "${remote_count}" == "130" && "${local_only_count}" == "1" && "${remote_only_count}" == "0" ]] || {
             echo "::error::Unexpected migration reconciliation counts: remote=${remote_count}, local_only=${local_only_count}, remote_only=${remote_only_count}."
             exit 1
           }

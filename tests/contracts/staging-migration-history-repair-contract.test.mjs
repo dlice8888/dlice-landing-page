@@ -28,10 +28,10 @@ test("repair uses the official CLI for only the five duplicate history versions"
   assert.doesNotMatch(workflow, /migration up|db push|migration repair[^\n]*20261205150000/);
 });
 
-test("workflow verifies one pending migration, 129 remote rows, and no schema DDL", () => {
-  assert.match(workflow, /expected_source_count=130/);
+test("workflow verifies one pending migration, 130 remote rows, and no schema DDL", () => {
+  assert.match(workflow, /expected_source_count=131/);
   assert.match(workflow, /20261129133000_pos_single_cash_tender_allocation\.sql/);
-  assert.match(workflow, /remote_count.*129|remote_count.*== "129"/);
+  assert.match(workflow, /remote_count.*130|remote_count.*== "130"/);
   assert.match(workflow, /local_only_count.*== "1"/);
   assert.match(workflow, /remote_only_count.*== "0"/);
   assert.match(workflow, /Schema DDL executed: no/);
