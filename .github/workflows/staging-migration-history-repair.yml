@@ -179,10 +179,14 @@ test -f supabase/migrations/20261211020000_hr_job_position_head_office_onboardin
           remote_count="$(awk -F'|' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
           local_only_count="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
           remote_only_count="$(awk -F'|' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
-          [[ "${remote_count}" == "133" && "${local_only_count}" == "2" && "${remote_only_count}" == "0" ]] || {
-            echo "::error::Expected 132 applied + 2 pending + 0 remote-only; found applied=${remote_count}, pending=${local_only_count}, remote_only=${remote_only_count}."
+          if [[ "${remote_count}" == "133" && "${local_only_count}" == "2" && "${remote_only_count}" == "0" ]]; then
+            echo "Verified pre-apply state: 133 applied + 2 pending + 0 remote-only."
+          elif [[ "${remote_count}" == "134" && "${local_only_count}" == "1" && "${remote_only_count}" == "0" ]]; then
+            echo "Verified post-apply state: 134 applied + 1 pending + 0 remote-only."
+          else
+            echo "::error::Expected either 133 applied + 2 pending or 134 applied + 1 pending, with zero remote-only; found applied=${remote_count}, pending=${local_only_count}, remote_only=${remote_only_count}."
             exit 1
-          }
+          fi
           {
             echo "## Staging migration history repair"
             echo "- Project: `higoadrzxnhzbbwhdbmh`"
