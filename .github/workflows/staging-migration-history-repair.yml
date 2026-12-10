@@ -107,7 +107,7 @@ jobs:
         run: |
           set -euo pipefail
           supabase --version
-          supabase migration list | tee /tmp/staging-migrations-before.txt
+          supabase migration list --remote | tee /tmp/staging-migrations-before.txt
           for version in 20261129172425 20261129172429 20261129172431 20261208141450 20261208144511; do
             grep -q "${version}" /tmp/staging-migrations-before.txt || {
               echo "::error::Expected remote-only history version ${version} was not found."
@@ -137,7 +137,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          supabase migration list | tee /tmp/staging-migrations-after.txt
+          supabase migration list --remote | tee /tmp/staging-migrations-after.txt
           for version in 20261129172425 20261129172429 20261129172431 20261208141450 20261208144511 20261205150000; do
             if grep -q "${version}" /tmp/staging-migrations-after.txt; then
               echo "::error::Retired or archived version ${version} remains in the active migration list."
