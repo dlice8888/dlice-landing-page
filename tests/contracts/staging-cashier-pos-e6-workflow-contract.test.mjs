@@ -14,6 +14,12 @@ test("Cashier POS E6 workflow is manual-only and requires explicit staging mutat
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
   assert.match(workflow, /isServiceRoleKey/);
+  assert.match(workflow, /STAGING_OWNER_USER_ID/);
+  assert.match(workflow, /STAGING_CASHIER_USER_ID/);
+  assert.doesNotMatch(workflow, /historical-cash-tender-backfill/);
+  assert.match(workflow, /STAGING_OWNER_USER_ID/);
+  assert.match(workflow, /STAGING_CASHIER_USER_ID/);
+  assert.doesNotMatch(workflow, /historical-cash-tender-backfill/);
 });
 
 test("Cashier access acceptance must PASS before the Cashier POS transaction E2E starts", () => {
@@ -22,7 +28,9 @@ test("Cashier access acceptance must PASS before the Cashier POS transaction E2E
   const posStep = workflow.indexOf("node tests/staging/kds-pos-stock-positive.mjs");
   assert.ok(accessStep >= 0 && accessValidation > accessStep && posStep > accessValidation);
   assert.match(workflow, /evidence\.result !== "PASS"/);
-  assert.match(workflow, /evidence\.target_user_id !== "b930897c-f8fb-443b-9056-e70c08b31446"/);
+  assert.match(workflow, /const expectedTarget = cashierId\.length > 12/);
+  assert.match(workflow, /evidence\.target_user_id !== expectedTarget/);
+  assert.doesNotMatch(workflow, /b930897c-f8fb-443b-9056-e70c08b31446/);
 });
 
 test("Cashier POS E2E requires complete persisted reconciliation evidence and uploads sanitized artifacts", () => {
@@ -46,8 +54,9 @@ test("Cashier access script revokes both temporary sessions even when acceptance
   assert.match(accessScript, /let cashierSession = null/);
   assert.match(accessScript, /try \{/);
   assert.match(accessScript, /finally \{/);
-  assert.match(accessScript, /cashierSession\?\.accessToken/);
-  assert.match(accessScript, /ownerSession\?\.accessToken/);
+  assert.match(accessScript, /revokeLocalSession/);
+  assert.match(accessScript, /for\(const session of \[cashierSession,ownerSession\]\)/);
+  assert.match(accessScript, /session\?\.accessToken/);
 });
 
 test("combined workflow skips POS artifact validation if cashier access acceptance prevented the E2E from starting", () => {

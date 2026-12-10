@@ -27,6 +27,8 @@ jobs:
       STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
       STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
       CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -55,7 +57,7 @@ jobs:
             echo "::error::Supabase URL does not match the approved D'Lice staging project."
             exit 1
           }
-          for key in STAGING_SUPABASE_ANON_KEY STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY; do
+          for key in STAGING_SUPABASE_ANON_KEY STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_CASHIER_USER_ID; do
             if [[ -z "${!key}" ]]; then
               echo "::error title=STAGING PREFLIGHT BLOCKED::${key} is missing; no mutations may run."
               exit 1
@@ -68,7 +70,7 @@ jobs:
           }
           NODE
 
-      - name: Assign the existing confirmed user to Cashier/POS and verify branch isolation
+      - name: Verify existing Cashier/POS membership and branch isolation
         run: node tests/staging/cashier-access-positive.mjs
 
       - name: Validate Cashier access acceptance evidence
@@ -76,7 +78,9 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
           const evidence = JSON.parse(readFileSync("artifacts/cashier-access-evidence.json", "utf8"));
-          if (evidence.result !== "PASS" || evidence.target_user_id !== "b930897c-f8fb-443b-9056-e70c08b31446") {
+          const cashierId = process.env.STAGING_CASHIER_USER_ID || "";
+          const expectedTarget = cashierId.length > 12 ? cashierId.slice(0, 8) + "…"+ cashierId.slice(-4) : cashierId;
+          if (evidence.result !== "PASS" || !cashierId || evidence.target_user_id !== expectedTarget) {
             throw new Error("Cashier access acceptance did not produce PASS for the designated existing user.");
           }
           NODE

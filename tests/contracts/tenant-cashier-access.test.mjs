@@ -52,11 +52,19 @@ test("Owner UI exposes the cashier access action and avoids duplicate invites fo
 
 test("staging cashier acceptance is manual, confirmed, and restricted to the staging environment",()=>{
  assert.match(workflow,/workflow_dispatch/);
- assert.match(workflow,/confirm_staging_mutations/);
+ assert.match(workflow,/confirm_staging_access_verification/);
  assert.match(workflow,/environment: staging/);
  assert.match(workflow,/refs\/heads\/staging/);
  assert.match(workflow,/STAGING_SUPABASE_SERVICE_ROLE_KEY/);
+ assert.match(workflow,/STAGING_OWNER_USER_ID/);
+ assert.match(workflow,/STAGING_CASHIER_USER_ID/);
+ assert.match(workflow,/CONFIRM_STAGING_ACCESS_VERIFICATION/);
+ assert.doesNotMatch(workflow,/historical-cash-tender-backfill/);
  assert.match(stagingScript,/tokenForExistingUser/);
- assert.match(stagingScript,/erp-set-tenant-cashier-access/);
- assert.match(stagingScript,/QA-DLICE-A/);
+ assert.match(stagingScript,/admin-list-staff/);
+ assert.match(stagingScript,/same_tenant_unassigned/);
+ assert.doesNotMatch(stagingScript,/QA-DLICE-A|QA-TENANT-B|DLC-B001|erp-save-assignment|deactivate_assignment|activate_cashier_assignment/);
+ assert.match(stagingScript,/STAGING_CASHIER_USER_ID/);
+ assert.match(stagingScript,/STAGING_OWNER_USER_ID/);
+ assert.doesNotMatch(workflow,/historical-cash-tender-backfill/);
 });
