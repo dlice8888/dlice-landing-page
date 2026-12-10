@@ -43,6 +43,8 @@ jobs:
         run: node --test tests/contracts/owner-metadata-boolean-contract.test.mjs
       - name: Test staging-only Owner Auth Admin repair script
         run: node --test tests/contracts/staging-owner-auth-admin-script.test.mjs
+      - name: Verify Owner-only existing Branch Manager provisioning contract
+        run: node --test tests/contracts/owner-branch-manager-provisioning-contract.test.mjs
       - name: Verify atomic tenant invite lifecycle contract
         run: node --test tests/contracts/tenant-invite-atomic-contract.test.mjs
       - name: Run tenant refund authorization contract tests
