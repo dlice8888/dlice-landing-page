@@ -74,7 +74,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected_source_count=134
+          expected_source_count=135
           source_count="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
           [[ "${source_count}" == "${expected_source_count}" ]] || {
             echo "::error::Expected 134 executable migration sources; found ${source_count}."
@@ -96,7 +96,9 @@ jobs:
           test -f docs/migration-source-archive/20261208/20261205150000_audited_branch_manager_sales_admin_activation.sql
           test ! -f supabase/migrations/20261205150000_audited_branch_manager_sales_admin_activation.sql
           test -f supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql
-          test -f supabase/migrations/20261209030000_retire_legacy_staging_tenant_branch_labels.sql
+          test -f supabase/migrations/20261210172847_retire_legacy_staging_tenant_branch_labels.sql
+test -f docs/migration-source-archive/20261211/20261209030000_retire_legacy_staging_tenant_branch_labels.sql
+test -f supabase/migrations/20261211020000_hr_job_position_head_office_onboarding.sql
           echo "Migration source/archive preflight passed: 134 executable sources."
 
       - name: Inspect remote history before repair
@@ -158,13 +160,13 @@ jobs:
         run: |
           set -euo pipefail
           supabase migration list --remote | tee /tmp/staging-migrations-after.txt
-          for version in 20261129172425 20261129172429 20261129172431 20261208141450 20261208144511 20261205150000; do
+          for version in 20261129172425 20261129172429 20261129172431 20261208141450 20261208144511 20261205150000 20261209030000; do
             if grep -q "${version}" /tmp/staging-migrations-after.txt; then
               echo "::error::Retired or archived version ${version} remains in the active migration list."
               exit 1
             fi
           done
-          for version in 20261129133000 20261209030000; do
+          for version in 20261129133000 20261211020000; do
             grep -q "${version}" /tmp/staging-migrations-after.txt || {
               echo "::error::Expected pending source ${version} is missing from the migration list."
               exit 1
@@ -173,7 +175,7 @@ jobs:
           remote_count="$(awk -F'|' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
           local_only_count="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
           remote_only_count="$(awk -F'|' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
-          [[ "${remote_count}" == "132" && "${local_only_count}" == "2" && "${remote_only_count}" == "0" ]] || {
+          [[ "${remote_count}" == "133" && "${local_only_count}" == "2" && "${remote_only_count}" == "0" ]] || {
             echo "::error::Expected 132 applied + 2 pending + 0 remote-only; found applied=${remote_count}, pending=${local_only_count}, remote_only=${remote_only_count}."
             exit 1
           }
@@ -184,7 +186,7 @@ jobs:
             echo "- Metadata repair mutation required: ${REPAIR_REQUIRED}"
             echo "- Retired versions: all five absent from active history"
             echo "- Remote applied history rows: ${remote_count}"
-            echo "- Local-only pending sources: `20261129133000_pos_single_cash_tender_allocation.sql`, `20261209030000_retire_legacy_staging_tenant_branch_labels.sql`"
+            echo "- Local-only pending sources: `20261129133000_pos_single_cash_tender_allocation.sql`, `20261211020000_hr_job_position_head_office_onboarding.sql`"
             echo "- Remote-only history rows: ${remote_only_count}"
             echo "- Schema DDL executed: no"
             echo "- Release gates changed: no"
