@@ -150,9 +150,9 @@ jobs:
               exit 1
             }
           done
-          remote_count="$(awk -F'│' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
-          local_only_count="$(awk -F'│' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
-          remote_only_count="$(awk -F'│' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
+          remote_count="$(awk -F'|' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
+          local_only_count="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
+          remote_only_count="$(awk -F'|' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
           [[ "${remote_count}" == "132" && "${local_only_count}" == "2" && "${remote_only_count}" == "0" ]] || {
             echo "::error::Expected 132 applied + 2 pending + 0 remote-only; found applied=${remote_count}, pending=${local_only_count}, remote_only=${remote_only_count}."
             exit 1
