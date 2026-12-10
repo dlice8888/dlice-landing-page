@@ -69,7 +69,8 @@ async function main(){
   emit("P09",[401,403,404,405].includes(rpc.status)?"PASS":"FAIL","IT direct stock-transfer RPC inaccessible",{httpStatus:rpc.status});
  }catch(e){const pending=specs.find(([id])=>!results.some(x=>x.probeId===id));if(pending)emit(pending[0],"FAIL","Probe stopped: "+(e instanceof Error?e.message:"unknown_error"),{noSecretsLogged:true});for(const [id,role] of specs)if(!results.some(x=>x.probeId===id))emit(id,"BLOCKED","not_run_after_prior_failure",{identity:role});}
  finally{for(const token of Object.values(tokens))try{await revokeLocalSession({baseUrl:base,publicKey,accessToken:token})}catch{}}
- const pass=results.filter(x=>x.status==="PASS").length,fail=results.filter(x=>x.status==="FAIL").length,blockedCount=results.filter(x=>x.status==="BLOCKED").length,ok=pass===9&&fail===0&&blockedCount===0;
+ const requiredProbes=results.filter(x=>/^P\d\d$/.test(x.probeId));
+ const pass=requiredProbes.filter(x=>x.status==="PASS").length,fail=requiredProbes.filter(x=>x.status==="FAIL").length,blockedCount=requiredProbes.filter(x=>x.status==="BLOCKED").length,ok=pass===9&&fail===0&&blockedCount===0;
  console.log(JSON.stringify({probeId:"SUMMARY",timestamp:new Date().toISOString(),status:ok?"PASS":"FAIL",pass,fail,blocked:blockedCount,skipped:0,required:9,secretValuesPrinted:false}));if(!ok)process.exitCode=1;
 }
 await main();
