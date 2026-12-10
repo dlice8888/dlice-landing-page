@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const migration = readFileSync("supabase/migrations/20261210150000_owner_audited_existing_branch_manager_provisioning.sql", "utf8");
+const migration = readFileSync("supabase/migrations/20261210140511_owner_audited_existing_branch_manager_provisioning.sql", "utf8");
 const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 const ui = readFileSync("erp.html", "utf8");
 
