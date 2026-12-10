@@ -43,8 +43,6 @@ jobs:
         run: node --test tests/contracts/owner-metadata-boolean-contract.test.mjs
       - name: Test staging-only Owner Auth Admin repair script
         run: node --test tests/contracts/staging-owner-auth-admin-script.test.mjs
-      - name: Verify Owner-only existing Branch Manager provisioning contract
-        run: node --test tests/contracts/owner-branch-manager-provisioning-contract.test.mjs
       - name: Verify atomic tenant invite lifecycle contract
         run: node --test tests/contracts/tenant-invite-atomic-contract.test.mjs
       - name: Run tenant refund authorization contract tests
@@ -204,8 +202,8 @@ jobs:
         run: |
           node --check tests/runtime/dlice-tenant-jwt-isolation.mjs
           node --test tests/contracts/tenant-runtime-probe-contract.test.mjs
-      - name: Test authenticated tenant fixture discovery
-        run: node --test tests/contracts/tenant-fixture-discovery.test.mjs
+      - name: Verify retired fixture automation is absent and role provisioning is enforced
+        run: node --test tests/contracts/no-legacy-staging-fixture-automation.test.mjs
       - name: Verify public tenant routing release gate
         run: node --test tests/contracts/public-tenant-routing-gate-contract.test.mjs
       - name: Verify recovered migration source

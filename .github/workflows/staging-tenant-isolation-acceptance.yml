@@ -1,6 +1,6 @@
 name: Staging Tenant Isolation Acceptance
 
-# Manual dispatch from staging deploys the reviewed function and runs tenant acceptance.
+# Manual, read-only acceptance can run against the deployed staging Edge Function from staging or this reviewed candidate branch.
 on:
   workflow_dispatch:
 
@@ -13,17 +13,17 @@ concurrency:
 
 jobs:
   tenant-isolation:
-    if: github.ref == 'refs/heads/staging'
-    name: Repair fixture, deploy and run P01-P09
+    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers'
+    name: Run read-only role-based P01-P09
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 20
     steps:
-      - name: Require trusted staging ref
+      - name: Require trusted staging or reviewed candidate ref
         run: |
           set -euo pipefail
-          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
-            echo "::error::This workflow can run only from the trusted staging branch."
+          [[ "${GITHUB_REF}" == "refs/heads/staging" || "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" ]] || {
+            echo "::error::This workflow can run only from staging or the reviewed role-identity candidate branch."
             exit 1
           }
 
@@ -35,25 +35,28 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Require fail-closed flags and staging credentials before mutation
+      - name: Require fail-closed flags and staging credentials before read-only probes
         env:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          STAGING_PLATFORM_OWNER_USER_ID: ${{ secrets.STAGING_PLATFORM_OWNER_USER_ID }}
-          STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+          STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}
+          STAGING_IT_USER_ID: ${{ secrets.STAGING_IT_USER_ID }}
         run: |
           set -euo pipefail
           test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
           test -n "$STAGING_SUPABASE_PUBLIC_KEY"
           test -n "$STAGING_SUPABASE_SERVICE_ROLE_KEY"
-          test -n "$STAGING_PLATFORM_OWNER_USER_ID"
-          test -n "$STAGING_TENANT_B_USER_ID"
-          test -n "$SUPABASE_ACCESS_TOKEN" || {
-            echo "::error::The staging Environment must provide SUPABASE_ACCESS_TOKEN; no staging changes were made."
-            exit 1
-          }
+          test -n "$STAGING_OWNER_USER_ID"
+          test -n "$STAGING_RESELLER_USER_ID"
+          test -n "$STAGING_BRANCH_MANAGER_USER_ID"
+          test -n "$STAGING_CASHIER_USER_ID"
+          test -n "$STAGING_FINANCE_USER_ID"
+          test -n "$STAGING_IT_USER_ID"
           grep -Fq 'const TENANT_ISOLATION_RELEASED = false;' supabase/functions/dlice-orders/index.ts
           grep -Fq 'const PUBLIC_TENANT_ROUTING_RELEASED = false;' supabase/functions/dlice-orders/index.ts
           node --input-type=module <<'NODE'
@@ -72,25 +75,6 @@ jobs:
             process.exit(1);
           }
           NODE
-
-      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb
-        with:
-          version: 3.5.0
-
-      - name: Repair only the pre-existing Tenant B fixture through audited RPCs
-        env:
-          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
-          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          STAGING_PLATFORM_OWNER_USER_ID: ${{ secrets.STAGING_PLATFORM_OWNER_USER_ID }}
-          STAGING_TENANT_A_USER_ID:  b930897c-f8fb-443b-9056-e70c08b31446
-          STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
-          CONFIRM_STAGING_TENANT_B_FIXTURE: REPAIR_ONLY_EXISTING_QA_TENANT_B_FIXTURE
-        run: node scripts/qa/repair-tenant-isolation-b-fixture.mjs
-
-      - name: Deploy dlice-orders to the fixed staging project
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy dlice-orders --project-ref higoadrzxnhzbbwhdbmh --no-verify-jwt
 
       - name: Verify missing and invalid authentication across all admin and ERP actions
         id: edge-auth
@@ -116,10 +100,12 @@ jobs:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          STAGING_TENANT_A_USER_ID:  b930897c-f8fb-443b-9056-e70c08b31446
-          STAGING_TENANT_B_USER_ID: ${{ secrets.STAGING_TENANT_B_USER_ID }}
-          STAGING_TENANT_A_BRANCH_CODE: QA-DLICE-A
-          STAGING_TENANT_B_BRANCH_CODE: QA-TENANT-B
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+          STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}
+          STAGING_IT_USER_ID: ${{ secrets.STAGING_IT_USER_ID }}
         run: |
           set +e
           node tests/runtime/dlice-tenant-jwt-isolation.mjs > staging-tenant-isolation-evidence.jsonl 2>&1

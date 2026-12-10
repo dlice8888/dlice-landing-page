@@ -1,3 +1,4 @@
+/* ARCHIVED 2026-12-09 — DO NOT EXECUTE. Superseded by P01–P09 role-based probes; legacy Tenant A/B identity assumptions are retired. */
 import assert from "node:assert/strict";
 
 const base = (process.env.STAGING_SUPABASE_URL || "").replace(/\/$/, "");

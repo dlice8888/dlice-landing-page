@@ -1,10 +1,10 @@
-name: Staging Cashier Auth and POS-Only Assignment Acceptance
+name: Staging Cashier Auth and POS-Only Access Verification
 
 on:
   workflow_dispatch:
     inputs:
-      confirm_staging_mutations:
-        description: "Confirm mutations to Supabase STAGING only"
+      confirm_staging_access_verification:
+        description: "Confirm passwordless Auth sessions and read-only Cashier access probes against staging; no business data or assignments are changed"
         required: true
         type: boolean
         default: false
@@ -17,65 +17,54 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  cashier-access-acceptance:
-    if: github.ref == 'refs/heads/staging'
+  cashier-access-verification:
+    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_access_verification == true }}
     runs-on: ubuntu-latest
     environment: staging
-    timeout-minutes: 20
+    timeout-minutes: 15
     env:
       STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
-      STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+      CONFIRM_STAGING_ACCESS_VERIFICATION: ${{ inputs.confirm_staging_access_verification }}
     steps:
-      - name: Require explicit staging mutation confirmation
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ "${CONFIRM_STAGING_MUTATIONS}" == "true" ]] || {
-            echo "::error::Set confirm_staging_mutations=true to run this staging-only acceptance."
-            exit 1
-          }
-          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
-            echo "::error::This workflow is restricted to the trusted staging branch."
-            exit 1
-          }
-          [[ -n "${STAGING_SUPABASE_URL}" && -n "${STAGING_SUPABASE_ANON_KEY}" && -n "${STAGING_SUPABASE_SERVICE_ROLE_KEY}" ]] || {
-            echo "::error::Missing staging-only Supabase environment secrets."
-            exit 1
-          }
-          [[ "${STAGING_SUPABASE_URL}" == *"higoadrzxnhzbbwhdbmh"* ]] || {
-            echo "::error::Supabase project ref is not the approved D' Lice staging project."
-            exit 1
-          }
-
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Run official Auth login, Cashier/POS assignment and branch isolation acceptance
+      - name: Require explicit confirmation and exact staging identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${CONFIRM_STAGING_ACCESS_VERIFICATION}" == "true" ]]
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]]
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]]
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_CASHIER_USER_ID; do
+            [[ -n "${!key}" ]] || { echo "::error::Missing ${key}; no access probes may run."; exit 1; }
+          done
+          [[ "${STAGING_OWNER_USER_ID}" =~ ^[0-9a-fA-F-]{36}$ ]]
+          [[ "${STAGING_CASHIER_USER_ID}" =~ ^[0-9a-fA-F-]{36}$ ]]
+          [[ "${STAGING_OWNER_USER_ID}" != "${STAGING_CASHIER_USER_ID}" ]]
+          node --input-type=module <<'NODE'
+          import { isServiceRoleKey } from "./tests/runtime/supabase-api-key.mjs";
+          if (!isServiceRoleKey(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY)) throw new Error("Staging service-role key format is invalid.");
+          NODE
+
+      - name: Verify existing Cashier POS-only membership and branch isolation
         run: node tests/staging/cashier-access-positive.mjs
 
-      - name: Upload cashier access acceptance evidence
+      - name: Upload sanitized Cashier access evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: staging-cashier-access-evidence
+          name: staging-cashier-access-evidence-${{ github.run_id }}
           path: artifacts/cashier-access-evidence.json
-          if-no-files-found: ignore
+          if-no-files-found: warn
           retention-days: 30
-
-      - name: Backfill seven historical cash tenders and verify Finance reconciliation
-        if: success()
-        run: node tests/staging/historical-cash-tender-backfill.mjs
-
-      - name: Upload historical cash tender E6 evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: staging-historical-cash-tender-evidence
-          path: artifacts/historical-cash-tender-backfill-evidence.json
-          if-no-files-found: ignore
-          retention-days: 90

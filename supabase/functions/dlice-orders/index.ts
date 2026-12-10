@@ -100,7 +100,7 @@ const getAdmin = async (req: Request) => {
   }
   // Never authorize tenant actions from global admin_profiles.permissions or position defaults.
   // The intersection is deliberately fail-closed for users with multiple tenant memberships:
-  // a permission granted in Tenant A cannot silently become a grant in Tenant B.
+  // a permission granted in one tenant cannot silently become a grant in another tenant.
   const { data: memberships, error: membershipError } = await admin
     .from("tenant_memberships")
     .select("tenant_id,role,permissions,status")
@@ -583,8 +583,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "admin-upload-product-photo": "catalog",
     "admin-list-staff": "staff",
     "admin-create-staff": "staff",
-    "admin-provision-existing-branch-manager": "staff",
     "admin-set-permissions": "staff",
+    "admin-set-tenant-finance-access": "staff",
     "admin-set-active": "staff",
     "admin-reset-staff-password": "staff",
     "admin-payment-settings": "settings",
@@ -699,40 +699,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return json({ staff: data ?? [], available_permissions: ["orders", "catalog", "finance", "reports", "settings", "staff", "branches", "inventory", "procurement", "pos", "audit", "hr", "production"] }, 200, origin);
   }
 
-  if (action === "admin-provision-existing-branch-manager") {
-    if (!isPlatformOwner) return fail("Hanya Platform Owner yang dapat memprovisikan Branch Manager.", 403, origin);
-    const targetUserId = safeText(body.user_id, 80);
-    const branchId = safeText(body.branch_id, 80);
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetUserId) ||
-        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(branchId)) {
-      return fail("ID akun Auth dan cabang harus berupa UUID yang valid.", 422, origin);
-    }
-    const { data: authResult, error: authError } = await admin.auth.admin.getUserById(targetUserId);
-    const targetAuth = authResult?.user;
-    if (authError || !targetAuth || targetAuth.deleted_at || targetAuth.banned_until ||
-        targetAuth.app_metadata?.platform_owner === true || !targetAuth.email) {
-      return fail("Akun Auth target tidak ditemukan atau tidak memenuhi syarat provisioning.", 409, origin);
-    }
-    const rawUsername = String(targetAuth.email).split("@")[0].toLowerCase().replace(/[^a-z0-9._-]/g, ".").replace(/^[._-]+|[._-]+$/g, "");
-    const username = rawUsername.slice(0, 32);
-    const displayName = safeText(targetAuth.user_metadata?.display_name || targetAuth.user_metadata?.full_name ||
-      targetAuth.user_metadata?.name || rawUsername, 120);
-    if (username.length < 3 || !displayName) return fail("Metadata akun Auth tidak cukup untuk membuat profil staf.", 422, origin);
-    const { data: provisioned, error: provisionError } = await admin.rpc("dlice_provision_existing_branch_manager_audited", {
-      p_actor_user_id: actor.user.id,
-      p_target_user_id: targetUserId,
-      p_branch_id: branchId,
-      p_username: username,
-      p_display_name: displayName,
-    });
-    if (provisionError || !provisioned?.ok) {
-      console.error("owner_branch_manager_provisioning_failed", { code: provisionError?.code ?? null });
-      return fail("Provisioning Branch Manager gagal atau tidak dapat diverifikasi. Tidak ada perubahan parsial yang disimpan.", 409, origin);
-    }
-    return json({ ok: true, changed: provisioned.changed === true, user_id: targetUserId,
-      branch_id: branchId, profile_role: "branch_worker", membership_role: "branch_manager" }, provisioned.changed ? 201 : 200, origin);
-  }
-
   if (action === "admin-create-staff") {
     if (!isPlatformOwner) return fail("Hanya Pemilik yang dapat membuat akun staf.", 403, origin);
     const username = safeText(body.username, 32);
@@ -784,6 +750,72 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return json({ ok: true, permissions: result.permissions }, 200, origin);
   }
 
+
+if (action === "admin-set-tenant-finance-access") {
+    if (!isPlatformOwner) return fail("Hanya Platform Owner yang dapat menetapkan izin Finance tenant.", 403, origin);
+    const tenantId = safeText(body.tenant_id, 80);
+    const userId = safeText(body.user_id, 80);
+    if (!tenantId || !userId) return fail("Tenant dan akun Finance wajib ditentukan.", 422, origin);
+
+    const { data: targetAuth, error: targetAuthError } = await admin.auth.admin.getUserById(userId);
+    if (targetAuthError || !targetAuth?.user) return fail("Identitas Auth Finance belum dapat diverifikasi.", 503, origin);
+    if (targetAuth.user.app_metadata?.platform_owner === true) {
+      return fail("Akun Platform Owner tidak dapat dijadikan Finance Controller operasional.", 409, origin);
+    }
+
+    const { data: membership, error: membershipError } = await admin
+      .from("tenant_memberships")
+      .select("id,role,status")
+      .eq("tenant_id", tenantId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (membershipError) return fail("Membership Finance belum dapat diverifikasi.", 503, origin);
+    if (!membership || membership.status !== "active" || membership.role !== "finance") {
+      return fail("Akun harus memiliki membership Finance aktif; Tenant Admin/Owner tidak dapat digunakan sebagai Finance Controller.", 409, origin);
+    }
+
+    const { data: profile, error: profileError } = await admin
+      .from("admin_profiles")
+      .select("user_id,role,is_active,permissions")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (profileError) return fail("Profil Finance belum dapat diverifikasi.", 503, origin);
+    if (!profile || profile.role !== "branch_worker" || profile.is_active !== true ||
+        !Array.isArray(profile.permissions) || !profile.permissions.includes("finance")) {
+      return fail("Finance Controller memerlukan profil pekerja aktif dan izin Finance pada profil.", 409, origin);
+    }
+
+    const { data: assignments, error: assignmentError } = await admin
+      .from("branch_assignments")
+      .select("id,branch_id,employment_status,starts_on,ends_on,branches!inner(tenant_id,code,status),job_positions!inner(code,is_head_office,is_active,default_permissions)")
+      .eq("user_id", userId)
+      .eq("employment_status", "active")
+      .lte("starts_on", todayDate())
+      .or(`ends_on.is.null,ends_on.gte.${todayDate()}`);
+    if (assignmentError) return fail("Penugasan Finance Controller belum dapat diverifikasi.", 503, origin);
+    const validAssignments = (assignments || []).filter((assignment: any) =>
+      assignment.branches?.tenant_id === tenantId &&
+      assignment.branches?.code === "DLC-HQ" && assignment.branches?.status === "active" &&
+      assignment.job_positions?.code === "finance_controller" &&
+      assignment.job_positions?.is_head_office === true &&
+      assignment.job_positions?.is_active === true &&
+      Array.isArray(assignment.job_positions?.default_permissions) &&
+      assignment.job_positions.default_permissions.includes("finance")
+    );
+    if ((assignments || []).length !== 1 || validAssignments.length !== 1) {
+      return fail("Finance memerlukan tepat satu assignment Finance Controller pada cabang Head Office aktif DLC-HQ di tenant yang sama.", 409, origin);
+    }
+
+    const { data: result, error } = await admin.rpc("dlice_set_tenant_member_permissions_audited", {
+      p_actor_user_id: actor.user.id,
+      p_tenant_id: tenantId,
+      p_target_user_id: userId,
+      p_permissions: ["finance"],
+    });
+    if (error) return fail("Izin Finance tenant dan audit tidak dapat disimpan.", 500, origin);
+    if (!result?.ok) return fail("Izin Finance tenant tidak berhasil diperbarui.", 409, origin);
+    return json({ ok: true, tenant_id: tenantId, user_id: userId, role: "finance", permissions: result.permissions }, 200, origin);
+  }
 
 if (action === "admin-set-profile-role") {
     if (!isPlatformOwner) return fail("Hanya Pemilik platform yang dapat mengubah klasifikasi profil.", 403, origin);
