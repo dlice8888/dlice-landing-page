@@ -1,4 +1,5 @@
 -- Atomic, audited provisioning for an existing Auth identity as a Branch Manager.
+-- Additive prerequisite migration; it does not create users or grant scope until the Owner invokes the audited Edge action.
 -- The Owner is authenticated at the Edge boundary; the RPC independently verifies the Owner claim.
 create or replace function public.dlice_provision_existing_branch_manager_audited(
   p_actor_user_id uuid,
