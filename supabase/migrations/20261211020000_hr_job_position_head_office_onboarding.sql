@@ -1,24 +1,8 @@
--- Head Office onboarding and IT job position.
--- Finance Controller and IT Support are scoped to the active DLC-HQ branch only.
--- Branch roles remain restricted to non-HQ active branches.
+-- Head Office HR onboarding and Finance Controller role mapping.
+-- Head Office job positions are scoped to the active DLC-HQ branch only.
+-- IT remains an Auth-only identity: never create its tenant membership, branch assignment,
+-- HR employee record or operational permissions through this onboarding RPC.
 begin;
-
--- Add a least-privilege Head Office IT support job position.
--- IT support receives only audit/report visibility; no staff, finance, settings or owner permissions.
-insert into public.job_positions
- (code,title,department,job_description,default_permissions,recommended_headcount_per_branch,is_head_office,is_active)
-values
- ('it_support','IT Support','Information Technology',
-  'Provides first-line operational system support, reviews technical audit trails and prepares operational reports. Does not manage users, roles, finance, payment settings, pricing, production recipes or tenant configuration.',
-  '["audit","reports"]'::jsonb,1,true,true)
-on conflict (code) do update set
- title=excluded.title,
- department=excluded.department,
- job_description=excluded.job_description,
- default_permissions=excluded.default_permissions,
- recommended_headcount_per_branch=excluded.recommended_headcount_per_branch,
- is_head_office=true,
- is_active=true;
 
 -- Atomically provision an already-created and email-confirmed Auth staff identity.
 -- Head Office job positions must be assigned to the active DLC-HQ branch.
