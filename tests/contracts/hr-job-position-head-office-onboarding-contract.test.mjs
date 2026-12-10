@@ -4,10 +4,10 @@ import test from "node:test";
 
 const migration = await readFile(new URL("../../supabase/migrations/20261211020000_hr_job_position_head_office_onboarding.sql", import.meta.url), "utf8");
 
-test("IT Support is a least-privilege Head Office job position", () => {
-  assert.match(migration, /'it_support','IT Support','Information Technology'/);
-  assert.match(migration, /'\["audit","reports"\]'::jsonb,1,true,true/);
-  assert.match(migration, /Does not manage users, roles, finance, payment settings, pricing, production recipes or tenant configuration/);
+test("IT remains Auth-only and is excluded from HR employee onboarding", () => {
+  assert.match(migration, /IT remains an Auth-only identity/);
+  assert.doesNotMatch(migration, /'it_support'|insert into public\.job_positions/i);
+  assert.match(migration, /never create its tenant membership, branch assignment/);
 });
 
 test("HR onboarding confines Head Office and branch positions to the correct branch class", () => {
