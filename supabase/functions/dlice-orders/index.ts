@@ -583,6 +583,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "admin-upload-product-photo": "catalog",
     "admin-list-staff": "staff",
     "admin-create-staff": "staff",
+    "admin-provision-existing-branch-manager": "staff",
     "admin-set-permissions": "staff",
     "admin-set-tenant-finance-access": "staff",
     "admin-set-active": "staff",
@@ -697,6 +698,25 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const { data, error } = await admin.from("admin_profiles").select("user_id,username,role,display_name,is_active,permissions").order("created_at", { ascending: true });
     if (error) return fail("Daftar staf gagal dimuat.", 500, origin);
     return json({ staff: data ?? [], available_permissions: ["orders", "catalog", "finance", "reports", "settings", "staff", "branches", "inventory", "procurement", "pos", "audit", "hr", "production"] }, 200, origin);
+  }
+
+  if (action === "admin-provision-existing-branch-manager") {
+    if (!isPlatformOwner) return fail("Hanya Platform Owner yang dapat memprovisikan Branch Manager.",403,origin);
+    const userId=safeText(body.user_id,80),branchId=safeText(body.branch_id,80);
+    const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if(!uuid.test(userId)||!uuid.test(branchId))return fail("ID Auth dan cabang harus UUID valid.",422,origin);
+    const {data:authData,error:authError}=await admin.auth.admin.getUserById(userId);
+    const target=authData?.user;
+    if(authError||!target||target.deleted_at||target.banned_until||target.app_metadata?.platform_owner===true||!target.email)
+      return fail("Akun Auth target tidak memenuhi syarat provisioning.",409,origin);
+    const raw=String(target.email).split("@")[0].toLowerCase().replace(/[^a-z0-9._-]/g,".").replace(/^[._-]+|[._-]+$/g,"");
+    const username=raw.slice(0,32),displayName=safeText(target.user_metadata?.display_name||target.user_metadata?.full_name||target.user_metadata?.name||raw,120);
+    if(username.length<3||!displayName)return fail("Metadata akun Auth tidak cukup untuk membuat profil.",422,origin);
+    const {data:result,error}=await admin.rpc("dlice_provision_existing_branch_manager_audited",{
+      p_actor_user_id:actor.user.id,p_target_user_id:userId,p_branch_id:branchId,p_username:username,p_display_name:displayName
+    });
+    if(error||!result?.ok){console.error("owner_branch_manager_provisioning_failed",{code:error?.code??null});return fail("Provisioning gagal atau tidak dapat diverifikasi; transaksi atomik dibatalkan.",409,origin);}
+    return json({ok:true,changed:result.changed===true,user_id:userId,branch_id:branchId,profile_role:"branch_worker",membership_role:"branch_manager"},result.changed?201:200,origin);
   }
 
   if (action === "admin-create-staff") {
