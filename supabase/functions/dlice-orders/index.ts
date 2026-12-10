@@ -583,6 +583,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "admin-upload-product-photo": "catalog",
     "admin-list-staff": "staff",
     "admin-create-staff": "staff",
+    "admin-provision-existing-branch-manager": "staff",
     "admin-set-permissions": "staff",
     "admin-set-active": "staff",
     "admin-reset-staff-password": "staff",
@@ -696,6 +697,40 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const { data, error } = await admin.from("admin_profiles").select("user_id,username,role,display_name,is_active,permissions").order("created_at", { ascending: true });
     if (error) return fail("Daftar staf gagal dimuat.", 500, origin);
     return json({ staff: data ?? [], available_permissions: ["orders", "catalog", "finance", "reports", "settings", "staff", "branches", "inventory", "procurement", "pos", "audit", "hr", "production"] }, 200, origin);
+  }
+
+  if (action === "admin-provision-existing-branch-manager") {
+    if (!isPlatformOwner) return fail("Hanya Platform Owner yang dapat memprovisikan Branch Manager.", 403, origin);
+    const targetUserId = safeText(body.user_id, 80);
+    const branchId = safeText(body.branch_id, 80);
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetUserId) ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(branchId)) {
+      return fail("ID akun Auth dan cabang harus berupa UUID yang valid.", 422, origin);
+    }
+    const { data: authResult, error: authError } = await admin.auth.admin.getUserById(targetUserId);
+    const targetAuth = authResult?.user;
+    if (authError || !targetAuth || targetAuth.deleted_at || targetAuth.banned_until ||
+        targetAuth.app_metadata?.platform_owner === true || !targetAuth.email) {
+      return fail("Akun Auth target tidak ditemukan atau tidak memenuhi syarat provisioning.", 409, origin);
+    }
+    const rawUsername = String(targetAuth.email).split("@")[0].toLowerCase().replace(/[^a-z0-9._-]/g, ".").replace(/^[._-]+|[._-]+$/g, "");
+    const username = rawUsername.slice(0, 32);
+    const displayName = safeText(targetAuth.user_metadata?.display_name || targetAuth.user_metadata?.full_name ||
+      targetAuth.user_metadata?.name || rawUsername, 120);
+    if (username.length < 3 || !displayName) return fail("Metadata akun Auth tidak cukup untuk membuat profil staf.", 422, origin);
+    const { data: provisioned, error: provisionError } = await admin.rpc("dlice_provision_existing_branch_manager_audited", {
+      p_actor_user_id: actor.user.id,
+      p_target_user_id: targetUserId,
+      p_branch_id: branchId,
+      p_username: username,
+      p_display_name: displayName,
+    });
+    if (provisionError || !provisioned?.ok) {
+      console.error("owner_branch_manager_provisioning_failed", { code: provisionError?.code ?? null });
+      return fail("Provisioning Branch Manager gagal atau tidak dapat diverifikasi. Tidak ada perubahan parsial yang disimpan.", 409, origin);
+    }
+    return json({ ok: true, changed: provisioned.changed === true, user_id: targetUserId,
+      branch_id: branchId, profile_role: "branch_worker", membership_role: "branch_manager" }, provisioned.changed ? 201 : 200, origin);
   }
 
   if (action === "admin-create-staff") {
