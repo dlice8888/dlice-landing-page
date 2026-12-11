@@ -59,6 +59,8 @@ jobs:
           deno-version: v2.9.8
       - name: Type-check supplier invoice byte verification Edge Function
         run: deno check supabase/functions/procurement-invoice-byte-verify/index.ts
+      - name: Test supplier invoice actual-byte verification
+        run: deno test supabase/functions/procurement-invoice-byte-verify/proof-validation_test.ts
       - name: Run tenant permission unit tests
         run: deno test supabase/functions/dlice-orders/tenant-permissions_test.ts
       - name: Verify global tenant release cannot bypass per-action scope certification
