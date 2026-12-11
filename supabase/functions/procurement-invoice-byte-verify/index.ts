@@ -165,7 +165,9 @@ Deno.serve(async (request: Request) => {
     return json({ error: "ATTACHMENT_MIME_METADATA_MISMATCH" }, 422);
   }
 
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const digestInput = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(digestInput).set(bytes);
+  const digest = await crypto.subtle.digest("SHA-256", digestInput);
   const sha256 = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
   const expectedPath = `${pathPrefix}${idempotencyKey}-${sha256}.${extensionFor(actualMime)}`;
   if (objectPath !== expectedPath) return json({ error: "ATTACHMENT_DIGEST_PATH_MISMATCH" }, 422);
