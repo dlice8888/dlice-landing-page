@@ -1,0 +1,67 @@
+begin;
+select plan(20);
+
+select has_table('public','finance_chart_of_accounts','tenant-scoped COA table exists');
+select has_function('public','finance_create_chart_of_account',array['uuid','text','text','text','boolean'],
+  'tenant-owner COA creation RPC exists');
+select ok((select relrowsecurity from pg_class where oid='public.finance_chart_of_accounts'::regclass),
+  'COA RLS enabled');
+select ok(not has_table_privilege('anon','public.finance_chart_of_accounts','SELECT'),
+  'anon cannot read COA directly');
+select ok(not has_table_privilege('authenticated','public.finance_chart_of_accounts','SELECT'),
+  'authenticated cannot read COA directly');
+select ok(has_table_privilege('service_role','public.finance_chart_of_accounts','SELECT'),
+  'service role can read COA');
+select ok(has_function_privilege('authenticated',
+  'public.finance_create_chart_of_account(uuid,text,text,text,boolean)','EXECUTE'),
+  'authenticated can invoke the guarded tenant-owner COA RPC');
+select ok(not has_function_privilege('anon',
+  'public.finance_create_chart_of_account(uuid,text,text,text,boolean)','EXECUTE'),
+  'anon cannot create COA');
+select ok(not has_function_privilege('service_role',
+  'public.finance_create_chart_of_account(uuid,text,text,text,boolean)','EXECUTE'),
+  'service role cannot bypass Owner-only COA creation RPC');
+
+select ok(exists(select 1 from pg_constraint
+  where conrelid='public.finance_journal_entries'::regclass
+    and conname='finance_journal_entries_tenant_debit_account_fk'),
+  'journal debit account has composite tenant-scoped FK');
+select ok(exists(select 1 from pg_constraint
+  where conrelid='public.finance_journal_entries'::regclass
+    and conname='finance_journal_entries_tenant_credit_account_fk'),
+  'journal credit account has composite tenant-scoped FK');
+select ok(exists(select 1 from pg_constraint
+  where conrelid='public.finance_journal_entries'::regclass
+    and conname='finance_journal_entries_ap_coa_required_check'),
+  'procurement AP journal rows require tenant and both account references');
+select ok(exists(select 1 from pg_constraint
+  where conrelid='public.procurement_ap_finance_account_mappings'::regclass
+    and conname='procurement_ap_mapping_tenant_expense_coa_fk'),
+  'AP expense mapping is tenant-scoped by composite FK');
+select ok(exists(select 1 from pg_constraint
+  where conrelid='public.procurement_ap_finance_account_mappings'::regclass
+    and conname='procurement_ap_mapping_tenant_payable_coa_fk'),
+  'AP payable mapping is tenant-scoped by composite FK');
+select ok(exists(select 1 from pg_constraint
+  where conrelid='public.procurement_ap_finance_account_mappings'::regclass
+    and conname='procurement_ap_mapping_approved_coa_required_check'),
+  'approved AP mapping requires both authoritative COA references');
+
+select ok(position('account_nature=''expense''' in pg_get_functiondef(
+  'public.procurement_prepare_supplier_ap_journal(uuid,uuid,text,uuid)'::regprocedure))>0,
+  'AP debit mapping requires active postable expense nature');
+select ok(position('account_nature=''liability''' in pg_get_functiondef(
+  'public.procurement_prepare_supplier_ap_journal(uuid,uuid,text,uuid)'::regprocedure))>0,
+  'AP credit mapping requires active postable liability nature');
+select ok(position('v_debit.id,v_credit.id' in pg_get_functiondef(
+  'public.procurement_prepare_supplier_ap_journal(uuid,uuid,text,uuid)'::regprocedure))>0,
+  'AP journal persists authoritative COA IDs');
+select ok(position('TENANT_OWNER_REQUIRED_FOR_CHART_OF_ACCOUNTS' in pg_get_functiondef(
+  'public.finance_create_chart_of_account(uuid,text,text,text,boolean)'::regprocedure))>0,
+  'COA creation enforces active tenant Owner membership');
+select ok(position('auth.uid()' in pg_get_functiondef(
+  'public.finance_create_chart_of_account(uuid,text,text,text,boolean)'::regprocedure))>0,
+  'COA creator identity is derived from authenticated session');
+
+select * from finish();
+rollback;
