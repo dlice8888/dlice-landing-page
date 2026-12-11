@@ -21,7 +21,9 @@ The order has independent `order_status`, `payment_status`, and `fulfillment_sta
 
 - Seller tenant is resolved server-side by the stable `dlice-default` tenant slug.
 - The product must be active and published in the seller tenant catalog.
+- Reseller pricing is **quantity-tier only**. There is no reseller-level, membership-level or customer-class price multiplier/override.
 - Only effective-dated `customer_type='reseller'`, `scope='central'` policies are resolved in this initial aggregate.
+- Tier matching is per product line: the quantity of each SKU in the order is matched against that product's minimum/maximum quantity range. Quantities of different products are not combined.
 - Exactly one quantity range must match; client-supplied price is never accepted.
 - Each order item records a product-name/quantity/price snapshot and links to the exact policy ID/version.
 - Historical snapshots are immutable.
