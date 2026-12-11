@@ -1,7 +1,16 @@
--- Persist single-method cash tender allocations at the atomic POS checkout boundary.
--- Non-cash payment confirmation remains a separate D02-F06 provider integration gate.
-begin;
-
+-- This version is timestamped before the finished-goods migration and must remain
+-- replay-compatible with the later BOM migration's legacy-function anchor. On a
+-- staging database where the finished-goods payment trigger is already installed,
+-- do not replace the newer POS function with this historical intermediate version.
+DO $migration_guard$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgrelid='public.pos_sales'::regclass
+      AND tgname='pos_sales_consume_finished_goods'
+      AND tgenabled <> 'D'
+  ) THEN
+    EXECUTE $migration_function$
 CREATE OR REPLACE FUNCTION public.erp_create_pos_sale_idempotent(p_branch_id uuid, p_shift_id uuid, p_items jsonb, p_payment_method text, p_discount_idr bigint, p_customer_reference text, p_notes text, p_actor_user_id uuid, p_idempotency_key text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -170,6 +179,11 @@ begin
   return result || jsonb_build_object('idempotent_replay',false);
 end;
 $function$;
+
+$migration_function$;
+  END IF;
+END;
+$migration_guard$;
 
 revoke all on function public.erp_create_pos_sale_idempotent(uuid,uuid,jsonb,text,bigint,text,text,uuid,text)
  from public,anon,authenticated;

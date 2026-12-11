@@ -169,3 +169,13 @@ Some controls cannot be enforced by repository code alone:
 - No Auth users, memberships, or branch assignments are created by this migration. Actual employee onboarding remains an explicit Platform Owner action using confirmed Auth identities and unique idempotency keys. The existing Branch Manager identity still needs an HR employee record; Cashier, Finance Controller, and the Auth-only IT identity are not yet provisioned. Reseller is a business-channel account, not an employee job position, and requires a separate Reseller identity.
 - `dlice-default` remains the canonical Standard seller tenant because checkout and pricing still resolve that slug. Do not rename it without a separately reviewed resolver refactor.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged. P01–P09 and authenticated E2E acceptance are still required before any release-gate change. Production remains audit-only.
+
+
+## 2026-12-11 — Chronological replay guard for pending POS migration
+
+- PR #270 updates the still-pending historical migration `20261129133000_pos_single_cash_tender_allocation.sql` so a chronological replay does not replace the current POS function when the active Finished Goods consumption trigger is already installed.
+- The guard preserves the historical function definition only on databases that have not yet installed the Finished Goods trigger; on upgraded staging, the newer POS function remains intact. The migration retains the restricted `service_role` execute grant.
+- Disposable local Supabase replay completed successfully on candidate commit `0f827bba9e5eeb6a1d8f87ec1ede5f1173a51df5`. This is migration-replay evidence only, not staging application or operational E6 acceptance.
+- The candidate's static-check job still fails only because this required release note was absent from the PR diff; this entry addresses that documentation contract. Re-run all PR checks after the documentation commit.
+- Do not apply the pending migration to staging until the updated candidate passes all required checks and is merged. Afterward, verify the remote migration history and POS function/trigger behavior before any staging migration application. No production changes are authorized.
+- `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.

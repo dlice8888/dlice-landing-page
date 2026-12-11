@@ -32,3 +32,9 @@ test("cash checkout records final modifier-adjusted tender and defers KDS snapsh
  assert.match(cashCheckoutSql,/update public\.kitchen_ticket_items kti set[\s\S]*?modifier_snapshot=psi\.modifier_snapshot/);
  assert.match(cashCheckoutSql,/insert into public\.pos_idempotency_requests/);
 });
+
+test("historical cash migration skips replacing POS after finished-goods trigger is installed",()=>{
+ assert.ok(cashCheckoutSql.includes("pos_sales_consume_finished_goods"),"must detect the final finished-goods trigger");
+ assert.ok(cashCheckoutSql.includes("tgenabled <> 'D'"),"disabled triggers must not count as final inventory protection");
+ assert.ok(cashCheckoutSql.includes("EXECUTE $migration_function$"),"historical function body must be guarded for chronological replay");
+});
