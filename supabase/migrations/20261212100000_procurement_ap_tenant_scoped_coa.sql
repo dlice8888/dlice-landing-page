@@ -181,11 +181,17 @@ begin
   if not found then
     raise exception using errcode='23514',message='SUPPLIER_AP_DEBIT_ACCOUNT_MUST_BE_ACTIVE_POSTABLE_EXPENSE';
   end if;
+  if v_mapping.inventory_expense_account is distinct from v_debit.account_code then
+    raise exception using errcode='23514',message='SUPPLIER_AP_DEBIT_ACCOUNT_CODE_SNAPSHOT_MISMATCH';
+  end if;
   select * into v_credit from public.finance_chart_of_accounts
   where tenant_id=v_invoice.tenant_id and id=v_mapping.accounts_payable_account_id
     and is_active and is_postable and account_nature='liability';
   if not found then
     raise exception using errcode='23514',message='SUPPLIER_AP_CREDIT_ACCOUNT_MUST_BE_ACTIVE_POSTABLE_LIABILITY';
+  end if;
+  if v_mapping.accounts_payable_account is distinct from v_credit.account_code then
+    raise exception using errcode='23514',message='SUPPLIER_AP_CREDIT_ACCOUNT_CODE_SNAPSHOT_MISMATCH';
   end if;
 
   select * into v_posting
@@ -311,6 +317,13 @@ begin
   join public.finance_chart_of_accounts credit
     on credit.tenant_id=e.tenant_id and credit.id=e.credit_account_id
    and credit.is_active and credit.is_postable and credit.account_nature='liability'
+  join public.procurement_ap_finance_account_mappings m
+    on m.tenant_id=v_posting.tenant_id and m.branch_id=v_posting.branch_id
+   and m.status='approved'
+   and m.inventory_expense_account_id=debit.id
+   and m.accounts_payable_account_id=credit.id
+   and m.inventory_expense_account=debit.account_code
+   and m.accounts_payable_account=credit.account_code
   where e.id=any(v_posting.finance_entry_ids)
     and e.tenant_id=v_posting.tenant_id
     and e.status='draft'
