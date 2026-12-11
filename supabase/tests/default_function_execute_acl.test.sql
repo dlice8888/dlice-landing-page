@@ -55,8 +55,11 @@ SELECT ok(NOT EXISTS (
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'public'
     AND p.prorettype <> 'trigger'::regtype
-    -- The legacy no-actor overload is intentionally disabled and tested below.
-    AND p.oid <> to_regprocedure('public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)')
+    -- Explicitly disabled legacy overloads are intentionally non-callable.
+    AND p.oid NOT IN (
+      to_regprocedure('public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)'),
+      to_regprocedure('public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)')
+    )
     AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
 ), 'service_role retains EXECUTE on all callable public-schema RPCs');
 
