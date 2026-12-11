@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   authenticated-reseller-order:
-    if: ${{ github.ref == 'refs/heads/staging' && vars.RESELLER_ORDER_E2E_FIXTURE_READY == 'true' && (github.event_name == 'push' || inputs.confirm_staging_mutations == true) }}
+    if: ${{ github.ref == 'refs/heads/staging' && vars.RESELLER_ORDER_E2E_FIXTURE_READY == 'true' && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[run-reseller-order-e2e]')) || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true)) }}
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 15
