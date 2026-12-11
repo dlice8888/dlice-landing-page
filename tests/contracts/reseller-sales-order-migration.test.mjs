@@ -21,7 +21,7 @@ test("reseller order aggregate stores tenant, branch, lifecycle and immutable pr
     "reseller_order_events",
     "reseller_order_approvals",
     "reseller_order_idempotency",
-  ]) assert.match(migration, new RegExp("CREATE TABLE IF NOT EXISTS public\\." + table, "i"));
+  ]) assert.match(migration, new RegExp("CREATE TABLE IF NOT EXISTS public\." + table, "i"));
   assert.match(migration, /seller_tenant_id uuid NOT NULL REFERENCES public\.tenants/i);
   assert.match(migration, /reseller_tenant_id uuid NOT NULL REFERENCES public\.tenants/i);
   assert.match(migration, /reseller_branch_id uuid NOT NULL REFERENCES public\.branches/i);
@@ -66,9 +66,9 @@ test("order price is resolved on the server from active published catalog and ce
 });
 
 test("reseller pricing is quantity-tier only, with no reseller-level pricing dimension", () => {
-  assert.match(migration, /policy\\.customer_type='reseller'/i);
-  assert.match(migration, /v_quantity >= policy\\.min_quantity/i);
-  assert.match(migration, /policy\\.max_quantity IS NULL OR v_quantity <= policy\\.max_quantity/i);
+  assert.match(migration, /policy\.customer_type='reseller'/i);
+  assert.match(migration, /v_quantity >= policy\.min_quantity/i);
+  assert.match(migration, /policy\.max_quantity IS NULL OR v_quantity <= policy\.max_quantity/i);
   assert.match(migration, /unit_price_idr bigint NOT NULL/i);
   assert.doesNotMatch(migration, /reseller_level|reseller_tier|customer_level|membership_level/i);
   assert.doesNotMatch(migration, /p_reseller_level|p_customer_level/i);
@@ -76,9 +76,9 @@ test("reseller pricing is quantity-tier only, with no reseller-level pricing dim
 
 test("each reseller product line resolves its tier using that product line quantity", () => {
   assert.match(migration, /v_quantity := \(v_item->>'quantity'\)::integer/i);
-  assert.match(migration, /policy\\.product_id=v_product_id/i);
-  assert.match(migration, /v_quantity >= policy\\.min_quantity/i);
-  assert.match(migration, /v_policy\\.unit_price_idr \\* v_quantity/i);
+  assert.match(migration, /policy\.product_id=v_product_id/i);
+  assert.match(migration, /v_quantity >= policy\.min_quantity/i);
+  assert.match(migration, /v_policy\.unit_price_idr \\* v_quantity/i);
 });
 
 test("creation is atomic, idempotent, and writes timeline and price snapshots", () => {
