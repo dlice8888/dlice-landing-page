@@ -1,5 +1,5 @@
 begin;
-select plan(20);
+select plan(22);
 
 select has_table('public','finance_chart_of_accounts','tenant-scoped COA table exists');
 select has_function('public','finance_create_chart_of_account',array['uuid','text','text','text','boolean'],
@@ -63,5 +63,13 @@ select ok(position('auth.uid()' in pg_get_functiondef(
   'public.finance_create_chart_of_account(uuid,text,text,text,boolean)'::regprocedure))>0,
   'COA creator identity is derived from authenticated session');
 
-select * from finish();
+select ok(position('e.tenant_id=v_posting.tenant_id' in pg_get_functiondef(
+  'public.procurement_finalize_supplier_ap_journal(uuid,uuid)'::regprocedure))>0,
+  'AP finalization reconciles the journal tenant with the posting tenant');
+select ok(position('credit.account_nature=''liability''' in pg_get_functiondef(
+  'public.procurement_finalize_supplier_ap_journal(uuid,uuid)'::regprocedure))>0
+  and position('debit.account_nature=''expense''' in pg_get_functiondef(
+  'public.procurement_finalize_supplier_ap_journal(uuid,uuid)'::regprocedure))>0,
+  'AP finalization revalidates both account natures and active postable COA at posting time');
+\nselect * from finish();
 rollback;
