@@ -1,5 +1,5 @@
 begin;
-select plan(24);
+select plan(28);
 
 select has_table('public','finance_chart_of_accounts','tenant-scoped COA table exists');
 select has_function('public','finance_create_chart_of_account',array['uuid','text','text','text','boolean'],
@@ -81,5 +81,19 @@ select ok(position('m.inventory_expense_account_id=debit.id' in pg_get_functiond
   and position('m.accounts_payable_account_id=credit.id' in pg_get_functiondef(
   'public.procurement_finalize_supplier_ap_journal(uuid,uuid)'::regprocedure))>0,
   'AP finalization requires the current approved branch mapping to retain both COA IDs');
+\nselect has_function('public','procurement_create_supplier_ap_account_mapping',array['uuid','uuid','uuid','uuid','uuid'],
+  'service-role AP mapping creation RPC exists');
+select has_function('public','procurement_approve_supplier_ap_account_mapping',array['uuid','uuid'],
+  'service-role independent AP mapping approval RPC exists');
+select ok(position('jp.code=''finance_controller''' in pg_get_functiondef(
+  'public.procurement_create_supplier_ap_account_mapping(uuid,uuid,uuid,uuid,uuid)'::regprocedure))>0
+  and position('hq.code=''DLC-HQ''' in pg_get_functiondef(
+  'public.procurement_create_supplier_ap_account_mapping(uuid,uuid,uuid,uuid,uuid)'::regprocedure))>0,
+  'AP mapping creation requires an active HQ Finance Controller assignment');
+select ok(position('v_mapping.created_by=p_actor_user_id' in pg_get_functiondef(
+  'public.procurement_approve_supplier_ap_account_mapping(uuid,uuid)'::regprocedure))>0
+  and position('INDEPENDENT_SUPPLIER_AP_MAPPING_APPROVER_REQUIRED' in pg_get_functiondef(
+  'public.procurement_approve_supplier_ap_account_mapping(uuid,uuid)'::regprocedure))>0,
+  'AP mapping approval enforces maker-checker separation');
 \nselect * from finish();
 rollback;
