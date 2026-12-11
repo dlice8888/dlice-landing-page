@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(15);
+SELECT plan(24);
 
 -- Deterministic fixtures; the transaction is rolled back after assertions.
 INSERT INTO public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
@@ -65,6 +65,31 @@ VALUES (
  now()-interval '1 day',NULL,1,'rso-price-tier-qa-01',repeat('a',64),
  'c6000000-0000-4000-8000-000000000010'
 )
+ON CONFLICT (id) DO NOTHING;
+
+-- Quantity tiers are intentionally per SKU: 1-9, 10-20, and 21+.
+-- Future and expired tiers must not be selected at the database's current timestamp.
+INSERT INTO public.customer_price_policies(
+ id,seller_tenant_id,customer_type,scope,product_id,min_quantity,max_quantity,unit_price_idr,
+ effective_from,effective_to,version,idempotency_key,payload_sha256,created_by
+)
+VALUES
+ ('c6000000-0000-4000-8000-000000000302','00000000-0000-4000-8000-000000000001',
+  'reseller','central','c6000000-0000-4000-8000-000000000201',1,9,950,
+  now()-interval '1 day',NULL,1,'rso-price-tier-qa-02',repeat('b',64),
+  'c6000000-0000-4000-8000-000000000010'),
+ ('c6000000-0000-4000-8000-000000000303','00000000-0000-4000-8000-000000000001',
+  'reseller','central','c6000000-0000-4000-8000-000000000201',21,NULL,850,
+  now()-interval '1 day',NULL,1,'rso-price-tier-qa-03',repeat('c',64),
+  'c6000000-0000-4000-8000-000000000010'),
+ ('c6000000-0000-4000-8000-000000000304','00000000-0000-4000-8000-000000000001',
+  'reseller','central','c6000000-0000-4000-8000-000000000201',30,39,800,
+  now()+interval '1 day',NULL,1,'rso-price-tier-qa-04',repeat('d',64),
+  'c6000000-0000-4000-8000-000000000010'),
+ ('c6000000-0000-4000-8000-000000000305','00000000-0000-4000-8000-000000000001',
+  'reseller','central','c6000000-0000-4000-8000-000000000201',40,49,750,
+  now()-interval '2 days',now()-interval '1 day',1,'rso-price-tier-qa-05',repeat('e',64),
+  'c6000000-0000-4000-8000-000000000010')
 ON CONFLICT (id) DO NOTHING;
 
 SELECT ok(
@@ -202,6 +227,82 @@ SELECT throws_ok(
  )$$,
  'P0001','RESELLER_H2_CUTOFF_PASSED',
  'rejects a new order when local time has reached the H-2 cutoff'
+);
+
+
+CREATE TEMP TABLE reseller_tier_boundary_orders(label text PRIMARY KEY, result jsonb);
+INSERT INTO reseller_tier_boundary_orders(label,result)
+SELECT cases.label,
+ public.dlice_create_reseller_sales_order(
+  'c6000000-0000-4000-8000-000000000010',
+  'c6000000-0000-4000-8000-000000000101',
+  current_date+10,
+  jsonb_build_array(jsonb_build_object('product_id','c6000000-0000-4000-8000-000000000201','quantity',cases.quantity)),
+  'rso-tier-boundary-'||cases.label
+ )
+FROM (VALUES ('minimum',10),('maximum',20),('lower_tier_minimum',1),('lower_tier_maximum',9),('upper_tier_minimum',21),('upper_tier_open_ended',100))
+ AS cases(label,quantity);
+
+SELECT is(
+ (SELECT oi.unit_price_idr FROM reseller_tier_boundary_orders b
+  JOIN public.reseller_sales_order_items oi ON oi.order_id=(b.result->>'orderId')::uuid
+  WHERE b.label='minimum'),
+ 900::bigint,'quantity at the 10-unit tier minimum resolves the tier inclusively'
+);
+SELECT is(
+ (SELECT oi.unit_price_idr FROM reseller_tier_boundary_orders b
+  JOIN public.reseller_sales_order_items oi ON oi.order_id=(b.result->>'orderId')::uuid
+  WHERE b.label='maximum'),
+ 900::bigint,'quantity at the 20-unit tier maximum resolves the tier inclusively'
+);
+SELECT is(
+ (SELECT oi.unit_price_idr FROM reseller_tier_boundary_orders b
+  JOIN public.reseller_sales_order_items oi ON oi.order_id=(b.result->>'orderId')::uuid
+  WHERE b.label='lower_tier_minimum'),
+ 950::bigint,'lower quantity tier minimum is inclusive'
+);
+SELECT is(
+ (SELECT oi.unit_price_idr FROM reseller_tier_boundary_orders b
+  JOIN public.reseller_sales_order_items oi ON oi.order_id=(b.result->>'orderId')::uuid
+  WHERE b.label='lower_tier_maximum'),
+ 950::bigint,'lower quantity tier maximum is inclusive'
+);
+SELECT is(
+ (SELECT oi.unit_price_idr FROM reseller_tier_boundary_orders b
+  JOIN public.reseller_sales_order_items oi ON oi.order_id=(b.result->>'orderId')::uuid
+  WHERE b.label='upper_tier_minimum'),
+ 850::bigint,'upper quantity tier minimum is inclusive'
+);
+SELECT is(
+ (SELECT oi.unit_price_idr FROM reseller_tier_boundary_orders b
+  JOIN public.reseller_sales_order_items oi ON oi.order_id=(b.result->>'orderId')::uuid
+  WHERE b.label='upper_tier_open_ended'),
+ 850::bigint,'open-ended upper tier accepts quantities above its minimum'
+);
+
+SELECT throws_ok(
+ $SELECT public.dlice_create_reseller_sales_order(
+  'c6000000-0000-4000-8000-000000000010','c6000000-0000-4000-8000-000000000101',
+  current_date+10,'[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":30}]'::jsonb,
+  'rso-future-tier-deny-01')$,
+ 'P0002','RESELLER_PRICE_TIER_NOT_FOUND',
+ 'future-dated quantity tier is not active before its effective_from'
+);
+SELECT throws_ok(
+ $SELECT public.dlice_create_reseller_sales_order(
+  'c6000000-0000-4000-8000-000000000010','c6000000-0000-4000-8000-000000000101',
+  current_date+10,'[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":40}]'::jsonb,
+  'rso-expired-tier-deny-01')$,
+ 'P0002','RESELLER_PRICE_TIER_NOT_FOUND',
+ 'expired quantity tier is not active after its effective_to'
+);
+SELECT throws_ok(
+ $SELECT public.dlice_create_reseller_sales_order(
+  'c6000000-0000-4000-8000-000000000010','c6000000-0000-4000-8000-000000000101',
+  current_date+10,'[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":50}]'::jsonb,
+  'rso-missing-tier-deny-01')$,
+ 'P0002','RESELLER_PRICE_TIER_NOT_FOUND',
+ 'quantity without any configured tier is rejected'
 );
 
 SELECT ok(
