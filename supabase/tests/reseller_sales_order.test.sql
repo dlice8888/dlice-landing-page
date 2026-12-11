@@ -143,13 +143,13 @@ SELECT ok(
 
 SELECT set_config('request.jwt.claims','{"role":"authenticated"}',true);
 SELECT throws_ok(
- $SELECT public.dlice_create_reseller_sales_order(
+ $$SELECT public.dlice_create_reseller_sales_order(
    'c6000000-0000-4000-8000-000000000010',
    'c6000000-0000-4000-8000-000000000101',
    current_date+10,
    '[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":12}]'::jsonb,
    'rso-auth-role-deny-01'
- )$,
+ )$$,
  '42501','TRUSTED_RESELLER_EDGE_CALL_REQUIRED',
  'rejects a non-service-role JWT even when the actor UUID is supplied'
 );
@@ -157,13 +157,13 @@ SELECT throws_ok(
 SELECT set_config('request.jwt.claims','{"role":"service_role"}',true);
 
 SELECT throws_ok(
- $SELECT public.dlice_create_reseller_sales_order(
+ $$SELECT public.dlice_create_reseller_sales_order(
    'c6000000-0000-4000-8000-000000000011',
    'c6000000-0000-4000-8000-000000000101',
    current_date+10,
    '[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":12}]'::jsonb,
    'rso-branch-deny-01'
- )$,
+ )$$,
  '42501','RESELLER_BRANCH_SCOPE_DENIED',
  'rejects an active tenant member without assignment to the requested branch'
 );
@@ -221,25 +221,25 @@ SELECT ok(
 );
 
 SELECT throws_ok(
- $SELECT public.dlice_create_reseller_sales_order(
+ $$SELECT public.dlice_create_reseller_sales_order(
    'c6000000-0000-4000-8000-000000000010',
    'c6000000-0000-4000-8000-000000000101',
    current_date+10,
    '[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":13}]'::jsonb,
    'rso-order-create-qa-01'
- )$,
+ )$$,
  '23505','RESELLER_ORDER_IDEMPOTENCY_MISMATCH',
  'rejects reuse of an idempotency key with a different payload'
 );
 
 SELECT throws_ok(
- $SELECT public.dlice_create_reseller_sales_order(
+ $$SELECT public.dlice_create_reseller_sales_order(
    'c6000000-0000-4000-8000-000000000010',
    'c6000000-0000-4000-8000-000000000101',
    current_date+1,
    '[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":12}]'::jsonb,
    'rso-cutoff-deny-qa-01'
- )$,
+ )$$,
  'P0001','RESELLER_H2_CUTOFF_PASSED',
  'rejects a new order when local time has reached the H-2 cutoff'
 );
@@ -296,26 +296,26 @@ SELECT is(
 );
 
 SELECT throws_ok(
- $$SELECT public.dlice_create_reseller_sales_order(
+ $$$SELECT public.dlice_create_reseller_sales_order(
   'c6000000-0000-4000-8000-000000000010','c6000000-0000-4000-8000-000000000101',
   current_date+10,'[{"product_id":"c6000000-0000-4000-8000-000000000202","quantity":30}]'::jsonb,
-  'rso-future-tier-deny-01')$$,
+  'rso-future-tier-deny-01')$$$,
  'P0002','RESELLER_PRICE_TIER_NOT_FOUND',
  'future-dated quantity tier is not active before its effective_from'
 );
 SELECT throws_ok(
- $$SELECT public.dlice_create_reseller_sales_order(
+ $$$SELECT public.dlice_create_reseller_sales_order(
   'c6000000-0000-4000-8000-000000000010','c6000000-0000-4000-8000-000000000101',
   current_date+10,'[{"product_id":"c6000000-0000-4000-8000-000000000203","quantity":40}]'::jsonb,
-  'rso-expired-tier-deny-01')$$,
+  'rso-expired-tier-deny-01')$$$,
  'P0002','RESELLER_PRICE_TIER_NOT_FOUND',
  'expired quantity tier is not active after its effective_to'
 );
 SELECT throws_ok(
- $$SELECT public.dlice_create_reseller_sales_order(
+ $$$SELECT public.dlice_create_reseller_sales_order(
   'c6000000-0000-4000-8000-000000000010','c6000000-0000-4000-8000-000000000101',
   current_date+10,'[{"product_id":"c6000000-0000-4000-8000-000000000204","quantity":50}]'::jsonb,
-  'rso-missing-tier-deny-01')$$,
+  'rso-missing-tier-deny-01')$$$,
  'P0002','RESELLER_PRICE_TIER_NOT_FOUND',
  'quantity without any configured tier is rejected'
 );
@@ -333,7 +333,7 @@ SELECT ok(
 SELECT throws_ok(
  $$UPDATE public.reseller_order_price_snapshots
    SET unit_price_idr=unit_price_idr+1
-   WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_order_created)$,
+   WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_order_created)$$,
  '55000','RESELLER_ORDER_EVIDENCE_IMMUTABLE',
  'rejects mutation of the historical price snapshot'
 );
@@ -341,7 +341,7 @@ SELECT throws_ok(
 SELECT throws_ok(
  $$UPDATE public.reseller_order_events
    SET metadata='{"tampered":true}'::jsonb
-   WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_order_created)$,
+   WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_order_created)$$,
  '55000','RESELLER_ORDER_EVIDENCE_IMMUTABLE',
  'rejects mutation of the immutable order timeline'
 );
