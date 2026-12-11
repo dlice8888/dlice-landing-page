@@ -4427,6 +4427,33 @@ if(action==="erp-executive-branch-kpis"){
     return json({proof:data},201,origin);
   }
 
+  if (action === "erp-get-delivery-proof-url") {
+    if(!hasPerm("orders")&&!hasPerm("pos"))return fail("Izin melihat bukti delivery tidak diizinkan.",403,origin);
+    const evidenceId=safeText(body.evidence_id,64);
+    if(!/^[0-9a-f-]{36}$/i.test(evidenceId))return fail("Identitas bukti delivery tidak valid.",422,origin);
+    const {data:evidence,error:evidenceError}=await admin.from("delivery_storage_evidence")
+      .select("id,tenant_id,branch_id,dispatch_id,evidence_type,bucket_id,object_path,content_type,size_bytes,sha256")
+      .eq("id",evidenceId).maybeSingle();
+    if(evidenceError)return fail("Bukti delivery belum dapat diverifikasi.",503,origin);
+    if(!evidence||evidence.bucket_id!=="delivery-proof")return fail("Bukti delivery tidak ditemukan.",404,origin);
+    if(!await branchAccess(evidence.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+    const expectedPrefix=evidence.tenant_id+"/"+evidence.branch_id+"/"+evidence.dispatch_id+"/";
+    if(!evidence.object_path.startsWith(expectedPrefix)||evidence.object_path.includes(".."))
+      return fail("Lokasi bukti delivery tidak valid.",409,origin);
+    const {data:signed,error:signedError}=await admin.storage.from("delivery-proof").createSignedUrl(evidence.object_path,60);
+    if(signedError||!signed?.signedUrl)return fail("Bukti delivery tidak dapat dibuka.",404,origin);
+    const {error:auditError}=await admin.from("admin_audit_logs").insert({
+      actor_user_id:actor.user.id,action:"delivery.proof.storage_accessed",
+      entity_type:"delivery_storage_evidence",entity_id:evidence.id,
+      metadata:{tenant_id:evidence.tenant_id,branch_id:evidence.branch_id,dispatch_id:evidence.dispatch_id,expires_in_seconds:60},
+    });
+    if(auditError)return fail("Audit akses bukti delivery gagal dicatat.",503,origin);
+    return json({url:signed.signedUrl,expires_in_seconds:60,evidence:{
+      id:evidence.id,dispatch_id:evidence.dispatch_id,evidence_type:evidence.evidence_type,
+      content_type:evidence.content_type,size_bytes:evidence.size_bytes,sha256:evidence.sha256,
+    }},200,origin);
+  }
+
   if (action === "erp-transition-delivery-dispatch") {
     if(!hasPerm("orders")&&!hasPerm("pos"))return fail("Izin perubahan status pengiriman tidak diizinkan.",403,origin);
     const dispatchId=safeText(body.dispatch_id,64),next=safeText(body.next_status,30),note=safeText(body.note,500)||"";
