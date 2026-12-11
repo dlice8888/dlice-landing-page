@@ -11,10 +11,6 @@ declare
   fingerprint text; prior public.pos_idempotency_requests%rowtype; result jsonb;
   sold record; input_item jsonb; modifier jsonb; modifier_row public.product_modifiers%rowtype;
   selected_modifiers jsonb; modifier_delta bigint; adjusted_unit bigint; adjusted_subtotal bigint;
-  recipe_row public.recipes%rowtype; ingredient public.recipe_ingredients%rowtype;
-  requested_substitution jsonb; substitution public.recipe_substitutions%rowtype;
-  chosen_inventory_id uuid; consumption numeric(14,3); available_qty numeric(14,3);
-  substitutions_snapshot jsonb; substitution_count integer;
 begin
   if p_idempotency_key is null or length(trim(p_idempotency_key)) < 8 or length(p_idempotency_key) > 120 then
     raise exception 'invalid_idempotency_key';
@@ -95,65 +91,9 @@ begin
     from public.pos_sales s where s.id=(result->>'sale_id')::uuid and s.branch_id=p_branch_id;
   end if;
 
-  -- Deduct theoretical recipe consumption only for products explicitly enabled for stock tracking.
-  -- Every balance is locked and checked inside this transaction; any failure rolls back sale, cash and ticket.
-  for sold in
-    select si.id,si.product_id,si.quantity,p.slug,p.stock_tracking_enabled,p.name
-    from public.pos_sale_items si join public.products p on p.id=si.product_id
-    where si.sale_id=(result->>'sale_id')::uuid order by si.product_id,si.id
-  loop
-    -- Resolve the cart line for this product before applying any requested recipe substitutions.
-    -- Do not reuse input_item from the previous modifier loop iteration.
-    select items.value into input_item
-    from jsonb_array_elements(p_items) as items(value)
-    where items.value->>'slug'=sold.slug
-    limit 1;
-    if sold.stock_tracking_enabled then
-      select * into recipe_row from public.recipes
-      where product_id=sold.product_id and status='active'
-      order by version desc limit 1 for share;
-      if not found then raise exception 'active_recipe_required'; end if;
-      substitutions_snapshot := '[]'::jsonb;
-      substitution_count := 0;
-      for ingredient in
-        select ri.* from public.recipe_ingredients ri
-        where ri.recipe_id=recipe_row.id order by ri.inventory_item_id,ri.id
-      loop
-        chosen_inventory_id := ingredient.inventory_item_id;
-        consumption := round((sold.quantity::numeric * ingredient.quantity_per_yield / recipe_row.yield_quantity),3);
-        requested_substitution := null;
-        if input_item is not null and jsonb_typeof(input_item->'substitutions')='array' then
-          select requested.value into requested_substitution from jsonb_array_elements(input_item->'substitutions') as requested(value)
-          where requested.value->>'recipe_ingredient_id'=ingredient.id::text limit 1;
-        end if;
-        if requested_substitution is not null then
-          select * into substitution from public.recipe_substitutions
-          where recipe_ingredient_id=ingredient.id
-            and substitute_inventory_item_id=(requested_substitution->>'substitute_inventory_item_id')::uuid
-            and is_active=true and approved_by is not null and approved_at is not null for share;
-          if not found then raise exception 'invalid_recipe_substitution'; end if;
-          chosen_inventory_id := substitution.substitute_inventory_item_id;
-          consumption := round(consumption * substitution.quantity_factor,3);
-          substitutions_snapshot := substitutions_snapshot || jsonb_build_array(jsonb_build_object(
-            'recipe_ingredient_id',ingredient.id,'original_inventory_item_id',ingredient.inventory_item_id,
-            'substitute_inventory_item_id',chosen_inventory_id,'quantity_factor',substitution.quantity_factor
-          ));
-          substitution_count := substitution_count+1;
-        end if;
-        insert into public.branch_inventory(branch_id,inventory_item_id,on_hand)
-        values(p_branch_id,chosen_inventory_id,0) on conflict(branch_id,inventory_item_id) do nothing;
-        select on_hand into available_qty from public.branch_inventory
-        where branch_id=p_branch_id and inventory_item_id=chosen_inventory_id for update;
-        if available_qty < consumption then raise exception 'insufficient_stock'; end if;
-        update public.branch_inventory set on_hand=on_hand-consumption,updated_at=now()
-        where branch_id=p_branch_id and inventory_item_id=chosen_inventory_id;
-        insert into public.stock_movements(branch_id,inventory_item_id,movement_type,quantity,reference_type,reference_id,notes,created_by)
-        values(p_branch_id,chosen_inventory_id,'issue',consumption,'pos_sale',(result->>'sale_id')::uuid,
-          left('POS sale '||(result->>'transaction_code')||'; recipe '||recipe_row.id,500),p_actor_user_id);
-      end loop;
-      update public.pos_sale_items set substitution_snapshot=substitutions_snapshot where id=sold.id;
-    end if;
-  end loop;
+  -- Raw materials are issued only by production batch completion.
+  -- POS consumes finished goods through the payment-status ledger trigger.
+  -- Never decrement branch_inventory or write raw-material stock_movements here.
 
   update public.kitchen_ticket_items kti set
     modifier_snapshot=psi.modifier_snapshot,
