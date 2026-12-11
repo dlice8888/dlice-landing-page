@@ -14,7 +14,7 @@ create table if not exists public.procurement_ap_finance_account_mappings(
   updated_at timestamptz not null default now(),
   foreign key(tenant_id,branch_id) references public.branches(tenant_id,id) on delete restrict,
   unique(tenant_id,branch_id),
-  check(status<>'approved' or (approved_by is not null and approved_at is not null))
+  check(status<>'approved' or (approved_by is not null and approved_at is not null and approved_by<>created_by))
 );
 
 create table if not exists public.procurement_ap_postings(
@@ -49,6 +49,7 @@ declare
   v_po_item public.purchase_order_items%rowtype;
   v_receipt_item public.purchase_receipt_items%rowtype;
   v_invoice_qty numeric;
+  v_prior_invoiced_qty numeric:=0;
   v_invoice_cost bigint;
   v_variance bigint;
   v_all_match boolean:=true;
@@ -98,7 +99,8 @@ begin
     select * into v_po_item
     from public.purchase_order_items
     where id=(v_line->>'purchase_order_item_id')::uuid
-      and purchase_order_id=v_invoice.purchase_order_id;
+      and purchase_order_id=v_invoice.purchase_order_id
+    for update;
     if not found then raise exception using errcode='23514',message='PO_ITEM_MISMATCH'; end if;
     select ri.* into v_receipt_item
     from public.purchase_receipt_items ri
@@ -107,10 +109,16 @@ begin
       and ri.purchase_order_item_id=v_po_item.id
       and r.purchase_order_id=v_invoice.purchase_order_id
       and r.branch_id=v_invoice.branch_id
-      and r.status='posted';
+      and r.status='posted'
+    for update of ri;
     if not found then
       raise exception using errcode='23514',message='ACCEPTED_RECEIPT_ITEM_REQUIRED';
     end if;
+    select coalesce(sum(m.invoiced_quantity),0)
+    into v_prior_invoiced_qty
+    from public.procurement_invoice_match_lines m
+    where m.tenant_id=v_invoice.tenant_id
+      and m.receipt_item_id=v_receipt_item.id;
     v_invoice_qty:=(v_line->>'invoiced_quantity')::numeric;
     v_invoice_cost:=(v_line->>'invoiced_unit_cost_idr')::bigint;
     if v_invoice_qty<=0 or v_invoice_cost<0 then
@@ -125,13 +133,13 @@ begin
       v_invoice.tenant_id,v_invoice.id,v_po_item.id,v_receipt_item.id,
       v_invoice_qty,v_invoice_cost,v_receipt_item.quantity_received,v_po_item.quantity,
       v_variance,
-      case when v_invoice_qty<=v_receipt_item.quantity_received and abs(v_variance)<=p_tolerance_idr
+      case when v_invoice_qty+v_prior_invoiced_qty<=v_receipt_item.quantity_received and abs(v_variance)<=p_tolerance_idr
            then 'matched'
-           when v_invoice_qty>v_receipt_item.quantity_received then 'quantity_variance'
+           when v_invoice_qty+v_prior_invoiced_qty>v_receipt_item.quantity_received then 'quantity_variance'
            else 'price_variance' end,
       p_actor_user_id,now()
     );
-    if v_invoice_qty>v_receipt_item.quantity_received or abs(v_variance)>p_tolerance_idr then
+    if v_invoice_qty+v_prior_invoiced_qty>v_receipt_item.quantity_received or abs(v_variance)>p_tolerance_idr then
       v_all_match:=false;
     end if;
     v_total_invoiced:=v_total_invoiced+(v_invoice_qty*v_invoice_cost);
@@ -344,7 +352,18 @@ begin
     raise exception using errcode='22023',message='INVALID_SUPPLIER_AP_FINALIZATION';
   end if;
   select * into v_posting from public.procurement_ap_postings where id=p_posting_id for update;
-  if not found or v_posting.status<>'draft' then
+  if not found then
+    raise exception using errcode='P0002',message='SUPPLIER_AP_POSTING_NOT_FOUND';
+  end if;
+  if v_posting.status='posted' then
+    if v_posting.posted_by=p_actor_user_id then
+      return jsonb_build_object('posting_id',v_posting.id,'status','posted',
+        'invoice_id',v_posting.invoice_id,'finance_entry_ids',v_posting.finance_entry_ids,
+        'posted_at',v_posting.posted_at,'created',false);
+    end if;
+    raise exception using errcode='23514',message='SUPPLIER_AP_POSTING_ALREADY_FINALIZED';
+  end if;
+  if v_posting.status<>'draft' then
     raise exception using errcode='23514',message='SUPPLIER_AP_POSTING_NOT_DRAFT';
   end if;
   if v_posting.prepared_by=p_actor_user_id then
@@ -356,12 +375,25 @@ begin
       and tm.status='active'
       and (tm.permissions @> '["finance"]'::jsonb or tm.permissions @> '["*"]'::jsonb)
   ) then raise exception using errcode='42501',message='SUPPLIER_AP_FINANCE_PERMISSION_REQUIRED'; end if;
+  if not exists(
+    select 1 from public.tenant_memberships tm
+    where tm.tenant_id=v_posting.tenant_id and tm.user_id=p_actor_user_id
+      and tm.status='active' and tm.role in ('tenant_owner','tenant_admin')
+  ) and not exists(
+    select 1 from public.branch_assignments ba
+    join public.job_positions jp on jp.id=ba.job_position_id
+    where ba.branch_id=v_posting.branch_id and ba.user_id=p_actor_user_id
+      and ba.employment_status='active' and ba.starts_on<=current_date
+      and (ba.ends_on is null or ba.ends_on>=current_date)
+      and jp.code in ('finance_controller','finance_clerk') and jp.is_active
+  ) then raise exception using errcode='42501',message='SUPPLIER_AP_BRANCH_FINANCE_ASSIGNMENT_REQUIRED'; end if;
   select * into v_invoice
   from public.procurement_supplier_invoices
   where tenant_id=v_posting.tenant_id and id=v_posting.invoice_id
   for update;
   if not found or v_invoice.status<>'approved' or v_invoice.approved_by is null
-     or v_invoice.approved_by=v_posting.prepared_by then
+     or v_invoice.approved_by=v_posting.prepared_by
+     or v_invoice.approved_by=p_actor_user_id then
     raise exception using errcode='23514',message='SUPPLIER_AP_INDEPENDENT_APPROVAL_REQUIRED';
   end if;
   if exists(
