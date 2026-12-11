@@ -155,5 +155,17 @@ Some controls cannot be enforced by repository code alone:
 - The canonical repository source is `supabase/migrations/20261210140511_owner_audited_existing_branch_manager_provisioning.sql`.
 - The previous `20261210150000_...` source filename was removed to prevent source/history drift. Do not reapply this migration; it is already applied once.
 - The migration only installs the audited atomic RPC. It does not create an Auth user or provision operational access until the authenticated Platform Owner invokes the Edge action.
-- The separate legacy staging-label retirement migration remains unapplied until role-based P01–P09 acceptance and database reconciliation pass.
+- The staging-label retirement is applied under remote version `20261210172847`; its exact SQL source is tracked at `supabase/migrations/20261210172847_retire_legacy_staging_tenant_branch_labels.sql`. The former pending source `20261209030000` is archived as superseded and must not be executed.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain mandatory until E6 evidence is complete.
+
+
+## 2026-12-11 — Staging label provenance and Head Office job onboarding
+
+- Supabase staging already records the QA-label retirement under migration version `20261210172847`. This PR restores the exact executable source under that remote version and archives the superseded, still-pending `20261209030000` source. Do not execute either label mutation again.
+- Canonical staging labels are `staging-isolation`, `staging-reseller`, `STAGING-OPS-01/02/03`, `STAGING-ISOLATION-01`, and `STAGING-RESELLER-01`. Tenant and branch UUIDs, memberships, assignments, and foreign-key relationships are preserved.
+- The source baseline is 135 executable migration files. Valid reconciliation states are 133 applied + 2 pending before HR onboarding, or 134 applied + 1 pending after `20261211020000_hr_job_position_head_office_onboarding.sql` is applied. The old POS cash-tender migration `20261129133000` remains intentionally pending; do not apply it because the live POS function already enforces the Finished Goods boundary.
+- The HR migration confines Head Office job positions to active `DLC-HQ`, maps `finance_controller` to the dedicated `finance` membership role, and stores position-derived permissions in the staff profile and tenant membership.
+- IT is deliberately not an HR job position: its P01–P09 identity remains Auth-only, with no tenant membership, branch assignment, HR employee record, or operational permissions. Create that identity only through the Owner-controlled staff/Auth path with an empty permission array.
+- No Auth users, memberships, or branch assignments are created by this migration. Actual employee onboarding remains an explicit Platform Owner action using confirmed Auth identities and unique idempotency keys. The existing Branch Manager identity still needs an HR employee record; Cashier, Finance Controller, and IT Support identities are not yet provisioned. Reseller is a business-channel account, not an employee job position, and requires a separate Reseller identity.
+- `dlice-default` remains the canonical Standard seller tenant because checkout and pricing still resolve that slug. Do not rename it without a separately reviewed resolver refactor.
+- `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged. P01–P09 and authenticated E2E acceptance are still required before any release-gate change. Production remains audit-only.

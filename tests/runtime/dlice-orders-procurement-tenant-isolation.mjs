@@ -176,6 +176,37 @@ async function expectDeniedCreateWithReconciliation(action, payload, token, { ta
   return result;
 }
 
+async function createRequisitionWithReconciliation(payload, token) {
+  const filter = [
+    "requested_by=eq." + encodeURIComponent(token ? payload.__requested_by : ""),
+    "branch_id=eq." + encodeURIComponent(payload.branch_id),
+    "purpose=eq." + encodeURIComponent(payload.purpose),
+  ].join("&");
+  const query = "purchase_requisitions?select=id,status,requested_by,branch_id,purpose,needed_by&" + filter;
+  const requestPayload = { ...payload };
+  delete requestPayload.__requested_by;
+  let result = await callEdge("erp-create-purchase-requisition", requestPayload, token);
+  for (let attempt = 0; attempt < 3 && [502, 503, 504].includes(result.status); attempt++) {
+    // This create RPC has no client idempotency key. Reconcile by the unique
+    // per-run requester + branch + purpose tuple before considering a retry.
+    const rows = await serviceRequest(query);
+    assert.ok(rows.length <= 1, "A gateway failure must not create duplicate requisitions");
+    if (rows.length === 1) {
+      return { status: 201, data: { requisition: rows[0] }, reconciledAfterGatewayFailure: true };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)));
+    result = await callEdge("erp-create-purchase-requisition", requestPayload, token);
+  }
+  if ([502, 503, 504].includes(result.status)) {
+    const rows = await serviceRequest(query);
+    assert.ok(rows.length <= 1, "A gateway failure must not create duplicate requisitions");
+    if (rows.length === 1) {
+      return { status: 201, data: { requisition: rows[0] }, reconciledAfterGatewayFailure: true };
+    }
+  }
+  return result;
+}
+
 async function transitionRequisitionWithReconciliation({ id, next, token, actorId, label }) {
   const payload = { id, status: next };
   const query = "purchase_requisitions?select=id,status,approved_by,converted_purchase_order_id&id=eq." + encodeURIComponent(id);
@@ -371,11 +402,12 @@ try {
     filter: "requested_by=eq." + encodeURIComponent(users.primaryRequester.id) + "&branch_id=eq." + encodeURIComponent(foreignBranchId),
     label: "Primary tenant cross-tenant requisition creation",
   });
-  const created = await callEdge("erp-create-purchase-requisition", {
+  const created = await createRequisitionWithReconciliation({
     branch_id: foreignBranchId,
     purpose: "Local tenant isolation requisition",
     needed_by: new Date().toISOString().slice(0, 10),
     items: [{ inventory_item_id: inventoryItemId, quantity: 1, estimated_unit_cost_idr: 100 }],
+    __requested_by: users.foreignRequester.id,
   }, foreignRequesterToken);
   expectStatus(created, 201, "Foreign tenant requisition creation");
   const requisitionId = created.data.requisition?.id;
