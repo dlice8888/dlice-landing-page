@@ -78,7 +78,7 @@ test("each reseller product line resolves its tier using that product line quant
   assert.match(migration, /v_quantity := \(v_item->>'quantity'\)::integer/i);
   assert.match(migration, /policy\.product_id=v_product_id/i);
   assert.match(migration, /v_quantity >= policy\.min_quantity/i);
-  assert.match(migration, /v_policy\.unit_price_idr \\* v_quantity/i);
+  assert.ok(migration.includes("v_line_total := v_policy.unit_price_idr * v_quantity"));
 });
 
 test("creation is atomic, idempotent, and writes timeline and price snapshots", () => {
