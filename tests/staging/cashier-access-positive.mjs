@@ -88,12 +88,12 @@ async function main() {
   assert.equal(profiles.length,1,`Expected exactly one Admin Profile for designated Cashier; found ${profiles.length}.`);
   assert.equal(profiles[0].role,"branch_worker","Cashier Admin Profile role must be branch_worker.");
   assert.equal(profiles[0].is_active,true,"Cashier Admin Profile must be active.");
-  assert.deepEqual(profiles[0].permissions,["pos"],"Cashier Admin Profile permissions must be exactly ["pos"].");
+  assert.deepEqual(profiles[0].permissions,["pos"],`Cashier Admin Profile permissions must be exactly ["pos"].`);
   evidence.check_stage="cashier_active_tenant_membership";
   assert.equal(memberships.length,1,`Expected exactly one active Tenant Membership for designated Cashier; found ${memberships.length}.`);
   assert.equal(memberships[0].role,"cashier","Tenant Membership role must be cashier.");
   assert.equal(memberships[0].status,"active","Tenant Membership status must be active.");
-  assert.deepEqual(memberships[0].permissions,["pos"],"Tenant Membership permissions must be exactly ["pos"].");
+  assert.deepEqual(memberships[0].permissions,["pos"],`Tenant Membership permissions must be exactly ["pos"].`);
   const tenantId=memberships[0].tenant_id;
   evidence.check_stage="cashier_effective_branch_assignment";
   const activeAssignments=assignments.filter(a=>a.starts_on<=today&&(!a.ends_on||a.ends_on>=today)&&a.branches?.tenant_id===tenantId&&a.branches?.status==="active"&&a.job_positions?.code==="cashier"&&a.job_positions?.is_active===true&&JSON.stringify(a.job_positions?.default_permissions)===JSON.stringify(["pos"]));
