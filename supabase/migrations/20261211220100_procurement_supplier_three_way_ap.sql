@@ -50,6 +50,7 @@ declare
   v_receipt_item public.purchase_receipt_items%rowtype;
   v_invoice_qty numeric;
   v_prior_invoiced_qty numeric:=0;
+  v_total_received_qty numeric:=0;
   v_invoice_cost bigint;
   v_variance bigint;
   v_all_match boolean:=true;
@@ -118,7 +119,14 @@ begin
     into v_prior_invoiced_qty
     from public.procurement_invoice_match_lines m
     where m.tenant_id=v_invoice.tenant_id
-      and m.receipt_item_id=v_receipt_item.id;
+      and m.purchase_order_item_id=v_po_item.id;
+    select coalesce(sum(ri.quantity_received),0)
+    into v_total_received_qty
+    from public.purchase_receipt_items ri
+    join public.purchase_receipts r on r.id=ri.receipt_id
+    where ri.purchase_order_item_id=v_po_item.id
+      and r.purchase_order_id=v_invoice.purchase_order_id
+      and r.status='posted';
     v_invoice_qty:=(v_line->>'invoiced_quantity')::numeric;
     v_invoice_cost:=(v_line->>'invoiced_unit_cost_idr')::bigint;
     if v_invoice_qty<=0 or v_invoice_cost<0 then
@@ -133,13 +141,13 @@ begin
       v_invoice.tenant_id,v_invoice.id,v_po_item.id,v_receipt_item.id,
       v_invoice_qty,v_invoice_cost,v_receipt_item.quantity_received,v_po_item.quantity,
       v_variance,
-      case when v_invoice_qty+v_prior_invoiced_qty<=v_receipt_item.quantity_received and abs(v_variance)<=p_tolerance_idr
+      case when v_invoice_qty+v_prior_invoiced_qty<=least(v_po_item.quantity,v_total_received_qty) and abs(v_variance)<=p_tolerance_idr
            then 'matched'
-           when v_invoice_qty+v_prior_invoiced_qty>v_receipt_item.quantity_received then 'quantity_variance'
+           when v_invoice_qty+v_prior_invoiced_qty>least(v_po_item.quantity,v_total_received_qty) then 'quantity_variance'
            else 'price_variance' end,
       p_actor_user_id,now()
     );
-    if v_invoice_qty+v_prior_invoiced_qty>v_receipt_item.quantity_received or abs(v_variance)>p_tolerance_idr then
+    if v_invoice_qty+v_prior_invoiced_qty>least(v_po_item.quantity,v_total_received_qty) or abs(v_variance)>p_tolerance_idr then
       v_all_match:=false;
     end if;
     v_total_invoiced:=v_total_invoiced+(v_invoice_qty*v_invoice_cost);
