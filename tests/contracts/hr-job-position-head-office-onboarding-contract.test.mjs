@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const migration = await readFile(new URL("../../supabase/migrations/20261211020000_hr_job_position_head_office_onboarding.sql", import.meta.url), "utf8");
+const migration = await readFile(new URL("../../supabase/migrations/20261211002331_hr_job_position_head_office_onboarding.sql", import.meta.url), "utf8");
 
 test("IT remains Auth-only and is excluded from HR employee onboarding", () => {
   assert.match(migration, /IT remains an Auth-only identity/);
