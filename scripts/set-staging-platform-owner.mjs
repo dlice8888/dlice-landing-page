@@ -18,6 +18,38 @@ function safeObject(value) {
   return value && typeof value === "object" && !Array.isArray(value) ? value : {};
 }
 
+/** Parse the Actions allowlist without ever logging its contents. */
+export function resolveStagingOwnerUserId({ requestedUserId, allowlistRaw }) {
+  if (typeof allowlistRaw !== "string" || !allowlistRaw.trim()) {
+    fail("OWNER_AUTH_ADMIN_ALLOWLIST_REQUIRED", "The staging Owner UID allowlist secret is required");
+  }
+
+  let entries;
+  try {
+    const parsed = JSON.parse(allowlistRaw);
+    entries = Array.isArray(parsed) ? parsed : [parsed];
+  } catch {
+    entries = allowlistRaw.split(/[\\s,;]+/).filter(Boolean);
+  }
+
+  if (entries.some((entry) => typeof entry !== "string" || !UUID_RE.test(entry))) {
+    fail("OWNER_AUTH_ADMIN_ALLOWLIST_INVALID", "The staging Owner UID allowlist contains an invalid entry");
+  }
+  const uniqueIds = [...new Set(entries.map((entry) => entry.toLowerCase()))];
+  if (uniqueIds.length === 0) fail("OWNER_AUTH_ADMIN_ALLOWLIST_EMPTY", "The staging Owner UID allowlist is empty");
+
+  if (requestedUserId) {
+    if (!UUID_RE.test(requestedUserId) || !uniqueIds.includes(requestedUserId.toLowerCase())) {
+      fail("OWNER_AUTH_ADMIN_UID_NOT_ALLOWLISTED", "The requested Owner UID is not in the staging allowlist");
+    }
+    return requestedUserId;
+  }
+  if (uniqueIds.length !== 1) {
+    fail("OWNER_AUTH_ADMIN_UID_AMBIGUOUS", "The staging allowlist must contain exactly one Owner UID when no UID is supplied");
+  }
+  return uniqueIds[0];
+}
+
 async function readAuthUser(response, operation) {
   if (!response.ok) fail("OWNER_AUTH_ADMIN_HTTP_ERROR", `${operation} failed (HTTP ${response.status})`);
   const payload = await response.json();
@@ -76,13 +108,17 @@ export async function setStagingPlatformOwnerClaim({ supabaseUrl, serviceRoleKey
 
 async function main() {
   const args = process.argv.slice(2);
-  const ownerUserId = args[0] === "--confirm-staging-owner-uuid" ? args[1] : null;
-  if (!ownerUserId || args.length !== 2) {
-    console.error("Usage: STAGING_SUPABASE_URL=... STAGING_SUPABASE_SERVICE_ROLE_KEY=... node scripts/set-staging-platform-owner.mjs --confirm-staging-owner-uuid <verified-existing-owner-uuid>");
+  const requestedUserId = args[0] === "--confirm-staging-owner-uuid" ? args[1] : null;
+  if ((args.length !== 0 && args.length !== 2) || (args.length === 2 && args[0] !== "--confirm-staging-owner-uuid")) {
+    console.error("Usage: node scripts/set-staging-platform-owner.mjs [--confirm-staging-owner-uuid <allowlisted-existing-owner-uuid>]");
     process.exitCode = 2;
     return;
   }
   try {
+    const ownerUserId = resolveStagingOwnerUserId({
+      requestedUserId,
+      allowlistRaw: process.env.DLICE_PLATFORM_OWNER_USER_IDS,
+    });
     const result = await setStagingPlatformOwnerClaim({
       supabaseUrl: process.env.STAGING_SUPABASE_URL,
       serviceRoleKey: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
