@@ -451,6 +451,16 @@ try {
   assert.equal(policyList.data.policies?.filter((policy) => policy.id === policyId).length, 1);
   expectStatus(await callReadOnlyEdgeRetry("erp-list-purchase-order-approval-policies", { branch_id: foreignBranchId }, primaryTenantOwnerToken), 403,
     "Primary tenant owner cross-tenant PO policy listing");
+  const [policyRow, independentOwnerMembership] = await Promise.all([
+    serviceRequest("procurement_purchase_order_approval_policies?select=id,tenant_id,created_by,status&id=eq." + encodeURIComponent(policyId)),
+    serviceRequest("tenant_memberships?select=tenant_id,user_id,role,status&tenant_id=eq." + encodeURIComponent(foreignTenantId) + "&user_id=eq." + encodeURIComponent(users.additionalForeignTenantOwner.id)),
+  ]);
+  assert.equal(policyRow.length, 1, "Created PO policy must reconcile to exactly one persisted row");
+  assert.equal(policyRow[0].tenant_id, foreignTenantId, "PO policy must retain the foreign branch tenant");
+  assert.equal(policyRow[0].created_by, users.foreignTenantOwner.id, "PO policy creator must be the authenticated foreign Tenant Owner");
+  assert.equal(independentOwnerMembership.length, 1, "Independent approver must have exactly one tenant membership");
+  assert.equal(independentOwnerMembership[0].role, "tenant_owner", "Independent approver membership must be tenant_owner");
+  assert.equal(independentOwnerMembership[0].status, "active", "Independent approver membership must be active");
   expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, primaryTenantOwnerToken), 403,
     "Primary tenant owner cross-tenant policy approval");
   expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, additionalForeignTenantOwnerToken), 200,
