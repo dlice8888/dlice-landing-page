@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       owner_user_id:
-        description: UUID of the already-existing Owner verified in staging Auth Users
-        required: true
+        description: Optional UUID; if omitted, the staging allowlist must contain exactly one existing Owner UID
+        required: false
         type: string
       confirm_staging_only:
         description: Confirm this run may update Auth metadata in D'Lice staging only
@@ -40,4 +40,8 @@ jobs:
           set -euo pipefail
           test -n "$STAGING_SUPABASE_URL"
           test -n "$STAGING_SUPABASE_SERVICE_ROLE_KEY"
-          node scripts/set-staging-platform-owner.mjs --confirm-staging-owner-uuid "$OWNER_USER_ID"
+          if [ -n "$OWNER_USER_ID" ]; then
+            node scripts/set-staging-platform-owner.mjs --confirm-staging-owner-uuid "$OWNER_USER_ID"
+          else
+            node scripts/set-staging-platform-owner.mjs
+          fi
