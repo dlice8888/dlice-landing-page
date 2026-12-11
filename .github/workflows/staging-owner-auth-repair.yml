@@ -34,6 +34,7 @@ jobs:
         env:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          DLICE_PLATFORM_OWNER_USER_IDS: ${{ secrets.DLICE_PLATFORM_OWNER_USER_IDS }}
           OWNER_USER_ID: ${{ inputs.owner_user_id }}
         run: |
           set -euo pipefail
