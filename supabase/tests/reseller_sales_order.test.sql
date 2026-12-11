@@ -298,7 +298,7 @@ SELECT is(
 SELECT throws_ok(
  $q$SELECT public.dlice_create_reseller_sales_order(
   'c6000000-0000-4000-8000-000000000010','c6000000-0000-4000-8000-000000000101',
-  current_date+10,'[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":30}]'::jsonb,
+  current_date+10,'[{"product_id":"c6000000-0000-4000-8000-000000000202","quantity":30}]'::jsonb,
   'rso-future-tier-deny-01')$q$,
  'P0002','RESELLER_PRICE_TIER_NOT_FOUND',
  'future-dated quantity tier is not active before its effective_from'
@@ -306,7 +306,7 @@ SELECT throws_ok(
 SELECT throws_ok(
  $q$SELECT public.dlice_create_reseller_sales_order(
   'c6000000-0000-4000-8000-000000000010','c6000000-0000-4000-8000-000000000101',
-  current_date+10,'[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":40}]'::jsonb,
+  current_date+10,'[{"product_id":"c6000000-0000-4000-8000-000000000203","quantity":40}]'::jsonb,
   'rso-expired-tier-deny-01')$q$,
  'P0002','RESELLER_PRICE_TIER_NOT_FOUND',
  'expired quantity tier is not active after its effective_to'
@@ -314,7 +314,7 @@ SELECT throws_ok(
 SELECT throws_ok(
  $q$SELECT public.dlice_create_reseller_sales_order(
   'c6000000-0000-4000-8000-000000000010','c6000000-0000-4000-8000-000000000101',
-  current_date+10,'[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":50}]'::jsonb,
+  current_date+10,'[{"product_id":"c6000000-0000-4000-8000-000000000204","quantity":50}]'::jsonb,
   'rso-missing-tier-deny-01')$q$,
  'P0002','RESELLER_PRICE_TIER_NOT_FOUND',
  'quantity without any configured tier is rejected'
