@@ -1,3 +1,4 @@
+-- Exact-head migration replay includes tenant COA, AP mapping and journal FK hardening.
 begin;
 
 -- Tenant-scoped chart of accounts. Account codes are unique only within a tenant.
