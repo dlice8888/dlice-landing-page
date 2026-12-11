@@ -1,5 +1,5 @@
 begin;
-select plan(22);
+select plan(24);
 
 select has_table('public','finance_chart_of_accounts','tenant-scoped COA table exists');
 select has_function('public','finance_create_chart_of_account',array['uuid','text','text','text','boolean'],
@@ -71,5 +71,15 @@ select ok(position('credit.account_nature=''liability''' in pg_get_functiondef(
   and position('debit.account_nature=''expense''' in pg_get_functiondef(
   'public.procurement_finalize_supplier_ap_journal(uuid,uuid)'::regprocedure))>0,
   'AP finalization revalidates both account natures and active postable COA at posting time');
+\nselect ok(position('v_mapping.inventory_expense_account is distinct from v_debit.account_code' in pg_get_functiondef(
+  'public.procurement_prepare_supplier_ap_journal(uuid,uuid,text,uuid)'::regprocedure))>0
+  and position('v_mapping.accounts_payable_account is distinct from v_credit.account_code' in pg_get_functiondef(
+  'public.procurement_prepare_supplier_ap_journal(uuid,uuid,text,uuid)'::regprocedure))>0,
+  'AP preparation rejects stale account-code snapshots in the mapping');
+select ok(position('m.inventory_expense_account_id=debit.id' in pg_get_functiondef(
+  'public.procurement_finalize_supplier_ap_journal(uuid,uuid)'::regprocedure))>0
+  and position('m.accounts_payable_account_id=credit.id' in pg_get_functiondef(
+  'public.procurement_finalize_supplier_ap_journal(uuid,uuid)'::regprocedure))>0,
+  'AP finalization requires the current approved branch mapping to retain both COA IDs');
 \nselect * from finish();
 rollback;
