@@ -17,20 +17,20 @@ concurrency:
 
 jobs:
   authenticated-reseller-order:
-    if: \${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true && vars.RESELLER_ORDER_E2E_FIXTURE_READY == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true && vars.RESELLER_ORDER_E2E_FIXTURE_READY == 'true' }}
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 15
     env:
-      STAGING_SUPABASE_URL: \${{ secrets.STAGING_SUPABASE_URL }}
-      STAGING_SUPABASE_ANON_KEY: \${{ secrets.STAGING_SUPABASE_ANON_KEY || secrets.STAGING_SUPABASE_PUBLIC_KEY }}
-      STAGING_SUPABASE_PUBLIC_KEY: \${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
-      STAGING_SUPABASE_SERVICE_ROLE_KEY: \${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-      STAGING_RESELLER_USER_ID: \${{ secrets.STAGING_RESELLER_USER_ID }}
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY || secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
