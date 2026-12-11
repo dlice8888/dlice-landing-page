@@ -28,10 +28,10 @@ select ok(
 );
 
 select ok(
-  position('v_invoice_qty+v_prior_invoiced_qty>v_receipt_item.quantity_received' in pg_get_functiondef(
+  position('v_invoice_qty+v_prior_invoiced_qty>least(v_po_item.quantity,v_total_received_qty)' in pg_get_functiondef(
     'public.procurement_match_supplier_invoice(uuid,jsonb,bigint,uuid)'::regprocedure
   )) > 0,
-  'three-way match enforces cumulative invoiced quantity per receipt item'
+  'three-way match enforces cumulative invoiced quantity across all posted receipts per PO item'
 );
 
 select ok(
