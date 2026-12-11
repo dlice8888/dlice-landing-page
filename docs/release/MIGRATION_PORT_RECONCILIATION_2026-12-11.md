@@ -45,6 +45,6 @@
 - SQL privilege/RLS and tenant-boundary tests.
 - Procurement workflow positive E2E, with no supplier payment/settlement mutation against production.
 - Historical Cash remains blocked from posting until separately approved Finance Controller authorization and open-period evidence are verified.
-- Staging migration application must use the approved repository workflow only; do not manually edit schema_migrations or execute migrations ad hoc.
+- Staging migration application is prepared in `.github/workflows/staging-apply-approved-migrations.yml`: manual dispatch only, exact staging project/ref, explicit confirmation, exact six-version pending allowlist, `supabase db push --include-all --yes`, and post-apply 141/141 verification. It does not edit `schema_migrations` directly or apply production changes.
 
 This PR is a controlled source port for CI/replay review only. It is not authorization to apply migrations to staging or post historical transactions.
