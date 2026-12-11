@@ -235,6 +235,119 @@ begin
 end
 $function$;
 
+create or replace function public.procurement_finalize_supplier_ap_journal(
+ p_posting_id uuid,p_actor_user_id uuid
+) returns jsonb language plpgsql security invoker set search_path=''
+as $function$
+declare
+  v_posting public.procurement_ap_postings%rowtype;
+  v_invoice public.procurement_supplier_invoices%rowtype;
+  v_entry_count integer;
+begin
+  if p_posting_id is null or p_actor_user_id is null then
+    raise exception using errcode='22023',message='INVALID_SUPPLIER_AP_FINALIZATION';
+  end if;
+  select * into v_posting from public.procurement_ap_postings where id=p_posting_id for update;
+  if not found then
+    raise exception using errcode='P0002',message='SUPPLIER_AP_POSTING_NOT_FOUND';
+  end if;
+  if v_posting.status='posted' then
+    if v_posting.posted_by=p_actor_user_id then
+      return jsonb_build_object('posting_id',v_posting.id,'status','posted',
+        'invoice_id',v_posting.invoice_id,'finance_entry_ids',v_posting.finance_entry_ids,
+        'posted_at',v_posting.posted_at,'created',false);
+    end if;
+    raise exception using errcode='23514',message='SUPPLIER_AP_POSTING_ALREADY_FINALIZED';
+  end if;
+  if v_posting.status<>'draft' then
+    raise exception using errcode='23514',message='SUPPLIER_AP_POSTING_NOT_DRAFT';
+  end if;
+  if v_posting.prepared_by=p_actor_user_id then
+    raise exception using errcode='42501',message='INDEPENDENT_SUPPLIER_AP_POSTER_REQUIRED';
+  end if;
+  if not exists(
+    select 1 from public.tenant_memberships tm
+    where tm.tenant_id=v_posting.tenant_id and tm.user_id=p_actor_user_id
+      and tm.status='active'
+      and (tm.permissions @> '["finance"]'::jsonb or tm.permissions @> '["*"]'::jsonb)
+  ) then raise exception using errcode='42501',message='SUPPLIER_AP_FINANCE_PERMISSION_REQUIRED'; end if;
+  if not exists(
+    select 1 from public.tenant_memberships tm
+    where tm.tenant_id=v_posting.tenant_id and tm.user_id=p_actor_user_id
+      and tm.status='active' and tm.role in ('tenant_owner','tenant_admin')
+  ) and not exists(
+    select 1 from public.branch_assignments ba
+    join public.job_positions jp on jp.id=ba.job_position_id
+    where ba.branch_id=v_posting.branch_id and ba.user_id=p_actor_user_id
+      and ba.employment_status='active' and ba.starts_on<=current_date
+      and (ba.ends_on is null or ba.ends_on>=current_date)
+      and jp.code in ('finance_controller','finance_clerk') and jp.is_active
+  ) then raise exception using errcode='42501',message='SUPPLIER_AP_BRANCH_FINANCE_ASSIGNMENT_REQUIRED'; end if;
+  select * into v_invoice
+  from public.procurement_supplier_invoices
+  where tenant_id=v_posting.tenant_id and id=v_posting.invoice_id
+  for update;
+  if not found or v_invoice.status<>'approved' or v_invoice.approved_by is null
+     or v_invoice.approved_by=v_posting.prepared_by
+     or v_invoice.approved_by=p_actor_user_id then
+    raise exception using errcode='23514',message='SUPPLIER_AP_INDEPENDENT_APPROVAL_REQUIRED';
+  end if;
+  if exists(
+    select 1 from public.fiscal_periods p
+    where p.id=v_posting.fiscal_period_id and p.status<>'open'
+  ) or not exists (
+    select 1 from public.fiscal_periods p
+    where p.id=v_posting.fiscal_period_id
+      and p.status='open' and p.starts_on<=v_invoice.invoice_date and p.ends_on>=v_invoice.invoice_date
+  ) then raise exception using errcode='23514',message='OPEN_FISCAL_PERIOD_REQUIRED'; end if;
+
+  -- Recheck COA status and nature at posting time, not only when draft is prepared.
+  select count(*) into v_entry_count
+  from public.finance_journal_entries e
+  join public.finance_chart_of_accounts debit
+    on debit.tenant_id=e.tenant_id and debit.id=e.debit_account_id
+   and debit.is_active and debit.is_postable and debit.account_nature='expense'
+  join public.finance_chart_of_accounts credit
+    on credit.tenant_id=e.tenant_id and credit.id=e.credit_account_id
+   and credit.is_active and credit.is_postable and credit.account_nature='liability'
+  where e.id=any(v_posting.finance_entry_ids)
+    and e.tenant_id=v_posting.tenant_id
+    and e.status='draft'
+    and e.source_type='procurement_supplier_invoice'
+    and e.source_id=v_invoice.id
+    and e.branch_id=v_invoice.branch_id
+    and e.fiscal_period_id=v_posting.fiscal_period_id
+    and e.amount_idr=v_posting.amount_idr
+    and e.debit_account=debit.account_code
+    and e.credit_account=credit.account_code;
+  if v_entry_count<>cardinality(v_posting.finance_entry_ids) or v_entry_count<>1 then
+    raise exception using errcode='23514',message='SUPPLIER_AP_JOURNAL_OR_TENANT_COA_NOT_RECONCILED';
+  end if;
+  update public.finance_journal_entries set status='posted'
+  where id=any(v_posting.finance_entry_ids);
+  update public.procurement_ap_postings
+  set status='posted',posted_by=p_actor_user_id,posted_at=now(),updated_at=now()
+  where id=v_posting.id;
+  update public.procurement_supplier_invoices
+  set status='posted',posted_at=now()
+  where tenant_id=v_posting.tenant_id and id=v_invoice.id;
+  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+  values(p_actor_user_id,'procurement.ap_journal.posted',
+    'procurement_ap_posting',v_posting.id::text,
+    jsonb_build_object('tenant_id',v_posting.tenant_id,'branch_id',v_posting.branch_id,
+      'invoice_id',v_invoice.id,'amount_idr',v_posting.amount_idr,
+      'prepared_by',v_posting.prepared_by,'finance_entry_ids',v_posting.finance_entry_ids));
+  return jsonb_build_object('posting_id',v_posting.id,'status','posted',
+    'invoice_id',v_invoice.id,'invoice_status','posted',
+    'finance_entry_ids',v_posting.finance_entry_ids);
+end
+$function$;
+
+revoke all on function public.procurement_finalize_supplier_ap_journal(uuid,uuid)
+  from public,anon,authenticated;
+grant execute on function public.procurement_finalize_supplier_ap_journal(uuid,uuid)
+  to service_role;
+
 revoke all on function public.procurement_prepare_supplier_ap_journal(uuid,uuid,text,uuid)
   from public,anon,authenticated;
 grant execute on function public.procurement_prepare_supplier_ap_journal(uuid,uuid,text,uuid)
