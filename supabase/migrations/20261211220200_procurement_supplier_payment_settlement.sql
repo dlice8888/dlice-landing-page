@@ -213,7 +213,10 @@ begin
      or v_posting.amount_idr<>v_invoice.total_idr then
     raise exception using errcode='23514',message='SUPPLIER_PAYMENT_AP_SCOPE_MISMATCH';
   end if;
-  if v_payment.executed_by=p_actor_user_id then
+  if v_payment.executed_by=p_actor_user_id
+     or v_posting.prepared_by=p_actor_user_id
+     or v_posting.posted_by=p_actor_user_id
+     or v_invoice.approved_by=p_actor_user_id then
     raise exception using errcode='42501',message='INDEPENDENT_SUPPLIER_SETTLEMENT_RECONCILER_REQUIRED';
   end if;
   if not exists(
@@ -222,6 +225,18 @@ begin
       and tm.status='active'
       and (tm.permissions @> '["finance"]'::jsonb or tm.permissions @> '["*"]'::jsonb)
   ) then raise exception using errcode='42501',message='SUPPLIER_SETTLEMENT_FINANCE_PERMISSION_REQUIRED'; end if;
+  if not exists(
+    select 1 from public.tenant_memberships tm
+    where tm.tenant_id=v_payment.tenant_id and tm.user_id=p_actor_user_id
+      and tm.status='active' and tm.role in ('tenant_owner','tenant_admin')
+  ) and not exists(
+    select 1 from public.branch_assignments ba
+    join public.job_positions jp on jp.id=ba.job_position_id
+    where ba.branch_id=v_payment.branch_id and ba.user_id=p_actor_user_id
+      and ba.employment_status='active' and ba.starts_on<=current_date
+      and (ba.ends_on is null or ba.ends_on>=current_date)
+      and jp.code in ('finance_controller','finance_clerk') and jp.is_active
+  ) then raise exception using errcode='42501',message='SUPPLIER_SETTLEMENT_BRANCH_FINANCE_ASSIGNMENT_REQUIRED'; end if;
 
   perform pg_advisory_xact_lock(hashtextextended(v_payment.tenant_id::text||':'||btrim(p_idempotency_key),0));
   select * into v_settlement
