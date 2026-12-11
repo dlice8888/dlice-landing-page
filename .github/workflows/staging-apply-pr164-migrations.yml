@@ -1,0 +1,91 @@
+name: Apply PR164 migrations to staging
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/staging-apply-pr164-migrations.yml"
+  workflow_dispatch:
+    inputs:
+      confirm_apply_pr164_migrations:
+        description: "Apply the reviewed PR164 migration chain to dlice-staging only."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-pr164-migration-apply
+  cancel-in-progress: false
+
+jobs:
+  validate-workflow:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.20.3
+      - name: Validate CLI remote URL and dry-run command availability
+        run: |
+          supabase db push --help | tee /tmp/db-push-help.txt
+          supabase migration list --help | tee /tmp/migration-list-help.txt
+          grep -q -- '--db-url' /tmp/db-push-help.txt
+          grep -q -- '--dry-run' /tmp/db-push-help.txt
+          grep -q -- '--db-url' /tmp/migration-list-help.txt
+
+  apply-pr164-migrations:
+    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_apply_pr164_migrations == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: feat/executive-pos-order-workflows-20261128
+          persist-credentials: false
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.20.3
+      - name: Preflight fixed staging database target
+        env:
+          STAGING_SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_SUPABASE_DB_PASSWORD }}
+        run: |
+          set +x
+          if [ -z "$STAGING_SUPABASE_DB_PASSWORD" ]; then
+            echo "::error title=STAGING MIGRATION BLOCKED::Add STAGING_SUPABASE_DB_PASSWORD to GitHub Environment staging. No database changes were made."
+            exit 2
+          fi
+          DATABASE_URL="$(node -e 'const u=new URL("postgresql://postgres@db.higoadrzxnhzbbwhdbmh.supabase.co:5432/postgres"); u.password=process.env.STAGING_SUPABASE_DB_PASSWORD; u.searchParams.set("sslmode","require"); process.stdout.write(u.toString())')"
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error title=STAGING MIGRATION BLOCKED::Could not construct fixed staging connection string."
+            exit 2
+          fi
+          echo "::add-mask::$DATABASE_URL"
+          echo "DATABASE_URL=$DATABASE_URL" >> "$GITHUB_ENV"
+      - name: Preview exact pending migration set
+        run: |
+          mkdir -p artifacts
+          supabase migration list --db-url "$DATABASE_URL" | tee artifacts/staging-migration-history-before.txt
+          supabase db push --dry-run --db-url "$DATABASE_URL" 2>&1 | tee artifacts/staging-migration-dry-run.txt
+          grep -q "20261128101500_executive_sales_monitor" artifacts/staging-migration-dry-run.txt
+          grep -q "20261128102000_executive_approval_center" artifacts/staging-migration-dry-run.txt
+          grep -q "20261129133000_pos_single_cash_tender_allocation" artifacts/staging-migration-dry-run.txt
+      - name: Apply reviewed PR164 migration chain to fixed staging database
+        run: printf 'y\n' | supabase db push --db-url "$DATABASE_URL"
+      - name: Verify remote migration history after apply
+        run: |
+          supabase migration list --db-url "$DATABASE_URL" | tee artifacts/staging-migration-history-after.txt
+          grep -q "20261129133000" artifacts/staging-migration-history-after.txt
+      - name: Upload migration apply evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pr164-staging-migration-apply-${{ github.run_id }}
+          path: artifacts/staging-migration-*.txt
+          if-no-files-found: warn
+          retention-days: 30
