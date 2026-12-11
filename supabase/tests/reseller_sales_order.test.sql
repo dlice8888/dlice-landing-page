@@ -50,8 +50,23 @@ VALUES ('c6000000-0000-4000-8000-000000000201','reseller-order-qa-product','Rese
  'Disposable product fixture',1000,true)
 ON CONFLICT (id) DO NOTHING;
 
+INSERT INTO public.products(id,slug,name,description,unit_price_idr,is_active)
+VALUES
+ ('c6000000-0000-4000-8000-000000000202','reseller-order-qa-future-product','Reseller Order QA Future Product','Future tier fixture',1000,true),
+ ('c6000000-0000-4000-8000-000000000203','reseller-order-qa-expired-product','Reseller Order QA Expired Product','Expired tier fixture',1000,true),
+ ('c6000000-0000-4000-8000-000000000204','reseller-order-qa-no-tier-product','Reseller Order QA No Tier Product','Missing tier fixture',1000,true)
+ON CONFLICT (id) DO NOTHING;
+
 INSERT INTO public.tenant_product_catalog(tenant_id,product_id,catalog_version,is_active,mapping_status,mapping_source,mapping_evidence_reference)
 VALUES ('00000000-0000-4000-8000-000000000001','c6000000-0000-4000-8000-000000000201',1,true,'approved','owner_approved_explicit','pgtap://reseller-sales-order-fixture')
+ON CONFLICT (tenant_id,product_id) DO UPDATE
+SET is_active=true,mapping_status='approved';
+
+INSERT INTO public.tenant_product_catalog(tenant_id,product_id,catalog_version,is_active,mapping_status,mapping_source,mapping_evidence_reference)
+VALUES
+ ('00000000-0000-4000-8000-000000000001','c6000000-0000-4000-8000-000000000202',1,true,'approved','owner_approved_explicit','pgtap://reseller-future-tier'),
+ ('00000000-0000-4000-8000-000000000001','c6000000-0000-4000-8000-000000000203',1,true,'approved','owner_approved_explicit','pgtap://reseller-expired-tier'),
+ ('00000000-0000-4000-8000-000000000001','c6000000-0000-4000-8000-000000000204',1,true,'approved','owner_approved_explicit','pgtap://reseller-no-tier')
 ON CONFLICT (tenant_id,product_id) DO UPDATE
 SET is_active=true,mapping_status='approved';
 
@@ -83,11 +98,11 @@ VALUES
   now()-interval '1 day',NULL,1,'rso-price-tier-qa-03',repeat('c',64),
   'c6000000-0000-4000-8000-000000000010'),
  ('c6000000-0000-4000-8000-000000000304','00000000-0000-4000-8000-000000000001',
-  'reseller','central','c6000000-0000-4000-8000-000000000201',30,39,800,
+  'reseller','central','c6000000-0000-4000-8000-000000000202',30,39,800,
   now()+interval '1 day',NULL,1,'rso-price-tier-qa-04',repeat('d',64),
   'c6000000-0000-4000-8000-000000000010'),
  ('c6000000-0000-4000-8000-000000000305','00000000-0000-4000-8000-000000000001',
-  'reseller','central','c6000000-0000-4000-8000-000000000201',40,49,750,
+  'reseller','central','c6000000-0000-4000-8000-000000000203',40,49,750,
   now()-interval '2 days',now()-interval '1 day',1,'rso-price-tier-qa-05',repeat('e',64),
   'c6000000-0000-4000-8000-000000000010')
 ON CONFLICT (id) DO NOTHING;
