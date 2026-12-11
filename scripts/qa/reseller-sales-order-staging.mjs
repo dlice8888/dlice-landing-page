@@ -145,6 +145,9 @@ try {
   assert.equal(Number(item.quantity), quantity);
   assert.equal(Number(item.unit_price_idr), Number(selectedTier.unit_price_idr));
   assert.equal(Number(item.line_total_idr), quantity * Number(selectedTier.unit_price_idr));
+  assert.equal(Number(order.subtotal_idr), Number(item.line_total_idr));
+  assert.equal(Number(order.total_idr), Number(item.line_total_idr));
+  assert.equal(snapshot.seller_tenant_id, catalogResponse.seller_tenant_id);
   assert.equal(snapshot.order_item_id, item.id);
   assert.equal(snapshot.policy_id, selectedTier.policy_id);
   assert.equal(Number(snapshot.policy_version), Number(selectedTier.policy_version));
