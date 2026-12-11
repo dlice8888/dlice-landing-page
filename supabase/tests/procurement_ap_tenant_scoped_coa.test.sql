@@ -2,7 +2,7 @@ begin;
 select plan(28);
 
 select has_table('public','finance_chart_of_accounts','tenant-scoped COA table exists');
-select has_function('public','finance_create_chart_of_account',array['uuid','text','text','text','boolean'],
+select has_function('public','finance_create_chart_of_account',array['uuid','text','text','text','boolean','uuid'],
   'tenant-owner COA creation RPC exists');
 select ok((select relrowsecurity from pg_class where oid='public.finance_chart_of_accounts'::regclass),
   'COA RLS enabled');
@@ -12,15 +12,15 @@ select ok(not has_table_privilege('authenticated','public.finance_chart_of_accou
   'authenticated cannot read COA directly');
 select ok(has_table_privilege('service_role','public.finance_chart_of_accounts','SELECT'),
   'service role can read COA');
-select ok(has_function_privilege('authenticated',
-  'public.finance_create_chart_of_account(uuid,text,text,text,boolean)','EXECUTE'),
-  'authenticated can invoke the guarded tenant-owner COA RPC');
+select ok(not has_function_privilege('authenticated',
+  'public.finance_create_chart_of_account(uuid,text,text,text,boolean,uuid)','EXECUTE'),
+  'authenticated cannot execute COA creation RPC directly');
 select ok(not has_function_privilege('anon',
-  'public.finance_create_chart_of_account(uuid,text,text,text,boolean)','EXECUTE'),
+  'public.finance_create_chart_of_account(uuid,text,text,text,boolean,uuid)','EXECUTE'),
   'anon cannot create COA');
-select ok(not has_function_privilege('service_role',
-  'public.finance_create_chart_of_account(uuid,text,text,text,boolean)','EXECUTE'),
-  'service role cannot bypass Owner-only COA creation RPC');
+select ok(has_function_privilege('service_role',
+  'public.finance_create_chart_of_account(uuid,text,text,text,boolean,uuid)','EXECUTE'),
+  'service role can invoke the guarded Owner-only COA RPC');
 
 select ok(exists(select 1 from pg_constraint
   where conrelid='public.finance_journal_entries'::regclass
@@ -57,11 +57,13 @@ select ok(position('v_debit.id,v_credit.id' in pg_get_functiondef(
   'public.procurement_prepare_supplier_ap_journal(uuid,uuid,text,uuid)'::regprocedure))>0,
   'AP journal persists authoritative COA IDs');
 select ok(position('TENANT_OWNER_REQUIRED_FOR_CHART_OF_ACCOUNTS' in pg_get_functiondef(
-  'public.finance_create_chart_of_account(uuid,text,text,text,boolean)'::regprocedure))>0,
+  'public.finance_create_chart_of_account(uuid,text,text,text,boolean,uuid)'::regprocedure))>0,
   'COA creation enforces active tenant Owner membership');
-select ok(position('auth.uid()' in pg_get_functiondef(
-  'public.finance_create_chart_of_account(uuid,text,text,text,boolean)'::regprocedure))>0,
-  'COA creator identity is derived from authenticated session');
+select ok(position('auth.jwt()->>''role''' in pg_get_functiondef(
+  'public.finance_create_chart_of_account(uuid,text,text,text,boolean,uuid)'::regprocedure))>0
+  and position('p_actor_user_id' in pg_get_functiondef(
+  'public.finance_create_chart_of_account(uuid,text,text,text,boolean,uuid)'::regprocedure))>0,
+  'COA RPC is service-role-only and receives Auth UID from trusted Edge Function');
 
 select ok(position('e.tenant_id=v_posting.tenant_id' in pg_get_functiondef(
   'public.procurement_finalize_supplier_ap_journal(uuid,uuid)'::regprocedure))>0,
