@@ -23,7 +23,7 @@ drop policy if exists service_role_only on public.finance_chart_of_accounts;
 create policy service_role_only on public.finance_chart_of_accounts
   for all to service_role using (true) with check (true);
 
--- Authenticated tenant owners may create accounts only inside their own active tenant.
+-- The finance-coa-admin Edge Function authenticates the Owner and supplies the verified Auth UID.
 -- Account definitions are append-only through this API; changing a referenced account's
 -- nature/code cannot silently rewrite historical accounting meaning.
 create or replace function public.finance_create_chart_of_account(
