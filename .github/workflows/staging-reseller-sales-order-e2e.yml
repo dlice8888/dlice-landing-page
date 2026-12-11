@@ -1,0 +1,38 @@
+name: Reseller sales-order authenticated staging E2E
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_mutations:
+        description: "Explicitly authorize one QA-only reseller sales order in staging"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reseller-sales-order-staging-e2e
+  cancel-in-progress: false
+
+jobs:
+  authenticated-reseller-order:
+    if: \${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true && vars.RESELLER_ORDER_E2E_FIXTURE_READY == 'true' }}
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    env:
+      STAGING_SUPABASE_URL: \${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_ANON_KEY: \${{ secrets.STAGING_SUPABASE_ANON_KEY || secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_PUBLIC_KEY: \${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: \${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_RESELLER_USER_ID: \${{ secrets.STAGING_RESELLER_USER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run authenticated reseller sales-order E2E and database reconciliation
+        run: node scripts/qa/reseller-sales-order-staging.mjs
