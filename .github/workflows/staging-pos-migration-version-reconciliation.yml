@@ -1,0 +1,131 @@
+name: Reconcile Staging POS Migration Version
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_exact_history_reconciliation:
+        description: "Confirm metadata-only reconciliation: revert generated version 20261211131231 and mark canonical source 20261129133000 applied"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-pos-migration-version-reconciliation
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    if: github.ref == 'refs/heads/staging' && inputs.confirm_exact_history_reconciliation == true
+    name: Reconcile canonical POS migration version on staging
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    steps:
+      - name: Require staging ref, explicit confirmation, and exact project
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
+            echo "::error::POS migration history reconciliation is restricted to staging."
+            exit 1
+          }
+          [[ "${{ inputs.confirm_exact_history_reconciliation }}" == "true" ]] || {
+            echo "::error::Explicit confirmation is required."
+            exit 1
+          }
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
+            echo "::error::Refusing any project other than the approved staging Supabase project."
+            exit 1
+          }
+          [[ -n "${SUPABASE_ACCESS_TOKEN}" && -n "${SUPABASE_DB_PASSWORD}" ]] || {
+            echo "::error::Missing protected staging Supabase credentials."
+            exit 1
+          }
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520
+        with:
+          version: 3.5.0
+
+      - name: Link CLI to the exact staging project
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase link --project-ref higoadrzxnhzbbwhdbmh
+
+      - name: Preflight exact source and mismatched history pair
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql
+          supabase migration list --remote | tee /tmp/pos-migrations-before.txt
+          grep -Fq "20261211131231" /tmp/pos-migrations-before.txt || {
+            echo "::error::Generated remote version 20261211131231 is not present; refusing ambiguous repair."
+            exit 1
+          }
+          grep -Fq "20261129133000" /tmp/pos-migrations-before.txt || {
+            echo "::error::Canonical POS migration source is not listed as pending; refusing ambiguous repair."
+            exit 1
+          }
+
+      - name: Reconcile version metadata only
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The DDL from this source has already been applied and verified. This
+          # changes only Supabase migration history through the supported CLI.
+          # It does not execute SQL or edit schema_migrations directly.
+          supabase migration repair --remote --yes 20261211131231 --status reverted
+          supabase migration repair --remote --yes 20261129133000 --status applied
+
+      - name: Verify exact canonical migration history
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase migration list --remote | tee /tmp/pos-migrations-after.txt
+          grep -Fq "20261129133000" /tmp/pos-migrations-after.txt || {
+            echo "::error::Canonical POS migration version is not present after reconciliation."
+            exit 1
+          }
+          if grep -Fq "20261211131231" /tmp/pos-migrations-after.txt; then
+            echo "::error::Generated remote-only version 20261211131231 remains in active history."
+            exit 1
+          fi
+          local_only_count="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/pos-migrations-after.txt)"
+          remote_only_count="$(awk -F'|' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/pos-migrations-after.txt)"
+          applied_count="$(awk -F'|' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/pos-migrations-after.txt)"
+          [[ "${local_only_count}" == "0" && "${remote_only_count}" == "0" && "${applied_count}" == "135" ]] || {
+            echo "::error::Expected 135 applied, 0 pending, 0 remote-only; found applied=${applied_count}, pending=${local_only_count}, remote-only=${remote_only_count}."
+            exit 1
+          }
+          {
+            echo "## Staging POS migration version reconciliation"
+            echo "- Project: higoadrzxnhzbbwhdbmh"
+            echo "- Canonical source: 20261129133000_pos_single_cash_tender_allocation.sql"
+            echo "- Remote migration history: 135 applied, 0 pending, 0 remote-only"
+            echo "- DDL executed by this workflow: no (metadata-only)"
+            echo "- Direct SQL edits to schema_migrations: no"
+            echo "- Production changes: none"
+          } >> "${GITHUB_STEP_SUMMARY}"
