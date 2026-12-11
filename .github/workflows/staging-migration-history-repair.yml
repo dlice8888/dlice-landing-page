@@ -98,7 +98,7 @@ jobs:
           test -f supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql
           test -f supabase/migrations/20261210172847_retire_legacy_staging_tenant_branch_labels.sql
           test -f docs/migration-source-archive/20261211/20261209030000_retire_legacy_staging_tenant_branch_labels.sql
-          test -f supabase/migrations/20261211020000_hr_job_position_head_office_onboarding.sql
+          test -f supabase/migrations/20261211002331_hr_job_position_head_office_onboarding.sql
           echo "Migration source/archive preflight passed: 135 executable sources."
 
       - name: Inspect remote history before repair
@@ -166,12 +166,18 @@ jobs:
               exit 1
             fi
           done
-          for version in 20261129133000 20261211020000; do
-            grep -q "${version}" /tmp/staging-migrations-after.txt || {
-              echo "::error::Expected pending source ${version} is missing from the migration list."
-              exit 1
-            }
-          done
+          grep -q "20261129133000" /tmp/staging-migrations-after.txt || {
+            echo "::error::The intentionally pending POS cash-tender source is missing."
+            exit 1
+          }
+          grep -q "20261211002331" /tmp/staging-migrations-after.txt || {
+            echo "::error::Applied HR migration version 20261211002331 is missing from remote history."
+            exit 1
+          }
+          if grep -q "20261211020000" /tmp/staging-migrations-after.txt; then
+            echo "::error::Superseded HR migration version 20261211020000 remains in active history."
+            exit 1
+          fi
           grep -q "20261210172847" /tmp/staging-migrations-after.txt || {
             echo "::error::Applied staging label migration 20261210172847 has no matching remote history row."
             exit 1
@@ -179,12 +185,10 @@ jobs:
           remote_count="$(awk -F'|' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
           local_only_count="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
           remote_only_count="$(awk -F'|' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
-          if [[ "${remote_count}" == "133" && "${local_only_count}" == "2" && "${remote_only_count}" == "0" ]]; then
-            echo "Verified pre-apply state: 133 applied + 2 pending + 0 remote-only."
-          elif [[ "${remote_count}" == "134" && "${local_only_count}" == "1" && "${remote_only_count}" == "0" ]]; then
-            echo "Verified post-apply state: 134 applied + 1 pending + 0 remote-only."
+          if [[ "${remote_count}" == "134" && "${local_only_count}" == "1" && "${remote_only_count}" == "0" ]]; then
+            echo "Verified canonical state: 134 applied + 1 pending + 0 remote-only."
           else
-            echo "::error::Expected either 133 applied + 2 pending or 134 applied + 1 pending, with zero remote-only; found applied=${remote_count}, pending=${local_only_count}, remote_only=${remote_only_count}."
+            echo "::error::Expected exactly 134 applied + 1 pending + 0 remote-only after HR onboarding; found applied=${remote_count}, pending=${local_only_count}, remote_only=${remote_only_count}."
             exit 1
           fi
           {
@@ -194,7 +198,7 @@ jobs:
             echo "- Metadata repair mutation required: ${REPAIR_REQUIRED}"
             echo "- Retired versions: all five absent from active history"
             echo "- Remote applied history rows: ${remote_count}"
-            echo "- Local-only pending sources: `20261129133000_pos_single_cash_tender_allocation.sql`, `20261211020000_hr_job_position_head_office_onboarding.sql`"
+            echo "- Local-only pending sources: `20261129133000_pos_single_cash_tender_allocation.sql`"
             echo "- Remote-only history rows: ${remote_only_count}"
             echo "- Schema DDL executed: no"
             echo "- Release gates changed: no"
