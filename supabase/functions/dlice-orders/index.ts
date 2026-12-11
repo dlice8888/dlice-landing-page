@@ -3200,7 +3200,7 @@ if(action==="erp-executive-branch-kpis"){
     const fulfillmentDate = safeText(body.fulfillment_date, 10);
     const items = body.items;
     const key = safeText(body.idempotency_key, 160);
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(fulfillmentDate) || !Array.isArray(items) || !key)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fulfillmentDate) || !Array.isArray(items) || !key)
       return fail("Tanggal, item, dan kunci idempotensi wajib diisi.", 422, origin);
     const { data, error } = await admin.rpc("dlice_create_reseller_sales_order", {
       p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
