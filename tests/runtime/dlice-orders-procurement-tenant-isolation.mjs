@@ -215,9 +215,11 @@ async function transitionRequisitionWithReconciliation({ id, next, token, actorI
     const rows = await serviceRequest(query);
     assert.equal(rows.length, 1, label + " must resolve to exactly one requisition after gateway failure");
     const row = rows[0];
-    const alreadyCommitted = next === "approved"
-      ? row.status === "approved" && row.approved_by === actorId
-      : next === "converted" && row.status === "converted" && !!row.converted_purchase_order_id;
+    const alreadyCommitted = next === "submitted"
+      ? row.status === "submitted"
+      : next === "approved"
+        ? row.status === "approved" && row.approved_by === actorId
+        : next === "converted" && row.status === "converted" && !!row.converted_purchase_order_id;
     if (alreadyCommitted) {
       result = { status: 200, data: { requisition: row }, reconciledAfterGatewayFailure: true };
     } else {
@@ -457,10 +459,13 @@ try {
   expectStatus(approvedPolicyList, 200, "Foreign tenant policy listing after approval");
   assert.equal(approvedPolicyList.data.policies?.find((policy) => policy.id === policyId)?.status, "approved");
 
-  expectStatus(await callEdge("erp-transition-purchase-requisition", {
+  await transitionRequisitionWithReconciliation({
     id: requisitionId,
-    status: "submitted",
-  }, foreignRequesterToken), 200, "Foreign tenant requester submission");
+    next: "submitted",
+    token: foreignRequesterToken,
+    actorId: users.foreignRequester.id,
+    label: "Foreign tenant requester submission",
+  });
   await expectDeniedMutationWithReconciliation("erp-transition-purchase-requisition", {
     id: requisitionId,
     status: "cancelled",
