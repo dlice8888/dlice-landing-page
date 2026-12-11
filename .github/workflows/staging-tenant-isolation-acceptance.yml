@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   tenant-isolation:
-    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers'
+    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers' || github.ref == 'refs/heads/forward/staging-6abb78ef-finance-procurement-pos-20261211'
     name: Run read-only role-based P01-P09
     runs-on: ubuntu-latest
     environment: staging
@@ -22,8 +22,8 @@ jobs:
       - name: Require trusted staging or reviewed candidate ref
         run: |
           set -euo pipefail
-          [[ "${GITHUB_REF}" == "refs/heads/staging" || "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" ]] || {
-            echo "::error::This workflow can run only from staging or the reviewed role-identity candidate branch."
+          [[ "${GITHUB_REF}" == "refs/heads/staging" || "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" || "${GITHUB_REF}" == "refs/heads/forward/staging-6abb78ef-finance-procurement-pos-20261211" ]] || {
+            echo "::error::This workflow can run only from staging or an explicitly reviewed staging acceptance candidate branch."
             exit 1
           }
 
