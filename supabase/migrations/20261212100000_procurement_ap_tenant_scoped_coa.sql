@@ -31,17 +31,19 @@ create or replace function public.finance_create_chart_of_account(
   p_account_code text,
   p_account_name text,
   p_account_nature text,
-  p_is_postable boolean default true
+  p_is_postable boolean,
+  p_actor_user_id uuid
 ) returns uuid
 language plpgsql
 security definer
 set search_path = ''
 as $function$
 declare
-  v_actor uuid := auth.uid();
+  v_actor uuid := p_actor_user_id;
   v_id uuid;
 begin
-  if v_actor is null or p_tenant_id is null
+  if coalesce(auth.jwt()->>'role','')<>'service_role'
+     or v_actor is null or p_tenant_id is null
      or p_account_code is null or p_account_code !~ '^[A-Z0-9][A-Z0-9._-]{1,39}$'
      or p_account_name is null or length(btrim(p_account_name)) not between 1 and 160
      or p_account_nature not in ('asset','liability','equity','revenue','expense')
@@ -72,10 +74,10 @@ begin
 end
 $function$;
 
-revoke all on function public.finance_create_chart_of_account(uuid,text,text,text,boolean)
-  from public, anon, service_role;
-grant execute on function public.finance_create_chart_of_account(uuid,text,text,text,boolean)
-  to authenticated;
+revoke all on function public.finance_create_chart_of_account(uuid,text,text,text,boolean,uuid)
+  from public, anon, authenticated;
+grant execute on function public.finance_create_chart_of_account(uuid,text,text,text,boolean,uuid)
+  to service_role;
 
 -- Preserve legacy journal rows (some have no branch_id); new AP journal rows must
 -- carry tenant and both COA references. Composite FKs prevent cross-tenant account use.
