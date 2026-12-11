@@ -65,6 +65,22 @@ test("order price is resolved on the server from active published catalog and ce
   assert.doesNotMatch(migration, /p_unit_price_idr|client_unit_price/i);
 });
 
+test("reseller pricing is quantity-tier only, with no reseller-level pricing dimension", () => {
+  assert.match(migration, /policy\\.customer_type='reseller'/i);
+  assert.match(migration, /v_quantity >= policy\\.min_quantity/i);
+  assert.match(migration, /policy\\.max_quantity IS NULL OR v_quantity <= policy\\.max_quantity/i);
+  assert.match(migration, /unit_price_idr bigint NOT NULL/i);
+  assert.doesNotMatch(migration, /reseller_level|reseller_tier|customer_level|membership_level/i);
+  assert.doesNotMatch(migration, /p_reseller_level|p_customer_level/i);
+});
+
+test("each reseller product line resolves its tier using that product line quantity", () => {
+  assert.match(migration, /v_quantity := \(v_item->>'quantity'\)::integer/i);
+  assert.match(migration, /policy\\.product_id=v_product_id/i);
+  assert.match(migration, /v_quantity >= policy\\.min_quantity/i);
+  assert.match(migration, /v_policy\\.unit_price_idr \\* v_quantity/i);
+});
+
 test("creation is atomic, idempotent, and writes timeline and price snapshots", () => {
   assert.match(migration, /pg_advisory_xact_lock/i);
   assert.match(migration, /RESELLER_ORDER_IDEMPOTENCY_MISMATCH/i);
