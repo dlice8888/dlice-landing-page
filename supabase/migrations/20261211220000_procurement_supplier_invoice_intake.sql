@@ -100,8 +100,10 @@ begin
       and o.name=p_attachment_object_path
       and o.archived_at is null
       and o.is_delete_marker=false
+      and lower(coalesce(o.metadata->>'mimetype',''))=lower(p_attachment_mime_type)
+      and nullif(o.metadata->>'size','')::bigint=p_attachment_size_bytes
   ) then
-    raise exception using errcode='23503', message='SUPPLIER_INVOICE_ATTACHMENT_OBJECT_REQUIRED';
+    raise exception using errcode='23503', message='SUPPLIER_INVOICE_ATTACHMENT_OBJECT_METADATA_MISMATCH';
   end if;
   if not exists (
     select 1 from public.branches b
