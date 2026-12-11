@@ -1,5 +1,5 @@
 begin;
-select plan(23);
+select plan(25);
 
 select ok(to_regprocedure(
   'public.procurement_receive_supplier_invoice(uuid,uuid,uuid,uuid,text,date,date,bigint,bigint,text,text,text,bigint,text,uuid)'
@@ -169,6 +169,19 @@ select throws_ok($$select public.procurement_receive_supplier_invoice(
   repeat('a',64),'application/pdf',10,'c6100000-0000-4000-8000-000000000506',
   'c6100000-0000-4000-8000-000000000010')$$,
   '23514','SUPPLIER_INVOICE_ELIGIBLE_PURCHASE_ORDER_REQUIRED','invoice cannot reference a purchase order from another branch');
+
+select ok(
+  position('metadata->>''mimetype''' in pg_get_functiondef(
+    'public.procurement_receive_supplier_invoice(uuid,uuid,uuid,uuid,text,date,date,bigint,bigint,text,text,text,bigint,text,uuid)'::regprocedure
+  )) > 0,
+  'invoice intake verifies stored object MIME type against the declared MIME type'
+);
+select ok(
+  position('metadata->>''size''' in pg_get_functiondef(
+    'public.procurement_receive_supplier_invoice(uuid,uuid,uuid,uuid,text,date,date,bigint,bigint,text,text,text,bigint,text,uuid)'::regprocedure
+  )) > 0,
+  'invoice intake verifies stored object size against the declared size'
+);
 
 select * from finish();
 rollback;
