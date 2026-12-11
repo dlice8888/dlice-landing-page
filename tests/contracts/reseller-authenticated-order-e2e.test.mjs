@@ -17,6 +17,7 @@ test("reseller staging order E2E is explicitly gated and staging-environment onl
   assert.match(workflow, /confirm_staging_mutations/);
   assert.match(workflow, /inputs\.confirm_staging_mutations == true/);
   assert.match(workflow, /vars\.RESELLER_ORDER_E2E_FIXTURE_READY == 'true'/);
+  assert.match(workflow, /\[run-reseller-order-e2e\]/);
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
   assert.doesNotMatch(workflow, /production/i);
