@@ -193,12 +193,12 @@ jobs:
           fi
           {
             echo "## Staging migration history repair"
-            echo "- Project: `higoadrzxnhzbbwhdbmh`"
+            echo "- Project: higoadrzxnhzbbwhdbmh"
             echo "- Supabase CLI: `$(supabase --version)`"
             echo "- Metadata repair mutation required: ${REPAIR_REQUIRED}"
             echo "- Retired versions: all five absent from active history"
             echo "- Remote applied history rows: ${remote_count}"
-            echo "- Local-only pending sources: `20261129133000_pos_single_cash_tender_allocation.sql`"
+            echo "- Local-only pending source: 20261129133000_pos_single_cash_tender_allocation.sql"
             echo "- Remote-only history rows: ${remote_only_count}"
             echo "- Schema DDL executed: no"
             echo "- Release gates changed: no"
