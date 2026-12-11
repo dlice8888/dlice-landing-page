@@ -1,76 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const MAX_BYTES = 5 * 1024 * 1024;
-const ALLOWED_MIME = new Set([
-  "application/pdf",
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
-  });
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function detectMime(bytes: Uint8Array): string | null {
-  const starts = (...values: number[]) => values.every((value, index) => bytes[index] === value);
-  if (starts(0x25, 0x50, 0x44, 0x46, 0x2d)) return "application/pdf";
-  if (starts(0xff, 0xd8, 0xff)) return "image/jpeg";
-  if (starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return "image/png";
-  if (bytes.length >= 12 &&
-      String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
-      String.fromCharCode(...bytes.slice(8, 12)) === "WEBP") return "image/webp";
-  return null;
-}
-
-async function readBounded(response: Response): Promise<Uint8Array> {
-  const declared = Number(response.headers.get("content-length") ?? "0");
-  if (Number.isFinite(declared) && declared > MAX_BYTES) throw new Error("ATTACHMENT_TOO_LARGE");
-  if (!response.body) throw new Error("ATTACHMENT_BODY_MISSING");
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > MAX_BYTES) {
-        await reader.cancel();
-        throw new Error("ATTACHMENT_TOO_LARGE");
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  if (total < 1) throw new Error("ATTACHMENT_EMPTY");
-  const result = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    result.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return result;
-}
-
-function extensionFor(mime: string): string {
-  switch (mime) {
-    case "application/pdf": return "pdf";
-    case "image/jpeg": return "jpg";
-    case "image/png": return "png";
-    case "image/webp": return "webp";
-    default: throw new Error("ATTACHMENT_MIME_UNSUPPORTED");
-  }
-}
+import { readSupplierProofBytes, verifySupplierProofBytes } from "./proof-validation.ts";
 
 Deno.serve(async (request: Request) => {
   if (request.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
@@ -152,25 +82,24 @@ Deno.serve(async (request: Request) => {
 
   let bytes: Uint8Array;
   try {
-    bytes = await readBounded(objectResponse);
+    bytes = await readSupplierProofBytes(objectResponse);
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "ATTACHMENT_READ_FAILED" }, 422);
   }
-  const actualMime = detectMime(bytes);
-  if (!actualMime || !ALLOWED_MIME.has(actualMime)) {
-    return json({ error: "ATTACHMENT_CONTENT_TYPE_INVALID" }, 422);
+  let evidence: { sha256: string; mimeType: string; sizeBytes: number };
+  try {
+    evidence = await verifySupplierProofBytes(
+      bytes,
+      objectResponse.headers.get("content-type"),
+      tenantId,
+      branchId,
+      idempotencyKey,
+      objectPath,
+    );
+  } catch (error) {
+    return json({ error: error instanceof Error ? error.message : "ATTACHMENT_VERIFICATION_FAILED" }, 422);
   }
-  const responseMime = (objectResponse.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-  if (responseMime && responseMime !== actualMime && !(responseMime === "image/jpg" && actualMime === "image/jpeg")) {
-    return json({ error: "ATTACHMENT_MIME_METADATA_MISMATCH" }, 422);
-  }
-
-  const digestInput = new ArrayBuffer(bytes.byteLength);
-  new Uint8Array(digestInput).set(bytes);
-  const digest = await crypto.subtle.digest("SHA-256", digestInput);
-  const sha256 = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-  const expectedPath = `${pathPrefix}${idempotencyKey}-${sha256}.${extensionFor(actualMime)}`;
-  if (objectPath !== expectedPath) return json({ error: "ATTACHMENT_DIGEST_PATH_MISMATCH" }, 422);
+  const { sha256 } = evidence;
 
   // The RPC is service-role-only. Its actor argument is derived exclusively from Auth.
   const rpcResponse = await fetch(`${supabaseUrl}/rest/v1/rpc/procurement_receive_supplier_invoice`, {
@@ -192,8 +121,8 @@ Deno.serve(async (request: Request) => {
       p_tax_idr: input.tax_idr,
       p_attachment_object_path: objectPath,
       p_attachment_sha256: sha256,
-      p_attachment_mime_type: actualMime,
-      p_attachment_size_bytes: bytes.byteLength,
+      p_attachment_mime_type: evidence.mimeType,
+      p_attachment_size_bytes: evidence.sizeBytes,
       p_idempotency_key: idempotencyKey,
       p_actor_user_id: authUser.id,
     }),
@@ -203,7 +132,7 @@ Deno.serve(async (request: Request) => {
     return json({ error: "SUPPLIER_INVOICE_RPC_REJECTED", status: rpcResponse.status }, 422);
   }
   try {
-    return json({ result: JSON.parse(rpcBody), evidence: { sha256, mime_type: actualMime, size_bytes: bytes.byteLength } }, 201);
+    return json({ result: JSON.parse(rpcBody), evidence: { sha256, mime_type: evidence.mimeType, size_bytes: evidence.sizeBytes } }, 201);
   } catch {
     return json({ error: "SUPPLIER_INVOICE_RPC_INVALID_RESPONSE" }, 502);
   }
