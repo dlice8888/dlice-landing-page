@@ -179,3 +179,17 @@ Some controls cannot be enforced by repository code alone:
 - The candidate's static-check job still fails only because this required release note was absent from the PR diff; this entry addresses that documentation contract. Re-run all PR checks after the documentation commit.
 - Do not apply the pending migration to staging until the updated candidate passes all required checks and is merged. Afterward, verify the remote migration history and POS function/trigger behavior before any staging migration application. No production changes are authorized.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
+
+
+## 2026-12-11 — Forward-port supplier AP and historical cash approval gate (#279)
+
+- Candidate PR #279 is based on frozen staging HEAD `6abb78ef2a6dc88a01280eabead9db81ad66bc66`; keep it draft until disposable migration replay, SQL/security review, and operational acceptance gates pass.
+- The candidate forward-ports supplier invoice intake, three-way AP matching, supplier payment settlement, and the canonical historical cash Finance approval gate. The already-applied procurement PO approval migration is intentionally not repeated.
+- The historical cash legacy RPC `pos_backfill_historical_cash_tender_atomic` is intentionally revoked from all API roles. Only `pos_backfill_historical_cash_tender_approved_atomic` is callable by `service_role`, subject to approval, Finance Controller assignment, SoD, source evidence, idempotency, and OPEN fiscal period checks.
+- The ACL contract test explicitly verifies the legacy RPC is denied to service_role/anon/authenticated and the approved RPC is executable only by service_role. Do not restore a grant to the legacy RPC to satisfy aggregate ACL checks.
+- The first replay applied all candidate migrations but failed one aggregate ACL assertion because the test treated the intentionally disabled legacy RPC as a callable RPC. The assertion was corrected without weakening client-role restrictions; rerun exact-head checks are required.
+- The subsequent pull-request static-check run also found the required migration release-note entry missing. This entry satisfies the documentation coverage requirement; rerun exact-head checks and inspect the new run conclusions before acceptance.
+- Staging currently has zero OPEN fiscal periods, zero active Cashier assignments, zero active Finance Controller assignments, zero HR employee records, and zero Reseller sales orders. The supplier payment/settlement tables are not yet present in staging because these migrations have not been applied.
+- Do not fabricate Auth identities, memberships, branch assignments, approval authority, or OPEN periods. Do not mutate staging or production as part of disposable replay. Use legitimate Owner-provisioned staging identities and approved operational records for acceptance.
+- Required acceptance remains: Finance Controller/Cashier authority and SoD; POS atomic tender through Finance E6; Reseller order through Procurement settlement; HR onboarding; tenant isolation P01–P09 with positive and negative cases; migration-history and transaction reconciliation.
+- `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged. Merge only after every required gate is PASS and exact staging provenance is reconciled.
