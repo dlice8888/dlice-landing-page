@@ -28,7 +28,7 @@ jobs:
       - name: Probe exact allowed, denied, and absent origins
         env:
           FUNCTION_URL: https://higoadrzxnhzbbwhdbmh.supabase.co/functions/v1/dlice-orders
-          ALLOWED_ORIGIN: https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app
+          ALLOWED_ORIGIN: https://dlice-landing-page-h4hmdamdf-dlice8888-7332.vercel.app
           FOREIGN_ORIGIN: https://cors-probe-foreign.invalid
         shell: bash
         run: |
