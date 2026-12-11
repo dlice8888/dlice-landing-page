@@ -21,7 +21,7 @@ test("repair uses official CLI for exactly five retired remote-only versions", (
   assert.ok(!workflow.includes("supabase db push"));
 });
 
-test("workflow reconciles tracked applied label source and both valid HR migration states", () => {
+test("workflow enforces the canonical applied HR migration source and single pending POS migration", () => {
   for (const value of [
     "expected_source_count=135",
     "20261129133000_pos_single_cash_tender_allocation.sql",
