@@ -20,8 +20,7 @@ concurrency:
   group: procurement-receiving-contract
   cancel-in-progress: false
 jobs:
-  contract:
-    name: contract
+  reusable-contract:
     uses: ./.github/workflows/reusable-node-contract.yml
     with:
       check_name: contract
@@ -29,3 +28,18 @@ jobs:
       node_version: '22'
       timeout_minutes: 5
       checkout_ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+  contract:
+    needs: reusable-contract
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Preserve the original required check context
+        shell: bash
+        run: |
+          if [[ "${{ needs.reusable-contract.result }}" != "success" ]]; then
+            echo "::error::Reusable procurement receiving contract did not succeed."
+            exit 1
+          fi
+          echo "PASS: reusable procurement receiving contract succeeded."
