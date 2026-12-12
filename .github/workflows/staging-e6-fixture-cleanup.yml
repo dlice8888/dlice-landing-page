@@ -151,6 +151,11 @@ jobs:
                   ids = [u[0] for u in users]
                   if not set(ids).issubset(set(VERIFIED_IDS)):
                       raise SystemExit("FAIL CLOSED: database returned an ID outside the verified allowlist")
+                  invalid_identity = [(uid, email) for uid, email in users
+                                      if not (email.startswith("qa_res_e6_approver_") or email.startswith("qa_res_e6_cashier_"))
+                                      or not email.endswith("@accounts.dlice.internal")]
+                  if invalid_identity:
+                      raise SystemExit("FAIL CLOSED: UUID/email identity mismatch in E6 allowlist; no deletion attempted")
                   if len(set(ids)) != len(ids):
                       raise SystemExit("FAIL CLOSED: duplicate user IDs in verified allowlist")
                   if len(users) != 72 or set(ids) != set(VERIFIED_IDS):
