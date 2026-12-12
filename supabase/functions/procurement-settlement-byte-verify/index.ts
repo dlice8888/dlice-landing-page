@@ -5,39 +5,50 @@ import { readBoundedSettlementProof, verifySettlementProofBytes } from "./proof-
 const BUCKET="dlice-supplier-invoice-proofs";
 const MAX_REQUEST_BYTES=5*1024*1024+64*1024;
 const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{
-  status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"},
+const allowedOrigins=new Set((Deno.env.get("DLICE_ALLOWED_ORIGINS")??"")
+  .split(",").map(value=>value.trim()).filter(value=>/^https:\/\/[a-z0-9.-]+(?::\d+)?$/.test(value)));
+const corsHeaders=(origin:string|null)=>({
+  ...(origin&&allowedOrigins.has(origin)?{"Access-Control-Allow-Origin":origin}:{}),
+  "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-requested-with",
+  "Access-Control-Allow-Methods":"POST, OPTIONS",
+  "Vary":"Origin",
+});
+const json=(body:unknown,status=200,origin:string|null=null)=>new Response(JSON.stringify(body),{
+  status,headers:{...corsHeaders(origin),"content-type":"application/json; charset=utf-8","cache-control":"no-store"},
 });
 const text=(value:FormDataEntryValue|null,max:number)=>typeof value==="string"?value.trim().slice(0,max):"";
 const today=()=>new Date().toISOString().slice(0,10);
 
 Deno.serve(async(request:Request)=>{
-  if(request.method!=="POST")return json({error:"METHOD_NOT_ALLOWED"},405);
+  const origin=request.headers.get("origin");
+  if(origin&&!allowedOrigins.has(origin))return json({error:"ORIGIN_NOT_ALLOWED"},403,origin);
+  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:corsHeaders(origin)});
+  if(request.method!=="POST")return json({error:"METHOD_NOT_ALLOWED"},405,origin);
   const contentLength=Number(request.headers.get("content-length")??"0");
-  if(Number.isFinite(contentLength)&&contentLength>MAX_REQUEST_BYTES)return json({error:"REQUEST_TOO_LARGE"},413);
+  if(Number.isFinite(contentLength)&&contentLength>MAX_REQUEST_BYTES)return json({error:"REQUEST_TOO_LARGE"},413,origin);
 
   const supabaseUrl=Deno.env.get("SUPABASE_URL");
   const anonKey=Deno.env.get("SUPABASE_ANON_KEY");
   const secretKeysRaw=Deno.env.get("SUPABASE_SECRET_KEYS");
   const serviceRoleKey=secretKeysRaw?JSON.parse(secretKeysRaw)["default"]:Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if(!supabaseUrl||!anonKey||!serviceRoleKey)return json({error:"SERVER_CONFIGURATION_MISSING"},500);
+  if(!supabaseUrl||!anonKey||!serviceRoleKey)return json({error:"SERVER_CONFIGURATION_MISSING"},500,origin);
 
   const authorization=request.headers.get("authorization")??"";
   const tokenMatch=authorization.match(/^Bearer\s+(.+)$/i);
-  if(!tokenMatch)return json({error:"AUTHENTICATION_REQUIRED"},401);
+  if(!tokenMatch)return json({error:"AUTHENTICATION_REQUIRED"},401,origin);
   const authResponse=await fetch(`${supabaseUrl}/auth/v1/user`,{
     headers:{apikey:anonKey,authorization:`Bearer ${tokenMatch[1]}`},
   });
-  if(!authResponse.ok)return json({error:"AUTHENTICATION_INVALID"},401);
+  if(!authResponse.ok)return json({error:"AUTHENTICATION_INVALID"},401,origin);
   const authUser:unknown=await authResponse.json();
   if(typeof authUser!=="object"||authUser===null||!("id" in authUser)||
      typeof (authUser as {id:unknown}).id!=="string"||!UUID_RE.test((authUser as {id:string}).id))
-    return json({error:"AUTHENTICATION_INVALID"},401);
+    return json({error:"AUTHENTICATION_INVALID"},401,origin);
   const actorId=(authUser as {id:string}).id;
   const admin=createClient(supabaseUrl,serviceRoleKey,{auth:{persistSession:false,autoRefreshToken:false}});
 
   let form:FormData;
-  try{form=await request.formData();}catch{return json({error:"INVALID_MULTIPART_FORM"},400);}
+  try{form=await request.formData();}catch{return json({error:"INVALID_MULTIPART_FORM"},400,origin);}
   const paymentId=text(form.get("payment_id"),64);
   const idempotencyKey=text(form.get("idempotency_key"),120);
   const confirmedAmount=Number(text(form.get("confirmed_amount_idr"),24));
@@ -46,15 +57,15 @@ Deno.serve(async(request:Request)=>{
   if(!UUID_RE.test(paymentId)||!/^[A-Za-z0-9_-]{8,120}$/.test(idempotencyKey)||
      !Number.isSafeInteger(confirmedAmount)||confirmedAmount<=0||
      !confirmedReference||!(proof instanceof File))
-    return json({error:"INVALID_SETTLEMENT_REQUEST"},422);
-  if(proof.size<1||proof.size>5*1024*1024)return json({error:"SETTLEMENT_PROOF_SIZE_INVALID"},413);
+    return json({error:"INVALID_SETTLEMENT_REQUEST"},422,origin);
+  if(proof.size<1||proof.size>5*1024*1024)return json({error:"SETTLEMENT_PROOF_SIZE_INVALID"},413,origin);
 
   // Resolve all business scope from the payment record, never from caller-supplied tenant/branch IDs.
   const {data:payment,error:paymentError}=await admin.from("procurement_supplier_payments")
     .select("id,tenant_id,branch_id,invoice_id,ap_posting_id,amount_idr,provider_reference,status,executed_by")
     .eq("id",paymentId).maybeSingle();
-  if(paymentError||!payment)return json({error:"SUPPLIER_PAYMENT_NOT_FOUND"},404);
-  if(payment.status!=="executed")return json({error:"EXECUTED_SUPPLIER_PAYMENT_REQUIRED"},409);
+  if(paymentError||!payment)return json({error:"SUPPLIER_PAYMENT_NOT_FOUND"},404,origin);
+  if(payment.status!=="executed")return json({error:"EXECUTED_SUPPLIER_PAYMENT_REQUIRED"},409,origin);
 
   const [{data:invoice,error:invoiceError},{data:posting,error:postingError},{data:memberships,error:membershipError}]=await Promise.all([
     admin.from("procurement_supplier_invoices").select("status,approved_by,total_idr")
@@ -64,14 +75,14 @@ Deno.serve(async(request:Request)=>{
     admin.from("tenant_memberships").select("role,permissions,status")
       .eq("tenant_id",payment.tenant_id).eq("user_id",actorId),
   ]);
-  if(invoiceError||postingError||membershipError)return json({error:"SETTLEMENT_AUTHORIZATION_CHECK_UNAVAILABLE"},503);
+  if(invoiceError||postingError||membershipError)return json({error:"SETTLEMENT_AUTHORIZATION_CHECK_UNAVAILABLE"},503,origin);
   if(!invoice||!posting||invoice.status!=="posted"||posting.status!=="posted"||
      posting.branch_id!==payment.branch_id||posting.amount_idr!==payment.amount_idr||
-     invoice.total_idr!==payment.amount_idr)return json({error:"SUPPLIER_PAYMENT_AP_SCOPE_MISMATCH"},409);
+     invoice.total_idr!==payment.amount_idr)return json({error:"SUPPLIER_PAYMENT_AP_SCOPE_MISMATCH"},409,origin);
 
   const activeFinance=(memberships??[]).some((m:any)=>m.status==="active"&&
     Array.isArray(m.permissions)&&(m.permissions.includes("finance")||m.permissions.includes("*")));
-  if(!activeFinance)return json({error:"SUPPLIER_SETTLEMENT_FINANCE_PERMISSION_REQUIRED"},403);
+  if(!activeFinance)return json({error:"SUPPLIER_SETTLEMENT_FINANCE_PERMISSION_REQUIRED"},403,origin);
   const ownerAdmin=(memberships??[]).some((m:any)=>m.status==="active"&&
     ["tenant_owner","tenant_admin"].includes(m.role));
   if(!ownerAdmin){
@@ -79,21 +90,21 @@ Deno.serve(async(request:Request)=>{
       .select("id,job_positions!inner(code,is_active)")
       .eq("branch_id",payment.branch_id).eq("user_id",actorId).eq("employment_status","active")
       .lte("starts_on",today()).or(`ends_on.is.null,ends_on.gte.${today()}`);
-    if(assignmentError)return json({error:"SETTLEMENT_ASSIGNMENT_CHECK_UNAVAILABLE"},503);
+    if(assignmentError)return json({error:"SETTLEMENT_ASSIGNMENT_CHECK_UNAVAILABLE"},503,origin);
     const authorized=(assignments??[]).some((a:any)=>["finance_controller","finance_clerk"].includes(a.job_positions?.code)&&a.job_positions?.is_active===true);
-    if(!authorized)return json({error:"SUPPLIER_SETTLEMENT_BRANCH_FINANCE_ASSIGNMENT_REQUIRED"},403);
+    if(!authorized)return json({error:"SUPPLIER_SETTLEMENT_BRANCH_FINANCE_ASSIGNMENT_REQUIRED"},403,origin);
   }
   if(actorId===payment.executed_by||actorId===invoice.approved_by||
      actorId===posting.prepared_by||actorId===posting.posted_by)
-    return json({error:"INDEPENDENT_SUPPLIER_SETTLEMENT_RECONCILER_REQUIRED"},403);
+    return json({error:"INDEPENDENT_SUPPLIER_SETTLEMENT_RECONCILER_REQUIRED"},403,origin);
 
   let bytes:Uint8Array;
   try{bytes=await readBoundedSettlementProof(proof.stream());}
-  catch(error){return json({error:error instanceof Error?error.message:"SETTLEMENT_PROOF_READ_FAILED"},413);}
+  catch(error){return json({error:error instanceof Error?error.message:"SETTLEMENT_PROOF_READ_FAILED"},413,origin);}
   let verified:{sha256:string;mimeType:string;sizeBytes:number;objectPath:string};
   try{
     verified=await verifySettlementProofBytes(bytes,proof.type,payment.tenant_id,payment.branch_id,idempotencyKey);
-  }catch(error){return json({error:error instanceof Error?error.message:"SETTLEMENT_PROOF_INVALID"},422);}
+  }catch(error){return json({error:error instanceof Error?error.message:"SETTLEMENT_PROOF_INVALID"},422,origin);}
 
   const storage=admin.storage.from(BUCKET);
   let uploadedHere=false;
@@ -104,14 +115,14 @@ Deno.serve(async(request:Request)=>{
     // An idempotent retry may find the exact object already uploaded. Re-download and
     // re-hash it; never accept a duplicate path whose stored bytes differ.
     const existing=await storage.download(verified.objectPath);
-    if(existing.error||!existing.data)return json({error:"SETTLEMENT_PROOF_STORAGE_WRITE_FAILED"},503);
+    if(existing.error||!existing.data)return json({error:"SETTLEMENT_PROOF_STORAGE_WRITE_FAILED"},503,origin);
     const existingBytes=new Uint8Array(await existing.data.arrayBuffer());
     let existingVerified;
     try{existingVerified=await verifySettlementProofBytes(existingBytes,existing.data.type,payment.tenant_id,payment.branch_id,idempotencyKey);}
-    catch{return json({error:"SETTLEMENT_PROOF_EXISTING_OBJECT_INVALID"},409);}
+    catch{return json({error:"SETTLEMENT_PROOF_EXISTING_OBJECT_INVALID"},409,origin);}
     if(existingVerified.sha256!==verified.sha256||existingVerified.sizeBytes!==verified.sizeBytes||
        existingVerified.mimeType!==verified.mimeType)
-      return json({error:"SETTLEMENT_PROOF_OBJECT_CONFLICT"},409);
+      return json({error:"SETTLEMENT_PROOF_OBJECT_CONFLICT"},409,origin);
   }
 
   const {data:settlement,error:settlementError}=await admin.rpc("procurement_reconcile_supplier_payment_verified",{
@@ -138,5 +149,5 @@ Deno.serve(async(request:Request)=>{
     ok:true,settlement,
     evidence:{bucket:BUCKET,object_path:verified.objectPath,mime_type:verified.mimeType,
       size_bytes:verified.sizeBytes,sha256:verified.sha256,verification_method:"manual_bank_statement"},
-  },200);
+  },200,origin);
 });
