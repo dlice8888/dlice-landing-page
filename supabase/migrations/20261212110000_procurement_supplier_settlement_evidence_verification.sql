@@ -104,7 +104,7 @@ begin
   from public.procurement_ap_postings
   where tenant_id=v_payment.tenant_id and id=v_payment.ap_posting_id
     and status='posted' for share;
-  if not found or v_invoice.status<>'posted'
+  if not found or v_invoice.status not in ('posted','paid')
      or v_posting.branch_id<>v_payment.branch_id
      or v_posting.amount_idr<>v_payment.amount_idr
      or v_posting.amount_idr<>v_invoice.total_idr then
@@ -163,6 +163,10 @@ begin
     return jsonb_build_object('settlement_id',v_settlement.id,'status',v_settlement.status,
       'invoice_status','paid','verification_method',v_settlement.verification_method,
       'evidence_sha256',v_settlement.evidence_sha256,'created',false);
+  end if;
+
+  if v_invoice.status<>'posted' then
+    raise exception using errcode='23514',message='POSTED_SUPPLIER_INVOICE_REQUIRED';
   end if;
 
   insert into public.procurement_supplier_payment_settlements(
