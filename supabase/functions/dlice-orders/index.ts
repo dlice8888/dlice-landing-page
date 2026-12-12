@@ -119,13 +119,7 @@ const getAdmin = async (req: Request) => {
     allowlistMatch: PLATFORM_OWNER_USER_IDS.has(userData.user.id),
     appMetadataPlatformOwnerTrue: userData.user.app_metadata?.platform_owner === true,
   };
-  const isPlatformOwner = isPlatformOwnerIdentity({
-    userId: userData.user.id,
-    profileRole: profile.role,
-    profileIsActive: profile.is_active,
-    appMetadata: userData.user.app_metadata,
-    allowlistedUserIds: PLATFORM_OWNER_USER_IDS,
-  });
+  const isPlatformOwner = isPlatformOwnerIdentity({ userId: userData.user.id, profileRole: profile.role, profileIsActive: profile.is_active, appMetadata: userData.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS });
   logEdgeDiagnostic("auth.getAdmin.platform_owner_check", {
     ...platformOwnerChecks,
     platformOwnerAccepted: isPlatformOwner,
