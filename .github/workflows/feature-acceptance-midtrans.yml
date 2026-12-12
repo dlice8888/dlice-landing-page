@@ -12,27 +12,50 @@ concurrency:
   group: feature-acceptance-midtrans-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  reusable-feature-evidence:
+    uses: ./.github/workflows/reusable-node-contract.yml
+    with:
+      check_name: feature-evidence-acceptance
+      test_command: node scripts/verify-feature-evidence-gates.mjs
+      node_version: '22'
+      timeout_minutes: 5
+      persist_credentials: false
+
   feature-evidence-acceptance:
+    needs: reusable-feature-evidence
+    if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Enforce six evidence gates for every PRD Feature ID
-        run: node scripts/verify-feature-evidence-gates.mjs
+      - name: Preserve the original required check context
+        shell: bash
+        run: |
+          if [[ "${{ needs.reusable-feature-evidence.result }}" != "success" ]]; then
+            echo "::error::Reusable feature evidence acceptance did not succeed."
+            exit 1
+          fi
+          echo "PASS: reusable feature evidence acceptance succeeded."
+
+  reusable-midtrans-provider:
+    uses: ./.github/workflows/reusable-node-contract.yml
+    with:
+      check_name: midtrans-provider-contracts
+      test_command: node --test tests/contracts/midtrans-provider.test.mjs tests/contracts/midtrans-pos-db-adapter.test.mjs
+      node_version: '22'
+      timeout_minutes: 5
+      persist_credentials: false
+
   midtrans-provider-contracts:
+    needs: reusable-midtrans-provider
+    if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Test Midtrans sandbox Snap and webhook contract
-        run: node --test tests/contracts/midtrans-provider.test.mjs tests/contracts/midtrans-pos-db-adapter.test.mjs
+      - name: Preserve the original required check context
+        shell: bash
+        run: |
+          if [[ "${{ needs.reusable-midtrans-provider.result }}" != "success" ]]; then
+            echo "::error::Reusable Midtrans provider contracts did not succeed."
+            exit 1
+          fi
+          echo "PASS: reusable Midtrans provider contracts succeeded."
