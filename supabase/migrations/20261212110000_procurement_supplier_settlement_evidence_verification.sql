@@ -63,8 +63,8 @@ declare
   v_expected_path text;
 begin
   if p_payment_id is null or p_actor_user_id is null
-     or p_evidence_sha256 !~ '^[0-9a-f]{64}$'
-     or p_evidence_mime_type not in ('application/pdf','image/jpeg','image/png','image/webp')
+     or p_evidence_sha256 is null or p_evidence_sha256 !~ '^[0-9a-f]{64}$'
+     or p_evidence_mime_type is null or p_evidence_mime_type not in ('application/pdf','image/jpeg','image/png','image/webp')
      or p_evidence_size_bytes is null or p_evidence_size_bytes not between 1 and 5242880
      or p_confirmed_amount_idr is null or p_confirmed_amount_idr<=0
      or length(btrim(coalesce(p_confirmed_provider_reference,''))) not between 1 and 180
@@ -99,6 +99,7 @@ begin
   from public.procurement_supplier_invoices
   where tenant_id=v_payment.tenant_id and id=v_payment.invoice_id
   for share;
+  if not found then raise exception using errcode='23514',message='SUPPLIER_PAYMENT_INVOICE_NOT_FOUND'; end if;
   select * into v_posting
   from public.procurement_ap_postings
   where tenant_id=v_payment.tenant_id and id=v_payment.ap_posting_id
