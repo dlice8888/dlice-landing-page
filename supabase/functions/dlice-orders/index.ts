@@ -89,13 +89,49 @@ const formatTransactionCode = (orderNumber: number | string, createdAt: string, 
   return `DLC-${part("day")}/${part("month")}/${part("year")}-${String(orderNumber).padStart(5, "0")}`;
 };
 const getAdmin = async (req: Request) => {
-  const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
-  if (!token) return null;
+  const token = req.headers.get("Authorization")?.replace(/^Bearer\\s+/i, "");
+  if (!token) {
+    logEdgeDiagnostic("auth.getAdmin.denied", { stage: "missing_bearer_token" });
+    return null;
+  }
   const { data: userData, error: userError } = await authClient.auth.getUser(token);
-  if (userError || !userData.user) return null;
+  if (userError || !userData.user) {
+    logEdgeDiagnostic("auth.getAdmin.denied", {
+      stage: "auth_get_user_failed",
+      errorCode: userError?.code ?? null,
+      errorStatus: userError?.status ?? null,
+    });
+    return null;
+  }
   const { data: profile, error } = await admin.from("admin_profiles").select("role,is_active,display_name,username").eq("user_id", userData.user.id).maybeSingle();
-  if (error || !profile?.is_active) return null;
-  if (isPlatformOwnerIdentity({ userId: userData.user.id, profileRole: profile.role, profileIsActive: profile.is_active, appMetadata: userData.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS })) {
+  if (error || !profile?.is_active) {
+    logEdgeDiagnostic("auth.getAdmin.denied", {
+      stage: "admin_profile_missing_or_inactive",
+      profileFound: !!profile,
+      profileActive: profile?.is_active === true,
+      profileErrorCode: error?.code ?? null,
+    });
+    return null;
+  }
+  const platformOwnerChecks = {
+    profileRoleOwner: profile.role === "owner",
+    profileActive: profile.is_active === true,
+    allowlistMatch: PLATFORM_OWNER_USER_IDS.has(userData.user.id),
+    appMetadataPlatformOwnerTrue: userData.user.app_metadata?.platform_owner === true,
+  };
+  const isPlatformOwner = isPlatformOwnerIdentity({
+    userId: userData.user.id,
+    profileRole: profile.role,
+    profileIsActive: profile.is_active,
+    appMetadata: userData.user.app_metadata,
+    allowlistedUserIds: PLATFORM_OWNER_USER_IDS,
+  });
+  logEdgeDiagnostic("auth.getAdmin.platform_owner_check", {
+    ...platformOwnerChecks,
+    platformOwnerAccepted: isPlatformOwner,
+    allowlistEntryCount: PLATFORM_OWNER_USER_IDS.size,
+  });
+  if (isPlatformOwner) {
     return { user: userData.user, profile: { ...profile, permissions: ["*"] } };
   }
   // Never authorize tenant actions from global admin_profiles.permissions or position defaults.
@@ -106,7 +142,14 @@ const getAdmin = async (req: Request) => {
     .select("tenant_id,role,permissions,status")
     .eq("user_id", userData.user.id)
     .eq("status", "active");
-  if (membershipError || !memberships?.length) return null;
+  if (membershipError || !memberships?.length) {
+    logEdgeDiagnostic("auth.getAdmin.denied", {
+      stage: "no_active_tenant_membership",
+      membershipCount: memberships?.length ?? 0,
+      membershipErrorCode: membershipError?.code ?? null,
+    });
+    return null;
+  }
   const permissions = resolveTenantScopedPermissions(memberships);
   return { user: userData.user, profile: { ...profile, permissions } };
 };
