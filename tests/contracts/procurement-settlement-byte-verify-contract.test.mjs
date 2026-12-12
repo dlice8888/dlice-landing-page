@@ -33,7 +33,7 @@ test("settlement CORS is exact-origin and legacy caller-hash RPC is revoked",()=
   assert.ok(edge.includes("allowedOrigins.has(origin)"));
   assert.ok(!edge.includes('"Access-Control-Allow-Origin":"*"'));
   assert.ok(migration.includes("revoke all on function public.procurement_reconcile_supplier_payment(uuid,text,text,uuid)"));
-  assert.ok(migration.includes("to public,anon,authenticated,service_role"));
+  assert.ok(migration.includes("from public,anon,authenticated,service_role"));
   assert.ok(migration.includes("grant execute on function public.procurement_reconcile_supplier_payment_verified"));
 });
 
