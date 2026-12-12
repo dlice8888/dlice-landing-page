@@ -238,7 +238,18 @@ jobs:
                   if blockers:
                       raise SystemExit("FAIL CLOSED: dependent rows remain. No account was deleted. Classify and clean E6-owned rows first.")
 
-          # Only Auth Admin API is used for account deletion; service-role remains in GitHub secret.
+                  # Deliberate release interlock: FK clearance alone is NOT proof that
+                  # E6-owned POS/Finance records have been safely cleaned and provenance
+                  # preserved. Keep Auth deletion disabled until a separate, tested,
+                  # idempotent transaction-cleanup implementation is reviewed.
+                  raise SystemExit(
+                      "FAIL CLOSED: Auth deletion is intentionally disabled. "
+                      "E6 POS/Finance dependency cleanup and provenance-preserving "
+                      "reconciliation are not implemented and verified yet. "
+                      "No Auth users were deleted."
+                  )
+
+          # Unreachable until the release interlock above is replaced after E6 cleanup acceptance.
           headers = {"apikey": KEY, "Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
           deleted = 0
           for uid, email in users:
