@@ -18,3 +18,5 @@ Restore the repository source for a Finance-owned historical Cash approval gate 
 - Verify that the exact version is treated as applied by migration tooling.
 - Keep historical tender backfill separately gated by Finance Controller approval, an authorized OPEN fiscal period, and explicit staging mutation authorization.
 - Production remains audit-only; release gates remain false until P01–P09 and E6 acceptance pass.
+
+Exact provenance check: the restored source file is byte-for-byte equal to `supabase_migrations.schema_migrations.statements[1]` for applied version `20261212063333`; both are 34,165 bytes with MD5 `c4108dc5392428a7150fada952b63655`. This was a read-only comparison; the migration was not re-applied.
