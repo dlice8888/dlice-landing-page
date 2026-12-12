@@ -89,7 +89,7 @@ const formatTransactionCode = (orderNumber: number | string, createdAt: string, 
   return `DLC-${part("day")}/${part("month")}/${part("year")}-${String(orderNumber).padStart(5, "0")}`;
 };
 const getAdmin = async (req: Request) => {
-  const token = req.headers.get("Authorization")?.replace(/^Bearer\\s+/i, "");
+  const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) {
     logEdgeDiagnostic("auth.getAdmin.denied", { stage: "missing_bearer_token" });
     return null;
