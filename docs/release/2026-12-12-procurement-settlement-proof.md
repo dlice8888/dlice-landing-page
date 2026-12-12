@@ -1,7 +1,7 @@
 # Procurement supplier settlement proof verification — 2026-12-12
 
 ## Scope
-This change replaces the previous caller-supplied SHA-256 settlement evidence contract with a server-side byte-verification and independent Finance review flow.
+This candidate implements a server-side byte-verification and independent Finance review flow to replace the previous caller-supplied SHA-256 settlement evidence contract. The SQL is retained as a draft until a repository checkout can generate the migration filename with `supabase migration new`; it is not yet an applied or replayed migration.
 
 ## Runtime flow
 1. A Finance Controller/Clerk with active Finance permission and branch assignment authenticates with Supabase Auth and submits the supplier payment ID, idempotency key, confirmed bank-statement amount/reference, and proof file to `procurement-settlement-byte-verify`.
@@ -30,3 +30,9 @@ This change replaces the previous caller-supplied SHA-256 settlement evidence co
 - Authenticated staging E2E with an Owner-provisioned independent Finance Controller/Clerk and a separate payment executor/AP poster/invoice approver.
 - Reconcile private Storage object metadata/hash, settlement row, invoice paid status, AP posting, payment row, and audit event.
 - No provider settlement E6 until an authoritative bank/provider API integration is implemented and independently verified.
+
+## Migration generation status
+- SQL source is currently in `docs/implementation/sql/PROCUREMENT_SETTLEMENT_EVIDENCE_VERIFICATION_DRAFT.sql`, not in `supabase/migrations/`.
+- The working environment has GitHub file APIs but no repository checkout or Supabase CLI executable. To comply with the repository's migration provenance rule, do not invent a migration filename or copy this draft into the migrations directory manually.
+- Before merge, create the migration with the official Supabase CLI in the repository checkout, copy this reviewed SQL into the generated file, add the pgTAP assertions to `supabase/tests/procurement_supplier_payment_settlement.test.sql`, and run exact-head disposable replay.
+- Until that step is completed, the new Edge Function's RPC is intentionally unavailable in staging and this branch must remain draft. No staging migration or Edge Function deployment has been performed.
