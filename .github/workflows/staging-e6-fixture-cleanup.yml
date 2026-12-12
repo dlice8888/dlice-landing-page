@@ -1,0 +1,145 @@
+name: Staging E6 Fixture Account Cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "dry_run menampilkan dampak; delete_accounts menghapus hanya jika semua FK RESTRICT sudah bersih"
+        required: true
+        type: choice
+        options:
+          - dry_run
+          - delete_accounts
+      confirmation:
+        description: "Ketik DELETE-72-E6-STAGING hanya untuk delete_accounts"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-e6-fixture-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Preflight / delete E6 fixture accounts (Staging only)
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    steps:
+      - name: Validate inputs and required secrets
+        shell: bash
+        env:
+          ACTION: ${{ inputs.action }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          test "$ACTION" = "dry_run" || test "$ACTION" = "delete_accounts"
+          if [ "$ACTION" = "delete_accounts" ]; then
+            test "$CONFIRMATION" = "DELETE-72-E6-STAGING" || { echo "::error::Konfirmasi tidak cocok"; exit 1; }
+          fi
+          test -n "$STAGING_DATABASE_URL" || { echo "::error::Missing staging environment secret STAGING_DATABASE_URL"; exit 1; }
+          test -n "$STAGING_SUPABASE_URL" || { echo "::error::Missing staging environment secret STAGING_SUPABASE_URL"; exit 1; }
+          test -n "$STAGING_SUPABASE_SERVICE_ROLE_KEY" || { echo "::error::Missing staging environment secret STAGING_SUPABASE_SERVICE_ROLE_KEY"; exit 1; }
+          case "$STAGING_SUPABASE_URL" in
+            https://higoadrzxnhzbbwhdbmh.supabase.co) ;;
+            *) echo "::error::Refusing non-Staging Supabase URL"; exit 1 ;;
+          esac
+
+      - name: Install runtime dependencies
+        run: python -m pip install --disable-pip-version-check psycopg[binary]==3.2.9 requests==2.32.5
+
+      - name: Dry-run inventory and guarded Auth Admin deletion
+        env:
+          ACTION: ${{ inputs.action }}
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python - <<'PY'
+          import os, sys, json, requests, psycopg
+          from psycopg import sql
+
+          PROJECT = "higoadrzxnhzbbwhdbmh"
+          BASE = os.environ["STAGING_SUPABASE_URL"].rstrip("/")
+          KEY = os.environ["STAGING_SUPABASE_SERVICE_ROLE_KEY"]
+          ACTION = os.environ["ACTION"]
+          patterns = ("qa_res_e6_approver_%@accounts.dlice.internal",
+                      "qa_res_e6_cashier_%@accounts.dlice.internal")
+
+          with psycopg.connect(os.environ["STAGING_DATABASE_URL"], autocommit=True) as conn:
+              with conn.cursor() as cur:
+                  cur.execute("select id::text,email from auth.users where email like %s or email like %s order by email", patterns)
+                  users = cur.fetchall()
+                  if len(users) != 72:
+                      raise SystemExit(f"FAIL CLOSED: expected exactly 72 E6 accounts, found {len(users)}")
+                  ids = [u[0] for u in users]
+                  if len(set(ids)) != 72:
+                      raise SystemExit("FAIL CLOSED: duplicate user IDs in target set")
+
+                  cur.execute("""
+                    select n.nspname,c.relname,a.attname,
+                           pg_catalog.pg_get_constraintdef(f.oid),
+                           f.confdeltype
+                    from pg_constraint f
+                    join pg_class c on c.oid=f.conrelid
+                    join pg_namespace n on n.oid=c.relnamespace
+                    join pg_attribute a on a.attrelid=c.oid and a.attnum=f.conkey[1]
+                    where f.contype='f' and f.confrelid='auth.users'::regclass
+                      and n.nspname not in ('pg_catalog','information_schema')
+                    order by n.nspname,c.relname,a.attname
+                  """)
+                  fks = cur.fetchall()
+                  inventory = []
+                  blockers = []
+                  for schema, table, column, definition, delete_action in fks:
+                      query = sql.SQL("select count(*) from {}.{} where {} = any(%s::uuid[])").format(
+                          sql.Identifier(schema), sql.Identifier(table), sql.Identifier(column))
+                      cur.execute(query, (ids,))
+                      count = cur.fetchone()[0]
+                      if count:
+                          inventory.append({"table": f"{schema}.{table}", "column": column,
+                                            "rows": count, "fk": definition})
+                          # r = RESTRICT, a = NO ACTION. Keep SET NULL/CASCADE semantics intact.
+                          if delete_action in ("r", "a"):
+                              blockers.append({"table": f"{schema}.{table}", "column": column,
+                                               "rows": count, "fk": definition})
+                  print("TARGET ACCOUNTS:", len(users))
+                  print("RELATED FK ROW COUNTS:")
+                  print(json.dumps(inventory, indent=2))
+                  print("RESTRICT / NO ACTION BLOCKERS:")
+                  print(json.dumps(blockers, indent=2))
+                  print("AUDIT LOGS ARE NOT DELETED; FK ON DELETE SET NULL is retained.")
+
+                  if ACTION == "dry_run":
+                      print("DRY RUN COMPLETE — no data changed.")
+                      sys.exit(0)
+                  if blockers:
+                      raise SystemExit("FAIL CLOSED: dependent rows remain. No account was deleted. Classify and clean E6-owned rows first.")
+
+          # Only Auth Admin API is used for account deletion; service-role remains in GitHub secret.
+          headers = {"apikey": KEY, "Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
+          deleted = 0
+          for uid, email in users:
+              response = requests.delete(f"{BASE}/auth/v1/admin/users/{uid}", headers=headers, timeout=30)
+              if response.status_code not in (200, 204):
+                  raise SystemExit(f"Auth Admin delete failed for {email}: HTTP {response.status_code} {response.text[:300]}")
+              deleted += 1
+          if deleted != 72:
+              raise SystemExit(f"FAIL: deleted {deleted}/72 accounts")
+
+          with psycopg.connect(os.environ["STAGING_DATABASE_URL"], autocommit=True) as conn:
+              with conn.cursor() as cur:
+                  cur.execute("select count(*) from auth.users")
+                  remaining = cur.fetchone()[0]
+                  cur.execute("select count(*) from auth.users where email like %s or email like %s", patterns)
+                  leftovers = cur.fetchone()[0]
+                  if remaining != 9 or leftovers != 0:
+                      raise SystemExit(f"POSTCHECK FAILED: auth.users={remaining}, E6 leftovers={leftovers}; expected 9 and 0")
+                  print(f"VERIFIED: deleted=72, auth.users_remaining={remaining}, E6_leftovers={leftovers}")
+          PY
