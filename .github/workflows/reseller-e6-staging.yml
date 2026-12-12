@@ -43,4 +43,4 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Run authenticated Reseller payment, approval, settlement and Finance E2E
-        run: node scripts/qa/reseller-e6-staging.mjs
+        run: node scripts/qa/reseller-e6-staging-role-based.mjs
