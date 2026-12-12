@@ -153,6 +153,12 @@ jobs:
                       raise SystemExit("FAIL CLOSED: database returned an ID outside the verified allowlist")
                   if len(set(ids)) != len(ids):
                       raise SystemExit("FAIL CLOSED: duplicate user IDs in verified allowlist")
+                  if len(users) != 72 or set(ids) != set(VERIFIED_IDS):
+                      raise SystemExit(f"FAIL CLOSED: expected all 72 verified accounts present; found {len(users)}. No deletion attempted.")
+                  cur.execute("select count(*) from auth.users")
+                  total_users = cur.fetchone()[0]
+                  if total_users != 81:
+                      raise SystemExit(f"FAIL CLOSED: expected staging baseline auth.users=81 before cleanup; found {total_users}. Reconcile baseline first.")
                   print(f"ALLOWLIST: 72 fixed UUIDs; currently present: {len(users)}; previously absent: {72-len(users)}")
 
                   cur.execute("""
