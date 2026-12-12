@@ -63,7 +63,9 @@ Deno.serve(async(request:Request)=>{
     const boundedBody=await readBoundedRequestBody(request.body);
     const boundedHeaders=new Headers(request.headers);
     boundedHeaders.delete("content-length");
-    const boundedRequest=new Request(request.url,{method:"POST",headers:boundedHeaders,body:boundedBody});
+    const requestBody=new ArrayBuffer(boundedBody.byteLength);
+    new Uint8Array(requestBody).set(boundedBody);
+    const boundedRequest=new Request(request.url,{method:"POST",headers:boundedHeaders,body:requestBody});
     form=await boundedRequest.formData();
   }catch(error){
     return json({error:error instanceof Error?error.message:"INVALID_MULTIPART_FORM"},413,origin);
