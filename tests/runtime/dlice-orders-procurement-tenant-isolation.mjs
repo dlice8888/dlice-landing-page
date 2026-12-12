@@ -461,8 +461,13 @@ try {
   assert.equal(independentOwnerMembership.length, 1, "Independent approver must have exactly one tenant membership");
   assert.equal(independentOwnerMembership[0].role, "tenant_owner", "Independent approver membership must be tenant_owner");
   assert.equal(independentOwnerMembership[0].status, "active", "Independent approver membership must be active");
-  expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, primaryTenantOwnerToken), 403,
-    "Primary tenant owner cross-tenant policy approval");
+  await expectDeniedMutationWithReconciliation("erp-approve-purchase-order-approval-policy", {
+    policy_id: policyId,
+  }, primaryTenantOwnerToken, {
+    table: "procurement_purchase_order_approval_policies",
+    rowId: policyId,
+    expectedStatus: "draft",
+  });
   expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, additionalForeignTenantOwnerToken), 200,
     "independent Foreign tenant owner policy approval");
   const approvedPolicyList = await callReadOnlyEdgeRetry("erp-list-purchase-order-approval-policies", { branch_id: foreignBranchId }, additionalForeignTenantOwnerToken);
