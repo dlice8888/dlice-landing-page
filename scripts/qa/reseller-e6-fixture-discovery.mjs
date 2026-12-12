@@ -19,6 +19,12 @@ function exactlyOne(rows, label) {
 }
 
 export async function discoverResellerE6Fixture({ baseUrl, serviceRoleKey }) {
+  const target = new URL(String(baseUrl || ""));
+  assert.equal(target.protocol, "https:", "Reseller E6 may only target HTTPS Staging.");
+  assert.equal(target.hostname, "higoadrzxnhzbbwhdbmh.supabase.co",
+    "Refusing to run the Reseller E6 fixture resolver outside the approved Staging project.");
+  assert.ok(serviceRoleKey && !String(serviceRoleKey).startsWith("sb_publishable_"),
+    "A protected staging service-role key is required for fixture discovery.");
   const resellerTenant = exactlyOne(await getRows(baseUrl, serviceRoleKey,
     "tenants?select=id,slug,account_type,status&slug=eq.staging-reseller&account_type=eq.reseller"),
   "Expected one dedicated Reseller staging tenant.");
