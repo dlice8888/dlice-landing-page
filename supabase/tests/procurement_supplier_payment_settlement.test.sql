@@ -1,5 +1,5 @@
 begin;
-select plan(31);
+select plan(32);
 
 select has_table('public','procurement_supplier_payments','supplier payment table exists');
 select has_table('public','procurement_supplier_payment_settlements','supplier settlement table exists');
@@ -60,6 +60,16 @@ select ok(
     'public.procurement_reconcile_supplier_payment_verified(uuid,bigint,text,text,text,text,bigint,text,uuid)'::regprocedure
   )) > 0,
   'settlement reconciler must be independent from AP preparation, posting, invoice approval and payment execution'
+);
+
+select ok(
+  position("v_invoice.status not in ('posted','paid')" in pg_get_functiondef(
+    'public.procurement_reconcile_supplier_payment_verified(uuid,bigint,text,text,text,text,bigint,text,uuid)'::regprocedure
+  ))>0
+  and position("if v_invoice.status<>'posted' then" in pg_get_functiondef(
+    'public.procurement_reconcile_supplier_payment_verified(uuid,bigint,text,text,text,text,bigint,text,uuid)'::regprocedure
+  ))>0,
+  'idempotent retry may return an existing settlement after invoice paid but cannot create a second settlement'
 );
 
 select * from finish();
