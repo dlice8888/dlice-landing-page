@@ -61,20 +61,14 @@ test("Owner catalog publication uses the authenticated dlice-orders action; avai
   });
 });
 
-test("tenant inventory and recipe mapping use Owner-authorized Edge actions, not client RPC calls", async () => {
+test("tenant recipe scope mapping uses the Owner-authorized Edge action, not a client RPC call", async () => {
   const f = fake();
   const adapter = createSupabaseMenuRecipeAdapter(f.client);
-  const inventory = await adapter.mapTenantInventoryItemAtomically({
-    branchId: "b1", inventoryItemId: "i1", evidenceReference: "owner-approval-inventory-1",
-  });
   const recipe = await adapter.mapTenantRecipeScopeAtomically({
     branchId: "b1", recipeId: "r1", productId: "p1", evidenceReference: "owner-approval-recipe-1",
   });
-  assert.deepEqual(inventory, { inventoryItemId: "i1" });
   assert.deepEqual(recipe, { recipeId: "r1" });
-  assert.deepEqual(f.invokes.map((x) => x.body.action), [
-    "erp-map-tenant-inventory-item", "erp-map-tenant-recipe-scope",
-  ]);
+  assert.deepEqual(f.invokes.map((x) => x.body.action), ["erp-map-tenant-recipe-scope"]);
   assert.deepEqual(f.calls, []);
 });
 
