@@ -60,7 +60,7 @@ begin
     into v_account_type
   from public.tenants t
   where t.id = p_tenant_id
-    and t.status = 'active';
+    and t.status in ('active', 'trial');
 
   if not found or v_account_type not in ('standard', 'reseller') then
     raise exception using errcode = '42501', message = 'POS_ACCOUNT_TYPE_LOOKUP_FAILED';
