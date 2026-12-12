@@ -63,10 +63,10 @@ select ok(
 );
 
 select ok(
-  position("v_invoice.status not in ('posted','paid')" in pg_get_functiondef(
+  position('v_invoice.status not in (''posted'',''paid'')' in pg_get_functiondef(
     'public.procurement_reconcile_supplier_payment_verified(uuid,bigint,text,text,text,text,bigint,text,uuid)'::regprocedure
   ))>0
-  and position("if v_invoice.status<>'posted' then" in pg_get_functiondef(
+  and position('if v_invoice.status<>''posted'' then' in pg_get_functiondef(
     'public.procurement_reconcile_supplier_payment_verified(uuid,bigint,text,text,text,text,bigint,text,uuid)'::regprocedure
   ))>0,
   'idempotent retry may return an existing settlement after invoice paid but cannot create a second settlement'
