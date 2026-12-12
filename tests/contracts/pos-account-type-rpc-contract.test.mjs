@@ -21,7 +21,7 @@ test("server-only ACL forward migration revokes existing and future direct clien
 });
 
 test("POS tenant account type RPC is membership scoped and least privilege", () => {
-  assert.match(migration, /CREATE OR REPLACE FUNCTION public\.pos_resolve_tenant_account_type/);
+  assert.match(migration, /create or replace function public\\.pos_resolve_tenant_account_type/i);
   assert.match(migration, /SECURITY DEFINER/);
   assert.match(migration, /SET search_path = pg_catalog, public, auth/);
   assert.match(migration, /auth\.uid\(\)/);
