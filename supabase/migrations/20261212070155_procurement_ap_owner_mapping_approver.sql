@@ -1,5 +1,3 @@
--- Permit a distinct active tenant Owner to approve supplier AP account mappings.
--- Finance Controller approval remains supported; maker-checker and COA validation remain mandatory.
 begin;
 
 create or replace function public.procurement_approve_supplier_ap_account_mapping(
