@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-12-13",
+  "repository": "dlice8888/dlice-landing-page",
+  "source": "Exact changed-file paths from GitHub; sorted and deduplicated per PR.",
+  "pull_requests": {
+    "71": [
+      ".github/workflows/staging-runtime-tenant-isolation.yml",
+      ".github/workflows/tenant-isolation-static.yml",
+      "docs/runbooks/staging-tenant-b-owner-bootstrap.md",
+      "scripts/staging-release-contract-tests.mjs",
+      "supabase/functions/dlice-orders/index.ts",
+      "supabase/migrations/20261108090000_atomic_tenant_audit_operations.sql",
+      "tests/runtime/dlice-tenant-jwt-isolation.mjs",
+      "tests/security/tenant-b-owner-bootstrap-static.mjs"
+    ],
+    "238": [
+      ".github/workflows/staging-hr-onboarding-e2e.yml"
+    ]
+  }
+}
