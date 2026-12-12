@@ -20,10 +20,10 @@ permissions:
 
 jobs:
   kitchen-kds-offline-contract:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: node --test tests/contracts/kitchen-kds-offline-contract.test.mjs
+    name: kitchen-kds-offline-contract
+    uses: ./.github/workflows/reusable-node-contract.yml
+    with:
+      check_name: kitchen-kds-offline-contract
+      test_command: node --test tests/contracts/kitchen-kds-offline-contract.test.mjs
+      node_version: '22'
+      timeout_minutes: 10
