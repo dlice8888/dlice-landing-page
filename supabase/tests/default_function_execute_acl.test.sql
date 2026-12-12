@@ -90,5 +90,13 @@ SELECT ok(NOT EXISTS (
     AND a.privilege_type = 'EXECUTE'
 ), 'postgres default privileges do not grant public RPC EXECUTE to client roles');
 
+
+SELECT ok(
+  NOT has_function_privilege('service_role', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE'),
+  'legacy historical Cash tender RPC is disabled for every API role; Finance-approved replacement is the only posting path'
+);
+
 SELECT * FROM finish();
 ROLLBACK;
