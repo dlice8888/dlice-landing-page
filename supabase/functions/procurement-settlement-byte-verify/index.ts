@@ -18,6 +18,16 @@ const json=(body:unknown,status=200,origin:string|null=null)=>new Response(JSON.
 });
 const text=(value:FormDataEntryValue|null,max:number)=>typeof value==="string"?value.trim().slice(0,max):"";
 const today=()=>new Date().toISOString().slice(0,10);
+async function readBoundedRequestBody(stream:ReadableStream<Uint8Array>):Promise<Uint8Array>{
+  const reader=stream.getReader(),chunks:Uint8Array[]=[];let total=0;
+  try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;
+    if(total>MAX_REQUEST_BYTES){await reader.cancel();throw new Error("REQUEST_TOO_LARGE");}
+    chunks.push(value);
+  }}finally{reader.releaseLock();}
+  const body=new Uint8Array(total);let offset=0;
+  for(const chunk of chunks){body.set(chunk,offset);offset+=chunk.byteLength;}
+  return body;
+}
 
 Deno.serve(async(request:Request)=>{
   const origin=request.headers.get("origin");
@@ -48,7 +58,16 @@ Deno.serve(async(request:Request)=>{
   const admin=createClient(supabaseUrl,serviceRoleKey,{auth:{persistSession:false,autoRefreshToken:false}});
 
   let form:FormData;
-  try{form=await request.formData();}catch{return json({error:"INVALID_MULTIPART_FORM"},400,origin);}
+  try{
+    if(!request.body)return json({error:"INVALID_MULTIPART_FORM"},400,origin);
+    const boundedBody=await readBoundedRequestBody(request.body);
+    const boundedHeaders=new Headers(request.headers);
+    boundedHeaders.delete("content-length");
+    const boundedRequest=new Request(request.url,{method:"POST",headers:boundedHeaders,body:boundedBody});
+    form=await boundedRequest.formData();
+  }catch(error){
+    return json({error:error instanceof Error?error.message:"INVALID_MULTIPART_FORM"},413,origin);
+  }
   const paymentId=text(form.get("payment_id"),64);
   const idempotencyKey=text(form.get("idempotency_key"),120);
   const confirmedAmount=Number(text(form.get("confirmed_amount_idr"),24));
@@ -143,7 +162,7 @@ Deno.serve(async(request:Request)=>{
     }
     const code=settlementError?.message?.match(/SUPPLIER_[A-Z_]+|INDEPENDENT_[A-Z_]+/)?.[0]??"SUPPLIER_SETTLEMENT_RECONCILIATION_FAILED";
     const status=settlementError?.code==="42501"?403:settlementError?.code==="23505"?409:422;
-    return json({error:code},status);
+    return json({error:code},status,origin);
   }
   return json({
     ok:true,settlement,
