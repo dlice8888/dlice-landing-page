@@ -215,9 +215,11 @@ async function transitionRequisitionWithReconciliation({ id, next, token, actorI
     const rows = await serviceRequest(query);
     assert.equal(rows.length, 1, label + " must resolve to exactly one requisition after gateway failure");
     const row = rows[0];
-    const alreadyCommitted = next === "approved"
-      ? row.status === "approved" && row.approved_by === actorId
-      : next === "converted" && row.status === "converted" && !!row.converted_purchase_order_id;
+    const alreadyCommitted = next === "submitted"
+      ? row.status === "submitted"
+      : next === "approved"
+        ? row.status === "approved" && row.approved_by === actorId
+        : next === "converted" && row.status === "converted" && !!row.converted_purchase_order_id;
     if (alreadyCommitted) {
       result = { status: 200, data: { requisition: row }, reconciledAfterGatewayFailure: true };
     } else {
@@ -449,18 +451,36 @@ try {
   assert.equal(policyList.data.policies?.filter((policy) => policy.id === policyId).length, 1);
   expectStatus(await callReadOnlyEdgeRetry("erp-list-purchase-order-approval-policies", { branch_id: foreignBranchId }, primaryTenantOwnerToken), 403,
     "Primary tenant owner cross-tenant PO policy listing");
-  expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, primaryTenantOwnerToken), 403,
-    "Primary tenant owner cross-tenant policy approval");
+  const [policyRow, independentOwnerMembership] = await Promise.all([
+    serviceRequest("procurement_purchase_order_approval_policies?select=id,tenant_id,created_by,status&id=eq." + encodeURIComponent(policyId)),
+    serviceRequest("tenant_memberships?select=tenant_id,user_id,role,status&tenant_id=eq." + encodeURIComponent(foreignTenantId) + "&user_id=eq." + encodeURIComponent(users.additionalForeignTenantOwner.id)),
+  ]);
+  assert.equal(policyRow.length, 1, "Created PO policy must reconcile to exactly one persisted row");
+  assert.equal(policyRow[0].tenant_id, foreignTenantId, "PO policy must retain the foreign branch tenant");
+  assert.equal(policyRow[0].created_by, users.foreignTenantOwner.id, "PO policy creator must be the authenticated foreign Tenant Owner");
+  assert.equal(independentOwnerMembership.length, 1, "Independent approver must have exactly one tenant membership");
+  assert.equal(independentOwnerMembership[0].role, "tenant_owner", "Independent approver membership must be tenant_owner");
+  assert.equal(independentOwnerMembership[0].status, "active", "Independent approver membership must be active");
+  await expectDeniedMutationWithReconciliation("erp-approve-purchase-order-approval-policy", {
+    policy_id: policyId,
+  }, primaryTenantOwnerToken, {
+    table: "procurement_purchase_order_approval_policies",
+    rowId: policyId,
+    expectedStatus: "draft",
+  });
   expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, additionalForeignTenantOwnerToken), 200,
     "independent Foreign tenant owner policy approval");
   const approvedPolicyList = await callReadOnlyEdgeRetry("erp-list-purchase-order-approval-policies", { branch_id: foreignBranchId }, additionalForeignTenantOwnerToken);
   expectStatus(approvedPolicyList, 200, "Foreign tenant policy listing after approval");
   assert.equal(approvedPolicyList.data.policies?.find((policy) => policy.id === policyId)?.status, "approved");
 
-  expectStatus(await callEdge("erp-transition-purchase-requisition", {
+  await transitionRequisitionWithReconciliation({
     id: requisitionId,
-    status: "submitted",
-  }, foreignRequesterToken), 200, "Foreign tenant requester submission");
+    next: "submitted",
+    token: foreignRequesterToken,
+    actorId: users.foreignRequester.id,
+    label: "Foreign tenant requester submission",
+  });
   await expectDeniedMutationWithReconciliation("erp-transition-purchase-requisition", {
     id: requisitionId,
     status: "cancelled",

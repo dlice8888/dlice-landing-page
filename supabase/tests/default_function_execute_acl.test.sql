@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT ok(NOT has_function_privilege('anon', 'public.erp_guard_journal_period()', 'EXECUTE'),
   'anon cannot execute journal-period trigger function');
@@ -38,8 +38,11 @@ SELECT diag('Callable public functions missing service_role EXECUTE: ' || coales
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'public'
     AND p.prorettype <> 'trigger'::regtype
-    -- The legacy no-actor overload is deliberately disabled; only the audited overload is callable.
-    AND p.oid <> to_regprocedure('public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)')
+    -- Explicitly disabled legacy overloads are not callable RPCs.
+    AND p.oid NOT IN (
+      to_regprocedure('public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)'),
+      to_regprocedure('public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)')
+    )
     AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
 ), '(none)'));
 
@@ -52,8 +55,11 @@ SELECT ok(NOT EXISTS (
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'public'
     AND p.prorettype <> 'trigger'::regtype
-    -- The legacy no-actor overload is intentionally disabled and tested below.
-    AND p.oid <> to_regprocedure('public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)')
+    -- Explicitly disabled legacy overloads are intentionally non-callable.
+    AND p.oid NOT IN (
+      to_regprocedure('public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)'),
+      to_regprocedure('public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)')
+    )
     AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
 ), 'service_role retains EXECUTE on all callable public-schema RPCs');
 
@@ -62,6 +68,16 @@ SELECT ok(
   AND NOT has_function_privilege('anon', 'public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)', 'EXECUTE')
   AND NOT has_function_privilege('authenticated', 'public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)', 'EXECUTE'),
   'legacy SaaS usage RPC without actor/audit context is disabled for every API role'
+);
+
+SELECT ok(
+  NOT has_function_privilege('service_role', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.pos_backfill_historical_cash_tender_approved_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,uuid,date)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.pos_backfill_historical_cash_tender_approved_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,uuid,date)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.pos_backfill_historical_cash_tender_approved_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,uuid,date)', 'EXECUTE'),
+  'legacy historical cash RPC is disabled and only the approved audited RPC is callable by service_role'
 );
 
 SELECT ok(

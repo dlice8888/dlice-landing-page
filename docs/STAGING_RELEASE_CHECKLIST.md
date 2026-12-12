@@ -179,3 +179,40 @@ Some controls cannot be enforced by repository code alone:
 - The candidate's static-check job still fails only because this required release note was absent from the PR diff; this entry addresses that documentation contract. Re-run all PR checks after the documentation commit.
 - Do not apply the pending migration to staging until the updated candidate passes all required checks and is merged. Afterward, verify the remote migration history and POS function/trigger behavior before any staging migration application. No production changes are authorized.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
+
+
+## 2026-12-11 — Forward-port supplier AP and historical cash approval gate (#279)
+
+- Candidate PR #279 is based on frozen staging HEAD `6abb78ef2a6dc88a01280eabead9db81ad66bc66`; keep it draft until disposable migration replay, SQL/security review, and operational acceptance gates pass.
+- The candidate forward-ports supplier invoice intake, three-way AP matching, supplier payment settlement, and the canonical historical cash Finance approval gate. The already-applied procurement PO approval migration is intentionally not repeated.
+- The historical cash legacy RPC `pos_backfill_historical_cash_tender_atomic` is intentionally revoked from all API roles. Only `pos_backfill_historical_cash_tender_approved_atomic` is callable by `service_role`, subject to approval, Finance Controller assignment, SoD, source evidence, idempotency, and OPEN fiscal period checks.
+- The ACL contract test explicitly verifies the legacy RPC is denied to service_role/anon/authenticated and the approved RPC is executable only by service_role. Do not restore a grant to the legacy RPC to satisfy aggregate ACL checks.
+- The first replay applied all candidate migrations but failed one aggregate ACL assertion because the test treated the intentionally disabled legacy RPC as a callable RPC. The assertion was corrected without weakening client-role restrictions; rerun exact-head checks are required.
+- The subsequent pull-request static-check run also found the required migration release-note entry missing. This entry satisfies the documentation coverage requirement; rerun exact-head checks and inspect the new run conclusions before acceptance.
+- Staging currently has zero OPEN fiscal periods, zero active Cashier assignments, zero active Finance Controller assignments, zero HR employee records, and zero Reseller sales orders. The supplier payment/settlement tables are not yet present in staging because these migrations have not been applied.
+- Do not fabricate Auth identities, memberships, branch assignments, approval authority, or OPEN periods. Do not mutate staging or production as part of disposable replay. Use legitimate Owner-provisioned staging identities and approved operational records for acceptance.
+- Required acceptance remains: Finance Controller/Cashier authority and SoD; POS atomic tender through Finance E6; Reseller order through Procurement settlement; HR onboarding; tenant isolation P01–P09 with positive and negative cases; migration-history and transaction reconciliation.
+- `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged. Merge only after every required gate is PASS and exact staging provenance is reconciled.
+
+## Supplier invoice proof and tenant-scoped AP COA gate (PR #281)
+
+- Supplier invoice proof intake must use the `procurement-invoice-byte-verify` Edge Function. The function resolves the actor from the verified Supabase Auth JWT, downloads the private Storage object server-side, enforces the 5 MiB stream limit, detects MIME from magic bytes, computes SHA-256 from actual bytes, and validates the tenant/branch/idempotency/digest object path before calling the service-role-only intake RPC.
+- The Storage metadata digest supplied by a browser is never treated as evidence. Replacing an object with different bytes must fail the digest-path check; runtime acceptance must also test MIME mismatch, malformed signatures, oversized streamed bodies, cross-tenant paths, and idempotent retries.
+- AP account mapping must use `finance_chart_of_accounts` IDs scoped by tenant. Expense debit and Liability credit must both be active and postable. Composite tenant/account foreign keys protect mappings and AP journal rows.
+- COA creation and AP mapping create/approve operations are exposed through the `finance-coa-admin` Edge Function. It resolves the actor from Supabase Auth, then invokes service-role-only RPCs; the SQL layer independently verifies active tenant Owner or HQ Finance Controller membership/assignment and maker-checker separation. Account creation and mapping transitions are audited. Legacy journal rows without branch provenance are preserved; new supplier AP journal rows require tenant and both COA IDs.
+- Both `finance-coa-admin` and `procurement-invoice-byte-verify` are server-to-server endpoints only. They are not browser APIs and must not be invoked directly from web/mobile clients. Trusted backend callers forward the user's Supabase Auth bearer token; Edge Functions verify the token and SQL RPCs enforce the actor's tenant/job authority. No browser CORS/preflight contract is promised or enabled for these endpoints. Do not add frontend invocation paths without a separate CORS allowlist, preflight implementation, and browser security review.
+- AP posting revalidates tenant, COA nature, active/postable state, account-code snapshots, invoice, and open fiscal period at finalization. Preparation and finalization remain service-role RPCs with independent approval/poster separation.
+- Do not merge/apply until exact-head disposable replay, quality/type/unit tests, runtime byte-adversarial tests, COA/AP transaction reconciliation, Owner Auth UID verification, operational E6, and P01–P09 all pass. Keep both tenant-isolation and public-routing release gates false until separately certified.
+
+## PR #281 staging application checkpoint (2026-12-12)
+
+- The five candidate migrations were applied to the staging project in dependency order from the exact PR head `7ff4e70913d03f80b6c901b149fda2ef0d85ec9d`; the Supabase migration tool recorded five new migration entries (staging total 140).
+- `finance-coa-admin` and `procurement-invoice-byte-verify` are deployed ACTIVE with `verify_jwt=true`. Retrieved deployed source was byte-for-byte equal to the GitHub source for both entrypoints and the invoice proof-validation helper.
+- Remaining operational gates: valid Owner/Finance user and branch assignment, tenant-specific COA and AP mapping, an authorized OPEN fiscal period, real invoice/payment/settlement evidence, adversarial Storage byte tests, and E6 reconciliation. Do not set either release flag true until the applicable tenant-isolation and public-routing gates are separately certified.
+
+## Tenant Owner approval for supplier AP mapping (2026-12-12)
+
+- Migration `procurement_ap_owner_mapping_approver` is applied to staging. An active `tenant_owner` membership on the exact mapping tenant may approve a draft AP COA mapping, alongside the existing active HQ Finance Controller path.
+- Maker-checker remains mandatory: the creator cannot approve their own mapping. The RPC remains service-role-only; approval revalidates tenant-scoped active/postable Expense and Liability COA accounts and writes an audit event including the approver class.
+- Staging verification confirms the Owner authorization branch, maker-checker guard, and dual approver path in the deployed RPC definition. This migration does not provision the Finance Auth identity, create COA records, create an AP mapping, or create a fiscal period.
+- Operational acceptance remains blocked until the existing confirmed Finance Auth identity is provisioned through the audited Owner HR onboarding flow with the required Auth username/idempotency metadata, then tenant-scoped COA/mapping records and an authorized OPEN period are supplied and reconciled. No identities, account codes, amounts, or periods are fabricated.

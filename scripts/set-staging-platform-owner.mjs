@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * One-time, staging-only repair for the existing Platform Owner Auth claim.
- * Uses the official Supabase Auth Admin REST API. Never use SQL for auth.users.
+ * Uses Supabase Auth Admin; never writes auth.users through SQL.
  */
 import { pathToFileURL } from "node:url";
 
@@ -16,6 +16,17 @@ function fail(code, message) {
 
 function safeObject(value) {
   return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+
+export function resolveStagingOwnerUserId({ requestedUserId, stagingOwnerUserId }) {
+  if (typeof stagingOwnerUserId !== "string" || !UUID_RE.test(stagingOwnerUserId.trim())) {
+    fail("OWNER_AUTH_ADMIN_SECRET_INVALID", "STAGING_OWNER_USER_ID must contain one valid existing Owner UUID");
+  }
+  const secretUserId = stagingOwnerUserId.trim();
+  if (requestedUserId && (!UUID_RE.test(requestedUserId) || requestedUserId.toLowerCase() !== secretUserId.toLowerCase())) {
+    fail("OWNER_AUTH_ADMIN_UID_MISMATCH", "The requested Owner UUID does not match STAGING_OWNER_USER_ID");
+  }
+  return secretUserId;
 }
 
 async function readAuthUser(response, operation) {
@@ -39,29 +50,29 @@ export async function setStagingPlatformOwnerClaim({ supabaseUrl, serviceRoleKey
   const endpoint = `${url.origin}/auth/v1/admin/users/${encodeURIComponent(ownerUserId)}`;
   const headers = { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`, "Content-Type": "application/json" };
   const before = await readAuthUser(await fetchImpl(endpoint, { method: "GET", headers }), "Owner lookup");
-  if (before.id !== ownerUserId) fail("OWNER_AUTH_ADMIN_IDENTITY_MISMATCH", "Auth user UUID did not match the verified Owner UUID");
+  if (before.id.toLowerCase() !== ownerUserId.toLowerCase()) fail("OWNER_AUTH_ADMIN_IDENTITY_MISMATCH", "Auth user UUID did not match the configured Owner UUID");
   if (before.banned_until && Date.parse(before.banned_until) > Date.now()) fail("OWNER_AUTH_ADMIN_USER_BANNED", "Existing Owner Auth user is currently banned; no change was made");
 
-  // Verify the same existing identity is an active Owner in the staging application database.
   const profileUrl = new URL("/rest/v1/admin_profiles", url.origin);
   profileUrl.searchParams.set("select", "user_id,role,is_active");
   profileUrl.searchParams.set("user_id", `eq.${ownerUserId}`);
   const profileResponse = await fetchImpl(profileUrl.toString(), { method: "GET", headers });
   if (!profileResponse.ok) fail("OWNER_AUTH_ADMIN_PROFILE_LOOKUP_FAILED", `Owner profile lookup failed (HTTP ${profileResponse.status})`);
   const profiles = await profileResponse.json();
-  const profile = Array.isArray(profiles) ? profiles.find((row) => row?.user_id === ownerUserId) : null;
+  const profile = Array.isArray(profiles) ? profiles.find((row) => row?.user_id?.toLowerCase() === ownerUserId.toLowerCase()) : null;
   if (!profile || profile.role !== "owner" || profile.is_active !== true) {
     fail("OWNER_AUTH_ADMIN_PROFILE_NOT_ACTIVE_OWNER", "The existing Auth identity is not an active owner profile; no metadata change was made");
   }
 
   const previousMetadata = safeObject(before.app_metadata);
-  const nextMetadata = { ...previousMetadata, platform_owner: true };
-  const updateResponse = await fetchImpl(endpoint, { method: "PUT", headers, body: JSON.stringify({ app_metadata: nextMetadata }) });
+  const updateResponse = await fetchImpl(endpoint, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify({ app_metadata: { ...previousMetadata, platform_owner: true } }),
+  });
   await readAuthUser(updateResponse, "Owner metadata update");
-
-  // Independently GET the persisted value; do not trust only the PUT response.
   const verified = await readAuthUser(await fetchImpl(endpoint, { method: "GET", headers }), "Owner metadata verification");
-  if (verified.id !== ownerUserId || verified.app_metadata?.platform_owner !== true) {
+  if (verified.id.toLowerCase() !== ownerUserId.toLowerCase() || verified.app_metadata?.platform_owner !== true) {
     fail("OWNER_AUTH_ADMIN_VERIFY_FAILED", "Owner metadata did not verify after update");
   }
 
@@ -76,13 +87,17 @@ export async function setStagingPlatformOwnerClaim({ supabaseUrl, serviceRoleKey
 
 async function main() {
   const args = process.argv.slice(2);
-  const ownerUserId = args[0] === "--confirm-staging-owner-uuid" ? args[1] : null;
-  if (!ownerUserId || args.length !== 2) {
-    console.error("Usage: STAGING_SUPABASE_URL=... STAGING_SUPABASE_SERVICE_ROLE_KEY=... node scripts/set-staging-platform-owner.mjs --confirm-staging-owner-uuid <verified-existing-owner-uuid>");
+  const requestedUserId = args[0] === "--confirm-staging-owner-uuid" ? args[1] : null;
+  if ((args.length !== 0 && args.length !== 2) || (args.length === 2 && args[0] !== "--confirm-staging-owner-uuid")) {
+    console.error("Usage: node scripts/set-staging-platform-owner.mjs [--confirm-staging-owner-uuid <uuid-matching-secret>]");
     process.exitCode = 2;
     return;
   }
   try {
+    const ownerUserId = resolveStagingOwnerUserId({
+      requestedUserId,
+      stagingOwnerUserId: process.env.STAGING_OWNER_USER_ID,
+    });
     const result = await setStagingPlatformOwnerClaim({
       supabaseUrl: process.env.STAGING_SUPABASE_URL,
       serviceRoleKey: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
