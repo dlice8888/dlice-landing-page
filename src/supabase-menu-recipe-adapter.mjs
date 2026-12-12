@@ -12,10 +12,6 @@ export function createSupabaseMenuRecipeAdapter(client){
   return response.data;
  };
  return Object.freeze({
-  mapTenantInventoryItemAtomically:async i=>{
-   const result=await invoke("erp-map-tenant-inventory-item",{branch_id:required(i.branchId,"branchId"),inventory_item_id:required(i.inventoryItemId,"inventoryItemId"),evidence_reference:required(i.evidenceReference,"evidenceReference")},"TENANT_INVENTORY_MAP_EDGE_FAILED");
-   return result.inventory_mapping;
-  },
   mapTenantRecipeScopeAtomically:async i=>{
    const result=await invoke("erp-map-tenant-recipe-scope",{branch_id:required(i.branchId,"branchId"),recipe_id:required(i.recipeId,"recipeId"),product_id:required(i.productId,"productId"),evidence_reference:required(i.evidenceReference,"evidenceReference")},"TENANT_RECIPE_SCOPE_EDGE_FAILED");
    return result.recipe_scope;
