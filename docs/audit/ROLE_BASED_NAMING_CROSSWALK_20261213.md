@@ -50,8 +50,9 @@ Legacy strings may remain in historical audit documents and regression tests who
 - `tests/staging/identity-provisioning.md` defines role-based identities; Reseller onboarding is separate from employee onboarding; IT remains Auth-only.
 - `.github/workflows/staging-provision-it-identity.yml` and `tests/staging/provision-it-auth-only.mjs` provision IT manually in Staging only, with explicit confirmation and no operational access.
 - `supabase/migrations/20261210172847_retire_legacy_staging_tenant_branch_labels.sql` is already applied in Staging. It retired old QA branch aliases while preserving UUIDs. Never replay or edit it.
-- `scripts/qa/reseller-e6-staging.mjs` and `.github/workflows/reseller-e6-staging.yml` still contain hard-coded reseller fixture IDs, Cashier/Finance password variables and legacy `tenant_admin` / `finance_clerk` assumptions. This is a blocker; do not run or use it to activate accounts until refactored.
-- `tests/contracts/reseller-e6-stable-fixture-contract.test.mjs` expects role-based least-privilege behavior; runner and contract currently need reconciliation.
+- `.github/workflows/reseller-e6-staging.yml` now invokes `scripts/qa/reseller-e6-staging-role-based.mjs`, which uses existing Auth UUIDs, passwordless magic-link sessions, dynamically discovered tenant/branch/job IDs, and read-only Cashier/Finance preflight. The old password-based `scripts/qa/reseller-e6-staging.mjs` entrypoint is disabled.
+- `scripts/qa/reseller-sales-order-staging.mjs` now resolves its Reseller tenant and branch IDs through the same canonical Staging fixture resolver; it already used passwordless existing-user authentication.
+- Contract tests enforce dynamic fixture discovery, distinct identities, passwordless authentication, and no automatic permission grants.
 
 ## Live account preflight
 - Owner and Branch Manager login were confirmed by the owner.
@@ -67,8 +68,8 @@ Legacy strings may remain in historical audit documents and regression tests who
 ## Acceptance before account activation
 1. Pass exact-head quality and disposable migration replay.
 2. Apply this display-label migration to Staging only after review; verify tenant/branch UUIDs, membership and assignment counts, and migration history before/after.
-3. Refactor Reseller E6 runner to use role-based/passwordless existing identities and audited Owner RPCs; remove password-based fixture assumptions and hard-coded IDs where dynamic discovery is required.
-4. Provision Cashier and Finance through Owner-authorized audited actions/RPCs with exact job and permission scopes.
+3. Complete Owner-authorized onboarding outside the E2E runners: Reseller customer-channel membership; Cashier POS-only membership and one effective assignment in its correct tenant; Finance Controller HQ assignment plus workflow-scoped Finance membership.
+4. Set protected staging readiness variables only after read-only DB checks confirm the exact scopes. Runners must refuse to infer or grant missing access.
 5. Onboard Reseller through the Reseller customer-channel workflow; never give it an employee job position.
 6. Keep IT Auth-only.
 7. Run P01–P09 and role-based positive E2E plus cross-tenant/branch denials. Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` until full release evidence passes.
