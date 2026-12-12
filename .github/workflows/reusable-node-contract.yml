@@ -21,6 +21,21 @@ on:
         required: false
         default: 10
         type: number
+      persist_credentials:
+        description: Whether checkout persists its token in the local git config.
+        required: false
+        default: true
+        type: boolean
+      staging_supabase_url:
+        description: Optional staging Supabase URL for read-only runtime probes.
+        required: false
+        default: ''
+        type: string
+      staging_supabase_public_key:
+        description: Optional Supabase publishable key for read-only runtime probes.
+        required: false
+        default: ''
+        type: string
       checkout_ref:
         description: Exact caller commit to check out; defaults to the caller SHA.
         required: false
@@ -35,11 +50,15 @@ jobs:
     name: ${{ inputs.check_name }}
     runs-on: ubuntu-latest
     timeout-minutes: ${{ inputs.timeout_minutes }}
+    env:
+      STAGING_SUPABASE_URL: ${{ inputs.staging_supabase_url }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ inputs.staging_supabase_public_key }}
     steps:
       - name: Checkout caller commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           ref: ${{ inputs.checkout_ref || github.sha }}
+          persist-credentials: ${{ inputs.persist_credentials }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
