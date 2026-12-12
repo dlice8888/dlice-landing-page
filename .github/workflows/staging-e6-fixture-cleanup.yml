@@ -149,10 +149,11 @@ jobs:
                   cur.execute("select id::text,email from auth.users where id = any(%s::uuid[]) order by email", (VERIFIED_IDS,))
                   users = cur.fetchall()
                   ids = [u[0] for u in users]
-                  if len(users) != 72 or set(ids) != set(VERIFIED_IDS):
-                      raise SystemExit(f"FAIL CLOSED: verified allowlist mismatch; found {len(users)} of 72")
-                  if len(set(ids)) != 72:
+                  if not set(ids).issubset(set(VERIFIED_IDS)):
+                      raise SystemExit("FAIL CLOSED: database returned an ID outside the verified allowlist")
+                  if len(set(ids)) != len(ids):
                       raise SystemExit("FAIL CLOSED: duplicate user IDs in verified allowlist")
+                  print(f"ALLOWLIST: 72 fixed UUIDs; currently present: {len(users)}; previously absent: {72-len(users)}")
 
                   cur.execute("""
                     select n.nspname,c.relname,a.attname,
@@ -202,8 +203,7 @@ jobs:
               if response.status_code not in (200, 204):
                   raise SystemExit(f"Auth Admin delete failed for {email}: HTTP {response.status_code} {response.text[:300]}")
               deleted += 1
-          if deleted != 72:
-              raise SystemExit(f"FAIL: deleted {deleted}/72 accounts")
+          print(f"Auth Admin API deleted {deleted} accounts in this run; already-absent allowlist IDs are treated as completed.")
 
           with psycopg.connect(os.environ["STAGING_DATABASE_URL"], autocommit=True) as conn:
               with conn.cursor() as cur:
