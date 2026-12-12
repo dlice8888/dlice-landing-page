@@ -57,6 +57,12 @@ jobs:
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed
         with:
           deno-version: v2.9.8
+      - name: Type-check supplier invoice byte verification Edge Function
+        run: deno check supabase/functions/procurement-invoice-byte-verify/index.ts
+      - name: Type-check tenant-owner COA and AP mapping Edge Function
+        run: deno check supabase/functions/finance-coa-admin/index.ts
+      - name: Test supplier invoice actual-byte verification
+        run: deno test supabase/functions/procurement-invoice-byte-verify/proof-validation_test.ts
       - name: Run tenant permission unit tests
         run: deno test supabase/functions/dlice-orders/tenant-permissions_test.ts
       - name: Verify global tenant release cannot bypass per-action scope certification

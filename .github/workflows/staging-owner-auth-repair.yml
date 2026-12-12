@@ -3,10 +3,6 @@ name: Staging Owner Auth Admin repair
 on:
   workflow_dispatch:
     inputs:
-      owner_user_id:
-        description: UUID of the already-existing Owner verified in staging Auth Users
-        required: true
-        type: string
       confirm_staging_only:
         description: Confirm this run may update Auth metadata in D'Lice staging only
         required: true
@@ -34,9 +30,10 @@ jobs:
         env:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          OWNER_USER_ID: ${{ inputs.owner_user_id }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
         run: |
           set -euo pipefail
           test -n "$STAGING_SUPABASE_URL"
           test -n "$STAGING_SUPABASE_SERVICE_ROLE_KEY"
-          node scripts/set-staging-platform-owner.mjs --confirm-staging-owner-uuid "$OWNER_USER_ID"
+          test -n "$STAGING_OWNER_USER_ID"
+          node scripts/set-staging-platform-owner.mjs
