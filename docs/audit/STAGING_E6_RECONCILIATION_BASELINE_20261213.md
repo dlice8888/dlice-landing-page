@@ -41,7 +41,7 @@ Receipt state:
 
 All seven orders remain operational_status=received and fulfillment_status=unassigned. No order has a branch assignment or a completed fulfillment chain. Per-order audit event counts are 7, 1, 2, 0, 0, 0, 0 respectively; there are no order_state_transition_events or order_timeline_events rows.
 
-All 21 order items must be reviewed for server-resolved price policy snapshots before a Standard Buyer acceptance claim. A nonzero order/payment count is not proof of current checkout or pricing integration.
+All 21 order items have price_policy_id=NULL, price_policy_version=NULL, price_snapshot=NULL, price_customer_type=NULL and price_scope=NULL. A nonzero order/payment count is not proof of current checkout or pricing integration.
 
 ## 3. Finance linkage boundary
 
