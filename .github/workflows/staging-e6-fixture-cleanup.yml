@@ -200,6 +200,38 @@ jobs:
                   print(json.dumps(blockers, indent=2))
                   print("AUDIT LOGS ARE NOT DELETED; FK ON DELETE SET NULL is retained.")
 
+                  # Auth deletion cascades to admin_profiles; inspect downstream references too.
+                  cur.execute("""
+                    select n.nspname,c.relname,a.attname,
+                           pg_catalog.pg_get_constraintdef(f.oid), f.confdeltype
+                    from pg_constraint f
+                    join pg_class c on c.oid=f.conrelid
+                    join pg_namespace n on n.oid=c.relnamespace
+                    join pg_attribute a on a.attrelid=c.oid and a.attnum=f.conkey[1]
+                    where f.contype='f' and f.confrelid='public.admin_profiles'::regclass
+                      and n.nspname='public'
+                    order by n.nspname,c.relname,a.attname
+                  """)
+                  profile_fks = cur.fetchall()
+                  profile_blockers = []
+                  profile_inventory = []
+                  for schema, table, column, definition, delete_action in profile_fks:
+                      query = sql.SQL("select count(*) from {}.{} where {} = any(%s::uuid[])").format(
+                          sql.Identifier(schema), sql.Identifier(table), sql.Identifier(column))
+                      cur.execute(query, (ids,))
+                      count = cur.fetchone()[0]
+                      if count:
+                          profile_inventory.append({"table": f"{schema}.{table}", "column": column, "rows": count, "fk": definition})
+                          if delete_action in ("r", "a"):
+                              profile_blockers.append({"table": f"{schema}.{table}", "column": column, "rows": count, "fk": definition})
+                  print("ADMIN PROFILE DEPENDENCIES:")
+                  print(json.dumps(profile_inventory, indent=2))
+                  print("ADMIN PROFILE RESTRICT / NO ACTION BLOCKERS:")
+                  print(json.dumps(profile_blockers, indent=2))
+
+                  if ACTION == "delete_accounts" and (blockers or profile_blockers):
+                      raise SystemExit("FAIL CLOSED: Auth/admin_profiles dependency graph still has RESTRICT/NO ACTION rows. No account deletion attempted.")
+
                   if ACTION == "dry_run":
                       print("DRY RUN COMPLETE — no data changed.")
                       sys.exit(0)
