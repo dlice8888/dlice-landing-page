@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const migration = readFileSync(
-  "supabase/migrations/20261212110000_revoke_server_only_table_client_grants_and_add_pos_tenant_policy_rpc.sql",
+  "supabase/migrations/20261212164649_20261212110000_revoke_server_only_table_client_grants_and_add_pos_tenant_policy_rpc.sql",
   "utf8",
 );
 const adapter = readFileSync("src/supabase-pos-workflow-adapter.mjs", "utf8");
