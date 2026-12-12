@@ -57,8 +57,8 @@ Legacy strings may remain in historical audit documents and regression tests who
 - Owner and Branch Manager login were confirmed by the owner.
 - Branch Manager has active `branch_manager` membership in D’Lice Internal and an active assignment to `STAGING-OPS-01`.
 - Reseller Auth identity exists but has no profile, membership or branch assignment. Onboard it as a customer-channel Reseller in D’Lice Reseller.
-- Cashier Auth identity exists but has no profile, membership or assignment. Target: `branch_worker` profile, `cashier` job position, exactly one active internal branch assignment, and active membership role `cashier` with `["pos"]` only.
-- Finance Auth identity exists but has no profile, membership or assignment. Target: Finance Controller at `DLC-HQ`, active Finance membership with `["finance"]` only, and restricted `branch_worker` profile. Keep approver distinct from Owner and requester.
+- Cashier Auth identity exists but has no profile, membership or assignment. Target: `branch_worker` profile, `cashier` job position, exactly one effective branch assignment in the tenant where the cashier works, and active membership role `cashier` with `["pos"]` only. For the Reseller POS E2E fixture, this is the dedicated `STAGING-RESELLER-01` branch; do not assume every Cashier belongs to D’Lice Internal.
+- Finance Auth identity exists but has no profile, membership or assignment. Target: Finance Controller at `DLC-HQ`, `branch_worker` profile with Finance/Reports/Audit permissions, and active Finance membership scoped to the workflow being approved. For the Reseller payment E2E, that means a separate Reseller-tenant Finance membership with `["finance"]` only, in addition to the Internal HQ membership. Keep approver distinct from Owner and requester.
 - IT Auth identity exists but has no profile, membership or assignment. Keep Auth-only; test operational denial. Login does not imply operational dashboard access.
 
 ## Candidate Staging migration
