@@ -97,3 +97,28 @@ KEEP means retain as candidate owner, not approved to merge. ABSORB is a propose
 6. Do not close/merge until each unique file is in a canonical receiver or formally superseded with exact equivalence evidence.
 
 No PR merged/closed, no workflow removed, and no migration applied as part of this inventory update.
+
+## Superseding exact-head update — PR #289, 2026-12-13
+
+The per-PR table above is the original inventory snapshot, not a continuously refreshed live table. The following facts supersede its #289 row and CI/deployment status:
+
+- PR #289 current head: `29697c22a42fa15fcb639c9583e55353f035ee63`; base branch `staging`, base SHA `025072999bc84e23d5fa2509485ab709e45fae9b`.
+- Current PR metadata: open, draft, mergeable=true; 51 commits; 36 changed files; 5,865 additions; 148 deletions. The 36-file count is the current PR-level changed-file count, not a claim of only 36 historical file paths across its commit history.
+- Current-head inline review threads: 0. Current-head review submissions: 0. The 17-item PR discussion timeline includes issue comments; it is not a review approval.
+- Current-head workflow runs (11 total): 10 completed SUCCESS; one disposable local Supabase migration replay remains IN_PROGRESS:
+  - 49003321088 — Free disposable backup restore drill — success
+  - 49003321065 — Staging REST direct-client deny runtime — success
+  - 49003321085 — Disposable local Supabase migration replay — in progress
+  - 49003321110 — Staging Kitchen KDS Offline Contract Tests — success
+  - 49003321091 — Feature acceptance and Midtrans contracts — success
+  - 49003321120 — Procurement requisition contract — success
+  - 49003321139 — Server-only table deny-policy contract — success
+  - 49003321254 — Procurement receiving contract — success
+  - 49003321172 — Free 150-branch PostgreSQL concurrency probe — success
+  - 49003321096 — Free quality checks — success
+  - 49003321135 — Free CRM disposable database replay — success
+- Exact-head Vercel preview deployment: READY; deployment ID `dpl_3sCpqvmADDYQUTNk7Y1UNbfyjzG2`; URL https://dlice-landing-page-ob42ay6tx-dlice8888-7332.vercel.app; deployed SHA `29697c22a42fa15fcb639c9583e55353f035ee63`. READY is deployment evidence only, not authenticated browser E2E.
+- The branch currently contains 31 workflow YAML files: 29 original workflows retained plus 2 reusable workflows. The <=18 target remains unmet.
+- No new PR was merged or closed; no source PR is declared SUPERSEDED. The full 18-domain absorption and all three E6 journeys remain incomplete.
+
+The historical PR rows for the other 35 PRs remain the baseline inventory. They must be refreshed against their current head/base, review submissions, review threads, workflow runs and artifact evidence before closure or merge. Their previous KEEP / ABSORB / BLOCKED classifications are provisional and do not establish that their unique paths have already been absorbed. Do not discard any path from the manifests.
