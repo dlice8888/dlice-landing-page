@@ -17,16 +17,27 @@ permissions:
   contents: read
 
 jobs:
+  reusable-rest-deny:
+    uses: ./.github/workflows/reusable-node-contract.yml
+    with:
+      check_name: rest-deny
+      test_command: node tests/staging/rest-deny-policy-runtime.mjs
+      node_version: '22'
+      timeout_minutes: 5
+      staging_supabase_url: https://higoadrzxnhzbbwhdbmh.supabase.co
+      staging_supabase_public_key: sb_publishable_IdIMH7cyqSpQzlOttr2HNw_EA0kJOVo
+
   rest-deny:
+    needs: reusable-rest-deny
+    if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Probe direct REST CRUD denial on the fixed staging project
-        env:
-          STAGING_SUPABASE_URL: https://higoadrzxnhzbbwhdbmh.supabase.co
-          STAGING_SUPABASE_PUBLIC_KEY: sb_publishable_IdIMH7cyqSpQzlOttr2HNw_EA0kJOVo
-        run: node tests/staging/rest-deny-policy-runtime.mjs
+      - name: Preserve the original required check context
+        shell: bash
+        run: |
+          if [[ "${{ needs.reusable-rest-deny.result }}" != "success" ]]; then
+            echo "::error::Reusable REST deny runtime probe did not succeed."
+            exit 1
+          fi
+          echo "PASS: reusable REST deny runtime probe succeeded."
