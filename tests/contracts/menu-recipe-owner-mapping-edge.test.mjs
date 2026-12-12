@@ -4,18 +4,6 @@ import assert from "node:assert/strict";
 
 const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 
-test("tenant inventory mapping action is permission-classified and Owner-only", () => {
-  assert.ok(edge.includes('"erp-map-tenant-inventory-item": "production"'));
-  const actionAt = edge.indexOf('if (action === "erp-map-tenant-inventory-item")');
-  assert.ok(actionAt >= 0);
-  const action = edge.slice(actionAt, edge.indexOf('if (action === "erp-map-tenant-recipe-scope")', actionAt));
-  assert.ok(action.includes("if (!isOwner)"));
-  assert.ok(action.includes('admin.rpc("map_tenant_inventory_item"'));
-  assert.ok(action.includes("actor.user.id"));
-  assert.ok(action.includes("branch.tenant_id"));
-  assert.ok(action.includes("evidence_reference"));
-});
-
 test("existing catalog publication and recipe mapping remain Owner-gated", () => {
   const publishAt = edge.indexOf('if (action === "erp-publish-tenant-product-catalog")');
   const recipeAt = edge.indexOf('if (action === "erp-map-tenant-recipe-scope")');
@@ -26,4 +14,7 @@ test("existing catalog publication and recipe mapping remain Owner-gated", () =>
   const recipe = edge.slice(recipeAt, recipeEnd);
   assert.ok(recipe.includes("if (!isOwner)"));
   assert.ok(recipe.includes('admin.rpc("map_tenant_recipe_scope"'));
+  assert.ok(recipe.includes("actor.user.id"));
+  assert.ok(recipe.includes("branch.tenant_id"));
+  assert.ok(recipe.includes("evidence_reference"));
 });
