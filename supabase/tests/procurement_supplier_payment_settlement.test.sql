@@ -1,5 +1,5 @@
 begin;
-select plan(32);
+select plan(31);
 
 select has_table('public','procurement_supplier_payments','supplier payment table exists');
 select has_table('public','procurement_supplier_payment_settlements','supplier settlement table exists');
