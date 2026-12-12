@@ -72,11 +72,12 @@ Deno.serve(async(request:Request)=>{
   }
   const paymentId=text(form.get("payment_id"),64);
   const idempotencyKey=text(form.get("idempotency_key"),120);
-  const confirmedAmount=Number(text(form.get("confirmed_amount_idr"),24));
+  const confirmedAmountText=text(form.get("confirmed_amount_idr"),24);
+  const confirmedAmount=Number(confirmedAmountText);
   const confirmedReference=text(form.get("confirmed_provider_reference"),180);
   const proof=form.get("proof");
   if(!UUID_RE.test(paymentId)||!/^[A-Za-z0-9_-]{8,120}$/.test(idempotencyKey)||
-     !Number.isSafeInteger(confirmedAmount)||confirmedAmount<=0||
+     !/^\\d{1,15}$/.test(confirmedAmountText)||!Number.isSafeInteger(confirmedAmount)||confirmedAmount<=0||
      !confirmedReference||!(proof instanceof File))
     return json({error:"INVALID_SETTLEMENT_REQUEST"},422,origin);
   if(proof.size<1||proof.size>5*1024*1024)return json({error:"SETTLEMENT_PROOF_SIZE_INVALID"},413,origin);
