@@ -5094,7 +5094,7 @@ if(action==="erp-executive-branch-kpis"){
 
   if (action === "erp-process-refund") {
     if(!hasPerm("finance")&&!isOwner)return fail("Izin Finance diperlukan.",403,origin);
-    return fail("REFUND_PROCESSING_NOT_READY: provider-confirmed settlement, immutable refund ledger, tender reversal, Finance journal, receipt snapshot, and applicable stock return must be committed by the atomic refund processor before status can become processed.",409,origin);
+    return fail("POS_REFUND_COMPENSATION_NOT_READY: REFUND_PROCESSING_NOT_READY: provider-confirmed settlement, immutable refund ledger, tender reversal, Finance journal, receipt snapshot, and applicable stock return must be committed by the atomic refund processor before status can become processed.",409,origin);
   }
 
   if (action === "erp-create-cash-reconciliation") {
