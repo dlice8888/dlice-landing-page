@@ -1,0 +1,49 @@
+name: Reusable Node contract job
+
+on:
+  workflow_call:
+    inputs:
+      check_name:
+        description: Stable check name retained by the calling workflow job.
+        required: true
+        type: string
+      test_command:
+        description: Repository-owned Node command to execute.
+        required: true
+        type: string
+      node_version:
+        description: Node.js version used by the contract.
+        required: false
+        default: '22'
+        type: string
+      timeout_minutes:
+        description: Maximum execution time for the contract job.
+        required: false
+        default: 10
+        type: number
+      checkout_ref:
+        description: Exact caller commit to check out; defaults to the caller SHA.
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  run-contract:
+    name: ${{ inputs.check_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout_minutes }}
+    steps:
+      - name: Checkout caller commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.checkout_ref || github.sha }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+      - name: Run repository contract
+        shell: bash
+        run: ${{ inputs.test_command }}
