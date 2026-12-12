@@ -63,6 +63,10 @@ jobs:
         run: deno check supabase/functions/finance-coa-admin/index.ts
       - name: Test supplier invoice actual-byte verification
         run: deno test supabase/functions/procurement-invoice-byte-verify/proof-validation_test.ts
+      - name: Type-check supplier settlement byte verification Edge Function
+        run: deno check supabase/functions/procurement-settlement-byte-verify/index.ts
+      - name: Test supplier settlement actual-byte verification
+        run: deno test supabase/functions/procurement-settlement-byte-verify/proof-validation_test.ts
       - name: Run tenant permission unit tests
         run: deno test supabase/functions/dlice-orders/tenant-permissions_test.ts
       - name: Verify global tenant release cannot bypass per-action scope certification
