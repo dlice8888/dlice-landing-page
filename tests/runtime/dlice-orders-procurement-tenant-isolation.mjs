@@ -449,8 +449,13 @@ try {
   assert.equal(policyList.data.policies?.filter((policy) => policy.id === policyId).length, 1);
   expectStatus(await callReadOnlyEdgeRetry("erp-list-purchase-order-approval-policies", { branch_id: foreignBranchId }, primaryTenantOwnerToken), 403,
     "Primary tenant owner cross-tenant PO policy listing");
-  expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, primaryTenantOwnerToken), 403,
-    "Primary tenant owner cross-tenant policy approval");
+  await expectDeniedMutationWithReconciliation("erp-approve-purchase-order-approval-policy", {
+    policy_id: policyId,
+  }, primaryTenantOwnerToken, {
+    table: "procurement_purchase_order_approval_policies",
+    rowId: policyId,
+    expectedStatus: "draft",
+  });
   expectStatus(await callEdge("erp-approve-purchase-order-approval-policy", { policy_id: policyId }, additionalForeignTenantOwnerToken), 200,
     "independent Foreign tenant owner policy approval");
   const approvedPolicyList = await callReadOnlyEdgeRetry("erp-list-purchase-order-approval-policies", { branch_id: foreignBranchId }, additionalForeignTenantOwnerToken);
