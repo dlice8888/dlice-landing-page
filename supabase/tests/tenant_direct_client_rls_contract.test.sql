@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(35);
+SELECT plan(53);
 
 -- All tenant-sensitive business tables must have RLS enabled.
 SELECT ok(
@@ -75,6 +75,54 @@ SELECT is(
    WHERE n.nspname='public' AND c.relkind='r' AND NOT c.relrowsecurity),
   0,
   'no public table is missing RLS'
+);
+
+
+-- Server-only tables must have no direct anon/authenticated table ACL at all.
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    CROSS JOIN LATERAL aclexplode(coalesce(c.relacl, acldefault('r', c.relowner))) a
+    WHERE n.nspname='public'
+      AND c.relname=t.table_name
+      AND a.grantee IN ('anon'::regrole, 'authenticated'::regrole)
+  ),
+  format('%s has no direct anon/authenticated table privileges',t.table_name)
+)
+FROM (VALUES
+    ('backup_restore_runs'),
+    ('branch_settings'),
+    ('integration_connections'),
+    ('integration_outbox'),
+    ('inventory_waste_events'),
+    ('kitchen_ticket_items'),
+    ('kitchen_tickets'),
+    ('offline_sync_receipts'),
+    ('order_stock_consumptions'),
+    ('pos_idempotency_requests'),
+    ('product_modifiers'),
+    ('recipe_substitutions'),
+    ('shift_handover_records'),
+    ('tenant_invites'),
+    ('tenant_memberships'),
+    ('tenants'),
+    ('warehouses')
+) AS t(table_name);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_default_acl d
+    JOIN pg_namespace n ON n.oid=d.defaclnamespace
+    CROSS JOIN LATERAL aclexplode(d.defaclacl) a
+    WHERE d.defaclrole='postgres'::regrole
+      AND n.nspname='public'
+      AND d.defaclobjtype='r'
+      AND a.grantee IN ('anon'::regrole, 'authenticated'::regrole)
+  ),
+  'future public tables created by postgres default to no anon/authenticated privileges'
 );
 
 SELECT * FROM finish();

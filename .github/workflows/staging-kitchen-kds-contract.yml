@@ -19,11 +19,25 @@ permissions:
   contents: read
 
 jobs:
+  reusable-contract:
+    uses: ./.github/workflows/reusable-node-contract.yml
+    with:
+      check_name: kitchen-kds-offline-contract
+      test_command: node --test tests/contracts/kitchen-kds-offline-contract.test.mjs
+      node_version: '22'
+      timeout_minutes: 10
+
   kitchen-kds-offline-contract:
+    needs: reusable-contract
+    if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: node --test tests/contracts/kitchen-kds-offline-contract.test.mjs
+      - name: Preserve the original required check context
+        shell: bash
+        run: |
+          if [[ "${{ needs.reusable-contract.result }}" != "success" ]]; then
+            echo "::error::Reusable Kitchen KDS contract did not succeed."
+            exit 1
+          fi
+          echo "PASS: reusable Kitchen KDS contract succeeded."

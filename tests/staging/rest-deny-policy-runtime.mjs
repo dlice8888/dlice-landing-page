@@ -22,18 +22,28 @@ async function probe(table, method) {
   const url = base + "/rest/v1/" + table + query;
   const init = {
     method,
-    headers: { apikey: apiKey, "content-type": "application/json", prefer: "return=minimal" },
+    headers: { apikey: apiKey, "content-type": "application/json", prefer: "return=representation" },
   };
   if (method === "POST") init.body = JSON.stringify({});
   if (method === "PATCH") init.body = JSON.stringify({ id: zero });
   const response = await fetch(url, init);
   const text = await response.text();
-  let body = {};
+  let body = null;
   try { body = JSON.parse(text); } catch {}
-  const denied = [401, 403].includes(response.status) && String(body.code || "") === "42501";
-  const result = { table, method, status: response.status, code: body.code || null, denied };
+  const aclDenied = [401, 403].includes(response.status) && String(body?.code || "") === "42501";
+  // PostgREST may express an RLS USING(false) denial as HTTP 200 with no visible
+  // rows for SELECT/UPDATE/DELETE. With return=representation, a denied write
+  // must return an empty array; a visible row is always a failure.
+  const rlsFiltered = ["GET", "PATCH", "DELETE"].includes(method)
+    && response.ok && Array.isArray(body) && body.length === 0;
+  const denied = aclDenied || rlsFiltered;
+  const result = {
+    table, method, status: response.status, code: body?.code || null,
+    denied, denial_mode: aclDenied ? "acl" : rlsFiltered ? "rls-empty" : null,
+    visible_rows: Array.isArray(body) ? body.length : null,
+  };
   console.log(JSON.stringify(result));
-  if (!denied) failures.push({ ...result, detail: String(body.message || text).slice(0, 160) });
+  if (!denied) failures.push({ ...result, detail: String(body?.message || text).slice(0, 160) });
   else passed++;
 }
 
