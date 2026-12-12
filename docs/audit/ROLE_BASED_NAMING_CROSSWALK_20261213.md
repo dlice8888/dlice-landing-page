@@ -63,11 +63,11 @@ Legacy strings may remain in historical audit documents and regression tests who
 - IT Auth identity exists but has no profile, membership or assignment. Keep Auth-only; test operational denial. Login does not imply operational dashboard access.
 
 ## Candidate Staging migration
-`20261213100000_canonical_tenant_display_names.sql` changes tenant `legal_name` and the two QA branch display names only. It preserves slugs, UUIDs, memberships, assignments and all FKs; it does not touch the 154 internal branch master records. This is a new candidate and has **not** been applied. Require exact-head quality, disposable replay and independent review before Staging apply.
+`20261212192430_canonical_tenant_display_names.sql` was applied to Staging in a guarded transaction after disposable replay passed. It changes tenant `legal_name` and the two QA branch display names only. It preserves slugs, UUIDs, memberships, assignments and all FKs; it does not touch the 154 internal branch master records. The repository source timestamp matches the recorded Staging migration version.
 
 ## Acceptance before account activation
-1. Pass exact-head quality and disposable migration replay.
-2. Apply this display-label migration to Staging only after review; verify tenant/branch UUIDs, membership and assignment counts, and migration history before/after.
+1. Exact-head quality and disposable migration replay passed for the previous candidate; rerun CI after the migration source timestamp synchronization.
+2. Applied Staging migration `20261212192430_canonical_tenant_display_names`; post-apply read-only checks verified canonical labels and unchanged tenant/branch UUIDs. The four test identities still have zero profiles, memberships and assignments.
 3. Complete Owner-authorized onboarding outside the E2E runners: Reseller customer-channel membership; Cashier POS-only membership and one effective assignment in its correct tenant; Finance Controller HQ assignment plus workflow-scoped Finance membership.
 4. Set protected staging readiness variables only after read-only DB checks confirm the exact scopes. Runners must refuse to infer or grant missing access.
 5. Onboard Reseller through the Reseller customer-channel workflow; never give it an employee job position.
@@ -77,8 +77,8 @@ Legacy strings may remain in historical audit documents and regression tests who
 ## Status
 - Naming standard: APPROVED.
 - Live Staging mapping: READ-ONLY VERIFIED.
-- Candidate migration: CREATED IN REVIEW BRANCH; NOT APPLIED.
-- Reseller E6: BLOCKED pending runner refactor.
+- Canonical display migration: APPLIED TO STAGING; source synchronized to applied migration version.
+- Reseller E6: RUNNER REFACTORED; authenticated E2E BLOCKED pending Owner-authorized provisioning.
 - Cashier / Finance activation: BLOCKED pending Owner-authorized setup and acceptance.
 - IT: Auth identity present; retain Auth-only.
 - Production: READ-ONLY.
