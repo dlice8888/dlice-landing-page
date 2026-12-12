@@ -623,7 +623,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-get-pos-receipt": "pos",
     "erp-publish-tenant-product-catalog": "production",
     "erp-map-tenant-recipe-scope": "production",
-    "erp-map-tenant-inventory-item": "production",
     "erp-request-recipe-change": "production",
     "erp-approve-recipe-change": "production",
     "erp-set-tenant-recipe-bom-enforcement": "production",
@@ -4740,21 +4739,6 @@ if(action==="erp-executive-branch-kpis"){
     });
     if(error||!data)return fail("Publikasi katalog tenant gagal; periksa tenant, mapping evidence, dan versi katalog.",409,origin);
     return json({ok:true,catalog:data},200,origin);
-  }
-
-  if (action === "erp-map-tenant-inventory-item") {
-    if (!isOwner) return fail("Hanya Platform Owner yang dapat memetakan item inventory tenant.",403,origin);
-    const branchId=safeText(body.branch_id,80),inventoryItemId=safeText(body.inventory_item_id,80);
-    const evidence=safeText(body.evidence_reference,240);
-    if(!branchId||!inventoryItemId||!evidence)return fail("Cabang, item inventory, dan referensi bukti wajib diisi.",422,origin);
-    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",branchId).maybeSingle();
-    if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",404,origin);
-    const {data,error}=await admin.rpc("map_tenant_inventory_item",{
-      p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_actor_user_id:actor.user.id,
-      p_inventory_item_id:inventoryItemId,p_evidence_reference:evidence,
-    });
-    if(error||!data)return fail("Pemetaan item inventory tenant gagal; periksa item dan referensi bukti Owner.",409,origin);
-    return json({ok:true,inventory_mapping:data},200,origin);
   }
 
   if (action === "erp-map-tenant-recipe-scope") {
