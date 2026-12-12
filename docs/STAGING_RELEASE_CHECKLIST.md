@@ -209,3 +209,10 @@ Some controls cannot be enforced by repository code alone:
 - The five candidate migrations were applied to the staging project in dependency order from the exact PR head `7ff4e70913d03f80b6c901b149fda2ef0d85ec9d`; the Supabase migration tool recorded five new migration entries (staging total 140).
 - `finance-coa-admin` and `procurement-invoice-byte-verify` are deployed ACTIVE with `verify_jwt=true`. Retrieved deployed source was byte-for-byte equal to the GitHub source for both entrypoints and the invoice proof-validation helper.
 - Remaining operational gates: valid Owner/Finance user and branch assignment, tenant-specific COA and AP mapping, an authorized OPEN fiscal period, real invoice/payment/settlement evidence, adversarial Storage byte tests, and E6 reconciliation. Do not set either release flag true until the applicable tenant-isolation and public-routing gates are separately certified.
+
+## Tenant Owner approval for supplier AP mapping (2026-12-12)
+
+- Migration `procurement_ap_owner_mapping_approver` is applied to staging. An active `tenant_owner` membership on the exact mapping tenant may approve a draft AP COA mapping, alongside the existing active HQ Finance Controller path.
+- Maker-checker remains mandatory: the creator cannot approve their own mapping. The RPC remains service-role-only; approval revalidates tenant-scoped active/postable Expense and Liability COA accounts and writes an audit event including the approver class.
+- Staging verification confirms the Owner authorization branch, maker-checker guard, and dual approver path in the deployed RPC definition. This migration does not provision the Finance Auth identity, create COA records, create an AP mapping, or create a fiscal period.
+- Operational acceptance remains blocked until the existing confirmed Finance Auth identity is provisioned through the audited Owner HR onboarding flow with the required Auth username/idempotency metadata, then tenant-scoped COA/mapping records and an authorized OPEN period are supplied and reconciled. No identities, account codes, amounts, or periods are fabricated.
