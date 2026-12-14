@@ -1,4 +1,5 @@
 name: Disposable local Supabase migration replay
+# Exact-head replay after canonical tenant and security dependency port.
 on:
   # Manual dispatch is safe: this workflow uses only an isolated local Supabase stack.
   workflow_dispatch:

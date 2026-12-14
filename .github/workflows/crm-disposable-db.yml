@@ -1,4 +1,5 @@
 name: Free CRM disposable database replay
+# Exact-head CRM replay after canonical tenant and security dependency port.
 on:
   push:
     branches:
