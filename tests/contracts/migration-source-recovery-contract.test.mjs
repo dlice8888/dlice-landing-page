@@ -47,3 +47,14 @@ test("retired fixture activation migration is archived, not executable or pendin
   const pending = await readFile("supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql", "utf8");
   assert.ok(pending.length > 0);
 });
+
+test("canonical tenant replay fixture runs only in disposable migration replay before the final migration", async () => {
+  const workflow = await readFile(".github/workflows/disposable-migration-replay.yml", "utf8");
+  const fixture = await readFile("tests/fixtures/canonical-tenant-replay.sql", "utf8");
+  assert.ok(workflow.includes("supabase db reset --version 20261212191158 --no-seed"));
+  assert.ok(workflow.includes("tests/fixtures/canonical-tenant-replay.sql"));
+  assert.ok(workflow.includes("psql -v ON_ERROR_STOP=1 -f /tmp/canonical-tenant-replay.sql"));
+  assert.ok(workflow.includes("supabase migration up --local"));
+  assert.match(fixture, /Disposable migration-replay fixtures only; never run against shared Staging or Production/);
+  assert.match(fixture, /CANONICAL_TENANT_REPLAY_FIXTURE_INVALID/);
+});
