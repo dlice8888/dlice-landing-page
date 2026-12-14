@@ -18,6 +18,7 @@ test("transfer lifecycle is constrained to explicit states", () => {
     assert.ok(migration.includes("'" + state + "'"));
   }
   assert.match(migration, /inventory_transition_bin_transfer/i);
+  assert.match(migration, /where e\.transfer_id=p_transfer_id and e\.to_status=v_next/i);
 });
 
 test("all stock deltas flow through immutable inventory ledger RPC", () => {
