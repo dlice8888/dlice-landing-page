@@ -485,7 +485,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       // A selected branch may become inactive or lose delivery eligibility after the
       // branch list was loaded. Keep its trusted tenant identity so SQL can fail over.
       const {data:requestedBranch,error:requestedBranchError}=await admin.from("branches")
-        .select("id,city,status,accepts_online_orders,pickup_enabled,delivery_enabled")
+        .select("id,city,status,accepts_online_orders,pickup_enabled,delivery_enabled,daily_order_capacity")
         .eq("id",selectedBranchId).eq("tenant_id",seller.id).maybeSingle();
       if(requestedBranchError)return fail("Cabang utama belum dapat diverifikasi.",503,origin);
       if(!requestedBranch)return fail("Cabang utama tidak valid untuk tenant penjual.",422,origin);
