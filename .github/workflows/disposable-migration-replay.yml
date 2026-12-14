@@ -90,13 +90,18 @@ jobs:
           cp "$GITHUB_WORKSPACE"/supabase/migrations/*.sql supabase/migrations/
           cp "$GITHUB_WORKSPACE"/supabase/tests/*.sql supabase/tests/
           cp -R "$GITHUB_WORKSPACE"/supabase/functions/. supabase/functions/
+          # Inject the QA fixture before the first stack start: Supabase startup itself
+          # applies migrations, so adding the fixture after start is too late.
+          cp "$GITHUB_WORKSPACE/tests/fixtures/canonical-tenant-replay.sql" \
+            supabase/migrations/20261212192429_canonical_tenant_replay_fixture.sql
           echo "Replay commit: $GITHUB_SHA"
-          echo "Migration files in disposable replay: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
+          echo "Repository source migrations: $(find supabase/migrations -maxdepth 1 -name '*.sql' ! -name '20261212192429_canonical_tenant_replay_fixture.sql' | wc -l)"
+          echo "Disposable replay migrations including fixture: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
           supabase start
-          supabase db reset
-          echo "PASS: all repository migrations applied to the disposable local database."
-          db_container="$(docker ps --format '{{.Names}}' | grep -E '^supabase_db_' | head -n 1)"
+          supabase db reset --no-seed
+          db_container="$(docker ps --format '{{.Names}}' | grep -F "supabase_db_dlice-migration-${GITHUB_RUN_ID}" | head -n 1)"
           : "${db_container:?Supabase local database container was not found}"
+          echo "PASS: all repository migrations applied to the disposable local database, with isolated canonical tenant fixtures."
           docker cp "$GITHUB_WORKSPACE/scripts/qa/pos-cash-forward-fix-replay.sh" "$db_container:/tmp/pos-cash-forward-fix-replay.sh"
           docker cp "$GITHUB_WORKSPACE/supabase/migrations/20261203130700_pos_cash_tender_allocation_forward_fix.sql" "$db_container:/tmp/20261203130700_pos_cash_tender_allocation_forward_fix.sql"
           docker exec \
