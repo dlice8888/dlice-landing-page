@@ -17,7 +17,7 @@ assert.match(migration, /tenant_product_catalog/i);
 assert.match(migration, /mapping_status='approved'/i);
 assert.match(edge, /erp-link-kitchen-ticket-item-production-batch/);
 assert.match(edge, /kitchen_link_ticket_item_production_batch/);
-assert.match(pgTap, /select plan\(13\)/i);
+assert.match(pgTap, /select plan\(14\)/i);
 assert.match(pgTap, /link RPC checks branch authorization/i);
 assert.match(pgTap, /missing tenant membership permissions fail closed/i);
 console.log("PASS: KDS ticket item to production batch scope, authorization and immutability contracts.");
