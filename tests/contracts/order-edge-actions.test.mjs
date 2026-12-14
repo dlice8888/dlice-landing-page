@@ -30,13 +30,13 @@ test("Order timeline endpoint authenticates actor and checks tenant, branch and 
   assert.match(block, /p_actor_user_id: actor\.user\.id/);
 });
 
-test("staff cancellation decisions use the existing permission- and branch-scoped ERP action", () => {
+test("staff cancellation decisions reuse the permission- and branch-scoped ERP action", () => {
   const start = edge.indexOf('if (action === "erp-cancel-order")');
   const end = edge.indexOf('if (action === "erp-materialize-order-cancellation-refund")', start);
   assert.ok(start >= 0 && end > start);
   const block = edge.slice(start, end);
-  assert.match(block, /actor\.profile\.permissions\.includes\("orders"\)/);
+  assert.match(block, /hasPerm\("orders"\)/);
   assert.match(block, /actorCanAccessBranch/);
-  assert.match(block, /p_expected_version\\s*:\\s*expectedVersion/);
-  assert.match(block, /p_cancellation_request_id: requestId/);
+  assert.match(block, /p_expected_version\s*:\s*expectedVersion/);
+  assert.match(block, /p_cancellation_request_id\s*:\s*requestId/);
 });
