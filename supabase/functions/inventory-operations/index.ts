@@ -78,6 +78,46 @@ Deno.serve(async (req: Request) => {
   if (!uuid(tenantId) || !uuid(branchId)) return fail("Tenant atau cabang tidak valid.", 422, origin);
   if (!await authorizeBranch(actor, tenantId, branchId)) return fail("Akses inventory untuk tenant/cabang ini ditolak.", 403, origin);
 
+  if (action === "request-uom-conversion") {
+    const itemId = text(body.inventory_item_id, 36);
+    const fromUnit = text(body.from_unit, 24), toUnit = text(body.to_unit, 24);
+    const factor = typeof body.factor === "number" ? body.factor :
+      typeof body.factor === "string" && body.factor.trim() !== "" ? Number(body.factor) : NaN;
+    const effectiveFrom = text(body.effective_from, 10), effectiveTo = body.effective_to == null ? null : text(body.effective_to, 10);
+    if (!uuid(itemId) || !fromUnit || !toUnit || !Number.isFinite(factor) || factor <= 0 ||
+      !/^\\d{4}-\\d{2}-\\d{2}$/.test(effectiveFrom) ||
+      (effectiveTo !== null && !/^\\d{4}-\\d{2}-\\d{2}$/.test(effectiveTo))) {
+      return fail("Data konversi UOM tidak valid.", 422, origin);
+    }
+    const { data, error } = await admin.rpc("inventory_uom_request_conversion", {
+      p_tenant_id: tenantId, p_branch_id: branchId, p_inventory_item_id: itemId,
+      p_from_unit: fromUnit, p_to_unit: toUnit, p_factor: factor,
+      p_effective_from: effectiveFrom, p_effective_to: effectiveTo,
+      p_actor_user_id: actor.user.id, p_idempotency_key: text(body.idempotency_key, 160),
+    });
+    if (error) return fail(error.message, 422, origin);
+    return reply({ uom_conversion_request: data }, 201, origin);
+  }
+
+  if (action === "review-uom-conversion") {
+    const requestId = text(body.request_id, 36);
+    const decision = text(body.decision, 16);
+    if (!uuid(requestId) || !["approve", "reject"].includes(decision)) {
+      return fail("Permintaan review UOM tidak valid.", 422, origin);
+    }
+    const { data: request, error: requestError } = await admin.from("inventory_uom_conversion_requests")
+      .select("id,tenant_id,branch_id,status").eq("id", requestId).maybeSingle();
+    if (requestError || !request || request.tenant_id !== tenantId || request.branch_id !== branchId) {
+      return fail("Permintaan konversi tidak ditemukan pada scope ini.", 404, origin);
+    }
+    const { data, error } = await admin.rpc("inventory_uom_review_conversion", {
+      p_request_id: requestId, p_approver_user_id: actor.user.id,
+      p_decision: decision, p_review_note: text(body.review_note, 1000) || null,
+    });
+    if (error) return fail(error.message, 422, origin);
+    return reply({ uom_conversion_review: data }, 200, origin);
+  }
+
   if (action === "create-stock-count") {
     const items = body.items;
     if (!Array.isArray(items) || items.length < 1 || items.length > 1000 ||
