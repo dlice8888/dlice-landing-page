@@ -151,10 +151,10 @@ begin
     where ap.user_id=p_actor_user_id and ap.role='owner' and ap.is_active=true
       and au.raw_app_meta_data->'platform_owner'='true'::jsonb
   );
-  if not v_is_owner and not (
+  if not v_is_owner and not coalesce((
     v_permissions @> '["production"]'::jsonb or
     v_permissions @> '["*"]'::jsonb
-  ) then
+  ), false) then
     raise exception using errcode='42501', message='KITCHEN_PRODUCTION_PERMISSION_DENIED';
   end if;
 
