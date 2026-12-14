@@ -19,11 +19,13 @@ test("public online checkout requires a 256-bit idempotency key", () => {
   assert.match(edge, /idempotency_request_fingerprint:\s*requestFingerprint/);
 });
 
-test("database serializes retries and rejects payload mismatch", () => {
+test("database serializes retries, rejects payload mismatch and preserves branch cutoff", () => {
   assert.match(migration, /pg_advisory_xact_lock\(hashtextextended\(v_idempotency_key_hash,0\)\)/);
   assert.match(migration, /idempotency_key_payload_mismatch/);
   assert.match(migration, /return v_existing\.response \|\| jsonb_build_object\('idempotent_replay',true\)/);
   assert.match(migration, /insert into public\.online_order_idempotency/i);
+  assert.match(migration, /v_branch\.business_day_cutoff/);
+  assert.match(migration, /p_tracking_token_hash is distinct from v_idempotency_key_hash/);
 });
 
 test("idempotency ledger is inaccessible to browser roles", () => {
@@ -32,9 +34,10 @@ test("idempotency ledger is inaccessible to browser roles", () => {
   assert.match(migration, /GRANT ALL ON TABLE public\.online_order_idempotency TO service_role/i);
 });
 
-test("browser persists one checkout key across retry and clears it only after success", () => {
+test("browser persists one checkout key across retry and fails closed without session storage", () => {
   assert.match(page, /sessionStorage\.getItem\(ORDER_IDEMPOTENCY_STORAGE_KEY\)/);
-  assert.match(page, /sessionStorage\.setItem\(ORDER_IDEMPOTENCY_STORAGE_KEY,pendingOrderIdempotencyKey\)/);
+  assert.match(page, /sessionStorage\.setItem\(ORDER_IDEMPOTENCY_STORAGE_KEY,key\)/);
   assert.match(page, /idempotency_key:pendingOrderIdempotencyKey/);
   assert.match(page, /sessionStorage\.removeItem\(ORDER_IDEMPOTENCY_STORAGE_KEY\)/);
+  assert.match(page, /Browser tidak dapat menyimpan kunci checkout/);
 });
