@@ -78,28 +78,22 @@ jobs:
             -e "s/^port = 54324$/port = $((base_port + 4))/" \
             supabase/config.toml
           echo "LOCAL_DB_URL=postgresql://postgres:postgres@127.0.0.1:$((base_port + 2))/postgres" >> "$GITHUB_ENV"
-      - name: Hold canonical tenant migration until replay fixtures are seeded
+      - name: Inject isolated tenant fixture before Supabase startup
         shell: bash
         run: |
           set -euo pipefail
-          canonical_migration="supabase/migrations/20261212192430_canonical_tenant_display_names.sql"
-          held_migration="$RUNNER_TEMP/canonical-tenant-display-names.sql"
-          test -f "$canonical_migration"
-          mv "$canonical_migration" "$held_migration"
-          echo "CANONICAL_MIGRATION_HOLD_PATH=$held_migration" >> "$GITHUB_ENV"
+          # Supabase startup applies migrations; fixture must exist before start.
+          cp tests/fixtures/canonical-tenant-replay.sql \
+            supabase/migrations/20261212192429_canonical_tenant_replay_fixture.sql
+          echo "Repository source migrations: $(find supabase/migrations -maxdepth 1 -name '*.sql' ! -name '20261212192429_canonical_tenant_replay_fixture.sql' | wc -l)"
+          echo "Disposable replay migrations including fixture: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
       - name: Start disposable local Supabase stack
         run: supabase start --exclude inbucket
-      - name: Replay canonical repository migrations with disposable canonical-tenant fixtures
+      - name: Replay canonical repository migrations with isolated tenant fixture
         shell: bash
         run: |
           set -euo pipefail
-          canonical_migration="supabase/migrations/20261212192430_canonical_tenant_display_names.sql"
-          held_migration="$CANONICAL_MIGRATION_HOLD_PATH"
-          test -f "$held_migration"
-          supabase db reset
-          psql "$LOCAL_DB_URL" -v ON_ERROR_STOP=1 -f tests/fixtures/canonical-tenant-replay.sql
-          mv "$held_migration" "$canonical_migration"
-          supabase migration up --local
+          supabase db reset --no-seed
       - name: Verify canonical CRM schema after migration replay
         shell: bash
         run: |
