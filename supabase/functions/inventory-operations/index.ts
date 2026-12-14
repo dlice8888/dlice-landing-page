@@ -1,8 +1,10 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const PUBLIC_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS");
+const SERVICE_KEY = secretKeysRaw ? JSON.parse(secretKeysRaw)["default"] : Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+const publishableKeysRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+const PUBLIC_KEY = publishableKeysRaw ? JSON.parse(publishableKeysRaw)["default"] : Deno.env.get("SUPABASE_ANON_KEY");
 const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 const authClient = createClient(SUPABASE_URL, PUBLIC_KEY, { auth: { persistSession: false } });
 const ownerIds = new Set((Deno.env.get("DLICE_PLATFORM_OWNER_USER_IDS") ?? "")
@@ -106,7 +108,8 @@ Deno.serve(async (req: Request) => {
     }
     if (action === "record-stock-count") {
       const itemId = text(body.item_id, 36);
-      const quantity = Number(body.counted_quantity);
+      const quantity = typeof body.counted_quantity === "number" ? body.counted_quantity :
+        typeof body.counted_quantity === "string" && body.counted_quantity.trim() !== "" ? Number(body.counted_quantity) : NaN;
       const unit = text(body.counted_unit, 24);
       if (!uuid(itemId) || !Number.isFinite(quantity) || quantity < 0 || quantity > 100000000 || !unit) {
         return fail("Kuantitas atau satuan hitung tidak valid.", 422, origin);
