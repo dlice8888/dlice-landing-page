@@ -53,6 +53,8 @@ SELECT diag('Callable public functions missing service_role EXECUTE: ' || coales
     -- The legacy no-actor overload is deliberately disabled; only the audited overload is callable.
     AND p.oid <> to_regprocedure('public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)')
     AND p.oid <> to_regprocedure('public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)')
+    -- The auth.uid()-bound tenant resolver is authenticated-only by design.
+    AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
     AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
 ), '(none)'));
 
