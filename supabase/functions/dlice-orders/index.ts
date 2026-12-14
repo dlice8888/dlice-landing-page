@@ -246,6 +246,97 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return json({ ok: true }, 200, origin);
   }
 
+  const isUuid = (value: unknown): value is string =>
+    typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+
+  if (action === "list-order-queue") {
+    const actor = await getAdmin(req);
+    if (!actor) return fail("Silakan masuk dengan akun operasional yang aktif.", 401, origin);
+    const tenantId = safeText(body.tenant_id, 64);
+    const rawBranches = Array.isArray(body.branch_ids) ? body.branch_ids : [];
+    const branchIds = rawBranches.slice(0, 50);
+    const channels = Array.isArray(body.channels) ? body.channels : null;
+    const statuses = Array.isArray(body.statuses) ? body.statuses : null;
+    const limit = body.limit === undefined ? 50 : Number(body.limit);
+    const cursor = body.cursor && typeof body.cursor === "object" ? body.cursor as Record<string, unknown> : null;
+    if (!isUuid(tenantId) || rawBranches.length > 50 || branchIds.some((id) => !isUuid(id)) ||
+        (channels !== null && (channels.length > 2 || channels.some((x) => !["online", "pos"].includes(x)))) ||
+        (statuses !== null && (statuses.length > 20 || statuses.some((x) => typeof x !== "string" || x.length > 40))) ||
+        !Number.isInteger(limit) || limit < 1 || limit > 200) {
+      return fail("Filter antrean pesanan tidak valid.", 422, origin);
+    }
+    let cursorCreatedAt: string | null = null;
+    let cursorSourceId: string | null = null;
+    if (cursor !== null) {
+      cursorCreatedAt = typeof cursor.createdAt === "string" ? cursor.createdAt : null;
+      cursorSourceId = isUuid(cursor.sourceId) ? cursor.sourceId : null;
+      if (!cursorCreatedAt || !Number.isFinite(Date.parse(cursorCreatedAt)) || !cursorSourceId) {
+        return fail("Cursor antrean tidak valid.", 422, origin);
+      }
+    }
+    const { data, error } = await admin.rpc("list_unified_order_queue", {
+      p_tenant_id: tenantId,
+      p_actor_user_id: actor.user.id,
+      p_branch_ids: branchIds.length ? branchIds : null,
+      p_channels: channels,
+      p_cursor_created_at: cursorCreatedAt,
+      p_cursor_source_id: cursorSourceId,
+      p_limit: limit,
+      p_statuses: statuses,
+    });
+    if (error) return fail("Antrean pesanan tidak dapat dimuat atau scope cabang ditolak.", error.code === "42501" ? 403 : 409, origin);
+    return json(data, 200, origin);
+  }
+
+  if (action === "get-order-timeline") {
+    const actor = await getAdmin(req);
+    if (!actor) return fail("Silakan masuk dengan akun operasional yang aktif.", 401, origin);
+    const tenantId = safeText(body.tenant_id, 64);
+    const branchId = safeText(body.branch_id, 64);
+    const orderId = safeText(body.order_id, 64);
+    if (!isUuid(tenantId) || !isUuid(branchId) || !isUuid(orderId)) {
+      return fail("Identitas pesanan tidak valid.", 422, origin);
+    }
+    const { data, error } = await admin.rpc("list_order_timeline", {
+      p_tenant_id: tenantId,
+      p_branch_id: branchId,
+      p_actor_user_id: actor.user.id,
+      p_order_id: orderId,
+    });
+    if (error) return fail("Timeline tidak ditemukan atau scope cabang ditolak.", error.code === "42501" ? 403 : 404, origin);
+    return json({ events: data ?? [] }, 200, origin);
+  }
+
+  if (action === "staff-order-cancellation-decision") {
+    const actor = await getAdmin(req);
+    if (!actor) return fail("Silakan masuk dengan akun operasional yang aktif.", 401, origin);
+    const tenantId = safeText(body.tenant_id, 64);
+    const orderId = safeText(body.order_id, 64);
+    const requestId = safeText(body.cancellation_request_id, 64);
+    const decision = safeText(body.decision, 16);
+    const reason = safeText(body.reason, 500);
+    const idempotencyKey = safeText(body.idempotency_key, 120);
+    const expectedVersion = Number(body.expected_version);
+    if (!isUuid(tenantId) || !isUuid(orderId) || !isUuid(requestId) ||
+        !["approve", "reject"].includes(decision) || reason.length < 4 ||
+        idempotencyKey.length < 8 || !Number.isInteger(expectedVersion) || expectedVersion < 1) {
+      return fail("Keputusan pembatalan tidak valid.", 422, origin);
+    }
+    const { data, error } = await admin.rpc("cancel_order_with_compensations", {
+      p_tenant_id: tenantId,
+      p_order_id: orderId,
+      p_actor_user_id: actor.user.id,
+      p_tracking_token: null,
+      p_reason: reason,
+      p_idempotency_key: idempotencyKey,
+      p_action: decision,
+      p_expected_version: expectedVersion,
+      p_cancellation_request_id: requestId,
+    });
+    if (error) return fail("Keputusan pembatalan ditolak atau konflik versi pesanan.", error.code === "42501" ? 403 : 409, origin);
+    return json({ ok: true, cancellation: data }, 200, origin);
+  }
+
   if (action === "request-order-cancellation") {
   const limited=await consumeRateLimit("request-order-cancellation",requestIp(req),6,10*60);
   if(limited===null)return fail("Layanan keamanan sementara tidak tersedia. Coba lagi nanti.",503,origin);
