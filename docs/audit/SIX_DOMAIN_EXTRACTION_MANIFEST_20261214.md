@@ -168,7 +168,7 @@ The comparison below uses each PR's recorded base SHA and current head SHA at in
 | #285 Admin & Access Control | `dbcc7c13218224eafcc970366695bd22e01bd83a` | staging | 13 / 0 | migration replay, replay/security and static checks success | Mergeability false; overlapping workflow files with #289/#291; independent review still needed. |
 | #291 SaaS Tenant Management | `91522dfae8569d8c3b3f72bda76bffa22c63392d` | staging | 35 / 0 | migration replay, replay/security and static checks success | Mergeability false; shared security migrations/workflows overlap #285/#289; PR title currently Admin & Access / canonical naming, so clarify owner scope. |
 | #107 Integrations & Automation | `db6c5fe2ab7d4539b9e119b172e2f309aec4303e` | staging | 11 / 10 (diverged) | only older checks from 2026-11-19; not current exact-head evidence | Rebase/refresh against current staging and rerun all required checks before accepting as owner PR. |
-| #289 Quality / Compliance / Security | `8db7d700a4536a951d689708878d510b468404b5` | staging | 81 / 0 | exact-head quality checks PASS (run 49285846574); Vercel checks success; no exact-head migration replay or CRM replay run found | Draft/non-mergeable; run replay and CRM disposable replay on this exact SHA; complete independent review. |
+| #289 Quality / Compliance / Security | `d9ca04da725524d83864606598529eee11bf2fac` | staging | 82 / 0 | exact-head quality checks PASS (push run 49287837560); static-checks and Vercel success; no exact-head migration replay or CRM replay run found | Draft/non-mergeable; run replay and CRM disposable replay on this exact SHA; complete independent review. |
 
 ### Check evidence notes
 - #167 run IDs 46230552886 and 46230552905 completed with staging jobs skipped; only harness/workflow validation passed.
@@ -179,7 +179,7 @@ The comparison below uses each PR's recorded base SHA and current head SHA at in
 - #216 replay/security run 47526373027 and migration replay run 47526372952 passed on that older exact head.
 - #285 replay/security run 49282672949 and migration replay run 49282673001 passed.
 - #291 replay/security run 49282716355 and migration replay run 49282716290 passed.
-- #289 quality run 49285846574 passed, but no replay/CRM replay run is associated with the inspected exact head.
+- #289 prior-head quality run 49285846574 passed on `8db7d700a4536a951d689708878d510b468404b5`; current-head quality/static run 49287837560 passed on `d9ca04da725524d83864606598529eee11bf2fac`; no current-head migration replay or CRM replay run is associated.
 
 ## 5. Required next actions (no merge authorized)
 
