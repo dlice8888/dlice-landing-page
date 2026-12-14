@@ -3,7 +3,7 @@
 -- must go through the authenticated dlice-orders Owner action adapter.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(33);
+select plan(25);
 
 select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.tenant_product_catalog'::regclass),
   'tenant product catalog enforces forced RLS');
