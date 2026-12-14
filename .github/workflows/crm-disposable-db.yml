@@ -1,8 +1,11 @@
 name: Free CRM disposable database replay
 on:
+  # Run CRM disposable replay on every candidate branch that changes database sources.
   push:
-    branches:
-      - "feat/eight-domain-transactional-workflows-20261125"
+    branches: ["**"]
+    paths:
+      - "supabase/**"
+      - ".github/workflows/crm-disposable-db.yml"
   pull_request:
     paths:
       - "supabase/**"
