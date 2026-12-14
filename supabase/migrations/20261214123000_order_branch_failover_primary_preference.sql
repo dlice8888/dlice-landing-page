@@ -146,24 +146,24 @@ BEGIN
     RAISE EXCEPTION 'invalid_branch_failover_request' USING ERRCODE='22023';
   END IF;
 
+  -- Keep the requested branch's tenant even if that branch just became unavailable.
+  -- Eligibility is checked per candidate below, allowing same-tenant failover.
   SELECT b.tenant_id INTO v_tenant_id
     FROM public.branches b
-   WHERE b.id=v_primary_branch_id
-     AND b.status='active'
-     AND b.accepts_online_orders=true
-     AND b.delivery_enabled=true;
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'branch_not_online' USING ERRCODE='22023';
+   WHERE b.id=v_primary_branch_id;
+  IF NOT FOUND OR v_tenant_id IS NULL THEN
+    RAISE EXCEPTION 'branch_not_found' USING ERRCODE='22023';
   END IF;
 
+  -- The postal code must be serviceable somewhere in this tenant; it need not
+  -- remain serviceable by the primary branch that is being failed over.
   IF NOT EXISTS (
     SELECT 1 FROM public.branch_service_areas a
      WHERE a.tenant_id=v_tenant_id
-       AND a.branch_id=v_primary_branch_id
        AND a.is_active=true
        AND v_postal_code=ANY(a.postal_codes)
   ) THEN
-    RAISE EXCEPTION 'branch_not_service_area' USING ERRCODE='22023';
+    RAISE EXCEPTION 'postal_code_not_serviceable' USING ERRCODE='22023';
   END IF;
 
   IF jsonb_typeof(p_items)<>'array' OR jsonb_array_length(p_items)<1 THEN
