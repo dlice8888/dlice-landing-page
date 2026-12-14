@@ -56,7 +56,7 @@ test("canonical tenant replay fixture is present before Supabase startup in both
   const mainInject = workflow.indexOf(fixtureMigration);
   const mainStart = workflow.indexOf("supabase start");
   const crmInject = crmWorkflow.indexOf(fixtureMigration);
-  const crmStart = crmWorkflow.indexOf("supabase start --exclude");
+  const crmStart = crmWorkflow.indexOf("supabase start --exclude inbucket");
   assert.ok(mainInject >= 0 && mainStart > mainInject, "main replay must inject fixture before startup");
   assert.ok(crmInject >= 0 && crmStart > crmInject, "CRM replay must inject fixture before startup");
   assert.ok(workflow.includes("supabase db reset --no-seed"));
