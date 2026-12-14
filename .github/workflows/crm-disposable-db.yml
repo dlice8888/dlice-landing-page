@@ -1,13 +1,8 @@
 name: Free CRM disposable database replay
-# Exact-head CRM rerun after workflow contract matcher correction.
-# Exact-head rerun after final Procurement source-disposition update.
-# Exact-head CRM replay after canonical owner-port reconciliation.
-# Exact-head rerun after canonical source ownership and pgTAP contract reconciliation.
 on:
   push:
     branches:
       - "feat/eight-domain-transactional-workflows-20261125"
-      - "reconcile/canonical-18-domains-20261212"
   pull_request:
     paths:
       - "supabase/**"
@@ -93,7 +88,7 @@ jobs:
           echo "Repository source migrations: $(find supabase/migrations -maxdepth 1 -name '*.sql' ! -name '20261212192429_canonical_tenant_replay_fixture.sql' | wc -l)"
           echo "Disposable replay migrations including fixture: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
       - name: Start disposable local Supabase stack
-        run: supabase start --exclude studio,vector,logflare,analytics,inbucket
+        run: supabase start --exclude inbucket
       - name: Replay canonical repository migrations with isolated tenant fixture
         shell: bash
         run: |
