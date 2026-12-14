@@ -128,7 +128,7 @@ begin
     'tenant',p_tenant_id,'branch',p_branch_id,'policy',p_policy_id,
     'suggested_quantity',v_suggestion.suggested_replenishment_quantity_base,
     'available_quantity',v_suggestion.available_quantity_base,
-    'unit',v_unit
+    'unit',v_unit,'notes',nullif(left(btrim(coalesce(p_notes,'')),500),'')
   )::text,'sha256'),'hex');
   perform pg_advisory_xact_lock(hashtextextended(p_tenant_id::text||':'||btrim(p_idempotency_key),0));
   select * into v_existing from public.inventory_replenishment_requests
