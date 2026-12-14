@@ -2,8 +2,33 @@
 
 Date: 2026-12-14
 Target line: `staging`
-Preparation branch: `prep/order-management-gap-contracts-20261214`
-Status: `PREPARATION ONLY — NOT IMPLEMENTED / NOT ACCEPTED`
+Implementation owner: PR #284 — `forward/order-cancellation-refund-lifecycle-20261212`
+Candidate HEAD: `9f79120a349bf1787b6060c718abe35f63eb2f6e`
+Status: `SOURCE IMPLEMENTATION IN PROGRESS — NOT MERGED / NOT APPLIED TO SHARED STAGING`
+
+## Current implementation evidence (2026-12-14)
+
+- Order Queue: authenticated Edge action, explicit `orders` permission, tenant/branch checks, bounded filters, and stable keyset pagination on `(created_at, source_id)`; backward-compatible RPC overload.
+- Cutoff & Branch Capacity: public checkout still uses the canonical Owner policy resolver, branch-local timezone/cutoff, product capacity and branch-product capacity locks. The exact-head disposable replay and pgTAP suite passed on the push run.
+- Branch Failover: a primary-first, service-area and branch-scope checked reservation RPC is present. **It is not yet wired into public checkout**, which currently creates its reservation directly for the selected branch. Do not mark customer-facing failover DONE.
+- Transaction Concurrency: public checkout persists a browser-generated 256-bit key for retries; server stores the hash and canonical request fingerprint, serializes with a transaction advisory lock, replays same-payload requests and rejects payload mismatch. The forward migration was rebuilt from the live staging function to preserve Owner pricing and price snapshots.
+- Order Timeline: authenticated, tenant/branch-scoped timeline read action is present; existing atomic append/version/idempotency path remains the writer.
+- Cancellation & Refund: existing authorized request/decision and compensation RPCs are exposed through the existing Order Management owner. Provider-confirmed refund settlement and Finance E2E remain unproven.
+- Order Notifications: timeline append atomically enqueues consent-aware status events; claim worker has lease/skip-locked/retry controls. Approved external provider delivery and delivery receipt E2E are not yet proven.
+
+### Exact-head automated validation
+
+Candidate HEAD: `9f79120a349bf1787b6060c718abe35f63eb2f6e`.
+
+- Free quality checks: PASS (855 contract tests).
+- Staging runtime CORS probes: PASS.
+- Kitchen KDS offline contracts: PASS.
+- Procurement receiving/requisition and stock-transfer boundary checks: PASS.
+- Feature acceptance and Midtrans contracts: PASS.
+- Push-triggered disposable local Supabase migration replay: PASS; all repository migrations and pgTAP behavior tests completed successfully.
+- Pull-request-triggered disposable replay was still running at the last status check; it must complete before acceptance.
+
+No merge, shared staging migration application, production mutation, schema_migrations edit, or release-gate change has occurred. Keep all three release gates false.
 
 ## Scope from the canonical Order Management baseline
 
@@ -28,7 +53,7 @@ Status: `PREPARATION ONLY — NOT IMPLEMENTED / NOT ACCEPTED`
 7. Refund completion requires verified provider settlement/reversal and matching Finance evidence. Failed compensation remains visible and retryable; it is not silently marked complete.
 8. Notification delivery requires recorded consent for the channel. Suppressed messages are retained as evidence; no send occurs without consent.
 9. Keep `TENANT_ISOLATION_RELEASED=false`, `PUBLIC_TENANT_ROUTING_RELEASED=false`, and `BRANCH_OPS_WORKFLOWS_RELEASED=false` until their independent gates pass.
-10. No production mutation. No staging migration apply, schema_migrations edit, merge, or release-gate change in this preparation phase.
+10. No production mutation. Shared staging migration apply, schema_migrations reconciliation, merge, and release-gate changes remain deferred until source, exact-head CI, E2E, and security acceptance are complete.
 
 ## Required implementation slices
 
