@@ -199,6 +199,19 @@ begin
  end if;
  if v_req.status<>'pending' then raise exception using errcode='55000',message='FG_INVENTORY_MAPPING_REQUEST_NOT_PENDING'; end if;
  if p_approve then
+   if not exists(select 1 from public.tenant_product_catalog c where c.tenant_id=v_req.tenant_id
+       and c.product_id=v_req.product_id and c.is_active)
+     or not exists(select 1 from public.tenant_inventory_catalog c where c.tenant_id=v_req.tenant_id
+       and c.inventory_item_id=v_req.inventory_item_id and c.is_active)
+     or not exists(select 1 from public.warehouses w where w.id=v_req.warehouse_id
+       and w.tenant_id=v_req.tenant_id and w.branch_id=v_req.branch_id and w.is_active)
+     or not exists(select 1 from public.warehouse_bins b where b.id=v_req.bin_id
+       and b.tenant_id=v_req.tenant_id and b.branch_id=v_req.branch_id
+       and b.warehouse_id=v_req.warehouse_id and b.is_active)
+     or not exists(select 1 from public.inventory_items i where i.id=v_req.inventory_item_id
+       and i.is_active and i.unit=v_req.base_unit) then
+      raise exception using errcode='23514',message='FG_INVENTORY_MAPPING_SCOPE_OR_UNIT_NO_LONGER_VALID';
+   end if;
    if exists(select 1 from public.finished_goods_inventory_mappings m where m.tenant_id=v_req.tenant_id
       and m.branch_id=v_req.branch_id and m.product_id=v_req.product_id and m.is_active) then
       raise exception using errcode='23505',message='FG_INVENTORY_MAPPING_ALREADY_ACTIVE';
