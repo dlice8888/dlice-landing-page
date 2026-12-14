@@ -85,8 +85,11 @@ SELECT ok(
 SELECT ok(
   NOT has_function_privilege('service_role', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE')
   AND NOT has_function_privilege('anon', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE')
-  AND NOT has_function_privilege('authenticated', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE'),
-  'legacy historical Cash tender RPC is disabled for every API role; Finance-approved replacement is the only posting path');
+  AND NOT has_function_privilege('authenticated', 'public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.pos_backfill_historical_cash_tender_approved_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,uuid,date)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.pos_backfill_historical_cash_tender_approved_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,uuid,date)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.pos_backfill_historical_cash_tender_approved_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,uuid,date)', 'EXECUTE'),
+  'legacy historical Cash RPC is disabled and only the approved audited RPC is callable by service_role');
 
 SELECT ok(NOT EXISTS (
   SELECT 1
