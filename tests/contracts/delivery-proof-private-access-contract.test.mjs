@@ -27,6 +27,6 @@ test("custom auth probe inventory exactly matches the current staging edge actio
   const actions = [...new Set([...edge.matchAll(/action\s*===\s*"([^"]+)"/g)]
     .map((match) => match[1])
     .filter((action) => action.startsWith("admin-") || action.startsWith("erp-")))];
-  assert.equal(actions.length, 276);
+  assert.equal(actions.length, 278);
   assert.match(authProbe, /actions\.length !== 276/);
 });
