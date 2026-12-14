@@ -236,17 +236,27 @@ begin
     or not public.pos_actor_can_access_branch(p_actor_user_id,v_transfer.tenant_id,v_transfer.destination_branch_id) then
     raise exception using errcode='42501',message='INVENTORY_TRANSFER_BRANCH_SCOPE_DENIED';
   end if;
-  if p_action='approve' and v_transfer.status='draft' then
-    if p_actor_user_id=v_transfer.requested_by then
-      raise exception using errcode='42501',message='INVENTORY_TRANSFER_APPROVAL_SOD_DENIED';
-    end if;
-    v_next:='approved';
-  elsif p_action='pick' and v_transfer.status='approved' then v_next:='picked';
-  elsif p_action='ship' and v_transfer.status='picked' then v_next:='shipped';
-  elsif p_action='receive' and v_transfer.status='shipped' then v_next:='received';
-  elsif p_action='reconcile' and v_transfer.status='received' then v_next:='reconciled';
+  if p_action='approve' then v_next:='approved';
+  elsif p_action='pick' then v_next:='picked';
+  elsif p_action='ship' then v_next:='shipped';
+  elsif p_action='receive' then v_next:='received';
+  elsif p_action='reconcile' then v_next:='reconciled';
   else
+    raise exception using errcode='22023',message='INVENTORY_TRANSFER_ACTION_INVALID';
+  end if;
+  if exists(select 1 from public.inventory_bin_transfer_events e
+    where e.transfer_id=p_transfer_id and e.to_status=v_next) then
+    return jsonb_build_object('id',p_transfer_id,'status',v_transfer.status,'replayed',true);
+  end if;
+  if not ((p_action='approve' and v_transfer.status='draft')
+    or (p_action='pick' and v_transfer.status='approved')
+    or (p_action='ship' and v_transfer.status='picked')
+    or (p_action='receive' and v_transfer.status='shipped')
+    or (p_action='reconcile' and v_transfer.status='received')) then
     raise exception using errcode='55000',message='INVENTORY_TRANSFER_INVALID_STATE_TRANSITION';
+  end if;
+  if p_action='approve' and p_actor_user_id=v_transfer.requested_by then
+    raise exception using errcode='42501',message='INVENTORY_TRANSFER_APPROVAL_SOD_DENIED';
   end if;
 
   for v_item in select * from public.inventory_bin_transfer_items
