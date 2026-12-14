@@ -95,3 +95,155 @@ end $$;
 
 revoke all on function public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb) from public,anon,authenticated;
 grant execute on function public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb) to service_role;
+
+
+-- Public delivery checkout wrapper: try the customer-selected service-area branch first,
+-- then eligible same-tenant branches by configured priority. Each failed candidate call
+-- runs in a PL/pgSQL exception subtransaction, so no order/reservation side effects leak.
+CREATE OR REPLACE FUNCTION public.create_order_with_reservations_with_failover(
+  p_order jsonb,
+  p_items jsonb,
+  p_tracking_token_hash text
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_primary_branch_id uuid;
+  v_tenant_id uuid;
+  v_candidate record;
+  v_attempt_order jsonb;
+  v_result jsonb;
+  v_last_branch_error text;
+  v_order_id uuid;
+  v_total_quantity integer;
+  v_postal_code text;
+  v_idempotency_key text;
+BEGIN
+  IF coalesce(auth.jwt()->>'role','') <> 'service_role' THEN
+    RAISE EXCEPTION USING errcode='42501', message='ORDER_SERVICE_ROLE_REQUIRED';
+  END IF;
+
+  v_primary_branch_id := nullif(p_order->>'branch_id','')::uuid;
+  v_postal_code := nullif(trim(p_order->>'postal_code'),'');
+  v_idempotency_key := lower(nullif(trim(p_order->>'idempotency_key_hash'),''));
+
+  IF v_primary_branch_id IS NULL
+     OR v_postal_code IS NULL
+     OR v_postal_code !~ '^[0-9]{5}$'
+     OR p_tracking_token_hash IS NULL
+     OR length(p_tracking_token_hash) <> 64
+     OR v_idempotency_key IS DISTINCT FROM lower(p_tracking_token_hash) THEN
+    RAISE EXCEPTION 'invalid_branch_failover_request' USING ERRCODE='22023';
+  END IF;
+
+  SELECT b.tenant_id INTO v_tenant_id
+    FROM public.branches b
+   WHERE b.id=v_primary_branch_id
+     AND b.status='active'
+     AND b.accepts_online_orders=true
+     AND b.delivery_enabled=true;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'branch_not_online' USING ERRCODE='22023';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.branch_service_areas a
+     WHERE a.tenant_id=v_tenant_id
+       AND a.branch_id=v_primary_branch_id
+       AND a.is_active=true
+       AND v_postal_code=ANY(a.postal_codes)
+  ) THEN
+    RAISE EXCEPTION 'branch_not_service_area' USING ERRCODE='22023';
+  END IF;
+
+  IF jsonb_typeof(p_items)<>'array' OR jsonb_array_length(p_items)<1 THEN
+    RAISE EXCEPTION 'invalid_items' USING ERRCODE='22023';
+  END IF;
+  SELECT sum((item->>'quantity')::integer)::integer
+    INTO v_total_quantity
+    FROM jsonb_array_elements(p_items) AS item;
+
+  FOR v_candidate IN
+    SELECT b.id AS branch_id, min(a.priority) AS priority
+      FROM public.branch_service_areas a
+      JOIN public.branches b ON b.id=a.branch_id AND b.tenant_id=a.tenant_id
+     WHERE a.tenant_id=v_tenant_id
+       AND a.is_active=true
+       AND v_postal_code=ANY(a.postal_codes)
+       AND b.status='active'
+       AND b.accepts_online_orders=true
+       AND b.delivery_enabled=true
+     GROUP BY b.id
+     ORDER BY CASE WHEN b.id=v_primary_branch_id THEN 0 ELSE 1 END,
+              min(a.priority), b.id
+  LOOP
+    v_attempt_order := p_order || jsonb_build_object(
+      'branch_id', v_candidate.branch_id,
+      'branch_selection_source', CASE
+        WHEN v_candidate.branch_id=v_primary_branch_id
+          THEN coalesce(nullif(p_order->>'branch_selection_source',''),'customer_choice')
+        ELSE 'service_area_failover'
+      END
+    );
+
+    BEGIN
+      v_result := public.create_order_with_reservations(
+        v_attempt_order, p_items, p_tracking_token_hash
+      );
+
+      -- An idempotent replay returns the original committed branch, not the current
+      -- candidate. Preserve that branch and derive failover metadata from the result.
+      v_order_id := nullif(v_result->>'order_id','')::uuid;
+      IF coalesce((v_result->>'idempotent_replay')::boolean,false) THEN
+        RETURN v_result || jsonb_build_object(
+          'primary_branch_id',v_primary_branch_id,
+          'branch_failover',nullif(v_result->>'branch_id','')::uuid IS DISTINCT FROM v_primary_branch_id
+        );
+      END IF;
+
+      IF v_candidate.branch_id<>v_primary_branch_id THEN
+        INSERT INTO public.order_branch_routing_decisions(
+          tenant_id,order_id,branch_id,postal_code,reservation_id,reason,
+          capacity_reserved,idempotency_key,service_date,slot_time
+        ) VALUES (
+          v_tenant_id,v_order_id,v_candidate.branch_id,v_postal_code,NULL,
+          'primary_branch_unavailable_failover',coalesce(v_total_quantity,0),
+          v_idempotency_key,(p_order->>'requested_date')::date,
+          (p_order->>'requested_time')::time
+        ) ON CONFLICT DO NOTHING;
+      END IF;
+
+      RETURN v_result || jsonb_build_object(
+        'primary_branch_id',v_primary_branch_id,
+        'branch_failover',v_candidate.branch_id<>v_primary_branch_id,
+        'routing_reason',CASE WHEN v_candidate.branch_id<>v_primary_branch_id
+          THEN 'primary_branch_unavailable_failover' ELSE 'primary_branch_reserved' END
+      );
+    EXCEPTION
+      WHEN SQLSTATE '22023' THEN
+        v_last_branch_error := SQLERRM;
+        IF v_last_branch_error IN (
+          'branch_not_online',
+          'branch_method_unavailable',
+          'branch_daily_capacity_exceeded',
+          'branch_capacity_not_configured',
+          'branch_capacity_exceeded',
+          'same_day_cutoff_passed'
+        ) THEN
+          CONTINUE;
+        END IF;
+        RAISE;
+    END;
+  END LOOP;
+
+  RAISE EXCEPTION '%',coalesce(v_last_branch_error,'NO_ELIGIBLE_BRANCH_CAPACITY')
+    USING ERRCODE='22023';
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.create_order_with_reservations_with_failover(jsonb,jsonb,text)
+  FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.create_order_with_reservations_with_failover(jsonb,jsonb,text)
+  TO service_role;
