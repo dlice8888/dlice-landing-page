@@ -16,7 +16,7 @@ assert.match(migration, /pos_actor_can_access_branch/i);
 assert.match(migration, /tenant_inventory_catalog/i);
 assert.match(migration, /PROCUREMENT_REQUISITION_APPROVAL_SOD_DENIED/i);
 assert.match(migration, /category_snapshot/i);
-assert.match(pgTap, /select plan\(18\)/i);
+assert.match(pgTap, /select plan\(19\)/i);
 assert.match(pgTap, /service role cannot bypass requisition RPCs/i);
 assert.match(pgTap, /database actor guard enforces owner approval and segregation of duties/i);
 
