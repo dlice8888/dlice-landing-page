@@ -46,7 +46,7 @@ test("RPCs are service-role-only and transfer tables are read-only to service_ro
 test("transfer events are append-only", () => {
   assert.match(migration, /inventory_bin_transfer_events_reject_mutation/i);
   assert.match(migration, /before update or delete on public\.inventory_bin_transfer_events/i);
-  assert.match(migration, /revoke update,delete,truncate,references,trigger on public\.inventory_bin_transfer_events from service_role/i);
+  assert.match(migration, /revoke all on public\.inventory_bin_transfers,public\.inventory_bin_transfer_items,public\.inventory_bin_transfer_events[\s\S]*?from public,anon,authenticated,service_role/i);
 });
 
 test("Edge transfer creation authenticates destination branch and validates items", () => {
