@@ -1,5 +1,5 @@
 begin;
-select plan(10);
+select plan(11);
 select has_table('public','inventory_uom_conversion_requests','UOM request table exists');
 select has_table('public','inventory_uom_conversion_request_events','UOM request event table exists');
 select has_function('public','inventory_uom_request_conversion',array['uuid','uuid','uuid','text','text','numeric','date','date','uuid','text'],'Request RPC exists');
@@ -10,5 +10,6 @@ select ok(not has_function_privilege('anon','public.inventory_uom_request_conver
 select ok(not has_function_privilege('authenticated','public.inventory_uom_request_conversion(uuid,uuid,uuid,text,text,numeric,date,date,uuid,text)','EXECUTE'),'authenticated cannot request conversion directly');
 select ok(has_function_privilege('service_role','public.inventory_uom_request_conversion(uuid,uuid,uuid,text,text,numeric,date,date,uuid,text)','EXECUTE'),'service role can call request RPC');
 select ok(has_function_privilege('service_role','public.inventory_uom_review_conversion(uuid,uuid,text,text)','EXECUTE'),'service role can call review RPC');
+select ok(not has_table_privilege('service_role','public.inventory_uom_conversions','INSERT'),'service role cannot bypass approval RPC with direct conversion insert');
 select * from finish();
 rollback;
