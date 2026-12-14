@@ -141,10 +141,28 @@ drop policy if exists service_role_only on public.inventory_replenishment_polici
 create policy service_role_only on public.inventory_replenishment_policies
   for all to service_role using (true) with check (true);
 
+create or replace function public.inventory_stock_ledger_reject_mutation()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  raise exception using errcode='55000',message='INVENTORY_STOCK_LEDGER_APPEND_ONLY';
+end;
+$function$;
+
+drop trigger if exists inventory_stock_ledger_append_only on public.inventory_stock_ledger;
+create trigger inventory_stock_ledger_append_only
+before update or delete on public.inventory_stock_ledger
+for each row execute function public.inventory_stock_ledger_reject_mutation();
+
+revoke all on function public.inventory_stock_ledger_reject_mutation() from public,anon,authenticated,service_role;
 revoke all on public.warehouse_bins,public.inventory_stock_ledger,public.inventory_replenishment_policies,
   public.inventory_stock_balances,public.inventory_replenishment_suggestions from public,anon,authenticated;
-grant all on public.warehouse_bins,public.inventory_stock_ledger,public.inventory_replenishment_policies to service_role;
-grant select on public.inventory_stock_balances,public.inventory_replenishment_suggestions to service_role;
+revoke insert,update,delete,truncate,references,trigger on public.inventory_stock_ledger from service_role;
+grant all on public.warehouse_bins,public.inventory_replenishment_policies to service_role;
+grant select on public.inventory_stock_ledger,public.inventory_stock_balances,public.inventory_replenishment_suggestions to service_role;
 
 create or replace function public.inventory_post_stock_ledger(
   p_tenant_id uuid,
