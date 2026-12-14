@@ -282,3 +282,31 @@ Project: `higoadrzxnhzbbwhdbmh`. SQL was read-only; no rows were created or modi
 A follow-up join confirmed 6 order-linked payment records and **0** order-linked payment records with a settlement item. The 166 Finance journals do not establish Standard Buyer Order-to-Cash reconciliation.
 
 The previous 145-source disposable replay PASS is a migration/CI result only. It does not change this business-data snapshot or satisfy E6.
+
+
+### 18-owner implementation coverage — current PR candidates
+
+| # | Canonical owner | Current receiving PR candidate | Coverage status | Next integration action |
+|---:|---|---|---|---|
+| 1 | Executive Command Center | #167 | Candidate only | Absorb #163 and Executive subset of #162; verify exact-head runtime E6. |
+| 2 | POS & Checkout | #181 | Candidate only | Absorb #161 split tender and #223 Midtrans audit; reconcile tender/receipt/Finance. |
+| 3 | Order Management | #284 | Candidate only | Absorb #280 H-2, #123 checkout idempotency and #127 proof upload; rebase stale base and run Buyer/Reseller E2E. |
+| 4 | Kitchen & Production | Not yet dedicated | GAP | Extract only Kitchen/KDS/production paths from #164; preserve Raw Material → WIP → Finished Goods and production-only raw-material consumption. |
+| 5 | Menu & Recipe | #286 | Candidate only | Preserve Owner-only catalog and confidential BOM; add Owner publish/price evidence. |
+| 6 | Inventory & Warehouse | #287 | Candidate only | Preserve tenant/branch mapping and separate stock ledgers; run receiving/transfer/finished-goods reconciliation. |
+| 7 | Procurement & Supplier | #279 | Candidate only | Absorb #225 unique supplier paths; keep #288 blocked until proof-byte verifier migration/RPC and E2E are reviewed. |
+| 8 | Branch Operations | Not yet dedicated | GAP | Extract branch checklist, capacity, assignment and shift execution from #164. |
+| 9 | Delivery & Fulfillment | Not yet dedicated | GAP | Extract provider, dispatch, proof and atomic fulfillment paths from #164; prove private storage and order/receipt reconciliation. |
+| 10 | CRM & Loyalty | Not yet dedicated | GAP | Extract CRM/LTV/referral/segmentation paths from reusable/umbrella sources; keep CRM disposable replay contracts under Quality CI. |
+| 11 | Finance & Accounting | #216 | Candidate only | Absorb Finance-only #217/#223/#225 changes; keep #215 backfill gated by Finance Controller approval and OPEN period. |
+| 12 | HR & Workforce | #238 | Candidate only | Port protected workflow from main to staging owner; absorb HR subset of #164; #146 remains blocked pending payroll provider approval. |
+| 13 | Franchise & Expansion | Not yet dedicated | GAP | Extract franchise qualification, contract, royalty and opening-gate paths from #164. |
+| 14 | BI & Analytics | Not yet dedicated | GAP | Extract BI ingestion, lineage, freshness, reporting and forecast paths; prove reconciled source evidence. |
+| 15 | Admin & Access Control | #285 | Candidate only | Keep ACL/default privilege hardening and audited role/permission controls; #291 naming changes require explicit owner split. |
+| 16 | SaaS Tenant Management | #291 | Candidate only | Preserve tenant lifecycle, identity vs channel separation, role naming and isolation tests; OIDC/fixture sources from #117/#111/#71 require ancestry review. |
+| 17 | Integrations & Automation | #107 | Candidate only | Absorb reviewed runtime config and CORS/provider adapters; keep production source audit-only and secrets server-side. |
+| 18 | Quality / Compliance / Security | #289 | Candidate only | Own P01–P09/E6 evidence, pgTAP, migration provenance, workflow contracts and release gates; absorb #292 and reviewed CI infrastructure changes from #290. |
+
+**Coverage count:** 12 of 18 owners have a plausible receiving PR candidate; 6 owners (Kitchen, Branch Operations, Delivery, CRM, Franchise and BI) still need dedicated domain-owner PRs created from isolated source-path manifests. This is not a statement that the 12 candidate PRs are merge-ready. Several are stale-base, Draft or non-mergeable, and all require exact-head checks plus path/commit dependency proof.
+
+Do not create empty PRs for the six missing domains. First isolate their unique changed paths, migration versions, runtime dependencies and tests from #164/#162/#290, then create one staging-based owner PR per domain.
