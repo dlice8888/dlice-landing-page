@@ -107,7 +107,7 @@ insert into public.tenant_inventory_catalog(
 ) values (
  'd7000000-0000-4000-8000-000000000001',
  'd7000000-0000-4000-8000-000000000201',
- true,'pgtap_fixture','procurement_purchase_order_approval_test',
+ true,'owner_approved_explicit','procurement_purchase_order_approval_test',
  'd7000000-0000-4000-8000-000000000013'
 );
 create temporary table po_requisition_created as
