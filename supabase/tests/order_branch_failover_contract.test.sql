@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(7);
+SELECT plan(8);
 
 SELECT ok(
   to_regprocedure('public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)') IS NOT NULL,
@@ -11,6 +11,13 @@ SELECT ok(
     'public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)'::regprocedure
   )) > 0,
   'requested branch is ordered before fallback candidates'
+);
+
+SELECT ok(
+  position('pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,a.branch_id)' in pg_get_functiondef(
+    'public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)'::regprocedure
+  )) > 0,
+  'each candidate branch is inside the actor authorized branch scope'
 );
 
 SELECT ok(
