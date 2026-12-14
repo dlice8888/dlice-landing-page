@@ -17,6 +17,8 @@ test("delivery checkout requires a five-digit postal code before invoking routin
   assert.match(edge, /\^\[0-9\]\{5\}\$/);
   assert.match(edge, /create_order_with_reservations_with_failover/);
   assert.match(edge, /postal_code:deliveryPostalCode/);
+  assert.match(edge, /if\(!chosen&&requestedBranchId&&receivingMethodKey==="delivery"\)/);
+  assert.match(edge, /eq\("id",selectedBranchId\)\.eq\("tenant_id",seller\.id\)/);
 });
 
 test("pickup remains on the canonical checkout RPC without delivery failover", () => {
