@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(13);
+SELECT plan(14);
 
 SELECT ok(NOT has_function_privilege('anon', 'public.erp_guard_journal_period()', 'EXECUTE'),
   'anon cannot execute journal-period trigger function');
@@ -29,7 +29,14 @@ SELECT ok(NOT EXISTS (
   WHERE n.nspname = 'public'
     AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
     AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
-), 'authenticated cannot execute any public-schema RPC');
+), 'authenticated cannot execute any public-schema RPC except the reviewed tenant account-type resolver');
+
+SELECT ok(
+  has_function_privilege('authenticated', 'public.pos_resolve_tenant_account_type(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.pos_resolve_tenant_account_type(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('service_role', 'public.pos_resolve_tenant_account_type(uuid)', 'EXECUTE'),
+  'tenant account-type resolver is callable only by authenticated, subject to its in-function membership and platform-owner checks'
+);
 
 -- Emit the exact callable functions missing the service-role grant when the
 -- aggregate assertion fails; this keeps ACL failures actionable without weakening it.
