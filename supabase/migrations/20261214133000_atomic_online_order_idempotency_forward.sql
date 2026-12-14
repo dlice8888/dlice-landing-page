@@ -370,7 +370,7 @@ BEGIN
   );
   RETURN v_response || jsonb_build_object('idempotent_replay', false);
 END;
-$function$
+$function$;
 
 REVOKE ALL ON FUNCTION public.create_order_with_reservations(jsonb,jsonb,text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.create_order_with_reservations(jsonb,jsonb,text) TO service_role;
