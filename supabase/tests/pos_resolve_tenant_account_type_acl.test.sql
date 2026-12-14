@@ -14,9 +14,9 @@ SELECT ok(
   AND EXISTS (
     SELECT 1 FROM pg_proc p
     WHERE p.oid='public.pos_resolve_tenant_account_type(uuid)'::regprocedure
-      AND coalesce(array_to_string(p.proconfig, ','),'') LIKE '%search_path=pg_catalog, public, auth%'
+      AND coalesce(p.proconfig, '{}'::text[]) @> ARRAY['search_path=""']::text[]
   ),
-  'POS tenant account type resolver is SECURITY DEFINER with a fixed search_path'
+  'POS tenant account type resolver is SECURITY DEFINER with an empty search_path'
 );
 
 SELECT ok(
