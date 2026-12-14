@@ -306,11 +306,10 @@ begin
     loop
       insert into public.purchase_order_items(
         purchase_order_id, inventory_item_id, item_name_snapshot, quantity,
-        unit_cost_idr, line_total_idr, category_snapshot
+        unit_cost_idr, category_snapshot
       ) values (
         po.id, line.inventory_item_id, line.item_name_snapshot, line.quantity,
-        line.estimated_unit_cost_idr, round(line.quantity * line.estimated_unit_cost_idr)::bigint,
-        coalesce(line.category, 'Uncategorized')
+        line.estimated_unit_cost_idr, coalesce(line.category, 'Uncategorized')
       );
       inserted_lines := inserted_lines + 1;
     end loop;
