@@ -1,0 +1,17 @@
+begin;
+select plan(13);
+select has_table('public','inventory_replenishment_requests','Replenishment request table exists');
+select has_table('public','inventory_replenishment_request_events','Replenishment request event table exists');
+select has_function('public','inventory_create_replenishment_request',array['uuid','uuid','uuid','uuid','text','text'],'Create replenishment request RPC exists');
+select ok((select relrowsecurity from pg_class where oid='public.inventory_replenishment_requests'::regclass),'Request RLS enabled');
+select ok((select relforcerowsecurity from pg_class where oid='public.inventory_replenishment_requests'::regclass),'Request RLS forced');
+select ok((select relrowsecurity from pg_class where oid='public.inventory_replenishment_request_events'::regclass),'Event RLS enabled');
+select ok((select relforcerowsecurity from pg_class where oid='public.inventory_replenishment_request_events'::regclass),'Event RLS forced');
+select ok(not has_table_privilege('anon','public.inventory_replenishment_requests','SELECT'),'anon cannot read requests');
+select ok(not has_table_privilege('authenticated','public.inventory_replenishment_requests','SELECT'),'authenticated cannot read requests directly');
+select ok(has_table_privilege('service_role','public.inventory_replenishment_requests','SELECT'),'service role can read requests for scoped Edge listing');
+select ok(not has_table_privilege('service_role','public.inventory_replenishment_requests','INSERT'),'service role cannot bypass request RPC');
+select ok(has_function_privilege('service_role','public.inventory_create_replenishment_request(uuid,uuid,uuid,uuid,text,text)','EXECUTE'),'service role can execute request RPC');
+select ok(not has_function_privilege('authenticated','public.inventory_create_replenishment_request(uuid,uuid,uuid,uuid,text,text)','EXECUTE'),'authenticated cannot execute service RPC');
+select * from finish();
+rollback;
