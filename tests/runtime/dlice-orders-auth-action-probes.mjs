@@ -48,13 +48,13 @@ const source = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 const actions = [...new Set(
   [...source.matchAll(/action\s*===\s*"([^"]+)"/g)]
     .map((match) => match[1])
-    .filter((action) => action.startsWith("admin-") || action.startsWith("erp-")),
+    .filter((action) => action.startsWith("admin-") || action.startsWith("erp-") || ["list-order-queue", "get-order-timeline", "staff-order-cancellation-decision"].includes(action)),
 )].sort();
-if (actions.length !== 276) {
+if (actions.length !== 279) {
   console.error(JSON.stringify({
     probe: "EDGE_ACTION_AUTH_INVENTORY",
     status: "FAIL",
-    expectedActions: 276,
+    expectedActions: 279,
     actualActions: actions.length,
     valuesPrinted: false,
   }));
