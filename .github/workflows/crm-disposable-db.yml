@@ -5,6 +5,7 @@ on:
     branches: ["**"]
     paths:
       - "supabase/**"
+      - "tests/fixtures/canonical-tenant-replay.sql"
       - ".github/workflows/crm-disposable-db.yml"
   pull_request:
     paths:
