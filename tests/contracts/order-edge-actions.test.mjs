@@ -10,7 +10,7 @@ test("Order queue endpoint authenticates actor, checks order permission and call
   assert.ok(start >= 0 && end > start);
   const block = edge.slice(start, end);
   assert.match(block, /const actor = await getAdmin\(req\)/);
-  assert.match(block, /hasPerm\("orders"\)/);
+  assert.match(block, /actor\.profile\.permissions\.includes\("orders"\)/);
   assert.match(block, /p_actor_user_id: actor\.user\.id/);
   assert.match(block, /p_cursor_created_at: cursorCreatedAt/);
   assert.match(block, /p_cursor_source_id: cursorSourceId/);
@@ -23,7 +23,7 @@ test("Order timeline endpoint authenticates actor and checks tenant, branch and 
   assert.ok(start >= 0 && end > start);
   const block = edge.slice(start, end);
   assert.match(block, /const actor = await getAdmin\(req\)/);
-  assert.match(block, /hasPerm\("orders"\)/);
+  assert.match(block, /actor\.profile\.permissions\.includes\("orders"\)/);
   assert.match(block, /admin\.rpc\("list_order_timeline"/);
   assert.match(block, /p_tenant_id: tenantId/);
   assert.match(block, /p_branch_id: branchId/);
@@ -35,8 +35,8 @@ test("staff cancellation decisions use the existing permission- and branch-scope
   const end = edge.indexOf('if (action === "erp-materialize-order-cancellation-refund")', start);
   assert.ok(start >= 0 && end > start);
   const block = edge.slice(start, end);
-  assert.match(block, /hasPerm\("orders"\)/);
+  assert.match(block, /actor\.profile\.permissions\.includes\("orders"\)/);
   assert.match(block, /actorCanAccessBranch/);
-  assert.match(block, /p_expected_version: expectedVersion/);
+  assert.match(block, /p_expected_version\\s*:\\s*expectedVersion/);
   assert.match(block, /p_cancellation_request_id: requestId/);
 });
