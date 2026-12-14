@@ -26,6 +26,7 @@ begin
  for v_area in
   select a.branch_id,a.priority from public.branch_service_areas a join public.branches b on b.id=a.branch_id
   where a.tenant_id=p_tenant_id and a.is_active=true and p_postal_code=any(a.postal_codes) and b.status='active'
+   and public.pos_actor_can_access_branch(p_actor_user_id,p_tenant_id,a.branch_id)
    
   order by case when v_order.branch_id is not null and a.branch_id=v_order.branch_id then 0 else 1 end, a.priority asc,a.branch_id
  loop
