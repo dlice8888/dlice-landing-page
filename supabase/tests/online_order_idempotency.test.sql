@@ -24,6 +24,61 @@ VALUES (
   slug=excluded.slug, name=excluded.name, unit_price_idr=excluded.unit_price_idr,
   is_active=true, category='other', display_order=99999;
 
+INSERT INTO auth.users (
+  id, aud, role, email, encrypted_password, created_at, updated_at, raw_app_meta_data, raw_user_meta_data
+) VALUES (
+  'c1000000-0000-4000-8000-000000000004',
+  'authenticated', 'authenticated', 'qa-online-idempotency-20261214@dlice.invalid',
+  '', now(), now(), '{}'::jsonb, '{}'::jsonb
+) ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.tenant_product_catalog (
+  tenant_id, product_id, catalog_version, is_active, mapping_status, mapping_source,
+  mapping_evidence_reference, mapped_by, approved_by, approved_at, published_by, published_at
+) VALUES (
+  'c1000000-0000-4000-8000-000000000001',
+  'c1000000-0000-4000-8000-000000000003',
+  1, true, 'approved', 'owner_approved_explicit',
+  'qa:online-idempotency:approved-catalog',
+  'c1000000-0000-4000-8000-000000000004',
+  'c1000000-0000-4000-8000-000000000004',
+  now(),
+  'c1000000-0000-4000-8000-000000000004',
+  now()
+) ON CONFLICT (tenant_id, product_id) DO UPDATE SET
+  catalog_version=excluded.catalog_version,
+  is_active=true,
+  mapping_status='approved',
+  mapping_source=excluded.mapping_source,
+  mapping_evidence_reference=excluded.mapping_evidence_reference,
+  mapped_by=excluded.mapped_by,
+  approved_by=excluded.approved_by,
+  approved_at=excluded.approved_at,
+  published_by=excluded.published_by,
+  published_at=excluded.published_at;
+
+INSERT INTO public.customer_price_policies (
+  id, seller_tenant_id, customer_type, scope, branch_id, region_id, product_id,
+  min_quantity, max_quantity, unit_price_idr, effective_from, effective_to, version,
+  idempotency_key, payload_sha256, created_by
+) VALUES (
+  'c1000000-0000-4000-8000-000000000005',
+  'c1000000-0000-4000-8000-000000000001',
+  'standard', 'central', null, null,
+  'c1000000-0000-4000-8000-000000000003',
+  1, null, 1000, now() - interval '1 day', null, 1,
+  'qa-online-idempotency-price-policy-20261214',
+  repeat('d',64),
+  'c1000000-0000-4000-8000-000000000004'
+) ON CONFLICT (id) DO UPDATE SET
+  unit_price_idr=excluded.unit_price_idr,
+  effective_from=excluded.effective_from,
+  effective_to=null,
+  version=excluded.version,
+  payload_sha256=excluded.payload_sha256;
+
+SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);
+
 INSERT INTO public.product_capacity (product_id, service_date, capacity)
 VALUES ('c1000000-0000-4000-8000-000000000003', current_date + 3, 100)
 ON CONFLICT (product_id, service_date) DO UPDATE SET capacity=100;
