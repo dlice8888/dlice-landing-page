@@ -90,12 +90,42 @@ const formatTransactionCode = (orderNumber: number | string, createdAt: string, 
 };
 const getAdmin = async (req: Request) => {
   const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
-  if (!token) return null;
+  if (!token) {
+    logEdgeDiagnostic("auth.getAdmin.denied", { stage: "missing_bearer_token" });
+    return null;
+  }
   const { data: userData, error: userError } = await authClient.auth.getUser(token);
-  if (userError || !userData.user) return null;
+  if (userError || !userData.user) {
+    logEdgeDiagnostic("auth.getAdmin.denied", {
+      stage: "auth_get_user_failed",
+      errorCode: userError?.code ?? null,
+      errorStatus: userError?.status ?? null,
+    });
+    return null;
+  }
   const { data: profile, error } = await admin.from("admin_profiles").select("role,is_active,display_name,username").eq("user_id", userData.user.id).maybeSingle();
-  if (error || !profile?.is_active) return null;
-  if (isPlatformOwnerIdentity({ userId: userData.user.id, profileRole: profile.role, profileIsActive: profile.is_active, appMetadata: userData.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS })) {
+  if (error || !profile?.is_active) {
+    logEdgeDiagnostic("auth.getAdmin.denied", {
+      stage: "admin_profile_missing_or_inactive",
+      profileFound: !!profile,
+      profileActive: profile?.is_active === true,
+      profileErrorCode: error?.code ?? null,
+    });
+    return null;
+  }
+  const platformOwnerChecks = {
+    profileRoleOwner: profile.role === "owner",
+    profileActive: profile.is_active === true,
+    allowlistMatch: PLATFORM_OWNER_USER_IDS.has(userData.user.id),
+    appMetadataPlatformOwnerTrue: userData.user.app_metadata?.platform_owner === true,
+  };
+  const isPlatformOwner = isPlatformOwnerIdentity({ userId: userData.user.id, profileRole: profile.role, profileIsActive: profile.is_active, appMetadata: userData.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS });
+  logEdgeDiagnostic("auth.getAdmin.platform_owner_check", {
+    ...platformOwnerChecks,
+    platformOwnerAccepted: isPlatformOwner,
+    allowlistEntryCount: PLATFORM_OWNER_USER_IDS.size,
+  });
+  if (isPlatformOwner) {
     return { user: userData.user, profile: { ...profile, permissions: ["*"] } };
   }
   // Never authorize tenant actions from global admin_profiles.permissions or position defaults.
@@ -106,7 +136,14 @@ const getAdmin = async (req: Request) => {
     .select("tenant_id,role,permissions,status")
     .eq("user_id", userData.user.id)
     .eq("status", "active");
-  if (membershipError || !memberships?.length) return null;
+  if (membershipError || !memberships?.length) {
+    logEdgeDiagnostic("auth.getAdmin.denied", {
+      stage: "no_active_tenant_membership",
+      membershipCount: memberships?.length ?? 0,
+      membershipErrorCode: membershipError?.code ?? null,
+    });
+    return null;
+  }
   const permissions = resolveTenantScopedPermissions(memberships);
   return { user: userData.user, profile: { ...profile, permissions } };
 };
@@ -644,6 +681,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-get-pos-receipt": "pos",
     "erp-publish-tenant-product-catalog": "production",
     "erp-map-tenant-recipe-scope": "production",
+    "erp-map-tenant-inventory-item": "inventory",
     "erp-request-recipe-change": "production",
     "erp-approve-recipe-change": "production",
     "erp-set-tenant-recipe-bom-enforcement": "production",
@@ -4760,6 +4798,21 @@ if(action==="erp-executive-branch-kpis"){
     });
     if(error||!data)return fail("Publikasi katalog tenant gagal; periksa tenant, mapping evidence, dan versi katalog.",409,origin);
     return json({ok:true,catalog:data},200,origin);
+  }
+
+  if (action === "erp-map-tenant-inventory-item") {
+    if (!isOwner) return fail("Hanya Platform Owner yang dapat memetakan item inventory tenant.",403,origin);
+    const branchId=safeText(body.branch_id,80),inventoryItemId=safeText(body.inventory_item_id,80);
+    const evidence=safeText(body.evidence_reference,240);
+    if(!branchId||!inventoryItemId||!evidence)return fail("Cabang, item inventory, dan referensi bukti wajib diisi.",422,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",branchId).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",404,origin);
+    const {data,error}=await admin.rpc("map_tenant_inventory_item",{
+      p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_actor_user_id:actor.user.id,
+      p_inventory_item_id:inventoryItemId,p_evidence_reference:evidence,
+    });
+    if(error||!data)return fail("Pemetaan item inventory tenant gagal; periksa item dan referensi bukti Owner.",409,origin);
+    return json({ok:true,inventory_mapping:data},200,origin);
   }
 
   if (action === "erp-map-tenant-recipe-scope") {
