@@ -116,10 +116,9 @@ before update or delete on public.inventory_bin_transfer_events
 for each row execute function public.inventory_bin_transfer_events_reject_mutation();
 
 revoke all on public.inventory_bin_transfers,public.inventory_bin_transfer_items,public.inventory_bin_transfer_events
-  from public,anon,authenticated;
-grant all on public.inventory_bin_transfers,public.inventory_bin_transfer_items to service_role;
-grant select,insert on public.inventory_bin_transfer_events to service_role;
-revoke update,delete,truncate,references,trigger on public.inventory_bin_transfer_events from service_role;
+  from public,anon,authenticated,service_role;
+grant select on public.inventory_bin_transfers,public.inventory_bin_transfer_items,public.inventory_bin_transfer_events
+  to service_role;
 revoke all on function public.inventory_bin_transfer_events_reject_mutation() from public,anon,authenticated,service_role;
 
 create or replace function public.inventory_create_bin_transfer(
