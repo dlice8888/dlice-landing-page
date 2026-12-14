@@ -100,6 +100,14 @@ grant execute on function public.reserve_order_branch(uuid,uuid,uuid,text,date,t
 -- Public delivery checkout wrapper: try the customer-selected service-area branch first,
 -- then eligible same-tenant branches by configured priority. Each failed candidate call
 -- runs in a PL/pgSQL exception subtransaction, so no order/reservation side effects leak.
+-- Record automatic service-area failover as a distinct routing provenance value.
+ALTER TABLE public.orders DROP CONSTRAINT IF EXISTS orders_branch_selection_source_check;
+ALTER TABLE public.orders
+  ADD CONSTRAINT orders_branch_selection_source_check
+  CHECK (branch_selection_source IS NULL OR branch_selection_source = ANY (
+    ARRAY['ip_estimate','customer_choice','staff_assignment','legacy_unassigned','service_area_failover']::text[]
+  ));
+
 CREATE OR REPLACE FUNCTION public.create_order_with_reservations_with_failover(
   p_order jsonb,
   p_items jsonb,
