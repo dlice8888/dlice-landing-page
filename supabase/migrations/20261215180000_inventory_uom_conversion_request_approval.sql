@@ -216,5 +216,7 @@ revoke all on public.inventory_uom_conversion_requests,public.inventory_uom_conv
 grant select,insert,update on public.inventory_uom_conversion_requests to service_role;
 grant select,insert on public.inventory_uom_conversion_request_events to service_role;
 revoke update,delete,truncate,references,trigger on public.inventory_uom_conversion_request_events from service_role;
+-- Conversion rows may only be inserted by the SECURITY DEFINER approval RPC.
+revoke insert,update,delete,truncate,references,trigger on public.inventory_uom_conversions from service_role;
 
 commit;
