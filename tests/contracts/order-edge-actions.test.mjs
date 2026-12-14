@@ -4,39 +4,39 @@ import { readFile } from "node:fs/promises";
 
 const edge = await readFile(new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url), "utf8");
 
-test("Order queue endpoint authenticates actor and calls the stable keyset RPC", () => {
+test("Order queue endpoint authenticates actor, checks order permission and calls stable keyset RPC", () => {
   const start = edge.indexOf('if (action === "list-order-queue")');
   const end = edge.indexOf('if (action === "get-order-timeline")', start);
   assert.ok(start >= 0 && end > start);
   const block = edge.slice(start, end);
   assert.match(block, /const actor = await getAdmin\(req\)/);
+  assert.match(block, /hasPerm\("orders"\)/);
   assert.match(block, /p_actor_user_id: actor\.user\.id/);
   assert.match(block, /p_cursor_created_at: cursorCreatedAt/);
   assert.match(block, /p_cursor_source_id: cursorSourceId/);
-  assert.match(block, /ORDER_QUEUE|Antrean pesanan/);
   assert.match(block, /limit > 200/);
 });
 
-test("Order timeline endpoint is actor and tenant-branch scoped", () => {
+test("Order timeline endpoint authenticates actor and checks tenant, branch and order permission", () => {
   const start = edge.indexOf('if (action === "get-order-timeline")');
-  const end = edge.indexOf('if (action === "staff-order-cancellation-decision")', start);
+  const end = edge.indexOf('if (action === "request-order-cancellation")', start);
   assert.ok(start >= 0 && end > start);
   const block = edge.slice(start, end);
   assert.match(block, /const actor = await getAdmin\(req\)/);
+  assert.match(block, /hasPerm\("orders"\)/);
   assert.match(block, /admin\.rpc\("list_order_timeline"/);
   assert.match(block, /p_tenant_id: tenantId/);
   assert.match(block, /p_branch_id: branchId/);
   assert.match(block, /p_actor_user_id: actor\.user\.id/);
 });
 
-test("staff cancellation decision requires authenticated actor, request ID and optimistic version", () => {
-  const start = edge.indexOf('if (action === "staff-order-cancellation-decision")');
-  const end = edge.indexOf('if (action === "request-order-cancellation")', start);
+test("staff cancellation decisions use the existing permission- and branch-scoped ERP action", () => {
+  const start = edge.indexOf('if (action === "erp-cancel-order")');
+  const end = edge.indexOf('if (action === "erp-materialize-order-cancellation-refund")', start);
   assert.ok(start >= 0 && end > start);
   const block = edge.slice(start, end);
-  assert.match(block, /const actor = await getAdmin\(req\)/);
-  assert.match(block, /p_action: decision/);
+  assert.match(block, /hasPerm\("orders"\)/);
+  assert.match(block, /actorCanAccessBranch/);
   assert.match(block, /p_expected_version: expectedVersion/);
   assert.match(block, /p_cancellation_request_id: requestId/);
-  assert.match(block, /p_tracking_token: null/);
 });
