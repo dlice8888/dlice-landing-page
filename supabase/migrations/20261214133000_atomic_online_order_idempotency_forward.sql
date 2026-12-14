@@ -28,7 +28,22 @@ begin
  v_idempotency_key_hash:=lower(nullif(trim(p_order->>'idempotency_key_hash'),''));
  v_request_fingerprint:=lower(nullif(trim(p_order->>'idempotency_request_fingerprint'),''));
  if v_idempotency_key_hash is null
-   or v_idempotency_key_hash !~ '^[0-9a-f]{64}<>'array' or jsonb_array_length(p_items)<1 or jsonb_array_length(p_items)>20 then raise exception 'invalid_items' using errcode='22023'; end if;
+   or v_idempotency_key_hash !~ '^[0-9a-f]{64}$'
+   or v_request_fingerprint is null
+   or v_request_fingerprint !~ '^[0-9a-f]{64}$'
+   or p_tracking_token_hash is distinct from v_idempotency_key_hash then
+   raise exception 'invalid_idempotency_key' using errcode='22023';
+ end if;
+ perform pg_advisory_xact_lock(hashtextextended(v_idempotency_key_hash,0));
+ select * into v_existing from public.online_order_idempotency
+ where idempotency_key_hash=v_idempotency_key_hash for update;
+ if found then
+   if v_existing.request_fingerprint<>v_request_fingerprint then
+     raise exception 'idempotency_key_payload_mismatch' using errcode='23505';
+   end if;
+   return v_existing.response || jsonb_build_object('idempotent_replay',true);
+ end if;
+ if jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)<1 or jsonb_array_length(p_items)>20 then raise exception 'invalid_items' using errcode='22023'; end if;
  if nullif(trim(p_order->>'customer_name'),'') is null or nullif(trim(p_order->>'customer_whatsapp'),'') is null or nullif(trim(p_order->>'requested_date'),'') is null or nullif(trim(p_order->>'requested_time'),'') is null or p_order->>'receiving_method' not in ('pickup','delivery') then raise exception 'invalid_order' using errcode='22023'; end if;
  if p_order->>'receiving_method'='delivery' and nullif(trim(p_order->>'delivery_address'),'') is null then raise exception 'delivery_address_required' using errcode='22023'; end if;
  if p_order->>'receiving_method'='pickup' and nullif(trim(p_order->>'delivery_address'),'') is not null then raise exception 'unexpected_delivery_address' using errcode='22023'; end if;
