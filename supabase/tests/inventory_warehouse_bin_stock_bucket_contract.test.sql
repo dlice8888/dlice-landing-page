@@ -1,7 +1,7 @@
 -- Inventory v2 schema/ACL contract. No fixture data is created.
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(16);
+SELECT plan(18);
 
 SELECT ok(to_regclass('public.warehouse_bins') IS NOT NULL,'warehouse bins table exists');
 SELECT ok(to_regclass('public.inventory_stock_ledger') IS NOT NULL,'immutable stock ledger exists');
@@ -28,6 +28,12 @@ SELECT ok(NOT has_function_privilege('anon',to_regprocedure('public.inventory_po
   AND NOT has_function_privilege('authenticated',to_regprocedure('public.inventory_post_stock_ledger(uuid,uuid,uuid,uuid,uuid,text,text,numeric,text,text,uuid,text,uuid)'),'EXECUTE')
   AND has_function_privilege('service_role',to_regprocedure('public.inventory_post_stock_ledger(uuid,uuid,uuid,uuid,uuid,text,text,numeric,text,text,uuid,text,uuid)'),'EXECUTE'),'ledger posting RPC is service-role only');
 SELECT is((SELECT proconfig FROM pg_proc WHERE oid=to_regprocedure('public.inventory_post_stock_ledger(uuid,uuid,uuid,uuid,uuid,text,text,numeric,text,text,uuid,text,uuid)'))::text,'{"search_path=\"\""}','ledger posting RPC uses empty search_path');
+SELECT ok(exists(SELECT 1 FROM pg_trigger WHERE tgrelid='public.inventory_stock_ledger'::regclass
+  AND tgname='inventory_stock_ledger_append_only' AND NOT tgisinternal),'stock ledger rejects update/delete through append-only trigger');
+SELECT ok(NOT has_table_privilege('service_role','public.inventory_stock_ledger','UPDATE')
+  AND NOT has_table_privilege('service_role','public.inventory_stock_ledger','DELETE')
+  AND NOT has_table_privilege('service_role','public.inventory_stock_ledger','INSERT'),
+  'service role cannot mutate stock ledger directly; writes must use controlled RPC');
 
 SELECT * FROM finish();
 ROLLBACK;
