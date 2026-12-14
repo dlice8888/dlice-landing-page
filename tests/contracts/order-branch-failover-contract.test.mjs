@@ -8,6 +8,7 @@ test("routing keeps the requested branch first but considers eligible alternativ
   assert.match(sql, /order by case when v_order\.branch_id is not null and a\.branch_id=v_order\.branch_id then 0 else 1 end, a\.priority asc,a\.branch_id/);
   assert.doesNotMatch(sql, /and \(v_order\.branch_id is null or a\.branch_id=v_order\.branch_id\)/);
   assert.match(sql, /a\.tenant_id=p_tenant_id and a\.is_active=true and p_postal_code=any\(a\.postal_codes\) and b\.status='active'/);
+  assert.match(sql, /pos_actor_can_access_branch\(p_actor_user_id,p_tenant_id,a\.branch_id\)/);
   assert.match(sql, /primary_branch_unavailable_failover/);
   assert.match(sql, /postal_code_match_capacity_reserved/);
 });
