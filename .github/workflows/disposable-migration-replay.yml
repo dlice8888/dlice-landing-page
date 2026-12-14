@@ -100,7 +100,7 @@ jobs:
           echo "Replay commit: $GITHUB_SHA"
           echo "Repository source migrations: $(find supabase/migrations -maxdepth 1 -name '*.sql' ! -name '20261212192429_canonical_tenant_replay_fixture.sql' | wc -l)"
           echo "Disposable replay migrations including fixture: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
-          supabase start
+          supabase start --exclude studio,vector,logflare,analytics,inbucket
           supabase db reset --no-seed
           db_container="$(docker ps --format '{{.Names}}' | grep -F "supabase_db_dlice-migration-${GITHUB_RUN_ID}" | head -n 1)"
           : "${db_container:?Supabase local database container was not found}"
@@ -121,7 +121,7 @@ jobs:
             -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
             "$db_container" bash /tmp/pos-tenant-bom-consumption.sh
           # pgTAP may leave gateway services unavailable; restart the local stack before Auth/REST/Edge probes.
-          supabase start
+          supabase start --exclude studio,vector,logflare,analytics,inbucket
           api_url="$(supabase status -o env | sed -n 's/^API_URL="\(.*\)"/\1/p')"
           : "${api_url:?Supabase API URL is unavailable after restart}"
           for attempt in $(seq 1 30); do
