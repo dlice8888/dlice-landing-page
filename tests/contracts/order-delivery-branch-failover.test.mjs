@@ -34,9 +34,9 @@ test("server-side failover retries only branch-specific capacity and cutoff fail
   assert.match(migration, /FOR v_candidate IN[\s\S]*?branch_service_areas/);
   assert.match(migration, /public\.create_order_with_reservations\([\s\S]*?EXCEPTION[\s\S]*?branch_capacity_exceeded[\s\S]*?CONTINUE/);
   assert.match(migration, /primary_branch_unavailable_failover/);
-  assert.match(migration, /orders_branch_selection_source_check[\\s\\S]*?service_area_failover/);
+  assert.match(migration, /orders_branch_selection_source_check[\s\S]*?service_area_failover/);
   assert.match(migration, /postal_code_not_serviceable/);
-  assert.match(migration, /WHERE b\\.id=v_primary_branch_id[\\s\\S]*?a\\.tenant_id=v_tenant_id/);
-  assert.doesNotMatch(migration, /a\\.branch_id=v_primary_branch_id/);
+  assert.match(migration, /WHERE b\.id=v_primary_branch_id[\s\S]*?a\.tenant_id=v_tenant_id/);
+  assert.doesNotMatch(migration, /a\.branch_id=v_primary_branch_id/);
   assert.match(migration, /REVOKE ALL ON FUNCTION public\.create_order_with_reservations_with_failover[\s\S]*?GRANT EXECUTE ON FUNCTION public\.create_order_with_reservations_with_failover[\s\S]*?service_role/);
 });
