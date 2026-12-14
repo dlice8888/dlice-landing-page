@@ -149,3 +149,18 @@ The 18 canonical owners in `docs/architecture/canonical-18-domain-workflow-owner
 3. explicitly retained as the one canonical PR for that domain.
 
 No source PR is closed merely because its title appears in the table or a receiving PR is mergeable. The target is at most 18 active canonical implementation PRs after integration, not 18 plus permanent coordination/test PRs.
+
+
+### Port verification for PR #292 source recovery — 14 December 2026
+
+The following source ownership ports are now present. Blob SHA equality is used for exact file-copy proof; it does not claim that all historical applied SQL bodies are checksummed by Supabase migration history.
+
+| Recovered artifact from #292 | Canonical owner | Port evidence | Current owner status |
+|---|---|---|---|
+| Five Procurement/AP migration sources | Procurement & Supplier (#279) | All five blobs exactly match #292: `904c3cf7`, `8c7faea8`, `b37e49f3`, `3a266a61`, `b2849742` | #279 exact-head 10/10 observed workflows PASS; no merge until base/dependency reconciliation. |
+| Server-only ACL/POS tenant resolver migration | Admin & Access Control (#285) | Blob `6248b674` present in the #285 branch and #289/#292 candidate | #285 branch carries the source and updated ACL regression test; latest disposable migration replay PASS; remaining CRM/independent review still required. |
+| Canonical tenant display migration | Admin & Access Control / SaaS Tenant Management (#291) | Blob `f40dbbe4` present in #291 and #292; also included in #289 replay candidate | #291 exact-head workflows are rerunning after fixture-order and security test ports; no staging apply. |
+| Two applied security-hardening migration sources | Quality / Compliance / Security (#289), with Admin/Inventory test consumers | Blobs `457d1709` and `323b25fc` present in #289, #285 and #291 branches | These sources are historical restorations only; not new migration versions and not to be applied again to staging. |
+| Security pgTAP tests, default function ACL test, replay contract, fixture, recovery note and replay workflow fixes | Quality / Compliance / Security (#289) | Test/fixture/doc paths are present in #289; workflows now inject the fixture before first Supabase startup; resolver ACL assertion updated to require empty search_path | #289 exact-head quality/replay reruns are in progress. Previous replay exposed an outdated resolver test expecting the old search_path; the test is corrected to match the hardened migration. |
+
+PR #292 exact-head `b06bfebdd1737c76efa2071f66a7b30c924f3757` completed all five observed workflows PASS (migration replay, CRM replay, quality, KDS, Feature/Midtrans). It remains a Draft bridge until the receiving domain branches complete their own exact-head checks and review. No source PR is closed, no shared staging migration was applied, and no production change was made.
