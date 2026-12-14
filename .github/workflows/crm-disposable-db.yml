@@ -78,17 +78,21 @@ jobs:
             -e "s/^port = 54324$/port = $((base_port + 4))/" \
             supabase/config.toml
           echo "LOCAL_DB_URL=postgresql://postgres:postgres@127.0.0.1:$((base_port + 2))/postgres" >> "$GITHUB_ENV"
+      - name: Inject isolated tenant fixture before Supabase startup
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Supabase startup applies migrations; fixture must exist before start.
+          cp tests/fixtures/canonical-tenant-replay.sql \
+            supabase/migrations/20261212192429_canonical_tenant_replay_fixture.sql
+          echo "Repository source migrations: $(find supabase/migrations -maxdepth 1 -name '*.sql' ! -name '20261212192429_canonical_tenant_replay_fixture.sql' | wc -l)"
+          echo "Disposable replay migrations including fixture: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
       - name: Start disposable local Supabase stack
         run: supabase start --exclude inbucket
       - name: Replay canonical repository migrations with isolated tenant fixture
         shell: bash
         run: |
           set -euo pipefail
-          # Inject a CI-only fixture migration immediately before the final canonical
-          # display migration; db reset --version selects Postgres version, not migration.
-          cp tests/fixtures/canonical-tenant-replay.sql \
-            supabase/migrations/20261212192429_canonical_tenant_replay_fixture.sql
-          echo "Disposable replay migrations including fixture: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
           supabase db reset --no-seed
       - name: Verify canonical CRM schema after migration replay
         shell: bash
