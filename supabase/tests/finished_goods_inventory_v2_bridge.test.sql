@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(14);
 select has_table('public','finished_goods_inventory_mappings','approved mapping table exists');
 select has_table('public','finished_goods_inventory_mapping_requests','mapping request table exists');
 select has_table('public','finished_goods_inventory_outbox','FG inventory outbox exists');
