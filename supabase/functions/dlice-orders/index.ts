@@ -22,8 +22,14 @@ const configuredOrigins = new Set(
     .map((value) => value.trim())
     .filter((value) => /^https:\/\/[a-z0-9.-]+(?::\d+)?$/.test(value)),
 );
-// Origin access is driven exclusively by DLICE_ALLOWED_ORIGINS; no source-code bypass.
-// Keep exact matching only. Production and staging use the same fail-closed parser.
+// The Vercel project has one verified domain bound specifically to the staging Git branch.
+// Add it only when this function is running against the exact Staging Supabase project;
+// Production never receives this origin. All other origins remain env-allowlisted and exact-match.
+const STAGING_SUPABASE_URL = "https://higoadrzxnhzbbwhdbmh.supabase.co";
+const VERIFIED_STAGING_ORIGIN = "https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app";
+if ((SUPABASE_URL ?? "").replace(/\\/+$/, "") === STAGING_SUPABASE_URL) {
+  configuredOrigins.add(VERIFIED_STAGING_ORIGIN);
+}
 const isAllowedOrigin = (origin: string | null) => {
   if (!origin) return true;
   return configuredOrigins.has(origin);
