@@ -93,10 +93,18 @@ jobs:
           echo "Replay commit: $GITHUB_SHA"
           echo "Migration files in disposable replay: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
           supabase start
-          supabase db reset
-          echo "PASS: all repository migrations applied to the disposable local database."
+          # The final canonical-tenant display migration requires isolated QA tenant/branch
+          # rows. Apply all preceding migrations first, seed only the disposable local DB,
+          # then apply the final migration through Supabase CLI so history is recorded.
+          supabase db reset --version 20261212191158 --no-seed
           db_container="$(docker ps --format '{{.Names}}' | grep -E '^supabase_db_' | head -n 1)"
           : "${db_container:?Supabase local database container was not found}"
+          docker cp "$GITHUB_WORKSPACE/tests/fixtures/canonical-tenant-replay.sql" "$db_container:/tmp/canonical-tenant-replay.sql"
+          docker exec \
+            -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
+            "$db_container" psql -v ON_ERROR_STOP=1 -f /tmp/canonical-tenant-replay.sql
+          supabase migration up --local
+          echo "PASS: all repository migrations applied to the disposable local database, with isolated canonical tenant fixtures."
           docker cp "$GITHUB_WORKSPACE/scripts/qa/pos-cash-forward-fix-replay.sh" "$db_container:/tmp/pos-cash-forward-fix-replay.sh"
           docker cp "$GITHUB_WORKSPACE/supabase/migrations/20261203130700_pos_cash_tender_allocation_forward_fix.sql" "$db_container:/tmp/20261203130700_pos_cash_tender_allocation_forward_fix.sql"
           docker exec \
