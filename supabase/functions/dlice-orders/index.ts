@@ -27,7 +27,7 @@ const configuredOrigins = new Set(
 // Production never receives this origin. All other origins remain env-allowlisted and exact-match.
 const STAGING_SUPABASE_URL = "https://higoadrzxnhzbbwhdbmh.supabase.co";
 const VERIFIED_STAGING_ORIGIN = "https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app";
-if ((SUPABASE_URL ?? "").replace(/\\/+$/, "") === STAGING_SUPABASE_URL) {
+if (SUPABASE_URL === STAGING_SUPABASE_URL) {
   configuredOrigins.add(VERIFIED_STAGING_ORIGIN);
 }
 const isAllowedOrigin = (origin: string | null) => {
