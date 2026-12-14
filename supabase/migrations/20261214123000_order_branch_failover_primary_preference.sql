@@ -161,9 +161,9 @@ BEGIN
   IF jsonb_typeof(p_items)<>'array' OR jsonb_array_length(p_items)<1 THEN
     RAISE EXCEPTION 'invalid_items' USING ERRCODE='22023';
   END IF;
-  SELECT sum((item->>'quantity')::integer)::integer
+  SELECT sum((value->>'quantity')::integer)::integer
     INTO v_total_quantity
-    FROM jsonb_array_elements(p_items) AS item;
+    FROM jsonb_array_elements(p_items) AS items(value);
 
   FOR v_candidate IN
     SELECT b.id AS branch_id, min(a.priority) AS priority
