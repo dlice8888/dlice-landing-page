@@ -480,9 +480,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const ipMatches=cityHint?choices.filter((b:any)=>String(b.city||"").toLowerCase()===cityHint):[];
     const selectedBranchId=requestedBranchId||(ipMatches.length===1?ipMatches[0].id:(choices.length===1?choices[0].id:""));
     if(!selectedBranchId)return json({error:"Pilih cabang pemenuhan untuk melanjutkan.",code:"branch_selection_required",branches:choices.map((b:any)=>({id:b.id,city:b.city})),ip_location_hint:cityHint||null},409,origin);
-    const chosen=choices.find((b:any)=>b.id===selectedBranchId);
+    let chosen=choices.find((b:any)=>b.id===selectedBranchId);
+    if(!chosen&&requestedBranchId&&receivingMethodKey==="delivery"){
+      // A selected branch may become inactive or lose delivery eligibility after the
+      // branch list was loaded. Keep its trusted tenant identity so SQL can fail over.
+      const {data:requestedBranch,error:requestedBranchError}=await admin.from("branches")
+        .select("id,city,status,accepts_online_orders,pickup_enabled,delivery_enabled")
+        .eq("id",selectedBranchId).eq("tenant_id",seller.id).maybeSingle();
+      if(requestedBranchError)return fail("Cabang utama belum dapat diverifikasi.",503,origin);
+      if(!requestedBranch)return fail("Cabang utama tidak valid untuk tenant penjual.",422,origin);
+      chosen=requestedBranch;
+    }
     if(!chosen)return fail("Cabang tidak aktif atau tidak melayani metode penerimaan ini.",422,origin);
-    const branchSelectionSource=ipMatches.length===1&&ipMatches[0].id===chosen.id?"ip_estimate":requestedBranchId?"customer_choice":"customer_choice";
+    const branchSelectionSource=ipMatches.length===1&&ipMatches[0].id===selectedBranchId?"ip_estimate":"customer_choice";
     if(receivingMethodKey==="delivery"&&(!deliveryAddress||deliveryAddress.length<8))return fail("Alamat delivery wajib diisi lengkap.",422,origin);
     const deliveryPostalCode=safeText(body.postal_code,5);
     if(receivingMethodKey==="delivery"&&!/^[0-9]{5}$/.test(deliveryPostalCode))return fail("Kode pos pengantaran wajib 5 digit agar jangkauan dan cabang pengganti dapat divalidasi.",422,origin);
