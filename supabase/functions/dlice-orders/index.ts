@@ -527,7 +527,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         branch_capacity_not_configured: "Kapasitas menu di cabang untuk tanggal tersebut belum dibuka. Silakan pilih tanggal lain atau hubungi admin.",
         branch_capacity_exceeded: "Kapasitas cabang untuk menu/tanggal tersebut sudah penuh. Pilih cabang atau tanggal lain.",
         branch_daily_capacity_exceeded: "Cabang sudah mencapai kapasitas pesanan pada tanggal tersebut. Pilih tanggal lain atau cabang lain.",
-        branch_not_service_area: "Kode pos belum termasuk area layanan cabang yang dipilih.",
+        postal_code_not_serviceable: "Kode pos belum termasuk area layanan cabang D’Lice yang aktif.",
         branch_not_online: "Cabang ini belum dibuka untuk menerima pesanan online.",
         branch_method_unavailable: "Cabang tidak melayani metode penerimaan yang dipilih.",
         same_day_cutoff_passed: "Batas pemesanan hari ini pukul 18.00 waktu lokal cabang sudah lewat.",
