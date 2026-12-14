@@ -260,3 +260,25 @@ The active implementation ownership remains exactly these domains; cross-domain 
 - Standard Buyer, Reseller and Owner/Workforce authenticated browser E2E and transaction-to-Finance reconciliation remain NOT E6.
 - P01–P09 runtime acceptance and E6 remain outstanding. Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`.
 - No source PR is closed, no protected staging E2E is dispatched, no live business data is mutated, and no production mutation is performed by this refresh.
+
+
+### Fresh read-only Staging business-data snapshot — 2026-12-14
+
+Project: `higoadrzxnhzbbwhdbmh`. SQL was read-only; no rows were created or modified.
+
+| Evidence | Current count | Interpretation |
+|---|---:|---|
+| Owner customer price policies | 0 | No approved price policy exists to resolve Standard or Reseller prices. |
+| Tenant catalog mappings | 1 | One mapping row exists, but no active/published mapping. |
+| Active/published catalog mappings | 0 | Landing Page cannot be accepted against an Owner-published tenant catalog. |
+| Standard orders | 7 | All 7 currently have no branch assignment or remain unassigned for fulfillment. |
+| Standard order items | 21 | All 21 historical items lack policy ID/version/price snapshot evidence. Do not backfill historical prices without approved business decision. |
+| Order-linked payment records | 6 | None of the 6 has a linked payment settlement item. |
+| All payment settlement items | 66 | Aggregate includes unrelated POS settlements; it is not evidence that online orders settled. |
+| Finance journal entries | 166 | Source types are only `pos_manual_settlement` and `pos_sale_payment`; no order-linked payment/settlement journal source is present. |
+| Reseller sales orders | 0 | No Reseller E2E transaction exists. |
+| HR employee records | 0 | No Owner/Workforce onboarding transaction exists. |
+
+A follow-up join confirmed 6 order-linked payment records and **0** order-linked payment records with a settlement item. The 166 Finance journals do not establish Standard Buyer Order-to-Cash reconciliation.
+
+The previous 145-source disposable replay PASS is a migration/CI result only. It does not change this business-data snapshot or satisfy E6.
