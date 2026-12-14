@@ -220,6 +220,27 @@ Deno.serve(async (req: Request) => {
     return reply({ [action.replace("list-", "")]: data ?? [] }, 200, origin);
   }
 
+  if (action === "create-replenishment-request") {
+    const policyId = text(body.policy_id, 36);
+    if (!uuid(policyId)) return fail("Policy replenishment tidak valid.", 422, origin);
+    const { data, error } = await admin.rpc("inventory_create_replenishment_request", {
+      p_tenant_id: tenantId, p_branch_id: branchId, p_policy_id: policyId,
+      p_actor_user_id: actor.user.id, p_idempotency_key: text(body.idempotency_key, 160),
+      p_notes: text(body.notes, 500) || null,
+    });
+    if (error) return fail(error.message, 422, origin);
+    return reply({ replenishment_request: data }, 201, origin);
+  }
+
+  if (action === "list-replenishment-requests") {
+    const { data, error } = await admin.from("inventory_replenishment_requests")
+      .select("id,policy_id,warehouse_id,inventory_item_id,requested_quantity_base,available_quantity_base,base_unit,lead_time_days,status,requested_by,requested_at,notes")
+      .eq("tenant_id", tenantId).eq("branch_id", branchId)
+      .order("requested_at", { ascending: false }).limit(500);
+    if (error) return fail("Data permintaan replenishment belum tersedia atau belum dimigrasikan.", 503, origin);
+    return reply({ replenishment_requests: data ?? [] }, 200, origin);
+  }
+
   if (action === "create-bin-transfer") {
     const destinationBranchId = text(body.destination_branch_id, 36);
     const sourceWarehouseId = text(body.source_warehouse_id, 36);
