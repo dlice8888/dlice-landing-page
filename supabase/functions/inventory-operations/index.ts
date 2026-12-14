@@ -1,0 +1,181 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const PUBLIC_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
+const authClient = createClient(SUPABASE_URL, PUBLIC_KEY, { auth: { persistSession: false } });
+const ownerIds = new Set((Deno.env.get("DLICE_PLATFORM_OWNER_USER_IDS") ?? "")
+  .split(",").map((v) => v.trim()).filter((v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)));
+const allowedOrigins = new Set((Deno.env.get("DLICE_ALLOWED_ORIGINS") ?? "")
+  .split(",").map((v) => v.trim()).filter((v) => /^https:\/\/[a-z0-9.-]+(?::\d+)?$/.test(v)));
+const cors = (origin: string | null) => ({
+  ...(origin && allowedOrigins.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-requested-with",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
+});
+const reply = (body: unknown, status = 200, origin: string | null = null) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json", "Cache-Control": "no-store" } });
+const fail = (message: string, status = 400, origin: string | null = null) => reply({ error: message }, status, origin);
+const text = (v: unknown, max = 160) => typeof v === "string" ? v.trim().slice(0, max) : "";
+const uuid = (v: unknown) => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const buckets = new Set(["available", "reserved", "quarantine", "damaged", "in_transit"]);
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
+async function actorFor(req: Request) {
+  const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token) return null;
+  const { data, error } = await authClient.auth.getUser(token);
+  if (error || !data.user) return null;
+  const { data: profile, error: profileError } = await admin.from("admin_profiles")
+    .select("role,is_active").eq("user_id", data.user.id).maybeSingle();
+  if (profileError || !profile?.is_active) return null;
+  const isPlatformOwner = profile.role === "owner" &&
+    data.user.app_metadata?.platform_owner === true && ownerIds.has(data.user.id);
+  return { user: data.user, isPlatformOwner };
+}
+
+async function authorizeBranch(actor: Awaited<ReturnType<typeof actorFor>>, tenantId: string, branchId: string) {
+  if (!actor) return false;
+  const { data: membership, error } = await admin.from("tenant_memberships")
+    .select("permissions,role").eq("tenant_id", tenantId).eq("user_id", actor.user.id)
+    .eq("status", "active").maybeSingle();
+  if (error || !membership) return false;
+  const permissions = Array.isArray(membership.permissions) ? membership.permissions : [];
+  if (!actor.isPlatformOwner && !permissions.includes("*") && !permissions.includes("inventory")) return false;
+  const { data: branchAccess, error: branchError } = await admin.rpc("pos_actor_can_access_branch", {
+    p_actor_user_id: actor.user.id, p_tenant_id: tenantId, p_branch_id: branchId,
+  });
+  return !branchError && branchAccess === true;
+}
+
+Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("Origin");
+  if (req.method === "OPTIONS") {
+    if (origin && !allowedOrigins.has(origin)) return fail("Origin tidak diizinkan.", 403, origin);
+    return new Response("ok", { headers: cors(origin) });
+  }
+  if (req.method !== "POST") return fail("Metode tidak didukung.", 405, origin);
+  if (origin && !allowedOrigins.has(origin)) return fail("Origin tidak diizinkan.", 403, origin);
+  if (!SUPABASE_URL || !SERVICE_KEY || !PUBLIC_KEY) return fail("Konfigurasi server belum lengkap.", 500, origin);
+
+  let body: Record<string, unknown>;
+  try {
+    if (Number(req.headers.get("content-length") ?? "0") > 100_000) return fail("Permintaan terlalu besar.", 413, origin);
+    const parsed: unknown = await req.json();
+    if (!isObject(parsed)) return fail("Format permintaan tidak valid.", 400, origin);
+    body = parsed;
+  } catch { return fail("Format permintaan tidak valid.", 400, origin); }
+
+  const actor = await actorFor(req);
+  if (!actor) return fail("Sesi operasional tidak valid.", 401, origin);
+  const action = text(body.action, 64);
+  const tenantId = text(body.tenant_id, 36);
+  const branchId = text(body.branch_id, 36);
+  if (!uuid(tenantId) || !uuid(branchId)) return fail("Tenant atau cabang tidak valid.", 422, origin);
+  if (!await authorizeBranch(actor, tenantId, branchId)) return fail("Akses inventory untuk tenant/cabang ini ditolak.", 403, origin);
+
+  if (action === "create-stock-count") {
+    const items = body.items;
+    if (!Array.isArray(items) || items.length < 1 || items.length > 1000 ||
+      items.some((item) => !isObject(item) || !uuid(item.inventory_item_id)) ||
+      new Set(items.map((item) => (item as Record<string, unknown>).inventory_item_id)).size !== items.length) {
+      return fail("Daftar item stock opname tidak valid atau mengandung duplikasi.", 422, origin);
+    }
+    const warehouseId = text(body.warehouse_id, 36), binId = text(body.bin_id, 36);
+    const bucket = text(body.stock_bucket, 24);
+    if (!uuid(warehouseId) || !uuid(binId) || !buckets.has(bucket)) return fail("Warehouse, bin, atau bucket tidak valid.", 422, origin);
+    const { data, error } = await admin.rpc("inventory_create_stock_count_v2", {
+      p_count_number: text(body.count_number, 80), p_tenant_id: tenantId, p_branch_id: branchId,
+      p_warehouse_id: warehouseId, p_bin_id: binId, p_stock_bucket: bucket, p_items: items,
+      p_actor_user_id: actor.user.id, p_idempotency_key: text(body.idempotency_key, 160),
+      p_notes: text(body.notes, 1000) || null,
+    });
+    if (error) return fail(error.message, 422, origin);
+    return reply({ stock_count: data }, 200, origin);
+  }
+
+  if (action === "record-stock-count" || action === "approve-stock-count") {
+    const countId = text(body.count_id, 36);
+    if (!uuid(countId)) return fail("ID stock opname tidak valid.", 422, origin);
+    const { data: count, error: countError } = await admin.from("stock_counts")
+      .select("id,tenant_id,branch_id,warehouse_id,bin_id,status").eq("id", countId).maybeSingle();
+    if (countError || !count || count.tenant_id !== tenantId || count.branch_id !== branchId) {
+      return fail("Stock opname tidak ditemukan pada scope ini.", 404, origin);
+    }
+    if (action === "record-stock-count") {
+      const itemId = text(body.item_id, 36);
+      const quantity = Number(body.counted_quantity);
+      const unit = text(body.counted_unit, 24);
+      if (!uuid(itemId) || !Number.isFinite(quantity) || quantity < 0 || quantity > 100000000 || !unit) {
+        return fail("Kuantitas atau satuan hitung tidak valid.", 422, origin);
+      }
+      const { data, error } = await admin.rpc("inventory_update_stock_count_item_v2", {
+        p_count_id: countId, p_item_id: itemId, p_counted_quantity: quantity,
+        p_counted_unit: unit, p_actor_user_id: actor.user.id,
+      });
+      if (error) return fail(error.message, 422, origin);
+      return reply({ count_item: data }, 200, origin);
+    }
+    const { data, error } = await admin.rpc("inventory_post_stock_count_v2", {
+      p_count_id: countId, p_approver_user_id: actor.user.id,
+    });
+    if (error) return fail(error.message, 422, origin);
+    return reply({ stock_count: data }, 200, origin);
+  }
+
+  if (action === "create-warehouse-bin") {
+    const warehouseId = text(body.warehouse_id, 36);
+    const code = text(body.code, 40).toUpperCase();
+    const name = text(body.name, 120);
+    const binType = text(body.bin_type, 24) || "storage";
+    if (!uuid(warehouseId) || !/^[A-Z0-9_-]{1,40}$/.test(code) || !name ||
+      !["storage", "receiving", "picking", "quarantine", "production", "dispatch"].includes(binType)) {
+      return fail("Data warehouse bin tidak valid.", 422, origin);
+    }
+    const { data: warehouse, error: warehouseError } = await admin.from("warehouses")
+      .select("id").eq("id", warehouseId).eq("tenant_id", tenantId).eq("branch_id", branchId).eq("is_active", true).maybeSingle();
+    if (warehouseError || !warehouse) return fail("Warehouse tidak ditemukan pada scope ini.", 404, origin);
+    const { data, error } = await admin.from("warehouse_bins").insert({
+      tenant_id: tenantId, branch_id: branchId, warehouse_id: warehouseId, code, name, bin_type: binType,
+    }).select("id,code,name,bin_type,is_active").single();
+    if (error) return fail(error.message, 422, origin);
+    return reply({ bin: data }, 201, origin);
+  }
+
+  if (action === "save-replenishment-policy") {
+    const warehouseId = text(body.warehouse_id, 36);
+    const itemId = text(body.inventory_item_id, 36);
+    const min = Number(body.min_quantity_base), max = Number(body.max_quantity_base);
+    const reorder = Number(body.reorder_quantity_base), lead = Number(body.lead_time_days ?? 0);
+    if (!uuid(warehouseId) || !uuid(itemId) || !Number.isFinite(min) || !Number.isFinite(max) ||
+      !Number.isFinite(reorder) || !Number.isInteger(lead) || min < 0 || max <= min || reorder <= 0 || lead < 0 || lead > 365) {
+      return fail("Policy replenishment tidak valid.", 422, origin);
+    }
+    const { data: warehouse, error: warehouseError } = await admin.from("warehouses")
+      .select("id").eq("id", warehouseId).eq("tenant_id", tenantId).eq("branch_id", branchId).eq("is_active", true).maybeSingle();
+    if (warehouseError || !warehouse) return fail("Warehouse tidak ditemukan pada scope ini.", 404, origin);
+    const { data: mapping, error: mappingError } = await admin.from("tenant_inventory_catalog")
+      .select("inventory_item_id").eq("tenant_id", tenantId).eq("inventory_item_id", itemId).eq("is_active", true).maybeSingle();
+    if (mappingError || !mapping) return fail("Item inventory belum aktif pada tenant ini.", 422, origin);
+    const { data, error } = await admin.from("inventory_replenishment_policies").upsert({
+      tenant_id: tenantId, branch_id: branchId, warehouse_id: warehouseId, inventory_item_id: itemId,
+      min_quantity_base: min, max_quantity_base: max, reorder_quantity_base: reorder,
+      lead_time_days: lead, created_by: actor.user.id, updated_at: new Date().toISOString(),
+    }, { onConflict: "tenant_id,warehouse_id,inventory_item_id" })
+      .select("id,warehouse_id,inventory_item_id,min_quantity_base,max_quantity_base,reorder_quantity_base,lead_time_days,is_active").single();
+    if (error) return fail(error.message, 422, origin);
+    return reply({ replenishment_policy: data }, 200, origin);
+  }
+
+  if (action === "list-stock-balances" || action === "list-replenishment-suggestions" || action === "list-warehouse-bins") {
+    const table = action === "list-stock-balances" ? "inventory_stock_balances" :
+      action === "list-replenishment-suggestions" ? "inventory_replenishment_suggestions" : "warehouse_bins";
+    const { data, error } = await admin.from(table).select("*").eq("tenant_id", tenantId).eq("branch_id", branchId).limit(1000);
+    if (error) return fail("Data inventory belum tersedia atau belum dimigrasikan.", 503, origin);
+    return reply({ [action.replace("list-", "")]: data ?? [] }, 200, origin);
+  }
+
+  return fail("Aksi inventory tidak dikenal.", 404, origin);
+});
