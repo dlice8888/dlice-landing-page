@@ -80,8 +80,25 @@ jobs:
           echo "LOCAL_DB_URL=postgresql://postgres:postgres@127.0.0.1:$((base_port + 2))/postgres" >> "$GITHUB_ENV"
       - name: Start disposable local Supabase stack
         run: supabase start --exclude inbucket
-      - name: Replay canonical repository migrations
-        run: supabase db reset
+      - name: Replay canonical repository migrations with disposable canonical-tenant fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          canonical_migration="supabase/migrations/20261212192430_canonical_tenant_display_names.sql"
+          held_migration="$(mktemp)"
+          test -f "$canonical_migration"
+          mv "$canonical_migration" "$held_migration"
+          restore_migration() {
+            if [ -f "$held_migration" ]; then
+              mv "$held_migration" "$canonical_migration"
+            fi
+          }
+          trap restore_migration EXIT
+          supabase db reset
+          psql "$LOCAL_DB_URL" -v ON_ERROR_STOP=1 -f tests/fixtures/canonical-tenant-replay.sql
+          mv "$held_migration" "$canonical_migration"
+          trap - EXIT
+          supabase migration up --local
       - name: Verify canonical CRM schema after migration replay
         shell: bash
         run: |
