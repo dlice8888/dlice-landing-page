@@ -87,16 +87,27 @@ jobs:
             -e "s/^port = 54324$/port = $((base_port + 4))/" \
             supabase/config.toml
           mkdir -p supabase/migrations supabase/tests supabase/functions
-          cp "$GITHUB_WORKSPACE"/supabase/migrations/*.sql supabase/migrations/
+          # The canonical tenant display migration requires named QA tenants/branches.
+          # Replay every earlier migration first, then seed only the disposable local DB.
+          for migration in "$GITHUB_WORKSPACE"/supabase/migrations/*.sql; do
+            if [[ "$(basename "$migration")" == "20261212192430_canonical_tenant_display_names.sql" ]]; then
+              continue
+            fi
+            cp "$migration" supabase/migrations/
+          done
           cp "$GITHUB_WORKSPACE"/supabase/tests/*.sql supabase/tests/
           cp -R "$GITHUB_WORKSPACE"/supabase/functions/. supabase/functions/
           echo "Replay commit: $GITHUB_SHA"
           echo "Migration files in disposable replay: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
           supabase start
           supabase db reset
-          echo "PASS: all repository migrations applied to the disposable local database."
           db_container="$(docker ps --format '{{.Names}}' | grep -E '^supabase_db_' | head -n 1)"
           : "${db_container:?Supabase local database container was not found}"
+          docker cp "$GITHUB_WORKSPACE/tests/fixtures/canonical-tenant-replay.sql" "$db_container:/tmp/canonical-tenant-replay.sql"
+          docker exec "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /tmp/canonical-tenant-replay.sql
+          cp "$GITHUB_WORKSPACE/supabase/migrations/20261212192430_canonical_tenant_display_names.sql" supabase/migrations/
+          supabase migration up --local
+          echo "PASS: all repository migrations applied to the disposable local database, including the seeded canonical-tenant migration."
           docker cp "$GITHUB_WORKSPACE/scripts/qa/pos-cash-forward-fix-replay.sh" "$db_container:/tmp/pos-cash-forward-fix-replay.sh"
           docker cp "$GITHUB_WORKSPACE/supabase/migrations/20261203130700_pos_cash_tender_allocation_forward_fix.sql" "$db_container:/tmp/20261203130700_pos_cash_tender_allocation_forward_fix.sql"
           docker exec \
