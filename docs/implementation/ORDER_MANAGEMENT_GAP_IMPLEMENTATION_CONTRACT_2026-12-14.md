@@ -3,14 +3,14 @@
 Date: 2026-12-14
 Target line: `staging`
 Implementation owner: PR #284 — `forward/order-cancellation-refund-lifecycle-20261212`
-Candidate HEAD: `9f79120a349bf1787b6060c718abe35f63eb2f6e`
+Candidate HEAD: `69a153132337cf2d086e8056d4de95a503db5034`
 Status: `SOURCE IMPLEMENTATION IN PROGRESS — NOT MERGED / NOT APPLIED TO SHARED STAGING`
 
 ## Current implementation evidence (2026-12-14)
 
 - Order Queue: authenticated Edge action, explicit `orders` permission, tenant/branch checks, bounded filters, and stable keyset pagination on `(created_at, source_id)`; backward-compatible RPC overload.
 - Cutoff & Branch Capacity: public checkout still uses the canonical Owner policy resolver, branch-local timezone/cutoff, product capacity and branch-product capacity locks. The exact-head disposable replay and pgTAP suite passed on the push run.
-- Branch Failover: a primary-first, service-area and branch-scope checked reservation RPC is present. **It is not yet wired into public checkout**, which currently creates its reservation directly for the selected branch. Do not mark customer-facing failover DONE.
+- Branch Failover: public Delivery checkout now requires a validated five-digit postal code and invokes a service-role-only wrapper. The wrapper verifies the selected primary branch is in the postal-code service area, then tries it before same-tenant active delivery branches by configured priority. Failed candidate calls are isolated in exception subtransactions; only branch-specific method, cutoff and capacity failures continue to the next candidate. Successful fallback is recorded in `order_branch_routing_decisions`. Pickup remains on the canonical checkout RPC. Authenticated staging E2E and a real fallback scenario remain required.
 - Transaction Concurrency: public checkout persists a browser-generated 256-bit key for retries; server stores the hash and canonical request fingerprint, serializes with a transaction advisory lock, replays same-payload requests and rejects payload mismatch. The forward migration was rebuilt from the live staging function to preserve Owner pricing and price snapshots.
 - Order Timeline: authenticated, tenant/branch-scoped timeline read action is present; existing atomic append/version/idempotency path remains the writer.
 - Cancellation & Refund: existing authorized request/decision and compensation RPCs are exposed through the existing Order Management owner. Provider-confirmed refund settlement and Finance E2E remain unproven.
@@ -20,13 +20,12 @@ Status: `SOURCE IMPLEMENTATION IN PROGRESS — NOT MERGED / NOT APPLIED TO SHARE
 
 Candidate HEAD: `9f79120a349bf1787b6060c718abe35f63eb2f6e`.
 
-- Free quality checks: PASS (855 contract tests).
+- Free quality checks: PASS (1,268 Node contract assertions across 62 suites; 0 failures on candidate `69a153132337cf2d086e8056d4de95a503db5034`).
 - Staging runtime CORS probes: PASS.
 - Kitchen KDS offline contracts: PASS.
 - Procurement receiving/requisition and stock-transfer boundary checks: PASS.
 - Feature acceptance and Midtrans contracts: PASS.
-- Push-triggered disposable local Supabase migration replay: PASS; all repository migrations and pgTAP behavior tests completed successfully.
-- Pull-request-triggered disposable replay was still running at the last status check; it must complete before acceptance.
+- Pull-request-triggered exact-head disposable local Supabase migration replay: IN PROGRESS at the last status check; do not claim PASS until the run completes.
 
 No merge, shared staging migration application, production mutation, schema_migrations edit, or release-gate change has occurred. Keep all three release gates false.
 
