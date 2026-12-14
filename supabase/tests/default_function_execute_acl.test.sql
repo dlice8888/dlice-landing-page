@@ -14,6 +14,13 @@ SELECT ok(NOT has_function_privilege('anon', 'public.set_updated_at()', 'EXECUTE
 SELECT ok(NOT has_function_privilege('authenticated', 'public.set_updated_at()', 'EXECUTE'),
   'authenticated cannot execute updated-at trigger function');
 
+SELECT diag('Callable public functions executable by anon: ' || coalesce((
+  SELECT string_agg(p.oid::regprocedure::text, ', ' ORDER BY p.oid::regprocedure::text)
+  FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'public' AND p.prorettype <> 'trigger'::regtype
+    AND has_function_privilege('anon', p.oid, 'EXECUTE')
+), '(none)'));
+
 SELECT ok(NOT EXISTS (
   SELECT 1
   FROM pg_proc p
