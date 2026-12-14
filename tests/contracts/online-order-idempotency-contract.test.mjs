@@ -19,12 +19,14 @@ test("public online checkout requires a 256-bit idempotency key", () => {
   assert.match(edge, /idempotency_request_fingerprint:\s*requestFingerprint/);
 });
 
-test("database serializes retries, rejects payload mismatch and preserves branch cutoff", () => {
-  assert.match(migration, /pg_advisory_xact_lock\(hashtextextended\(v_idempotency_key_hash,0\)\)/);
+test("database serializes retries, rejects payload mismatch and preserves Owner pricing", () => {
+  assert.match(migration, /pg_advisory_xact_lock\(hashtextextended\(v_idempotency_key_hash,\s*0\)\)/);
   assert.match(migration, /idempotency_key_payload_mismatch/);
-  assert.match(migration, /return v_existing\.response \|\| jsonb_build_object\('idempotent_replay',true\)/);
+  assert.match(migration, /return v_existing\.response \|\| jsonb_build_object\('idempotent_replay',\s*true\)/i);
   assert.match(migration, /insert into public\.online_order_idempotency/i);
   assert.match(migration, /v_branch\.business_day_cutoff/);
+  assert.match(migration, /dlice_resolve_customer_product_price/);
+  assert.match(migration, /price_snapshot/);
   assert.match(migration, /p_tracking_token_hash is distinct from v_idempotency_key_hash/i);
 });
 
