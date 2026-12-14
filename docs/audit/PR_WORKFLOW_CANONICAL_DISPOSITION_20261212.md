@@ -116,3 +116,36 @@ The 29 YAML files should not be mechanically collapsed into one monolithic workf
 - No auto-merge or force-push.
 - Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` until all required evidence passes.
 - Do not classify a journey E6 from PR merge, contract tests, migration replay or Vercel READY alone.
+
+
+
+## Delta reconciliation — 2026-12-14 (37 source PRs + canonical coordinator #289)
+
+Current open PR inventory is 38, including the coordinator #289 itself. The 37 source PRs are the other 37 open PRs. This is a refreshed inventory count, not a statement that consolidation is complete.
+
+### Newly added source PRs requiring disposition
+
+| PR | Changed-file signal | Canonical owner(s) | Required disposition | Preservation / blocker |
+|---:|---|---|---|---|
+| #290 | 767 files, including 30 workflow YAMLs, broad application/docs/tests and reusable contract workflows; base `main`, non-mergeable | Quality / Compliance / Security coordinates; reusable job changes must be absorbed only by the owning domain PRs | BLOCKED — decompose by domain; do not merge as an umbrella or replace the staging workflows wholesale | Preserve triggers, permissions, protected Environments, secret requirements, concurrency, required-check contexts, artifacts and manual mutation gates. No workflow deletion until exact-staging-head replacement checks pass. |
+| #291 | 14 paths: canonical tenant display migration, role naming crosswalk, reseller E6 staging scripts/contracts, fixture, and edits to migration/CRM/reseller workflows | Admin & Access Control (tenant naming/role crosswalk); Order Management (reseller order E2E); Quality / Compliance / Security (fixture + disposable replay workflow contracts) | BLOCKED — split unique paths into their canonical owners after exact-head replay and per-file equivalence checks | Its migration `20261212192430` is already applied in staging history; never reapply it. Reseller E2E requires approved Owner/Reseller identities and branch assignment. Fixture must remain disposable-only. |
+| #292 | 16 paths: five Procurement/AP migration source restorations, one Admin/POS ACL migration source restoration, canonical tenant migration source, security pgTAP, default ACL pgTAP, two disposable replay workflows and fixture/provenance docs | Procurement & Supplier (five AP sources); Admin & Access Control (ACL source); Quality / Compliance / Security (security tests, migration provenance and replay workflow) | BLOCKED pending exact-head replay PASS; then split source restorations into owner PRs and retain only Quality-owned test/workflow fixes in the Quality owner | The seven restored source files match the applied migration versions byte-identically where checked. The final canonical tenant migration source is also supplied by #291; resolve exact byte equivalence and keep one canonical owner copy. Never change applied SQL bodies or `schema_migrations`. |
+
+### Current exact-head PR #292 replay evidence
+
+Candidate head `b06bfebdd1737c76efa2071f66a7b30c924f3757`:
+- Quality checks: PASS.
+- KDS contracts: PASS.
+- Feature/Midtrans contracts: PASS.
+- Disposable migration replay: RUNNING at inventory refresh.
+- CRM disposable replay: RUNNING at inventory refresh.
+- Previous attempt failed because the fixture was injected after `supabase start`; the CLI applies migrations during startup. Both workflows have now been corrected to inject the fixture migration `20261212192429_canonical_tenant_replay_fixture.sql` before the first stack startup. Exact-head rerun is required before any PASS claim.
+
+### 37-source-PR consolidation gate
+
+The 18 canonical owners in `docs/architecture/canonical-18-domain-workflow-ownership.md` remain the only target PR owners. Existing source PRs remain open until all unique changed paths, SQL migration versions, RPC/Edge behavior, workflow security contracts, tests and dependency edges are either:
+1. present in the receiving owner PR and exact-head checks pass;
+2. proven semantically equivalent in the receiving owner implementation; or
+3. explicitly retained as the one canonical PR for that domain.
+
+No source PR is closed merely because its title appears in the table or a receiving PR is mergeable. The target is at most 18 active canonical implementation PRs after integration, not 18 plus permanent coordination/test PRs.
