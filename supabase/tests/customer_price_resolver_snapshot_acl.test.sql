@@ -40,8 +40,8 @@ select ok(
   'resolver requires approved tenant catalog mapping and effective policy window'
 );
 select ok(
-  (select prosrc like '%WHEN policy.scope=''branch''%' and prosrc like '%WHEN policy.scope=''regional''%'
-    and prosrc like '%WHEN policy.scope=''central''%' from pg_proc
+  (select prosrc like '%ORDER BY CASE policy.scope WHEN ''branch'' THEN 1 WHEN ''regional'' THEN 2 ELSE 3 END%'
+    from pg_proc
    where oid='public.dlice_resolve_customer_product_price(uuid,text,uuid,uuid,integer,timestamp with time zone)'::regprocedure),
   'resolver precedence is branch then regional then central'
 );
