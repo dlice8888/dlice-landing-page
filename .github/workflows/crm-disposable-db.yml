@@ -1,4 +1,5 @@
 name: Free CRM disposable database replay
+# Exact-head rerun after final Procurement source-disposition update.
 # Exact-head CRM replay after canonical owner-port reconciliation.
 # Exact-head rerun after canonical source ownership and pgTAP contract reconciliation.
 on:
