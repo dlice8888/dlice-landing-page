@@ -1,5 +1,5 @@
 begin;
-select plan(16);
+select plan(19);
 select has_table('public','inventory_bin_transfers','Transfer header table exists');
 select has_table('public','inventory_bin_transfer_items','Transfer item table exists');
 select has_table('public','inventory_bin_transfer_events','Transfer audit event table exists');
@@ -15,6 +15,9 @@ select ok(has_function_privilege('service_role','public.inventory_create_bin_tra
 select ok(not has_function_privilege('authenticated','public.inventory_create_bin_transfer(uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,jsonb,uuid,text,text)','EXECUTE'),'authenticated cannot execute create transfer RPC');
 select ok(has_function_privilege('service_role','public.inventory_transition_bin_transfer(uuid,text,uuid,text)','EXECUTE'),'service role can execute transition RPC');
 select ok(not has_table_privilege('service_role','public.inventory_bin_transfer_events','UPDATE'),'service role cannot update immutable transfer events');
+select ok(has_table_privilege('service_role','public.inventory_bin_transfers','SELECT'),'service role can read transfer headers for scoped orchestration');
+select ok(not has_table_privilege('service_role','public.inventory_bin_transfers','INSERT'),'service role cannot bypass transfer creation RPC');
+select ok(not has_table_privilege('service_role','public.inventory_bin_transfer_events','INSERT'),'service role cannot forge transfer audit events');
 select ok(exists(select 1 from pg_trigger where tgrelid='public.inventory_bin_transfer_events'::regclass
   and tgname='inventory_bin_transfer_events_append_only' and not tgisinternal),'Append-only trigger protects transfer event trail');
 select * from finish();
