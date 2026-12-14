@@ -164,3 +164,17 @@ The following source ownership ports are now present. Blob SHA equality is used 
 | Security pgTAP tests, default function ACL test, replay contract, fixture, recovery note and replay workflow fixes | Quality / Compliance / Security (#289) | Test/fixture/doc paths are present in #289; workflows now inject the fixture before first Supabase startup; resolver ACL assertion updated to require empty search_path | #289 exact-head quality/replay reruns are in progress. Previous replay exposed an outdated resolver test expecting the old search_path; the test is corrected to match the hardened migration. |
 
 PR #292 exact-head `b06bfebdd1737c76efa2071f66a7b30c924f3757` completed all five observed workflows PASS (migration replay, CRM replay, quality, KDS, Feature/Midtrans). It remains a Draft bridge until the receiving domain branches complete their own exact-head checks and review. No source PR is closed, no shared staging migration was applied, and no production change was made.
+
+
+### Procurement source consolidation: PR #225 → #279 — 14 December 2026
+
+PR #225 is not a second canonical Procurement owner. File-level comparison shows the #279 branch already carries the PO approval adapter/workflow and PO approval test byte-identically to staging. The PO approval migration from #225 is byte-identical to the applied canonical source `20261206063012_procurement_po_approval.sql`; it is not a missing source.
+
+The three older #225 AP migration bodies are superseded by the newer applied migration sources already in #279:
+- invoice intake: old `20261205165400` vs canonical applied `20261212063325` (same core RPC/object; newer source additionally verifies uploaded object MIME and size metadata);
+- three-way AP: old `20261205173000` vs canonical applied `20261212063328` (same core tables/RPCs; newer source adds cumulative invoiced/received quantity locking, independent actor/SoD checks, and idempotent finalized-posting behavior);
+- supplier payment: old `20261205174500` vs canonical applied `20261212063330` (same core payment/settlement objects; newer source adds separation-of-duties checks against payment executor, AP preparer/poster and invoice approver, plus tenant/branch Finance assignment authorization).
+
+Therefore do **not** add the old #225 migration files as new migration versions or reapply them. Keep the newer applied source files in #279 as canonical. #279 also carries newer AP tests and the dedicated `procurement-invoice-byte-verify` Edge Function/proof-validation path. The old #225 supplier-invoice contract/runtime probe reads the obsolete migration filenames and expects the older `erp-procurement-create-invoice` action inside `dlice-orders`; it is stale against the dedicated current adapter and must be rewritten before reuse. No unique business rule from #225 is discarded: the common PO/AP behavior remains in staging/#279, while newer security and reconciliation controls supersede the older implementation.
+
+Disposition: **#225 = ABSORB/SUPERSEDE into Procurement #279**, pending a fresh exact-head owner acceptance and independent review. Keep #225 open until the #279 current-head checks pass and the remaining unique runtime proof is either rewritten against `procurement-invoice-byte-verify` or explicitly documented as superseded. No source PR is closed in this update.
