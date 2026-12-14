@@ -252,7 +252,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (action === "list-order-queue") {
     const actor = await getAdmin(req);
     if (!actor) return fail("Silakan masuk dengan akun operasional yang aktif.", 401, origin);
-    if (!hasPerm("orders")) return fail("Izin Order Management diperlukan.", 403, origin);
+    if (!actor.profile.permissions.includes("*") && !actor.profile.permissions.includes("orders")) return fail("Izin Order Management diperlukan.", 403, origin);
     const tenantId = safeText(body.tenant_id, 64);
     const rawBranches = Array.isArray(body.branch_ids) ? body.branch_ids : [];
     const branchIds = rawBranches.slice(0, 50);
@@ -292,7 +292,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (action === "get-order-timeline") {
     const actor = await getAdmin(req);
     if (!actor) return fail("Silakan masuk dengan akun operasional yang aktif.", 401, origin);
-    if (!hasPerm("orders")) return fail("Izin Order Management diperlukan.", 403, origin);
+    if (!actor.profile.permissions.includes("*") && !actor.profile.permissions.includes("orders")) return fail("Izin Order Management diperlukan.", 403, origin);
     const tenantId = safeText(body.tenant_id, 64);
     const branchId = safeText(body.branch_id, 64);
     const orderId = safeText(body.order_id, 64);
