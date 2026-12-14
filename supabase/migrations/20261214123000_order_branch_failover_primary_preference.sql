@@ -1,5 +1,6 @@
 -- Fail over only during initial reservation, preferring the requested branch.
 -- Candidate reservations remain atomic under the existing row locks and transaction.
+-- The requested branch is always attempted first; other active service-area branches are considered only after it fails eligibility/capacity.
 create or replace function public.reserve_order_branch(
  p_tenant_id uuid,p_order_id uuid,p_actor_user_id uuid,p_postal_code text,p_service_date date,p_idempotency_key text,p_items jsonb
 ) returns jsonb language plpgsql security invoker set search_path=''
