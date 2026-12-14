@@ -57,11 +57,10 @@ begin
     raise exception using errcode='23514', message='KITCHEN_PRODUCTION_BATCH_LINK_IMMUTABLE';
   end if;
 
-  select i.tenant_id, i.branch_id, i.product_id, t.status
+  select new.tenant_id, new.branch_id, new.product_id, t.status
     into v_item_tenant, v_item_branch, v_item_product, v_ticket_status
-  from public.kitchen_ticket_items i
-  join public.kitchen_tickets t on t.id=i.kitchen_ticket_id and t.branch_id=i.branch_id
-  where i.id=new.id;
+  from public.kitchen_tickets t
+  where t.id=new.kitchen_ticket_id and t.branch_id=new.branch_id;
 
   if v_item_tenant is null or v_item_branch is null or v_item_product is null then
     raise exception using errcode='23514', message='KITCHEN_TICKET_ITEM_SCOPE_INVALID';
@@ -86,7 +85,7 @@ begin
     select 1 from public.branches b
     join public.tenant_product_catalog tpc on tpc.tenant_id=b.tenant_id
     where b.id=v_item_branch and b.tenant_id=v_item_tenant
-      and tpc.product_id=v_item_product and tpc.is_active=true
+      and tpc.product_id=v_item_product and tpc.is_active=true and tpc.mapping_status='approved'
   ) then
     raise exception using errcode='42501', message='KITCHEN_PRODUCTION_PRODUCT_NOT_IN_TENANT_CATALOG';
   end if;
