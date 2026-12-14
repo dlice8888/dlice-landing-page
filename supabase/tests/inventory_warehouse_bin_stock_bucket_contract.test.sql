@@ -1,7 +1,7 @@
 -- Inventory v2 schema/ACL contract. No fixture data is created.
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(17);
+SELECT plan(16);
 
 SELECT ok(to_regclass('public.warehouse_bins') IS NOT NULL,'warehouse bins table exists');
 SELECT ok(to_regclass('public.inventory_stock_ledger') IS NOT NULL,'immutable stock ledger exists');
