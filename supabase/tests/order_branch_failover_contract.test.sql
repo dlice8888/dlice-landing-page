@@ -1,0 +1,61 @@
+BEGIN;
+SELECT plan(7);
+
+SELECT ok(
+  to_regprocedure('public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)') IS NOT NULL,
+  'primary-first branch routing RPC exists'
+);
+
+SELECT ok(
+  position('a.branch_id=v_order.branch_id then 0 else 1 end' in pg_get_functiondef(
+    'public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)'::regprocedure
+  )) > 0,
+  'requested branch is ordered before fallback candidates'
+);
+
+SELECT ok(
+  position('primary_branch_unavailable_failover' in pg_get_functiondef(
+    'public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)'::regprocedure
+  )) > 0,
+  'fallback decision is explicitly recorded'
+);
+
+SELECT ok(
+  position('a.is_active=true' in pg_get_functiondef(
+    'public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)'::regprocedure
+  )) > 0
+  AND position('b.status=''active''' in pg_get_functiondef(
+    'public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)'::regprocedure
+  )) > 0,
+  'fallback candidates must be active service-area branches'
+);
+
+SELECT ok(
+  position('for update' in lower(pg_get_functiondef(
+    'public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)'::regprocedure
+  ))) > 0
+  AND position('reserved_count=reserved_count+1' in pg_get_functiondef(
+    'public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)'::regprocedure
+  )) > 0,
+  'capacity reservation remains serialized and atomic'
+);
+
+SELECT ok(
+  has_function_privilege('service_role', 'public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)', 'EXECUTE'),
+  'routing RPC remains service-role-only'
+);
+
+SELECT ok(
+  position('update public.orders set branch_id=v_area.branch_id' in pg_get_functiondef(
+    'public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)'::regprocedure
+  )) > 0
+  AND position('insert into public.order_branch_routing_decisions' in pg_get_functiondef(
+    'public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)'::regprocedure
+  )) > 0,
+  'selected fallback branch and routing decision are committed in the same transaction'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
