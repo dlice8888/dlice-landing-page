@@ -85,8 +85,8 @@ Deno.serve(async (req: Request) => {
       typeof body.factor === "string" && body.factor.trim() !== "" ? Number(body.factor) : NaN;
     const effectiveFrom = text(body.effective_from, 10), effectiveTo = body.effective_to == null ? null : text(body.effective_to, 10);
     if (!uuid(itemId) || !fromUnit || !toUnit || !Number.isFinite(factor) || factor <= 0 ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/.test(effectiveFrom) ||
-      (effectiveTo !== null && !/^\\d{4}-\\d{2}-\\d{2}$/.test(effectiveTo))) {
+      !/^\d{4}-\d{2}-\d{2}$/.test(effectiveFrom) ||
+      (effectiveTo !== null && !/^\d{4}-\d{2}-\d{2}$/.test(effectiveTo))) {
       return fail("Data konversi UOM tidak valid.", 422, origin);
     }
     const { data, error } = await admin.rpc("inventory_uom_request_conversion", {
