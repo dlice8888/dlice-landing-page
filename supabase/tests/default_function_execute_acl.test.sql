@@ -19,16 +19,21 @@ SELECT ok(NOT EXISTS (
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'public'
+    AND p.prorettype <> 'trigger'::regtype
     AND has_function_privilege('anon', p.oid, 'EXECUTE')
-), 'anon cannot execute any public-schema RPC');
+), 'anon cannot execute any callable public-schema RPC');
 
 SELECT ok(NOT EXISTS (
   SELECT 1
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'public'
+    AND p.prorettype <> 'trigger'::regtype
+    -- The tenant account resolver is the sole intentionally authenticated RPC;
+    -- it validates auth.uid(), active membership and platform-owner metadata.
+    AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
     AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
-), 'authenticated cannot execute any public-schema RPC');
+), 'authenticated cannot execute unapproved callable public-schema RPCs');
 
 -- Emit the exact callable functions missing the service-role grant when the
 -- aggregate assertion fails; this keeps ACL failures actionable without weakening it.
