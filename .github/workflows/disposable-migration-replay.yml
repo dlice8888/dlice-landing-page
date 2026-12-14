@@ -1,4 +1,5 @@
 name: Disposable local Supabase migration replay
+# Exact-head replay after 145-source and canonical owner-port reconciliation.
 # Exact-head rerun after canonical source ownership and pgTAP contract reconciliation.
 on:
   # Manual dispatch is safe: this workflow uses only an isolated local Supabase stack.
