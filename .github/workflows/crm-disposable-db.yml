@@ -1,4 +1,5 @@
 name: Free CRM disposable database replay
+# Exact-head CRM replay after Admin/ACL source and pgTAP port.
 # Replay exact current Admin/ACL branch after security migration-source and pgTAP restoration.
 on:
   push:
