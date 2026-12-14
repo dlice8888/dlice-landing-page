@@ -25,7 +25,7 @@ test("database serializes retries, rejects payload mismatch and preserves branch
   assert.match(migration, /return v_existing\.response \|\| jsonb_build_object\('idempotent_replay',true\)/);
   assert.match(migration, /insert into public\.online_order_idempotency/i);
   assert.match(migration, /v_branch\.business_day_cutoff/);
-  assert.match(migration, /p_tracking_token_hash is distinct from v_idempotency_key_hash/);
+  assert.match(migration, /p_tracking_token_hash is distinct from v_idempotency_key_hash/i);
 });
 
 test("idempotency ledger is inaccessible to browser roles", () => {
