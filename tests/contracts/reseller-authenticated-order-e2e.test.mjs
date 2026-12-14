@@ -10,6 +10,10 @@ const workflow = readFileSync(
   new URL("../../.github/workflows/staging-reseller-sales-order-e2e.yml", import.meta.url),
   "utf8",
 );
+const fixtureDiscovery = readFileSync(
+  new URL("../../scripts/qa/reseller-e6-fixture-discovery.mjs", import.meta.url),
+  "utf8",
+);
 
 test("reseller staging order E2E is explicitly gated and staging-environment only", () => {
   assert.match(workflow, /workflow_dispatch:/);
@@ -49,4 +53,12 @@ test("reseller order E2E reconciles all six durable evidence dimensions", () => 
 test("reseller order E2E remains order-only and revokes its temporary session", () => {
   assert.match(script, /revokeLocalSession/);
   assert.match(script, /order-only; payment, stock, production, fulfillment and Finance E6 remain separate/);
+});
+
+test("reseller sales-order E2E resolves tenant and branch IDs from canonical Staging fixture keys", () => {
+  assert.match(script, /discoverResellerE6Fixture/);
+  assert.match(script, /const resellerTenantId = fixture\.tenantId/);
+  assert.match(script, /const resellerBranchId = fixture\.branchId/);
+  assert.doesNotMatch(script, /aa712d6a-ffc5-44c5-a15b-11054b83b26c|a4f985a5-21bd-4ec6-b3e0-627fc2c32a9a/);
+  assert.match(fixtureDiscovery, /higoadrzxnhzbbwhdbmh\.supabase\.co/);
 });

@@ -1,17 +1,20 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { tokenForExistingUser, revokeLocalSession } from "../../tests/runtime/staging-passwordless-auth.mjs";
+import { discoverResellerE6Fixture } from "./reseller-e6-fixture-discovery.mjs";
 
 const base = (process.env.STAGING_SUPABASE_URL || "").replace(/\/+$/, "");
 const anon = process.env.STAGING_SUPABASE_ANON_KEY || process.env.STAGING_SUPABASE_PUBLIC_KEY || "";
 const service = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY || "";
 const resellerUserId = String(process.env.STAGING_RESELLER_USER_ID || "").trim();
-const resellerTenantId = "aa712d6a-ffc5-44c5-a15b-11054b83b26c";
-const resellerBranchId = "a4f985a5-21bd-4ec6-b3e0-627fc2c32a9a";
+
 const runKey = String(process.env.GITHUB_RUN_ID || Date.now()) + "-" +
   String(process.env.GITHUB_RUN_ATTEMPT || "1") + "-" + randomBytes(4).toString("hex");
 
 assert(base && anon && service, "Staging URL, public key, and service-role key are required.");
+const fixture = await discoverResellerE6Fixture({ baseUrl: base, serviceRoleKey: service });
+const resellerTenantId = fixture.tenantId;
+const resellerBranchId = fixture.branchId;
 assert.match(resellerUserId, /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
   "STAGING_RESELLER_USER_ID must identify the existing approved Reseller fixture.");
 

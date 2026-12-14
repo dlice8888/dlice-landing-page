@@ -42,9 +42,18 @@ Also configure `STAGING_SUPABASE_URL`, `STAGING_SUPABASE_PUBLIC_KEY`, `STAGING_S
 No fixture-repair script may create or grant Branch Manager membership/assignment to IT. Do not enable either release gate until CI, P01–P09, positive-path E2E, and database reconciliation all pass. Production remains audit-only.
 
 
-## Reseller E6 release blocker
+## Reseller E6 runner — role-based passwordless contract
 
-The current `scripts/qa/reseller-e6-staging.mjs` and `.github/workflows/reseller-e6-staging.yml` still require legacy cashier/finance email-password credentials and configure the approver as `tenant_admin` / `finance_clerk`. They are not aligned with the passwordless role-based identity contract or the Finance Controller job description. Do not run this E6 workflow until the runner is updated to use the existing `STAGING_*_USER_ID` identities, passwordless sessions, Owner-authenticated provisioning actions, and the Finance Controller / `finance` membership contract. No Auth accounts should be created by this E6 runner.
+The canonical workflow `.github/workflows/reseller-e6-staging.yml` runs `scripts/qa/reseller-e6-staging-role-based.mjs`. The old `scripts/qa/reseller-e6-staging.mjs` entrypoint is disabled and throws a deprecation error; it must not be restored to password-based login.
+
+- Required identities are supplied only by `STAGING_OWNER_USER_ID`, `STAGING_RESELLER_USER_ID`, `STAGING_CASHIER_USER_ID`, and `STAGING_FINANCE_USER_ID` in the protected staging environment.
+- The four identities must be distinct. The E6 runner never creates Auth users, sets passwords, or reads password/email secrets.
+- Authenticated Cashier and Finance sessions use the existing-user passwordless magic-link helper. Sessions are tied to the configured Auth UUID and revoked for the Reseller identity after its channel preflight.
+- Tenant, branch and job-position UUIDs are resolved from canonical stable slugs/codes at runtime: `staging-reseller`, `dlice-default`, `staging-isolation`, `STAGING-RESELLER-01`, `DLC-HQ`, `STAGING-ISOLATION-01`, `cashier`, and `finance_controller`.
+- Cashier is validated as `branch_worker`, role `cashier`, POS-only membership/profile permissions, and exactly one active assignment to the Reseller QA POS branch.
+- Finance is validated as `branch_worker`, role `finance` in the Reseller tenant with `["finance"]` only, a separate active D’Lice Internal Finance membership, and exactly one active `finance_controller` Head Office assignment at `DLC-HQ`. Profile permissions are restricted to `finance`, `reports`, and `audit`.
+- Preflight is read-only. It does not create profiles, memberships, assignments or permission grants. Owner-authorized onboarding must be completed separately before setting `RESELLER_E6_FIXTURE_PROVISIONING_READY=true`.
+- Keep the workflow manual, staging-only, and guarded by `confirm_staging_mutations=true`. Never execute against Production.
 
 
 ## Live staging identity preflight — 2026-12-09

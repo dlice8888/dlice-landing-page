@@ -1,10 +1,10 @@
 name: Free CRM disposable database replay
-# Exact-head CRM replay after Admin/ACL source and pgTAP port.
-# Replay exact current Admin/ACL branch after security migration-source and pgTAP restoration.
+# Exact-head CRM replay after canonical tenant and security dependency port.
 on:
   push:
     branches:
       - "feat/eight-domain-transactional-workflows-20261125"
+      - "chore/staging-canonical-role-naming-20261213"
       - "forward/admin-default-acl-hardening-20261212"
   pull_request:
     paths:
@@ -81,10 +81,22 @@ jobs:
             -e "s/^port = 54324$/port = $((base_port + 4))/" \
             supabase/config.toml
           echo "LOCAL_DB_URL=postgresql://postgres:postgres@127.0.0.1:$((base_port + 2))/postgres" >> "$GITHUB_ENV"
+      - name: Inject isolated tenant fixture before Supabase startup
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Supabase startup applies migrations; fixture must exist before start.
+          cp tests/fixtures/canonical-tenant-replay.sql \
+            supabase/migrations/20261212192429_canonical_tenant_replay_fixture.sql
+          echo "Repository source migrations: $(find supabase/migrations -maxdepth 1 -name '*.sql' ! -name '20261212192429_canonical_tenant_replay_fixture.sql' | wc -l)"
+          echo "Disposable replay migrations including fixture: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
       - name: Start disposable local Supabase stack
         run: supabase start --exclude inbucket
-      - name: Replay canonical repository migrations
-        run: supabase db reset
+      - name: Replay canonical repository migrations with isolated tenant fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase db reset --no-seed
       - name: Verify canonical CRM schema after migration replay
         shell: bash
         run: |
