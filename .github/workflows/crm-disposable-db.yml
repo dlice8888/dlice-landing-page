@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "feat/eight-domain-transactional-workflows-20261125"
+      - "reconcile/canonical-18-domains-20261212"
   pull_request:
     paths:
       - "supabase/**"
