@@ -1,7 +1,7 @@
 -- Inventory v2 stocktake lifecycle contracts. No fixture data is created.
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(12);
+SELECT plan(13);
 
 SELECT ok((SELECT count(*)=6 FROM information_schema.columns
   WHERE table_schema='public' AND table_name='stock_counts'
