@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(13);
+SELECT plan(14);
 
 SELECT ok(NOT has_function_privilege('anon', 'public.erp_guard_journal_period()', 'EXECUTE'),
   'anon cannot execute journal-period trigger function');
@@ -28,7 +28,15 @@ SELECT ok(NOT EXISTS (
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'public'
     AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
-), 'authenticated cannot execute any public-schema RPC');
+    AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
+), 'authenticated cannot execute any public-schema RPC except the reviewed tenant account-type resolver');
+
+SELECT ok(
+  has_function_privilege('authenticated', 'public.pos_resolve_tenant_account_type(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.pos_resolve_tenant_account_type(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('service_role', 'public.pos_resolve_tenant_account_type(uuid)', 'EXECUTE'),
+  'tenant account-type resolver is callable only by authenticated, subject to its in-function membership and platform-owner checks'
+);
 
 -- Emit the exact callable functions missing the service-role grant when the
 -- aggregate assertion fails; this keeps ACL failures actionable without weakening it.
@@ -41,6 +49,7 @@ SELECT diag('Callable public functions missing service_role EXECUTE: ' || coales
     -- The legacy no-actor overload is deliberately disabled; only the audited overload is callable.
     AND p.oid <> to_regprocedure('public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)')
     AND p.oid <> to_regprocedure('public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)')
+    AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
     AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
 ), '(none)'));
 
@@ -56,6 +65,7 @@ SELECT ok(NOT EXISTS (
     -- The legacy no-actor overload is intentionally disabled and tested below.
     AND p.oid <> to_regprocedure('public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)')
     AND p.oid <> to_regprocedure('public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)')
+    AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
     AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
 ), 'service_role retains EXECUTE on all callable public-schema RPCs');
 
