@@ -1,0 +1,21 @@
+begin;
+select plan(16);
+select has_table('public','inventory_bin_transfers','Transfer header table exists');
+select has_table('public','inventory_bin_transfer_items','Transfer item table exists');
+select has_table('public','inventory_bin_transfer_events','Transfer audit event table exists');
+select has_function('public','inventory_create_bin_transfer',array['uuid','uuid','uuid','uuid','uuid','uuid','uuid','text','jsonb','uuid','text','text'],'Create transfer RPC exists');
+select has_function('public','inventory_transition_bin_transfer',array['uuid','text','uuid','text'],'Transfer state transition RPC exists');
+select ok((select relrowsecurity from pg_class where oid='public.inventory_bin_transfers'::regclass),'Transfer header RLS enabled');
+select ok((select relforcerowsecurity from pg_class where oid='public.inventory_bin_transfers'::regclass),'Transfer header RLS forced');
+select ok((select relrowsecurity from pg_class where oid='public.inventory_bin_transfer_events'::regclass),'Transfer event RLS enabled');
+select ok((select relforcerowsecurity from pg_class where oid='public.inventory_bin_transfer_events'::regclass),'Transfer event RLS forced');
+select ok(not has_table_privilege('anon','public.inventory_bin_transfers','SELECT'),'anon cannot read transfer headers directly');
+select ok(not has_table_privilege('authenticated','public.inventory_bin_transfers','SELECT'),'authenticated cannot read transfer headers directly');
+select ok(has_function_privilege('service_role','public.inventory_create_bin_transfer(uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,jsonb,uuid,text,text)','EXECUTE'),'service role can execute create transfer RPC');
+select ok(not has_function_privilege('authenticated','public.inventory_create_bin_transfer(uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,jsonb,uuid,text,text)','EXECUTE'),'authenticated cannot execute create transfer RPC');
+select ok(has_function_privilege('service_role','public.inventory_transition_bin_transfer(uuid,text,uuid,text)','EXECUTE'),'service role can execute transition RPC');
+select ok(not has_table_privilege('service_role','public.inventory_bin_transfer_events','UPDATE'),'service role cannot update immutable transfer events');
+select ok(exists(select 1 from pg_trigger where tgrelid='public.inventory_bin_transfer_events'::regclass
+  and tgname='inventory_bin_transfer_events_append_only' and not tgisinternal),'Append-only trigger protects transfer event trail');
+select * from finish();
+rollback;
