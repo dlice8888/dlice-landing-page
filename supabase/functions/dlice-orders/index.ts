@@ -626,6 +626,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-request-recipe-change": "production",
     "erp-approve-recipe-change": "production",
     "erp-set-tenant-recipe-bom-enforcement": "production",
+    "erp-link-kitchen-ticket-item-production-batch": "production",
     "erp-list-expenses": "finance",
     "erp-create-expense": "finance",
     "erp-review-expense": "finance",
@@ -3768,7 +3769,7 @@ if(action==="erp-executive-branch-kpis"){
     if(!hasPerm("production")&&!hasPerm("pos")&&!hasPerm("orders"))return fail("Izin KDS tidak diizinkan.",403,origin);
     const branchId=safeText(body.branch_id,80),status=safeText(body.status,20),ids=await branchIdsForActor().catch(()=>[]);
     if(branchId&&!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
-    let q=admin.from("kitchen_tickets").select("id,ticket_number,branch_id,order_id,pos_sale_id,status,version,priority,notes,created_at,accepted_at,started_at,ready_at,served_at,branches(code,name),kitchen_ticket_items!kitchen_ticket_items_branch_ticket_scope_fk(id,product_id,product_name_snapshot,quantity,modifier_snapshot,substitution_snapshot,notes,status)").order("priority").order("created_at").limit(300);
+    let q=admin.from("kitchen_tickets").select("id,ticket_number,branch_id,order_id,pos_sale_id,status,version,priority,notes,created_at,accepted_at,started_at,ready_at,served_at,branches(code,name),kitchen_ticket_items!kitchen_ticket_items_branch_ticket_scope_fk(id,product_id,product_name_snapshot,quantity,modifier_snapshot,substitution_snapshot,notes,status,production_batch_id)").order("priority").order("created_at").limit(300);
     if(branchId)q=q.eq("branch_id",branchId);else q=ids?.length?q.in("branch_id",ids):q.eq("branch_id","00000000-0000-0000-0000-000000000000");
     if(status){if(!["queued","accepted","preparing","ready","served","cancelled","blocked"].includes(status))return fail("Status KDS tidak valid.",422,origin);q=q.eq("status",status);}
     const {data,error}=await q;if(error)return fail("Antrean kitchen belum dapat dimuat. Pastikan migrasi KDS sudah diterapkan.",503,origin);
@@ -3785,6 +3786,33 @@ if(action==="erp-executive-branch-kpis"){
     if(!await branchAccess(ticket.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
     const {data,error}=await admin.rpc("erp_transition_kitchen_ticket",{p_ticket_id:ticketId,p_next_status:next,p_actor_user_id:actor.user.id,p_notes:note||null});
     if(error)return fail(error.message.includes("kitchen_ticket_transition_invalid")?"Perubahan status KDS tidak diizinkan dari status saat ini.":"Status tiket kitchen gagal disimpan.",409,origin);
+    return json(data,200,origin);
+  }
+
+  if (action === "erp-link-kitchen-ticket-item-production-batch") {
+    if (!hasPerm("production")) return fail("Izin produksi diperlukan untuk menghubungkan tiket dengan batch.",403,origin);
+    const ticketItemId=safeText(body.ticket_item_id,80);
+    const batchId=safeText(body.production_batch_id,80);
+    const idempotencyKey=safeText(body.idempotency_key,160);
+    if(!ticketItemId||!batchId||idempotencyKey.length<8) return fail("Data relasi tiket dan batch tidak valid.",422,origin);
+    const {data:item,error:itemError}=await admin.from("kitchen_ticket_items")
+      .select("id,tenant_id,branch_id,kitchen_ticket_id,product_id,status,production_batch_id")
+      .eq("id",ticketItemId).maybeSingle();
+    if(itemError)return fail("Item tiket kitchen belum dapat diverifikasi.",503,origin);
+    if(!item)return fail("Item tiket kitchen tidak ditemukan.",404,origin);
+    const accessFailure=await requireBranchAccess(item.branch_id);
+    if(accessFailure)return accessFailure;
+    const {data:batch,error:batchError}=await admin.from("production_batches")
+      .select("id,branch_id,status").eq("id",batchId).maybeSingle();
+    if(batchError)return fail("Batch produksi belum dapat diverifikasi.",503,origin);
+    if(!batch)return fail("Batch produksi tidak ditemukan.",404,origin);
+    if(batch.branch_id!==item.branch_id)return fail("Batch harus berasal dari cabang yang sama dengan tiket.",409,origin);
+    const {data,error}=await admin.rpc("kitchen_link_ticket_item_production_batch",{
+      p_ticket_item_id:ticketItemId,p_batch_id:batchId,p_actor_user_id:actor.user.id,p_idempotency_key:idempotencyKey
+    });
+    if(error)return fail(error.message.includes("PRODUCTION_PERMISSION_DENIED")?"Izin produksi tidak diizinkan."
+      :error.message.includes("PRODUCT_MISMATCH")?"Produk batch tidak sesuai dengan item tiket."
+      :"Relasi tiket ke batch produksi gagal disimpan.",409,origin);
     return json(data,200,origin);
   }
 
