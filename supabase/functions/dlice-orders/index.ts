@@ -587,9 +587,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
   };
   const hasHQPermission = async (permission: string): Promise<boolean> => {
     if (isPlatformOwner) return true;
-    if (!actor.profile.permissions.includes(permission)) return false;
-    const { data, error } = await admin.from("branch_assignments").select("job_positions(is_head_office,default_permissions)").eq("user_id", actor.user.id).eq("employment_status", "active").lte("starts_on", todayDate()).or(`ends_on.is.null,ends_on.gte.${todayDate()}`);
-    return !error && (data || []).some((x: any) => x.job_positions?.is_head_office === true && Array.isArray(x.job_positions?.default_permissions) && x.job_positions.default_permissions.includes(permission));
+    const { data: profile, error: profileError } = await admin.from("admin_profiles")
+      .select("is_active,permissions").eq("user_id", actor.user.id).maybeSingle();
+    if (profileError || profile?.is_active !== true || !Array.isArray(profile.permissions) ||
+      !profile.permissions.includes(permission)) return false;
+    const { data, error } = await admin.from("branch_assignments")
+      .select("job_positions(is_head_office,is_active,default_permissions)")
+      .eq("user_id", actor.user.id).eq("employment_status", "active")
+      .lte("starts_on", todayDate()).or(`ends_on.is.null,ends_on.gte.${todayDate()}`);
+    return !error && (data || []).some((x: any) =>
+      x.job_positions?.is_head_office === true &&
+      x.job_positions?.is_active === true &&
+      Array.isArray(x.job_positions?.default_permissions) &&
+      x.job_positions.default_permissions.includes(permission));
   };
   const hasHQPermissionForTenant = async (permission: string, tenantId: string): Promise<boolean | null> => {
     if (isPlatformOwner) return true;
@@ -1284,12 +1294,7 @@ if (action === "admin-set-profile-role") {
     return [...new Set([...(owned.data||[]).map((x:any)=>x.id),...assignedInTenant])];
   };
 
-  const hasFinanceHQ = async (): Promise<boolean> => {
-    if (isOwner) return true;
-    if (!hasPerm("finance")) return false;
-    const {data,error}=await admin.from("branch_assignments").select("job_positions(is_head_office,default_permissions)").eq("user_id",actor.user.id).eq("employment_status","active");
-    return !error && (data||[]).some((x:any)=>x.job_positions?.is_head_office===true && Array.isArray(x.job_positions?.default_permissions) && x.job_positions.default_permissions.includes("finance"));
-  };
+  const hasFinanceHQ = async (): Promise<boolean> => hasHQPermission("finance");
 
 
 
