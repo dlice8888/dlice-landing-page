@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(8);
+SELECT plan(14);
 
 SELECT ok(
   to_regprocedure('public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)') IS NOT NULL,
@@ -62,6 +62,67 @@ SELECT ok(
     'public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)'::regprocedure
   )) > 0,
   'selected fallback branch and routing decision are committed in the same transaction'
+);
+
+
+SELECT ok(
+  to_regprocedure('public.create_order_with_reservations_with_failover(jsonb,jsonb,text)') IS NOT NULL,
+  'public delivery checkout failover wrapper exists'
+);
+
+SELECT ok(
+  has_function_privilege('service_role', 'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)', 'EXECUTE'),
+  'public delivery failover wrapper remains service-role-only'
+);
+
+SELECT ok(
+  position('branch_service_areas' in pg_get_functiondef(
+    'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
+  )) > 0
+  AND position('postal_codes' in pg_get_functiondef(
+    'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
+  )) > 0
+  AND position('^[0-9]{5}
+ROLLBACK;
+ in pg_get_functiondef(
+    'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
+  )) > 0,
+  'fallback candidates are bounded by validated postal code service areas'
+);
+
+SELECT ok(
+  position('CASE WHEN b.id=v_primary_branch_id THEN 0 ELSE 1 END' in pg_get_functiondef(
+    'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
+  )) > 0
+  AND position('min(a.priority)' in pg_get_functiondef(
+    'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
+  )) > 0,
+  'customer-selected primary branch is tried before priority-ranked alternatives'
+);
+
+SELECT ok(
+  position('public.create_order_with_reservations(' in pg_get_functiondef(
+    'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
+  )) > 0
+  AND position('CONTINUE' in pg_get_functiondef(
+    'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
+  )) > 0
+  AND position('branch_capacity_exceeded' in pg_get_functiondef(
+    'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
+  )) > 0,
+  'failed branch reservation attempts roll back before the next eligible candidate'
+);
+
+SELECT ok(
+  position('order_branch_routing_decisions' in pg_get_functiondef(
+    'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
+  )) > 0
+  AND position('primary_branch_unavailable_failover' in pg_get_functiondef(
+    'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
+  )) > 0,
+  'successful fallback is durably recorded with its primary-unavailable reason'
 );
 
 SELECT * FROM finish();
