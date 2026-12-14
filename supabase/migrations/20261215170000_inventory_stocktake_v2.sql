@@ -106,6 +106,8 @@ begin
     if not found then
       raise exception using errcode='42501',message='INVENTORY_ITEM_NOT_MAPPED_TO_TENANT';
     end if;
+    -- Serialize the snapshot against ledger posting for this exact bin/item/bucket.
+    perform pg_advisory_xact_lock(hashtextextended(concat_ws(':',p_tenant_id,p_warehouse_id,p_bin_id,v_item_id,p_stock_bucket),0));
     select coalesce(sum(b.quantity_on_hand_base),0)::numeric(20,6) into v_expected
     from public.inventory_stock_balances b
     where b.tenant_id=p_tenant_id and b.branch_id=p_branch_id and b.warehouse_id=p_warehouse_id
@@ -117,6 +119,7 @@ begin
   if v_count<>jsonb_array_length(p_items) then
     raise exception using errcode='23505',message='INVENTORY_STOCK_COUNT_DUPLICATE_ITEMS';
   end if;
+  update public.stock_counts set expected_ledger_at=clock_timestamp() where id=v_id;
   return jsonb_build_object('id',v_id,'status','draft','item_count',v_count,'replayed',false);
 end;
 $function$;
@@ -226,6 +229,16 @@ begin
     select sci.inventory_item_id,sci.expected_quantity_base,sci.counted_quantity_base
     from public.stock_count_items sci where sci.stock_count_id=p_count_id order by sci.inventory_item_id
   loop
+    -- Hold the same advisory lock as inventory_post_stock_ledger through commit.
+    perform pg_advisory_xact_lock(hashtextextended(concat_ws(':',v_count.tenant_id,v_count.warehouse_id,
+      v_count.bin_id,v_item.inventory_item_id,v_count.stock_bucket),0));
+    if exists(select 1 from public.inventory_stock_ledger l
+      where l.tenant_id=v_count.tenant_id and l.branch_id=v_count.branch_id
+        and l.warehouse_id=v_count.warehouse_id and l.bin_id=v_count.bin_id
+        and l.inventory_item_id=v_item.inventory_item_id and l.stock_bucket=v_count.stock_bucket
+        and l.created_at>v_count.expected_ledger_at) then
+      raise exception using errcode='40001',message='INVENTORY_STOCK_COUNT_STALE_SNAPSHOT_RECOUNT_REQUIRED';
+    end if;
     select coalesce(sum(b.quantity_on_hand_base),0)::numeric(20,6) into v_current
     from public.inventory_stock_balances b
     where b.tenant_id=v_count.tenant_id and b.branch_id=v_count.branch_id
