@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - "feat/eight-domain-transactional-workflows-20261125"
+      - "chore/staging-canonical-role-naming-20261213"
   pull_request:
     paths:
       - "supabase/**"
