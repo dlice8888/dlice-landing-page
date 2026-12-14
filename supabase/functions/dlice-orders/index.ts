@@ -99,8 +99,8 @@ const getAdmin = async (req: Request) => {
   const { data: profile, error } = await admin.from("admin_profiles").select("role,is_active,display_name,username").eq("user_id", userData.user.id).maybeSingle();
   if (error || !profile?.is_active) {
     logEdgeDiagnostic("admin_profile_rejected", { profile_error: Boolean(error), profile_found: Boolean(profile), profile_active: profile?.is_active === true });
-    return null;
   }
+  if (error || !profile?.is_active) return null;
   const platformOwnerIdentity = isPlatformOwnerIdentity({ userId: userData.user.id, profileRole: profile.role, profileIsActive: profile.is_active, appMetadata: userData.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS });
   if (platformOwnerIdentity) {
     logEdgeDiagnostic("platform_owner_identity_accepted");
