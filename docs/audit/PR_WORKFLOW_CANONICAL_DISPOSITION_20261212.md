@@ -178,3 +178,85 @@ The three older #225 AP migration bodies are superseded by the newer applied mig
 Therefore do **not** add the old #225 migration files as new migration versions or reapply them. Keep the newer applied source files in #279 as canonical. #279 also carries newer AP tests and the dedicated `procurement-invoice-byte-verify` Edge Function/proof-validation path. The old #225 supplier-invoice contract/runtime probe reads the obsolete migration filenames and expects the older `erp-procurement-create-invoice` action inside `dlice-orders`; it is stale against the dedicated current adapter and must be rewritten before reuse. No unique business rule from #225 is discarded: the common PO/AP behavior remains in staging/#279, while newer security and reconciliation controls supersede the older implementation.
 
 Disposition: **#225 = ABSORB/SUPERSEDE into Procurement #279**, pending a fresh exact-head owner acceptance and independent review. Keep #225 open until the #279 current-head checks pass and the remaining unique runtime proof is either rewritten against `procurement-invoice-byte-verify` or explicitly documented as superseded. No source PR is closed in this update.
+
+
+---
+
+## Superseding refresh — 2026-12-14 (current open PR inventory and PR #292 port)
+
+This addendum supersedes the 2026-12-12 inventory counts above. It is a disposition refresh, not permission to merge or close any source PR.
+
+### Current inventory
+
+- GitHub currently reports **38 open PRs** in this repository.
+- Canonical target remains **18 active domain-owner PRs maximum**.
+- The original 34 source PRs remain open. Four newer PRs are now included in the 38: #289, #290, #291 and #292.
+- #289 is the Quality / Compliance / Security coordinator and domain-owner candidate; it must not be counted as a nineteenth permanent coordination stream.
+- #292 is a temporary migration-provenance/security replay bridge. It must be absorbed into the receiving owners and then closed only after exact path/commit coverage and review.
+- #290 is a reusable-workflow refactor targeting `main`, currently non-mergeable; it is not a staging domain-owner PR. Port only reviewed reusable workflow changes into the Quality owner after caller-contract equivalence is proven.
+- #291 is the Admin & Access Control / SaaS Tenant Management candidate for canonical tenant display and role naming. Keep its unique role naming, tenant identity and reseller fixture contracts.
+
+### PR #292 exact-head replay evidence
+
+Exact candidate HEAD: `b06bfebdd1737c76efa2071f66a7b30c924f3757`.
+
+- Disposable Supabase migration replay: PASS.
+- CRM disposable replay: PASS.
+- Quality/security/repository contract checks: PASS.
+- Midtrans provider contracts, Feature Evidence Acceptance and KDS/POS stock/offline contracts: PASS.
+- Replay log confirms all 145 repository migration sources were applied in the disposable database, followed by the disposable-only `20261212192429_canonical_tenant_replay_fixture.sql` and unchanged `20261212192430_canonical_tenant_display_names.sql`.
+- pgTAP execution returned `All tests successful` / `Result: PASS`; CRM workflow also completed its CRM, HR and eight-domain pgTAP workflow contract step successfully.
+- The fixture is ephemeral CI input only. It is not a repository migration source, is not applied to shared Staging or Production, and does not increase the 145-source provenance count.
+
+### File-level absorption of PR #292
+
+The 15 changed paths in PR #292 have been traced to the receiving owners:
+
+- Five Procurement/AP migration sources are byte-identical (Git blob SHA verified) in PR #279 and PR #289.
+- The ACL/POS tenant resolver migration is byte-identical in PR #285, PR #289 and PR #292.
+- The canonical tenant display migration is byte-identical in PR #291, PR #289 and PR #292.
+- The two security migration test files, default function ACL pgTAP test, replay fixture and migration recovery note are byte-identical in PR #289 and PR #292.
+- The corrected disposable replay workflows and recovery contract were ported from PR #292 into the Quality owner branch PR #289. Port commits: `8a0e629504594c80c9678e1418780c5241e1355b`, `4700c2042681f1cfbcab1a1b5688a17f32fb5054`, `4f8e6ad70a6a1f2593fdeb1b705a290a25f940e6`.
+- Therefore PR #292 has a path-level receiving-owner route for all 15 changed paths. It remains open/Draft until the receiving Quality branch passes its own exact-head checks and independent review confirms no unique commit or semantic behavior was lost.
+
+### Newly added PR dispositions
+
+| PR | Canonical owner | Current disposition | Required condition |
+|---:|---|---|---|
+| #292 | Quality / Compliance / Security; Procurement, Admin and Tenant owners for recovered migration paths | ABSORB into #289 / #279 / #285 / #291 | All 15 paths mapped; require PR #289 exact-head checks and independent review before closing. |
+| #291 | Admin & Access Control (SaaS Tenant Management dependency) | KEEP candidate | Preserve canonical tenant labels, role naming, reseller fixture discovery and identity contracts; rebase/dependency review required. |
+| #290 | Quality / Compliance / Security (shared CI infrastructure) | BLOCKED for staging integration | Targets main and is non-mergeable; port only the reviewed reusable workflow delta after exact caller/required-check parity. |
+| #289 | Quality / Compliance / Security | KEEP canonical owner and coordinator | Continue absorbing shared security/release evidence; do not become a permanent nineteenth coordination PR. |
+
+### Canonical 18-owner target
+
+The active implementation ownership remains exactly these domains; cross-domain E2E journeys are acceptance tracks, not additional owners:
+
+1. Executive Command Center
+2. POS & Checkout
+3. Order Management
+4. Kitchen & Production
+5. Menu & Recipe
+6. Inventory & Warehouse
+7. Procurement & Supplier
+8. Branch Operations
+9. Delivery & Fulfillment
+10. CRM & Loyalty
+11. Finance & Accounting
+12. HR & Workforce
+13. Franchise & Expansion
+14. BI & Analytics
+15. Admin & Access Control
+16. SaaS Tenant Management
+17. Integrations & Automation
+18. Quality / Compliance / Security
+
+### Remaining consolidation and release blockers
+
+- The 38 open PRs have not yet been physically reduced to 18. Existing source PRs remain open until exact changed-path, commit ancestry, migration and test coverage is proven in each receiving owner.
+- Current PR #289 has received the three PR #292 workflow/contract port commits. Its new exact head must complete all required checks; previous PR #292 PASS results do not transfer automatically to PR #289.
+- Staging migration history/source parity is 145 applied versions / 145 candidate source versions, including seven recovered sources. This is filename/version crosswalk plus byte identity for the seven restored files; it is not a full checksum proof of every historical executed SQL body.
+- Owner-approved customer price policies and active published tenant catalog mappings are still absent. Do not seed business prices or publish products without Owner approval.
+- Standard Buyer, Reseller and Owner/Workforce authenticated browser E2E and transaction-to-Finance reconciliation remain NOT E6.
+- P01–P09 runtime acceptance and E6 remain outstanding. Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`.
+- No source PR is closed, no protected staging E2E is dispatched, no live business data is mutated, and no production mutation is performed by this refresh.
