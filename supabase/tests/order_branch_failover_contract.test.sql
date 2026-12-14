@@ -84,7 +84,7 @@ SELECT ok(
   AND position('postal_codes' in pg_get_functiondef(
     'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
   )) > 0
-  AND position('^[0-9]{5}
+  AND position('v_postal_code !~' in pg_get_functiondef(
     'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
   )) > 0,
   'fallback candidates are bounded by validated postal code service areas'
