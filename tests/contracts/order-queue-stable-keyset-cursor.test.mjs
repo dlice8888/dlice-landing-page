@@ -22,8 +22,8 @@ test("queue cursor requires both values and forwards exact keyset arguments", as
       return { data: { rows: [], nextCursor: null }, error: null };
     },
   });
-  await assert.rejects(
-    adapter.listUnifiedOrderQueueAtomically({
+  assert.throws(
+    () => adapter.listUnifiedOrderQueueAtomically({
       tenantId: "tenant-1", actorId: "actor-1", cursor: { createdAt: "2026-12-14T10:00:00Z" },
     }),
     { code: "ORDER_QUEUE_CURSOR_INVALID" },
