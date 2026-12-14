@@ -48,17 +48,19 @@ test("retired fixture activation migration is archived, not executable or pendin
   assert.ok(pending.length > 0);
 });
 
-test("canonical tenant replay fixture runs only in disposable migration replay before the final migration", async () => {
+test("canonical tenant replay fixture is injected before the final migration in disposable replays", async () => {
   const workflow = await readFile(".github/workflows/disposable-migration-replay.yml", "utf8");
   const crmWorkflow = await readFile(".github/workflows/crm-disposable-db.yml", "utf8");
   const fixture = await readFile("tests/fixtures/canonical-tenant-replay.sql", "utf8");
-  assert.ok(workflow.includes("supabase db reset --version 20261212191158 --no-seed"));
-  assert.ok(workflow.includes("tests/fixtures/canonical-tenant-replay.sql"));
-  assert.ok(workflow.includes("psql -v ON_ERROR_STOP=1 -f /tmp/canonical-tenant-replay.sql"));
-  assert.ok(workflow.includes("supabase migration up --local"));
-  assert.ok(crmWorkflow.includes("supabase db reset --version 20261212191158 --no-seed"));
-  assert.ok(crmWorkflow.includes("psql \"$LOCAL_DB_URL\" -v ON_ERROR_STOP=1 -f tests/fixtures/canonical-tenant-replay.sql"));
-  assert.ok(crmWorkflow.includes("supabase migration up --local"));
+  const fixtureMigration = "20261212192429_canonical_tenant_replay_fixture.sql";
+  assert.ok(workflow.includes(fixtureMigration));
+  assert.ok(crmWorkflow.includes(fixtureMigration));
+  assert.ok(workflow.includes("supabase db reset --no-seed"));
+  assert.ok(crmWorkflow.includes("supabase db reset --no-seed"));
+  assert.ok(workflow.indexOf(fixtureMigration) < workflow.indexOf("supabase db reset --no-seed"));
+  assert.ok(crmWorkflow.indexOf(fixtureMigration) < crmWorkflow.indexOf("supabase db reset --no-seed"));
+  assert.doesNotMatch(workflow, /supabase db reset --version 20261212191158/);
+  assert.doesNotMatch(crmWorkflow, /supabase db reset --version 20261212191158/);
   assert.match(fixture, /Disposable migration-replay fixtures only; never run against shared Staging or Production/);
   assert.match(fixture, /CANONICAL_TENANT_REPLAY_FIXTURE_INVALID/);
 });
