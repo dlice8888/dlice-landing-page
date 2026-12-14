@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(7);
+SELECT plan(10);
 
 INSERT INTO public.tenants (id, slug, legal_name)
 VALUES ('c1000000-0000-4000-8000-000000000001', 'qa-online-idempotency-20261121', 'QA Online Idempotency')
@@ -129,6 +129,31 @@ SELECT is(
    WHERE order_id=(SELECT (response->>'order_id')::uuid FROM test_online_order_first)),
   1,
   'retry does not duplicate capacity reservations'
+);
+
+
+SELECT ok(
+  position('pg_advisory_xact_lock' in pg_get_functiondef(
+    'public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure
+  )) > 0
+  AND position('business_day_cutoff' in pg_get_functiondef(
+    'public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure
+  )) > 0,
+  'idempotency serialization preserves the branch-local business cutoff'
+);
+
+SELECT ok(
+  NOT has_table_privilege('anon', 'public.online_order_idempotency', 'SELECT')
+  AND NOT has_table_privilege('authenticated', 'public.online_order_idempotency', 'SELECT')
+  AND has_table_privilege('service_role', 'public.online_order_idempotency', 'SELECT'),
+  'idempotency ledger remains inaccessible to client roles'
+);
+
+SELECT ok(
+  has_function_privilege('service_role', 'public.create_order_with_reservations(jsonb,jsonb,text)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.create_order_with_reservations(jsonb,jsonb,text)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.create_order_with_reservations(jsonb,jsonb,text)', 'EXECUTE'),
+  'order creation RPC remains service-role-only'
 );
 
 SELECT * FROM finish();
