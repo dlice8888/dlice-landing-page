@@ -29,4 +29,6 @@ test("custom auth probe inventory exactly matches the current staging edge actio
     .filter((action) => action.startsWith("admin-") || action.startsWith("erp-")))];
   assert.equal(actions.length, 276);
   assert.match(authProbe, /actions\.length !== 278/);
+  assert.match(authProbe, /list-order-queue/);
+  assert.match(authProbe, /get-order-timeline/);
 });
