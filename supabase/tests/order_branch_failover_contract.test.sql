@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(14);
+SELECT plan(15);
 
 SELECT ok(
   to_regprocedure('public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)') IS NOT NULL,
@@ -75,6 +75,16 @@ SELECT ok(
   AND NOT has_function_privilege('anon', 'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)', 'EXECUTE')
   AND NOT has_function_privilege('authenticated', 'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)', 'EXECUTE'),
   'public delivery failover wrapper remains service-role-only'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1 FROM pg_constraint
+     WHERE conrelid='public.orders'::regclass
+       AND conname='orders_branch_selection_source_check'
+       AND position('service_area_failover' in pg_get_constraintdef(oid))>0
+  ),
+  'orders accept explicit service-area failover provenance'
 );
 
 SELECT ok(
