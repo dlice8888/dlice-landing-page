@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(15);
+SELECT plan(16);
 
 SELECT ok(
   to_regprocedure('public.reserve_order_branch(uuid,uuid,uuid,text,date,text,jsonb)') IS NOT NULL,
@@ -98,6 +98,19 @@ SELECT ok(
     'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
   )) > 0,
   'fallback candidates are bounded by validated postal code service areas'
+);
+
+SELECT ok(
+  position('WHERE b.id=v_primary_branch_id' in pg_get_functiondef(
+    'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
+  )) > 0
+  AND position('a.branch_id=v_primary_branch_id' in pg_get_functiondef(
+    'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
+  )) = 0
+  AND position('postal_code_not_serviceable' in pg_get_functiondef(
+    'public.create_order_with_reservations_with_failover(jsonb,jsonb,text)'::regprocedure
+  )) > 0,
+  'unavailable primary branch can fail over to another same-tenant service-area branch'
 );
 
 SELECT ok(
