@@ -88,10 +88,61 @@ Status: `PREPARATION ONLY — NOT IMPLEMENTED / NOT ACCEPTED`
 5. Review and consolidate into the existing Order Management domain owner PR.
 6. Only after all prior checks pass: migration provenance/source-history reconciliation, approved staging migration application, post-apply DB reconciliation, then merge/acceptance decision.
 
-## Other domain inventories not yet recovered
+## Canonical inventories recovered from current staging matrix
 
-The current supplied context contains the counts but not the canonical Feature IDs/names for Kitchen & Production (7), Menu & Recipe (7), Inventory & Warehouse (9), Branch Operations (2), Finance & Accounting (4), and Admin & Access Control (8). Do not invent names or map unrelated features to fill these slots. Recover the exact IDs/names from the canonical 189-feature matrix and PRD evidence ledger before implementing those domains.
+Source: `docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json` on staging (blob `371cabbb0dd9ee9a3776588d354f59ae4d8cab0e`). These are the Feature IDs and requirement names in the matrix; they are not a claim that the features are implemented.
+
+### Kitchen & Production — 7
+- D04-F01 — KDS and kitchen order tickets
+- D04-F03 — Queue priority and prep SLA
+- D04-F04 — Waiting → in progress → ready → handed over
+- D04-F05 — Recipes, portion/yield and waste tolerance
+- D04-F06 — Prep lists and batch planning
+- D04-F07 — Actual material consumption
+- D04-F09 — Made-to-order vs batch production separation
+
+### Menu & Recipe — 7
+- D05-F01 — Central product catalog and categories
+- D05-F02 — Per-branch availability
+- D05-F03 — Central, regional and branch-specific pricing
+- D05-F04 — Recipe/BOM and ingredient mapping
+- D05-F06 — Recipe versions and effective dates
+- D05-F09 — Availability by schedule and stock
+- D05-F10 — Recipe change request → costing → approval → rollout
+
+### Inventory & Warehouse — 9
+- D06-F01 — Inventory item and branch stock
+- D06-F02 — Stock movement ledger
+- D06-F03 — Warehouse/storage/bin hierarchy
+- D06-F04 — Purchase/use units and conversions
+- D06-F06 — Available/reserved/in-transit/blocked balances
+- D06-F07 — Min/max, safety stock and reorder point
+- D06-F09 — Stock count/cycle count and variance adjustment
+- D06-F11 — Adjustments with reasons/approvals/audit
+- D06-F12 — PO receipt → stock ledger → balance reconciliation
+
+### Branch Operations — 4 IDs in the matrix, not 2
+- D08-F01 — Branch directory, status, timezone and assignments
+- D08-F02 — Opening and closing checklists
+- D08-F05 — SOP and work instructions
+- D08-F06 — Cleanliness, equipment and safety checks
+
+### Finance & Accounting — 4
+- D11-F01 — Finance overview, expenses and approvals
+- D11-F04 — AR/AP subledgers and aging
+- D11-F08 — Tax and invoicing
+- D11-F11 — Period close/reopen and backdated-posting controls
+
+### Admin & Access Control — 8
+- D15-F01 — User/admin profiles, role and permission actions
+- D15-F02 — Branch assignments and scope enforcement
+- D15-F03 — Owner/manager/no-permission/inactive identity probes
+- D15-F04 — Audit logs for sensitive actions
+- D15-F05 — Delegated approval policies and separation of duties
+- D15-F08 — API/database deny-by-default and direct-table protection
+- D15-F09 — Cross-tenant isolation
+- D15-F10 — Permission changes themselves audited
 
 ## Baseline arithmetic discrepancy to resolve
 
-The supplied group counts total 44 (7+7+7+9+2+4+8), not 49. An earlier backlog index lists four Branch Operations features, which would total 46. The five remaining records must be recovered from the authoritative 49-GAP snapshot; do not fabricate or silently drop them.
+The user-provided group counts total 44 (7+7+7+9+2+4+8), not 49. The canonical matrix currently has four Branch Operations IDs, not two; substituting four makes the listed total 46. Therefore three of the claimed 49 gaps are still not accounted for by these group lists. In addition, the current matrix includes D05-F10 although the earlier 7-item Menu & Recipe shortlist omitted it. Keep D05-F10 visible for reconciliation; do not silently drop it or add three guessed features. The authoritative 49-GAP snapshot/crosswalk must identify the final inclusion set before the remaining domain implementation scope is frozen.
