@@ -252,6 +252,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (action === "list-order-queue") {
     const actor = await getAdmin(req);
     if (!actor) return fail("Silakan masuk dengan akun operasional yang aktif.", 401, origin);
+    if (!hasPerm("orders")) return fail("Izin Order Management diperlukan.", 403, origin);
     const tenantId = safeText(body.tenant_id, 64);
     const rawBranches = Array.isArray(body.branch_ids) ? body.branch_ids : [];
     const branchIds = rawBranches.slice(0, 50);
@@ -291,6 +292,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (action === "get-order-timeline") {
     const actor = await getAdmin(req);
     if (!actor) return fail("Silakan masuk dengan akun operasional yang aktif.", 401, origin);
+    if (!hasPerm("orders")) return fail("Izin Order Management diperlukan.", 403, origin);
     const tenantId = safeText(body.tenant_id, 64);
     const branchId = safeText(body.branch_id, 64);
     const orderId = safeText(body.order_id, 64);
@@ -305,36 +307,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
     });
     if (error) return fail("Timeline tidak ditemukan atau scope cabang ditolak.", error.code === "42501" ? 403 : 404, origin);
     return json({ events: data ?? [] }, 200, origin);
-  }
-
-  if (action === "staff-order-cancellation-decision") {
-    const actor = await getAdmin(req);
-    if (!actor) return fail("Silakan masuk dengan akun operasional yang aktif.", 401, origin);
-    const tenantId = safeText(body.tenant_id, 64);
-    const orderId = safeText(body.order_id, 64);
-    const requestId = safeText(body.cancellation_request_id, 64);
-    const decision = safeText(body.decision, 16);
-    const reason = safeText(body.reason, 500);
-    const idempotencyKey = safeText(body.idempotency_key, 120);
-    const expectedVersion = Number(body.expected_version);
-    if (!isUuid(tenantId) || !isUuid(orderId) || !isUuid(requestId) ||
-        !["approve", "reject"].includes(decision) || reason.length < 4 ||
-        idempotencyKey.length < 8 || !Number.isInteger(expectedVersion) || expectedVersion < 1) {
-      return fail("Keputusan pembatalan tidak valid.", 422, origin);
-    }
-    const { data, error } = await admin.rpc("cancel_order_with_compensations", {
-      p_tenant_id: tenantId,
-      p_order_id: orderId,
-      p_actor_user_id: actor.user.id,
-      p_tracking_token: null,
-      p_reason: reason,
-      p_idempotency_key: idempotencyKey,
-      p_action: decision,
-      p_expected_version: expectedVersion,
-      p_cancellation_request_id: requestId,
-    });
-    if (error) return fail("Keputusan pembatalan ditolak atau konflik versi pesanan.", error.code === "42501" ? 403 : 409, origin);
-    return json({ ok: true, cancellation: data }, 200, origin);
   }
 
   if (action === "request-order-cancellation") {
