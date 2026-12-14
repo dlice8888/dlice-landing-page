@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(19);
 
 select ok((select is_nullable='NO' from information_schema.columns
   where table_schema='public' and table_name='purchase_requisitions' and column_name='tenant_id'),
