@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(14);
 
 select ok(exists(select 1 from information_schema.columns where table_schema='public'
  and table_name='kitchen_ticket_items' and column_name='production_batch_id'),
@@ -33,6 +33,9 @@ select ok((select prosrc like '%pos_actor_can_access_branch%' from pg_proc
 select ok((select prosrc like '%permissions%' and prosrc like '%production%' from pg_proc
  where oid='public.kitchen_link_ticket_item_production_batch(uuid,uuid,uuid,text)'::regprocedure),
  'link RPC checks production permission');
+select ok((select prosrc like '%coalesce(%' and prosrc like '%false%' from pg_proc
+ where oid='public.kitchen_link_ticket_item_production_batch(uuid,uuid,uuid,text)'::regprocedure),
+ 'missing tenant membership permissions fail closed');
 select ok((select prosrc like '%tenant_product_catalog%' and prosrc like '%mapping_status%approved%' from pg_proc
  where oid='public.kitchen_guard_ticket_production_batch_link()'::regprocedure),
  'link trigger requires approved tenant product mapping');
