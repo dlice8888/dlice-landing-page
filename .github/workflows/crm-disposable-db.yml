@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "feat/eight-domain-transactional-workflows-20261125"
+      - "forward/admin-default-acl-hardening-20261212"
   pull_request:
     paths:
       - "supabase/**"
