@@ -484,6 +484,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if(!chosen)return fail("Cabang tidak aktif atau tidak melayani metode penerimaan ini.",422,origin);
     const branchSelectionSource=ipMatches.length===1&&ipMatches[0].id===chosen.id?"ip_estimate":requestedBranchId?"customer_choice":"customer_choice";
     if(receivingMethodKey==="delivery"&&(!deliveryAddress||deliveryAddress.length<8))return fail("Alamat delivery wajib diisi lengkap.",422,origin);
+    const deliveryPostalCode=safeText(body.postal_code,5);
+    if(receivingMethodKey==="delivery"&&!/^[0-9]{5}$/.test(deliveryPostalCode))return fail("Kode pos pengantaran wajib 5 digit agar jangkauan dan cabang pengganti dapat divalidasi.",422,origin);
     const items = normalized.map((item) => ({ product_id: products.find((p) => p.slug === item.slug)!.id, quantity: item.quantity }));
     // The browser supplies one cryptographically random 256-bit key and persists it for safe retries.
     // The same opaque value is the tracking token; only its hash is stored.
@@ -496,6 +498,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       requested_time: requestedTime,
       receiving_method: receivingMethod,
       delivery_address: receivingMethod === "delivery" ? deliveryAddress : null,
+      postal_code: receivingMethod === "delivery" ? deliveryPostalCode : null,
       customer_notes: notes || null,
       branch_id: selectedBranchId,
       branch_selection_source: branchSelectionSource,
@@ -504,11 +507,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
       })),
     };
     const requestFingerprint = await sha256(JSON.stringify(canonicalRequest));
-    const { data: created, error } = await admin.rpc("create_order_with_reservations", {
+    const checkoutRpc=receivingMethodKey==="delivery"?"create_order_with_reservations_with_failover":"create_order_with_reservations";
+    const { data: created, error } = await admin.rpc(checkoutRpc, {
       p_order: {
         customer_name: customerName, customer_whatsapp: customerWhatsapp, requested_date: requestedDate,
         requested_time: requestedTime, receiving_method: receivingMethod, delivery_address: receivingMethod === "delivery" ? deliveryAddress : null,
         customer_notes: notes || null, branch_id: selectedBranchId, branch_selection_source: branchSelectionSource,
+        ...(receivingMethodKey==="delivery"?{postal_code:deliveryPostalCode}:{}),
         idempotency_key_hash: trackingHash, idempotency_request_fingerprint: requestFingerprint,
       },
       p_items: items,
@@ -522,6 +527,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         branch_capacity_not_configured: "Kapasitas menu di cabang untuk tanggal tersebut belum dibuka. Silakan pilih tanggal lain atau hubungi admin.",
         branch_capacity_exceeded: "Kapasitas cabang untuk menu/tanggal tersebut sudah penuh. Pilih cabang atau tanggal lain.",
         branch_daily_capacity_exceeded: "Cabang sudah mencapai kapasitas pesanan pada tanggal tersebut. Pilih tanggal lain atau cabang lain.",
+        branch_not_service_area: "Kode pos belum termasuk area layanan cabang yang dipilih.",
         branch_not_online: "Cabang ini belum dibuka untuk menerima pesanan online.",
         branch_method_unavailable: "Cabang tidak melayani metode penerimaan yang dipilih.",
         same_day_cutoff_passed: "Batas pemesanan hari ini pukul 18.00 waktu lokal cabang sudah lewat.",
