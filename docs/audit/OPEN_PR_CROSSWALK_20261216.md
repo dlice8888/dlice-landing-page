@@ -249,3 +249,9 @@ The earlier-timestamp copies under PR #298/#300/#301/#302/#303/#305/#307 are sep
 - Current merge eligibility: **none established**. Do not merge/close any source PR until its unique changes are ported, exact-head CI is complete with no required skipped/blocked jobs, and migration provenance has no unresolved source/history mismatch.
 
 - Subsequent poll for #308 exact head `1f00bf82f7f1b401e7789b2671590dd2ec37cf46`: read-only Staging tenant acceptance completed `SUCCESS`; its job had no failed or skipped steps. Disposable migration replay remains `IN_PROGRESS`; Free quality checks remain `PENDING`. The separate fixture-cleanup workflow remains `FAILURE`. This proves only the read-only P01–P09 acceptance job, not migration replay or E6.
+
+### CI detail — exact heads polled 16 Dec 2026
+
+- #308 `1f00bf82f7f1b401e7789b2671590dd2ec37cf46`: P01–P09 read-only Staging acceptance `SUCCESS`; its workflow job had zero failed/skipped steps. Free quality job: 93 steps `SUCCESS`, 0 failed, 0 skipped, 1 still in progress. Disposable local migration replay is still in progress. Separate fixture-cleanup workflow failed.
+- #289 `046cad5bba47662ca045ee451eb880e5a25acb64`: 7 workflow runs completed successfully (feature/Midtrans, server-only ACL, Kitchen KDS offline, backup restore drill, Procurement requisition and Procurement receiving contracts; QA provisioning workflow's contract-tests job succeeded). 4 runs remain in progress (REST deny runtime, quality, disposable migration replay, 150-branch concurrency) and CRM disposable replay is pending. In the QA provisioning workflow, `contract-tests=SUCCESS` but `provision-qa-finance-controller=SKIPPED`; no Finance Controller account provisioning is evidenced.
+- These are partial CI results, not an all-checks PASS. Do not merge the crosswalk governance PR or any domain PR until all required exact-head jobs complete and Staging data-level E6 is independently demonstrated.
