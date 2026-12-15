@@ -35,7 +35,7 @@ test("invoice intake validates tenant, branch, PO and active supplier before sto
   assert.match(handler, /eq\("tenant_id",branch\.tenant_id\)/);
   assert.match(handler, /eq\("status","active"\)/);
   assert.match(edge, /const procurementInvoiceBranchAccess = async/);
-  assert.match(edge, /\.lte\("starts_on",today\)[\s\S]*\.or\(`ends_on\.is\.null,ends_on\.gte\.\$\{today\}`\)/);
+  assert.match(edge, /\.lte\("starts_on",\s*today\)[\s\S]*\.or\(`ends_on\.is\.null,ends_on\.gte\.\$\{today\}`\)/);
   assert.match(handler, /storage\.upload\(proofPath,bytes,\{contentType:mime,upsert:false\}\)/);
   assert.match(handler, /await sha256Bytes\(bytes\)/);
   assert.match(handler, /signatureMatches/);
