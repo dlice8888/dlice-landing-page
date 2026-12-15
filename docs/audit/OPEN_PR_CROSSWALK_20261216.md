@@ -201,3 +201,42 @@ GitHub shows all three issues currently unassigned. Project accountability remai
 No PR was merged or closed, no base branch was changed, no migration was applied, no staging business data was mutated, no Production resource was changed, and no release gate was opened during this crosswalk. `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain in force.
 
 **Crosswalk completion definition:** 51/51 PR metadata and changed-file inventories mapped; 18 canonical owner slots defined; duplicate migration aliases identified and byte-compared where stated; dependency edges recorded from branch ancestry; issue routing mapped. The *consolidation itself* is still pending until unique source content is ported, exact-head tests rerun, and all 51 source PRs receive a verified final disposition.
+
+
+## Implementation update — verified duplicate migration removal (16 Dec 2026)
+
+### PR #308 → #309 dependency stack
+
+The following eight migration files in PR #308 were fetched from both the #308 head and their earlier canonical PR branches. Git blob SHA matched exactly for every pair, so these are byte-identical aliases, not merely semantically similar SQL:
+
+| Removed alias from #308 | Retained canonical source | Blob SHA |
+|---|---|---|
+| `20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql` | #298 `20261215150000_inventory_warehouse_bin_stock_bucket_replenishment.sql` | `73de50fffd2f2f9a9b377648c0219ddd954f9f14` |
+| `20261215155327_inventory_stocktake_v2.sql` | #298 `20261215170000_inventory_stocktake_v2.sql` | `965a89d8d981c95fb123397d7c0c612c2b6a3f33` |
+| `20261215155329_inventory_uom_conversion_request_approval.sql` | #300 `20261215180000_inventory_uom_conversion_request_approval.sql` | `9b22a035eb0bd150d06cf8c19d86816a0c508ef3` |
+| `20261215155331_inventory_bin_transfer_lifecycle.sql` | #301 `20261215190000_inventory_bin_transfer_lifecycle.sql` | `562ed2f353e87b7e79cdf21cf33bc9c83069c048` |
+| `20261215155334_inventory_replenishment_request.sql` | #302 `20261215200000_inventory_replenishment_request.sql` | `727d94b38f301595d821e0c977315d0b2d2e7891` |
+| `20261215155336_finished_goods_inventory_v2_bridge.sql` | #303 `20261215210000_finished_goods_inventory_v2_bridge.sql` | `ead02a4f75bb55c44caecbb3298c5c2a9f839cc7` |
+| `20261215155339_procurement_requisition_tenant_scope.sql` | #307 `20261215220000_procurement_requisition_tenant_scope.sql` | `059d9527693d7064debceee2a0a47fceaca88149` |
+| `20261215155341_kitchen_ticket_production_batch_link.sql` | #305 `20261215223000_kitchen_ticket_production_batch_link.sql` | `e0911a4c39f95eee45d9a601f5641c91605c0fec` |
+
+All eight aliases were deleted from branch `fix/procurement-platform-owner-scope-20261215` using GitHub Contents API with the exact fetched blob SHA. The branch now retains only the unique #308 migration `20261215155343_procurement_platform_owner_scope.sql` from its original nine-migration set. The unique migration is preserved and remains in the #309 dependency stack. No source migration was deleted from its canonical owner branch, no DB history row was edited, and no migration was applied to Staging.
+
+Removal commits, in order:
+- `b1fbadf74138ce1761250ba9b2572efff7608b11`
+- `f3eebb700c26fc63369c5f95a1e8abb7f76f7859`
+- `4f119d60ac78cca4ef6e3dd68c9a7b3a7ae9fab0`
+- `c1decf4b603934270c936cc1bc1e81b073519ebf`
+- `c0a1b8018b56d3f956744c68f20862acfbbe5646`
+- `e110b21ed7667992e21c4a47f12f154f840dc0e8`
+- `77183233a908319ea1f58bbe02327925234d0627`
+- `de4b5a990ca5181815e73fe8e0dfd0248149a36e`
+
+### Exact-head CI / dependency status after port cleanup
+
+- Updated #308 head: `de4b5a990ca5181815e73fe8e0dfd0248149a36e`.
+- #308 push-triggered Staging PR308 Read-only Tenant Acceptance and Free quality checks were still pending at the last poll; the separate `staging-e6-fixture-cleanup.yml` run completed FAILURE. Job enumeration returned no jobs for those run IDs, so no test conclusion can be inferred.
+- #309 head remains `f9c95ed2cf6fe943f273f625b7a260525e55bd1d`; its earlier pull_request runs (quality, feature acceptance, disposable replay) completed SUCCESS, but they predate the #308 base cleanup and are not acceptance for the updated dependency graph.
+- GitHub compare currently reports #309 branch 30 commits ahead / 8 behind its updated #308 base. Its changed-file delta is the 11-file receiving/provisioning scope. The head has not yet incorporated the updated base; a fresh rebase/update and exact-head CI are required.
+- No merge or close is permitted until #308 exact-head CI and #309 refreshed exact-head replay/acceptance complete, and the Staging DB/source migration provenance is reconciled.
+
