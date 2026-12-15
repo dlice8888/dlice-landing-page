@@ -211,8 +211,19 @@ The following nine additive migrations were then applied sequentially to Supabas
 | `20261215155341` | `kitchen_ticket_production_batch_link` |
 | `20261215155343` | `procurement_platform_owner_scope` |
 
-The Staging preflight found zero legacy requisitions/items, zero orphan requisition items, zero branch-tenant mismatches, zero pre-existing stock-count rows, zero kitchen ticket item scope mismatches, and no conflicting target tables/constraints. Post-apply verification must still confirm exact migration versions, object ACL/RLS, and row counts.
+The Staging preflight found zero legacy requisitions/items, zero orphan requisition items, zero branch-tenant mismatches, zero pre-existing stock-count rows, zero kitchen ticket item scope mismatches, and no conflicting target tables/constraints. Post-apply verification confirmed all nine exact remote versions in migration history, RLS enabled and forced on all 17 new/secured tables, anon/authenticated direct SELECT denied, and service-role-only execution on all 16 privileged workflow RPCs.
 
 The `dlice-orders` Edge Function was deployed to Staging as version 116 from the same candidate source, preserving `verify_jwt=false` because the handler performs explicit Supabase Auth validation. This adds the Kitchen ticket-item → production-batch action while retaining the existing Procurement actions and Owner UUID allowlist guard.
 
 This rollout does not create opening stock, production batches, mappings, requisitions, purchase orders, or finance entries. Existing historical KDS tickets remain unlinked until authorized production runtime operations are executed. Production was not modified. Tenant isolation and public tenant routing release gates remain false pending authenticated positive/negative E2E and DB reconciliation.
+
+
+Post-apply Staging verification (read-only, 2026-12-15):
+- Migration history: 154 rows, latest version `20261215155343`; all nine recorded versions match the renamed repository migration file prefixes.
+- RLS: all 17 checked tables have RLS enabled and forced. `anon` and `authenticated` have no direct SELECT on these protected tables. Event/ledger tables remain append-only; service-role DML is denied where RPC-only posting is required.
+- RPC ACL: all 16 checked inventory, Finished Goods, Kitchen link, and Procurement functions deny EXECUTE to `anon` and `authenticated`, and grant EXECUTE to `service_role`.
+- Owner identity data: one active Owner profile and one active Owner with Auth `raw_app_meta_data.platform_owner=true`. The Edge Function source uses the `DLICE_PLATFORM_OWNER_USER_IDS` server allowlist; secret value/presence cannot be inspected through the available Supabase connector.
+- No synthetic business data: requisitions 0, requisition items 0, warehouse bins 0, stock ledger rows 0, Finished Goods mappings 0, Finished Goods outbox rows 0, Kitchen batch-link events 0, linked KDS items 0. No opening balances, production batches, stock movements, or finance entries were created.
+- Edge Function `dlice-orders`: version 116 ACTIVE, `verify_jwt=false` preserved; deployed source includes Procurement and Kitchen ticket-to-batch actions and retains manual Supabase Auth validation.
+
+Authenticated runtime E2E remains unverified: no authenticated session invocation was available in this workflow. Do not mark Procurement, Kitchen production linkage, or Inventory operational acceptance as E6/DONE until positive Platform Owner and negative out-of-scope tenant-user tests run with real staging sessions and are reconciled to DB audit/events. Both release gates remain false.
