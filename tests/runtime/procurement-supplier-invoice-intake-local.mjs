@@ -169,25 +169,25 @@ const listA = await edgeCall(tokenA, { action: "erp-procurement-list-invoices", 
 assert.equal(listA.response.status, 200);
 assert.equal(listA.body?.invoices?.length, 1);
 assert.ok(listA.body.invoices.every((invoice) => invoice.branch_id === branchA),
-  "Tenant A invoice list must contain only the authorized branch");
+  "Primary tenant invoice list must contain only the authorized branch");
 const listB = await edgeCall(tokenB, { action: "erp-procurement-list-invoices", branch_id: branchB });
 assert.equal(listB.response.status, 200);
-assert.equal(listB.body?.invoices?.length, 0, "Tenant B must not observe Tenant A invoice");
+assert.equal(listB.body?.invoices?.length, 0, "Foreign tenant must not observe Primary tenant invoice");
 const crossCreateA = await edgeCall(tokenA, {
   ...payload,
   branch_id: branchB,
   idempotency_key: randomUUID(),
   supplier_invoice_number: `CROSS-A-${suffix}`,
 });
-assert.equal(crossCreateA.response.status, 403, "Tenant A cross-tenant create must be denied");
+assert.equal(crossCreateA.response.status, 403, "Primary tenant cross-tenant create must be denied");
 const crossCreateB = await edgeCall(tokenB, {
   ...payload,
   idempotency_key: randomUUID(),
   supplier_invoice_number: `CROSS-B-${suffix}`,
 });
-assert.equal(crossCreateB.response.status, 403, "Tenant B cross-tenant create must be denied");
+assert.equal(crossCreateB.response.status, 403, "Foreign tenant cross-tenant create must be denied");
 const crossList = await edgeCall(tokenA, { action: "erp-procurement-list-invoices", branch_id: branchB });
-assert.equal(crossList.response.status, 403, "Tenant A cross-tenant read must be denied");
+assert.equal(crossList.response.status, 403, "Primary tenant cross-tenant read must be denied");
 
 console.log(JSON.stringify({
   probe: "LOCAL_PROCUREMENT_SUPPLIER_INVOICE_INTAKE",
