@@ -71,6 +71,10 @@ values
  ('d7000000-0000-4000-8000-000000000013','authenticated','authenticated','po-owner@invalid.example','{"platform_owner":true}','{}',now(),now(),now()),
  ('d7000000-0000-4000-8000-000000000014','authenticated','authenticated','po-owner-two@invalid.example','{}','{}',now(),now(),now()),
  ('d7000000-0000-4000-8000-000000000015','authenticated','authenticated','po-other-owner@invalid.example','{}','{}',now(),now(),now());
+
+select ok((select raw_app_meta_data @> '{"platform_owner":true}'::jsonb
+  from auth.users where id='d7000000-0000-4000-8000-000000000013'),
+  'Platform Owner requisition fixture carries server-controlled Auth metadata');
 insert into public.admin_profiles(user_id,role,display_name,is_active,permissions)
 values
  ('d7000000-0000-4000-8000-000000000010','sales_admin','PO Requester',true,'["procurement"]'),
