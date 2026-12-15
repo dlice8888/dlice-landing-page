@@ -7,7 +7,7 @@ Purpose: classify all 51 open PRs before any merge, retarget, or close. This is 
 
 ## Executive result
 
-- Open PRs: **51**. Target: at most **18 canonical domain PRs**. Excess: **33**.
+- Original open-PR inventory: **51**. After creating the dedicated migration-provenance repair PR #311, current open count is **52**. Target: at most **18 canonical business-domain PRs**, plus explicitly separate test/governance/migration-reconciliation PRs. The 51-PR source inventory remains the basis for the domain crosswalk.
 - 18 business domains are the only canonical owners. A PR is not a domain merely because it contains tests or workflow YAML.
 - 3 open issues were found: #34 master PRD/workflow tracker, #170 staging/migration reconciliation, #45 authenticated positive E2E blocker. They are currently unassigned in GitHub. No separate open issue exists for each domain; issue ownership below is therefore mapped to these existing trackers rather than inventing 18 duplicate issues.
 - Exact-head PR Actions runs inspected: all returned runs were completed/successful; several PRs returned no `pull_request` workflow run at all. “No run surfaced” is **not PASS**. CI success is not E6.
@@ -255,3 +255,11 @@ The earlier-timestamp copies under PR #298/#300/#301/#302/#303/#305/#307 are sep
 - #308 `1f00bf82f7f1b401e7789b2671590dd2ec37cf46`: P01–P09 read-only Staging acceptance `SUCCESS`; its workflow job had zero failed/skipped steps. Free quality job: 93 steps `SUCCESS`, 0 failed, 0 skipped, 1 still in progress. Disposable local migration replay is still in progress. Separate fixture-cleanup workflow failed.
 - #289 `046cad5bba47662ca045ee451eb880e5a25acb64`: 7 workflow runs completed successfully (feature/Midtrans, server-only ACL, Kitchen KDS offline, backup restore drill, Procurement requisition and Procurement receiving contracts; QA provisioning workflow's contract-tests job succeeded). 4 runs remain in progress (REST deny runtime, quality, disposable migration replay, 150-branch concurrency) and CRM disposable replay is pending. In the QA provisioning workflow, `contract-tests=SUCCESS` but `provision-qa-finance-controller=SKIPPED`; no Finance Controller account provisioning is evidenced.
 - These are partial CI results, not an all-checks PASS. Do not merge the crosswalk governance PR or any domain PR until all required exact-head jobs complete and Staging data-level E6 is independently demonstrated.
+
+## Additional migration-provenance PR created after the 51-PR inventory
+
+- [#311 — Migration & Reconciliation: restore applied Staging migration sources](https://github.com/dlice8888/dlice-landing-page/pull/311)
+- Base: `staging`; head: `fix/staging-migration-provenance-20261216`; exact head `3b4c21f6bc937d5a83a224ee265c091bc36f8570`.
+- 9 SQL files, 2,248 additions, 0 deletions. The files are the exact source identities for the nine migration versions already present in Staging history (`55325` through `55343`).
+- This is an explicitly separate migration-provenance/reconciliation PR, not a nineteenth business domain. It is Draft/open, not merged. No CI runs had surfaced at first poll; refresh exact-head Actions before disposition.
+- #311 must be merged only if disposable replay proves these files are already applied in the target database and source/history coverage is restored without reapplying or changing schema/data. If clean replay fails due missing prerequisite migrations, keep blocked and port the prerequisite source files first.
