@@ -179,3 +179,12 @@ Some controls cannot be enforced by repository code alone:
 - The candidate's static-check job still fails only because this required release note was absent from the PR diff; this entry addresses that documentation contract. Re-run all PR checks after the documentation commit.
 - Do not apply the pending migration to staging until the updated candidate passes all required checks and is merged. Afterward, verify the remote migration history and POS function/trigger behavior before any staging migration application. No production changes are authorized.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
+
+## 2026-12-16 — canonical migration provenance and Procurement implementation port
+
+- Migration source restoration PRs #311, #312 and #313 are merged to Staging. The canonical source filenames now match the actual recorded Staging versions, including resolver ACL version `20261215190335` and the five historical Procurement/AP versions `20261212063325`, `20261212063328`, `20261212063330`, `20261212063335`, and `20261212070155`.
+- These are provenance restorations for versions already recorded in `supabase_migrations.schema_migrations`; do not reapply them and do not edit migration history.
+- The new Procurement implementation PR ports the latest `dlice-orders` Edge Function, supplier invoice proof-byte verification Edge Function and unit tests, tenant-scoped requisition/receiving pgTAP contracts, runtime tenant-isolation fixture, and explicit Staging acceptance workflows. The five AP migration sources and the Inventory/Finished Goods/Kitchen migration sources are inherited from Staging and are not re-added.
+- The procurement receiving positive-path workflow is explicitly gated by `confirm_staging_mutations=true`. Do not run it until the required QA Finance identity, active permissions, Owner-approved QA policy, and branch receiving setup have been verified. A PR contract-test pass is not evidence that a QA account was provisioned or that a PO/receipt/stock ledger transaction was executed.
+- The PR #308 read-only tenant acceptance workflow remains a read-only probe. Do not interpret its successful contract tests as an authenticated browser E6 transaction.
+- Production remains audit-only. No manual edits to `schema_migrations`, no fabricated operational records, and no release gate changes. Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` until authenticated positive/negative E2E and source-to-ledger reconciliation pass.
