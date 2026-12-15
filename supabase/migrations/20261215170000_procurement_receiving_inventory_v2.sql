@@ -422,7 +422,7 @@ begin
   );
   return v_response;
 end;
-$function$
+$function$;
 
 revoke all on function public.procurement_transition_purchase_order_atomic(uuid,uuid,uuid,uuid,text,text,text,integer,text) from public,anon,authenticated;
 grant execute on function public.procurement_transition_purchase_order_atomic(uuid,uuid,uuid,uuid,text,text,text,integer,text) to service_role;
