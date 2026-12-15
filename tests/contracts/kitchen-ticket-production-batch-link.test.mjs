@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const root = new URL("../../", import.meta.url);
-const migration = await readFile(new URL("supabase/migrations/20261215223000_kitchen_ticket_production_batch_link.sql", root), "utf8");
+const migration = await readFile(new URL("supabase/migrations/20261215155341_kitchen_ticket_production_batch_link.sql", root), "utf8");
 const pgTap = await readFile(new URL("supabase/tests/kitchen_ticket_production_batch_link.test.sql", root), "utf8");
 const edge = await readFile(new URL("supabase/functions/dlice-orders/index.ts", root), "utf8");
 
