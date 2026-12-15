@@ -8,13 +8,13 @@ alter table public.purchase_receipt_items
  add column if not exists inventory_ledger_id uuid;
 do $$
 begin
- if not exists(select 1 from pg_constraint where conname='purchase_receipt_items_warehouse_fk') then
+ if not exists(select 1 from pg_constraint where conname='purchase_receipt_items_warehouse_fk' and conrelid='public.purchase_receipt_items'::regclass) then
   alter table public.purchase_receipt_items add constraint purchase_receipt_items_warehouse_fk foreign key(warehouse_id) references public.warehouses(id) on delete restrict;
  end if;
- if not exists(select 1 from pg_constraint where conname='purchase_receipt_items_warehouse_bin_fk') then
+ if not exists(select 1 from pg_constraint where conname='purchase_receipt_items_warehouse_bin_fk' and conrelid='public.purchase_receipt_items'::regclass) then
   alter table public.purchase_receipt_items add constraint purchase_receipt_items_warehouse_bin_fk foreign key(warehouse_id,bin_id) references public.warehouse_bins(warehouse_id,id) on delete restrict;
  end if;
- if not exists(select 1 from pg_constraint where conname='purchase_receipt_items_inventory_ledger_fk') then
+ if not exists(select 1 from pg_constraint where conname='purchase_receipt_items_inventory_ledger_fk' and conrelid='public.purchase_receipt_items'::regclass) then
   alter table public.purchase_receipt_items add constraint purchase_receipt_items_inventory_ledger_fk foreign key(inventory_ledger_id) references public.inventory_stock_ledger(id) on delete restrict;
  end if;
 end $$;
@@ -89,12 +89,12 @@ begin
    select w.id into v_warehouse_id from public.warehouses w where w.tenant_id=v_tenant_id and w.branch_id=po.branch_id and w.is_active and w.is_default;
   end if;
   if v_bin_id is null then
-   select count(*) into default_count from public.warehouse_bins b where b.tenant_id=v_tenant_id and b.branch_id=po.branch_id and b.warehouse_id=v_warehouse_id and b.is_active and b.is_default;
+   select count(*) into default_count from public.warehouse_bins b where b.tenant_id=v_tenant_id and b.branch_id=po.branch_id and b.warehouse_id=v_warehouse_id and b.is_active and b.is_default and b.bin_type='receiving';
    if default_count<>1 then raise exception using errcode='23514',message='P2P_DEFAULT_RECEIVING_BIN_NOT_CONFIGURED'; end if;
-   select b.id into v_bin_id from public.warehouse_bins b where b.tenant_id=v_tenant_id and b.branch_id=po.branch_id and b.warehouse_id=v_warehouse_id and b.is_active and b.is_default;
+   select b.id into v_bin_id from public.warehouse_bins b where b.tenant_id=v_tenant_id and b.branch_id=po.branch_id and b.warehouse_id=v_warehouse_id and b.is_active and b.is_default and b.bin_type='receiving';
   end if;
   if not exists(select 1 from public.warehouses w where w.id=v_warehouse_id and w.tenant_id=v_tenant_id and w.branch_id=po.branch_id and w.is_active)
-   or not exists(select 1 from public.warehouse_bins b where b.id=v_bin_id and b.warehouse_id=v_warehouse_id and b.tenant_id=v_tenant_id and b.branch_id=po.branch_id and b.is_active) then
+   or not exists(select 1 from public.warehouse_bins b where b.id=v_bin_id and b.warehouse_id=v_warehouse_id and b.tenant_id=v_tenant_id and b.branch_id=po.branch_id and b.is_active and b.bin_type='receiving') then
    raise exception using errcode='42501',message='P2P_RECEIVING_WAREHOUSE_BIN_SCOPE_DENIED';
   end if;
   select ii.unit into v_item_unit from public.inventory_items ii join public.tenant_inventory_catalog tic
