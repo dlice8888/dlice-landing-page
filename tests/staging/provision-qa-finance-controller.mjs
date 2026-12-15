@@ -42,18 +42,12 @@ async function rows(base, table, params, headers, failureCode) {
   return data;
 }
 
-function jakartaDate() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jakarta",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
+function databaseDate() {
+  return new Date().toISOString().slice(0, 10);
 }
 
 async function main() {
   const base = required("STAGING_SUPABASE_URL").replace(/\/$/, "");
-  const publicKey = required("STAGING_SUPABASE_PUBLIC_KEY");
   const serviceKey = required("STAGING_SUPABASE_SERVICE_ROLE_KEY");
   const ownerId = required("STAGING_OWNER_USER_ID");
   const targetUserId = required("STAGING_QA_FINANCE_CONTROLLER_USER_ID");
@@ -63,9 +57,6 @@ async function main() {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ownerId) ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetUserId)) {
     throw new Error("invalid_auth_user_id");
-  }
-  if (!/^sb_(publishable|anon)_/.test(publicKey) && publicKey.split(".").length !== 3) {
-    throw new Error("invalid_public_supabase_key");
   }
 
   const headers = serviceHeaders(serviceKey);
@@ -139,7 +130,7 @@ async function main() {
           p_display_name: DISPLAY_NAME,
           p_employee_number: employeeNumber,
           p_job_position_id: JOB_POSITION_ID,
-          p_hired_on: jakartaDate(),
+          p_hired_on: databaseDate(),
           p_idempotency_key: idempotencyKey,
         }),
       },
