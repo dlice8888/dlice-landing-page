@@ -1,8 +1,10 @@
--- Regression contract for security_grant_and_definer_hardening.
-DO $$
-DECLARE v_count integer; v_config text[];
-BEGIN
-  SELECT count(*) INTO v_count
+-- TAP regression contract for security_grant_and_definer_hardening.
+BEGIN;
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SELECT plan(4);
+
+SELECT is((
+  SELECT count(*)::integer
   FROM information_schema.role_table_grants g
   WHERE g.table_schema='public' AND g.grantee IN ('anon','authenticated')
     AND EXISTS (
@@ -10,18 +12,19 @@ BEGIN
       WHERE p.schemaname=g.table_schema AND p.tablename=g.table_name
         AND coalesce(p.qual,'')='false' AND coalesce(p.with_check,'')='false'
         AND p.roles::text[] && ARRAY['anon','authenticated']::text[]
-    );
-  IF v_count<>0 THEN RAISE EXCEPTION 'SECURITY_REGRESSION: % client grants remain on deny-all tables',v_count; END IF;
-  SELECT proconfig INTO v_config FROM pg_proc
-  WHERE oid='public.pos_resolve_tenant_account_type(uuid)'::regprocedure;
-  IF v_config IS NULL OR NOT ('search_path=""'=ANY(v_config)) THEN
-    RAISE EXCEPTION 'SECURITY_REGRESSION: resolver search_path is not empty';
-  END IF;
-  IF has_function_privilege('anon','public.pos_resolve_tenant_account_type(uuid)','EXECUTE') THEN
-    RAISE EXCEPTION 'SECURITY_REGRESSION: anon can execute resolver';
-  END IF;
-  IF NOT has_function_privilege('authenticated','public.pos_resolve_tenant_account_type(uuid)','EXECUTE') THEN
-    RAISE EXCEPTION 'SECURITY_REGRESSION: authenticated resolver contract removed';
-  END IF;
-END;
-$$;
+    )
+),0,'no client grants remain on deny-all tables');
+
+SELECT ok((
+  SELECT coalesce(proconfig,'{}'::text[]) @> ARRAY['search_path=""']::text[]
+  FROM pg_proc WHERE oid='public.pos_resolve_tenant_account_type(uuid)'::regprocedure
+),'tenant account resolver has empty search_path');
+
+SELECT ok(NOT has_function_privilege('anon','public.pos_resolve_tenant_account_type(uuid)','EXECUTE'),
+  'anon cannot execute tenant account resolver');
+
+SELECT ok(has_function_privilege('authenticated','public.pos_resolve_tenant_account_type(uuid)','EXECUTE'),
+  'authenticated can execute the guarded tenant account resolver');
+
+SELECT * FROM finish();
+ROLLBACK;
