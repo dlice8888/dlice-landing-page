@@ -241,6 +241,64 @@ Deno.serve(async (req: Request) => {
     return reply({ replenishment_requests: data ?? [] }, 200, origin);
   }
 
+  if (action === "request-fg-inventory-mapping") {
+    const productId = text(body.product_id, 36), itemId = text(body.inventory_item_id, 36);
+    const warehouseId = text(body.warehouse_id, 36), binId = text(body.bin_id, 36);
+    const baseUnit = text(body.base_unit, 24);
+    if (!uuid(productId) || !uuid(itemId) || !uuid(warehouseId) || !uuid(binId) || !baseUnit) {
+      return fail("Mapping produk Finished Goods ke inventory tidak valid.", 422, origin);
+    }
+    const { data, error } = await admin.rpc("finished_goods_inventory_mapping_request", {
+      p_tenant_id: tenantId, p_branch_id: branchId, p_product_id: productId,
+      p_inventory_item_id: itemId, p_warehouse_id: warehouseId, p_bin_id: binId,
+      p_base_unit: baseUnit, p_actor_user_id: actor.user.id,
+      p_idempotency_key: text(body.idempotency_key, 160),
+    });
+    if (error) return fail(error.message, 422, origin);
+    return reply({ finished_goods_mapping_request: data }, 201, origin);
+  }
+
+  if (action === "review-fg-inventory-mapping") {
+    const requestId = text(body.request_id, 36), decision = text(body.decision, 16);
+    if (!uuid(requestId) || !["approve", "reject"].includes(decision)) {
+      return fail("Review mapping Finished Goods tidak valid.", 422, origin);
+    }
+    const { data: request, error: requestError } = await admin.from("finished_goods_inventory_mapping_requests")
+      .select("id,tenant_id,branch_id,status").eq("id", requestId).maybeSingle();
+    if (requestError || !request || request.tenant_id !== tenantId || request.branch_id !== branchId) {
+      return fail("Request mapping tidak ditemukan pada scope cabang ini.", 404, origin);
+    }
+    const { data, error } = await admin.rpc("finished_goods_inventory_mapping_review", {
+      p_request_id: requestId, p_approve: decision === "approve", p_actor_user_id: actor.user.id,
+    });
+    if (error) return fail(error.message, 422, origin);
+    return reply({ finished_goods_mapping_review: data }, 200, origin);
+  }
+
+  if (action === "sync-fg-inventory-movement") {
+    const movementId = text(body.movement_id, 36);
+    if (!uuid(movementId)) return fail("Movement Finished Goods tidak valid.", 422, origin);
+    const { data: outbox, error: outboxError } = await admin.from("finished_goods_inventory_outbox")
+      .select("id,tenant_id,branch_id,status").eq("movement_id", movementId).maybeSingle();
+    if (outboxError || !outbox || outbox.tenant_id !== tenantId || outbox.branch_id !== branchId) {
+      return fail("Event Finished Goods tidak ditemukan pada scope ini.", 404, origin);
+    }
+    const { data, error } = await admin.rpc("finished_goods_inventory_post_movement", {
+      p_movement_id: movementId, p_actor_user_id: actor.user.id,
+    });
+    if (error) return fail(error.message, 422, origin);
+    return reply({ finished_goods_inventory_sync: data }, 200, origin);
+  }
+
+  if (action === "list-fg-inventory-outbox") {
+    const { data, error } = await admin.from("finished_goods_inventory_outbox")
+      .select("id,movement_id,status,mapping_id,inventory_ledger_id,error_code,attempts,created_at,processed_at")
+      .eq("tenant_id", tenantId).eq("branch_id", branchId)
+      .order("created_at", { ascending: false }).limit(500);
+    if (error) return fail("Outbox Finished Goods belum tersedia atau belum dimigrasikan.", 503, origin);
+    return reply({ finished_goods_inventory_outbox: data ?? [] }, 200, origin);
+  }
+
   if (action === "create-bin-transfer") {
     const destinationBranchId = text(body.destination_branch_id, 36);
     const sourceWarehouseId = text(body.source_warehouse_id, 36);
