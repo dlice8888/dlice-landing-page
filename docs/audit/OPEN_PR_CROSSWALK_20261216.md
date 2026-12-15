@@ -350,3 +350,23 @@ The migration replay and CRM replay reached all schema/data tests, and the only 
 - #308 head after migration centralization: `13510f7eeb94cd6bd4bff030b1e936906d4f7bef`; Feature/Midtrans SUCCESS, quality FAILURE at the missing canonical source contract, CRM replay IN_PROGRESS. Its earlier quality/replay PASS on pre-dedup head is stale.
 - #309 head after migration centralization: `f9ed386273f5409333e6585e47b0ebb0b92c435c`; exact-head quality, Feature/Midtrans and CRM replay were IN_PROGRESS at last poll. Base remains #308 branch; compare is still stacked and needs branch synchronization after #311.
 - #311 latest head after pgTAP conversion and security docs: `3ada50c4dc7242cc99f20fc3aefd1a4a34656dde`. Exact-head quality, Feature/Midtrans, Kitchen KDS and QA provisioning contract jobs are SUCCESS; disposable migration replay and CRM replay remain IN_PROGRESS. The real QA Finance provisioning job is not executed on pull_request and must not be counted as provisioned.
+
+### Staging read-only ACL baseline
+
+A direct read-only query against Supabase Staging (`higoadrzxnhzbbwhdbmh`) reports:
+- `anon_can_execute=false`
+- `authenticated_can_execute=true`
+- `service_role_can_execute=false`
+- `schema_migrations` has no row for version `20261215130000`.
+
+Thus the current Staging effective ACL already matches the intended resolver contract even though the source migration is not recorded as applied. The migration is retained as an idempotent source/provenance pin to keep disposable replay and Staging privilege behavior deterministic. Do not interpret this as a current Staging ACL exposure; no ACL change has been applied in this phase.
+
+### Exact-head #311 validation after pgTAP conversion
+
+For head `3ada50c4dc7242cc99f20fc3aefd1a4a34656dde`:
+- Free quality checks: SUCCESS.
+- Feature acceptance/Midtrans: SUCCESS.
+- Kitchen KDS offline contracts: SUCCESS.
+- CRM/HR/eight-domain disposable replay: SUCCESS — **38 SQL test files, 2,033 pgTAP assertions/tests, all successful**.
+- Disposable local migration replay: still IN_PROGRESS at last poll; do not claim a full migration replay PASS until this job completes.
+- QA Finance provisioning workflow: contract job SUCCESS; manual account-provisioning job is skipped by design on pull_request. No account provisioning is claimed.
