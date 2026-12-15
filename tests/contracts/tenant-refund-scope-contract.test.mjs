@@ -5,15 +5,15 @@ import { readFileSync } from "node:fs";
 const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 const tenantPermissions = readFileSync("supabase/functions/dlice-orders/tenant-permissions.ts", "utf8");
 
-test("refund processing denies unscoped refunds to non-HQ finance actors", () => {
+test("refund processing remains fail-closed until atomic provider settlement and compensation exist", () => {
   const start = edge.indexOf('if (action === "erp-process-refund")');
   assert.notEqual(start, -1, "refund processing action exists");
   const next = edge.indexOf('\n  if (action === ', start + 1);
   const handler = edge.slice(start, next === -1 ? undefined : next);
-  assert.match(handler, /const financeHQ = await hasFinanceHQ\(\)/);
-  assert.match(handler, /if\(!old\.branch_id&&!financeHQ\)return fail\([^\n]*403,origin\)/);
-  assert.match(handler, /if\(old\.branch_id&&!financeHQ&&!await actorCanAccessBranch\(old\.branch_id\)\)return fail\([^\n]*403,origin\)/);
-  assert.match(handler, /\.eq\("id",id\)\.eq\("status","approved"\)/);
+  assert.match(handler, /hasPerm\("finance"\)/);
+  assert.match(handler, /REFUND_PROCESSING_NOT_READY/);
+  assert.doesNotMatch(handler, /\.from\("refund_records"\)\.update/);
+  assert.doesNotMatch(handler, /\.update\(\{status:"processed"/);
 });
 
 test("tenant onboarding stays fail-closed until cross-tenant negative tests are accepted", () => {
