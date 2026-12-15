@@ -83,10 +83,12 @@ test("supplier payment and settlement remain posted-AP, tenant, independent and 
   assert.match(paymentMigration, /grant execute on function public\.procurement_reconcile_supplier_payment[\s\S]*to service_role/);
 });
 
-test("invoice/AP actions remain fail-closed for non-Owners until per-action tenant E2E is accepted", () => {
-  const guardedActions = [
+test("invoice create/list are per-action tenant-accepted; AP posting/payment remain fail-closed", () => {
+  const tenantAccepted = [
     "erp-procurement-list-invoices",
     "erp-procurement-create-invoice",
+  ];
+  const stillBlocked = [
     "erp-procurement-match-invoice",
     "erp-procurement-approve-invoice",
     "erp-procurement-prepare-ap",
@@ -94,14 +96,20 @@ test("invoice/AP actions remain fail-closed for non-Owners until per-action tena
     "erp-procurement-record-payment",
     "erp-procurement-reconcile-payment",
   ];
-  for (const action of guardedActions) {
+  for (const action of [...tenantAccepted, ...stillBlocked]) {
     assert.ok(edge.includes(`"${action}"`), `${action} handler must be preserved`);
-    assert.doesNotMatch(permissions, new RegExp(`"${action}"`), `${action} must not bypass the tenant release gate before authenticated E2E`);
+  }
+  for (const action of tenantAccepted) {
+    assert.ok(permissions.includes(`"${action}"`), `${action} requires explicit per-action tenant acceptance`);
+  }
+  for (const action of stillBlocked) {
+    assert.doesNotMatch(permissions, new RegExp(`"${action}"`), `${action} must remain blocked until separate authenticated E2E`);
   }
   assert.match(permissions, /return !isPlatformOwner && isTenantSensitiveAction\(action\)/);
   assert.match(edge, /const procurementInvoiceBranchAccess = async/);
-  assert.match(edge, /if\(!invoiceReadAllowed && !hasPerm\(invoicePermission\)\)/);
+  assert.match(edge, /if\(!isPlatformOwner&&!hasPerm\("procurement"\)&&!hasPerm\("finance"\)\)/);
 });
+
 
 test("invoice intake UI retains idempotency across identical retries", () => {
   assert.match(ui, /id="supplierInvoiceIntakeForm"/);
