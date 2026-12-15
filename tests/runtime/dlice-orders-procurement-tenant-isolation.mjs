@@ -52,13 +52,13 @@ async function jsonRequest(url, { method = "GET", headers = {}, body } = {}) {
   return { status: response.status, data, raw };
 }
 
-async function serviceRequest(path, { method = "GET", body } = {}) {
+async function serviceRequest(path, { method = "GET", body, prefer } = {}) {
   const result = await jsonRequest(`${base}/rest/v1/${path}`, {
     method,
     headers: {
       apikey: serviceRoleKey,
       authorization: `Bearer ${serviceRoleKey}`,
-      ...(method === "POST" ? { prefer: "return=representation" } : {}),
+      ...(method === "POST" ? { prefer: prefer ?? "return=representation" } : {}),
     },
     body,
   });
@@ -353,10 +353,11 @@ async function seed() {
       is_active: true,
     },
   });
-  // Requisition creation requires an explicit tenant catalog mapping. Keep the
-  // fixture tenant-scoped and auditable rather than relying on a global item row.
-  await serviceRequest("tenant_inventory_catalog", {
+
+  // Requisition creation requires a tenant-published inventory catalog mapping.
+  await serviceRequest("tenant_inventory_catalog?on_conflict=tenant_id,inventory_item_id", {
     method: "POST",
+    prefer: "resolution=merge-duplicates,return=representation",
     body: {
       tenant_id: foreignTenantId,
       inventory_item_id: inventoryItemId,
