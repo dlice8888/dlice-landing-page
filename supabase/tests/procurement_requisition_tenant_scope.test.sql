@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(19);
+select plan(22);
 
 select ok((select is_nullable='NO' from information_schema.columns
   where table_schema='public' and table_name='purchase_requisitions' and column_name='tenant_id'),
@@ -57,6 +57,15 @@ select ok((select prosrc like '%PROCUREMENT_REQUISITION_APPROVAL_SOD_DENIED%' an
 select ok((select prosrc like '%tenant_inventory_catalog%' and prosrc like '%category_snapshot%'
   from pg_proc where oid='public.erp_transition_purchase_requisition(uuid,text,uuid,uuid)'::regprocedure),
   'PO conversion revalidates tenant item mapping and persists category snapshot');
+select ok((select prosrc like '%auth.users%' and prosrc like '%raw_app_meta_data%' and prosrc like '%platform_owner%'
+  from pg_proc where oid='public.procurement_assert_requisition_actor(uuid,uuid,uuid,text,uuid)'::regprocedure),
+  'Platform Owner bypass requires Supabase Auth app_metadata');
+select ok((select prosrc like '%admin_profiles%' and prosrc like '%role = ''owner''%' and prosrc like '%is_active = true%'
+  from pg_proc where oid='public.procurement_assert_requisition_actor(uuid,uuid,uuid,text,uuid)'::regprocedure),
+  'Platform Owner bypass requires active Owner profile');
+select ok((select prosrc like '%not v_is_platform_owner%' and prosrc like '%pos_actor_can_access_branch%'
+  from pg_proc where oid='public.procurement_assert_requisition_actor(uuid,uuid,uuid,text,uuid)'::regprocedure),
+  'only verified Platform Owner bypasses tenant branch membership scope');
 
 select * from finish();
 rollback;
