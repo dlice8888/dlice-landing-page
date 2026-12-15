@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const root = new URL("../../", import.meta.url);
-const migration = await readFile(new URL("supabase/migrations/20261215220000_procurement_requisition_tenant_scope.sql", root), "utf8");
-const ownerMigration = await readFile(new URL("supabase/migrations/20261215230000_procurement_platform_owner_scope.sql", root), "utf8");
+const migration = await readFile(new URL("supabase/migrations/20261215155339_procurement_requisition_tenant_scope.sql", root), "utf8");
+const ownerMigration = await readFile(new URL("supabase/migrations/20261215155343_procurement_platform_owner_scope.sql", root), "utf8");
 const pgTap = await readFile(new URL("supabase/tests/procurement_requisition_tenant_scope.test.sql", root), "utf8");
 
 assert.match(migration, /add column if not exists tenant_id uuid/i);

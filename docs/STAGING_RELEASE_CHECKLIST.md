@@ -191,3 +191,28 @@ Some controls cannot be enforced by repository code alone:
 - Do not change Production, fabricate memberships or transactions, or alter migration history manually. Keep both tenant/public routing release gates false until authenticated negative and positive runtime tests and DB reconciliation pass.
 
 - The first disposable replay of this change set successfully applied the complete migration sequence and verified the canonical schema, but the wider pgTAP suite exposed an existing Procurement PO approval fixture that represented an Owner profile without the required Auth `raw_app_meta_data.platform_owner=true`. The fixture is corrected on the follow-up candidate: the designated Platform Owner Auth row now carries the server-controlled metadata, and the test plan is incremented from 62 to 63 with an explicit assertion. This is a fixture alignment with the stricter authorization contract, not a relaxation of the guard. Re-run the full disposable replay on the latest exact head before staging application.
+
+
+## 2026-12-15 — Staging rollout and migration provenance reconciliation
+
+The exact-head disposable replay on commit `8f9a1111651aac3b7e22be0b97bea6251d182655` completed successfully: canonical migrations replayed, canonical schema verification passed, all CRM/HR/eight-domain pgTAP contracts passed, and the disposable database was stopped and discarded.
+
+The following nine additive migrations were then applied sequentially to Supabase Staging project `higoadrzxnhzbbwhdbmh` after read-only preflight. The Supabase migration API assigned these remote migration versions; source files are version-prefixed to match those recorded versions. No manual edits were made to `schema_migrations`.
+
+| Recorded Staging version | Migration source |
+|---|---|
+| `20261215155325` | `inventory_warehouse_bin_stock_bucket_replenishment` |
+| `20261215155327` | `inventory_stocktake_v2` |
+| `20261215155329` | `inventory_uom_conversion_request_approval` |
+| `20261215155331` | `inventory_bin_transfer_lifecycle` |
+| `20261215155334` | `inventory_replenishment_request` |
+| `20261215155336` | `finished_goods_inventory_v2_bridge` |
+| `20261215155339` | `procurement_requisition_tenant_scope` |
+| `20261215155341` | `kitchen_ticket_production_batch_link` |
+| `20261215155343` | `procurement_platform_owner_scope` |
+
+The Staging preflight found zero legacy requisitions/items, zero orphan requisition items, zero branch-tenant mismatches, zero pre-existing stock-count rows, zero kitchen ticket item scope mismatches, and no conflicting target tables/constraints. Post-apply verification must still confirm exact migration versions, object ACL/RLS, and row counts.
+
+The `dlice-orders` Edge Function was deployed to Staging as version 116 from the same candidate source, preserving `verify_jwt=false` because the handler performs explicit Supabase Auth validation. This adds the Kitchen ticket-item → production-batch action while retaining the existing Procurement actions and Owner UUID allowlist guard.
+
+This rollout does not create opening stock, production batches, mappings, requisitions, purchase orders, or finance entries. Existing historical KDS tickets remain unlinked until authorized production runtime operations are executed. Production was not modified. Tenant isolation and public tenant routing release gates remain false pending authenticated positive/negative E2E and DB reconciliation.
