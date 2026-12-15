@@ -246,3 +246,34 @@ A read-only transactional SQL smoke against the deployed Staging database verifi
 The transaction was rolled back; no requisition or audit data was written. Function ACL checks independently confirmed service-role-only EXECUTE for the protected RPCs.
 
 This is database-level evidence, not authenticated Edge Function/browser E2E. The configured Owner UUID allowlist secret is referenced by the deployed Edge Function but its secret value/presence cannot be read with the available connector. A real authenticated Owner session and a negative out-of-scope tenant-user session are still required to close E6. No tenant/public release gate is opened by this work.
+
+
+## 2026-12-15 — Authenticated read-only Staging acceptance (PR #308)
+
+Candidate `7a808d96f27e8eb57aff4de99171de352f150d85` completed the new push-triggered, read-only workflow `Staging PR308 Read-only Tenant Acceptance` successfully:
+- Workflow run: https://github.com/dlice8888/dlice-landing-page/actions/runs/49584861193
+- Missing/invalid bearer-token probes: 274 Admin/ERP actions × 2 credential cases = 548/548 PASS. Expected HTTP 401 for protected actions; the bootstrap-owner action returned its expected HTTP 403.
+- Six distinct role-based Auth identities (Owner, Reseller, Branch Manager, Cashier, Finance, IT) authenticated successfully. Tokens were revoked by the runner's cleanup.
+- P01 Owner allowlisted staff action: PASS (HTTP 200; 75 staff records listed).
+- P02 Branch Manager active profile: PASS.
+- P03 IT Auth-only profile: PASS (no operational profile).
+- P04 assigned-branch inventory read: PASS (HTTP 200, 2 scoped rows).
+- P05 same-tenant unassigned branch and foreign-tenant branch: both denied with HTTP 403.
+- P06 IT has zero operational profile, tenant membership, and branch assignment: PASS.
+- P07 IT operational inventory action: denied HTTP 401.
+- P08 IT direct REST/RLS: HTTP 403; Branch Manager and IT direct Storage list returned zero objects while the privileged baseline confirmed the bucket had an object.
+- P09 IT server-only stock-transfer RPC: denied HTTP 403.
+- Aggregate: P01–P09 PASS 9, FAIL 0, BLOCKED 0, SKIPPED 0.
+
+The same exact-head commit passed Free Quality Checks, Feature Acceptance, Midtrans Provider Contracts, and the disposable Supabase migration replay. Replay completed canonical migration application, canonical schema verification, CRM/HR/eight-domain pgTAP, and disposable DB cleanup successfully:
+https://github.com/dlice8888/dlice-landing-page/actions/runs/49584871104
+
+Post-probe Staging read-only reconciliation:
+- Migration history remains 154 rows, latest `20261215155343`.
+- Procurement requisitions/items, purchase orders/receipts, inventory stock ledger rows, Finished Goods mappings/outbox rows, Kitchen production-link events, and linked KDS ticket items all remain zero. The acceptance workflow did not create business transactions or stock movements.
+
+Supabase security advisor observations retained for follow-up:
+- `auth_leaked_password_protection` is disabled; enable the setting in Supabase Auth security configuration before production release. The available project connector does not expose this Auth setting for mutation.
+- `public.pos_resolve_tenant_account_type(uuid)` is a SECURITY DEFINER function callable by authenticated. Its current body requires non-null `auth.uid()`, verifies active tenant membership unless the JWT has the server-controlled Platform Owner claim, uses an empty search_path, and returns only the tenant account_type. Direct authenticated SELECT on `public.tenants` is denied by RLS and grants, so the definer lookup is the current encapsulated read path. Do not revoke or convert it to SECURITY INVOKER without first migrating its callers to an equivalent protected read path and rerunning POS checkout acceptance.
+
+These probes establish the authentication and tenant/RLS boundary only. They do not constitute browser checkout, Procurement-to-PO-to-receipt-to-stock, Kitchen-to-production-batch-to-Finished-Goods, or Order-to-Cash E6 evidence. Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`.
