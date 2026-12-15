@@ -86,12 +86,12 @@ begin
   if v_warehouse_id is null then
    select count(*) into default_count from public.warehouses w where w.tenant_id=v_tenant_id and w.branch_id=po.branch_id and w.is_active and w.is_default;
    if default_count<>1 then raise exception using errcode='23514',message='P2P_DEFAULT_WAREHOUSE_NOT_CONFIGURED'; end if;
-   select w.id into v_warehouse_id from public.warehouses w where w.tenant_id=tenant_id and w.branch_id=po.branch_id and w.is_active and w.is_default;
+   select w.id into v_warehouse_id from public.warehouses w where w.tenant_id=v_tenant_id and w.branch_id=po.branch_id and w.is_active and w.is_default;
   end if;
   if v_bin_id is null then
    select count(*) into default_count from public.warehouse_bins b where b.tenant_id=v_tenant_id and b.branch_id=po.branch_id and b.warehouse_id=v_warehouse_id and b.is_active and b.is_default;
    if default_count<>1 then raise exception using errcode='23514',message='P2P_DEFAULT_RECEIVING_BIN_NOT_CONFIGURED'; end if;
-   select b.id into v_bin_id from public.warehouse_bins b where b.tenant_id=tenant_id and b.branch_id=po.branch_id and b.warehouse_id=warehouse_id and b.is_active and b.is_default;
+   select b.id into v_bin_id from public.warehouse_bins b where b.tenant_id=v_tenant_id and b.branch_id=po.branch_id and b.warehouse_id=v_warehouse_id and b.is_active and b.is_default;
   end if;
   if not exists(select 1 from public.warehouses w where w.id=v_warehouse_id and w.tenant_id=v_tenant_id and w.branch_id=po.branch_id and w.is_active)
    or not exists(select 1 from public.warehouse_bins b where b.id=v_bin_id and b.warehouse_id=v_warehouse_id and b.tenant_id=v_tenant_id and b.branch_id=po.branch_id and b.is_active) then
@@ -104,8 +104,8 @@ begin
    values(receipt_id,poi.id,poi.inventory_item_id,qty,poi.unit_cost_idr,v_warehouse_id,v_bin_id) returning id into receipt_item_id;
   v_ledger_result:=public.inventory_post_stock_ledger(v_tenant_id,po.branch_id,v_warehouse_id,v_bin_id,poi.inventory_item_id,
    'available','receipt',qty,v_item_unit,'purchase_receipt_item',receipt_item_id,'p2p-receipt-line:'||receipt_item_id::text,p_actor_user_id);
-  update public.purchase_receipt_items set inventory_ledger_id=(v_v_ledger_result->>'id')::uuid where id=receipt_item_id;
-  ledger_ids:=ledger_ids||jsonb_build_array(jsonb_build_object('id',ledger_result->>'id')); line_count:=line_count+1;
+  update public.purchase_receipt_items set inventory_ledger_id=(v_ledger_result->>'id')::uuid where id=receipt_item_id;
+  ledger_ids:=ledger_ids||jsonb_build_array(jsonb_build_object('id',v_ledger_result->>'id')); line_count:=line_count+1;
  end loop;
  if line_count=0 then raise exception using errcode='22023',message='EMPTY_RECEIPT'; end if;
  select not exists(select 1 from public.purchase_order_items x left join
