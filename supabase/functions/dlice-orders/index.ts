@@ -22,14 +22,8 @@ const configuredOrigins = new Set(
     .map((value) => value.trim())
     .filter((value) => /^https:\/\/[a-z0-9.-]+(?::\d+)?$/.test(value)),
 );
-// The Vercel project has one verified domain bound specifically to the staging Git branch.
-// Add it only when this function is running against the exact Staging Supabase project;
-// Production never receives this origin. All other origins remain env-allowlisted and exact-match.
-const STAGING_SUPABASE_URL = "https://higoadrzxnhzbbwhdbmh.supabase.co";
-const VERIFIED_STAGING_ORIGIN = "https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app";
-if (SUPABASE_URL === STAGING_SUPABASE_URL) {
-  configuredOrigins.add(VERIFIED_STAGING_ORIGIN);
-}
+// Origin access is driven exclusively by DLICE_ALLOWED_ORIGINS; no source-code bypass.
+// Keep exact matching only. Production and staging use the same fail-closed parser.
 const isAllowedOrigin = (origin: string | null) => {
   if (!origin) return true;
   return configuredOrigins.has(origin);
@@ -98,27 +92,11 @@ const getAdmin = async (req: Request) => {
   const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return null;
   const { data: userData, error: userError } = await authClient.auth.getUser(token);
-  if (userError || !userData.user) {
-    logEdgeDiagnostic("auth_user_lookup_rejected", { has_token: true, auth_error: Boolean(userError), user_found: Boolean(userData.user) });
-    return null;
-  }
+  if (userError || !userData.user) return null;
   const { data: profile, error } = await admin.from("admin_profiles").select("role,is_active,display_name,username").eq("user_id", userData.user.id).maybeSingle();
-  if (error || !profile?.is_active) {
-    logEdgeDiagnostic("admin_profile_rejected", { profile_error: Boolean(error), profile_found: Boolean(profile), profile_active: profile?.is_active === true });
-  }
   if (error || !profile?.is_active) return null;
-  const platformOwnerIdentity = isPlatformOwnerIdentity({ userId: userData.user.id, profileRole: profile.role, profileIsActive: profile.is_active, appMetadata: userData.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS });
-  if (platformOwnerIdentity) {
-    logEdgeDiagnostic("platform_owner_identity_accepted");
+  if (isPlatformOwnerIdentity({ userId: userData.user.id, profileRole: profile.role, profileIsActive: profile.is_active, appMetadata: userData.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS })) {
     return { user: userData.user, profile: { ...profile, permissions: ["*"] } };
-  }
-  if (userData.user.app_metadata?.platform_owner === true || PLATFORM_OWNER_USER_IDS.has(userData.user.id)) {
-    logEdgeDiagnostic("platform_owner_identity_rejected", {
-      profile_role_owner: profile.role === "owner",
-      profile_active: profile.is_active === true,
-      user_allowlisted: PLATFORM_OWNER_USER_IDS.has(userData.user.id),
-      app_metadata_platform_owner: userData.user.app_metadata?.platform_owner === true,
-    });
   }
   // Never authorize tenant actions from global admin_profiles.permissions or position defaults.
   // The intersection is deliberately fail-closed for users with multiple tenant memberships:
@@ -128,10 +106,7 @@ const getAdmin = async (req: Request) => {
     .select("tenant_id,role,permissions,status")
     .eq("user_id", userData.user.id)
     .eq("status", "active");
-  if (membershipError || !memberships?.length) {
-    logEdgeDiagnostic("tenant_membership_rejected", { membership_error: Boolean(membershipError), active_membership_count: memberships?.length ?? 0 });
-    return null;
-  }
+  if (membershipError || !memberships?.length) return null;
   const permissions = resolveTenantScopedPermissions(memberships);
   return { user: userData.user, profile: { ...profile, permissions } };
 };
@@ -651,6 +626,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-request-recipe-change": "production",
     "erp-approve-recipe-change": "production",
     "erp-set-tenant-recipe-bom-enforcement": "production",
+    "erp-link-kitchen-ticket-item-production-batch": "production",
     "erp-list-expenses": "finance",
     "erp-create-expense": "finance",
     "erp-review-expense": "finance",
@@ -3793,7 +3769,7 @@ if(action==="erp-executive-branch-kpis"){
     if(!hasPerm("production")&&!hasPerm("pos")&&!hasPerm("orders"))return fail("Izin KDS tidak diizinkan.",403,origin);
     const branchId=safeText(body.branch_id,80),status=safeText(body.status,20),ids=await branchIdsForActor().catch(()=>[]);
     if(branchId&&!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
-    let q=admin.from("kitchen_tickets").select("id,ticket_number,branch_id,order_id,pos_sale_id,status,version,priority,notes,created_at,accepted_at,started_at,ready_at,served_at,branches(code,name),kitchen_ticket_items!kitchen_ticket_items_branch_ticket_scope_fk(id,product_id,product_name_snapshot,quantity,modifier_snapshot,substitution_snapshot,notes,status)").order("priority").order("created_at").limit(300);
+    let q=admin.from("kitchen_tickets").select("id,ticket_number,branch_id,order_id,pos_sale_id,status,version,priority,notes,created_at,accepted_at,started_at,ready_at,served_at,branches(code,name),kitchen_ticket_items!kitchen_ticket_items_branch_ticket_scope_fk(id,product_id,product_name_snapshot,quantity,modifier_snapshot,substitution_snapshot,notes,status,production_batch_id)").order("priority").order("created_at").limit(300);
     if(branchId)q=q.eq("branch_id",branchId);else q=ids?.length?q.in("branch_id",ids):q.eq("branch_id","00000000-0000-0000-0000-000000000000");
     if(status){if(!["queued","accepted","preparing","ready","served","cancelled","blocked"].includes(status))return fail("Status KDS tidak valid.",422,origin);q=q.eq("status",status);}
     const {data,error}=await q;if(error)return fail("Antrean kitchen belum dapat dimuat. Pastikan migrasi KDS sudah diterapkan.",503,origin);
@@ -3810,6 +3786,33 @@ if(action==="erp-executive-branch-kpis"){
     if(!await branchAccess(ticket.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
     const {data,error}=await admin.rpc("erp_transition_kitchen_ticket",{p_ticket_id:ticketId,p_next_status:next,p_actor_user_id:actor.user.id,p_notes:note||null});
     if(error)return fail(error.message.includes("kitchen_ticket_transition_invalid")?"Perubahan status KDS tidak diizinkan dari status saat ini.":"Status tiket kitchen gagal disimpan.",409,origin);
+    return json(data,200,origin);
+  }
+
+  if (action === "erp-link-kitchen-ticket-item-production-batch") {
+    if (!hasPerm("production")) return fail("Izin produksi diperlukan untuk menghubungkan tiket dengan batch.",403,origin);
+    const ticketItemId=safeText(body.ticket_item_id,80);
+    const batchId=safeText(body.production_batch_id,80);
+    const idempotencyKey=safeText(body.idempotency_key,160);
+    if(!ticketItemId||!batchId||idempotencyKey.length<8) return fail("Data relasi tiket dan batch tidak valid.",422,origin);
+    const {data:item,error:itemError}=await admin.from("kitchen_ticket_items")
+      .select("id,tenant_id,branch_id,kitchen_ticket_id,product_id,status,production_batch_id")
+      .eq("id",ticketItemId).maybeSingle();
+    if(itemError)return fail("Item tiket kitchen belum dapat diverifikasi.",503,origin);
+    if(!item)return fail("Item tiket kitchen tidak ditemukan.",404,origin);
+    const accessFailure=await requireBranchAccess(item.branch_id);
+    if(accessFailure)return accessFailure;
+    const {data:batch,error:batchError}=await admin.from("production_batches")
+      .select("id,branch_id,status").eq("id",batchId).maybeSingle();
+    if(batchError)return fail("Batch produksi belum dapat diverifikasi.",503,origin);
+    if(!batch)return fail("Batch produksi tidak ditemukan.",404,origin);
+    if(batch.branch_id!==item.branch_id)return fail("Batch harus berasal dari cabang yang sama dengan tiket.",409,origin);
+    const {data,error}=await admin.rpc("kitchen_link_ticket_item_production_batch",{
+      p_ticket_item_id:ticketItemId,p_batch_id:batchId,p_actor_user_id:actor.user.id,p_idempotency_key:idempotencyKey
+    });
+    if(error)return fail(error.message.includes("PRODUCTION_PERMISSION_DENIED")?"Izin produksi tidak diizinkan."
+      :error.message.includes("PRODUCT_MISMATCH")?"Produk batch tidak sesuai dengan item tiket."
+      :"Relasi tiket ke batch produksi gagal disimpan.",409,origin);
     return json(data,200,origin);
   }
 
