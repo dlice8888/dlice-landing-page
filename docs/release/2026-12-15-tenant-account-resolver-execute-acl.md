@@ -1,7 +1,7 @@
 # Tenant account resolver EXECUTE ACL pin — 15 December 2026
 
 ## Scope
-Forward migration: `20261215130000_pin_tenant_account_resolver_execute_acl.sql`.
+Forward migration: `20261215190335_pin_tenant_account_resolver_execute_acl.sql`.
 
 The migration explicitly removes function EXECUTE from `PUBLIC` and `anon` for
 `public.pos_resolve_tenant_account_type(uuid)`, then grants EXECUTE to
@@ -24,7 +24,7 @@ platform-owner checks.
 - No authenticated browser E2E, P01–P09 full acceptance, or E6 transaction reconciliation is claimed.
 
 ## Rollout and rollback
-This is source-only until an explicitly approved Staging migration window after
+The migration was applied to Staging as version `20261215190335`; read-only ACL verification confirms anon denied, authenticated allowed and service_role denied. This source-only provenance rename does not reapply DDL. Any further rollout beyond Staging requires
 exact-head checks, migration-history/source parity, and P01–P09 review.
 Do not apply to Production as part of this change.
 
