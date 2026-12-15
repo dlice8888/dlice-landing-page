@@ -263,3 +263,10 @@ The earlier-timestamp copies under PR #298/#300/#301/#302/#303/#305/#307 are sep
 - 9 SQL files, 2,248 additions, 0 deletions. The files are the exact source identities for the nine migration versions already present in Staging history (`55325` through `55343`).
 - This is an explicitly separate migration-provenance/reconciliation PR, not a nineteenth business domain. It is Draft/open, not merged. No CI runs had surfaced at first poll; refresh exact-head Actions before disposition.
 - #311 must be merged only if disposable replay proves these files are already applied in the target database and source/history coverage is restored without reapplying or changing schema/data. If clean replay fails due missing prerequisite migrations, keep blocked and port the prerequisite source files first.
+
+### PR #311 exact-head CI remediation
+
+- Initial #311 quality check failed only at the migration/documentation coverage guard because the new migration-only PR did not yet include a release note. Added `docs/release/2026-12-16-staging-migration-provenance.md` with the exact nine-version mapping, domain ownership and post-merge invariants.
+- Corrected #311 head: `429e0731b9d139e50d2cb96d26950c85a02f3682`.
+- New exact-head PR CI is queued/pending for Feature acceptance, Free quality checks and disposable local Supabase migration replay. Push-triggered Free quality checks are pending; the independent E6 fixture-cleanup workflow again reported FAILURE.
+- The initial quality failure is not a passing result; only the follow-up exact-head run can establish whether the documentation guard is fixed. Migration replay has not yet completed.
