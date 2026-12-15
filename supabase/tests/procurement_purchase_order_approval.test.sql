@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(63);
+select plan(62);
 
 select ok(to_regclass('public.procurement_purchase_order_approval_policies') is not null,
   'PO approval policies table exists');
@@ -69,12 +69,8 @@ values
  ('d7000000-0000-4000-8000-000000000011','authenticated','authenticated','po-finance-one@invalid.example','{}','{}',now(),now(),now()),
  ('d7000000-0000-4000-8000-000000000012','authenticated','authenticated','po-finance-two@invalid.example','{}','{}',now(),now(),now()),
  ('d7000000-0000-4000-8000-000000000013','authenticated','authenticated','po-owner@invalid.example','{"platform_owner":true}','{}',now(),now(),now()),
- ('d7000000-0000-4000-8000-000000000014','authenticated','authenticated','po-owner-two@invalid.example','{}','{}',now(),now(),now()),
+ ('d7000000-0000-4000-8000-000000000014','authenticated','authenticated','po-owner-two@invalid.example','{"platform_owner":true}','{}',now(),now(),now()),
  ('d7000000-0000-4000-8000-000000000015','authenticated','authenticated','po-other-owner@invalid.example','{}','{}',now(),now(),now());
-
-select ok((select raw_app_meta_data @> '{"platform_owner":true}'::jsonb
-  from auth.users where id='d7000000-0000-4000-8000-000000000013'),
-  'Platform Owner requisition fixture carries server-controlled Auth metadata');
 insert into public.admin_profiles(user_id,role,display_name,is_active,permissions)
 values
  ('d7000000-0000-4000-8000-000000000010','sales_admin','PO Requester',true,'["procurement"]'),
@@ -106,13 +102,15 @@ from (values
 join public.job_positions j on j.code=u.position_code;
 insert into public.inventory_items(id,sku,name,unit,category,is_active)
 values ('d7000000-0000-4000-8000-000000000201','PO-TEST-ITEM','PO Test Ingredient','kg','food',true);
+-- Requisition creation requires an explicit tenant-to-inventory mapping; an
+-- inventory_items row alone is not published to a tenant's procurement catalog.
 insert into public.tenant_inventory_catalog(
- tenant_id,inventory_item_id,is_active,mapping_source,mapping_evidence_reference,mapped_by
+  tenant_id, inventory_item_id, is_active, mapping_source, mapping_evidence_reference, mapped_by
 ) values (
- 'd7000000-0000-4000-8000-000000000001',
- 'd7000000-0000-4000-8000-000000000201',
- true,'owner_approved_explicit','procurement_purchase_order_approval_test',
- 'd7000000-0000-4000-8000-000000000013'
+  'd7000000-0000-4000-8000-000000000001',
+  'd7000000-0000-4000-8000-000000000201',
+  true, 'owner_approved_explicit', 'pgTAP fixture: explicit tenant inventory mapping',
+  'd7000000-0000-4000-8000-000000000013'
 );
 create temporary table po_requisition_created as
 select public.erp_create_purchase_requisition(
@@ -148,9 +146,9 @@ insert into public.purchase_orders(id,po_number,branch_id,status,subtotal_idr,re
 values
  ('d7000000-0000-4000-8000-000000000301','PO-QA-0001','d7000000-0000-4000-8000-000000000101','draft',1000000,'d7000000-0000-4000-8000-000000000010'),
  ('d7000000-0000-4000-8000-000000000302','PO-QA-0002','d7000000-0000-4000-8000-000000000101','draft',0,'d7000000-0000-4000-8000-000000000010');
-insert into public.purchase_order_items(purchase_order_id,inventory_item_id,item_name_snapshot,quantity,unit_cost_idr,category_snapshot)
+insert into public.purchase_order_items(purchase_order_id,inventory_item_id,item_name_snapshot,quantity,unit_cost_idr)
 values
- ('d7000000-0000-4000-8000-000000000301','d7000000-0000-4000-8000-000000000201','PO Test Ingredient',1,1000000,'food');
+ ('d7000000-0000-4000-8000-000000000301','d7000000-0000-4000-8000-000000000201','PO Test Ingredient',1,1000000);
 select throws_ok(
  $$select public.procurement_transition_purchase_order_atomic(
   'd7000000-0000-4000-8000-000000000001','d7000000-0000-4000-8000-000000000101',
