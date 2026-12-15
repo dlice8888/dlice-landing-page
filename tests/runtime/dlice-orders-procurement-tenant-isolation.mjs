@@ -41,11 +41,21 @@ let edgeStdout = "";
 let edgeStderr = "";
 
 async function jsonRequest(url, { method = "GET", headers = {}, body } = {}) {
-  const response = await fetch(url, {
-    method,
-    headers: { "content-type": "application/json", ...headers },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
+  let response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers: { "content-type": "application/json", ...headers },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+  } catch (error) {
+    // Convert transient local gateway socket closes into an explicit ambiguous
+    // 503. Mutation callers below reconcile authoritative DB state before retry.
+    if (error instanceof TypeError || error?.cause?.code === "UND_ERR_SOCKET") {
+      return { status: 503, data: { error: "LOCAL_GATEWAY_SOCKET_CLOSED" }, raw: String(error) };
+    }
+    throw error;
+  }
   const raw = await response.text();
   let data = {};
   try { data = raw ? JSON.parse(raw) : {}; } catch { data = { raw }; }
@@ -53,19 +63,23 @@ async function jsonRequest(url, { method = "GET", headers = {}, body } = {}) {
 }
 
 async function serviceRequest(path, { method = "GET", body, prefer } = {}) {
-  const result = await jsonRequest(`${base}/rest/v1/${path}`, {
-    method,
-    headers: {
-      apikey: serviceRoleKey,
-      authorization: `Bearer ${serviceRoleKey}`,
-      ...(method === "POST" ? { prefer: prefer ?? "return=representation" } : {}),
-    },
-    body,
-  });
-  if (result.status < 200 || result.status >= 300) {
-    throw new Error(`Local fixture ${method} ${path.split("?")[0]} failed with HTTP ${result.status}.`);
+  const retrySafe = method === "GET" || (method === "POST" && prefer?.includes("resolution=merge-duplicates"));
+  let result;
+  for (let attempt = 0; attempt <= (retrySafe ? 2 : 0); attempt++) {
+    result = await jsonRequest(`${base}/rest/v1/${path}`, {
+      method,
+      headers: {
+        apikey: serviceRoleKey,
+        authorization: `Bearer ${serviceRoleKey}`,
+        ...(method === "POST" ? { prefer: prefer ?? "return=representation" } : {}),
+      },
+      body,
+    });
+    if (result.status >= 200 && result.status < 300) return result.data;
+    if (![502, 503, 504].includes(result.status) || attempt === (retrySafe ? 2 : 0)) break;
+    await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
   }
-  return result.data;
+  throw new Error(`Local fixture ${method} ${path.split("?")[0]} failed with HTTP ${result.status}: ${String(result.data.error || result.raw || "no error detail")}.`);
 }
 
 async function createUser(label, { platformOwner = false } = {}) {
