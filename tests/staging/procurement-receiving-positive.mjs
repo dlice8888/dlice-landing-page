@@ -17,6 +17,8 @@ const required = [
   "STAGING_OWNER_USER_ID",
   "STAGING_BRANCH_MANAGER_USER_ID",
   "STAGING_FINANCE_USER_ID",
+  "STAGING_QA_FINANCE_CONTROLLER_EMAIL",
+  "STAGING_QA_FINANCE_CONTROLLER_PASSWORD",
 ];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) {
@@ -281,6 +283,8 @@ async function main() {
       publicKey: anon,
       serviceRoleKey: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
       userId: process.env.STAGING_FINANCE_USER_ID,
+      email: process.env.STAGING_QA_FINANCE_CONTROLLER_EMAIL,
+      password: process.env.STAGING_QA_FINANCE_CONTROLLER_PASSWORD,
     });
     financeToken = financeSession.accessToken;
     const [ownerAuth, managerAuth, financeAuth] = await Promise.all([
