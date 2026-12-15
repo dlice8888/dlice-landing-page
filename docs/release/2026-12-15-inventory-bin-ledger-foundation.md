@@ -2,7 +2,7 @@
 
 ## Scope
 
-Migration `20261215150000_inventory_warehouse_bin_stock_bucket_replenishment.sql` adds a tenant/branch/warehouse-scoped bin catalog, an append-only stock ledger, derived balance and replenishment-suggestion views, replenishment policies, and a service-role-only posting RPC.
+Migration `20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql` adds a tenant/branch/warehouse-scoped bin catalog, an append-only stock ledger, derived balance and replenishment-suggestion views, replenishment policies, and a service-role-only posting RPC.
 
 ### Data model
 
