@@ -424,3 +424,11 @@ Updated dependent test source references to canonical Staging versions: UOM `553
 - #308's prior missing-file ENOENT is addressed by adding canonical migration source files to both #307 and #308 branch trees. Fresh exact-head CI is required.
 - #311 merged at `9ee9ac5ae36f47ae41052cc6eecfda2ec699b70e`; #312 merged at `184ecd08398389ce10d86e543112f880994a7752`.
 - Staging migration history now has all 12 canonical source identities: 11 pre-existing applied migrations plus resolver ACL migration version `20261215190335`. Read-only ACL remains anon=false, authenticated=true, service_role=false.
+
+### Canonical domain branch consolidation progress
+
+- PR #299 (Inventory Operations Edge API), #300 (UOM conversion approval), #301 (bin transfer lifecycle) and #302 (replenishment request) have been merged into the canonical Inventory branch of PR #298 using merge commits. Their unique API/Edge/test changes are preserved in #298's head; the sub-PRs are closed as merged into the canonical Inventory branch, not directly into Staging.
+- PR #296 (Menu/Recipe Owner ACL, CORS origin reconciliation and security migration source restoration) has been merged into the canonical Menu/Recipe branch of PR #286. #286 now contains the unique Owner ACL/CORS changes plus the two already-applied security migration sources `20261212190957` and `20261212191158`.
+- PR #297 was closed as superseded after its unique release note, ACL migration and pgTAP conversions were ported to merged PR #311/#312.
+- #298 is the canonical Inventory PR to Staging and now includes #299–#302. #286 is the canonical Menu/Recipe PR and now includes #296. #303 remains the next Inventory sub-PR; #305 is the Kitchen domain candidate; #307 is the Procurement domain candidate.
+- #303/#305/#307 quality failures from stale contract paths were corrected by referencing canonical Staging migration versions. The procurement runtime fixture was made idempotent with `on_conflict=tenant_id,inventory_item_id` and `Prefer: resolution=merge-duplicates` to tolerate existing test mappings in disposable replay. Fresh exact-head runs are in progress.
