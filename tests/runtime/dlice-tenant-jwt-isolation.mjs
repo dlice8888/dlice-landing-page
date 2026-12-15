@@ -100,6 +100,11 @@ async function main(){
     const positions=await rows("job_positions",{select:"id,code,is_active,default_permissions",id:"in.("+positionIds.join(",")+")"});
     if(!positions.some(p=>p.code==="cashier"&&p.is_active===true&&JSON.stringify(p.default_permissions)===JSON.stringify(["pos"])))throw new Error("FIXTURE_REQUIRED:"+"cashier_active_cashier_job_position_with_pos_only_permission_required");
    }
+   if(role==="finance"){
+    const positionIds=[...new Set(valid.filter(a=>a.branch_id===candidate.id).map(a=>a.job_position_id))];
+    const positions=await rows("job_positions",{select:"id,code,is_active,default_permissions",id:"in.("+positionIds.join(",")+")"});
+    if(!positions.some(p=>["finance_clerk","finance_controller"].includes(p.code)&&p.is_active===true&&Array.isArray(p.default_permissions)&&p.default_permissions.includes("finance")))throw new Error("FIXTURE_REQUIRED:"+"finance_active_finance_job_position_with_finance_permission_required");
+   }
    const unassigned=requireAssignment?branches.find(b=>b.tenant_id===candidate.tenant_id&&b.id!==candidate.id&&!assignedIds.includes(b.id)):null;
    if(requireAssignment&&!unassigned)throw new Error("FIXTURE_REQUIRED:"+role+"_same_tenant_unassigned_branch_fixture_required");
    return {profile:profile[0],branch:candidate,unassigned,tenant:activeTenants.find(t=>t.id===candidate.tenant_id),assignedIds};
