@@ -280,3 +280,32 @@ A further read-only comparison found Staging history versions `20261215164142` (
 - #308 exact head `1f00bf82f7f1b401e7789b2671590dd2ec37cf46`: read-only P01–P09 acceptance SUCCESS; Free quality checks SUCCESS; disposable local Supabase migration replay SUCCESS. The separate push-associated E6 fixture-cleanup run reports FAILURE with no jobs returned; its workflow is manual-dispatch-only, so this is not a test job PASS and remains a workflow event anomaly to diagnose.
 - #311 exact head `429e0731b9d139e50d2cb96d26950c85a02f3682`: Free quality checks SUCCESS; Feature acceptance/Midtrans SUCCESS; Kitchen KDS offline contract SUCCESS; QA Finance provisioning contract-tests SUCCESS while actual provisioning job SKIPPED; disposable migration replay and CRM disposable replay remain IN_PROGRESS.
 - #311 remains Draft/open. No migration has been applied to Staging. No transaction or stock test data has been written. The two #309 version mismatches and remaining Staging source/history gaps are unresolved.
+
+## Latest implementation update — Procurement migration source normalization and ACL/fixture fixes
+
+### Applied Procurement migration source identity
+
+Read-only Staging migration history confirms:
+- `20261215164142` / name `procurement_receiving_inventory_v2`
+- `20261215164648` / name `procurement_qa_single_owner_technical_policy_approval`
+
+The deployed SQL blobs from the #309 candidate were preserved byte-for-byte, but the candidate filenames used different timestamp prefixes (`20261215170000` and `20261216120000`). To prevent those names being treated as new unapplied migrations:
+- Added canonical source files to #311 using the applied Staging version prefixes `20261215164142` and `20261215164648`.
+- Verified their blob SHAs exactly match the original #309 candidate SQL blobs: `142799624e0dfea91e375d07408837ef55f48aeb` and `ece1455b79dace214eb9b9377b5ebacd9e435dab`.
+- Removed the two differently timestamped files from #309's diff. Its changed-file count is now 9; receiving SQL migrations are owned by #311.
+- #309 now depends on #311 for those already-applied migration source identities and on #308 for the Inventory v2 foundation.
+
+### CI failure remediation
+
+Previous #311 exact-head CI logs exposed:
+1. Resolver ACL regression: `pos_resolve_tenant_account_type(uuid)` inherited PUBLIC EXECUTE after CREATE OR REPLACE. Added forward-only migration `20261216180000_explicit_tenant_resolver_execute_acl.sql` to revoke PUBLIC/anon while retaining authenticated EXECUTE.
+2. Global ACL test was too broad: it now explicitly exempts only the single intended authenticated resolver; the dedicated resolver test continues to assert anon denied and authenticated allowed.
+3. Procurement pgTAP fixture created an inventory item but omitted the required explicit tenant mapping. Added a fixture row to `tenant_inventory_catalog` with `owner_approved_explicit`, evidence reference, and the fixture Owner as mapper.
+
+### Current PRs and exact-head evidence (16 Dec)
+
+- #311 head: `a5de4bbc78018416ce4b12742164ed8b7e78a194`; Draft/open, base `staging`; 15 changed files.
+- #311 Free quality checks: SUCCESS; Feature acceptance/Midtrans: SUCCESS; Kitchen KDS offline contracts: SUCCESS; QA Finance provisioning contract workflow: SUCCESS, but actual provisioning job is SKIPPED (not an account-creation pass).
+- #311 disposable local Supabase migration replay and CRM disposable replay are still IN_PROGRESS at this checkpoint. Do not claim full replay/pgTAP pass until complete.
+- #309 head: `fe6f481d296785eee372bcdf5252217de7f65ade`; Draft/open; 9 changed files; base remains #308 branch `fix/procurement-platform-owner-scope-20261215`; 32 commits ahead / 16 behind base. Its feature acceptance and static quality checks have completed SUCCESS; CRM disposable replay is still IN_PROGRESS.
+- No merge/close has been performed. No Staging DDL or transaction/test-data mutation has been performed in this phase.
