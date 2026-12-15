@@ -83,17 +83,27 @@ test("supplier payment and settlement remain posted-AP, tenant, independent and 
   assert.match(paymentMigration, /grant execute on function public\.procurement_reconcile_supplier_payment[\s\S]*to service_role/);
 });
 
-test("invoice actions remain narrowly tenant-scoped and the UI retains idempotency across identical retries", () => {
-  for (const action of [
+test("invoice/AP actions remain fail-closed for non-Owners until per-action tenant E2E is accepted", () => {
+  const guardedActions = [
     "erp-procurement-list-invoices",
     "erp-procurement-create-invoice",
     "erp-procurement-match-invoice",
     "erp-procurement-approve-invoice",
     "erp-procurement-prepare-ap",
     "erp-procurement-finalize-ap",
-  ]) {
-    assert.ok(permissions.includes(`"${action}"`), `${action} must use the scoped acceptance gate`);
+    "erp-procurement-record-payment",
+    "erp-procurement-reconcile-payment",
+  ];
+  for (const action of guardedActions) {
+    assert.ok(edge.includes(`"${action}"`), `${action} handler must be preserved`);
+    assert.doesNotMatch(permissions, new RegExp(`"${action}"`), `${action} must not bypass the tenant release gate before authenticated E2E`);
   }
+  assert.match(permissions, /return !isPlatformOwner && isTenantSensitiveAction\(action\)/);
+  assert.match(edge, /const procurementInvoiceBranchAccess = async/);
+  assert.match(edge, /if\(!invoiceReadAllowed && !hasPerm\(invoicePermission\)\)/);
+});
+
+test("invoice intake UI retains idempotency across identical retries", () => {
   assert.match(ui, /id="supplierInvoiceIntakeForm"/);
   assert.match(ui, /id="supplierInvoiceProof" type="file"/);
   assert.match(ui, /const fingerprint=JSON\.stringify\(invoice\)/);
