@@ -432,3 +432,16 @@ Updated dependent test source references to canonical Staging versions: UOM `553
 - PR #297 was closed as superseded after its unique release note, ACL migration and pgTAP conversions were ported to merged PR #311/#312.
 - #298 is the canonical Inventory PR to Staging and now includes #299–#302. #286 is the canonical Menu/Recipe PR and now includes #296. #303 remains the next Inventory sub-PR; #305 is the Kitchen domain candidate; #307 is the Procurement domain candidate.
 - #303/#305/#307 quality failures from stale contract paths were corrected by referencing canonical Staging migration versions. The procurement runtime fixture was made idempotent with `on_conflict=tenant_id,inventory_item_id` and `Prefer: resolution=merge-duplicates` to tolerate existing test mappings in disposable replay. Fresh exact-head runs are in progress.
+
+### Disposable runtime probe socket failure — safe retry/reconciliation correction
+
+#286's migration replay completed migration and pgTAP stages, then the local procurement runtime probe received a transient `UND_ERR_SOCKET` / `TypeError: fetch failed` from the disposable local API gateway. This is a gateway transport failure, not a SQL or authorization assertion failure. The test harness previously let the rejected fetch escape before its existing state-reconciliation logic could run.
+
+Updated the shared local runtime harness in the canonical Inventory branch and propagated it to #295/#286/#299–#309:
+- Convert transient local gateway socket closure into explicit ambiguous HTTP 503.
+- Retry read-only GETs with bounded backoff.
+- Retry only explicit idempotent upsert fixture POSTs (tenant catalog) with the same conflict key.
+- Existing mutation probes still reconcile authoritative database state before retry; arbitrary non-idempotent mutations are not blindly retried.
+- No production application behavior or RLS/ACL policy was changed.
+
+Latest source commit on canonical Inventory branch: `a8684997b2d51311d4bec2e67144ed18fea4da8e`. Fresh exact-head CI is required for all branches after this harness change.
