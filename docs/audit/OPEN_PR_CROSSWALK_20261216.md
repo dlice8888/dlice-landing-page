@@ -370,3 +370,15 @@ For head `3ada50c4dc7242cc99f20fc3aefd1a4a34656dde`:
 - CRM/HR/eight-domain disposable replay: SUCCESS — **38 SQL test files, 2,033 pgTAP assertions/tests, all successful**.
 - Disposable local migration replay: still IN_PROGRESS at last poll; do not claim a full migration replay PASS until this job completes.
 - QA Finance provisioning workflow: contract job SUCCESS; manual account-provisioning job is skipped by design on pull_request. No account provisioning is claimed.
+
+### #311 disposable migration replay failure and correction
+
+The exact-head #311 migration replay completed all migrations and pgTAP tests but failed the repository's local Procurement tenant-isolation runtime probe. The database log showed `inventory_item_not_found_or_tenant_mapping_inactive`: the legacy Staging runtime fixture inserted a global inventory item but omitted its required tenant catalog mapping. This was the same fixture gap already corrected in the newer #307 runtime test.
+
+Ported the #307 runtime fixture change byte-for-byte into #311: create an explicit `tenant_inventory_catalog` mapping for the foreign-tenant fixture with `mapping_source='owner_approved_explicit'`, an auditable evidence reference, and the foreign Tenant Owner as mapper. No production code authorization was weakened; the negative cross-tenant test remains fail-closed. Commit: `d82f64902094499c6490fc1d5ee1c04f10898027`.
+
+Previous #311 head `3ada50c4dc7242cc99f20fc3aefd1a4a34656dde` results:
+- CRM/HR/eight-domain disposable replay SUCCESS: 38 files / 2,033 tests.
+- Quality, Feature/Midtrans and Kitchen contracts SUCCESS.
+- Migration replay FAILURE only at the local procurement isolation runtime fixture (migration application and SQL test suite completed).
+Fresh exact-head CI is required for the corrected head; do not reuse the prior migration replay result.
