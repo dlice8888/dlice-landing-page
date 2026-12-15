@@ -1,0 +1,168 @@
+name: Apply approved pending migrations to D'Lice staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_migration_apply:
+        description: "Explicitly authorize applying only the six reviewed Cash/Procurement migrations to D'Lice staging"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-approved-migration-apply
+  cancel-in-progress: false
+
+jobs:
+  apply-approved-migrations:
+    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_migration_apply == true }}
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 30
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520
+        with:
+          version: 3.5.0
+
+      - name: Require explicit confirmation and exact staging target
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
+            echo "::error::Migration application is restricted to the trusted staging branch."
+            exit 1
+          }
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
+            echo "::error::Refusing any project other than the approved D'Lice staging project."
+            exit 1
+          }
+          for key in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD; do
+            [[ -n "${!key}" ]] || {
+              echo "::error title=STAGING PREFLIGHT BLOCKED::${key} is missing; no migrations may run."
+              exit 1
+            }
+          done
+
+      - name: Require exact 141-source migration set
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected_source_count=141
+          source_count="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
+          [[ "${source_count}" == "${expected_source_count}" ]] || {
+            echo "::error::Expected 141 executable migration sources; found ${source_count}."
+            exit 1
+          }
+          for version in \
+            20261205100000 \
+            20261205120000 \
+            20261205130000 \
+            20261205165400 \
+            20261205173000 \
+            20261205174500; do
+            count="$(find supabase/migrations -maxdepth 1 -type f -name "${version}_*.sql" | wc -l | tr -d ' ')"
+            [[ "${count}" == "1" ]] || {
+              echo "::error::Expected exactly one source file for candidate version ${version}; found ${count}."
+              exit 1
+            }
+          done
+          test ! -f supabase/migrations/20261205151704_procurement_po_approval.sql || {
+            echo "::error::Duplicate PO approval migration must remain excluded."
+            exit 1
+          }
+
+      - name: Link CLI to exact staging project
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase link --project-ref higoadrzxnhzbbwhdbmh
+
+      - name: Preflight only the six reviewed pending versions
+        id: preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase migration list --remote | tee /tmp/staging-migrations-before.txt
+          expected="$(printf '%s\n' \
+            20261205100000 \
+            20261205120000 \
+            20261205130000 \
+            20261205165400 \
+            20261205173000 \
+            20261205174500 | sort)"
+          pending="$(awk -F'|' 'NF >= 2 {gsub(/[[:space:]]/,"",$1); gsub(/[[:space:]]/,"",$2); if ($1 ~ /^[0-9]{14}$/ && $2 !~ /^[0-9]{14}$/) print $1}' /tmp/staging-migrations-before.txt | sort)"
+          remote_only_count="$(awk -F'|' 'NF >= 2 {gsub(/[[:space:]]/,"",$1); gsub(/[[:space:]]/,"",$2); if ($1 !~ /^[0-9]{14}$/ && $2 ~ /^[0-9]{14}$/) n++} END {print n+0}' /tmp/staging-migrations-before.txt)"
+          applied_count="$(awk -F'|' 'NF >= 2 {gsub(/[[:space:]]/,"",$2); if ($2 ~ /^[0-9]{14}$/) n++} END {print n+0}' /tmp/staging-migrations-before.txt)"
+          [[ "${remote_only_count}" == "0" ]] || {
+            echo "::error::Remote-only migration history detected; refusing to apply."
+            exit 1
+          }
+          [[ "${pending}" == "$(comm -12 <(printf '%s\n' "${pending}") <(printf '%s\n' "${expected}"))" ]] || {
+            echo "::error::Unexpected local pending migration detected; refusing to apply."
+            exit 1
+          }
+          [[ "$(printf '%s\n' "${pending}" | sed '/^$/d' | wc -l | tr -d ' ')" -le 6 ]] || {
+            echo "::error::More than six pending migrations detected."
+            exit 1
+          }
+          for version in ${expected}; do
+            grep -Fq "${version}" /tmp/staging-migrations-before.txt || {
+              echo "::error::Candidate version ${version} is neither pending nor applied."
+              exit 1
+            }
+          done
+          applied_candidates=0
+          for version in ${expected}; do
+            if awk -F'|' -v v="${version}" 'NF >= 2 {gsub(/[[:space:]]/,"",$2); if ($2 == v) found=1} END {exit !found}' /tmp/staging-migrations-before.txt; then
+              applied_candidates=$((applied_candidates + 1))
+            fi
+          done
+          [[ "${applied_count}" == "$((135 + applied_candidates))" ]] || {
+            echo "::error::Expected 135 baseline applied versions plus reviewed candidates; found ${applied_count}."
+            exit 1
+          }
+          echo "pending_count=$(printf '%s\n' "${pending}" | sed '/^$/d' | wc -l | tr -d ' ')" >> "${GITHUB_OUTPUT}"
+          echo "applied_candidates=${applied_candidates}" >> "${GITHUB_OUTPUT}"
+
+      - name: Apply only pending source migrations (including reviewed older versions)
+        if: steps.preflight.outcome == 'success'
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          supabase db push --include-all --yes
+
+      - name: Verify all 141 migrations applied with no pending or remote-only versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase migration list --remote | tee /tmp/staging-migrations-after.txt
+          applied_count="$(awk -F'|' 'NF >= 2 {gsub(/[[:space:]]/,"",$2); if ($2 ~ /^[0-9]{14}$/) n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
+          local_only_count="$(awk -F'|' 'NF >= 2 {gsub(/[[:space:]]/,"",$1); gsub(/[[:space:]]/,"",$2); if ($1 ~ /^[0-9]{14}$/ && $2 !~ /^[0-9]{14}$/) n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
+          remote_only_count="$(awk -F'|' 'NF >= 2 {gsub(/[[:space:]]/,"",$1); gsub(/[[:space:]]/,"",$2); if ($1 !~ /^[0-9]{14}$/ && $2 ~ /^[0-9]{14}$/) n++} END {print n+0}' /tmp/staging-migrations-after.txt)"
+          [[ "${applied_count}" == "141" && "${local_only_count}" == "0" && "${remote_only_count}" == "0" ]] || {
+            echo "::error::Expected 141 applied, 0 pending, 0 remote-only; found applied=${applied_count}, pending=${local_only_count}, remote-only=${remote_only_count}."
+            exit 1
+          }
+          {
+            echo "## Approved staging migration application"
+            echo "- Project: higoadrzxnhzbbwhdbmh"
+            echo "- Frozen pre-merge baseline: 135 applied versions"
+            echo "- Reviewed candidate versions: 6"
+            echo "- Final state: 141 applied, 0 pending, 0 remote-only"
+            echo "- Direct SQL edits to schema_migrations: no"
+            echo "- Production changes: none"
+          } >> "${GITHUB_STEP_SUMMARY}"
