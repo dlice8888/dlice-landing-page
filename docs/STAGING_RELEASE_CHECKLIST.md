@@ -179,3 +179,13 @@ Some controls cannot be enforced by repository code alone:
 - The candidate's static-check job still fails only because this required release note was absent from the PR diff; this entry addresses that documentation contract. Re-run all PR checks after the documentation commit.
 - Do not apply the pending migration to staging until the updated candidate passes all required checks and is merged. Afterward, verify the remote migration history and POS function/trigger behavior before any staging migration application. No production changes are authorized.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
+
+
+## 2026-12-15 — Procurement requisition Platform Owner scope correction
+
+- PR #308 adds a narrowly scoped database actor guard for Procurement requisitions. A Platform Owner branch-scope bypass is valid only when the actor has an active `admin_profiles` Owner profile and Supabase Auth `raw_app_meta_data.platform_owner=true`; ordinary tenant actors must still pass active tenant membership, branch authorization, and Procurement permission checks.
+- The `dlice-orders` Edge Function independently verifies the same active Owner profile and Auth `app_metadata.platform_owner=true`, plus membership in the server-configured `DLICE_PLATFORM_OWNER_USER_IDS` UUID allowlist, before using its service-role client. The database RPCs remain executable only by `service_role`; do not expose these RPCs to client roles or weaken this two-layer identity check.
+- The Platform Owner bypass does not waive the active branch/tenant relationship check. Approval/rejection/conversion remain Owner-only, and requester self-approval remains denied.
+- Exact-head procurement requisition contract tests and the 22-assertion pgTAP plan/count contract pass on candidate `c789c4293da9bd405e5d978cdf6b0dd873910d72`. Feature acceptance and Midtrans provider contracts also pass. The overall Free Quality workflow still fails at migration/documentation coverage until this release note is present; rerun all checks after this documentation change.
+- Staging has not received this migration. The latest read-only check reports 145 migration-history rows, latest version `20261212192430`; `warehouse_bins`, `inventory_stock_ledger`, Finished Goods Inventory v2 mappings, and Kitchen production-batch links remain absent. This is not evidence that PR #308 is deployed.
+- Do not change Production, fabricate memberships or transactions, or alter migration history manually. Keep both tenant/public routing release gates false until authenticated negative and positive runtime tests and DB reconciliation pass.
