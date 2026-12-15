@@ -270,3 +270,13 @@ The earlier-timestamp copies under PR #298/#300/#301/#302/#303/#305/#307 are sep
 - Corrected #311 head: `429e0731b9d139e50d2cb96d26950c85a02f3682`.
 - New exact-head PR CI is queued/pending for Feature acceptance, Free quality checks and disposable local Supabase migration replay. Push-triggered Free quality checks are pending; the independent E6 fixture-cleanup workflow again reported FAILURE.
 - The initial quality failure is not a passing result; only the follow-up exact-head run can establish whether the documentation guard is fixed. Migration replay has not yet completed.
+
+### Provenance follow-up — Procurement receiving and QA policy migrations
+
+A further read-only comparison found Staging history versions `20261215164142` (`procurement_receiving_inventory_v2`) and `20261215164648` (`procurement_qa_single_owner_technical_policy_approval`). PR #309 currently contains SQL source filenames with different prefixes (`20261215170000_...` and `20261216120000_...`). Those exact source paths are absent from `staging`, and the original applied-version source files (`164142` / `164648`) have not been recovered. Do not rename/copy the current PR #309 files as if they were exact originals; this could introduce a new migration identity and re-run DDL. Recover the original source commit or explicitly prove the intended migration-repair path before merging #309.
+
+### Latest CI checkpoint after migration-provenance repair
+
+- #308 exact head `1f00bf82f7f1b401e7789b2671590dd2ec37cf46`: read-only P01–P09 acceptance SUCCESS; Free quality checks SUCCESS; disposable local Supabase migration replay SUCCESS. The separate push-associated E6 fixture-cleanup run reports FAILURE with no jobs returned; its workflow is manual-dispatch-only, so this is not a test job PASS and remains a workflow event anomaly to diagnose.
+- #311 exact head `429e0731b9d139e50d2cb96d26950c85a02f3682`: Free quality checks SUCCESS; Feature acceptance/Midtrans SUCCESS; Kitchen KDS offline contract SUCCESS; QA Finance provisioning contract-tests SUCCESS while actual provisioning job SKIPPED; disposable migration replay and CRM disposable replay remain IN_PROGRESS.
+- #311 remains Draft/open. No migration has been applied to Staging. No transaction or stock test data has been written. The two #309 version mismatches and remaining Staging source/history gaps are unresolved.
