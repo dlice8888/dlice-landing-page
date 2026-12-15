@@ -288,3 +288,15 @@ These probes establish the authentication and tenant/RLS boundary only. They do 
 - The migration does not backfill legacy stock, create opening balances, or write legacy `branch_inventory`/`stock_movements`. Existing legacy stock remains unchanged until a separately approved cutover/reconciliation plan.
 - The authenticated Staging positive-path E2E is restricted to the fixed Staging project and pre-existing assigned QA branch/item. It exercises Branch Manager receipt authorization, duplicate retry, receipt/audit/ledger provenance, and exact ledger delta. QA records are retained and marked as automated QA evidence; they are not production transactions.
 - Release remains blocked until exact-head migration replay, security/quality checks, and the explicitly approved Staging E2E pass. Production is audit-only; tenant-isolation and public-routing release gates remain false.
+
+
+### Staging deployment evidence — 2026-12-15
+
+- Applied migration `procurement_receiving_inventory_v2` to fixed Staging project `higoadrzxnhzbbwhdbmh`; migration history now records version `20261215164142`.
+- Verified `erp_receive_purchase_order(uuid,text,jsonb,uuid,text,text)` exists as SECURITY INVOKER; EXECUTE is granted to `service_role` and denied to `authenticated` and `anon`.
+- Deployed the candidate `dlice-orders` reconciliation source to Staging as Edge Function version 117; `verify_jwt=false` remains unchanged. The updated receipt reconciliation returns receipt-line warehouse/bin/ledger linkage and the exact Inventory v2 ledger entry.
+- Staging preflight after deployment: active warehouses 155; active receiving bins 0; Inventory v2 ledger rows 0; purchase requisitions 0; purchase orders 0; purchase receipts 0.
+- The QA Standard tenant has exactly one active `tenant_owner` identity. The PO approval policy creator and approver must be different active Tenant Owners (`PROCUREMENT_PO_POLICY_APPROVER_INDEPENDENT_REQUIRED`). No approved policy currently covers the QA branch, `ingredients` category, and Rp1,050 test PO. Therefore the positive P2P E2E correctly stops before writing a requisition.
+- Do not weaken the independent Owner approval rule or insert an approved policy directly with service-role SQL. A second authorized Tenant Owner must create/approve the policy through the authenticated workflow, or the Owner must explicitly decide and implement a documented alternative SoD design.
+- The Staging positive-path workflow is currently gated to the `staging` branch and requires explicit `confirm_staging_mutations=true`; it has not been executed. No QA requisition, PO, receipt, stock ledger entry, or warehouse bin was created by this deployment.
+- Production remains untouched. `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`.
