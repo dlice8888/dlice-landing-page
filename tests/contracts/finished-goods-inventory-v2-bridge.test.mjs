@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const migration = readFileSync("supabase/migrations/20261215210000_finished_goods_inventory_v2_bridge.sql", "utf8");
+const migration = readFileSync("supabase/migrations/20261215155336_finished_goods_inventory_v2_bridge.sql", "utf8");
 const edge = readFileSync("supabase/functions/inventory-operations/index.ts", "utf8");
 
 test("FG-to-inventory mapping is explicit, tenant scoped, bin scoped and unit-identical", () => {
