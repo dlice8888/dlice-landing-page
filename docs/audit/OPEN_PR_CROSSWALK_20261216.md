@@ -496,3 +496,9 @@ The 18-domain consolidation now uses clean Staging-based branches for the active
 - #170 — migration source provenance, duplicate migration families and Staging migration history reconciliation.
 - #45 — authenticated runtime E2E and E6 acceptance, including order-to-cash and production-to-Finished-Goods ledger reconciliation.
 - Domain implementation ownership follows the canonical PRs above; legacy PRs are tracked as superseded dependencies until the clean replacements merge. No independent GitHub assignee is asserted unless an assignee is explicitly returned by GitHub.
+
+### Latest post-merge stack state
+
+- #317 Kitchen & Production merged to Staging at `424aacff9f5e9ea366e8ecb15f4bec534c0ae788`. Exact head `99bef2518c7c2bd6befa539fb2f251d9cf7116f1` passed quality, CRM/HR disposable replay, disposable migration replay, stock-transfer same-tenant boundary, CORS runtime probes, Procurement receiving/requisition contracts, KDS offline contracts and Feature/Midtrans.
+- #318 Procurement & Supplier is now retargeted to `staging` after #317 merged. It contains no migration paths. Latest head `c985b87af5b78a82843deb006188cf3438e0f4d8`; exact-head quality and replay workflows have been triggered and are pending/running. Initial quality failure on the previous head was fixed: the local invoice runtime fixture now uses neutral Primary/Foreign tenant labels, and the procurement contract now reads the canonical applied migration filenames restored by #313.
+- Legacy #315 and #316 are now superseded by #317 and #318 respectively. Keep them open until #318 passes and final unique-file reconciliation is complete; then close as superseded.
