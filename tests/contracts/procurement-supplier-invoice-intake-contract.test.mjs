@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const migration = readFileSync("supabase/migrations/20261205165400_procurement_supplier_invoice_intake.sql", "utf8");
+const migration = readFileSync("supabase/migrations/20261212063325_20261211220000_procurement_supplier_invoice_intake.sql", "utf8");
 const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 const permissions = readFileSync("supabase/functions/dlice-orders/tenant-permissions.ts", "utf8");
 const ui = readFileSync("erp.html", "utf8");
 const runtimeProbe = readFileSync("tests/runtime/procurement-supplier-invoice-intake-local.mjs", "utf8");
 const replayWorkflow = readFileSync(".github/workflows/disposable-migration-replay.yml", "utf8");
-const apMigration = readFileSync("supabase/migrations/20261205173000_procurement_supplier_three_way_ap.sql", "utf8");
-const paymentMigration = readFileSync("supabase/migrations/20261205174500_procurement_supplier_payment_settlement.sql", "utf8");
+const apMigration = readFileSync("supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql", "utf8");
+const paymentMigration = readFileSync("supabase/migrations/20261212063330_20261211220200_procurement_supplier_payment_settlement.sql", "utf8");
 
 test("supplier invoice proof storage is private, bounded, and restricted to supported MIME types", () => {
   assert.match(migration, /'dlice-supplier-invoice-proofs'\s*,\s*'dlice-supplier-invoice-proofs'\s*,\s*false\s*,\s*5242880/s);
