@@ -445,3 +445,20 @@ Updated the shared local runtime harness in the canonical Inventory branch and p
 - No production application behavior or RLS/ACL policy was changed.
 
 Latest source commit on canonical Inventory branch: `a8684997b2d51311d4bec2e67144ed18fea4da8e`. Fresh exact-head CI is required for all branches after this harness change.
+
+## Additional implementation and reconciliation checkpoint — 16 Dec 2026
+
+### Merged provenance PRs
+
+- #311 — merged to Staging at `9ee9ac5ae36f47ae41052cc6eecfda2ec699b70e`: canonical 11 applied Inventory/Kitchen/Procurement sources and resolver ACL source pin.
+- #312 — merged at `184ecd08398389ce10d86e543112f880994a7752`: source filename normalized to the actual applied database version `20261215190335`; SQL blob unchanged.
+- #313 — merged at `82df228edf1f69afde12725f72e2952667f37b29`: restored five Procurement/AP migration source files for already-applied versions `20261212063325`, `20261212063328`, `20261212063330`, `20261212063335`, `20261212070155`; includes five pgTAP files and exact-head replay. No reapplication of these historical migrations.
+
+### Clean Inventory domain port
+
+- Created PR #314 from the current Staging head `82df228edf1f69afde12725f72e2952667f37b29` to avoid the 79-commit-behind legacy #298 branch and its duplicate migration diffs.
+- Ported 15 unique non-migration files from the #298–#302 stack: Inventory Operations Edge API, five release notes, six pgTAP contracts, two Node lifecycle contracts, and three quality-check steps.
+- No migration files are added in #314. The migration sources are inherited from current Staging via #311/#312.
+- Exact head `ee213823d4f207468b0b65b3b54000bd16549f00`: quality checks SUCCESS; Feature acceptance/Midtrans SUCCESS; CRM disposable replay and local migration replay IN_PROGRESS at last poll. Finance provisioning contract SUCCESS; actual provisioning step SKIPPED by design. Merge is blocked until both replay jobs complete successfully.
+- Legacy #299/#300/#301/#302 are stacked on #298 and their compare-to-#298 unique changes are limited to the shared procurement tenant-isolation runtime fixture; #302's two-line replenishment contract change is already byte-identical to the source port in #314. The tenant-isolation fixture change is being ported to the Procurement owner PR, not duplicated in Inventory.
+- #304 is superseded by #307 after content comparison; #297 is superseded by #311. Do not close until the replacement PRs are merged and unique file inventory verified.
