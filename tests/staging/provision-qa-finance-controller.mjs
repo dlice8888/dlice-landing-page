@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
+import { isServiceRoleKey, serviceRoleHeaders } from "../runtime/supabase-api-key.mjs";
 
 const PROJECT_URL = "https://higoadrzxnhzbbwhdbmh.supabase.co";
 const TENANT_ID = "00000000-0000-4000-8000-000000000001";
@@ -15,9 +16,9 @@ function required(name) {
 }
 
 function serviceHeaders(key) {
+  if (!isServiceRoleKey(key)) throw new Error("invalid_staging_service_role_key");
   return {
-    apikey: key,
-    authorization: `Bearer ${key}`,
+    ...serviceRoleHeaders(key),
     "content-type": "application/json",
     accept: "application/json",
   };
