@@ -45,8 +45,8 @@ if (parsed.protocol !== "https:" || parsed.hostname !== expectedHost || parsed.p
 }
 
 const source = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
-const explicitActions = [...source.matchAll(/action\\s*===\\s*"([^"]+)"/g)].map((match) => match[1]);
-const groupedActions = [...source.matchAll(/const\\s+\\w+\\s*=\\s*new Set\\(\\[([\\s\\S]*?)\\]\\)/g)]
+const explicitActions = [...source.matchAll(/action\s*===\s*"([^"]+)"/g)].map((match) => match[1]);
+const groupedActions = [...source.matchAll(/const\s+\w+\s*=\s*new Set\(\[([\s\S]*?)\]\)/g)]
   .flatMap((match) => [...match[1].matchAll(/"([^"]+)"/g)].map((item) => item[1]));
 const actions = [...new Set([...explicitActions, ...groupedActions])]
   .filter((action) => action.startsWith("admin-") || action.startsWith("erp-"))
