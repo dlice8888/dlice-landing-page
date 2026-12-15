@@ -14,33 +14,23 @@ SELECT ok(NOT has_function_privilege('anon', 'public.set_updated_at()', 'EXECUTE
 SELECT ok(NOT has_function_privilege('authenticated', 'public.set_updated_at()', 'EXECUTE'),
   'authenticated cannot execute updated-at trigger function');
 
-SELECT diag('Callable public functions executable by anon: ' || coalesce((
-  SELECT string_agg(p.oid::regprocedure::text, ', ' ORDER BY p.oid::regprocedure::text)
-  FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-  WHERE n.nspname = 'public' AND p.prorettype <> 'trigger'::regtype
+SELECT ok(NOT EXISTS (
+  SELECT 1
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'public'
     AND has_function_privilege('anon', p.oid, 'EXECUTE')
-), '(none)'));
+), 'anon cannot execute any public-schema RPC');
 
 SELECT ok(NOT EXISTS (
   SELECT 1
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'public'
-    AND p.prorettype <> 'trigger'::regtype
-    AND has_function_privilege('anon', p.oid, 'EXECUTE')
-), 'anon cannot execute any callable public-schema RPC');
-
-SELECT ok(NOT EXISTS (
-  SELECT 1
-  FROM pg_proc p
-  JOIN pg_namespace n ON n.oid = p.pronamespace
-  WHERE n.nspname = 'public'
-    AND p.prorettype <> 'trigger'::regtype
-    -- The tenant account resolver is the sole intentionally authenticated RPC;
-    -- it validates auth.uid(), active membership and platform-owner metadata.
-    AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
     AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
-), 'authenticated cannot execute unapproved callable public-schema RPCs');
+    -- The tenant-account resolver is the sole deliberate authenticated SECURITY DEFINER RPC.
+    AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
+), 'authenticated can execute only the explicitly granted tenant-account resolver');
 
 -- Emit the exact callable functions missing the service-role grant when the
 -- aggregate assertion fails; this keeps ACL failures actionable without weakening it.
@@ -53,8 +43,6 @@ SELECT diag('Callable public functions missing service_role EXECUTE: ' || coales
     -- The legacy no-actor overload is deliberately disabled; only the audited overload is callable.
     AND p.oid <> to_regprocedure('public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)')
     AND p.oid <> to_regprocedure('public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)')
-    -- The auth.uid()-bound tenant resolver is authenticated-only by design.
-    AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
     AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
 ), '(none)'));
 
@@ -70,8 +58,6 @@ SELECT ok(NOT EXISTS (
     -- The legacy no-actor overload is intentionally disabled and tested below.
     AND p.oid <> to_regprocedure('public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)')
     AND p.oid <> to_regprocedure('public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)')
-    -- The auth.uid()-bound tenant resolver is authenticated-only by design.
-    AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
     AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
 ), 'service_role retains EXECUTE on all callable public-schema RPCs');
 
