@@ -28,8 +28,8 @@ as $function$
 declare
  po public.purchase_orders%rowtype; existing_receipt public.purchase_receipts%rowtype;
  it jsonb; poi public.purchase_order_items%rowtype; qty numeric(14,3); already_received numeric(14,3);
- receipt_id uuid; receipt_item_id uuid; tenant_id uuid; warehouse_id uuid; bin_id uuid; item_unit text;
- ledger_result jsonb; ledger_ids jsonb:='[]'::jsonb; line_count integer:=0; unique_line_count integer:=0;
+ receipt_id uuid; receipt_item_id uuid; v_tenant_id uuid; v_warehouse_id uuid; v_bin_id uuid; v_item_unit text;
+ v_ledger_result jsonb; ledger_ids jsonb:='[]'::jsonb; line_count integer:=0; unique_line_count integer:=0;
  default_count integer:=0; all_complete boolean:=true; existing_line_count integer:=0;
 begin
  if p_purchase_order_id is null or p_actor_user_id is null then raise exception using errcode='22023',message='P2P_RECEIPT_ACTOR_OR_PO_REQUIRED'; end if;
@@ -37,9 +37,9 @@ begin
  if jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)=0 or jsonb_array_length(p_items)>100 then raise exception using errcode='22023',message='INVALID_RECEIPT_ITEMS'; end if;
  select * into po from public.purchase_orders where id=p_purchase_order_id for update;
  if not found then raise exception using errcode='P0002',message='PURCHASE_ORDER_NOT_FOUND'; end if;
- select b.tenant_id into tenant_id from public.branches b where b.id=po.branch_id and b.status='active';
- if tenant_id is null then raise exception using errcode='42501',message='P2P_RECEIPT_BRANCH_NOT_ACTIVE'; end if;
- perform public.procurement_assert_requisition_actor(p_actor_user_id,tenant_id,po.branch_id,'receive',null);
+ select b.tenant_id into v_tenant_id from public.branches b where b.id=po.branch_id and b.status='active';
+ if v_tenant_id is null then raise exception using errcode='42501',message='P2P_RECEIPT_BRANCH_NOT_ACTIVE'; end if;
+ perform public.procurement_assert_requisition_actor(p_actor_user_id,v_tenant_id,po.branch_id,'receive',null);
 
  select * into existing_receipt from public.purchase_receipts where receipt_number=btrim(p_receipt_number) for update;
  if found then
@@ -82,29 +82,29 @@ begin
   select coalesce(sum(pri.quantity_received),0) into already_received from public.purchase_receipt_items pri
    join public.purchase_receipts pr on pr.id=pri.receipt_id where pri.purchase_order_item_id=poi.id and pr.status='posted';
   if already_received+qty>poi.quantity then raise exception using errcode='23514',message='OVER_RECEIPT'; end if;
-  warehouse_id:=nullif(it->>'warehouse_id','')::uuid; bin_id:=nullif(it->>'bin_id','')::uuid;
-  if warehouse_id is null then
-   select count(*) into default_count from public.warehouses w where w.tenant_id=tenant_id and w.branch_id=po.branch_id and w.is_active and w.is_default;
+  v_warehouse_id:=nullif(it->>'warehouse_id','')::uuid; v_bin_id:=nullif(it->>'bin_id','')::uuid;
+  if v_warehouse_id is null then
+   select count(*) into default_count from public.warehouses w where w.tenant_id=v_tenant_id and w.branch_id=po.branch_id and w.is_active and w.is_default;
    if default_count<>1 then raise exception using errcode='23514',message='P2P_DEFAULT_WAREHOUSE_NOT_CONFIGURED'; end if;
-   select w.id into warehouse_id from public.warehouses w where w.tenant_id=tenant_id and w.branch_id=po.branch_id and w.is_active and w.is_default;
+   select w.id into v_warehouse_id from public.warehouses w where w.tenant_id=tenant_id and w.branch_id=po.branch_id and w.is_active and w.is_default;
   end if;
-  if bin_id is null then
-   select count(*) into default_count from public.warehouse_bins b where b.tenant_id=tenant_id and b.branch_id=po.branch_id and b.warehouse_id=warehouse_id and b.is_active and b.is_default;
+  if v_bin_id is null then
+   select count(*) into default_count from public.warehouse_bins b where b.tenant_id=v_tenant_id and b.branch_id=po.branch_id and b.warehouse_id=v_warehouse_id and b.is_active and b.is_default;
    if default_count<>1 then raise exception using errcode='23514',message='P2P_DEFAULT_RECEIVING_BIN_NOT_CONFIGURED'; end if;
-   select b.id into bin_id from public.warehouse_bins b where b.tenant_id=tenant_id and b.branch_id=po.branch_id and b.warehouse_id=warehouse_id and b.is_active and b.is_default;
+   select b.id into v_bin_id from public.warehouse_bins b where b.tenant_id=tenant_id and b.branch_id=po.branch_id and b.warehouse_id=warehouse_id and b.is_active and b.is_default;
   end if;
-  if not exists(select 1 from public.warehouses w where w.id=warehouse_id and w.tenant_id=tenant_id and w.branch_id=po.branch_id and w.is_active)
-   or not exists(select 1 from public.warehouse_bins b where b.id=bin_id and b.warehouse_id=warehouse_id and b.tenant_id=tenant_id and b.branch_id=po.branch_id and b.is_active) then
+  if not exists(select 1 from public.warehouses w where w.id=v_warehouse_id and w.tenant_id=v_tenant_id and w.branch_id=po.branch_id and w.is_active)
+   or not exists(select 1 from public.warehouse_bins b where b.id=v_bin_id and b.warehouse_id=v_warehouse_id and b.tenant_id=v_tenant_id and b.branch_id=po.branch_id and b.is_active) then
    raise exception using errcode='42501',message='P2P_RECEIVING_WAREHOUSE_BIN_SCOPE_DENIED';
   end if;
-  select ii.unit into item_unit from public.inventory_items ii join public.tenant_inventory_catalog tic
-   on tic.inventory_item_id=ii.id and tic.tenant_id=tenant_id and tic.is_active where ii.id=poi.inventory_item_id and ii.is_active;
-  if item_unit is null then raise exception using errcode='42501',message='P2P_RECEIVING_ITEM_NOT_MAPPED'; end if;
+  select ii.unit into v_item_unit from public.inventory_items ii join public.tenant_inventory_catalog tic
+   on tic.inventory_item_id=ii.id and tic.tenant_id=v_tenant_id and tic.is_active where ii.id=poi.inventory_item_id and ii.is_active;
+  if v_item_unit is null then raise exception using errcode='42501',message='P2P_RECEIVING_ITEM_NOT_MAPPED'; end if;
   insert into public.purchase_receipt_items(receipt_id,purchase_order_item_id,inventory_item_id,quantity_received,unit_cost_idr,warehouse_id,bin_id)
-   values(receipt_id,poi.id,poi.inventory_item_id,qty,poi.unit_cost_idr,warehouse_id,bin_id) returning id into receipt_item_id;
-  ledger_result:=public.inventory_post_stock_ledger(tenant_id,po.branch_id,warehouse_id,bin_id,poi.inventory_item_id,
-   'available','receipt',qty,item_unit,'purchase_receipt_item',receipt_item_id,'p2p-receipt-line:'||receipt_item_id::text,p_actor_user_id);
-  update public.purchase_receipt_items set inventory_ledger_id=(ledger_result->>'id')::uuid where id=receipt_item_id;
+   values(receipt_id,poi.id,poi.inventory_item_id,qty,poi.unit_cost_idr,v_warehouse_id,v_bin_id) returning id into receipt_item_id;
+  v_ledger_result:=public.inventory_post_stock_ledger(v_tenant_id,po.branch_id,v_warehouse_id,v_bin_id,poi.inventory_item_id,
+   'available','receipt',qty,v_item_unit,'purchase_receipt_item',receipt_item_id,'p2p-receipt-line:'||receipt_item_id::text,p_actor_user_id);
+  update public.purchase_receipt_items set inventory_ledger_id=(v_v_ledger_result->>'id')::uuid where id=receipt_item_id;
   ledger_ids:=ledger_ids||jsonb_build_array(jsonb_build_object('id',ledger_result->>'id')); line_count:=line_count+1;
  end loop;
  if line_count=0 then raise exception using errcode='22023',message='EMPTY_RECEIPT'; end if;
@@ -115,7 +115,7 @@ begin
  update public.purchase_orders set status=case when all_complete then 'received' else 'partially_received' end,updated_at=now() where id=po.id;
  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
   values(p_actor_user_id,'erp_purchase_receipt_posted','purchase_receipt',receipt_id::text,
-   jsonb_build_object('tenant_id',tenant_id,'branch_id',po.branch_id,'receipt_number',p_receipt_number,'purchase_order_id',po.id,
+   jsonb_build_object('tenant_id',v_tenant_id,'branch_id',po.branch_id,'receipt_number',p_receipt_number,'purchase_order_id',po.id,
     'lines',line_count,'fully_received',all_complete,'inventory_ledger_entry_count',line_count));
  return jsonb_build_object('ok',true,'receipt_id',receipt_id,'receipt_number',p_receipt_number,
   'purchase_order_status',case when all_complete then 'received' else 'partially_received' end,'lines_received',line_count,
