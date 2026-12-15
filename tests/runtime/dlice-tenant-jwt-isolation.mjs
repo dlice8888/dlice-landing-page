@@ -45,7 +45,7 @@ async function main(){
   const ownRead=await invoke(tokens.branchManager,{action:"erp-list-inventory",branch_id:ownBranch}),balances=ownRead.payload?.balances,ownScoped=Array.isArray(balances)&&balances.length>0&&balances.every(x=>x.branch_id===ownBranch);
   emit("P04",ownRead.status===200&&ownScoped?"PASS":"FAIL","Branch Manager assigned-branch inventory read",{httpStatus:ownRead.status,rowCount:Array.isArray(balances)?balances.length:null,nonEmptyRows:Array.isArray(balances)&&balances.length>0,rowsScoped:ownScoped,branchIdMasked:mask(ownBranch)});
   const sameTenantCross=await invoke(tokens.branchManager,{action:"erp-list-inventory",branch_id:sameTenantUnassigned.id}),foreignCross=await invoke(tokens.branchManager,{action:"erp-list-inventory",branch_id:foreignBranch}),crossDenied=sameTenantCross.status===403&&foreignCross.status===403;
-  emit("P05",crossDenied?"PASS":"FAIL","Branch Manager unassigned same-tenant and foreign-tenant inventory denied",{sameTenantHttpStatus:sameTenantCross.status,foreignTenantHttpStatus:foreignCross.status,sameTenantBranchMasked:mask(sameTenantUnassigned.id),foreignBranchMasked:mask(foreignBranch)});
+  emit("P05",crossDenied?"PASS":"FAIL","Branch Manager unassigned same-tenant and foreign-tenant inventory denied",{sameTenantHttpStatus:sameTenantCross.status,foreignTenantHttpStatus:foreignCross.status,sameTenantBranchMasked:mask(sameTenantUnassigned.id),foreignBranchMasked:mask(resellerForeignBranch.id)});
   const itMembership=await invoke(tokens.it,{action:"erp-list-tenant-memberships"});
   const p06=[401,403].includes(itMembership.status)&&itMemberships.length===0&&itAssignments.length===0;
   emit("P06",p06?"PASS":"FAIL","IT has no operational membership, profile, or branch assignment",{httpStatus:itMembership.status,databaseMembershipCount:itMemberships.length,branchAssignmentCount:itAssignments.length,profileCount:0});
@@ -79,11 +79,15 @@ async function main(){
    if(!perms.includes("*")&&!perms.includes(permission))throw Error(role+"_profile_permission_"+permission+"_required");
    const memberships=await rows("tenant_memberships",{select:"tenant_id,role,status",user_id:"eq."+userId,status:"eq.active"});
    if(!memberships.length)throw Error(role+"_active_tenant_membership_required");
+   if(role==="cashier"&&(profile[0].role!=="branch_worker"||JSON.stringify(perms)!==JSON.stringify(["pos"])))throw Error("cashier_profile_must_be_branch_worker_with_pos_only_permission");
+   if(role==="cashier"&&(memberships.length!==1||memberships[0].role!=="cashier"||JSON.stringify(memberships[0].permissions)!==JSON.stringify(["pos"])))throw Error("cashier_membership_must_be_exactly_one_pos_only_membership");
+   if(role==="finance"&&!memberships.some(m=>Array.isArray(m.permissions)&&m.permissions.includes("finance")))throw Error("finance_active_membership_permission_required");
+   if(["cashier","finance"].includes(role)&&memberships.some(m=>["tenant_owner","tenant_admin"].includes(m.role)))throw Error(role+"_must_not_use_tenant_admin_membership_for_branch_scope");
    const tenantIds=[...new Set(memberships.map(m=>m.tenant_id))];
    const tenants=await rows("tenants",{select:"id,account_type,status",id:"in.("+tenantIds.join(",")+")"});
    const activeTenants=tenants.filter(t=>(!accountType||t.account_type===accountType)&&["active","trial"].includes(t.status));
    if(!activeTenants.length)throw Error(role+"_matching_active_tenant_required");
-   const assignments=await rows("branch_assignments",{select:"branch_id,employment_status,starts_on,ends_on",user_id:"eq."+userId,employment_status:"eq.active"});
+   const assignments=await rows("branch_assignments",{select:"branch_id,job_position_id,employment_status,starts_on,ends_on",user_id:"eq."+userId,employment_status:"eq.active"});
    const today=new Date().toISOString().slice(0,10);
    const valid=assignments.filter(a=>a.starts_on<=today&&(!a.ends_on||a.ends_on>=today));
    const assignedIds=[...new Set(valid.map(a=>a.branch_id))];
@@ -91,6 +95,11 @@ async function main(){
    const candidate=branches.find(b=>memberships.some(m=>m.tenant_id===b.tenant_id&&["tenant_owner","tenant_admin"].includes(m.role))||assignedIds.includes(b.id));
    if(!candidate)throw Error(role+"_active_authorized_branch_required");
    if(requireAssignment&&!assignedIds.includes(candidate.id))throw Error(role+"_active_branch_assignment_required");
+   if(role==="cashier"){
+    const positionIds=[...new Set(valid.filter(a=>a.branch_id===candidate.id).map(a=>a.job_position_id))];
+    const positions=await rows("job_positions",{select:"id,code,is_active,default_permissions",id:"in.("+positionIds.join(",")+")"});
+    if(!positions.some(p=>p.code==="cashier"&&p.is_active===true&&JSON.stringify(p.default_permissions)===JSON.stringify(["pos"])))throw Error("cashier_active_cashier_job_position_with_pos_only_permission_required");
+   }
    const unassigned=requireAssignment?branches.find(b=>b.tenant_id===candidate.tenant_id&&b.id!==candidate.id&&!assignedIds.includes(b.id)):null;
    if(requireAssignment&&!unassigned)throw Error(role+"_same_tenant_unassigned_branch_fixture_required");
    return {profile:profile[0],branch:candidate,unassigned,tenant:activeTenants.find(t=>t.id===candidate.tenant_id),assignedIds};
@@ -99,7 +108,7 @@ async function main(){
   const resellerScope=await roleScope("reseller","orders","reseller",false);
   const resellerCatalog=await invoke(tokens.reseller,{action:"erp-list-reseller-order-catalog",branch_id:resellerScope.branch.id});
   const resellerOrders=await invoke(tokens.reseller,{action:"erp-list-reseller-sales-orders",branch_id:resellerScope.branch.id,limit:5});
-  const resellerForeign=await invoke(tokens.reseller,{action:"erp-list-reseller-sales-orders",branch_id:foreignBranch,limit:5});
+  const resellerForeignBranches=await rows("branches",{select:"id,tenant_id,status",status:"eq.active",limit:"1000"}); const resellerForeignBranch=resellerForeignBranches.find(b=>b.tenant_id!==resellerScope.branch.tenant_id); if(!resellerForeignBranch)throw Error("reseller_foreign_tenant_branch_fixture_required"); const resellerForeign=await invoke(tokens.reseller,{action:"erp-list-reseller-sales-orders",branch_id:resellerForeignBranch.id,limit:5});
   const resellerPos=await invoke(tokens.reseller,{action:"erp-list-held-pos-orders",branch_id:resellerScope.branch.id});
   emit("P10",resellerCatalog.status===200&&resellerOrders.status===200?"PASS":"FAIL","Reseller reads own tenant catalog and sales-order list",{catalogHttpStatus:resellerCatalog.status,salesOrdersHttpStatus:resellerOrders.status,branchIdMasked:mask(resellerScope.branch.id),tenantAccountType:resellerScope.tenant.account_type});
   emit("P11",resellerForeign.status===403&&[401,403].includes(resellerPos.status)?"PASS":"FAIL","Reseller is denied foreign-tenant sales orders and branch POS action",{foreignTenantHttpStatus:resellerForeign.status,posActionHttpStatus:resellerPos.status,foreignBranchMasked:mask(foreignBranch)});
