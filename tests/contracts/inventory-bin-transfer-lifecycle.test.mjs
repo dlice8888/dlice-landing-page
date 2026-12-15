@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const migration = readFileSync("supabase/migrations/20261215190000_inventory_bin_transfer_lifecycle.sql", "utf8");
+const migration = readFileSync("supabase/migrations/20261215155331_inventory_bin_transfer_lifecycle.sql", "utf8");
 const edge = readFileSync("supabase/functions/inventory-operations/index.ts", "utf8");
 
 test("transfer schema models tenant-scoped source and destination bins", () => {
