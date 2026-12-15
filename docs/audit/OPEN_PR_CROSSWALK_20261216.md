@@ -315,3 +315,28 @@ Previous #311 exact-head CI logs exposed:
 The first #311 CRM disposable replay after the ACL/catalog fixture fixes completed all migrations and schema checks, and the ACL tests now pass. It then failed at the Procurement requisition approval fixture: the test used an active tenant-owner profile but omitted the server-controlled `app_metadata.platform_owner=true` claim required by the already-applied `55343` Platform Owner guard. The production guard was not weakened. The fixture was corrected to set the claim only for its two synthetic Owner identities. Commit: `1cd6324d7a524c841579a644d86940edc418bbd2`.
 
 Current #311 head: `1cd6324d7a524c841579a644d86940edc418bbd2`; 16 commits ahead of Staging. Fresh exact-head workflow results have not yet appeared at the time of this update. Prior-head CRM replay is FAILURE (before this fixture correction); prior-head quality, Feature/Midtrans and Kitchen contracts are SUCCESS. Prior-head migration replay is still IN_PROGRESS. Do not reuse prior-head results as proof for the corrected head.
+
+### Canonical migration ownership — deduplication across PR #298–#309
+
+The applied migration source files and the single new tenant-resolver ACL migration are now centralized in #311. The following candidate timestamp aliases were removed from the relevant source/dependent PR branch heads (#298–#309); their SQL source identity is retained only in #311 under the Staging-applied version where applicable:
+
+- `20261215130000_pin_tenant_account_resolver_execute_acl.sql` — canonical ACL migration retained in #311 from #298; exact source blob SHA `ee0350b05cfdbf005be4fcbdb2e9eeeae4ffab53`. It is not in Staging history yet and will be the one new ACL migration after approval.
+- `20261215150000_inventory_warehouse_bin_stock_bucket_replenishment.sql` → applied identity `20261215155325`.
+- `20261215170000_inventory_stocktake_v2.sql` → applied identity `20261215155327`.
+- `20261215180000_inventory_uom_conversion_request_approval.sql` → applied identity `20261215155329`.
+- `20261215190000_inventory_bin_transfer_lifecycle.sql` → applied identity `20261215155331`.
+- `20261215200000_inventory_replenishment_request.sql` → applied identity `20261215155334`.
+- `20261215210000_finished_goods_inventory_v2_bridge.sql` → applied identity `20261215155336`.
+- `20261215220000_procurement_requisition_tenant_scope.sql` → applied identity `20261215155339`.
+- `20261215223000_kitchen_ticket_production_batch_link.sql` → applied identity `20261215155341`.
+- `20261215155325` through `20261215155343` source files were also removed from #308/#309 branch diffs; #311 is the sole owner of the applied source files.
+- The two Procurement migrations remain only in #311 at their applied Staging version prefixes `20261215164142` and `20261215164648`; the candidate timestamp paths were removed from #309.
+
+This prevents source branches from reintroducing duplicate migration versions during sequential merges. PR #311 is the migration/reconciliation owner; domain PRs carry Edge/API/UI/workflow/tests/docs only. Preserve this ownership when updating stacked PR bases.
+
+### ACL pgTAP conversion
+
+The migration replay and CRM replay reached all schema/data tests, and the only remaining failure was the pg_prove parser treating two historical PL/pgSQL `DO` regression blocks as TAP files with no plan. Ported the four assertions for `20261212190957` and the three assertions for `20261212191158` to pgTAP files with explicit `plan()`, `finish()`, and rollback. The tenant resolver test still requires anon denied and authenticated allowed; the SECURITY DEFINER test still requires exactly one authenticated function. No security assertion was removed.
+
+- Latest #311 head after TAP conversion: `f34e944aaa44ab83301ccc7d4d6069b8c2b7bf0a`.
+- Fresh exact-head CI results have not yet been returned. Prior #311 head had quality, Feature/Midtrans, Kitchen KDS and QA provisioning contract tests SUCCESS; both disposable replay workflows failed only at the two TAP parser cases. The prior CRM log shows all 38 SQL test files passed except the two parser-only cases; Procurement approval test passed.
