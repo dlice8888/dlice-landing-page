@@ -1,0 +1,12 @@
+begin;
+select plan(8);
+select ok(to_regprocedure('public.procurement_approve_qa_purchase_order_approval_policy(uuid,uuid,jsonb)') is not null,'QA technical approval RPC exists');
+select ok(not (select prosecdef from pg_proc where oid='public.procurement_approve_qa_purchase_order_approval_policy(uuid,uuid,jsonb)'::regprocedure),'QA technical approval RPC is SECURITY INVOKER');
+select ok(has_function_privilege('service_role','public.procurement_approve_qa_purchase_order_approval_policy(uuid,uuid,jsonb)','EXECUTE'),'service_role can execute QA technical approval');
+select ok(not has_function_privilege('authenticated','public.procurement_approve_qa_purchase_order_approval_policy(uuid,uuid,jsonb)','EXECUTE'),'authenticated cannot execute QA technical approval directly');
+select ok(not has_function_privilege('anon','public.procurement_approve_qa_purchase_order_approval_policy(uuid,uuid,jsonb)','EXECUTE'),'anon cannot execute QA technical approval directly');
+select ok(position('STAGING-OPS-01' in pg_get_functiondef('public.procurement_approve_qa_purchase_order_approval_policy(uuid,uuid,jsonb)'::regprocedure))>0,'QA approval is restricted to fixed Staging branch');
+select ok(position('single_owner_technical_acceptance' in pg_get_functiondef('public.procurement_approve_qa_purchase_order_approval_policy(uuid,uuid,jsonb)'::regprocedure))>0,'QA approval records explicit technical acceptance mode');
+select ok(position('production_approval_rule_unchanged' in pg_get_functiondef('public.procurement_approve_qa_purchase_order_approval_policy(uuid,uuid,jsonb)'::regprocedure))>0,'QA approval audit states production rule unchanged');
+select * from finish();
+rollback;
