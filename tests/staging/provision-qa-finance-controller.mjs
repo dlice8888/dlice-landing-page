@@ -60,6 +60,34 @@ async function main() {
   }
 
   const headers = serviceHeaders(serviceKey);
+  const [tenantRows, branchRows, positionRows] = await Promise.all([
+    rows(base, "tenants", {
+      select: "id,slug,status,account_type",
+      id: `eq.${TENANT_ID}`,
+      limit: "2",
+    }, headers, "tenant_a_lookup_failed"),
+    rows(base, "branches", {
+      select: "id,tenant_id,code,status",
+      id: `eq.${BRANCH_ID}`,
+      limit: "2",
+    }, headers, "dlc_hq_lookup_failed"),
+    rows(base, "job_positions", {
+      select: "id,code,is_active,is_head_office,default_permissions",
+      id: `eq.${JOB_POSITION_ID}`,
+      limit: "2",
+    }, headers, "finance_controller_position_lookup_failed"),
+  ]);
+  if (tenantRows.length !== 1 || tenantRows[0].slug !== "dlice-default" ||
+      tenantRows[0].status !== "active" || tenantRows[0].account_type !== "standard" ||
+      branchRows.length !== 1 || branchRows[0].tenant_id !== TENANT_ID ||
+      branchRows[0].code !== "DLC-HQ" || branchRows[0].status !== "active" ||
+      positionRows.length !== 1 || positionRows[0].code !== JOB_POSITION_CODE ||
+      positionRows[0].is_active !== true || positionRows[0].is_head_office !== true ||
+      !Array.isArray(positionRows[0].default_permissions) ||
+      !["finance", "reports", "audit"].every((permission) => positionRows[0].default_permissions.includes(permission))) {
+    throw new Error("fixed_tenant_branch_or_finance_position_scope_mismatch");
+  }
+
   const ownerProfiles = await rows(base, "admin_profiles", {
     select: "user_id,role,is_active",
     user_id: `eq.${ownerId}`,
