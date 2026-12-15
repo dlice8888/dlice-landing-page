@@ -17,6 +17,8 @@ const required = [
   "STAGING_OWNER_USER_ID",
   "STAGING_BRANCH_MANAGER_USER_ID",
   "STAGING_FINANCE_USER_ID",
+  "STAGING_QA_FINANCE_CONTROLLER_EMAIL",
+  "STAGING_QA_FINANCE_CONTROLLER_PASSWORD",
 ];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) {
@@ -33,6 +35,7 @@ if (base !== expected || edge.origin !== expected || edge.pathname !== "/functio
 }
 
 let branchId = "";
+let tenantId = "";
 let inventoryItemId = "";
 const serviceRoleKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
 const quantity = 7;
@@ -166,7 +169,7 @@ async function resolveAssignedProcurementFixture() {
     throw new Error("STAGING_AUTH_BLOCKED: assigned branch has no inventory rows for the QA procurement test.");
   }
   const qaItems = await readRows("inventory_items", {
-    select: "id,sku,is_active",
+    select: "id,sku,is_active,category",
     id: `in.(${inventoryIds.join(",")})`,
     sku: "eq.QA-DLICE-FLOUR",
     is_active: "eq.true",
@@ -175,7 +178,38 @@ async function resolveAssignedProcurementFixture() {
   if (!item) {
     throw new Error("STAGING_AUTH_BLOCKED: assigned branch has no active QA-DLICE-FLOUR inventory item.");
   }
-  return { branchId: branch.id, inventoryItemId: item.id };
+  const poAmount = 7 * 150;
+  const policies = await readRows("procurement_purchase_order_approval_policies", {
+    select: "id,tenant_id,branch_id,category_id,min_amount_idr,max_amount_idr,required_role,required_approvals,status,effective_from,effective_to",
+    tenant_id: `eq.${branch.tenant_id}`,
+    status: "eq.approved",
+  });
+  const now = Date.now();
+  const eligiblePolicies = policies.filter((policy) =>
+    (!policy.branch_id || policy.branch_id === branch.id) &&
+    (policy.category_id === "*" || policy.category_id === item.category) &&
+    Number(policy.min_amount_idr) <= poAmount &&
+    (policy.max_amount_idr == null || Number(policy.max_amount_idr) >= poAmount) &&
+    policy.required_role === "finance" &&
+    Number(policy.required_approvals) === 1 &&
+    Date.parse(policy.effective_from) <= now &&
+    (!policy.effective_to || Date.parse(policy.effective_to) >= now)
+  );
+  if (!eligiblePolicies.length) {
+    throw new Error("STAGING_AUTH_BLOCKED: no active approved Finance PO policy covers this QA branch, ingredients category, and Rp1,050 test PO; no business records were written.");
+  }
+  const warehouses = await readRows("warehouses", {
+    select: "id,tenant_id,branch_id,is_active,is_default",
+    tenant_id: `eq.${branch.tenant_id}`, branch_id: `eq.${branch.id}`,
+    is_active: "eq.true", is_default: "eq.true",
+  });
+  if (warehouses.length !== 1) throw new Error("STAGING_AUTH_BLOCKED: exactly one active default warehouse is required.");
+  const bins = await readRows("warehouse_bins", {
+    select: "id,warehouse_id,tenant_id,branch_id,is_active,is_default,bin_type",
+    warehouse_id: `eq.${warehouses[0].id}`, is_active: "eq.true", is_default: "eq.true",
+  });
+  if (bins.length !== 1 || bins[0].bin_type !== "receiving") throw new Error("STAGING_AUTH_BLOCKED: exactly one active default receiving bin is required.");
+  return { branchId: branch.id, tenantId: branch.tenant_id, inventoryItemId: item.id };
 }
 
 async function call(action, payload, token) {
@@ -249,6 +283,8 @@ async function main() {
       publicKey: anon,
       serviceRoleKey: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
       userId: process.env.STAGING_FINANCE_USER_ID,
+      email: process.env.STAGING_QA_FINANCE_CONTROLLER_EMAIL,
+      password: process.env.STAGING_QA_FINANCE_CONTROLLER_PASSWORD,
     });
     financeToken = financeSession.accessToken;
     const [ownerAuth, managerAuth, financeAuth] = await Promise.all([
@@ -271,6 +307,7 @@ async function main() {
 
     const fixture = await resolveAssignedProcurementFixture();
     branchId = fixture.branchId;
+    tenantId = fixture.tenantId;
     inventoryItemId = fixture.inventoryItemId;
   } catch (error) {
     throw new Error(`STAGING_AUTH_BLOCKED: ${String(error?.message || error).slice(0, 400)}`);
@@ -278,7 +315,12 @@ async function main() {
   // The Branch Manager identity must prove its assigned active branch before any write.
   const before = await call("erp-list-inventory", { branch_id: branchId }, managerToken);
   await call("erp-list-purchase-orders", { branch_id: branchId }, financeToken);
-  const previous = Number(before.balances.find((x) => x.inventory_item_id === inventoryItemId)?.on_hand ?? 0);
+  const previousLegacyOnHand = Number(before.balances.find((x) => x.inventory_item_id === inventoryItemId)?.on_hand ?? 0);
+  const ledgerBefore = await readRows("inventory_stock_ledger", {
+    select: "id,stock_bucket,quantity_delta_base", tenant_id: `eq.${tenantId}`,
+    branch_id: `eq.${branchId}`, inventory_item_id: `eq.${inventoryItemId}`,
+  });
+  const previousV2Available = ledgerBefore.filter((r) => r.stock_bucket === "available").reduce((s,r) => s + Number(r.quantity_delta_base), 0);
 
   const createdReq = await call("erp-create-purchase-requisition", {
     branch_id: branchId,
@@ -377,17 +419,20 @@ async function main() {
   assert.equal(Number(line.quantity), quantity, "PO line quantity must match the requested amount");
   console.log("PASS P2P-03 PO list exposes receipt-ready line IDs");
 
-  const received = await call("erp-receive-purchase-order", {
-    purchase_order_id: po.id,
-    receipt_number: receiptNumber,
-    supplier_delivery_reference: `QA-DELIVERY-${suffix}`,
-    notes: note,
+  const receiptPayload = {
+    purchase_order_id: po.id, receipt_number: receiptNumber,
+    supplier_delivery_reference: `QA-DELIVERY-${suffix}`, notes: note,
     items: [{ purchase_order_item_id: line.id, quantity_received: quantity }],
-  }, ownerToken);
+  };
+  const received = await call("erp-receive-purchase-order", receiptPayload, managerToken);
   assert.equal(received.purchase_order_status, "received", "PO must become fully received");
   assert.equal(received.lines_received, 1, "Exactly one receipt line must post");
   assert.ok(received.receipt_id, "Receipt ID must be returned for independent reconciliation");
-  console.log("PASS P2P-04 GRN posts and PO reaches received");
+  assert.equal(received.replayed, false);
+  const replay = await call("erp-receive-purchase-order", receiptPayload, managerToken);
+  assert.equal(replay.receipt_id, received.receipt_id);
+  assert.equal(replay.replayed, true, "Receipt retry must be idempotent");
+  console.log("PASS P2P-04 GRN posts via Branch Manager; P2P-04I retry is idempotent");
 
   const reconciled = await call("erp-reconcile-purchase-receipt", {
     receipt_id: received.receipt_id,
@@ -403,12 +448,20 @@ async function main() {
   assert.equal(receiptLine.inventory_item_id, inventoryItemId, "Receipt line must match the active QA flour item");
   assert.equal(Number(receiptLine.quantity_received), quantity, "Receipt line quantity must match expected quantity");
   const movements = reconciled.stock_movements || [];
-  assert.equal(movements.length, 1, "Exactly one receipt stock movement must match this receipt");
-  assert.equal(movements[0].branch_id, branchId);
-  assert.equal(movements[0].inventory_item_id, inventoryItemId);
-  assert.equal(movements[0].movement_type, "receipt");
-  assert.equal(Number(movements[0].quantity), quantity, "Stock movement quantity must match receipt line");
-  assert.ok(movements[0].notes.includes(receiptNumber), "Stock movement notes must identify this receipt");
+  assert.equal(movements.length, 0, "Inventory v2 receiving must not write a legacy stock movement");
+  const ledgerEntries = reconciled.inventory_ledger_entries || [];
+  assert.equal(ledgerEntries.length, 1, "Exactly one Inventory v2 ledger entry must match this receipt");
+  assert.equal(receiptLine.inventory_ledger_id, ledgerEntries[0].id);
+  assert.equal(ledgerEntries[0].tenant_id, tenantId);
+  assert.equal(ledgerEntries[0].branch_id, branchId);
+  assert.equal(ledgerEntries[0].inventory_item_id, inventoryItemId);
+  assert.equal(ledgerEntries[0].stock_bucket, "available");
+  assert.equal(ledgerEntries[0].movement_type, "receipt");
+  assert.equal(Number(ledgerEntries[0].quantity_delta_base), quantity);
+  assert.equal(ledgerEntries[0].reference_type, "purchase_receipt_item");
+  assert.equal(ledgerEntries[0].reference_id, receiptLine.id);
+  assert.ok(receiptLine.warehouse_id && receiptLine.bin_id);
+  assert.ok(ledgerEntries[0].idempotency_key.includes(receiptLine.id));
   const audits = reconciled.audit_events || [];
   assert.equal(audits.length, 1, "Exactly one receipt-posted audit event must exist");
   assert.equal(audits[0].action, "erp_purchase_receipt_posted");
@@ -417,7 +470,7 @@ async function main() {
   assert.equal(audits[0].metadata?.receipt_number, receiptNumber);
   assert.equal(audits[0].metadata?.purchase_order_id, po.id);
   assert.equal(Number(audits[0].metadata?.lines), 1);
-  console.log("PASS P2P-04R receipt -> stock movement -> audit reconciliation");
+  console.log("PASS P2P-04R receipt -> Inventory v2 ledger -> audit reconciliation");
 
   await mkdir("artifacts", { recursive: true });
   await writeFile("artifacts/procurement-reconciliation.json", JSON.stringify({
@@ -435,25 +488,35 @@ async function main() {
     receipt_id: received.receipt_id,
     receipt_number: receiptNumber,
     expected_quantity: quantity,
-    previous_on_hand: previous,
-    receipt_line: { id: receiptLine.id, inventory_item_id: receiptLine.inventory_item_id, quantity_received: Number(receiptLine.quantity_received) },
-    stock_movements: movements.map((m) => ({ id: m.id, branch_id: m.branch_id, inventory_item_id: m.inventory_item_id, movement_type: m.movement_type, quantity: Number(m.quantity) })),
+    previous_legacy_on_hand: previousLegacyOnHand,
+    previous_inventory_v2_available: previousV2Available,
+    receipt_line: { id: receiptLine.id, inventory_item_id: receiptLine.inventory_item_id, quantity_received: Number(receiptLine.quantity_received), warehouse_id: receiptLine.warehouse_id, bin_id: receiptLine.bin_id, inventory_ledger_id: receiptLine.inventory_ledger_id },
+    legacy_stock_movements: movements,
+    inventory_ledger_entries: ledgerEntries.map((e) => ({ id:e.id,branch_id:e.branch_id,warehouse_id:e.warehouse_id,bin_id:e.bin_id,inventory_item_id:e.inventory_item_id,stock_bucket:e.stock_bucket,movement_type:e.movement_type,quantity_delta_base:Number(e.quantity_delta_base),base_unit:e.base_unit,reference_type:e.reference_type,reference_id:e.reference_id,idempotency_key:e.idempotency_key })),
     audit_events: audits.map((a) => ({ id: a.id, action: a.action, entity_type: a.entity_type, entity_id: a.entity_id, metadata: a.metadata })),
     assertions: {
       requisition_lifecycle_audit_reconciled: true,
       requisition_converts_to_matching_po: true,
       receipt_matches_po: true,
       receipt_line_matches_expected_item_and_quantity: true,
-      stock_movement_matches_receipt: true,
+      inventory_v2_ledger_matches_receipt: true,
+      legacy_stock_movement_not_written: true,
+      receipt_retry_is_idempotent: true,
       audit_event_matches_receipt: true,
     },
   }, null, 2) + "\n", { mode: 0o600 });
 
   const after = await call("erp-list-inventory", { branch_id: branchId }, managerToken);
-  const current = Number(after.balances.find((x) => x.inventory_item_id === inventoryItemId)?.on_hand ?? 0);
-  assert.ok(Math.abs((current - previous) - quantity) < 0.0001,
-    `Stock ledger delta must be ${quantity}; observed ${current - previous}`);
-  console.log("PASS P2P-05 stock balance delta matches receipt quantity");
+  const currentLegacyOnHand = Number(after.balances.find((x) => x.inventory_item_id === inventoryItemId)?.on_hand ?? 0);
+  assert.ok(Math.abs(currentLegacyOnHand - previousLegacyOnHand) < 0.0001, "Legacy branch_inventory must remain unchanged");
+  const ledgerAfter = await readRows("inventory_stock_ledger", {
+    select: "id,stock_bucket,quantity_delta_base", tenant_id: `eq.${tenantId}`,
+    branch_id: `eq.${branchId}`, inventory_item_id: `eq.${inventoryItemId}`,
+  });
+  const currentV2Available = ledgerAfter.filter((r) => r.stock_bucket === "available").reduce((s,r) => s + Number(r.quantity_delta_base), 0);
+  assert.ok(Math.abs((currentV2Available - previousV2Available) - quantity) < 0.0001, "Inventory v2 available delta must equal receipt quantity");
+  assert.equal(ledgerAfter.length - ledgerBefore.length, 1, "Exactly one Inventory v2 ledger row must be added");
+  console.log("PASS P2P-05 Inventory v2 balance increases by receipt quantity; legacy balance unchanged");
   console.log(`PASS P2P E2E complete; PO ${po.po_number}; receipt ${receiptNumber}; assigned QA branch only.`);
 }
 

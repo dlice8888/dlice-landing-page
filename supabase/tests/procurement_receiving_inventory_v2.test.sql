@@ -1,0 +1,16 @@
+begin;
+select plan(12);
+select ok(to_regclass('public.warehouse_bins') is not null,'warehouse bins table exists');
+select ok(exists(select 1 from information_schema.columns where table_schema='public' and table_name='warehouse_bins' and column_name='is_default'),'warehouse bins support default bin');
+select ok(exists(select 1 from information_schema.columns where table_schema='public' and table_name='purchase_receipt_items' and column_name='warehouse_id'),'receipt records warehouse');
+select ok(exists(select 1 from information_schema.columns where table_schema='public' and table_name='purchase_receipt_items' and column_name='bin_id'),'receipt records bin');
+select ok(exists(select 1 from information_schema.columns where table_schema='public' and table_name='purchase_receipt_items' and column_name='inventory_ledger_id'),'receipt links Inventory v2 ledger');
+select ok(to_regprocedure('public.erp_receive_purchase_order(uuid,text,jsonb,uuid,text,text)') is not null,'receiving RPC exists');
+select ok(not (select prosecdef from pg_proc where oid='public.erp_receive_purchase_order(uuid,text,jsonb,uuid,text,text)'::regprocedure),'receiving RPC is SECURITY INVOKER');
+select ok(has_function_privilege('service_role','public.erp_receive_purchase_order(uuid,text,jsonb,uuid,text,text)','EXECUTE'),'service_role can execute receiving RPC');
+select ok(not has_function_privilege('authenticated','public.erp_receive_purchase_order(uuid,text,jsonb,uuid,text,text)','EXECUTE'),'authenticated cannot execute RPC directly');
+select ok(not has_function_privilege('anon','public.erp_receive_purchase_order(uuid,text,jsonb,uuid,text,text)','EXECUTE'),'anon cannot execute RPC directly');
+select ok(position('inventory_post_stock_ledger' in pg_get_functiondef('public.erp_receive_purchase_order(uuid,text,jsonb,uuid,text,text)'::regprocedure))>0,'receiving posts to Inventory v2');
+select ok(position('finance_controller' in pg_get_functiondef('public.procurement_transition_purchase_order_atomic(uuid,uuid,uuid,uuid,text,text,text,integer,text)'::regprocedure))>0, 'PO approval permits scoped HQ Finance Controller');
+select * from finish();
+rollback;

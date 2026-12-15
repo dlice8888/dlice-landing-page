@@ -24,9 +24,11 @@ test("private delivery proof retrieval is branch-authorized, audited, and short-
 });
 
 test("custom auth probe inventory exactly matches the current staging edge action set", () => {
-  const actions = [...new Set([...edge.matchAll(/action\s*===\s*"([^"]+)"/g)]
-    .map((match) => match[1])
-    .filter((action) => action.startsWith("admin-") || action.startsWith("erp-")))];
-  assert.equal(actions.length, 274);
-  assert.match(authProbe, /actions\.length !== 274/);
+  const explicitActions = [...edge.matchAll(/action\s*===\s*"([^"]+)"/g)].map((match) => match[1]);
+  const groupedActions = [...edge.matchAll(/const\s+\w+\s*=\s*new Set\(\[([\s\S]*?)\]\)/g)]
+    .flatMap((match) => [...match[1].matchAll(/"([^"]+)"/g)].map((item) => item[1]));
+  const actions = [...new Set([...explicitActions, ...groupedActions])]
+    .filter((action) => action.startsWith("admin-") || action.startsWith("erp-"));
+  assert.equal(actions.length, 281);
+  assert.match(authProbe, /actions\.length !== 281/);
 });

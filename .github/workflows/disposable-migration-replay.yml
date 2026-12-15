@@ -12,6 +12,7 @@ on:
       - "scripts/qa/pos-cash-forward-fix-replay.sh"
       - "scripts/qa/pos-tenant-bom-consumption.sh"
       - "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+      - "tests/runtime/procurement-supplier-invoice-intake-local.mjs"
       - ".github/workflows/disposable-migration-replay.yml"
   # Replay candidate migrations on every branch push; this uses only a disposable local database.
   push:
@@ -23,6 +24,7 @@ on:
       - "scripts/qa/pos-cash-concurrency.sh"
       - "scripts/qa/pos-tenant-bom-consumption.sh"
       - "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+      - "tests/runtime/procurement-supplier-invoice-intake-local.mjs"
       - ".github/workflows/disposable-migration-replay.yml"
 
 permissions:
@@ -46,7 +48,12 @@ jobs:
         run: |
           set -euo pipefail
           tmp="$(mktemp -d)"
+          function_pid=""
           cleanup() {
+            if [[ -n "$function_pid" ]]; then
+              kill "$function_pid" 2>/dev/null || true
+              wait "$function_pid" 2>/dev/null || true
+            fi
             (cd "$tmp" && supabase stop --no-backup) >/dev/null 2>&1 || true
             rm -rf "$tmp"
           }
@@ -124,6 +131,28 @@ jobs:
             sleep 1
           done
           curl --silent --show-error --fail "${api_url}/auth/v1/health" >/dev/null
+          supabase functions serve dlice-orders --no-verify-jwt >"$tmp/dlice-orders-functions.log" 2>&1 &
+          function_pid=$!
+          api_port=$((base_port + 1))
+          function_status="000"
+          for attempt in $(seq 1 60); do
+            function_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              "http://127.0.0.1:${api_port}/functions/v1/dlice-orders" || true)"
+            if [[ "$function_status" != "000" ]]; then break; fi
+            sleep 2
+          done
+          if [[ "$function_status" == "000" ]]; then
+            tail -n 40 "$tmp/dlice-orders-functions.log"
+            echo "::error::Disposable D'Lice Orders Edge Function did not become ready for supplier invoice intake."
+            exit 1
+          fi
+          LOCAL_SUPABASE_PROJECT_DIR="$tmp" \
+            LOCAL_SUPABASE_DISPOSABLE_CONFIRMED=yes \
+            node "$GITHUB_WORKSPACE/tests/runtime/procurement-supplier-invoice-intake-local.mjs"
+          echo "PASS: local supplier invoice intake, idempotency and cross-tenant denial completed."
+          kill "$function_pid"
+          wait "$function_pid" 2>/dev/null || true
+          function_pid=""
           if ! SUPABASE_PROJECT_DIR="$tmp" node "$GITHUB_WORKSPACE/tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"; then
             echo "FAIL: local procurement isolation runtime probe."
             echo "=== Disposable Supabase container state ==="
