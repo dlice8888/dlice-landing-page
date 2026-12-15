@@ -216,6 +216,10 @@ jobs:
         run: node --test tests/contracts/inventory-bin-transfer-lifecycle.test.mjs
       - name: Run Inventory replenishment request contracts
         run: node --test tests/contracts/inventory-replenishment-request.test.mjs
+      - name: Run Finished Goods Inventory v2 bridge contracts
+        run: node --test tests/contracts/finished-goods-inventory-v2-bridge.test.mjs
+      - name: Run Kitchen ticket production batch link contracts
+        run: node --test tests/contracts/kitchen-ticket-production-batch-link.test.mjs
       - name: Validate migration and documentation coverage
         shell: bash
         env:
