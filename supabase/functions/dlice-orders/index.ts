@@ -2225,6 +2225,7 @@ if (action === "admin-set-profile-role") {
 };
 const procurementInvoiceActions=new Set(["erp-procurement-list-invoices","erp-procurement-create-invoice","erp-procurement-match-invoice","erp-procurement-approve-invoice","erp-procurement-prepare-ap","erp-procurement-finalize-ap","erp-procurement-record-payment","erp-procurement-reconcile-payment"]);
   if(procurementInvoiceActions.has(action)){
+    if(!isPlatformOwner&&!hasPerm("procurement")&&!hasPerm("finance"))return fail("Izin Procurement atau Finance diperlukan.",403,origin);
     const financeInvoiceActions = new Set(["erp-procurement-prepare-ap","erp-procurement-finalize-ap","erp-procurement-record-payment","erp-procurement-reconcile-payment"]);
     const invoiceReadAllowed = action === "erp-procurement-list-invoices" && (hasPerm("procurement") || hasPerm("finance"));
     const invoicePermission = financeInvoiceActions.has(action) ? "finance" : "procurement";
