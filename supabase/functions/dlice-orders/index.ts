@@ -22,8 +22,14 @@ const configuredOrigins = new Set(
     .map((value) => value.trim())
     .filter((value) => /^https:\/\/[a-z0-9.-]+(?::\d+)?$/.test(value)),
 );
-// Origin access is driven exclusively by DLICE_ALLOWED_ORIGINS; no source-code bypass.
-// Keep exact matching only. Production and staging use the same fail-closed parser.
+// The Vercel project has one verified domain bound specifically to the staging Git branch.
+// Add it only when this function is running against the exact Staging Supabase project;
+// Production never receives this origin. All other origins remain env-allowlisted and exact-match.
+const STAGING_SUPABASE_URL = "https://higoadrzxnhzbbwhdbmh.supabase.co";
+const VERIFIED_STAGING_ORIGIN = "https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app";
+if (SUPABASE_URL === STAGING_SUPABASE_URL) {
+  configuredOrigins.add(VERIFIED_STAGING_ORIGIN);
+}
 const isAllowedOrigin = (origin: string | null) => {
   if (!origin) return true;
   return configuredOrigins.has(origin);
@@ -92,11 +98,27 @@ const getAdmin = async (req: Request) => {
   const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return null;
   const { data: userData, error: userError } = await authClient.auth.getUser(token);
-  if (userError || !userData.user) return null;
+  if (userError || !userData.user) {
+    logEdgeDiagnostic("auth_user_lookup_rejected", { has_token: true, auth_error: Boolean(userError), user_found: Boolean(userData.user) });
+    return null;
+  }
   const { data: profile, error } = await admin.from("admin_profiles").select("role,is_active,display_name,username").eq("user_id", userData.user.id).maybeSingle();
+  if (error || !profile?.is_active) {
+    logEdgeDiagnostic("admin_profile_rejected", { profile_error: Boolean(error), profile_found: Boolean(profile), profile_active: profile?.is_active === true });
+  }
   if (error || !profile?.is_active) return null;
-  if (isPlatformOwnerIdentity({ userId: userData.user.id, profileRole: profile.role, profileIsActive: profile.is_active, appMetadata: userData.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS })) {
+  const platformOwnerIdentity = isPlatformOwnerIdentity({ userId: userData.user.id, profileRole: profile.role, profileIsActive: profile.is_active, appMetadata: userData.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS });
+  if (platformOwnerIdentity) {
+    logEdgeDiagnostic("platform_owner_identity_accepted");
     return { user: userData.user, profile: { ...profile, permissions: ["*"] } };
+  }
+  if (userData.user.app_metadata?.platform_owner === true || PLATFORM_OWNER_USER_IDS.has(userData.user.id)) {
+    logEdgeDiagnostic("platform_owner_identity_rejected", {
+      profile_role_owner: profile.role === "owner",
+      profile_active: profile.is_active === true,
+      user_allowlisted: PLATFORM_OWNER_USER_IDS.has(userData.user.id),
+      app_metadata_platform_owner: userData.user.app_metadata?.platform_owner === true,
+    });
   }
   // Never authorize tenant actions from global admin_profiles.permissions or position defaults.
   // The intersection is deliberately fail-closed for users with multiple tenant memberships:
@@ -106,7 +128,10 @@ const getAdmin = async (req: Request) => {
     .select("tenant_id,role,permissions,status")
     .eq("user_id", userData.user.id)
     .eq("status", "active");
-  if (membershipError || !memberships?.length) return null;
+  if (membershipError || !memberships?.length) {
+    logEdgeDiagnostic("tenant_membership_rejected", { membership_error: Boolean(membershipError), active_membership_count: memberships?.length ?? 0 });
+    return null;
+  }
   const permissions = resolveTenantScopedPermissions(memberships);
   return { user: userData.user, profile: { ...profile, permissions } };
 };
