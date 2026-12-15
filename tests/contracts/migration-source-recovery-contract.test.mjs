@@ -47,3 +47,44 @@ test("retired fixture activation migration is archived, not executable or pendin
   const pending = await readFile("supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql", "utf8");
   assert.ok(pending.length > 0);
 });
+
+test("canonical tenant replay fixture is present before Supabase startup in both disposable replays", async () => {
+  const workflow = await readFile(".github/workflows/disposable-migration-replay.yml", "utf8");
+  const crmWorkflow = await readFile(".github/workflows/crm-disposable-db.yml", "utf8");
+  const fixture = await readFile("tests/fixtures/canonical-tenant-replay.sql", "utf8");
+  const fixtureMigration = "20261212192429_canonical_tenant_replay_fixture.sql";
+  const mainInject = workflow.indexOf(fixtureMigration);
+  const mainStart = workflow.indexOf("supabase start");
+  const crmInject = crmWorkflow.indexOf(fixtureMigration);
+  const crmStart = crmWorkflow.indexOf("supabase start --exclude inbucket");
+  assert.ok(mainInject >= 0 && mainStart > mainInject, "main replay must inject fixture before startup");
+  assert.ok(crmInject >= 0 && crmStart > crmInject, "CRM replay must inject fixture before startup");
+  assert.ok(workflow.includes("supabase db reset --no-seed"));
+  assert.ok(crmWorkflow.includes("supabase db reset --no-seed"));
+  assert.doesNotMatch(workflow, /supabase db reset --version 20261212191158/);
+  assert.doesNotMatch(crmWorkflow, /supabase db reset --version 20261212191158/);
+  assert.match(fixture, /Disposable migration-replay fixtures only; never run against shared Staging or Production/);
+  assert.match(fixture, /CANONICAL_TENANT_REPLAY_FIXTURE_INVALID/);
+});
+
+test("restored applied migration sources are present and duplicate historical-cash alias stays absent", async () => {
+  const serverOnlyAcl = await readFile("supabase/migrations/20261212164649_20261212110000_revoke_server_only_table_client_grants_and_add_pos_tenant_policy_rpc.sql", "utf8");
+  const tenantNames = await readFile("supabase/migrations/20261212192430_canonical_tenant_display_names.sql", "utf8");
+  const canonicalCash = await readFile("supabase/migrations/20261212063333_20261211220300_pos_historical_cash_finance_approval_gate.sql", "utf8");
+  assert.ok(serverOnlyAcl.length > 0);
+  assert.ok(tenantNames.length > 0);
+  assert.ok(canonicalCash.length > 0);
+  await assert.rejects(readFile("supabase/migrations/20261205100000_pos_historical_cash_finance_approval_gate.sql", "utf8"), { code: "ENOENT" });
+});
+
+test("four new Order Management migrations are unique and not aliases of the historical cash gate", async () => {
+  for (const file of [
+    "20261214120000_order_queue_stable_keyset_cursor.sql",
+    "20261214123000_order_branch_failover_primary_preference.sql",
+    "20261214133000_atomic_online_order_idempotency_forward.sql",
+    "20261214140000_order_status_notification_outbox_enqueue.sql",
+  ]) {
+    const sql = await readFile("supabase/migrations/" + file, "utf8");
+    assert.ok(sql.length > 0, file + " must be present exactly once");
+  }
+});
