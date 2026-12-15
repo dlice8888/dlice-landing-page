@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const migration = readFileSync("supabase/migrations/20261215200000_inventory_replenishment_request.sql", "utf8");
+const migration = readFileSync("supabase/migrations/20261215155334_inventory_replenishment_request.sql", "utf8");
 const edge = readFileSync("supabase/functions/inventory-operations/index.ts", "utf8");
 
 test("replenishment request snapshots the live suggestion rather than trusting client quantities", () => {
