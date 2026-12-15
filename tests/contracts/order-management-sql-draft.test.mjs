@@ -60,7 +60,7 @@ test("all Order adapter RPCs have one exact SQL declaration and service-role gra
   assert.equal(grantMatches[0].args,matches[0].args,name+" grant signature must match declaration");
  }
  const materializeDeclaration=orderWorkflow.includes("create or replace function public.materialize_order_cancellation_refund(");
- const materializeServiceGrant=/grant execute on function public\\.materialize_order_cancellation_refund\\(uuid,uuid,uuid,uuid,integer,text\\) to service_role/i.test(orderWorkflow);
+ const materializeServiceGrant=/grant execute on function public\.materialize_order_cancellation_refund\(uuid,uuid,uuid,uuid,integer,text\) to service_role/i.test(orderWorkflow);
  assert.ok(materializeDeclaration,"materialize_order_cancellation_refund must have one applied migration declaration");
  assert.ok(materializeServiceGrant,"materialize_order_cancellation_refund must have service_role-only execution grant");
 });
