@@ -676,8 +676,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const requiredPermission = permissionForAction[action];
   const resellerOrderActions = new Set(["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order"]);
+  const supplierInvoiceReadAllowed = action === "erp-procurement-list-invoices" && (hasPerm("procurement") || hasPerm("finance"));
   if (requiredPermission && !isPlatformOwner && !actor.profile.permissions.includes("*") &&
-      !actor.profile.permissions.includes(requiredPermission) && !resellerOrderActions.has(action)) {
+      !actor.profile.permissions.includes(requiredPermission) && !resellerOrderActions.has(action) && !supplierInvoiceReadAllowed) {
     return fail("Akses ditolak. Pemilik belum memberikan izin untuk bagian ini.", 403, origin);
   }
 
@@ -2213,13 +2214,30 @@ if (action === "admin-set-profile-role") {
   if (["tenant_owner", "tenant_admin"].includes(String(membership.role))) return true;
   const today = todayDate();
   const { data, error } = await admin.from("branch_assignments").select("id").eq("branch_id", branchId).eq("user_id", actor.user.id).eq("employment_status", "active").lte("starts_on", today).or(`ends_on.is.null,ends_on.gte.${today}`).limit(1);
-  return !error && !!data?.length;
+  if (error) return false;
+  if (data?.length) return true;
+  // A Finance Controller with an active HQ assignment may work across branches
+  // inside their own tenant, but never across a tenant membership boundary.
+  if (!hasPerm("finance")) return false;
+  const hq = await admin.from("branch_assignments")
+    .select("job_positions(is_head_office,default_permissions),branches!inner(tenant_id)")
+    .eq("user_id", actor.user.id)
+    .eq("employment_status", "active")
+    .eq("branches.tenant_id", branch.tenant_id)
+    .lte("starts_on", today)
+    .or(`ends_on.is.null,ends_on.gte.${today}`);
+  return !hq.error && (hq.data || []).some((row: any) =>
+    row.job_positions?.is_head_office === true &&
+    Array.isArray(row.job_positions?.default_permissions) &&
+    row.job_positions.default_permissions.includes("finance")
+  );
 };
 const procurementInvoiceActions=new Set(["erp-procurement-list-invoices","erp-procurement-create-invoice","erp-procurement-match-invoice","erp-procurement-approve-invoice","erp-procurement-prepare-ap","erp-procurement-finalize-ap","erp-procurement-record-payment","erp-procurement-reconcile-payment"]);
   if(procurementInvoiceActions.has(action)){
     const financeInvoiceActions = new Set(["erp-procurement-prepare-ap","erp-procurement-finalize-ap","erp-procurement-record-payment","erp-procurement-reconcile-payment"]);
+    const invoiceReadAllowed = action === "erp-procurement-list-invoices" && (hasPerm("procurement") || hasPerm("finance"));
     const invoicePermission = financeInvoiceActions.has(action) ? "finance" : "procurement";
-    if(!hasPerm(invoicePermission))return fail("Izin domain invoice/AP tidak diizinkan.",403,origin);
+    if(!invoiceReadAllowed && !hasPerm(invoicePermission))return fail("Izin domain invoice/AP tidak diizinkan.",403,origin);
     const branchId=safeText(body.branch_id,64),invoiceId=safeText(body.invoice_id,64);
     if(action==="erp-procurement-create-invoice"){
       const purchaseOrderId=safeText(body.purchase_order_id,64);
