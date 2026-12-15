@@ -188,13 +188,13 @@ GitHub shows all three issues currently unassigned. Project accountability remai
 8. **Only after file/migration/test equivalence is proven:** retarget/merge canonical PRs in dependency order; close duplicates only after their unique files/commits/tests are demonstrably present in the receiving owner PR and exact-head checks pass.
 
 
-### Governance PR #289 — crosswalk commit exact-head refresh (16 Dec 2026)
+### Governance PR #289 — crosswalk commit and exact-head CI snapshot (16 Dec 2026)
 
-- Crosswalk file commit / current PR head: `a9d60a52847c086e08b2833c4801b5cd3ccc2f21`.
-- PR #289 remains Draft/open, base `staging`; its base SHA is `68f9a876b7d7162ebfd31edd0e1d3f83ed195e8b`, while current Staging is `9abf573041fb9f6fbf3c3386bb16ae3c2f973185`. The branch therefore needs a controlled rebase/integration review before merge; no merge is authorized by this crosswalk.
-- Current exact-head Actions lookup: 7 runs completed SUCCESS, 4 still IN_PROGRESS and 1 PENDING. Do not report this head as fully green yet.
+- Initial crosswalk commit: `a9d60a52847c086e08b2833c4801b5cd3ccc2f21`. A subsequent audit clarification commit is being written with this update; refresh Actions against the resulting branch head before any merge.
+- Before this final clarification, comparison of current `staging` against the PR branch showed 89 commits ahead / 1 behind and 48 changed paths. This is a near-current governance branch, but exact-head tests still govern acceptance.
+- The prior exact-head Actions snapshot for commit `a9d60a52` had 7 runs completed SUCCESS, 4 IN_PROGRESS and 1 PENDING. Do not treat that as the final state of the subsequent clarification commit.
 - The QA Finance Controller workflow's contract-tests job completed SUCCESS, but the `provision-qa-finance-controller` job was SKIPPED on the pull_request event. This is not account provisioning and is not E6 evidence.
-- Disposable migration replay, quality checks, REST deny runtime and 150-branch concurrency are still running/pending at the time of this snapshot. Exact-head final status must be refreshed before any PR disposition.
+- At that prior snapshot, disposable migration replay, quality checks, REST deny runtime and 150-branch concurrency were still running/pending. Refresh final status against the latest commit before any PR disposition.
 
 ## Explicit non-actions
 
