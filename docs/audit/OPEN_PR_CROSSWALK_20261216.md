@@ -398,3 +398,29 @@ Fresh exact-head CI is required for the corrected head; do not reuse the prior m
 - PR #298–#309 have had candidate duplicate migration paths removed. Their branches now need the canonical Staging migration files and their contract tests/docs need to reference the applied versioned filenames. This must be done without reintroducing migration additions in their diffs after retargeting to Staging.
 - #308's exact-head quality check before the #311 merge failed because its contract test expected canonical `20261215155339` which was absent from its stacked branch. This is expected after centralization and must be resolved by synchronizing branch trees from the merged Staging base.
 - #304 is superseded by #307; #297 is superseded by #311. Close only after their parent/canonical PR merges are complete and their unique changes remain in Staging.
+
+### Post-merge branch synchronization — canonical migration tree propagated
+
+After #311/#312 merged to Staging, the exact 12 canonical migration blobs from Staging were added to the dependent PR branch trees via normal fast-forward commits (no force push). This prevents each stacked PR from deleting or reintroducing the source files when its base is retargeted to Staging. Branch heads after sync:
+- #295 `4d84d988371bea92d9ae2848a6ff870733ba9a91`
+- #296 `64eced283b4d872789cb58ceef472266480d118b`
+- #298 `8453c97702b23e33536a798c946ea8cee0677f3e`
+- #299 `988579751dbb10c084d230afd42b9fe0cf15736d`
+- #300 `aeae3eb832d6b8634a74d70e862e7a3fe9b0c12f`
+- #301 `1d78a65bc653abf1101ffc392a966c83920c5b44`
+- #302 `0ce40fa8788391e0994c1e79448af362aa881cac`
+- #303 `e78094336d6d014eab9b1fab2b48d7b26ddb7bb9`
+- #305 `d5861e74d27433d76e999a1f818140f7f4807834`
+- #307 `a51525452e80c7463861e3d891cdefd2571d9140`
+- #308 `d276978d129b5cf37fde4c0a719cf2835c511f46`
+- #309 `b0e6ec076fa00d710faef10de84f7e9b908af15`
+
+Updated dependent test source references to canonical Staging versions: UOM `55329`, bin transfer `55331`, replenishment `55334`, Finished Goods bridge `55336`, Kitchen ticket link `55341`, Procurement requisition `55339`. Updated Procurement pgTAP fixture across the domain stack to include explicit tenant catalog mapping and server-controlled Platform Owner claims, avoiding the previously measured 40/62 early-stop failure.
+
+### Exact-head CI after synchronization
+
+- #295/#296/#298–#309 are running fresh exact-head workflows; do not use prior-head PASS/FAIL for merge decisions.
+- #300's earlier CRM replay failure was the same missing tenant catalog mapping in `procurement_purchase_order_approval.test.sql`; the complete #311 fixture correction is now copied across the stack. Fresh exact-head CI is pending.
+- #308's prior missing-file ENOENT is addressed by adding canonical migration source files to both #307 and #308 branch trees. Fresh exact-head CI is required.
+- #311 merged at `9ee9ac5ae36f47ae41052cc6eecfda2ec699b70e`; #312 merged at `184ecd08398389ce10d86e543112f880994a7752`.
+- Staging migration history now has all 12 canonical source identities: 11 pre-existing applied migrations plus resolver ACL migration version `20261215190335`. Read-only ACL remains anon=false, authenticated=true, service_role=false.
