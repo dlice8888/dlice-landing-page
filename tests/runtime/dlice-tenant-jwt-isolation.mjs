@@ -74,34 +74,34 @@ async function main(){
   async function roleScope(role,permission,accountType=null,requireAssignment=true){
    const userId=ids[role];
    const profile=await rows("admin_profiles",{select:"user_id,role,is_active,permissions",user_id:"eq."+userId,limit:"2"});
-   if(profile.length!==1||profile[0].is_active!==true)throw Error(role+"_exactly_one_active_operational_profile_required");
+   if(profile.length!==1||profile[0].is_active!==true)throw new Error("FIXTURE_REQUIRED:"+role+"_exactly_one_active_operational_profile_required");
    const perms=Array.isArray(profile[0].permissions)?profile[0].permissions:[];
-   if(!perms.includes("*")&&!perms.includes(permission))throw Error(role+"_profile_permission_"+permission+"_required");
+   if(!perms.includes("*")&&!perms.includes(permission))throw new Error("FIXTURE_REQUIRED:"+role+"_profile_permission_"+permission+"_required");
    const memberships=await rows("tenant_memberships",{select:"tenant_id,role,status",user_id:"eq."+userId,status:"eq.active"});
-   if(!memberships.length)throw Error(role+"_active_tenant_membership_required");
-   if(role==="cashier"&&(profile[0].role!=="branch_worker"||JSON.stringify(perms)!==JSON.stringify(["pos"])))throw Error("cashier_profile_must_be_branch_worker_with_pos_only_permission");
-   if(role==="cashier"&&(memberships.length!==1||memberships[0].role!=="cashier"||JSON.stringify(memberships[0].permissions)!==JSON.stringify(["pos"])))throw Error("cashier_membership_must_be_exactly_one_pos_only_membership");
-   if(role==="finance"&&!memberships.some(m=>Array.isArray(m.permissions)&&m.permissions.includes("finance")))throw Error("finance_active_membership_permission_required");
-   if(["cashier","finance"].includes(role)&&memberships.some(m=>["tenant_owner","tenant_admin"].includes(m.role)))throw Error(role+"_must_not_use_tenant_admin_membership_for_branch_scope");
+   if(!memberships.length)throw new Error("FIXTURE_REQUIRED:"+role+"_active_tenant_membership_required");
+   if(role==="cashier"&&(profile[0].role!=="branch_worker"||JSON.stringify(perms)!==JSON.stringify(["pos"])))throw new Error("FIXTURE_REQUIRED:"+"cashier_profile_must_be_branch_worker_with_pos_only_permission");
+   if(role==="cashier"&&(memberships.length!==1||memberships[0].role!=="cashier"||JSON.stringify(memberships[0].permissions)!==JSON.stringify(["pos"])))throw new Error("FIXTURE_REQUIRED:"+"cashier_membership_must_be_exactly_one_pos_only_membership");
+   if(role==="finance"&&!memberships.some(m=>Array.isArray(m.permissions)&&m.permissions.includes("finance")))throw new Error("FIXTURE_REQUIRED:"+"finance_active_membership_permission_required");
+   if(["cashier","finance"].includes(role)&&memberships.some(m=>["tenant_owner","tenant_admin"].includes(m.role)))throw new Error("FIXTURE_REQUIRED:"+role+"_must_not_use_tenant_admin_membership_for_branch_scope");
    const tenantIds=[...new Set(memberships.map(m=>m.tenant_id))];
    const tenants=await rows("tenants",{select:"id,account_type,status",id:"in.("+tenantIds.join(",")+")"});
    const activeTenants=tenants.filter(t=>(!accountType||t.account_type===accountType)&&["active","trial"].includes(t.status));
-   if(!activeTenants.length)throw Error(role+"_matching_active_tenant_required");
+   if(!activeTenants.length)throw new Error("FIXTURE_REQUIRED:"+role+"_matching_active_tenant_required");
    const assignments=await rows("branch_assignments",{select:"branch_id,job_position_id,employment_status,starts_on,ends_on",user_id:"eq."+userId,employment_status:"eq.active"});
    const today=new Date().toISOString().slice(0,10);
    const valid=assignments.filter(a=>a.starts_on<=today&&(!a.ends_on||a.ends_on>=today));
    const assignedIds=[...new Set(valid.map(a=>a.branch_id))];
    const branches=await rows("branches",{select:"id,tenant_id,status",tenant_id:"in.("+activeTenants.map(t=>t.id).join(",")+")",status:"eq.active",limit:"1000"});
    const candidate=branches.find(b=>memberships.some(m=>m.tenant_id===b.tenant_id&&["tenant_owner","tenant_admin"].includes(m.role))||assignedIds.includes(b.id));
-   if(!candidate)throw Error(role+"_active_authorized_branch_required");
-   if(requireAssignment&&!assignedIds.includes(candidate.id))throw Error(role+"_active_branch_assignment_required");
+   if(!candidate)throw new Error("FIXTURE_REQUIRED:"+role+"_active_authorized_branch_required");
+   if(requireAssignment&&!assignedIds.includes(candidate.id))throw new Error("FIXTURE_REQUIRED:"+role+"_active_branch_assignment_required");
    if(role==="cashier"){
     const positionIds=[...new Set(valid.filter(a=>a.branch_id===candidate.id).map(a=>a.job_position_id))];
     const positions=await rows("job_positions",{select:"id,code,is_active,default_permissions",id:"in.("+positionIds.join(",")+")"});
-    if(!positions.some(p=>p.code==="cashier"&&p.is_active===true&&JSON.stringify(p.default_permissions)===JSON.stringify(["pos"])))throw Error("cashier_active_cashier_job_position_with_pos_only_permission_required");
+    if(!positions.some(p=>p.code==="cashier"&&p.is_active===true&&JSON.stringify(p.default_permissions)===JSON.stringify(["pos"])))throw new Error("FIXTURE_REQUIRED:"+"cashier_active_cashier_job_position_with_pos_only_permission_required");
    }
    const unassigned=requireAssignment?branches.find(b=>b.tenant_id===candidate.tenant_id&&b.id!==candidate.id&&!assignedIds.includes(b.id)):null;
-   if(requireAssignment&&!unassigned)throw Error(role+"_same_tenant_unassigned_branch_fixture_required");
+   if(requireAssignment&&!unassigned)throw new Error("FIXTURE_REQUIRED:"+role+"_same_tenant_unassigned_branch_fixture_required");
    return {profile:profile[0],branch:candidate,unassigned,tenant:activeTenants.find(t=>t.id===candidate.tenant_id),assignedIds};
   }
 
@@ -126,7 +126,7 @@ async function main(){
   const financePos=await invoke(tokens.finance,{action:"erp-list-held-pos-orders",branch_id:financeScope.branch.id});
   emit("P14",financeOwn.status===200?"PASS":"FAIL","Finance reads cash reconciliations in assigned branch",{httpStatus:financeOwn.status,branchIdMasked:mask(financeScope.branch.id)});
   emit("P15",financeUnassigned.status===403&&financePos.status===403?"PASS":"FAIL","Finance is denied unassigned-branch reconciliation and POS-only action",{unassignedBranchHttpStatus:financeUnassigned.status,posActionHttpStatus:financePos.status,unassignedBranchMasked:mask(financeScope.unassigned.id)});
- }catch(e){const pending=specs.find(([id])=>!results.some(x=>x.probeId===id));if(pending)emit(pending[0],"FAIL","Probe stopped: "+(e instanceof Error?e.message:"unknown_error"),{noSecretsLogged:true});for(const [id,role] of specs)if(!results.some(x=>x.probeId===id))emit(id,"BLOCKED","not_run_after_prior_failure",{identity:role});}
+ }catch(e){const pending=specs.find(([id])=>!results.some(x=>x.probeId===id)),message=e instanceof Error?e.message:"unknown_error",fixtureBlocked=message.startsWith("FIXTURE_REQUIRED:");if(pending)emit(pending[0],fixtureBlocked?"BLOCKED":"FAIL",fixtureBlocked?"Required role fixture missing: "+message.slice("FIXTURE_REQUIRED:".length):"Probe stopped: "+message,{noSecretsLogged:true,prerequisiteBlocked:fixtureBlocked});for(const [id,role] of specs)if(!results.some(x=>x.probeId===id))emit(id,"BLOCKED","not_run_after_prior_failure",{identity:role});}
  finally{for(const token of Object.values(tokens))try{await revokeLocalSession({baseUrl:base,publicKey,accessToken:token})}catch{}}
  const requiredProbes=results.filter(x=>/^P\d\d$/.test(x.probeId));
  const pass=requiredProbes.filter(x=>x.status==="PASS").length,fail=requiredProbes.filter(x=>x.status==="FAIL").length,blockedCount=requiredProbes.filter(x=>x.status==="BLOCKED").length,ok=pass===15&&fail===0&&blockedCount===0;
