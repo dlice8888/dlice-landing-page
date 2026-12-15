@@ -124,3 +124,306 @@ end;
 $function$;
 revoke all on function public.erp_receive_purchase_order(uuid,text,jsonb,uuid,text,text) from public,anon,authenticated;
 grant execute on function public.erp_receive_purchase_order(uuid,text,jsonb,uuid,text,text) to service_role;
+
+
+-- Tenant-scoped HQ Finance Controller may approve/reject branch POs.
+-- Submit/issue/cancel still require an assigned branch; requester self-approval remains denied.
+CREATE OR REPLACE FUNCTION public.procurement_transition_purchase_order_atomic(p_tenant_id uuid, p_branch_id uuid, p_purchase_order_id uuid, p_actor_user_id uuid, p_action text, p_decision text, p_reason text, p_expected_version integer, p_idempotency_key text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+  v_po public.purchase_orders%rowtype;
+  v_membership public.tenant_memberships%rowtype;
+  v_tenant_id uuid;
+  v_existing public.procurement_purchase_order_transitions%rowtype;
+  v_policy public.procurement_purchase_order_approval_policies%rowtype;
+  v_line record;
+  v_policy_snapshot jsonb := '[]'::jsonb;
+  v_policy_version text;
+  v_required_roles text[] := array[]::text[];
+  v_required_approvals integer := 0;
+  v_approval_count integer := 0;
+  v_candidate_count integer;
+  v_line_total bigint;
+  v_line_count integer := 0;
+  v_status text;
+  v_reason text := btrim(coalesce(p_reason,''));
+  v_transition_id uuid := gen_random_uuid();
+  v_audit_event_id uuid;
+  v_response jsonb;
+  v_existing_approval boolean;
+begin
+  if p_tenant_id is null or p_branch_id is null or p_purchase_order_id is null
+     or p_actor_user_id is null or p_expected_version is null or p_expected_version<0
+     or p_action is null or p_action not in ('submit','approve','reject','issue','cancel')
+     or p_idempotency_key is null or length(btrim(p_idempotency_key)) not between 8 and 160 then
+    raise exception using errcode='22023', message='PROCUREMENT_PO_INVALID_INPUT';
+  end if;
+  if (p_action='approve' and p_decision is distinct from 'approve')
+     or (p_action='reject' and p_decision is distinct from 'reject')
+     or (p_action not in ('approve','reject') and p_decision is not null) then
+    raise exception using errcode='22023', message='PROCUREMENT_PO_INVALID_DECISION';
+  end if;
+  if p_action in ('approve','reject','cancel') and length(v_reason)<8 then
+    raise exception using errcode='22023', message='PROCUREMENT_PO_REASON_REQUIRED';
+  end if;
+
+  select b.tenant_id into v_tenant_id
+  from public.branches b
+  where b.id=p_branch_id and b.status='active';
+  if not found or v_tenant_id<>p_tenant_id then
+    raise exception using errcode='42501', message='PROCUREMENT_PO_TENANT_SCOPE_DENIED';
+  end if;
+
+  select * into v_po
+  from public.purchase_orders po
+  where po.id=p_purchase_order_id and po.branch_id=p_branch_id
+  for update;
+  if not found then
+    raise exception using errcode='P0002', message='PURCHASE_ORDER_NOT_FOUND';
+  end if;
+  if v_po.requested_by is null then
+    raise exception using errcode='23514', message='PURCHASE_ORDER_REQUESTER_REQUIRED';
+  end if;
+
+  select * into v_membership
+  from public.tenant_memberships tm
+  where tm.tenant_id=p_tenant_id and tm.user_id=p_actor_user_id and tm.status='active';
+  if not found then
+    raise exception using errcode='42501', message='PROCUREMENT_PO_ACTIVE_TENANT_MEMBERSHIP_REQUIRED';
+  end if;
+  if v_membership.role not in ('tenant_owner','tenant_admin')
+     and not exists (
+       select 1 from public.branch_assignments ba
+       where ba.branch_id=p_branch_id and ba.user_id=p_actor_user_id
+         and ba.employment_status='active' and ba.starts_on<=current_date
+         and (ba.ends_on is null or ba.ends_on>=current_date)
+     )
+     and not (
+       p_action in ('approve','reject')
+       and v_membership.role='finance'
+       and coalesce(v_membership.permissions,'[]'::jsonb) ? 'finance'
+       and exists (
+         select 1
+         from public.branch_assignments ba
+         join public.branches hq on hq.id=ba.branch_id
+         join public.job_positions jp on jp.id=ba.job_position_id
+         where ba.user_id=p_actor_user_id
+           and hq.tenant_id=p_tenant_id
+           and hq.code='DLC-HQ'
+           and hq.status='active'
+           and jp.code='finance_controller'
+           and jp.is_head_office=true
+           and jp.is_active=true
+           and ba.employment_status='active'
+           and ba.starts_on<=current_date
+           and (ba.ends_on is null or ba.ends_on>=current_date)
+       )
+     ) then
+    raise exception using errcode='42501', message='PROCUREMENT_PO_BRANCH_ASSIGNMENT_REQUIRED';
+  end if;
+
+  select * into v_existing
+  from public.procurement_purchase_order_transitions t
+  where t.tenant_id=p_tenant_id and t.idempotency_key=btrim(p_idempotency_key);
+  if found then
+    if v_existing.purchase_order_id<>p_purchase_order_id
+       or v_existing.actor_user_id<>p_actor_user_id
+       or v_existing.action<>p_action
+       or v_existing.decision is distinct from p_decision
+       or v_existing.reason<>v_reason
+       or v_existing.expected_version<>p_expected_version then
+      raise exception using errcode='23505', message='PROCUREMENT_PO_IDEMPOTENCY_KEY_REUSED';
+    end if;
+    return v_existing.response;
+  end if;
+
+  if v_po.version<>p_expected_version then
+    raise exception using errcode='40001', message='PROCUREMENT_PO_VERSION_STALE';
+  end if;
+
+  if p_action in ('submit','issue','cancel') then
+    if v_membership.role not in ('tenant_owner','tenant_admin')
+       and not (coalesce(v_membership.permissions,'[]'::jsonb) ? 'procurement')
+       and not (coalesce(v_membership.permissions,'[]'::jsonb) ? '*') then
+      raise exception using errcode='42501', message='PROCUREMENT_PO_PERMISSION_REQUIRED';
+    end if;
+  end if;
+
+  if p_action in ('submit','approve','reject') then
+    select count(*),coalesce(sum(i.line_total_idr),0)::bigint
+      into v_line_count,v_line_total
+    from public.purchase_order_items i
+    where i.purchase_order_id=v_po.id;
+    if v_line_count=0 or v_line_total<>v_po.subtotal_idr then
+      raise exception using errcode='23514', message='PROCUREMENT_PO_TOTAL_MISMATCH';
+    end if;
+
+    for v_line in
+      select i.category_snapshot, sum(i.line_total_idr)::bigint as amount_idr
+      from public.purchase_order_items i
+      where i.purchase_order_id=v_po.id
+      group by i.category_snapshot
+      order by i.category_snapshot
+    loop
+      select p.* into v_policy
+      from public.procurement_purchase_order_approval_policies p
+      where p.tenant_id=p_tenant_id and p.status='approved'
+        and (p.branch_id is null or p.branch_id=p_branch_id)
+        and (p.category_id='*' or p.category_id=v_line.category_snapshot)
+        and p.min_amount_idr<=v_line.amount_idr
+        and (p.max_amount_idr is null or p.max_amount_idr>=v_line.amount_idr)
+        and p.effective_from<=now() and (p.effective_to is null or p.effective_to>=now())
+      order by p.priority desc,(p.branch_id is not null) desc,
+        (p.category_id<>'*') desc,p.effective_from desc,p.id
+      limit 1;
+      if not found then
+        raise exception using errcode='23514', message='PROCUREMENT_PO_APPROVAL_POLICY_MISSING';
+      end if;
+      select count(*) into v_candidate_count
+      from public.procurement_purchase_order_approval_policies p
+      where p.tenant_id=p_tenant_id and p.status='approved'
+        and (p.branch_id is null or p.branch_id=p_branch_id)
+        and (p.category_id='*' or p.category_id=v_line.category_snapshot)
+        and p.min_amount_idr<=v_line.amount_idr
+        and (p.max_amount_idr is null or p.max_amount_idr>=v_line.amount_idr)
+        and p.effective_from<=now() and (p.effective_to is null or p.effective_to>=now())
+        and p.priority=v_policy.priority
+        and (p.branch_id is not null)=(v_policy.branch_id is not null)
+        and (p.category_id<>'*')=(v_policy.category_id<>'*')
+        and p.effective_from=v_policy.effective_from;
+      if v_candidate_count>1 then
+        raise exception using errcode='23514', message='PROCUREMENT_PO_APPROVAL_POLICY_AMBIGUOUS';
+      end if;
+      v_required_roles := array_append(v_required_roles,v_policy.required_role);
+      v_required_approvals := greatest(v_required_approvals,v_policy.required_approvals);
+      v_policy_snapshot := v_policy_snapshot || jsonb_build_array(jsonb_build_object(
+        'category_id',v_line.category_snapshot,
+        'category_amount_idr',v_line.amount_idr,
+        'policy_id',v_policy.id,
+        'policy_version',v_policy.policy_version,
+        'required_role',v_policy.required_role,
+        'required_approvals',v_policy.required_approvals
+      ));
+    end loop;
+    v_policy_version := md5(v_policy_snapshot::text);
+  end if;
+
+  if p_action in ('approve','reject') then
+    if p_actor_user_id=v_po.requested_by then
+      raise exception using errcode='42501', message='PROCUREMENT_PO_SELF_APPROVAL_DENIED';
+    end if;
+    if exists (
+      select 1 from unnest(v_required_roles) as required(role)
+      where v_membership.role<>required.role
+        and not (coalesce(v_membership.permissions,'[]'::jsonb) ? required.role)
+        and not (coalesce(v_membership.permissions,'[]'::jsonb) ? '*')
+    ) then
+      raise exception using errcode='42501', message='PROCUREMENT_PO_APPROVER_ROLE_REQUIRED';
+    end if;
+  end if;
+
+  v_status := v_po.status;
+  if p_action='submit' then
+    if v_po.status<>'draft' then
+      raise exception using errcode='23514', message='PROCUREMENT_PO_TRANSITION_NOT_ALLOWED';
+    end if;
+    v_status := 'submitted';
+  elsif p_action='approve' then
+    if v_po.status<>'submitted' then
+      raise exception using errcode='23514', message='PROCUREMENT_PO_TRANSITION_NOT_ALLOWED';
+    end if;
+    select exists (
+      select 1 from public.procurement_purchase_order_transitions t
+      where t.tenant_id=p_tenant_id and t.purchase_order_id=v_po.id
+        and t.action='approve' and t.actor_user_id=p_actor_user_id
+    ) into v_existing_approval;
+    if v_existing_approval then
+      raise exception using errcode='23514', message='PROCUREMENT_PO_APPROVER_ALREADY_RECORDED';
+    end if;
+    select count(distinct t.actor_user_id)::integer into v_approval_count
+    from public.procurement_purchase_order_transitions t
+    where t.tenant_id=p_tenant_id and t.purchase_order_id=v_po.id and t.action='approve';
+    v_approval_count := v_approval_count+1;
+    if v_approval_count>=v_required_approvals then
+      v_status := 'approved';
+    end if;
+  elsif p_action='reject' then
+    if v_po.status<>'submitted' then
+      raise exception using errcode='23514', message='PROCUREMENT_PO_TRANSITION_NOT_ALLOWED';
+    end if;
+    v_status := 'rejected';
+  elsif p_action='issue' then
+    if v_po.status<>'approved' then
+      raise exception using errcode='23514', message='PROCUREMENT_PO_TRANSITION_NOT_ALLOWED';
+    end if;
+    v_status := 'ordered';
+  elsif p_action='cancel' then
+    if v_po.status not in ('draft','submitted','approved') then
+      raise exception using errcode='23514', message='PROCUREMENT_PO_TRANSITION_NOT_ALLOWED';
+    end if;
+    v_status := 'cancelled';
+  end if;
+
+  update public.purchase_orders
+  set status=v_status,
+      version=v_po.version+1,
+      submitted_at=case when p_action='submit' then now() else submitted_at end,
+      approved_by=case when p_action='approve' and v_status='approved' then p_actor_user_id else approved_by end,
+      issued_at=case when p_action='issue' then now() else issued_at end,
+      cancelled_at=case when p_action='cancel' then now() else cancelled_at end,
+      updated_at=now()
+  where id=v_po.id;
+
+  if p_action='submit' then
+    insert into public.procurement_approval_events(tenant_id,entity_type,entity_id,event_type,actor_user_id,reason)
+    values(p_tenant_id,'purchase_order',v_po.id,'submitted',p_actor_user_id,nullif(v_reason,''));
+  elsif p_action='approve' and v_status='approved' then
+    insert into public.procurement_approval_events(tenant_id,entity_type,entity_id,event_type,actor_user_id,reason)
+    values(p_tenant_id,'purchase_order',v_po.id,'approved',p_actor_user_id,v_reason);
+  elsif p_action='reject' then
+    insert into public.procurement_approval_events(tenant_id,entity_type,entity_id,event_type,actor_user_id,reason)
+    values(p_tenant_id,'purchase_order',v_po.id,'rejected',p_actor_user_id,v_reason);
+  end if;
+
+  insert into public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+  values(p_actor_user_id,'procurement.purchase_order.'||p_action,'purchase_order',v_po.id::text,
+    jsonb_build_object('tenant_id',p_tenant_id,'branch_id',p_branch_id,
+      'previous_status',v_po.status,'status',v_status,'version_before',v_po.version,
+      'version_after',v_po.version+1,'approval_count',v_approval_count,
+      'policy_snapshot_version',v_policy_version,'idempotency_key',btrim(p_idempotency_key)))
+  returning id into v_audit_event_id;
+
+  v_response := jsonb_build_object(
+    'tenant_id',p_tenant_id,
+    'branch_id',p_branch_id,
+    'purchase_order_id',v_po.id,
+    'status',v_status,
+    'version',v_po.version+1,
+    'transition_id',v_transition_id,
+    'audit_event_id',v_audit_event_id,
+    'approval_count',v_approval_count,
+    'required_approvals',v_required_approvals,
+    'policy_snapshot_version',v_policy_version,
+    'po_number',v_po.po_number,
+    'issued_at',case when p_action='issue' then now() else v_po.issued_at end
+  );
+
+  insert into public.procurement_purchase_order_transitions(
+    id,tenant_id,branch_id,purchase_order_id,actor_user_id,action,decision,reason,
+    idempotency_key,expected_version,version_before,version_after,status_after,
+    approval_count,policy_snapshot_version,policy_snapshot,audit_event_id,response
+  ) values (
+    v_transition_id,p_tenant_id,p_branch_id,v_po.id,p_actor_user_id,p_action,p_decision,
+    v_reason,btrim(p_idempotency_key),p_expected_version,v_po.version,v_po.version+1,
+    v_status,v_approval_count,v_policy_version,v_policy_snapshot,v_audit_event_id,v_response
+  );
+  return v_response;
+end;
+$function$
+
+revoke all on function public.procurement_transition_purchase_order_atomic(uuid,uuid,uuid,uuid,text,text,text,integer,text) from public,anon,authenticated;
+grant execute on function public.procurement_transition_purchase_order_atomic(uuid,uuid,uuid,uuid,text,text,text,integer,text) to service_role;
+commit;
