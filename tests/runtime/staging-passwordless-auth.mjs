@@ -42,7 +42,7 @@ export async function findActiveOwnerUserId({ baseUrl, serviceRoleKey }) {
   return profiles[0].user_id;
 }
 
-export async function tokenForExistingUser({ baseUrl, publicKey, serviceRoleKey, userId }) {
+export async function tokenForExistingUser({ baseUrl, publicKey, serviceRoleKey, userId, email, password }) {
   const base = String(baseUrl || "").replace(/\/$/, "");
   const url = new URL(base);
   if (url.protocol !== "https:" || url.hostname !== "higoadrzxnhzbbwhdbmh.supabase.co") {
@@ -65,28 +65,48 @@ export async function tokenForExistingUser({ baseUrl, publicKey, serviceRoleKey,
     throw new Error("existing_auth_user_not_found_or_unconfirmed");
   }
 
-  const linkResponse = await fetch(`${base}/auth/v1/admin/generate_link`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ type: "magiclink", email: user.email }),
-    redirect: "manual",
-  });
-  const link = await linkResponse.json().catch(() => ({}));
-  const tokenHash = link.properties?.hashed_token ?? link.hashed_token;
-  if (!linkResponse.ok || typeof tokenHash !== "string" || tokenHash.length < 20) {
-    throw new Error("existing_auth_magic_link_generation_failed");
-  }
+  let session;
+  if (email !== undefined || password !== undefined) {
+    if (typeof email !== "string" || !email.trim() ||
+        typeof password !== "string" || !password ||
+        user.email.toLowerCase() !== email.trim().toLowerCase()) {
+      throw new Error("existing_auth_credentials_do_not_match_user");
+    }
+    const signInResponse = await fetch(`${base}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: { apikey: publicKey, "content-type": "application/json" },
+      body: JSON.stringify({ email: email.trim(), password }),
+      redirect: "manual",
+    });
+    session = await signInResponse.json().catch(() => ({}));
+    if (!signInResponse.ok || session.user?.id !== userId ||
+        typeof session.access_token !== "string" || session.access_token.split(".").length !== 3) {
+      throw new Error("existing_auth_password_sign_in_failed");
+    }
+  } else {
+    const linkResponse = await fetch(`${base}/auth/v1/admin/generate_link`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ type: "magiclink", email: user.email }),
+      redirect: "manual",
+    });
+    const link = await linkResponse.json().catch(() => ({}));
+    const tokenHash = link.properties?.hashed_token ?? link.hashed_token;
+    if (!linkResponse.ok || typeof tokenHash !== "string" || tokenHash.length < 20) {
+      throw new Error("existing_auth_magic_link_generation_failed");
+    }
 
-  const verifyResponse = await fetch(`${base}/auth/v1/verify`, {
-    method: "POST",
-    headers: { apikey: publicKey, "content-type": "application/json" },
-    body: JSON.stringify({ type: "magiclink", token_hash: tokenHash }),
-    redirect: "manual",
-  });
-  const session = await verifyResponse.json().catch(() => ({}));
-  if (!verifyResponse.ok || session.user?.id !== userId ||
-      typeof session.access_token !== "string" || session.access_token.split(".").length !== 3) {
-    throw new Error("existing_auth_magic_link_verification_failed");
+    const verifyResponse = await fetch(`${base}/auth/v1/verify`, {
+      method: "POST",
+      headers: { apikey: publicKey, "content-type": "application/json" },
+      body: JSON.stringify({ type: "magiclink", token_hash: tokenHash }),
+      redirect: "manual",
+    });
+    session = await verifyResponse.json().catch(() => ({}));
+    if (!verifyResponse.ok || session.user?.id !== userId ||
+        typeof session.access_token !== "string" || session.access_token.split(".").length !== 3) {
+      throw new Error("existing_auth_magic_link_verification_failed");
+    }
   }
   return { accessToken: session.access_token, userId };
 }
