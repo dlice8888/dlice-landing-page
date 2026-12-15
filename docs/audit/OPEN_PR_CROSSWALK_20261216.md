@@ -309,3 +309,9 @@ Previous #311 exact-head CI logs exposed:
 - #311 disposable local Supabase migration replay and CRM disposable replay are still IN_PROGRESS at this checkpoint. Do not claim full replay/pgTAP pass until complete.
 - #309 head: `fe6f481d296785eee372bcdf5252217de7f65ade`; Draft/open; 9 changed files; base remains #308 branch `fix/procurement-platform-owner-scope-20261215`; 32 commits ahead / 16 behind base. Its feature acceptance and static quality checks have completed SUCCESS; CRM disposable replay is still IN_PROGRESS.
 - No merge/close has been performed. No Staging DDL or transaction/test-data mutation has been performed in this phase.
+
+### Additional CRM pgTAP failure and fixture correction
+
+The first #311 CRM disposable replay after the ACL/catalog fixture fixes completed all migrations and schema checks, and the ACL tests now pass. It then failed at the Procurement requisition approval fixture: the test used an active tenant-owner profile but omitted the server-controlled `app_metadata.platform_owner=true` claim required by the already-applied `55343` Platform Owner guard. The production guard was not weakened. The fixture was corrected to set the claim only for its two synthetic Owner identities. Commit: `1cd6324d7a524c841579a644d86940edc418bbd2`.
+
+Current #311 head: `1cd6324d7a524c841579a644d86940edc418bbd2`; 16 commits ahead of Staging. Fresh exact-head workflow results have not yet appeared at the time of this update. Prior-head CRM replay is FAILURE (before this fixture correction); prior-head quality, Feature/Midtrans and Kitchen contracts are SUCCESS. Prior-head migration replay is still IN_PROGRESS. Do not reuse prior-head results as proof for the corrected head.
