@@ -43,8 +43,9 @@ async function rows(base, table, params, headers, failureCode) {
   return data;
 }
 
+// Use the prior UTC calendar day so the hire date cannot be ahead of Postgres current_date.
 function databaseDate() {
-  return new Date().toISOString().slice(0, 10);
+  return new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
 }
 
 async function main() {
