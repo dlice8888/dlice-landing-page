@@ -6,12 +6,12 @@ import { isServiceRoleKey, serviceRoleHeaders } from "./supabase-api-key.mjs";
 const base=process.env.STAGING_SUPABASE_URL?.replace(/\/$/,""), publicKey=process.env.STAGING_SUPABASE_ANON_KEY, serviceRoleKey=process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
 const ids={owner:process.env.STAGING_OWNER_USER_ID,reseller:process.env.STAGING_RESELLER_USER_ID,branchManager:process.env.STAGING_BRANCH_MANAGER_USER_ID,cashier:process.env.STAGING_CASHIER_USER_ID,finance:process.env.STAGING_FINANCE_USER_ID,it:process.env.STAGING_IT_USER_ID};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i, decodeJwt=v=>{try{return JSON.parse(Buffer.from(v.split(".")[1],"base64url").toString("utf8"))}catch{return null}}, mask=v=>typeof v==="string"&&v.length>4?"…"+v.slice(-4):"unconfigured";
-const specs=[["P01","STAGING_OWNER"],["P02","STAGING_BRANCH_MANAGER"],["P03","STAGING_IT"],["P04","STAGING_BRANCH_MANAGER"],["P05","STAGING_BRANCH_MANAGER"],["P06","STAGING_IT"],["P07","STAGING_IT"],["P08","STAGING_IT"],["P09","STAGING_IT"]];
+const specs=[["P01","STAGING_OWNER"],["P02","STAGING_BRANCH_MANAGER"],["P03","STAGING_IT"],["P04","STAGING_BRANCH_MANAGER"],["P05","STAGING_BRANCH_MANAGER"],["P06","STAGING_IT"],["P07","STAGING_IT"],["P08","STAGING_IT"],["P09","STAGING_IT"],["P10","STAGING_RESELLER"],["P11","STAGING_RESELLER"],["P12","STAGING_CASHIER"],["P13","STAGING_CASHIER"],["P14","STAGING_FINANCE"],["P15","STAGING_FINANCE"]];
 const results=[],tokens={}; let ownBranch=null,ownTenant=null,foreignBranch=null;
 function emit(id,status,actual,evidence={},start=performance.now()){const row={probeId:id,timestamp:new Date().toISOString(),status,actualResult:actual,evidence,durationMs:Math.max(0,Math.round(performance.now()-start)),executed:status!=="BLOCKED",secretValuesPrinted:false};results.push(row);console.log(JSON.stringify(row));}
 async function rows(table,params){const q=new URLSearchParams(params),r=await fetch(base+"/rest/v1/"+table+"?"+q,{headers:{...serviceRoleHeaders(serviceRoleKey),accept:"application/json"},redirect:"manual"}),v=await r.json().catch(()=>null);if(!r.ok||!Array.isArray(v))throw Error("db_read_failed_"+table+"_"+r.status);return v;}
 async function invoke(token,body){const r=await fetch(base+"/functions/v1/dlice-orders",{method:"POST",headers:{apikey:publicKey,authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify(body),redirect:"manual"}),t=await r.text();let p=null;try{p=t?JSON.parse(t):null}catch{}return {status:r.status,payload:p,bytes:t.length};}
-function blocked(reason){for(const [id,role] of specs)emit(id,"BLOCKED",reason,{identity:role,executed:false});console.log(JSON.stringify({probeId:"SUMMARY",status:"FAIL",pass:0,fail:0,blocked:9,skipped:0,required:9,secretValuesPrinted:false}));process.exitCode=2;}
+function blocked(reason){for(const [id,role] of specs)emit(id,"BLOCKED",reason,{identity:role,executed:false});console.log(JSON.stringify({probeId:"SUMMARY",status:"FAIL",pass:0,fail:0,blocked:15,skipped:0,required:15,secretValuesPrinted:false}));process.exitCode=2;}
 async function main(){
  const config=[["STAGING_SUPABASE_URL",base],["STAGING_SUPABASE_PUBLIC_KEY",publicKey],["STAGING_SUPABASE_SERVICE_ROLE_KEY",serviceRoleKey],...Object.entries(ids).map(([k,v])=>["STAGING_"+(k==="branchManager"?"BRANCH_MANAGER":k.toUpperCase())+"_USER_ID",v])];
  const missing=config.filter(([,v])=>!v||!String(v).trim()).map(([k])=>k),invalid=Object.entries(ids).filter(([,v])=>v&&!uuid.test(v)).map(([k])=>k);
@@ -66,11 +66,61 @@ async function main(){
   const storageDenied=storageBaselineVerified&&storageChecks.length===2&&storageChecks.every(x=>x.denied);
   emit("P08",denied&&storageDenied?"PASS":"FAIL","IT direct REST/RLS and direct Storage access denied",{restHttpStatus:direct.status,restRowCount:Array.isArray(directBody)?directBody.length:null,storageBucket:"dlice-payment-proofs",adminListHttpStatus:adminStorage.status,adminVisibleRows:Array.isArray(adminStorageRows)?adminStorageRows.length:null,storageBaselineVerified,storageChecks});
   const rpc=await fetch(base+"/rest/v1/rpc/erp_create_stock_transfer",{method:"POST",headers:{apikey:publicKey,authorization:"Bearer "+tokens.it,"content-type":"application/json"},body:JSON.stringify({p_transfer_number:"SECURITY-IT-DENY-"+crypto.randomUUID(),p_source_branch_id:ownBranch,p_destination_branch_id:foreignBranch,p_items:[],p_actor_user_id:ids.it,p_idempotency_key:"security-it-"+crypto.randomUUID(),p_notes:"IT must not invoke server-only RPC"}),redirect:"manual"});
+
   emit("P09",[401,403,404,405].includes(rpc.status)?"PASS":"FAIL","IT direct stock-transfer RPC inaccessible",{httpStatus:rpc.status});
+
+  // Role fixtures are discovered from authoritative Staging records. All requests below
+  // are read-only; the test never creates orders, sales, cash movements, or settlements.
+  async function roleScope(role,permission,accountType=null,requireAssignment=true){
+   const userId=ids[role];
+   const profile=await rows("admin_profiles",{select:"user_id,role,is_active,permissions",user_id:"eq."+userId,limit:"2"});
+   if(profile.length!==1||profile[0].is_active!==true)throw Error(role+"_exactly_one_active_operational_profile_required");
+   const perms=Array.isArray(profile[0].permissions)?profile[0].permissions:[];
+   if(!perms.includes("*")&&!perms.includes(permission))throw Error(role+"_profile_permission_"+permission+"_required");
+   const memberships=await rows("tenant_memberships",{select:"tenant_id,role,status",user_id:"eq."+userId,status:"eq.active"});
+   if(!memberships.length)throw Error(role+"_active_tenant_membership_required");
+   const tenantIds=[...new Set(memberships.map(m=>m.tenant_id))];
+   const tenants=await rows("tenants",{select:"id,account_type,status",id:"in.("+tenantIds.join(",")+")"});
+   const activeTenants=tenants.filter(t=>(!accountType||t.account_type===accountType)&&["active","trial"].includes(t.status));
+   if(!activeTenants.length)throw Error(role+"_matching_active_tenant_required");
+   const assignments=await rows("branch_assignments",{select:"branch_id,employment_status,starts_on,ends_on",user_id:"eq."+userId,employment_status:"eq.active"});
+   const today=new Date().toISOString().slice(0,10);
+   const valid=assignments.filter(a=>a.starts_on<=today&&(!a.ends_on||a.ends_on>=today));
+   const assignedIds=[...new Set(valid.map(a=>a.branch_id))];
+   const branches=await rows("branches",{select:"id,tenant_id,status",tenant_id:"in.("+activeTenants.map(t=>t.id).join(",")+")",status:"eq.active",limit:"1000"});
+   const candidate=branches.find(b=>memberships.some(m=>m.tenant_id===b.tenant_id&&["tenant_owner","tenant_admin"].includes(m.role))||assignedIds.includes(b.id));
+   if(!candidate)throw Error(role+"_active_authorized_branch_required");
+   if(requireAssignment&&!assignedIds.includes(candidate.id))throw Error(role+"_active_branch_assignment_required");
+   const unassigned=requireAssignment?branches.find(b=>b.tenant_id===candidate.tenant_id&&b.id!==candidate.id&&!assignedIds.includes(b.id)):null;
+   if(requireAssignment&&!unassigned)throw Error(role+"_same_tenant_unassigned_branch_fixture_required");
+   return {profile:profile[0],branch:candidate,unassigned,tenant:activeTenants.find(t=>t.id===candidate.tenant_id),assignedIds};
+  }
+
+  const resellerScope=await roleScope("reseller","orders","reseller",false);
+  const resellerCatalog=await invoke(tokens.reseller,{action:"erp-list-reseller-order-catalog",branch_id:resellerScope.branch.id});
+  const resellerOrders=await invoke(tokens.reseller,{action:"erp-list-reseller-sales-orders",branch_id:resellerScope.branch.id,limit:5});
+  const resellerForeign=await invoke(tokens.reseller,{action:"erp-list-reseller-sales-orders",branch_id:foreignBranch,limit:5});
+  const resellerPos=await invoke(tokens.reseller,{action:"erp-list-held-pos-orders",branch_id:resellerScope.branch.id});
+  emit("P10",resellerCatalog.status===200&&resellerOrders.status===200?"PASS":"FAIL","Reseller reads own tenant catalog and sales-order list",{catalogHttpStatus:resellerCatalog.status,salesOrdersHttpStatus:resellerOrders.status,branchIdMasked:mask(resellerScope.branch.id),tenantAccountType:resellerScope.tenant.account_type});
+  emit("P11",resellerForeign.status===403&&[401,403].includes(resellerPos.status)?"PASS":"FAIL","Reseller is denied foreign-tenant sales orders and branch POS action",{foreignTenantHttpStatus:resellerForeign.status,posActionHttpStatus:resellerPos.status,foreignBranchMasked:mask(foreignBranch)});
+
+  const cashierScope=await roleScope("cashier","pos",null,true);
+  const cashierOwn=await invoke(tokens.cashier,{action:"erp-list-held-pos-orders",branch_id:cashierScope.branch.id});
+  const cashierUnassigned=await invoke(tokens.cashier,{action:"erp-list-held-pos-orders",branch_id:cashierScope.unassigned.id});
+  const cashierFinance=await invoke(tokens.cashier,{action:"erp-list-cash-reconciliations",branch_id:cashierScope.branch.id});
+  emit("P12",cashierOwn.status===200?"PASS":"FAIL","Cashier reads held POS orders in assigned branch",{httpStatus:cashierOwn.status,branchIdMasked:mask(cashierScope.branch.id)});
+  emit("P13",cashierUnassigned.status===403&&cashierFinance.status===403?"PASS":"FAIL","Cashier is denied unassigned-branch POS and Finance reconciliation",{unassignedBranchHttpStatus:cashierUnassigned.status,financeActionHttpStatus:cashierFinance.status,unassignedBranchMasked:mask(cashierScope.unassigned.id)});
+
+  const financeScope=await roleScope("finance","finance",null,true);
+  const financeOwn=await invoke(tokens.finance,{action:"erp-list-cash-reconciliations",branch_id:financeScope.branch.id});
+  const financeUnassigned=await invoke(tokens.finance,{action:"erp-list-cash-reconciliations",branch_id:financeScope.unassigned.id});
+  const financePos=await invoke(tokens.finance,{action:"erp-list-held-pos-orders",branch_id:financeScope.branch.id});
+  emit("P14",financeOwn.status===200?"PASS":"FAIL","Finance reads cash reconciliations in assigned branch",{httpStatus:financeOwn.status,branchIdMasked:mask(financeScope.branch.id)});
+  emit("P15",financeUnassigned.status===403&&financePos.status===403?"PASS":"FAIL","Finance is denied unassigned-branch reconciliation and POS-only action",{unassignedBranchHttpStatus:financeUnassigned.status,posActionHttpStatus:financePos.status,unassignedBranchMasked:mask(financeScope.unassigned.id)});
  }catch(e){const pending=specs.find(([id])=>!results.some(x=>x.probeId===id));if(pending)emit(pending[0],"FAIL","Probe stopped: "+(e instanceof Error?e.message:"unknown_error"),{noSecretsLogged:true});for(const [id,role] of specs)if(!results.some(x=>x.probeId===id))emit(id,"BLOCKED","not_run_after_prior_failure",{identity:role});}
  finally{for(const token of Object.values(tokens))try{await revokeLocalSession({baseUrl:base,publicKey,accessToken:token})}catch{}}
  const requiredProbes=results.filter(x=>/^P\d\d$/.test(x.probeId));
  const pass=requiredProbes.filter(x=>x.status==="PASS").length,fail=requiredProbes.filter(x=>x.status==="FAIL").length,blockedCount=requiredProbes.filter(x=>x.status==="BLOCKED").length,ok=pass===9&&fail===0&&blockedCount===0;
- console.log(JSON.stringify({probeId:"SUMMARY",timestamp:new Date().toISOString(),status:ok?"PASS":"FAIL",pass,fail,blocked:blockedCount,skipped:0,required:9,secretValuesPrinted:false}));if(!ok)process.exitCode=1;
+ console.log(JSON.stringify({probeId:"SUMMARY",timestamp:new Date().toISOString(),status:ok?"PASS":"FAIL",pass,fail,blocked:blockedCount,skipped:0,required:15,secretValuesPrinted:false}));if(!ok)process.exitCode=1;
 }
 await main();
