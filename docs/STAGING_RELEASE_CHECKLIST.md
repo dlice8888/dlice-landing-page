@@ -227,3 +227,22 @@ Post-apply Staging verification (read-only, 2026-12-15):
 - Edge Function `dlice-orders`: version 116 ACTIVE, `verify_jwt=false` preserved; deployed source includes Procurement and Kitchen ticket-to-batch actions and retains manual Supabase Auth validation.
 
 Authenticated runtime E2E remains unverified: no authenticated session invocation was available in this workflow. Do not mark Procurement, Kitchen production linkage, or Inventory operational acceptance as E6/DONE until positive Platform Owner and negative out-of-scope tenant-user tests run with real staging sessions and are reconciled to DB audit/events. Both release gates remain false.
+
+
+## 2026-12-15 — Final exact-head acceptance and database actor smoke
+
+Candidate commit `7a918462030f8e6274513dc6966a704c287f18df` passed all required exact-head checks after migration-source version alignment:
+- Free Quality checks: PASS (both triggered runs completed successfully).
+- Feature Evidence Acceptance: PASS.
+- Midtrans Provider Contracts: PASS.
+- Free CRM disposable database replay: PASS; Supabase stack startup, canonical migration replay, canonical schema verification, full CRM/HR/eight-domain pgTAP, and disposable DB cleanup all succeeded.
+- GitHub PR #308 remains draft/open/unmerged. Its base is the integration candidate branch; do not merge automatically.
+
+A read-only transactional SQL smoke against the deployed Staging database verified the database actor guard:
+- A verified active Platform Owner can pass the approval guard without branch membership.
+- A random non-member actor is denied.
+- A tenant/branch mismatch is denied.
+- Requester self-approval is denied.
+The transaction was rolled back; no requisition or audit data was written. Function ACL checks independently confirmed service-role-only EXECUTE for the protected RPCs.
+
+This is database-level evidence, not authenticated Edge Function/browser E2E. The configured Owner UUID allowlist secret is referenced by the deployed Edge Function but its secret value/presence cannot be read with the available connector. A real authenticated Owner session and a negative out-of-scope tenant-user session are still required to close E6. No tenant/public release gate is opened by this work.
