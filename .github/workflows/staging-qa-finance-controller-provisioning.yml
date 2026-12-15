@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_qa_finance_controller_provisioning:
-        description: "Confirm onboarding the existing QA Auth identity into Tenant A / DLC-HQ as Finance Controller in Staging only"
+        description: "Confirm onboarding the existing QA Auth identity into D’Lice Standard / DLC-HQ as Finance Controller in Staging only"
         required: true
         type: boolean
         default: false
