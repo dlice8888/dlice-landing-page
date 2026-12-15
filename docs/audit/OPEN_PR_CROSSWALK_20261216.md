@@ -462,3 +462,37 @@ Latest source commit on canonical Inventory branch: `a8684997b2d51311d4bec2e6714
 - Exact head `ee213823d4f207468b0b65b3b54000bd16549f00`: quality checks SUCCESS; Feature acceptance/Midtrans SUCCESS; CRM disposable replay and local migration replay IN_PROGRESS at last poll. Finance provisioning contract SUCCESS; actual provisioning step SKIPPED by design. Merge is blocked until both replay jobs complete successfully.
 - Legacy #299/#300/#301/#302 are stacked on #298 and their compare-to-#298 unique changes are limited to the shared procurement tenant-isolation runtime fixture; #302's two-line replenishment contract change is already byte-identical to the source port in #314. The tenant-isolation fixture change is being ported to the Procurement owner PR, not duplicated in Inventory.
 - #304 is superseded by #307 after content comparison; #297 is superseded by #311. Do not close until the replacement PRs are merged and unique file inventory verified.
+
+## Canonical clean-domain PRs and supersession map — 16 Dec 2026
+
+The 18-domain consolidation now uses clean Staging-based branches for the active implementation stack. Legacy stacked PRs remain open until their replacements merge and the full unique-file diff is reconciled.
+
+| Canonical domain PR | Domain | Source PRs absorbed | Current status |
+|---|---|---|---|
+| #314 | Inventory & Warehouse | #298, unique portions of #299–#302 | **Merged** to Staging at `b705ab33c3c0b4e2e2b8a0579cf84486512451df`; exact-head quality, CRM/HR replay and disposable migration replay PASS. |
+| #317 | Kitchen & Production | #303, #305; Finished Goods/KDS unique files | Open, clean Staging-based PR; quality, CRM/HR, KDS, CORS, requisition/receiving contracts and Feature/Midtrans PASS; disposable migration replay pending at last poll. |
+| #318 | Procurement & Supplier | #307–#309; requisition, invoice proof, receiving and QA-only technical workflow | Open, stacked on #317; no migration files; retarget to Staging after #317 merges and rerun exact-head CI. |
+| #311–#313 | Migration & Reconciliation | Migration source provenance | **Merged**; see above for commits and source versions. |
+
+### Legacy stack disposition
+
+- #298 is superseded by #314. The canonical Inventory Operations Edge API, release docs, six pgTAP contracts, two Node contracts and CI steps were ported to #314. No migration is re-added.
+- #299–#302 do not retain distinct Edge API implementations beyond #298; their shared tenant-isolation runtime fixture is carried with Procurement. The two-line replenishment contract delta is byte-identical to the contract in #314. Close only after #314/#318 merged and file-level verification confirms no unique change remains.
+- #303/#305 are superseded by #317. Finished Goods bridge, POS Finished Goods boundary, Kitchen ticket-batch link, dlice-orders authorization helper and CORS/action probe updates were ported. Inventory Operations Edge API is owned by #314, not duplicated in #317.
+- #304 is superseded by #307/#318 after comparison: the unique requisition release note, PO approval pgTAP, requisition-scope pgTAP and Node contract are byte-identical to the canonical procurement branch; #307/#318 additionally retain the Kitchen workflow contract and explicit owner-approved tenant catalog fixture. Close after #318 merges.
+- #307–#309 are superseded by #318. The final dlice-orders Edge Function, invoice proof verifier, tenant-scoped requisition and receiving contracts, read-only P01–P15 workflow, guarded positive E2E and runtime fixtures are carried in #318. All migration source files are already on Staging through #311–#313 and are excluded from #318.
+- #297 is superseded by #311; close only after #311 is merged (completed).
+
+### Exact-head CI and test-count discipline
+
+- #314 exact head `018ebf967026233e7b703121a2d5bde7d08649ef`: quality PASS, CRM/HR replay PASS, disposable migration replay PASS, Feature/Midtrans PASS. Merged.
+- #317 exact head `99bef2518c7c2bd6befa539fb2f251d9cf7116f1`: quality PASS, CRM/HR replay PASS, stock-transfer same-tenant boundary PASS, Staging CORS probes PASS, procurement receiving/requisition contracts PASS, Kitchen KDS PASS, Feature/Midtrans PASS; migration replay was IN_PROGRESS at the last poll. QA Finance provisioning contract passed; actual provisioning job is manual-only/skipped on PR.
+- #318 exact-head CI is pending because it is stacked on #317. It must be retargeted to `staging` and fully rerun after #317 merges.
+- Never count a workflow as PASS from an earlier head. No job may be skipped/blocked when it is a required gate; the QA account provisioning step is a separate manual operational action, not a required PR contract job.
+
+### Issue routing / ownership
+
+- #34 — master 18-domain progress, 51-PR inventory and consolidation status.
+- #170 — migration source provenance, duplicate migration families and Staging migration history reconciliation.
+- #45 — authenticated runtime E2E and E6 acceptance, including order-to-cash and production-to-Finished-Goods ledger reconciliation.
+- Domain implementation ownership follows the canonical PRs above; legacy PRs are tracked as superseded dependencies until the clean replacements merge. No independent GitHub assignee is asserted unless an assignee is explicitly returned by GitHub.
