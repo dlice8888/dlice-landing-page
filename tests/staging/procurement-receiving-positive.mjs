@@ -167,7 +167,7 @@ async function resolveAssignedProcurementFixture() {
     throw new Error("STAGING_AUTH_BLOCKED: assigned branch has no inventory rows for the QA procurement test.");
   }
   const qaItems = await readRows("inventory_items", {
-    select: "id,sku,is_active",
+    select: "id,sku,is_active,category",
     id: `in.(${inventoryIds.join(",")})`,
     sku: "eq.QA-DLICE-FLOUR",
     is_active: "eq.true",
@@ -175,6 +175,26 @@ async function resolveAssignedProcurementFixture() {
   const item = qaItems[0];
   if (!item) {
     throw new Error("STAGING_AUTH_BLOCKED: assigned branch has no active QA-DLICE-FLOUR inventory item.");
+  }
+  const poAmount = 7 * 150;
+  const policies = await readRows("procurement_purchase_order_approval_policies", {
+    select: "id,tenant_id,branch_id,category_id,min_amount_idr,max_amount_idr,required_role,required_approvals,status,effective_from,effective_to",
+    tenant_id: `eq.${branch.tenant_id}`,
+    status: "eq.approved",
+  });
+  const now = Date.now();
+  const eligiblePolicies = policies.filter((policy) =>
+    (!policy.branch_id || policy.branch_id === branch.id) &&
+    (policy.category_id === "*" || policy.category_id === item.category) &&
+    Number(policy.min_amount_idr) <= poAmount &&
+    (policy.max_amount_idr == null || Number(policy.max_amount_idr) >= poAmount) &&
+    policy.required_role === "finance" &&
+    Number(policy.required_approvals) === 1 &&
+    Date.parse(policy.effective_from) <= now &&
+    (!policy.effective_to || Date.parse(policy.effective_to) >= now)
+  );
+  if (!eligiblePolicies.length) {
+    throw new Error("STAGING_AUTH_BLOCKED: no active approved Finance PO policy covers this QA branch, ingredients category, and Rp1,050 test PO; no business records were written.");
   }
   const warehouses = await readRows("warehouses", {
     select: "id,tenant_id,branch_id,is_active,is_default",
