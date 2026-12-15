@@ -382,3 +382,19 @@ Previous #311 head `3ada50c4dc7242cc99f20fc3aefd1a4a34656dde` results:
 - Quality, Feature/Midtrans and Kitchen contracts SUCCESS.
 - Migration replay FAILURE only at the local procurement isolation runtime fixture (migration application and SQL test suite completed).
 Fresh exact-head CI is required for the corrected head; do not reuse the prior migration replay result.
+
+## Staging merge and migration apply — 16 Dec 2026
+
+### PR #311 merged
+
+- PR #311 merged into `staging` at `9ee9ac5ae36f47ae41052cc6eecfda2ec699b70e`.
+- All 12 migration source files were verified present on the Staging branch after merge: the 11 already-applied versions (nine `553xx` and two Procurement `164142/164648`) plus the resolver ACL pin source.
+- Read-only Staging history still showed 11/11 already-applied source versions, no duplicate SQL execution, and the resolver ACL pin not yet applied. The effective ACL already matched the intended contract (anon=false, authenticated=true, service_role=false).
+- Applied the idempotent resolver ACL pin to Staging using the Supabase migration operation. Database history recorded version `20261215190335`, name `20261215130000_pin_tenant_account_resolver_execute_acl`. Read-only verification after apply remained anon=false, authenticated=true, service_role=false.
+- The source filename in the just-merged PR was `20261215130000_...`, but the database recorded `20261215190335`. To avoid a source/history mismatch and accidental reapply, created PR #312 to rename the source file to `20261215190335_pin_tenant_account_resolver_execute_acl.sql` and update the release note. The SQL blob is unchanged (`ee0350b05cfdbf005be4fcbdb2e9eeeae4ffab53`). #312 is Draft/open and exact-head CI is running.
+
+### Post-merge dependency synchronization still required
+
+- PR #298–#309 have had candidate duplicate migration paths removed. Their branches now need the canonical Staging migration files and their contract tests/docs need to reference the applied versioned filenames. This must be done without reintroducing migration additions in their diffs after retargeting to Staging.
+- #308's exact-head quality check before the #311 merge failed because its contract test expected canonical `20261215155339` which was absent from its stacked branch. This is expected after centralization and must be resolved by synchronizing branch trees from the merged Staging base.
+- #304 is superseded by #307; #297 is superseded by #311. Close only after their parent/canonical PR merges are complete and their unique changes remain in Staging.
