@@ -277,3 +277,14 @@ Supabase security advisor observations retained for follow-up:
 - `public.pos_resolve_tenant_account_type(uuid)` is a SECURITY DEFINER function callable by authenticated. Its current body requires non-null `auth.uid()`, verifies active tenant membership unless the JWT has the server-controlled Platform Owner claim, uses an empty search_path, and returns only the tenant account_type. Direct authenticated SELECT on `public.tenants` is denied by RLS and grants, so the definer lookup is the current encapsulated read path. Do not revoke or convert it to SECURITY INVOKER without first migrating its callers to an equivalent protected read path and rerunning POS checkout acceptance.
 
 These probes establish the authentication and tenant/RLS boundary only. They do not constitute browser checkout, Procurement-to-PO-to-receipt-to-stock, Kitchen-to-production-batch-to-Finished-Goods, or Order-to-Cash E6 evidence. Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`.
+
+
+## Procurement receiving → Inventory v2 (PR #309)
+
+- Receiving is designed to post the posted GRN and its append-only `inventory_stock_ledger` row in one database transaction.
+- Each receipt line records the selected warehouse, receiving bin, and resulting Inventory v2 ledger entry. The receiving path requires one active default warehouse and one active default receiving bin within the assigned tenant/branch; it does not guess a destination.
+- The receipt line is the ledger reference (`reference_type=purchase_receipt_item`); the ledger idempotency key is derived from that receipt-line id. An identical receipt retry must return the original receipt and must not create a second ledger row.
+- The receiving RPC is SECURITY INVOKER, callable only by the service role through the authenticated Edge Function path; direct client EXECUTE is revoked. Actor/tenant/branch/role authorization is rechecked in the database.
+- The migration does not backfill legacy stock, create opening balances, or write legacy `branch_inventory`/`stock_movements`. Existing legacy stock remains unchanged until a separately approved cutover/reconciliation plan.
+- The authenticated Staging positive-path E2E is restricted to the fixed Staging project and pre-existing assigned QA branch/item. It exercises Branch Manager receipt authorization, duplicate retry, receipt/audit/ledger provenance, and exact ledger delta. QA records are retained and marked as automated QA evidence; they are not production transactions.
+- Release remains blocked until exact-head migration replay, security/quality checks, and the explicitly approved Staging E2E pass. Production is audit-only; tenant-isolation and public-routing release gates remain false.
