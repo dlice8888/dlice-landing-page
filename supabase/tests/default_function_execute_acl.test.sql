@@ -28,7 +28,9 @@ SELECT ok(NOT EXISTS (
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname = 'public'
     AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
-), 'authenticated cannot execute any public-schema RPC');
+    -- The tenant-account resolver is the sole deliberate authenticated SECURITY DEFINER RPC.
+    AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
+), 'authenticated can execute only the explicitly granted tenant-account resolver');
 
 -- Emit the exact callable functions missing the service-role grant when the
 -- aggregate assertion fails; this keeps ACL failures actionable without weakening it.
