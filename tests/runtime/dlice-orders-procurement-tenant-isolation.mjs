@@ -354,6 +354,19 @@ async function seed() {
     },
   });
 
+  // Requisition creation requires a tenant-published inventory catalog mapping.
+  await serviceRequest("tenant_inventory_catalog", {
+    method: "POST",
+    body: {
+      tenant_id: foreignTenantId,
+      inventory_item_id: inventoryItemId,
+      is_active: true,
+      mapping_source: "owner_approved_explicit",
+      mapping_evidence_reference: `runtime-fixture-owner-approval:${suffix}`,
+      mapped_by: foreignTenantOwner.id,
+    },
+  });
+
   return { platformOwner, primaryRequester, foreignRequester, primaryFinance, foreignFinance, primaryTenantOwner, foreignTenantOwner, additionalForeignTenantOwner };
 }
 
