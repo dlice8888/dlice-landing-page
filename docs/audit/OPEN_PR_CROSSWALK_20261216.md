@@ -239,3 +239,11 @@ The earlier-timestamp copies under PR #298/#300/#301/#302/#303/#305/#307 are sep
 - #309 must incorporate the corrected #308 base and pass fresh exact-head replay, quality, ACL/RLS and authenticated receiving E2E before any merge.
 - No PR merge or close is permitted until the executable source tree and Staging migration history have a one-to-one version match.
 
+
+### Latest post-correction checkpoint
+
+- #308 branch head: `1f00bf82f7f1b401e7789b2671590dd2ec37cf46`. All eight applied migration source files (`55325` through `55341`) plus unique `55343` were fetched successfully from that exact branch head.
+- #308 current push CI: disposable local Supabase replay `IN_PROGRESS`; read-only P01–P09 tenant acceptance `IN_PROGRESS`; free quality checks `PENDING`; independent E6 fixture-cleanup workflow `FAILURE`.
+- #289 current crosswalk/acceptance head: `f080002416e4cddc4ce613ebfacefce8cff90ab8`. Exact-head workflow runs are underway; contract-tests for QA Finance are `SUCCESS`, while the real provisioning job is `SKIPPED` (no QA Finance account was provisioned by this PR run).
+- #309 remains on head `f9c95ed2cf6fe943f273f625b7a260525e55bd1d`; GitHub compare against its updated base reports 30 ahead / 16 behind. Its previous successful CI is stale and does not certify the restored #308 base.
+- Current merge eligibility: **none established**. Do not merge/close any source PR until its unique changes are ported, exact-head CI is complete with no required skipped/blocked jobs, and migration provenance has no unresolved source/history mismatch.
