@@ -102,6 +102,14 @@ from (values
 join public.job_positions j on j.code=u.position_code;
 insert into public.inventory_items(id,sku,name,unit,category,is_active)
 values ('d7000000-0000-4000-8000-000000000201','PO-TEST-ITEM','PO Test Ingredient','kg','food',true);
+insert into public.tenant_inventory_catalog(
+ tenant_id,inventory_item_id,is_active,mapping_source,mapping_evidence_reference,mapped_by
+) values (
+ 'd7000000-0000-4000-8000-000000000001',
+ 'd7000000-0000-4000-8000-000000000201',
+ true,'owner_approved_explicit','procurement_purchase_order_approval_test',
+ 'd7000000-0000-4000-8000-000000000013'
+);
 create temporary table po_requisition_created as
 select public.erp_create_purchase_requisition(
  'd7000000-0000-4000-8000-000000000101',
@@ -136,9 +144,9 @@ insert into public.purchase_orders(id,po_number,branch_id,status,subtotal_idr,re
 values
  ('d7000000-0000-4000-8000-000000000301','PO-QA-0001','d7000000-0000-4000-8000-000000000101','draft',1000000,'d7000000-0000-4000-8000-000000000010'),
  ('d7000000-0000-4000-8000-000000000302','PO-QA-0002','d7000000-0000-4000-8000-000000000101','draft',0,'d7000000-0000-4000-8000-000000000010');
-insert into public.purchase_order_items(purchase_order_id,inventory_item_id,item_name_snapshot,quantity,unit_cost_idr)
+insert into public.purchase_order_items(purchase_order_id,inventory_item_id,item_name_snapshot,quantity,unit_cost_idr,category_snapshot)
 values
- ('d7000000-0000-4000-8000-000000000301','d7000000-0000-4000-8000-000000000201','PO Test Ingredient',1,1000000);
+ ('d7000000-0000-4000-8000-000000000301','d7000000-0000-4000-8000-000000000201','PO Test Ingredient',1,1000000,'food');
 select throws_ok(
  $$select public.procurement_transition_purchase_order_atomic(
   'd7000000-0000-4000-8000-000000000001','d7000000-0000-4000-8000-000000000101',
