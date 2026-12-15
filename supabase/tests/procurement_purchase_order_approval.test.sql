@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(62);
+select plan(63);
 
 select ok(to_regclass('public.procurement_purchase_order_approval_policies') is not null,
   'PO approval policies table exists');
@@ -68,7 +68,7 @@ values
  ('d7000000-0000-4000-8000-000000000010','authenticated','authenticated','po-requester@invalid.example','{}','{}',now(),now(),now()),
  ('d7000000-0000-4000-8000-000000000011','authenticated','authenticated','po-finance-one@invalid.example','{}','{}',now(),now(),now()),
  ('d7000000-0000-4000-8000-000000000012','authenticated','authenticated','po-finance-two@invalid.example','{}','{}',now(),now(),now()),
- ('d7000000-0000-4000-8000-000000000013','authenticated','authenticated','po-owner@invalid.example','{}','{}',now(),now(),now()),
+ ('d7000000-0000-4000-8000-000000000013','authenticated','authenticated','po-owner@invalid.example','{"platform_owner":true}','{}',now(),now(),now()),
  ('d7000000-0000-4000-8000-000000000014','authenticated','authenticated','po-owner-two@invalid.example','{}','{}',now(),now(),now()),
  ('d7000000-0000-4000-8000-000000000015','authenticated','authenticated','po-other-owner@invalid.example','{}','{}',now(),now(),now());
 insert into public.admin_profiles(user_id,role,display_name,is_active,permissions)
