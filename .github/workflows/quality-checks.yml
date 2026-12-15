@@ -152,6 +152,8 @@ jobs:
         run: node --test tests/contracts/quality-release-accessibility-gates.test.mjs
       - name: Run Inventory lot allocation and valuation contracts
         run: node --test tests/contracts/inventory-lot-valuation-workflows.test.mjs
+      - name: Run Inventory v2 bin transfer lifecycle contracts
+        run: node --test tests/contracts/inventory-bin-transfer-lifecycle.test.mjs
       - name: Run POS promotion and voucher workflow contracts
         run: node --test tests/contracts/pos-promotion-voucher-workflows.test.mjs
       - name: Run HR recruitment training and performance contracts

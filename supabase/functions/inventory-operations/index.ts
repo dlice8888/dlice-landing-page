@@ -220,5 +220,59 @@ Deno.serve(async (req: Request) => {
     return reply({ [action.replace("list-", "")]: data ?? [] }, 200, origin);
   }
 
+  if (action === "create-bin-transfer") {
+    const destinationBranchId = text(body.destination_branch_id, 36);
+    const sourceWarehouseId = text(body.source_warehouse_id, 36);
+    const sourceBinId = text(body.source_bin_id, 36);
+    const destinationWarehouseId = text(body.destination_warehouse_id, 36);
+    const destinationBinId = text(body.destination_bin_id, 36);
+    const items = body.items;
+    if (!uuid(destinationBranchId) || !uuid(sourceWarehouseId) || !uuid(sourceBinId) ||
+      !uuid(destinationWarehouseId) || !uuid(destinationBinId) ||
+      !Array.isArray(items) || items.length < 1 || items.length > 500 ||
+      items.some((item) => !isObject(item) || !uuid(item.inventory_item_id) ||
+        !Number.isFinite(Number(item.quantity)) || Number(item.quantity) <= 0 ||
+        !text(item.unit, 24)) ||
+      new Set(items.map((item) => (item as Record<string, unknown>).inventory_item_id)).size !== items.length) {
+      return fail("Data transfer inventory tidak valid atau mengandung item duplikat.", 422, origin);
+    }
+    if (!await authorizeBranch(actor, tenantId, destinationBranchId)) {
+      return fail("Akses cabang tujuan transfer ditolak.", 403, origin);
+    }
+    const { data, error } = await admin.rpc("inventory_create_bin_transfer", {
+      p_tenant_id: tenantId, p_source_branch_id: branchId, p_source_warehouse_id: sourceWarehouseId,
+      p_source_bin_id: sourceBinId, p_destination_branch_id: destinationBranchId,
+      p_destination_warehouse_id: destinationWarehouseId, p_destination_bin_id: destinationBinId,
+      p_transfer_number: text(body.transfer_number, 80), p_items: items,
+      p_actor_user_id: actor.user.id, p_idempotency_key: text(body.idempotency_key, 160),
+      p_notes: text(body.notes, 1000) || null,
+    });
+    if (error) return fail(error.message, 422, origin);
+    return reply({ inventory_transfer: data }, 201, origin);
+  }
+
+  if (action === "transition-bin-transfer") {
+    const transferId = text(body.transfer_id, 36);
+    const transition = text(body.transition, 16);
+    if (!uuid(transferId) || !["approve", "pick", "ship", "receive", "reconcile"].includes(transition)) {
+      return fail("Transisi transfer inventory tidak valid.", 422, origin);
+    }
+    const { data: transfer, error: transferError } = await admin.from("inventory_bin_transfers")
+      .select("id,tenant_id,source_branch_id,destination_branch_id")
+      .eq("id", transferId).eq("tenant_id", tenantId).maybeSingle();
+    if (transferError || !transfer || transfer.source_branch_id !== branchId) {
+      return fail("Transfer tidak ditemukan pada scope cabang asal.", 404, origin);
+    }
+    if (!await authorizeBranch(actor, tenantId, transfer.destination_branch_id)) {
+      return fail("Akses cabang tujuan transfer ditolak.", 403, origin);
+    }
+    const { data, error } = await admin.rpc("inventory_transition_bin_transfer", {
+      p_transfer_id: transferId, p_action: transition, p_actor_user_id: actor.user.id,
+      p_note: text(body.note, 1000) || null,
+    });
+    if (error) return fail(error.message, 422, origin);
+    return reply({ inventory_transfer: data }, 200, origin);
+  }
+
   return fail("Aksi inventory tidak dikenal.", 404, origin);
 });
