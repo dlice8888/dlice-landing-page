@@ -102,6 +102,16 @@ from (values
 join public.job_positions j on j.code=u.position_code;
 insert into public.inventory_items(id,sku,name,unit,category,is_active)
 values ('d7000000-0000-4000-8000-000000000201','PO-TEST-ITEM','PO Test Ingredient','kg','food',true);
+-- Requisition creation requires an explicit tenant-to-inventory mapping; an
+-- inventory_items row alone is not published to a tenant's procurement catalog.
+insert into public.tenant_inventory_catalog(
+  tenant_id, inventory_item_id, is_active, mapping_source, mapping_evidence_reference, mapped_by
+) values (
+  'd7000000-0000-4000-8000-000000000001',
+  'd7000000-0000-4000-8000-000000000201',
+  true, 'owner_approved_explicit', 'pgTAP fixture: explicit tenant inventory mapping',
+  'd7000000-0000-4000-8000-000000000013'
+);
 create temporary table po_requisition_created as
 select public.erp_create_purchase_requisition(
  'd7000000-0000-4000-8000-000000000101',
