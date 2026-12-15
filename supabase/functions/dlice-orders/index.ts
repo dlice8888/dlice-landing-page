@@ -4611,21 +4611,30 @@ if(action==="erp-executive-branch-kpis"){
     if(receiptError||!receipt)return fail("Receipt tidak ditemukan untuk purchase order ini.",404,origin);
     if(!await branchAccess(receipt.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
     const [lines,audit]=await Promise.all([
-      admin.from("purchase_receipt_items").select("id,receipt_id,purchase_order_item_id,inventory_item_id,quantity_received,unit_cost_idr").eq("receipt_id",receipt.id),
+      admin.from("purchase_receipt_items").select("id,receipt_id,purchase_order_item_id,inventory_item_id,quantity_received,unit_cost_idr,warehouse_id,bin_id,inventory_ledger_id").eq("receipt_id",receipt.id),
       admin.from("admin_audit_logs").select("id,action,entity_type,entity_id,metadata,created_at").eq("entity_type","purchase_receipt").eq("entity_id",receipt.id).eq("action","erp_purchase_receipt_posted")
     ]);
     if(lines.error||audit.error)return fail("Rekonsiliasi receipt/audit gagal dimuat.",500,origin);
     const itemIds=[...new Set((lines.data||[]).map((x:any)=>x.inventory_item_id))];
+    const ledgerIds=[...new Set((lines.data||[]).map((x:any)=>x.inventory_ledger_id).filter(Boolean))];
     let movements:any[]=[];
     if(itemIds.length){
       const {data,error}=await admin.from("stock_movements")
         .select("id,branch_id,inventory_item_id,movement_type,quantity,notes,created_by,created_at")
         .eq("branch_id",receipt.branch_id).eq("movement_type","receipt").in("inventory_item_id",itemIds)
         .ilike("notes", "%receipt "+receipt.receipt_number+"%");
-      if(error)return fail("Rekonsiliasi stock movement gagal dimuat.",500,origin);
+      if(error)return fail("Rekonsiliasi legacy stock movement gagal dimuat.",500,origin);
       movements=data||[];
     }
-    return json({receipt,receipt_items:lines.data||[],stock_movements:movements,audit_events:audit.data||[]},200,origin);
+    let ledgerEntries:any[]=[];
+    if(ledgerIds.length){
+      const {data,error}=await admin.from("inventory_stock_ledger")
+        .select("id,tenant_id,branch_id,warehouse_id,bin_id,inventory_item_id,stock_bucket,movement_type,quantity_delta_base,base_unit,reference_type,reference_id,idempotency_key,created_by,created_at")
+        .eq("branch_id",receipt.branch_id).in("id",ledgerIds);
+      if(error)return fail("Rekonsiliasi Inventory v2 ledger gagal dimuat.",500,origin);
+      ledgerEntries=data||[];
+    }
+    return json({receipt,receipt_items:lines.data||[],stock_movements:movements,inventory_ledger_entries:ledgerEntries,audit_events:audit.data||[]},200,origin);
   }
 
 
