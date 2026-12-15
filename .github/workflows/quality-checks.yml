@@ -134,6 +134,8 @@ jobs:
         run: node --test tests/contracts/crm-pos-refund-settlement-finance-integration.test.mjs
       - name: Type-check authenticated ERP Edge API
         run: deno check supabase/functions/dlice-orders/index.ts
+      - name: Type-check authenticated Inventory Operations Edge API
+        run: deno check supabase/functions/inventory-operations/index.ts
       - name: Verify POS hold, resume, split tender and receipt Edge authorization contracts
         run: node --test tests/contracts/pos-checkout-edge-actions-contract.test.mjs
       - name: Type-check payment Edge Functions
