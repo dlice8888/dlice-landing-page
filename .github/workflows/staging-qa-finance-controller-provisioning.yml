@@ -32,8 +32,10 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Validate guarded provisioning script
-        run: node --check tests/staging/provision-qa-finance-controller.mjs
+      - name: Validate guarded provisioning script and contract
+        run: |
+          node --check tests/staging/provision-qa-finance-controller.mjs
+          node --test tests/staging/provision-qa-finance-controller.contract.test.mjs
 
       - name: Provision existing QA identity through audited HR onboarding RPC
         env:
