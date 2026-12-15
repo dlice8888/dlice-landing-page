@@ -210,6 +210,12 @@ jobs:
         run: node --test tests/contracts/public-tenant-routing-gate-contract.test.mjs
       - name: Verify recovered migration source
         run: node --test tests/contracts/migration-source-recovery-contract.test.mjs
+      - name: Type-check authenticated Inventory Operations Edge API
+        run: deno check supabase/functions/inventory-operations/index.ts
+      - name: Run Inventory v2 bin transfer lifecycle contracts
+        run: node --test tests/contracts/inventory-bin-transfer-lifecycle.test.mjs
+      - name: Run Inventory replenishment request contracts
+        run: node --test tests/contracts/inventory-replenishment-request.test.mjs
       - name: Validate migration and documentation coverage
         shell: bash
         env:
