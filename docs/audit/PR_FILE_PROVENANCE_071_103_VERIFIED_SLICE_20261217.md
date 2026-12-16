@@ -240,3 +240,14 @@ PR #141 is the version-parity normalization owner for the three canonical source
 | `tests/contracts/default-function-acl-contract.test.mjs` | `4a325e16bd1b150e840bf70ad7d3b3c7ae12e921` | 1,528 | Contract test source owned by #106 parity correction. |
 
 PR #101's patch contains only a workflow quality-check change; it does not introduce a second FK-index migration. The exact FK-index source restoration is #88's blob `bf3fa4bd0f0709156a44a60a9184a5b0742adefa`, present in Staging.
+
+
+## PR #109/#111/#112 — additional security and OIDC migration provenance
+
+| PR | Original source path | Original blob | Current source / disposition |
+|---|---|---|---|
+| #109 | `20261120130000_enforce_same_tenant_stock_transfers.sql` | `17141395c6dde1a4ae56d6b5784740ebea115451` (2,988 bytes) | Exact blob at `20261124121046_enforce_same_tenant_stock_transfers.sql`; included in #141 normalized source set. |
+| #111 | `20261120140000_staging_machine_session_issuance_audit.sql` | `dab97952c1b1818c64c00b62fb0535b1894b27b8` (912 bytes) | Same blob as later #321 source `20261216005000_staging_machine_session_issuance_audit.sql`; not in current Staging history, and its timestamp is older than the current migration head. OIDC broker candidate remains unmerged/stale. |
+| #112 | `20261120125000_harden_owner_metadata_boolean.sql` | `5b9d0374288ee309c0b24b486e719508af4fd14c` (13,547 bytes) | Exact blob at `20261124121039_harden_owner_metadata_boolean.sql`; current Staging history version `20261124121039`, normalized by #141. |
+
+The live Staging function definitions confirm the #112 migration's JSON-boolean Owner metadata checks and service-role JWT checks are present. The #109 same-tenant transfer trigger source is byte-identical at the normalized #141 path. #111's OIDC audit table is not applied; do not attempt to apply its stale timestamp or merge the stale branch without a forward-only rebase and current-head replay.
