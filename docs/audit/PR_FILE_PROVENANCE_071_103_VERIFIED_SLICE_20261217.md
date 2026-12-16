@@ -216,3 +216,17 @@ This establishes the SQL-source mapping for the 52 migration paths in the #74 sn
 PR #79 is closed unmerged. Its exact head `8f31f6d201e7bcda0041dfcda8e6123a42b6ba14` is 35 commits behind PR #74 head `4a13e70ce29e3fe117b6b6e7705089fa4241298a` with no ahead commits. It is an older inherited snapshot, not a unique feature owner. Its 126-path snapshot and migration files are superseded by the later Staging snapshot; do not port the branch wholesale.
 
 The #77/#78 exact blob comparisons show that the same branch-checklist and Owner-bootstrap SQL behaviors recur under different historical filenames. #138 is the hardened behavior source and #141 provides the normalized Staging migration versions; only the normalized current sources remain executable. The #86/#90/#98 sequence similarly resolves to one applied branch-worker profile migration.
+
+
+## PR #88/#94/#99/#102/#103/#105/#138/#141 — migration owner chain
+
+| Canonical behavior | Owner / normalization PR | Source blob | Bytes | Final executable Staging source |
+|---|---|---|---:|---|
+| Restore applied FK-supporting index migration | #88 | `bf3fa4bd0f0709156a44a60a9184a5b0742adefa` | 1,002 | `20261022140302_add_missing_fk_supporting_indexes.sql`; exact same blob on Staging. |
+| Revoke client EXECUTE on stock workflow RPCs | #94 | `1ccd71f1df67eccae42e43e260fe601e9e8c36a5` | 1,388 | `20261118165519_20261118193000_revoke_public_stock_workflow_rpc_execute.sql`; exact same blob on Staging. |
+| Revoke default public function EXECUTE | #99 | `c5dfaa8d7fc84e9b827e29b020715345ceb04994` | 997 | `20261119182606_revoke_default_public_function_execute.sql`; exact blob preserved after version-prefix normalization. |
+| Atomic Owner/tenant bootstrap initial version | #102, then hardened by #138 | #102 `65bde11dcfad9af4fc0fe9d60fda114c3ca78cff` (4,341 bytes); #138 `a1a47ed164d5478f949aaf4bc5c5dfcd3b355f73` (4,365 bytes) | — | `20261124121018_atomic_owner_and_tenant_bootstrap.sql`; #138 hardened the service-role JWT claim check; #141 normalized applied version. |
+| Executive Command Center summary | #103, normalized by #141 | `920955e894434941d9d80b01870dfcdba8c42bc3` | 5,384 | `20261124121026_command_center_summary.sql`; exact blob preserved from #103. |
+| Atomic Branch checklist audit initial version | #105, hardened by #138 | #105 `c96043d101f3ac7876b8de44c91bec7761522df4` (8,993 bytes); #138 `c81e640e260803ce1961d2ecbbf59f8f0c3623a0` (9,005 bytes) | — | `20261124121032_atomic_branch_checklist_audit.sql`; #138 hardened the SQL; #141 normalized applied version. |
+
+PR #141 is the version-parity normalization owner for the three canonical sources above. It changes source filenames to the already-applied Staging history versions; it does not introduce a second execution of those SQL statements. The migration replay must use the normalized sources once, and migration history must not be edited manually.
