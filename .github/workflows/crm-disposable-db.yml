@@ -92,7 +92,7 @@ jobs:
           echo "Repository source migrations: $(find supabase/migrations -maxdepth 1 -name '*.sql' ! -name '20261212192429_canonical_tenant_replay_fixture.sql' | wc -l)"
           echo "Disposable replay migrations including fixture: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
       - name: Start disposable local Supabase stack
-        run: supabase start --exclude inbucket
+        run: supabase start --exclude mailpit
       - name: Replay canonical repository migrations with isolated tenant fixture
         shell: bash
         run: |
