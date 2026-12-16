@@ -1,13 +1,13 @@
 # Live 51-PR → 18-domain crosswalk and ownership ledger — 16 Dec 2026
 
 Repository: `dlice8888/dlice-landing-page`  
-Staging HEAD at refresh: `ea680befb3241ee65292debdbfdc2056094212ec`  
+Staging HEAD at refresh: `937cb23d8f0d65a7439d4f390198b2c806a054e2`  
 Project: Supabase Staging `higoadrzxnhzbbwhdbmh`.
 
 ## Executive reconciliation
 
 - Original inventory: **51 PRs**, each mapped below to one primary business domain or explicitly classified as umbrella/governance work.
-- Current state of those 51: **34 OPEN; 7 CLOSED-MERGED (six into intermediate domain branches, one directly into Staging); 10 CLOSED-UNMERGED (superseded, not counted as merged).**
+- Current state of those 51: **33 OPEN; 7 CLOSED-MERGED (six into intermediate domain branches, one directly into Staging); 11 CLOSED-UNMERGED (superseded, not counted as merged).**
 - All 51 PRs now have a fully paginated changed-file manifest in [PR_FILE_MANIFEST_51_20261216.json.md](PR_FILE_MANIFEST_51_20261216.json.md). Each record includes every changed path and separately enumerates migration, workflow and test paths. This supersedes the stale per-PR counts in the historical crosswalk.
 - The exact changed-file API currently reports **864 paths for #246, 767 for #290 and 657 for #217**; these are broad branch-history deltas, not unique implementation counts. Do not merge those envelopes wholesale.
 - Current Staging has **34 workflow YAML files**, **157 migration source files**, and Supabase history has **157 applied versions**. Source/history parity is 157/157; no missing source, unapplied source or duplicate version prefix.
@@ -34,7 +34,7 @@ Project: Supabase Staging `higoadrzxnhzbbwhdbmh`.
 | BI & Analytics | NONE | GAP | Extract from branch promotion/umbrella diffs |
 | Admin & Access Control | #285 | OPEN | Absorb #297 ACL tests; keep #306 security probes with tenant acceptance |
 | SaaS Tenant Management | #111 | OPEN | Absorb #71/#117/#222 and tenant portion of #306 |
-| Integrations & Automation | #107 | OPEN | Absorb #223; keep provider status audit read-only |
+| Integrations & Automation | #320 (merged); #107 residual | MERGED + OPEN RESIDUAL | #223 read-only Midtrans status audit ported to #320; #107 runtime-config integration remains to reconcile |
 | Quality / Compliance / Security | #319 | MERGED | Merged governance owner; #104/#150/#160/#177/#221 evidence and security deltas remain to port |
 
 ## Complete original 51-PR status, file and dependency crosswalk
@@ -95,7 +95,7 @@ Counts are **files / migration paths / workflow YAML paths / test paths** from t
 | #107 | Integrations & Automation | OPEN — Integrations runtime config | 6 / 0 / 2 / 1 | See manifest | See #34/#170 | [file manifest](PR_FILE_MANIFEST_51_20261216.json.md#pr-107) |
 | #104 | Quality / Compliance / Security | OPEN — production CORS security contract | 4 / 0 / 1 / 1 | See manifest | See #34/#170 | [file manifest](PR_FILE_MANIFEST_51_20261216.json.md#pr-104) |
 
-## Current 34 open PRs
+## Current 33 open PRs
 
 - [#246](https://github.com/dlice8888/dlice-landing-page/pull/246)
 - [#306](https://github.com/dlice8888/dlice-landing-page/pull/306)
@@ -123,7 +123,6 @@ Counts are **files / migration paths / workflow YAML paths / test paths** from t
 - [#117](https://github.com/dlice8888/dlice-landing-page/pull/117)
 - [#225](https://github.com/dlice8888/dlice-landing-page/pull/225)
 - [#222](https://github.com/dlice8888/dlice-landing-page/pull/222)
-- [#223](https://github.com/dlice8888/dlice-landing-page/pull/223)
 - [#177](https://github.com/dlice8888/dlice-landing-page/pull/177)
 - [#167](https://github.com/dlice8888/dlice-landing-page/pull/167)
 - [#150](https://github.com/dlice8888/dlice-landing-page/pull/150)
