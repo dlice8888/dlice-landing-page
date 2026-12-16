@@ -488,3 +488,17 @@ The additional Finance owner candidate is PR **#341**. The earlier duplicate dra
 The existing 51-source file manifest remains the detailed path-level ledger for the historical source PRs; #321 is appended above and #341 is appended in the current manifest. Current domain ownership remains the 18 canonical issues #322–#339. Domain 11 now includes #341 as the canonical Finance port candidate. All 18 issue assignees remain UNASSIGNED; no owner may be inferred from commit authorship.
 
 No source PR was merged or closed as part of this reconciliation addendum other than the duplicate draft #340 (closed unmerged). No migration was applied. Release gates remain false.
+
+
+## Domain 15 owner port — PR #343 (Admin & Access Control)
+
+PR #343 is the clean Staging-based owner candidate for the shared default table/sequence ACL change found in source PRs #215 and #285.
+- Owner issue: #336 (Admin & Access Control; unassigned).
+- Branch: `domain/admin-access-control-owner-20261216-v1`, created from Staging SHA `d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be`.
+- Forward-only migration: `20261216110000_admin_default_table_sequence_acl_hardening.sql`.
+- Test: `supabase/tests/admin_default_table_sequence_acl.test.sql` (4 assertions: deny PUBLIC/anon/authenticated defaults for tables/sequences; preserve service_role defaults).
+- Evidence: `docs/audit/ADMIN_DEFAULT_ACL_PORT_20261216.md`.
+- Source conflict: #215 `20261205130000` and #285 `20261212210000` implement the same default ACL revocation. Neither source version is applied in Staging; the behavior is ported once under a forward-only version.
+- Staging read-only `pg_default_acl` query showed no client default table privileges but did show anon/authenticated SELECT/UPDATE/USAGE on postgres-created sequences. Thus the port has a concrete sequence-default effect.
+- Existing-object grants are not changed. The service_role default grants are preserved.
+- No workflow YAML is changed. Fresh exact-head CI, disposable migration replay, independent review and authenticated ACL/security acceptance are mandatory. Not merged or applied.
