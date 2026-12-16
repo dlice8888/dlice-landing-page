@@ -7,7 +7,7 @@ const edge = await readFile(
   "utf8",
 );
 const migration = await readFile(
-  new URL("../../supabase/migrations/20261214133000_atomic_online_order_idempotency_forward.sql", import.meta.url),
+  new URL("../../supabase/migrations/20261216133000_atomic_online_order_idempotency_forward.sql", import.meta.url),
   "utf8",
 );
 const page = await readFile(new URL("../../index.html", import.meta.url), "utf8");
