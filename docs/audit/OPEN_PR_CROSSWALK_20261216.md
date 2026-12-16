@@ -1,3 +1,5 @@
+> **Current authoritative refresh (16 Dec 2026):** This file contains historical discovery notes and earlier counts. The live 51-PR status, corrected fully paginated file/migration/workflow/test counts, 18-domain owner map, issue routing and exact file-manifest links are maintained in [PR_CROSSWALK_LIVE_51_TO_18_20261216.md](PR_CROSSWALK_LIVE_51_TO_18_20261216.md). The complete path-level changed-file manifest for all 51 source PRs is [PR_FILE_MANIFEST_51_20261216.json.md](PR_FILE_MANIFEST_51_20261216.json.md). Do not use superseded counts below as current state.
+
 # Open PR → 18-domain crosswalk — 2026-12-16
 
 Repository: `dlice8888/dlice-landing-page`  
