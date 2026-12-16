@@ -362,3 +362,21 @@ Created one canonical implementation/acceptance issue per domain so PRs, file ma
 Each issue includes its source PR set, dependency notes, exact-file/migration/workflow evidence requirements, release acceptance requirements and the master crosswalk links. Cross-domain files and migration paths must be assigned to exactly one receiving domain before source PR closure. #34 remains the master domain tracker, #170 the Staging/migration acceptance tracker and #45 the QA identity/E2E preflight tracker.
 
 **Issue owner status:** 18/18 canonical issue slots created; 0/18 assigned. Human owner assignment remains an explicit governance dependency, not an inferred assignment to the repository author.
+
+
+### Post-register Staging revalidation — 16 Dec 2026
+
+A fresh read-only SQL snapshot after creating the 18 domain issues reconfirmed:
+- Applied migrations: **157**.
+- POS sales: 130; paid 107 / Rp5,761,100.
+- POS tenders: 100 / Rp5,760,400; receipts: 100.
+- Fulfillments: 123; fulfillment events: 246.
+- Matched settlements: 66 / Rp3,960,000 net.
+- Posted Finance journals: 166 / Rp9,720,400.
+- Paid sales without tender: 7 / Rp700; sales without receipt: 30; sales without fulfillment: 7.
+- Procurement purchase orders, supplier invoices and AP postings: 0.
+- Production batches and consumptions: 0.
+- Finished Goods movements and Inventory stock ledger: 0.
+- HR employee records: 0.
+
+This reconfirms aggregate totals, not transaction-level E6. No rows were inserted, updated, deleted or backfilled. No SQL migration was applied. The 18 canonical issues #322–#339 were created and all remain unassigned pending human owner nomination.
