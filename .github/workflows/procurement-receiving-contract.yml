@@ -20,15 +20,26 @@ concurrency:
   group: procurement-receiving-contract
   cancel-in-progress: false
 jobs:
+  reusable-contract:
+    uses: ./.github/workflows/reusable-node-contract.yml
+    with:
+      check_name: contract
+      test_command: node tests/contracts/procurement-receiving-contract.mjs
+      node_version: '22'
+      timeout_minutes: 5
+      checkout_ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
   contract:
+    needs: reusable-contract
+    if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Verify PO line IDs reach receiving payload
-        run: node tests/contracts/procurement-receiving-contract.mjs
+      - name: Preserve the original required check context
+        shell: bash
+        run: |
+          if [[ "${{ needs.reusable-contract.result }}" != "success" ]]; then
+            echo "::error::Reusable procurement receiving contract did not succeed."
+            exit 1
+          fi
+          echo "PASS: reusable procurement receiving contract succeeded."
