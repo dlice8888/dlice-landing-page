@@ -4375,4 +4375,4 @@ Release gates remain TENANT_ISOLATION_RELEASED=false and PUBLIC_TENANT_ROUTING_R
 
 ## Documentation-only HEAD advancement
 
-The reconciliation refresh and full historical exact-delta ledger were committed as documentation-only changes. Current Staging branch HEAD is 4aa514d109615d835d857dab790b71b9b25b381e. No SQL migration source or business data was changed by these documentation commits. Supabase migration history remains 157 applied versions; source/history parity was rechecked at 157/157.
+The Staging code/runtime base at the start of this refresh was 41dc101d5217ba6f4c758f031bbd214ac9cc390c. Subsequent commits in this refresh changed audit documentation only; re-query the staging branch ref for the current documentation tip. These commits do not alter SQL migration sources or business data. Supabase migration history remains 157 applied versions; source/history parity was rechecked at 157/157.
