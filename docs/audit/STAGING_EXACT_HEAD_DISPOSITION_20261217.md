@@ -119,3 +119,61 @@ These are table counts, not reconciled transaction cohorts. They do not establis
 6. After approved sequential owner merges, verify migration history/source parity and perform transaction-level E6 reconciliation for Order-to-Cash, procurement, production-to-Finished-Goods, Finance, and HR.
 
 This checkpoint must not be interpreted as completion of the full #71–#344 audit or authorization to merge.
+
+
+## 8. PR #304 seven deleted migration replacements — exact blob proof
+
+The seven deleted SQL sources in PR #304 were fetched at its base commit `aad492893300bbaffc96619325856e46161bb8a4` and compared with the replacement paths in PR #307 at head `d55f2586e9e229e42095043653f4823bead4ef44`. For every pair, Git returned the same blob SHA and the same byte length. This is exact byte identity, not semantic similarity.
+
+| Deleted PR #304 path | Replacement path in PR #307 | Identical blob SHA | Bytes |
+|---|---|---|---:|
+| `20261215130000_pin_tenant_account_resolver_execute_acl.sql` | `20261215190335_pin_tenant_account_resolver_execute_acl.sql` | `ee0350b05cfdbf005be4fcbdb2e9eeeae4ffab53` | 607 |
+| `20261215150000_inventory_warehouse_bin_stock_bucket_replenishment.sql` | `20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql` | `73de50fffd2f2f9a9b377648c0219ddd954f9f14` | 16,167 |
+| `20261215170000_inventory_stocktake_v2.sql` | `20261215155327_inventory_stocktake_v2.sql` | `965a89d8d981c95fb123397d7c0c612c2b6a3f33` | 14,861 |
+| `20261215180000_inventory_uom_conversion_request_approval.sql` | `20261215155329_inventory_uom_conversion_request_approval.sql` | `9b22a035eb0bd150d06cf8c19d86816a0c508ef3` | 13,439 |
+| `20261215190000_inventory_bin_transfer_lifecycle.sql` | `20261215155331_inventory_bin_transfer_lifecycle.sql` | `562ed2f353e87b7e79cdf21cf33bc9c83069c048` | 19,480 |
+| `20261215200000_inventory_replenishment_request.sql` | `20261215155334_inventory_replenishment_request.sql` | `727d94b38f301595d821e0c977315d0b2d2e7891` | 10,165 |
+| `20261215210000_finished_goods_inventory_v2_bridge.sql` | `20261215155336_finished_goods_inventory_v2_bridge.sql` | `ead02a4f75bb55c44caecbb3298c5c2a9f839cc7` | 19,687 |
+
+Disposition: all seven replacements are proven. Preserve one executable source per migration behavior; do not restore or apply the deleted duplicate filenames.
+
+## 9. Procurement requisition dependency closure
+
+PR #304's tests and release contract depend on the tenant-scoped requisition migration. The original timestamped source path `20261215220000_procurement_requisition_tenant_scope.sql` was not present on PR #304's head. PR #307 provides the canonical source under `20261215155339_procurement_requisition_tenant_scope.sql`.
+
+Exact source blob SHA on PR #307, the clean Procurement branch, and current Staging: `059d9527693d7064debceee2a0a47fceaca88149` (15,339 bytes).
+
+Live Staging migration history contains:
+- version: `20261215155339`
+- recorded name: `20261215220000_procurement_requisition_tenant_scope`
+
+The migration is therefore applied on Staging and its executable source is present byte-identically on the Staging branch. The dependency is closed at source/history level. The actual requisition business flow remains NOT E6 because there are zero requisitions, requisition lines, POs and receipts in Staging.
+
+## 10. QA Finance Controller provisioning — still not executed
+
+PR #310 is merged, and its dedicated provisioning workflow ran on the PR event. The workflow completed successfully overall because its contract-test job passed; the actual `provision-qa-finance-controller` job was **skipped**. The workflow definition requires a manual `workflow_dispatch` on the `staging` branch with `confirm_qa_finance_controller_provisioning=true`. It provisions only the existing QA Auth identity through the audited HR onboarding path.
+
+No manual dispatch run is present for PR #310's commit. Do not report the QA Finance Controller as provisioned. This environment does not expose a GitHub Actions workflow-dispatch operation in the available connected actions, so the guarded provisioning action could not be invoked here. Do not bypass it with direct SQL or Auth metadata edits.
+
+## 11. Authenticated P01–P15 run evidence and repair
+
+The manual Staging acceptance run `49574528494` on PR #306 head `5c3d70976fa59b5eb29f667d3c05490134d78720` ran the six distinct identities and passed preflight. Actual result:
+- P01 Owner allowlisted staff action: PASS.
+- P02 Branch Manager active profile: PASS.
+- P03 IT non-member identity: PASS.
+- P04 assigned-branch inventory read: PASS.
+- P05 failed in the probe harness due to reading `resellerForeignBranch` before initialization; this is a test-code reference error, not evidence of a successful cross-tenant access.
+- P06–P15 were blocked after P05; they are not PASS.
+
+The harness reference was corrected on the reviewed candidate branch in commit `3ba056e026304815ee4b8298effb64bb04111ef6` (`foreignBranchMasked: mask(foreignBranch)`). No new manual acceptance run has executed on this corrected head. The acceptance workflow is `workflow_dispatch`-only; its rerun remains blocked pending an authorized manual dispatch on the allowed ref.
+
+## 12. Updated release disposition
+
+- Seven PR #304 deleted migrations: PROVEN replacement source identity.
+- Procurement requisition migration: source/history dependency CLOSED; workflow data E6 remains NOT PROVEN.
+- QA Finance Controller provisioning: BLOCKED / skipped manual job.
+- P01–P04: PASS on the prior head.
+- P05: harness failure identified and source corrected; rerun pending.
+- P06–P09: NOT PROVEN (blocked in prior run).
+- P10–P15: NOT PROVEN (blocked in prior run).
+- E6: NOT PROVEN; current Staging has zero requisitions, POs, purchase receipts, production batches, production consumptions, Finished Goods movements, and HR employee records.
