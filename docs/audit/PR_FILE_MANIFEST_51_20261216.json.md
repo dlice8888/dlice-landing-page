@@ -6320,3 +6320,8 @@ PR #340 is a duplicate draft candidate closed without merge; it is not part of t
   "disposition": "Clean Staging-based forward-only consolidation; exact-head CI/replay and authenticated ACL E6 pending; not merged or applied."
 }
 ```
+
+
+## Current open-PR inventory refresh — 16 Dec 2026
+
+GitHub live search returns 36 open PRs: #343, #342, #181, #164, #246, #117, #217, #285, #284, #279, #225, #278, #216, #215, #71, #104, #123, #127, #146, #150, #160, #161, #162, #163, #167, #177, #221, #222, #238, #280, #306, #321, #287, #288, #111, #107. The 35-open inventory is superseded by the two canonical owner-port candidates #342 (Finance) and #343 (Admin & Access Control). PR #341/#340 are closed unmerged; they are not accepted ports. The detailed historical source-path manifest remains the file-level ledger for the source PRs; #342 and #343 each have their own post-register manifests in this file. This is a temporary 36-open state, not the target. The target remains no more than 18 canonical domain owner PRs after unique deltas have been ported and source PRs safely dispositioned.
