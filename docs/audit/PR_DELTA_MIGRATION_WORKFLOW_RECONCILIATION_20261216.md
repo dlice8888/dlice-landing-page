@@ -10,7 +10,7 @@ Supabase Staging project: `higoadrzxnhzbbwhdbmh`.
 - **635** file-level deltas exist across those 34 PRs; 578 distinct blob SHAs.
 - **117** paths are changed in more than one open PR. Of these, **36** are byte-identical shared paths and **81** have conflicting content SHAs. These conflicts must be reconciled by domain/hunk; no umbrella PR can be merged wholesale.
 - **74** candidate migration path deltas were identified. They are not 74 unique migrations.
-- There are **19** exact migration-related blob groups in the candidate branches: **16 executable migration groups** and 3 archive-copy groups under `docs/audits/migration-source-archive/`.
+- There are **19** exact migration-related blob groups in the candidate branches. **16 groups involve executable migration paths**; 3 of those groups also include an identical archive copy under `docs/audits/migration-source-archive/`. The remaining 13 groups contain only executable migration paths.
 - **8 PR-specific path changes affect 6 migration versions already applied in Staging**. These are source rewrites of applied migrations and must not be merged over the Staging source.
 - Staging migration source/history remains **157/157**: zero source-only versions, zero applied-without-source versions, zero duplicate version prefixes.
 - Staging currently has **34 workflow YAML files**. The 18-domain workflow target is not met. Workflow deletion is blocked pending preservation of required-check contexts; branch-protection read returned 403 and no repository rulesets were surfaced by the connected GitHub integration.
