@@ -253,3 +253,8 @@ jobs:
           fi
           echo "Migration files and release notes exist; migration changes must update release documentation."
 
+
+      - name: Type-check read-only Midtrans status audit Edge Function
+        run: deno check supabase/functions/midtrans-status-audit/index.ts
+      - name: Run read-only Midtrans status audit contract
+        run: node --test tests/contracts/midtrans-status-audit-contract.test.mjs
