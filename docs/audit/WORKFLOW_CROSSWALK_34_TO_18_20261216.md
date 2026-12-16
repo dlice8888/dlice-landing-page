@@ -338,3 +338,171 @@ concurrency:
   cancel-in-progress: true
 
 ```
+
+
+## `.github/workflows/reseller-e6-staging.yml`
+
+- Domain owner: Order Management / Reseller
+- Purpose: Manual reseller authenticated E6 journey
+- Workflow name: `Reseller authenticated POS E6 staging`
+- Job IDs: `authenticated-reseller-e6`
+- Reusable calls: none
+
+```yaml
+name: Reseller authenticated POS E6 staging
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_mutations:
+        description: "Explicitly authorize the staging-only Reseller E6 E2E"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: reseller-e6-staging-${{ github.ref }}
+  cancel-in-progress: true
+```
+
+## `.github/workflows/reusable-node-contract.yml`
+
+- Domain owner: Shared Quality / CI
+- Purpose: Reusable Node contract runner
+- Workflow name: `Reusable Node contract job`
+- Job IDs: `run-contract`
+- Reusable calls: none
+
+```yaml
+name: Reusable Node contract job
+
+on:
+  workflow_call:
+    inputs:
+      check_name:
+        description: Stable check name retained by the calling workflow job.
+        required: true
+        type: string
+      test_command:
+        description: Repository-owned Node command to execute.
+        required: true
+        type: string
+      node_version:
+        description: Node.js version used by the contract.
+        required: false
+        default: '22'
+        type: string
+      timeout_minutes:
+        description: Maximum execution time for the contract job.
+        required: false
+        default: 10
+        type: number
+      persist_credentials:
+        description: Whether checkout persists its token in the local git config.
+        required: false
+        default: true
+        type: boolean
+      staging_supabase_url:
+        description: Optional staging Supabase URL for read-only runtime probes.
+        required: false
+        default: ''
+        type: string
+      staging_supabase_public_key:
+        description: Optional Supabase publishable key for read-only runtime probes.
+        required: false
+        default: ''
+        type: string
+      checkout_ref:
+        description: Exact caller commit to check out; defaults to the caller SHA.
+        required: false
+        default: ''
+        type: string
+
+permissions:
+```
+
+## `.github/workflows/reusable-postgres-qa-script.yml`
+
+- Domain owner: Shared Quality / CI
+- Purpose: Reusable Postgres/QA script runner
+- Workflow name: `Reusable PostgreSQL QA script`
+- Job IDs: `postgres-qa`
+- Reusable calls: none
+
+```yaml
+name: Reusable PostgreSQL QA script
+
+on:
+  workflow_call:
+    inputs:
+      script_path:
+        description: Repository-relative QA script path
+        required: true
+        type: string
+      job_label:
+        description: Human-readable QA drill label
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+```
+
+## `.github/workflows/staging-cashier-access-acceptance.yml`
+
+- Domain owner: POS & Checkout / Admin
+- Purpose: Cashier authorization acceptance
+- Workflow name: `Staging Cashier Auth and POS-Only Access Verification`
+- Job IDs: `cashier-access-verification`
+- Reusable calls: none
+
+```yaml
+name: Staging Cashier Auth and POS-Only Access Verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_access_verification:
+        description: "Confirm passwordless Auth sessions and read-only Cashier access probes against staging; no business data or assignments are changed"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-pos-acceptance
+  cancel-in-progress: false
+
+```
+
+## `.github/workflows/staging-cashier-pos-e6.yml`
+
+- Domain owner: POS & Checkout
+- Purpose: Authenticated cashier POS E6 acceptance
+- Workflow name: `Staging Cashier POS E6 Acceptance`
+- Job IDs: `cashier-pos-e6`
+- Reusable calls: none
+
+```yaml
+name: Staging Cashier POS E6 Acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_mutations:
+        description: "Confirm existing-user Cashier assignment and QA POS/KDS/stock/cash mutations in staging only"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-pos-acceptance
+  cancel-in-progress: false
+
+```
