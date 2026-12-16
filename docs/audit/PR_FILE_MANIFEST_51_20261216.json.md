@@ -6225,3 +6225,36 @@ Source: fully paginated GitHub changed-file API, snapshot 2026-12-16. File-level
   }
 ]
 ```
+
+
+## Post-register exact file manifest — PR #321
+
+- PR: #321
+- Domain: SaaS Tenant Management / security acceptance
+- Head SHA: `dfb9d0b684bb52a19b9c568b4ea492f110028cb6`
+- Changed files: 19
+- Migration paths (1):
+  - `supabase/migrations/20261216005000_staging_machine_session_issuance_audit.sql`
+- Workflow paths (3):
+  - `.github/workflows/crm-disposable-db.yml`
+  - `.github/workflows/quality-checks.yml`
+  - `.github/workflows/staging-tenant-isolation-acceptance.yml`
+- Test paths (11):
+  - `supabase/tests/branch_manager_provisioning_contract.test.sql`
+  - `tests/contracts/migration-source-recovery-contract.test.mjs`
+  - `tests/contracts/no-legacy-staging-fixture-automation.test.mjs`
+  - `tests/contracts/staging-oidc-tenant-session-broker.test.mjs`
+  - `tests/contracts/staging-passwordless-e2e-contract.test.mjs`
+  - `tests/contracts/staging-secret-workflow-contract.test.mjs`
+  - `tests/contracts/staging-tenant-gate-deploy-acceptance-contract.test.mjs`
+  - `tests/contracts/tenant-runtime-probe-contract.test.mjs`
+  - `tests/runtime/dlice-tenant-jwt-isolation.mjs`
+  - `tests/runtime/tenant-fixture-discovery.mjs`
+  - `supabase/functions/staging-tenant-session/claims_test.ts`
+- Other paths:
+  - `docs/security/STAGING_GITHUB_OIDC_SESSION_BROKER.md`
+  - `supabase/config.toml`
+  - `supabase/functions/staging-tenant-session/claims.ts`
+  - `supabase/functions/staging-tenant-session/index.ts`
+
+Disposition: clean Staging-based OIDC port, candidate only. #321 replaces stale OIDC implementation direction from #111/#117; it deliberately excludes QA identity bootstrap and #306 P01-P15 role probes. The migration remains unapplied pending manual P01-P09 and approval.
