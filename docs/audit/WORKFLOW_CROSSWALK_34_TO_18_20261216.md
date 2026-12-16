@@ -188,3 +188,153 @@ concurrency:
   cancel-in-progress: true
 
 ```
+
+
+## `.github/workflows/feature-acceptance-midtrans.yml`
+
+- Domain owner: Integrations & Automation / POS
+- Purpose: Shared Feature and Midtrans contract validation
+- Workflow name: `Feature acceptance and Midtrans contracts`
+- Job IDs: `reusable-feature-evidence`, `feature-evidence-acceptance`, `reusable-midtrans-provider`, `midtrans-provider-contracts`
+- Reusable calls: uses: ./.github/workflows/reusable-node-contract.yml, uses: ./.github/workflows/reusable-node-contract.yml
+
+```yaml
+name: Feature acceptance and Midtrans contracts
+on:
+  pull_request:
+  push:
+    branches:
+      - staging
+      - main
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: feature-acceptance-midtrans-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+```
+
+## `.github/workflows/internal-table-deny-policy-contract.yml`
+
+- Domain owner: Admin & Access Control
+- Purpose: Server-only table deny-policy contract
+- Workflow name: `Server-only table deny-policy contract`
+- Job IDs: `reusable-contract`, `contract`
+- Reusable calls: uses: ./.github/workflows/reusable-node-contract.yml
+
+```yaml
+name: Server-only table deny-policy contract
+
+on:
+  push:
+    branches: [staging]
+    paths:
+      - "tests/staging/internal-table-deny-policy-contract.mjs"
+      - "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql"
+      - ".github/workflows/internal-table-deny-policy-contract.yml"
+  pull_request:
+    branches: [staging]
+    paths:
+      - "tests/staging/internal-table-deny-policy-contract.mjs"
+      - "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql"
+      - ".github/workflows/internal-table-deny-policy-contract.yml"
+
+permissions:
+  contents: read
+
+```
+
+## `.github/workflows/procurement-receiving-contract.yml`
+
+- Domain owner: Procurement & Supplier
+- Purpose: Receiving and Inventory v2 posting contracts
+- Workflow name: `Procurement receiving contract`
+- Job IDs: `reusable-contract`, `contract`
+- Reusable calls: uses: ./.github/workflows/reusable-node-contract.yml
+
+```yaml
+name: Procurement receiving contract
+on:
+  pull_request:
+    branches: [staging]
+    paths:
+      - supabase/functions/dlice-orders/index.ts
+      - erp.html
+      - tests/contracts/procurement-receiving-contract.mjs
+      - .github/workflows/procurement-receiving-contract.yml
+  push:
+    branches: [staging]
+    paths:
+      - supabase/functions/dlice-orders/index.ts
+      - erp.html
+      - tests/contracts/procurement-receiving-contract.mjs
+      - .github/workflows/procurement-receiving-contract.yml
+permissions:
+  contents: read
+concurrency:
+  group: procurement-receiving-contract
+  cancel-in-progress: false
+```
+
+## `.github/workflows/procurement-requisition-contract.yml`
+
+- Domain owner: Procurement & Supplier
+- Purpose: Tenant-scoped requisition contract
+- Workflow name: `Procurement requisition contract`
+- Job IDs: `reusable-contract`, `contract`
+- Reusable calls: uses: ./.github/workflows/reusable-node-contract.yml
+
+```yaml
+name: Procurement requisition contract
+
+on:
+  push:
+    branches: [feat/staging-purchase-requisitions-20261023]
+    paths:
+      - "tests/staging/procurement-requisition-contract.mjs"
+      - "tests/staging/procurement-receiving-positive.mjs"
+      - "supabase/migrations/20261023160257_purchase_requisitions.sql"
+      - "supabase/migrations/20261023160440_purchase_requisition_conversion_index.sql"
+      - "supabase/functions/dlice-orders/index.ts"
+      - "erp.html"
+      - ".github/workflows/procurement-requisition-contract.yml"
+  pull_request:
+    branches: [staging]
+    paths:
+      - "tests/staging/procurement-requisition-contract.mjs"
+      - "supabase/migrations/20261023160257_purchase_requisitions.sql"
+      - "supabase/migrations/20261023160440_purchase_requisition_conversion_index.sql"
+      - "supabase/functions/dlice-orders/index.ts"
+      - "erp.html"
+      - ".github/workflows/procurement-requisition-contract.yml"
+
+permissions:
+  contents: read
+
+```
+
+## `.github/workflows/quality-checks.yml`
+
+- Domain owner: Quality / Compliance / Security
+- Purpose: Repository-wide static, contract and security checks
+- Workflow name: `Free quality checks`
+- Job IDs: `static-checks`
+- Reusable calls: none
+
+```yaml
+name: Free quality checks
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+```
