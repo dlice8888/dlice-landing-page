@@ -205,3 +205,11 @@ Some controls cannot be enforced by repository code alone:
 - One forward-only migration, `20261216110000_admin_default_table_sequence_acl_hardening.sql`, revokes postgres-owned public-schema DEFAULT privileges on tables and sequences from PUBLIC, anon and authenticated. Existing object grants are unchanged; service_role defaults are preserved.
 - Four pgTAP assertions cover the client-role denies and service_role preservation. Require exact-head CI and disposable full migration replay before merge.
 - Staging history does not contain version `20261216110000`; do not manually edit migration history or apply source versions from #215/#285.
+
+
+## 2026-12-17 — Admin default ACL migration source/history parity
+
+- PR #348 merged the canonical Domain 15 migration and applied it to Staging. Supabase recorded applied version `20261216193020` with name `20261216110000_admin_default_table_sequence_acl_hardening`.
+- PR #351 renames the repository source to `supabase/migrations/20261216193020_admin_default_table_sequence_acl_hardening.sql` without changing SQL content (blob `874f366c23f9769795d9d160323c2a0cd664b24c`).
+- This is a filename-only provenance correction. The migration is already applied; do not reapply it or manually edit `schema_migrations`.
+- Exact-head quality checks and disposable PostgreSQL migration replay are required before merging the rename.
