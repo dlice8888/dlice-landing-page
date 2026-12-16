@@ -332,3 +332,33 @@ This matrix maps every currently open PR number exactly once to its primary doma
 | 18. Quality / Compliance / Security | #221, #177, #160, #104, #150, #246 | #221 audit evidence candidate; #177 six-gate contract; #160 backlog; #104 production CORS; #150 food safety/CAPA; #246 remains Staging→main promotion envelope, never a domain PR. |
 
 **Uniqueness check:** 34 distinct open PRs routed; 34 unique PR numbers; no open PR omitted. Cross-domain PRs are assigned one primary owner above, while their secondary file/migration slices must be extracted to the owning domain before merge. The target is at most 18 canonical domain PRs after this porting work; this routing matrix is not a claim that the consolidation is already complete.
+
+
+### Canonical 18-domain GitHub issue ownership register — 16 Dec 2026
+
+Created one canonical implementation/acceptance issue per domain so PRs, file manifests, migrations, CI workflows and E6 evidence have a single destination. **All 18 issues are currently unassigned**; issue creation establishes traceable ownership slots but does not nominate a human owner or imply work completion.
+
+| Domain | Canonical issue | Source PRs routed |
+|---|---:|---|
+| 01 Executive Command Center | [#322](https://github.com/dlice8888/dlice-landing-page/issues/322) | #167, #163, #162, #164 |
+| 02 POS & Checkout | [#323](https://github.com/dlice8888/dlice-landing-page/issues/323) | #181, #161, #164 |
+| 03 Order Management | [#324](https://github.com/dlice8888/dlice-landing-page/issues/324) | #284, #280, #127, #123, #164 |
+| 04 Kitchen & Production | [#325](https://github.com/dlice8888/dlice-landing-page/issues/325) | #164 |
+| 05 Menu & Recipe | [#326](https://github.com/dlice8888/dlice-landing-page/issues/326) | #164 |
+| 06 Inventory & Warehouse | [#327](https://github.com/dlice8888/dlice-landing-page/issues/327) | #287, #164 |
+| 07 Procurement & Supplier | [#328](https://github.com/dlice8888/dlice-landing-page/issues/328) | #288, #279, #278, #225, #284 |
+| 08 Branch Operations | [#329](https://github.com/dlice8888/dlice-landing-page/issues/329) | #164 |
+| 09 Delivery & Fulfillment | [#330](https://github.com/dlice8888/dlice-landing-page/issues/330) | #164, #284 |
+| 10 CRM & Loyalty | [#331](https://github.com/dlice8888/dlice-landing-page/issues/331) | #164, #321 |
+| 11 Finance & Accounting | [#332](https://github.com/dlice8888/dlice-landing-page/issues/332) | #215, #216, #217, #279, #181 |
+| 12 HR & Workforce | [#333](https://github.com/dlice8888/dlice-landing-page/issues/333) | #146, #238 |
+| 13 Franchise & Expansion | [#334](https://github.com/dlice8888/dlice-landing-page/issues/334) | #164 |
+| 14 BI & Analytics | [#335](https://github.com/dlice8888/dlice-landing-page/issues/335) | #164 |
+| 15 Admin & Access Control | [#336](https://github.com/dlice8888/dlice-landing-page/issues/336) | #285 |
+| 16 SaaS Tenant Management | [#337](https://github.com/dlice8888/dlice-landing-page/issues/337) | #321, #306, #222, #117, #111, #71 |
+| 17 Integrations & Automation | [#338](https://github.com/dlice8888/dlice-landing-page/issues/338) | #107, #181, #146 |
+| 18 Quality / Compliance / Security | [#339](https://github.com/dlice8888/dlice-landing-page/issues/339) | #221, #177, #160, #104, #150, #246 |
+
+Each issue includes its source PR set, dependency notes, exact-file/migration/workflow evidence requirements, release acceptance requirements and the master crosswalk links. Cross-domain files and migration paths must be assigned to exactly one receiving domain before source PR closure. #34 remains the master domain tracker, #170 the Staging/migration acceptance tracker and #45 the QA identity/E2E preflight tracker.
+
+**Issue owner status:** 18/18 canonical issue slots created; 0/18 assigned. Human owner assignment remains an explicit governance dependency, not an inferred assignment to the repository author.
