@@ -523,3 +523,12 @@ Observation target: Supabase staging project `higoadrzxnhzbbwhdbmh`, healthy Pos
 - Staging currently contains 32 workflow YAML files. The 18-domain ownership/crosswalk is an inventory target; physical workflow consolidation and complete E6 remain in progress.
 
 This refresh is an evidence snapshot, not a completion declaration. No production mutation, Staging business-data mutation, migration application, or release-gate opening is authorized by this document.
+
+
+### PR #319 exact-head port and remediation — 16 Dec 2026
+
+- Clean staging-based replacement for stale #289 is PR #319: `reconcile/18-domain-governance-staging-20261216`, base `staging`. It ports 39 unique paths plus reviewed merged workflow/test changes and restores applied migration sources 20261212164649 and 20261212192430.
+- At the first exact-head quality run, 873/874 repository contract tests passed. The sole failure was `tests/contracts/migration-source-recovery-contract.test.mjs`: it expected the disposable replay command `supabase db reset --no-seed`, while the merged current-Staging workflow still used `supabase db reset`. The workflow was corrected in commit `305d745fa9ffc7bf8c498134968b8799a7c63ad6`; the corrected exact-head run is pending and must pass before merge.
+- Other completed PR #319 checks at the prior head: Server-only deny policy, KDS, Procurement receiving, Procurement requisition, QA Finance Controller provisioning, backup/restore, Feature/Midtrans, REST direct-client deny, and 150-branch concurrency all PASS. Disposable migration replay and CRM replay were still running at the last snapshot.
+- Vercel check on #319 is SUCCESS. This does not replace the application/browser E6 acceptance.
+- The failed quality job skipped its downstream dependent steps after the single assertion failure; those are not PASS and must execute on the corrected head.
