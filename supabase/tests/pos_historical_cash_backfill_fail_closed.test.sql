@@ -46,3 +46,5 @@ select ok(
 
 select * from finish();
 rollback;
+
+-- CI provenance: this forward-only Finance contract test is part of the exact-head replay gate.
