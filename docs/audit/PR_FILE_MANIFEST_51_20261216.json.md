@@ -2349,6 +2349,226 @@ Source: fully paginated GitHub changed-file API, snapshot 2026-12-16. File-level
       "tests/staging/historical-cash-finance-approval-request.mjs",
       "tests/staging/historical-cash-tender-backfill.mjs"
     ]
+  },
+  {
+    "pr": 285,
+    "domain": "Admin & Access Control",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 24,
+    "migration_paths": [
+      "supabase/migrations/20261212164649_20261212110000_revoke_server_only_table_client_grants_and_add_pos_tenant_policy_rpc.sql",
+      "supabase/migrations/20261212190957_security_grant_and_definer_hardening.sql",
+      "supabase/migrations/20261212191158_stock_service_definer_search_path_hardening.sql",
+      "supabase/migrations/20261212192430_canonical_tenant_display_names.sql",
+      "supabase/migrations/20261212210000_admin_revoke_public_default_table_sequence_privileges.sql"
+    ],
+    "workflow_paths": [
+      ".github/workflows/crm-disposable-db.yml",
+      ".github/workflows/disposable-migration-replay.yml",
+      ".github/workflows/reseller-e6-staging.yml"
+    ],
+    "test_paths": [
+      "supabase/tests/20261212190957_security_grant_and_definer_hardening.test.sql",
+      "supabase/tests/20261212191158_stock_service_definer_search_path_hardening.test.sql",
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/default_table_sequence_acl.test.sql",
+      "supabase/tests/pos_resolve_tenant_account_type_acl.test.sql",
+      "tests/contracts/canonical-tenant-display-names-contract.test.mjs",
+      "tests/contracts/reseller-authenticated-order-e2e.test.mjs",
+      "tests/contracts/reseller-e6-stable-fixture-contract.test.mjs",
+      "tests/fixtures/canonical-tenant-replay.sql",
+      "tests/staging/identity-provisioning.md"
+    ],
+    "all_paths": [
+      ".github/workflows/crm-disposable-db.yml",
+      ".github/workflows/disposable-migration-replay.yml",
+      ".github/workflows/reseller-e6-staging.yml",
+      "docs/audit/ROLE_BASED_NAMING_CROSSWALK_20261213.md",
+      "docs/release/2026-12-12-admin-default-acl-hardening.md",
+      "scripts/qa/reseller-e6-fixture-discovery.mjs",
+      "scripts/qa/reseller-e6-staging-role-based.mjs",
+      "scripts/qa/reseller-e6-staging.mjs",
+      "scripts/qa/reseller-sales-order-staging.mjs",
+      "supabase/migrations/20261212164649_20261212110000_revoke_server_only_table_client_grants_and_add_pos_tenant_policy_rpc.sql",
+      "supabase/migrations/20261212190957_security_grant_and_definer_hardening.sql",
+      "supabase/migrations/20261212191158_stock_service_definer_search_path_hardening.sql",
+      "supabase/migrations/20261212192430_canonical_tenant_display_names.sql",
+      "supabase/migrations/20261212210000_admin_revoke_public_default_table_sequence_privileges.sql",
+      "supabase/tests/20261212190957_security_grant_and_definer_hardening.test.sql",
+      "supabase/tests/20261212191158_stock_service_definer_search_path_hardening.test.sql",
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/default_table_sequence_acl.test.sql",
+      "supabase/tests/pos_resolve_tenant_account_type_acl.test.sql",
+      "tests/contracts/canonical-tenant-display-names-contract.test.mjs",
+      "tests/contracts/reseller-authenticated-order-e2e.test.mjs",
+      "tests/contracts/reseller-e6-stable-fixture-contract.test.mjs",
+      "tests/fixtures/canonical-tenant-replay.sql",
+      "tests/staging/identity-provisioning.md"
+    ]
+  },
+  {
+    "pr": 286,
+    "domain": "Menu & Recipe",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 27,
+    "migration_paths": [
+      "supabase/migrations/20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql",
+      "supabase/migrations/20261215155327_inventory_stocktake_v2.sql",
+      "supabase/migrations/20261215155329_inventory_uom_conversion_request_approval.sql",
+      "supabase/migrations/20261215155331_inventory_bin_transfer_lifecycle.sql",
+      "supabase/migrations/20261215155334_inventory_replenishment_request.sql",
+      "supabase/migrations/20261215155336_finished_goods_inventory_v2_bridge.sql",
+      "supabase/migrations/20261215155339_procurement_requisition_tenant_scope.sql",
+      "supabase/migrations/20261215155341_kitchen_ticket_production_batch_link.sql",
+      "supabase/migrations/20261215155343_procurement_platform_owner_scope.sql",
+      "supabase/migrations/20261215164142_procurement_receiving_inventory_v2.sql",
+      "supabase/migrations/20261215164648_procurement_qa_single_owner_technical_policy_approval.sql",
+      "supabase/migrations/20261215190335_pin_tenant_account_resolver_execute_acl.sql"
+    ],
+    "workflow_paths": [
+      ".github/workflows/staging-runtime-cors-probes.yml"
+    ],
+    "test_paths": [
+      "supabase/tests/20261212190957_security_grant_and_definer_hardening.test.sql",
+      "supabase/tests/20261212191158_stock_service_definer_search_path_hardening.test.sql",
+      "supabase/tests/customer_price_resolver_snapshot_acl.test.sql",
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/menu_recipe_owner_acl_boundary.test.sql",
+      "supabase/tests/procurement_purchase_order_approval.test.sql",
+      "tests/contracts/menu-recipe-owner-mapping-edge.test.mjs",
+      "tests/contracts/staging-cors-origin-allowlist.test.mjs",
+      "tests/contracts/supabase-menu-recipe-adapter.test.mjs",
+      "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+    ],
+    "all_paths": [
+      ".github/workflows/staging-runtime-cors-probes.yml",
+      "docs/release/2026-12-15-menu-recipe-owner-acl-acceptance.md",
+      "docs/release/2026-12-15-staging-cors-origin-reconciliation.md",
+      "src/supabase-menu-recipe-adapter.mjs",
+      "supabase/functions/dlice-orders/index.ts",
+      "supabase/migrations/20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql",
+      "supabase/migrations/20261215155327_inventory_stocktake_v2.sql",
+      "supabase/migrations/20261215155329_inventory_uom_conversion_request_approval.sql",
+      "supabase/migrations/20261215155331_inventory_bin_transfer_lifecycle.sql",
+      "supabase/migrations/20261215155334_inventory_replenishment_request.sql",
+      "supabase/migrations/20261215155336_finished_goods_inventory_v2_bridge.sql",
+      "supabase/migrations/20261215155339_procurement_requisition_tenant_scope.sql",
+      "supabase/migrations/20261215155341_kitchen_ticket_production_batch_link.sql",
+      "supabase/migrations/20261215155343_procurement_platform_owner_scope.sql",
+      "supabase/migrations/20261215164142_procurement_receiving_inventory_v2.sql",
+      "supabase/migrations/20261215164648_procurement_qa_single_owner_technical_policy_approval.sql",
+      "supabase/migrations/20261215190335_pin_tenant_account_resolver_execute_acl.sql",
+      "supabase/tests/20261212190957_security_grant_and_definer_hardening.test.sql",
+      "supabase/tests/20261212191158_stock_service_definer_search_path_hardening.test.sql",
+      "supabase/tests/customer_price_resolver_snapshot_acl.test.sql",
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/menu_recipe_owner_acl_boundary.test.sql",
+      "supabase/tests/procurement_purchase_order_approval.test.sql",
+      "tests/contracts/menu-recipe-owner-mapping-edge.test.mjs",
+      "tests/contracts/staging-cors-origin-allowlist.test.mjs",
+      "tests/contracts/supabase-menu-recipe-adapter.test.mjs",
+      "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+    ]
+  },
+  {
+    "pr": 221,
+    "domain": "Quality / Compliance / Security",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 4,
+    "migration_paths": [],
+    "workflow_paths": [],
+    "test_paths": [
+      "tests/contracts/feature-matrix-contract.test.mjs"
+    ],
+    "all_paths": [
+      "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
+      "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
+      "docs/audit/STAGING_TOTAL_AUDIT_2026-12-05.md",
+      "tests/contracts/feature-matrix-contract.test.mjs"
+    ]
+  },
+  {
+    "pr": 288,
+    "domain": "Procurement & Supplier",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 10,
+    "migration_paths": [],
+    "workflow_paths": [
+      ".github/workflows/quality-checks.yml"
+    ],
+    "test_paths": [
+      "tests/contracts/procurement-settlement-byte-verify-contract.test.mjs",
+      "tests/contracts/supabase-procurement-settlement-adapter.test.mjs"
+    ],
+    "all_paths": [
+      ".github/workflows/quality-checks.yml",
+      "docs/implementation/sql/PROCUREMENT_SETTLEMENT_EVIDENCE_VERIFICATION_DRAFT.sql",
+      "docs/release/2026-12-12-procurement-settlement-proof.md",
+      "docs/release/2026-12-12-staging-owner-workforce-provisioning.md",
+      "src/supabase-procurement-settlement-adapter.mjs",
+      "supabase/functions/procurement-settlement-byte-verify/index.ts",
+      "supabase/functions/procurement-settlement-byte-verify/proof-validation.ts",
+      "supabase/functions/procurement-settlement-byte-verify/proof-validation_test.ts",
+      "tests/contracts/procurement-settlement-byte-verify-contract.test.mjs",
+      "tests/contracts/supabase-procurement-settlement-adapter.test.mjs"
+    ]
+  },
+  {
+    "pr": 279,
+    "domain": "Procurement & Supplier (Finance AP dependency)",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 26,
+    "migration_paths": [
+      "supabase/migrations/20261212063325_20261211220000_procurement_supplier_invoice_intake.sql",
+      "supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql",
+      "supabase/migrations/20261212063330_20261211220200_procurement_supplier_payment_settlement.sql",
+      "supabase/migrations/20261212063333_20261211220300_pos_historical_cash_finance_approval_gate.sql",
+      "supabase/migrations/20261212063335_20261212100000_procurement_ap_tenant_scoped_coa.sql",
+      "supabase/migrations/20261212070155_procurement_ap_owner_mapping_approver.sql"
+    ],
+    "workflow_paths": [
+      ".github/workflows/quality-checks.yml",
+      ".github/workflows/staging-owner-auth-repair.yml",
+      ".github/workflows/staging-tenant-isolation-acceptance.yml"
+    ],
+    "test_paths": [
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/historical_cash_tender_finance_approval_gate.test.sql",
+      "supabase/tests/procurement_ap_owner_mapping_approver.test.sql",
+      "supabase/tests/procurement_ap_tenant_scoped_coa.test.sql",
+      "supabase/tests/procurement_supplier_invoice_intake.test.sql",
+      "supabase/tests/procurement_supplier_payment_settlement.test.sql",
+      "supabase/tests/procurement_supplier_three_way_ap.test.sql",
+      "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+    ],
+    "all_paths": [
+      ".github/workflows/quality-checks.yml",
+      ".github/workflows/staging-owner-auth-repair.yml",
+      ".github/workflows/staging-tenant-isolation-acceptance.yml",
+      "docs/STAGING_RELEASE_CHECKLIST.md",
+      "docs/release/2026-12-12-procurement-migration-source-provenance.md",
+      "scripts/set-staging-platform-owner.mjs",
+      "scripts/staging-release-contract-tests.mjs",
+      "supabase/functions/dlice-orders/index.ts",
+      "supabase/functions/finance-coa-admin/index.ts",
+      "supabase/functions/procurement-invoice-byte-verify/index.ts",
+      "supabase/functions/procurement-invoice-byte-verify/proof-validation.ts",
+      "supabase/functions/procurement-invoice-byte-verify/proof-validation_test.ts",
+      "supabase/migrations/20261212063325_20261211220000_procurement_supplier_invoice_intake.sql",
+      "supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql",
+      "supabase/migrations/20261212063330_20261211220200_procurement_supplier_payment_settlement.sql",
+      "supabase/migrations/20261212063333_20261211220300_pos_historical_cash_finance_approval_gate.sql",
+      "supabase/migrations/20261212063335_20261212100000_procurement_ap_tenant_scoped_coa.sql",
+      "supabase/migrations/20261212070155_procurement_ap_owner_mapping_approver.sql",
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/historical_cash_tender_finance_approval_gate.test.sql",
+      "supabase/tests/procurement_ap_owner_mapping_approver.test.sql",
+      "supabase/tests/procurement_ap_tenant_scoped_coa.test.sql",
+      "supabase/tests/procurement_supplier_invoice_intake.test.sql",
+      "supabase/tests/procurement_supplier_payment_settlement.test.sql",
+      "supabase/tests/procurement_supplier_three_way_ap.test.sql",
+      "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+    ]
   }
 ]
 ```
