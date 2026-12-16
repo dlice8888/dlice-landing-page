@@ -502,3 +502,15 @@ PR #343 is the clean Staging-based owner candidate for the shared default table/
 - Staging read-only `pg_default_acl` query showed no client default table privileges but did show anon/authenticated SELECT/UPDATE/USAGE on postgres-created sequences. Thus the port has a concrete sequence-default effect.
 - Existing-object grants are not changed. The service_role default grants are preserved.
 - No workflow YAML is changed. Fresh exact-head CI, disposable migration replay, independent review and authenticated ACL/security acceptance are mandatory. Not merged or applied.
+
+
+## Current open-PR snapshot — supersedes earlier 35-open snapshot
+
+GitHub live search now returns **36 OPEN PRs**: #343, #342, #181, #164, #246, #117, #217, #285, #284, #279, #225, #278, #216, #215, #71, #104, #123, #127, #146, #150, #160, #161, #162, #163, #167, #177, #221, #222, #238, #280, #306, #321, #287, #288, #111, #107. The count increased because canonical owner-port PRs #342 (Domain 11 Finance) and #343 (Domain 15 Admin & Access Control) are open alongside the source PRs. #341 and #340 were closed unmerged as stale/duplicate candidate branches; neither was accepted or merged.
+
+### Canonical owner ports
+- **#342 — Domain 11 Finance & Accounting / issue #332**: clean Staging-based Finance port candidate. Current exact head `d7cdb4ee8f1b015a82035192626979f775c7d713`; base `d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be`. Exact-head quality, Feature/Midtrans, KDS, QA Finance workflow, disposable migration replay and CRM replay passed. The guarded QA identity-provisioning job was SKIPPED; no identity proof or authenticated E6. Draft, unmerged, not applied.
+- **#343 — Domain 15 Admin & Access Control / issue #336**: clean Staging-based port candidate. Current exact head must be refreshed from live PR metadata after the final crosswalk commit; base `d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be`. Consolidates #215/#285 default table/sequence ACL behavior once as forward-only `20261216110000`. Exact-head CI and disposable replay are running/pending at snapshot; no merge or migration applied.
+- The 18 canonical owner issues remain #322–#339. All issue assignees are still UNASSIGNED; do not infer owner names from PR authorship.
+
+The 36 open PRs are not yet reduced to 18 owner PRs. Source PRs remain open until every unique code, test, workflow, migration and dependency delta is ported or explicitly dispositioned. No source PR may be closed solely because its migration was deduplicated.
