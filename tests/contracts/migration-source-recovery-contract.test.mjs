@@ -60,8 +60,8 @@ test("canonical tenant replay fixture is present before Supabase startup in both
   const crmStart = crmWorkflow.indexOf("supabase start --exclude mailpit");
   assert.ok(mainInject >= 0 && mainStart > mainInject, "main replay must inject fixture before startup");
   assert.ok(crmInject >= 0 && crmStart > crmInject, "CRM replay must inject fixture before startup");
-  assert.match(config, /\\[local_smtp\\]/);
-  assert.doesNotMatch(config, /\\[inbucket\\]/);
+  assert.match(config, /\[local_smtp\]/);
+  assert.doesNotMatch(config, /\[inbucket\]/);
   assert.ok(workflow.includes("supabase db reset --no-seed"));
   assert.ok(crmWorkflow.includes("supabase db reset --no-seed"));
   assert.doesNotMatch(workflow, /supabase db reset --version 20261212191158/);
