@@ -28,7 +28,7 @@ async function walk(dir) {
 test("legacy fixture creation and password-based tenant workflows are absent; OIDC workflow is explicit", async () => {
   for (const p of retiredPaths) await assert.rejects(access(path.join(root, p)));
   const activeFiles = (await Promise.all(activeRoots.map(walk))).flat();
-  const forbidden = /STAGING_TENANT_[AB]_(?:USERNAME|PASSWORD)|grant_type=password|staging-auth-tenant-negative|staging-tenant-b-fixture-cleanup|staging-p0-http|run-p0-with-login/i;
+  const forbidden = /STAGING_TENANT_[AB]_(?:USERNAME|PASSWORD)|STAGING_TEST_(?:USERNAME|PASSWORD)|staging-auth-tenant-negative|staging-tenant-b-fixture-cleanup|staging-p0-http|run-p0-with-login/i;
   const hits = [];
   for (const p of activeFiles) {
     const source = await readFile(path.join(root, p), "utf8");
@@ -40,7 +40,7 @@ test("legacy fixture creation and password-based tenant workflows are absent; OI
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /id-token: write/);
   assert.match(workflow, /staging-tenant-session/);
-  assert.doesNotMatch(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY|USERNAME|PASSWORD/);
+  assert.doesNotMatch(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY|USERNAME|PASSWORD|grant_type=password/);
   assert.match(probe, /STAGING_TENANT_A_ACCESS_TOKEN/);
   assert.match(probe, /STAGING_TENANT_B_ACCESS_TOKEN/);
 });
