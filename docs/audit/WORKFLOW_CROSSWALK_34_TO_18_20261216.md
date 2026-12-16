@@ -982,3 +982,128 @@ concurrency:
   cancel-in-progress: false
 
 ```
+
+
+## `.github/workflows/staging-rest-deny-runtime.yml`
+
+- Domain owner: Admin & Access Control
+- Purpose: REST direct-client deny runtime
+- Workflow name: `Staging REST direct-client deny runtime`
+- Job IDs: `reusable-rest-deny`, `rest-deny`
+- Reusable calls: uses: ./.github/workflows/reusable-node-contract.yml
+
+```yaml
+name: Staging REST direct-client deny runtime
+on:
+  pull_request:
+    branches: [staging]
+    paths:
+      - "tests/staging/rest-deny-policy-runtime.mjs"
+      - ".github/workflows/staging-rest-deny-runtime.yml"
+      - "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql"
+  push:
+    branches: [staging]
+    paths:
+      - "tests/staging/rest-deny-policy-runtime.mjs"
+      - ".github/workflows/staging-rest-deny-runtime.yml"
+      - "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql"
+
+permissions:
+  contents: read
+
+```
+
+## `.github/workflows/staging-runtime-cors-probes.yml`
+
+- Domain owner: Integrations & Automation / Security
+- Purpose: Edge Function CORS origin probes
+- Workflow name: `Staging runtime CORS probes`
+- Job IDs: `cors-probes`
+- Reusable calls: none
+
+```yaml
+name: Staging runtime CORS probes
+
+on:
+  push:
+    branches: [staging]
+    paths:
+      - ".github/workflows/staging-runtime-cors-probes.yml"
+      - "supabase/functions/dlice-orders/index.ts"
+      - "tests/staging/procurement-requisition-contract.mjs"
+      - "tests/staging/procurement-receiving-positive.mjs"
+  pull_request:
+    branches: [staging]
+    paths:
+      - ".github/workflows/staging-runtime-cors-probes.yml"
+      - "supabase/functions/dlice-orders/index.ts"
+      - "tests/staging/procurement-requisition-contract.mjs"
+      - "tests/staging/procurement-receiving-positive.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+```
+
+## `.github/workflows/staging-tenant-isolation-acceptance.yml`
+
+- Domain owner: SaaS Tenant Management
+- Purpose: P01–P15 tenant/branch isolation probes
+- Workflow name: `Staging Tenant Isolation Acceptance`
+- Job IDs: `tenant-isolation`
+- Reusable calls: none
+
+```yaml
+name: Staging Tenant Isolation Acceptance
+
+# Manual, read-only acceptance can run against the deployed staging Edge Function from staging or this reviewed candidate branch.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-tenant-isolation-acceptance
+  cancel-in-progress: false
+
+```
+
+## `.github/workflows/stock-transfer-tenant-boundary.yml`
+
+- Domain owner: Inventory & Warehouse
+- Purpose: Same-tenant / cross-tenant stock-transfer boundary
+- Workflow name: `Stock transfer same-tenant boundary`
+- Job IDs: `boundary-regression`
+- Reusable calls: none
+
+```yaml
+name: Stock transfer same-tenant boundary
+
+on:
+  pull_request:
+    branches: [staging]
+    paths:
+      - "supabase/functions/dlice-orders/index.ts"
+      - "supabase/migrations/20261124121046_enforce_same_tenant_stock_transfers.sql"
+      - "tests/sql/stock-transfer-tenant-boundary-20261120.sql"
+      - "tests/contracts/stock-transfer-tenant-boundary.test.mjs"
+      - ".github/workflows/stock-transfer-tenant-boundary.yml"
+  push:
+    branches: [staging]
+    paths:
+      - "supabase/functions/dlice-orders/index.ts"
+      - "supabase/migrations/20261124121046_enforce_same_tenant_stock_transfers.sql"
+      - "tests/sql/stock-transfer-tenant-boundary-20261120.sql"
+      - "tests/contracts/stock-transfer-tenant-boundary.test.mjs"
+      - ".github/workflows/stock-transfer-tenant-boundary.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stock-transfer-same-tenant-boundary
+  cancel-in-progress: false
+
+```
