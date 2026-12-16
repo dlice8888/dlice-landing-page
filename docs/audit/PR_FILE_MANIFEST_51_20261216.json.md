@@ -6355,3 +6355,54 @@ GitHub live search returns 36 open PRs: #343, #342, #181, #164, #246, #117, #217
   "disposition": "Clean four-file Finance port; exact-head checks are rerunning after audit-ledger files were removed from the feature diff. Not merged or applied."
 }
 ```
+
+
+## Current open inventory and exact manifest — PR #344 (Domain 03 Order Management)
+
+```json
+{
+  "pr": 344,
+  "domain": "Order Management",
+  "owner_issue": 324,
+  "head": "domain/order-management-owner-20261216-v1",
+  "head_sha": "ef227af88667fe7ee7744ee6127ef23411ab7f44",
+  "base": "staging",
+  "base_sha": "d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be",
+  "source_pr": 284,
+  "file_count": 24,
+  "migration_paths": [
+    "supabase/migrations/20261216120000_order_queue_stable_keyset_cursor.sql",
+    "supabase/migrations/20261216123000_order_branch_failover_primary_preference.sql",
+    "supabase/migrations/20261216133000_atomic_online_order_idempotency_forward.sql",
+    "supabase/migrations/20261216140000_order_status_notification_outbox_enqueue.sql"
+  ],
+  "workflow_paths": [],
+  "test_paths": [
+    "supabase/tests/online_order_idempotency.test.sql",
+    "supabase/tests/order_branch_failover_contract.test.sql",
+    "supabase/tests/order_notification_enqueue_contract.test.sql",
+    "tests/contracts/delivery-proof-private-access-contract.test.mjs",
+    "tests/contracts/online-order-idempotency-contract.test.mjs",
+    "tests/contracts/order-branch-failover-contract.test.mjs",
+    "tests/contracts/order-cancellation-history.test.mjs",
+    "tests/contracts/order-delivery-branch-failover.test.mjs",
+    "tests/contracts/order-edge-actions.test.mjs",
+    "tests/contracts/order-management-sql-draft.test.mjs",
+    "tests/contracts/order-queue-stable-keyset-cursor.test.mjs",
+    "tests/contracts/supabase-order-workflow-adapter.test.mjs",
+    "tests/runtime/dlice-orders-auth-action-probes.mjs"
+  ],
+  "other_paths": [
+    "docs/audit/ORDER_MANAGEMENT_PORT_20261216.md",
+    "docs/implementation/ORDER_MANAGEMENT_GAP_IMPLEMENTATION_CONTRACT_2026-12-14.md",
+    "docs/release/2026-12-14-order-management-shared-security-dependency-replay.md",
+    "index.html",
+    "src/order-cancellation-history.mjs",
+    "src/supabase-order-workflow-adapter.mjs",
+    "supabase/functions/dlice-orders/index.ts"
+  ],
+  "disposition": "24-file clean-base Order port. Exact-head quality, migration replay and CRM replay are pending; no Staging mutation. Draft, unmerged, E6 blocked by remaining source workflow/UI/fixture path disposition and authenticated runtime acceptance."
+}
+```
+
+The current GitHub open inventory is 37 PRs: #344, #343, #342, #285, #215, #181, #164, #246, #117, #217, #284, #279, #225, #278, #216, #71, #104, #123, #127, #146, #150, #160, #161, #162, #163, #167, #177, #221, #222, #238, #280, #306, #321, #287, #288, #111, #107. This supersedes the 36-open snapshot. Target remains no more than 18 canonical owner PRs after all source PR deltas are reconciled.
