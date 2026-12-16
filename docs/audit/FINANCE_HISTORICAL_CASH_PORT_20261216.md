@@ -5,7 +5,7 @@ Date: 2026-12-16
 ## Port identity
 - Target owner domain: 11 — Finance & Accounting (canonical issue #332).
 - Target branch: `domain/finance-accounting-owner-20261216`.
-- Base: staging commit `41dc101d5217ba6f4c758f031bbd214ac9cc390c`.
+- Base: staging commit `24b5ee9cffa9deefa8db275334a86235fd650270`.
 - Source PR: #215, branch `fix/staging-historical-cash-backfill-workflow-20261204`, head `dbabbfbb8d126d074737e61923cc5807eadcece5`.
 - Source migration: `20261205120000_harden_historical_cash_backfill_source_evidence.sql`.
 - Source blob SHA: `096ff7715546cf97e3442e4dfd0def1b259524a8`.
