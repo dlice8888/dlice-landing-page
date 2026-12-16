@@ -201,3 +201,18 @@ This establishes the SQL-source mapping for the 52 migration paths in the #74 sn
 | `docs/audit/BRANCH_RECONCILIATION.md` | `49db7418c6cb505f2089cf339faf970a97545af6` | 48,716 |
 | `docs/audit/REPOSITORY_PROTECTION_AUDIT.md` | `2068f31e5d96653c7f2f6560b0631c1f70c23307` | 2,596 |
 | `docs/audit/STAGING_MIGRATION_RECONCILIATION.md` | `24040f793a6644b0751fc02e0f24ca6562ee1be6` | 11,797 |
+
+
+## PR #77–#79, #86/#90/#98 — stacked migration duplicates and branch snapshots
+
+| PR | Source path | Blob SHA | Bytes | Canonical disposition |
+|---|---|---|---:|---|
+| #77 | `supabase/migrations/20261114120000_atomic_branch_checklist_audit.sql` | `c96043d101f3ac7876b8de44c91bec7761522df4` | 8,993 | Exact duplicate of #105 source; later hardened by #138 and normalized by #141 to current `20261124121032` source. |
+| #78 | `supabase/migrations/20261114150000_atomic_owner_and_tenant_bootstrap.sql` | `65bde11dcfad9af4fc0fe9d60fda114c3ca78cff` | 4,341 | Exact duplicate of #102 source; later hardened by #138 and normalized by #141 to current `20261124121018` source. |
+| #86 | `supabase/migrations/20261118190000_add_branch_worker_profile_role.sql` | `a19bdf2be614ae035e423351036ffaf48abd5e57` | 714 | Exact duplicate of #90 source; source-only candidate. |
+| #90 | `supabase/migrations/20261118190000_add_branch_worker_profile_role.sql` | `a19bdf2be614ae035e423351036ffaf48abd5e57` | 714 | Same behavior/blob as #86; #98 is the normalized applied source. |
+| #98 | `supabase/migrations/20261119155309_add_branch_worker_profile_role.sql` | `0fe9ebcf658b5161e79fa786ad698cd20669d111` | 716 | Canonical applied source; SQL statements are identical to #86/#90 after comments are removed; timestamp/provenance comments differ. |
+
+PR #79 is closed unmerged. Its exact head `8f31f6d201e7bcda0041dfcda8e6123a42b6ba14` is 35 commits behind PR #74 head `4a13e70ce29e3fe117b6b6e7705089fa4241298a` with no ahead commits. It is an older inherited snapshot, not a unique feature owner. Its 126-path snapshot and migration files are superseded by the later Staging snapshot; do not port the branch wholesale.
+
+The #77/#78 exact blob comparisons show that the same branch-checklist and Owner-bootstrap SQL behaviors recur under different historical filenames. #138 is the hardened behavior source and #141 provides the normalized Staging migration versions; only the normalized current sources remain executable. The #86/#90/#98 sequence similarly resolves to one applied branch-worker profile migration.
