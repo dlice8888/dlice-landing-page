@@ -1107,3 +1107,16 @@ concurrency:
   cancel-in-progress: false
 
 ```
+
+
+## Live addendum — PR #341 exact-head CI mapping (16 Dec 2026)
+
+PR #341 (Domain 11 Finance & Accounting, issue #332) changes no workflow YAML itself. Its required CI was executed through existing canonical workflows on exact head `1d026bbd20a8ee63463c90cc5e1d471af70c6206`:
+- Feature acceptance and Midtrans contracts — run 49842026339 — SUCCESS.
+- Staging QA Finance Controller Provisioning — run 49842026345 — contract-tests SUCCESS; protected `provision-qa-finance-controller` job SKIPPED in pull_request context (manual dispatch gate; not proof of provisioned account).
+- Staging Kitchen KDS Offline Contract Tests — run 49842026273 — SUCCESS.
+- Free quality checks — run 49842026284 — SUCCESS (95 steps).
+- Disposable local Supabase migration replay — run 49842026370 — SUCCESS.
+- Free CRM disposable database replay — run 49842026198 — SUCCESS.
+
+The manual staging identity provisioning, P01–P09 authenticated runtime probes, and business E6 are not PR CI and remain unexecuted. No staging mutation was performed. This adds one Finance domain PR to the current inventory (35 open PRs), but does not add a new workflow YAML.
