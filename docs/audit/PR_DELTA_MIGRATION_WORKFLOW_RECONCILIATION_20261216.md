@@ -4376,3 +4376,18 @@ Release gates remain TENANT_ISOLATION_RELEASED=false and PUBLIC_TENANT_ROUTING_R
 ## Documentation-only HEAD advancement
 
 The Staging code/runtime base at the start of this refresh was 41dc101d5217ba6f4c758f031bbd214ac9cc390c. Subsequent commits in this refresh changed audit documentation only; re-query the staging branch ref for the current documentation tip. These commits do not alter SQL migration sources or business data. Supabase migration history remains 157 applied versions; source/history parity was rechecked at 157/157.
+
+
+## Exact migration collision disposition — 35-PR refresh (16 Dec 2026)
+
+- #216 migration `20261205100000_pos_historical_cash_finance_approval_gate.sql` has exact blob SHA `a2f56e7f82ecf89b6984b36ae1d30ae7080a02da`, identical to already-applied #279/Staging version `20261212063333_20261211220300_pos_historical_cash_finance_approval_gate.sql`. Do not replay #216's older version.
+- #215 and #278 both contain identical #215 source migration `20261205120000_harden_historical_cash_backfill_source_evidence.sql`, blob SHA `096ff7715546cf97e3442e4dfd0def1b259524a8`. It is not applied in Staging. It has been ported once, forward-only, as #341 `20261216100000_harden_historical_cash_backfill_source_evidence.sql`. #278 must drop the duplicate source copy from its eventual disposition.
+- #215's default privilege migration `20261205130000` and #285's `20261212210000` both revoke default privileges for PUBLIC/anon/authenticated on tables and sequences. Same functional effect, different SQL formatting/transaction wrapper. Canonical home is Domain 15 Admin & Access Control (#336); select one after review, never apply both.
+- #225's supplier invoice, three-way AP, and settlement migrations (versions `20261205165400`, `20261205173000`, `20261205174500`) are not byte-identical to #279's corresponding applied versions (`20261212063325`, `20261212063328`, `20261212063330`). The applied #279 versions add invoice object MIME/size validation and stricter separation-of-duties checks. Treat #225's older SQL as superseded; do not replay it.
+- #279's versions `20261212063325`, `20261212063328`, `20261212063330`, `20261212063333`, `20261212063335`, `20261212070155` are all in Staging migration history (6/6).
+- #284 repeats several #279 Procurement and shared ACL paths; keep them out of the Order Management owner port. Its own unique Order migrations are `20261214120000`, `20261214123000`, `20261214133000`, and `20261214140000`; those still require their own exact-head/replay and dependency validation.
+- #217 (657 changed files, base main) and #117 (180 changed files, base main) are broad historical snapshot/rebase envelopes, not safe domain PRs. #246 is the Staging→main promotion envelope, not a feature-owner PR. Do not merge any of these as if they were a single owner-domain delta.
+
+PR #341 exact-head CI at `1d026bbd20a8ee63463c90cc5e1d471af70c6206`: runs 49842026339, 49842026345, 49842026273, 49842026284, 49842026370, 49842026198 completed. Quality, Feature/Midtrans, KDS, disposable migration replay, and CRM disposable replay passed. The protected QA Finance provisioning job was skipped by the pull_request trigger and requires a separately confirmed manual staging action. PR #341 has no independent review yet.
+
+Current staging migration history: 157 versions, latest `20261215190335`. No migration from #341 was applied.
