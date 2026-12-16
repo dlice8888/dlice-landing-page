@@ -506,3 +506,153 @@ concurrency:
   cancel-in-progress: false
 
 ```
+
+
+## `.github/workflows/staging-e6-fixture-cleanup.yml`
+
+- Domain owner: Quality / E6 Governance
+- Purpose: Manual-only cleanup; destructive Auth deletion hard-gated
+- Workflow name: `Staging E6 Fixture Account Cleanup`
+- Job IDs: `cleanup`
+- Reusable calls: none
+
+```yaml
+name: Staging E6 Fixture Account Cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "dry_run menampilkan dampak; delete_accounts menghapus hanya jika semua FK RESTRICT sudah bersih"
+        required: true
+        type: choice
+        options:
+          - dry_run
+          - delete_accounts
+      confirmation:
+        description: "Ketik DELETE-72-E6-STAGING hanya untuk delete_accounts"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-e6-fixture-cleanup
+  cancel-in-progress: false
+
+```
+
+## `.github/workflows/staging-hr-onboarding-e2e.yml`
+
+- Domain owner: HR & Workforce
+- Purpose: Authenticated HR onboarding E2E
+- Workflow name: `Staging HR Authenticated Onboarding E2E`
+- Job IDs: `hr-onboarding-e2e`
+- Reusable calls: none
+
+```yaml
+name: Staging HR Authenticated Onboarding E2E
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_mutations:
+        description: "Confirm creation of one persistent QA employee/Auth identity in the active branch assigned to STAGING_CASHIER"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-hr-onboarding-e2e
+  cancel-in-progress: false
+
+```
+
+## `.github/workflows/staging-kds-pos-stock-positive-e2e.yml`
+
+- Domain owner: Kitchen / POS / Inventory
+- Purpose: Manual positive production-to-Finished-Goods/POS journey
+- Workflow name: `Staging KDS POS Stock and Offline Recovery E2E`
+- Job IDs: `kds-pos-stock`
+- Reusable calls: none
+
+```yaml
+name: Staging KDS POS Stock and Offline Recovery E2E
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_mutations:
+        description: "Confirm QA-only Cashier POS/KDS/stock and cash-drawer mutations in staging; cashier assignment acceptance must already pass"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: staging-pos-acceptance
+  cancel-in-progress: false
+```
+
+## `.github/workflows/staging-kitchen-kds-contract.yml`
+
+- Domain owner: Kitchen & Production
+- Purpose: KDS offline and kitchen contracts
+- Workflow name: `Staging Kitchen KDS Offline Contract Tests`
+- Job IDs: `reusable-contract`, `kitchen-kds-offline-contract`
+- Reusable calls: uses: ./.github/workflows/reusable-node-contract.yml
+
+```yaml
+name: Staging Kitchen KDS Offline Contract Tests
+
+on:
+  pull_request:
+    branches: [staging]
+    paths:
+      - 'supabase/migrations/**'
+      - 'supabase/functions/dlice-orders/index.ts'
+      - 'tests/contracts/kitchen-kds-offline-contract.test.mjs'
+      - '.github/workflows/staging-kitchen-kds-contract.yml'
+  push:
+    branches: [staging]
+    paths:
+      - 'supabase/migrations/**'
+      - 'supabase/functions/dlice-orders/index.ts'
+      - 'tests/contracts/kitchen-kds-offline-contract.test.mjs'
+
+permissions:
+  contents: read
+
+```
+
+## `.github/workflows/staging-migration-history-repair.yml`
+
+- Domain owner: Quality / Migration Governance
+- Purpose: Manual migration-history repair workflow
+- Workflow name: `Repair Staging Migration History`
+- Job IDs: `repair`
+- Reusable calls: none
+
+```yaml
+name: Repair Staging Migration History
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_history_repair:
+        description: "Confirm metadata-only retirement of five remote-only staging history entries"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-migration-history-repair
+  cancel-in-progress: false
+
+```
