@@ -1125,3 +1125,8 @@ The manual staging identity provisioning, P01–P09 authenticated runtime probes
 ## Domain 15 owner port — PR #343 workflow mapping
 
 PR #343 changes no workflow YAML. It must run the repository's existing quality checks, disposable full Supabase migration replay, and security/ACL contract suite on its own exact head. The source PRs #215 and #285 contain shared CI workflow changes, but these must not be duplicated into the owner port without separate workflow-level delta evidence. Any workflow dependency from those source PRs remains in the 18-domain workflow consolidation ledger.
+
+
+## Current inventory refresh — 36 open PRs
+
+The current GitHub open list is #343, #342, #181, #164, #246, #117, #217, #285, #284, #279, #225, #278, #216, #215, #71, #104, #123, #127, #146, #150, #160, #161, #162, #163, #167, #177, #221, #222, #238, #280, #306, #321, #287, #288, #111, #107. PR #342 is the canonical Finance owner candidate and PR #343 is the canonical Admin & Access Control owner candidate. Their source PRs (#215/#216/#278 for Finance; #215/#285 for Admin ACL) remain open until non-migration files, CI workflow dependencies, tests and any other unique deltas are fully dispositioned. No workflow YAML from a source PR is considered ported merely because a migration has been extracted. The exact-head CI for #342 passed its automated suite, but its manual QA identity job was skipped; #343's exact-head suite must be rerun after this crosswalk update.
