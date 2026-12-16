@@ -1,0 +1,190 @@
+# Workflow CI crosswalk — 34 current Staging workflows → 18 business domains
+
+Snapshot branch: `staging`; source HEAD before this inventory: `2bf0e3a09fceb9d2e09911caab6f49e8387e5026`. Goal: consolidate ownership without losing trigger semantics, required check names, permissions, environments, secrets, concurrency, reusable-workflow contracts or mutation interlocks. This is an evidence inventory, not permission to delete workflows.
+
+## Consolidation policy
+
+- Keep one canonical business-domain workflow owner per each of the 18 business domains.
+- Shared quality, migration replay, security and E6 workflows may be invoked by domain workflows as reusable jobs, but must not silently disappear.
+- Preserve the current check/job IDs until branch protection and all PR callers have been migrated and verified.
+- Do not combine manual destructive or authenticated E6 workflows into automatic push/PR execution.
+- Current Staging workflow count is 34; target 18 has not been achieved.
+
+## Workflow evidence
+
+## `.github/workflows/150-branch-concurrency.yml`
+
+- Domain owner: Shared Quality / scale test
+- Purpose: Shared test; preserve exact 150-branch concurrency probe
+- Workflow name: `Free 150-branch PostgreSQL concurrency probe`
+- Job IDs: `branch-concurrency`
+- Reusable workflow calls: uses: ./.github/workflows/reusable-postgres-qa-script.yml
+
+```yaml
+name: Free 150-branch PostgreSQL concurrency probe
+on:
+  push:
+    branches:
+      - "qa/150-branch-concurrency-20261125"
+  pull_request:
+    paths:
+      - "scripts/qa/150-branch-concurrency.sh"
+      - ".github/workflows/150-branch-concurrency.yml"
+      - "docs/implementation/150_BRANCH_CONCURRENCY_DRILL.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 150-branch-concurrency-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+```
+
+## `.github/workflows/branch-operations-disposable-replay.yml`
+
+- Domain owner: Branch Operations
+- Purpose: Branch Ops domain test; no Branch Operations owner PR yet
+- Workflow name: `Branch Operations disposable migration replay`
+- Job IDs: `disposable-replay`
+- Reusable workflow calls: none
+
+```yaml
+name: Branch Operations disposable migration replay
+
+on:
+  pull_request:
+    paths:
+      - "docs/implementation/sql/BRANCH_OPERATIONS_CONCRETE_PERSISTENCE_DRAFT.sql"
+      - "supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql"
+      - "supabase/tests/branch_operations.test.sql"
+      - "scripts/prepare-branch-operations-migration.sh"
+      - ".github/workflows/branch-operations-disposable-replay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fnb-os-disposable-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+```
+
+## `.github/workflows/crm-disposable-db.yml`
+
+- Domain owner: CRM & Loyalty
+- Purpose: CRM domain replay; no CRM owner PR yet
+- Workflow name: `Free CRM disposable database replay`
+- Job IDs: `replay-and-security`
+- Reusable workflow calls: none
+
+```yaml
+name: Free CRM disposable database replay
+on:
+  # Run CRM disposable replay on every candidate branch that changes database sources.
+  push:
+    branches: ["**"]
+    paths:
+      - "supabase/**"
+      - "tests/fixtures/canonical-tenant-replay.sql"
+      - ".github/workflows/crm-disposable-db.yml"
+  pull_request:
+    paths:
+      - "supabase/**"
+      - "docs/implementation/sql/CRM_LOYALTY_SCHEMA_DRAFT.sql"
+      - "docs/implementation/sql/CRM_FINANCIAL_CLOSE_REVIEW_EXTENSION_DRAFT.sql"
+      - "docs/implementation/sql/CRM_LOYALTY_ADAPTERS_EXTENSION_DRAFT.sql"
+      - "docs/implementation/sql/CRM_LOYALTY_EXPIRY_EXTENSION_DRAFT.sql"
+      - "docs/implementation/sql/CRM_LOYALTY_PGTAP_DRAFT.sql"
+      - ".github/workflows/crm-disposable-db.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crm-disposable-db-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+```
+
+## `.github/workflows/disposable-backup-restore-drill.yml`
+
+- Domain owner: Quality / Compliance / Security
+- Purpose: Shared recovery/backup governance test
+- Workflow name: `Free disposable backup restore drill`
+- Job IDs: `backup-restore`
+- Reusable workflow calls: uses: ./.github/workflows/reusable-postgres-qa-script.yml
+
+```yaml
+name: Free disposable backup restore drill
+on:
+  push:
+    branches:
+      - "qa/backup-restore-drill-20261125"
+  pull_request:
+    paths:
+      - "scripts/qa/backup-restore-drill.sh"
+      - ".github/workflows/disposable-backup-restore-drill.yml"
+      - "docs/implementation/BACKUP_RESTORE_DRILL.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-restore-drill-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+```
+
+## `.github/workflows/disposable-migration-replay.yml`
+
+- Domain owner: Quality / Migration Governance
+- Purpose: Shared disposable full migration replay
+- Workflow name: `Disposable local Supabase migration replay`
+- Job IDs: `migration-replay`
+- Reusable workflow calls: none
+
+```yaml
+name: Disposable local Supabase migration replay
+on:
+  # Manual dispatch is safe: this workflow uses only an isolated local Supabase stack.
+  workflow_dispatch:
+  pull_request:
+    branches: [staging]
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
+      - "supabase/functions/**"
+      - "scripts/qa/pos-cash-concurrency.sh"
+      - "scripts/qa/pos-cash-forward-fix-replay.sh"
+      - "scripts/qa/pos-tenant-bom-consumption.sh"
+      - "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+      - "tests/runtime/procurement-supplier-invoice-intake-local.mjs"
+      - "tests/fixtures/canonical-tenant-replay.sql"
+      - ".github/workflows/disposable-migration-replay.yml"
+  # Replay candidate migrations on every branch push; this uses only a disposable local database.
+  push:
+    branches: ["**"]
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
+      - "supabase/functions/**"
+      - "scripts/qa/pos-cash-concurrency.sh"
+      - "scripts/qa/pos-tenant-bom-consumption.sh"
+      - "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+      - "tests/runtime/procurement-supplier-invoice-intake-local.mjs"
+      - "tests/fixtures/canonical-tenant-replay.sql"
+      - ".github/workflows/disposable-migration-replay.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: disposable-migration-replay-${{ github.ref }}
+  cancel-in-progress: true
+
+```
