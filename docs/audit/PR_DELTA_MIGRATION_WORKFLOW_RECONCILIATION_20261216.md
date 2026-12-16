@@ -4371,3 +4371,8 @@ No shared Staging P01-P09 run, actual QA Finance identity provisioning, or busin
 6. Run P01-P09, exact-head E2E and an authorized migration window only after the above gates.
 
 Release gates remain TENANT_ISOLATION_RELEASED=false and PUBLIC_TENANT_ROUTING_RELEASED=false. Production remains audit-only.
+
+
+## Documentation-only HEAD advancement
+
+The reconciliation refresh and full historical exact-delta ledger were committed as documentation-only changes. Current Staging branch HEAD is 4aa514d109615d835d857dab790b71b9b25b381e. No SQL migration source or business data was changed by these documentation commits. Supabase migration history remains 157 applied versions; source/history parity was rechecked at 157/157.
