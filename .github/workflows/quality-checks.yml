@@ -258,3 +258,10 @@ jobs:
         run: deno check supabase/functions/midtrans-status-audit/index.ts
       - name: Run read-only Midtrans status audit contract
         run: node --test tests/contracts/midtrans-status-audit-contract.test.mjs
+
+      - name: Type-check GitHub OIDC staging tenant session broker
+        run: deno check supabase/functions/staging-tenant-session/index.ts
+      - name: Run GitHub OIDC staging tenant session claim tests
+        run: deno test supabase/functions/staging-tenant-session/claims_test.ts
+      - name: Run GitHub OIDC tenant broker contract
+        run: node --test tests/contracts/staging-oidc-tenant-session-broker.test.mjs
