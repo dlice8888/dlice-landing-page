@@ -96,3 +96,20 @@ The #71 migration source is a distinct tenant-audit operations migration and is 
 - #77–#102, #104–#344 still require the same per-file path/blob/SQL review.
 - Stacked PR parent ownership and PR supersession require crosswalk by path + exact blob, followed by SQL semantic comparison where blob differs.
 - Do not interpret this partial ledger as completion of the full 18-domain canonical manifest.
+
+
+## PR #343 / #285 / #349 — Admin default ACL migration consolidation
+
+| Source | Path | Blob SHA | Bytes | Disposition |
+|---|---|---|---:|---|
+| #285 | `supabase/migrations/20261212210000_admin_revoke_public_default_table_sequence_privileges.sql` | `455002d798836ea6c1711e82e048cbe873086b0b` | 570 | Earlier source |
+| #343 | `supabase/migrations/20261216110000_admin_default_table_sequence_acl_hardening.sql` | `874f366c23f9769795d9d160323c2a0cd664b24c` | 691 | Exact duplicate of #349 source; not merged |
+| #349 | `supabase/migrations/20261216193020_admin_default_table_sequence_acl_hardening.sql` | `874f366c23f9769795d9d160323c2a0cd664b24c` | 691 | Canonical executable source; merged and applied |
+
+The #285 and #343 SQL bodies are not byte-identical, but their SQL after stripping comments and normalizing whitespace/case is identical. Both revoke PostgreSQL default TABLE and SEQUENCE privileges from PUBLIC, anon and authenticated in public schema. #343 adds explanatory comments and explicitly documents preserving service_role defaults. The canonical #349 source is byte-identical to #343 and is the one executable migration; do not replay #285 or #343 as separate migrations.
+
+The #343 test `supabase/tests/admin_default_table_sequence_acl.test.sql` (blob `18c5ace0cbcc038042971004cd07d0bdbe8ec12a`, 1,606 bytes) is a strict assertion superset of #285's `supabase/tests/default_table_sequence_acl.test.sql` (blob `d953701f69bab5d9d1c3d1da17ab6ff56c28c5bcf0`, 911 bytes): it adds explicit assertions that default TABLE and SEQUENCE privileges preserve service_role grants. That test delta is unique and is not present in #349's merged file list. It is a candidate test-only port, subject to current Staging CI/replay; no SQL migration is needed for it.
+
+## #351 and Order migration filename parity
+
+PR #351 is now merged. Exact-head workflows on `856e1c45b45d020d39335085e473d1f573e36729` all succeeded, including disposable PostgreSQL migration replay. The QA provisioning workflow's overall run succeeded only because its contract-tests job passed; its `provision-qa-finance-controller` job was `skipped`. Four Order migration source paths now match the four applied Staging history versions via PR #351's byte-preserving filename renames. PR #352 adds current Order E6 evidence and records the remaining acceptance gates.
