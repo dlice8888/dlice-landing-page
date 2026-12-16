@@ -230,3 +230,13 @@ The #77/#78 exact blob comparisons show that the same branch-checklist and Owner
 | Atomic Branch checklist audit initial version | #105, hardened by #138 | #105 `c96043d101f3ac7876b8de44c91bec7761522df4` (8,993 bytes); #138 `c81e640e260803ce1961d2ecbbf59f8f0c3623a0` (9,005 bytes) | — | `20261124121032_atomic_branch_checklist_audit.sql`; #138 hardened the SQL; #141 normalized applied version. |
 
 PR #141 is the version-parity normalization owner for the three canonical sources above. It changes source filenames to the already-applied Staging history versions; it does not introduce a second execution of those SQL statements. The migration replay must use the normalized sources once, and migration history must not be edited manually.
+
+
+### PR #106 — default function EXECUTE migration version normalization
+
+| Path | Blob SHA | Bytes | Disposition |
+|---|---|---:|---|
+| `supabase/migrations/20261119182606_revoke_default_public_function_execute.sql` | `c5dfaa8d7fc84e9b827e29b020715345ceb04994` | 997 | Exact blob from #99 source, now canonical filename/version on Staging. |
+| `tests/contracts/default-function-acl-contract.test.mjs` | `4a325e16bd1b150e840bf70ad7d3b3c7ae12e921` | 1,528 | Contract test source owned by #106 parity correction. |
+
+PR #101's patch contains only a workflow quality-check change; it does not introduce a second FK-index migration. The exact FK-index source restoration is #88's blob `bf3fa4bd0f0709156a44a60a9184a5b0742adefa`, present in Staging.
