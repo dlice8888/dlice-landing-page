@@ -118,3 +118,73 @@ PR #351 is now merged. Exact-head workflows on `856e1c45b45d020d39335085e473d1f5
 ### PR #343 test source presence check
 
 The stronger #343 test file `supabase/tests/admin_default_table_sequence_acl.test.sql` is already present on current Staging with the exact #343 blob `18c5ace0cbcc038042971004cd07d0bdbe8ec12a` (1,606 bytes). Therefore it does not require a separate test-only port. The test source has four pgTAP assertions, including explicit preservation of service_role default TABLE and SEQUENCE grants. The #343 migration itself remains superseded by the byte-identical #349 source and is not a second executable migration.
+
+
+## PR #73 / #74 — inherited staging snapshot and 52-migration file disposition
+
+PR #73 has 126 changed paths, including 45 migration paths. PR #74 has 162 changed paths, including 52 migration paths. Comparing exact heads #74 (`4a13e70ce29e3fe117b6b6e7705089fa4241298a`) and #73 (`48f43c12a3095a423a4f90cc19ca05a9675880ef`) shows only seven documentation paths differ; all other paths, including the migration set, are inherited unchanged. #73 is therefore not a second runtime/migration owner; it is a cleanup/audit overlay on the Staging snapshot.
+
+For #74's 52 migration paths, 48 are present in current Staging at the same path and exact blob. Four old source paths were normalized to current executable source paths:
+- `20261119160000_revoke_default_public_function_execute.sql` → `20261119182606_revoke_default_public_function_execute.sql`: exact blob preserved.
+- `20261120110000_command_center_summary.sql` → `20261124121026_command_center_summary.sql`: exact blob preserved; canonical feature owner #103, source version normalization #141.
+- `20261120100000_atomic_owner_and_tenant_bootstrap.sql` → `20261124121018_atomic_owner_and_tenant_bootstrap.sql`: #138 hardens the role claim check from `auth.role()` to `auth.jwt()->>'role'`; current source is exact #138 blob.
+- `20261120120000_atomic_branch_checklist_audit.sql` → `20261124121032_atomic_branch_checklist_audit.sql`: #138's hardened source is current canonical content; old #74 blob is not reused as executable SQL.
+
+### Exact PR #74 migration source blobs
+
+| PR #74 source path | PR #74 blob SHA | Bytes | Current canonical path / disposition |
+|---|---|---:|---|
+| `20261017183506_initial_dlice_ordering_schema.sql` | `4e3845519222a225503a8671d6b10f63327feb83` | 8,679 | same path/blob |
+| `20261017183509_index_ordering_foreign_keys.sql` | `7069c9f2034c3838977afd8d442392667f711a90` | 961 | same path/blob |
+| `20261017183535_atomic_checkout_and_private_payment_proofs.sql` | `d6c88a9ce8fb7bc3ff4a3b081654a0ccf09d7bbf` | 6,040 | same path/blob |
+| `20261017183537_seed_dlice_catalog.sql` | `be2610386c29ec49f0f244cdd7cc43be942d12dd` | 651 | same path/blob |
+| `20261017183540_admin_role_permissions.sql` | `271797e37de639e8d9a116979a99e1adaf7ae881` | 627 | same path/blob |
+| `20261017183542_product_catalog_storage.sql` | `cb17e408a5e50a18faf3fdb78492551a909d62ab` | 2,258 | same path/blob |
+| `20261017184921_admin_username_accounts.sql` | `8e635e90a8aeef6991d0dbc56fdbdc9d25936a60` | 471 | same path/blob |
+| `20261017205317_receipt_payment_notification_gates.sql` | `46a4224559d6b86d2c77549aea79ddafd56ba046` | 5,099 | same path/blob |
+| `20261017205718_payment_assets_and_settings_seed.sql` | `b3f662993cc098ee6499d5485b9ce7511dfc7648` | 519 | same path/blob |
+| `20261019183939_add_free_rate_limiting.sql` | `d790435727b89da257eeddd5ea00c6b507cd2a4d` | 2,355 | same path/blob |
+| `20261019184047_add_privacy_preserving_funnel_metrics.sql` | `6191d03f50b4834834c94a9e1f8bd5327e80d662` | 1,607 | same path/blob |
+| `20261019185240_atomic_payment_verification.sql` | `28e4d8e0cbfd650deb55a62da3815b04f36bb821` | 2,527 | same path/blob |
+| `20261019185629_atomic_operational_status_changes.sql` | `af8259a093d1d312742df8169f97cad8ae43aa9e` | 2,266 | same path/blob |
+| `20261020160307_lock_internal_table_rls.sql` | `a4abf5f1226be379f19ffb402db6c82a3e57f6d3` | 3,687 | same path/blob |
+| `20261020171825_safe_operational_retention_and_rpc_acl.sql` | `0a0a2fe8a72f696fc42f9b2ed25b054dd2b4cd56` | 1,561 | same path/blob |
+| `20261020185740_align_product_copy_and_prices.sql` | `de0e6d18c2f8605a3e7302eeb23b4a5dac915d81` | 1,633 | same path/blob |
+| `20261020193327_multi_branch_pos_erp_foundation.sql` | `b5c6bb6b65aa49aad2ac28b42a3839ec01e88436` | 20,531 | same path/blob |
+| `20261020193920_index_erp_foreign_keys.sql` | `0dde14b4d5c457093edb78f1d05558b4d0c8c1aa` | 1,807 | same path/blob |
+| `20261020194817_order_fulfillment_production_finance_controls.sql` | `ce0e70333e4de5cecd8eed68533969f81f1e91e3` | 13,214 | same path/blob |
+| `20261020195004_atomic_purchase_receiving_and_production_consumption.sql` | `fa1ae70ed73611c1dedf8d4c13d1d925df6aa166` | 8,668 | same path/blob |
+| `20261020201601_branch_routed_online_checkout_capacity.sql` | `3ec84618244306ed5097409769872288c096867b` | 6,844 | same path/blob |
+| `20261020201654_finance_refund_settlement_and_period_guards.sql` | `688249d534bbd795739c744f9add490d0775690c` | 4,095 | same path/blob |
+| `20261020201715_branch_capacity_on_order_edits.sql` | `0f865eb7a98ab17181f4c64028065a8203adbc70` | 5,301 | same path/blob |
+| `20261020201812_atomic_payment_settlement_matching.sql` | `0c3346e1c736e9e7c747463975037db9fe50d070` | 2,735 | same path/blob |
+| `20261020202158_immutable_final_refund_records.sql` | `1f2b98779e24f744fba05bc7de4d8d719a4b7477` | 2,360 | same path/blob |
+| `20261020202449_settlement_match_only_paid_payments.sql` | `ce7b3ef09a6bf2d101f11249048e3e9aed54c2ad` | 2,747 | same path/blob |
+| `20261020202805_refund_guard_all_updates.sql` | `f306122c8b67f7fe0dbe623de970a541bf6ddc8d` | 284 | same path/blob |
+| `20261020202830_atomic_recipe_version_activation.sql` | `a24065edc9e7f15d7e70ad48c75e4b2fc1deed5a` | 1,439 | same path/blob |
+| `20261020202841_deterministic_production_stock_lock_order.sql` | `2a1db436ca7b1415ce062873975f37398d9dbff8` | 4,210 | same path/blob |
+| `20261021150339_deny_direct_client_access_on_internal_tables.sql` | `0b66980e2fded9b04bc4ce99bb80de7f87e84996` | 2,162 | same path/blob |
+| `20261021151246_branch_timezone_checkout_cutoff.sql` | `7df15f5295304fb33a6b03ad2766b4f0e65e7835` | 7,063 | same path/blob |
+| `20261021151524_index_remaining_erp_foreign_keys.sql` | `6a71ecbe6dd5f5444d06934340495a678739758b` | 3,864 | same path/blob |
+| `20261021182634_branch_operation_checklists.sql` | `cefba7e4f32d581aaf9bbddc31e3d46ce9cfb6c1` | 2,073 | same path/blob |
+| `20261022124132_stock_transfers_and_counts.sql` | `3a7e31b55d109d2fc53f5346c09a61d7fc0d36f4` | 18,640 | same path/blob |
+| `20261022130135_stock_transfer_approval_pick_reconcile.sql` | `dbf1ceab58d41f7f2c6a110acd4a2037a6c307f8` | 6,697 | same path/blob |
+| `20261022140302_add_missing_fk_supporting_indexes.sql` | `bf3fa4bd0f0709156a44a60a9184a5b0742adefa` | 1,002 | same path/blob; restored by #88 |
+| `20261023003006_revoke_direct_client_access_stock_workflows.sql` | `1a2f93f560b35d1cf66632748ff1d6ed1f5d7852` | 353 | same path/blob |
+| `20261023160257_purchase_requisitions.sql` | `1841aa7c879444f1fe980a18cc9c9dae5f946aa3` | 11,669 | same path/blob |
+| `20261023160440_purchase_requisition_conversion_index.sql` | `1c3063d0d4221c99e620ff425e8e150a47ad875e` | 264 | same path/blob |
+| `20261023175347_kitchen_kds_idempotency_modifiers.sql` | `2c7bca9a98c99463e838d8011912e256c64afdb7` | 26,781 | same path/blob |
+| `20261023175514_tenant_branch_platform_foundation.sql` | `4df7c93aa13538b80bacf4f5ae86cbde71369960` | 16,186 | same path/blob |
+| `20261023175946_tenant_branch_integrity_constraints.sql` | `9fda93c40b3326c5a7b26df94a8f9ad7fe267a4e` | 2,811 | same path/blob |
+| `20261023180455_kds_pos_deferred_dispatch.sql` | `9038001cdbcb354d4db9b0e1e64405d63e2487ff` | 463 | same path/blob |
+| `20261025115812_fix_pos_idempotency_digest_schema.sql` | `0057f56ed38d8f3949faf5bcfb005d2062d6835e` | 10,201 | same path/blob |
+| `20261027112330_explicit_deny_policies_server_only_tables.sql` | `1d94405da9e4d68f1e758c46435f97c9e7ce8d9f` | 6,536 | same path/blob |
+| `20261027140145_revoke_client_execute_on_trigger_only_functions.sql` | `05de44f74943065ee52bcb19780f8b3c071bc9e8` | 535 | same path/blob |
+| `20261118165519_20261118193000_revoke_public_stock_workflow_rpc_execute.sql` | `1ccd71f1df67eccae42e43e260fe601e9e8c36a5` | 1,388 | same path/blob |
+| `20261119155309_add_branch_worker_profile_role.sql` | `0fe9ebcf658b5161e79fa786ad698cd20669d111` | 716 | same path/blob |
+| `20261119160000_revoke_default_public_function_execute.sql` | `c5dfaa8d7fc84e9b827e29b020715345ceb04994` | 997 | renamed to `20261119182606_revoke_default_public_function_execute.sql`; exact blob |
+| `20261120100000_atomic_owner_and_tenant_bootstrap.sql` | `65bde11dcfad9af4fc0fe9d60fda114c3ca78cff` | 4,341 | superseded by #138 source `20261124121018_atomic_owner_and_tenant_bootstrap.sql`, blob `a1a47ed164d5478f949aaf4bc5c5dfcd3b355f73` |
+| `20261120110000_command_center_summary.sql` | `920955e894434941d9d80b01870dfcdba8c42bc3` | 5,384 | renamed to `20261124121026_command_center_summary.sql`; exact blob |
+| `20261120120000_atomic_branch_checklist_audit.sql` | `c96043d101f3ac7876b8de44c91bec7761522df4` | 8,993 | superseded by #138 source `20261124121032_atomic_branch_checklist_audit.sql`, blob `c81e640e260803ce1961d2ecbbf59f8f0c3623a0` |
+
+This establishes the SQL-source mapping for the 52 migration paths in the #74 snapshot. It does not mean every old timestamped file should be replayed: the four listed renamed/superseded sources are historical provenance, and only the current canonical path/version is executable.
