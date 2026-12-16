@@ -3797,6 +3797,327 @@ Baseline Staging commit: `2f884582d8c7825cbfbec937642c551e1596d86b`. Same Git bl
         "staging_sha": null
       }
     ]
+  },
+  {
+    "pr": 150,
+    "title": "feat(quality): start food safety, recall and supplier CAPA workflows",
+    "head_sha": "1814db492b21fc9c8eee06d258fedbc4d9a0f8d4",
+    "base": "feat/eight-domain-transactional-workflows-20261125",
+    "unique_delta_count": 17,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/quality-disposable-db.yml",
+        "status": "added",
+        "head_sha": "5ea1663a7f9382e9abcdcdf8f32e582eaf676933",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/audit/PRD_GAP_REMEDIATION_PROGRESS_20261126.md",
+        "status": "added",
+        "head_sha": "f2bbfe8151dd88e73186063036f586f5aa9b8c71",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/implementation/QUALITY_COMPLIANCE_WORKFLOWS.md",
+        "status": "added",
+        "head_sha": "7fbe3695b48afb554601f8b7c57cdeb971987756",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/implementation/sql/QUALITY_COMPLIANCE_ADAPTERS_EXTENSION_DRAFT.sql",
+        "status": "added",
+        "head_sha": "e1d703b0f5020ead5f919b30c7081d6347650d9c",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/implementation/sql/QUALITY_COMPLIANCE_PGTAP_DRAFT.sql",
+        "status": "added",
+        "head_sha": "19a688f4a6e582d7fe406e403bee746461bf2977",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/implementation/sql/QUALITY_COMPLIANCE_SCHEMA_DRAFT.sql",
+        "status": "added",
+        "head_sha": "7ac225b1db5036dd6a443de8fba7927c7bcbc886",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/implementation/sql/QUALITY_SOURCE_TRACEABILITY_EXTENSION_DRAFT.sql",
+        "status": "added",
+        "head_sha": "acff88010f69355515bce822ba0ecaad0c9aed25",
+        "staging_sha": null
+      },
+      {
+        "path": "scripts/staging-release-contract-tests.mjs",
+        "status": "modified",
+        "head_sha": "7b8265fcf9bfdadb6435c839a7b55bc86f195684",
+        "staging_sha": "de463e267204e99c9743d4a961ebb18d7ff199bc"
+      },
+      {
+        "path": "src/fnb-transactional-workflows.mjs",
+        "status": "modified",
+        "head_sha": "1af0451928a8e8e97d4a2572869608dd79c207a2",
+        "staging_sha": "89fe9f25c3d373b7addd25a6cce53253c994217b"
+      },
+      {
+        "path": "src/quality-compliance-workflows.mjs",
+        "status": "added",
+        "head_sha": "f62587e9a5a4d6ed0947ca6b4b3624d6ad9036a8",
+        "staging_sha": null
+      },
+      {
+        "path": "src/supabase-quality-compliance-adapter.mjs",
+        "status": "added",
+        "head_sha": "3dd24a46cdbd2024926b0edab2b5d2e27d64aa79",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/functions/dlice-orders/index.ts",
+        "status": "modified",
+        "head_sha": "f4405204a75b417324acf867dcb533caf3a7a3d2",
+        "staging_sha": "78b310ad1ed05362a0be1400789783662d4c822e"
+      },
+      {
+        "path": "tests/contracts/quality-compliance-sql-contract.test.mjs",
+        "status": "added",
+        "head_sha": "25d2eaacf5d65f8c40bf46d5c505d19a088d963c",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/quality-compliance-workflows.test.mjs",
+        "status": "added",
+        "head_sha": "7614f04709d744a4c24bae5d5fb5dff965c77ea2",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/supabase-quality-compliance-adapter.test.mjs",
+        "status": "added",
+        "head_sha": "5a46540720f878043c4ef44161e97c839d78d702",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "6c00956676bdeaf6a5066295891f79316e69ef1a",
+        "staging_sha": "673677f6dc3e1c4e776282af8add2597b739ad9e"
+      },
+      {
+        "path": "tests/runtime/dlice-orders-auth-action-probes.mjs",
+        "status": "modified",
+        "head_sha": "9fb715a00604f8870371169c5b269c375142ce35",
+        "staging_sha": "1956e0630f551894d951cb45be58ef32bbe3ef94"
+      }
+    ]
+  },
+  {
+    "pr": 111,
+    "title": "security(ci): replace staging tenant test passwords with GitHub OIDC sessions",
+    "head_sha": "016715bfa00d6c400d8320cbd0d2001ff3335ee8",
+    "base": "staging",
+    "unique_delta_count": 11,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/quality-checks.yml",
+        "status": "modified",
+        "head_sha": "7c16d0a918a202d427aaede8d4de57f5ff683b34",
+        "staging_sha": "f433d6eb05c9c123a6799f4add7b3f52fa77c037"
+      },
+      {
+        "path": ".github/workflows/staging-tenant-isolation-acceptance.yml",
+        "status": "modified",
+        "head_sha": "39751d017ebd6941f32b3ec4b42e255b9b170c18",
+        "staging_sha": "89c1afe064a44dedd361ef3566c40da939bf7477"
+      },
+      {
+        "path": "docs/security/STAGING_GITHUB_OIDC_SESSION_BROKER.md",
+        "status": "added",
+        "head_sha": "9d620cec8dc16ae8e7c012775674691a69fd7aa8",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/config.toml",
+        "status": "added",
+        "head_sha": "3c8b41adbc1d44294da50c2ad5b45e0c2c3e118b",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/functions/staging-tenant-session/claims.ts",
+        "status": "added",
+        "head_sha": "1b3b72b393b14f2837de93926a46e1e73fecffa0",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/functions/staging-tenant-session/claims_test.ts",
+        "status": "added",
+        "head_sha": "a9384694a994d3a5c09d7388ee2a9256640f65e7",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/functions/staging-tenant-session/index.ts",
+        "status": "added",
+        "head_sha": "c739d8753f8137531f0fe1b94715d049b3cea1fa",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261120140000_staging_machine_session_issuance_audit.sql",
+        "status": "added",
+        "head_sha": "dab97952c1b1818c64c00b62fb0535b1894b27b8",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/staging-oidc-tenant-session-broker.test.mjs",
+        "status": "added",
+        "head_sha": "a4715380540ef9f787fec614e97c6a176a62e151",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "691e16d6b01e73365b2bce9cb5082b3d3e12c886",
+        "staging_sha": "673677f6dc3e1c4e776282af8add2597b739ad9e"
+      },
+      {
+        "path": "tests/runtime/dlice-tenant-jwt-isolation.mjs",
+        "status": "modified",
+        "head_sha": "e004e2c6d70c428f2a97a72da1dabc73c68b5d60",
+        "staging_sha": "2f4a0cf51546ef8deab2e23861689d768346780d"
+      }
+    ]
+  },
+  {
+    "pr": 71,
+    "title": "ci(security): externalize and validate staging tenant fixtures",
+    "head_sha": "d8bc78dcb4ff1c86ca3207cf608d57785a00b765",
+    "base": "staging",
+    "unique_delta_count": 8,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/staging-runtime-tenant-isolation.yml",
+        "status": "added",
+        "head_sha": "d1c01fa3e4422b733c13bf02ffad734293af3652",
+        "staging_sha": null
+      },
+      {
+        "path": ".github/workflows/tenant-isolation-static.yml",
+        "status": "added",
+        "head_sha": "e58732b34a4bf37b9104e3e4d2af547e3f71d2db",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/runbooks/staging-tenant-b-owner-bootstrap.md",
+        "status": "added",
+        "head_sha": "0c354f7ca2bc8dc86dffe4a46e976520b4a0525b",
+        "staging_sha": null
+      },
+      {
+        "path": "scripts/staging-release-contract-tests.mjs",
+        "status": "modified",
+        "head_sha": "53bd13db7ae878b228321381ef4d4de98b84cfa8",
+        "staging_sha": "de463e267204e99c9743d4a961ebb18d7ff199bc"
+      },
+      {
+        "path": "supabase/functions/dlice-orders/index.ts",
+        "status": "modified",
+        "head_sha": "358adcdcf8612bbdc64fa37f5feaa43b86335eb9",
+        "staging_sha": "78b310ad1ed05362a0be1400789783662d4c822e"
+      },
+      {
+        "path": "supabase/migrations/20261108090000_atomic_tenant_audit_operations.sql",
+        "status": "added",
+        "head_sha": "d33f0bda2fa0ebd1ec58a8884e307d6ecfaf298d",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/runtime/dlice-tenant-jwt-isolation.mjs",
+        "status": "modified",
+        "head_sha": "c68b2b20de4b20d9e653d13ad140f92d41841321",
+        "staging_sha": "2f4a0cf51546ef8deab2e23861689d768346780d"
+      },
+      {
+        "path": "tests/security/tenant-b-owner-bootstrap-static.mjs",
+        "status": "added",
+        "head_sha": "65428ecea9fb9d6ec59cb66af947d593420156f4",
+        "staging_sha": null
+      }
+    ]
+  },
+  {
+    "pr": 107,
+    "title": "feat(frontend): use environment-validated Supabase runtime config",
+    "head_sha": "db6c5fe2ab7d4539b9e119b172e2f309aec4303e",
+    "base": "staging",
+    "unique_delta_count": 6,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/staging-runtime-config-smoke.yml",
+        "status": "added",
+        "head_sha": "3704fe26720b992881a5b5021ce4743580587fdb",
+        "staging_sha": null
+      },
+      {
+        "path": ".github/workflows/staging-runtime-cors-probes.yml",
+        "status": "modified",
+        "head_sha": "0cfb1e49f6485d18a963f806c93d588c16c11e76",
+        "staging_sha": "c66be27affa67475ca9ff7339b7a3b07f7a326d9"
+      },
+      {
+        "path": "api/runtime-config.js",
+        "status": "added",
+        "head_sha": "3c47cbf15531ccb0c33cf14806661b922423aec1",
+        "staging_sha": null
+      },
+      {
+        "path": "erp.html",
+        "status": "modified",
+        "head_sha": "ade5823c98a6aa9e5e9799b032a912e300a80667",
+        "staging_sha": "4c0fa79eb10840dea7692e6e5a40ae1536971ceb"
+      },
+      {
+        "path": "index.html",
+        "status": "modified",
+        "head_sha": "26259bbb3f8736ecd8af8ab9ab61d933e19d0c27",
+        "staging_sha": "64aa680d47f0ea9f136929eaf5b47dd94a235fcf"
+      },
+      {
+        "path": "tests/staging/runtime-config-smoke.mjs",
+        "status": "added",
+        "head_sha": "99bf3c61129b8d8ab1ab59895a23a03eb1535355",
+        "staging_sha": null
+      }
+    ]
+  },
+  {
+    "pr": 104,
+    "title": "security(cors): track production Edge Function source and fail-closed contract",
+    "head_sha": "a510f349b29c257942cb0c5ce418c14c64ebbb88",
+    "base": "main",
+    "unique_delta_count": 4,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/verify-superpowers.yml",
+        "status": "added",
+        "head_sha": "87375e4825e263e828a6703213897b5c1218fbab",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/security/PRODUCTION_CORS_RELEASE_GATE.md",
+        "status": "added",
+        "head_sha": "11ff0f157c729319315cf4e60d255eef1252a19c",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/functions/dlice-orders/index.ts",
+        "status": "modified",
+        "head_sha": "fbfa91717edf96601e78fd9d8cf59010ffe41dfa",
+        "staging_sha": "78b310ad1ed05362a0be1400789783662d4c822e"
+      },
+      {
+        "path": "tests/contracts/production-cors-contract.test.mjs",
+        "status": "added",
+        "head_sha": "c6110b0d507988329aac61adebb99f99178cc7b4",
+        "staging_sha": null
+      }
+    ]
   }
 ]
 ```
