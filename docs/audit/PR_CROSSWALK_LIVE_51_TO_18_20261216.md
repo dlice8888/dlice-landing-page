@@ -419,3 +419,31 @@ Exact #321 changed paths:
 #321 exact-head CI at `dfb9d0b684bb52a19b9c568b4ea492f110028cb6`: seven completed workflow runs SUCCESS (quality, disposable migration replay, CRM replay, Feature/Midtrans contracts, KDS offline contracts, workflow mutation policy, QA Finance provisioning workflow). This does not mean shared authenticated P01-P09 passed: the manual runtime workflow has not been run, four protected Edge Function settings remain unverified, and the new migration is not applied. PR has zero reviews at the captured snapshot and is 16 commits behind current Staging in the earlier divergence comparison. Do not merge until it is rebased/reconciled, reviewed, exact-head checks rerun, manual P01-P09 all execute PASS, and staging mutation gate is approved.
 
 The 18 canonical issue slots #322–#339 are already created by the prior register and remain unassigned; no individual assignee may be inferred. #34 is the master crosswalk, #170 migration/CI provenance, and #45 authenticated E2E/E6. No PR merge or closure is authorized by this register update.
+
+
+### Canonical issue ownership crosswalk — 18/18 domain issues
+
+All canonical domain issues below exist. GitHub issue snapshots show **UNASSIGNED** for every domain; do not infer a named owner from PR authorship. PR #321 routes to #337 (Domain 16), not #335.
+
+| Issue | Domain | Source PRs / evidence | Assignee |
+|---:|---|---|---|
+| #322 | 01 Executive Command Center | #167, #163, #162, #164 | UNASSIGNED |
+| #323 | 02 POS & Checkout | #181, #161, #164 | UNASSIGNED |
+| #324 | 03 Order Management | #284, #280, #127, #123, #164 | UNASSIGNED |
+| #325 | 04 Kitchen & Production | #164 | UNASSIGNED |
+| #326 | 05 Menu & Recipe | #164 | UNASSIGNED |
+| #327 | 06 Inventory & Warehouse | #287, #164 | UNASSIGNED |
+| #328 | 07 Procurement & Supplier | #288, #279, #278, #225, #284 | UNASSIGNED |
+| #329 | 08 Branch Operations | #164 | UNASSIGNED |
+| #330 | 09 Delivery & Fulfillment | #164, #284 | UNASSIGNED |
+| #331 | 10 CRM & Loyalty | #164; #321 contributes CRM disposable CI only, not product ownership | UNASSIGNED |
+| #332 | 11 Finance & Accounting | #215, #216, #217, #279, #181 | UNASSIGNED |
+| #333 | 12 HR & Workforce | #146, #238 | UNASSIGNED |
+| #334 | 13 Franchise & Expansion | #164 | UNASSIGNED |
+| #335 | 14 BI & Analytics | #164 | UNASSIGNED |
+| #336 | 15 Admin & Access Control | #285 | UNASSIGNED |
+| #337 | 16 SaaS Tenant Management | #321, #306, #222, #117, #111, #71 | UNASSIGNED |
+| #338 | 17 Integrations & Automation | #107, #181, #146 | UNASSIGNED |
+| #339 | 18 Quality / Compliance / Security | #221, #177, #160, #104, #150, #246 | UNASSIGNED |
+
+Owner nomination is an explicit governance prerequisite for domain acceptance. The #321 comment previously routed to #335 was corrected and replaced with the canonical #337 route.
