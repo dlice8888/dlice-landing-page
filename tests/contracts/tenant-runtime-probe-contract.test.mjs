@@ -34,7 +34,7 @@ test("cross-tenant reads and stock-transfer writes are explicit negative probes"
   assert.match(probe,/cross-tenant inventory read denied/i);
   assert.match(probe,/cross-tenant stock-transfer write denied/i);
   assert.match(probe,/erp-create-stock-transfer/);
-  assert.match(probe,/response\.status === 401 \|\| response\.status === 403/);
+  assert.match(probe,/response\.status === 403/);
 });
 test("missing OIDC credentials block every required probe; no false PASS",()=>{
   const r=spawnSync(process.execPath,["tests/runtime/dlice-tenant-jwt-isolation.mjs"],{encoding:"utf8",env:{PATH:process.env.PATH??""}});
