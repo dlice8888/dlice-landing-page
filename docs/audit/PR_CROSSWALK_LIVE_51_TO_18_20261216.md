@@ -385,3 +385,16 @@ This reconfirms aggregate totals, not transaction-level E6. No rows were inserte
 ### PR-to-issue backlink completion
 
 Added a canonical-domain routing comment to **all 34 open PRs**. Each comment links its primary owner issue (#322–#339), notes secondary domain extraction where applicable, links this crosswalk and explicitly states that the issue remains unassigned and the comment is not merge approval. This makes the ownership path bidirectional: each domain issue lists its source PRs, and each source PR points back to its canonical domain issue.
+
+
+### Merge-safety recheck: live branch divergence and exact-head CI
+
+Compared the current candidate branches against current `staging` after the latest crosswalk commit. These branches are diverged, not fast-forward candidates:
+
+| PR | Head branch / exact head SHA | Ahead / behind Staging | Exact-head workflows | Review / merge state |
+|---:|---|---:|---|---|
+| #321 | `forward/saas-tenant-management-oidc-20261216` / `dfb9d0b684bb52a19b9c568b4ea492f110028cb6` | 31 / 15 | 7 completed SUCCESS (runs 49688339401, 49688339451, 49688339416, 49688339477, 49688339478, 49688339457, 49688339449) | 0 reviews. GitHub reports mergeable, but branch is 15 commits behind current Staging; guarded QA Finance provisioning does not create the identity in PR context; shared Staging P01–P09 not run. |
+| #285 | `forward/admin-default-acl-hardening-20261212` / `c2c7afa950cb00d6685669417864b15358ccb218` | 49 / 209 | 3 completed SUCCESS (runs 49334459214, 49334455386, 49334455331) | 0 reviews; Draft; GitHub reports non-mergeable; 209 commits behind Staging. |
+| #284 | `forward/order-cancellation-refund-lifecycle-20261212` / `4231cd8c7f89c4d4c7b48a7446e5371cd033c104` | 122 / 192 | 9 completed SUCCESS (runs 49331346550, 49331346843, 49331346601, 49331346661, 49331346697, 49331346794, 49331346705, 49331346738, 49331346596) | 0 reviews; Draft; GitHub reports non-mergeable; 192 commits behind Staging. Its diff includes Procurement and shared ACL migration files that must be extracted before an Order-only merge. |
+
+Exact-head green workflows are recorded as test evidence, not as proof that a divergent branch is current or safe to merge. The full file diff is retained in GitHub PRs and the source file manifest. No merge attempted.
