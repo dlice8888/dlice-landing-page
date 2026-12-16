@@ -37,3 +37,19 @@ Therefore the source Edge Function file is deliberately NOT copied into this Ord
 - Required authenticated Order E6: public checkout retry/idempotency, same-tenant branch failover, tenant/branch-scoped operational queue/timeline, cancellation SoD and refund compensation, customer notification consent, and DB reconciliation.
 - No Staging migration, fixture or business transaction is modified by this PR.
 - Keep PR #284 open until every remaining unique Edge Function/UI/workflow path is ported or explicitly superseded.
+
+
+## Post-port code and workflow reconciliation
+- Narrow Order-only Edge Function patch was added to current Staging baseline. It introduces `list-order-queue`, `get-order-timeline`, customer `request-order-cancellation`, staff `erp-cancel-order`, Finance `erp-materialize-order-cancellation-refund`, 256-bit public checkout idempotency, and delivery-only postal-code branch failover. It does not copy the source PR's global `getAdmin` / Finance permission changes and does not delete any Procurement, Kitchen or Inventory actions.
+- Landing Page patch adds a five-digit delivery postal-code field, includes it in the checkout request, and persists one idempotency key in sessionStorage across retries.
+- Custom ERP auth probe inventory was increased from 281 to 283 to account for the two new `erp-*` actions. The auth probe still checks every current admin/ERP action with missing and invalid bearer tokens.
+- Current disposable migration replay and quality CI must be rerun after this final Edge/UI/auth-probe patch.
+
+### Remaining source path dispositions
+- `.github/workflows/crm-disposable-db.yml` and `.github/workflows/staging-runtime-cors-probes.yml` are byte-identical to Staging; no workflow port is needed.
+- Source `.github/workflows/disposable-migration-replay.yml` removes `tests/runtime/procurement-supplier-invoice-intake-local.mjs` from path triggers. Staging's more inclusive trigger is retained; the source change would reduce test-trigger coverage and is not ported.
+- Source `scripts/staging-release-contract-tests.mjs` relaxes the admin-profile authorization regex. The stricter Staging contract is retained; the source relaxation is not ported.
+- Source `tests/contracts/tenant-refund-scope-contract.test.mjs` replaces Staging's fail-closed refund-processing assertion with a branch-scoped Finance-HQ assertion. The Staging test is retained because it protects the current atomic-compensation gate.
+- `tests/contracts/migration-source-recovery-contract.test.mjs` and `tests/fixtures/canonical-tenant-replay.sql` are byte-identical to Staging; no port needed.
+- Two source docs describing the Order implementation contract and shared security dependency replay were added to the owner port.
+- PR #284 therefore still remains open for a final path disposition, but its workflow/test changes that reduce coverage are explicitly rejected rather than blindly ported.
