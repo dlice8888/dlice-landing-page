@@ -192,3 +192,40 @@ However:
 - Its PR-triggered QA Finance Controller workflow also passed only the contract job; the actual provisioning job was skipped.
 
 Disposition: PR #321 is the preferred SaaS Tenant Management P01–P09 implementation candidate over the older #306 harness, subject to current-Staging rebase/port, exact-head CI, approved OIDC migration deployment, protected-secret configuration, and successful manual P01–P09 acceptance. Do not merge #306 as a parallel second tenant-isolation owner.
+
+
+## 14. PR #289–#344 live disposition snapshot
+
+This is a PR/issue state crosswalk only; it does not certify complete per-file blob/SQL provenance for every row.
+
+| Range / PR | Live state at recheck | Disposition signal |
+|---|---|---|
+| #289 | Closed, unmerged | Governance crosswalk superseded by merged #319; retain evidence docs, do not treat source as runtime owner. |
+| #290 | Closed, unmerged; 767 changed files; base `main` | Broad inherited branch envelope; no wholesale port. |
+| #291–#294 | Closed, unmerged | Role naming, migration/ACL repair and Order readiness candidates; require source-path comparison against merged staging state before reuse. |
+| #295–#296 | Closed, merged to intermediate Kitchen/Menu branches | Inherited into later clean domain PRs; not direct Staging merge evidence. |
+| #297–#298 | Closed, unmerged | Security/Inventory tests and ACL source; compare with #311–#314/#317 before port. |
+| #299–#302 | Closed, merged to intermediate Inventory branch | Their content is represented by later clean Inventory owner PR #314; preserve dependency lineage. |
+| #303 | Closed, unmerged | Finished Goods bridge source was superseded by later clean Kitchen/Inventory path; not direct Staging evidence. |
+| #304–#305 | Closed, unmerged | #304 seven migration deletions proven restored; #305 KDS source superseded by later clean #317. |
+| #306 | Open | Older role-based P01–P15 harness; P05 reference repaired in commit `3ba056e...`; do not merge as a second tenant owner alongside #321. |
+| #307–#309 | Closed, unmerged | Procurement integration stack; migration sources were normalized and later clean Procurement owner #318 merged. #307's old exact-head quality run failed at authenticated ERP type-check. |
+| #310 | Closed, merged | Contract checks pass; manual provisioning job skipped. No QA Finance Controller provisioning proof. |
+| #311–#314 | Closed, merged to Staging | Migration provenance repairs, AP source restoration and Inventory owner merge; verify current source/history parity after each subsequent migration. |
+| #315–#316 | Closed, unmerged | Stacked Kitchen/Procurement candidates; superseded by clean #317/#318. |
+| #317–#320 | Closed, merged to Staging | Clean Kitchen, Procurement, governance and read-only Midtrans owner paths. |
+| #321 | Open | Preferred SaaS Tenant Management OIDC P01–P09 candidate; 7 exact-head CI workflows succeeded, including disposable migration replay. Manual acceptance not run; branch is stale/diverged from current Staging and OIDC audit migration is not applied. |
+| #322–#339 | Issues, not PRs | Domain ownership/implementation tracking records; keep separate from PR file inventory. |
+| #340–#341 | Closed, unmerged | Earlier Finance owner revisions, superseded by #342 v3. |
+| #342 | Open | Finance owner candidate, exact head `0b69484...`; not merged. |
+| #343 | Open | Admin ACL owner candidate, exact head `e81925...`; not merged. SQL behavior duplicates #215/#285 default-ACL migration. |
+| #344 | Open | Order owner candidate, exact head `ef227af...`; exact-head workflow set passed, but no Staging merge or E6. |
+| #345 | Open draft | This evidence checkpoint only; no application or database mutation. |
+
+## 15. Remaining provenance work — explicit incomplete scope
+
+The existing PR36 and PR51 manifests provide paginated changed paths, and the live crosswalk maps the 18 domains. Those artifacts do not contain a complete tuple for every path of every PR: source PR, exact base/head, per-file blob SHA at the source head, patch/SQL fingerprint, inherited-parent owner, target canonical owner, and final port disposition.
+
+The complete #71–#288 and #289–#344 file-level blob/SQL ledger is therefore **NOT COMPLETE**. In particular, inherited deltas in stacked branches and all superseded PRs still require per-file source/target blob comparison. No bulk port or closure is authorized by the existing path-only manifests.
+
+No migration or application mutation was made as part of this checkpoint.
