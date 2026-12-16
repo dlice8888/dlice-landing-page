@@ -188,3 +188,12 @@ Some controls cannot be enforced by repository code alone:
 - The procurement receiving positive-path workflow is explicitly gated by `confirm_staging_mutations=true`. Do not run it until the required QA Finance identity, active permissions, Owner-approved QA policy, and branch receiving setup have been verified. A PR contract-test pass is not evidence that a QA account was provisioned or that a PO/receipt/stock ledger transaction was executed.
 - The PR #308 read-only tenant acceptance workflow remains a read-only probe. Do not interpret its successful contract tests as an authenticated browser E6 transaction.
 - Production remains audit-only. No manual edits to `schema_migrations`, no fabricated operational records, and no release gate changes. Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` until authenticated positive/negative E2E and source-to-ledger reconciliation pass.
+
+
+## 2026-12-17 — Domain 15 default ACL canonical owner port
+
+- Canonical owner: Admin & Access Control, issue #336, PR #347.
+- Source PRs #215 and #285 contain byte-distinct but SQL-equivalent default ACL migrations; PR #343 is the superseded owner candidate.
+- One forward-only migration, `20261216110000_admin_default_table_sequence_acl_hardening.sql`, revokes postgres-owned public-schema DEFAULT privileges on tables and sequences from PUBLIC, anon and authenticated. Existing object grants are unchanged; service_role defaults are preserved.
+- Four pgTAP assertions cover the client-role denies and service_role preservation. Require exact-head CI and disposable full migration replay before merge.
+- Staging history does not contain version `20261216110000`; do not manually edit migration history or apply the source versions from #215/#285.
