@@ -2351,6 +2351,813 @@ Baseline Staging commit: `2f884582d8c7825cbfbec937642c551e1596d86b`. Same Git bl
         "staging_sha": "a35564574dcab41655f553f0426c60f940767022"
       }
     ]
+  },
+  {
+    "pr": 146,
+    "title": "Draft: Xendit Payout v3 adapter for payroll settlement",
+    "head_sha": "f0a9678a01cb619e8e996b8810ba15c60c45b8ab",
+    "base": "feat/eight-domain-transactional-workflows-20261125",
+    "unique_delta_count": 22,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/payroll-disposable-db.yml",
+        "status": "added",
+        "head_sha": "e1ca48a12d4a7086363223661ccb0b6cfcf08666",
+        "staging_sha": null
+      },
+      {
+        "path": ".github/workflows/quality-checks.yml",
+        "status": "modified",
+        "head_sha": "7da76882e1a11cbe2af6eed6635c63e7796cb31f",
+        "staging_sha": "f433d6eb05c9c123a6799f4add7b3f52fa77c037"
+      },
+      {
+        "path": "docs/implementation/XENDIT_PAYROLL_PAYOUT_V3_CONTRACT.md",
+        "status": "added",
+        "head_sha": "ca934631c1cd1c672f99c517095893287811cba3",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/implementation/sql/HR_PAYROLL_PAYMENT_FINANCE_CLEARING_DRAFT.sql",
+        "status": "added",
+        "head_sha": "39f671199531742594e5963aef1d426b3bd59789",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/implementation/sql/XENDIT_PAYROLL_WEBHOOK_EXCEPTION_DRAFT.sql",
+        "status": "added",
+        "head_sha": "9df59b7c06782ec1785e87641eb90e3ab8308e44",
+        "staging_sha": null
+      },
+      {
+        "path": "scripts/staging-release-contract-tests.mjs",
+        "status": "modified",
+        "head_sha": "c75aa802a81a1edbe7c96853b22345832177510a",
+        "staging_sha": "de463e267204e99c9743d4a961ebb18d7ff199bc"
+      },
+      {
+        "path": "src/fnb-transactional-workflows.mjs",
+        "status": "modified",
+        "head_sha": "d2fffd2ab6eb494e981b04bde1374d114e04855c",
+        "staging_sha": "89fe9f25c3d373b7addd25a6cce53253c994217b"
+      },
+      {
+        "path": "src/providers/payroll-payment-finance-supabase-rpc.mjs",
+        "status": "added",
+        "head_sha": "a9ce5dcdd7f93ef2c4509b6cdfa86d1825892819",
+        "staging_sha": null
+      },
+      {
+        "path": "src/providers/xendit-payout-reconciliation.mjs",
+        "status": "added",
+        "head_sha": "a41c25ace727a6c474e7ff6f8f08994366d8f2db",
+        "staging_sha": null
+      },
+      {
+        "path": "src/providers/xendit-payout-v3.mjs",
+        "status": "added",
+        "head_sha": "61cbffc7202aed9b612587e540e2098aa711d162",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/tests/payroll_payout_finance_security.test.sql",
+        "status": "added",
+        "head_sha": "93d36cf9f30b44153ea76172eba9bf0e8c58753b",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/payroll-finance-clearing-sql-contract.test.mjs",
+        "status": "added",
+        "head_sha": "f5b123c46529f7e5ab0bca5691ef68bf63079c2b",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/payroll-payment-batch-execution.test.mjs",
+        "status": "added",
+        "head_sha": "3a57f68b67e1c112fe5c48af0d0fec9cc97adc50",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/payroll-payment-batch-reconciliation.test.mjs",
+        "status": "added",
+        "head_sha": "e1477997d71d77f6882ce40197041fac22f348a9",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/payroll-payment-finance-clearing.test.mjs",
+        "status": "added",
+        "head_sha": "647cf77aced1cf9ba1ca57375a41d223bbe658f6",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/payroll-payment-finance-supabase-adapter.test.mjs",
+        "status": "added",
+        "head_sha": "cd7109413b7bb00212917c102608993e0d6eff16",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/payroll-payment-provider-workflow.test.mjs",
+        "status": "added",
+        "head_sha": "8af394e8f19c5f2f0b83278353ec83f4c34c843c",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/payroll-payout-webhook-workflow.test.mjs",
+        "status": "added",
+        "head_sha": "d5ea3b5c7b177e93b8107d7350f5e4ad10fbe02a",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "3da8efcfd49beff1e146b85252b517a4504a9883",
+        "staging_sha": "673677f6dc3e1c4e776282af8add2597b739ad9e"
+      },
+      {
+        "path": "tests/contracts/xendit-payout-reconciliation.test.mjs",
+        "status": "added",
+        "head_sha": "e5f211c680620ca07410ae1c701c0eed228f88e9",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/xendit-payout-v3.test.mjs",
+        "status": "added",
+        "head_sha": "a1f61bc17723d4bb0d12ec235ae938a0fc539beb",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/runtime/dlice-orders-auth-action-probes.mjs",
+        "status": "modified",
+        "head_sha": "d9ac8e4a31eb65a085bef72db45a6881fd1d104c",
+        "staging_sha": "1956e0630f551894d951cb45be58ef32bbe3ef94"
+      }
+    ]
+  },
+  {
+    "pr": 280,
+    "title": "Order Management — reseller H-2 fulfillment date validation",
+    "head_sha": "ddc3280d3912af926e90e62b4fb023d682ab48ce",
+    "base": "staging",
+    "unique_delta_count": 2,
+    "unique_deltas": [
+      {
+        "path": "supabase/functions/dlice-orders/index.ts",
+        "status": "modified",
+        "head_sha": "8ed051822708e960536581bf6bbc9afb0eee53ae",
+        "staging_sha": "78b310ad1ed05362a0be1400789783662d4c822e"
+      },
+      {
+        "path": "tests/contracts/reseller-authenticated-order-e2e.test.mjs",
+        "status": "modified",
+        "head_sha": "94734bef1b9e88612092d46042ed47e3c4fe7f17",
+        "staging_sha": "fb3f8556b25bc35c71e85c766d00d789774282c9"
+      }
+    ]
+  },
+  {
+    "pr": 127,
+    "title": "[STAGING] Make customer payment-proof submission atomic and retry-safe",
+    "head_sha": "e52ea75a218eedecc513ec52311adaee25f241ba",
+    "base": "staging",
+    "unique_delta_count": 13,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/disposable-migration-replay.yml",
+        "status": "modified",
+        "head_sha": "7a0185bcba707bfc0b24aa2d9b1428fe962e0786",
+        "staging_sha": "399f3aad770fc86e734d5ec79ed4fff746035345"
+      },
+      {
+        "path": ".github/workflows/quality-checks.yml",
+        "status": "modified",
+        "head_sha": "e1fbf7e53bb6b0abfc92592da5161c9fd5217d63",
+        "staging_sha": "f433d6eb05c9c123a6799f4add7b3f52fa77c037"
+      },
+      {
+        "path": "docs/release/2026-11-21-atomic-payment-proof-upload.md",
+        "status": "added",
+        "head_sha": "a992cd683dd5f19570fca498f9c70ddb30f1e62f",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/release/2026-11-21-order-expiry-payment-lifecycle.md",
+        "status": "added",
+        "head_sha": "e337c0037ab05073f90e02f3da3c5eb139c38dfd",
+        "staging_sha": null
+      },
+      {
+        "path": "index.html",
+        "status": "modified",
+        "head_sha": "a3599d6aa34d56ce3a5fef2fdfcbe7c0df1ec7ba",
+        "staging_sha": "64aa680d47f0ea9f136929eaf5b47dd94a235fcf"
+      },
+      {
+        "path": "supabase/functions/dlice-orders/index.ts",
+        "status": "modified",
+        "head_sha": "7a0053112e091e2185c4c6fbd053cd6bc5409a48",
+        "staging_sha": "78b310ad1ed05362a0be1400789783662d4c822e"
+      },
+      {
+        "path": "supabase/migrations/20261121140000_order_expiry_payment_lifecycle.sql",
+        "status": "added",
+        "head_sha": "c1d1de05b61055a0003a889d70b5e41a298caffd",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261121150000_atomic_customer_payment_proof.sql",
+        "status": "added",
+        "head_sha": "348ddfe767fd454ca45174432682e6197f0c619c",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261121180000_supersede_stale_payment_attempts.sql",
+        "status": "added",
+        "head_sha": "eb18d4a92e3474f6a5598e94caf9a805c0ff4073",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/tests/atomic_customer_payment_proof.test.sql",
+        "status": "added",
+        "head_sha": "66710a43702ee16bd3b2a0988db8beaa9cae9089",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/tests/order_expiry_payment_lifecycle.test.sql",
+        "status": "added",
+        "head_sha": "d89d22cabe0dc7a012ae93c2b9927e9f32bfb251",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/tests/payment_attempt_supersession.test.sql",
+        "status": "added",
+        "head_sha": "5b410a7267e48d3e5c90fb89a50a2f9d4440eb50",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/atomic-customer-payment-proof-contract.test.mjs",
+        "status": "added",
+        "head_sha": "b92cad4066bccdf99a3a3bbf124725f2fb540c33",
+        "staging_sha": null
+      }
+    ]
+  },
+  {
+    "pr": 123,
+    "title": "[STAGING] Make public online checkout idempotent across retries",
+    "head_sha": "9024f2ce6067fe4252f5110942017e27ac1ed7b5",
+    "base": "staging",
+    "unique_delta_count": 8,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/disposable-migration-replay.yml",
+        "status": "modified",
+        "head_sha": "7a0185bcba707bfc0b24aa2d9b1428fe962e0786",
+        "staging_sha": "399f3aad770fc86e734d5ec79ed4fff746035345"
+      },
+      {
+        "path": ".github/workflows/quality-checks.yml",
+        "status": "modified",
+        "head_sha": "c6e31df05ddc36fc521573e3992d3d504d8d9d5a",
+        "staging_sha": "f433d6eb05c9c123a6799f4add7b3f52fa77c037"
+      },
+      {
+        "path": "docs/release/2026-11-21-online-order-idempotency.md",
+        "status": "added",
+        "head_sha": "6333dca8987453321d3ff92e1b2bcff18d6e16fc",
+        "staging_sha": null
+      },
+      {
+        "path": "index.html",
+        "status": "modified",
+        "head_sha": "39e4bf588c5dc3da4c71582c8caa492f359970dd",
+        "staging_sha": "64aa680d47f0ea9f136929eaf5b47dd94a235fcf"
+      },
+      {
+        "path": "supabase/functions/dlice-orders/index.ts",
+        "status": "modified",
+        "head_sha": "846650a392d3a0f858b337750f9f2ca5c3fbfdd2",
+        "staging_sha": "78b310ad1ed05362a0be1400789783662d4c822e"
+      },
+      {
+        "path": "supabase/migrations/20261121135000_atomic_online_order_idempotency.sql",
+        "status": "added",
+        "head_sha": "71845d67ccae7617b99bd903468ab27264da77d3",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/tests/online_order_idempotency.test.sql",
+        "status": "added",
+        "head_sha": "ccaaa6449d2327f8cc88ace7e50ddc0cbc02070b",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/online-order-idempotency-contract.test.mjs",
+        "status": "added",
+        "head_sha": "647997db654d29ba789168d188e9ea99fdacfc1c",
+        "staging_sha": null
+      }
+    ]
+  },
+  {
+    "pr": 215,
+    "title": "ci(staging): add guarded seven-sale historical Cash backfill",
+    "head_sha": "dbabbfbb8d126d074737e61923cc5807eadcece5",
+    "base": "staging",
+    "unique_delta_count": 17,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/quality-checks.yml",
+        "status": "modified",
+        "head_sha": "36684b283c275f6c3a26bdd7897903a4f312c6ac",
+        "staging_sha": "f433d6eb05c9c123a6799f4add7b3f52fa77c037"
+      },
+      {
+        "path": ".github/workflows/staging-historical-cash-adjustment-submit.yml",
+        "status": "added",
+        "head_sha": "c56e972275d22c588195223e6af2bce326defc55",
+        "staging_sha": null
+      },
+      {
+        "path": ".github/workflows/staging-historical-cash-backfill.yml",
+        "status": "added",
+        "head_sha": "6515130475ef06fb9f680c8bd25eebe999903f5c",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/release/2026-12-04-historical-cash-tender-backfill-workflow.md",
+        "status": "added",
+        "head_sha": "6c70fef87561714f750014c0f46b6d81423b9589",
+        "staging_sha": null
+      },
+      {
+        "path": "erp.html",
+        "status": "modified",
+        "head_sha": "15c4ad8cef01c115eebad8c466892cbc1d4c9d9b",
+        "staging_sha": "4c0fa79eb10840dea7692e6e5a40ae1536971ceb"
+      },
+      {
+        "path": "supabase/functions/dlice-orders/index.ts",
+        "status": "modified",
+        "head_sha": "2663d1706908bc9eaf8a6058afaee3478d53bf26",
+        "staging_sha": "78b310ad1ed05362a0be1400789783662d4c822e"
+      },
+      {
+        "path": "supabase/functions/finance-coa-admin/index.ts",
+        "status": "added",
+        "head_sha": "070171e2d849140fb29a9315881d2fec24925e4a",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261205120000_harden_historical_cash_backfill_source_evidence.sql",
+        "status": "added",
+        "head_sha": "096ff7715546cf97e3442e4dfd0def1b259524a8",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261205130000_revoke_postgres_default_table_sequence_client_privileges.sql",
+        "status": "added",
+        "head_sha": "6ad7d91128f28b526c5d786626af643101526890",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/tests/default_function_execute_acl.test.sql",
+        "status": "modified",
+        "head_sha": "63617c5fd893a60cdf38bec58c320ad0425eb69a",
+        "staging_sha": "bf5ceeae4ec2bd7211d4066e6dea41eebde5063a"
+      },
+      {
+        "path": "supabase/tests/default_postgres_table_sequence_acl.test.sql",
+        "status": "added",
+        "head_sha": "725ba2598e4884cb77497b6a2ae2878199c5501f",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/tests/finance_prior_period_adjustment_approval_posting.test.sql",
+        "status": "added",
+        "head_sha": "48a6cce89d945ed6dc25bfd0b0b394cfa7ba6ae8",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/tests/pos_historical_cash_backfill_fail_closed.test.sql",
+        "status": "added",
+        "head_sha": "8ca1ff6f3b2bbef31783d2b8576b0671370098dd",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/historical-cash-backfill-workflow.test.mjs",
+        "status": "added",
+        "head_sha": "7bdf771dc625acbca5884575f0015829424f6d4f",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/staging/historical-cash-tender-backfill.mjs",
+        "status": "added",
+        "head_sha": "343bb9ed73e71ea0c586e89b7ab370ab5c616694",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/staging/run-historical-cash-tender-backfill.mjs",
+        "status": "added",
+        "head_sha": "07eb905002b953a408bb6dc56c7f0a449873f5c1",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/staging/submit-historical-cash-adjustment-requests.mjs",
+        "status": "added",
+        "head_sha": "96e12308b77266a4e3c1e3057c24f6d9548810a3",
+        "staging_sha": null
+      }
+    ]
+  },
+  {
+    "pr": 163,
+    "title": "feat(executive): sales monitor and approval workflow contracts",
+    "head_sha": "3d471ea92a715387bb1590eab3e63f11e427e654",
+    "base": "feat/executive-pos-order-workflows-20261128",
+    "unique_delta_count": 15,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/quality-checks.yml",
+        "status": "modified",
+        "head_sha": "77034dd1243a740ea50003f2b2a69ce8934414bf",
+        "staging_sha": "f433d6eb05c9c123a6799f4add7b3f52fa77c037"
+      },
+      {
+        "path": "docs/release/2026-11-28-executive-t01-t02.md",
+        "status": "added",
+        "head_sha": "e067540d47c5f5df42df6586408d755381cafdf8",
+        "staging_sha": null
+      },
+      {
+        "path": "erp.html",
+        "status": "modified",
+        "head_sha": "1a11e057186183f548411a262eff7e7b804cfe84",
+        "staging_sha": "4c0fa79eb10840dea7692e6e5a40ae1536971ceb"
+      },
+      {
+        "path": "scripts/staging-release-contract-tests.mjs",
+        "status": "modified",
+        "head_sha": "08da8dccb0248ee76c5091c90a6b00a23617daec",
+        "staging_sha": "de463e267204e99c9743d4a961ebb18d7ff199bc"
+      },
+      {
+        "path": "src/executive-approval-center.mjs",
+        "status": "modified",
+        "head_sha": "a9c2cc25e4fdf04dd31960c66849037b9f64c6fb",
+        "staging_sha": "5fd84d176211506154678e26fc2958d2364e08c2"
+      },
+      {
+        "path": "src/executive-persistence-repository.mjs",
+        "status": "added",
+        "head_sha": "ab98f3d0f475d972220da0ceec1e82c03c434f8b",
+        "staging_sha": null
+      },
+      {
+        "path": "src/executive-sales-monitor.mjs",
+        "status": "modified",
+        "head_sha": "d61b343fe3e2e6eab6a0c77b0a03a12b319b9c75",
+        "staging_sha": "fd2d23d0910fbef6e504f4039bb3f4be95c1fc80"
+      },
+      {
+        "path": "supabase/functions/dlice-orders/index.ts",
+        "status": "modified",
+        "head_sha": "0b1f6413127329269714e9ad8ccd7fdbbfc2225b",
+        "staging_sha": "78b310ad1ed05362a0be1400789783662d4c822e"
+      },
+      {
+        "path": "supabase/migrations/20261128110000_executive_command_center_persistence.sql",
+        "status": "added",
+        "head_sha": "8af85d8d6351afd1d62c6261502aa45511b5de47",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/bi-evidence-ingestion-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "33a0dccbcbed3b3877c420c6a00c2bb36b866979",
+        "staging_sha": "21b0b9bebafe8cfebff8d1cb7cd903f91df8871f"
+      },
+      {
+        "path": "tests/contracts/executive-persistence-sql-contract.test.mjs",
+        "status": "added",
+        "head_sha": "78fd07c41d30a31d2c35a89f263dc6d8f4cdea70",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/executive-persistence.contract.test.mjs",
+        "status": "added",
+        "head_sha": "ae2725071cf69d7948a6c8483b730eecf1b8d308",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/executive-sales-approval.contract.test.mjs",
+        "status": "added",
+        "head_sha": "02a3a16682b0f68a8e13f01259b6d86afebe8362",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "88ca63467f828551de06c0e9f7cfb40cd44293a7",
+        "staging_sha": "673677f6dc3e1c4e776282af8add2597b739ad9e"
+      },
+      {
+        "path": "tests/runtime/dlice-orders-auth-action-probes.mjs",
+        "status": "modified",
+        "head_sha": "a900d81c5368e4017300079dab74e5ec4b4b2234",
+        "staging_sha": "1956e0630f551894d951cb45be58ef32bbe3ef94"
+      }
+    ]
+  },
+  {
+    "pr": 181,
+    "title": "feat(pos): centralize bank transfer and QRIS manual payments at HQ",
+    "head_sha": "29807a503aa8606e81342de96a16b6a0ff2097a8",
+    "base": "staging",
+    "unique_delta_count": 47,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/feature-acceptance-midtrans.yml",
+        "status": "modified",
+        "head_sha": "a2928bf5c73df52f2a243d52fd41f54a0ed48750",
+        "staging_sha": "c62f4f265aa549346b392469e33aea6ebfcdc1e3"
+      },
+      {
+        "path": ".github/workflows/quality-checks.yml",
+        "status": "modified",
+        "head_sha": "2932636670856e151c0028236179b6c17ac96ce8",
+        "staging_sha": "f433d6eb05c9c123a6799f4add7b3f52fa77c037"
+      },
+      {
+        "path": "docs/POS_HQ_MANUAL_PAYMENT_ACCEPTANCE.md",
+        "status": "added",
+        "head_sha": "fb2201a975fd6fee7db8e89ca8398a80c9fd76d0",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/audits/FOUR_SOURCE_ONLY_MIGRATIONS_DEPENDENCY_AUDIT_20261130.md",
+        "status": "added",
+        "head_sha": "3723922ec1bbcd3ffc75dbea26a97eb608e87074",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/audits/MIDTRANS_EVIDENCE_REQUEST_20261130.md",
+        "status": "added",
+        "head_sha": "b6d58bb24e3d363ee707c81b774a75660da967c7",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/audits/MIDTRANS_LEGACY_DISPOSITION_20261130.md",
+        "status": "added",
+        "head_sha": "353bc8d8866bbd12723a1e54b3535ab896ecb795",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/audits/STAGING_MIGRATION_EXECUTION_RUNBOOK_20261130.md",
+        "status": "added",
+        "head_sha": "c80f970059efd33486db4ef9abd081b51f2148c1",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/audits/STAGING_MIGRATION_RECONCILIATION_20261130.md",
+        "status": "added",
+        "head_sha": "f5ad9b8c17a2740ead4968105f95f6c15a76ba7c",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/audits/migration-source-archive/20261129104739_20261128102000_executive_approval_center.sql",
+        "status": "added",
+        "head_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/audits/migration-source-archive/20261129104911_20261128103500_order_state_transition_atomic.sql",
+        "status": "added",
+        "head_sha": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/audits/migration-source-archive/20261129104916_20261129050000_menu_recipe_workflows.sql",
+        "status": "added",
+        "head_sha": "abffa343058a48c07e722dbb12f172540aed28a4",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/audits/migration-source-archive/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+        "status": "added",
+        "head_sha": "cb6095b6c4ec73261b272ff7155b762df3b095d0",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/audits/migration-source-archive/20261129171529_kds_ticket_item_tenant_scope.sql",
+        "status": "added",
+        "head_sha": "85b7f270d231cc86a58a7543e9ac112f57d1f515",
+        "staging_sha": null
+      },
+      {
+        "path": "docs/audits/migration-source-archive/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+        "status": "added",
+        "head_sha": "e07cf0467b6ac5bdc44ea98005355e3e84284be7",
+        "staging_sha": null
+      },
+      {
+        "path": "erp.html",
+        "status": "modified",
+        "head_sha": "56d57ddad3725fb37cef1b3a3aed751f4cabc7c0",
+        "staging_sha": "4c0fa79eb10840dea7692e6e5a40ae1536971ceb"
+      },
+      {
+        "path": "src/pos-payment-policy.mjs",
+        "status": "modified",
+        "head_sha": "6126bb426e6a4923738742c33eb8005825896d0d",
+        "staging_sha": "e5421ebae87dc74f6e91d735081f6d7747e76c91"
+      },
+      {
+        "path": "src/supabase-pos-workflow-adapter.mjs",
+        "status": "modified",
+        "head_sha": "10b0136f124c0be71b4d4136f5435d723c204675",
+        "staging_sha": "0775b26029681ee27d9e1630f23ec4948258b0e0"
+      },
+      {
+        "path": "supabase/functions/dlice-orders/index.ts",
+        "status": "modified",
+        "head_sha": "064d55203c464dc0bbcdcde21d1b219533e5dcb9",
+        "staging_sha": "78b310ad1ed05362a0be1400789783662d4c822e"
+      },
+      {
+        "path": "supabase/functions/dlice-orders/tenant-permissions.ts",
+        "status": "modified",
+        "head_sha": "f7e001a657be3a44900703a4c6a7dcdf0354d9ed",
+        "staging_sha": "077bde431e3b1e4663108e21d704d933cb1ebd02"
+      },
+      {
+        "path": "supabase/functions/pos-midtrans-payment/index.ts",
+        "status": "modified",
+        "head_sha": "043c5c5f2ae2448cc3fb6b79c03014ef8de4d36e",
+        "staging_sha": "4af3b97ca7686743cb0172d580c3f35d2707abb3"
+      },
+      {
+        "path": "supabase/functions/pos-midtrans-payment/index_test.ts",
+        "status": "added",
+        "head_sha": "5428323869b1e4934c28ed11cc367db9e0a92a14",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/functions/pos-midtrans-payment/retired.ts",
+        "status": "added",
+        "head_sha": "0eb5aa0fd0401f7da39fa2d05b3fe4b22755131e",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+        "status": "added",
+        "head_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
+        "status": "added",
+        "head_sha": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+        "status": "added",
+        "head_sha": "abffa343058a48c07e722dbb12f172540aed28a4",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+        "status": "modified",
+        "head_sha": "c69760fe13350d739f4b7e3d95a5f7258355b0fb",
+        "staging_sha": "6a25092327c2d5889ddaa228b3b99c46728a9612"
+      },
+      {
+        "path": "supabase/migrations/20261129153600_pos_manual_approval_atomic_tender_finalize.sql",
+        "status": "added",
+        "head_sha": "622999519057e4d563faf9faa44e4cb473e57b52",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261130102000_pos_cash_tender_receipt_finance_finalization.sql",
+        "status": "added",
+        "head_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261130102500_kds_ticket_item_tenant_scope.sql",
+        "status": "added",
+        "head_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261130103000_admin_profile_audited_security_definer_owner_guard.sql",
+        "status": "added",
+        "head_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261130110000_tenant_invite_auth_lookup_security_definer.sql",
+        "status": "added",
+        "head_sha": "0b7236e8ff2843f93e14ef97d10649d62b534539",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql",
+        "status": "added",
+        "head_sha": "d0d0423e64be5008a9b8b194e8846f5aeadda89b",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261130121101_pos_hq_manual_payment_cross_tenant.sql",
+        "status": "added",
+        "head_sha": "321ed6c759c8f2c83dcd4a70b527f4e8a7811dcb",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261130121102_harden_owner_branch_assignment_json_boolean.sql",
+        "status": "added",
+        "head_sha": "5e9da8de51648ad06d663a67972586956cf03195",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261130121103_pos_cash_tender_single_atomic_finalize.sql",
+        "status": "added",
+        "head_sha": "49e3fc3695461c6e6245c1b5edb4dde6389159a8",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/tests/pos_hq_manual_payment_cross_tenant.test.sql",
+        "status": "added",
+        "head_sha": "1dcc90c8a00a55f276ef0f5d443e45f297d445b8",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/tests/pos_hq_manual_payment_runtime.test.sql",
+        "status": "added",
+        "head_sha": "64f88ad966d8ee1e74cebd0ca7bc42d5342096c8",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/tests/service_role_jwt_guard_contract.test.sql",
+        "status": "modified",
+        "head_sha": "bae5bab4138a331fc4e624ceb56a557ce58039da",
+        "staging_sha": "31d3d76f801aa1888d034855d6cf2904849537a8"
+      },
+      {
+        "path": "tests/contracts/hq-manual-payment-checkout.test.mjs",
+        "status": "added",
+        "head_sha": "89bc2a180d2ce51edb745439cfaefce831196aaa",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/pos-cart.test.mjs",
+        "status": "modified",
+        "head_sha": "f472654cc436a04f57d2216f94dade5899ee881b",
+        "staging_sha": "3cd8951c460a87e9ac1348615a697740456bf1e7"
+      },
+      {
+        "path": "tests/contracts/pos-hq-manual-payment-migration.test.mjs",
+        "status": "added",
+        "head_sha": "600bdc49d1de70f4d07206ac21f2b51cd9d79d54",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/pos-payment-policy.test.mjs",
+        "status": "added",
+        "head_sha": "6f8ee3735208dcc2a776e3c2d3f8b69f9f260dda",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
+        "status": "modified",
+        "head_sha": "67530a874494e9b673dcb2d96d969deb32bb3ddb",
+        "staging_sha": "1b14a59e28ee60252505b33857e4eed8968a8e2c"
+      },
+      {
+        "path": "tests/contracts/pos-shift-cash-migration.test.mjs",
+        "status": "modified",
+        "head_sha": "67f0ba44f074717d1e97f1eb81086e2982fd3638",
+        "staging_sha": "94cc58137523fab2afef4556ddbc3b5a1ae1b4de"
+      },
+      {
+        "path": "tests/contracts/staging-migration-reconciliation-manifest.test.mjs",
+        "status": "added",
+        "head_sha": "6f5da5dac9f7e7748f5beb5fd283d53c1e638b9c",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "14a06a901c225def48042ef6e3424cf1ced872e0",
+        "staging_sha": "673677f6dc3e1c4e776282af8add2597b739ad9e"
+      },
+      {
+        "path": "tests/runtime/dlice-orders-auth-action-probes.mjs",
+        "status": "modified",
+        "head_sha": "b545380f1a7c8d50ea09bff357ff2c3005d40697",
+        "staging_sha": "1956e0630f551894d951cb45be58ef32bbe3ef94"
+      }
+    ]
   }
 ]
 ```
