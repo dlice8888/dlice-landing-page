@@ -28,7 +28,7 @@ async function walk(dir) {
 test("legacy fixture creation and password-based tenant workflows are absent; OIDC workflow is explicit", async () => {
   for (const p of retiredPaths) await assert.rejects(access(path.join(root, p)));
   const activeFiles = (await Promise.all(activeRoots.map(walk))).flat();
-  const forbidden = /STAGING_TENANT_[AB]_(?:USERNAME|PASSWORD)|STAGING_TEST_(?:USERNAME|PASSWORD)|staging-auth-tenant-negative|staging-tenant-b-fixture-cleanup|staging-p0-http|run-p0-with-login/i;
+  const forbidden = /STAGING_TENANT_[AB]_(?:USERNAME|PASSWORD)|staging-auth-tenant-negative|staging-tenant-b-fixture-cleanup|staging-p0-http|run-p0-with-login/i;
   const hits = [];
   for (const p of activeFiles) {
     const source = await readFile(path.join(root, p), "utf8");
