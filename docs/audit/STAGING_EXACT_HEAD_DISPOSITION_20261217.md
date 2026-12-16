@@ -229,3 +229,23 @@ The existing PR36 and PR51 manifests provide paginated changed paths, and the li
 The complete #71–#288 and #289–#344 file-level blob/SQL ledger is therefore **NOT COMPLETE**. In particular, inherited deltas in stacked branches and all superseded PRs still require per-file source/target blob comparison. No bulk port or closure is authorized by the existing path-only manifests.
 
 No migration or application mutation was made as part of this checkpoint.
+
+
+## 16. Additional live Staging security-advisor and E6 checks
+
+Supabase Security Advisor returned:
+- INFO `rls_enabled_no_policy`: three tables — `procurement_purchase_order_approval_policies`, `procurement_purchase_order_transitions`, and `products`.
+- WARN `authenticated_security_definer_function_executable`: `public.pos_resolve_tenant_account_type(uuid)`.
+- WARN `auth_leaked_password_protection`: leaked-password protection is disabled in Auth configuration.
+
+Read-only ACL inspection confirms the three no-policy tables deny table SELECT/INSERT to `anon` and `authenticated`; `service_role` has the observed server-side privileges. Do not add client grants or generic permissive policies just to clear the INFO finding. Their server-only access contract should be retained and covered by explicit ACL tests.
+
+The `pos_resolve_tenant_account_type(uuid)` finding is an intentional guarded exception in current SQL: it is SECURITY DEFINER, `search_path=''`, callable by authenticated but not anon/service_role; the function requires `auth.uid()`, then active tenant membership or server-controlled `app_metadata.platform_owner=true`, and only returns active/trial tenant account type. Keep this exception only with exact pgTAP/runtime proof; do not blindly revoke it without checking its authenticated UI caller. Leaked-password protection is a project Auth setting and needs authorized project configuration, not a migration.
+
+Updated read-only Staging counts and relational gaps:
+- 130 POS sales; 100 sales with tenders; 100 with immutable receipt; 123 with fulfillment.
+- 30 sales have no tender, no receipt, and no direct source-id Finance journal match; 7 sales have no fulfillment. The 30 are not presumed invalid until legacy/payment-model classification is complete.
+- 66 settlements and 166 Finance journals (100 `pos_sale_payment`, 66 `pos_manual_settlement`); all 166 journals are posted, but these totals alone do not prove per-order reconciliation.
+- 0 requisitions/lines, 0 POs/PO lines, 0 purchase receipts, 0 production batches, 0 production consumptions, 0 Finished Goods movements, and 0 HR employee records.
+
+No synthetic test transaction was inserted. Transaction-level E6 remains NOT PROVEN for all six requested journeys.
