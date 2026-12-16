@@ -188,3 +188,11 @@ Some controls cannot be enforced by repository code alone:
 - The procurement receiving positive-path workflow is explicitly gated by `confirm_staging_mutations=true`. Do not run it until the required QA Finance identity, active permissions, Owner-approved QA policy, and branch receiving setup have been verified. A PR contract-test pass is not evidence that a QA account was provisioned or that a PO/receipt/stock ledger transaction was executed.
 - The PR #308 read-only tenant acceptance workflow remains a read-only probe. Do not interpret its successful contract tests as an authenticated browser E6 transaction.
 - Production remains audit-only. No manual edits to `schema_migrations`, no fabricated operational records, and no release gate changes. Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` until authenticated positive/negative E2E and source-to-ledger reconciliation pass.
+
+
+## 2026-12-17 — Finance migration source/history version parity
+
+- PR #342's Finance migration was applied to Staging by the controlled migration operation. Supabase recorded applied version `20261216191513` with recorded migration name `20261216100000_harden_historical_cash_backfill_source_evidence`.
+- PR #346 renames the repository source file to `supabase/migrations/20261216191513_harden_historical_cash_backfill_source_evidence.sql`. The SQL blob is unchanged (`096ff7715546cf97e3442e4dfd0def1b259524a8`); this is a filename/history provenance correction only, not a new migration or database mutation.
+- Require exact-head quality checks and disposable PostgreSQL migration replay before merging the rename. Never edit `schema_migrations` manually or reapply this migration.
+- The Finance migration introduced a service-role-only adjustment-posting RPC and revoked execution from the obsolete tender-backfill RPC. No historical Cash transactions were posted; Finance Controller approval and OPEN fiscal period remain prerequisites.
