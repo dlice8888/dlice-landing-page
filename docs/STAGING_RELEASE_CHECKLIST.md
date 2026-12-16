@@ -222,3 +222,18 @@ Some controls cannot be enforced by repository code alone:
 - Four Order migrations are byte-identical to their #284 source predecessors; one executable source per behavior is retained under the forward `2026121612/13/14` versions.
 - Staging history does not yet contain those four versions. No Order migration was applied as part of this port.
 - Exact-head CI and disposable PostgreSQL full migration replay are mandatory before merge.
+
+
+## 2026-12-17 — Order Management migrations applied and source/history parity
+
+- Canonical Order Management owner PR #350 merged to Staging at `a483c3d2dbde965b49ba3559313bdc19c85e614c`.
+- Exact-head PR checks all passed: quality, stock transfer boundary, KDS offline, feature/Midtrans, CORS, Procurement requisition/receiving, CRM replay, and full disposable PostgreSQL migration replay.
+- QA Finance provisioning contract-tests passed but the actual `provision-qa-finance-controller` job was skipped.
+- Four Order migrations applied sequentially to Staging. Supabase history records:
+  - `20261216194403` — `order_queue_stable_keyset_cursor`
+  - `20261216194408` — `order_branch_failover_primary_preference`
+  - `20261216194411` — `atomic_online_order_idempotency_forward`
+  - `20261216194413` — `order_status_notification_outbox_enqueue`
+- PR #352 renames the four source files to those exact history versions. Each source blob is preserved byte-for-byte; SQL is not reapplied and migration history is not edited.
+- Live checks: `online_order_idempotency` has RLS enabled; anon/authenticated SELECT denied; service_role SELECT allowed. The Order RPCs deny anon/authenticated EXECUTE and allow service_role EXECUTE.
+- Staging history now has 163 rows. Migration replay and file/history parity are separate checks from authenticated P01–P09 and E6 runtime acceptance.
