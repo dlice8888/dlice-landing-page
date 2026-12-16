@@ -4396,3 +4396,8 @@ Current staging migration history: 157 versions, latest `20261215190335`. No mig
 ## Domain 15 default ACL deduplication — PR #343
 
 #215 migration `20261205130000_revoke_postgres_default_table_sequence_client_privileges.sql` and #285 migration `20261212210000_admin_revoke_public_default_table_sequence_privileges.sql` implement the same policy: revoke postgres-owned public-schema DEFAULT privileges on tables and sequences from PUBLIC, anon and authenticated. Neither version is present in the 157-version Staging migration history. A read-only `pg_default_acl` query confirmed sequence defaults still grant anon/authenticated SELECT/UPDATE/USAGE; table defaults already do not grant client roles. The canonical Domain 15 port is one forward-only migration `20261216110000_admin_default_table_sequence_acl_hardening.sql` in PR #343. Its four-assertion pgTAP test also verifies service_role defaults remain. Existing-object ACLs are not changed. Do not apply either source migration version independently.
+
+
+## Current 36-open-PR reconciliation snapshot
+
+Current open list: #343, #342, #181, #164, #246, #117, #217, #285, #284, #279, #225, #278, #216, #215, #71, #104, #123, #127, #146, #150, #160, #161, #162, #163, #167, #177, #221, #222, #238, #280, #306, #321, #287, #288, #111, #107. This supersedes the earlier 35-open snapshot. #342 and #343 are canonical owner-port candidates; #341 and #340 were closed unmerged as stale/duplicate candidates. This is an interim count of 36 because source PRs have not all been closed after their unique code, workflow, tests and dependency deltas are reconciled. The target remains 18 canonical domain owner PRs maximum. Migration deduplication alone is not sufficient to close #215, #216, #278, #285 or other source PRs.
