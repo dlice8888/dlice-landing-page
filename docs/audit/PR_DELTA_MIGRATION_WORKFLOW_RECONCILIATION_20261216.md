@@ -4391,3 +4391,8 @@ The Staging code/runtime base at the start of this refresh was 41dc101d5217ba6f4
 PR #341 exact-head CI at `1d026bbd20a8ee63463c90cc5e1d471af70c6206`: runs 49842026339, 49842026345, 49842026273, 49842026284, 49842026370, 49842026198 completed. Quality, Feature/Midtrans, KDS, disposable migration replay, and CRM disposable replay passed. The protected QA Finance provisioning job was skipped by the pull_request trigger and requires a separately confirmed manual staging action. PR #341 has no independent review yet.
 
 Current staging migration history: 157 versions, latest `20261215190335`. No migration from #341 was applied.
+
+
+## Domain 15 default ACL deduplication — PR #343
+
+#215 migration `20261205130000_revoke_postgres_default_table_sequence_client_privileges.sql` and #285 migration `20261212210000_admin_revoke_public_default_table_sequence_privileges.sql` implement the same policy: revoke postgres-owned public-schema DEFAULT privileges on tables and sequences from PUBLIC, anon and authenticated. Neither version is present in the 157-version Staging migration history. A read-only `pg_default_acl` query confirmed sequence defaults still grant anon/authenticated SELECT/UPDATE/USAGE; table defaults already do not grant client roles. The canonical Domain 15 port is one forward-only migration `20261216110000_admin_default_table_sequence_acl_hardening.sql` in PR #343. Its four-assertion pgTAP test also verifies service_role defaults remain. Existing-object ACLs are not changed. Do not apply either source migration version independently.
