@@ -25,12 +25,25 @@ permissions:
   contents: read
 
 jobs:
+  reusable-contract:
+    uses: ./.github/workflows/reusable-node-contract.yml
+    with:
+      check_name: contract
+      test_command: node tests/staging/procurement-requisition-contract.mjs
+      node_version: '22'
+      timeout_minutes: 10
+
   contract:
+    needs: reusable-contract
+    if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Verify purchase requisition API/UI/database contract
-        run: node tests/staging/procurement-requisition-contract.mjs
+      - name: Preserve the original required check context
+        shell: bash
+        run: |
+          if [[ "${{ needs.reusable-contract.result }}" != "success" ]]; then
+            echo "::error::Reusable procurement requisition contract did not succeed."
+            exit 1
+          fi
+          echo "PASS: reusable procurement requisition contract succeeded."
