@@ -2208,7 +2208,7 @@ Source: fully paginated GitHub changed-file API, snapshot 2026-12-16. File-level
     "pr": 287,
     "domain": "Inventory & Warehouse",
     "dependency_disposition": "See source crosswalk",
-    "file_count": 6,
+    "file_count": 7,
     "migration_paths": [],
     "workflow_paths": [],
     "test_paths": [
@@ -6314,7 +6314,8 @@ PR #340 is a duplicate draft candidate closed without merge; it is not part of t
     "docs/audit/ADMIN_DEFAULT_ACL_PORT_20261216.md",
     "docs/audit/PR_CROSSWALK_LIVE_51_TO_18_20261216.md",
     "docs/audit/PR_FILE_MANIFEST_51_20261216.json.md",
-    "docs/audit/PR_DELTA_MIGRATION_WORKFLOW_RECONCILIATION_20261216.md"
+    "docs/audit/PR_DELTA_MIGRATION_WORKFLOW_RECONCILIATION_20261216.md",
+    "docs/audit/WORKFLOW_CROSSWALK_34_TO_18_20261216.md"
   ],
   "disposition": "Clean Staging-based forward-only consolidation; exact-head CI/replay and authenticated ACL E6 pending; not merged or applied."
 }
