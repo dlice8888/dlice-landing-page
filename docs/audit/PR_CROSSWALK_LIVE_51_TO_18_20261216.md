@@ -247,3 +247,29 @@ Do not close any PR solely to reach 18. The target is 18 canonical business-doma
 ## Documentation-only HEAD advancement
 
 The Staging code/runtime base at the start of this refresh was 41dc101d5217ba6f4c758f031bbd214ac9cc390c. Subsequent commits in this refresh changed audit documentation only; re-query the staging branch ref for the current documentation tip. These commits do not alter SQL migration sources or business data. Supabase migration history remains 157 applied versions; source/history parity was rechecked at 157/157.
+
+
+## Current verification addendum — 16 Dec 2026 (22:00 WIB refresh)
+
+### Live inventory and ownership
+- Re-ran the paginated GitHub PR inventory: **34 open PRs / 34 unique PR numbers**. The 34-row current branch/base/head snapshot above is the authoritative current inventory; the path-level file manifest for the 33 pre-existing PRs remains in `PR_FILE_MANIFEST_51_20261216.json.md`, and PR #321's 19 exact changed paths are listed above.
+- All 34 PRs are authored by `dlice8888`; none of the 34 has a GitHub assignee. No separate domain owner issue exists for each PR. The three tracker issues #34 (master 18-domain PRD/owner map), #170 (migration provenance/reconciliation) and #45 (authenticated E6) remain the canonical routing points and are unassigned. Do not imply an individual owner has accepted responsibility.
+- Current 34-to-18 disposition remains: one canonical owner per business domain; #246 is promotion envelope, #164 is multi-domain parent, #278 is migration-port helper, and #306/#221/#177/#160/#104/#150 are cross-cutting QA/security/audit contributions to be absorbed into the relevant canonical owner, not extra domains.
+- No PR was merged or closed in this refresh. No PR should be closed until its unique files, migration effects, workflow triggers, tests and issue references are proven ported into the receiving domain owner.
+
+### Exact-head CI / review evidence refreshed
+| PR | Current candidate / evidence | Review / disposition |
+|---:|---|---|
+| #321 | Head `dfb9d0b684bb52a19b9c568b4ea492f110028cb6`; 7 Actions workflows completed SUCCESS: disposable migration replay, QA Finance Controller provisioning workflow, mutation-policy audit, Feature/Midtrans, Kitchen KDS, Free quality, CRM disposable replay. The QA Finance provisioning workflow's guarded provisioning job is skipped/manual-only in PR context; do not count identity creation as tested. | 0 submitted reviews; P01–P09 shared-Staging dispatch not run; migration not applied; not merge-ready. |
+| #285 | Head `c2c7afa950cb00d6685669417864b15358ccb218`; 3 push checks SUCCESS: Free quality, CRM disposable replay, disposable migration replay. | 0 submitted reviews; PR is Draft and GitHub currently reports non-mergeable. The replay proves disposable source behavior only, not Staging apply or E6. |
+| Other open PRs | Per-PR workflow evidence remains as recorded in the full inventory table. A missing run, earlier-head run, skipped job or blocked job is not PASS. | Re-query exact current head before any merge; no inherited PASS across changed SHAs. |
+
+### Live Staging security and migration snapshot
+- Staging database reports **157 applied migrations**. Prior full source/history reconciliation is **157/157**; no source-only or DB-only versions were recorded in that reconciliation.
+- `procurement_purchase_order_approval_policies`, `procurement_purchase_order_transitions`, and `products` are RLS-enabled with **zero policies**. Live ACL inspection also shows `anon` and `authenticated` have no SELECT/INSERT/UPDATE/DELETE privileges on these tables; service_role and postgres retain table privileges. Keep them server-only; do not add broad client policies.
+- `public.pos_resolve_tenant_account_type(uuid)` is SECURITY DEFINER, fixed empty search_path, checks `auth.uid()` and active tenant membership or the trusted `app_metadata.platform_owner` claim, and returns only active tenant account_type. Current EXECUTE privileges include `authenticated`, but not `anon` or `service_role`. This is an explicit linter warning and needs a caller/dependency review before changing ACL; do not revoke blindly.
+- Supabase security warnings currently include leaked-password protection disabled and authenticated execution of the scoped SECURITY DEFINER resolver. The no-policy tables remain informational findings, not evidence of direct client access because the client table grants are absent.
+- Release gates remain `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`; Production remains audit-only.
+
+### Operational consequence
+The source crosswalk is complete as an inventory of the current 34 open PRs against the 18-domain ownership model, with exact file manifests, migration paths, workflow paths, base/head dependencies and issue routing in the linked sections above. **Implementation consolidation is not complete**: 34 open PRs remain; several domains still lack a dedicated owner PR; shared-Staging P01–P09 and authenticated browser E6 are outstanding. Do not report “all PRs merged” or “all data reconciled” until the domain ports are merged in dependency order, all source/history parity checks pass, and authenticated transaction-to-ledger reconciliation is evidenced.
