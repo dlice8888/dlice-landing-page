@@ -6258,3 +6258,34 @@ Source: fully paginated GitHub changed-file API, snapshot 2026-12-16. File-level
   - `supabase/functions/staging-tenant-session/index.ts`
 
 Disposition: clean Staging-based OIDC port, candidate only. #321 replaces stale OIDC implementation direction from #111/#117; it deliberately excludes QA identity bootstrap and #306 P01-P15 role probes. The migration remains unapplied pending manual P01-P09 and approval.
+
+## Post-register exact file manifest — PR #341 (current 35-open-PR inventory)
+
+```json
+{
+  "pr": 341,
+  "domain": "Finance & Accounting",
+  "owner_issue": 332,
+  "head": "domain/finance-accounting-owner-20261216-v2",
+  "head_sha": "1d026bbd20a8ee63463c90cc5e1d471af70c6206",
+  "base": "staging",
+  "base_sha": "24b5ee9cffa9deefa8db275334a86235fd650270",
+  "file_count": 4,
+  "migration_paths": [
+    "supabase/migrations/20261216100000_harden_historical_cash_backfill_source_evidence.sql"
+  ],
+  "workflow_paths": [],
+  "test_paths": [
+    "supabase/tests/finance_prior_period_adjustment_approval_posting.test.sql",
+    "supabase/tests/pos_historical_cash_backfill_fail_closed.test.sql"
+  ],
+  "other_paths": [
+    "docs/audit/FINANCE_HISTORICAL_CASH_PORT_20261216.md"
+  ],
+  "source_pr": 215,
+  "source_migration_blob_sha": "096ff7715546cf97e3442e4dfd0def1b259524a8",
+  "disposition": "Forward-only port candidate; exact-head automated CI and disposable replay pass; independent review, manual Finance QA provisioning and authenticated E6 remain outstanding. Not merged or applied."
+}
+```
+
+PR #340 is a duplicate draft candidate closed without merge; it is not part of the current 35 open PR count. PR #341 is the canonical active Finance port candidate.
