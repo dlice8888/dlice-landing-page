@@ -287,11 +287,11 @@ After #342 merge, #343 and #344 are each one commit behind current Staging and d
 - Staging application succeeded. Supabase history records version `20261216193020`, name `20261216110000_admin_default_table_sequence_acl_hardening`; history count 159.
 - Live pg_default_acl check after application: public-schema postgres default TABLE/SEQUENCE grants no longer include PUBLIC, anon or authenticated; postgres and service_role grants remain. Existing relation ACLs were not changed by this DEFAULT PRIVILEGES migration.
 - Four disposable pgTAP assertions passed. Full migration replay on #348's exact head passed on rerun after one transient runtime fixture 401 on the first attempt.
-- PR #349 is a filename-only provenance correction to align source prefix with applied version `20261216193020`. Its exact-head CI and replay are still pending; do not reapply SQL or edit schema_migrations.
+- PR #349 merged at `1770fd4c5a195c178d5cdd2cb2f3211e8e4d3575` after all six exact-head CI workflows and disposable PostgreSQL replay passed. The old `20261216110000_...sql` path is absent; canonical source `20261216193020_admin_default_table_sequence_acl_hardening.sql` is present with the same blob `874f366c23f9769795d9d160323c2a0cd664b24c`. Migration history version `20261216193020` remains the applied record; no reapplication or schema_migrations edit.
 
 ## 20. PR #344 — 24-path file-level manifest at original head
 
-Source PR #344 head: `ef227af88667fe7ee7744ee6127ef23411ab7f44`; original base: `d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be`. All blob SHAs below were fetched at that exact head. Candidate is 38 commits ahead and 2 behind current Staging after #348; this is provenance evidence, not permission to merge the stale branch.
+Source PR #344 head: `ef227af88667fe7ee7744ee6127ef23411ab7f44`; original base: `d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be`. All blob SHAs below were fetched at that exact head. At the time of the comparison it was 38 commits ahead and 2 behind current Staging after #348. The old #344 PR is now closed unmerged and superseded by #350.
 
 | Path | Blob SHA | Bytes | Disposition |
 |---|---|---:|---|
@@ -322,14 +322,14 @@ Source PR #344 head: `ef227af88667fe7ee7744ee6127ef23411ab7f44`; original base: 
 
 The four #344 migrations were each compared with their #284 predecessor and found byte-identical; only timestamped filenames differ. Their versions `20261216120000`, `20261216123000`, `20261216133000`, `20261216140000` are absent from live Staging history. No SQL from #344 has been applied to Staging.
 
-Existing Staging dependencies were verified for order timeline, cancellation/refund and branch reservation functions. The new failover wrapper and online-order idempotency objects are supplied by the candidate migrations. Port only these 24 audited paths from a fresh current-Staging base; do not merge #344's stale branch directly.
+Existing Staging dependencies were verified for order timeline, cancellation/refund and branch reservation functions. The new failover wrapper and online-order idempotency objects are supplied by the candidate migrations. These 24 audited paths were ported from a fresh current-Staging base into #350 (25 files including updated audit/release docs); do not merge #344's stale branch directly.
 
 ## 21. Updated canonical 18-domain ownership snapshot
 
 The owner issue map is #322–#339, one issue per domain. Current PR owner candidates/merged owners from the live crosswalk:
 - Domain 01 Executive Command Center: #163 open.
 - Domain 02 POS & Checkout: #181 open.
-- Domain 03 Order Management: #350 to be created as a fresh current-Staging port from the #344 24-path ledger; #284 remains open pending full residual disposition.
+- Domain 03 Order Management: #350 open, fresh current-Staging owner PR with 25 files (24 audited source paths plus current-base docs); exact-head CI pending. #344 closed unmerged as superseded; #284 remains open pending full residual disposition.
 - Domain 04 Kitchen & Production: #317 merged.
 - Domain 05 Menu & Recipe: #286 merged.
 - Domain 06 Inventory & Warehouse: #314 merged; #287 remains open for owner-authorized tenant catalog mapping.
