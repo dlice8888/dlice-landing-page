@@ -213,3 +213,12 @@ Some controls cannot be enforced by repository code alone:
 - PR #351 renames the repository source to `supabase/migrations/20261216193020_admin_default_table_sequence_acl_hardening.sql` without changing SQL content (blob `874f366c23f9769795d9d160323c2a0cd664b24c`).
 - This is a filename-only provenance correction. The migration is already applied; do not reapply it or manually edit `schema_migrations`.
 - Exact-head quality checks and disposable PostgreSQL migration replay are required before merging the rename.
+
+
+## 2026-12-17 — Domain 03 Order Management canonical port
+
+- Canonical owner issue #324; fresh current-Staging owner PR #350.
+- Ported the 24-path file manifest from #344 head `ef227af88667fe7ee7744ee6127ef23411ab7f44` onto Staging head `1770fd4c5a195c178d5cdd2cb2f3211e8e4d3575`.
+- Four Order migrations are byte-identical to their #284 source predecessors; one executable source per behavior is retained under the forward `2026121612/13/14` versions.
+- Staging history does not yet contain those four versions. No Order migration was applied as part of this port.
+- Exact-head CI and disposable PostgreSQL full migration replay are mandatory before merge.
