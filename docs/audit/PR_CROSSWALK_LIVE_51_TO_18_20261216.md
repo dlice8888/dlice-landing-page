@@ -246,4 +246,4 @@ Do not close any PR solely to reach 18. The target is 18 canonical business-doma
 
 ## Documentation-only HEAD advancement
 
-The crosswalk refresh, full-content restoration, and PR #162 branch-field correction were committed as documentation-only changes. Current Staging branch HEAD is 4aa514d109615d835d857dab790b71b9b25b381e. These commits do not alter SQL migration sources or business data. Supabase migration history remains 157 applied versions; source/history parity was rechecked at 157/157.
+The Staging code/runtime base at the start of this refresh was 41dc101d5217ba6f4c758f031bbd214ac9cc390c. Subsequent commits in this refresh changed audit documentation only; re-query the staging branch ref for the current documentation tip. These commits do not alter SQL migration sources or business data. Supabase migration history remains 157 applied versions; source/history parity was rechecked at 157/157.
