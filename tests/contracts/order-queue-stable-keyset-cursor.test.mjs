@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createSupabaseOrderWorkflowAdapter } from "../../src/supabase-order-workflow-adapter.mjs";
 
-const migration = await readFile(new URL("../../supabase/migrations/20261214120000_order_queue_stable_keyset_cursor.sql", import.meta.url), "utf8");
+const migration = await readFile(new URL("../../supabase/migrations/20261216120000_order_queue_stable_keyset_cursor.sql", import.meta.url), "utf8");
 
 test("queue keyset cursor uses timestamp plus source id to avoid ties being skipped", () => {
   assert.match(migration, /p_cursor_created_at timestamptz/);
