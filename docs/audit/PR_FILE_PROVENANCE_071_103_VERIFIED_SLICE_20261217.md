@@ -251,3 +251,38 @@ PR #101's patch contains only a workflow quality-check change; it does not intro
 | #112 | `20261120125000_harden_owner_metadata_boolean.sql` | `5b9d0374288ee309c0b24b486e719508af4fd14c` (13,547 bytes) | Exact blob at `20261124121039_harden_owner_metadata_boolean.sql`; current Staging history version `20261124121039`, normalized by #141. |
 
 The live Staging function definitions confirm the #112 migration's JSON-boolean Owner metadata checks and service-role JWT checks are present. The #109 same-tenant transfer trigger source is byte-identical at the normalized #141 path. #111's OIDC audit table is not applied; do not attempt to apply its stale timestamp or merge the stale branch without a forward-only rebase and current-head replay.
+
+
+## PR #120–#127 — admin audit, indexes and Order payment candidates
+
+### Applied migration owner chain
+
+| Source PR | Original source path | Original blob | Current canonical Staging source | Disposition |
+|---|---|---|---|---|
+| #120 | `20261121100000_atomic_admin_permission_audit.sql` | `947419c220a5f1e2d9160026a9862709c03fcb1b` (2,911 bytes) | `20261124121053_atomic_admin_permission_audit.sql`, blob `e76e52d4270e0a828212ad1e4e67f28f4463c5d2` (2,923 bytes) | SQL hardening: `auth.role()` replaced with JWT role claim. |
+| #120 | `20261121130000_atomic_tenant_invite_lifecycle.sql` | `7727e2bfb02763b678cb770574b5c7d5c9235aa8` (9,448 bytes) | `20261124121105_atomic_tenant_invite_lifecycle.sql`, blob `faa9bca2661ac8cb4c5e83710c3b3a5fd7864cbc` (9,472 bytes) | SQL hardening: service-role JWT role check. |
+| #120 | `20261121160000_atomic_admin_profile_mutation_audit.sql` | `ed0d852eba179bd5e27ed63215d63873011620b2` (12,457 bytes) | `20261124121118_atomic_admin_profile_mutation_audit.sql`, blob `8bacc8423278dba80bcb287913e228df1669898a` (12,517 bytes) | SQL hardening: service-role JWT role check. |
+| #120 | `20261121170000_atomic_branch_assignment_audit.sql` | `332ec3cc0bafd3a1d058d6749a079a3667e298bb` (5,427 bytes) | `20261124121124_atomic_branch_assignment_audit.sql`, blob `6e59dae7adeb961ba5a2925a30df8a4890602d81` (5,439 bytes) | SQL hardening: service-role JWT role check. |
+| #122 | `20261121120000_add_fk_covering_indexes.sql` | `218db345468c9e26fa67966b5261cc4803f28cd4` (3,088 bytes) | `20261124121059_add_fk_covering_indexes.sql`, same blob | Exact-byte rename. |
+| #122 | `20261121153000_remove_redundant_zero_scan_indexes.sql` | `51dd306c3da674326bf12ef1b0edec5f13ab7963` (335 bytes) | `20261124121111_remove_redundant_zero_scan_indexes.sql`, same blob | Exact-byte rename. |
+
+#141 is the normalized source/version owner for these applied migration versions. The four #120 sources were not merely renamed: their service-role authorization check was hardened to use `(auth.jwt() ->> 'role')`. #122's two index sources were exact-byte renames.
+
+### Order checkout/idempotency candidates
+
+| PR | Source path | Blob SHA | Bytes | Disposition |
+|---|---|---|---:|---|
+| #123 | `20261121135000_atomic_online_order_idempotency.sql` | `71845d67ccae7617b99bd903468ab27264da77d3` | 9,612 | Open, not applied; superseded by current Order owner migration below. |
+| #350 | `20261216133000_atomic_online_order_idempotency_forward.sql` | `df18ffdf417425f37d3e8fe3717487b2634f8dc0` | 13,206 | Canonical applied Order idempotency source; different SQL. Adds server-resolved price and immutable price snapshot logic alongside idempotency; current Staging history version is `20261216194411`. |
+
+The #123 and #350 SQL are not byte-identical or whitespace-normalized equivalents. #350 is the current canonical forward migration and must remain the only executable idempotency source; #123 must not be replayed as a second implementation.
+
+### Unapplied payment lifecycle candidates
+
+| PR | Source path | Blob SHA | Bytes | Current Staging |
+|---|---|---|---:|---|
+| #125/#127 | `20261121140000_order_expiry_payment_lifecycle.sql` | `c1d1de05b61055a0003a889d70b5e41a298caffd` | 16,245 | Not present / no matching migration history row |
+| #127 | `20261121150000_atomic_customer_payment_proof.sql` | `348ddfe767fd454ca45174432682e6197f0c619c` | 6,694 | Not present / no matching migration history row |
+| #127 | `20261121180000_supersede_stale_payment_attempts.sql` | `eb18d4a92e3474f6a5598e94caf9a805c0ff4073` | 7,228 | Not present / no matching migration history row |
+
+#125 and #127 contain the exact same order-expiry migration blob. #127 remains open with two additional unique payment-proof / stale-attempt sources. Those sources have not been proven superseded by the currently applied migration history. Keep them as explicit unapplied candidates pending a current-head dependency review and disposable replay; do not silently count them as implemented.
