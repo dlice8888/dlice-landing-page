@@ -833,3 +833,152 @@ concurrency:
   cancel-in-progress: false
 
 ```
+
+
+## `.github/workflows/staging-pr308-readonly-tenant-acceptance.yml`
+
+- Domain owner: SaaS Tenant Management / Procurement
+- Purpose: Read-only tenant authorization acceptance
+- Workflow name: `Staging PR308 Read-only Tenant Acceptance`
+- Job IDs: `read-only-acceptance`
+- Reusable calls: none
+
+```yaml
+name: Staging PR308 Read-only Tenant Acceptance
+
+on:
+  push:
+    branches:
+      - fix/procurement-platform-owner-scope-20261215
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-pr308-readonly-tenant-acceptance
+  cancel-in-progress: false
+
+```
+
+## `.github/workflows/staging-procurement-positive-e2e.yml`
+
+- Domain owner: Procurement & Supplier
+- Purpose: Manual positive procurement E2E
+- Workflow name: `Staging procurement positive-path E2E`
+- Job IDs: `purchase-to-stock`
+- Reusable calls: none
+
+```yaml
+name: Staging procurement positive-path E2E
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_mutations:
+        description: "Confirm this writes QA-prefixed procurement records to the active branch assigned to STAGING_BRANCH_MANAGER in staging only"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: staging-procurement-positive-e2e
+  cancel-in-progress: false
+```
+
+## `.github/workflows/staging-provision-it-identity.yml`
+
+- Domain owner: Admin & Access Control / Test Fixtures
+- Purpose: Manual test identity provisioning
+- Workflow name: `Provision Staging IT Auth Identity`
+- Job IDs: `provision`
+- Reusable calls: none
+
+```yaml
+name: Provision Staging IT Auth Identity
+
+on:
+  workflow_dispatch:
+    inputs:
+      identity_email:
+        description: "Unique email for the technical STAGING_IT identity"
+        required: true
+        type: string
+      confirm_create_it_identity:
+        description: "Confirm creation of an Auth-only identity in the staging Supabase project"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-it-auth-identity-provisioning
+  cancel-in-progress: false
+
+```
+
+## `.github/workflows/staging-qa-finance-controller-provisioning.yml`
+
+- Domain owner: Finance & Accounting / Test Fixtures
+- Purpose: QA Finance Controller provisioning gate
+- Workflow name: `Staging QA Finance Controller Provisioning`
+- Job IDs: `contract-tests`, `provision-qa-finance-controller`
+- Reusable calls: none
+
+```yaml
+name: Staging QA Finance Controller Provisioning
+
+on:
+  pull_request:
+    branches:
+      - staging
+  workflow_dispatch:
+    inputs:
+      confirm_qa_finance_controller_provisioning:
+        description: "Confirm onboarding the existing QA Auth identity into D’Lice Standard / DLC-HQ as Finance Controller in Staging only"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-qa-finance-controller-provisioning
+  cancel-in-progress: false
+
+```
+
+## `.github/workflows/staging-reseller-sales-order-e2e.yml`
+
+- Domain owner: Order Management / Reseller
+- Purpose: Manual reseller sales-order E2E
+- Workflow name: `Reseller sales-order authenticated staging E2E`
+- Job IDs: `authenticated-reseller-order`
+- Reusable calls: none
+
+```yaml
+name: Reseller sales-order authenticated staging E2E
+on:
+  push:
+    branches: [staging]
+    paths:
+      - ".github/workflows/staging-reseller-sales-order-e2e.yml"
+      - "scripts/qa/reseller-sales-order-staging.mjs"
+  workflow_dispatch:
+    inputs:
+      confirm_staging_mutations:
+        description: "Explicitly authorize one QA-only reseller sales order in staging"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reseller-sales-order-staging-e2e
+  cancel-in-progress: false
+
+```
