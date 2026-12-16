@@ -286,3 +286,25 @@ The #123 and #350 SQL are not byte-identical or whitespace-normalized equivalent
 | #127 | `20261121180000_supersede_stale_payment_attempts.sql` | `eb18d4a92e3474f6a5598e94caf9a805c0ff4073` | 7,228 | Not present / no matching migration history row |
 
 #125 and #127 contain the exact same order-expiry migration blob. #127 remains open with two additional unique payment-proof / stale-attempt sources. Those sources have not been proven superseded by the currently applied migration history. Keep them as explicit unapplied candidates pending a current-head dependency review and disposable replay; do not silently count them as implemented.
+
+
+## PR #141 — exact canonical migration source set on current Staging
+
+All 12 migration files from PR #141 were fetched independently at both the PR head and current `staging` branch. Every path has the same blob SHA and byte count at both refs.
+
+| Canonical current Staging path | Blob SHA | Bytes |
+|---|---|---:|
+| `20261124121018_atomic_owner_and_tenant_bootstrap.sql` | `a1a47ed164d5478f949aaf4bc5c5dfcd3b355f73` | 4,365 |
+| `20261124121026_command_center_summary.sql` | `920955e894434941d9d80b01870dfcdba8c42bc3` | 5,384 |
+| `20261124121032_atomic_branch_checklist_audit.sql` | `c81e640e260803ce1961d2ecbbf59f8f0c3623a0` | 9,005 |
+| `20261124121039_harden_owner_metadata_boolean.sql` | `5b9d0374288ee309c0b24b486e719508af4fd14c` | 13,547 |
+| `20261124121046_enforce_same_tenant_stock_transfers.sql` | `17141395c6dde1a4ae56d6b5784740ebea115451` | 2,988 |
+| `20261124121053_atomic_admin_permission_audit.sql` | `e76e52d4270e0a828212ad1e4e67f28f4463c5d2` | 2,923 |
+| `20261124121059_add_fk_covering_indexes.sql` | `218db345468c9e26fa67966b5261cc4803f28cd4` | 3,088 |
+| `20261124121105_atomic_tenant_invite_lifecycle.sql` | `faa9bca2661ac8cb4c5e83710c3b3a5fd7864cbc` | 9,472 |
+| `20261124121111_remove_redundant_zero_scan_indexes.sql` | `51dd306c3da674326bf12ef1b0edec5f13ab7963` | 335 |
+| `20261124121118_atomic_admin_profile_mutation_audit.sql` | `8bacc8423278dba80bcb287913e228df1669898a` | 12,517 |
+| `20261124121124_atomic_branch_assignment_audit.sql` | `6e59dae7adeb961ba5a2925a30df8a4890602d81` | 5,439 |
+| `20261124121515_index_branch_operation_checklist_updated_by.sql` | `0cf042f9134f357837b4ffade4536f420d123ea9` | 227 |
+
+This is a verified 12-file migration source manifest for PR #141, not a claim that every non-migration file in #141 or every historical PR is fully dispositioned.
