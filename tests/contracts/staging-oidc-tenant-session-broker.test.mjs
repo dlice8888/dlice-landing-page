@@ -6,7 +6,7 @@ const workflow = readFileSync(".github/workflows/staging-tenant-isolation-accept
 const runtime = readFileSync("tests/runtime/dlice-tenant-jwt-isolation.mjs", "utf8");
 const broker = readFileSync("supabase/functions/staging-tenant-session/index.ts", "utf8");
 const claims = readFileSync("supabase/functions/staging-tenant-session/claims.ts", "utf8");
-const migration = readFileSync("supabase/migrations/20261120140000_staging_machine_session_issuance_audit.sql", "utf8");
+const migration = readFileSync("supabase/migrations/20261216005000_staging_machine_session_issuance_audit.sql", "utf8");
 const config = readFileSync("supabase/config.toml", "utf8");
 
 test("tenant isolation workflow uses GitHub OIDC and no username/password secrets", () => {
