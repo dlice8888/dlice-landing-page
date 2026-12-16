@@ -273,3 +273,34 @@ The Staging code/runtime base at the start of this refresh was 41dc101d5217ba6f4
 
 ### Operational consequence
 The source crosswalk is complete as an inventory of the current 34 open PRs against the 18-domain ownership model, with exact file manifests, migration paths, workflow paths, base/head dependencies and issue routing in the linked sections above. **Implementation consolidation is not complete**: 34 open PRs remain; several domains still lack a dedicated owner PR; shared-Staging P01–P09 and authenticated browser E6 are outstanding. Do not report “all PRs merged” or “all data reconciled” until the domain ports are merged in dependency order, all source/history parity checks pass, and authenticated transaction-to-ledger reconciliation is evidenced.
+
+
+### Measured Staging transaction and operational baseline — read-only query
+
+| Evidence object | Rows | Amount / status |
+|---|---:|---:|
+| POS sales | 130 | Paid 107 / Rp5,761,100; pending 23 / Rp1,380,000 |
+| POS tenders | 100 | 100 distinct sales / Rp5,760,400 |
+| Immutable POS receipts | 100 | — |
+| POS sale fulfillments | 123 | — |
+| POS fulfillment events | 246 | — |
+| Payment settlements | 66 | All status `matched`; gross Rp3,960,000; fee Rp0; net Rp3,960,000; received Rp3,960,000 |
+| Finance journal entries | 166 | All posted; Rp9,720,400 total |
+| Finance POS payment postings | 100 | Rp5,760,400 |
+| Finance manual settlement postings | 66 | Rp3,960,000 |
+| Purchase orders / receipts | 0 / 0 | No procure-to-pay transaction evidence |
+| Supplier invoices / AP postings | 0 / 0 | No supplier invoice/AP posting evidence |
+| Production batches / consumptions | 0 / 0 | No production execution evidence |
+| Finished Goods movements | 0 | No FG movement evidence |
+| Inventory stock ledger | 0 | No stock ledger posting evidence |
+| HR employee records | 0 | No HR onboarding evidence |
+
+### Reconciliation exceptions (not backfilled)
+- **7 paid POS sales have no tender**, aggregate Rp700. These remain unresolved source-data exceptions; no tender/receipt/Finance row is fabricated.
+- **30 POS sales have no immutable receipt row.**
+- **7 POS sales have no fulfillment row.**
+- Tender and settlement journal arithmetic currently reconciles at aggregate level: Rp5,760,400 POS payment postings + Rp3,960,000 matched settlement postings = Rp9,720,400 posted Finance journal amount. This does **not** resolve the 7 paid-without-tender exceptions or establish per-sale Order-to-Cash E6.
+- The aggregate sales total paid amount (Rp5,761,100) exceeds tender total (Rp5,760,400) by Rp700, matching the seven paid-without-tender records. Preserve the difference as an explicit exception until source evidence and authorized Finance approval exist.
+- No Procurement, Production, Finished Goods, Inventory or HR transactions exist in the measured Staging dataset; do not claim those domains have passed E6 from schema/CI evidence alone.
+
+All figures above are read-only measurements from the Staging project at this refresh. No business rows were inserted, updated, deleted, backfilled or reclassified.
