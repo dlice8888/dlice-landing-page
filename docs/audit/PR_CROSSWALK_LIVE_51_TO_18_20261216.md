@@ -514,3 +514,54 @@ GitHub live search now returns **36 OPEN PRs**: #343, #342, #181, #164, #246, #1
 - The 18 canonical owner issues remain #322–#339. All issue assignees are still UNASSIGNED; do not infer owner names from PR authorship.
 
 The 36 open PRs are not yet reduced to 18 owner PRs. Source PRs remain open until every unique code, test, workflow, migration and dependency delta is ported or explicitly dispositioned. No source PR may be closed solely because its migration was deduplicated.
+
+
+## File / migration / workflow / test crosswalk — all 36 currently open PRs
+
+Counts below are live changed-file counts from GitHub for each PR. “Test paths” counts paths under `tests/`, `supabase/tests/`, or with `test` in the path. Full changed path names remain in the file manifest. Multiple owner issues indicate cross-domain source material, not permission to merge the source branch as one domain.
+
+| PR | Canonical owner issue(s) | Files | Migrations | Workflow files | Test paths | Dependency / disposition |
+|---:|---|---:|---:|---:|---:|---|
+| #343 | #336 Admin & Access Control | 7 | 1 | 0 | 1 | Clean Staging-based canonical ACL port from #215/#285; replay pending |
+| #342 | #332 Finance & Accounting | 4 | 1 | 0 | 2 | Clean Staging-based forward-only Finance port from #215/#278; replay pending |
+| #181 | #323 POS; #332 Finance; #338 Integrations | 68 | 34 | 2 | 13 | Broad POS/payment source; overlaps #164 and Finance controls; split by domain |
+| #164 | #322–#327, #329, #330, #331, #334, #335, #339 | 210 | 41 | 4 | 83 | Multi-domain source bundle; never merge as one owner PR |
+| #246 | #339 Quality / Compliance / Security | 870 | 157 | 34 | 270 | Staging→main promotion envelope; hold until all Staging E6 gates |
+| #117 | #337 SaaS Tenant Management | 180 | 53 | 15 | 38 | Broad main-based OIDC/rebase envelope; split unique bootstrap/runtime delta from #321 |
+| #217 | #332 Finance & Accounting | 657 | 120 | 29 | 199 | Broad main-based historical Cash/materiality snapshot; extract only unique Finance delta |
+| #285 | #336 Admin & Access Control | 24 | 5 | 3 | 10 | Shared ACL/security plus reseller E6 workflows; ACL migration extracted to #343; remaining paths open |
+| #284 | #324 Order Management; #328 Procurement | 43 | 12 | 3 | 21 | Four unique Order migrations; six shared Procurement/Finance/Admin migrations excluded |
+| #279 | #328 Procurement; #332 Finance | 26 | 6 | 3 | 10 | Six migrations already applied in Staging; source evidence retained, no replay |
+| #225 | #328 Procurement | 31 | 4 | 3 | 16 | Older invoice/AP/settlement migrations superseded by stronger applied #279 versions |
+| #278 | #332 Finance; #328 Procurement; #336 Admin | 9 | 6 | 1 | 1 | Duplicate Cash/ACL/Procurement sources; only source-evidence behavior ported once to #342 |
+| #216 | #332 Finance | 9 | 1 | 2 | 5 | Historical Cash gate migration byte-identical to applied #279 version; no duplicate replay |
+| #215 | #332 Finance; #336 Admin; #328 Procurement | 25 | 7 | 3 | 10 | Finance source evidence ported to #342; ACL delta ported to #343; other workflow/UI deltas remain |
+| #71 | #337 SaaS Tenant Management | 8 | 1 | 2 | 3 | Tenant bootstrap/runtime fixture source; compare against #321 and #306 |
+| #104 | #339 Quality / Compliance / Security | 4 | 0 | 1 | 1 | Production Edge CORS/source tracking; requires runtime fail-closed evidence |
+| #123 | #324 Order Management | 8 | 1 | 2 | 2 | Online checkout idempotency; compare with #164/#284 and already-applied migration history |
+| #127 | #324 Order Management; #323 POS & Checkout | 13 | 3 | 2 | 4 | Payment-proof submission atomicity; compare against #164/#181 and applied checkout lifecycle |
+| #146 | #333 HR & Workforce; #338 Integrations | 22 | 0 | 2 | 13 | Payroll Xendit adapter; dependency on HR payroll settlement and Finance reconciliation |
+| #150 | #339 Quality / Compliance / Security | 17 | 0 | 1 | 6 | Food safety, recall and supplier CAPA; requires auditable quality evidence |
+| #160 | #339 Quality / Compliance / Security | 5 | 0 | 0 | 3 | Documentation/remediation register; reconcile against six-gate acceptance |
+| #161 | #323 POS & Checkout | 6 | 0 | 1 | 1 | Split tender/offline replay; overlaps POS payment workflow from #181/#164 |
+| #162 | #322 Executive; #323 POS | 68 | 0 | 1 | 22 | Executive/POS mixed foundation; extract separately |
+| #163 | #322 Executive Command Center | 15 | 1 | 1 | 7 | Executive sales monitor/approval contracts; compare with #164 |
+| #167 | #322 Executive Command Center | 5 | 0 | 2 | 3 | Manually gated Executive E6 acceptance; not a substitute for E6 execution |
+| #177 | #339 Quality / Compliance / Security | 1 | 0 | 0 | 0 | Six-gate evidence policy; governance dependency for DONE |
+| #221 | #339 Quality / Compliance / Security | 4 | 0 | 0 | 1 | 189-requirement audit evidence; keep in sync with live runtime state |
+| #222 | #337 SaaS Tenant Management | 1 | 0 | 0 | 1 | Tenant B profile activation pgTAP test; does not prove runtime isolation |
+| #238 | #333 HR & Workforce | 1 | 0 | 1 | 0 | Protected staging HR E2E workflow exposure; manual identity/E2E gate remains |
+| #280 | #324 Order Management | 2 | 0 | 0 | 1 | Reseller H-2 fulfillment-date validation; cutoff policy semantics remain a business decision |
+| #306 | #337 SaaS Tenant Management; #339 Security | 4 | 0 | 1 | 3 | P01–P15 role/tenant probes; separate from #321 P01–P09 acceptance |
+| #321 | #337 SaaS Tenant Management | 19 | 1 | 3 | 11 | OIDC session broker; requires manual authenticated P01–P09 and protected settings |
+| #287 | #327 Inventory & Warehouse | 6 | 0 | 0 | 4 | Owner-authorized tenant inventory catalog mapping; test tenant/branch scope |
+| #288 | #328 Procurement & Supplier | 10 | 0 | 1 | 3 | Server-verified supplier settlement evidence; dependency on applied #279 AP model |
+| #111 | #337 SaaS Tenant Management | 11 | 1 | 2 | 4 | Legacy OIDC broker source; compare/port only unique bootstrap delta vs #321 |
+| #107 | #338 Integrations & Automation | 6 | 0 | 2 | 1 | Environment-validated Supabase runtime config; verify deployed runtime and CORS probes |
+
+### Merge and dependency controls
+- #246 is a promotion envelope, not a domain feature PR. Hold until all 18 domain owners are consolidated and E6 is accepted.
+- #164, #181, #217 and #117 are broad multi-domain or main-based source envelopes. Their files must be split into canonical owner PRs; no bundle merge.
+- #279's six Finance/Procurement migrations are already applied. #284 must exclude its shared copies and retain only its four unique Order migrations for Domain 03.
+- #342 and #343 are the only new clean-base owner-port candidates in this snapshot. Their current exact-head checks and review status are tracked separately; neither is merged.
+- Current open PR count is 36, not 18. The remaining source PRs cannot be closed until their non-migration code, test and workflow deltas are ported or explicitly superseded with evidence.
