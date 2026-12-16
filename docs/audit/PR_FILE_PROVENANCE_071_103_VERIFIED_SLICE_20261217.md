@@ -122,7 +122,7 @@ The stronger #343 test file `supabase/tests/admin_default_table_sequence_acl.tes
 
 ## PR #73 / #74 — inherited staging snapshot and 52-migration file disposition
 
-PR #73 has 126 changed paths, including 45 migration paths. PR #74 has 162 changed paths, including 52 migration paths. Comparing exact heads #74 (`4a13e70ce29e3fe117b6b6e7705089fa4241298a`) and #73 (`48f43c12a3095a423a4f90cc19ca05a9675880ef`) shows only seven documentation paths differ; all other paths, including the migration set, are inherited unchanged. #73 is therefore not a second runtime/migration owner; it is a cleanup/audit overlay on the Staging snapshot.
+PR #73 has 126 changed paths, including 45 migration paths. PR #74 has 162 changed paths, including 52 migration paths. Comparing exact heads #74 (`4a13e70ce29e3fe117b6b6e7705089fa4241298a`) and #73 (`48f43c12a3095a423a4f90cc19ca05a9675880ef`) reports #73 as 61 commits behind and 2 commits ahead; the ahead-only diff consists of seven branch-cleanup documentation paths. Thus #73 is an older inherited branch snapshot with a cleanup/audit overlay, not a second runtime/migration owner. The 45 migration paths in #73 have not yet each been independently blob-compared against #74; the 52-migration table below is exact for #74 and current Staging.
 
 For #74's 52 migration paths, 48 are present in current Staging at the same path and exact blob. Four old source paths were normalized to current executable source paths:
 - `20261119160000_revoke_default_public_function_execute.sql` → `20261119182606_revoke_default_public_function_execute.sql`: exact blob preserved.
@@ -188,3 +188,16 @@ For #74's 52 migration paths, 48 are present in current Staging at the same path
 | `20261120120000_atomic_branch_checklist_audit.sql` | `c96043d101f3ac7876b8de44c91bec7761522df4` | 8,993 | superseded by #138 source `20261124121032_atomic_branch_checklist_audit.sql`, blob `c81e640e260803ce1961d2ecbbf59f8f0c3623a0` |
 
 This establishes the SQL-source mapping for the 52 migration paths in the #74 snapshot. It does not mean every old timestamped file should be replayed: the four listed renamed/superseded sources are historical provenance, and only the current canonical path/version is executable.
+
+
+### PR #73 — seven cleanup/audit overlay files (exact head blobs)
+
+| Path | Blob SHA | Bytes |
+|---|---|---:|
+| `docs/audit/BRANCH_CLEANUP_EXECUTION_LOG.md` | `b9c4639757e75846763d569abffb43e62f6dd1f0` | 2,197 |
+| `docs/audit/BRANCH_CLEANUP_FINAL_REPORT.md` | `f484361302ccb5fc7d9cc9455db36b0f6343354d` | 21,272 |
+| `docs/audit/BRANCH_DELETION_ALLOWLIST.md` | `55fb20bba078dedde133fd128914fd3b7b6aeb75` | 1,954 |
+| `docs/audit/BRANCH_INVENTORY.md` | `2f846f3716a5a87d5e28ebfb001fced828b30298` | 31,893 |
+| `docs/audit/BRANCH_RECONCILIATION.md` | `49db7418c6cb505f2089cf339faf970a97545af6` | 48,716 |
+| `docs/audit/REPOSITORY_PROTECTION_AUDIT.md` | `2068f31e5d96653c7f2f6560b0631c1f70c23307` | 2,596 |
+| `docs/audit/STAGING_MIGRATION_RECONCILIATION.md` | `24040f793a6644b0751fc02e0f24ca6562ee1be6` | 11,797 |
