@@ -380,3 +380,8 @@ A fresh read-only SQL snapshot after creating the 18 domain issues reconfirmed:
 - HR employee records: 0.
 
 This reconfirms aggregate totals, not transaction-level E6. No rows were inserted, updated, deleted or backfilled. No SQL migration was applied. The 18 canonical issues #322–#339 were created and all remain unassigned pending human owner nomination.
+
+
+### PR-to-issue backlink completion
+
+Added a canonical-domain routing comment to **all 34 open PRs**. Each comment links its primary owner issue (#322–#339), notes secondary domain extraction where applicable, links this crosswalk and explicitly states that the issue remains unassigned and the comment is not merge approval. This makes the ownership path bidirectional: each domain issue lists its source PRs, and each source PR points back to its canonical domain issue.
