@@ -1,6 +1,6 @@
 # PR changed-file manifest — original 51-PR inventory
 
-Source: fully paginated GitHub changed-file API, snapshot 2026-12-16. This file is the file-level companion to `OPEN_PR_CROSSWALK_20261216.md`. All paths are retained; migrations, workflow YAML and tests are also indexed separately. Domain and dependency routing are from the source crosswalk.
+Source: fully paginated GitHub changed-file API, snapshot 2026-12-16. File-level companion to `OPEN_PR_CROSSWALK_20261216.md`. All paths are retained; migrations, workflow YAML and tests are indexed separately.
 
 ```json
 [
@@ -1844,6 +1844,253 @@ Source: fully paginated GitHub changed-file API, snapshot 2026-12-16. This file 
       "supabase/tests/finished_goods_pos_sales_boundary.test.sql",
       "supabase/tests/procurement_purchase_order_approval.test.sql",
       "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+    ]
+  },
+  {
+    "pr": 303,
+    "domain": "Inventory & Warehouse (Kitchen integration)",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 22,
+    "migration_paths": [
+      "supabase/migrations/20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql",
+      "supabase/migrations/20261215155327_inventory_stocktake_v2.sql",
+      "supabase/migrations/20261215155329_inventory_uom_conversion_request_approval.sql",
+      "supabase/migrations/20261215155331_inventory_bin_transfer_lifecycle.sql",
+      "supabase/migrations/20261215155334_inventory_replenishment_request.sql",
+      "supabase/migrations/20261215155336_finished_goods_inventory_v2_bridge.sql",
+      "supabase/migrations/20261215155339_procurement_requisition_tenant_scope.sql",
+      "supabase/migrations/20261215155341_kitchen_ticket_production_batch_link.sql",
+      "supabase/migrations/20261215155343_procurement_platform_owner_scope.sql",
+      "supabase/migrations/20261215164142_procurement_receiving_inventory_v2.sql",
+      "supabase/migrations/20261215164648_procurement_qa_single_owner_technical_policy_approval.sql",
+      "supabase/migrations/20261215190335_pin_tenant_account_resolver_execute_acl.sql"
+    ],
+    "workflow_paths": [
+      ".github/workflows/quality-checks.yml"
+    ],
+    "test_paths": [
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/finished_goods_inventory_v2_bridge.test.sql",
+      "supabase/tests/procurement_purchase_order_approval.test.sql",
+      "tests/contracts/finished-goods-inventory-v2-bridge.test.mjs",
+      "tests/contracts/inventory-bin-transfer-lifecycle.test.mjs",
+      "tests/contracts/inventory-replenishment-request.test.mjs",
+      "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+    ],
+    "all_paths": [
+      ".github/workflows/quality-checks.yml",
+      "docs/release/2026-12-15-finished-goods-inventory-v2-bridge.md",
+      "supabase/functions/inventory-operations/index.ts",
+      "supabase/migrations/20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql",
+      "supabase/migrations/20261215155327_inventory_stocktake_v2.sql",
+      "supabase/migrations/20261215155329_inventory_uom_conversion_request_approval.sql",
+      "supabase/migrations/20261215155331_inventory_bin_transfer_lifecycle.sql",
+      "supabase/migrations/20261215155334_inventory_replenishment_request.sql",
+      "supabase/migrations/20261215155336_finished_goods_inventory_v2_bridge.sql",
+      "supabase/migrations/20261215155339_procurement_requisition_tenant_scope.sql",
+      "supabase/migrations/20261215155341_kitchen_ticket_production_batch_link.sql",
+      "supabase/migrations/20261215155343_procurement_platform_owner_scope.sql",
+      "supabase/migrations/20261215164142_procurement_receiving_inventory_v2.sql",
+      "supabase/migrations/20261215164648_procurement_qa_single_owner_technical_policy_approval.sql",
+      "supabase/migrations/20261215190335_pin_tenant_account_resolver_execute_acl.sql",
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/finished_goods_inventory_v2_bridge.test.sql",
+      "supabase/tests/procurement_purchase_order_approval.test.sql",
+      "tests/contracts/finished-goods-inventory-v2-bridge.test.mjs",
+      "tests/contracts/inventory-bin-transfer-lifecycle.test.mjs",
+      "tests/contracts/inventory-replenishment-request.test.mjs",
+      "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+    ]
+  },
+  {
+    "pr": 302,
+    "domain": "Inventory & Warehouse",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 19,
+    "migration_paths": [
+      "supabase/migrations/20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql",
+      "supabase/migrations/20261215155327_inventory_stocktake_v2.sql",
+      "supabase/migrations/20261215155329_inventory_uom_conversion_request_approval.sql",
+      "supabase/migrations/20261215155331_inventory_bin_transfer_lifecycle.sql",
+      "supabase/migrations/20261215155334_inventory_replenishment_request.sql",
+      "supabase/migrations/20261215155336_finished_goods_inventory_v2_bridge.sql",
+      "supabase/migrations/20261215155339_procurement_requisition_tenant_scope.sql",
+      "supabase/migrations/20261215155341_kitchen_ticket_production_batch_link.sql",
+      "supabase/migrations/20261215155343_procurement_platform_owner_scope.sql",
+      "supabase/migrations/20261215164142_procurement_receiving_inventory_v2.sql",
+      "supabase/migrations/20261215164648_procurement_qa_single_owner_technical_policy_approval.sql",
+      "supabase/migrations/20261215190335_pin_tenant_account_resolver_execute_acl.sql"
+    ],
+    "workflow_paths": [
+      ".github/workflows/quality-checks.yml"
+    ],
+    "test_paths": [
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/inventory_replenishment_request_contract.test.sql",
+      "supabase/tests/procurement_purchase_order_approval.test.sql",
+      "tests/contracts/inventory-replenishment-request.test.mjs"
+    ],
+    "all_paths": [
+      ".github/workflows/quality-checks.yml",
+      "docs/release/2026-12-15-inventory-replenishment-request.md",
+      "supabase/functions/inventory-operations/index.ts",
+      "supabase/migrations/20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql",
+      "supabase/migrations/20261215155327_inventory_stocktake_v2.sql",
+      "supabase/migrations/20261215155329_inventory_uom_conversion_request_approval.sql",
+      "supabase/migrations/20261215155331_inventory_bin_transfer_lifecycle.sql",
+      "supabase/migrations/20261215155334_inventory_replenishment_request.sql",
+      "supabase/migrations/20261215155336_finished_goods_inventory_v2_bridge.sql",
+      "supabase/migrations/20261215155339_procurement_requisition_tenant_scope.sql",
+      "supabase/migrations/20261215155341_kitchen_ticket_production_batch_link.sql",
+      "supabase/migrations/20261215155343_procurement_platform_owner_scope.sql",
+      "supabase/migrations/20261215164142_procurement_receiving_inventory_v2.sql",
+      "supabase/migrations/20261215164648_procurement_qa_single_owner_technical_policy_approval.sql",
+      "supabase/migrations/20261215190335_pin_tenant_account_resolver_execute_acl.sql",
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/inventory_replenishment_request_contract.test.sql",
+      "supabase/tests/procurement_purchase_order_approval.test.sql",
+      "tests/contracts/inventory-replenishment-request.test.mjs"
+    ]
+  },
+  {
+    "pr": 301,
+    "domain": "Inventory & Warehouse",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 19,
+    "migration_paths": [
+      "supabase/migrations/20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql",
+      "supabase/migrations/20261215155327_inventory_stocktake_v2.sql",
+      "supabase/migrations/20261215155329_inventory_uom_conversion_request_approval.sql",
+      "supabase/migrations/20261215155331_inventory_bin_transfer_lifecycle.sql",
+      "supabase/migrations/20261215155334_inventory_replenishment_request.sql",
+      "supabase/migrations/20261215155336_finished_goods_inventory_v2_bridge.sql",
+      "supabase/migrations/20261215155339_procurement_requisition_tenant_scope.sql",
+      "supabase/migrations/20261215155341_kitchen_ticket_production_batch_link.sql",
+      "supabase/migrations/20261215155343_procurement_platform_owner_scope.sql",
+      "supabase/migrations/20261215164142_procurement_receiving_inventory_v2.sql",
+      "supabase/migrations/20261215164648_procurement_qa_single_owner_technical_policy_approval.sql",
+      "supabase/migrations/20261215190335_pin_tenant_account_resolver_execute_acl.sql"
+    ],
+    "workflow_paths": [
+      ".github/workflows/quality-checks.yml"
+    ],
+    "test_paths": [
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/inventory_bin_transfer_lifecycle_contract.test.sql",
+      "supabase/tests/procurement_purchase_order_approval.test.sql",
+      "tests/contracts/inventory-bin-transfer-lifecycle.test.mjs"
+    ],
+    "all_paths": [
+      ".github/workflows/quality-checks.yml",
+      "docs/release/2026-12-15-inventory-bin-transfer-lifecycle.md",
+      "supabase/functions/inventory-operations/index.ts",
+      "supabase/migrations/20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql",
+      "supabase/migrations/20261215155327_inventory_stocktake_v2.sql",
+      "supabase/migrations/20261215155329_inventory_uom_conversion_request_approval.sql",
+      "supabase/migrations/20261215155331_inventory_bin_transfer_lifecycle.sql",
+      "supabase/migrations/20261215155334_inventory_replenishment_request.sql",
+      "supabase/migrations/20261215155336_finished_goods_inventory_v2_bridge.sql",
+      "supabase/migrations/20261215155339_procurement_requisition_tenant_scope.sql",
+      "supabase/migrations/20261215155341_kitchen_ticket_production_batch_link.sql",
+      "supabase/migrations/20261215155343_procurement_platform_owner_scope.sql",
+      "supabase/migrations/20261215164142_procurement_receiving_inventory_v2.sql",
+      "supabase/migrations/20261215164648_procurement_qa_single_owner_technical_policy_approval.sql",
+      "supabase/migrations/20261215190335_pin_tenant_account_resolver_execute_acl.sql",
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/inventory_bin_transfer_lifecycle_contract.test.sql",
+      "supabase/tests/procurement_purchase_order_approval.test.sql",
+      "tests/contracts/inventory-bin-transfer-lifecycle.test.mjs"
+    ]
+  },
+  {
+    "pr": 300,
+    "domain": "Inventory & Warehouse",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 17,
+    "migration_paths": [
+      "supabase/migrations/20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql",
+      "supabase/migrations/20261215155327_inventory_stocktake_v2.sql",
+      "supabase/migrations/20261215155329_inventory_uom_conversion_request_approval.sql",
+      "supabase/migrations/20261215155331_inventory_bin_transfer_lifecycle.sql",
+      "supabase/migrations/20261215155334_inventory_replenishment_request.sql",
+      "supabase/migrations/20261215155336_finished_goods_inventory_v2_bridge.sql",
+      "supabase/migrations/20261215155339_procurement_requisition_tenant_scope.sql",
+      "supabase/migrations/20261215155341_kitchen_ticket_production_batch_link.sql",
+      "supabase/migrations/20261215155343_procurement_platform_owner_scope.sql",
+      "supabase/migrations/20261215164142_procurement_receiving_inventory_v2.sql",
+      "supabase/migrations/20261215164648_procurement_qa_single_owner_technical_policy_approval.sql",
+      "supabase/migrations/20261215190335_pin_tenant_account_resolver_execute_acl.sql"
+    ],
+    "workflow_paths": [],
+    "test_paths": [
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/inventory_uom_conversion_approval_contract.test.sql",
+      "supabase/tests/procurement_purchase_order_approval.test.sql"
+    ],
+    "all_paths": [
+      "docs/release/2026-12-15-inventory-uom-conversion-approval.md",
+      "supabase/functions/inventory-operations/index.ts",
+      "supabase/migrations/20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql",
+      "supabase/migrations/20261215155327_inventory_stocktake_v2.sql",
+      "supabase/migrations/20261215155329_inventory_uom_conversion_request_approval.sql",
+      "supabase/migrations/20261215155331_inventory_bin_transfer_lifecycle.sql",
+      "supabase/migrations/20261215155334_inventory_replenishment_request.sql",
+      "supabase/migrations/20261215155336_finished_goods_inventory_v2_bridge.sql",
+      "supabase/migrations/20261215155339_procurement_requisition_tenant_scope.sql",
+      "supabase/migrations/20261215155341_kitchen_ticket_production_batch_link.sql",
+      "supabase/migrations/20261215155343_procurement_platform_owner_scope.sql",
+      "supabase/migrations/20261215164142_procurement_receiving_inventory_v2.sql",
+      "supabase/migrations/20261215164648_procurement_qa_single_owner_technical_policy_approval.sql",
+      "supabase/migrations/20261215190335_pin_tenant_account_resolver_execute_acl.sql",
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/inventory_uom_conversion_approval_contract.test.sql",
+      "supabase/tests/procurement_purchase_order_approval.test.sql"
+    ]
+  },
+  {
+    "pr": 299,
+    "domain": "Inventory & Warehouse",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 17,
+    "migration_paths": [
+      "supabase/migrations/20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql",
+      "supabase/migrations/20261215155327_inventory_stocktake_v2.sql",
+      "supabase/migrations/20261215155329_inventory_uom_conversion_request_approval.sql",
+      "supabase/migrations/20261215155331_inventory_bin_transfer_lifecycle.sql",
+      "supabase/migrations/20261215155334_inventory_replenishment_request.sql",
+      "supabase/migrations/20261215155336_finished_goods_inventory_v2_bridge.sql",
+      "supabase/migrations/20261215155339_procurement_requisition_tenant_scope.sql",
+      "supabase/migrations/20261215155341_kitchen_ticket_production_batch_link.sql",
+      "supabase/migrations/20261215155343_procurement_platform_owner_scope.sql",
+      "supabase/migrations/20261215164142_procurement_receiving_inventory_v2.sql",
+      "supabase/migrations/20261215164648_procurement_qa_single_owner_technical_policy_approval.sql",
+      "supabase/migrations/20261215190335_pin_tenant_account_resolver_execute_acl.sql"
+    ],
+    "workflow_paths": [
+      ".github/workflows/quality-checks.yml"
+    ],
+    "test_paths": [
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/procurement_purchase_order_approval.test.sql"
+    ],
+    "all_paths": [
+      ".github/workflows/quality-checks.yml",
+      "docs/release/2026-12-15-inventory-v2-edge-operations.md",
+      "supabase/functions/inventory-operations/index.ts",
+      "supabase/migrations/20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql",
+      "supabase/migrations/20261215155327_inventory_stocktake_v2.sql",
+      "supabase/migrations/20261215155329_inventory_uom_conversion_request_approval.sql",
+      "supabase/migrations/20261215155331_inventory_bin_transfer_lifecycle.sql",
+      "supabase/migrations/20261215155334_inventory_replenishment_request.sql",
+      "supabase/migrations/20261215155336_finished_goods_inventory_v2_bridge.sql",
+      "supabase/migrations/20261215155339_procurement_requisition_tenant_scope.sql",
+      "supabase/migrations/20261215155341_kitchen_ticket_production_batch_link.sql",
+      "supabase/migrations/20261215155343_procurement_platform_owner_scope.sql",
+      "supabase/migrations/20261215164142_procurement_receiving_inventory_v2.sql",
+      "supabase/migrations/20261215164648_procurement_qa_single_owner_technical_policy_approval.sql",
+      "supabase/migrations/20261215190335_pin_tenant_account_resolver_execute_acl.sql",
+      "supabase/tests/default_function_execute_acl.test.sql",
+      "supabase/tests/procurement_purchase_order_approval.test.sql"
     ]
   }
 ]
