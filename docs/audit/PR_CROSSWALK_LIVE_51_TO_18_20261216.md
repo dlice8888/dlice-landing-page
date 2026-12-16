@@ -242,3 +242,8 @@ This addendum supersedes the earlier "Current 33 open PRs" snapshot. GitHub was 
 - Franchise & Expansion, BI & Analytics, Branch Operations, Delivery & Fulfillment and CRM & Loyalty still need explicit canonical owner PRs or unique-delta extraction from umbrella work.
 
 Do not close any PR solely to reach 18. The target is 18 canonical business-domain owners; all unique files, migrations, workflows, tests and dependencies must be ported and exact-head retested first.
+
+
+## Documentation-only HEAD advancement
+
+The crosswalk refresh, full-content restoration, and PR #162 branch-field correction were committed as documentation-only changes. Current Staging branch HEAD is 4aa514d109615d835d857dab790b71b9b25b381e. These commits do not alter SQL migration sources or business data. Supabase migration history remains 157 applied versions; source/history parity was rechecked at 157/157.
