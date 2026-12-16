@@ -4388,7 +4388,7 @@ The Staging code/runtime base at the start of this refresh was 41dc101d5217ba6f4
 - #284 repeats several #279 Procurement and shared ACL paths; keep them out of the Order Management owner port. Its own unique Order migrations are `20261214120000`, `20261214123000`, `20261214133000`, and `20261214140000`; those still require their own exact-head/replay and dependency validation.
 - #217 (657 changed files, base main) and #117 (180 changed files, base main) are broad historical snapshot/rebase envelopes, not safe domain PRs. #246 is the Staging→main promotion envelope, not a feature-owner PR. Do not merge any of these as if they were a single owner-domain delta.
 
-PR #342 exact-head CI at `exact head recorded by PR #342 CI; no inherited run evidence`: runs 49842026339, 49842026345, 49842026273, 49842026284, 49842026370, 49842026198 completed. Quality, Feature/Midtrans, KDS, disposable migration replay, and CRM disposable replay passed. The protected QA Finance provisioning job was skipped by the pull_request trigger and requires a separately confirmed manual staging action. PR #342 has no independent review yet.
+Historical CI runs 49842026339, 49842026345, 49842026273, 49842026284, 49842026370 and 49842026198 belong to superseded PR #341 and are NOT exact-head evidence for PR #342. PR #342's exact-head CI and disposable migration replay must be freshly run after its final audit-file commit. The protected QA Finance provisioning job is manual-only and skipped in pull_request context; manual identity provisioning and authenticated E6 remain outstanding.
 
 Current staging migration history: 157 versions, latest `20261215190335`. No migration from #342 was applied.
 
