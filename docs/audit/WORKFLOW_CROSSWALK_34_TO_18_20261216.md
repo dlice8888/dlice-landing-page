@@ -656,3 +656,180 @@ concurrency:
   cancel-in-progress: false
 
 ```
+
+
+## `.github/workflows/staging-mutation-policy-audit.yml`
+
+- Domain owner: Quality / Compliance / Security
+- Purpose: Read-only mutation-policy and release-gate audit
+- Workflow name: `Staging Workflow Mutation Policy Audit`
+- Job IDs: `policy-audit`
+- Reusable calls: none
+
+```yaml
+name: Staging Workflow Mutation Policy Audit
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily policy-only audit; this workflow never authenticates to staging or writes business data.
+    - cron: "37 2 * * *"
+  pull_request:
+    branches:
+      - staging
+    paths:
+      - ".github/workflows/staging-kds-pos-stock-positive-e2e.yml"
+      - ".github/workflows/staging-procurement-positive-e2e.yml"
+      - ".github/workflows/staging-tenant-isolation-acceptance.yml"
+      - ".github/workflows/staging-mutation-policy-audit.yml"
+  push:
+    branches:
+      - main
+      - staging
+    paths:
+      - ".github/workflows/staging-kds-pos-stock-positive-e2e.yml"
+      - ".github/workflows/staging-procurement-positive-e2e.yml"
+      - ".github/workflows/staging-tenant-isolation-acceptance.yml"
+      - ".github/workflows/staging-mutation-policy-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-workflow-mutation-policy-audit
+  cancel-in-progress: true
+
+```
+
+## `.github/workflows/staging-owner-auth-repair.yml`
+
+- Domain owner: Admin & Access Control
+- Purpose: Manual Owner Auth repair; sensitive account mutation
+- Workflow name: `Staging Owner Auth Admin repair`
+- Job IDs: `repair-existing-owner`
+- Reusable calls: none
+
+```yaml
+name: Staging Owner Auth Admin repair
+
+on:
+  workflow_dispatch:
+    inputs:
+      owner_user_id:
+        description: UUID of the already-existing Owner verified in staging Auth Users
+        required: true
+        type: string
+      confirm_staging_only:
+        description: Confirm this run may update Auth metadata in D'Lice staging only
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+
+permissions:
+  contents: read
+
+```
+
+## `.github/workflows/staging-p0-public.yml`
+
+- Domain owner: Order Management / Public Checkout
+- Purpose: Public route P0 acceptance; public routing remains gated
+- Workflow name: `Staging public P0 HTTP checks`
+- Job IDs: `public-p0`
+- Reusable calls: none
+
+```yaml
+name: Staging public P0 HTTP checks
+
+on:
+  workflow_dispatch:
+    inputs:
+      preview_url:
+        description: "Exact approved staging Preview origin; never production"
+        required: true
+        type: string
+        default: "https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app"
+  push:
+    branches:
+      - staging
+    paths:
+      - .github/workflows/staging-p0-public.yml
+      - tests/staging/p0-http-smoke.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-public-p0-http
+  cancel-in-progress: false
+
+```
+
+## `.github/workflows/staging-p0-smoke.yml`
+
+- Domain owner: Shared Quality / Release
+- Purpose: P0 smoke suite
+- Workflow name: `Staging browser smoke`
+- Job IDs: `browser-smoke`
+- Reusable calls: none
+
+```yaml
+name: Staging browser smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      preview_url:
+        description: "Exact Vercel Preview URL for this staging branch (never production)"
+        required: true
+        type: string
+        default: "https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app"
+  push:
+    branches:
+      - staging
+    paths:
+      - .github/workflows/staging-p0-smoke.yml
+      - erp.html
+      - supabase/functions/dlice-orders/index.ts
+      - scripts/staging-release-contract-tests.mjs
+      - tests/staging/browser-smoke.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-p0-smoke
+  cancel-in-progress: true
+
+```
+
+## `.github/workflows/staging-pos-migration-version-reconciliation.yml`
+
+- Domain owner: POS / Migration Governance
+- Purpose: POS migration version/history reconciliation
+- Workflow name: `Reconcile Staging POS Migration Version`
+- Job IDs: `reconcile`
+- Reusable calls: none
+
+```yaml
+name: Reconcile Staging POS Migration Version
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_exact_history_reconciliation:
+        description: "Confirm metadata-only reconciliation: revert generated version 20261211131231 and mark canonical source 20261129133000 applied"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-pos-migration-version-reconciliation
+  cancel-in-progress: false
+
+```
