@@ -6064,6 +6064,164 @@ Source: fully paginated GitHub changed-file API, snapshot 2026-12-16. File-level
     "all_paths": [
       "docs/audit/FEATURE_ACCEPTANCE_EVIDENCE_MATRIX_20261129.json"
     ]
+  },
+  {
+    "pr": 167,
+    "domain": "Executive Command Center (E6 acceptance)",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 5,
+    "migration_paths": [],
+    "workflow_paths": [
+      ".github/workflows/staging-apply-pr164-migrations.yml",
+      ".github/workflows/staging-executive-approval-e6.yml"
+    ],
+    "test_paths": [
+      "tests/runtime/staging-passwordless-auth.mjs",
+      "tests/runtime/supabase-api-key.mjs",
+      "tests/staging/executive-approval-positive.mjs"
+    ],
+    "all_paths": [
+      ".github/workflows/staging-apply-pr164-migrations.yml",
+      ".github/workflows/staging-executive-approval-e6.yml",
+      "tests/runtime/staging-passwordless-auth.mjs",
+      "tests/runtime/supabase-api-key.mjs",
+      "tests/staging/executive-approval-positive.mjs"
+    ]
+  },
+  {
+    "pr": 150,
+    "domain": "Quality / Compliance / Security",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 17,
+    "migration_paths": [],
+    "workflow_paths": [
+      ".github/workflows/quality-disposable-db.yml"
+    ],
+    "test_paths": [
+      "tests/contracts/quality-compliance-sql-contract.test.mjs",
+      "tests/contracts/quality-compliance-workflows.test.mjs",
+      "tests/contracts/supabase-quality-compliance-adapter.test.mjs",
+      "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+      "tests/runtime/dlice-orders-auth-action-probes.mjs"
+    ],
+    "all_paths": [
+      ".github/workflows/quality-disposable-db.yml",
+      "docs/audit/PRD_GAP_REMEDIATION_PROGRESS_20261126.md",
+      "docs/implementation/QUALITY_COMPLIANCE_WORKFLOWS.md",
+      "docs/implementation/sql/QUALITY_COMPLIANCE_ADAPTERS_EXTENSION_DRAFT.sql",
+      "docs/implementation/sql/QUALITY_COMPLIANCE_PGTAP_DRAFT.sql",
+      "docs/implementation/sql/QUALITY_COMPLIANCE_SCHEMA_DRAFT.sql",
+      "docs/implementation/sql/QUALITY_SOURCE_TRACEABILITY_EXTENSION_DRAFT.sql",
+      "scripts/staging-release-contract-tests.mjs",
+      "src/fnb-transactional-workflows.mjs",
+      "src/quality-compliance-workflows.mjs",
+      "src/supabase-quality-compliance-adapter.mjs",
+      "supabase/functions/dlice-orders/index.ts",
+      "tests/contracts/quality-compliance-sql-contract.test.mjs",
+      "tests/contracts/quality-compliance-workflows.test.mjs",
+      "tests/contracts/supabase-quality-compliance-adapter.test.mjs",
+      "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+      "tests/runtime/dlice-orders-auth-action-probes.mjs"
+    ]
+  },
+  {
+    "pr": 111,
+    "domain": "SaaS Tenant Management",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 11,
+    "migration_paths": [
+      "supabase/migrations/20261120140000_staging_machine_session_issuance_audit.sql"
+    ],
+    "workflow_paths": [
+      ".github/workflows/quality-checks.yml",
+      ".github/workflows/staging-tenant-isolation-acceptance.yml"
+    ],
+    "test_paths": [
+      "tests/contracts/staging-oidc-tenant-session-broker.test.mjs",
+      "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+      "tests/runtime/dlice-tenant-jwt-isolation.mjs"
+    ],
+    "all_paths": [
+      ".github/workflows/quality-checks.yml",
+      ".github/workflows/staging-tenant-isolation-acceptance.yml",
+      "docs/security/STAGING_GITHUB_OIDC_SESSION_BROKER.md",
+      "supabase/config.toml",
+      "supabase/functions/staging-tenant-session/claims.ts",
+      "supabase/functions/staging-tenant-session/claims_test.ts",
+      "supabase/functions/staging-tenant-session/index.ts",
+      "supabase/migrations/20261120140000_staging_machine_session_issuance_audit.sql",
+      "tests/contracts/staging-oidc-tenant-session-broker.test.mjs",
+      "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+      "tests/runtime/dlice-tenant-jwt-isolation.mjs"
+    ]
+  },
+  {
+    "pr": 71,
+    "domain": "SaaS Tenant Management",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 8,
+    "migration_paths": [
+      "supabase/migrations/20261108090000_atomic_tenant_audit_operations.sql"
+    ],
+    "workflow_paths": [
+      ".github/workflows/staging-runtime-tenant-isolation.yml",
+      ".github/workflows/tenant-isolation-static.yml"
+    ],
+    "test_paths": [
+      "tests/runtime/dlice-tenant-jwt-isolation.mjs",
+      "tests/security/tenant-b-owner-bootstrap-static.mjs"
+    ],
+    "all_paths": [
+      ".github/workflows/staging-runtime-tenant-isolation.yml",
+      ".github/workflows/tenant-isolation-static.yml",
+      "docs/runbooks/staging-tenant-b-owner-bootstrap.md",
+      "scripts/staging-release-contract-tests.mjs",
+      "supabase/functions/dlice-orders/index.ts",
+      "supabase/migrations/20261108090000_atomic_tenant_audit_operations.sql",
+      "tests/runtime/dlice-tenant-jwt-isolation.mjs",
+      "tests/security/tenant-b-owner-bootstrap-static.mjs"
+    ]
+  },
+  {
+    "pr": 107,
+    "domain": "Integrations & Automation",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 6,
+    "migration_paths": [],
+    "workflow_paths": [
+      ".github/workflows/staging-runtime-config-smoke.yml",
+      ".github/workflows/staging-runtime-cors-probes.yml"
+    ],
+    "test_paths": [
+      "tests/staging/runtime-config-smoke.mjs"
+    ],
+    "all_paths": [
+      ".github/workflows/staging-runtime-config-smoke.yml",
+      ".github/workflows/staging-runtime-cors-probes.yml",
+      "api/runtime-config.js",
+      "erp.html",
+      "index.html",
+      "tests/staging/runtime-config-smoke.mjs"
+    ]
+  },
+  {
+    "pr": 104,
+    "domain": "Quality / Compliance / Security",
+    "dependency_disposition": "See source crosswalk",
+    "file_count": 4,
+    "migration_paths": [],
+    "workflow_paths": [
+      ".github/workflows/verify-superpowers.yml"
+    ],
+    "test_paths": [
+      "tests/contracts/production-cors-contract.test.mjs"
+    ],
+    "all_paths": [
+      ".github/workflows/verify-superpowers.yml",
+      "docs/security/PRODUCTION_CORS_RELEASE_GATE.md",
+      "supabase/functions/dlice-orders/index.ts",
+      "tests/contracts/production-cors-contract.test.mjs"
+    ]
   }
 ]
 ```
