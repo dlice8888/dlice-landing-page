@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const sql = await readFile(new URL("../../supabase/migrations/20261214123000_order_branch_failover_primary_preference.sql", import.meta.url), "utf8");
+const sql = await readFile(new URL("../../supabase/migrations/20261216123000_order_branch_failover_primary_preference.sql", import.meta.url), "utf8");
 
 test("routing keeps the requested branch first but considers eligible alternatives", () => {
   assert.match(sql, /order by case when v_order\.branch_id is not null and a\.branch_id=v_order\.branch_id then 0 else 1 end, a\.priority asc,a\.branch_id/);
