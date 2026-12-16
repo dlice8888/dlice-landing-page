@@ -6259,17 +6259,17 @@ Source: fully paginated GitHub changed-file API, snapshot 2026-12-16. File-level
 
 Disposition: clean Staging-based OIDC port, candidate only. #321 replaces stale OIDC implementation direction from #111/#117; it deliberately excludes QA identity bootstrap and #306 P01-P15 role probes. The migration remains unapplied pending manual P01-P09 and approval.
 
-## Post-register exact file manifest — PR #341 (current 35-open-PR inventory)
+## Post-register exact file manifest — PR #342 (current 35-open-PR inventory)
 
 ```json
 {
-  "pr": 341,
+  "pr": 342,
   "domain": "Finance & Accounting",
   "owner_issue": 332,
-  "head": "domain/finance-accounting-owner-20261216-v2",
-  "head_sha": "1d026bbd20a8ee63463c90cc5e1d471af70c6206",
+  "head": "domain/finance-accounting-owner-20261216-v3",
+  "head_sha": "pending exact-head CI on PR #342",
   "base": "staging",
-  "base_sha": "24b5ee9cffa9deefa8db275334a86235fd650270",
+  "base_sha": "d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be",
   "file_count": 4,
   "migration_paths": [
     "supabase/migrations/20261216100000_harden_historical_cash_backfill_source_evidence.sql"
@@ -6288,4 +6288,7 @@ Disposition: clean Staging-based OIDC port, candidate only. #321 replaces stale 
 }
 ```
 
-PR #340 is a duplicate draft candidate closed without merge; it is not part of the current 35 open PR count. PR #341 is the canonical active Finance port candidate.
+PR #340 is a duplicate draft candidate closed without merge; it is not part of the current 35 open PR count. PR #342 is the canonical active Finance port candidate.
+
+
+PR #341 was closed unmerged as a stale-base duplicate candidate. PR #342 is the replacement Finance owner PR, based on current Staging d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be; all CI must run on its own exact head.
