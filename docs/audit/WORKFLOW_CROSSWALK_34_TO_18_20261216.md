@@ -1120,3 +1120,8 @@ PR #341 (Domain 11 Finance & Accounting, issue #332) changes no workflow YAML it
 - Free CRM disposable database replay — run 49842026198 — SUCCESS.
 
 The manual staging identity provisioning, P01–P09 authenticated runtime probes, and business E6 are not PR CI and remain unexecuted. No staging mutation was performed. This adds one Finance domain PR to the current inventory (35 open PRs), but does not add a new workflow YAML.
+
+
+## Domain 15 owner port — PR #343 workflow mapping
+
+PR #343 changes no workflow YAML. It must run the repository's existing quality checks, disposable full Supabase migration replay, and security/ACL contract suite on its own exact head. The source PRs #215 and #285 contain shared CI workflow changes, but these must not be duplicated into the owner port without separate workflow-level delta evidence. Any workflow dependency from those source PRs remains in the 18-domain workflow consolidation ledger.
