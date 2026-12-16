@@ -4121,7 +4121,7 @@ Source: fully paginated GitHub changed-file API, snapshot 2026-12-16. File-level
     "pr": 162,
     "domain": "Executive Command Center (shared POS dependency)",
     "dependency_disposition": "See source crosswalk",
-    "file_count": 68,
+    "file_count": 78,
     "migration_paths": [],
     "workflow_paths": [
       ".github/workflows/quality-checks.yml"
@@ -6259,7 +6259,7 @@ Source: fully paginated GitHub changed-file API, snapshot 2026-12-16. File-level
 
 Disposition: clean Staging-based OIDC port, candidate only. #321 replaces stale OIDC implementation direction from #111/#117; it deliberately excludes QA identity bootstrap and #306 P01-P15 role probes. The migration remains unapplied pending manual P01-P09 and approval.
 
-## Post-register exact file manifest — PR #341 (current 35-open-PR inventory)
+## Superseded candidate manifest — PR #341 (closed unmerged)
 
 ```json
 {
@@ -6284,11 +6284,11 @@ Disposition: clean Staging-based OIDC port, candidate only. #321 replaces stale 
   ],
   "source_pr": 215,
   "source_migration_blob_sha": "096ff7715546cf97e3442e4dfd0def1b259524a8",
-  "disposition": "Forward-only port candidate; exact-head automated CI and disposable replay pass; independent review, manual Finance QA provisioning and authenticated E6 remain outstanding. Not merged or applied."
+  "disposition": "Superseded by PR #342; closed unmerged because its base became stale. No migration applied."
 }
 ```
 
-PR #340 is a duplicate draft candidate closed without merge; it is not part of the current 35 open PR count. PR #341 is the canonical active Finance port candidate.
+PR #340 and #341 are closed unmerged; neither is an accepted port. PR #342 is the current canonical Finance owner candidate.
 
 
 ## Post-register exact file manifest — PR #343 (Domain 15 Admin & Access Control)
@@ -6325,3 +6325,33 @@ PR #340 is a duplicate draft candidate closed without merge; it is not part of t
 ## Current open-PR inventory refresh — 16 Dec 2026
 
 GitHub live search returns 36 open PRs: #343, #342, #181, #164, #246, #117, #217, #285, #284, #279, #225, #278, #216, #215, #71, #104, #123, #127, #146, #150, #160, #161, #162, #163, #167, #177, #221, #222, #238, #280, #306, #321, #287, #288, #111, #107. The 35-open inventory is superseded by the two canonical owner-port candidates #342 (Finance) and #343 (Admin & Access Control). PR #341/#340 are closed unmerged; they are not accepted ports. The detailed historical source-path manifest remains the file-level ledger for the source PRs; #342 and #343 each have their own post-register manifests in this file. This is a temporary 36-open state, not the target. The target remains no more than 18 canonical domain owner PRs after unique deltas have been ported and source PRs safely dispositioned.
+
+
+## Post-register exact file manifest — PR #342 (Domain 11 Finance & Accounting)
+
+```json
+{
+  "pr": 342,
+  "domain": "Finance & Accounting",
+  "owner_issue": 332,
+  "head": "domain/finance-accounting-owner-20261216-v3",
+  "head_sha": "0b69484eb1f96145af6f61e66c553366ab654831",
+  "base": "staging",
+  "base_sha": "d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be",
+  "source_prs": [215, 278],
+  "file_count": 4,
+  "migration_paths": [
+    "supabase/migrations/20261216100000_harden_historical_cash_backfill_source_evidence.sql"
+  ],
+  "workflow_paths": [],
+  "test_paths": [
+    "supabase/tests/finance_prior_period_adjustment_approval_posting.test.sql",
+    "supabase/tests/pos_historical_cash_backfill_fail_closed.test.sql"
+  ],
+  "other_paths": [
+    "docs/audit/FINANCE_HISTORICAL_CASH_PORT_20261216.md"
+  ],
+  "source_migration_blob_sha": "096ff7715546cf97e3442e4dfd0def1b259524a8",
+  "disposition": "Clean four-file Finance port; exact-head checks are rerunning after audit-ledger files were removed from the feature diff. Not merged or applied."
+}
+```
