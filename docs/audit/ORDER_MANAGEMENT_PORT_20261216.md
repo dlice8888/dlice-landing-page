@@ -9,10 +9,10 @@
 
 ## Migration dependency and collision disposition
 The following source migrations are unique Order Management deltas and were not present in Staging migration history at the read-only preflight:
-1. `20261214120000_order_queue_stable_keyset_cursor.sql` — adds the cursor overload of `list_unified_order_queue`; Staging already has `unified_order_queue_source`, tenant membership and branch-scope ACL dependencies.
-2. `20261214123000_order_branch_failover_primary_preference.sql` — updates primary-first, same-tenant branch failover; Staging already has branch service areas, operating hours/exceptions, capacity slots, product availability/capacity, order reservations and routing decisions.
-3. `20261214133000_atomic_online_order_idempotency_forward.sql` — adds `online_order_idempotency` and replaces checkout RPC; Staging already has Owner price policy tables and `dlice_resolve_customer_product_price`. The idempotency table is not yet present and is created by this migration.
-4. `20261214140000_order_status_notification_outbox_enqueue.sql` — updates atomic timeline event/outbox enqueue; Staging already has `order_notification_outbox`, `order_timeline_events` and `pos_transition_order_state_atomic`.
+1. `20261216120000_order_queue_stable_keyset_cursor.sql` — adds the cursor overload of `list_unified_order_queue`; Staging already has `unified_order_queue_source`, tenant membership and branch-scope ACL dependencies.
+2. `20261216123000_order_branch_failover_primary_preference.sql` — updates primary-first, same-tenant branch failover; Staging already has branch service areas, operating hours/exceptions, capacity slots, product availability/capacity, order reservations and routing decisions.
+3. `20261216133000_atomic_online_order_idempotency_forward.sql` — adds `online_order_idempotency` and replaces checkout RPC; Staging already has Owner price policy tables and `dlice_resolve_customer_product_price`. The idempotency table is not yet present and is created by this migration.
+4. `20261216140000_order_status_notification_outbox_enqueue.sql` — updates atomic timeline event/outbox enqueue; Staging already has `order_notification_outbox`, `order_timeline_events` and `pos_transition_order_state_atomic`.
 
 Staging read-only catalog checks returned TRUE for all prerequisite tables/functions above, and FALSE for `online_order_idempotency` as expected. The 4 migration files are applied only in disposable replay when CI runs; no Staging migration is applied by this port.
 
@@ -53,3 +53,13 @@ Therefore the source Edge Function file is deliberately NOT copied into this Ord
 - `tests/contracts/migration-source-recovery-contract.test.mjs` and `tests/fixtures/canonical-tenant-replay.sql` are byte-identical to Staging; no port needed.
 - Two source docs describing the Order implementation contract and shared security dependency replay were added to the owner port.
 - PR #284 therefore still remains open for a final path disposition, but its workflow/test changes that reduce coverage are explicitly rejected rather than blindly ported.
+
+
+## Forward-only timestamp correction
+The four source migration files in #284 were originally named with `20261214...` versions. Staging's latest applied migration is `20261215190335`; those original source versions would be older than the current migration head. They are therefore not replayed under their source timestamps. The owner port renumbers them once, without changing SQL semantics, to:
+- `20261216120000_order_queue_stable_keyset_cursor.sql`
+- `20261216123000_order_branch_failover_primary_preference.sql`
+- `20261216133000_atomic_online_order_idempotency_forward.sql`
+- `20261216140000_order_status_notification_outbox_enqueue.sql`
+
+All four are strictly later than Staging's current latest version. Their contract tests now reference the new forward-only paths. The original #284 migration filenames remain source provenance only and are not to be applied or added to Staging migration history.
