@@ -1443,7 +1443,7 @@ Source: fully paginated GitHub changed-file API, snapshot 2026-12-16. File-level
     "pr": 307,
     "domain": "Procurement & Supplier",
     "dependency_disposition": "See source crosswalk",
-    "file_count": 42,
+    "file_count": 82,
     "migration_paths": [
       "supabase/migrations/20261212063325_20261211220000_procurement_supplier_invoice_intake.sql",
       "supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql",
@@ -6267,7 +6267,7 @@ Disposition: clean Staging-based OIDC port, candidate only. #321 replaces stale 
   "domain": "Finance & Accounting",
   "owner_issue": 332,
   "head": "domain/finance-accounting-owner-20261216-v3",
-  "head_sha": "pending exact-head CI on PR #342",
+  "head_sha": "see live PR #342 metadata; refreshed after final audit edits",
   "base": "staging",
   "base_sha": "d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be",
   "file_count": 4,
@@ -6280,7 +6280,11 @@ Disposition: clean Staging-based OIDC port, candidate only. #321 replaces stale 
     "supabase/tests/pos_historical_cash_backfill_fail_closed.test.sql"
   ],
   "other_paths": [
-    "docs/audit/FINANCE_HISTORICAL_CASH_PORT_20261216.md"
+    "docs/audit/FINANCE_HISTORICAL_CASH_PORT_20261216.md",
+    "docs/audit/PR_CROSSWALK_LIVE_51_TO_18_20261216.md",
+    "docs/audit/PR_FILE_MANIFEST_51_20261216.json.md",
+    "docs/audit/WORKFLOW_CROSSWALK_34_TO_18_20261216.md",
+    "docs/audit/PR_DELTA_MIGRATION_WORKFLOW_RECONCILIATION_20261216.md"
   ],
   "source_pr": 215,
   "source_migration_blob_sha": "096ff7715546cf97e3442e4dfd0def1b259524a8",
