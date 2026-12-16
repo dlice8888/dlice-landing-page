@@ -249,3 +249,25 @@ Updated read-only Staging counts and relational gaps:
 - 0 requisitions/lines, 0 POs/PO lines, 0 purchase receipts, 0 production batches, 0 production consumptions, 0 Finished Goods movements, and 0 HR employee records.
 
 No synthetic test transaction was inserted. Transaction-level E6 remains NOT PROVEN for all six requested journeys.
+
+
+## 17. Finance owner merge and Staging application
+
+PR #342 was marked ready after its six exact-head PR workflows passed (including disposable PostgreSQL migration replay), then merged sequentially to Staging with expected head SHA `0b69484eb1f96145af6f61e66c553366ab654831`.
+
+- Merge commit: `176d77c313cac508235fad7a3b67c355725e8023`.
+- Finance migration source blob: `096ff7715546cf97e3442e4dfd0def1b259524a8` (15,048 bytes).
+- The migration was applied to Staging successfully using the approved migration operation.
+- Supabase recorded version `20261216191513`, name `20261216100000_harden_historical_cash_backfill_source_evidence`; Staging migration history is now 158 rows.
+- The migration changes the guarded Finance RPC and ACL only. No historical Cash sale was posted: POS sales 130, tenders 100, receipts 100, journals 166 and prior-period adjustments 0 remain unchanged.
+- Live ACL after application: new adjustment-posting RPC is executable only by `service_role`; old tender-backfill RPC is not executable by anon, authenticated or service_role.
+
+The Staging project does not have the pgTAP extension installed, so the repository pgTAP SQL files cannot be run directly there (`plan(integer)` is unavailable). Exact-head disposable replay passed before merge; live SQL checks verified function existence, SECURITY DEFINER with empty search_path, and the required execute-privilege matrix. No pgtap extension was installed on Staging.
+
+## 18. Source/history filename reconciliation follow-up
+
+The remote `apply_migration` operation generated applied version `20261216191513` while preserving migration name `20261216100000_harden_historical_cash_backfill_source_evidence`. The merged repository source filename still carried the old prefix `20261216100000`, so source/history version parity required a filename-only rename.
+
+PR #346 was opened from current Staging to rename the file to `20261216191513_harden_historical_cash_backfill_source_evidence.sql`. The blob remains exactly `096ff7715546cf97e3442e4dfd0def1b259524a8`; SQL content is unchanged. PR #346 currently has no exact-head Actions run and must not be merged until its exact-head CI and disposable migration replay are observed. Do not edit `schema_migrations` manually.
+
+After #342 merge, #343 and #344 are each one commit behind current Staging and diverged. Their old exact-head CI is not current-base acceptance; rebase/port and rerun checks before considering either owner merge.
