@@ -6289,3 +6289,33 @@ Disposition: clean Staging-based OIDC port, candidate only. #321 replaces stale 
 ```
 
 PR #340 is a duplicate draft candidate closed without merge; it is not part of the current 35 open PR count. PR #341 is the canonical active Finance port candidate.
+
+
+## Post-register exact file manifest — PR #343 (Domain 15 Admin & Access Control)
+
+```json
+{
+  "pr": 343,
+  "domain": "Admin & Access Control",
+  "owner_issue": 336,
+  "head": "domain/admin-access-control-owner-20261216-v1",
+  "base": "staging",
+  "base_sha": "d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be",
+  "source_prs": [215, 285],
+  "file_count": 6,
+  "migration_paths": [
+    "supabase/migrations/20261216110000_admin_default_table_sequence_acl_hardening.sql"
+  ],
+  "workflow_paths": [],
+  "test_paths": [
+    "supabase/tests/admin_default_table_sequence_acl.test.sql"
+  ],
+  "other_paths": [
+    "docs/audit/ADMIN_DEFAULT_ACL_PORT_20261216.md",
+    "docs/audit/PR_CROSSWALK_LIVE_51_TO_18_20261216.md",
+    "docs/audit/PR_FILE_MANIFEST_51_20261216.json.md",
+    "docs/audit/PR_DELTA_MIGRATION_WORKFLOW_RECONCILIATION_20261216.md"
+  ],
+  "disposition": "Clean Staging-based forward-only consolidation; exact-head CI/replay and authenticated ACL E6 pending; not merged or applied."
+}
+```
