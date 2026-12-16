@@ -113,3 +113,8 @@ The #343 test `supabase/tests/admin_default_table_sequence_acl.test.sql` (blob `
 ## #351 and Order migration filename parity
 
 PR #351 is now merged. Exact-head workflows on `856e1c45b45d020d39335085e473d1f573e36729` all succeeded, including disposable PostgreSQL migration replay. The QA provisioning workflow's overall run succeeded only because its contract-tests job passed; its `provision-qa-finance-controller` job was `skipped`. Four Order migration source paths now match the four applied Staging history versions via PR #351's byte-preserving filename renames. PR #352 adds current Order E6 evidence and records the remaining acceptance gates.
+
+
+### PR #343 test source presence check
+
+The stronger #343 test file `supabase/tests/admin_default_table_sequence_acl.test.sql` is already present on current Staging with the exact #343 blob `18c5ace0cbcc038042971004cd07d0bdbe8ec12a` (1,606 bytes). Therefore it does not require a separate test-only port. The test source has four pgTAP assertions, including explicit preservation of service_role default TABLE and SEQUENCE grants. The #343 migration itself remains superseded by the byte-identical #349 source and is not a second executable migration.
