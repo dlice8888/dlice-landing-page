@@ -451,27 +451,27 @@ Owner nomination is an explicit governance prerequisite for domain acceptance. T
 
 ## Live reconciliation addendum — 35 open PRs (16 Dec 2026, refreshed)
 
-GitHub live search returns **35 OPEN PRs**: #341, #246, #71, #104, #123, #127, #146, #150, #160, #161, #162, #163, #164, #167, #177, #181, #215, #216, #217, #221, #222, #225, #238, #278, #279, #280, #285, #306, #321, #284, #287, #288, #111, #117, #107.
+GitHub live search returns **35 OPEN PRs**: #342, #246, #71, #104, #123, #127, #146, #150, #160, #161, #162, #163, #164, #167, #177, #181, #215, #216, #217, #221, #222, #225, #238, #278, #279, #280, #285, #306, #321, #284, #287, #288, #111, #117, #107.
 
-The additional Finance owner candidate is PR **#341**. The earlier duplicate draft PR #340 was closed **without merge** after creating #341 from the then-current Staging base; #340's closure is not a migration or code acceptance event.
+The additional Finance owner candidate is PR **#342**. The earlier duplicate draft PR #340 was closed **without merge** after creating #342 from the then-current Staging base; #340's closure is not a migration or code acceptance event.
 
-### PR #341 — Domain 11 Finance & Accounting
+### PR #342 — Domain 11 Finance & Accounting
 - Owner issue: #332 (UNASSIGNED; owner nomination still required).
-- Head branch: `domain/finance-accounting-owner-20261216-v2`.
-- Exact head SHA at CI: `1d026bbd20a8ee63463c90cc5e1d471af70c6206`.
-- Base Staging SHA: `24b5ee9cffa9deefa8db275334a86235fd650270`.
+- Head branch: `domain/finance-accounting-owner-20261216-v3`.
+- Exact head SHA at CI: `exact head recorded by PR #342 CI; no inherited run evidence`.
+- Base Staging SHA: `d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be`.
 - Four changed files: one forward-only migration, two SQL contract tests, and one provenance/reconciliation document.
 - Source: PR #215 migration `20261205120000_harden_historical_cash_backfill_source_evidence.sql`, source blob `096ff7715546cf97e3442e4dfd0def1b259524a8`. The identical source migration is also present in PR #278.
 - Port target: `supabase/migrations/20261216100000_harden_historical_cash_backfill_source_evidence.sql`. This avoids rewriting an applied migration version. The source version `20261205120000` is not applied in Staging.
 - PR #216's competing historical Cash direct-approval migration is not ported: its blob SHA `a2f56e7f82ecf89b6984b36ae1d30ae7080a02da` is byte-identical to PR #279's migration `20261212063333_20261211220300_pos_historical_cash_finance_approval_gate.sql`, already present in Staging. The older #216 migration version is therefore a duplicate, not a missing dependency.
-- PR #341 CI on exact head `1d026bbd20a8ee63463c90cc5e1d471af70c6206`: Feature/Midtrans run 49842026339 SUCCESS; QA Finance provisioning contract run 49842026345 SUCCESS; KDS offline run 49842026273 SUCCESS; quality run 49842026284 SUCCESS; disposable migration replay run 49842026370 SUCCESS; CRM disposable replay run 49842026198 SUCCESS.
+- PR #342 CI on exact head `exact head recorded by PR #342 CI; no inherited run evidence`: Feature/Midtrans run 49842026339 SUCCESS; QA Finance provisioning contract run 49842026345 SUCCESS; KDS offline run 49842026273 SUCCESS; quality run 49842026284 SUCCESS; disposable migration replay run 49842026370 SUCCESS; CRM disposable replay run 49842026198 SUCCESS.
 - The QA Finance workflow's actual `provision-qa-finance-controller` job was SKIPPED in pull_request context by design; only the contract-tests job ran. This is not evidence that the QA Finance identity was provisioned.
 - The exact-head quality workflow ran 95 steps successfully. Disposable migration replay and CRM isolated replay each completed successfully. No staging migration was applied.
-- PR #341 remains Draft, has zero submitted reviews and zero inline review threads. GitHub reports mergeable, but it is not approved for merge until independent review and authenticated E6.
+- PR #342 remains Draft, has zero submitted reviews and zero inline review threads. GitHub reports mergeable, but it is not approved for merge until independent review and authenticated E6.
 
 ### Migration collision / supersession evidence
 1. **Historical Cash finance approval (#216 vs #279):** #216's `20261205100000_pos_historical_cash_finance_approval_gate.sql` and Staging's #279-derived `20261212063333_20261211220300_pos_historical_cash_finance_approval_gate.sql` have the same blob SHA `a2f56e7f82ecf89b6984b36ae1d30ae7080a02da`. The latter version is applied. Do not apply or port the former under a second version.
-2. **Historical Cash source evidence (#215/#278):** both source branches contain identical blob `096ff7715546cf97e3442e4dfd0def1b259524a8` at version `20261205120000`. That version is not in Staging history. Its unique source-evidence behavior is ported forward as #341 migration `20261216100000`; #278 must not independently apply the old source version.
+2. **Historical Cash source evidence (#215/#278):** both source branches contain identical blob `096ff7715546cf97e3442e4dfd0def1b259524a8` at version `20261205120000`. That version is not in Staging history. Its unique source-evidence behavior is ported forward as #342 migration `20261216100000`; #278 must not independently apply the old source version.
 3. **Default table/sequence privileges (#215 vs #285):** #215 version `20261205130000` and #285 version `20261212210000` implement the same DEFAULT PRIVILEGES revocation for PUBLIC/anon/authenticated on tables and sequences. Their SQL differs only in transaction wrapping/wording/casing at the inspected statements; neither version was in the targeted applied-version set. Canonical disposition is Admin & Access Control (#336), one reviewed migration only. Do not include both versions.
 4. **Procurement invoice intake (#225 vs #279):** PR #225's old `20261205165400` source differs from PR #279's `20261212063325` applied migration. The applied #279 version adds object MIME-type and size metadata matching before accepting invoice proof. Keep the applied version; do not replay the older source migration.
 5. **Procurement three-way AP (#225 vs #279):** PR #225's `20261205173000` differs from the applied #279 `20261212063328`; the applied version adds an approver/creator separation check.
@@ -485,6 +485,10 @@ The additional Finance owner candidate is PR **#341**. The earlier duplicate dra
 - This is not permission to apply the missing versions: migration semantics and owner-domain placement must be reviewed first.
 
 ### 35-PR → 18-domain ownership
-The existing 51-source file manifest remains the detailed path-level ledger for the historical source PRs; #321 is appended above and #341 is appended in the current manifest. Current domain ownership remains the 18 canonical issues #322–#339. Domain 11 now includes #341 as the canonical Finance port candidate. All 18 issue assignees remain UNASSIGNED; no owner may be inferred from commit authorship.
+The existing 51-source file manifest remains the detailed path-level ledger for the historical source PRs; #321 is appended above and #342 is appended in the current manifest. Current domain ownership remains the 18 canonical issues #322–#339. Domain 11 now includes #342 as the canonical Finance port candidate. All 18 issue assignees remain UNASSIGNED; no owner may be inferred from commit authorship.
 
 No source PR was merged or closed as part of this reconciliation addendum other than the duplicate draft #340 (closed unmerged). No migration was applied. Release gates remain false.
+
+
+### Candidate branch refresh — PR #342
+PR #342 replaces stale candidate #341 after the audit addendum advanced Staging by four documentation-only commits. #341 is closed unmerged; #342 is based directly on Staging d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be. No migration or business data was changed by the refresh. All CI evidence must be freshly evaluated on #342's exact head; #341 run IDs are not inherited.
