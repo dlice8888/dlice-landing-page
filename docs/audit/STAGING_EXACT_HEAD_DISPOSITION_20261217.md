@@ -177,3 +177,18 @@ The harness reference was corrected on the reviewed candidate branch in commit `
 - P06–P09: NOT PROVEN (blocked in prior run).
 - P10–P15: NOT PROVEN (blocked in prior run).
 - E6: NOT PROVEN; current Staging has zero requisitions, POs, purchase receipts, production batches, production consumptions, Finished Goods movements, and HR employee records.
+
+
+## 13. Canonical SaaS tenant P01–P09 candidate — PR #321
+
+PR #321 is the newer OIDC-based SaaS Tenant Management candidate. Its exact head is `dfb9d0b684bb52a19b9c568b4ea492f110028cb6`. Exact-head PR CI returned seven successful workflows, including the disposable local Supabase migration replay (`49688339401`, job `migration-replay`). The free quality checks also type-check the OIDC broker and execute its claim/contract tests.
+
+Its manual Staging acceptance workflow is correctly restricted to `workflow_dispatch` on the trusted `staging` ref and exchanges one GitHub OIDC identity for two distinct, short-lived Supabase Auth sessions (Tenant A and Tenant B). P01–P09 cover session issuance, identity/membership/branch separation, own-tenant reads, cross-tenant read denial, cross-tenant stock-transfer write denial, and direct RLS/RPC denial. The test harness does not create QA users or memberships.
+
+However:
+- No `workflow_dispatch` run exists for #321.
+- Its OIDC audit migration `20261216005000_staging_machine_session_issuance_audit.sql` is not in the 157-row Staging migration history.
+- PR #321 is stale/diverged from current Staging: current Staging comparison reports 31 commits ahead and 24 behind its merge base. It must be reconciled and retested against the current Staging HEAD before merge.
+- Its PR-triggered QA Finance Controller workflow also passed only the contract job; the actual provisioning job was skipped.
+
+Disposition: PR #321 is the preferred SaaS Tenant Management P01–P09 implementation candidate over the older #306 harness, subject to current-Staging rebase/port, exact-head CI, approved OIDC migration deployment, protected-secret configuration, and successful manual P01–P09 acceptance. Do not merge #306 as a parallel second tenant-isolation owner.
