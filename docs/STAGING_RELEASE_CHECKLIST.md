@@ -196,3 +196,12 @@ Some controls cannot be enforced by repository code alone:
 - PR #346 renames the repository source file to `supabase/migrations/20261216191513_harden_historical_cash_backfill_source_evidence.sql`. The SQL blob is unchanged (`096ff7715546cf97e3442e4dfd0def1b259524a8`); this is a filename/history provenance correction only, not a new migration or database mutation.
 - Require exact-head quality checks and disposable PostgreSQL migration replay before merging the rename. Never edit `schema_migrations` manually or reapply this migration.
 - The Finance migration introduced a service-role-only adjustment-posting RPC and revoked execution from the obsolete tender-backfill RPC. No historical Cash transactions were posted; Finance Controller approval and OPEN fiscal period remain prerequisites.
+
+
+## 2026-12-17 — Domain 15 default ACL canonical owner port (Staging base refresh)
+
+- Canonical owner: Admin & Access Control, issue #336, PR #348.
+- Source PRs #215 and #285 contain byte-distinct but SQL-equivalent default ACL migrations; stale candidate PRs #343 and #347 are superseded.
+- One forward-only migration, `20261216110000_admin_default_table_sequence_acl_hardening.sql`, revokes postgres-owned public-schema DEFAULT privileges on tables and sequences from PUBLIC, anon and authenticated. Existing object grants are unchanged; service_role defaults are preserved.
+- Four pgTAP assertions cover the client-role denies and service_role preservation. Require exact-head CI and disposable full migration replay before merge.
+- Staging history does not contain version `20261216110000`; do not manually edit migration history or apply source versions from #215/#285.
