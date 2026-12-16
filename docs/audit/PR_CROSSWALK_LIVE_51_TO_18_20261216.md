@@ -565,3 +565,9 @@ Counts below are live changed-file counts from GitHub for each PR. “Test paths
 - #279's six Finance/Procurement migrations are already applied. #284 must exclude its shared copies and retain only its four unique Order migrations for Domain 03.
 - #342 and #343 are the only new clean-base owner-port candidates in this snapshot. Their current exact-head checks and review status are tracked separately; neither is merged.
 - Current open PR count is 36, not 18. The remaining source PRs cannot be closed until their non-migration code, test and workflow deltas are ported or explicitly superseded with evidence.
+
+
+### Owner-port head refresh
+- PR #342 current head is `0b69484eb1f96145af6f61e66c553366ab654831`, base `d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be`, four changed files. Its audit-ledger edits were reverted to the Staging baseline so the Finance feature diff is limited to one migration, two SQL tests and one Finance evidence document. Exact-head CI is rerunning on the refreshed head.
+- PR #343 current head must be read from live PR metadata after this final crosswalk/manifest update. It has seven changed files: one ACL migration, one four-assertion pgTAP test, one ACL evidence document, and four audit-ledger documents. Its base remains `d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be`.
+- #341 is closed unmerged and superseded by #342. #340 is closed unmerged. Neither is accepted or applied.
