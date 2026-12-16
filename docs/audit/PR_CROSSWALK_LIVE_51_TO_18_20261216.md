@@ -571,3 +571,24 @@ Counts below are live changed-file counts from GitHub for each PR. “Test paths
 - PR #342 current head is `0b69484eb1f96145af6f61e66c553366ab654831`, base `d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be`, four changed files. Its audit-ledger edits were reverted to the Staging baseline so the Finance feature diff is limited to one migration, two SQL tests and one Finance evidence document. Exact-head CI is rerunning on the refreshed head.
 - PR #343 current head must be read from live PR metadata after this final crosswalk/manifest update. It has seven changed files: one ACL migration, one four-assertion pgTAP test, one ACL evidence document, and four audit-ledger documents. Its base remains `d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be`.
 - #341 is closed unmerged and superseded by #342. #340 is closed unmerged. Neither is accepted or applied.
+
+
+## Current open inventory — 37 PRs (supersedes 36-PR snapshot)
+
+GitHub live search now returns **37 OPEN PRs**: #344, #343, #342, #285, #215, #181, #164, #246, #117, #217, #284, #279, #225, #278, #216, #71, #104, #123, #127, #146, #150, #160, #161, #162, #163, #167, #177, #221, #222, #238, #280, #306, #321, #287, #288, #111, #107. PR #344 is the Domain 03 Order owner candidate. #342 Finance, #343 Admin & Access Control, and #344 Order Management are the three clean-base owner-port candidates in progress. The count is temporarily above 18 because source PRs remain open until every unique code, migration, workflow and test delta is ported or safely dispositioned. #340 and #341 are closed unmerged and are not accepted ports.
+
+### Domain 03 — PR #344 detailed crosswalk
+- Source #284: 43 changed files, 12 migration paths, 3 workflow YAMLs, 21 test paths, 7 implementation/docs paths.
+- Canonical owner issue #324.
+- PR #344: 24 changed files; 4 forward-only migrations; 13 test paths; 0 workflow YAML changes; 7 implementation/docs/code paths.
+- Ported migration source deltas: #284 `20261214120000`, `20261214123000`, `20261214133000`, `20261214140000`, renumbered as `20261216120000`, `20261216123000`, `20261216133000`, `20261216140000` because Staging latest is `20261215190335`.
+- Ported code: two Order modules, narrow Edge Function action/checkout patch, and public Landing Page postal-code/idempotency flow. Existing Procurement, Finance, Kitchen and Inventory Edge behavior is preserved.
+- Excluded shared migrations: #216/#279 historical Cash duplicate and six #279 Procurement/Finance versions already applied; shared Admin/SaaS security migrations remain with their canonical owners.
+- Rejected source regressions: #284's disposable replay workflow removes a Procurement test trigger; its staging release contract relaxes the admin-profile check; its tenant-refund test weakens the fail-closed refund guard. Staging's stricter versions are retained. CRM disposable and runtime CORS workflow files are byte-identical to Staging.
+- Remaining #284 paths: no workflow YAML is ported; source #284 remains open until final path-level review and dependency disposition. The canonical existing workflows are currently running on #344.
+
+### Exact-head acceptance snapshot
+- #342 Finance: all six automated workflows PASS on `0b69484eb1f96145af6f61e66c553366ab654831`; QA Finance contract-tests PASS but actual provisioning job SKIPPED.
+- #343 Admin: quality, Feature/Midtrans, KDS, disposable migration replay, CRM replay and QA Finance contract-tests PASS on `60f4a3b3f926ac2ea4c27dd92db549895379184d`; provisioning job SKIPPED.
+- #344 Order: current head `ef227af88667fe7ee7744ee6127ef23411ab7f44`; KDS, CORS, stock boundary and Procurement requisition checks PASS; quality, disposable migration replay, CRM replay and Feature/Midtrans were pending/in progress at this snapshot. QA Finance provisioning job is skipped in PR context.
+- None of the three owner PRs has independent review or authenticated business E6 evidence. None is merged or applied.
