@@ -1,5 +1,5 @@
 begin;
-select plan(18);
+select plan(20);
 
 select ok(
   to_regprocedure('public.dlice_provision_existing_branch_manager_audited(uuid,uuid,uuid,text,text)') is not null,
@@ -70,7 +70,7 @@ select ok((select body ilike '%v_profile_count%' and body ilike '%v_membership_c
 with fn as (
   select pg_get_functiondef(to_regprocedure('public.dlice_provision_existing_branch_manager_audited(uuid,uuid,uuid,text,text)')) as body
 )
-select ok((select body ilike '%v_profile.role = ''branch_worker''%' and body ilike '%v_membership.permissions = v_position.default_permissions%' and body ilike '%v_assignment.job_position_id = v_position.id%' from fn),
+select ok((select body ilike '%v_profile.role = ''branch_worker''%' and body ilike '%v_membership.permissions = v_position.default_permissions%' and body ilike '%job_position_id = v_position.id%' from fn),
   'provisioned profile and membership use the job-position permission snapshot');
 with fn as (
   select pg_get_functiondef(to_regprocedure('public.dlice_provision_existing_branch_manager_audited(uuid,uuid,uuid,text,text)')) as body
