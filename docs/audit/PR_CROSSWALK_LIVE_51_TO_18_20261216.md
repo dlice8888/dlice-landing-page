@@ -95,9 +95,10 @@ Counts are **files / migration paths / workflow YAML paths / test paths** from t
 | #107 | Integrations & Automation | OPEN — Integrations runtime config | 6 / 0 / 2 / 1 | See manifest | See #34/#170 | [file manifest](PR_FILE_MANIFEST_51_20261216.json.md#pr-107) |
 | #104 | Quality / Compliance / Security | OPEN — production CORS security contract | 4 / 0 / 1 / 1 | See manifest | See #34/#170 | [file manifest](PR_FILE_MANIFEST_51_20261216.json.md#pr-104) |
 
-## Current 33 open PRs
+## Current 34 open PRs
 
 - [#246](https://github.com/dlice8888/dlice-landing-page/pull/246)
+- [#321](https://github.com/dlice8888/dlice-landing-page/pull/321)
 - [#306](https://github.com/dlice8888/dlice-landing-page/pull/306)
 - [#284](https://github.com/dlice8888/dlice-landing-page/pull/284)
 - [#287](https://github.com/dlice8888/dlice-landing-page/pull/287)
@@ -398,3 +399,23 @@ Compared the current candidate branches against current `staging` at head `85993
 | #284 | `forward/order-cancellation-refund-lifecycle-20261212` / `4231cd8c7f89c4d4c7b48a7446e5371cd033c104` | 122 / 193 | 9 completed SUCCESS (runs 49331346550, 49331346843, 49331346601, 49331346661, 49331346697, 49331346794, 49331346705, 49331346738, 49331346596) | 0 reviews; Draft; GitHub reports non-mergeable; 193 commits behind Staging. Its diff includes Procurement and shared ACL migration files that must be extracted before an Order-only merge. |
 
 Exact-head green workflows are recorded as test evidence, not as proof that a divergent branch is current or safe to merge. The full file diff is retained in GitHub PRs and the source file manifest. No merge attempted.
+
+
+### Current open-PR delta — #321 added to 34-PR inventory (16 Dec 2026)
+
+Live GitHub confirms 34 OPEN PRs. The earlier 51-PR historical register listed 33 OPEN at the prior snapshot; #321 is the additional current PR and must be included in the 34-PR active crosswalk.
+
+| PR | Primary domain | Head / SHA | Files | Migration | Workflow files | Tests | Dependencies / disposition |
+|---:|---|---|---:|---|---:|---:|---|
+| #321 | SaaS Tenant Management / security acceptance | `forward/saas-tenant-management-oidc-20261216` / `dfb9d0b684bb52a19b9c568b4ea492f110028cb6` | 19 | 1 | 3 | 11 | Clean Staging-based OIDC broker port. Supersedes #111/#117 OIDC implementation direction; excludes identity bootstrap and does not absorb #306 P01-P15. Keep manual-only and Staging-only. |
+
+Exact #321 changed paths:
+- Workflows: `.github/workflows/crm-disposable-db.yml`, `.github/workflows/quality-checks.yml`, `.github/workflows/staging-tenant-isolation-acceptance.yml`.
+- Migration: `supabase/migrations/20261216005000_staging_machine_session_issuance_audit.sql`.
+- Edge Function: `supabase/functions/staging-tenant-session/index.ts`, `claims.ts`, `claims_test.ts`; config `supabase/config.toml`.
+- Security/design: `docs/security/STAGING_GITHUB_OIDC_SESSION_BROKER.md`.
+- Contracts/tests: `supabase/tests/branch_manager_provisioning_contract.test.sql`, `tests/contracts/migration-source-recovery-contract.test.mjs`, `tests/contracts/no-legacy-staging-fixture-automation.test.mjs`, `tests/contracts/staging-oidc-tenant-session-broker.test.mjs`, `tests/contracts/staging-passwordless-e2e-contract.test.mjs`, `tests/contracts/staging-secret-workflow-contract.test.mjs`, `tests/contracts/staging-tenant-gate-deploy-acceptance-contract.test.mjs`, `tests/contracts/tenant-runtime-probe-contract.test.mjs`, `tests/runtime/dlice-tenant-jwt-isolation.mjs`, `tests/runtime/tenant-fixture-discovery.mjs`.
+
+#321 exact-head CI at `dfb9d0b684bb52a19b9c568b4ea492f110028cb6`: seven completed workflow runs SUCCESS (quality, disposable migration replay, CRM replay, Feature/Midtrans contracts, KDS offline contracts, workflow mutation policy, QA Finance provisioning workflow). This does not mean shared authenticated P01-P09 passed: the manual runtime workflow has not been run, four protected Edge Function settings remain unverified, and the new migration is not applied. PR has zero reviews at the captured snapshot and is 16 commits behind current Staging in the earlier divergence comparison. Do not merge until it is rebased/reconciled, reviewed, exact-head checks rerun, manual P01-P09 all execute PASS, and staging mutation gate is approved.
+
+The 18 canonical issue slots #322–#339 are already created by the prior register and remain unassigned; no individual assignee may be inferred. #34 is the master crosswalk, #170 migration/CI provenance, and #45 authenticated E2E/E6. No PR merge or closure is authorized by this register update.
