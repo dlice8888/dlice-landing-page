@@ -1109,18 +1109,9 @@ concurrency:
 ```
 
 
-## Live addendum — PR #342 exact-head CI mapping (16 Dec 2026)
+## Live addendum — PR #342 workflow acceptance status
 
-PR #342 (Domain 11 Finance & Accounting, issue #332) changes no workflow YAML itself. Its required CI was executed through existing canonical workflows on exact head `exact head recorded by PR #342 CI; no inherited run evidence`:
-- Feature acceptance and Midtrans contracts — run 49842026339 — SUCCESS.
-- Staging QA Finance Controller Provisioning — run 49842026345 — contract-tests SUCCESS; protected `provision-qa-finance-controller` job SKIPPED in pull_request context (manual dispatch gate; not proof of provisioned account).
-- Staging Kitchen KDS Offline Contract Tests — run 49842026273 — SUCCESS.
-- Free quality checks — run 49842026284 — SUCCESS (95 steps).
-- Disposable local Supabase migration replay — run 49842026370 — SUCCESS.
-- Free CRM disposable database replay — run 49842026198 — SUCCESS.
-
-The manual staging identity provisioning, P01–P09 authenticated runtime probes, and business E6 are not PR CI and remain unexecuted. No staging mutation was performed. This adds one Finance domain PR to the current inventory (35 open PRs), but does not add a new workflow YAML.
-
+PR #342 (Domain 11 Finance & Accounting, issue #332) changes no workflow YAML itself. The earlier run IDs 49842026339, 49842026345, 49842026273, 49842026284, 49842026370 and 49842026198 belong to superseded PR #341 and are historical only; they are NOT inherited as checks for PR #342. PR #342 must complete fresh exact-head quality, Feature/Midtrans, KDS, disposable migration replay and CRM disposable replay. The guarded QA Finance provisioning job is manual-only and skipped in pull_request context; actual identity provisioning, P01–P09 authenticated runtime probes and business E6 remain separate manual acceptance gates.
 
 ## Candidate refresh — PR #342
 PR #342 has the same four-file Finance port as #341 but is based on current Staging d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be. The six CI runs recorded for #341 are historical and MUST NOT be treated as exact-head checks for #342. New exact-head CI and disposable replay are required.
