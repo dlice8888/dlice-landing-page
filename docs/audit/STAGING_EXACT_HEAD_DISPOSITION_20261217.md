@@ -271,3 +271,75 @@ The remote `apply_migration` operation generated applied version `20261216191513
 PR #346 was opened from current Staging to rename the file to `20261216191513_harden_historical_cash_backfill_source_evidence.sql`. The blob remains exactly `096ff7715546cf97e3442e4dfd0def1b259524a8`; SQL content is unchanged. PR #346 currently has no exact-head Actions run and must not be merged until its exact-head CI and disposable migration replay are observed. Do not edit `schema_migrations` manually.
 
 After #342 merge, #343 and #344 are each one commit behind current Staging and diverged. Their old exact-head CI is not current-base acceptance; rebase/port and rerun checks before considering either owner merge.
+
+
+## 19. Subsequent Staging owner merges and ACL proof
+
+### Finance source parity
+- PR #346 merged after exact-head CI and disposable migration replay.
+- Merge commit: `08bb28a31bb92e364ab8949c87cba4264bc2fb1d`.
+- The repository source path now uses applied version `20261216191513`; the SQL blob remains `096ff7715546cf97e3442e4dfd0def1b259524a8`.
+
+### Admin & Access Control canonical owner
+- Stale #343 was closed and replaced by clean current-base #348; intermediate #347 was also closed when #346 advanced Staging.
+- PR #348 merged at `3bb7f4f0e3616b6cafdd9b01fa222b2297524f7b`.
+- Canonical SQL blob: `874f366c23f9769795d9d160323c2a0cd664b24c`, 691 bytes.
+- Staging application succeeded. Supabase history records version `20261216193020`, name `20261216110000_admin_default_table_sequence_acl_hardening`; history count 159.
+- Live pg_default_acl check after application: public-schema postgres default TABLE/SEQUENCE grants no longer include PUBLIC, anon or authenticated; postgres and service_role grants remain. Existing relation ACLs were not changed by this DEFAULT PRIVILEGES migration.
+- Four disposable pgTAP assertions passed. Full migration replay on #348's exact head passed on rerun after one transient runtime fixture 401 on the first attempt.
+- PR #349 is a filename-only provenance correction to align source prefix with applied version `20261216193020`. Its exact-head CI and replay are still pending; do not reapply SQL or edit schema_migrations.
+
+## 20. PR #344 — 24-path file-level manifest at original head
+
+Source PR #344 head: `ef227af88667fe7ee7744ee6127ef23411ab7f44`; original base: `d6a7fc90f3750e7013039cdfa28bf2fc3b0cd9be`. All blob SHAs below were fetched at that exact head. Candidate is 38 commits ahead and 2 behind current Staging after #348; this is provenance evidence, not permission to merge the stale branch.
+
+| Path | Blob SHA | Bytes | Disposition |
+|---|---|---:|---|
+| `docs/audit/ORDER_MANAGEMENT_PORT_20261216.md` | `7f6c2d8e3b76f9e89edfdbf2f03d0e5efea4fb0f` | 7,967 | Replace with current-base audit note in clean owner port |
+| `docs/implementation/ORDER_MANAGEMENT_GAP_IMPLEMENTATION_CONTRACT_2026-12-14.md` | `fa7bfadf405ca44ff47fe53368ffa733e064ffcd` | 14,822 | Inherited from #284; same blob |
+| `docs/release/2026-12-14-order-management-shared-security-dependency-replay.md` | `2654522aa3f2eefff3de70f7b53b5e7be960551d` | 2,284 | Inherited from #284; same blob |
+| `index.html` | `ced463c3e22275b42784900934dd17ef16adb1d7` | 49,424 | Inherited from #284; same blob |
+| `src/order-cancellation-history.mjs` | `09ad465db5b2a00cca705ee38a16683ea3a39a76` | 4,411 | Inherited from #284; same blob |
+| `src/supabase-order-workflow-adapter.mjs` | `30c787e0c34b17dd0546f6b1349ace37d3936b34` | 5,736 | Inherited from #284; same blob |
+| `supabase/functions/dlice-orders/index.ts` | `d36f790e3c8c09ba4333db9c3676d0bd8f5e2273` | 467,195 | Unique Order action/checkout/queue patch relative to #284 and Staging |
+| `supabase/migrations/20261216120000_order_queue_stable_keyset_cursor.sql` | `2933b5f0b33ca3d6be1f70a19efcba8b40d04d6c` | 3,465 | Byte-identical to #284 source under 20261214120000 path |
+| `supabase/migrations/20261216123000_order_branch_failover_primary_preference.sql` | `2ac9e8847d19525328245cb982e53b1e1384e414` | 14,681 | Byte-identical to #284 source under 20261214123000 path |
+| `supabase/migrations/20261216133000_atomic_online_order_idempotency_forward.sql` | `df18ffdf417425f37d3e8fe3717487b2634f8dc0` | 13,206 | Byte-identical to #284 source under 20261214133000 path |
+| `supabase/migrations/20261216140000_order_status_notification_outbox_enqueue.sql` | `62c6391be8097090101af3a641e5ca446082953d` | 6,796 | Byte-identical to #284 source under 20261214140000 path |
+| `supabase/tests/online_order_idempotency.test.sql` | `800ab4aa7d194b0d7ee5f7fd3d00d4f96c3982b9` | 8,120 | Test source |
+| `supabase/tests/order_branch_failover_contract.test.sql` | `250d242cffccfe95e96499b60181bc4402c97d77` | 6,208 | Test source |
+| `supabase/tests/order_notification_enqueue_contract.test.sql` | `2503bc9d556c4fc379dfca75306642e881ec793d` | 2,459 | Test source |
+| `tests/contracts/delivery-proof-private-access-contract.test.mjs` | `0da47943514b181d513cddf2c663b185e09b8f1e` | 2,145 | Updated edge-action inventory 281→283 |
+| `tests/contracts/online-order-idempotency-contract.test.mjs` | `991be676ef8c37b6d666c346c6a19b1e59c94212` | 2,477 | New idempotency contract |
+| `tests/contracts/order-branch-failover-contract.test.mjs` | `14ad7e654655370aea5bc916c59be8e91d35eb6e` | 1,753 | New failover contract |
+| `tests/contracts/order-cancellation-history.test.mjs` | `5a53264ef86604b4159e17b91a642ce32463fcd4` | 8,135 | Cancellation-history contract |
+| `tests/contracts/order-delivery-branch-failover.test.mjs` | `6cf2d259749f3be3208eaf6f0de8b40c93aba87c` | 2,555 | New delivery/failover contract |
+| `tests/contracts/order-edge-actions.test.mjs` | `962d6beca0bfb81c2f24540802aaaf2f5fea874c` | 2,200 | New Edge action contract |
+| `tests/contracts/order-management-sql-draft.test.mjs` | `e9e58ba29c1c3f5af26f46b88c9f1b1f51b09854` | 7,662 | Updated SQL-draft contract |
+| `tests/contracts/order-queue-stable-keyset-cursor.test.mjs` | `217a4a2f98f0dd6178faff342c4f4fd3d49b0d8c` | 1,941 | New keyset-cursor contract |
+| `tests/contracts/supabase-order-workflow-adapter.test.mjs` | `cc5bfdd5f66831cc3ab00dbd20f4d5805ade15fe` | 4,554 | Updated adapter contract |
+| `tests/runtime/dlice-orders-auth-action-probes.mjs` | `d19215702d52d98b8384fc47c861619be0b03472` | 5,384 | Updated runtime action inventory 281→283 |
+
+The four #344 migrations were each compared with their #284 predecessor and found byte-identical; only timestamped filenames differ. Their versions `20261216120000`, `20261216123000`, `20261216133000`, `20261216140000` are absent from live Staging history. No SQL from #344 has been applied to Staging.
+
+Existing Staging dependencies were verified for order timeline, cancellation/refund and branch reservation functions. The new failover wrapper and online-order idempotency objects are supplied by the candidate migrations. Port only these 24 audited paths from a fresh current-Staging base; do not merge #344's stale branch directly.
+
+## 21. Updated canonical 18-domain ownership snapshot
+
+The owner issue map is #322–#339, one issue per domain. Current PR owner candidates/merged owners from the live crosswalk:
+- Domain 01 Executive Command Center: #163 open.
+- Domain 02 POS & Checkout: #181 open.
+- Domain 03 Order Management: #350 to be created as a fresh current-Staging port from the #344 24-path ledger; #284 remains open pending full residual disposition.
+- Domain 04 Kitchen & Production: #317 merged.
+- Domain 05 Menu & Recipe: #286 merged.
+- Domain 06 Inventory & Warehouse: #314 merged; #287 remains open for owner-authorized tenant catalog mapping.
+- Domain 07 Procurement & Supplier: #318 merged; #225, #279 and #288 remain open and require file-level residual disposition.
+- Domains 08 Branch Operations, 09 Delivery & Fulfillment, 10 CRM & Loyalty, 13 Franchise & Expansion and 14 BI & Analytics: no verified unique current owner PR in this snapshot.
+- Domain 11 Finance & Accounting: #342 merged.
+- Domain 12 HR & Workforce: #146 remains open; HR E6 is not proven.
+- Domain 15 Admin & Access Control: #348 merged; #349 is filename provenance only.
+- Domain 16 SaaS Tenant Management: #321 open, OIDC acceptance candidate; stale versus current Staging and manual P01–P09 not run.
+- Domain 17 Integrations & Automation: #320 merged; #107 remains open for runtime-config residual.
+- Domain 18 Quality / Compliance / Security: #319 merged.
+
+This is a canonical owner/status snapshot, not a claim that all 18 domains have complete file-level provenance. #71–#288 inherited/stacked-branch file/blob/SQL ledger remains incomplete; #289–#344 file-level audit is complete only for the explicit PRs and paths documented above, not every PR in the range.
