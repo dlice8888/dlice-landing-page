@@ -105,7 +105,7 @@ jobs:
           echo "Replay commit: $GITHUB_SHA"
           echo "Migration files in disposable replay: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
           supabase start
-          supabase db reset
+          supabase db reset --no-seed
           echo "PASS: all repository migrations applied to the disposable local database."
           db_container="$(docker ps --format '{{.Names}}' | grep -E '^supabase_db_' | head -n 1)"
           : "${db_container:?Supabase local database container was not found}"
