@@ -304,3 +304,31 @@ The source crosswalk is complete as an inventory of the current 34 open PRs agai
 - No Procurement, Production, Finished Goods, Inventory or HR transactions exist in the measured Staging dataset; do not claim those domains have passed E6 from schema/CI evidence alone.
 
 All figures above are read-only measurements from the Staging project at this refresh. No business rows were inserted, updated, deleted, backfilled or reclassified.
+
+
+### Explicit 34-open-PR → 18-domain routing matrix
+
+This matrix maps every currently open PR number exactly once to its primary domain/disposition. Cross-domain files remain in the path-level manifest and must be split by semantic ownership before merge. “No active open PR” means the current 34-PR inventory contains no dedicated open owner; it does not mean the domain is not represented in the Staging source tree.
+
+| Canonical domain | Open PRs routed here | Canonical consolidation target / decision |
+|---|---|---|
+| 1. Executive Command Center | #167, #163, #162, #164 | #163 candidate owner; #162 and #163 are children of #164. Port only Executive-specific unique files from #164; #167 is the main-based E6 harness. |
+| 2. POS & Checkout | #181, #161, #164 | #181 candidate owner; absorb POS-only split-tender/offline work from #161 and POS slice from #164. Keep Finance settlement handoff explicit. |
+| 3. Order Management | #284, #280, #127, #123, #164 | #284 candidate owner; #280 is a narrow H-2 validation fix; #127 Standard payment-proof lifecycle; #123 checkout idempotency. Port unique Order code/tests from #164. |
+| 4. Kitchen & Production | #164, #150 | No dedicated active Kitchen owner in this 34-PR set. Extract Kitchen/Production changes from #164; #150 remains Quality/CAPA, not a Kitchen owner. |
+| 5. Menu & Recipe | #164 | No dedicated active Menu owner in this 34-PR set. Extract Menu/BOM changes from #164; preserve Owner/R&D-only recipe ACL. |
+| 6. Inventory & Warehouse | #287, #164 | #287 is the active Owner-authorized catalog-mapping slice; compare against already merged Inventory foundation before absorbing. Extract any remaining Inventory-specific #164 changes. |
+| 7. Procurement & Supplier | #288, #279, #278, #225, #284 | #279 is the active invoice/AP/settlement candidate; compare against #225's integrated procure-to-pay chain. #288 is a dependent proof-byte follow-up; #278 is migration source-port support. Remove Procurement migrations embedded in #284 from the Order owner. |
+| 8. Branch Operations | #164 | No dedicated active Branch Operations owner; extract Branch Ops-specific UI, persistence, migrations and contracts from the multi-domain source and Staging baseline. |
+| 9. Delivery & Fulfillment | #164, #284 | No dedicated active Delivery owner; extract Delivery-specific workflow, provider/webhook, proof-storage and reconciliation code. #284 retains only Order-owned branch routing/checkout behavior. |
+| 10. CRM & Loyalty | #164, #321 | No dedicated active CRM owner; extract CRM domain files from the source parent. #321's CRM disposable workflow is shared CI, not CRM product ownership. |
+| 11. Finance & Accounting | #215, #216, #217, #279, #181 | #215 candidate owner; #216 Finance Controller approval gate; #217 main-based materiality guard. #279 owns AP chain; #181 owns POS tender integration. Historical cash remains approval/evidence gated. |
+| 12. HR & Workforce | #146, #238 | #146 is payroll-provider adapter candidate; #238 exposes the manual HR E2E workflow on main. Merge only after provider approval and HR onboarding E6; no employee rows currently exist. |
+| 13. Franchise & Expansion | #164 | No dedicated active Franchise owner; extract the Franchise schema/workflows from the multi-domain parent and verify their current Staging source. |
+| 14. BI & Analytics | #164 | No dedicated active BI owner; extract BI ingestion/lineage/freshness/forecast/report workflows from the multi-domain parent and verify source/runtime evidence. |
+| 15. Admin & Access Control | #285 | #285 is the active candidate for default ACL hardening and role-based identity/E6 source. It remains Draft/non-mergeable; do not add broad RLS policies to server-only tables. |
+| 16. SaaS Tenant Management | #321, #306, #222, #117, #111, #71 | #321 is the current OIDC candidate. #306 expands role probes; #222 is stale RPC-specific pgTAP; #111 predecessor, #117 stale main-based rebase, #71 fixture/tenant bootstrap source. Port only verified unique deltas. |
+| 17. Integrations & Automation | #107, #181, #146 | #107 owns runtime-config/CORS-adjacent client config; payment/payroll provider adapters remain owned by POS/Finance/HR domains respectively. |
+| 18. Quality / Compliance / Security | #221, #177, #160, #104, #150, #246 | #221 audit evidence candidate; #177 six-gate contract; #160 backlog; #104 production CORS; #150 food safety/CAPA; #246 remains Staging→main promotion envelope, never a domain PR. |
+
+**Uniqueness check:** 34 distinct open PRs routed; 34 unique PR numbers; no open PR omitted. Cross-domain PRs are assigned one primary owner above, while their secondary file/migration slices must be extracted to the owning domain before merge. The target is at most 18 canonical domain PRs after this porting work; this routing matrix is not a claim that the consolidation is already complete.
