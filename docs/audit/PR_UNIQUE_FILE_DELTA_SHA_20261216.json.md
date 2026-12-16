@@ -3158,6 +3158,645 @@ Baseline Staging commit: `2f884582d8c7825cbfbec937642c551e1596d86b`. Same Git bl
         "staging_sha": "1956e0630f551894d951cb45be58ef32bbe3ef94"
       }
     ]
+  },
+  {
+    "pr": 161,
+    "title": "feat(pos): integrate split tender checkout and offline replay",
+    "head_sha": "83d4e1afb7672e77b6d59377749e4ec9df8ae217",
+    "base": "feat/executive-pos-order-workflows-20261128",
+    "unique_delta_count": 6,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/quality-checks.yml",
+        "status": "modified",
+        "head_sha": "c66647c9ebb1ecd9b53bc7aa50ffb6da7251acfa",
+        "staging_sha": "f433d6eb05c9c123a6799f4add7b3f52fa77c037"
+      },
+      {
+        "path": "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
+        "status": "modified",
+        "head_sha": "2f58b72d1e3378474c71f9482163d76ffdba5076",
+        "staging_sha": "371cabbb0dd9ee9a3776588d354f59ae4d8cab0e"
+      },
+      {
+        "path": "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
+        "status": "modified",
+        "head_sha": "db68fc727ad448262aa8a8723ef867a92dc4975f",
+        "staging_sha": "1850f2232937bacc99ded2b5c4bede43f4263302"
+      },
+      {
+        "path": "erp.html",
+        "status": "modified",
+        "head_sha": "c8b92b2220d6de50149006e84847c94da2c1ea6e",
+        "staging_sha": "4c0fa79eb10840dea7692e6e5a40ae1536971ceb"
+      },
+      {
+        "path": "supabase/functions/dlice-orders/index.ts",
+        "status": "modified",
+        "head_sha": "c9dc9512ce226331368905784c9ee29310e28737",
+        "staging_sha": "78b310ad1ed05362a0be1400789783662d4c822e"
+      },
+      {
+        "path": "tests/contracts/pos-split-tender-contract.test.mjs",
+        "status": "added",
+        "head_sha": "0f7203b8c0285dd543ea74a68a3aa315d7bb895f",
+        "staging_sha": null
+      }
+    ]
+  },
+  {
+    "pr": 117,
+    "title": "Rebase/OIDC session broker on staging 20261120",
+    "head_sha": "46a00cb6ce09c0440db2c82a5cec75ef7bda5423",
+    "base": "main",
+    "unique_delta_count": 56,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/disposable-migration-replay.yml",
+        "status": "modified",
+        "head_sha": "44a9592b67df1936ea9d1db750fe57c84eab6366",
+        "staging_sha": "399f3aad770fc86e734d5ec79ed4fff746035345"
+      },
+      {
+        "path": ".github/workflows/internal-table-deny-policy-contract.yml",
+        "status": "modified",
+        "head_sha": "71daf49cf9ffe2084c0da8a7e11181e3d25321cf",
+        "staging_sha": "9801cfa844c472d9c524be6f94dbdc534d05ac11"
+      },
+      {
+        "path": ".github/workflows/procurement-receiving-contract.yml",
+        "status": "modified",
+        "head_sha": "927469f9870fd40f329254d739eb10fafd583bf5",
+        "staging_sha": "82b27d150bdadf8aaf21e9588ab34d8394fabc76"
+      },
+      {
+        "path": ".github/workflows/procurement-requisition-contract.yml",
+        "status": "modified",
+        "head_sha": "11a3a26355145049e2723064ff4623ae663d6b73",
+        "staging_sha": "039ef6cda655ed693a22875e9282c5e697280509"
+      },
+      {
+        "path": ".github/workflows/quality-checks.yml",
+        "status": "modified",
+        "head_sha": "27c5fbf15d596f913fbab92552af69582e6f3dfd",
+        "staging_sha": "f433d6eb05c9c123a6799f4add7b3f52fa77c037"
+      },
+      {
+        "path": ".github/workflows/staging-auth-tenant-negative.yml",
+        "status": "added",
+        "head_sha": "9ca8ec1e4fb6da00ae935802361df1a3b37aae03",
+        "staging_sha": null
+      },
+      {
+        "path": ".github/workflows/staging-kds-pos-stock-positive-e2e.yml",
+        "status": "modified",
+        "head_sha": "46bc51c2876a96fb56588b75facbc004bcba5fee",
+        "staging_sha": "6ba0bde6e15e4fed34ae5f7753d8efb2ce059681"
+      },
+      {
+        "path": ".github/workflows/staging-kitchen-kds-contract.yml",
+        "status": "modified",
+        "head_sha": "c1224b59cfcf48b78e1075e05a0035b09b043779",
+        "staging_sha": "8ec49caf23f1783903a168419f03342e9a42023f"
+      },
+      {
+        "path": ".github/workflows/staging-p0-http.yml",
+        "status": "added",
+        "head_sha": "df1f0f0f6b3f8c505dc2635fe58c4620d4f0c327",
+        "staging_sha": null
+      },
+      {
+        "path": ".github/workflows/staging-procurement-positive-e2e.yml",
+        "status": "modified",
+        "head_sha": "c513ba2b83e50fbce1a1e4cb8f639a8e99833093",
+        "staging_sha": "7c6f1929b681ba42f1551937cbcaf7b8d6e87b81"
+      },
+      {
+        "path": ".github/workflows/staging-rest-deny-runtime.yml",
+        "status": "modified",
+        "head_sha": "28bb75d0074fd64416768d8522691fd645431395",
+        "staging_sha": "6097977aaebdf79bf9480e11a6a3e854b968ea8b"
+      },
+      {
+        "path": ".github/workflows/staging-tenant-isolation-acceptance.yml",
+        "status": "modified",
+        "head_sha": "39751d017ebd6941f32b3ec4b42e255b9b170c18",
+        "staging_sha": "89c1afe064a44dedd361ef3566c40da939bf7477"
+      },
+      {
+        "path": "docs/STAGING_RELEASE_CHECKLIST.md",
+        "status": "modified",
+        "head_sha": "18924ed5b448197d8f55218097882a9d7c160ce0",
+        "staging_sha": "77aaefd396322d7006060c7cb6a2ee46f6822928"
+      },
+      {
+        "path": "docs/audit/FNB_OS_E2E_TEST_REPORT.md",
+        "status": "modified",
+        "head_sha": "15bda7ea8f0bebe9cdc97548653d6dcfa147612b",
+        "staging_sha": "5a4bec9d9d9bc27cb2f5f418ca6286ec6269e5ba"
+      },
+      {
+        "path": "docs/audit/FNB_OS_IMPLEMENTATION_AUDIT.md",
+        "status": "modified",
+        "head_sha": "080b1cb6a2641cfaecec6d820bf65479b7a6f9bd",
+        "staging_sha": "bd24a6b3a303fa92c31554ffa5fa6247582161c8"
+      },
+      {
+        "path": "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
+        "status": "modified",
+        "head_sha": "0500b74b593b1b220d46d83afa7b9dc5f19b978c",
+        "staging_sha": "371cabbb0dd9ee9a3776588d354f59ae4d8cab0e"
+      },
+      {
+        "path": "docs/audit/FNB_OS_MIGRATION_RECONCILIATION.md",
+        "status": "modified",
+        "head_sha": "2aed8f33ed7dce7f64383724e54d0369a97cf094",
+        "staging_sha": "783ba3b081283b639e6871b674118a9a3908bb21"
+      },
+      {
+        "path": "docs/audit/FNB_OS_SECURITY_AUDIT.md",
+        "status": "modified",
+        "head_sha": "cd580198dd383f9f5a993e9396ad45e967311328",
+        "staging_sha": "9a334baf442947b89a612960c926d8340180b7ec"
+      },
+      {
+        "path": "docs/security/STAGING_GITHUB_OIDC_SESSION_BROKER.md",
+        "status": "added",
+        "head_sha": "bb4d2f6324dcc5d484e6b04524de5cdeb37026f7",
+        "staging_sha": null
+      },
+      {
+        "path": "erp.html",
+        "status": "modified",
+        "head_sha": "2c48110a03a8ac8943830f25b9f112a28c13d20e",
+        "staging_sha": "4c0fa79eb10840dea7692e6e5a40ae1536971ceb"
+      },
+      {
+        "path": "scripts/quality-checks.mjs",
+        "status": "modified",
+        "head_sha": "ed844c553ad379000fa4c950e636ce1832fdc61d",
+        "staging_sha": "c33877241f4e479a8beb78f1fd85f65f6849e004"
+      },
+      {
+        "path": "scripts/staging-release-contract-tests.mjs",
+        "status": "modified",
+        "head_sha": "1aaf581fe4e2e55d3c791d9d8618dbb8214d9991",
+        "staging_sha": "de463e267204e99c9743d4a961ebb18d7ff199bc"
+      },
+      {
+        "path": "supabase/config.toml",
+        "status": "added",
+        "head_sha": "3c8b41adbc1d44294da50c2ad5b45e0c2c3e118b",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/functions/dlice-orders/index.ts",
+        "status": "modified",
+        "head_sha": "02e466e869a6b2f66462ed8ad6776d1520d31643",
+        "staging_sha": "78b310ad1ed05362a0be1400789783662d4c822e"
+      },
+      {
+        "path": "supabase/functions/dlice-orders/tenant-permissions.ts",
+        "status": "modified",
+        "head_sha": "6e657c98be1cb2fb166f73f61beb9f5923195416",
+        "staging_sha": "077bde431e3b1e4663108e21d704d933cb1ebd02"
+      },
+      {
+        "path": "supabase/functions/dlice-orders/tenant-permissions_test.ts",
+        "status": "modified",
+        "head_sha": "93af1522dca0b52cdb7d5a4aac9752dd7fa04eec",
+        "staging_sha": "378e39bf4f4863aaf3a92e0ed0e1fd4880fa1fc1"
+      },
+      {
+        "path": "supabase/functions/staging-tenant-session/index.ts",
+        "status": "added",
+        "head_sha": "48e33aaa764e847bd87ac0d56d36a1d41979cb8a",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261120100000_atomic_owner_and_tenant_bootstrap.sql",
+        "status": "added",
+        "head_sha": "65bde11dcfad9af4fc0fe9d60fda114c3ca78cff",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261120110000_command_center_summary.sql",
+        "status": "added",
+        "head_sha": "920955e894434941d9d80b01870dfcdba8c42bc3",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261120120000_atomic_branch_checklist_audit.sql",
+        "status": "added",
+        "head_sha": "c96043d101f3ac7876b8de44c91bec7761522df4",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261120140000_staging_machine_session_issuance_audit.sql",
+        "status": "added",
+        "head_sha": "dab97952c1b1818c64c00b62fb0535b1894b27b8",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/tests/branch_checklist_atomic_audit.test.sql",
+        "status": "modified",
+        "head_sha": "3531d5c1eb0332083412ffc82bd55fe365f95a8b",
+        "staging_sha": "353322d873ff282f897468855398c0472ee292fd"
+      },
+      {
+        "path": "supabase/tests/default_function_execute_acl.test.sql",
+        "status": "modified",
+        "head_sha": "f64432537781677d060d3fefba082fe7ca25dc10",
+        "staging_sha": "bf5ceeae4ec2bd7211d4066e6dea41eebde5063a"
+      },
+      {
+        "path": "supabase/tests/tenant_bootstrap_atomic.test.sql",
+        "status": "modified",
+        "head_sha": "95a7ab3a132d39ff467b4efc881574377944bd29",
+        "staging_sha": "26ac0d43595853cd81d3c913d3cf0020e93b25ed"
+      },
+      {
+        "path": "tests/contracts/command-center-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "25042442cd7d71a5993574976ab31d8fc22449dd",
+        "staging_sha": "da41243e7d5820c0b08d0852e2c50e023680db25"
+      },
+      {
+        "path": "tests/contracts/kitchen-kds-offline-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "aeaf08dd0d913114b4ec5ae5469aea1345c784c2",
+        "staging_sha": "93c2eb7a0446b516491aa7ddf4feba44faad51c6"
+      },
+      {
+        "path": "tests/contracts/migration-source-recovery-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "54f2557b92c2061d4d873f3fc2a325ebb90a3e61",
+        "staging_sha": "99caaab6e2ace4ea067f74683d905ca70aa5e893"
+      },
+      {
+        "path": "tests/contracts/procurement-receiving-contract.mjs",
+        "status": "modified",
+        "head_sha": "7910369fcd370a38fdd747db9a496bbd96e45c79",
+        "staging_sha": "2d651d2f4250d2de0cd2c4968908394c06b1c2c7"
+      },
+      {
+        "path": "tests/contracts/staging-oidc-tenant-session-broker.test.mjs",
+        "status": "added",
+        "head_sha": "0981e22df19aca6ec61d6510453a7507b1e99227",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/staging-secret-workflow-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "4b1be05e83e11abd2722fd93a71429674aa68de7",
+        "staging_sha": "8303d61314b6aa306fcad01de9c9c4325fa5197a"
+      },
+      {
+        "path": "tests/contracts/tenant-bootstrap-atomic-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "a4e1163c04e3a6af70a98577fa2942dbf897e120",
+        "staging_sha": "9a2826cb30267aa2100c05b8c6e8410923c94cbd"
+      },
+      {
+        "path": "tests/contracts/tenant-fixture-discovery.test.mjs",
+        "status": "added",
+        "head_sha": "82436583f9875ec1d72e96fcbe7ef76fad9822b1",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/tenant-refund-scope-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "3f10663ebac189da5d9cfdf7cef7dcadda713de8",
+        "staging_sha": "2ae107e71299daef366de0b8a68f2b59956e7384"
+      },
+      {
+        "path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "673a24d2f3cd515f75739f0daf101a235acc473b",
+        "staging_sha": "673677f6dc3e1c4e776282af8add2597b739ad9e"
+      },
+      {
+        "path": "tests/contracts/tenant-service-role-scope-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "f4ac258d7dac923fafcbbcdd6824a614addeef62",
+        "staging_sha": "d0364bddebfaca8bc9318b2487b1cc47ebbabcd0"
+      },
+      {
+        "path": "tests/contracts/tenant-worker-profile-role-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "5928f28a02ddfd7814ddbb792d1d3389490ea7a3",
+        "staging_sha": "917e11e7a6ea3d6f62f693b73870e0d6530fb48e"
+      },
+      {
+        "path": "tests/runtime/dlice-tenant-jwt-isolation.mjs",
+        "status": "modified",
+        "head_sha": "e004e2c6d70c428f2a97a72da1dabc73c68b5d60",
+        "staging_sha": "2f4a0cf51546ef8deab2e23861689d768346780d"
+      },
+      {
+        "path": "tests/runtime/tenant-fixture-discovery.mjs",
+        "status": "added",
+        "head_sha": "4b87098010d923593de55835286213ba2a8ac5b4",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/staging/bootstrap-qa-accounts.mjs",
+        "status": "added",
+        "head_sha": "03aad95965ea980d1c4451079d4067809e30e848",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/staging/identity-provisioning.md",
+        "status": "modified",
+        "head_sha": "b88e2629ef3066aa5a9d061ee10a93183cb3ffc8",
+        "staging_sha": "1a38d52d4cb7f2bcc0ebc7452a244a8d321c9b4b"
+      },
+      {
+        "path": "tests/staging/kds-pos-stock-positive.mjs",
+        "status": "modified",
+        "head_sha": "ad7b05d33a475e1dfa1fe59aaa0430ee74c723ba",
+        "staging_sha": "0a383a09614475391bb32bed6d4e6d41dc9509d7"
+      },
+      {
+        "path": "tests/staging/procurement-receiving-positive.mjs",
+        "status": "modified",
+        "head_sha": "e9c6fc47c74fcc5e178eb6455204082d8859fc20",
+        "staging_sha": "f933c4fa72f7d2314e6d09f6e85ddb858fd1739d"
+      },
+      {
+        "path": "tests/staging/procurement-requisition-contract.mjs",
+        "status": "modified",
+        "head_sha": "fbe2590543f39df88340716e8c73ccce86d17954",
+        "staging_sha": "ac4fcbce31ffe06cf88bd1bedee6e015169b12d4"
+      },
+      {
+        "path": "tests/staging/rest-deny-policy-runtime.mjs",
+        "status": "modified",
+        "head_sha": "5dae5322f2a3a8eb237309e6938db47b5b2e5e52",
+        "staging_sha": "081c74deff91c3b53809f26026a957659a7f79d1"
+      },
+      {
+        "path": "tests/staging/run-p0-with-login.mjs",
+        "status": "added",
+        "head_sha": "0ac87f9baf046d0ace95d6426e8bf4ba45a5c4dc",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/staging/tenant-isolation-existing-identity.mjs",
+        "status": "added",
+        "head_sha": "70c72f4f1a54b8f33b863c0760faf1ec3886f37f",
+        "staging_sha": null
+      }
+    ]
+  },
+  {
+    "pr": 225,
+    "title": "Complete integrated supplier procure-to-pay and PO approval",
+    "head_sha": "6909a4284549701bccd3f01aa3da64914443f5df",
+    "base": "staging",
+    "unique_delta_count": 25,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/disposable-migration-replay.yml",
+        "status": "modified",
+        "head_sha": "9fa177523f72364847c496dfcbeaca99f9a050a5",
+        "staging_sha": "399f3aad770fc86e734d5ec79ed4fff746035345"
+      },
+      {
+        "path": ".github/workflows/quality-checks.yml",
+        "status": "modified",
+        "head_sha": "58849723b1efa30f77d2dcd041148a81db75e8fd",
+        "staging_sha": "f433d6eb05c9c123a6799f4add7b3f52fa77c037"
+      },
+      {
+        "path": ".github/workflows/staging-procurement-positive-e2e.yml",
+        "status": "modified",
+        "head_sha": "f998ff6901b76ccdc091296d843a872ed3e22c4e",
+        "staging_sha": "7c6f1929b681ba42f1551937cbcaf7b8d6e87b81"
+      },
+      {
+        "path": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
+        "status": "modified",
+        "head_sha": "2d708d608053e32aac5a1bde0ff580c036410c86",
+        "staging_sha": "0ec85e0cb90a088f587da5d72de38f3e1068e3b0"
+      },
+      {
+        "path": "erp.html",
+        "status": "modified",
+        "head_sha": "ab30f0c8fc3c7a56a706b6e93463d2c68f191811",
+        "staging_sha": "4c0fa79eb10840dea7692e6e5a40ae1536971ceb"
+      },
+      {
+        "path": "supabase/functions/dlice-orders/index.ts",
+        "status": "modified",
+        "head_sha": "d9659924748521c4232ae2961af943c03aaf0e7f",
+        "staging_sha": "78b310ad1ed05362a0be1400789783662d4c822e"
+      },
+      {
+        "path": "supabase/functions/dlice-orders/tenant-permissions.ts",
+        "status": "modified",
+        "head_sha": "444ae6d6055984dfeeb1c134277c6007598a7c55",
+        "staging_sha": "077bde431e3b1e4663108e21d704d933cb1ebd02"
+      },
+      {
+        "path": "supabase/functions/dlice-orders/tenant-permissions_test.ts",
+        "status": "modified",
+        "head_sha": "a1ec0d2586a90dc2e42c58076b00c34c04cf4ce8",
+        "staging_sha": "378e39bf4f4863aaf3a92e0ed0e1fd4880fa1fc1"
+      },
+      {
+        "path": "supabase/migrations/20261205151704_procurement_po_approval.sql",
+        "status": "added",
+        "head_sha": "30ef086d776352f76eaf9776001f91d90e2e0b6b",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261205165400_procurement_supplier_invoice_intake.sql",
+        "status": "added",
+        "head_sha": "27b44a8a6832882fc05092a818f7c67147d7a034",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261205173000_procurement_supplier_three_way_ap.sql",
+        "status": "added",
+        "head_sha": "987b2403180b20316d98105775b2952d9cf1c63b",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/migrations/20261205174500_procurement_supplier_payment_settlement.sql",
+        "status": "added",
+        "head_sha": "10990bdb8f1b5d07f0604bb05fe9cfdd2354b97d",
+        "staging_sha": null
+      },
+      {
+        "path": "supabase/tests/procurement_purchase_order_approval.test.sql",
+        "status": "modified",
+        "head_sha": "ce0a912e64aa74ebdcb2d16bc41117bd3c7143e5",
+        "staging_sha": "829b57d0ee29f1d8a7e9d6317c04e989bd5bdda2"
+      },
+      {
+        "path": "supabase/tests/procurement_supplier_invoice_intake.test.sql",
+        "status": "modified",
+        "head_sha": "d543de06852c6189424b1a61c8338ce863bfc15b",
+        "staging_sha": "f6326bc8cde4daefaf523e166c5212831dc8fc1e"
+      },
+      {
+        "path": "supabase/tests/procurement_supplier_payment_settlement.test.sql",
+        "status": "modified",
+        "head_sha": "823ebfa17026ced235fd390a1dd720bb8a3626f5",
+        "staging_sha": "3acb14eaf6aa47f94841e75df99f78852e2e9580"
+      },
+      {
+        "path": "supabase/tests/procurement_supplier_three_way_ap.test.sql",
+        "status": "modified",
+        "head_sha": "573521b7b7cad61cdf0258eba46b48b8d8122d5b",
+        "staging_sha": "c38ef8a4ffc4f693d2d2ba3f4bc0b9163eff56eb"
+      },
+      {
+        "path": "tests/contracts/procurement-supplier-invoice-intake-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "c14f1f8659eddde192124ac42bba291a06ff2518",
+        "staging_sha": "ebf8f706087256a93bb7e64eca9714300c8d81d0"
+      },
+      {
+        "path": "tests/contracts/procurement-tenant-isolation-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "1578ff2d95882b809d0eff0fdd060ef9557a9efd",
+        "staging_sha": "ccd8ad63e174a9636750ecf35c97baa96c6fb6f5"
+      },
+      {
+        "path": "tests/contracts/staging-passwordless-e2e-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "997b1112a03573005c7de44f39be694dc821dc88",
+        "staging_sha": "115f9340094bd766668e6341ee9da5fb6fac7c57"
+      },
+      {
+        "path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+        "status": "modified",
+        "head_sha": "f11427eb0ffb56bb4ec532061379fd475f4f402f",
+        "staging_sha": "673677f6dc3e1c4e776282af8add2597b739ad9e"
+      },
+      {
+        "path": "tests/runtime/dlice-orders-auth-action-probes.mjs",
+        "status": "modified",
+        "head_sha": "3e487c8db9226d0865229cb180b83b1ba843263c",
+        "staging_sha": "1956e0630f551894d951cb45be58ef32bbe3ef94"
+      },
+      {
+        "path": "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs",
+        "status": "modified",
+        "head_sha": "2cb627d2223f7aa361670e2c18ebe11971eaefff",
+        "staging_sha": "ddebfdcbbaf4110d582421a74140d9a6dcb46202"
+      },
+      {
+        "path": "tests/runtime/procurement-supplier-invoice-intake-local.mjs",
+        "status": "modified",
+        "head_sha": "4b786d189e1f3eb3de6a0178e24aec8b85c11db7",
+        "staging_sha": "e1e6d266b6e2214ac851b125db83738dfe6f2576"
+      },
+      {
+        "path": "tests/staging/procurement-receiving-positive.mjs",
+        "status": "modified",
+        "head_sha": "ee8fe97d2838c9d149e07443344d79b1a3548f47",
+        "staging_sha": "f933c4fa72f7d2314e6d09f6e85ddb858fd1739d"
+      },
+      {
+        "path": "tests/staging/procurement-requisition-contract.mjs",
+        "status": "modified",
+        "head_sha": "3151df96d6203b103f8de13cba11674e64480a43",
+        "staging_sha": "ac4fcbce31ffe06cf88bd1bedee6e015169b12d4"
+      }
+    ]
+  },
+  {
+    "pr": 222,
+    "title": "test(security): add pgTAP coverage for audited Tenant B profile activation",
+    "head_sha": "e4f7eaa7e76d56c2caea79f84195b401283e4913",
+    "base": "staging",
+    "unique_delta_count": 1,
+    "unique_deltas": [
+      {
+        "path": "supabase/tests/tenant_b_profile_activation.test.sql",
+        "status": "added",
+        "head_sha": "596c9c0593cf18750983c5f5b41105e9bbff1078",
+        "staging_sha": null
+      }
+    ]
+  },
+  {
+    "pr": 223,
+    "title": "fix(payments): track read-only Midtrans status audit source",
+    "head_sha": "d003089b64a4163558ccd0e475c2e0dc2f63545d",
+    "base": "staging",
+    "unique_delta_count": 3,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/quality-checks.yml",
+        "status": "modified",
+        "head_sha": "42c2bd9e3027331ad77c052674def8a02c779b73",
+        "staging_sha": "f433d6eb05c9c123a6799f4add7b3f52fa77c037"
+      },
+      {
+        "path": "supabase/functions/midtrans-status-audit/index.ts",
+        "status": "added",
+        "head_sha": "d363599e1352175b5a8c6633176fb4b6a10784f0",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/contracts/midtrans-status-audit-contract.test.mjs",
+        "status": "added",
+        "head_sha": "7de35fe55dc50f94801edb41a10edc024d57d00d",
+        "staging_sha": null
+      }
+    ]
+  },
+  {
+    "pr": 177,
+    "title": "docs(audit): enforce six-gate evidence acceptance across PRD features",
+    "head_sha": "c2dd036883963b8320e6745eeaab422ee27af246",
+    "base": "main",
+    "unique_delta_count": 1,
+    "unique_deltas": [
+      {
+        "path": "docs/audit/FEATURE_ACCEPTANCE_EVIDENCE_MATRIX_20261129.json",
+        "status": "modified",
+        "head_sha": "b4a6cf78ffd578725576b1a038a768b4e55eed0f",
+        "staging_sha": "81111b6ae896356811f27c3ec0e4f05ccbc3622c"
+      }
+    ]
+  },
+  {
+    "pr": 167,
+    "title": "Add manually gated staging Executive approval E6 acceptance",
+    "head_sha": "d4fb2381644b53cabc59b86f9a5dee0d3e42f1e1",
+    "base": "main",
+    "unique_delta_count": 4,
+    "unique_deltas": [
+      {
+        "path": ".github/workflows/staging-apply-pr164-migrations.yml",
+        "status": "added",
+        "head_sha": "b55bf8fc0dd421500dfe84787f7f69e5ad51ead7",
+        "staging_sha": null
+      },
+      {
+        "path": ".github/workflows/staging-executive-approval-e6.yml",
+        "status": "added",
+        "head_sha": "0f35156824250e0430cfcab5109745fba40b9066",
+        "staging_sha": null
+      },
+      {
+        "path": "tests/runtime/staging-passwordless-auth.mjs",
+        "status": "modified",
+        "head_sha": "49220b461913d17ae2cdc1bdea68ff0f727aba92",
+        "staging_sha": "e5423c1ef9ec047896eff25ba7d7574dc735f63e"
+      },
+      {
+        "path": "tests/staging/executive-approval-positive.mjs",
+        "status": "added",
+        "head_sha": "3c54c5102fcb57a0a2e1100027c5cf5a36e0a64f",
+        "staging_sha": null
+      }
+    ]
   }
 ]
 ```
