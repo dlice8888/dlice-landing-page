@@ -58,7 +58,7 @@
       "new_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
       "old_bytes": 8679,
       "new_bytes": 8679,
-      "patch_available": false,
+      "patch_available": true,
       "version": "20261017183506",
       "target_source_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
       "target_source_bytes": 8679,
@@ -67,7 +67,10 @@
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": null
+      "patch_fingerprint_fnv1a64": "99e26226d0c6f21e",
+      "patch_reconstruction_method": "git_added_blob_unified_patch",
+      "sql_fingerprint_fnv1a64": "86f49d50cfb0399d",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 117,
@@ -80,7 +83,7 @@
       "new_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
       "old_bytes": 961,
       "new_bytes": 961,
-      "patch_available": false,
+      "patch_available": true,
       "version": "20261017183509",
       "target_source_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
       "target_source_bytes": 961,
@@ -89,7 +92,10 @@
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": null
+      "patch_fingerprint_fnv1a64": "e67d1f2f49521396",
+      "patch_reconstruction_method": "git_added_blob_unified_patch",
+      "sql_fingerprint_fnv1a64": "709498cd38400af8",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 117,
@@ -3037,7 +3043,9 @@
       "applied_name": "20261204194610_enforce_historical_cash_materiality_at_posting",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "b58d6870cc2dd04b",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 215,
