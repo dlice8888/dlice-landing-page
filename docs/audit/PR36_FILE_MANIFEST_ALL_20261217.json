@@ -2393,7 +2393,6 @@
       "size_bytes": null,
       "additions": 7,
       "deletions": 2,
-      "patch_fingerprint": "fnv1a64:cf55cc8c094ea4f5",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2406,7 +2405,6 @@
       "size_bytes": null,
       "additions": 14,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:a8c540ee7124633e",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2419,7 +2417,6 @@
       "size_bytes": null,
       "additions": 38,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:ee68dd957bed0ca2",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2432,7 +2429,6 @@
       "size_bytes": null,
       "additions": 13,
       "deletions": 1,
-      "patch_fingerprint": "fnv1a64:2ede830c67b7a40c",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2445,7 +2441,6 @@
       "size_bytes": null,
       "additions": 105,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:c1bce3ce1d96202d",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2458,7 +2453,6 @@
       "size_bytes": null,
       "additions": 140,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:4f3ad73e904954ad",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2471,7 +2465,6 @@
       "size_bytes": null,
       "additions": 53,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:510c58a922878347",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2484,7 +2477,6 @@
       "size_bytes": null,
       "additions": 418,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:c6130ad32681ab23",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2497,7 +2489,6 @@
       "size_bytes": null,
       "additions": 56,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:4b92f86b1c26ea3c",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2523,7 +2514,6 @@
       "size_bytes": null,
       "additions": 75,
       "deletions": 43,
-      "patch_fingerprint": "fnv1a64:76cbf3f4f0978cfe",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2536,7 +2526,6 @@
       "size_bytes": null,
       "additions": 26,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:18afc22a95c53087",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2549,7 +2538,6 @@
       "size_bytes": null,
       "additions": 55,
       "deletions": 24,
-      "patch_fingerprint": "fnv1a64:9e5e429172584c84",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2562,7 +2550,6 @@
       "size_bytes": null,
       "additions": 49,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:e7e52616e2f19273",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2575,7 +2562,6 @@
       "size_bytes": null,
       "additions": 32,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:dc88abbe4191170d",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2588,7 +2574,6 @@
       "size_bytes": null,
       "additions": 236,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:746986550441eb5b",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2601,7 +2586,6 @@
       "size_bytes": null,
       "additions": 358,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:e1931f13a988b53c",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2614,7 +2598,6 @@
       "size_bytes": null,
       "additions": 156,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:dd1b34918933d02f",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2627,7 +2610,6 @@
       "size_bytes": null,
       "additions": 178,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:d5d1162cdc8b7491",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2640,7 +2622,6 @@
       "size_bytes": null,
       "additions": 677,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:c078018e02ff5854",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2653,7 +2634,6 @@
       "size_bytes": null,
       "additions": 472,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:1d16304588762ac8",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2666,7 +2646,6 @@
       "size_bytes": null,
       "additions": 751,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:297432048863aba3",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2679,7 +2658,6 @@
       "size_bytes": null,
       "additions": 193,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:cb08736f65fcb268",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2692,7 +2670,6 @@
       "size_bytes": null,
       "additions": 47,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:ac2c19c8a3185529",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2705,7 +2682,6 @@
       "size_bytes": null,
       "additions": 237,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:596615a7638a3bc9",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2718,7 +2694,6 @@
       "size_bytes": null,
       "additions": 30,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:c10b6fc1fccf7afb",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2731,7 +2706,6 @@
       "size_bytes": null,
       "additions": 27,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:109d8ffa55ce67ee",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2757,7 +2731,6 @@
       "size_bytes": null,
       "additions": 12,
       "deletions": 3,
-      "patch_fingerprint": "fnv1a64:5fcfe0c8f0f65e54",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2770,7 +2743,6 @@
       "size_bytes": null,
       "additions": 8,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:7b0706fb898951f7",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2783,7 +2755,6 @@
       "size_bytes": null,
       "additions": 9,
       "deletions": 2,
-      "patch_fingerprint": "fnv1a64:3cd96a1a198e7ee3",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2796,7 +2767,6 @@
       "size_bytes": null,
       "additions": 63,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:0c8908b2707da15d",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2809,7 +2779,6 @@
       "size_bytes": null,
       "additions": 15,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:d681464170d68fa4",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2822,7 +2791,6 @@
       "size_bytes": null,
       "additions": 11,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:edd057bdc5b7e28f",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2835,7 +2803,6 @@
       "size_bytes": null,
       "additions": 120,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:3471f55c42d23def",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2848,7 +2815,6 @@
       "size_bytes": null,
       "additions": 115,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:f912e416385cb3a4",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2861,7 +2827,6 @@
       "size_bytes": null,
       "additions": 127,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:3456afd5fac85a56",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2874,7 +2839,6 @@
       "size_bytes": null,
       "additions": 29,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:f9932698b2db7ab0",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2887,7 +2851,6 @@
       "size_bytes": null,
       "additions": 15,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:e73bf61132ffaf88",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2900,7 +2863,6 @@
       "size_bytes": null,
       "additions": 20,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:76f99b3688d0fa0b",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2913,7 +2875,6 @@
       "size_bytes": null,
       "additions": 12,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:d42db4aa8454e19e",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2926,7 +2887,6 @@
       "size_bytes": null,
       "additions": 20,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:c614bdc0bf3e86bf",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2939,7 +2899,6 @@
       "size_bytes": null,
       "additions": 14,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:1c22b7d64e550495",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2952,7 +2911,6 @@
       "size_bytes": null,
       "additions": 19,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:42b68488adb86cfa",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2965,7 +2923,6 @@
       "size_bytes": null,
       "additions": 15,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:f2a846aa5e01652b",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2978,7 +2935,6 @@
       "size_bytes": null,
       "additions": 21,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:7f80769ef4fd83a6",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -2991,7 +2947,6 @@
       "size_bytes": null,
       "additions": 15,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:05422b1015ec81c8",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3004,7 +2959,6 @@
       "size_bytes": null,
       "additions": 1,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:083bf578a20c1218",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3017,7 +2971,6 @@
       "size_bytes": null,
       "additions": 1,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:f4ee58a3aefffd0d",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3030,7 +2983,6 @@
       "size_bytes": null,
       "additions": 16,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:4d9df0787437ec52",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3043,7 +2995,6 @@
       "size_bytes": null,
       "additions": 20,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:46aa90e8bd12fc34",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3056,7 +3007,6 @@
       "size_bytes": null,
       "additions": 50,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:6ae6983caec1c300",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3069,7 +3019,6 @@
       "size_bytes": null,
       "additions": 24,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:ae760633718cfa09",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3082,7 +3031,6 @@
       "size_bytes": null,
       "additions": 29,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:16bfb17cbfa2286a",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3095,7 +3043,6 @@
       "size_bytes": null,
       "additions": 23,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:33e17f84076c8f15",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3108,7 +3055,6 @@
       "size_bytes": null,
       "additions": 17,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:ebccc829920fd60f",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3121,7 +3067,6 @@
       "size_bytes": null,
       "additions": 57,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:f1601edade0ff6e2",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3134,7 +3079,6 @@
       "size_bytes": null,
       "additions": 27,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:620555eb08e60b48",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3147,7 +3091,6 @@
       "size_bytes": null,
       "additions": 31,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:5cd81916835be672",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3160,7 +3103,6 @@
       "size_bytes": null,
       "additions": 117,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:ab9a9bd196e03c91",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3173,7 +3115,6 @@
       "size_bytes": null,
       "additions": 46,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:54843a76d7dcc521",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3186,7 +3127,6 @@
       "size_bytes": null,
       "additions": 27,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:e237e47cff002a2b",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3199,7 +3139,6 @@
       "size_bytes": null,
       "additions": 21,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:c5a0f83ea8835d68",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3212,7 +3151,6 @@
       "size_bytes": null,
       "additions": 20,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:ddb81e8b19ec7c86",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3225,7 +3163,6 @@
       "size_bytes": null,
       "additions": 31,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:cad8c4635ae583b2",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3238,7 +3175,6 @@
       "size_bytes": null,
       "additions": 18,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:fc08d18d52cbc676",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3251,7 +3187,6 @@
       "size_bytes": null,
       "additions": 15,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:43169c00daf7b7af",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3264,7 +3199,6 @@
       "size_bytes": null,
       "additions": 16,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:e176308b87a67c2c",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3277,7 +3211,6 @@
       "size_bytes": null,
       "additions": 15,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:ff3a68007065da26",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3290,7 +3223,6 @@
       "size_bytes": null,
       "additions": 21,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:323718d74e150153",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3303,7 +3235,6 @@
       "size_bytes": null,
       "additions": 16,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:7a5b598ce6b0e37f",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3316,7 +3247,6 @@
       "size_bytes": null,
       "additions": 20,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:506a159be51ef788",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3329,7 +3259,6 @@
       "size_bytes": null,
       "additions": 16,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:33a2e0d502fb1a27",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3342,7 +3271,6 @@
       "size_bytes": null,
       "additions": 30,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:ad775c11af663159",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3355,7 +3283,6 @@
       "size_bytes": null,
       "additions": 32,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:fa034ce6b68081ed",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3368,7 +3295,6 @@
       "size_bytes": null,
       "additions": 17,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:0c4594b470345f5b",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3381,7 +3307,6 @@
       "size_bytes": null,
       "additions": 16,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:98759dbfd6679e91",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3394,7 +3319,6 @@
       "size_bytes": null,
       "additions": 18,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:a5149efccc101205",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3407,7 +3331,6 @@
       "size_bytes": null,
       "additions": 31,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:83eb99f0d7bbaaf5",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3420,7 +3343,6 @@
       "size_bytes": null,
       "additions": 24,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:ee552c294fac93e7",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3433,7 +3355,6 @@
       "size_bytes": null,
       "additions": 81,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:7019bce1f3534860",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3446,7 +3367,6 @@
       "size_bytes": null,
       "additions": 15,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:382000dbc94966d1",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3459,7 +3379,6 @@
       "size_bytes": null,
       "additions": 43,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:4c6815ce0c821507",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3472,7 +3391,6 @@
       "size_bytes": null,
       "additions": 138,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:c5386097135c1ea7",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3485,7 +3403,6 @@
       "size_bytes": null,
       "additions": 619,
       "deletions": 61,
-      "patch_fingerprint": "fnv1a64:da401e7526d17cf2",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3498,7 +3415,6 @@
       "size_bytes": null,
       "additions": 20,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:1bb8db5b0c0371d4",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3511,7 +3427,6 @@
       "size_bytes": null,
       "additions": 26,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:e120b1fe787f54dc",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3524,7 +3439,6 @@
       "size_bytes": null,
       "additions": 65,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:0a997fa6669a4c32",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3537,7 +3451,6 @@
       "size_bytes": null,
       "additions": 562,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:cc96c8ea948e1ed0",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3550,7 +3463,6 @@
       "size_bytes": null,
       "additions": 410,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:562e8d0fdf4dfa05",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3563,7 +3475,6 @@
       "size_bytes": null,
       "additions": 296,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:f295953d5b262364",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3576,7 +3487,6 @@
       "size_bytes": null,
       "additions": 223,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:aed5e720ec0cba44",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3589,7 +3499,6 @@
       "size_bytes": null,
       "additions": 176,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:df9323d0094b40ad",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3602,7 +3511,6 @@
       "size_bytes": null,
       "additions": 865,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:0c306491eb047b43",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3615,7 +3523,6 @@
       "size_bytes": null,
       "additions": 755,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:d869e83587809725",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3628,7 +3535,6 @@
       "size_bytes": null,
       "additions": 972,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:80d081d734fef20f",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3641,7 +3547,6 @@
       "size_bytes": null,
       "additions": 277,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:7ceeec3d4e425925",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3654,7 +3559,6 @@
       "size_bytes": null,
       "additions": 246,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:b159dd40696fcc80",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3667,7 +3571,6 @@
       "size_bytes": null,
       "additions": 146,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:888e33523b0dc2b9",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -3680,7 +3583,6 @@
       "size_bytes": null,
       "additions": 1,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:3e1688f9b73ffc42",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13453,7 +13355,6 @@
       "size_bytes": null,
       "additions": 266,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:13c89de7f704538b",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13467,7 +13368,6 @@
       "size_bytes": null,
       "additions": 43,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:dda3fbb2388a0f84",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13481,7 +13381,6 @@
       "size_bytes": null,
       "additions": 236,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:de7d9bcd9e61cae9",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13495,7 +13394,6 @@
       "size_bytes": null,
       "additions": 28,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:bbb9439469c25ef0",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13509,7 +13407,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:d7f774ddcf521b24",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13523,7 +13420,6 @@
       "size_bytes": null,
       "additions": 21,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:a293fa0df68fa4b3",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13537,7 +13433,6 @@
       "size_bytes": null,
       "additions": 92,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:48b7340502b39fa2",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13551,7 +13446,6 @@
       "size_bytes": null,
       "additions": 320,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:245b7fa73a76a93d",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13565,7 +13459,6 @@
       "size_bytes": null,
       "additions": 58,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:016f7204da8c7599",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13579,7 +13472,6 @@
       "size_bytes": null,
       "additions": 6,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:f7c8de33ef78bbe9",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13593,7 +13485,6 @@
       "size_bytes": null,
       "additions": 14,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:7bb7ba94c7f8c0cc",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13607,7 +13498,6 @@
       "size_bytes": null,
       "additions": 44,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:278d8afeeb012b25",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13621,7 +13511,6 @@
       "size_bytes": null,
       "additions": 39,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:0c2fbfe48badb421",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13635,7 +13524,6 @@
       "size_bytes": null,
       "additions": 124,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:57d8e9360b4abdb4",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13649,7 +13537,6 @@
       "size_bytes": null,
       "additions": 26,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:5185151c191a5090",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13663,7 +13550,6 @@
       "size_bytes": null,
       "additions": 68,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:833be36ac54bf645",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13677,7 +13563,6 @@
       "size_bytes": null,
       "additions": 127,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:27b60196f7336f91",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13691,7 +13576,6 @@
       "size_bytes": null,
       "additions": 127,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:6ff0a6f85228fbd9",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13705,7 +13589,6 @@
       "size_bytes": null,
       "additions": 94,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:15d676b678ecd580",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13719,7 +13602,6 @@
       "size_bytes": null,
       "additions": 118,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:1e0a4bfc17e054de",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13733,7 +13615,6 @@
       "size_bytes": null,
       "additions": 43,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:e8f644d78a0a2381",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13747,7 +13628,6 @@
       "size_bytes": null,
       "additions": 85,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:8974b4cac0e7d965",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13761,7 +13641,6 @@
       "size_bytes": null,
       "additions": 117,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:44771dc0ab1fe0fd",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13775,7 +13654,6 @@
       "size_bytes": null,
       "additions": 42,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:c2c660b7593fbeaa",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13789,7 +13667,6 @@
       "size_bytes": null,
       "additions": 85,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:38e3729def3f63f4",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13803,7 +13680,6 @@
       "size_bytes": null,
       "additions": 13,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:7c97750fbeac79ee",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13817,7 +13693,6 @@
       "size_bytes": null,
       "additions": 131,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:20eaf41def3004e7",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13831,7 +13706,6 @@
       "size_bytes": null,
       "additions": 265,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:f8a2b38821e379ef",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13845,7 +13719,6 @@
       "size_bytes": null,
       "additions": 44,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:ef24d656c6f8618c",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13859,7 +13732,6 @@
       "size_bytes": null,
       "additions": 73,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:60c875d3746b4c47",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13873,7 +13745,6 @@
       "size_bytes": null,
       "additions": 154,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:e563cb4a5ba5908c",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13887,7 +13758,6 @@
       "size_bytes": null,
       "additions": 115,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:18489364abd9b3c6",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13901,7 +13771,6 @@
       "size_bytes": null,
       "additions": 92,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:6d1b7fd030190159",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13915,7 +13784,6 @@
       "size_bytes": null,
       "additions": 116,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:c26e5758aa47428d",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13929,7 +13797,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 4,
-      "patch_fingerprint": "fnv1a64:5e1c8ff4e5538676",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13943,7 +13810,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:67ed70bf1d622180",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13957,7 +13823,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:7ca690acded7601a",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13971,7 +13836,6 @@
       "size_bytes": null,
       "additions": 72,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:09699d0b1075f544",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13985,7 +13849,6 @@
       "size_bytes": null,
       "additions": 46,
       "deletions": 97,
-      "patch_fingerprint": "fnv1a64:f6ea82fd0d832ea0",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -13999,7 +13862,6 @@
       "size_bytes": null,
       "additions": 116,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:7a64f9fbe128281f",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14013,7 +13875,6 @@
       "size_bytes": null,
       "additions": 84,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:abeda3b28f140182",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14027,7 +13888,6 @@
       "size_bytes": null,
       "additions": 131,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:c1e5fa9c1cb7b665",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14041,7 +13901,6 @@
       "size_bytes": null,
       "additions": 34,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:98442c9517977391",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14055,7 +13914,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:93be48888ca39386",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14069,7 +13927,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:a6276d432550238d",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14083,7 +13940,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:6c8fd2d1909b341b",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14097,7 +13953,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:9f26ebf627b16639",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14111,7 +13966,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:b926ab8de53afa85",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14125,7 +13979,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:d852720756063c2b",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14139,7 +13992,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:5a6d6d70151b44cd",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14153,7 +14005,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:fc74a7a0a2452714",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14167,7 +14018,6 @@
       "size_bytes": null,
       "additions": 5,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:627b89116f54a8c2",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14181,7 +14031,6 @@
       "size_bytes": null,
       "additions": 8,
       "deletions": 1,
-      "patch_fingerprint": "fnv1a64:0c281fc5a9cc7fa1",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14195,7 +14044,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:f4886bcd23270319",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14209,7 +14057,6 @@
       "size_bytes": null,
       "additions": 116,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:8bbaf651866b8aba",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14223,7 +14070,6 @@
       "size_bytes": null,
       "additions": 68,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:f966b1f8f3c6a6fe",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14237,7 +14083,6 @@
       "size_bytes": null,
       "additions": 79,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:4b94341776e8c04e",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14251,7 +14096,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:2e7ecc06ad8c3426",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14265,7 +14109,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:fbf59a90f980460a",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14279,7 +14122,6 @@
       "size_bytes": null,
       "additions": 88,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:a69f5e43b17aa263",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14293,7 +14135,6 @@
       "size_bytes": null,
       "additions": 171,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:8abbb83d326f6204",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14307,7 +14148,6 @@
       "size_bytes": null,
       "additions": 5,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:017d5c9a8874e746",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14321,7 +14161,6 @@
       "size_bytes": null,
       "additions": 9,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:2a6a0a18612b953a",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14335,7 +14174,6 @@
       "size_bytes": null,
       "additions": 42,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:cb2440db2307b41f",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14349,7 +14187,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:1a74a61f90ce01f7",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14363,7 +14200,6 @@
       "size_bytes": null,
       "additions": 18,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:ca31317bcc904c42",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14377,7 +14213,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:e8831885f99f9c49",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14391,7 +14226,6 @@
       "size_bytes": null,
       "additions": 31,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:84220126f0643a90",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14405,7 +14239,6 @@
       "size_bytes": null,
       "additions": 11,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:deba2e16de5b8b4a",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14419,7 +14252,6 @@
       "size_bytes": null,
       "additions": 78,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:9fc87202029639e8",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14433,7 +14265,6 @@
       "size_bytes": null,
       "additions": 9,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:0e2cf61b6036e703",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14447,7 +14278,6 @@
       "size_bytes": null,
       "additions": 83,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:1c3d61eeefd540c1",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14461,7 +14291,6 @@
       "size_bytes": null,
       "additions": 65,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:bc98cd32386e7994",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14475,7 +14304,6 @@
       "size_bytes": null,
       "additions": 12,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:6a16816a66c2953d",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14489,7 +14317,6 @@
       "size_bytes": null,
       "additions": 66,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:5c8aa27a0173fa6c",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14503,7 +14330,6 @@
       "size_bytes": null,
       "additions": 21,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:215d75a536d54bc6",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14517,7 +14343,6 @@
       "size_bytes": null,
       "additions": 50,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:2e910985e1f5f065",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14531,7 +14356,6 @@
       "size_bytes": null,
       "additions": 30,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:a5b706e4c0f6c735",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14545,7 +14369,6 @@
       "size_bytes": null,
       "additions": 10,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:86896a56b4876217",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14559,7 +14382,6 @@
       "size_bytes": null,
       "additions": 20,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:0bda3549f119cff1",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14573,7 +14395,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:a95758433c768baf",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14587,7 +14408,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:982cbdb1e54e392c",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14601,7 +14421,6 @@
       "size_bytes": null,
       "additions": 36,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:ad5f71a19a3d6fbf",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14615,7 +14434,6 @@
       "size_bytes": null,
       "additions": 75,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:c5179468ba6aa497",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14629,7 +14447,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:e4a3321d6fff26ed",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14643,7 +14460,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:24957c360db800e2",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14657,7 +14473,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:b1f9b9c4055466f9",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14671,7 +14486,6 @@
       "size_bytes": null,
       "additions": 19,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:cc9de263a54ad414",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14685,7 +14499,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:23a15781f05c413e",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14699,7 +14512,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:e3cb845f229ba726",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14713,7 +14525,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:f2a3892209070faf",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14727,7 +14538,6 @@
       "size_bytes": null,
       "additions": 44,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:4caf26243c758675",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14741,7 +14551,6 @@
       "size_bytes": null,
       "additions": 51,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:cf8a2ca691085837",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14755,7 +14564,6 @@
       "size_bytes": null,
       "additions": 12,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:b6f29458bd0d753c",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14769,7 +14577,6 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:0f8294cc61af7505",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14783,7 +14590,6 @@
       "size_bytes": null,
       "additions": 26,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:96d8fbc41b025239",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14797,7 +14603,6 @@
       "size_bytes": null,
       "additions": 5,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:c2fe8066ce34eade",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14811,7 +14616,6 @@
       "size_bytes": null,
       "additions": 5,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:7a5a9a02a9a87419",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14825,7 +14629,6 @@
       "size_bytes": null,
       "additions": 37,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:62bd470b865f6746",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -14839,7 +14642,6 @@
       "size_bytes": null,
       "additions": 17,
       "deletions": 0,
-      "patch_fingerprint": "fnv1a64:5adf96bccdfe07d1",
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
@@ -44197,8 +43999,8 @@
       "size_bytes": null,
       "additions": 20,
       "deletions": 0,
-      "patch_fingerprint": null,
-      "patch_fingerprint_algorithm": null,
+      "patch_fingerprint": "fnv1a64:6b2685797c23dccb",
+      "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
     {
@@ -44211,8 +44013,8 @@
       "size_bytes": null,
       "additions": 8,
       "deletions": 0,
-      "patch_fingerprint": null,
-      "patch_fingerprint_algorithm": null,
+      "patch_fingerprint": "fnv1a64:fdef64cd024098ca",
+      "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
     {
@@ -44225,8 +44027,8 @@
       "size_bytes": null,
       "additions": 67,
       "deletions": 0,
-      "patch_fingerprint": null,
-      "patch_fingerprint_algorithm": null,
+      "patch_fingerprint": "fnv1a64:0418b7a91360de90",
+      "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
     {
@@ -44239,8 +44041,8 @@
       "size_bytes": null,
       "additions": 8,
       "deletions": 6,
-      "patch_fingerprint": null,
-      "patch_fingerprint_algorithm": null,
+      "patch_fingerprint": "fnv1a64:67a389cf55527d03",
+      "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
     {
@@ -44253,8 +44055,8 @@
       "size_bytes": null,
       "additions": 2,
       "deletions": 2,
-      "patch_fingerprint": null,
-      "patch_fingerprint_algorithm": null,
+      "patch_fingerprint": "fnv1a64:050f031f657a59d6",
+      "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
     {
@@ -44267,8 +44069,8 @@
       "size_bytes": null,
       "additions": 10,
       "deletions": 2,
-      "patch_fingerprint": null,
-      "patch_fingerprint_algorithm": null,
+      "patch_fingerprint": "fnv1a64:7f9a7c1c880f1a8d",
+      "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
     {
@@ -44281,8 +44083,8 @@
       "size_bytes": null,
       "additions": 4,
       "deletions": 0,
-      "patch_fingerprint": null,
-      "patch_fingerprint_algorithm": null,
+      "patch_fingerprint": "fnv1a64:2f4346b8076b7c23",
+      "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
     {
@@ -44295,8 +44097,8 @@
       "size_bytes": null,
       "additions": 2,
       "deletions": 2,
-      "patch_fingerprint": null,
-      "patch_fingerprint_algorithm": null,
+      "patch_fingerprint": "fnv1a64:13287c34c6b45150",
+      "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
     {
@@ -44309,8 +44111,8 @@
       "size_bytes": null,
       "additions": 185,
       "deletions": 0,
-      "patch_fingerprint": null,
-      "patch_fingerprint_algorithm": null,
+      "patch_fingerprint": "fnv1a64:1910b6804e416dbb",
+      "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     },
     {
@@ -44323,8 +44125,8 @@
       "size_bytes": null,
       "additions": 122,
       "deletions": 6,
-      "patch_fingerprint": null,
-      "patch_fingerprint_algorithm": null,
+      "patch_fingerprint": "fnv1a64:4b53eedb150671b8",
+      "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true
     }
   ],
