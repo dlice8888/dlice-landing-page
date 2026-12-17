@@ -1,0 +1,219 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Non-target migration blob analysis batch 08",
+  "rows": [
+    {
+      "blob_sha": "dab97952c1b1818c64c00b62fb0535b1894b27b8",
+      "paths": [
+        "supabase/migrations/20261120140000_staging_machine_session_issuance_audit.sql"
+      ],
+      "content_chars": 912,
+      "content_fingerprint": "fnv1a64:6b8f42141be01529",
+      "creates_tables": [
+        "staging_machine_session_issuances"
+      ],
+      "alters_tables": [
+        "staging_machine_session_issuances"
+      ],
+      "creates_functions": [],
+      "references_tables": [
+        "auth"
+      ],
+      "table_reads_writes": [
+        "public"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "df18ffdf417425f37d3e8fe3717487b2634f8dc0",
+      "paths": [
+        "supabase/migrations/20261214133000_atomic_online_order_idempotency_forward.sql"
+      ],
+      "content_chars": 13206,
+      "content_fingerprint": "fnv1a64:09c73c006d3cadec",
+      "creates_tables": [
+        "online_order_idempotency"
+      ],
+      "alters_tables": [
+        "online_order_idempotency"
+      ],
+      "creates_functions": [
+        "create_order_with_reservations"
+      ],
+      "references_tables": [
+        "orders"
+      ],
+      "table_reads_writes": [
+        "PUBLIC",
+        "branch_product_capacity",
+        "branches",
+        "browser",
+        "jsonb_array_elements",
+        "online_order_idempotency",
+        "order_items",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "pg_catalog",
+        "product_capacity",
+        "products",
+        "the",
+        "v_branch",
+        "v_branch_capacity",
+        "v_capacity",
+        "v_existing",
+        "v_idempotency_key_hash",
+        "v_order_id",
+        "v_product",
+        "v_reserved",
+        "v_timezone"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "e07cf0467b6ac5bdc44ea98005355e3e84284be7",
+      "paths": [
+        "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql"
+      ],
+      "content_chars": 3746,
+      "content_fingerprint": "fnv1a64:0a325c709b9b4bea",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "dlice_create_admin_profile_audited"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC",
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "jsonb_array_elements",
+        "jsonb_array_elements_text",
+        "v_existing",
+        "v_next_permissions"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "e093a748552a3ea0d26a9eb464d8d76c50b9004d",
+      "paths": [
+        "supabase/migrations/20261203140000_tenant_cashier_membership_access_atomic.sql"
+      ],
+      "content_chars": 6640,
+      "content_fingerprint": "fnv1a64:3702b631b2396b39",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "dlice_set_tenant_cashier_access_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "branch_assignments",
+        "branches",
+        "job_positions",
+        "of",
+        "p_branch_id",
+        "public",
+        "tenant_memberships",
+        "tenants",
+        "v_actor_role",
+        "v_assignment_branch_id",
+        "v_assignment_count",
+        "v_membership_id",
+        "v_profile_role",
+        "v_target_confirmed_at",
+        "v_tenant_id"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "ea521bee1fe8bd5b64d4372a6bbdc6e096d908f1",
+      "paths": [
+        "supabase/migrations/20261203134000_pos_cash_preallocated_tender_finalization.sql"
+      ],
+      "content_chars": 2978,
+      "content_fingerprint": "fnv1a64:50529d7158d509f3",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "pos_sale_tenders",
+        "pos_tender_idempotency_requests",
+        "v_sequence",
+        "v_tender_id",
+        "v_total"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "eb18d4a92e3474f6a5598e94caf9a805c0ff4073",
+      "paths": [
+        "supabase/migrations/20261121180000_supersede_stale_payment_attempts.sql"
+      ],
+      "content_chars": 7228,
+      "content_fingerprint": "fnv1a64:ec14a7c8e4453171",
+      "creates_tables": [],
+      "alters_tables": [
+        "payment_records"
+      ],
+      "creates_functions": [
+        "admin_apply_payment_verification"
+      ],
+      "references_tables": [
+        "payment_records"
+      ],
+      "table_reads_writes": [
+        "PUBLIC",
+        "admin_audit_logs",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "payment_records",
+        "superseded",
+        "v_old_status",
+        "v_payment_status",
+        "v_superseded_ids"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "ec741e7367bf5bf8ed8fa57c23716759f20f7421",
+      "paths": [
+        "supabase/migrations/20261129170000_catalog_publication_active_product_guard.sql"
+      ],
+      "content_chars": 6872,
+      "content_fingerprint": "fnv1a64:7bcedd6e0302a2a6",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "publish_product_catalog"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "branch_product_availability",
+        "branches",
+        "jsonb_array_elements",
+        "products",
+        "public",
+        "set",
+        "tenant_memberships",
+        "tenant_product_catalog",
+        "tenant_product_catalog_mapping_events",
+        "tenant_product_categories",
+        "v_prior_status",
+        "v_product"
+      ],
+      "explicit_depends": []
+    }
+  ],
+  "method": "Exact blob content; Git blob SHA is exact identity. Dependency extraction is regex-based static evidence only."
+}
