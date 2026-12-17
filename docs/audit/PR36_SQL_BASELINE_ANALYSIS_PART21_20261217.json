@@ -1,0 +1,216 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 21",
+  "rows": [
+    {
+      "blob_sha": "cb17e408a5e50a18faf3fdb78492551a909d62ab",
+      "paths": [
+        "supabase/migrations/20261017183542_product_catalog_storage.sql"
+      ],
+      "content_chars": 2258,
+      "content_fingerprint": "fnv1a64:77ca07e3c598ad52",
+      "creates_tables": [],
+      "alters_tables": [
+        "products"
+      ],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "products",
+        "set",
+        "storage"
+      ]
+    },
+    {
+      "blob_sha": "cd1784d377c2e3216d3c3f74fce3b2ef168267a9",
+      "paths": [
+        "supabase/migrations/20261129150426_pos_manual_proof_object_validation.sql"
+      ],
+      "content_chars": 1321,
+      "content_fingerprint": "fnv1a64:30da147a88468a42",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "storage",
+        "v_def"
+      ]
+    },
+    {
+      "blob_sha": "ce0e70333e4de5cecd8eed68533969f81f1e91e3",
+      "paths": [
+        "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql"
+      ],
+      "content_chars": 13214,
+      "content_fingerprint": "fnv1a64:d6749288a3381a67",
+      "creates_tables": [
+        "branch_product_capacity",
+        "cash_reconciliations",
+        "finance_journal_entries",
+        "fiscal_periods",
+        "payment_settlement_items",
+        "payment_settlements",
+        "production_batches",
+        "production_consumptions",
+        "purchase_receipt_items",
+        "purchase_receipts",
+        "recipe_ingredients",
+        "recipes",
+        "refund_records",
+        "tax_settings"
+      ],
+      "alters_tables": [
+        "branches",
+        "order_reservations",
+        "orders",
+        "public"
+      ],
+      "creates_functions": [],
+      "references_tables": [
+        "admin_profiles",
+        "branches",
+        "finance_journal_entries",
+        "fiscal_periods",
+        "inventory_items",
+        "orders",
+        "payment_records",
+        "payment_settlements",
+        "pos_sales",
+        "pos_shifts",
+        "production_batches",
+        "products",
+        "purchase_order_items",
+        "purchase_orders",
+        "purchase_receipts",
+        "recipes",
+        "stock_movements"
+      ],
+      "table_reads_writes": [
+        "anon",
+        "date"
+      ]
+    },
+    {
+      "blob_sha": "ce7b3ef09a6bf2d101f11249048e3e9aed54c2ad",
+      "paths": [
+        "supabase/migrations/20261020202449_settlement_match_only_paid_payments.sql"
+      ],
+      "content_chars": 2747,
+      "content_fingerprint": "fnv1a64:018836572c62f7d9",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "erp_match_payment_settlement"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "actual_amt",
+        "admin_audit_logs",
+        "jsonb_array_elements",
+        "payment_records",
+        "payment_settlement_items",
+        "payment_settlements",
+        "pos_sales",
+        "public",
+        "s"
+      ]
+    },
+    {
+      "blob_sha": "cefba7e4f32d581aaf9bbddc31e3d46ce9cfb6c1",
+      "paths": [
+        "supabase/migrations/20261021182634_branch_operation_checklists.sql"
+      ],
+      "content_chars": 2073,
+      "content_fingerprint": "fnv1a64:fbf65808e043a389",
+      "creates_tables": [
+        "branch_operation_checklist_runs"
+      ],
+      "alters_tables": [
+        "branch_operation_checklist_runs"
+      ],
+      "creates_functions": [],
+      "references_tables": [
+        "auth",
+        "branches"
+      ],
+      "table_reads_writes": [
+        "anon"
+      ]
+    },
+    {
+      "blob_sha": "d0d0423e64be5008a9b8b194e8846f5aeadda89b",
+      "paths": [
+        "supabase/migrations/20261129191152_pos_midtrans_snap_v4_redirect_allowlist.sql"
+      ],
+      "content_chars": 2707,
+      "content_fingerprint": "fnv1a64:120028ce0bf4e5cd",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_attach_midtrans_snap_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "pos_payment_intents",
+        "public",
+        "v_intent"
+      ]
+    },
+    {
+      "blob_sha": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
+      "paths": [
+        "supabase/migrations/20261208141147_customer_price_policy_quantity_tiers.sql"
+      ],
+      "content_chars": 17202,
+      "content_fingerprint": "fnv1a64:42c7c7215380097a",
+      "creates_tables": [
+        "customer_price_policies"
+      ],
+      "alters_tables": [
+        "customer_price_policies"
+      ],
+      "creates_functions": [
+        "dlice_list_customer_price_policies",
+        "dlice_resolve_customer_product_price",
+        "dlice_set_customer_price_tier"
+      ],
+      "references_tables": [
+        "auth",
+        "products",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "DESC",
+        "IS",
+        "PUBLIC",
+        "RETURNING",
+        "WHERE",
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "branches",
+        "closed",
+        "customer_price_policies",
+        "p_branch_id",
+        "p_max_quantity",
+        "p_region_id",
+        "tenant_product_catalog",
+        "tenant_regions",
+        "tenants",
+        "timestamptz",
+        "v_closed",
+        "v_existing",
+        "v_new",
+        "v_policies",
+        "v_policy",
+        "v_region_id",
+        "v_seller_tenant_id",
+        "v_version"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
