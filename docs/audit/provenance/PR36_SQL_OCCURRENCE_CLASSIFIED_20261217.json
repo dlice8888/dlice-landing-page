@@ -2,7 +2,7 @@
   "repository": "dlice8888/dlice-landing-page",
   "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
   "target_tree_sha": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
-  "generated_at": "2026-12-17",
+  "generated_at": "2026-12-18",
   "source_migration_count": 163,
   "applied_migration_count": 163,
   "source_to_applied_version_count": 163,
@@ -14,7 +14,7 @@
     "DIFFERS_FROM_TARGET_SOURCE": 8
   },
   "applied_version_matches": 548,
-  "dependency_status": "NOT_PARSED",
+  "dependency_status": "PARTIAL_LEXICAL",
   "semantic_equivalence_status": "NOT_VERIFIED",
   "fingerprint_note": "Git blob SHA-1 fingerprints exact source bytes. SQL semantic normalization and dependency graph are not yet computed.",
   "occurrences": [
@@ -100,7 +100,7 @@
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "f428115d9befcd1b",
       "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
       "target_source_path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
       "occurrence_classification": "IDENTICAL_TO_TARGET_SOURCE",
@@ -109,7 +109,47 @@
         "algorithm": "git_blob_sha1",
         "value": "4e3845519222a225503a8671d6b10f63327feb83"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over canonical rename metadata v1",
+      "patch_fingerprint_status": "RENAME_METADATA_FINGERPRINT",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "c4ffa8d95a13e2a1743e144e414ec8efd92a72a2",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.products",
+          "public.product_capacity",
+          "public.orders",
+          "public.order_items",
+          "public.order_reservations",
+          "public.payment_records",
+          "public.order_status_history",
+          "public.admin_profiles",
+          "public.admin_audit_logs",
+          "public.payment_settings"
+        ],
+        "alters_tables": [
+          "public.products",
+          "public.product_capacity",
+          "public.orders",
+          "public.order_items",
+          "public.order_reservations",
+          "public.payment_records",
+          "public.order_status_history",
+          "public.admin_profiles",
+          "public.admin_audit_logs",
+          "public.payment_settings"
+        ],
+        "references_tables": [
+          "public.products",
+          "public.orders",
+          "auth.users"
+        ],
+        "creates_functions": [
+          "public.set_updated_at"
+        ]
+      }
     },
     {
       "pr": 117,
@@ -131,7 +171,7 @@
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "286f770bda4c2c8d",
       "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
       "target_source_path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
       "occurrence_classification": "IDENTICAL_TO_TARGET_SOURCE",
@@ -140,7 +180,19 @@
         "algorithm": "git_blob_sha1",
         "value": "7069c9f2034c3838977afd8d442392667f711a90"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over canonical rename metadata v1",
+      "patch_fingerprint_status": "RENAME_METADATA_FINGERPRINT",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "21386353053bbd3215e1979f18824d31b4dc4370",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 117,
@@ -1907,7 +1959,10 @@
         "algorithm": "git_blob_sha1",
         "value": "2718f27ac73cb9adcb9afc222f8a7c03425a7674"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "a8e43a7bf0befe7855f273a44bb9d52465cb230e",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 164,
@@ -2000,7 +2055,10 @@
         "algorithm": "git_blob_sha1",
         "value": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "d84fdcf76e2a7591a81cb4df3c1750e072237d48",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 164,
@@ -2062,7 +2120,10 @@
         "algorithm": "git_blob_sha1",
         "value": "abffa343058a48c07e722dbb12f172540aed28a4"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "3460c1d598ffe51adf0b71084176c978b052665f",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 164,
@@ -2124,7 +2185,12 @@
         "algorithm": "git_blob_sha1",
         "value": "75f93d1919da5a23e9b153780f62e80ca64668d2"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "46b05f7a9d3db85462f970ac4c5695b03bf6664c",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "IDENTICAL_AFTER_NORMALIZATION",
+      "disposition_candidate": "ABSORB_DUPLICATE"
     },
     {
       "pr": 164,
@@ -2186,7 +2252,12 @@
         "algorithm": "git_blob_sha1",
         "value": "efc1232eb2cf9815f3c6c4c732e3f2dfbf243877"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "7567cc7afc9663e5f60164fefc156f92c22be486",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 164,
@@ -2868,7 +2939,12 @@
         "algorithm": "git_blob_sha1",
         "value": "cb6095b6c4ec73261b272ff7155b762df3b095d0"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "998e57600fb5c365985c520f3deea828d76ff5f0",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 164,
@@ -2899,7 +2975,12 @@
         "algorithm": "git_blob_sha1",
         "value": "85b7f270d231cc86a58a7543e9ac112f57d1f515"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "c171b9ce5d422a79559805fb60c81d225755ba7c",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 164,
@@ -2930,7 +3011,12 @@
         "algorithm": "git_blob_sha1",
         "value": "e07cf0467b6ac5bdc44ea98005355e3e84284be7"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "ed51ffc12414a0923b24c053d879b950fb4e4c42",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 164,
@@ -2961,7 +3047,10 @@
         "algorithm": "git_blob_sha1",
         "value": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "277cc5eaace6fecb5ab25fef51ccfc2be9a3f0e8",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 164,
@@ -2992,7 +3081,10 @@
         "algorithm": "git_blob_sha1",
         "value": "89af45d083c8ab02fabac72734c47674b4fc2d2e"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "ba4a2c6c5b422471f9f4e5ac7a8b721b369e9fa9",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 164,
@@ -3023,7 +3115,10 @@
         "algorithm": "git_blob_sha1",
         "value": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "38e3ca3a051f7d6d11c408f26b57e31ab5d50820",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 164,
@@ -3178,7 +3273,12 @@
         "algorithm": "git_blob_sha1",
         "value": "2718f27ac73cb9adcb9afc222f8a7c03425a7674"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "a8e43a7bf0befe7855f273a44bb9d52465cb230e",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 181,
@@ -3209,7 +3309,12 @@
         "algorithm": "git_blob_sha1",
         "value": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "d84fdcf76e2a7591a81cb4df3c1750e072237d48",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 181,
@@ -3240,7 +3345,12 @@
         "algorithm": "git_blob_sha1",
         "value": "abffa343058a48c07e722dbb12f172540aed28a4"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "3460c1d598ffe51adf0b71084176c978b052665f",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 181,
@@ -3271,7 +3381,12 @@
         "algorithm": "git_blob_sha1",
         "value": "5de2bdcb9606ab587f774057220f9419c8f43af6"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "46b05f7a9d3db85462f970ac4c5695b03bf6664c",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "IDENTICAL_AFTER_NORMALIZATION",
+      "disposition_candidate": "ABSORB_DUPLICATE"
     },
     {
       "pr": 181,
@@ -3333,7 +3448,12 @@
         "algorithm": "git_blob_sha1",
         "value": "c69760fe13350d739f4b7e3d95a5f7258355b0fb"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "4ef31df004a226cee01fa636b5a5d1f9ba8dd8ac",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 181,
@@ -3984,7 +4104,10 @@
         "algorithm": "git_blob_sha1",
         "value": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "277cc5eaace6fecb5ab25fef51ccfc2be9a3f0e8",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 181,
@@ -4015,7 +4138,10 @@
         "algorithm": "git_blob_sha1",
         "value": "89af45d083c8ab02fabac72734c47674b4fc2d2e"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "ba4a2c6c5b422471f9f4e5ac7a8b721b369e9fa9",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 181,
@@ -4046,7 +4172,10 @@
         "algorithm": "git_blob_sha1",
         "value": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "38e3ca3a051f7d6d11c408f26b57e31ab5d50820",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 181,
@@ -4294,7 +4423,20 @@
         "algorithm": "git_blob_sha1",
         "value": "40c35a8fca112775c670103d965ca06c93feceb3"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "6097f720f46a1b21f9ade285ea7baef87f753bc2",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": [
+          "public.pos_backfill_historical_cash_adjustment_atomic"
+        ]
+      },
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 215,
@@ -4461,7 +4603,7 @@
       "new_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
       "old_bytes": null,
       "new_bytes": 8679,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "429edbf4c20d57fc",
       "patch_available": false,
       "version": "20261017183506",
       "target_source_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
@@ -4479,7 +4621,47 @@
         "algorithm": "git_blob_sha1",
         "value": "4e3845519222a225503a8671d6b10f63327feb83"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "c4ffa8d95a13e2a1743e144e414ec8efd92a72a2",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.products",
+          "public.product_capacity",
+          "public.orders",
+          "public.order_items",
+          "public.order_reservations",
+          "public.payment_records",
+          "public.order_status_history",
+          "public.admin_profiles",
+          "public.admin_audit_logs",
+          "public.payment_settings"
+        ],
+        "alters_tables": [
+          "public.products",
+          "public.product_capacity",
+          "public.orders",
+          "public.order_items",
+          "public.order_reservations",
+          "public.payment_records",
+          "public.order_status_history",
+          "public.admin_profiles",
+          "public.admin_audit_logs",
+          "public.payment_settings"
+        ],
+        "references_tables": [
+          "public.products",
+          "public.orders",
+          "auth.users"
+        ],
+        "creates_functions": [
+          "public.set_updated_at"
+        ]
+      }
     },
     {
       "pr": 217,
@@ -4491,7 +4673,7 @@
       "new_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
       "old_bytes": null,
       "new_bytes": 961,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "f8af995996775214",
       "patch_available": false,
       "version": "20261017183509",
       "target_source_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
@@ -4509,7 +4691,19 @@
         "algorithm": "git_blob_sha1",
         "value": "7069c9f2034c3838977afd8d442392667f711a90"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "21386353053bbd3215e1979f18824d31b4dc4370",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 217,
@@ -6351,7 +6545,7 @@
       "new_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
       "old_bytes": null,
       "new_bytes": 106059,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "99100ce677c355da",
       "patch_available": false,
       "version": "20261128025950",
       "target_source_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
@@ -6369,7 +6563,77 @@
         "algorithm": "git_blob_sha1",
         "value": "9c09d6b697224592cffb50a8c4d6235f3722052a"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "ee556595f4d645a1651893f650110385ad4921a1",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.crm_customers",
+          "public.crm_customer_consent_events",
+          "public.crm_loyalty_ledger",
+          "public.crm_rewards",
+          "public.crm_reward_vouchers",
+          "public.crm_transaction_links",
+          "public.crm_marketing_campaigns",
+          "public.crm_campaign_recipients",
+          "public.crm_voucher_consumptions",
+          "public.crm_loyalty_earning_rules",
+          "public.crm_financial_close_projections",
+          "public.crm_campaign_outbox",
+          "public.crm_campaign_provider_events",
+          "public.crm_campaign_attributions",
+          "public.crm_campaign_costs",
+          "public.crm_campaign_provider_configs",
+          "public.crm_loyalty_point_allocations"
+        ],
+        "alters_tables": [
+          "public.crm_loyalty_ledger",
+          "public.crm_voucher_consumptions",
+          "public.crm_campaign_provider_configs",
+          "public.crm_loyalty_earning_rules",
+          "public.crm_loyalty_point_allocations"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "auth.users",
+          "public.branches",
+          "public.crm_customers",
+          "public.crm_loyalty_ledger",
+          "public.crm_rewards",
+          "public.crm_marketing_campaigns",
+          "public.crm_customer_consent_events",
+          "public.crm_reward_vouchers",
+          "public.crm_transaction_links",
+          "public.crm_campaign_recipients"
+        ],
+        "creates_functions": [
+          "public.crm_audit_insert_row",
+          "public.crm_approve_campaign",
+          "public.crm_prepare_campaign_audience",
+          "public.crm_consume_voucher",
+          "public.crm_void_voucher",
+          "public.crm_link_transaction_customer",
+          "public.crm_auto_link_paid_transaction_customer",
+          "public.crm_reject_append_only_mutation",
+          "public.crm_approve_campaign_provider_config",
+          "public.crm_queue_campaign_outbox",
+          "public.crm_claim_campaign_outbox",
+          "public.crm_finalize_campaign_outbox",
+          "public.crm_apply_campaign_provider_receipt",
+          "public.crm_build_financial_close_projection",
+          "public.crm_reconcile_financial_close_projection",
+          "public.crm_reject_point_allocation_mutation",
+          "public.crm_award_loyalty_for_reconciled_close",
+          "public.crm_expire_loyalty_points",
+          "public.crm_redeem_reward",
+          "public.crm_append_loyalty_entry",
+          "public.crm_approve_loyalty_earning_rule"
+        ]
+      }
     },
     {
       "pr": 217,
@@ -6381,7 +6645,7 @@
       "new_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
       "old_bytes": null,
       "new_bytes": 112520,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "3d9534c9bba2aac9",
       "patch_available": false,
       "version": "20261128030011",
       "target_source_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
@@ -6399,7 +6663,86 @@
         "algorithm": "git_blob_sha1",
         "value": "4b1acff0915f25eafcb26b9fbcd088def34a3465"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "09f0a87c391a5b6796dc5536845823856990a329",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.hr_shift_schedules",
+          "public.hr_attendance_events",
+          "public.hr_leave_requests",
+          "public.hr_timesheets",
+          "public.hr_payroll_runs",
+          "public.hr_payroll_lines",
+          "public.hr_compensation_rates",
+          "public.hr_employee_records",
+          "public.hr_employee_lifecycle_events",
+          "public.hr_payroll_finance_account_mappings",
+          "public.hr_payroll_finance_postings",
+          "public.hr_payroll_payment_provider_configs",
+          "public.hr_payroll_beneficiary_profiles",
+          "public.hr_payroll_payment_batches",
+          "public.hr_payroll_payment_items",
+          "public.hr_payroll_provider_events",
+          "public.hr_payroll_payment_reconciliations"
+        ],
+        "alters_tables": [
+          "public.hr_payroll_runs",
+          "public.hr_payroll_lines",
+          "public.hr_compensation_rates",
+          "public.hr_employee_records",
+          "public.hr_employee_lifecycle_events"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "auth.users",
+          "public.job_positions",
+          "public.branches",
+          "public.hr_payroll_runs",
+          "public.hr_timesheets",
+          "public.hr_compensation_rates",
+          "public.hr_leave_requests",
+          "public.fiscal_periods",
+          "public.hr_payroll_finance_postings",
+          "public.hr_payroll_payment_provider_configs",
+          "public.hr_payroll_payment_batches",
+          "public.hr_payroll_lines",
+          "public.hr_payroll_beneficiary_profiles",
+          "public.hr_payroll_payment_items"
+        ],
+        "creates_functions": [
+          "public.hr_audit_row_change",
+          "public.hr_record_attendance",
+          "public.hr_create_leave_request",
+          "public.hr_confirm_leave_coverage",
+          "public.hr_review_leave_request",
+          "public.hr_create_shift_schedule",
+          "public.hr_generate_timesheet",
+          "public.hr_submit_timesheet",
+          "public.hr_approve_timesheet",
+          "public.hr_generate_payroll_run",
+          "public.hr_submit_payroll_run",
+          "public.hr_approve_payroll_run",
+          "public.hr_reject_employee_lifecycle_event_mutation",
+          "public.hr_create_employee_record",
+          "public.hr_apply_employee_lifecycle_event",
+          "public.hr_approve_payroll_finance_mapping",
+          "public.hr_prepare_payroll_finance_posting",
+          "public.hr_post_payroll_finance_posting",
+          "public.hr_reconcile_payroll_finance_posting",
+          "public.hr_approve_payroll_payment_provider",
+          "public.hr_approve_payroll_beneficiary_profile",
+          "public.hr_prepare_payroll_payment_batch",
+          "public.hr_approve_payroll_payment_batch",
+          "public.hr_apply_payroll_provider_event",
+          "public.hr_reconcile_payroll_payment_batch",
+          "public.hr_reject_payroll_provider_event_mutation"
+        ]
+      }
     },
     {
       "pr": 217,
@@ -6699,7 +7042,12 @@
         "algorithm": "git_blob_sha1",
         "value": "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "832e0722d1ddaeb7804adf1d23b1e233c67240f6",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 217,
@@ -6759,7 +7107,12 @@
         "algorithm": "git_blob_sha1",
         "value": "6bc1e551224f65efabd11f7a4b420296aec0ed70"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "a458d4e2df65280b82ee39bb593993cc4622b9ab",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 217,
@@ -6819,7 +7172,12 @@
         "algorithm": "git_blob_sha1",
         "value": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "8b31b23d100b2bf86b68e2e4540efa347413a473",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 217,
@@ -6879,7 +7237,12 @@
         "algorithm": "git_blob_sha1",
         "value": "5de2bdcb9606ab587f774057220f9419c8f43af6"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "46b05f7a9d3db85462f970ac4c5695b03bf6664c",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "IDENTICAL_AFTER_NORMALIZATION",
+      "disposition_candidate": "ABSORB_DUPLICATE"
     },
     {
       "pr": 217,
@@ -6939,7 +7302,12 @@
         "algorithm": "git_blob_sha1",
         "value": "d0d65927fd3154a58f5997a5fc1043faeb8571d9"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "9003383911e44e033fcea7e6292f782e036b63ce",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 217,
@@ -7569,7 +7937,10 @@
         "algorithm": "git_blob_sha1",
         "value": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "277cc5eaace6fecb5ab25fef51ccfc2be9a3f0e8",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 217,
@@ -7599,7 +7970,10 @@
         "algorithm": "git_blob_sha1",
         "value": "89af45d083c8ab02fabac72734c47674b4fc2d2e"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "ba4a2c6c5b422471f9f4e5ac7a8b721b369e9fa9",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 217,
@@ -7629,7 +8003,10 @@
         "algorithm": "git_blob_sha1",
         "value": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "38e3ca3a051f7d6d11c408f26b57e31ab5d50820",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 217,
@@ -8049,7 +8426,12 @@
         "algorithm": "git_blob_sha1",
         "value": "17e1422afb75e98b4e70d6a3e83b95260151924c"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "832b0899b15e3696e0bf9e978143dc282203b9c8",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 225,
@@ -8080,7 +8462,36 @@
         "algorithm": "git_blob_sha1",
         "value": "30ef086d776352f76eaf9776001f91d90e2e0b6b"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "f4a135fdc88242220dc0272788e369857f37d4ea",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.procurement_purchase_order_approval_policies",
+          "public.procurement_purchase_order_transitions"
+        ],
+        "alters_tables": [
+          "public.purchase_orders",
+          "public.purchase_order_items",
+          "public.procurement_purchase_order_approval_policies",
+          "public.procurement_purchase_order_transitions"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "auth.users",
+          "public.branches",
+          "public.purchase_orders",
+          "public.admin_audit_logs"
+        ],
+        "creates_functions": [
+          "public.set_purchase_order_item_category_snapshot",
+          "public.procurement_create_purchase_order_approval_policy",
+          "public.procurement_approve_purchase_order_approval_policy",
+          "public.procurement_transition_purchase_order_atomic",
+          "public.erp_transition_purchase_requisition"
+        ]
+      }
     },
     {
       "pr": 225,
@@ -8185,7 +8596,7 @@
       "new_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
       "old_bytes": null,
       "new_bytes": 8679,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "429edbf4c20d57fc",
       "patch_available": false,
       "version": "20261017183506",
       "target_source_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
@@ -8203,7 +8614,47 @@
         "algorithm": "git_blob_sha1",
         "value": "4e3845519222a225503a8671d6b10f63327feb83"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "c4ffa8d95a13e2a1743e144e414ec8efd92a72a2",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.products",
+          "public.product_capacity",
+          "public.orders",
+          "public.order_items",
+          "public.order_reservations",
+          "public.payment_records",
+          "public.order_status_history",
+          "public.admin_profiles",
+          "public.admin_audit_logs",
+          "public.payment_settings"
+        ],
+        "alters_tables": [
+          "public.products",
+          "public.product_capacity",
+          "public.orders",
+          "public.order_items",
+          "public.order_reservations",
+          "public.payment_records",
+          "public.order_status_history",
+          "public.admin_profiles",
+          "public.admin_audit_logs",
+          "public.payment_settings"
+        ],
+        "references_tables": [
+          "public.products",
+          "public.orders",
+          "auth.users"
+        ],
+        "creates_functions": [
+          "public.set_updated_at"
+        ]
+      }
     },
     {
       "pr": 246,
@@ -8215,7 +8666,7 @@
       "new_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
       "old_bytes": null,
       "new_bytes": 961,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "f8af995996775214",
       "patch_available": false,
       "version": "20261017183509",
       "target_source_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
@@ -8233,7 +8684,19 @@
         "algorithm": "git_blob_sha1",
         "value": "7069c9f2034c3838977afd8d442392667f711a90"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "21386353053bbd3215e1979f18824d31b4dc4370",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 246,
@@ -10075,7 +10538,7 @@
       "new_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
       "old_bytes": null,
       "new_bytes": 106059,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "99100ce677c355da",
       "patch_available": false,
       "version": "20261128025950",
       "target_source_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
@@ -10093,7 +10556,77 @@
         "algorithm": "git_blob_sha1",
         "value": "9c09d6b697224592cffb50a8c4d6235f3722052a"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "ee556595f4d645a1651893f650110385ad4921a1",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.crm_customers",
+          "public.crm_customer_consent_events",
+          "public.crm_loyalty_ledger",
+          "public.crm_rewards",
+          "public.crm_reward_vouchers",
+          "public.crm_transaction_links",
+          "public.crm_marketing_campaigns",
+          "public.crm_campaign_recipients",
+          "public.crm_voucher_consumptions",
+          "public.crm_loyalty_earning_rules",
+          "public.crm_financial_close_projections",
+          "public.crm_campaign_outbox",
+          "public.crm_campaign_provider_events",
+          "public.crm_campaign_attributions",
+          "public.crm_campaign_costs",
+          "public.crm_campaign_provider_configs",
+          "public.crm_loyalty_point_allocations"
+        ],
+        "alters_tables": [
+          "public.crm_loyalty_ledger",
+          "public.crm_voucher_consumptions",
+          "public.crm_campaign_provider_configs",
+          "public.crm_loyalty_earning_rules",
+          "public.crm_loyalty_point_allocations"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "auth.users",
+          "public.branches",
+          "public.crm_customers",
+          "public.crm_loyalty_ledger",
+          "public.crm_rewards",
+          "public.crm_marketing_campaigns",
+          "public.crm_customer_consent_events",
+          "public.crm_reward_vouchers",
+          "public.crm_transaction_links",
+          "public.crm_campaign_recipients"
+        ],
+        "creates_functions": [
+          "public.crm_audit_insert_row",
+          "public.crm_approve_campaign",
+          "public.crm_prepare_campaign_audience",
+          "public.crm_consume_voucher",
+          "public.crm_void_voucher",
+          "public.crm_link_transaction_customer",
+          "public.crm_auto_link_paid_transaction_customer",
+          "public.crm_reject_append_only_mutation",
+          "public.crm_approve_campaign_provider_config",
+          "public.crm_queue_campaign_outbox",
+          "public.crm_claim_campaign_outbox",
+          "public.crm_finalize_campaign_outbox",
+          "public.crm_apply_campaign_provider_receipt",
+          "public.crm_build_financial_close_projection",
+          "public.crm_reconcile_financial_close_projection",
+          "public.crm_reject_point_allocation_mutation",
+          "public.crm_award_loyalty_for_reconciled_close",
+          "public.crm_expire_loyalty_points",
+          "public.crm_redeem_reward",
+          "public.crm_append_loyalty_entry",
+          "public.crm_approve_loyalty_earning_rule"
+        ]
+      }
     },
     {
       "pr": 246,
@@ -10105,7 +10638,7 @@
       "new_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
       "old_bytes": null,
       "new_bytes": 112520,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "3d9534c9bba2aac9",
       "patch_available": false,
       "version": "20261128030011",
       "target_source_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
@@ -10123,7 +10656,86 @@
         "algorithm": "git_blob_sha1",
         "value": "4b1acff0915f25eafcb26b9fbcd088def34a3465"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "09f0a87c391a5b6796dc5536845823856990a329",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.hr_shift_schedules",
+          "public.hr_attendance_events",
+          "public.hr_leave_requests",
+          "public.hr_timesheets",
+          "public.hr_payroll_runs",
+          "public.hr_payroll_lines",
+          "public.hr_compensation_rates",
+          "public.hr_employee_records",
+          "public.hr_employee_lifecycle_events",
+          "public.hr_payroll_finance_account_mappings",
+          "public.hr_payroll_finance_postings",
+          "public.hr_payroll_payment_provider_configs",
+          "public.hr_payroll_beneficiary_profiles",
+          "public.hr_payroll_payment_batches",
+          "public.hr_payroll_payment_items",
+          "public.hr_payroll_provider_events",
+          "public.hr_payroll_payment_reconciliations"
+        ],
+        "alters_tables": [
+          "public.hr_payroll_runs",
+          "public.hr_payroll_lines",
+          "public.hr_compensation_rates",
+          "public.hr_employee_records",
+          "public.hr_employee_lifecycle_events"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "auth.users",
+          "public.job_positions",
+          "public.branches",
+          "public.hr_payroll_runs",
+          "public.hr_timesheets",
+          "public.hr_compensation_rates",
+          "public.hr_leave_requests",
+          "public.fiscal_periods",
+          "public.hr_payroll_finance_postings",
+          "public.hr_payroll_payment_provider_configs",
+          "public.hr_payroll_payment_batches",
+          "public.hr_payroll_lines",
+          "public.hr_payroll_beneficiary_profiles",
+          "public.hr_payroll_payment_items"
+        ],
+        "creates_functions": [
+          "public.hr_audit_row_change",
+          "public.hr_record_attendance",
+          "public.hr_create_leave_request",
+          "public.hr_confirm_leave_coverage",
+          "public.hr_review_leave_request",
+          "public.hr_create_shift_schedule",
+          "public.hr_generate_timesheet",
+          "public.hr_submit_timesheet",
+          "public.hr_approve_timesheet",
+          "public.hr_generate_payroll_run",
+          "public.hr_submit_payroll_run",
+          "public.hr_approve_payroll_run",
+          "public.hr_reject_employee_lifecycle_event_mutation",
+          "public.hr_create_employee_record",
+          "public.hr_apply_employee_lifecycle_event",
+          "public.hr_approve_payroll_finance_mapping",
+          "public.hr_prepare_payroll_finance_posting",
+          "public.hr_post_payroll_finance_posting",
+          "public.hr_reconcile_payroll_finance_posting",
+          "public.hr_approve_payroll_payment_provider",
+          "public.hr_approve_payroll_beneficiary_profile",
+          "public.hr_prepare_payroll_payment_batch",
+          "public.hr_approve_payroll_payment_batch",
+          "public.hr_apply_payroll_provider_event",
+          "public.hr_reconcile_payroll_payment_batch",
+          "public.hr_reject_payroll_provider_event_mutation"
+        ]
+      }
     },
     {
       "pr": 246,
@@ -10393,7 +11005,10 @@
         "algorithm": "git_blob_sha1",
         "value": "2718f27ac73cb9adcb9afc222f8a7c03425a7674"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "a8e43a7bf0befe7855f273a44bb9d52465cb230e",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 246,
@@ -10483,7 +11098,10 @@
         "algorithm": "git_blob_sha1",
         "value": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "d84fdcf76e2a7591a81cb4df3c1750e072237d48",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 246,
@@ -10543,7 +11161,10 @@
         "algorithm": "git_blob_sha1",
         "value": "abffa343058a48c07e722dbb12f172540aed28a4"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "3460c1d598ffe51adf0b71084176c978b052665f",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 246,
@@ -10603,7 +11224,12 @@
         "algorithm": "git_blob_sha1",
         "value": "5de2bdcb9606ab587f774057220f9419c8f43af6"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "46b05f7a9d3db85462f970ac4c5695b03bf6664c",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "IDENTICAL_AFTER_NORMALIZATION",
+      "disposition_candidate": "ABSORB_DUPLICATE"
     },
     {
       "pr": 246,
@@ -10663,7 +11289,12 @@
         "algorithm": "git_blob_sha1",
         "value": "6a25092327c2d5889ddaa228b3b99c46728a9612"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "2e9a0621337c0cdab8d3e40adafd3f698234a6b0",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 246,
@@ -11293,7 +11924,12 @@
         "algorithm": "git_blob_sha1",
         "value": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "277cc5eaace6fecb5ab25fef51ccfc2be9a3f0e8",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 246,
@@ -11323,7 +11959,12 @@
         "algorithm": "git_blob_sha1",
         "value": "89af45d083c8ab02fabac72734c47674b4fc2d2e"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "ba4a2c6c5b422471f9f4e5ac7a8b721b369e9fa9",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 246,
@@ -11353,7 +11994,12 @@
         "algorithm": "git_blob_sha1",
         "value": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "38e3ca3a051f7d6d11c408f26b57e31ab5d50820",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 246,
@@ -11755,7 +12401,7 @@
       "new_blob_sha": "40c35a8fca112775c670103d965ca06c93feceb3",
       "old_bytes": null,
       "new_bytes": 13604,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "afd234427adc6c96",
       "patch_available": false,
       "version": "20261204194610",
       "target_source_blob_sha": "40c35a8fca112775c670103d965ca06c93feceb3",
@@ -11773,7 +12419,23 @@
         "algorithm": "git_blob_sha1",
         "value": "40c35a8fca112775c670103d965ca06c93feceb3"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "6097f720f46a1b21f9ade285ea7baef87f753bc2",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": [
+          "public.pos_backfill_historical_cash_adjustment_atomic"
+        ]
+      },
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 246,
@@ -11785,7 +12447,7 @@
       "new_blob_sha": "30ef086d776352f76eaf9776001f91d90e2e0b6b",
       "old_bytes": null,
       "new_bytes": 31273,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "0e25af5b827904de",
       "patch_available": false,
       "version": "20261206063012",
       "target_source_blob_sha": "30ef086d776352f76eaf9776001f91d90e2e0b6b",
@@ -11803,7 +12465,39 @@
         "algorithm": "git_blob_sha1",
         "value": "30ef086d776352f76eaf9776001f91d90e2e0b6b"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "f4a135fdc88242220dc0272788e369857f37d4ea",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.procurement_purchase_order_approval_policies",
+          "public.procurement_purchase_order_transitions"
+        ],
+        "alters_tables": [
+          "public.purchase_orders",
+          "public.purchase_order_items",
+          "public.procurement_purchase_order_approval_policies",
+          "public.procurement_purchase_order_transitions"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "auth.users",
+          "public.branches",
+          "public.purchase_orders",
+          "public.admin_audit_logs"
+        ],
+        "creates_functions": [
+          "public.set_purchase_order_item_category_snapshot",
+          "public.procurement_create_purchase_order_approval_policy",
+          "public.procurement_approve_purchase_order_approval_policy",
+          "public.procurement_transition_purchase_order_atomic",
+          "public.erp_transition_purchase_requisition"
+        ]
+      }
     },
     {
       "pr": 246,
@@ -11815,7 +12509,7 @@
       "new_blob_sha": "4a71e806af8e86cf428378e374927581f96ff777",
       "old_bytes": null,
       "new_bytes": 10987,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "e461bbfa0363d357",
       "patch_available": false,
       "version": "20261206070554",
       "target_source_blob_sha": "4a71e806af8e86cf428378e374927581f96ff777",
@@ -11833,7 +12527,19 @@
         "algorithm": "git_blob_sha1",
         "value": "4a71e806af8e86cf428378e374927581f96ff777"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "8a337e4e38d7cc22668803853e71ec8538bb5804",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 246,
@@ -11845,7 +12551,7 @@
       "new_blob_sha": "96620613d475578718be2679f59d22bee166c3f8",
       "old_bytes": null,
       "new_bytes": 7993,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "7fab7f132787f088",
       "patch_available": false,
       "version": "20261206070601",
       "target_source_blob_sha": "96620613d475578718be2679f59d22bee166c3f8",
@@ -11863,7 +12569,31 @@
         "algorithm": "git_blob_sha1",
         "value": "96620613d475578718be2679f59d22bee166c3f8"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "150ed457d54aeb3fb9a2e7962e49b5e67aa9298c",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.pos_sale_fulfillment_transition_requests"
+        ],
+        "alters_tables": [
+          "public.pos_sale_fulfillment_transition_requests"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "public.pos_sales",
+          "public.pos_sale_fulfillments",
+          "auth.users",
+          "public.branches"
+        ],
+        "creates_functions": [
+          "public.pos_transition_sale_fulfillment_atomic"
+        ]
+      }
     },
     {
       "pr": 246,
@@ -11875,7 +12605,7 @@
       "new_blob_sha": "8ec3049f9cd2688cffa1110c58e6a922d7ea8725",
       "old_bytes": null,
       "new_bytes": 35754,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "04c67f42c27a453e",
       "patch_available": false,
       "version": "20261207124419",
       "target_source_blob_sha": "8ec3049f9cd2688cffa1110c58e6a922d7ea8725",
@@ -11893,7 +12623,45 @@
         "algorithm": "git_blob_sha1",
         "value": "8ec3049f9cd2688cffa1110c58e6a922d7ea8725"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "30fbb3ca4ecba9f0dc0737fc8ae3d56a1dfa3720",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.tenant_finished_goods_policies",
+          "public.finished_goods_reservations",
+          "public.finished_goods_movements"
+        ],
+        "alters_tables": [
+          "public.tenant_finished_goods_policies",
+          "public.finished_goods_reservations",
+          "public.finished_goods_movements"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "public.products",
+          "auth.users",
+          "public.branches",
+          "public.production_batch_outputs",
+          "public.production_batches",
+          "public.pos_sales",
+          "public.pos_sale_items"
+        ],
+        "creates_functions": [
+          "public.reject_finished_goods_movement_mutation",
+          "public.record_production_batch_output",
+          "public.set_tenant_finished_goods_tracking_atomic",
+          "public.consume_finished_goods_for_pos_sale",
+          "public.reconcile_finished_goods_ledger",
+          "public.dlice_consume_order_recipe_stock",
+          "public.consume_pos_sale_recipe_bom_atomic",
+          "public.map_tenant_recipe_scope"
+        ]
+      }
     },
     {
       "pr": 246,
@@ -11905,7 +12673,7 @@
       "new_blob_sha": "43257d4aced48aea66b25424adc2762b4b9e9945",
       "old_bytes": null,
       "new_bytes": 382,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "6cd2b301cd86f326",
       "patch_available": false,
       "version": "20261207125258",
       "target_source_blob_sha": "43257d4aced48aea66b25424adc2762b4b9e9945",
@@ -11923,7 +12691,19 @@
         "algorithm": "git_blob_sha1",
         "value": "43257d4aced48aea66b25424adc2762b4b9e9945"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "b8256c1ec8da6bb8ebc6e106900f4e2bcd133994",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 246,
@@ -11935,7 +12715,7 @@
       "new_blob_sha": "6589eb944b85e39376cff8372f539268ce889f6a",
       "old_bytes": null,
       "new_bytes": 2141,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "e9a743242b338102",
       "patch_available": false,
       "version": "20261208140055",
       "target_source_blob_sha": "6589eb944b85e39376cff8372f539268ce889f6a",
@@ -11953,7 +12733,19 @@
         "algorithm": "git_blob_sha1",
         "value": "6589eb944b85e39376cff8372f539268ce889f6a"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "fc7bd673edc8b967a3c8854b67eab192dbe9a474",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 246,
@@ -11965,7 +12757,7 @@
       "new_blob_sha": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
       "old_bytes": null,
       "new_bytes": 17202,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "c967aafb19c13df5",
       "patch_available": false,
       "version": "20261208141147",
       "target_source_blob_sha": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
@@ -11983,7 +12775,31 @@
         "algorithm": "git_blob_sha1",
         "value": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECOVERED_FROM_PR_UNIFIED_PATCH",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "f17302658daf477a3f3d574f753eb0fe3a4e7feb",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.customer_price_policies"
+        ],
+        "alters_tables": [
+          "public.customer_price_policies"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "public.products",
+          "auth.users"
+        ],
+        "creates_functions": [
+          "public.dlice_set_customer_price_tier",
+          "public.dlice_resolve_customer_product_price",
+          "public.dlice_list_customer_price_policies"
+        ]
+      }
     },
     {
       "pr": 246,
@@ -11995,7 +12811,7 @@
       "new_blob_sha": "6b2ce026be134087401db7ee9af66b0d175d83e2",
       "old_bytes": null,
       "new_bytes": 2185,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "7dcac2f6a3d2bc88",
       "patch_available": false,
       "version": "20261208141158",
       "target_source_blob_sha": "6b2ce026be134087401db7ee9af66b0d175d83e2",
@@ -12013,7 +12829,21 @@
         "algorithm": "git_blob_sha1",
         "value": "6b2ce026be134087401db7ee9af66b0d175d83e2"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECOVERED_FROM_PR_UNIFIED_PATCH",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "a751631d6f94004026b39096778c34a37371141f",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": [
+          "public.dlice_assert_reseller_order_cutoff"
+        ]
+      }
     },
     {
       "pr": 246,
@@ -12025,7 +12855,7 @@
       "new_blob_sha": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
       "old_bytes": null,
       "new_bytes": 24964,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "ef3a8b984a378fd8",
       "patch_available": false,
       "version": "20261208141428",
       "target_source_blob_sha": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
@@ -12043,7 +12873,39 @@
         "algorithm": "git_blob_sha1",
         "value": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECOVERED_FROM_PR_UNIFIED_PATCH",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "80a26b8b0e8925fe9a638209adc22794ceea3d3e",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.reseller_sales_orders",
+          "public.reseller_sales_order_items",
+          "public.reseller_order_price_snapshots",
+          "public.reseller_order_events",
+          "public.reseller_order_approvals",
+          "public.reseller_order_idempotency"
+        ],
+        "alters_tables": [],
+        "references_tables": [
+          "public.tenants",
+          "public.branches",
+          "auth.users",
+          "public.reseller_sales_orders",
+          "public.products",
+          "public.reseller_sales_order_items",
+          "public.customer_price_policies"
+        ],
+        "creates_functions": [
+          "public.dlice_reject_reseller_evidence_mutation",
+          "public.dlice_create_reseller_sales_order",
+          "public.dlice_list_reseller_order_catalog",
+          "public.dlice_list_reseller_sales_orders"
+        ]
+      }
     },
     {
       "pr": 246,
@@ -12055,7 +12917,7 @@
       "new_blob_sha": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
       "old_bytes": null,
       "new_bytes": 14281,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "7c8562b95ddd3f49",
       "patch_available": false,
       "version": "20261208144423",
       "target_source_blob_sha": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
@@ -12073,7 +12935,26 @@
         "algorithm": "git_blob_sha1",
         "value": "b8fff9ba12cb1b25680d5541dd75e18fb7444597"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECOVERED_FROM_PR_UNIFIED_PATCH",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "ef223ef719eaa34558954c9adb329aceb71688d9",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [
+          "public.order_items"
+        ],
+        "references_tables": [
+          "public.customer_price_policies"
+        ],
+        "creates_functions": [
+          "public.dlice_reject_order_item_price_snapshot_mutation",
+          "public.create_order_with_reservations"
+        ]
+      }
     },
     {
       "pr": 246,
@@ -12085,7 +12966,7 @@
       "new_blob_sha": "52ea5e39200208fe61c45c327a3de5dc98fcde68",
       "old_bytes": null,
       "new_bytes": 625,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "87cad39b444e64e5",
       "patch_available": false,
       "version": "20261209182140",
       "target_source_blob_sha": "52ea5e39200208fe61c45c327a3de5dc98fcde68",
@@ -12103,7 +12984,19 @@
         "algorithm": "git_blob_sha1",
         "value": "52ea5e39200208fe61c45c327a3de5dc98fcde68"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECOVERED_FROM_PR_UNIFIED_PATCH",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "814b69faaa0cdc7dd30586d01a5f70027aa6067d",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 246,
@@ -12115,7 +13008,7 @@
       "new_blob_sha": "4cbf95ceb77aba1cfd89895ca774d56ef8c33890",
       "old_bytes": null,
       "new_bytes": 1267,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "222f2c35735597f1",
       "patch_available": false,
       "version": "20261210132610",
       "target_source_blob_sha": "4cbf95ceb77aba1cfd89895ca774d56ef8c33890",
@@ -12133,7 +13026,19 @@
         "algorithm": "git_blob_sha1",
         "value": "4cbf95ceb77aba1cfd89895ca774d56ef8c33890"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECOVERED_FROM_PR_UNIFIED_PATCH",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "d515809ccabee84d5b67c76d1b22b1158c50a6bd",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 246,
@@ -12145,7 +13050,7 @@
       "new_blob_sha": "003652a171e7e8f8fb1f29378a50959eb1a548a1",
       "old_bytes": null,
       "new_bytes": 7856,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "2ee07261eb71df8b",
       "patch_available": false,
       "version": "20261210140511",
       "target_source_blob_sha": "003652a171e7e8f8fb1f29378a50959eb1a548a1",
@@ -12163,7 +13068,21 @@
         "algorithm": "git_blob_sha1",
         "value": "003652a171e7e8f8fb1f29378a50959eb1a548a1"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECOVERED_FROM_PR_UNIFIED_PATCH",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "183f8986815e45d779e95264b6212e0939d6651c",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": [
+          "public.dlice_provision_existing_branch_manager_audited"
+        ]
+      }
     },
     {
       "pr": 246,
@@ -12175,7 +13094,7 @@
       "new_blob_sha": "8ad021d17caf9987d33fd00ca36f69b4bc2baf28",
       "old_bytes": null,
       "new_bytes": 4281,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "2e65be0605ea595b",
       "patch_available": false,
       "version": "20261210172847",
       "target_source_blob_sha": "8ad021d17caf9987d33fd00ca36f69b4bc2baf28",
@@ -12193,7 +13112,19 @@
         "algorithm": "git_blob_sha1",
         "value": "8ad021d17caf9987d33fd00ca36f69b4bc2baf28"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECOVERED_FROM_PR_UNIFIED_PATCH",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "f8095b5889cd850c194fa921bf70e2f98ff91be7",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 246,
@@ -12205,7 +13136,7 @@
       "new_blob_sha": "070a7af8d74e3c43deb40f36eba0645245b704de",
       "old_bytes": null,
       "new_bytes": 11520,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "4ff4645783e27ac7",
       "patch_available": false,
       "version": "20261211002331",
       "target_source_blob_sha": "070a7af8d74e3c43deb40f36eba0645245b704de",
@@ -12223,7 +13154,22 @@
         "algorithm": "git_blob_sha1",
         "value": "070a7af8d74e3c43deb40f36eba0645245b704de"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECOVERED_FROM_PR_UNIFIED_PATCH",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "1f5624d6293fbe840714b13b189e0136653f0524",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": [
+          "public.hr_onboard_employee_atomic",
+          "public.hr_find_employee_auth_identity"
+        ]
+      }
     },
     {
       "pr": 246,
@@ -12235,7 +13181,7 @@
       "new_blob_sha": "904c3cf795cd6955ce01671b684e8a81ef494bfd",
       "old_bytes": null,
       "new_bytes": 9716,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "6d4722aff7b6d369",
       "patch_available": false,
       "version": "20261212063325",
       "target_source_blob_sha": "904c3cf795cd6955ce01671b684e8a81ef494bfd",
@@ -12253,7 +13199,23 @@
         "algorithm": "git_blob_sha1",
         "value": "904c3cf795cd6955ce01671b684e8a81ef494bfd"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECOVERED_FROM_PR_UNIFIED_PATCH",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "cd6c395256f78cff09e3329fa90818d6e31a728a",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [
+          "public.procurement_supplier_invoices"
+        ],
+        "references_tables": [],
+        "creates_functions": [
+          "public.procurement_receive_supplier_invoice"
+        ]
+      }
     },
     {
       "pr": 246,
@@ -12265,7 +13227,7 @@
       "new_blob_sha": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb",
       "old_bytes": null,
       "new_bytes": 23891,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "9a723c2bd2ed0c40",
       "patch_available": false,
       "version": "20261212063328",
       "target_source_blob_sha": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb",
@@ -12283,7 +13245,27 @@
         "algorithm": "git_blob_sha1",
         "value": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECOVERED_FROM_PR_UNIFIED_PATCH",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "a9b62c5dbd6f19bb17c02b30da9082d627e179c6",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.procurement_ap_finance_account_mappings",
+          "public.procurement_ap_postings"
+        ],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": [
+          "public.procurement_match_supplier_invoice",
+          "public.procurement_approve_supplier_invoice",
+          "public.procurement_prepare_supplier_ap_journal",
+          "public.procurement_finalize_supplier_ap_journal"
+        ]
+      }
     },
     {
       "pr": 246,
@@ -12295,7 +13277,7 @@
       "new_blob_sha": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a",
       "old_bytes": null,
       "new_bytes": 15280,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "7738c91677490d28",
       "patch_available": false,
       "version": "20261212063330",
       "target_source_blob_sha": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a",
@@ -12313,7 +13295,36 @@
         "algorithm": "git_blob_sha1",
         "value": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECOVERED_FROM_PR_UNIFIED_PATCH",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "7785c7b1766b2b467e6813143f0905c89455b835",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.procurement_supplier_payments",
+          "public.procurement_supplier_payment_settlements"
+        ],
+        "alters_tables": [
+          "public.procurement_ap_postings",
+          "public.procurement_supplier_payments",
+          "public.procurement_supplier_payment_settlements"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "auth.users",
+          "public.branches",
+          "public.fiscal_periods",
+          "public.procurement_supplier_invoices"
+        ],
+        "creates_functions": [
+          "public.prevent_procurement_supplier_payment_mutation",
+          "public.procurement_record_supplier_payment",
+          "public.procurement_reconcile_supplier_payment"
+        ]
+      }
     },
     {
       "pr": 246,
@@ -13280,7 +14291,20 @@
         "algorithm": "git_blob_sha1",
         "value": "904c3cf795cd6955ce01671b684e8a81ef494bfd"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "cd6c395256f78cff09e3329fa90818d6e31a728a",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [
+          "public.procurement_supplier_invoices"
+        ],
+        "references_tables": [],
+        "creates_functions": [
+          "public.procurement_receive_supplier_invoice"
+        ]
+      }
     },
     {
       "pr": 279,
@@ -13311,7 +14335,24 @@
         "algorithm": "git_blob_sha1",
         "value": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "a9b62c5dbd6f19bb17c02b30da9082d627e179c6",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.procurement_ap_finance_account_mappings",
+          "public.procurement_ap_postings"
+        ],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": [
+          "public.procurement_match_supplier_invoice",
+          "public.procurement_approve_supplier_invoice",
+          "public.procurement_prepare_supplier_ap_journal",
+          "public.procurement_finalize_supplier_ap_journal"
+        ]
+      }
     },
     {
       "pr": 279,
@@ -13342,7 +14383,33 @@
         "algorithm": "git_blob_sha1",
         "value": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "7785c7b1766b2b467e6813143f0905c89455b835",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.procurement_supplier_payments",
+          "public.procurement_supplier_payment_settlements"
+        ],
+        "alters_tables": [
+          "public.procurement_ap_postings",
+          "public.procurement_supplier_payments",
+          "public.procurement_supplier_payment_settlements"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "auth.users",
+          "public.branches",
+          "public.fiscal_periods",
+          "public.procurement_supplier_invoices"
+        ],
+        "creates_functions": [
+          "public.prevent_procurement_supplier_payment_mutation",
+          "public.procurement_record_supplier_payment",
+          "public.procurement_reconcile_supplier_payment"
+        ]
+      }
     },
     {
       "pr": 279,
@@ -13497,7 +14564,20 @@
         "algorithm": "git_blob_sha1",
         "value": "904c3cf795cd6955ce01671b684e8a81ef494bfd"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "cd6c395256f78cff09e3329fa90818d6e31a728a",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [
+          "public.procurement_supplier_invoices"
+        ],
+        "references_tables": [],
+        "creates_functions": [
+          "public.procurement_receive_supplier_invoice"
+        ]
+      }
     },
     {
       "pr": 284,
@@ -13528,7 +14608,24 @@
         "algorithm": "git_blob_sha1",
         "value": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "a9b62c5dbd6f19bb17c02b30da9082d627e179c6",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.procurement_ap_finance_account_mappings",
+          "public.procurement_ap_postings"
+        ],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": [
+          "public.procurement_match_supplier_invoice",
+          "public.procurement_approve_supplier_invoice",
+          "public.procurement_prepare_supplier_ap_journal",
+          "public.procurement_finalize_supplier_ap_journal"
+        ]
+      }
     },
     {
       "pr": 284,
@@ -13559,7 +14656,33 @@
         "algorithm": "git_blob_sha1",
         "value": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "7785c7b1766b2b467e6813143f0905c89455b835",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.procurement_supplier_payments",
+          "public.procurement_supplier_payment_settlements"
+        ],
+        "alters_tables": [
+          "public.procurement_ap_postings",
+          "public.procurement_supplier_payments",
+          "public.procurement_supplier_payment_settlements"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "auth.users",
+          "public.branches",
+          "public.fiscal_periods",
+          "public.procurement_supplier_invoices"
+        ],
+        "creates_functions": [
+          "public.prevent_procurement_supplier_payment_mutation",
+          "public.procurement_record_supplier_payment",
+          "public.procurement_reconcile_supplier_payment"
+        ]
+      }
     },
     {
       "pr": 284,
@@ -14365,7 +15488,20 @@
         "algorithm": "git_blob_sha1",
         "value": "904c3cf795cd6955ce01671b684e8a81ef494bfd"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "cd6c395256f78cff09e3329fa90818d6e31a728a",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [
+          "public.procurement_supplier_invoices"
+        ],
+        "references_tables": [],
+        "creates_functions": [
+          "public.procurement_receive_supplier_invoice"
+        ]
+      }
     },
     {
       "pr": 289,
@@ -14396,7 +15532,24 @@
         "algorithm": "git_blob_sha1",
         "value": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "a9b62c5dbd6f19bb17c02b30da9082d627e179c6",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.procurement_ap_finance_account_mappings",
+          "public.procurement_ap_postings"
+        ],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": [
+          "public.procurement_match_supplier_invoice",
+          "public.procurement_approve_supplier_invoice",
+          "public.procurement_prepare_supplier_ap_journal",
+          "public.procurement_finalize_supplier_ap_journal"
+        ]
+      }
     },
     {
       "pr": 289,
@@ -14427,7 +15580,33 @@
         "algorithm": "git_blob_sha1",
         "value": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "7785c7b1766b2b467e6813143f0905c89455b835",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.procurement_supplier_payments",
+          "public.procurement_supplier_payment_settlements"
+        ],
+        "alters_tables": [
+          "public.procurement_ap_postings",
+          "public.procurement_supplier_payments",
+          "public.procurement_supplier_payment_settlements"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "auth.users",
+          "public.branches",
+          "public.fiscal_periods",
+          "public.procurement_supplier_invoices"
+        ],
+        "creates_functions": [
+          "public.prevent_procurement_supplier_payment_mutation",
+          "public.procurement_record_supplier_payment",
+          "public.procurement_reconcile_supplier_payment"
+        ]
+      }
     },
     {
       "pr": 289,
@@ -14563,7 +15742,7 @@
       "new_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
       "old_bytes": null,
       "new_bytes": 8679,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "429edbf4c20d57fc",
       "patch_available": false,
       "version": "20261017183506",
       "target_source_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
@@ -14581,7 +15760,47 @@
         "algorithm": "git_blob_sha1",
         "value": "4e3845519222a225503a8671d6b10f63327feb83"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "c4ffa8d95a13e2a1743e144e414ec8efd92a72a2",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.products",
+          "public.product_capacity",
+          "public.orders",
+          "public.order_items",
+          "public.order_reservations",
+          "public.payment_records",
+          "public.order_status_history",
+          "public.admin_profiles",
+          "public.admin_audit_logs",
+          "public.payment_settings"
+        ],
+        "alters_tables": [
+          "public.products",
+          "public.product_capacity",
+          "public.orders",
+          "public.order_items",
+          "public.order_reservations",
+          "public.payment_records",
+          "public.order_status_history",
+          "public.admin_profiles",
+          "public.admin_audit_logs",
+          "public.payment_settings"
+        ],
+        "references_tables": [
+          "public.products",
+          "public.orders",
+          "auth.users"
+        ],
+        "creates_functions": [
+          "public.set_updated_at"
+        ]
+      }
     },
     {
       "pr": 290,
@@ -14593,7 +15812,7 @@
       "new_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
       "old_bytes": null,
       "new_bytes": 961,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "f8af995996775214",
       "patch_available": false,
       "version": "20261017183509",
       "target_source_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
@@ -14611,7 +15830,19 @@
         "algorithm": "git_blob_sha1",
         "value": "7069c9f2034c3838977afd8d442392667f711a90"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "21386353053bbd3215e1979f18824d31b4dc4370",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 290,
@@ -16453,7 +17684,7 @@
       "new_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
       "old_bytes": null,
       "new_bytes": 106059,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "99100ce677c355da",
       "patch_available": false,
       "version": "20261128025950",
       "target_source_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
@@ -16471,7 +17702,77 @@
         "algorithm": "git_blob_sha1",
         "value": "9c09d6b697224592cffb50a8c4d6235f3722052a"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "ee556595f4d645a1651893f650110385ad4921a1",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.crm_customers",
+          "public.crm_customer_consent_events",
+          "public.crm_loyalty_ledger",
+          "public.crm_rewards",
+          "public.crm_reward_vouchers",
+          "public.crm_transaction_links",
+          "public.crm_marketing_campaigns",
+          "public.crm_campaign_recipients",
+          "public.crm_voucher_consumptions",
+          "public.crm_loyalty_earning_rules",
+          "public.crm_financial_close_projections",
+          "public.crm_campaign_outbox",
+          "public.crm_campaign_provider_events",
+          "public.crm_campaign_attributions",
+          "public.crm_campaign_costs",
+          "public.crm_campaign_provider_configs",
+          "public.crm_loyalty_point_allocations"
+        ],
+        "alters_tables": [
+          "public.crm_loyalty_ledger",
+          "public.crm_voucher_consumptions",
+          "public.crm_campaign_provider_configs",
+          "public.crm_loyalty_earning_rules",
+          "public.crm_loyalty_point_allocations"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "auth.users",
+          "public.branches",
+          "public.crm_customers",
+          "public.crm_loyalty_ledger",
+          "public.crm_rewards",
+          "public.crm_marketing_campaigns",
+          "public.crm_customer_consent_events",
+          "public.crm_reward_vouchers",
+          "public.crm_transaction_links",
+          "public.crm_campaign_recipients"
+        ],
+        "creates_functions": [
+          "public.crm_audit_insert_row",
+          "public.crm_approve_campaign",
+          "public.crm_prepare_campaign_audience",
+          "public.crm_consume_voucher",
+          "public.crm_void_voucher",
+          "public.crm_link_transaction_customer",
+          "public.crm_auto_link_paid_transaction_customer",
+          "public.crm_reject_append_only_mutation",
+          "public.crm_approve_campaign_provider_config",
+          "public.crm_queue_campaign_outbox",
+          "public.crm_claim_campaign_outbox",
+          "public.crm_finalize_campaign_outbox",
+          "public.crm_apply_campaign_provider_receipt",
+          "public.crm_build_financial_close_projection",
+          "public.crm_reconcile_financial_close_projection",
+          "public.crm_reject_point_allocation_mutation",
+          "public.crm_award_loyalty_for_reconciled_close",
+          "public.crm_expire_loyalty_points",
+          "public.crm_redeem_reward",
+          "public.crm_append_loyalty_entry",
+          "public.crm_approve_loyalty_earning_rule"
+        ]
+      }
     },
     {
       "pr": 290,
@@ -16483,7 +17784,7 @@
       "new_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
       "old_bytes": null,
       "new_bytes": 112520,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_fingerprint_fnv1a64": "3d9534c9bba2aac9",
       "patch_available": false,
       "version": "20261128030011",
       "target_source_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
@@ -16501,7 +17802,86 @@
         "algorithm": "git_blob_sha1",
         "value": "4b1acff0915f25eafcb26b9fbcd088def34a3465"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF",
+      "patch_fingerprint_recovered_from": "file-level manifest exact join: PR + path + new_blob_sha",
+      "normalized_sql_fingerprint_sha1": "09f0a87c391a5b6796dc5536845823856990a329",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.hr_shift_schedules",
+          "public.hr_attendance_events",
+          "public.hr_leave_requests",
+          "public.hr_timesheets",
+          "public.hr_payroll_runs",
+          "public.hr_payroll_lines",
+          "public.hr_compensation_rates",
+          "public.hr_employee_records",
+          "public.hr_employee_lifecycle_events",
+          "public.hr_payroll_finance_account_mappings",
+          "public.hr_payroll_finance_postings",
+          "public.hr_payroll_payment_provider_configs",
+          "public.hr_payroll_beneficiary_profiles",
+          "public.hr_payroll_payment_batches",
+          "public.hr_payroll_payment_items",
+          "public.hr_payroll_provider_events",
+          "public.hr_payroll_payment_reconciliations"
+        ],
+        "alters_tables": [
+          "public.hr_payroll_runs",
+          "public.hr_payroll_lines",
+          "public.hr_compensation_rates",
+          "public.hr_employee_records",
+          "public.hr_employee_lifecycle_events"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "auth.users",
+          "public.job_positions",
+          "public.branches",
+          "public.hr_payroll_runs",
+          "public.hr_timesheets",
+          "public.hr_compensation_rates",
+          "public.hr_leave_requests",
+          "public.fiscal_periods",
+          "public.hr_payroll_finance_postings",
+          "public.hr_payroll_payment_provider_configs",
+          "public.hr_payroll_payment_batches",
+          "public.hr_payroll_lines",
+          "public.hr_payroll_beneficiary_profiles",
+          "public.hr_payroll_payment_items"
+        ],
+        "creates_functions": [
+          "public.hr_audit_row_change",
+          "public.hr_record_attendance",
+          "public.hr_create_leave_request",
+          "public.hr_confirm_leave_coverage",
+          "public.hr_review_leave_request",
+          "public.hr_create_shift_schedule",
+          "public.hr_generate_timesheet",
+          "public.hr_submit_timesheet",
+          "public.hr_approve_timesheet",
+          "public.hr_generate_payroll_run",
+          "public.hr_submit_payroll_run",
+          "public.hr_approve_payroll_run",
+          "public.hr_reject_employee_lifecycle_event_mutation",
+          "public.hr_create_employee_record",
+          "public.hr_apply_employee_lifecycle_event",
+          "public.hr_approve_payroll_finance_mapping",
+          "public.hr_prepare_payroll_finance_posting",
+          "public.hr_post_payroll_finance_posting",
+          "public.hr_reconcile_payroll_finance_posting",
+          "public.hr_approve_payroll_payment_provider",
+          "public.hr_approve_payroll_beneficiary_profile",
+          "public.hr_prepare_payroll_payment_batch",
+          "public.hr_approve_payroll_payment_batch",
+          "public.hr_apply_payroll_provider_event",
+          "public.hr_reconcile_payroll_payment_batch",
+          "public.hr_reject_payroll_provider_event_mutation"
+        ]
+      }
     },
     {
       "pr": 290,
@@ -16771,7 +18151,10 @@
         "algorithm": "git_blob_sha1",
         "value": "2718f27ac73cb9adcb9afc222f8a7c03425a7674"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "a8e43a7bf0befe7855f273a44bb9d52465cb230e",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 290,
@@ -16861,7 +18244,10 @@
         "algorithm": "git_blob_sha1",
         "value": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "d84fdcf76e2a7591a81cb4df3c1750e072237d48",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 290,
@@ -16921,7 +18307,10 @@
         "algorithm": "git_blob_sha1",
         "value": "abffa343058a48c07e722dbb12f172540aed28a4"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "3460c1d598ffe51adf0b71084176c978b052665f",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB"
     },
     {
       "pr": 290,
@@ -16981,7 +18370,12 @@
         "algorithm": "git_blob_sha1",
         "value": "5de2bdcb9606ab587f774057220f9419c8f43af6"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "46b05f7a9d3db85462f970ac4c5695b03bf6664c",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "IDENTICAL_AFTER_NORMALIZATION",
+      "disposition_candidate": "ABSORB_DUPLICATE"
     },
     {
       "pr": 290,
@@ -17041,7 +18435,12 @@
         "algorithm": "git_blob_sha1",
         "value": "6a25092327c2d5889ddaa228b3b99c46728a9612"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "2e9a0621337c0cdab8d3e40adafd3f698234a6b0",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 290,
@@ -17671,7 +19070,12 @@
         "algorithm": "git_blob_sha1",
         "value": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "277cc5eaace6fecb5ab25fef51ccfc2be9a3f0e8",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 290,
@@ -17701,7 +19105,12 @@
         "algorithm": "git_blob_sha1",
         "value": "89af45d083c8ab02fabac72734c47674b4fc2d2e"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "ba4a2c6c5b422471f9f4e5ac7a8b721b369e9fa9",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 290,
@@ -17731,7 +19140,12 @@
         "algorithm": "git_blob_sha1",
         "value": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "38e3ca3a051f7d6d11c408f26b57e31ab5d50820",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 290,
@@ -18151,7 +19565,20 @@
         "algorithm": "git_blob_sha1",
         "value": "40c35a8fca112775c670103d965ca06c93feceb3"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "6097f720f46a1b21f9ade285ea7baef87f753bc2",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": [
+          "public.pos_backfill_historical_cash_adjustment_atomic"
+        ]
+      },
+      "normalized_content_relation": "CONTENT_CONFLICT_REQUIRES_REVIEW",
+      "disposition_candidate": "REQUIRES_SEMANTIC_REVIEW"
     },
     {
       "pr": 290,
@@ -18181,7 +19608,36 @@
         "algorithm": "git_blob_sha1",
         "value": "30ef086d776352f76eaf9776001f91d90e2e0b6b"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "f4a135fdc88242220dc0272788e369857f37d4ea",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.procurement_purchase_order_approval_policies",
+          "public.procurement_purchase_order_transitions"
+        ],
+        "alters_tables": [
+          "public.purchase_orders",
+          "public.purchase_order_items",
+          "public.procurement_purchase_order_approval_policies",
+          "public.procurement_purchase_order_transitions"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "auth.users",
+          "public.branches",
+          "public.purchase_orders",
+          "public.admin_audit_logs"
+        ],
+        "creates_functions": [
+          "public.set_purchase_order_item_category_snapshot",
+          "public.procurement_create_purchase_order_approval_policy",
+          "public.procurement_approve_purchase_order_approval_policy",
+          "public.procurement_transition_purchase_order_atomic",
+          "public.erp_transition_purchase_requisition"
+        ]
+      }
     },
     {
       "pr": 290,
@@ -18211,7 +19667,16 @@
         "algorithm": "git_blob_sha1",
         "value": "4a71e806af8e86cf428378e374927581f96ff777"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "8a337e4e38d7cc22668803853e71ec8538bb5804",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 290,
@@ -18241,7 +19706,28 @@
         "algorithm": "git_blob_sha1",
         "value": "96620613d475578718be2679f59d22bee166c3f8"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "150ed457d54aeb3fb9a2e7962e49b5e67aa9298c",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.pos_sale_fulfillment_transition_requests"
+        ],
+        "alters_tables": [
+          "public.pos_sale_fulfillment_transition_requests"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "public.pos_sales",
+          "public.pos_sale_fulfillments",
+          "auth.users",
+          "public.branches"
+        ],
+        "creates_functions": [
+          "public.pos_transition_sale_fulfillment_atomic"
+        ]
+      }
     },
     {
       "pr": 290,
@@ -18271,7 +19757,42 @@
         "algorithm": "git_blob_sha1",
         "value": "8ec3049f9cd2688cffa1110c58e6a922d7ea8725"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "30fbb3ca4ecba9f0dc0737fc8ae3d56a1dfa3720",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.tenant_finished_goods_policies",
+          "public.finished_goods_reservations",
+          "public.finished_goods_movements"
+        ],
+        "alters_tables": [
+          "public.tenant_finished_goods_policies",
+          "public.finished_goods_reservations",
+          "public.finished_goods_movements"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "public.products",
+          "auth.users",
+          "public.branches",
+          "public.production_batch_outputs",
+          "public.production_batches",
+          "public.pos_sales",
+          "public.pos_sale_items"
+        ],
+        "creates_functions": [
+          "public.reject_finished_goods_movement_mutation",
+          "public.record_production_batch_output",
+          "public.set_tenant_finished_goods_tracking_atomic",
+          "public.consume_finished_goods_for_pos_sale",
+          "public.reconcile_finished_goods_ledger",
+          "public.dlice_consume_order_recipe_stock",
+          "public.consume_pos_sale_recipe_bom_atomic",
+          "public.map_tenant_recipe_scope"
+        ]
+      }
     },
     {
       "pr": 290,
@@ -18301,7 +19822,16 @@
         "algorithm": "git_blob_sha1",
         "value": "43257d4aced48aea66b25424adc2762b4b9e9945"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "b8256c1ec8da6bb8ebc6e106900f4e2bcd133994",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 290,
@@ -18331,7 +19861,16 @@
         "algorithm": "git_blob_sha1",
         "value": "6589eb944b85e39376cff8372f539268ce889f6a"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "fc7bd673edc8b967a3c8854b67eab192dbe9a474",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 290,
@@ -18361,7 +19900,28 @@
         "algorithm": "git_blob_sha1",
         "value": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "f17302658daf477a3f3d574f753eb0fe3a4e7feb",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.customer_price_policies"
+        ],
+        "alters_tables": [
+          "public.customer_price_policies"
+        ],
+        "references_tables": [
+          "public.tenants",
+          "public.products",
+          "auth.users"
+        ],
+        "creates_functions": [
+          "public.dlice_set_customer_price_tier",
+          "public.dlice_resolve_customer_product_price",
+          "public.dlice_list_customer_price_policies"
+        ]
+      }
     },
     {
       "pr": 290,
@@ -18391,7 +19951,18 @@
         "algorithm": "git_blob_sha1",
         "value": "6b2ce026be134087401db7ee9af66b0d175d83e2"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "a751631d6f94004026b39096778c34a37371141f",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": [
+          "public.dlice_assert_reseller_order_cutoff"
+        ]
+      }
     },
     {
       "pr": 290,
@@ -18421,7 +19992,36 @@
         "algorithm": "git_blob_sha1",
         "value": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "80a26b8b0e8925fe9a638209adc22794ceea3d3e",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [
+          "public.reseller_sales_orders",
+          "public.reseller_sales_order_items",
+          "public.reseller_order_price_snapshots",
+          "public.reseller_order_events",
+          "public.reseller_order_approvals",
+          "public.reseller_order_idempotency"
+        ],
+        "alters_tables": [],
+        "references_tables": [
+          "public.tenants",
+          "public.branches",
+          "auth.users",
+          "public.reseller_sales_orders",
+          "public.products",
+          "public.reseller_sales_order_items",
+          "public.customer_price_policies"
+        ],
+        "creates_functions": [
+          "public.dlice_reject_reseller_evidence_mutation",
+          "public.dlice_create_reseller_sales_order",
+          "public.dlice_list_reseller_order_catalog",
+          "public.dlice_list_reseller_sales_orders"
+        ]
+      }
     },
     {
       "pr": 290,
@@ -18451,7 +20051,23 @@
         "algorithm": "git_blob_sha1",
         "value": "b8fff9ba12cb1b25680d5541dd75e18fb7444597"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "ef223ef719eaa34558954c9adb329aceb71688d9",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [
+          "public.order_items"
+        ],
+        "references_tables": [
+          "public.customer_price_policies"
+        ],
+        "creates_functions": [
+          "public.dlice_reject_order_item_price_snapshot_mutation",
+          "public.create_order_with_reservations"
+        ]
+      }
     },
     {
       "pr": 290,
@@ -18481,7 +20097,16 @@
         "algorithm": "git_blob_sha1",
         "value": "52ea5e39200208fe61c45c327a3de5dc98fcde68"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "814b69faaa0cdc7dd30586d01a5f70027aa6067d",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 290,
@@ -18511,7 +20136,16 @@
         "algorithm": "git_blob_sha1",
         "value": "4cbf95ceb77aba1cfd89895ca774d56ef8c33890"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "d515809ccabee84d5b67c76d1b22b1158c50a6bd",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 290,
@@ -18541,7 +20175,18 @@
         "algorithm": "git_blob_sha1",
         "value": "003652a171e7e8f8fb1f29378a50959eb1a548a1"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "183f8986815e45d779e95264b6212e0939d6651c",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": [
+          "public.dlice_provision_existing_branch_manager_audited"
+        ]
+      }
     },
     {
       "pr": 290,
@@ -18571,7 +20216,16 @@
         "algorithm": "git_blob_sha1",
         "value": "8ad021d17caf9987d33fd00ca36f69b4bc2baf28"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "f8095b5889cd850c194fa921bf70e2f98ff91be7",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": []
+      }
     },
     {
       "pr": 290,
@@ -18601,7 +20255,19 @@
         "algorithm": "git_blob_sha1",
         "value": "070a7af8d74e3c43deb40f36eba0645245b704de"
       },
-      "semantic_equivalence": "NOT_VERIFIED"
+      "semantic_equivalence": "NOT_VERIFIED",
+      "normalized_sql_fingerprint_sha1": "1f5624d6293fbe840714b13b189e0136653f0524",
+      "normalized_sql_fingerprint_algorithm": "D'LICE-SQL-NORM-v1; SHA-1 over normalized SQL token stream",
+      "normalized_sql_fingerprint_status": "COMPUTED_FROM_EXACT_GIT_BLOB",
+      "dependency_extraction": {
+        "creates_tables": [],
+        "alters_tables": [],
+        "references_tables": [],
+        "creates_functions": [
+          "public.hr_onboard_employee_atomic",
+          "public.hr_find_employee_auth_identity"
+        ]
+      }
     },
     {
       "pr": 290,
@@ -18633,5 +20299,232 @@
       },
       "semantic_equivalence": "NOT_VERIFIED"
     }
+  ],
+  "patch_fingerprint_missing": 0,
+  "normalized_sql_blob_count": 42,
+  "normalized_sql_occurrence_count": 104,
+  "dependency_graph_partial": {
+    "scope": "Only these 23 recovered source blobs; inferred from CREATE TABLE, ALTER TABLE, REFERENCES, and selected index targets. Not a complete 163-migration dependency graph.",
+    "edge_count": 8,
+    "edges": [
+      {
+        "dependent_blob": "30ef086d776352f76eaf9776001f91d90e2e0b6b",
+        "dependency_blob": "4e3845519222a225503a8671d6b10f63327feb83",
+        "table": "public.admin_audit_logs"
+      },
+      {
+        "dependent_blob": "8ec3049f9cd2688cffa1110c58e6a922d7ea8725",
+        "dependency_blob": "4e3845519222a225503a8671d6b10f63327feb83",
+        "table": "public.products"
+      },
+      {
+        "dependent_blob": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
+        "dependency_blob": "4e3845519222a225503a8671d6b10f63327feb83",
+        "table": "public.products"
+      },
+      {
+        "dependent_blob": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
+        "dependency_blob": "4e3845519222a225503a8671d6b10f63327feb83",
+        "table": "public.products"
+      },
+      {
+        "dependent_blob": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
+        "dependency_blob": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
+        "table": "public.customer_price_policies"
+      },
+      {
+        "dependent_blob": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
+        "dependency_blob": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
+        "table": "public.customer_price_policies"
+      },
+      {
+        "dependent_blob": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
+        "dependency_blob": "4e3845519222a225503a8671d6b10f63327feb83",
+        "table": "public.order_items"
+      },
+      {
+        "dependent_blob": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a",
+        "dependency_blob": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb",
+        "table": "public.procurement_ap_postings"
+      }
+    ]
+  },
+  "conflict_normalization_summary": {
+    "identical_after_normalization": 1,
+    "content_conflicts_requiring_review": 8
+  },
+  "conflict_path_groups": [
+    {
+      "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+      "occurrence_count": 5,
+      "prs": [
+        164,
+        181,
+        217,
+        246,
+        290
+      ],
+      "unique_blobs": [
+        "75f93d1919da5a23e9b153780f62e80ca64668d2",
+        "5de2bdcb9606ab587f774057220f9419c8f43af6"
+      ],
+      "unique_normalized_fingerprints": [
+        "46b05f7a9d3db85462f970ac4c5695b03bf6664c"
+      ],
+      "classification": "IDENTICAL_AFTER_NORMALIZATION"
+    },
+    {
+      "path": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+      "occurrence_count": 5,
+      "prs": [
+        164,
+        181,
+        217,
+        246,
+        290
+      ],
+      "unique_blobs": [
+        "efc1232eb2cf9815f3c6c4c732e3f2dfbf243877",
+        "c69760fe13350d739f4b7e3d95a5f7258355b0fb",
+        "d0d65927fd3154a58f5997a5fc1043faeb8571d9",
+        "6a25092327c2d5889ddaa228b3b99c46728a9612"
+      ],
+      "unique_normalized_fingerprints": [
+        "7567cc7afc9663e5f60164fefc156f92c22be486",
+        "4ef31df004a226cee01fa636b5a5d1f9ba8dd8ac",
+        "9003383911e44e033fcea7e6292f782e036b63ce",
+        "2e9a0621337c0cdab8d3e40adafd3f698234a6b0"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    },
+    {
+      "path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+      "occurrence_count": 3,
+      "prs": [
+        164,
+        246,
+        290
+      ],
+      "unique_blobs": [
+        "cb6095b6c4ec73261b272ff7155b762df3b095d0",
+        "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5"
+      ],
+      "unique_normalized_fingerprints": [
+        "998e57600fb5c365985c520f3deea828d76ff5f0",
+        "277cc5eaace6fecb5ab25fef51ccfc2be9a3f0e8"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    },
+    {
+      "path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+      "occurrence_count": 3,
+      "prs": [
+        164,
+        246,
+        290
+      ],
+      "unique_blobs": [
+        "85b7f270d231cc86a58a7543e9ac112f57d1f515",
+        "89af45d083c8ab02fabac72734c47674b4fc2d2e"
+      ],
+      "unique_normalized_fingerprints": [
+        "c171b9ce5d422a79559805fb60c81d225755ba7c",
+        "ba4a2c6c5b422471f9f4e5ac7a8b721b369e9fa9"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    },
+    {
+      "path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+      "occurrence_count": 3,
+      "prs": [
+        164,
+        246,
+        290
+      ],
+      "unique_blobs": [
+        "e07cf0467b6ac5bdc44ea98005355e3e84284be7",
+        "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34"
+      ],
+      "unique_normalized_fingerprints": [
+        "ed51ffc12414a0923b24c053d879b950fb4e4c42",
+        "38e3ca3a051f7d6d11c408f26b57e31ab5d50820"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    },
+    {
+      "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+      "occurrence_count": 2,
+      "prs": [
+        181,
+        217
+      ],
+      "unique_blobs": [
+        "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+        "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2"
+      ],
+      "unique_normalized_fingerprints": [
+        "a8e43a7bf0befe7855f273a44bb9d52465cb230e",
+        "832e0722d1ddaeb7804adf1d23b1e233c67240f6"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    },
+    {
+      "path": "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
+      "occurrence_count": 2,
+      "prs": [
+        181,
+        217
+      ],
+      "unique_blobs": [
+        "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
+        "6bc1e551224f65efabd11f7a4b420296aec0ed70"
+      ],
+      "unique_normalized_fingerprints": [
+        "d84fdcf76e2a7591a81cb4df3c1750e072237d48",
+        "a458d4e2df65280b82ee39bb593993cc4622b9ab"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    },
+    {
+      "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+      "occurrence_count": 2,
+      "prs": [
+        181,
+        217
+      ],
+      "unique_blobs": [
+        "abffa343058a48c07e722dbb12f172540aed28a4",
+        "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+      ],
+      "unique_normalized_fingerprints": [
+        "3460c1d598ffe51adf0b71084176c978b052665f",
+        "8b31b23d100b2bf86b68e2e4540efa347413a473"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    },
+    {
+      "path": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql",
+      "occurrence_count": 4,
+      "prs": [
+        215,
+        217,
+        246,
+        290
+      ],
+      "unique_blobs": [
+        "40c35a8fca112775c670103d965ca06c93feceb3",
+        "17e1422afb75e98b4e70d6a3e83b95260151924c"
+      ],
+      "unique_normalized_fingerprints": [
+        "6097f720f46a1b21f9ade285ea7baef87f753bc2",
+        "832b0899b15e3696e0bf9e978143dc282203b9c8"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    }
+  ],
+  "notes": [
+    "All 33 previously missing SQL occurrence patch fingerprints were recovered by exact join to the completed file-level manifest using PR + path + new_blob_sha.",
+    "Normalized SQL fingerprints are now attached to every occurrence whose source blob is among the 23 recovered missing-fingerprint blobs or 20 normalized conflict blobs (42 unique blobs; 104 occurrence rows).",
+    "Dependency extraction remains partial and lexical for 23 unique blobs; no full 163-migration dependency graph or disposable PostgreSQL replay is claimed."
   ]
 }
