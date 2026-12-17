@@ -1,0 +1,272 @@
+{
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "recovered_count": 24,
+  "remaining_missing_count": 141,
+  "rows": [
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/BRANCH_OPERATIONS_CONCRETE_PERSISTENCE_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "b86872403aa70a65e46d7a2c5e785ef6e0ee77cc",
+      "patch_fingerprint_fnv1a64": "5b5614e4f9e5d2e8",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/CRM_FINANCIAL_CLOSE_REVIEW_EXTENSION_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "4b808ff4d463e7050b56e032c252c75a9620f826",
+      "patch_fingerprint_fnv1a64": "7a9869ec5112cd59",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/CRM_LOYALTY_ADAPTERS_EXTENSION_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "0b4e36fc649f12614bc4fddc8d7ed1d313e2ca1c",
+      "patch_fingerprint_fnv1a64": "54b89dbc630b1b4b",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/CRM_LOYALTY_EXPIRY_EXTENSION_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "c5bb0b8fd03c28d9e88e9568145db3f5f346c5a4",
+      "patch_fingerprint_fnv1a64": "ce6db2d0d5d1ecdf",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/CRM_LOYALTY_PGTAP_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "1d1e3f8cb56be00b7282a28d8930450b3ec1cf18",
+      "patch_fingerprint_fnv1a64": "56e6d9b25f77b95b",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/CRM_LOYALTY_SCHEMA_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "8010e675c1f304ca7d7bc51afb3a8b060b00d2cc",
+      "patch_fingerprint_fnv1a64": "0590a6823e779a40",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/DELIVERY_ATOMIC_ADAPTERS_EXTENSION_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "2bc9594ecaf6d9d31f98c70a1cb63f9809ffa1ab",
+      "patch_fingerprint_fnv1a64": "9badf0823ee9013e",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/DELIVERY_FULFILLMENT_SCHEMA_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "ac82e9bb94fc5afbca933add2ac41bfb86ca5057",
+      "patch_fingerprint_fnv1a64": "a51ebec22d6b5733",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/DELIVERY_PROVIDER_STORAGE_SCHEMA_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "31165e99abd677e9573caee07d5bf4a8c0815fdb",
+      "patch_fingerprint_fnv1a64": "9369d9978f7b3088",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/EXECUTIVE_APPROVAL_RPC_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "45255dce8f393fb6f0b4d1f904b535eddf63bde7",
+      "patch_fingerprint_fnv1a64": "746986550441eb5b",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/EXECUTIVE_COMMAND_CENTER_SCHEMA_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "efd6ca3e7f9550cf591f70bb2aff8296898201b7",
+      "patch_fingerprint_fnv1a64": "ae9eee531270744d",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/EXECUTIVE_SALES_APPROVAL_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": "6a9e0045b57ab4c154f53781cda8d6921acec363",
+      "new_blob_sha": "68985523b8843f07561274a3e6128b7c92299140",
+      "patch_fingerprint_fnv1a64": "e1931f13a988b53c",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261208141147_customer_price_policy_quantity_tiers.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
+      "patch_fingerprint_fnv1a64": "c967aafb19c13df5",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261208141158_reseller_h2_cutoff_guard.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "6b2ce026be134087401db7ee9af66b0d175d83e2",
+      "patch_fingerprint_fnv1a64": "7dcac2f6a3d2bc88",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261208141428_reseller_sales_order_aggregate.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
+      "patch_fingerprint_fnv1a64": "ef3a8b984a378fd8",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261208144423_public_checkout_owner_price_snapshot.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
+      "patch_fingerprint_fnv1a64": "7c8562b95ddd3f49",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261209182140_delivery_proof_private_bucket.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "52ea5e39200208fe61c45c327a3de5dc98fcde68",
+      "patch_fingerprint_fnv1a64": "87cad39b444e64e5",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261210132610_branch_manager_remove_finance_permission.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "4cbf95ceb77aba1cfd89895ca774d56ef8c33890",
+      "patch_fingerprint_fnv1a64": "222f2c35735597f1",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261210140511_owner_audited_existing_branch_manager_provisioning.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "003652a171e7e8f8fb1f29378a50959eb1a548a1",
+      "patch_fingerprint_fnv1a64": "2ee07261eb71df8b",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261210172847_retire_legacy_staging_tenant_branch_labels.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "8ad021d17caf9987d33fd00ca36f69b4bc2baf28",
+      "patch_fingerprint_fnv1a64": "2e65be0605ea595b",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261211002331_hr_job_position_head_office_onboarding.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "070a7af8d74e3c43deb40f36eba0645245b704de",
+      "patch_fingerprint_fnv1a64": "4ff4645783e27ac7",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261212063325_20261211220000_procurement_supplier_invoice_intake.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "904c3cf795cd6955ce01671b684e8a81ef494bfd",
+      "patch_fingerprint_fnv1a64": "6d4722aff7b6d369",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb",
+      "patch_fingerprint_fnv1a64": "9a723c2bd2ed0c40",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261212063330_20261211220200_procurement_supplier_payment_settlement.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a",
+      "patch_fingerprint_fnv1a64": "7738c91677490d28",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    }
+  ]
+}
