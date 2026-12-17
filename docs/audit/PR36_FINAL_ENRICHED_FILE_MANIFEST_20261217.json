@@ -10,7 +10,7 @@
     "identical_to_target": 2555,
     "renamed_unique_or_identical": 8
   },
-  "patch_fingerprint_missing": 358,
+  "patch_fingerprint_missing": 160,
   "records": [
     {
       "pr": 71,
@@ -6197,7 +6197,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:cf55cc8c094ea4f5"
     },
     {
       "pr": 164,
@@ -6213,7 +6214,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:a8c540ee7124633e"
     },
     {
       "pr": 164,
@@ -6229,7 +6231,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:ee68dd957bed0ca2"
     },
     {
       "pr": 164,
@@ -6245,7 +6248,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:2ede830c67b7a40c"
     },
     {
       "pr": 164,
@@ -6261,7 +6265,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:c1bce3ce1d96202d"
     },
     {
       "pr": 164,
@@ -6277,7 +6282,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:4f3ad73e904954ad"
     },
     {
       "pr": 164,
@@ -6293,7 +6299,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:510c58a922878347"
     },
     {
       "pr": 164,
@@ -6309,7 +6316,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:c6130ad32681ab23"
     },
     {
       "pr": 164,
@@ -6325,7 +6333,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:4b92f86b1c26ea3c"
     },
     {
       "pr": 164,
@@ -6358,7 +6367,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:76cbf3f4f0978cfe"
     },
     {
       "pr": 164,
@@ -6374,7 +6384,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:18afc22a95c53087"
     },
     {
       "pr": 164,
@@ -6390,7 +6401,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:9e5e429172584c84"
     },
     {
       "pr": 164,
@@ -6406,7 +6418,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:e7e52616e2f19273"
     },
     {
       "pr": 164,
@@ -6422,7 +6435,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:dc88abbe4191170d"
     },
     {
       "pr": 164,
@@ -6438,7 +6452,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:746986550441eb5b"
     },
     {
       "pr": 164,
@@ -6454,7 +6469,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:e1931f13a988b53c"
     },
     {
       "pr": 164,
@@ -6470,7 +6486,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:dd1b34918933d02f"
     },
     {
       "pr": 164,
@@ -6486,7 +6503,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:d5d1162cdc8b7491"
     },
     {
       "pr": 164,
@@ -6502,7 +6520,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:c078018e02ff5854"
     },
     {
       "pr": 164,
@@ -6518,7 +6537,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:1d16304588762ac8"
     },
     {
       "pr": 164,
@@ -6534,7 +6554,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:297432048863aba3"
     },
     {
       "pr": 164,
@@ -6550,7 +6571,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:cb08736f65fcb268"
     },
     {
       "pr": 164,
@@ -6566,7 +6588,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:ac2c19c8a3185529"
     },
     {
       "pr": 164,
@@ -6582,7 +6605,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:596615a7638a3bc9"
     },
     {
       "pr": 164,
@@ -6598,7 +6622,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:c10b6fc1fccf7afb"
     },
     {
       "pr": 164,
@@ -6614,7 +6639,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:109d8ffa55ce67ee"
     },
     {
       "pr": 164,
@@ -6647,7 +6673,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:5fcfe0c8f0f65e54"
     },
     {
       "pr": 164,
@@ -6663,7 +6690,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:7b0706fb898951f7"
     },
     {
       "pr": 164,
@@ -6679,7 +6707,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:3cd96a1a198e7ee3"
     },
     {
       "pr": 164,
@@ -6695,7 +6724,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:0c8908b2707da15d"
     },
     {
       "pr": 164,
@@ -6711,7 +6741,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:d681464170d68fa4"
     },
     {
       "pr": 164,
@@ -6727,7 +6758,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:edd057bdc5b7e28f"
     },
     {
       "pr": 164,
@@ -6743,7 +6775,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:3471f55c42d23def"
     },
     {
       "pr": 164,
@@ -6759,7 +6792,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:f912e416385cb3a4"
     },
     {
       "pr": 164,
@@ -6775,7 +6809,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:3456afd5fac85a56"
     },
     {
       "pr": 164,
@@ -6791,7 +6826,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:f9932698b2db7ab0"
     },
     {
       "pr": 164,
@@ -6807,7 +6843,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:e73bf61132ffaf88"
     },
     {
       "pr": 164,
@@ -6823,7 +6860,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:76f99b3688d0fa0b"
     },
     {
       "pr": 164,
@@ -6839,7 +6877,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:d42db4aa8454e19e"
     },
     {
       "pr": 164,
@@ -6855,7 +6894,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:c614bdc0bf3e86bf"
     },
     {
       "pr": 164,
@@ -6871,7 +6911,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:1c22b7d64e550495"
     },
     {
       "pr": 164,
@@ -6887,7 +6928,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:42b68488adb86cfa"
     },
     {
       "pr": 164,
@@ -6903,7 +6945,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:f2a846aa5e01652b"
     },
     {
       "pr": 164,
@@ -6919,7 +6962,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:7f80769ef4fd83a6"
     },
     {
       "pr": 164,
@@ -6935,7 +6979,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:05422b1015ec81c8"
     },
     {
       "pr": 164,
@@ -6951,7 +6996,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:083bf578a20c1218"
     },
     {
       "pr": 164,
@@ -6967,7 +7013,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:f4ee58a3aefffd0d"
     },
     {
       "pr": 164,
@@ -6983,7 +7030,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:4d9df0787437ec52"
     },
     {
       "pr": 164,
@@ -6999,7 +7047,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:46aa90e8bd12fc34"
     },
     {
       "pr": 164,
@@ -7015,7 +7064,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:6ae6983caec1c300"
     },
     {
       "pr": 164,
@@ -7031,7 +7081,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:ae760633718cfa09"
     },
     {
       "pr": 164,
@@ -7047,7 +7098,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:16bfb17cbfa2286a"
     },
     {
       "pr": 164,
@@ -7063,7 +7115,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:33e17f84076c8f15"
     },
     {
       "pr": 164,
@@ -7079,7 +7132,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:ebccc829920fd60f"
     },
     {
       "pr": 164,
@@ -7095,7 +7149,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:f1601edade0ff6e2"
     },
     {
       "pr": 164,
@@ -7111,7 +7166,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:620555eb08e60b48"
     },
     {
       "pr": 164,
@@ -7127,7 +7183,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:5cd81916835be672"
     },
     {
       "pr": 164,
@@ -7143,7 +7200,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:ab9a9bd196e03c91"
     },
     {
       "pr": 164,
@@ -7159,7 +7217,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:54843a76d7dcc521"
     },
     {
       "pr": 164,
@@ -7175,7 +7234,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:e237e47cff002a2b"
     },
     {
       "pr": 164,
@@ -7191,7 +7251,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:c5a0f83ea8835d68"
     },
     {
       "pr": 164,
@@ -7207,7 +7268,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:ddb81e8b19ec7c86"
     },
     {
       "pr": 164,
@@ -7223,7 +7285,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:cad8c4635ae583b2"
     },
     {
       "pr": 164,
@@ -7239,7 +7302,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:fc08d18d52cbc676"
     },
     {
       "pr": 164,
@@ -7255,7 +7319,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:43169c00daf7b7af"
     },
     {
       "pr": 164,
@@ -7271,7 +7336,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:e176308b87a67c2c"
     },
     {
       "pr": 164,
@@ -7287,7 +7353,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:ff3a68007065da26"
     },
     {
       "pr": 164,
@@ -7303,7 +7370,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:323718d74e150153"
     },
     {
       "pr": 164,
@@ -7319,7 +7387,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:7a5b598ce6b0e37f"
     },
     {
       "pr": 164,
@@ -7335,7 +7404,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:506a159be51ef788"
     },
     {
       "pr": 164,
@@ -7351,7 +7421,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:33a2e0d502fb1a27"
     },
     {
       "pr": 164,
@@ -7367,7 +7438,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:ad775c11af663159"
     },
     {
       "pr": 164,
@@ -7383,7 +7455,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:fa034ce6b68081ed"
     },
     {
       "pr": 164,
@@ -7399,7 +7472,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:0c4594b470345f5b"
     },
     {
       "pr": 164,
@@ -7415,7 +7489,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:98759dbfd6679e91"
     },
     {
       "pr": 164,
@@ -7431,7 +7506,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:a5149efccc101205"
     },
     {
       "pr": 164,
@@ -7447,7 +7523,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:83eb99f0d7bbaaf5"
     },
     {
       "pr": 164,
@@ -7463,7 +7540,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:ee552c294fac93e7"
     },
     {
       "pr": 164,
@@ -7479,7 +7557,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:7019bce1f3534860"
     },
     {
       "pr": 164,
@@ -7495,7 +7574,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:382000dbc94966d1"
     },
     {
       "pr": 164,
@@ -7511,7 +7591,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:4c6815ce0c821507"
     },
     {
       "pr": 164,
@@ -7527,7 +7608,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:c5386097135c1ea7"
     },
     {
       "pr": 164,
@@ -7543,7 +7625,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:da401e7526d17cf2"
     },
     {
       "pr": 164,
@@ -7559,7 +7642,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:1bb8db5b0c0371d4"
     },
     {
       "pr": 164,
@@ -7575,7 +7659,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:e120b1fe787f54dc"
     },
     {
       "pr": 164,
@@ -7591,7 +7676,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:0a997fa6669a4c32"
     },
     {
       "pr": 164,
@@ -7607,7 +7693,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:cc96c8ea948e1ed0"
     },
     {
       "pr": 164,
@@ -7623,7 +7710,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:562e8d0fdf4dfa05"
     },
     {
       "pr": 164,
@@ -7639,7 +7727,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:f295953d5b262364"
     },
     {
       "pr": 164,
@@ -7655,7 +7744,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:aed5e720ec0cba44"
     },
     {
       "pr": 164,
@@ -7671,7 +7761,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:df9323d0094b40ad"
     },
     {
       "pr": 164,
@@ -7687,7 +7778,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:0c306491eb047b43"
     },
     {
       "pr": 164,
@@ -7703,7 +7795,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:d869e83587809725"
     },
     {
       "pr": 164,
@@ -7719,7 +7812,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:80d081d734fef20f"
     },
     {
       "pr": 164,
@@ -7735,7 +7829,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:7ceeec3d4e425925"
     },
     {
       "pr": 164,
@@ -7751,7 +7846,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:b159dd40696fcc80"
     },
     {
       "pr": 164,
@@ -7767,7 +7863,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:888e33523b0dc2b9"
     },
     {
       "pr": 164,
@@ -7783,7 +7880,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:3e1688f9b73ffc42"
     },
     {
       "pr": 167,
@@ -11998,7 +12096,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:13c89de7f704538b"
     },
     {
       "pr": 164,
@@ -12014,7 +12113,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:dda3fbb2388a0f84"
     },
     {
       "pr": 164,
@@ -12030,7 +12130,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:de7d9bcd9e61cae9"
     },
     {
       "pr": 164,
@@ -12046,7 +12147,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:bbb9439469c25ef0"
     },
     {
       "pr": 164,
@@ -12062,7 +12164,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:d7f774ddcf521b24"
     },
     {
       "pr": 164,
@@ -12078,7 +12181,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:a293fa0df68fa4b3"
     },
     {
       "pr": 164,
@@ -12094,7 +12198,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:48b7340502b39fa2"
     },
     {
       "pr": 164,
@@ -12110,7 +12215,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:245b7fa73a76a93d"
     },
     {
       "pr": 164,
@@ -12126,7 +12232,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:016f7204da8c7599"
     },
     {
       "pr": 164,
@@ -12142,7 +12249,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:f7c8de33ef78bbe9"
     },
     {
       "pr": 164,
@@ -12158,7 +12266,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:7bb7ba94c7f8c0cc"
     },
     {
       "pr": 164,
@@ -12174,7 +12283,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:278d8afeeb012b25"
     },
     {
       "pr": 164,
@@ -12190,7 +12300,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:0c2fbfe48badb421"
     },
     {
       "pr": 164,
@@ -12206,7 +12317,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:57d8e9360b4abdb4"
     },
     {
       "pr": 164,
@@ -12222,7 +12334,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:5185151c191a5090"
     },
     {
       "pr": 164,
@@ -12238,7 +12351,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:833be36ac54bf645"
     },
     {
       "pr": 164,
@@ -12254,7 +12368,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:27b60196f7336f91"
     },
     {
       "pr": 164,
@@ -12270,7 +12385,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:6ff0a6f85228fbd9"
     },
     {
       "pr": 164,
@@ -12286,7 +12402,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:15d676b678ecd580"
     },
     {
       "pr": 164,
@@ -12302,7 +12419,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:1e0a4bfc17e054de"
     },
     {
       "pr": 164,
@@ -12318,7 +12436,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:e8f644d78a0a2381"
     },
     {
       "pr": 164,
@@ -12334,7 +12453,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:8974b4cac0e7d965"
     },
     {
       "pr": 164,
@@ -12350,7 +12470,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:44771dc0ab1fe0fd"
     },
     {
       "pr": 164,
@@ -12366,7 +12487,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:c2c660b7593fbeaa"
     },
     {
       "pr": 164,
@@ -12382,7 +12504,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:38e3729def3f63f4"
     },
     {
       "pr": 164,
@@ -12398,7 +12521,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:7c97750fbeac79ee"
     },
     {
       "pr": 164,
@@ -12414,7 +12538,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:20eaf41def3004e7"
     },
     {
       "pr": 164,
@@ -12430,7 +12555,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:f8a2b38821e379ef"
     },
     {
       "pr": 164,
@@ -12446,7 +12572,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:ef24d656c6f8618c"
     },
     {
       "pr": 164,
@@ -12462,7 +12589,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:60c875d3746b4c47"
     },
     {
       "pr": 164,
@@ -12478,7 +12606,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:e563cb4a5ba5908c"
     },
     {
       "pr": 164,
@@ -12494,7 +12623,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:18489364abd9b3c6"
     },
     {
       "pr": 164,
@@ -12510,7 +12640,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:6d1b7fd030190159"
     },
     {
       "pr": 164,
@@ -12526,7 +12657,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:c26e5758aa47428d"
     },
     {
       "pr": 164,
@@ -12542,7 +12674,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:5e1c8ff4e5538676"
     },
     {
       "pr": 164,
@@ -12558,7 +12691,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:67ed70bf1d622180"
     },
     {
       "pr": 164,
@@ -12574,7 +12708,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:7ca690acded7601a"
     },
     {
       "pr": 164,
@@ -12590,7 +12725,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:09699d0b1075f544"
     },
     {
       "pr": 164,
@@ -12606,7 +12742,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:f6ea82fd0d832ea0"
     },
     {
       "pr": 164,
@@ -12622,7 +12759,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:7a64f9fbe128281f"
     },
     {
       "pr": 164,
@@ -12638,7 +12776,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:abeda3b28f140182"
     },
     {
       "pr": 164,
@@ -12654,7 +12793,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:c1e5fa9c1cb7b665"
     },
     {
       "pr": 164,
@@ -12670,7 +12810,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:98442c9517977391"
     },
     {
       "pr": 164,
@@ -12686,7 +12827,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:93be48888ca39386"
     },
     {
       "pr": 164,
@@ -12702,7 +12844,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:a6276d432550238d"
     },
     {
       "pr": 164,
@@ -12718,7 +12861,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:6c8fd2d1909b341b"
     },
     {
       "pr": 164,
@@ -12734,7 +12878,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:9f26ebf627b16639"
     },
     {
       "pr": 164,
@@ -12750,7 +12895,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:b926ab8de53afa85"
     },
     {
       "pr": 164,
@@ -12766,7 +12912,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:d852720756063c2b"
     },
     {
       "pr": 164,
@@ -12782,7 +12929,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:5a6d6d70151b44cd"
     },
     {
       "pr": 164,
@@ -12798,7 +12946,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:fc74a7a0a2452714"
     },
     {
       "pr": 164,
@@ -12814,7 +12963,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:627b89116f54a8c2"
     },
     {
       "pr": 164,
@@ -12830,7 +12980,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:0c281fc5a9cc7fa1"
     },
     {
       "pr": 164,
@@ -12846,7 +12997,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:f4886bcd23270319"
     },
     {
       "pr": 164,
@@ -12862,7 +13014,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:8bbaf651866b8aba"
     },
     {
       "pr": 164,
@@ -12878,7 +13031,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:f966b1f8f3c6a6fe"
     },
     {
       "pr": 164,
@@ -12894,7 +13048,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:4b94341776e8c04e"
     },
     {
       "pr": 164,
@@ -12910,7 +13065,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:2e7ecc06ad8c3426"
     },
     {
       "pr": 164,
@@ -12926,7 +13082,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:fbf59a90f980460a"
     },
     {
       "pr": 164,
@@ -12942,7 +13099,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:a69f5e43b17aa263"
     },
     {
       "pr": 164,
@@ -12958,7 +13116,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:8abbb83d326f6204"
     },
     {
       "pr": 164,
@@ -12974,7 +13133,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:017d5c9a8874e746"
     },
     {
       "pr": 164,
@@ -12990,7 +13150,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:2a6a0a18612b953a"
     },
     {
       "pr": 164,
@@ -13006,7 +13167,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:cb2440db2307b41f"
     },
     {
       "pr": 164,
@@ -13022,7 +13184,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:1a74a61f90ce01f7"
     },
     {
       "pr": 164,
@@ -13038,7 +13201,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:ca31317bcc904c42"
     },
     {
       "pr": 164,
@@ -13054,7 +13218,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:e8831885f99f9c49"
     },
     {
       "pr": 164,
@@ -13070,7 +13235,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:84220126f0643a90"
     },
     {
       "pr": 164,
@@ -13086,7 +13252,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:deba2e16de5b8b4a"
     },
     {
       "pr": 164,
@@ -13102,7 +13269,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:9fc87202029639e8"
     },
     {
       "pr": 164,
@@ -13118,7 +13286,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:0e2cf61b6036e703"
     },
     {
       "pr": 164,
@@ -13134,7 +13303,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:1c3d61eeefd540c1"
     },
     {
       "pr": 164,
@@ -13150,7 +13320,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:bc98cd32386e7994"
     },
     {
       "pr": 164,
@@ -13166,7 +13337,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:6a16816a66c2953d"
     },
     {
       "pr": 164,
@@ -13182,7 +13354,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:5c8aa27a0173fa6c"
     },
     {
       "pr": 164,
@@ -13198,7 +13371,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:215d75a536d54bc6"
     },
     {
       "pr": 164,
@@ -13214,7 +13388,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:2e910985e1f5f065"
     },
     {
       "pr": 164,
@@ -13230,7 +13405,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:a5b706e4c0f6c735"
     },
     {
       "pr": 164,
@@ -13246,7 +13422,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:86896a56b4876217"
     },
     {
       "pr": 164,
@@ -13262,7 +13439,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:0bda3549f119cff1"
     },
     {
       "pr": 164,
@@ -13278,7 +13456,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:a95758433c768baf"
     },
     {
       "pr": 164,
@@ -13294,7 +13473,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:982cbdb1e54e392c"
     },
     {
       "pr": 164,
@@ -13310,7 +13490,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:ad5f71a19a3d6fbf"
     },
     {
       "pr": 164,
@@ -13326,7 +13507,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:c5179468ba6aa497"
     },
     {
       "pr": 164,
@@ -13342,7 +13524,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:e4a3321d6fff26ed"
     },
     {
       "pr": 164,
@@ -13358,7 +13541,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:24957c360db800e2"
     },
     {
       "pr": 164,
@@ -13374,7 +13558,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:b1f9b9c4055466f9"
     },
     {
       "pr": 164,
@@ -13390,7 +13575,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:cc9de263a54ad414"
     },
     {
       "pr": 164,
@@ -13406,7 +13592,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:23a15781f05c413e"
     },
     {
       "pr": 164,
@@ -13422,7 +13609,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:e3cb845f229ba726"
     },
     {
       "pr": 164,
@@ -13438,7 +13626,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:f2a3892209070faf"
     },
     {
       "pr": 164,
@@ -13454,7 +13643,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "unique",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:4caf26243c758675"
     },
     {
       "pr": 164,
@@ -13470,7 +13660,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:cf8a2ca691085837"
     },
     {
       "pr": 164,
@@ -13486,7 +13677,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:b6f29458bd0d753c"
     },
     {
       "pr": 164,
@@ -13502,7 +13694,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:0f8294cc61af7505"
     },
     {
       "pr": 164,
@@ -13518,7 +13711,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:96d8fbc41b025239"
     },
     {
       "pr": 164,
@@ -13534,7 +13728,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:c2fe8066ce34eade"
     },
     {
       "pr": 164,
@@ -13550,7 +13745,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:7a5a9a02a9a87419"
     },
     {
       "pr": 164,
@@ -13566,7 +13762,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "identical_to_target",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:62bd470b865f6746"
     },
     {
       "pr": 164,
@@ -13582,7 +13779,8 @@
       "patch_fingerprint_algorithm": "fnv1a64-utf16-code-units",
       "patch_available": true,
       "disposition": "conflicting",
-      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62"
+      "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
+      "patch_fingerprint": "fnv1a64:5adf96bccdfe07d1"
     },
     {
       "pr": 217,
