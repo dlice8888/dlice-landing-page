@@ -60,6 +60,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261017184921",
           "path": "supabase/migrations/20261017184921_admin_username_accounts.sql",
@@ -113,7 +119,21 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.jsonb_array_elements",
+        "public.persisted",
+        "public.v_item_name",
+        "public.v_items",
+        "public.v_membership",
+        "public.v_new",
+        "public.v_old",
+        "public.v_po",
+        "public.v_tenant_id",
+        "public.v_warehouse"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 111,
@@ -155,7 +175,11 @@
           "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
           "source_identity": "git_blob:4df7c93aa13538b80bacf4f5ae86cbde71369960"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -175,7 +199,7 @@
       "applied_version": "20261017183506",
       "applied_name": "initial_dlice_ordering_schema",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "EXTERNAL_OR_PREEXISTING_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "99e26226d0c6f21e",
       "patch_reconstruction_method": "git_added_blob_unified_patch",
@@ -204,7 +228,13 @@
         "public.on",
         "public.orders",
         "public.products"
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.anon",
+        "public.on"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -224,7 +254,7 @@
       "applied_version": "20261017183509",
       "applied_name": "index_ordering_foreign_keys",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "NO_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "e67d1f2f49521396",
       "patch_reconstruction_method": "git_added_blob_unified_patch",
@@ -242,7 +272,9 @@
         "public.payment_records",
         "public.payment_settings"
       ],
-      "referenced_objects": []
+      "referenced_objects": [],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -262,7 +294,7 @@
       "applied_version": "20261017183535",
       "applied_name": "atomic_checkout_and_private_payment_proofs",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "PARSED_INTERNAL_OBJECT_DEPENDENCIES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "5abfe0a63908b161",
       "sql_fingerprint_fnv1a64": "96c663abb93e90dc",
@@ -290,7 +322,56 @@
         "storage.buckets"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [
+        {
+          "object": "public.order_items",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
+          "object": "public.order_reservations",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
+          "object": "public.order_status_history",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
+          "object": "public.orders",
+          "version": "20261017183506",
+          "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+          "source_identity": "git_blob:4e3845519222a225503a8671d6b10f63327feb83"
+        },
+        {
+          "object": "public.product_capacity",
+          "version": "20261017183506",
+          "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+          "source_identity": "git_blob:4e3845519222a225503a8671d6b10f63327feb83"
+        },
+        {
+          "object": "public.products",
+          "version": "20261017183506",
+          "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+          "source_identity": "git_blob:4e3845519222a225503a8671d6b10f63327feb83"
+        }
+      ],
+      "external_object_references": [
+        "public.anon",
+        "public.jsonb_array_elements",
+        "public.set",
+        "public.v_capacity",
+        "public.v_order_id",
+        "public.v_product",
+        "storage.buckets"
+      ],
+      "forward_object_references": [
+        "public.public"
+      ]
     },
     {
       "pr": 117,
@@ -310,7 +391,7 @@
       "applied_version": "20261017183537",
       "applied_name": "seed_dlice_catalog",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "PARSED_INTERNAL_OBJECT_DEPENDENCIES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "6d5b7f3a4ab01453",
       "sql_fingerprint_fnv1a64": "8878fc00211e01b6",
@@ -323,7 +404,18 @@
         "public.set"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [
+        {
+          "object": "public.products",
+          "version": "20261017183506",
+          "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+          "source_identity": "git_blob:4e3845519222a225503a8671d6b10f63327feb83"
+        }
+      ],
+      "external_object_references": [
+        "public.set"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -343,7 +435,7 @@
       "applied_version": "20261017183540",
       "applied_name": "admin_role_permissions",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "NO_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "77df072b0cd77cf3",
       "sql_fingerprint_fnv1a64": "5bc04471c1fbe335",
@@ -357,7 +449,9 @@
         "public.admin_profiles"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -377,7 +471,7 @@
       "applied_version": "20261017183542",
       "applied_name": "product_catalog_storage",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "EXTERNAL_OR_PREEXISTING_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "913ea4898368d518",
       "sql_fingerprint_fnv1a64": "efee868bd0e5aea6",
@@ -393,7 +487,12 @@
         "storage.buckets"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [
+        "public.set",
+        "storage.buckets"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -413,7 +512,7 @@
       "applied_version": "20261017184921",
       "applied_name": "admin_username_accounts",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "NO_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "fb33c2f91cddded2",
       "sql_fingerprint_fnv1a64": "cc5c64335dfca76c",
@@ -425,7 +524,9 @@
       ],
       "referenced_objects": [],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -476,11 +577,45 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.order_items",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
+          "object": "public.order_reservations",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
+          "object": "public.order_status_history",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
+          "object": "public.product_capacity",
+          "version": "20261017183506",
+          "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+          "source_identity": "git_blob:4e3845519222a225503a8671d6b10f63327feb83"
+        },
+        {
           "object": "public.products",
           "version": "20261017183542",
           "path": "supabase/migrations/20261017183542_product_catalog_storage.sql",
           "source_identity": "git_blob:cb17e408a5e50a18faf3fdb78492551a909d62ab"
         }
+      ],
+      "external_object_references": [
+        "public.jsonb_array_elements",
+        "public.v_capacity",
+        "public.v_order",
+        "public.v_product",
+        "public.v_reserved"
+      ],
+      "forward_object_references": [
+        "public.public"
       ]
     },
     {
@@ -501,7 +636,7 @@
       "applied_version": "20261017205718",
       "applied_name": "payment_assets_and_settings_seed",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "PARSED_INTERNAL_OBJECT_DEPENDENCIES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "311f549d594d2a10",
       "sql_fingerprint_fnv1a64": "f88e24cca936f35b",
@@ -515,7 +650,19 @@
         "storage.buckets"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [
+        {
+          "object": "public.payment_settings",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        }
+      ],
+      "external_object_references": [
+        "public.set",
+        "storage.buckets"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -535,7 +682,7 @@
       "applied_version": "20261019183939",
       "applied_name": "add_free_rate_limiting",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "EXTERNAL_OR_PREEXISTING_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "c5dc17763fecc214",
       "sql_fingerprint_fnv1a64": "3ecb8147b3c1a0fd",
@@ -553,7 +700,14 @@
         "public.v_hits"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [
+        "public.set",
+        "public.v_hits"
+      ],
+      "forward_object_references": [
+        "public.public"
+      ]
     },
     {
       "pr": 117,
@@ -573,7 +727,7 @@
       "applied_version": "20261019184047",
       "applied_name": "add_privacy_preserving_funnel_metrics",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "EXTERNAL_OR_PREEXISTING_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "d7d14092664191da",
       "sql_fingerprint_fnv1a64": "4326df0beed38280",
@@ -590,7 +744,13 @@
         "public.set"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [
+        "public.set"
+      ],
+      "forward_object_references": [
+        "public.public"
+      ]
     },
     {
       "pr": 117,
@@ -633,6 +793,24 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
+          "object": "public.order_reservations",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
+          "object": "public.order_status_history",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.orders",
           "version": "20261017205317",
           "path": "supabase/migrations/20261017205317_receipt_payment_notification_gates.sql",
@@ -644,6 +822,13 @@
           "path": "supabase/migrations/20261017205317_receipt_payment_notification_gates.sql",
           "source_identity": "git_blob:46a4224559d6b86d2c77549aea79ddafd56ba046"
         }
+      ],
+      "external_object_references": [
+        "public.v_old_status",
+        "public.v_payment_status"
+      ],
+      "forward_object_references": [
+        "public.public"
       ]
     },
     {
@@ -686,10 +871,22 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.notification_log",
           "version": "20261017205317",
           "path": "supabase/migrations/20261017205317_receipt_payment_notification_gates.sql",
           "source_identity": "git_blob:46a4224559d6b86d2c77549aea79ddafd56ba046"
+        },
+        {
+          "object": "public.order_status_history",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
         },
         {
           "object": "public.orders",
@@ -697,6 +894,13 @@
           "path": "supabase/migrations/20261017205317_receipt_payment_notification_gates.sql",
           "source_identity": "git_blob:46a4224559d6b86d2c77549aea79ddafd56ba046"
         }
+      ],
+      "external_object_references": [
+        "public.v_notification_status",
+        "public.v_old_status"
+      ],
+      "forward_object_references": [
+        "public.public"
       ]
     },
     {
@@ -717,7 +921,7 @@
       "applied_version": "20261020160307",
       "applied_name": "lock_internal_table_rls",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "EXTERNAL_OR_PREEXISTING_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "e9b6eac5801e937a",
       "sql_fingerprint_fnv1a64": "e2f2ee6eed8a89e6",
@@ -730,7 +934,13 @@
         "public.public"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [
+        "public.browser"
+      ],
+      "forward_object_references": [
+        "public.public"
+      ]
     },
     {
       "pr": 117,
@@ -780,6 +990,12 @@
           "path": "supabase/migrations/20261019183939_add_free_rate_limiting.sql",
           "source_identity": "git_blob:d790435727b89da257eeddd5ea00c6b507cd2a4d"
         }
+      ],
+      "external_object_references": [
+        "cron.job"
+      ],
+      "forward_object_references": [
+        "public.public"
       ]
     },
     {
@@ -819,7 +1035,9 @@
           "path": "supabase/migrations/20261017183542_product_catalog_storage.sql",
           "source_identity": "git_blob:cb17e408a5e50a18faf3fdb78492551a909d62ab"
         }
-      ]
+      ],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -891,6 +1109,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261017184921",
           "path": "supabase/migrations/20261017184921_admin_username_accounts.sql",
@@ -902,7 +1126,18 @@
           "path": "supabase/migrations/20261017183542_product_catalog_storage.sql",
           "source_identity": "git_blob:cb17e408a5e50a18faf3fdb78492551a909d62ab"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.anon",
+        "public.b",
+        "public.current_qty",
+        "public.generate_series",
+        "public.jsonb_array_elements",
+        "public.movement_id",
+        "public.p",
+        "public.sh"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -922,7 +1157,7 @@
       "applied_version": "20261020193920",
       "applied_name": "index_erp_foreign_keys",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "NO_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "9e3f0bf9abcb0fb5",
       "sql_fingerprint_fnv1a64": "1db343781462c5b1",
@@ -943,7 +1178,9 @@
       ],
       "referenced_objects": [],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -1019,22 +1256,10 @@
           "source_identity": "git_blob:8e635e90a8aeef6991d0dbc56fdbdc9d25936a60"
         },
         {
-          "object": "public.branches",
-          "version": "20261020193327",
-          "path": "supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
-          "source_identity": "git_blob:b5c6bb6b65aa49aad2ac28b42a3839ec01e88436"
-        },
-        {
           "object": "public.inventory_items",
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
           "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
-        },
-        {
-          "object": "public.orders",
-          "version": "20261017205317",
-          "path": "supabase/migrations/20261017205317_receipt_payment_notification_gates.sql",
-          "source_identity": "git_blob:46a4224559d6b86d2c77549aea79ddafd56ba046"
         },
         {
           "object": "public.payment_records",
@@ -1078,7 +1303,11 @@
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
           "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.anon"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -1133,6 +1362,12 @@
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
+        {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
         {
           "object": "public.branches",
           "version": "20261020194817",
@@ -1193,7 +1428,19 @@
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.actual_qty",
+        "public.all_complete",
+        "public.already_received",
+        "public.batch",
+        "public.jsonb_array_elements",
+        "public.po",
+        "public.poi",
+        "public.receipt_id",
+        "public.recipe"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -1256,16 +1503,34 @@
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         },
         {
+          "object": "public.order_items",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.order_reservations",
           "version": "20261020194817",
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         },
         {
+          "object": "public.order_status_history",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.orders",
           "version": "20261020194817",
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
+        },
+        {
+          "object": "public.product_capacity",
+          "version": "20261017183506",
+          "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+          "source_identity": "git_blob:4e3845519222a225503a8671d6b10f63327feb83"
         },
         {
           "object": "public.products",
@@ -1279,7 +1544,17 @@
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.jsonb_array_elements",
+        "public.v_branch",
+        "public.v_branch_capacity",
+        "public.v_capacity",
+        "public.v_order_id",
+        "public.v_product",
+        "public.v_reserved"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -1361,7 +1636,20 @@
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         }
-      ]
+      ],
+      "external_object_references": [
+        "new.id",
+        "old.order_id",
+        "old.payment_record_id",
+        "old.pos_sale_id",
+        "old.source_id",
+        "public.already_refunded",
+        "public.max_amount",
+        "public.of",
+        "public.on",
+        "public.p"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -1417,10 +1705,22 @@
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         },
         {
+          "object": "public.order_items",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.order_reservations",
           "version": "20261020194817",
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
+        },
+        {
+          "object": "public.order_status_history",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
         },
         {
           "object": "public.orders",
@@ -1435,6 +1735,12 @@
           "source_identity": "git_blob:46a4224559d6b86d2c77549aea79ddafd56ba046"
         },
         {
+          "object": "public.product_capacity",
+          "version": "20261017183506",
+          "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+          "source_identity": "git_blob:4e3845519222a225503a8671d6b10f63327feb83"
+        },
+        {
           "object": "public.products",
           "version": "20261017183542",
           "path": "supabase/migrations/20261017183542_product_catalog_storage.sql",
@@ -1446,7 +1752,16 @@
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.jsonb_array_elements",
+        "public.v_branch_capacity",
+        "public.v_capacity",
+        "public.v_order",
+        "public.v_product",
+        "public.v_reserved"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -1490,6 +1805,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.payment_records",
           "version": "20261017205317",
           "path": "supabase/migrations/20261017205317_receipt_payment_notification_gates.sql",
@@ -1519,7 +1840,13 @@
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.actual_amt",
+        "public.jsonb_array_elements",
+        "public.s"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -1591,7 +1918,20 @@
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         }
-      ]
+      ],
+      "external_object_references": [
+        "new.id",
+        "old.branch_id",
+        "old.external_reference",
+        "old.order_id",
+        "old.payment_record_id",
+        "old.pos_sale_id",
+        "old.processed_by",
+        "old.reviewed_by",
+        "public.already_refunded",
+        "public.max_amount"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -1635,6 +1975,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.payment_records",
           "version": "20261017205317",
           "path": "supabase/migrations/20261017205317_receipt_payment_notification_gates.sql",
@@ -1664,7 +2010,13 @@
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.actual_amt",
+        "public.jsonb_array_elements",
+        "public.s"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -1684,7 +2036,7 @@
       "applied_version": "20261020202805",
       "applied_name": "refund_guard_all_updates",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "EXTERNAL_OR_PREEXISTING_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "1d1b4725f8c28def",
       "sql_fingerprint_fnv1a64": "319c18d46adc00cc",
@@ -1696,7 +2048,11 @@
         "public.on"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [
+        "public.on"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -1738,6 +2094,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.products",
           "version": "20261017183542",
           "path": "supabase/migrations/20261017183542_product_catalog_storage.sql",
@@ -1761,7 +2123,12 @@
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.n",
+        "public.r"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -1807,6 +2174,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branches",
           "version": "20261020194817",
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
@@ -1842,7 +2215,14 @@
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.actual_qty",
+        "public.batch",
+        "public.jsonb_array_elements",
+        "public.recipe"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -1862,7 +2242,7 @@
       "applied_version": "20261021150339",
       "applied_name": "deny_direct_client_access_on_internal_tables",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "EXTERNAL_OR_PREEXISTING_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "39d241ed5641b0c1",
       "sql_fingerprint_fnv1a64": "722d08fba0c0d05f",
@@ -1876,7 +2256,13 @@
         "public.pg_policies"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [
+        "public.pg_class",
+        "public.pg_namespace",
+        "public.pg_policies"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -1941,16 +2327,28 @@
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         },
         {
+          "object": "public.order_items",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.order_reservations",
           "version": "20261020194817",
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         },
         {
-          "object": "public.orders",
-          "version": "20261020194817",
-          "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
-          "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
+          "object": "public.order_status_history",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
+          "object": "public.product_capacity",
+          "version": "20261017183506",
+          "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+          "source_identity": "git_blob:4e3845519222a225503a8671d6b10f63327feb83"
         },
         {
           "object": "public.products",
@@ -1958,7 +2356,19 @@
           "path": "supabase/migrations/20261017183542_product_catalog_storage.sql",
           "source_identity": "git_blob:cb17e408a5e50a18faf3fdb78492551a909d62ab"
         }
-      ]
+      ],
+      "external_object_references": [
+        "pg_catalog.pg_timezone_names",
+        "public.jsonb_array_elements",
+        "public.v_branch",
+        "public.v_branch_capacity",
+        "public.v_capacity",
+        "public.v_order_id",
+        "public.v_product",
+        "public.v_reserved",
+        "public.v_timezone"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -1978,7 +2388,7 @@
       "applied_version": "20261021151524",
       "applied_name": "index_remaining_erp_foreign_keys",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "NO_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "c35a8365fe67b472",
       "sql_fingerprint_fnv1a64": "4099e73cd5f681b6",
@@ -2002,7 +2412,9 @@
       ],
       "referenced_objects": [],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -2045,7 +2457,12 @@
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.anon"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -2142,7 +2559,19 @@
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
           "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.anon",
+        "public.jsonb_array_elements",
+        "public.v_balance",
+        "public.v_count",
+        "public.v_current",
+        "public.v_expected",
+        "public.v_id",
+        "public.v_status",
+        "public.v_transfer"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -2207,14 +2636,13 @@
           "version": "20261022124132",
           "path": "supabase/migrations/20261022124132_stock_transfers_and_counts.sql",
           "source_identity": "git_blob:3a7e31b55d109d2fc53f5346c09a61d7fc0d36f4"
-        },
-        {
-          "object": "public.stock_transfers",
-          "version": "20261022124132",
-          "path": "supabase/migrations/20261022124132_stock_transfers_and_counts.sql",
-          "source_identity": "git_blob:3a7e31b55d109d2fc53f5346c09a61d7fc0d36f4"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_balance",
+        "public.v_transfer"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -2234,7 +2662,7 @@
       "applied_version": "20261022140302",
       "applied_name": "add_missing_fk_supporting_indexes",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "NO_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "88511fd302e29094",
       "sql_fingerprint_fnv1a64": "0092ff894aef328a",
@@ -2250,7 +2678,9 @@
       ],
       "referenced_objects": [],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -2289,7 +2719,9 @@
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         }
-      ]
+      ],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -2341,6 +2773,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branches",
           "version": "20261020194817",
           "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
@@ -2376,7 +2814,15 @@
           "path": "supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
           "source_identity": "git_blob:b5c6bb6b65aa49aad2ac28b42a3839ec01e88436"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.item_name",
+        "public.jsonb_array_elements",
+        "public.po",
+        "public.req",
+        "public.total"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -2396,7 +2842,7 @@
       "applied_version": "20261023160440",
       "applied_name": "purchase_requisition_conversion_index",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "NO_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "450bcdedb8019df3",
       "sql_fingerprint_fnv1a64": "ce5dbc7955a8e32a",
@@ -2408,7 +2854,9 @@
       ],
       "referenced_objects": [],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -2493,6 +2941,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branch_inventory",
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
@@ -2511,16 +2965,16 @@
           "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
         },
         {
+          "object": "public.order_status_history",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.orders",
           "version": "20261021151246",
           "path": "supabase/migrations/20261021151246_branch_timezone_checkout_cutoff.sql",
           "source_identity": "git_blob:7df15f5295304fb33a6b03ad2766b4f0e65e7835"
-        },
-        {
-          "object": "public.pos_sale_items",
-          "version": "20261020193920",
-          "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
-          "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
         },
         {
           "object": "public.pos_sales",
@@ -2533,18 +2987,6 @@
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
           "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
-        },
-        {
-          "object": "public.products",
-          "version": "20261017183542",
-          "path": "supabase/migrations/20261017183542_product_catalog_storage.sql",
-          "source_identity": "git_blob:cb17e408a5e50a18faf3fdb78492551a909d62ab"
-        },
-        {
-          "object": "public.public",
-          "version": "20261020194817",
-          "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
-          "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         },
         {
           "object": "public.recipe_ingredients",
@@ -2564,7 +3006,25 @@
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
           "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.adjusted_subtotal",
+        "public.anon",
+        "public.available_qty",
+        "public.input_item",
+        "public.jsonb_array_elements",
+        "public.marker",
+        "public.modifier_row",
+        "public.of",
+        "public.prior",
+        "public.recipe_row",
+        "public.requested_substitution",
+        "public.substitution",
+        "public.t",
+        "public.ticket_id"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -2634,22 +3094,16 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261017184921",
           "path": "supabase/migrations/20261017184921_admin_username_accounts.sql",
           "source_identity": "git_blob:8e635e90a8aeef6991d0dbc56fdbdc9d25936a60"
-        },
-        {
-          "object": "public.branch_inventory",
-          "version": "20261020193920",
-          "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
-          "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
-        },
-        {
-          "object": "public.branches",
-          "version": "20261020194817",
-          "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
-          "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         },
         {
           "object": "public.inventory_items",
@@ -2664,18 +3118,22 @@
           "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
         },
         {
-          "object": "public.public",
-          "version": "20261023175347",
-          "path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
-          "source_identity": "git_blob:2c7bca9a98c99463e838d8011912e256c64afdb7"
-        },
-        {
           "object": "public.stock_movements",
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
           "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.anon",
+        "public.current_qty",
+        "public.event_id",
+        "public.pg_constraint",
+        "public.prior",
+        "public.tenant"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -2695,7 +3153,7 @@
       "applied_version": "20261023175946",
       "applied_name": "tenant_branch_integrity_constraints",
       "applied_version_match": true,
-      "dependency_classification": "PARSED_INTERNAL_OBJECT_DEPENDENCIES",
+      "dependency_classification": "EXTERNAL_OR_PREEXISTING_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "14a51a1897429e79",
       "sql_fingerprint_fnv1a64": "a34c29a3ab416c99",
@@ -2717,20 +3175,11 @@
         "public.warehouses"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": [
-        {
-          "object": "public.branches",
-          "version": "20261023175514",
-          "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
-          "source_identity": "git_blob:4df7c93aa13538b80bacf4f5ae86cbde71369960"
-        },
-        {
-          "object": "public.warehouses",
-          "version": "20261023175514",
-          "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
-          "source_identity": "git_blob:4df7c93aa13538b80bacf4f5ae86cbde71369960"
-        }
-      ]
+      "dependencies": [],
+      "external_object_references": [
+        "public.pg_constraint"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -2750,7 +3199,7 @@
       "applied_version": "20261023180455",
       "applied_name": "kds_pos_deferred_dispatch",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "NO_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "4281d8b075800dbe",
       "sql_fingerprint_fnv1a64": "ada3e8ac9404ba43",
@@ -2760,7 +3209,9 @@
       "created_objects": [],
       "referenced_objects": [],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -2894,7 +3345,19 @@
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
           "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.adjusted_subtotal",
+        "public.available_qty",
+        "public.input_item",
+        "public.jsonb_array_elements",
+        "public.modifier_row",
+        "public.prior",
+        "public.recipe_row",
+        "public.requested_substitution",
+        "public.substitution"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -2914,7 +3377,7 @@
       "applied_version": "20261027112330",
       "applied_name": "explicit_deny_policies_server_only_tables",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "EXTERNAL_OR_PREEXISTING_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "fae8cdf0482d2547",
       "sql_fingerprint_fnv1a64": "21acc64cd488b259",
@@ -2944,7 +3407,11 @@
         "public.anon"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [
+        "public.anon"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -2984,7 +3451,11 @@
           "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
           "source_identity": "git_blob:4df7c93aa13538b80bacf4f5ae86cbde71369960"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.api"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -3023,7 +3494,9 @@
           "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
           "source_identity": "git_blob:4df7c93aa13538b80bacf4f5ae86cbde71369960"
         }
-      ]
+      ],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -3043,7 +3516,7 @@
       "applied_version": "20261119155309",
       "applied_name": "add_branch_worker_profile_role",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "EXTERNAL_OR_PREEXISTING_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "patch_fingerprint_fnv1a64": "615f534545bc305b",
       "sql_fingerprint_fnv1a64": "536feb46b3085f09",
@@ -3057,7 +3530,11 @@
         "public.active"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [
+        "public.active"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -3098,7 +3575,12 @@
           "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
           "source_identity": "git_blob:4df7c93aa13538b80bacf4f5ae86cbde71369960"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.every",
+        "public.inheriting"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -3142,6 +3624,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -3165,7 +3653,13 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.v_tenant",
+        "public.v_tenant_id"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -3279,7 +3773,13 @@
           "path": "supabase/migrations/20261023160440_purchase_requisition_conversion_index.sql",
           "source_identity": "git_blob:1c3063d0d4221c99e620ff425e8e150a47ad875e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.branch_metrics",
+        "public.lateral",
+        "public.selected_branches"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -3324,10 +3824,10 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
-          "object": "public.branch_operation_checklist_runs",
-          "version": "20261022140302",
-          "path": "supabase/migrations/20261022140302_add_missing_fk_supporting_indexes.sql",
-          "source_identity": "git_blob:bf3fa4bd0f0709156a44a60a9184a5b0742adefa"
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
         },
         {
           "object": "public.branches",
@@ -3341,7 +3841,15 @@
           "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
           "source_identity": "git_blob:4df7c93aa13538b80bacf4f5ae86cbde71369960"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.jsonb_array_elements",
+        "public.v_blocked",
+        "public.v_run",
+        "public.v_updated_items"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 117,
@@ -3383,7 +3891,11 @@
           "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
           "source_identity": "git_blob:4df7c93aa13538b80bacf4f5ae86cbde71369960"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 123,
@@ -3465,10 +3977,22 @@
           "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
         },
         {
+          "object": "public.order_status_history",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.orders",
           "version": "20261021151246",
           "path": "supabase/migrations/20261021151246_branch_timezone_checkout_cutoff.sql",
           "source_identity": "git_blob:7df15f5295304fb33a6b03ad2766b4f0e65e7835"
+        },
+        {
+          "object": "public.product_capacity",
+          "version": "20261017183506",
+          "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+          "source_identity": "git_blob:4e3845519222a225503a8671d6b10f63327feb83"
         },
         {
           "object": "public.products",
@@ -3482,7 +4006,22 @@
           "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
           "source_identity": "git_blob:4df7c93aa13538b80bacf4f5ae86cbde71369960"
         }
-      ]
+      ],
+      "external_object_references": [
+        "pg_catalog.pg_timezone_names",
+        "public.jsonb_array_elements",
+        "public.the",
+        "public.v_branch",
+        "public.v_branch_capacity",
+        "public.v_capacity",
+        "public.v_existing",
+        "public.v_idempotency_key_hash",
+        "public.v_order_id",
+        "public.v_product",
+        "public.v_reserved",
+        "public.v_timezone"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 127,
@@ -3532,10 +4071,10 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
-          "object": "public.order_reservations",
-          "version": "20261020194817",
-          "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
-          "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3"
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
         },
         {
           "object": "public.orders",
@@ -3544,18 +4083,20 @@
           "source_identity": "git_blob:7df15f5295304fb33a6b03ad2766b4f0e65e7835"
         },
         {
-          "object": "public.payment_records",
-          "version": "20261017205317",
-          "path": "supabase/migrations/20261017205317_receipt_payment_notification_gates.sql",
-          "source_identity": "git_blob:46a4224559d6b86d2c77549aea79ddafd56ba046"
-        },
-        {
           "object": "public.public",
           "version": "20261023175514",
           "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
           "source_identity": "git_blob:4df7c93aa13538b80bacf4f5ae86cbde71369960"
         }
-      ]
+      ],
+      "external_object_references": [
+        "cron.job",
+        "public.of",
+        "public.the",
+        "public.v_old_status",
+        "public.v_payment_status"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 127,
@@ -3603,6 +4144,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.order_reservations",
           "version": "20261121140000",
           "path": "supabase/migrations/20261121140000_order_expiry_payment_lifecycle.sql",
@@ -3621,18 +4168,21 @@
           "source_identity": "git_blob:7df15f5295304fb33a6b03ad2766b4f0e65e7835"
         },
         {
-          "object": "public.payment_records",
-          "version": "20261121140000",
-          "path": "supabase/migrations/20261121140000_order_expiry_payment_lifecycle.sql",
-          "source_identity": "git_blob:c1d1de05b61055a0003a889d70b5e41a298caffd"
-        },
-        {
           "object": "public.public",
           "version": "20261023175514",
           "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
           "source_identity": "git_blob:4df7c93aa13538b80bacf4f5ae86cbde71369960"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.p_method",
+        "public.p_payment_instruction_snapshot",
+        "public.p_receipt_version",
+        "public.v_order",
+        "public.v_payment_id",
+        "public.v_reservation_count"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 127,
@@ -3678,6 +4228,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.order_reservations",
           "version": "20261121140000",
           "path": "supabase/migrations/20261121140000_order_expiry_payment_lifecycle.sql",
@@ -3696,18 +4252,19 @@
           "source_identity": "git_blob:7df15f5295304fb33a6b03ad2766b4f0e65e7835"
         },
         {
-          "object": "public.payment_records",
-          "version": "20261121150000",
-          "path": "supabase/migrations/20261121150000_atomic_customer_payment_proof.sql",
-          "source_identity": "git_blob:348ddfe767fd454ca45174432682e6197f0c619c"
-        },
-        {
           "object": "public.public",
           "version": "20261023175514",
           "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
           "source_identity": "git_blob:4df7c93aa13538b80bacf4f5ae86cbde71369960"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.superseded",
+        "public.v_old_status",
+        "public.v_payment_status",
+        "public.v_superseded_ids"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 163,
@@ -3830,6 +4387,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branch_assignments",
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
@@ -3842,16 +4405,10 @@
           "source_identity": "git_blob:18f2ab2bef55ca01aa4833b28b6e65e4af9d397f"
         },
         {
-          "object": "public.executive_approval_decisions",
-          "version": "20261128102000",
-          "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
-          "source_identity": "git_blob:2718f27ac73cb9adcb9afc222f8a7c03425a7674"
-        },
-        {
-          "object": "public.executive_approval_delegations",
-          "version": "20261128102000",
-          "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
-          "source_identity": "git_blob:2718f27ac73cb9adcb9afc222f8a7c03425a7674"
+          "object": "public.hr_leave_requests",
+          "version": "20261128030011",
+          "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+          "source_identity": "git_blob:4b1acff0915f25eafcb26b9fbcd088def34a3465"
         },
         {
           "object": "public.payment_settlement_items",
@@ -3864,18 +4421,6 @@
           "version": "20261021151524",
           "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
           "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
-        },
-        {
-          "object": "public.pos_sales",
-          "version": "20261128101500",
-          "path": "supabase/migrations/20261128101500_executive_sales_monitor.sql",
-          "source_identity": "git_blob:58ef1c259ce1dc4f5864b9402c05b6d6b284a707"
-        },
-        {
-          "object": "public.public",
-          "version": "20261128103000",
-          "path": "supabase/migrations/20261128103000_pos_shift_cash_workflow.sql",
-          "source_identity": "git_blob:18f2ab2bef55ca01aa4833b28b6e65e4af9d397f"
         },
         {
           "object": "public.purchase_requisitions",
@@ -3907,7 +4452,66 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "l.updated_at",
+        "old.branch_id",
+        "old.paid_at",
+        "old.paid_at_source",
+        "public.anon",
+        "public.array",
+        "public.branch_refunds",
+        "public.branch_sales",
+        "public.branch_settlements",
+        "public.btrim",
+        "public.jsonb_array_elements",
+        "public.of",
+        "public.p_active_branch_count",
+        "public.p_actor_user_id",
+        "public.p_approval_id",
+        "public.p_branch_facts",
+        "public.p_branch_id",
+        "public.p_decision",
+        "public.p_delegate_user_id",
+        "public.p_delegator_user_id",
+        "public.p_expected_branch_count",
+        "public.p_formula_version",
+        "public.p_period_end",
+        "public.p_period_start",
+        "public.p_reconciled_branch_count",
+        "public.p_request_payload",
+        "public.p_requested_action",
+        "public.p_source_domain",
+        "public.p_source_entity",
+        "public.p_source_entity_id",
+        "public.p_source_gaps",
+        "public.p_status",
+        "public.p_tenant_id",
+        "public.p_totals",
+        "public.p_valid_from",
+        "public.p_valid_until",
+        "public.settlement_totals",
+        "public.unnest",
+        "public.v",
+        "public.v_active_count",
+        "public.v_admin",
+        "public.v_allowed",
+        "public.v_count",
+        "public.v_delegation_id",
+        "public.v_fact_count",
+        "public.v_item",
+        "public.v_platform_owner",
+        "public.v_prior",
+        "public.v_result",
+        "public.v_source_branch",
+        "public.v_source_version",
+        "public.v_tenant_admin",
+        "public.v_timezone",
+        "r.updated_at",
+        "st.updated_at"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -3999,6 +4603,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branch_assignments",
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
@@ -4017,28 +4627,10 @@
           "source_identity": "git_blob:abffa343058a48c07e722dbb12f172540aed28a4"
         },
         {
-          "object": "public.executive_approval_decisions",
-          "version": "20261128110000",
-          "path": "supabase/migrations/20261128110000_executive_command_center_persistence.sql",
-          "source_identity": "git_blob:8af85d8d6351afd1d62c6261502aa45511b5de47"
-        },
-        {
-          "object": "public.executive_approval_delegations",
-          "version": "20261128110000",
-          "path": "supabase/migrations/20261128110000_executive_command_center_persistence.sql",
-          "source_identity": "git_blob:8af85d8d6351afd1d62c6261502aa45511b5de47"
-        },
-        {
-          "object": "public.executive_approval_policies",
-          "version": "20261128102000",
-          "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
-          "source_identity": "git_blob:607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2"
-        },
-        {
-          "object": "public.executive_approval_requests",
-          "version": "20261128102000",
-          "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
-          "source_identity": "git_blob:607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2"
+          "object": "public.hr_payroll_runs",
+          "version": "20261128030011",
+          "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+          "source_identity": "git_blob:4b1acff0915f25eafcb26b9fbcd088def34a3465"
         },
         {
           "object": "public.job_positions",
@@ -4088,7 +4680,32 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "a.branch_id",
+        "a.version",
+        "auth.users",
+        "new.result",
+        "new.status",
+        "public.a",
+        "public.expired",
+        "public.of",
+        "public.p_actor_user_id",
+        "public.set",
+        "public.unnest",
+        "public.v_branch",
+        "public.v_current_source_version",
+        "public.v_delegator",
+        "public.v_id",
+        "public.v_policy",
+        "public.v_role",
+        "public.v_row",
+        "public.v_rows",
+        "public.v_source_version",
+        "public.v_tenant",
+        "public.v_tenant_id"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -4184,6 +4801,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branch_assignments",
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
@@ -4197,9 +4820,9 @@
         },
         {
           "object": "public.finance_journal_entries",
-          "version": "20261021151524",
-          "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
-          "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
+          "version": "20261128030011",
+          "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+          "source_identity": "git_blob:4b1acff0915f25eafcb26b9fbcd088def34a3465"
         },
         {
           "object": "public.job_positions",
@@ -4226,12 +4849,6 @@
           "source_identity": "git_blob:117aa384c2d8af2b15cdbc381d9dc87a977d74ef"
         },
         {
-          "object": "public.pos_sales",
-          "version": "20261128110000",
-          "path": "supabase/migrations/20261128110000_executive_command_center_persistence.sql",
-          "source_identity": "git_blob:8af85d8d6351afd1d62c6261502aa45511b5de47"
-        },
-        {
           "object": "public.public",
           "version": "20261129051000",
           "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
@@ -4255,7 +4872,43 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "old.branch_id",
+        "old.business_date",
+        "old.business_day_cutoff",
+        "old.business_day_policy_version",
+        "old.paid_at",
+        "old.paid_at_source",
+        "public.being",
+        "public.journals",
+        "public.of",
+        "public.pg_constraint",
+        "public.refund_journals",
+        "public.refunds",
+        "public.sales",
+        "public.set",
+        "public.settlements",
+        "public.tenders",
+        "public.unnest",
+        "public.v_actor_role",
+        "public.v_branch",
+        "public.v_branch_count",
+        "public.v_cutoff",
+        "public.v_daily",
+        "public.v_finance_sale_mismatch",
+        "public.v_gross",
+        "public.v_refund_overrun",
+        "public.v_role",
+        "public.v_rows",
+        "public.v_settlement_mismatch",
+        "public.v_snapshot",
+        "public.v_tender_mismatch",
+        "public.v_timezone",
+        "public.v_version"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -4329,6 +4982,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -4339,12 +4998,6 @@
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
           "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
-        },
-        {
-          "object": "public.branches",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:abffa343058a48c07e722dbb12f172540aed28a4"
         },
         {
           "object": "public.job_positions",
@@ -4377,12 +5030,6 @@
           "source_identity": "git_blob:572c3ed6ba4db7c94d8a5f78de8d76de4d5bd95c"
         },
         {
-          "object": "public.public",
-          "version": "20261129051000",
-          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
-          "source_identity": "git_blob:c60994be66b77b9e8c32f38869ac61e701d2ca45"
-        },
-        {
           "object": "public.refund_records",
           "version": "20261021151524",
           "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
@@ -4400,7 +5047,24 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.on",
+        "public.v_branch",
+        "public.v_closed",
+        "public.v_id",
+        "public.v_in",
+        "public.v_pending",
+        "public.v_pending_orders",
+        "public.v_prior",
+        "public.v_refunds",
+        "public.v_row",
+        "public.v_sales",
+        "public.v_shift",
+        "public.v_supervisor"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -4455,6 +5119,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branches",
           "version": "20261129104908",
           "path": "supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql",
@@ -4473,22 +5143,10 @@
           "source_identity": "git_blob:c1d1de05b61055a0003a889d70b5e41a298caffd"
         },
         {
-          "object": "public.order_state_transition_events",
-          "version": "20261128103500",
-          "path": "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
-          "source_identity": "git_blob:6bc1e551224f65efabd11f7a4b420296aec0ed70"
-        },
-        {
           "object": "public.order_status_history",
           "version": "20261121140000",
           "path": "supabase/migrations/20261121140000_order_expiry_payment_lifecycle.sql",
           "source_identity": "git_blob:c1d1de05b61055a0003a889d70b5e41a298caffd"
-        },
-        {
-          "object": "public.orders",
-          "version": "20261128103500",
-          "path": "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
-          "source_identity": "git_blob:6bc1e551224f65efabd11f7a4b420296aec0ed70"
         },
         {
           "object": "public.payment_records",
@@ -4514,7 +5172,17 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.of",
+        "public.v_existing",
+        "public.v_order",
+        "public.v_paid_total",
+        "public.v_payment",
+        "public.v_refund_total"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -4564,6 +5232,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branches",
           "version": "20261129104908",
           "path": "supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql",
@@ -4587,7 +5261,16 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.an",
+        "public.on",
+        "public.v_branch",
+        "public.v_existing",
+        "public.v_payment_status"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -4709,6 +5392,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -4721,22 +5410,10 @@
           "source_identity": "git_blob:218db345468c9e26fa67966b5261cc4803f28cd4"
         },
         {
-          "object": "public.branch_product_availability",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
-        },
-        {
           "object": "public.branch_product_capacity",
           "version": "20261021151524",
           "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
           "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
-        },
-        {
-          "object": "public.branches",
-          "version": "20261129104908",
-          "path": "supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql",
-          "source_identity": "git_blob:18f2ab2bef55ca01aa4833b28b6e65e4af9d397f"
         },
         {
           "object": "public.inventory_items",
@@ -4751,24 +5428,6 @@
           "source_identity": "git_blob:c60994be66b77b9e8c32f38869ac61e701d2ca45"
         },
         {
-          "object": "public.menu_stock_availability_quotes",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
-        },
-        {
-          "object": "public.pricing_change_requests",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
-        },
-        {
-          "object": "public.pricing_policies",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
-        },
-        {
           "object": "public.production_prep_plan_reservations",
           "version": "20261129051000",
           "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
@@ -4781,88 +5440,10 @@
           "source_identity": "git_blob:2c7bca9a98c99463e838d8011912e256c64afdb7"
         },
         {
-          "object": "public.public",
-          "version": "20261129104908",
-          "path": "supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql",
-          "source_identity": "git_blob:18f2ab2bef55ca01aa4833b28b6e65e4af9d397f"
-        },
-        {
-          "object": "public.recipe_bom_lines",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
-        },
-        {
-          "object": "public.recipe_bom_versions",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
-        },
-        {
-          "object": "public.recipe_change_requests",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
-        },
-        {
-          "object": "public.recipe_change_rollout_branches",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
-        },
-        {
-          "object": "public.recipes",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
-        },
-        {
-          "object": "public.tenant_inventory_catalog",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
-        },
-        {
-          "object": "public.tenant_inventory_catalog_mapping_events",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
-        },
-        {
           "object": "public.tenant_memberships",
           "version": "20261027112330",
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
-        },
-        {
-          "object": "public.tenant_product_catalog",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
-        },
-        {
-          "object": "public.tenant_product_catalog_mapping_events",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
-        },
-        {
-          "object": "public.tenant_product_categories",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
-        },
-        {
-          "object": "public.tenant_recipe_scopes",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
-        },
-        {
-          "object": "public.tenant_regions",
-          "version": "20261129050000",
-          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:a8c5d72b96d6b028609c99b809dafcb830eb1eff"
         },
         {
           "object": "public.tenants",
@@ -4870,7 +5451,40 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.discovered",
+        "public.existing",
+        "public.expanded",
+        "public.ingredients",
+        "public.jsonb_array_elements",
+        "public.lateral",
+        "public.on",
+        "public.pg_constraint",
+        "public.recipe_tree",
+        "public.service_role",
+        "public.set",
+        "public.v_ack",
+        "public.v_active",
+        "public.v_branch",
+        "public.v_capacity",
+        "public.v_cycle",
+        "public.v_existing",
+        "public.v_latest",
+        "public.v_line_count",
+        "public.v_price",
+        "public.v_prior_status",
+        "public.v_product",
+        "public.v_recipe",
+        "public.v_req",
+        "public.v_role",
+        "public.v_row",
+        "public.v_saved",
+        "public.v_target",
+        "public.v_version"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -5006,6 +5620,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branch_inventory",
           "version": "20261124121059",
           "path": "supabase/migrations/20261124121059_add_fk_covering_indexes.sql",
@@ -5022,18 +5642,6 @@
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
           "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
-        },
-        {
-          "object": "public.kitchen_ticket_items",
-          "version": "20261124121059",
-          "path": "supabase/migrations/20261124121059_add_fk_covering_indexes.sql",
-          "source_identity": "git_blob:218db345468c9e26fa67966b5261cc4803f28cd4"
-        },
-        {
-          "object": "public.kitchen_tickets",
-          "version": "20261027112330",
-          "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
-          "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         },
         {
           "object": "public.order_status_history",
@@ -5060,12 +5668,6 @@
           "source_identity": "git_blob:572c3ed6ba4db7c94d8a5f78de8d76de4d5bd95c"
         },
         {
-          "object": "public.production_batches",
-          "version": "20261021151524",
-          "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
-          "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
-        },
-        {
           "object": "public.production_consumptions",
           "version": "20261021151524",
           "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
@@ -5076,12 +5678,6 @@
           "version": "20261023175347",
           "path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
           "source_identity": "git_blob:2c7bca9a98c99463e838d8011912e256c64afdb7"
-        },
-        {
-          "object": "public.public",
-          "version": "20261129104916",
-          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:abffa343058a48c07e722dbb12f172540aed28a4"
         },
         {
           "object": "public.recipe_bom_lines",
@@ -5131,7 +5727,44 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.expanded",
+        "public.exploded",
+        "public.jsonb_array_elements",
+        "public.limit",
+        "public.loop",
+        "public.of",
+        "public.on",
+        "public.recipe_tree",
+        "public.v",
+        "public.v_bad",
+        "public.v_batch",
+        "public.v_bom_version",
+        "public.v_cycle",
+        "public.v_event",
+        "public.v_factor",
+        "public.v_hash",
+        "public.v_id",
+        "public.v_job",
+        "public.v_on_hand",
+        "public.v_output",
+        "public.v_plan",
+        "public.v_plan_item",
+        "public.v_policy",
+        "public.v_recipe",
+        "public.v_res",
+        "public.v_reserved",
+        "public.v_rows",
+        "public.v_shift",
+        "public.v_source_paid",
+        "public.v_station",
+        "public.v_tenant",
+        "public.v_ticket",
+        "sm.quantity"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -5269,6 +5902,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branch_product_availability",
           "version": "20261129104916",
           "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
@@ -5279,12 +5918,6 @@
           "version": "20261021151524",
           "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
           "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
-        },
-        {
-          "object": "public.branches",
-          "version": "20261129104916",
-          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:abffa343058a48c07e722dbb12f172540aed28a4"
         },
         {
           "object": "public.order_items",
@@ -5299,18 +5932,6 @@
           "source_identity": "git_blob:c1d1de05b61055a0003a889d70b5e41a298caffd"
         },
         {
-          "object": "public.order_status_history",
-          "version": "20261121140000",
-          "path": "supabase/migrations/20261121140000_order_expiry_payment_lifecycle.sql",
-          "source_identity": "git_blob:c1d1de05b61055a0003a889d70b5e41a298caffd"
-        },
-        {
-          "object": "public.orders",
-          "version": "20261129104911",
-          "path": "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql",
-          "source_identity": "git_blob:522d5b0e68c0e8e556ef5ec64832f6877ca4f37d"
-        },
-        {
           "object": "public.payment_records",
           "version": "20261121180000",
           "path": "supabase/migrations/20261121180000_supersede_stale_payment_attempts.sql",
@@ -5323,16 +5944,16 @@
           "source_identity": "git_blob:58ef1c259ce1dc4f5864b9402c05b6d6b284a707"
         },
         {
+          "object": "public.product_capacity",
+          "version": "20261017183506",
+          "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+          "source_identity": "git_blob:4e3845519222a225503a8671d6b10f63327feb83"
+        },
+        {
           "object": "public.products",
           "version": "20261023175347",
           "path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
           "source_identity": "git_blob:2c7bca9a98c99463e838d8011912e256c64afdb7"
-        },
-        {
-          "object": "public.public",
-          "version": "20261129104919",
-          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
-          "source_identity": "git_blob:c60994be66b77b9e8c32f38869ac61e701d2ca45"
         },
         {
           "object": "public.refund_records",
@@ -5358,7 +5979,54 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "old.status",
+        "pg_catalog.pg_timezone_names",
+        "public.jsonb_array_elements",
+        "public.loop",
+        "public.of",
+        "public.on",
+        "public.p_service_date",
+        "public.service_role",
+        "public.set",
+        "public.skip",
+        "public.unified_order_queue_source",
+        "public.v",
+        "public.v_allowed",
+        "public.v_already_refunded",
+        "public.v_available",
+        "public.v_branch",
+        "public.v_branch_capacity",
+        "public.v_cancel",
+        "public.v_capacity",
+        "public.v_consent",
+        "public.v_decision",
+        "public.v_event",
+        "public.v_exception",
+        "public.v_existing",
+        "public.v_hours",
+        "public.v_order",
+        "public.v_order_id",
+        "public.v_paid_amount",
+        "public.v_paid_total",
+        "public.v_processed_total",
+        "public.v_product",
+        "public.v_refund",
+        "public.v_refund_record_id",
+        "public.v_refund_request_id",
+        "public.v_request",
+        "public.v_request_id",
+        "public.v_reserved",
+        "public.v_route_decision_id",
+        "public.v_rows",
+        "public.v_seq",
+        "public.v_slot",
+        "public.v_tenant_id",
+        "public.v_timezone"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -5445,24 +6113,40 @@
           "source_identity": "git_blob:eb18d4a92e3474f6a5598e94caf9a805c0ff4073"
         },
         {
-          "object": "public.pos_sales",
-          "version": "20261129104905",
-          "path": "supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql",
-          "source_identity": "git_blob:58ef1c259ce1dc4f5864b9402c05b6d6b284a707"
-        },
-        {
           "object": "public.public",
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
-        },
-        {
-          "object": "public.refund_records",
-          "version": "20261021151524",
-          "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
-          "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
         }
-      ]
+      ],
+      "external_object_references": [
+        "new.id",
+        "old.branch_id",
+        "old.external_reference",
+        "old.idempotency_key",
+        "old.order_id",
+        "old.payload_fingerprint",
+        "old.payment_record_id",
+        "old.pos_sale_id",
+        "old.processed_by",
+        "old.reviewed_by",
+        "public.of",
+        "public.p_branch_id",
+        "public.v_already_refunded",
+        "public.v_fingerprint",
+        "public.v_order_id",
+        "public.v_order_remaining",
+        "public.v_paid_total",
+        "public.v_payment_id",
+        "public.v_payment_remaining",
+        "public.v_pos_sale_id",
+        "public.v_refund",
+        "public.v_remaining",
+        "public.v_sale_total",
+        "public.v_source_amount",
+        "public.v_source_branch_id"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -5656,7 +6340,23 @@
           "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
           "source_identity": "git_blob:abffa343058a48c07e722dbb12f172540aed28a4"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.adjusted_subtotal",
+        "public.available_qty",
+        "public.expanded",
+        "public.input_item",
+        "public.jsonb_array_elements",
+        "public.modifier_row",
+        "public.prior",
+        "public.recipe_row",
+        "public.recipe_tree",
+        "public.the",
+        "public.v_bom_cycle",
+        "public.v_bom_version",
+        "public.v_tenant_id"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -5706,6 +6406,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -5722,14 +6428,17 @@
           "version": "20261027112330",
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
-        },
-        {
-          "object": "public.tenants",
-          "version": "20261027112330",
-          "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
-          "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.or",
+        "public.pg_constraint",
+        "public.v_authorized",
+        "public.v_event",
+        "public.v_tenant"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -5750,7 +6459,7 @@
       "applied_version": "20261129144700",
       "applied_name": "tenant_account_type_actor_fk_index",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "NO_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "sql_fingerprint_fnv1a64": "2e343a749fa9eb2e",
       "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
@@ -5761,7 +6470,9 @@
       ],
       "referenced_objects": [],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -5827,16 +6538,16 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branches",
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
-        },
-        {
-          "object": "public.finance_journal_entries",
-          "version": "20261021151524",
-          "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
-          "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
         },
         {
           "object": "public.pos_sale_items",
@@ -5851,18 +6562,6 @@
           "source_identity": "git_blob:117aa384c2d8af2b15cdbc381d9dc87a977d74ef"
         },
         {
-          "object": "public.pos_sale_tenders",
-          "version": "20261124134222",
-          "path": "supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql",
-          "source_identity": "git_blob:117aa384c2d8af2b15cdbc381d9dc87a977d74ef"
-        },
-        {
-          "object": "public.pos_sales",
-          "version": "20261129104925",
-          "path": "supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql",
-          "source_identity": "git_blob:3bc9c0edae7dc056f0f6f85d288d0467c20e233b"
-        },
-        {
           "object": "public.public",
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
@@ -5874,7 +6573,23 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.an",
+        "public.of",
+        "public.p_tenant_id",
+        "public.true",
+        "public.v_account_type",
+        "public.v_branch_tenant",
+        "public.v_def",
+        "public.v_event",
+        "public.v_intent",
+        "public.v_sale",
+        "public.v_sequence",
+        "public.v_tenant_id"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -5927,7 +6642,14 @@
           "path": "supabase/migrations/20261129145201_pos_payment_intent_midtrans_event_atomic.sql",
           "source_identity": "git_blob:a00c8a4de33cfae2e44c285a0210ebe649e04e8f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.true",
+        "public.v_def",
+        "public.v_sale",
+        "public.v_sequence"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -5992,6 +6714,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branches",
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
@@ -6039,7 +6767,22 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.of",
+        "public.or",
+        "public.p_manual_approved_by",
+        "public.v_account_type",
+        "public.v_decision",
+        "public.v_existing",
+        "public.v_sale",
+        "public.v_sequence",
+        "public.v_submission",
+        "public.v_tender_id",
+        "public.v_total"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -6095,7 +6838,13 @@
           "path": "supabase/migrations/20261129145201_pos_payment_intent_midtrans_event_atomic.sql",
           "source_identity": "git_blob:a00c8a4de33cfae2e44c285a0210ebe649e04e8f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_def",
+        "public.v_sale",
+        "public.v_sequence"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -6116,7 +6865,7 @@
       "applied_version": "20261129150019",
       "applied_name": "pos_payment_ledger_fk_indexes",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "NO_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "sql_fingerprint_fnv1a64": "fdc31a66f0510547",
       "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
@@ -6129,7 +6878,9 @@
       ],
       "referenced_objects": [],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -6150,7 +6901,7 @@
       "applied_version": "20261129150426",
       "applied_name": "pos_manual_proof_object_validation",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "EXTERNAL_OR_PREEXISTING_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "sql_fingerprint_fnv1a64": "17d0bf0b3aef09e6",
       "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
@@ -6162,7 +6913,12 @@
         "storage.objects"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [
+        "public.v_def",
+        "storage.objects"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -6215,6 +6971,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -6227,22 +6989,10 @@
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         },
         {
-          "object": "public.finance_journal_entries",
-          "version": "20261129145201",
-          "path": "supabase/migrations/20261129145201_pos_payment_intent_midtrans_event_atomic.sql",
-          "source_identity": "git_blob:a00c8a4de33cfae2e44c285a0210ebe649e04e8f"
-        },
-        {
           "object": "public.payment_settlement_items",
           "version": "20261020201654",
           "path": "supabase/migrations/20261020201654_finance_refund_settlement_and_period_guards.sql",
           "source_identity": "git_blob:688249d534bbd795739c744f9add490d0775690c"
-        },
-        {
-          "object": "public.payment_settlements",
-          "version": "20261021151524",
-          "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
-          "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
         },
         {
           "object": "public.pos_provider_events",
@@ -6280,7 +7030,14 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.jsonb_array_elements",
+        "public.v_actual",
+        "public.v_role",
+        "public.v_settlement"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -6364,6 +7121,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branch_business_day_policies",
           "version": "20261129104905",
           "path": "supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql",
@@ -6386,12 +7149,6 @@
           "version": "20261129104739",
           "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
           "source_identity": "git_blob:2718f27ac73cb9adcb9afc222f8a7c03425a7674"
-        },
-        {
-          "object": "public.finance_journal_entries",
-          "version": "20261129150921",
-          "path": "supabase/migrations/20261129150921_pos_midtrans_settlement_finance_reconciliation.sql",
-          "source_identity": "git_blob:0f89c8462046c8e53b6a63fb5ab904cb9b13e99f"
         },
         {
           "object": "public.kitchen_ticket_events",
@@ -6448,12 +7205,6 @@
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         },
         {
-          "object": "public.refund_records",
-          "version": "20261129104925",
-          "path": "supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql",
-          "source_identity": "git_blob:3bc9c0edae7dc056f0f6f85d288d0467c20e233b"
-        },
-        {
           "object": "public.stock_movements",
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
@@ -6465,7 +7216,29 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "old.branch_id",
+        "old.business_date",
+        "old.business_day_cutoff",
+        "old.business_day_policy_version",
+        "old.paid_at",
+        "old.paid_at_source",
+        "public.jsonb_array_elements",
+        "public.loop",
+        "public.of",
+        "public.v_approval",
+        "public.v_approval_id",
+        "public.v_existing",
+        "public.v_refund",
+        "public.v_refunded",
+        "public.v_refunded_qty",
+        "public.v_sale",
+        "public.v_sold_qty",
+        "public.v_timezone"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -6507,7 +7280,13 @@
           "path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
           "source_identity": "git_blob:2c7bca9a98c99463e838d8011912e256c64afdb7"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.or",
+        "public.v_def",
+        "public.v_sold_qty"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -6528,7 +7307,7 @@
       "applied_version": "20261129151410",
       "applied_name": "pos_payment_success_dispatch_kds",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "EXTERNAL_OR_PREEXISTING_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "sql_fingerprint_fnv1a64": "6120d2d22327dba0",
       "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
@@ -6540,7 +7319,12 @@
         "public.of"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [
+        "new.payment_status",
+        "public.of"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -6580,7 +7364,11 @@
           "path": "supabase/migrations/20261129145201_pos_payment_intent_midtrans_event_atomic.sql",
           "source_identity": "git_blob:a00c8a4de33cfae2e44c285a0210ebe649e04e8f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_def"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -6619,18 +7407,16 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
-          "object": "public.pos_payment_intents",
-          "version": "20261129145243",
-          "path": "supabase/migrations/20261129145243_pos_midtrans_event_guard_and_receipt_snapshot_fix.sql",
-          "source_identity": "git_blob:1123978aa263b991c870572aaa7bf096cdfee6e8"
-        },
-        {
           "object": "public.public",
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_intent"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -6671,7 +7457,12 @@
           "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
           "source_identity": "git_blob:2718f27ac73cb9adcb9afc222f8a7c03425a7674"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_approval_id",
+        "public.v_def"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -6724,6 +7515,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -6741,7 +7538,20 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.or",
+        "public.v_account_type",
+        "public.v_id",
+        "public.v_instruction",
+        "public.v_secret",
+        "public.v_version",
+        "storage.objects",
+        "vault.decrypted_secrets",
+        "vault.secrets"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -6797,7 +7607,11 @@
           "path": "supabase/migrations/20261129153253_pos_reseller_hq_payment_instructions.sql",
           "source_identity": "git_blob:6bc4baa22546e495a53043669e1555da2da8b464"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_existing"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -6840,6 +7654,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.pos_manual_payment_decisions",
           "version": "20261129150019",
           "path": "supabase/migrations/20261129150019_pos_payment_ledger_fk_indexes.sql",
@@ -6863,7 +7683,13 @@
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_decision",
+        "public.v_receipt_id",
+        "public.v_submission"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -6917,6 +7743,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -6994,7 +7826,15 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.jsonb_array_elements",
+        "public.v_account_type",
+        "public.v_actual",
+        "public.v_role",
+        "public.v_settlement"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -7048,6 +7888,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -7125,7 +7971,15 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.jsonb_array_elements",
+        "public.v_account_type",
+        "public.v_actual",
+        "public.v_role",
+        "public.v_settlement"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -7173,6 +8027,12 @@
       ],
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
+        {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
         {
           "object": "public.admin_profiles",
           "version": "20261119155309",
@@ -7227,7 +8087,14 @@
           "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
           "source_identity": "git_blob:abffa343058a48c07e722dbb12f172540aed28a4"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.jsonb_array_elements",
+        "public.set",
+        "public.v_prior_status",
+        "public.v_product"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -7272,6 +8139,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branches",
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
@@ -7301,7 +8174,14 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_account_type",
+        "public.v_branch",
+        "public.v_existing",
+        "public.v_payment_status"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -7372,7 +8252,12 @@
           "path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
           "source_identity": "git_blob:2c7bca9a98c99463e838d8011912e256c64afdb7"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.ticket_id",
+        "public.v_tenant_id"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -7415,6 +8300,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -7426,7 +8317,15 @@
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.jsonb_array_elements",
+        "public.jsonb_array_elements_text",
+        "public.v_existing",
+        "public.v_next_permissions"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -7471,6 +8370,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branches",
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
@@ -7500,7 +8405,14 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_account_type",
+        "public.v_branch",
+        "public.v_existing",
+        "public.v_payment_status"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -7571,7 +8483,12 @@
           "path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
           "source_identity": "git_blob:2c7bca9a98c99463e838d8011912e256c64afdb7"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.ticket_id",
+        "public.v_tenant_id"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -7614,6 +8531,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -7625,7 +8548,15 @@
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.jsonb_array_elements",
+        "public.jsonb_array_elements_text",
+        "public.v_existing",
+        "public.v_next_permissions"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -7664,7 +8595,9 @@
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         }
-      ]
+      ],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -7709,6 +8642,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branches",
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
@@ -7738,7 +8677,14 @@
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.an",
+        "public.v_branch",
+        "public.v_existing",
+        "public.v_payment_status"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -7801,6 +8747,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -7811,6 +8763,36 @@
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
+        },
+        {
+          "object": "public.crm_customer_consent_events",
+          "version": "20261128025950",
+          "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+          "source_identity": "git_blob:9c09d6b697224592cffb50a8c4d6235f3722052a"
+        },
+        {
+          "object": "public.crm_customers",
+          "version": "20261128025950",
+          "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+          "source_identity": "git_blob:9c09d6b697224592cffb50a8c4d6235f3722052a"
+        },
+        {
+          "object": "public.crm_financial_close_projections",
+          "version": "20261128025950",
+          "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+          "source_identity": "git_blob:9c09d6b697224592cffb50a8c4d6235f3722052a"
+        },
+        {
+          "object": "public.crm_loyalty_ledger",
+          "version": "20261128025950",
+          "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+          "source_identity": "git_blob:9c09d6b697224592cffb50a8c4d6235f3722052a"
+        },
+        {
+          "object": "public.crm_transaction_links",
+          "version": "20261128025950",
+          "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+          "source_identity": "git_blob:9c09d6b697224592cffb50a8c4d6235f3722052a"
         },
         {
           "object": "public.public",
@@ -7830,7 +8812,21 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.anon",
+        "public.consent_latest",
+        "public.customer_closes",
+        "public.jsonb_array_elements",
+        "public.jsonb_array_elements_text",
+        "public.v_existing",
+        "public.v_metrics",
+        "public.v_segment",
+        "public.v_snapshot",
+        "public.v_source_revision"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 164,
@@ -7879,7 +8875,11 @@
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_intent"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -7971,6 +8971,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branch_assignments",
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
@@ -7987,6 +8993,12 @@
           "version": "20261023175946",
           "path": "supabase/migrations/20261023175946_tenant_branch_integrity_constraints.sql",
           "source_identity": "git_blob:9fda93c40b3326c5a7b26df94a8f9ad7fe267a4e"
+        },
+        {
+          "object": "public.hr_payroll_runs",
+          "version": "20261128030011",
+          "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+          "source_identity": "git_blob:4b1acff0915f25eafcb26b9fbcd088def34a3465"
         },
         {
           "object": "public.job_positions",
@@ -8036,7 +9048,32 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "a.branch_id",
+        "a.version",
+        "auth.users",
+        "new.result",
+        "new.status",
+        "public.a",
+        "public.expired",
+        "public.of",
+        "public.p_actor_user_id",
+        "public.set",
+        "public.unnest",
+        "public.v_branch",
+        "public.v_current_source_version",
+        "public.v_delegator",
+        "public.v_id",
+        "public.v_policy",
+        "public.v_role",
+        "public.v_row",
+        "public.v_rows",
+        "public.v_source_version",
+        "public.v_tenant",
+        "public.v_tenant_id"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -8091,6 +9128,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branches",
           "version": "20261128103000",
           "path": "supabase/migrations/20261128103000_pos_shift_cash_workflow.sql",
@@ -8113,12 +9156,6 @@
           "version": "20261121140000",
           "path": "supabase/migrations/20261121140000_order_expiry_payment_lifecycle.sql",
           "source_identity": "git_blob:c1d1de05b61055a0003a889d70b5e41a298caffd"
-        },
-        {
-          "object": "public.orders",
-          "version": "20261021151246",
-          "path": "supabase/migrations/20261021151246_branch_timezone_checkout_cutoff.sql",
-          "source_identity": "git_blob:7df15f5295304fb33a6b03ad2766b4f0e65e7835"
         },
         {
           "object": "public.payment_records",
@@ -8144,7 +9181,17 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.of",
+        "public.v_existing",
+        "public.v_order",
+        "public.v_paid_total",
+        "public.v_payment",
+        "public.v_refund_total"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -8266,6 +9313,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -8284,12 +9337,6 @@
           "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
         },
         {
-          "object": "public.branches",
-          "version": "20261128103000",
-          "path": "supabase/migrations/20261128103000_pos_shift_cash_workflow.sql",
-          "source_identity": "git_blob:18f2ab2bef55ca01aa4833b28b6e65e4af9d397f"
-        },
-        {
           "object": "public.inventory_items",
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
@@ -8300,18 +9347,6 @@
           "version": "20261023175347",
           "path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
           "source_identity": "git_blob:2c7bca9a98c99463e838d8011912e256c64afdb7"
-        },
-        {
-          "object": "public.public",
-          "version": "20261128110000",
-          "path": "supabase/migrations/20261128110000_executive_command_center_persistence.sql",
-          "source_identity": "git_blob:8af85d8d6351afd1d62c6261502aa45511b5de47"
-        },
-        {
-          "object": "public.recipes",
-          "version": "20261021151524",
-          "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
-          "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
         },
         {
           "object": "public.tenant_memberships",
@@ -8325,6 +9360,42 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.discovered",
+        "public.existing",
+        "public.expanded",
+        "public.ingredients",
+        "public.jsonb_array_elements",
+        "public.lateral",
+        "public.on",
+        "public.pg_constraint",
+        "public.recipe_tree",
+        "public.service_role",
+        "public.set",
+        "public.v_ack",
+        "public.v_active",
+        "public.v_branch",
+        "public.v_capacity",
+        "public.v_cycle",
+        "public.v_existing",
+        "public.v_latest",
+        "public.v_line_count",
+        "public.v_price",
+        "public.v_prior_status",
+        "public.v_product",
+        "public.v_recipe",
+        "public.v_req",
+        "public.v_role",
+        "public.v_row",
+        "public.v_saved",
+        "public.v_target",
+        "public.v_version"
+      ],
+      "forward_object_references": [
+        "public.inventory_uom_conversions",
+        "public.production_prep_plan_reservations"
       ]
     },
     {
@@ -8463,6 +9534,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branch_product_availability",
           "version": "20261129104916",
           "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
@@ -8473,12 +9550,6 @@
           "version": "20261021151524",
           "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
           "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
-        },
-        {
-          "object": "public.branches",
-          "version": "20261129104916",
-          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
-          "source_identity": "git_blob:abffa343058a48c07e722dbb12f172540aed28a4"
         },
         {
           "object": "public.order_items",
@@ -8493,18 +9564,6 @@
           "source_identity": "git_blob:c1d1de05b61055a0003a889d70b5e41a298caffd"
         },
         {
-          "object": "public.order_status_history",
-          "version": "20261121140000",
-          "path": "supabase/migrations/20261121140000_order_expiry_payment_lifecycle.sql",
-          "source_identity": "git_blob:c1d1de05b61055a0003a889d70b5e41a298caffd"
-        },
-        {
-          "object": "public.orders",
-          "version": "20261129104911",
-          "path": "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql",
-          "source_identity": "git_blob:522d5b0e68c0e8e556ef5ec64832f6877ca4f37d"
-        },
-        {
           "object": "public.payment_records",
           "version": "20261121180000",
           "path": "supabase/migrations/20261121180000_supersede_stale_payment_attempts.sql",
@@ -8517,16 +9576,16 @@
           "source_identity": "git_blob:58ef1c259ce1dc4f5864b9402c05b6d6b284a707"
         },
         {
+          "object": "public.product_capacity",
+          "version": "20261017183506",
+          "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+          "source_identity": "git_blob:4e3845519222a225503a8671d6b10f63327feb83"
+        },
+        {
           "object": "public.products",
           "version": "20261023175347",
           "path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
           "source_identity": "git_blob:2c7bca9a98c99463e838d8011912e256c64afdb7"
-        },
-        {
-          "object": "public.public",
-          "version": "20261129104919",
-          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
-          "source_identity": "git_blob:c60994be66b77b9e8c32f38869ac61e701d2ca45"
         },
         {
           "object": "public.refund_records",
@@ -8552,7 +9611,54 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "old.status",
+        "pg_catalog.pg_timezone_names",
+        "public.jsonb_array_elements",
+        "public.loop",
+        "public.of",
+        "public.on",
+        "public.p_service_date",
+        "public.service_role",
+        "public.set",
+        "public.skip",
+        "public.unified_order_queue_source",
+        "public.v",
+        "public.v_allowed",
+        "public.v_already_refunded",
+        "public.v_available",
+        "public.v_branch",
+        "public.v_branch_capacity",
+        "public.v_cancel",
+        "public.v_capacity",
+        "public.v_consent",
+        "public.v_decision",
+        "public.v_event",
+        "public.v_exception",
+        "public.v_existing",
+        "public.v_hours",
+        "public.v_order",
+        "public.v_order_id",
+        "public.v_paid_amount",
+        "public.v_paid_total",
+        "public.v_processed_total",
+        "public.v_product",
+        "public.v_refund",
+        "public.v_refund_record_id",
+        "public.v_refund_request_id",
+        "public.v_request",
+        "public.v_request_id",
+        "public.v_reserved",
+        "public.v_route_decision_id",
+        "public.v_rows",
+        "public.v_seq",
+        "public.v_slot",
+        "public.v_tenant_id",
+        "public.v_timezone"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -8639,24 +9745,40 @@
           "source_identity": "git_blob:eb18d4a92e3474f6a5598e94caf9a805c0ff4073"
         },
         {
-          "object": "public.pos_sales",
-          "version": "20261129104905",
-          "path": "supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql",
-          "source_identity": "git_blob:58ef1c259ce1dc4f5864b9402c05b6d6b284a707"
-        },
-        {
           "object": "public.public",
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
-        },
-        {
-          "object": "public.refund_records",
-          "version": "20261021151524",
-          "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
-          "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
         }
-      ]
+      ],
+      "external_object_references": [
+        "new.id",
+        "old.branch_id",
+        "old.external_reference",
+        "old.idempotency_key",
+        "old.order_id",
+        "old.payload_fingerprint",
+        "old.payment_record_id",
+        "old.pos_sale_id",
+        "old.processed_by",
+        "old.reviewed_by",
+        "public.of",
+        "public.p_branch_id",
+        "public.v_already_refunded",
+        "public.v_fingerprint",
+        "public.v_order_id",
+        "public.v_order_remaining",
+        "public.v_paid_total",
+        "public.v_payment_id",
+        "public.v_payment_remaining",
+        "public.v_pos_sale_id",
+        "public.v_refund",
+        "public.v_remaining",
+        "public.v_sale_total",
+        "public.v_source_amount",
+        "public.v_source_branch_id"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -8798,7 +9920,20 @@
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
           "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.adjusted_subtotal",
+        "public.available_qty",
+        "public.input_item",
+        "public.jsonb_array_elements",
+        "public.modifier_row",
+        "public.prior",
+        "public.recipe_row",
+        "public.requested_substitution",
+        "public.substitution",
+        "public.the"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -8848,6 +9983,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -8864,14 +10005,17 @@
           "version": "20261027112330",
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
-        },
-        {
-          "object": "public.tenants",
-          "version": "20261027112330",
-          "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
-          "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.or",
+        "public.pg_constraint",
+        "public.v_authorized",
+        "public.v_event",
+        "public.v_tenant"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -8892,7 +10036,7 @@
       "applied_version": "20261129144700",
       "applied_name": "tenant_account_type_actor_fk_index",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "NO_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "sql_fingerprint_fnv1a64": "2e343a749fa9eb2e",
       "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
@@ -8903,7 +10047,9 @@
       ],
       "referenced_objects": [],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -8969,16 +10115,16 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branches",
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
-        },
-        {
-          "object": "public.finance_journal_entries",
-          "version": "20261021151524",
-          "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
-          "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
         },
         {
           "object": "public.pos_sale_items",
@@ -8993,18 +10139,6 @@
           "source_identity": "git_blob:117aa384c2d8af2b15cdbc381d9dc87a977d74ef"
         },
         {
-          "object": "public.pos_sale_tenders",
-          "version": "20261124134222",
-          "path": "supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql",
-          "source_identity": "git_blob:117aa384c2d8af2b15cdbc381d9dc87a977d74ef"
-        },
-        {
-          "object": "public.pos_sales",
-          "version": "20261129104925",
-          "path": "supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql",
-          "source_identity": "git_blob:3bc9c0edae7dc056f0f6f85d288d0467c20e233b"
-        },
-        {
           "object": "public.public",
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
@@ -9016,7 +10150,23 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.an",
+        "public.of",
+        "public.p_tenant_id",
+        "public.true",
+        "public.v_account_type",
+        "public.v_branch_tenant",
+        "public.v_def",
+        "public.v_event",
+        "public.v_intent",
+        "public.v_sale",
+        "public.v_sequence",
+        "public.v_tenant_id"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -9069,7 +10219,14 @@
           "path": "supabase/migrations/20261129145201_pos_payment_intent_midtrans_event_atomic.sql",
           "source_identity": "git_blob:a00c8a4de33cfae2e44c285a0210ebe649e04e8f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.true",
+        "public.v_def",
+        "public.v_sale",
+        "public.v_sequence"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -9134,6 +10291,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branches",
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
@@ -9181,7 +10344,22 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.of",
+        "public.or",
+        "public.p_manual_approved_by",
+        "public.v_account_type",
+        "public.v_decision",
+        "public.v_existing",
+        "public.v_sale",
+        "public.v_sequence",
+        "public.v_submission",
+        "public.v_tender_id",
+        "public.v_total"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -9237,7 +10415,13 @@
           "path": "supabase/migrations/20261129145201_pos_payment_intent_midtrans_event_atomic.sql",
           "source_identity": "git_blob:a00c8a4de33cfae2e44c285a0210ebe649e04e8f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_def",
+        "public.v_sale",
+        "public.v_sequence"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -9258,7 +10442,7 @@
       "applied_version": "20261129150019",
       "applied_name": "pos_payment_ledger_fk_indexes",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "NO_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "sql_fingerprint_fnv1a64": "fdc31a66f0510547",
       "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
@@ -9271,7 +10455,9 @@
       ],
       "referenced_objects": [],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -9292,7 +10478,7 @@
       "applied_version": "20261129150426",
       "applied_name": "pos_manual_proof_object_validation",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "EXTERNAL_OR_PREEXISTING_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "sql_fingerprint_fnv1a64": "17d0bf0b3aef09e6",
       "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
@@ -9304,7 +10490,12 @@
         "storage.objects"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [
+        "public.v_def",
+        "storage.objects"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -9357,6 +10548,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -9369,22 +10566,10 @@
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         },
         {
-          "object": "public.finance_journal_entries",
-          "version": "20261129145201",
-          "path": "supabase/migrations/20261129145201_pos_payment_intent_midtrans_event_atomic.sql",
-          "source_identity": "git_blob:a00c8a4de33cfae2e44c285a0210ebe649e04e8f"
-        },
-        {
           "object": "public.payment_settlement_items",
           "version": "20261020201654",
           "path": "supabase/migrations/20261020201654_finance_refund_settlement_and_period_guards.sql",
           "source_identity": "git_blob:688249d534bbd795739c744f9add490d0775690c"
-        },
-        {
-          "object": "public.payment_settlements",
-          "version": "20261021151524",
-          "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
-          "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
         },
         {
           "object": "public.pos_provider_events",
@@ -9422,7 +10607,14 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.jsonb_array_elements",
+        "public.v_actual",
+        "public.v_role",
+        "public.v_settlement"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -9506,6 +10698,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branch_business_day_policies",
           "version": "20261129104905",
           "path": "supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql",
@@ -9528,12 +10726,6 @@
           "version": "20261129104739",
           "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
           "source_identity": "git_blob:2718f27ac73cb9adcb9afc222f8a7c03425a7674"
-        },
-        {
-          "object": "public.finance_journal_entries",
-          "version": "20261129150921",
-          "path": "supabase/migrations/20261129150921_pos_midtrans_settlement_finance_reconciliation.sql",
-          "source_identity": "git_blob:0f89c8462046c8e53b6a63fb5ab904cb9b13e99f"
         },
         {
           "object": "public.kitchen_ticket_events",
@@ -9590,12 +10782,6 @@
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         },
         {
-          "object": "public.refund_records",
-          "version": "20261129104925",
-          "path": "supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql",
-          "source_identity": "git_blob:3bc9c0edae7dc056f0f6f85d288d0467c20e233b"
-        },
-        {
           "object": "public.stock_movements",
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
@@ -9607,7 +10793,29 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "old.branch_id",
+        "old.business_date",
+        "old.business_day_cutoff",
+        "old.business_day_policy_version",
+        "old.paid_at",
+        "old.paid_at_source",
+        "public.jsonb_array_elements",
+        "public.loop",
+        "public.of",
+        "public.v_approval",
+        "public.v_approval_id",
+        "public.v_existing",
+        "public.v_refund",
+        "public.v_refunded",
+        "public.v_refunded_qty",
+        "public.v_sale",
+        "public.v_sold_qty",
+        "public.v_timezone"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -9649,7 +10857,13 @@
           "path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
           "source_identity": "git_blob:2c7bca9a98c99463e838d8011912e256c64afdb7"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.or",
+        "public.v_def",
+        "public.v_sold_qty"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -9670,7 +10884,7 @@
       "applied_version": "20261129151410",
       "applied_name": "pos_payment_success_dispatch_kds",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "EXTERNAL_OR_PREEXISTING_OBJECT_REFERENCES",
       "duplicate_conflict_classification": "IDENTICAL_DUPLICATE_OCCURRENCES",
       "sql_fingerprint_fnv1a64": "6120d2d22327dba0",
       "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
@@ -9682,7 +10896,12 @@
         "public.of"
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
-      "dependencies": []
+      "dependencies": [],
+      "external_object_references": [
+        "new.payment_status",
+        "public.of"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -9722,7 +10941,11 @@
           "path": "supabase/migrations/20261129145201_pos_payment_intent_midtrans_event_atomic.sql",
           "source_identity": "git_blob:a00c8a4de33cfae2e44c285a0210ebe649e04e8f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_def"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -9761,18 +10984,16 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
-          "object": "public.pos_payment_intents",
-          "version": "20261129145243",
-          "path": "supabase/migrations/20261129145243_pos_midtrans_event_guard_and_receipt_snapshot_fix.sql",
-          "source_identity": "git_blob:1123978aa263b991c870572aaa7bf096cdfee6e8"
-        },
-        {
           "object": "public.public",
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_intent"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -9813,7 +11034,12 @@
           "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
           "source_identity": "git_blob:2718f27ac73cb9adcb9afc222f8a7c03425a7674"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_approval_id",
+        "public.v_def"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -9866,6 +11092,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -9883,7 +11115,20 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.or",
+        "public.v_account_type",
+        "public.v_id",
+        "public.v_instruction",
+        "public.v_secret",
+        "public.v_version",
+        "storage.objects",
+        "vault.decrypted_secrets",
+        "vault.secrets"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -9939,7 +11184,11 @@
           "path": "supabase/migrations/20261129153253_pos_reseller_hq_payment_instructions.sql",
           "source_identity": "git_blob:6bc4baa22546e495a53043669e1555da2da8b464"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_existing"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -9982,6 +11231,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.pos_manual_payment_decisions",
           "version": "20261129150019",
           "path": "supabase/migrations/20261129150019_pos_payment_ledger_fk_indexes.sql",
@@ -10005,7 +11260,13 @@
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_decision",
+        "public.v_receipt_id",
+        "public.v_submission"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -10059,6 +11320,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -10136,7 +11403,15 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.jsonb_array_elements",
+        "public.v_account_type",
+        "public.v_actual",
+        "public.v_role",
+        "public.v_settlement"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -10190,6 +11465,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -10267,7 +11548,15 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.jsonb_array_elements",
+        "public.v_account_type",
+        "public.v_actual",
+        "public.v_role",
+        "public.v_settlement"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -10312,6 +11601,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branches",
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
@@ -10341,7 +11636,14 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_account_type",
+        "public.v_branch",
+        "public.v_existing",
+        "public.v_payment_status"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -10412,7 +11714,12 @@
           "path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
           "source_identity": "git_blob:2c7bca9a98c99463e838d8011912e256c64afdb7"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.ticket_id",
+        "public.v_tenant_id"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -10455,6 +11762,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -10466,7 +11779,15 @@
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.jsonb_array_elements",
+        "public.jsonb_array_elements_text",
+        "public.v_existing",
+        "public.v_next_permissions"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -10505,7 +11826,9 @@
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         }
-      ]
+      ],
+      "external_object_references": [],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -10554,7 +11877,11 @@
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_intent"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -10636,6 +11963,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -10664,6 +11997,12 @@
           "version": "20261020193327",
           "path": "supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
           "source_identity": "git_blob:b5c6bb6b65aa49aad2ac28b42a3839ec01e88436"
+        },
+        {
+          "object": "public.payment_settings",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
         },
         {
           "object": "public.payment_settlement_items",
@@ -10749,7 +12088,30 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.jsonb_array_elements",
+        "public.of",
+        "public.p_actor_user_id",
+        "public.p_manual_approved_by",
+        "public.v_actual",
+        "public.v_branch",
+        "public.v_decision",
+        "public.v_existing",
+        "public.v_payment_status",
+        "public.v_receipt_id",
+        "public.v_sale",
+        "public.v_sequence",
+        "public.v_settlement",
+        "public.v_submission",
+        "public.v_tenant_id",
+        "public.v_tenant_status",
+        "public.v_tender_id",
+        "public.v_total",
+        "storage.objects"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -10801,6 +12163,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.admin_profiles",
           "version": "20261119155309",
           "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
@@ -10842,7 +12210,19 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.p_ends_on",
+        "public.v_assignment",
+        "public.v_existing",
+        "public.v_membership_status",
+        "public.v_position_active",
+        "public.v_target_role",
+        "public.v_tenant_id",
+        "public.v_tenant_status"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 181,
@@ -10984,7 +12364,20 @@
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
           "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.adjusted_subtotal",
+        "public.available_qty",
+        "public.input_item",
+        "public.jsonb_array_elements",
+        "public.modifier_row",
+        "public.prior",
+        "public.recipe_row",
+        "public.requested_substitution",
+        "public.substitution",
+        "public.the"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 215,
@@ -11038,6 +12431,12 @@
       ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
+        {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
         {
           "object": "public.branches",
           "version": "20261129104922",
@@ -11098,7 +12497,19 @@
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.of",
+        "public.p_actor_user_id",
+        "public.v_existing",
+        "public.v_item_count",
+        "public.v_paid_sales",
+        "public.v_period_count",
+        "public.v_sale",
+        "public.v_shift",
+        "public.v_tender_id"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 215,
@@ -11192,6 +12603,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branch_ops_compliance_checks",
           "version": "20261128030033",
           "path": "supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql",
@@ -11216,18 +12633,6 @@
           "source_identity": "git_blob:2718f27ac73cb9adcb9afc222f8a7c03425a7674"
         },
         {
-          "object": "public.executive_approval_policies",
-          "version": "20261129104739",
-          "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
-          "source_identity": "git_blob:2718f27ac73cb9adcb9afc222f8a7c03425a7674"
-        },
-        {
-          "object": "public.executive_approval_requests",
-          "version": "20261129104739",
-          "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
-          "source_identity": "git_blob:2718f27ac73cb9adcb9afc222f8a7c03425a7674"
-        },
-        {
           "object": "public.finance_journal_entries",
           "version": "20261129151238",
           "path": "supabase/migrations/20261129151238_pos_refund_void_compensation_atomic.sql",
@@ -11238,6 +12643,12 @@
           "version": "20261021151524",
           "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
           "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
+        },
+        {
+          "object": "public.hr_payroll_runs",
+          "version": "20261128030011",
+          "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+          "source_identity": "git_blob:4b1acff0915f25eafcb26b9fbcd088def34a3465"
         },
         {
           "object": "public.pos_sale_items",
@@ -11305,7 +12716,40 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "a.branch_id",
+        "a.version",
+        "auth.users",
+        "public.a",
+        "public.of",
+        "public.p_actor_user_id",
+        "public.p_created_by",
+        "public.set",
+        "public.unnest",
+        "public.v_adjustment",
+        "public.v_adjustment_id",
+        "public.v_approval",
+        "public.v_approval_id",
+        "public.v_current_source_version",
+        "public.v_decision",
+        "public.v_delegator",
+        "public.v_existing",
+        "public.v_id",
+        "public.v_item_count",
+        "public.v_journal_id",
+        "public.v_original_count",
+        "public.v_original_reference",
+        "public.v_paid_count",
+        "public.v_period",
+        "public.v_policy",
+        "public.v_role",
+        "public.v_sale",
+        "public.v_shift",
+        "public.v_source_version",
+        "public.v_tender_id"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 215,
@@ -11326,11 +12770,90 @@
       "applied_version": "20261204194610",
       "applied_name": "20261204194610_enforce_historical_cash_materiality_at_posting",
       "applied_version_match": true,
-      "dependency_classification": "NO_INTERNAL_OBJECT_DEPENDENCY_FOUND",
+      "dependency_classification": "PARSED_INTERNAL_OBJECT_DEPENDENCIES",
       "duplicate_conflict_classification": "CONFLICTING_SQL_BODIES",
       "sql_fingerprint_fnv1a64": "b58d6870cc2dd04b",
       "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim",
-      "dependencies": [],
+      "dependencies": [
+        {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
+          "object": "public.executive_approval_decisions",
+          "version": "20261129104739",
+          "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
+          "source_identity": "git_blob:2718f27ac73cb9adcb9afc222f8a7c03425a7674"
+        },
+        {
+          "object": "public.executive_approval_requests",
+          "version": "20261204173137",
+          "path": "supabase/migrations/20261204173137_finance_prior_period_adjustment_approval_and_posting.sql",
+          "source_identity": "git_blob:25f47c726f4c6d2ae0a02346c06194672fe7945a"
+        },
+        {
+          "object": "public.finance_journal_entries",
+          "version": "20261129151238",
+          "path": "supabase/migrations/20261129151238_pos_refund_void_compensation_atomic.sql",
+          "source_identity": "git_blob:a3a7377b10b2bacf91e96cc85f223b7fca9dc74d"
+        },
+        {
+          "object": "public.finance_prior_period_adjustments",
+          "version": "20261204173137",
+          "path": "supabase/migrations/20261204173137_finance_prior_period_adjustment_approval_and_posting.sql",
+          "source_identity": "git_blob:25f47c726f4c6d2ae0a02346c06194672fe7945a"
+        },
+        {
+          "object": "public.fiscal_periods",
+          "version": "20261021151524",
+          "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
+          "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
+        },
+        {
+          "object": "public.pos_sale_items",
+          "version": "20261023175347",
+          "path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
+          "source_identity": "git_blob:2c7bca9a98c99463e838d8011912e256c64afdb7"
+        },
+        {
+          "object": "public.pos_sale_receipts",
+          "version": "20261124134222",
+          "path": "supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql",
+          "source_identity": "git_blob:117aa384c2d8af2b15cdbc381d9dc87a977d74ef"
+        },
+        {
+          "object": "public.pos_sale_tenders",
+          "version": "20261129145201",
+          "path": "supabase/migrations/20261129145201_pos_payment_intent_midtrans_event_atomic.sql",
+          "source_identity": "git_blob:a00c8a4de33cfae2e44c285a0210ebe649e04e8f"
+        },
+        {
+          "object": "public.pos_sales",
+          "version": "20261129145201",
+          "path": "supabase/migrations/20261129145201_pos_payment_intent_midtrans_event_atomic.sql",
+          "source_identity": "git_blob:a00c8a4de33cfae2e44c285a0210ebe649e04e8f"
+        },
+        {
+          "object": "public.pos_shifts",
+          "version": "20261124134101",
+          "path": "supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
+          "source_identity": "git_blob:572c3ed6ba4db7c94d8a5f78de8d76de4d5bd95c"
+        },
+        {
+          "object": "public.pos_tender_idempotency_requests",
+          "version": "20261129145439",
+          "path": "supabase/migrations/20261129145439_pos_reseller_manual_approval_and_tender_atomic.sql",
+          "source_identity": "git_blob:77bd5bd5dc3f0b66f87d12628af7b573dc94d1a8"
+        },
+        {
+          "object": "public.tenant_memberships",
+          "version": "20261027112330",
+          "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
+          "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
+        }
+      ],
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "source_identity": "git_blob:40c35a8fca112775c670103d965ca06c93feceb3",
       "source_bytes": 13604,
@@ -11364,7 +12887,23 @@
         "public.v_shift",
         "public.v_tender_id",
         "v_approval.decision_reason"
-      ]
+      ],
+      "external_object_references": [
+        "public.p_actor_user_id",
+        "public.v_adjustment",
+        "public.v_approval",
+        "public.v_batch_count",
+        "public.v_decision",
+        "public.v_existing",
+        "public.v_journal_id",
+        "public.v_paid_count",
+        "public.v_period",
+        "public.v_sale",
+        "public.v_shift",
+        "public.v_tender_id",
+        "v_approval.decision_reason"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 215,
@@ -11430,6 +12969,12 @@
       ],
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
+        {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
         {
           "object": "public.executive_approval_decisions",
           "version": "20261129104739",
@@ -11520,7 +13065,26 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.p_actor_user_id",
+        "public.v_adjustment",
+        "public.v_approval",
+        "public.v_batch_count",
+        "public.v_decision",
+        "public.v_existing",
+        "public.v_journal_id",
+        "public.v_kds_ticket_count",
+        "public.v_paid_count",
+        "public.v_pending_count",
+        "public.v_period",
+        "public.v_sale",
+        "public.v_shift",
+        "public.v_stock_movement_count",
+        "public.v_tender_id",
+        "v_approval.decision_reason"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 215,
@@ -11560,7 +13124,11 @@
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.inheriting"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 215,
@@ -11634,6 +13202,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branch_assignments",
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
@@ -11644,12 +13218,6 @@
           "version": "20261129104922",
           "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
           "source_identity": "git_blob:75f93d1919da5a23e9b153780f62e80ca64668d2"
-        },
-        {
-          "object": "public.finance_journal_entries",
-          "version": "20261129151238",
-          "path": "supabase/migrations/20261129151238_pos_refund_void_compensation_atomic.sql",
-          "source_identity": "git_blob:a3a7377b10b2bacf91e96cc85f223b7fca9dc74d"
         },
         {
           "object": "public.fiscal_periods",
@@ -11664,16 +13232,10 @@
           "source_identity": "git_blob:b5c6bb6b65aa49aad2ac28b42a3839ec01e88436"
         },
         {
-          "object": "public.procurement_ap_finance_account_mappings",
-          "version": "20261205173000",
-          "path": "supabase/migrations/20261205173000_procurement_supplier_three_way_ap.sql",
-          "source_identity": "git_blob:987b2403180b20316d98105775b2952d9cf1c63b"
-        },
-        {
           "object": "public.procurement_ap_postings",
-          "version": "20261205174500",
-          "path": "supabase/migrations/20261205174500_procurement_supplier_payment_settlement.sql",
-          "source_identity": "git_blob:10990bdb8f1b5d07f0604bb05fe9cfdd2354b97d"
+          "version": "20261212063330",
+          "path": "supabase/migrations/20261212063330_20261211220200_procurement_supplier_payment_settlement.sql",
+          "source_identity": "git_blob:b37e49f3eaeeb46463f5539aa2bc76e3d378a37a"
         },
         {
           "object": "public.procurement_invoice_match_lines",
@@ -11683,15 +13245,15 @@
         },
         {
           "object": "public.procurement_supplier_invoices",
-          "version": "20261205165400",
-          "path": "supabase/migrations/20261205165400_procurement_supplier_invoice_intake.sql",
-          "source_identity": "git_blob:27b44a8a6832882fc05092a818f7c67147d7a034"
+          "version": "20261212063325",
+          "path": "supabase/migrations/20261212063325_20261211220000_procurement_supplier_invoice_intake.sql",
+          "source_identity": "git_blob:904c3cf795cd6955ce01671b684e8a81ef494bfd"
         },
         {
           "object": "public.public",
-          "version": "20261205173000",
-          "path": "supabase/migrations/20261205173000_procurement_supplier_three_way_ap.sql",
-          "source_identity": "git_blob:987b2403180b20316d98105775b2952d9cf1c63b"
+          "version": "20261212063328",
+          "path": "supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql",
+          "source_identity": "git_blob:8c7faea80c5c173f0aae8c34b7631e7de8c2cddb"
         },
         {
           "object": "public.tenant_memberships",
@@ -11705,7 +13267,28 @@
           "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
           "source_identity": "git_blob:4763c9af53011a76583cf857af86a9af6ea0272e"
         }
-      ]
+      ],
+      "external_object_references": [
+        "auth.users",
+        "public.anon",
+        "public.p_idempotency_key",
+        "public.v_credit",
+        "public.v_debit",
+        "public.v_entry_count",
+        "public.v_entry_id",
+        "public.v_expense",
+        "public.v_id",
+        "public.v_invoice",
+        "public.v_mapping",
+        "public.v_payable",
+        "public.v_period",
+        "public.v_posting",
+        "v_credit.account_code",
+        "v_debit.account_code",
+        "v_expense.account_code",
+        "v_payable.account_code"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 215,
@@ -11755,6 +13338,12 @@
       "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branch_assignments",
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
@@ -11786,9 +13375,9 @@
         },
         {
           "object": "public.public",
-          "version": "20261205173000",
-          "path": "supabase/migrations/20261205173000_procurement_supplier_three_way_ap.sql",
-          "source_identity": "git_blob:987b2403180b20316d98105775b2952d9cf1c63b"
+          "version": "20261212063328",
+          "path": "supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql",
+          "source_identity": "git_blob:8c7faea80c5c173f0aae8c34b7631e7de8c2cddb"
         },
         {
           "object": "public.tenant_memberships",
@@ -11796,7 +13385,17 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "public.v_expense",
+        "public.v_is_hq_finance_controller",
+        "public.v_is_tenant_owner",
+        "public.v_mapping",
+        "public.v_payable",
+        "v_expense.account_code",
+        "v_payable.account_code"
+      ],
+      "forward_object_references": []
     },
     {
       "pr": 216,
@@ -11888,6 +13487,12 @@
       "applied_history_status": "NO_APPLIED_VERSION_MATCH",
       "dependencies": [
         {
+          "object": "public.admin_audit_logs",
+          "version": "20261017183509",
+          "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+          "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90"
+        },
+        {
           "object": "public.branch_assignments",
           "version": "20261020193920",
           "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
@@ -11946,6 +13551,12 @@
           "version": "20261021151524",
           "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
           "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b"
+        },
+        {
+          "object": "public.hr_payroll_runs",
+          "version": "20261128030011",
+          "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+          "source_identity": "git_blob:4b1acff0915f25eafcb26b9fbcd088def34a3465"
         },
         {
           "object": "public.job_positions",
@@ -12025,7 +13636,40 @@
           "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
           "source_identity": "git_blob:1d94405da9e4d68f1e758c46435f97c9e7ce8d9f"
         }
-      ]
+      ],
+      "external_object_references": [
+        "a.branch_id",
+        "a.version",
+        "public.a",
+        "public.of",
+        "public.p_actor_user_id",
+        "public.set",
+        "public.unnest",
+        "public.v_approval",
+        "public.v_approval_decision_count",
+        "public.v_controller_assignment_count",
+        "public.v_current_source_version",
+        "public.v_delegator",
+        "public.v_existing",
+        "public.v_historical_sale",
+        "public.v_id",
+        "public.v_item_count",
+        "public.v_kds_ticket_count",
+        "public.v_membership_count",
+        "public.v_paid_sales",
+        "public.v_pending_sales",
+        "public.v_period",
+        "public.v_period_count",
+        "public.v_policy",
+        "public.v_role",
+        "public.v_sale",
+        "public.v_shift",
+        "public.v_source_version",
+        "public.v_stock_movement_count",
+        "public.v_tender_id",
+        "v_historical_sale.total_idr"
+      ],
+      "forward_object_references": []
     }
   ],
   "fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
@@ -12033,15 +13677,17 @@
     "exact_head_dependency_reconciliation": {
       "occurrences": 614,
       "unique_paths": 212,
-      "unique_source_blobs": 174,
+      "unique_source_blobs": 197,
       "unique_versions": 212,
-      "dependency_edges": 3008,
-      "unresolved_object_references": 4549,
+      "dependency_edges": 3525,
+      "external_object_references": 4931,
+      "forward_object_references": 45,
       "conflicting_paths": 9,
       "duplicate_paths": 164,
       "applied_exact_matches": 548,
       "not_exactly_matched": 66,
-      "missing_sql_fingerprints": 0
+      "missing_source_identity": 0,
+      "missing_sql_fingerprint": 0
     }
   }
 }
