@@ -12,7 +12,7 @@
     "ABSENT": 48,
     "PRESENT_UNDER_OTHER_PATH": 29
   },
-  "patch_fingerprint_missing": 131,
+  "patch_fingerprint_missing": 3,
   "patch_fingerprint_algorithms": [
     "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic"
   ],
@@ -1432,8 +1432,8 @@
       "new_blob_sha": "81111b6ae896356811f27c3ec0e4f05ccbc3622c",
       "old_bytes": null,
       "new_bytes": 283523,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "223f6d04003a85aa",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/FEATURE_ACCEPTANCE_EVIDENCE_MATRIX_20261129.json",
       "target_blob_sha": "81111b6ae896356811f27c3ec0e4f05ccbc3622c",
@@ -1441,7 +1441,7 @@
         "docs/audit/FEATURE_ACCEPTANCE_EVIDENCE_MATRIX_20261129.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -1453,8 +1453,8 @@
       "new_blob_sha": "bbc01b6e6e2c13535149a614d060cf275dc5ed24",
       "old_bytes": null,
       "new_bytes": 164267,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "6d69fa8aa930ac4b",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/FEATURE_GAP_REMEDIATION_REGISTER_20261121.md",
       "target_blob_sha": "bbc01b6e6e2c13535149a614d060cf275dc5ed24",
@@ -1462,7 +1462,7 @@
         "docs/audit/FEATURE_GAP_REMEDIATION_REGISTER_20261121.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -1474,8 +1474,8 @@
       "new_blob_sha": "5120c86726c3a731aeb99b8e1768d6d294fbea51",
       "old_bytes": null,
       "new_bytes": 783891,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "1bd4110b1111c42e",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/FEATURE_ID_CROSSWALK_20261129.json",
       "target_blob_sha": "5120c86726c3a731aeb99b8e1768d6d294fbea51",
@@ -1483,7 +1483,7 @@
         "docs/audit/FEATURE_ID_CROSSWALK_20261129.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -1829,8 +1829,8 @@
       "new_blob_sha": "cafee9a5c5c859304ddab95518ee2200ffbaaf10",
       "old_bytes": null,
       "new_bytes": 210611,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "5bcb664dde860da9",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/NOT_VERIFIED_REMEDIATION_BACKLOG_20261129.json",
       "target_blob_sha": "cafee9a5c5c859304ddab95518ee2200ffbaaf10",
@@ -1838,7 +1838,7 @@
         "docs/audit/NOT_VERIFIED_REMEDIATION_BACKLOG_20261129.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -1913,8 +1913,8 @@
       "new_blob_sha": "1850f2232937bacc99ded2b5c4bede43f4263302",
       "old_bytes": null,
       "new_bytes": 514191,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "564d22f8a0df3e18",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
       "target_blob_sha": "1850f2232937bacc99ded2b5c4bede43f4263302",
@@ -1922,7 +1922,7 @@
         "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -1976,8 +1976,8 @@
       "new_blob_sha": "4cdeb288cea6759519301c357dcdbe1414a2a8e6",
       "old_bytes": null,
       "new_bytes": 94813,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "fa476ad941c3ce29",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/STAGING_MIGRATION_CROSSWALK_20261129.json",
       "target_blob_sha": "4cdeb288cea6759519301c357dcdbe1414a2a8e6",
@@ -1985,7 +1985,7 @@
         "docs/audit/STAGING_MIGRATION_CROSSWALK_20261129.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -1997,8 +1997,8 @@
       "new_blob_sha": "b8be3fb5e7a1b9fe25ea0f66387b1cf4379c854b",
       "old_bytes": null,
       "new_bytes": 10581,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "ec6ed9dece93de05",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/STAGING_MIGRATION_PROVENANCE_RECONCILIATION_20261203.md",
       "target_blob_sha": "b8be3fb5e7a1b9fe25ea0f66387b1cf4379c854b",
@@ -2006,7 +2006,7 @@
         "docs/audit/STAGING_MIGRATION_PROVENANCE_RECONCILIATION_20261203.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -2018,8 +2018,8 @@
       "new_blob_sha": "624c4e5e62f0065edec4db1c4795d13ac1c11ca9",
       "old_bytes": null,
       "new_bytes": 14743,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "6210abd77ff53063",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/SUPABASE_INDEX_PERFORMANCE_REMEDIATION_20261121.md",
       "target_blob_sha": "624c4e5e62f0065edec4db1c4795d13ac1c11ca9",
@@ -2027,7 +2027,7 @@
         "docs/audit/SUPABASE_INDEX_PERFORMANCE_REMEDIATION_20261121.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -2039,8 +2039,8 @@
       "new_blob_sha": "72390229a2eefdb8dd40f333364c49faa81a8106",
       "old_bytes": null,
       "new_bytes": 12256,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "b0f478ee6d682f12",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/SUPABASE_UNUSED_INDEX_REVIEW_20261121.md",
       "target_blob_sha": "72390229a2eefdb8dd40f333364c49faa81a8106",
@@ -2048,7 +2048,7 @@
         "docs/audit/SUPABASE_UNUSED_INDEX_REVIEW_20261121.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -2060,8 +2060,8 @@
       "new_blob_sha": "5f168a354225f8e56dae2030efabafbfc86b7c73",
       "old_bytes": null,
       "new_bytes": 26099,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "67d77995a8cbcd1a",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/T01_T39_SOURCE_PARITY_AUDIT_20261129.md",
       "target_blob_sha": "5f168a354225f8e56dae2030efabafbfc86b7c73",
@@ -2069,7 +2069,7 @@
         "docs/audit/T01_T39_SOURCE_PARITY_AUDIT_20261129.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -2144,8 +2144,8 @@
       "new_blob_sha": "f78df5813ddbe7f67d1009e345dfb0c7fef9289f",
       "old_bytes": null,
       "new_bytes": 252068,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "08e3c655115d845d",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audits/applied-migration-divergent-bodies-2026-12-04.md",
       "target_blob_sha": "f78df5813ddbe7f67d1009e345dfb0c7fef9289f",
@@ -2153,7 +2153,7 @@
         "docs/audits/applied-migration-divergent-bodies-2026-12-04.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -2207,8 +2207,8 @@
       "new_blob_sha": "71719abdee923f4f2d27dddaf29b29fba0e62be9",
       "old_bytes": null,
       "new_bytes": 386028,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "c225ff7ed66fbf7a",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audits/recovered-applied-migration-sql-2026-12-03.md",
       "target_blob_sha": "71719abdee923f4f2d27dddaf29b29fba0e62be9",
@@ -2216,7 +2216,7 @@
         "docs/audits/recovered-applied-migration-sql-2026-12-03.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -4155,14 +4155,14 @@
       "new_blob_sha": "15c4ad8cef01c115eebad8c466892cbc1d4c9d9b",
       "old_bytes": null,
       "new_bytes": 302982,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "7475a966998d6615",
+      "patch_available": true,
       "target_presence": "PATH_PRESENT_CONTENT_DIFFERS",
       "target_path_match": "erp.html",
       "target_blob_sha": "4c0fa79eb10840dea7692e6e5a40ae1536971ceb",
       "matching_target_paths": [],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -6838,14 +6838,14 @@
       "new_blob_sha": "2663d1706908bc9eaf8a6058afaee3478d53bf26",
       "old_bytes": null,
       "new_bytes": 399940,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "ec992f1023d1a667",
+      "patch_available": true,
       "target_presence": "PATH_PRESENT_CONTENT_DIFFERS",
       "target_path_match": "supabase/functions/dlice-orders/index.ts",
       "target_blob_sha": "d36f790e3c8c09ba4333db9c3676d0bd8f5e2273",
       "matching_target_paths": [],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -7042,8 +7042,8 @@
       "new_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
       "old_bytes": null,
       "new_bytes": 8679,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "429edbf4c20d57fc",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
       "target_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
@@ -7051,7 +7051,7 @@
         "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -7063,8 +7063,8 @@
       "new_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
       "old_bytes": null,
       "new_bytes": 961,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "f8af995996775214",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
       "target_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
@@ -7072,7 +7072,7 @@
         "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -8365,8 +8365,8 @@
       "new_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
       "old_bytes": null,
       "new_bytes": 106059,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "99100ce677c355da",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
       "target_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
@@ -8374,7 +8374,7 @@
         "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -8386,8 +8386,8 @@
       "new_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
       "old_bytes": null,
       "new_bytes": 112520,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "3d9534c9bba2aac9",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
       "target_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
@@ -8395,7 +8395,7 @@
         "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -9803,8 +9803,8 @@
       "new_blob_sha": "817be99571f2f21364881326cdf99c0efd98df52",
       "old_bytes": null,
       "new_bytes": 165818,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "6aeaa13f77f77cf4",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/eight_domain_rls_acl.test.sql",
       "target_blob_sha": "817be99571f2f21364881326cdf99c0efd98df52",
@@ -9812,7 +9812,7 @@
         "supabase/tests/eight_domain_rls_acl.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -9824,8 +9824,8 @@
       "new_blob_sha": "64945d8c07ea068d827aeae0114078c02c675ddf",
       "old_bytes": null,
       "new_bytes": 21916,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "16a30f1e1b3197b7",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/eight_domain_workflow.test.sql",
       "target_blob_sha": "64945d8c07ea068d827aeae0114078c02c675ddf",
@@ -9833,7 +9833,7 @@
         "supabase/tests/eight_domain_workflow.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -9845,14 +9845,14 @@
       "new_blob_sha": "0b3d91107e36f6d20c3b07bd0fdb177da844aa1d",
       "old_bytes": null,
       "new_bytes": 5016,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "daacda25110e9c24",
+      "patch_available": true,
       "target_presence": "PATH_PRESENT_CONTENT_DIFFERS",
       "target_path_match": "supabase/tests/finance_prior_period_adjustment_approval_posting.test.sql",
       "target_blob_sha": "48a6cce89d945ed6dc25bfd0b0b394cfa7ba6ae8",
       "matching_target_paths": [],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -9864,8 +9864,8 @@
       "new_blob_sha": "b434ce3008d3a6678c78b9cb8c377341c6d960db",
       "old_bytes": null,
       "new_bytes": 4545,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "da2cc3e23f034bad",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/foreign_key_covering_indexes.test.sql",
       "target_blob_sha": "b434ce3008d3a6678c78b9cb8c377341c6d960db",
@@ -9873,7 +9873,7 @@
         "supabase/tests/foreign_key_covering_indexes.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -9885,8 +9885,8 @@
       "new_blob_sha": "31c0d81a2e446544ad8b9611e4e5cc9e14c923a8",
       "old_bytes": null,
       "new_bytes": 9234,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "728d45f0a13e58cc",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/hr_workforce_payroll.test.sql",
       "target_blob_sha": "31c0d81a2e446544ad8b9611e4e5cc9e14c923a8",
@@ -9894,7 +9894,7 @@
         "supabase/tests/hr_workforce_payroll.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -9906,8 +9906,8 @@
       "new_blob_sha": "8290915c8b8f8c8d3d50c8acb04c617c6a23e5f2",
       "old_bytes": null,
       "new_bytes": 15532,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "66d4d713e463a200",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/menu_recipe_kitchen_rpc_parity.test.sql",
       "target_blob_sha": "8290915c8b8f8c8d3d50c8acb04c617c6a23e5f2",
@@ -9915,7 +9915,7 @@
         "supabase/tests/menu_recipe_kitchen_rpc_parity.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -9927,8 +9927,8 @@
       "new_blob_sha": "0d6d80ac7f6db91a2dbda7fa213dba04206a8848",
       "old_bytes": null,
       "new_bytes": 2220,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "ab371fe653544982",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/owner_metadata_boolean.test.sql",
       "target_blob_sha": "0d6d80ac7f6db91a2dbda7fa213dba04206a8848",
@@ -9936,7 +9936,7 @@
         "supabase/tests/owner_metadata_boolean.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -9948,8 +9948,8 @@
       "new_blob_sha": "970502ba385468e20cbdb6214ad5617512687620",
       "old_bytes": null,
       "new_bytes": 2703,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "56c7a053470b5ae1",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/pos_cash_preallocated_tender_finalization.test.sql",
       "target_blob_sha": "970502ba385468e20cbdb6214ad5617512687620",
@@ -9957,7 +9957,7 @@
         "supabase/tests/pos_cash_preallocated_tender_finalization.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -9969,8 +9969,8 @@
       "new_blob_sha": "0a48cb64048fa4491a78b0473589d64552c93b63",
       "old_bytes": null,
       "new_bytes": 11016,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "be07062e5c59e714",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/pos_cash_reconciliation_idempotency_close_gate.test.sql",
       "target_blob_sha": "0a48cb64048fa4491a78b0473589d64552c93b63",
@@ -9978,7 +9978,7 @@
         "supabase/tests/pos_cash_reconciliation_idempotency_close_gate.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -9990,8 +9990,8 @@
       "new_blob_sha": "cfb9b10074faffbfe9325d595970906ac21813a9",
       "old_bytes": null,
       "new_bytes": 5063,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "fb3034fce7d758fb",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/pos_checkout_runtime_security_contract.test.sql",
       "target_blob_sha": "cfb9b10074faffbfe9325d595970906ac21813a9",
@@ -9999,7 +9999,7 @@
         "supabase/tests/pos_checkout_runtime_security_contract.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10011,14 +10011,14 @@
       "new_blob_sha": "d429cce20c1f0e17a4c684bf35e017e9ef1195db",
       "old_bytes": null,
       "new_bytes": 1438,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "ed9387966b8aeb29",
+      "patch_available": true,
       "target_presence": "PATH_PRESENT_CONTENT_DIFFERS",
       "target_path_match": "supabase/tests/pos_historical_cash_backfill_fail_closed.test.sql",
       "target_blob_sha": "3853b4ff3418802e54d04f668871a9577ac5e1c4",
       "matching_target_paths": [],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10030,8 +10030,8 @@
       "new_blob_sha": "3aae101cadae145a48e7ad51c6fd1de29ec0fb8c",
       "old_bytes": null,
       "new_bytes": 847,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "e0661e69f7b247cd",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/pos_midtrans_snap_v4_redirect.test.sql",
       "target_blob_sha": "3aae101cadae145a48e7ad51c6fd1de29ec0fb8c",
@@ -10039,7 +10039,7 @@
         "supabase/tests/pos_midtrans_snap_v4_redirect.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10051,14 +10051,14 @@
       "new_blob_sha": "4af8f5d27e34062a9f843bdf5e6c10ca644e35e3",
       "old_bytes": null,
       "new_bytes": 3561,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "e2c56f180908742c",
+      "patch_available": true,
       "target_presence": "PATH_PRESENT_CONTENT_DIFFERS",
       "target_path_match": "supabase/tests/pos_sale_tenant_recipe_bom.test.sql",
       "target_blob_sha": "2b76c735e37a62a14d65d3fb7b659973c667f048",
       "matching_target_paths": [],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10070,8 +10070,8 @@
       "new_blob_sha": "31d3d76f801aa1888d034855d6cf2904849537a8",
       "old_bytes": null,
       "new_bytes": 15765,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "56218d825f1e71ba",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/service_role_jwt_guard_contract.test.sql",
       "target_blob_sha": "31d3d76f801aa1888d034855d6cf2904849537a8",
@@ -10079,7 +10079,7 @@
         "supabase/tests/service_role_jwt_guard_contract.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10091,8 +10091,8 @@
       "new_blob_sha": "26ac0d43595853cd81d3c913d3cf0020e93b25ed",
       "old_bytes": null,
       "new_bytes": 8625,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "276f186dae1ddfd4",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/tenant_bootstrap_atomic.test.sql",
       "target_blob_sha": "26ac0d43595853cd81d3c913d3cf0020e93b25ed",
@@ -10100,7 +10100,7 @@
         "supabase/tests/tenant_bootstrap_atomic.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10112,8 +10112,8 @@
       "new_blob_sha": "f26fda2b78fa4f7a7f1f971c482bb2c847ed01c9",
       "old_bytes": null,
       "new_bytes": 5691,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "2446b9f9431d44a0",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/tenant_cashier_membership_access.test.sql",
       "target_blob_sha": "f26fda2b78fa4f7a7f1f971c482bb2c847ed01c9",
@@ -10121,7 +10121,7 @@
         "supabase/tests/tenant_cashier_membership_access.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10133,14 +10133,14 @@
       "new_blob_sha": "d573a858f4b633f489fc2f15363f58570c2ba92c",
       "old_bytes": null,
       "new_bytes": 2219,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "f788c306cae853df",
+      "patch_available": true,
       "target_presence": "PATH_PRESENT_CONTENT_DIFFERS",
       "target_path_match": "supabase/tests/tenant_direct_client_rls_contract.test.sql",
       "target_blob_sha": "978b8c155f00d3f10013b07da51618f4444cc095",
       "matching_target_paths": [],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10152,8 +10152,8 @@
       "new_blob_sha": "9c778834a0eb5e6f0a12769f1e6a214c71130688",
       "old_bytes": null,
       "new_bytes": 7199,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "e9255e8bba3baa34",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/tenant_invite_atomic.test.sql",
       "target_blob_sha": "9c778834a0eb5e6f0a12769f1e6a214c71130688",
@@ -10161,7 +10161,7 @@
         "supabase/tests/tenant_invite_atomic.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10173,8 +10173,8 @@
       "new_blob_sha": "705549e9b902e05e3f9669cac24ecd182845fb1f",
       "old_bytes": null,
       "new_bytes": 4494,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "60ad51a99c696d32",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/tenant_onboarding_atomic.test.sql",
       "target_blob_sha": "705549e9b902e05e3f9669cac24ecd182845fb1f",
@@ -10182,7 +10182,7 @@
         "supabase/tests/tenant_onboarding_atomic.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10194,8 +10194,8 @@
       "new_blob_sha": "b6c8cf1b73ed117db624e392787172749ebfeaa9",
       "old_bytes": null,
       "new_bytes": 6114,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "7b9ae6a7fc0f4e65",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "tests/contracts/admin-access-review-recovery-support-workflows.test.mjs",
       "target_blob_sha": "b6c8cf1b73ed117db624e392787172749ebfeaa9",
@@ -10203,7 +10203,7 @@
         "tests/contracts/admin-access-review-recovery-support-workflows.test.mjs"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10215,8 +10215,8 @@
       "new_blob_sha": "2d18149bbcd725d15ccedc83e7630c755d3ac6da",
       "old_bytes": null,
       "new_bytes": 6981,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "f2c01e451bfcc048",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "tests/contracts/admin-permission-audit-contract.test.mjs",
       "target_blob_sha": "2d18149bbcd725d15ccedc83e7630c755d3ac6da",
@@ -10224,7 +10224,7 @@
         "tests/contracts/admin-permission-audit-contract.test.mjs"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10236,8 +10236,8 @@
       "new_blob_sha": "21b0b9bebafe8cfebff8d1cb7cd903f91df8871f",
       "old_bytes": null,
       "new_bytes": 5739,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "809b6a021554958d",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "tests/contracts/bi-evidence-ingestion-contract.test.mjs",
       "target_blob_sha": "21b0b9bebafe8cfebff8d1cb7cd903f91df8871f",
@@ -10245,7 +10245,7 @@
         "tests/contracts/bi-evidence-ingestion-contract.test.mjs"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10257,8 +10257,8 @@
       "new_blob_sha": "b2ee37bd3aab01fe037ad248deefdf52ac2e5690",
       "old_bytes": null,
       "new_bytes": 6353,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "e6ce63e1754d8fdb",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "tests/contracts/bi-forecast-report-alert-workflows.test.mjs",
       "target_blob_sha": "b2ee37bd3aab01fe037ad248deefdf52ac2e5690",
@@ -10266,7 +10266,7 @@
         "tests/contracts/bi-forecast-report-alert-workflows.test.mjs"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10278,8 +10278,8 @@
       "new_blob_sha": "a41bfbef6348569a6bd19f53d6bda1e1e487651d",
       "old_bytes": null,
       "new_bytes": 6474,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "109966d3e4fd84cb",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "tests/contracts/blocked-acceptance-remediation-workflows.test.mjs",
       "target_blob_sha": "a41bfbef6348569a6bd19f53d6bda1e1e487651d",
@@ -10287,7 +10287,7 @@
         "tests/contracts/blocked-acceptance-remediation-workflows.test.mjs"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10299,8 +10299,8 @@
       "new_blob_sha": "4502d05833a13166f3d497d4747ae4be4273eee7",
       "old_bytes": null,
       "new_bytes": 4439,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "19372bc025836a10",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "tests/contracts/branch-checklist-audit-contract.test.mjs",
       "target_blob_sha": "4502d05833a13166f3d497d4747ae4be4273eee7",
@@ -10308,7 +10308,7 @@
         "tests/contracts/branch-checklist-audit-contract.test.mjs"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10320,8 +10320,8 @@
       "new_blob_sha": "86deba9a8ab0040529a03c4a9219ac98ad498371",
       "old_bytes": null,
       "new_bytes": 4406,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "99dc76925a3a4ebb",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "tests/contracts/branch-operations-costing-integration.test.mjs",
       "target_blob_sha": "86deba9a8ab0040529a03c4a9219ac98ad498371",
@@ -10329,7 +10329,7 @@
         "tests/contracts/branch-operations-costing-integration.test.mjs"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10341,8 +10341,8 @@
       "new_blob_sha": "211d3182fb52c6b914b3a0a700fc142d0591258b",
       "old_bytes": null,
       "new_bytes": 4430,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "7530a3b42e4c94f8",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "tests/contracts/branch-operations-persistence-sql-contract.test.mjs",
       "target_blob_sha": "211d3182fb52c6b914b3a0a700fc142d0591258b",
@@ -10350,7 +10350,7 @@
         "tests/contracts/branch-operations-persistence-sql-contract.test.mjs"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10362,8 +10362,8 @@
       "new_blob_sha": "fa1163c2cee308cb95760bb907528e9cb3e1e0aa",
       "old_bytes": null,
       "new_bytes": 2779,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "a0b475ae3fff9257",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "tests/contracts/branch-operations-rpc-signature-contract.test.mjs",
       "target_blob_sha": "fa1163c2cee308cb95760bb907528e9cb3e1e0aa",
@@ -10371,7 +10371,7 @@
         "tests/contracts/branch-operations-rpc-signature-contract.test.mjs"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10383,8 +10383,8 @@
       "new_blob_sha": "c22dd6f8ee577ad31732148e312708fd1cde1239",
       "old_bytes": null,
       "new_bytes": 5376,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "18de7a7b4d906195",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "tests/contracts/branch-operations-supabase-repository.test.mjs",
       "target_blob_sha": "c22dd6f8ee577ad31732148e312708fd1cde1239",
@@ -10392,7 +10392,7 @@
         "tests/contracts/branch-operations-supabase-repository.test.mjs"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10404,8 +10404,8 @@
       "new_blob_sha": "e82eb89b0c453f9683dbe08b3648bed65ffe9ec8",
       "old_bytes": null,
       "new_bytes": 8658,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "a061fb175f225bb8",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "tests/contracts/branch-operations-workflows.test.mjs",
       "target_blob_sha": "e82eb89b0c453f9683dbe08b3648bed65ffe9ec8",
@@ -10413,7 +10413,7 @@
         "tests/contracts/branch-operations-workflows.test.mjs"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -10425,8 +10425,8 @@
       "new_blob_sha": "63b8aa65638b0f4ba5b5f115d0df9fa66dc95b8c",
       "old_bytes": null,
       "new_bytes": 1046,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "fa981ebeedbefd7e",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "tests/contracts/branch-product-availability.test.mjs",
       "target_blob_sha": "63b8aa65638b0f4ba5b5f115d0df9fa66dc95b8c",
@@ -10434,7 +10434,7 @@
         "tests/contracts/branch-product-availability.test.mjs"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 217,
@@ -16124,8 +16124,8 @@
       "new_blob_sha": "81111b6ae896356811f27c3ec0e4f05ccbc3622c",
       "old_bytes": null,
       "new_bytes": 283523,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "223f6d04003a85aa",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/FEATURE_ACCEPTANCE_EVIDENCE_MATRIX_20261129.json",
       "target_blob_sha": "81111b6ae896356811f27c3ec0e4f05ccbc3622c",
@@ -16133,7 +16133,7 @@
         "docs/audit/FEATURE_ACCEPTANCE_EVIDENCE_MATRIX_20261129.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -16145,8 +16145,8 @@
       "new_blob_sha": "bbc01b6e6e2c13535149a614d060cf275dc5ed24",
       "old_bytes": null,
       "new_bytes": 164267,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "6d69fa8aa930ac4b",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/FEATURE_GAP_REMEDIATION_REGISTER_20261121.md",
       "target_blob_sha": "bbc01b6e6e2c13535149a614d060cf275dc5ed24",
@@ -16154,7 +16154,7 @@
         "docs/audit/FEATURE_GAP_REMEDIATION_REGISTER_20261121.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -16166,8 +16166,8 @@
       "new_blob_sha": "5120c86726c3a731aeb99b8e1768d6d294fbea51",
       "old_bytes": null,
       "new_bytes": 783891,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "1bd4110b1111c42e",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/FEATURE_ID_CROSSWALK_20261129.json",
       "target_blob_sha": "5120c86726c3a731aeb99b8e1768d6d294fbea51",
@@ -16175,7 +16175,7 @@
         "docs/audit/FEATURE_ID_CROSSWALK_20261129.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -16544,8 +16544,8 @@
       "new_blob_sha": "cafee9a5c5c859304ddab95518ee2200ffbaaf10",
       "old_bytes": null,
       "new_bytes": 210611,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "5bcb664dde860da9",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/NOT_VERIFIED_REMEDIATION_BACKLOG_20261129.json",
       "target_blob_sha": "cafee9a5c5c859304ddab95518ee2200ffbaaf10",
@@ -16553,7 +16553,7 @@
         "docs/audit/NOT_VERIFIED_REMEDIATION_BACKLOG_20261129.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -16691,8 +16691,8 @@
       "new_blob_sha": "4f89f89f3751110ed3f06a4845754cbffd458136",
       "old_bytes": null,
       "new_bytes": 153516,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "22561ab96d9db073",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/PR36_CHANGED_FILE_MANIFEST_20261213_PART1.json",
       "target_blob_sha": "4f89f89f3751110ed3f06a4845754cbffd458136",
@@ -16700,7 +16700,7 @@
         "docs/audit/PR36_CHANGED_FILE_MANIFEST_20261213_PART1.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -16775,8 +16775,8 @@
       "new_blob_sha": "1850f2232937bacc99ded2b5c4bede43f4263302",
       "old_bytes": null,
       "new_bytes": 514191,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "564d22f8a0df3e18",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
       "target_blob_sha": "1850f2232937bacc99ded2b5c4bede43f4263302",
@@ -16784,7 +16784,7 @@
         "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -16817,8 +16817,8 @@
       "new_blob_sha": "f16f5cc65d1e8839be8d9676655d4e684eaad64a",
       "old_bytes": null,
       "new_bytes": 180920,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "9663e9e723eb1ad2",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/PR_DELTA_MIGRATION_WORKFLOW_RECONCILIATION_20261216.md",
       "target_blob_sha": "f16f5cc65d1e8839be8d9676655d4e684eaad64a",
@@ -16826,7 +16826,7 @@
         "docs/audit/PR_DELTA_MIGRATION_WORKFLOW_RECONCILIATION_20261216.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -16838,8 +16838,8 @@
       "new_blob_sha": "aa658e3b6291e9a5c3c30efef1b234d420f5fd6d",
       "old_bytes": null,
       "new_bytes": 391110,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "a1fd8f24af393b2f",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/PR_FILE_MANIFEST_51_20261216.json.md",
       "target_blob_sha": "aa658e3b6291e9a5c3c30efef1b234d420f5fd6d",
@@ -16847,7 +16847,7 @@
         "docs/audit/PR_FILE_MANIFEST_51_20261216.json.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -17578,8 +17578,8 @@
       "new_blob_sha": "f78df5813ddbe7f67d1009e345dfb0c7fef9289f",
       "old_bytes": null,
       "new_bytes": 252068,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "08e3c655115d845d",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audits/applied-migration-divergent-bodies-2026-12-04.md",
       "target_blob_sha": "f78df5813ddbe7f67d1009e345dfb0c7fef9289f",
@@ -17587,7 +17587,7 @@
         "docs/audits/applied-migration-divergent-bodies-2026-12-04.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -17641,8 +17641,8 @@
       "new_blob_sha": "71719abdee923f4f2d27dddaf29b29fba0e62be9",
       "old_bytes": null,
       "new_bytes": 386028,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "c225ff7ed66fbf7a",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audits/recovered-applied-migration-sql-2026-12-03.md",
       "target_blob_sha": "71719abdee923f4f2d27dddaf29b29fba0e62be9",
@@ -17650,7 +17650,7 @@
         "docs/audits/recovered-applied-migration-sql-2026-12-03.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18061,8 +18061,8 @@
       "new_blob_sha": "4e20ca9a78346980f087945d6e1a352614352e2b",
       "old_bytes": null,
       "new_bytes": 3750,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "9858acb9e68b8d31",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/HR_PAYROLL_FINANCE_PROVIDER_RECONCILIATION_2026-11-28.md",
       "target_blob_sha": "4e20ca9a78346980f087945d6e1a352614352e2b",
@@ -18070,7 +18070,7 @@
         "docs/implementation/HR_PAYROLL_FINANCE_PROVIDER_RECONCILIATION_2026-11-28.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18082,8 +18082,8 @@
       "new_blob_sha": "25b11fd36b3ca9fd914779cc327e1815782398d5",
       "old_bytes": null,
       "new_bytes": 1709,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "7cfb6a3b91844004",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/HR_RECRUITMENT_TRAINING_PERFORMANCE_2026-11-27.md",
       "target_blob_sha": "25b11fd36b3ca9fd914779cc327e1815782398d5",
@@ -18091,7 +18091,7 @@
         "docs/implementation/HR_RECRUITMENT_TRAINING_PERFORMANCE_2026-11-27.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18103,8 +18103,8 @@
       "new_blob_sha": "79fc4595e466316f1696239430927de8cbc56b65",
       "old_bytes": null,
       "new_bytes": 1895,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "2d2f0e87c76cb572",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/INTEGRATIONS_CONNECTOR_HEALTH_CATALOG_SYNC_2026-11-27.md",
       "target_blob_sha": "79fc4595e466316f1696239430927de8cbc56b65",
@@ -18112,7 +18112,7 @@
         "docs/implementation/INTEGRATIONS_CONNECTOR_HEALTH_CATALOG_SYNC_2026-11-27.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18124,8 +18124,8 @@
       "new_blob_sha": "1966ab201f901ef1b5a5ab95969987a31e7d2c97",
       "old_bytes": null,
       "new_bytes": 1480,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "d1d52a30a2ffacd0",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/INVENTORY_FIFO_FEFO_VALUATION_2026-11-27.md",
       "target_blob_sha": "1966ab201f901ef1b5a5ab95969987a31e7d2c97",
@@ -18133,7 +18133,7 @@
         "docs/implementation/INVENTORY_FIFO_FEFO_VALUATION_2026-11-27.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18145,8 +18145,8 @@
       "new_blob_sha": "6e3b24f38d1d539ae382371293dba47737b08cd2",
       "old_bytes": null,
       "new_bytes": 1591,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "fe5d0728e179eab4",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/KITCHEN_ROUTING_FOOD_SAFETY_ALLERGENS_2026-11-27.md",
       "target_blob_sha": "6e3b24f38d1d539ae382371293dba47737b08cd2",
@@ -18154,7 +18154,7 @@
         "docs/implementation/KITCHEN_ROUTING_FOOD_SAFETY_ALLERGENS_2026-11-27.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18166,8 +18166,8 @@
       "new_blob_sha": "75f84f2907215a745e13f34c0670fc8f13ce00c5",
       "old_bytes": null,
       "new_bytes": 1727,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "e729e0d1780c6cc6",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/MENU_RECIPE_BOM_UNIT_ECONOMICS_2026-11-27.md",
       "target_blob_sha": "75f84f2907215a745e13f34c0670fc8f13ce00c5",
@@ -18175,7 +18175,7 @@
         "docs/implementation/MENU_RECIPE_BOM_UNIT_ECONOMICS_2026-11-27.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18187,8 +18187,8 @@
       "new_blob_sha": "f5fe45126f29b51dfadb0de65253b3b0c9224045",
       "old_bytes": null,
       "new_bytes": 3689,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "fbf231e3a07be39b",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/MIDTRANS_POS_INTEGRATION_20261129.md",
       "target_blob_sha": "f5fe45126f29b51dfadb0de65253b3b0c9224045",
@@ -18196,7 +18196,7 @@
         "docs/implementation/MIDTRANS_POS_INTEGRATION_20261129.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18208,8 +18208,8 @@
       "new_blob_sha": "e0a2e3349dd69790c05fd6fa86f5a0cebb8092bb",
       "old_bytes": null,
       "new_bytes": 1626,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "4d52db49698a20e5",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/MIDTRANS_POS_SIMULATION_20261129.md",
       "target_blob_sha": "e0a2e3349dd69790c05fd6fa86f5a0cebb8092bb",
@@ -18217,7 +18217,7 @@
         "docs/implementation/MIDTRANS_POS_SIMULATION_20261129.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18229,8 +18229,8 @@
       "new_blob_sha": "64150a9e4cbd6ae271130800a472981c2914109c",
       "old_bytes": null,
       "new_bytes": 2276,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "f6e90d4f577e31a4",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/ORDER_CHANNEL_ETA_SLA_2026-11-27.md",
       "target_blob_sha": "64150a9e4cbd6ae271130800a472981c2914109c",
@@ -18238,7 +18238,7 @@
         "docs/implementation/ORDER_CHANNEL_ETA_SLA_2026-11-27.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18250,8 +18250,8 @@
       "new_blob_sha": "fa7bfadf405ca44ff47fe53368ffa733e064ffcd",
       "old_bytes": null,
       "new_bytes": 14936,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "def926527c2e218a",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/ORDER_MANAGEMENT_GAP_IMPLEMENTATION_CONTRACT_2026-12-14.md",
       "target_blob_sha": "fa7bfadf405ca44ff47fe53368ffa733e064ffcd",
@@ -18259,7 +18259,7 @@
         "docs/implementation/ORDER_MANAGEMENT_GAP_IMPLEMENTATION_CONTRACT_2026-12-14.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18271,8 +18271,8 @@
       "new_blob_sha": "3ad39435f99d28f2f87f31c197b20b9bfb83e3d8",
       "old_bytes": null,
       "new_bytes": 1425,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "f8ec6f0710ad2164",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/POS_PROMOTION_COUPON_VOUCHER_2026-11-27.md",
       "target_blob_sha": "3ad39435f99d28f2f87f31c197b20b9bfb83e3d8",
@@ -18280,7 +18280,7 @@
         "docs/implementation/POS_PROMOTION_COUPON_VOUCHER_2026-11-27.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18292,8 +18292,8 @@
       "new_blob_sha": "46261a847e7b4f9e517bb61447ee9c24f4398bc0",
       "old_bytes": null,
       "new_bytes": 1999,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "2fc1bf13c327a539",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/PROCUREMENT_SUPPLIER_WORKFLOWS_2026-11-27.md",
       "target_blob_sha": "46261a847e7b4f9e517bb61447ee9c24f4398bc0",
@@ -18301,7 +18301,7 @@
         "docs/implementation/PROCUREMENT_SUPPLIER_WORKFLOWS_2026-11-27.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18313,8 +18313,8 @@
       "new_blob_sha": "e15076b0befbec12d3cd6defe1c1d9845922b32f",
       "old_bytes": null,
       "new_bytes": 1897,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "45ac87d575ebe95a",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/QUALITY_PILOT_ROLLBACK_ACCESSIBILITY_GATES_2026-11-27.md",
       "target_blob_sha": "e15076b0befbec12d3cd6defe1c1d9845922b32f",
@@ -18322,7 +18322,7 @@
         "docs/implementation/QUALITY_PILOT_ROLLBACK_ACCESSIBILITY_GATES_2026-11-27.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18334,8 +18334,8 @@
       "new_blob_sha": "f4187cb7451b67e429423526b5583ddcf22b5dd9",
       "old_bytes": null,
       "new_bytes": 9805,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "494e9a8d20343658",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/RESELLER_MANUAL_PAYMENT_POLICY_20261129.md",
       "target_blob_sha": "f4187cb7451b67e429423526b5583ddcf22b5dd9",
@@ -18343,7 +18343,7 @@
         "docs/implementation/RESELLER_MANUAL_PAYMENT_POLICY_20261129.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18355,8 +18355,8 @@
       "new_blob_sha": "0834d4415d78161684efcbed660df9df382997a6",
       "old_bytes": null,
       "new_bytes": 4459,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "a8b06f6cfc34fb66",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/RESELLER_SALES_ORDER_WORKFLOW.md",
       "target_blob_sha": "0834d4415d78161684efcbed660df9df382997a6",
@@ -18364,7 +18364,7 @@
         "docs/implementation/RESELLER_SALES_ORDER_WORKFLOW.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18376,8 +18376,8 @@
       "new_blob_sha": "78ab85bf99b9cd8c852118b263bc1bea52e8c19b",
       "old_bytes": null,
       "new_bytes": 2169,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "7cef26d145496f03",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/SAAS_BILLING_WORKFLOW_2026-11-26.md",
       "target_blob_sha": "78ab85bf99b9cd8c852118b263bc1bea52e8c19b",
@@ -18385,7 +18385,7 @@
         "docs/implementation/SAAS_BILLING_WORKFLOW_2026-11-26.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18397,8 +18397,8 @@
       "new_blob_sha": "9160f2765b63b59dad3e3b8d99eeccfc3d193093",
       "old_bytes": null,
       "new_bytes": 31208,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "55114c3c57d9d39a",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/STAGING_SCHEMA_RECONNAISSANCE_EIGHT_DOMAINS_2026-11-25.md",
       "target_blob_sha": "9160f2765b63b59dad3e3b8d99eeccfc3d193093",
@@ -18406,7 +18406,7 @@
         "docs/implementation/STAGING_SCHEMA_RECONNAISSANCE_EIGHT_DOMAINS_2026-11-25.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -18418,8 +18418,8 @@
       "new_blob_sha": "f429534b5a064d6cc70bf3cbaa64a50244f5a41c",
       "old_bytes": null,
       "new_bytes": 27308,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "549d2fec357050aa",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/implementation/sql/BI_ANALYTICS_SCHEMA_DRAFT.sql",
       "target_blob_sha": "f429534b5a064d6cc70bf3cbaa64a50244f5a41c",
@@ -18427,7 +18427,7 @@
         "docs/implementation/sql/BI_ANALYTICS_SCHEMA_DRAFT.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -21136,8 +21136,8 @@
       "new_blob_sha": "4c0fa79eb10840dea7692e6e5a40ae1536971ceb",
       "old_bytes": null,
       "new_bytes": 347916,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "cdb5b8ff563ddfe6",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "erp.html",
       "target_blob_sha": "4c0fa79eb10840dea7692e6e5a40ae1536971ceb",
@@ -21145,7 +21145,7 @@
         "erp.html"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -23908,8 +23908,8 @@
       "new_blob_sha": "d36f790e3c8c09ba4333db9c3676d0bd8f5e2273",
       "old_bytes": null,
       "new_bytes": 467258,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "75380cc531d536b8",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/functions/dlice-orders/index.ts",
       "target_blob_sha": "d36f790e3c8c09ba4333db9c3676d0bd8f5e2273",
@@ -23917,7 +23917,7 @@
         "supabase/functions/dlice-orders/index.ts"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -24223,8 +24223,8 @@
       "new_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
       "old_bytes": null,
       "new_bytes": 8679,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "429edbf4c20d57fc",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
       "target_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
@@ -24232,7 +24232,7 @@
         "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -24244,8 +24244,8 @@
       "new_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
       "old_bytes": null,
       "new_bytes": 961,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "f8af995996775214",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
       "target_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
@@ -24253,7 +24253,7 @@
         "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -25546,8 +25546,8 @@
       "new_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
       "old_bytes": null,
       "new_bytes": 106059,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "99100ce677c355da",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
       "target_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
@@ -25555,7 +25555,7 @@
         "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -25567,8 +25567,8 @@
       "new_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
       "old_bytes": null,
       "new_bytes": 112520,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "3d9534c9bba2aac9",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
       "target_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
@@ -25576,7 +25576,7 @@
         "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -26738,8 +26738,8 @@
       "new_blob_sha": "40c35a8fca112775c670103d965ca06c93feceb3",
       "old_bytes": null,
       "new_bytes": 13604,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "afd234427adc6c96",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql",
       "target_blob_sha": "40c35a8fca112775c670103d965ca06c93feceb3",
@@ -26747,7 +26747,7 @@
         "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -26759,8 +26759,8 @@
       "new_blob_sha": "30ef086d776352f76eaf9776001f91d90e2e0b6b",
       "old_bytes": null,
       "new_bytes": 31273,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "0e25af5b827904de",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261206063012_procurement_po_approval.sql",
       "target_blob_sha": "30ef086d776352f76eaf9776001f91d90e2e0b6b",
@@ -26768,7 +26768,7 @@
         "supabase/migrations/20261206063012_procurement_po_approval.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -26780,8 +26780,8 @@
       "new_blob_sha": "4a71e806af8e86cf428378e374927581f96ff777",
       "old_bytes": null,
       "new_bytes": 10987,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "e461bbfa0363d357",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261206070554_hr_employee_onboarding_atomic.sql",
       "target_blob_sha": "4a71e806af8e86cf428378e374927581f96ff777",
@@ -26789,7 +26789,7 @@
         "supabase/migrations/20261206070554_hr_employee_onboarding_atomic.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -26801,8 +26801,8 @@
       "new_blob_sha": "96620613d475578718be2679f59d22bee166c3f8",
       "old_bytes": null,
       "new_bytes": 7993,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "7fab7f132787f088",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261206070601_pos_sale_fulfillment_transition_atomic.sql",
       "target_blob_sha": "96620613d475578718be2679f59d22bee166c3f8",
@@ -26810,7 +26810,7 @@
         "supabase/migrations/20261206070601_pos_sale_fulfillment_transition_atomic.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -26822,8 +26822,8 @@
       "new_blob_sha": "8ec3049f9cd2688cffa1110c58e6a922d7ea8725",
       "old_bytes": null,
       "new_bytes": 35754,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "04c67f42c27a453e",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261207124419_production_floor_finished_goods_separation.sql",
       "target_blob_sha": "8ec3049f9cd2688cffa1110c58e6a922d7ea8725",
@@ -26831,7 +26831,7 @@
         "supabase/migrations/20261207124419_production_floor_finished_goods_separation.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -26843,8 +26843,8 @@
       "new_blob_sha": "43257d4aced48aea66b25424adc2762b4b9e9945",
       "old_bytes": null,
       "new_bytes": 382,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "6cd2b301cd86f326",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261207125258_finished_goods_ledger_service_role_acl.sql",
       "target_blob_sha": "43257d4aced48aea66b25424adc2762b4b9e9945",
@@ -26852,7 +26852,7 @@
         "supabase/migrations/20261207125258_finished_goods_ledger_service_role_acl.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -26864,8 +26864,8 @@
       "new_blob_sha": "6589eb944b85e39376cff8372f539268ce889f6a",
       "old_bytes": null,
       "new_bytes": 2141,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "e9a743242b338102",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261208140055_finished_goods_foreign_key_indexes.sql",
       "target_blob_sha": "6589eb944b85e39376cff8372f539268ce889f6a",
@@ -26873,7 +26873,7 @@
         "supabase/migrations/20261208140055_finished_goods_foreign_key_indexes.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -28002,8 +28002,8 @@
       "new_blob_sha": "817be99571f2f21364881326cdf99c0efd98df52",
       "old_bytes": null,
       "new_bytes": 165818,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "6aeaa13f77f77cf4",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/eight_domain_rls_acl.test.sql",
       "target_blob_sha": "817be99571f2f21364881326cdf99c0efd98df52",
@@ -28011,7 +28011,7 @@
         "supabase/tests/eight_domain_rls_acl.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 246,
@@ -37029,8 +37029,8 @@
       "new_blob_sha": "4f89f89f3751110ed3f06a4845754cbffd458136",
       "old_bytes": null,
       "new_bytes": 153516,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "22561ab96d9db073",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/PR36_CHANGED_FILE_MANIFEST_20261213_PART1.json",
       "target_blob_sha": "4f89f89f3751110ed3f06a4845754cbffd458136",
@@ -37038,7 +37038,7 @@
         "docs/audit/PR36_CHANGED_FILE_MANIFEST_20261213_PART1.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 289,
@@ -39122,8 +39122,8 @@
       "new_blob_sha": "81111b6ae896356811f27c3ec0e4f05ccbc3622c",
       "old_bytes": null,
       "new_bytes": 283523,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "223f6d04003a85aa",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/FEATURE_ACCEPTANCE_EVIDENCE_MATRIX_20261129.json",
       "target_blob_sha": "81111b6ae896356811f27c3ec0e4f05ccbc3622c",
@@ -39131,7 +39131,7 @@
         "docs/audit/FEATURE_ACCEPTANCE_EVIDENCE_MATRIX_20261129.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -39143,8 +39143,8 @@
       "new_blob_sha": "bbc01b6e6e2c13535149a614d060cf275dc5ed24",
       "old_bytes": null,
       "new_bytes": 164267,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "6d69fa8aa930ac4b",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/FEATURE_GAP_REMEDIATION_REGISTER_20261121.md",
       "target_blob_sha": "bbc01b6e6e2c13535149a614d060cf275dc5ed24",
@@ -39152,7 +39152,7 @@
         "docs/audit/FEATURE_GAP_REMEDIATION_REGISTER_20261121.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -39164,8 +39164,8 @@
       "new_blob_sha": "5120c86726c3a731aeb99b8e1768d6d294fbea51",
       "old_bytes": null,
       "new_bytes": 783891,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "1bd4110b1111c42e",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/FEATURE_ID_CROSSWALK_20261129.json",
       "target_blob_sha": "5120c86726c3a731aeb99b8e1768d6d294fbea51",
@@ -39173,7 +39173,7 @@
         "docs/audit/FEATURE_ID_CROSSWALK_20261129.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -39521,8 +39521,8 @@
       "new_blob_sha": "cafee9a5c5c859304ddab95518ee2200ffbaaf10",
       "old_bytes": null,
       "new_bytes": 210611,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "5bcb664dde860da9",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/NOT_VERIFIED_REMEDIATION_BACKLOG_20261129.json",
       "target_blob_sha": "cafee9a5c5c859304ddab95518ee2200ffbaaf10",
@@ -39530,7 +39530,7 @@
         "docs/audit/NOT_VERIFIED_REMEDIATION_BACKLOG_20261129.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -39626,8 +39626,8 @@
       "new_blob_sha": "1850f2232937bacc99ded2b5c4bede43f4263302",
       "old_bytes": null,
       "new_bytes": 514191,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "564d22f8a0df3e18",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
       "target_blob_sha": "1850f2232937bacc99ded2b5c4bede43f4263302",
@@ -39635,7 +39635,7 @@
         "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -39647,8 +39647,8 @@
       "new_blob_sha": "1a5098354e6f044a349748d6fc39c1352b59b7fa",
       "old_bytes": null,
       "new_bytes": 16691,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "3ad2d3b38c1a3537",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/PR_HISTORY_AND_STAGING_RECONCILIATION_2026-11-28.md",
       "target_blob_sha": "1a5098354e6f044a349748d6fc39c1352b59b7fa",
@@ -39656,7 +39656,7 @@
         "docs/audit/PR_HISTORY_AND_STAGING_RECONCILIATION_2026-11-28.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -39668,8 +39668,8 @@
       "new_blob_sha": "f99fbb066acaa95e36746d39656aa77bd50c4336",
       "old_bytes": null,
       "new_bytes": 47218,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "eeb457d81b738013",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/PR_INVENTORY_CURRENT_RELEASE_GATE_20261121.md",
       "target_blob_sha": "f99fbb066acaa95e36746d39656aa77bd50c4336",
@@ -39677,7 +39677,7 @@
         "docs/audit/PR_INVENTORY_CURRENT_RELEASE_GATE_20261121.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -39689,8 +39689,8 @@
       "new_blob_sha": "4cdeb288cea6759519301c357dcdbe1414a2a8e6",
       "old_bytes": null,
       "new_bytes": 94813,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "fa476ad941c3ce29",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/STAGING_MIGRATION_CROSSWALK_20261129.json",
       "target_blob_sha": "4cdeb288cea6759519301c357dcdbe1414a2a8e6",
@@ -39698,7 +39698,7 @@
         "docs/audit/STAGING_MIGRATION_CROSSWALK_20261129.json"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -39710,8 +39710,8 @@
       "new_blob_sha": "1c015abd934d465eb30eb27500b204a6d754e53b",
       "old_bytes": null,
       "new_bytes": 23581,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "74b3b114fba24658",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/STAGING_MIGRATION_PROVENANCE_2026-12-06.md",
       "target_blob_sha": "1c015abd934d465eb30eb27500b204a6d754e53b",
@@ -39719,7 +39719,7 @@
         "docs/audit/STAGING_MIGRATION_PROVENANCE_2026-12-06.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -39731,8 +39731,8 @@
       "new_blob_sha": "b8be3fb5e7a1b9fe25ea0f66387b1cf4379c854b",
       "old_bytes": null,
       "new_bytes": 10581,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "ec6ed9dece93de05",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/STAGING_MIGRATION_PROVENANCE_RECONCILIATION_20261203.md",
       "target_blob_sha": "b8be3fb5e7a1b9fe25ea0f66387b1cf4379c854b",
@@ -39740,7 +39740,7 @@
         "docs/audit/STAGING_MIGRATION_PROVENANCE_RECONCILIATION_20261203.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -39920,8 +39920,8 @@
       "new_blob_sha": "f78df5813ddbe7f67d1009e345dfb0c7fef9289f",
       "old_bytes": null,
       "new_bytes": 252068,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "08e3c655115d845d",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audits/applied-migration-divergent-bodies-2026-12-04.md",
       "target_blob_sha": "f78df5813ddbe7f67d1009e345dfb0c7fef9289f",
@@ -39929,7 +39929,7 @@
         "docs/audits/applied-migration-divergent-bodies-2026-12-04.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -39983,8 +39983,8 @@
       "new_blob_sha": "71719abdee923f4f2d27dddaf29b29fba0e62be9",
       "old_bytes": null,
       "new_bytes": 386028,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "c225ff7ed66fbf7a",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audits/recovered-applied-migration-sql-2026-12-03.md",
       "target_blob_sha": "71719abdee923f4f2d27dddaf29b29fba0e62be9",
@@ -39992,7 +39992,7 @@
         "docs/audits/recovered-applied-migration-sql-2026-12-03.md"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41496,8 +41496,8 @@
       "new_blob_sha": "6e4d595c814133fba7aaf47cf1a8c43a61df08c3",
       "old_bytes": null,
       "new_bytes": 18773,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "720b54e45db44de3",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261206120000_customer_price_policy_quantity_tiers.sql",
       "target_blob_sha": "6e4d595c814133fba7aaf47cf1a8c43a61df08c3",
@@ -41505,7 +41505,7 @@
         "docs/migration-source-archive/20261206120000_customer_price_policy_quantity_tiers.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41517,8 +41517,8 @@
       "new_blob_sha": "6c84d159d4f74ccf48167406db3e724c51d42259",
       "old_bytes": null,
       "new_bytes": 2344,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "f960f514a9d2435a",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261206130000_reseller_h2_cutoff_guard.sql",
       "target_blob_sha": "6c84d159d4f74ccf48167406db3e724c51d42259",
@@ -41526,7 +41526,7 @@
         "docs/migration-source-archive/20261206130000_reseller_h2_cutoff_guard.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41538,8 +41538,8 @@
       "new_blob_sha": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
       "old_bytes": null,
       "new_bytes": 24964,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "b80b05c61c6961d6",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261206143000_reseller_sales_order_aggregate.sql",
       "target_blob_sha": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
@@ -41549,7 +41549,7 @@
         "supabase/migrations/20261208141428_reseller_sales_order_aggregate.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41561,8 +41561,8 @@
       "new_blob_sha": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
       "old_bytes": null,
       "new_bytes": 14281,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "73e603fa7ef27ed9",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261206160000_public_checkout_owner_price_snapshot.sql",
       "target_blob_sha": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
@@ -41572,7 +41572,7 @@
         "supabase/migrations/20261208144423_public_checkout_owner_price_snapshot.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41584,8 +41584,8 @@
       "new_blob_sha": "52933a4abd2ee780d302396ddc5cf8f5471a6568",
       "old_bytes": null,
       "new_bytes": 2142,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "29234206fdcaec7a",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261207131000_finished_goods_foreign_key_indexes.sql",
       "target_blob_sha": "52933a4abd2ee780d302396ddc5cf8f5471a6568",
@@ -41593,7 +41593,7 @@
         "docs/migration-source-archive/20261207131000_finished_goods_foreign_key_indexes.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41605,8 +41605,8 @@
       "new_blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707",
       "old_bytes": null,
       "new_bytes": 31295,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "bf13c0f8717fe77d",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261208/20261128101500_executive_sales_monitor.sql",
       "target_blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707",
@@ -41615,7 +41615,7 @@
         "supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41627,8 +41627,8 @@
       "new_blob_sha": "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
       "old_bytes": null,
       "new_bytes": 42247,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "dd0c6ab24a5ee1cf",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261208/20261128102000_executive_approval_center.sql",
       "target_blob_sha": "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
@@ -41636,7 +41636,7 @@
         "docs/migration-source-archive/20261208/20261128102000_executive_approval_center.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41648,8 +41648,8 @@
       "new_blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f",
       "old_bytes": null,
       "new_bytes": 24719,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "f295953d5b262364",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261208/20261128103000_pos_shift_cash_workflow.sql",
       "target_blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f",
@@ -41658,7 +41658,7 @@
         "supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41670,8 +41670,8 @@
       "new_blob_sha": "6bc1e551224f65efabd11f7a4b420296aec0ed70",
       "old_bytes": null,
       "new_bytes": 13791,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "19065e66231282a7",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261208/20261128103500_order_state_transition_atomic.sql",
       "target_blob_sha": "6bc1e551224f65efabd11f7a4b420296aec0ed70",
@@ -41679,7 +41679,7 @@
         "docs/migration-source-archive/20261208/20261128103500_order_state_transition_atomic.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41691,8 +41691,8 @@
       "new_blob_sha": "499ac1ec9480dad0f89967ceacfe3b1e0e31a2c1",
       "old_bytes": null,
       "new_bytes": 11177,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "3246817fcadedbc5",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261208/20261128104000_pos_sale_fulfillment_types.sql",
       "target_blob_sha": "499ac1ec9480dad0f89967ceacfe3b1e0e31a2c1",
@@ -41701,7 +41701,7 @@
         "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41713,8 +41713,8 @@
       "new_blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff",
       "old_bytes": null,
       "new_bytes": 59775,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "1160362688ca6a47",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261208/20261129050000_menu_recipe_workflows.sql",
       "target_blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff",
@@ -41722,7 +41722,7 @@
         "docs/migration-source-archive/20261208/20261129050000_menu_recipe_workflows.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41734,8 +41734,8 @@
       "new_blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45",
       "old_bytes": null,
       "new_bytes": 64520,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "3c8cc1f53f80e4dd",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261208/20261129051000_kitchen_production_workflows.sql",
       "target_blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45",
@@ -41744,7 +41744,7 @@
         "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41756,8 +41756,8 @@
       "new_blob_sha": "622999519057e4d563faf9faa44e4cb473e57b52",
       "old_bytes": null,
       "new_bytes": 4083,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "4ab9bd6d4013883d",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261208/20261129153600_pos_manual_approval_atomic_tender_finalize.sql",
       "target_blob_sha": "622999519057e4d563faf9faa44e4cb473e57b52",
@@ -41766,7 +41766,7 @@
         "supabase/migrations/20261129163650_pos_manual_approval_atomic_tender_finalize.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41778,8 +41778,8 @@
       "new_blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
       "old_bytes": null,
       "new_bytes": 7646,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "76488562c72b43b5",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261208/20261129172425_20261130102000_pos_cash_tender_receipt_finance_finalization.sql",
       "target_blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
@@ -41789,7 +41789,7 @@
         "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41801,8 +41801,8 @@
       "new_blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
       "old_bytes": null,
       "new_bytes": 2201,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "36d4f78ca750e9e0",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261208/20261129172429_20261130102500_kds_ticket_item_tenant_scope.sql",
       "target_blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
@@ -41812,7 +41812,7 @@
         "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41824,8 +41824,8 @@
       "new_blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
       "old_bytes": null,
       "new_bytes": 3745,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "38e3729def3f63f4",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261208/20261129172431_20261130103000_admin_profile_audited_security_definer_owner_guard.sql",
       "target_blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
@@ -41835,7 +41835,7 @@
         "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -41847,8 +41847,8 @@
       "new_blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
       "old_bytes": null,
       "new_bytes": 7646,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "76488562c72b43b5",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/migration-source-archive/20261208/20261130102000_pos_cash_tender_receipt_finance_finalization.sql",
       "target_blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
@@ -41858,7 +41858,7 @@
         "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -43058,14 +43058,14 @@
       "new_blob_sha": "7714154837f87935283b6c022569c3013127d34f",
       "old_bytes": null,
       "new_bytes": 339322,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "f9b1f9c43c0f4c2d",
+      "patch_available": true,
       "target_presence": "PATH_PRESENT_CONTENT_DIFFERS",
       "target_path_match": "erp.html",
       "target_blob_sha": "4c0fa79eb10840dea7692e6e5a40ae1536971ceb",
       "matching_target_paths": [],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -45818,14 +45818,14 @@
       "new_blob_sha": "cc42b21a4c32680b7ab742259ec882610e67c266",
       "old_bytes": null,
       "new_bytes": 436161,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "6ffdcaa7500ed3b9",
+      "patch_available": true,
       "target_presence": "PATH_PRESENT_CONTENT_DIFFERS",
       "target_path_match": "supabase/functions/dlice-orders/index.ts",
       "target_blob_sha": "d36f790e3c8c09ba4333db9c3676d0bd8f5e2273",
       "matching_target_paths": [],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -46024,8 +46024,8 @@
       "new_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
       "old_bytes": null,
       "new_bytes": 8679,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "429edbf4c20d57fc",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
       "target_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
@@ -46033,7 +46033,7 @@
         "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -46045,8 +46045,8 @@
       "new_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
       "old_bytes": null,
       "new_bytes": 961,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "f8af995996775214",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
       "target_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
@@ -46054,7 +46054,7 @@
         "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -47347,8 +47347,8 @@
       "new_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
       "old_bytes": null,
       "new_bytes": 106059,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "99100ce677c355da",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
       "target_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
@@ -47356,7 +47356,7 @@
         "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -47368,8 +47368,8 @@
       "new_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
       "old_bytes": null,
       "new_bytes": 112520,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "3d9534c9bba2aac9",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
       "target_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
@@ -47377,7 +47377,7 @@
         "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
@@ -49150,8 +49150,8 @@
       "new_blob_sha": "817be99571f2f21364881326cdf99c0efd98df52",
       "old_bytes": null,
       "new_bytes": 165818,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "6aeaa13f77f77cf4",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/tests/eight_domain_rls_acl.test.sql",
       "target_blob_sha": "817be99571f2f21364881326cdf99c0efd98df52",
@@ -49159,7 +49159,7 @@
         "supabase/tests/eight_domain_rls_acl.test.sql"
       ],
       "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_status": "RECONSTRUCTED_ADDED_FILE_DIFF"
     },
     {
       "pr": 290,
