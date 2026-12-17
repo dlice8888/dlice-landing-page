@@ -1,0 +1,335 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 18",
+  "rows": [
+    {
+      "blob_sha": "a46c47177f37c4b66c99b03957797a51f1973144",
+      "paths": [
+        "supabase/migrations/20261129151614_pos_refund_requires_verified_tender.sql"
+      ],
+      "content_chars": 1120,
+      "content_fingerprint": "fnv1a64:f2b20672bb2e3be2",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "pos_sale_tenders",
+        "v_def"
+      ]
+    },
+    {
+      "blob_sha": "a4a9d6ae179723a2a212d722b8b5ec88969e2466",
+      "paths": [
+        "supabase/migrations/20261203183856_audited_tenant_membership_permissions.sql"
+      ],
+      "content_chars": 14283,
+      "content_fingerprint": "fnv1a64:a8e9833f86dbc0f3",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "dlice_revoke_tenant_membership_audited",
+        "dlice_save_branch_assignment_audited",
+        "dlice_set_tenant_member_permissions_audited"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "branch_assignments",
+        "branches",
+        "job_positions",
+        "jsonb_array_elements",
+        "jsonb_array_elements_text",
+        "p_ends_on",
+        "public",
+        "tenant_memberships",
+        "tenants",
+        "v_assignment",
+        "v_existing",
+        "v_membership_status",
+        "v_next_permissions",
+        "v_other_admin_count",
+        "v_position_active",
+        "v_target_role",
+        "v_tenant_id",
+        "v_tenant_status"
+      ]
+    },
+    {
+      "blob_sha": "a4abf5f1226be379f19ffb402db6c82a3e57f6d3",
+      "paths": [
+        "supabase/migrations/20261020160307_lock_internal_table_rls.sql"
+      ],
+      "content_chars": 3687,
+      "content_fingerprint": "fnv1a64:854581efe2cd84c2",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC",
+        "browser"
+      ]
+    },
+    {
+      "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4",
+      "paths": [
+        "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql"
+      ],
+      "content_chars": 66790,
+      "content_fingerprint": "fnv1a64:a6e263ac86cc177e",
+      "creates_tables": [
+        "branch_product_availability",
+        "menu_stock_availability_quotes",
+        "pricing_change_requests",
+        "pricing_policies",
+        "recipe_bom_lines",
+        "recipe_bom_versions",
+        "recipe_change_requests",
+        "recipe_change_rollout_branches",
+        "tenant_inventory_catalog",
+        "tenant_inventory_catalog_mapping_events",
+        "tenant_product_catalog",
+        "tenant_product_catalog_mapping_events",
+        "tenant_product_categories",
+        "tenant_product_modifier_options",
+        "tenant_recipe_scopes",
+        "tenant_regions"
+      ],
+      "alters_tables": [
+        "branches",
+        "public",
+        "recipe_change_requests"
+      ],
+      "creates_functions": [
+        "activate_recipe_version",
+        "approve_and_rollout_recipe_change",
+        "map_tenant_inventory_item",
+        "map_tenant_recipe_scope",
+        "publish_product_catalog",
+        "quote_menu_stock_availability",
+        "request_product_price_change",
+        "request_recipe_change",
+        "resolve_effective_product_price",
+        "save_recipe_bom",
+        "set_branch_product_availability"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "inventory_items",
+        "products",
+        "recipe_bom_versions",
+        "recipe_change_requests",
+        "recipes",
+        "tenant_inventory_catalog",
+        "tenant_product_catalog",
+        "tenant_product_categories",
+        "tenant_recipe_scopes",
+        "tenant_regions",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "branch_inventory",
+        "branch_product_availability",
+        "branch_product_capacity",
+        "branches",
+        "date",
+        "desc",
+        "discovered",
+        "existing",
+        "expanded",
+        "ingredients",
+        "inventory_items",
+        "inventory_uom_conversions",
+        "is",
+        "jsonb_array_elements",
+        "lateral",
+        "menu_stock_availability_quotes",
+        "on",
+        "pg_constraint",
+        "pricing_change_requests",
+        "pricing_policies",
+        "production_prep_plan_reservations",
+        "products",
+        "public",
+        "recipe_bom_lines",
+        "recipe_bom_versions",
+        "recipe_change_requests",
+        "recipe_change_rollout_branches",
+        "recipe_tree",
+        "recipes",
+        "service_role",
+        "set",
+        "tenant_inventory_catalog",
+        "tenant_inventory_catalog_mapping_events",
+        "tenant_memberships",
+        "tenant_product_catalog",
+        "tenant_product_catalog_mapping_events",
+        "tenant_product_categories",
+        "tenant_recipe_scopes",
+        "tenant_regions",
+        "timestamptz",
+        "v_ack",
+        "v_active",
+        "v_branch",
+        "v_capacity",
+        "v_cycle",
+        "v_existing",
+        "v_latest",
+        "v_line_count",
+        "v_price",
+        "v_prior_status",
+        "v_product",
+        "v_recipe",
+        "v_req",
+        "v_role",
+        "v_row",
+        "v_saved",
+        "v_target",
+        "v_version"
+      ]
+    },
+    {
+      "blob_sha": "ac1f03012c05773e9d25dec67fc377a9deb96f35",
+      "paths": [
+        "supabase/migrations/20261129151338_pos_refund_ledger_immutability_and_limits.sql"
+      ],
+      "content_chars": 4736,
+      "content_fingerprint": "fnv1a64:c3cbc24027de7187",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "or",
+        "pos_sale_items",
+        "v_def",
+        "v_sold_qty"
+      ]
+    },
+    {
+      "blob_sha": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
+      "paths": [
+        "supabase/migrations/20261208141428_reseller_sales_order_aggregate.sql"
+      ],
+      "content_chars": 24964,
+      "content_fingerprint": "fnv1a64:dbe42abd10d2e1df",
+      "creates_tables": [
+        "reseller_order_approvals",
+        "reseller_order_events",
+        "reseller_order_idempotency",
+        "reseller_order_price_snapshots",
+        "reseller_sales_order_items",
+        "reseller_sales_orders"
+      ],
+      "alters_tables": [
+        "public"
+      ],
+      "creates_functions": [
+        "dlice_create_reseller_sales_order",
+        "dlice_list_reseller_order_catalog",
+        "dlice_list_reseller_sales_orders",
+        "dlice_reject_reseller_evidence_mutation"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "customer_price_policies",
+        "products",
+        "reseller_sales_order_items",
+        "reseller_sales_orders",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "DESC",
+        "LATERAL",
+        "OR",
+        "PUBLIC",
+        "branch_assignments",
+        "branches",
+        "customer_price_policies",
+        "jsonb_array_elements",
+        "products",
+        "reseller_order_events",
+        "reseller_order_idempotency",
+        "reseller_order_price_snapshots",
+        "reseller_sales_order_items",
+        "reseller_sales_orders",
+        "tenant_memberships",
+        "tenant_product_catalog",
+        "tenants",
+        "v_catalog",
+        "v_existing",
+        "v_item_id",
+        "v_order_id",
+        "v_order_number",
+        "v_orders",
+        "v_policy",
+        "v_product_name",
+        "v_reseller_tenant_id",
+        "v_seller_tenant_id"
+      ]
+    },
+    {
+      "blob_sha": "aec50090e33d26d67e2c76001617cf0ae18a8164",
+      "paths": [
+        "supabase/migrations/20261128030031_20261126192514_executive_command_center.sql"
+      ],
+      "content_chars": 16481,
+      "content_fingerprint": "fnv1a64:19a6de8acd715945",
+      "creates_tables": [
+        "executive_alert_events",
+        "executive_branch_ranking_items",
+        "executive_branch_rankings",
+        "executive_kpi_targets",
+        "executive_operational_alerts"
+      ],
+      "alters_tables": [
+        "public"
+      ],
+      "creates_functions": [
+        "executive_publish_branch_ranking",
+        "executive_transition_alert",
+        "executive_verify_alert"
+      ],
+      "references_tables": [
+        "auth",
+        "bi_metric_definitions",
+        "bi_metric_snapshots",
+        "branches",
+        "executive_branch_rankings",
+        "executive_operational_alerts",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "anon",
+        "bi_metric_snapshots",
+        "branches",
+        "executive_alert_events",
+        "executive_branch_ranking_items",
+        "executive_branch_rankings",
+        "executive_kpi_targets",
+        "executive_operational_alerts",
+        "lateral",
+        "public",
+        "reviewed",
+        "tenants",
+        "v",
+        "v_count",
+        "v_prior",
+        "v_ranking",
+        "v_snapshot_ids"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
