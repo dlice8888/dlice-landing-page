@@ -1,0 +1,1833 @@
+{
+  "schema": "dlice.pr36.base-blob-enrichment.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "rows": [
+    {
+      "pr": 161,
+      "path": ".github/workflows/quality-checks.yml",
+      "base_path": ".github/workflows/quality-checks.yml",
+      "base_tree_sha": "ba2b0eebb325b61009e72cc33016642adcad132d",
+      "base_blob_sha": "91725a4fe0c04d52843a9bc3cd91b8272882e465",
+      "base_size_bytes": 14673,
+      "base_path_present": true
+    },
+    {
+      "pr": 161,
+      "path": "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
+      "base_path": "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
+      "base_tree_sha": "ba2b0eebb325b61009e72cc33016642adcad132d",
+      "base_blob_sha": "683700f769a10729bd5b711679d7bd26405833f0",
+      "base_size_bytes": 635447,
+      "base_path_present": true
+    },
+    {
+      "pr": 161,
+      "path": "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
+      "base_path": "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
+      "base_tree_sha": "ba2b0eebb325b61009e72cc33016642adcad132d",
+      "base_blob_sha": "4c04af66825c4f56ba531d5d9888ba4cabc17219",
+      "base_size_bytes": 494891,
+      "base_path_present": true
+    },
+    {
+      "pr": 161,
+      "path": "erp.html",
+      "base_path": "erp.html",
+      "base_tree_sha": "ba2b0eebb325b61009e72cc33016642adcad132d",
+      "base_blob_sha": "9ff1f64c502bc1fc5df8d2f7c8a60bddf231b9b6",
+      "base_size_bytes": 286618,
+      "base_path_present": true
+    },
+    {
+      "pr": 161,
+      "path": "supabase/functions/dlice-orders/index.ts",
+      "base_path": "supabase/functions/dlice-orders/index.ts",
+      "base_tree_sha": "ba2b0eebb325b61009e72cc33016642adcad132d",
+      "base_blob_sha": "11aaba135b81b033b0346f17e1ccb34e7a8cbedb",
+      "base_size_bytes": 387834,
+      "base_path_present": true
+    },
+    {
+      "pr": 161,
+      "path": "tests/contracts/pos-split-tender-contract.test.mjs",
+      "base_path": "tests/contracts/pos-split-tender-contract.test.mjs",
+      "base_tree_sha": "ba2b0eebb325b61009e72cc33016642adcad132d",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": ".github/workflows/quality-checks.yml",
+      "base_path": ".github/workflows/quality-checks.yml",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "91725a4fe0c04d52843a9bc3cd91b8272882e465",
+      "base_size_bytes": 14673,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "docs/implementation/sql/EXECUTIVE_T01_T02_APPROVAL_AND_SALES_SOURCE.sql",
+      "base_path": "docs/implementation/sql/EXECUTIVE_T01_T02_APPROVAL_AND_SALES_SOURCE.sql",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "docs/implementation/sql/EXECUTIVE_T01_T02_STAGING_ACCEPTANCE.sql",
+      "base_path": "docs/implementation/sql/EXECUTIVE_T01_T02_STAGING_ACCEPTANCE.sql",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "erp.html",
+      "base_path": "erp.html",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "9ff1f64c502bc1fc5df8d2f7c8a60bddf231b9b6",
+      "base_size_bytes": 286618,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/branch-product-availability.mjs",
+      "base_path": "src/branch-product-availability.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "42a102f3375fefcfcd0e8e432039c170a3decbc0",
+      "base_size_bytes": 1546,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/business-order-number.mjs",
+      "base_path": "src/business-order-number.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "a238e268b91a5c01b1bed0bb08e872b963eaa564",
+      "base_size_bytes": 1139,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/executive-approval-center.mjs",
+      "base_path": "src/executive-approval-center.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "5fd84d176211506154678e26fc2958d2364e08c2",
+      "base_size_bytes": 9520,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/executive-approval-service.mjs",
+      "base_path": "src/executive-approval-service.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "src/executive-sales-monitor.mjs",
+      "base_path": "src/executive-sales-monitor.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "fd2d23d0910fbef6e504f4039bb3f4be95c1fc80",
+      "base_size_bytes": 8908,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/inventory-adjustment-approval.mjs",
+      "base_path": "src/inventory-adjustment-approval.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "eb19f36ce76953d787e0a5d552473bcf6da82f80",
+      "base_size_bytes": 2687,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/inventory-balance-service.mjs",
+      "base_path": "src/inventory-balance-service.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "5f01484ed61c2da97c42bbe77b444bbbfb4847e0",
+      "base_size_bytes": 1469,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/inventory-cycle-count.mjs",
+      "base_path": "src/inventory-cycle-count.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "756c4526057bf31d6c2c8591d5d75ca8bcd02f07",
+      "base_size_bytes": 1713,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/inventory-reorder-planner.mjs",
+      "base_path": "src/inventory-reorder-planner.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "44cba3373548523afa7963be4273de681d0818e8",
+      "base_size_bytes": 1264,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/inventory-stock-buckets.mjs",
+      "base_path": "src/inventory-stock-buckets.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "0932ea44ed1585ceddb574925951b9663226383f",
+      "base_size_bytes": 1744,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/inventory-uom-conversion.mjs",
+      "base_path": "src/inventory-uom-conversion.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "6d23b3535bd6e3c2ea39e6618bb11cc68252bf66",
+      "base_size_bytes": 1323,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/kds-lifecycle.mjs",
+      "base_path": "src/kds-lifecycle.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "a4c5416a2df2e49226a59d6848b142c61d35803a",
+      "base_size_bytes": 1905,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/kds-prep-sla.mjs",
+      "base_path": "src/kds-prep-sla.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "e65f7e957f8f4c1ba8dddaa7f21dec1317c55344",
+      "base_size_bytes": 1343,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/kds-station-board.mjs",
+      "base_path": "src/kds-station-board.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "978a1214def34d3ff0e6676d091442296768ed07",
+      "base_size_bytes": 1954,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/menu-stock-availability.mjs",
+      "base_path": "src/menu-stock-availability.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "6f4a7cbcc29ace942ff11516686b0837dc8ae97e",
+      "base_size_bytes": 1431,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/order-availability-policy.mjs",
+      "base_path": "src/order-availability-policy.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "3c439fa24992bf0dbb253d33f629cb8e2420aebb",
+      "base_size_bytes": 1706,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/order-branch-router.mjs",
+      "base_path": "src/order-branch-router.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "d328c349745946a60e72de2f94e381a188078e13",
+      "base_size_bytes": 1928,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/order-cancellation-history.mjs",
+      "base_path": "src/order-cancellation-history.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "09ad465db5b2a00cca705ee38a16683ea3a39a76",
+      "base_size_bytes": 4411,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/order-notification-dispatcher.mjs",
+      "base_path": "src/order-notification-dispatcher.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "87de1e11f84910df4b20de61c3ededf41bedeb69",
+      "base_size_bytes": 1977,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/order-payment-fulfillment-state.mjs",
+      "base_path": "src/order-payment-fulfillment-state.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "b0498aaec042fb6c1a5ce8326c10d9b32c51eb33",
+      "base_size_bytes": 3077,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/order-timeline.mjs",
+      "base_path": "src/order-timeline.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "592705c635effbeaf9587c3d007199a0112c84c8",
+      "base_size_bytes": 2151,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/order-unified-queue.mjs",
+      "base_path": "src/order-unified-queue.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "fa94ce310ae72583ee77d2970cb2cc1cb3aa78ce",
+      "base_size_bytes": 1487,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/pos-cart.mjs",
+      "base_path": "src/pos-cart.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "b32145a720dab367a93c35d1ee8f948bf47c3745",
+      "base_size_bytes": 4363,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/pos-cash-drawer.mjs",
+      "base_path": "src/pos-cash-drawer.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "aa97a9d00722093925d63f681a25c100ca800476",
+      "base_size_bytes": 2566,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/pos-order-type.mjs",
+      "base_path": "src/pos-order-type.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "5bbcde1aa2dfb5bd49fb5357b4b5d55358c8805a",
+      "base_size_bytes": 2692,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/pos-payment-methods.mjs",
+      "base_path": "src/pos-payment-methods.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "7ebb53ecdd9d1b5e406d91a9f7e256552c3dd7b4",
+      "base_size_bytes": 7430,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/pos-refund-void-workflow.mjs",
+      "base_path": "src/pos-refund-void-workflow.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "10cef98324d6dc55203b3c4086cc15d27f2fe2d2",
+      "base_size_bytes": 4018,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/pos-shift-workflow.mjs",
+      "base_path": "src/pos-shift-workflow.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "119ebdcd9b7957c2e5b1b51a92d05c5e0f00299d",
+      "base_size_bytes": 2458,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/pricing-policy-engine.mjs",
+      "base_path": "src/pricing-policy-engine.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "026bbb190d2c93264851fedb21304c0920dbb0c0",
+      "base_size_bytes": 2052,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/procurement-stock-reconciliation.mjs",
+      "base_path": "src/procurement-stock-reconciliation.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "1a242ec7df1604fb884bc6dcc666c9418d3a5357",
+      "base_size_bytes": 1961,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/product-catalog-admin.mjs",
+      "base_path": "src/product-catalog-admin.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "9b436c09e35242a22a7368b9a3def4e721c74969",
+      "base_size_bytes": 2431,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/production-consumption-reconciliation.mjs",
+      "base_path": "src/production-consumption-reconciliation.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "3a6685aad0b531f0fa358b69ec0ddc980db81609",
+      "base_size_bytes": 1852,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/production-mode-router.mjs",
+      "base_path": "src/production-mode-router.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "2805b651f3c2323f99816d661c0cad5dd84c7759",
+      "base_size_bytes": 1326,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/production-prep-planner.mjs",
+      "base_path": "src/production-prep-planner.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "8d0de7a4c1996a52f0853ab47d39365fbbd1839d",
+      "base_size_bytes": 1382,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/recipe-bom-editor.mjs",
+      "base_path": "src/recipe-bom-editor.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "61cc72b4eb55d7725cc73ee288a8ff8c9cf0dde4",
+      "base_size_bytes": 2042,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/recipe-change-workflow.mjs",
+      "base_path": "src/recipe-change-workflow.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "e174125576aa9cabdb458606b32fa37a46516e80",
+      "base_size_bytes": 2046,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/recipe-version-lifecycle.mjs",
+      "base_path": "src/recipe-version-lifecycle.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "a89dfffdaa143e2a25c61c02f37875110b8f6731",
+      "base_size_bytes": 1418,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/recipe-yield-costing.mjs",
+      "base_path": "src/recipe-yield-costing.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "7a6a9ef777f114c9d56357c005960e03f3d31c5f",
+      "base_size_bytes": 1969,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/stock-movement-ledger.mjs",
+      "base_path": "src/stock-movement-ledger.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "04e86fc94f22a41d06fdbd64cfeb2c2423b90c73",
+      "base_size_bytes": 1412,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "src/warehouse-location-tree.mjs",
+      "base_path": "src/warehouse-location-tree.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "7b3c8618accd22f2cb33c125f8555eb7eb21fbb5",
+      "base_size_bytes": 1410,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "supabase/functions/_shared/executive-sales-monitor.mjs",
+      "base_path": "supabase/functions/_shared/executive-sales-monitor.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "supabase/functions/dlice-orders/index.ts",
+      "base_path": "supabase/functions/dlice-orders/index.ts",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "11aaba135b81b033b0346f17e1ccb34e7a8cbedb",
+      "base_size_bytes": 387834,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/executive-approval-center-ui-contract.test.mjs",
+      "base_path": "tests/contracts/executive-approval-center-ui-contract.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/executive-approval-center.test.mjs",
+      "base_path": "tests/contracts/executive-approval-center.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "468e435ff84e4f5c61e02cff8b7dd1442d0c0206",
+      "base_size_bytes": 10122,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/executive-approval-edge-contract.test.mjs",
+      "base_path": "tests/contracts/executive-approval-edge-contract.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/executive-approval-service.test.mjs",
+      "base_path": "tests/contracts/executive-approval-service.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/executive-approval-ui-contract.test.mjs",
+      "base_path": "tests/contracts/executive-approval-ui-contract.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/executive-sales-monitor-acceptance.test.mjs",
+      "base_path": "tests/contracts/executive-sales-monitor-acceptance.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/executive-sales-monitor-attribution.test.mjs",
+      "base_path": "tests/contracts/executive-sales-monitor-attribution.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/executive-sales-monitor-edge-contract.test.mjs",
+      "base_path": "tests/contracts/executive-sales-monitor-edge-contract.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/executive-sales-monitor-ui-contract.test.mjs",
+      "base_path": "tests/contracts/executive-sales-monitor-ui-contract.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/executive-t01-t02-sql-source-contract.test.mjs",
+      "base_path": "tests/contracts/executive-t01-t02-sql-source-contract.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/inventory-warehouse-workflows.test.mjs",
+      "base_path": "tests/contracts/inventory-warehouse-workflows.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/kitchen-production-workflows.test.mjs",
+      "base_path": "tests/contracts/kitchen-production-workflows.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/menu-recipe-engineering-workflows.test.mjs",
+      "base_path": "tests/contracts/menu-recipe-engineering-workflows.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/order-management-workflows.test.mjs",
+      "base_path": "tests/contracts/order-management-workflows.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/pos-cash-drawer.test.mjs",
+      "base_path": "tests/contracts/pos-cash-drawer.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "9712c1ad7b9325fcc94f501e16bd48c145d451f4",
+      "base_size_bytes": 2299,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/pos-core-workflows.test.mjs",
+      "base_path": "tests/contracts/pos-core-workflows.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/pos-split-tender-edge-contract.test.mjs",
+      "base_path": "tests/contracts/pos-split-tender-edge-contract.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/pos-split-tender-ui-contract.test.mjs",
+      "base_path": "tests/contracts/pos-split-tender-ui-contract.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+      "base_path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "ec88d6036cbd78a97066f13e52c9b2ee0d3cc1a0",
+      "base_size_bytes": 15783,
+      "base_path_present": true
+    },
+    {
+      "pr": 162,
+      "path": "tests/executive-approval-center.test.mjs",
+      "base_path": "tests/executive-approval-center.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/executive-sales-monitor.test.mjs",
+      "base_path": "tests/executive-sales-monitor.test.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 162,
+      "path": "tests/runtime/dlice-orders-auth-action-probes.mjs",
+      "base_path": "tests/runtime/dlice-orders-auth-action-probes.mjs",
+      "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "base_blob_sha": "b545380f1a7c8d50ea09bff357ff2c3005d40697",
+      "base_size_bytes": 4897,
+      "base_path_present": true
+    },
+    {
+      "pr": 163,
+      "path": ".github/workflows/quality-checks.yml",
+      "base_path": ".github/workflows/quality-checks.yml",
+      "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "base_blob_sha": "91725a4fe0c04d52843a9bc3cd91b8272882e465",
+      "base_size_bytes": 14673,
+      "base_path_present": true
+    },
+    {
+      "pr": 163,
+      "path": "docs/release/2026-11-28-executive-t01-t02.md",
+      "base_path": "docs/release/2026-11-28-executive-t01-t02.md",
+      "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 163,
+      "path": "erp.html",
+      "base_path": "erp.html",
+      "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "base_blob_sha": "9ff1f64c502bc1fc5df8d2f7c8a60bddf231b9b6",
+      "base_size_bytes": 286618,
+      "base_path_present": true
+    },
+    {
+      "pr": 163,
+      "path": "scripts/staging-release-contract-tests.mjs",
+      "base_path": "scripts/staging-release-contract-tests.mjs",
+      "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "base_blob_sha": "2d6718c4a705d46715ab9849d05634ea9d8af0b5",
+      "base_size_bytes": 14561,
+      "base_path_present": true
+    },
+    {
+      "pr": 163,
+      "path": "src/executive-approval-center.mjs",
+      "base_path": "src/executive-approval-center.mjs",
+      "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "base_blob_sha": "5fd84d176211506154678e26fc2958d2364e08c2",
+      "base_size_bytes": 9520,
+      "base_path_present": true
+    },
+    {
+      "pr": 163,
+      "path": "src/executive-persistence-repository.mjs",
+      "base_path": "src/executive-persistence-repository.mjs",
+      "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 163,
+      "path": "src/executive-sales-monitor.mjs",
+      "base_path": "src/executive-sales-monitor.mjs",
+      "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "base_blob_sha": "fd2d23d0910fbef6e504f4039bb3f4be95c1fc80",
+      "base_size_bytes": 8908,
+      "base_path_present": true
+    },
+    {
+      "pr": 163,
+      "path": "supabase/functions/dlice-orders/index.ts",
+      "base_path": "supabase/functions/dlice-orders/index.ts",
+      "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "base_blob_sha": "11aaba135b81b033b0346f17e1ccb34e7a8cbedb",
+      "base_size_bytes": 387834,
+      "base_path_present": true
+    },
+    {
+      "pr": 163,
+      "path": "supabase/migrations/20261128110000_executive_command_center_persistence.sql",
+      "base_path": "supabase/migrations/20261128110000_executive_command_center_persistence.sql",
+      "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 163,
+      "path": "tests/contracts/bi-evidence-ingestion-contract.test.mjs",
+      "base_path": "tests/contracts/bi-evidence-ingestion-contract.test.mjs",
+      "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "base_blob_sha": "21b0b9bebafe8cfebff8d1cb7cd903f91df8871f",
+      "base_size_bytes": 5739,
+      "base_path_present": true
+    },
+    {
+      "pr": 163,
+      "path": "tests/contracts/executive-persistence-sql-contract.test.mjs",
+      "base_path": "tests/contracts/executive-persistence-sql-contract.test.mjs",
+      "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 163,
+      "path": "tests/contracts/executive-persistence.contract.test.mjs",
+      "base_path": "tests/contracts/executive-persistence.contract.test.mjs",
+      "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 163,
+      "path": "tests/contracts/executive-sales-approval.contract.test.mjs",
+      "base_path": "tests/contracts/executive-sales-approval.contract.test.mjs",
+      "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 163,
+      "path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+      "base_path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+      "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "base_blob_sha": "ec88d6036cbd78a97066f13e52c9b2ee0d3cc1a0",
+      "base_size_bytes": 15783,
+      "base_path_present": true
+    },
+    {
+      "pr": 163,
+      "path": "tests/runtime/dlice-orders-auth-action-probes.mjs",
+      "base_path": "tests/runtime/dlice-orders-auth-action-probes.mjs",
+      "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "base_blob_sha": "b545380f1a7c8d50ea09bff357ff2c3005d40697",
+      "base_size_bytes": 4897,
+      "base_path_present": true
+    },
+    {
+      "pr": 167,
+      "path": ".github/workflows/staging-apply-pr164-migrations.yml",
+      "base_path": ".github/workflows/staging-apply-pr164-migrations.yml",
+      "base_tree_sha": "dd6c0a3cc23ed8b5a648b5f456dec7c6ffdf023b",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 167,
+      "path": ".github/workflows/staging-executive-approval-e6.yml",
+      "base_path": ".github/workflows/staging-executive-approval-e6.yml",
+      "base_tree_sha": "dd6c0a3cc23ed8b5a648b5f456dec7c6ffdf023b",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 167,
+      "path": "tests/runtime/staging-passwordless-auth.mjs",
+      "base_path": "tests/runtime/staging-passwordless-auth.mjs",
+      "base_tree_sha": "dd6c0a3cc23ed8b5a648b5f456dec7c6ffdf023b",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 167,
+      "path": "tests/runtime/supabase-api-key.mjs",
+      "base_path": "tests/runtime/supabase-api-key.mjs",
+      "base_tree_sha": "dd6c0a3cc23ed8b5a648b5f456dec7c6ffdf023b",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 167,
+      "path": "tests/staging/executive-approval-positive.mjs",
+      "base_path": "tests/staging/executive-approval-positive.mjs",
+      "base_tree_sha": "dd6c0a3cc23ed8b5a648b5f456dec7c6ffdf023b",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 177,
+      "path": "docs/audit/FEATURE_ACCEPTANCE_EVIDENCE_MATRIX_20261129.json",
+      "base_path": "docs/audit/FEATURE_ACCEPTANCE_EVIDENCE_MATRIX_20261129.json",
+      "base_tree_sha": "dd6c0a3cc23ed8b5a648b5f456dec7c6ffdf023b",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": ".github/workflows/feature-acceptance-midtrans.yml",
+      "base_path": ".github/workflows/feature-acceptance-midtrans.yml",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "c0c370326faefcdfc4c53a018e8d35f760b98d2e",
+      "base_size_bytes": 1205,
+      "base_path_present": true
+    },
+    {
+      "pr": 181,
+      "path": ".github/workflows/quality-checks.yml",
+      "base_path": ".github/workflows/quality-checks.yml",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "f64cab8852f605f4c93603dd28d6582f074fbc87",
+      "base_size_bytes": 14852,
+      "base_path_present": true
+    },
+    {
+      "pr": 181,
+      "path": "docs/POS_HQ_MANUAL_PAYMENT_ACCEPTANCE.md",
+      "base_path": "docs/POS_HQ_MANUAL_PAYMENT_ACCEPTANCE.md",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "docs/audits/FOUR_SOURCE_ONLY_MIGRATIONS_DEPENDENCY_AUDIT_20261130.md",
+      "base_path": "docs/audits/FOUR_SOURCE_ONLY_MIGRATIONS_DEPENDENCY_AUDIT_20261130.md",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "docs/audits/MIDTRANS_EVIDENCE_REQUEST_20261130.md",
+      "base_path": "docs/audits/MIDTRANS_EVIDENCE_REQUEST_20261130.md",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "docs/audits/MIDTRANS_LEGACY_DISPOSITION_20261130.md",
+      "base_path": "docs/audits/MIDTRANS_LEGACY_DISPOSITION_20261130.md",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "docs/audits/STAGING_MIGRATION_EXECUTION_RUNBOOK_20261130.md",
+      "base_path": "docs/audits/STAGING_MIGRATION_EXECUTION_RUNBOOK_20261130.md",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "docs/audits/STAGING_MIGRATION_RECONCILIATION_20261130.md",
+      "base_path": "docs/audits/STAGING_MIGRATION_RECONCILIATION_20261130.md",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "docs/audits/migration-source-archive/20261129104739_20261128102000_executive_approval_center.sql",
+      "base_path": "docs/audits/migration-source-archive/20261129104739_20261128102000_executive_approval_center.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "docs/audits/migration-source-archive/20261129104911_20261128103500_order_state_transition_atomic.sql",
+      "base_path": "docs/audits/migration-source-archive/20261129104911_20261128103500_order_state_transition_atomic.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "docs/audits/migration-source-archive/20261129104916_20261129050000_menu_recipe_workflows.sql",
+      "base_path": "docs/audits/migration-source-archive/20261129104916_20261129050000_menu_recipe_workflows.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "docs/audits/migration-source-archive/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+      "base_path": "docs/audits/migration-source-archive/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "docs/audits/migration-source-archive/20261129171529_kds_ticket_item_tenant_scope.sql",
+      "base_path": "docs/audits/migration-source-archive/20261129171529_kds_ticket_item_tenant_scope.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "docs/audits/migration-source-archive/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+      "base_path": "docs/audits/migration-source-archive/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "erp.html",
+      "base_path": "erp.html",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "43cd62ca4459c079ffa24017cd6dd6f97bf8afa0",
+      "base_size_bytes": 282901,
+      "base_path_present": true
+    },
+    {
+      "pr": 181,
+      "path": "src/pos-payment-policy.mjs",
+      "base_path": "src/pos-payment-policy.mjs",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "src/supabase-pos-workflow-adapter.mjs",
+      "base_path": "src/supabase-pos-workflow-adapter.mjs",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "09594cfd2958316ac6c3f3f716b266624ef42834",
+      "base_size_bytes": 10167,
+      "base_path_present": true
+    },
+    {
+      "pr": 181,
+      "path": "supabase/functions/dlice-orders/index.ts",
+      "base_path": "supabase/functions/dlice-orders/index.ts",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "c0730e4b5d66108b5098b7af88c80b3f66116527",
+      "base_size_bytes": 375022,
+      "base_path_present": true
+    },
+    {
+      "pr": 181,
+      "path": "supabase/functions/dlice-orders/tenant-permissions.ts",
+      "base_path": "supabase/functions/dlice-orders/tenant-permissions.ts",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "a167265c75ad54f8b0b2253002a05b812e195a3e",
+      "base_size_bytes": 6338,
+      "base_path_present": true
+    },
+    {
+      "pr": 181,
+      "path": "supabase/functions/pos-midtrans-payment/index.ts",
+      "base_path": "supabase/functions/pos-midtrans-payment/index.ts",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/functions/pos-midtrans-payment/index_test.ts",
+      "base_path": "supabase/functions/pos-midtrans-payment/index_test.ts",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/functions/pos-midtrans-payment/retired.ts",
+      "base_path": "supabase/functions/pos-midtrans-payment/retired.ts",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+      "base_path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "base_size_bytes": 42247,
+      "base_path_present": true
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
+      "base_path": "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "6bc1e551224f65efabd11f7a4b420296aec0ed70",
+      "base_size_bytes": 13791,
+      "base_path_present": true
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+      "base_path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "base_size_bytes": 59775,
+      "base_path_present": true
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+      "base_path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql",
+      "base_path": "supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+      "base_path": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "d0d65927fd3154a58f5997a5fc1043faeb8571d9",
+      "base_size_bytes": 11128,
+      "base_path_present": true
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
+      "base_path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129144700_tenant_account_type_actor_fk_index.sql",
+      "base_path": "supabase/migrations/20261129144700_tenant_account_type_actor_fk_index.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129145201_pos_payment_intent_midtrans_event_atomic.sql",
+      "base_path": "supabase/migrations/20261129145201_pos_payment_intent_midtrans_event_atomic.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129145243_pos_midtrans_event_guard_and_receipt_snapshot_fix.sql",
+      "base_path": "supabase/migrations/20261129145243_pos_midtrans_event_guard_and_receipt_snapshot_fix.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129145439_pos_reseller_manual_approval_and_tender_atomic.sql",
+      "base_path": "supabase/migrations/20261129145439_pos_reseller_manual_approval_and_tender_atomic.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129145823_pos_midtrans_duplicate_success_guard.sql",
+      "base_path": "supabase/migrations/20261129145823_pos_midtrans_duplicate_success_guard.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129150019_pos_payment_ledger_fk_indexes.sql",
+      "base_path": "supabase/migrations/20261129150019_pos_payment_ledger_fk_indexes.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129150426_pos_manual_proof_object_validation.sql",
+      "base_path": "supabase/migrations/20261129150426_pos_manual_proof_object_validation.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129150921_pos_midtrans_settlement_finance_reconciliation.sql",
+      "base_path": "supabase/migrations/20261129150921_pos_midtrans_settlement_finance_reconciliation.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129151238_pos_refund_void_compensation_atomic.sql",
+      "base_path": "supabase/migrations/20261129151238_pos_refund_void_compensation_atomic.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129151338_pos_refund_ledger_immutability_and_limits.sql",
+      "base_path": "supabase/migrations/20261129151338_pos_refund_ledger_immutability_and_limits.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129151410_pos_payment_success_dispatch_kds.sql",
+      "base_path": "supabase/migrations/20261129151410_pos_payment_success_dispatch_kds.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129151614_pos_refund_requires_verified_tender.sql",
+      "base_path": "supabase/migrations/20261129151614_pos_refund_requires_verified_tender.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129152426_pos_midtrans_snap_transaction_persistence.sql",
+      "base_path": "supabase/migrations/20261129152426_pos_midtrans_snap_transaction_persistence.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129152910_pos_refund_approval_version_and_claim_context.sql",
+      "base_path": "supabase/migrations/20261129152910_pos_refund_approval_version_and_claim_context.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129153253_pos_reseller_hq_payment_instructions.sql",
+      "base_path": "supabase/migrations/20261129153253_pos_reseller_hq_payment_instructions.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129153402_pos_reseller_payment_instruction_vault_publish.sql",
+      "base_path": "supabase/migrations/20261129153402_pos_reseller_payment_instruction_vault_publish.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129153600_pos_manual_approval_atomic_tender_finalize.sql",
+      "base_path": "supabase/migrations/20261129153600_pos_manual_approval_atomic_tender_finalize.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129165134_pos_unified_manual_midtrans_settlement_reconciliation.sql",
+      "base_path": "supabase/migrations/20261129165134_pos_unified_manual_midtrans_settlement_reconciliation.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129165214_pos_settlement_actor_authorization_null_guard.sql",
+      "base_path": "supabase/migrations/20261129165214_pos_settlement_actor_authorization_null_guard.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261130102000_pos_cash_tender_receipt_finance_finalization.sql",
+      "base_path": "supabase/migrations/20261130102000_pos_cash_tender_receipt_finance_finalization.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261130102500_kds_ticket_item_tenant_scope.sql",
+      "base_path": "supabase/migrations/20261130102500_kds_ticket_item_tenant_scope.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261130103000_admin_profile_audited_security_definer_owner_guard.sql",
+      "base_path": "supabase/migrations/20261130103000_admin_profile_audited_security_definer_owner_guard.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261130110000_tenant_invite_auth_lookup_security_definer.sql",
+      "base_path": "supabase/migrations/20261130110000_tenant_invite_auth_lookup_security_definer.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql",
+      "base_path": "supabase/migrations/20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261130121101_pos_hq_manual_payment_cross_tenant.sql",
+      "base_path": "supabase/migrations/20261130121101_pos_hq_manual_payment_cross_tenant.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261130121102_harden_owner_branch_assignment_json_boolean.sql",
+      "base_path": "supabase/migrations/20261130121102_harden_owner_branch_assignment_json_boolean.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261130121103_pos_cash_tender_single_atomic_finalize.sql",
+      "base_path": "supabase/migrations/20261130121103_pos_cash_tender_single_atomic_finalize.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/tests/pos_hq_manual_payment_cross_tenant.test.sql",
+      "base_path": "supabase/tests/pos_hq_manual_payment_cross_tenant.test.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/tests/pos_hq_manual_payment_runtime.test.sql",
+      "base_path": "supabase/tests/pos_hq_manual_payment_runtime.test.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "supabase/tests/service_role_jwt_guard_contract.test.sql",
+      "base_path": "supabase/tests/service_role_jwt_guard_contract.test.sql",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "e82f3f2dba174f582b068f7c93a8116ebe9faf4f",
+      "base_size_bytes": 15745,
+      "base_path_present": true
+    },
+    {
+      "pr": 181,
+      "path": "tests/contracts/hq-manual-payment-checkout.test.mjs",
+      "base_path": "tests/contracts/hq-manual-payment-checkout.test.mjs",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "tests/contracts/pos-cart.test.mjs",
+      "base_path": "tests/contracts/pos-cart.test.mjs",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "57651db6125350bda92b84093618fcce1b97272a",
+      "base_size_bytes": 4607,
+      "base_path_present": true
+    },
+    {
+      "pr": 181,
+      "path": "tests/contracts/pos-hq-manual-payment-migration.test.mjs",
+      "base_path": "tests/contracts/pos-hq-manual-payment-migration.test.mjs",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "tests/contracts/pos-payment-policy.test.mjs",
+      "base_path": "tests/contracts/pos-payment-policy.test.mjs",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
+      "base_path": "tests/contracts/pos-payment-provider-fail-closed.test.mjs",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "10a0ab1e41140831638a4512fb23950a87a4f488",
+      "base_size_bytes": 3829,
+      "base_path_present": true
+    },
+    {
+      "pr": 181,
+      "path": "tests/contracts/pos-shift-cash-migration.test.mjs",
+      "base_path": "tests/contracts/pos-shift-cash-migration.test.mjs",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "884cfbdf6e1eea2dcd03f8d456abb046ca0ea552",
+      "base_size_bytes": 4830,
+      "base_path_present": true
+    },
+    {
+      "pr": 181,
+      "path": "tests/contracts/staging-migration-reconciliation-manifest.test.mjs",
+      "base_path": "tests/contracts/staging-migration-reconciliation-manifest.test.mjs",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 181,
+      "path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+      "base_path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "02b4897769b44830f92c64bba6813300ad6448fc",
+      "base_size_bytes": 15792,
+      "base_path_present": true
+    },
+    {
+      "pr": 181,
+      "path": "tests/runtime/dlice-orders-auth-action-probes.mjs",
+      "base_path": "tests/runtime/dlice-orders-auth-action-probes.mjs",
+      "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "base_blob_sha": "a0131d2140b639fe724e2dc2e6bf73f4f97078fa",
+      "base_size_bytes": 4897,
+      "base_path_present": true
+    },
+    {
+      "pr": 215,
+      "path": ".github/workflows/quality-checks.yml",
+      "base_path": ".github/workflows/quality-checks.yml",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": "9d0462cac54bde4a4dbfa480d706f353f2e0cb5e",
+      "base_size_bytes": 15682,
+      "base_path_present": true
+    },
+    {
+      "pr": 215,
+      "path": ".github/workflows/staging-historical-cash-adjustment-submit.yml",
+      "base_path": ".github/workflows/staging-historical-cash-adjustment-submit.yml",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": ".github/workflows/staging-historical-cash-backfill.yml",
+      "base_path": ".github/workflows/staging-historical-cash-backfill.yml",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "docs/release/2026-12-04-historical-cash-tender-backfill-workflow.md",
+      "base_path": "docs/release/2026-12-04-historical-cash-tender-backfill-workflow.md",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "docs/release/PROCUREMENT_MIGRATION_LEDGER_ALIGNMENT_2026-12-06.md",
+      "base_path": "docs/release/PROCUREMENT_MIGRATION_LEDGER_ALIGNMENT_2026-12-06.md",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "erp.html",
+      "base_path": "erp.html",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": "8b31d2f89674d384120889f68d6420fbfbb56c91",
+      "base_size_bytes": 302926,
+      "base_path_present": true
+    },
+    {
+      "pr": 215,
+      "path": "supabase/functions/dlice-orders/index.ts",
+      "base_path": "supabase/functions/dlice-orders/index.ts",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": "4ec939bad8bf9abaa604d200c9f676f70e2b6f28",
+      "base_size_bytes": 399906,
+      "base_path_present": true
+    },
+    {
+      "pr": 215,
+      "path": "supabase/functions/finance-coa-admin/index.ts",
+      "base_path": "supabase/functions/finance-coa-admin/index.ts",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "supabase/migrations/20261204171235_pos_historical_cash_backfill_missing_period_fail_closed.sql",
+      "base_path": "supabase/migrations/20261204171235_pos_historical_cash_backfill_missing_period_fail_closed.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "supabase/migrations/20261204173137_finance_prior_period_adjustment_approval_and_posting.sql",
+      "base_path": "supabase/migrations/20261204173137_finance_prior_period_adjustment_approval_and_posting.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql",
+      "base_path": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "supabase/migrations/20261205120000_harden_historical_cash_backfill_source_evidence.sql",
+      "base_path": "supabase/migrations/20261205120000_harden_historical_cash_backfill_source_evidence.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "supabase/migrations/20261205130000_revoke_postgres_default_table_sequence_client_privileges.sql",
+      "base_path": "supabase/migrations/20261205130000_revoke_postgres_default_table_sequence_client_privileges.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "supabase/migrations/20261212063335_20261212100000_procurement_ap_tenant_scoped_coa.sql",
+      "base_path": "supabase/migrations/20261212063335_20261212100000_procurement_ap_tenant_scoped_coa.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "supabase/migrations/20261212070155_procurement_ap_owner_mapping_approver.sql",
+      "base_path": "supabase/migrations/20261212070155_procurement_ap_owner_mapping_approver.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "supabase/tests/default_function_execute_acl.test.sql",
+      "base_path": "supabase/tests/default_function_execute_acl.test.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": "dbe2fe1c94668934485d80486e9d53239f695a7a",
+      "base_size_bytes": 4338,
+      "base_path_present": true
+    },
+    {
+      "pr": 215,
+      "path": "supabase/tests/default_postgres_table_sequence_acl.test.sql",
+      "base_path": "supabase/tests/default_postgres_table_sequence_acl.test.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "supabase/tests/finance_prior_period_adjustment_approval_posting.test.sql",
+      "base_path": "supabase/tests/finance_prior_period_adjustment_approval_posting.test.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "supabase/tests/pos_historical_cash_backfill_fail_closed.test.sql",
+      "base_path": "supabase/tests/pos_historical_cash_backfill_fail_closed.test.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "supabase/tests/procurement_ap_owner_mapping_approver.test.sql",
+      "base_path": "supabase/tests/procurement_ap_owner_mapping_approver.test.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "supabase/tests/procurement_ap_tenant_scoped_coa.test.sql",
+      "base_path": "supabase/tests/procurement_ap_tenant_scoped_coa.test.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "tests/contracts/historical-cash-backfill-workflow.test.mjs",
+      "base_path": "tests/contracts/historical-cash-backfill-workflow.test.mjs",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "tests/staging/historical-cash-tender-backfill.mjs",
+      "base_path": "tests/staging/historical-cash-tender-backfill.mjs",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": "2dac6fbc9b8431e78811577cdec36b30e71afc21",
+      "base_size_bytes": 16277,
+      "base_path_present": true
+    },
+    {
+      "pr": 215,
+      "path": "tests/staging/run-historical-cash-tender-backfill.mjs",
+      "base_path": "tests/staging/run-historical-cash-tender-backfill.mjs",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 215,
+      "path": "tests/staging/submit-historical-cash-adjustment-requests.mjs",
+      "base_path": "tests/staging/submit-historical-cash-adjustment-requests.mjs",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 216,
+      "path": ".github/workflows/quality-checks.yml",
+      "base_path": ".github/workflows/quality-checks.yml",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": "9d0462cac54bde4a4dbfa480d706f353f2e0cb5e",
+      "base_size_bytes": 15682,
+      "base_path_present": true
+    },
+    {
+      "pr": 216,
+      "path": ".github/workflows/staging-cashier-access-acceptance.yml",
+      "base_path": ".github/workflows/staging-cashier-access-acceptance.yml",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": "0d4529ccf3b4059b2a33b1de4ae3d1525daa4e5d",
+      "base_size_bytes": 2863,
+      "base_path_present": true
+    },
+    {
+      "pr": 216,
+      "path": "docs/release/2026-12-05-historical-cash-finance-approval-gate.md",
+      "base_path": "docs/release/2026-12-05-historical-cash-finance-approval-gate.md",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 216,
+      "path": "supabase/migrations/20261205100000_pos_historical_cash_finance_approval_gate.sql",
+      "base_path": "supabase/migrations/20261205100000_pos_historical_cash_finance_approval_gate.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 216,
+      "path": "supabase/tests/default_function_execute_acl.test.sql",
+      "base_path": "supabase/tests/default_function_execute_acl.test.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": "dbe2fe1c94668934485d80486e9d53239f695a7a",
+      "base_size_bytes": 4338,
+      "base_path_present": true
+    },
+    {
+      "pr": 216,
+      "path": "supabase/tests/historical_cash_tender_finance_approval_gate.test.sql",
+      "base_path": "supabase/tests/historical_cash_tender_finance_approval_gate.test.sql",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 216,
+      "path": "tests/contracts/historical-cash-tender-finance-approval.contract.test.mjs",
+      "base_path": "tests/contracts/historical-cash-tender-finance-approval.contract.test.mjs",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 216,
+      "path": "tests/staging/historical-cash-finance-approval-request.mjs",
+      "base_path": "tests/staging/historical-cash-finance-approval-request.mjs",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": null,
+      "base_size_bytes": null,
+      "base_path_present": false
+    },
+    {
+      "pr": 216,
+      "path": "tests/staging/historical-cash-tender-backfill.mjs",
+      "base_path": "tests/staging/historical-cash-tender-backfill.mjs",
+      "base_tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "base_blob_sha": "2dac6fbc9b8431e78811577cdec36b30e71afc21",
+      "base_size_bytes": 16277,
+      "base_path_present": true
+    }
+  ],
+  "tree_snapshots": [
+    {
+      "base_sha": "88c4c027ae03b30c6897eeee39761657465af081",
+      "tree_sha": "ba2b0eebb325b61009e72cc33016642adcad132d",
+      "pr_numbers": [
+        161
+      ]
+    },
+    {
+      "base_sha": "b691d4acc583a7ad15db84310b8b893170e53f1b",
+      "tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
+      "pr_numbers": [
+        162
+      ]
+    },
+    {
+      "base_sha": "e80cc2569b331d1bb0538b0a3ad99d10ee4ec415",
+      "tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
+      "pr_numbers": [
+        163
+      ]
+    },
+    {
+      "base_sha": "a0e6ba78b18a6d81cde539aa8d3ff2d4abf9bd55",
+      "tree_sha": "dd6c0a3cc23ed8b5a648b5f456dec7c6ffdf023b",
+      "pr_numbers": [
+        167
+      ]
+    },
+    {
+      "base_sha": "22686ddee612789fbef9ef4c996695ef273b56bd",
+      "tree_sha": "dd6c0a3cc23ed8b5a648b5f456dec7c6ffdf023b",
+      "pr_numbers": [
+        177
+      ]
+    },
+    {
+      "base_sha": "df0aa3a9e6131f1599f00c60b21de6596c37ebc4",
+      "tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
+      "pr_numbers": [
+        181
+      ]
+    },
+    {
+      "base_sha": "8fa41da0bd2fde282ea20aba725184345752e47d",
+      "tree_sha": "10de437b64f73fce78993d19aa249b418ec62dee",
+      "pr_numbers": [
+        215,
+        216
+      ]
+    }
+  ],
+  "note": "Base-side blob SHA and byte size resolved from recursive Git tree snapshots. Null means path absent from the PR base tree (added file or rename destination)."
+}
