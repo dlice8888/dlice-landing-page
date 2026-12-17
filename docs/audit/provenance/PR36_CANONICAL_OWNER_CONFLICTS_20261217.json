@@ -3,15 +3,15 @@
   "summary": {
     "file_occurrences": 3245,
     "unique_paths": 1118,
-    "exact": 2563,
+    "exact": 2576,
     "same_blob_other_path": 48,
-    "path_diff_blob": 430,
+    "path_diff_blob": 417,
     "absent": 204,
     "deleted": 0,
     "owner_conflict_paths": 866,
     "blob_conflict_paths": 196,
-    "finalized_owner_paths": 50,
-    "blocked_owner_paths": 1068
+    "finalized_owner_paths": 63,
+    "blocked_owner_paths": 1055
   },
   "unique_path_groups": [
     {
