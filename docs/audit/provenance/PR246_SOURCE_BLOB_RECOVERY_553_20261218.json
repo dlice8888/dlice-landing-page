@@ -1,0 +1,113 @@
+{
+  "repository": "dlice8888/dlice-landing-page",
+  "target_baseline": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "source_pr": 246,
+  "source_pr_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "generated_at": "2026-12-18",
+  "method": "Fetch exact per-file unified diff from PR #246; reconstruct added file bytes; compute Git blob SHA-1 over `blob <byte_length>\\0<content>`; compute FNV-1a 64-bit over patch text.",
+  "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units (diagnostic)",
+  "reconstructed_file_count": 10,
+  "unresolved_file_count": 3,
+  "records": [
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/PR36_DISPOSITION_REGISTER_20261217.md",
+      "patch_fingerprint_fnv1a64": "ab7418c69aea3848",
+      "patch_chars": 11016,
+      "reconstructed_blob_sha": "65bca627a21a68e703e9af8188cdfb9894253d19",
+      "reconstructed_bytes": 10947,
+      "validation": "Git blob SHA-1 recomputed from added diff lines; patch complete"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_01.json",
+      "patch_fingerprint_fnv1a64": "738c74a58373d851",
+      "patch_chars": 9787,
+      "reconstructed_blob_sha": "2072d01538081c9939a091aafbea40660b64a37b",
+      "reconstructed_bytes": 9482,
+      "validation": "Git blob SHA-1 recomputed; JSON parse PASS"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_02.json",
+      "patch_fingerprint_fnv1a64": "8dcb077a5846e63e",
+      "patch_chars": 100500,
+      "reconstructed_blob_sha": "b533a1177812b1e43091f3c1d5b9075f5aa082f7",
+      "reconstructed_bytes": 97772,
+      "validation": "Git blob SHA-1 recomputed; JSON parse PASS"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_03.json",
+      "patch_fingerprint_fnv1a64": "e71e0bce8166b60e",
+      "patch_chars": 23140,
+      "reconstructed_blob_sha": "71096f0f5335e5c0a27e324bad7459dc1bc6219d",
+      "reconstructed_bytes": 22486,
+      "validation": "Git blob SHA-1 recomputed; JSON parse PASS"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_04.json",
+      "patch_fingerprint_fnv1a64": "c9bd28c636642b76",
+      "patch_chars": 15335,
+      "reconstructed_blob_sha": "e329409f736f4101c6844e97d6e9993e0cb3995e",
+      "reconstructed_bytes": 14891,
+      "validation": "Git blob SHA-1 recomputed; JSON parse PASS"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_05.json",
+      "patch_fingerprint_fnv1a64": "d4728b290493da1a",
+      "patch_chars": 44631,
+      "reconstructed_blob_sha": "1007ef3d84fec037547f4c9c17ebb624695602f2",
+      "reconstructed_bytes": 43416,
+      "validation": "Git blob SHA-1 recomputed; JSON parse PASS"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_07.json",
+      "patch_fingerprint_fnv1a64": "392cf309f1ba01ea",
+      "patch_chars": 40456,
+      "reconstructed_blob_sha": "23859440e0b08be128678de3f81d44f823140c12",
+      "reconstructed_bytes": 39367,
+      "validation": "Git blob SHA-1 recomputed; JSON parse PASS"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_08.json",
+      "patch_fingerprint_fnv1a64": "4b988bc95558d9ad",
+      "patch_chars": 18679,
+      "reconstructed_blob_sha": "0b13ab99b88604e4ad15596d00672e45a0402ec8",
+      "reconstructed_bytes": 18151,
+      "validation": "Git blob SHA-1 recomputed; JSON parse PASS"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_10.json",
+      "patch_fingerprint_fnv1a64": "a72973dcffbeb862",
+      "patch_chars": 4538,
+      "reconstructed_blob_sha": "dc4fc7d6782df0988094fe28c886de3c3f499357",
+      "reconstructed_bytes": 4374,
+      "validation": "Git blob SHA-1 recomputed; JSON parse PASS"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_11.json",
+      "patch_fingerprint_fnv1a64": "ddc3f55b11ba1abf",
+      "patch_chars": 17559,
+      "reconstructed_blob_sha": "c0188bcf5f87e58bc4842c88b12bb5670a7c84bf",
+      "reconstructed_bytes": 17059,
+      "validation": "Git blob SHA-1 recomputed; JSON parse PASS"
+    }
+  ],
+  "unresolved": [
+    "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_06.json",
+    "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_09.json",
+    "docs/audit/provenance/SQL_SOURCE_APPLIED_CROSSWALK_20261217.json"
+  ],
+  "limitations": [
+    "Patch endpoint returned null for three exact changed paths.",
+    "Reconstructed blobs are from PR #246 added-file unified diffs; not evidence that these files exist on target staging HEAD 553e0b4e.",
+    "This supplement does not complete the 141 remaining PR patch fingerprints or all PR-level old/new blob validation."
+  ]
+}
