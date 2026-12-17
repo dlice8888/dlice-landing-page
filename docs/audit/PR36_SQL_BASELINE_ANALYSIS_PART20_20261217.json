@@ -1,0 +1,291 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 20",
+  "rows": [
+    {
+      "blob_sha": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
+      "paths": [
+        "supabase/migrations/20261208144423_public_checkout_owner_price_snapshot.sql"
+      ],
+      "content_chars": 14281,
+      "content_fingerprint": "fnv1a64:6fa47b85ff0cad3b",
+      "creates_tables": [],
+      "alters_tables": [
+        "order_items"
+      ],
+      "creates_functions": [
+        "create_order_with_reservations",
+        "dlice_reject_order_item_price_snapshot_mutation"
+      ],
+      "references_tables": [
+        "customer_price_policies"
+      ],
+      "table_reads_writes": [
+        "IS",
+        "OLD",
+        "OR",
+        "PUBLIC",
+        "branch_product_capacity",
+        "branches",
+        "browser",
+        "jsonb_array_elements",
+        "must",
+        "order_items",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "pg_catalog",
+        "product_capacity",
+        "products",
+        "the",
+        "timestamptz",
+        "v_branch",
+        "v_branch_capacity",
+        "v_capacity",
+        "v_order_id",
+        "v_product",
+        "v_reserved",
+        "v_timezone"
+      ]
+    },
+    {
+      "blob_sha": "be2610386c29ec49f0f244cdd7cc43be942d12dd",
+      "paths": [
+        "supabase/migrations/20261017183537_seed_dlice_catalog.sql"
+      ],
+      "content_chars": 651,
+      "content_fingerprint": "fnv1a64:0395f03845fcf274",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "products",
+        "set"
+      ]
+    },
+    {
+      "blob_sha": "bf3fa4bd0f0709156a44a60a9184a5b0742adefa",
+      "paths": [
+        "supabase/migrations/20261022140302_add_missing_fk_supporting_indexes.sql"
+      ],
+      "content_chars": 1002,
+      "content_fingerprint": "fnv1a64:39abde1d7d02da10",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "c508b508bd7d02ea515dd9542aab7ce00f7ab5c1",
+      "paths": [
+        "supabase/migrations/20261203130840_pos_cash_reconciliation_idempotency_close_gate.sql"
+      ],
+      "content_chars": 4606,
+      "content_fingerprint": "fnv1a64:5dbea8128237857f",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "reject_pos_cash_reconciliation_snapshot_mutation"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "or",
+        "pos_cash_reconciliation_snapshots",
+        "public",
+        "v_existing",
+        "v_id",
+        "v_ledger",
+        "v_reconciliation"
+      ]
+    },
+    {
+      "blob_sha": "c5dfaa8d7fc84e9b827e29b020715345ceb04994",
+      "paths": [
+        "supabase/migrations/20261119182606_revoke_default_public_function_execute.sql"
+      ],
+      "content_chars": 997,
+      "content_fingerprint": "fnv1a64:e075f39a6a9196eb",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC",
+        "every",
+        "inheriting"
+      ]
+    },
+    {
+      "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "paths": [
+        "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql"
+      ],
+      "content_chars": 64520,
+      "content_fingerprint": "fnv1a64:492b9f36ca375080",
+      "creates_tables": [
+        "inventory_item_costs",
+        "inventory_uom_conversions",
+        "kitchen_sla_escalations",
+        "kitchen_sla_policies",
+        "kitchen_station_assignments",
+        "kitchen_station_product_categories",
+        "kitchen_stations",
+        "kitchen_ticket_events",
+        "kitchen_ticket_station_assignments",
+        "production_batch_outputs",
+        "production_batch_reservations",
+        "production_jobs",
+        "production_mode_policies",
+        "production_prep_plan_items",
+        "production_prep_plan_reservations",
+        "production_prep_plans"
+      ],
+      "alters_tables": [
+        "kitchen_ticket_items",
+        "kitchen_ticket_station_assignments",
+        "production_jobs",
+        "production_mode_policies",
+        "public"
+      ],
+      "creates_functions": [
+        "calculate_recipe_yield_cost",
+        "complete_production_batch_scoped",
+        "create_production_prep_plan",
+        "dispatch_kitchen_ticket_atomic",
+        "evaluate_kitchen_prep_sla_atomic",
+        "list_kitchen_station_board",
+        "reconcile_production_batch_ledger",
+        "record_production_batch_output",
+        "route_production_mode",
+        "transition_kitchen_ticket_scoped"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "inventory_items",
+        "kitchen_stations",
+        "kitchen_ticket_items",
+        "kitchen_tickets",
+        "orders",
+        "pos_shifts",
+        "production_batch_outputs",
+        "production_batches",
+        "production_prep_plan_items",
+        "production_prep_plans",
+        "products",
+        "recipe_bom_versions",
+        "tenant_inventory_catalog",
+        "tenant_product_catalog",
+        "tenant_recipe_scopes",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "branch_inventory",
+        "branches",
+        "date",
+        "desc",
+        "expanded",
+        "exploded",
+        "inventory_item_costs",
+        "inventory_items",
+        "inventory_uom_conversions",
+        "jsonb_array_elements",
+        "kitchen_sla_escalations",
+        "kitchen_sla_policies",
+        "kitchen_station_assignments",
+        "kitchen_station_product_categories",
+        "kitchen_stations",
+        "kitchen_ticket_events",
+        "kitchen_ticket_items",
+        "kitchen_ticket_station_assignments",
+        "kitchen_tickets",
+        "limit",
+        "loop",
+        "of",
+        "on",
+        "order_status_history",
+        "orders",
+        "pos_sales",
+        "pos_shifts",
+        "production_batch_outputs",
+        "production_batch_reservations",
+        "production_batches",
+        "production_consumptions",
+        "production_jobs",
+        "production_mode_policies",
+        "production_prep_plan_items",
+        "production_prep_plan_reservations",
+        "production_prep_plans",
+        "products",
+        "public",
+        "recipe_bom_lines",
+        "recipe_bom_versions",
+        "recipe_tree",
+        "recipes",
+        "sm",
+        "stock_movements",
+        "tenant_product_catalog",
+        "tenant_recipe_scopes",
+        "v",
+        "v_bad",
+        "v_batch",
+        "v_bom_version",
+        "v_cycle",
+        "v_event",
+        "v_factor",
+        "v_hash",
+        "v_id",
+        "v_job",
+        "v_on_hand",
+        "v_output",
+        "v_plan",
+        "v_plan_item",
+        "v_policy",
+        "v_recipe",
+        "v_res",
+        "v_reserved",
+        "v_rows",
+        "v_shift",
+        "v_source_paid",
+        "v_station",
+        "v_tenant",
+        "v_ticket"
+      ]
+    },
+    {
+      "blob_sha": "c81e640e260803ce1961d2ecbbf59f8f0c3623a0",
+      "paths": [
+        "supabase/migrations/20261124121032_atomic_branch_checklist_audit.sql"
+      ],
+      "content_chars": 9005,
+      "content_fingerprint": "fnv1a64:1dfa97f8d31a779d",
+      "creates_tables": [],
+      "alters_tables": [
+        "branch_operation_checklist_runs"
+      ],
+      "creates_functions": [
+        "dlice_manage_branch_checklist"
+      ],
+      "references_tables": [
+        "auth"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "auth",
+        "branch_operation_checklist_runs",
+        "branches",
+        "jsonb_array_elements",
+        "public",
+        "v_blocked",
+        "v_run",
+        "v_updated_items"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
