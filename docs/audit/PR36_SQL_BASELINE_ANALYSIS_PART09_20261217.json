@@ -1,0 +1,380 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 09",
+  "rows": [
+    {
+      "blob_sha": "4da7ae1346267096316c225d3de5e50ef076cad6",
+      "paths": [
+        "supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql"
+      ],
+      "content_chars": 60446,
+      "content_fingerprint": "fnv1a64:ce50dd4cd3df7aa1",
+      "creates_tables": [
+        "delivery_cost_reconciliations",
+        "delivery_dispatches",
+        "delivery_outbox",
+        "delivery_proof_of_delivery",
+        "delivery_provider_configs",
+        "delivery_provider_events",
+        "delivery_provider_quotes",
+        "delivery_storage_evidence"
+      ],
+      "alters_tables": [
+        "delivery_cost_reconciliations",
+        "delivery_dispatches",
+        "delivery_outbox",
+        "delivery_provider_events",
+        "delivery_provider_quotes",
+        "public"
+      ],
+      "creates_functions": [
+        "delivery_approve_provider_config",
+        "delivery_audit_insert",
+        "delivery_book_dispatch",
+        "delivery_book_dispatch_from_quote",
+        "delivery_claim_outbox_batch",
+        "delivery_confirm_provider_booking",
+        "delivery_create_provider_quote",
+        "delivery_finish_outbox",
+        "delivery_get_outbox_job_context",
+        "delivery_ingest_verified_provider_event",
+        "delivery_reconcile_cost",
+        "delivery_record_proof",
+        "delivery_reject_evidence_mutation",
+        "delivery_request_provider_config",
+        "delivery_transition_dispatch"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "delivery_dispatches",
+        "delivery_provider_configs",
+        "delivery_provider_quotes",
+        "finance_journal_entries",
+        "orders",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "anon",
+        "branches",
+        "c",
+        "candidates",
+        "d",
+        "delivery_cost_reconciliations",
+        "delivery_dispatches",
+        "delivery_outbox",
+        "delivery_proof_of_delivery",
+        "delivery_provider_configs",
+        "delivery_provider_events",
+        "delivery_provider_quotes",
+        "finance_journal_entries",
+        "o",
+        "or",
+        "order_status_history",
+        "orders",
+        "p_finance_journal_entry_id",
+        "pg_constraint",
+        "public",
+        "q",
+        "reviewed",
+        "skip",
+        "storage",
+        "v",
+        "v_branch",
+        "v_config",
+        "v_dispatch",
+        "v_event",
+        "v_existing",
+        "v_id",
+        "v_journal",
+        "v_object",
+        "v_order",
+        "v_outbox",
+        "v_proof",
+        "v_quote"
+      ]
+    },
+    {
+      "blob_sha": "4df7c93aa13538b80bacf4f5ae86cbde71369960",
+      "paths": [
+        "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql"
+      ],
+      "content_chars": 16186,
+      "content_fingerprint": "fnv1a64:e0875eb7c8f3587a",
+      "creates_tables": [
+        "backup_restore_runs",
+        "branch_settings",
+        "integration_connections",
+        "integration_outbox",
+        "inventory_waste_events",
+        "shift_handover_records",
+        "tenant_invites",
+        "tenant_memberships",
+        "tenants",
+        "warehouses"
+      ],
+      "alters_tables": [
+        "branch_inventory",
+        "branches",
+        "public"
+      ],
+      "creates_functions": [
+        "dlice_version_branch_setting",
+        "erp_record_inventory_waste"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "integration_connections",
+        "inventory_items",
+        "pos_shifts",
+        "tenants",
+        "warehouses"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "anon",
+        "branch_inventory",
+        "branch_settings",
+        "branches",
+        "current_qty",
+        "date",
+        "desc",
+        "end",
+        "event_id",
+        "inventory_waste_events",
+        "pg_constraint",
+        "prior",
+        "public",
+        "stock_movements",
+        "tenant",
+        "tenant_memberships",
+        "tenants",
+        "then",
+        "warehouses"
+      ]
+    },
+    {
+      "blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
+      "paths": [
+        "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql"
+      ],
+      "content_chars": 8679,
+      "content_fingerprint": "fnv1a64:05f1eb5757761e43",
+      "creates_tables": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "order_items",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "payment_records",
+        "payment_settings",
+        "product_capacity",
+        "products"
+      ],
+      "alters_tables": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "order_items",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "payment_records",
+        "payment_settings",
+        "product_capacity",
+        "products"
+      ],
+      "creates_functions": [
+        "set_updated_at"
+      ],
+      "references_tables": [
+        "auth",
+        "orders",
+        "products"
+      ],
+      "table_reads_writes": [
+        "anon",
+        "on"
+      ]
+    },
+    {
+      "blob_sha": "4f10fa96bb8d39c360588238ee805f8930038a8e",
+      "paths": [
+        "supabase/migrations/20261128030028_20261126192512_saas_tenant_billing.sql"
+      ],
+      "content_chars": 32793,
+      "content_fingerprint": "fnv1a64:1cb8843cc66c835d",
+      "creates_tables": [
+        "saas_invoice_payments",
+        "saas_invoices",
+        "saas_plan_entitlements",
+        "saas_plan_versions",
+        "saas_tenant_offboarding_requests",
+        "saas_tenant_subscriptions",
+        "saas_usage_events"
+      ],
+      "alters_tables": [
+        "public",
+        "saas_tenant_offboarding_requests"
+      ],
+      "creates_functions": [
+        "saas_approve_offboarding",
+        "saas_cancel_subscription",
+        "saas_check_entitlement",
+        "saas_complete_offboarding",
+        "saas_issue_invoice",
+        "saas_record_invoice_payment",
+        "saas_record_usage",
+        "saas_request_offboarding",
+        "saas_start_trial"
+      ],
+      "references_tables": [
+        "auth",
+        "saas_invoices",
+        "saas_plan_versions",
+        "saas_tenant_subscriptions",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "anon",
+        "coalesce",
+        "date",
+        "public",
+        "reviewed",
+        "saas_invoice_payments",
+        "saas_invoices",
+        "saas_plan_entitlements",
+        "saas_plan_versions",
+        "saas_tenant_offboarding_requests",
+        "saas_tenant_subscriptions",
+        "saas_usage_events",
+        "v",
+        "v_enabled",
+        "v_event",
+        "v_invoice",
+        "v_paid",
+        "v_payment",
+        "v_plan",
+        "v_sub",
+        "v_subscription",
+        "v_used"
+      ]
+    },
+    {
+      "blob_sha": "516f6ea0dc61e0ff84134f1a6765678ae42153a9",
+      "paths": [
+        "supabase/migrations/20261129190914_crm_customer_segmentation_atomic.sql"
+      ],
+      "content_chars": 15502,
+      "content_fingerprint": "fnv1a64:f2ac39f13d76490e",
+      "creates_tables": [
+        "crm_customer_segment_memberships",
+        "crm_customer_segment_snapshots",
+        "crm_customer_segments"
+      ],
+      "alters_tables": [
+        "crm_customer_segment_memberships",
+        "crm_customer_segment_snapshots",
+        "crm_customer_segments"
+      ],
+      "creates_functions": [
+        "crm_refresh_customer_segment_atomic"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "crm_customer_segment_snapshots",
+        "crm_customer_segments",
+        "crm_customers",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "anon",
+        "auth",
+        "consent_latest",
+        "crm_customer_consent_events",
+        "crm_customer_segment_memberships",
+        "crm_customer_segment_snapshots",
+        "crm_customer_segments",
+        "crm_customers",
+        "crm_financial_close_projections",
+        "crm_loyalty_ledger",
+        "crm_transaction_links",
+        "customer_closes",
+        "jsonb_array_elements",
+        "jsonb_array_elements_text",
+        "public",
+        "tenant_memberships",
+        "v_existing",
+        "v_metrics",
+        "v_segment",
+        "v_snapshot",
+        "v_source_revision"
+      ]
+    },
+    {
+      "blob_sha": "51dd306c3da674326bf12ef1b0edec5f13ab7963",
+      "paths": [
+        "supabase/migrations/20261124121111_remove_redundant_zero_scan_indexes.sql"
+      ],
+      "content_chars": 335,
+      "content_fingerprint": "fnv1a64:acd37bb878c0b618",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
+      "paths": [
+        "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql"
+      ],
+      "content_chars": 14060,
+      "content_fingerprint": "fnv1a64:c4958a5a08f9619d",
+      "creates_tables": [
+        "order_state_transition_events"
+      ],
+      "alters_tables": [
+        "order_state_transition_events",
+        "orders"
+      ],
+      "creates_functions": [
+        "pos_transition_order_state_atomic"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "orders",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "branches",
+        "notification_log",
+        "of",
+        "order_reservations",
+        "order_state_transition_events",
+        "order_status_history",
+        "orders",
+        "payment_records",
+        "public",
+        "refund_records",
+        "v_existing",
+        "v_order",
+        "v_paid_total",
+        "v_payment",
+        "v_refund_total"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
