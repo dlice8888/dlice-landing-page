@@ -1,0 +1,228 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Non-target migration blob analysis batch 07",
+  "rows": [
+    {
+      "blob_sha": "c69760fe13350d739f4b7e3d95a5f7258355b0fb",
+      "paths": [
+        "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql"
+      ],
+      "content_chars": 10927,
+      "content_fingerprint": "fnv1a64:c97fbf81d8da286c",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "erp_create_pos_sale_idempotent"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "adjusted_subtotal",
+        "available_qty",
+        "branch_inventory",
+        "input_item",
+        "jsonb_array_elements",
+        "kitchen_ticket_items",
+        "kitchen_tickets",
+        "modifier_row",
+        "pos_idempotency_requests",
+        "pos_sale_items",
+        "pos_sales",
+        "pos_shifts",
+        "prior",
+        "product_modifiers",
+        "products",
+        "public",
+        "recipe_ingredients",
+        "recipe_row",
+        "recipe_substitutions",
+        "recipes",
+        "requested_substitution",
+        "stock_movements",
+        "substitution",
+        "the"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "c96043d101f3ac7876b8de44c91bec7761522df4",
+      "paths": [
+        "supabase/migrations/20261120120000_atomic_branch_checklist_audit.sql"
+      ],
+      "content_chars": 8993,
+      "content_fingerprint": "fnv1a64:a7a94431d62421ca",
+      "creates_tables": [],
+      "alters_tables": [
+        "branch_operation_checklist_runs"
+      ],
+      "creates_functions": [
+        "dlice_manage_branch_checklist"
+      ],
+      "references_tables": [
+        "auth"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "auth",
+        "branch_operation_checklist_runs",
+        "branches",
+        "jsonb_array_elements",
+        "public",
+        "v_blocked",
+        "v_run",
+        "v_updated_items"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "cb6095b6c4ec73261b272ff7155b762df3b095d0",
+      "paths": [
+        "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql"
+      ],
+      "content_chars": 7647,
+      "content_fingerprint": "fnv1a64:4c04060b94e43515",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_create_order_with_fulfillment_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "branches",
+        "pos_sale_fulfillment_events",
+        "pos_sale_fulfillments",
+        "pos_sales",
+        "tenants",
+        "v_account_type",
+        "v_branch",
+        "v_existing",
+        "v_payment_status"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "d0c067e176c2c1502dfbc3c84270c241e50e552d",
+      "paths": [
+        "supabase/migrations/20261203123000_pos_cash_tender_allocation_forward_fix.sql"
+      ],
+      "content_chars": 1790,
+      "content_fingerprint": "fnv1a64:b10ee7355663f030",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "d0d0423e64be5008a9b8b194e8846f5aeadda89b",
+      "paths": [
+        "supabase/migrations/20261130121000_pos_midtrans_snap_v4_redirect_allowlist.sql"
+      ],
+      "content_chars": 2707,
+      "content_fingerprint": "fnv1a64:120028ce0bf4e5cd",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_attach_midtrans_snap_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "pos_payment_intents",
+        "public",
+        "v_intent"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "d0d65927fd3154a58f5997a5fc1043faeb8571d9",
+      "paths": [
+        "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql"
+      ],
+      "content_chars": 11128,
+      "content_fingerprint": "fnv1a64:6c7cfd3cf2876369",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "erp_create_pos_sale_idempotent"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "adjusted_subtotal",
+        "available_qty",
+        "branch_inventory",
+        "input_item",
+        "jsonb_array_elements",
+        "kitchen_ticket_items",
+        "kitchen_tickets",
+        "modifier_row",
+        "pos_idempotency_requests",
+        "pos_sale_items",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts",
+        "prior",
+        "product_modifiers",
+        "products",
+        "public",
+        "recipe_ingredients",
+        "recipe_row",
+        "recipe_substitutions",
+        "recipes",
+        "requested_substitution",
+        "stock_movements",
+        "substitution",
+        "the"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "d33f0bda2fa0ebd1ec58a8884e307d6ecfaf298d",
+      "paths": [
+        "supabase/migrations/20261108090000_atomic_tenant_audit_operations.sql"
+      ],
+      "content_chars": 12167,
+      "content_fingerprint": "fnv1a64:3a7d655b1317f3c3",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "erp_create_purchase_order_with_audit",
+        "erp_create_warehouse_with_audit",
+        "erp_transition_purchase_order_with_audit",
+        "platform_bootstrap_tenant_owner"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "branches",
+        "inventory_items",
+        "jsonb_array_elements",
+        "persisted",
+        "public",
+        "purchase_order_items",
+        "purchase_orders",
+        "tenant_memberships",
+        "tenants",
+        "v_item_name",
+        "v_items",
+        "v_membership",
+        "v_new",
+        "v_old",
+        "v_po",
+        "v_tenant_id",
+        "v_warehouse",
+        "warehouses"
+      ],
+      "explicit_depends": []
+    }
+  ],
+  "method": "Exact blob content; Git blob SHA is exact identity. Dependency extraction is regex-based static evidence only."
+}
