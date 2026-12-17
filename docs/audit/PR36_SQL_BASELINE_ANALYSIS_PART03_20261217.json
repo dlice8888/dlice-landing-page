@@ -1,0 +1,233 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 03",
+  "rows": [
+    {
+      "blob_sha": "0f89c8462046c8e53b6a63fb5ab904cb9b13e99f",
+      "paths": [
+        "supabase/migrations/20261129150921_pos_midtrans_settlement_finance_reconciliation.sql"
+      ],
+      "content_chars": 6698,
+      "content_fingerprint": "fnv1a64:c70f4b601153cde6",
+      "creates_tables": [],
+      "alters_tables": [
+        "payment_settlements"
+      ],
+      "creates_functions": [
+        "pos_reconcile_settlement_atomic"
+      ],
+      "references_tables": [
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "branches",
+        "finance_journal_entries",
+        "jsonb_array_elements",
+        "payment_settlement_items",
+        "payment_settlements",
+        "pos_provider_events",
+        "pos_sale_tenders",
+        "pos_sales",
+        "public",
+        "tenant_memberships",
+        "v_actual",
+        "v_role",
+        "v_settlement"
+      ]
+    },
+    {
+      "blob_sha": "0fe9ebcf658b5161e79fa786ad698cd20669d111",
+      "paths": [
+        "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql"
+      ],
+      "content_chars": 716,
+      "content_fingerprint": "fnv1a64:66a90c415177ffa3",
+      "creates_tables": [],
+      "alters_tables": [
+        "admin_profiles"
+      ],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "active"
+      ]
+    },
+    {
+      "blob_sha": "1123978aa263b991c870572aaa7bf096cdfee6e8",
+      "paths": [
+        "supabase/migrations/20261129145243_pos_midtrans_event_guard_and_receipt_snapshot_fix.sql"
+      ],
+      "content_chars": 2834,
+      "content_fingerprint": "fnv1a64:85ad1e9e634e5873",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "pos_sale_tenders",
+        "pos_sales",
+        "true",
+        "v_def",
+        "v_sale",
+        "v_sequence"
+      ]
+    },
+    {
+      "blob_sha": "117aa384c2d8af2b15cdbc381d9dc87a977d74ef",
+      "paths": [
+        "supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql"
+      ],
+      "content_chars": 772,
+      "content_fingerprint": "fnv1a64:e8c6bd560d3203bc",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "142799624e0dfea91e375d07408837ef55f48aeb",
+      "paths": [
+        "supabase/migrations/20261215164142_procurement_receiving_inventory_v2.sql"
+      ],
+      "content_chars": 26235,
+      "content_fingerprint": "fnv1a64:32ba27eceb0a69a3",
+      "creates_tables": [],
+      "alters_tables": [
+        "purchase_receipt_items",
+        "warehouse_bins"
+      ],
+      "creates_functions": [
+        "erp_receive_purchase_order",
+        "procurement_transition_purchase_order_atomic"
+      ],
+      "references_tables": [
+        "inventory_stock_ledger",
+        "warehouse_bins",
+        "warehouses"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "all_complete",
+        "already_received",
+        "branch_assignments",
+        "branches",
+        "default_count",
+        "desc",
+        "existing_line_count",
+        "existing_receipt",
+        "inventory_items",
+        "job_positions",
+        "jsonb_array_elements",
+        "ledger_ids",
+        "left",
+        "p_actor_user_id",
+        "p_decision",
+        "pg_constraint",
+        "po",
+        "poi",
+        "procurement_approval_events",
+        "procurement_purchase_order_approval_policies",
+        "procurement_purchase_order_transitions",
+        "public",
+        "purchase_order_items",
+        "purchase_orders",
+        "purchase_receipt_items",
+        "purchase_receipts",
+        "receipt_id",
+        "receipt_item_id",
+        "tenant_inventory_catalog",
+        "tenant_memberships",
+        "unique_line_count",
+        "unnest",
+        "v_approval_count",
+        "v_audit_event_id",
+        "v_bin_id",
+        "v_candidate_count",
+        "v_existing",
+        "v_existing_approval",
+        "v_item_unit",
+        "v_line_count",
+        "v_membership",
+        "v_po",
+        "v_policy",
+        "v_tenant_id",
+        "v_warehouse_id",
+        "warehouse_bins",
+        "warehouses"
+      ]
+    },
+    {
+      "blob_sha": "17141395c6dde1a4ae56d6b5784740ebea115451",
+      "paths": [
+        "supabase/migrations/20261124121046_enforce_same_tenant_stock_transfers.sql"
+      ],
+      "content_chars": 2988,
+      "content_fingerprint": "fnv1a64:c766071c8f245ee5",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "enforce_stock_transfer_same_tenant",
+        "prevent_branch_tenant_reassignment_with_stock_transfers"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PR",
+        "branches",
+        "of",
+        "old",
+        "public",
+        "stock_transfers",
+        "v_destination_tenant",
+        "v_source_tenant"
+      ]
+    },
+    {
+      "blob_sha": "1841aa7c879444f1fe980a18cc9c9dae5f946aa3",
+      "paths": [
+        "supabase/migrations/20261023160257_purchase_requisitions.sql"
+      ],
+      "content_chars": 11669,
+      "content_fingerprint": "fnv1a64:d0e69f9c4dc194c3",
+      "creates_tables": [
+        "purchase_requisition_items",
+        "purchase_requisitions"
+      ],
+      "alters_tables": [
+        "purchase_requisition_items",
+        "purchase_requisitions"
+      ],
+      "creates_functions": [
+        "erp_create_purchase_requisition",
+        "erp_transition_purchase_requisition"
+      ],
+      "references_tables": [
+        "branches",
+        "inventory_items",
+        "purchase_orders",
+        "purchase_requisitions"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "branches",
+        "inventory_items",
+        "item_name",
+        "jsonb_array_elements",
+        "po",
+        "public",
+        "purchase_order_items",
+        "purchase_orders",
+        "purchase_requisition_items",
+        "purchase_requisitions",
+        "req",
+        "suppliers",
+        "total"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
