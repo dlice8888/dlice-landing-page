@@ -4,7 +4,7 @@
   "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
   "audit_branch": "audit/pr36-provenance-20261217",
   "generated_at": "2026-12-17",
-  "note": "PR API metadata captured. changed_files is GitHub PR changed-file count, not target-HEAD tree delta. File-level blob/size/patch/tree disposition remains pending.",
+  "note": "Corrected against live PR API. This index records PR base/head metadata; file-level pages are in PART/CONT files. changed_files is GitHub PR changed-file count, not target-HEAD tree delta.",
   "pull_requests": [
     {
       "number": 71,
@@ -327,8 +327,11 @@
       "state": "closed",
       "base_ref": "main",
       "base_sha": "e29cf1cb0cc2fd8a872648386dae132aa216fafd",
-      "head_sha": "6ede67f7ccd129a09f07dad64a83e939c1824a",
-      "changed_files": 767
+      "head_sha": "6ede67f7ccd129a09f07dad64d7a83e939c1824a",
+      "changed_files": 767,
+      "head_ref": "refactor/canonical-reusable-contract-jobs",
+      "merged_at": null,
+      "merge_commit_sha": null
     }
   ]
 }
