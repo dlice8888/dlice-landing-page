@@ -12,9 +12,11 @@
     "EXACT_PATH_IDENTICAL": 285,
     "PRESENT_UNDER_OTHER_PATH": 19
   },
-  "patch_fingerprint_missing": 3,
+  "patch_fingerprint_missing": 0,
   "patch_fingerprint_algorithms": [
-    "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic"
+    "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+    "FNV-1a 64-bit over canonical single-hunk unified diff v1 generated from exact old/new Git blobs",
+    "FNV-1a 64-bit over canonical rename metadata v1"
   ],
   "rows": [
     {
@@ -2488,16 +2490,16 @@
       "new_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
       "old_bytes": 8679,
       "new_bytes": 8679,
-      "patch_available": false,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "f428115d9befcd1b",
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
       "target_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
       "matching_target_paths": [
         "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql"
       ],
-      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over canonical rename metadata v1",
+      "patch_fingerprint_status": "RENAME_METADATA_FINGERPRINT"
     },
     {
       "pr": 117,
@@ -2510,16 +2512,16 @@
       "new_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
       "old_bytes": 961,
       "new_bytes": 961,
-      "patch_available": false,
-      "patch_fingerprint_fnv1a64": null,
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "286f770bda4c2c8d",
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
       "target_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
       "matching_target_paths": [
         "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql"
       ],
-      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over canonical rename metadata v1",
+      "patch_fingerprint_status": "RENAME_METADATA_FINGERPRINT"
     },
     {
       "pr": 117,
@@ -8102,14 +8104,14 @@
       "new_blob_sha": "ddb2dc499bfb2a55de10fd176184eb1614033f29",
       "old_bytes": 257300,
       "new_bytes": 295456,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "dd30394aeeb49c4a",
+      "patch_available": true,
       "target_presence": "PATH_PRESENT_CONTENT_DIFFERS",
       "target_path_match": "erp.html",
       "target_blob_sha": "4c0fa79eb10840dea7692e6e5a40ae1536971ceb",
       "matching_target_paths": [],
-      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over canonical single-hunk unified diff v1 generated from exact old/new Git blobs",
+      "patch_fingerprint_status": "RECONSTRUCTED_CANONICAL_DIFF"
     },
     {
       "pr": 164,
