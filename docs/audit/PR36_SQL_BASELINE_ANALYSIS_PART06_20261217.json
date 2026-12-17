@@ -1,0 +1,288 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 06",
+  "rows": [
+    {
+      "blob_sha": "2a1db436ca7b1415ce062873975f37398d9dbff8",
+      "paths": [
+        "supabase/migrations/20261020202841_deterministic_production_stock_lock_order.sql"
+      ],
+      "content_chars": 4210,
+      "content_fingerprint": "fnv1a64:b24c51f62f6e4fef",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "erp_complete_production_batch"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "actual_qty",
+        "admin_audit_logs",
+        "batch",
+        "branches",
+        "jsonb_array_elements",
+        "production_batches",
+        "production_consumptions",
+        "public",
+        "recipe",
+        "recipe_ingredients",
+        "recipes"
+      ]
+    },
+    {
+      "blob_sha": "2ac9e8847d19525328245cb982e53b1e1384e414",
+      "paths": [
+        "supabase/migrations/20261216194408_order_branch_failover_primary_preference.sql"
+      ],
+      "content_chars": 14681,
+      "content_fingerprint": "fnv1a64:76b77cb9ed7ee317",
+      "creates_tables": [],
+      "alters_tables": [
+        "orders"
+      ],
+      "creates_functions": [
+        "create_order_with_reservations_with_failover",
+        "reserve_order_branch"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC",
+        "admin_audit_logs",
+        "branch_capacity_slots",
+        "branch_operating_exceptions",
+        "branch_operating_hours",
+        "branch_product_availability",
+        "branch_product_capacity",
+        "branch_service_areas",
+        "branches",
+        "jsonb_array_elements",
+        "lower",
+        "of",
+        "order_branch_routing_decisions",
+        "order_reservations",
+        "orders",
+        "p_service_date",
+        "products",
+        "public",
+        "tenant_memberships",
+        "tenant_product_catalog",
+        "the",
+        "v_branch",
+        "v_decision",
+        "v_exception",
+        "v_hours",
+        "v_order",
+        "v_primary_branch_id",
+        "v_product",
+        "v_slot",
+        "v_tenant_id",
+        "v_total_quantity"
+      ]
+    },
+    {
+      "blob_sha": "2c7bca9a98c99463e838d8011912e256c64afdb7",
+      "paths": [
+        "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql"
+      ],
+      "content_chars": 26781,
+      "content_fingerprint": "fnv1a64:f01ef74db01a2003",
+      "creates_tables": [
+        "kitchen_ticket_items",
+        "kitchen_tickets",
+        "offline_sync_receipts",
+        "order_stock_consumptions",
+        "pos_idempotency_requests",
+        "product_modifiers",
+        "recipe_substitutions"
+      ],
+      "alters_tables": [
+        "order_items",
+        "pos_sale_items",
+        "products",
+        "public"
+      ],
+      "creates_functions": [
+        "dlice_consume_order_recipe_stock",
+        "dlice_dispatch_kitchen_ticket",
+        "erp_create_pos_sale_idempotent",
+        "erp_transition_kitchen_ticket"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "inventory_items",
+        "kitchen_tickets",
+        "order_items",
+        "orders",
+        "pos_sale_items",
+        "pos_sales",
+        "products",
+        "recipe_ingredients"
+      ],
+      "table_reads_writes": [
+        "adjusted_subtotal",
+        "admin_audit_logs",
+        "anon",
+        "available_qty",
+        "branch_inventory",
+        "input_item",
+        "jsonb_array_elements",
+        "kitchen_ticket_items",
+        "kitchen_tickets",
+        "marker",
+        "modifier_row",
+        "of",
+        "order_items",
+        "order_status_history",
+        "order_stock_consumptions",
+        "orders",
+        "pos_idempotency_requests",
+        "pos_sale_items",
+        "pos_sales",
+        "pos_shifts",
+        "prior",
+        "product_modifiers",
+        "products",
+        "public",
+        "recipe_ingredients",
+        "recipe_row",
+        "recipe_substitutions",
+        "recipes",
+        "requested_substitution",
+        "stock_movements",
+        "substitution",
+        "t",
+        "ticket_id"
+      ]
+    },
+    {
+      "blob_sha": "2da48ce2d793457b39e04e898c9a9555b3a7875f",
+      "paths": [
+        "supabase/migrations/20261128083515_revoke_service_role_receipt_trigger_execute.sql"
+      ],
+      "content_chars": 342,
+      "content_fingerprint": "fnv1a64:e4011ddb56704dce",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC"
+      ]
+    },
+    {
+      "blob_sha": "30ef086d776352f76eaf9776001f91d90e2e0b6b",
+      "paths": [
+        "supabase/migrations/20261206063012_procurement_po_approval.sql"
+      ],
+      "content_chars": 31271,
+      "content_fingerprint": "fnv1a64:7fe9e6165dc0d7ef",
+      "creates_tables": [
+        "procurement_purchase_order_approval_policies",
+        "procurement_purchase_order_transitions"
+      ],
+      "alters_tables": [
+        "procurement_purchase_order_approval_policies",
+        "procurement_purchase_order_transitions",
+        "purchase_order_items",
+        "purchase_orders"
+      ],
+      "creates_functions": [
+        "erp_transition_purchase_requisition",
+        "procurement_approve_purchase_order_approval_policy",
+        "procurement_create_purchase_order_approval_policy",
+        "procurement_transition_purchase_order_atomic",
+        "set_purchase_order_item_category_snapshot"
+      ],
+      "references_tables": [
+        "admin_audit_logs",
+        "auth",
+        "branches",
+        "purchase_orders",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "and",
+        "branch_assignments",
+        "branches",
+        "btrim",
+        "desc",
+        "inventory_items",
+        "new",
+        "of",
+        "p_actor_user_id",
+        "p_branch_id",
+        "p_category_id",
+        "p_decision",
+        "p_max_amount_idr",
+        "p_min_amount_idr",
+        "p_priority",
+        "p_required_approvals",
+        "po",
+        "procurement_approval_events",
+        "procurement_purchase_order_approval_policies",
+        "procurement_purchase_order_transitions",
+        "public",
+        "purchase_order_items",
+        "purchase_orders",
+        "purchase_requisition_items",
+        "purchase_requisitions",
+        "req",
+        "suppliers",
+        "tenant_memberships",
+        "timestamptz",
+        "total",
+        "unnest",
+        "v_approval_count",
+        "v_audit_event_id",
+        "v_candidate_count",
+        "v_existing",
+        "v_existing_approval",
+        "v_line_count",
+        "v_membership",
+        "v_po",
+        "v_policy",
+        "v_tenant_id"
+      ]
+    },
+    {
+      "blob_sha": "323b25fcd338d697f501668a47406b2a3819f624",
+      "paths": [
+        "supabase/migrations/20261212191158_stock_service_definer_search_path_hardening.sql"
+      ],
+      "content_chars": 684,
+      "content_fingerprint": "fnv1a64:3d554dea90ae9758",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [
+        "in"
+      ],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "373459933183f13d787c0a1cb9fdb6a860e8ac62",
+      "paths": [
+        "supabase/migrations/20261129153402_pos_reseller_payment_instruction_vault_publish.sql"
+      ],
+      "content_chars": 2097,
+      "content_fingerprint": "fnv1a64:a6dce1bbbef85d73",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_publish_reseller_payment_instructions_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_profiles",
+        "public",
+        "reseller_payment_instructions",
+        "v_existing"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
