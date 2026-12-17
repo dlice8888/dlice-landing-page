@@ -1,0 +1,220 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 11",
+  "rows": [
+    {
+      "blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+      "paths": [
+        "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql"
+      ],
+      "content_chars": 3745,
+      "content_fingerprint": "fnv1a64:353091520fa8ab55",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "dlice_create_admin_profile_audited"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC",
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "jsonb_array_elements",
+        "jsonb_array_elements_text",
+        "v_existing",
+        "v_next_permissions"
+      ]
+    },
+    {
+      "blob_sha": "604495ccee6632c909406b0982bf1c41b2bd6a88",
+      "paths": [
+        "supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql"
+      ],
+      "content_chars": 40811,
+      "content_fingerprint": "fnv1a64:8f9129cb08af05fa",
+      "creates_tables": [
+        "franchise_agreement_events",
+        "franchise_agreement_versions",
+        "franchise_agreements",
+        "franchise_applications",
+        "franchise_due_diligence_checks",
+        "franchise_opening_gates",
+        "franchise_royalty_statements",
+        "franchise_sites"
+      ],
+      "alters_tables": [
+        "franchise_agreement_events",
+        "public"
+      ],
+      "creates_functions": [
+        "franchise_activate_signed_agreement",
+        "franchise_approve_agreement_version",
+        "franchise_assert_opening_ready",
+        "franchise_create_agreement_draft",
+        "franchise_create_application",
+        "franchise_generate_royalty_statement",
+        "franchise_record_agreement_signature",
+        "franchise_reject_agreement_event_mutation",
+        "franchise_review_application",
+        "franchise_review_due_diligence_check",
+        "franchise_review_opening_gate",
+        "franchise_review_site",
+        "franchise_submit_agreement_for_signature"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "franchise_agreement_versions",
+        "franchise_agreements",
+        "franchise_applications",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "anon",
+        "bi_metric_definitions",
+        "bi_metric_snapshots",
+        "bi_reconciliation_runs",
+        "branches",
+        "date",
+        "franchise_agreement_events",
+        "franchise_agreement_versions",
+        "franchise_agreements",
+        "franchise_applications",
+        "franchise_due_diligence_checks",
+        "franchise_opening_gates",
+        "franchise_royalty_statements",
+        "franchise_sites",
+        "g",
+        "is",
+        "or",
+        "public",
+        "reviewed",
+        "unnest",
+        "v",
+        "v_agreement",
+        "v_app",
+        "v_approver",
+        "v_checks",
+        "v_count",
+        "v_creator",
+        "v_metric_id",
+        "v_recon",
+        "v_sales",
+        "v_site",
+        "v_statement",
+        "v_version",
+        "vv"
+      ]
+    },
+    {
+      "blob_sha": "6191d03f50b4834834c94a9e1f8bd5327e80d662",
+      "paths": [
+        "supabase/migrations/20261019184047_add_privacy_preserving_funnel_metrics.sql"
+      ],
+      "content_chars": 1607,
+      "content_fingerprint": "fnv1a64:5d589d00de8761ee",
+      "creates_tables": [
+        "funnel_daily_metrics"
+      ],
+      "alters_tables": [
+        "funnel_daily_metrics"
+      ],
+      "creates_functions": [
+        "record_funnel_event"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "funnel_daily_metrics",
+        "public",
+        "set"
+      ]
+    },
+    {
+      "blob_sha": "622999519057e4d563faf9faa44e4cb473e57b52",
+      "paths": [
+        "supabase/migrations/20261129163650_pos_manual_approval_atomic_tender_finalize.sql"
+      ],
+      "content_chars": 4083,
+      "content_fingerprint": "fnv1a64:35406b1ff78fd512",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_decide_manual_payment_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "pos_manual_payment_decisions",
+        "pos_manual_payment_submissions",
+        "pos_sale_receipts",
+        "public",
+        "v_decision",
+        "v_receipt_id",
+        "v_submission"
+      ]
+    },
+    {
+      "blob_sha": "6248b674eb90fe8abb0d5e3e208fb3d715804684",
+      "paths": [
+        "supabase/migrations/20261212164649_20261212110000_revoke_server_only_table_client_grants_and_add_pos_tenant_policy_rpc.sql"
+      ],
+      "content_chars": 2566,
+      "content_fingerprint": "fnv1a64:233f8ce18746558e",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_resolve_tenant_account_type"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "anon",
+        "public",
+        "tenant_memberships",
+        "tenants",
+        "v_account_type"
+      ]
+    },
+    {
+      "blob_sha": "62c6391be8097090101af3a641e5ca446082953d",
+      "paths": [
+        "supabase/migrations/20261216194413_order_status_notification_outbox_enqueue.sql"
+      ],
+      "content_chars": 6796,
+      "content_fingerprint": "fnv1a64:908b48100bff2eec",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "append_order_timeline_event"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "order_notification_outbox",
+        "order_status_history",
+        "order_timeline_events",
+        "orders",
+        "public",
+        "v_event",
+        "v_order"
+      ]
+    },
+    {
+      "blob_sha": "658910dbebeaa65cab2bcdb67568730f04681b2f",
+      "paths": [
+        "supabase/migrations/20261129150019_pos_payment_ledger_fk_indexes.sql"
+      ],
+      "content_chars": 552,
+      "content_fingerprint": "fnv1a64:838b29ea59ac01d7",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": []
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
