@@ -1,0 +1,406 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 10",
+  "rows": [
+    {
+      "blob_sha": "52ea5e39200208fe61c45c327a3de5dc98fcde68",
+      "paths": [
+        "supabase/migrations/20261209182140_delivery_proof_private_bucket.sql"
+      ],
+      "content_chars": 625,
+      "content_fingerprint": "fnv1a64:5072a4fae7a19120",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "set",
+        "storage"
+      ]
+    },
+    {
+      "blob_sha": "562ed2f353e87b7e79cdf21cf33bc9c83069c048",
+      "paths": [
+        "supabase/migrations/20261215155331_inventory_bin_transfer_lifecycle.sql"
+      ],
+      "content_chars": 19480,
+      "content_fingerprint": "fnv1a64:ebb774595f4e52bc",
+      "creates_tables": [
+        "inventory_bin_transfer_events",
+        "inventory_bin_transfer_items",
+        "inventory_bin_transfers"
+      ],
+      "alters_tables": [
+        "inventory_bin_transfer_events",
+        "inventory_bin_transfer_items",
+        "inventory_bin_transfers"
+      ],
+      "creates_functions": [
+        "inventory_bin_transfer_events_reject_mutation",
+        "inventory_create_bin_transfer",
+        "inventory_transition_bin_transfer"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "inventory_bin_transfers",
+        "tenant_inventory_catalog",
+        "tenants",
+        "warehouse_bins",
+        "warehouses"
+      ],
+      "table_reads_writes": [
+        "inventory_bin_transfer_events",
+        "inventory_bin_transfer_items",
+        "inventory_bin_transfers",
+        "jsonb_array_elements",
+        "or",
+        "public",
+        "tenant_inventory_catalog",
+        "v_existing",
+        "v_id",
+        "v_transfer",
+        "warehouse_bins",
+        "warehouses"
+      ]
+    },
+    {
+      "blob_sha": "572c3ed6ba4db7c94d8a5f78de8d76de4d5bd95c",
+      "paths": [
+        "supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql"
+      ],
+      "content_chars": 19951,
+      "content_fingerprint": "fnv1a64:cbef725c105cc433",
+      "creates_tables": [
+        "pos_checkout_idempotency_requests",
+        "pos_held_orders",
+        "pos_sale_receipts",
+        "pos_sale_tenders"
+      ],
+      "alters_tables": [
+        "pos_checkout_idempotency_requests",
+        "pos_held_orders",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts"
+      ],
+      "creates_functions": [
+        "erp_create_pos_sale_split_tender_idempotent",
+        "erp_get_pos_receipt",
+        "erp_hold_pos_order",
+        "erp_resume_pos_order",
+        "prevent_pos_sale_receipt_mutation"
+      ],
+      "references_tables": [
+        "admin_profiles",
+        "branches",
+        "pos_sales",
+        "pos_shifts"
+      ],
+      "table_reads_writes": [
+        "ON",
+        "OR",
+        "PUBLIC",
+        "jsonb_array_elements",
+        "pos_checkout_idempotency_requests",
+        "pos_held_orders",
+        "pos_sale_items",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts",
+        "v_created",
+        "v_existing",
+        "v_hold",
+        "v_prior",
+        "v_receipt",
+        "v_sale",
+        "v_snapshot"
+      ]
+    },
+    {
+      "blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707",
+      "paths": [
+        "supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql"
+      ],
+      "content_chars": 31295,
+      "content_fingerprint": "fnv1a64:48bfe241b3552c09",
+      "creates_tables": [
+        "branch_business_day_policies",
+        "executive_kpi_formula_versions",
+        "executive_sales_monitor_snapshot_rows",
+        "executive_sales_monitor_snapshots"
+      ],
+      "alters_tables": [
+        "branch_business_day_policies",
+        "executive_kpi_formula_versions",
+        "executive_sales_monitor_snapshot_rows",
+        "executive_sales_monitor_snapshots",
+        "pos_sales"
+      ],
+      "creates_functions": [
+        "executive_sales_monitor_snapshot",
+        "get_branch_business_day_cutoff",
+        "set_branch_business_day_cutoff",
+        "set_pos_sale_payment_recognition",
+        "trg_seed_branch_business_day_policy"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "executive_kpi_formula_versions",
+        "executive_sales_monitor_snapshots",
+        "pos_sales",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "_exec_sales_rows",
+        "admin_audit_logs",
+        "being",
+        "branch_assignments",
+        "branch_business_day_policies",
+        "branches",
+        "executive_kpi_formula_versions",
+        "executive_sales_monitor_snapshot_rows",
+        "executive_sales_monitor_snapshots",
+        "finance_journal_entries",
+        "job_positions",
+        "journals",
+        "of",
+        "old",
+        "payment_settlement_items",
+        "payment_settlements",
+        "pg_constraint",
+        "pos_sale_tenders",
+        "pos_sales",
+        "public",
+        "refund_journals",
+        "refund_records",
+        "refunds",
+        "sales",
+        "set",
+        "settlements",
+        "tenant_memberships",
+        "tenders",
+        "unnest",
+        "v_actor_role",
+        "v_branch",
+        "v_branch_count",
+        "v_cutoff",
+        "v_daily",
+        "v_finance_sale_mismatch",
+        "v_gross",
+        "v_refund_overrun",
+        "v_role",
+        "v_rows",
+        "v_settlement_mismatch",
+        "v_snapshot",
+        "v_tender_mismatch",
+        "v_timezone",
+        "v_version"
+      ]
+    },
+    {
+      "blob_sha": "5945cb8b900ecaa9aa84abacf0159746ecf01908",
+      "paths": [
+        "supabase/migrations/20261129165134_pos_unified_manual_midtrans_settlement_reconciliation.sql"
+      ],
+      "content_chars": 8549,
+      "content_fingerprint": "fnv1a64:2c1b16a4c5b769a9",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_reconcile_settlement_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "branches",
+        "finance_journal_entries",
+        "jsonb_array_elements",
+        "payment_settlement_items",
+        "payment_settlements",
+        "pos_manual_payment_decisions",
+        "pos_manual_payment_submissions",
+        "pos_provider_events",
+        "pos_sale_tenders",
+        "pos_sales",
+        "public",
+        "tenant_memberships",
+        "tenants",
+        "v_account_type",
+        "v_actual",
+        "v_role",
+        "v_settlement"
+      ]
+    },
+    {
+      "blob_sha": "5b9d0374288ee309c0b24b486e719508af4fd14c",
+      "paths": [
+        "supabase/migrations/20261124121039_harden_owner_metadata_boolean.sql"
+      ],
+      "content_chars": 13547,
+      "content_fingerprint": "fnv1a64:dea4fd08b8fbc191",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "dlice_bootstrap_initial_owner",
+        "dlice_create_tenant_with_owner",
+        "dlice_manage_branch_checklist"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC",
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "branch_operation_checklist_runs",
+        "branches",
+        "jsonb_array_elements",
+        "public",
+        "tenant_memberships",
+        "tenants",
+        "v_blocked",
+        "v_run",
+        "v_tenant",
+        "v_tenant_id",
+        "v_updated_items"
+      ]
+    },
+    {
+      "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "paths": [
+        "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql"
+      ],
+      "content_chars": 75201,
+      "content_fingerprint": "fnv1a64:3942b3634c79c3d0",
+      "creates_tables": [
+        "branch_capacity_slots",
+        "branch_operating_exceptions",
+        "branch_operating_hours",
+        "branch_service_areas",
+        "order_branch_routing_decisions",
+        "order_business_number_sequences",
+        "order_cancellation_requests",
+        "order_notification_attempts",
+        "order_notification_outbox",
+        "order_notification_preferences",
+        "order_refund_requests",
+        "order_timeline_events"
+      ],
+      "alters_tables": [
+        "branches",
+        "order_branch_routing_decisions",
+        "order_status_history",
+        "orders",
+        "public"
+      ],
+      "creates_functions": [
+        "append_order_timeline_event",
+        "cancel_order_with_compensations",
+        "claim_order_notification_outbox",
+        "complete_order_notification_attempt",
+        "create_order_with_reservations",
+        "generate_business_order_number",
+        "get_customer_order_history_by_token",
+        "list_order_timeline",
+        "list_unified_order_queue",
+        "materialize_order_cancellation_refund",
+        "quote_order_availability",
+        "record_order_notification_failure",
+        "release_order_branch_capacity",
+        "reserve_order_branch",
+        "sync_order_cancellation_refund_from_ledger"
+      ],
+      "references_tables": [
+        "auth",
+        "branch_capacity_slots",
+        "branches",
+        "order_cancellation_requests",
+        "order_notification_outbox",
+        "orders",
+        "refund_records",
+        "tenants",
+        "where"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "branch_capacity_slots",
+        "branch_operating_exceptions",
+        "branch_operating_hours",
+        "branch_product_availability",
+        "branch_product_capacity",
+        "branch_service_areas",
+        "branches",
+        "jsonb_array_elements",
+        "loop",
+        "of",
+        "old",
+        "on",
+        "order_branch_routing_decisions",
+        "order_business_number_sequences",
+        "order_cancellation_requests",
+        "order_items",
+        "order_notification_attempts",
+        "order_notification_outbox",
+        "order_notification_preferences",
+        "order_refund_requests",
+        "order_reservations",
+        "order_status_history",
+        "order_timeline_events",
+        "orders",
+        "p_service_date",
+        "payment_records",
+        "pg_catalog",
+        "pos_sales",
+        "product_capacity",
+        "products",
+        "public",
+        "refund_records",
+        "service_role",
+        "set",
+        "skip",
+        "tenant_memberships",
+        "tenant_product_catalog",
+        "unified_order_queue_source",
+        "v",
+        "v_allowed",
+        "v_already_refunded",
+        "v_available",
+        "v_branch",
+        "v_branch_capacity",
+        "v_cancel",
+        "v_capacity",
+        "v_consent",
+        "v_decision",
+        "v_event",
+        "v_exception",
+        "v_existing",
+        "v_hours",
+        "v_order",
+        "v_order_id",
+        "v_paid_amount",
+        "v_paid_total",
+        "v_processed_total",
+        "v_product",
+        "v_refund",
+        "v_refund_record_id",
+        "v_refund_request_id",
+        "v_request",
+        "v_request_id",
+        "v_reserved",
+        "v_route_decision_id",
+        "v_rows",
+        "v_seq",
+        "v_slot",
+        "v_tenant_id",
+        "v_timezone"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
