@@ -182,7 +182,29 @@
       "sql_fingerprint_fnv1a64": "86f49d50cfb0399d",
       "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim",
       "dependencies": [],
-      "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH"
+      "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
+      "source_identity": "git_blob:4e3845519222a225503a8671d6b10f63327feb83",
+      "source_bytes": 8679,
+      "created_objects": [
+        "public.admin_audit_logs",
+        "public.admin_profiles",
+        "public.order_items",
+        "public.order_reservations",
+        "public.order_status_history",
+        "public.orders",
+        "public.payment_records",
+        "public.payment_settings",
+        "public.product_capacity",
+        "public.products",
+        "public.set_updated_at"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.anon",
+        "public.on",
+        "public.orders",
+        "public.products"
+      ]
     },
     {
       "pr": 117,
@@ -209,7 +231,18 @@
       "sql_fingerprint_fnv1a64": "709498cd38400af8",
       "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim",
       "dependencies": [],
-      "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH"
+      "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
+      "source_identity": "git_blob:7069c9f2034c3838977afd8d442392667f711a90",
+      "source_bytes": 961,
+      "created_objects": [
+        "public.admin_audit_logs",
+        "public.order_items",
+        "public.order_reservations",
+        "public.order_status_history",
+        "public.payment_records",
+        "public.payment_settings"
+      ],
+      "referenced_objects": []
     },
     {
       "pr": 117,
@@ -11298,7 +11331,40 @@
       "sql_fingerprint_fnv1a64": "b58d6870cc2dd04b",
       "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim",
       "dependencies": [],
-      "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH"
+      "applied_history_status": "APPLIED_VERSION_AND_NAME_MATCH",
+      "source_identity": "git_blob:40c35a8fca112775c670103d965ca06c93feceb3",
+      "source_bytes": 13604,
+      "created_objects": [
+        "public.pos_backfill_historical_cash_adjustment_atomic"
+      ],
+      "referenced_objects": [
+        "public.admin_audit_logs",
+        "public.executive_approval_decisions",
+        "public.executive_approval_requests",
+        "public.finance_journal_entries",
+        "public.finance_prior_period_adjustments",
+        "public.fiscal_periods",
+        "public.p_actor_user_id",
+        "public.pos_sale_items",
+        "public.pos_sale_receipts",
+        "public.pos_sale_tenders",
+        "public.pos_sales",
+        "public.pos_shifts",
+        "public.pos_tender_idempotency_requests",
+        "public.tenant_memberships",
+        "public.v_adjustment",
+        "public.v_approval",
+        "public.v_batch_count",
+        "public.v_decision",
+        "public.v_existing",
+        "public.v_journal_id",
+        "public.v_paid_count",
+        "public.v_period",
+        "public.v_sale",
+        "public.v_shift",
+        "public.v_tender_id",
+        "v_approval.decision_reason"
+      ]
     },
     {
       "pr": 215,
