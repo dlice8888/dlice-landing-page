@@ -111,7 +111,7 @@ Dependency edges are regex-derived, not PostgreSQL-AST validated. Function-call 
 
 ## Staging drift / snapshot integrity
 
-The pinned PR #246 snapshot uses head `8931ec43b79d9795eb06ea17a521db3ad12167bc` with 892 files. During this audit, PR #246 advanced with Staging; latest observed PR #246 head is `553e0b4e69da60b8de4a4d6d0d90176637a963ec`, with 916 current changed files. Current Staging is 28 commits ahead of the pinned target. The later PR #246 diff and later Staging-side 16-batch manifest must not be substituted for the requested fixed snapshot.
+The pinned PR #246 snapshot uses head `8931ec43b79d9795eb06ea17a521db3ad12167bc` with 892 files. During this audit, PR #246 advanced with Staging; latest observed PR #246 head is `553e0b4e69da60b8de4a4d6d0d90176637a963ec`, with 917 current changed files. Current Staging is 31 commits ahead of the pinned target. The later PR #246 diff and later Staging-side 16-batch manifest must not be substituted for the requested fixed snapshot.
 
 No audit artifact was written to Staging or Production. All artifacts created in this run are on `audit/pr36-provenance-20261217`.
 
