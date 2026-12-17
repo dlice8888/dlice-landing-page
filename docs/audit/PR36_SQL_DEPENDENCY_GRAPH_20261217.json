@@ -32143,5 +32143,1693 @@
       "kind": "external_or_unmapped_table_reference"
     }
   ],
-  "method": "Exact Git blobs were fetched for 220 distinct SQL migration blob identities (163 target-baseline and 57 non-target). Dependencies are regex-derived table references; this is a static dependency graph, not a PostgreSQL parser or successful migration replay. Function-call dependency edges, dynamic SQL, DO blocks and implicit extension dependencies are not fully resolved."
+  "method": "Exact Git blobs were fetched for 220 distinct SQL migration blob identities (163 target-baseline and 57 non-target). Dependencies are regex-derived table references; this is a static dependency graph, not a PostgreSQL parser or successful migration replay. Function-call dependency edges, dynamic SQL, DO blocks and implicit extension dependencies are not fully resolved.",
+  "ambiguous_table_creators": [
+    {
+      "table": "procurement_supplier_payment_settlements",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261205174500_procurement_supplier_payment_settlement.sql",
+          "blob_sha": "10990bdb8f1b5d07f0604bb05fe9cfdd2354b97d"
+        },
+        {
+          "path": "supabase/migrations/20261212063330_20261211220200_procurement_supplier_payment_settlement.sql",
+          "blob_sha": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a"
+        }
+      ]
+    },
+    {
+      "table": "procurement_supplier_payments",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261205174500_procurement_supplier_payment_settlement.sql",
+          "blob_sha": "10990bdb8f1b5d07f0604bb05fe9cfdd2354b97d"
+        },
+        {
+          "path": "supabase/migrations/20261212063330_20261211220200_procurement_supplier_payment_settlement.sql",
+          "blob_sha": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a"
+        }
+      ]
+    },
+    {
+      "table": "pos_cash_reconciliation_snapshots",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261128103000_pos_shift_cash_workflow.sql",
+          "blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f"
+        },
+        {
+          "path": "supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql",
+          "blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f"
+        }
+      ]
+    },
+    {
+      "table": "pos_shift_cash_movements",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261128103000_pos_shift_cash_workflow.sql",
+          "blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f"
+        },
+        {
+          "path": "supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql",
+          "blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f"
+        }
+      ]
+    },
+    {
+      "table": "pos_shift_close_snapshots",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261128103000_pos_shift_cash_workflow.sql",
+          "blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f"
+        },
+        {
+          "path": "supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql",
+          "blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f"
+        }
+      ]
+    },
+    {
+      "table": "executive_approval_decisions",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+          "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674"
+        },
+        {
+          "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+          "blob_sha": "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2"
+        },
+        {
+          "path": "supabase/migrations/20261128110000_executive_command_center_persistence.sql",
+          "blob_sha": "8af85d8d6351afd1d62c6261502aa45511b5de47"
+        },
+        {
+          "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
+          "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674"
+        }
+      ]
+    },
+    {
+      "table": "executive_approval_delegations",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+          "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674"
+        },
+        {
+          "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+          "blob_sha": "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2"
+        },
+        {
+          "path": "supabase/migrations/20261128110000_executive_command_center_persistence.sql",
+          "blob_sha": "8af85d8d6351afd1d62c6261502aa45511b5de47"
+        },
+        {
+          "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
+          "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674"
+        }
+      ]
+    },
+    {
+      "table": "executive_approval_policies",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+          "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674"
+        },
+        {
+          "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+          "blob_sha": "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2"
+        },
+        {
+          "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
+          "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674"
+        }
+      ]
+    },
+    {
+      "table": "executive_approval_requests",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+          "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674"
+        },
+        {
+          "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+          "blob_sha": "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2"
+        },
+        {
+          "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
+          "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674"
+        }
+      ]
+    },
+    {
+      "table": "procurement_purchase_order_approval_policies",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261205151704_procurement_po_approval.sql",
+          "blob_sha": "30ef086d776352f76eaf9776001f91d90e2e0b6b"
+        },
+        {
+          "path": "supabase/migrations/20261206063012_procurement_po_approval.sql",
+          "blob_sha": "30ef086d776352f76eaf9776001f91d90e2e0b6b"
+        }
+      ]
+    },
+    {
+      "table": "procurement_purchase_order_transitions",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261205151704_procurement_po_approval.sql",
+          "blob_sha": "30ef086d776352f76eaf9776001f91d90e2e0b6b"
+        },
+        {
+          "path": "supabase/migrations/20261206063012_procurement_po_approval.sql",
+          "blob_sha": "30ef086d776352f76eaf9776001f91d90e2e0b6b"
+        }
+      ]
+    },
+    {
+      "table": "pos_sale_fulfillment_events",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261128104000_pos_sale_fulfillment_types.sql",
+          "blob_sha": "499ac1ec9480dad0f89967ceacfe3b1e0e31a2c1"
+        },
+        {
+          "path": "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql",
+          "blob_sha": "499ac1ec9480dad0f89967ceacfe3b1e0e31a2c1"
+        }
+      ]
+    },
+    {
+      "table": "pos_sale_fulfillments",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261128104000_pos_sale_fulfillment_types.sql",
+          "blob_sha": "499ac1ec9480dad0f89967ceacfe3b1e0e31a2c1"
+        },
+        {
+          "path": "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql",
+          "blob_sha": "499ac1ec9480dad0f89967ceacfe3b1e0e31a2c1"
+        }
+      ]
+    },
+    {
+      "table": "crm_customer_segment_memberships",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261130120000_crm_customer_segmentation_atomic.sql",
+          "blob_sha": "516f6ea0dc61e0ff84134f1a6765678ae42153a9"
+        },
+        {
+          "path": "supabase/migrations/20261129190914_crm_customer_segmentation_atomic.sql",
+          "blob_sha": "516f6ea0dc61e0ff84134f1a6765678ae42153a9"
+        }
+      ]
+    },
+    {
+      "table": "crm_customer_segment_snapshots",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261130120000_crm_customer_segmentation_atomic.sql",
+          "blob_sha": "516f6ea0dc61e0ff84134f1a6765678ae42153a9"
+        },
+        {
+          "path": "supabase/migrations/20261129190914_crm_customer_segmentation_atomic.sql",
+          "blob_sha": "516f6ea0dc61e0ff84134f1a6765678ae42153a9"
+        }
+      ]
+    },
+    {
+      "table": "crm_customer_segments",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261130120000_crm_customer_segmentation_atomic.sql",
+          "blob_sha": "516f6ea0dc61e0ff84134f1a6765678ae42153a9"
+        },
+        {
+          "path": "supabase/migrations/20261129190914_crm_customer_segmentation_atomic.sql",
+          "blob_sha": "516f6ea0dc61e0ff84134f1a6765678ae42153a9"
+        }
+      ]
+    },
+    {
+      "table": "order_state_transition_events",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
+          "blob_sha": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d"
+        },
+        {
+          "path": "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
+          "blob_sha": "6bc1e551224f65efabd11f7a4b420296aec0ed70"
+        },
+        {
+          "path": "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql",
+          "blob_sha": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d"
+        }
+      ]
+    },
+    {
+      "table": "branch_business_day_policies",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261128101500_executive_sales_monitor.sql",
+          "blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707"
+        },
+        {
+          "path": "supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql",
+          "blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707"
+        }
+      ]
+    },
+    {
+      "table": "executive_kpi_formula_versions",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261128101500_executive_sales_monitor.sql",
+          "blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707"
+        },
+        {
+          "path": "supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql",
+          "blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707"
+        }
+      ]
+    },
+    {
+      "table": "executive_sales_monitor_snapshot_rows",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261128101500_executive_sales_monitor.sql",
+          "blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707"
+        },
+        {
+          "path": "supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql",
+          "blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707"
+        }
+      ]
+    },
+    {
+      "table": "executive_sales_monitor_snapshots",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261128101500_executive_sales_monitor.sql",
+          "blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707"
+        },
+        {
+          "path": "supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql",
+          "blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707"
+        }
+      ]
+    },
+    {
+      "table": "online_order_idempotency",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261121135000_atomic_online_order_idempotency.sql",
+          "blob_sha": "71845d67ccae7617b99bd903468ab27264da77d3"
+        },
+        {
+          "path": "supabase/migrations/20261214133000_atomic_online_order_idempotency_forward.sql",
+          "blob_sha": "df18ffdf417425f37d3e8fe3717487b2634f8dc0"
+        },
+        {
+          "path": "supabase/migrations/20261216194411_atomic_online_order_idempotency_forward.sql",
+          "blob_sha": "df18ffdf417425f37d3e8fe3717487b2634f8dc0"
+        }
+      ]
+    },
+    {
+      "table": "branch_capacity_slots",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        },
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6"
+        }
+      ]
+    },
+    {
+      "table": "branch_operating_exceptions",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        },
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6"
+        }
+      ]
+    },
+    {
+      "table": "branch_operating_hours",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        },
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6"
+        }
+      ]
+    },
+    {
+      "table": "branch_service_areas",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        },
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6"
+        }
+      ]
+    },
+    {
+      "table": "order_branch_routing_decisions",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        },
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6"
+        }
+      ]
+    },
+    {
+      "table": "order_business_number_sequences",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        },
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6"
+        }
+      ]
+    },
+    {
+      "table": "order_cancellation_requests",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        },
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6"
+        }
+      ]
+    },
+    {
+      "table": "order_notification_attempts",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        },
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6"
+        }
+      ]
+    },
+    {
+      "table": "order_notification_outbox",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        },
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6"
+        }
+      ]
+    },
+    {
+      "table": "order_notification_preferences",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        },
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6"
+        }
+      ]
+    },
+    {
+      "table": "order_refund_requests",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        },
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6"
+        }
+      ]
+    },
+    {
+      "table": "order_timeline_events",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2"
+        },
+        {
+          "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+          "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6"
+        }
+      ]
+    },
+    {
+      "table": "procurement_ap_finance_account_mappings",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261205173000_procurement_supplier_three_way_ap.sql",
+          "blob_sha": "987b2403180b20316d98105775b2952d9cf1c63b"
+        },
+        {
+          "path": "supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql",
+          "blob_sha": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb"
+        }
+      ]
+    },
+    {
+      "table": "procurement_ap_postings",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261205173000_procurement_supplier_three_way_ap.sql",
+          "blob_sha": "987b2403180b20316d98105775b2952d9cf1c63b"
+        },
+        {
+          "path": "supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql",
+          "blob_sha": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb"
+        }
+      ]
+    },
+    {
+      "table": "branch_product_availability",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "menu_stock_availability_quotes",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "pricing_change_requests",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "pricing_policies",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "recipe_bom_lines",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "recipe_bom_versions",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "recipe_change_requests",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "recipe_change_rollout_branches",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "tenant_inventory_catalog",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "tenant_inventory_catalog_mapping_events",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "tenant_product_catalog",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "tenant_product_catalog_mapping_events",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "tenant_product_categories",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "tenant_product_modifier_options",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "tenant_recipe_scopes",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "tenant_regions",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+        },
+        {
+          "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        },
+        {
+          "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+          "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4"
+        }
+      ]
+    },
+    {
+      "table": "pos_sale_recipe_snapshots",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261203130000_pos_sale_tenant_recipe_bom_consumption.sql",
+          "blob_sha": "b5329a4a590e79852c3e2d80a2aae08e1e0b2b88"
+        },
+        {
+          "path": "supabase/migrations/20261203140622_pos_sale_tenant_recipe_bom_consumption.sql",
+          "blob_sha": "b5329a4a590e79852c3e2d80a2aae08e1e0b2b88"
+        }
+      ]
+    },
+    {
+      "table": "inventory_item_costs",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    },
+    {
+      "table": "inventory_uom_conversions",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    },
+    {
+      "table": "kitchen_sla_escalations",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    },
+    {
+      "table": "kitchen_sla_policies",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    },
+    {
+      "table": "kitchen_station_assignments",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    },
+    {
+      "table": "kitchen_station_product_categories",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    },
+    {
+      "table": "kitchen_stations",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    },
+    {
+      "table": "kitchen_ticket_events",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    },
+    {
+      "table": "kitchen_ticket_station_assignments",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    },
+    {
+      "table": "production_batch_outputs",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    },
+    {
+      "table": "production_batch_reservations",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    },
+    {
+      "table": "production_jobs",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    },
+    {
+      "table": "production_mode_policies",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    },
+    {
+      "table": "production_prep_plan_items",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    },
+    {
+      "table": "production_prep_plan_reservations",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    },
+    {
+      "table": "production_prep_plans",
+      "creators": [
+        {
+          "path": "supabase/migrations/20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        },
+        {
+          "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+          "blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45"
+        }
+      ]
+    }
+  ],
+  "migration_timestamp_order_anomalies": [
+    {
+      "from": "supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql#8c7faea80c5c173f0aae8c34b7631e7de8c2cddb",
+      "to": "supabase/migrations/20261205174500_procurement_supplier_payment_settlement.sql#10990bdb8f1b5d07f0604bb05fe9cfdd2354b97d",
+      "object": "procurement_ap_postings",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261212063330_20261211220200_procurement_supplier_payment_settlement.sql#b37e49f3eaeeb46463f5539aa2bc76e3d378a37a",
+      "to": "supabase/migrations/20261205174500_procurement_supplier_payment_settlement.sql#10990bdb8f1b5d07f0604bb05fe9cfdd2354b97d",
+      "object": "procurement_supplier_payment_settlements",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261212063330_20261211220200_procurement_supplier_payment_settlement.sql#b37e49f3eaeeb46463f5539aa2bc76e3d378a37a",
+      "to": "supabase/migrations/20261205174500_procurement_supplier_payment_settlement.sql#10990bdb8f1b5d07f0604bb05fe9cfdd2354b97d",
+      "object": "procurement_supplier_payments",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128102000_executive_approval_center.sql#607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "object": "executive_approval_decisions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128110000_executive_command_center_persistence.sql#8af85d8d6351afd1d62c6261502aa45511b5de47",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "object": "executive_approval_decisions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128102000_executive_approval_center.sql#607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "object": "executive_approval_delegations",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128110000_executive_command_center_persistence.sql#8af85d8d6351afd1d62c6261502aa45511b5de47",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "object": "executive_approval_delegations",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128102000_executive_approval_center.sql#607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "object": "executive_approval_policies",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128102000_executive_approval_center.sql#607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "object": "executive_approval_requests",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128103500_order_state_transition_atomic.sql#6bc1e551224f65efabd11f7a4b420296aec0ed70",
+      "to": "supabase/migrations/20261128103500_order_state_transition_atomic.sql#522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
+      "object": "order_state_transition_events",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "object": "executive_approval_decisions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128110000_executive_command_center_persistence.sql#8af85d8d6351afd1d62c6261502aa45511b5de47",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "object": "executive_approval_decisions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "object": "executive_approval_decisions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "object": "executive_approval_delegations",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128110000_executive_command_center_persistence.sql#8af85d8d6351afd1d62c6261502aa45511b5de47",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "object": "executive_approval_delegations",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "object": "executive_approval_delegations",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "object": "executive_approval_policies",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "object": "executive_approval_policies",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "object": "executive_approval_requests",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "to": "supabase/migrations/20261128102000_executive_approval_center.sql#607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "object": "executive_approval_requests",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128103500_order_state_transition_atomic.sql#522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
+      "to": "supabase/migrations/20261128103500_order_state_transition_atomic.sql#6bc1e551224f65efabd11f7a4b420296aec0ed70",
+      "object": "order_state_transition_events",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql#522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
+      "to": "supabase/migrations/20261128103500_order_state_transition_atomic.sql#6bc1e551224f65efabd11f7a4b420296aec0ed70",
+      "object": "order_state_transition_events",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261214133000_atomic_online_order_idempotency_forward.sql#df18ffdf417425f37d3e8fe3717487b2634f8dc0",
+      "to": "supabase/migrations/20261121135000_atomic_online_order_idempotency.sql#71845d67ccae7617b99bd903468ab27264da77d3",
+      "object": "online_order_idempotency",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261216194411_atomic_online_order_idempotency_forward.sql#df18ffdf417425f37d3e8fe3717487b2634f8dc0",
+      "to": "supabase/migrations/20261121135000_atomic_online_order_idempotency.sql#71845d67ccae7617b99bd903468ab27264da77d3",
+      "object": "online_order_idempotency",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "object": "order_branch_routing_decisions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "object": "branch_capacity_slots",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "object": "order_cancellation_requests",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "object": "order_notification_outbox",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "object": "branch_operating_exceptions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "object": "branch_operating_hours",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "object": "branch_service_areas",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "object": "order_business_number_sequences",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "object": "order_notification_attempts",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "object": "order_notification_preferences",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "object": "order_refund_requests",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "object": "order_timeline_events",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "to": "supabase/migrations/20261128110000_executive_command_center_persistence.sql#8af85d8d6351afd1d62c6261502aa45511b5de47",
+      "object": "executive_approval_delegations",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql#2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "to": "supabase/migrations/20261128110000_executive_command_center_persistence.sql#8af85d8d6351afd1d62c6261502aa45511b5de47",
+      "object": "executive_approval_decisions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql#8c7faea80c5c173f0aae8c34b7631e7de8c2cddb",
+      "to": "supabase/migrations/20261205173000_procurement_supplier_three_way_ap.sql#987b2403180b20316d98105775b2952d9cf1c63b",
+      "object": "procurement_ap_finance_account_mappings",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql#8c7faea80c5c173f0aae8c34b7631e7de8c2cddb",
+      "to": "supabase/migrations/20261205173000_procurement_supplier_three_way_ap.sql#987b2403180b20316d98105775b2952d9cf1c63b",
+      "object": "procurement_ap_postings",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "recipe_change_requests",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "recipe_change_requests",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "recipe_bom_versions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "recipe_bom_versions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "tenant_inventory_catalog",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "tenant_inventory_catalog",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "tenant_product_catalog",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "tenant_product_catalog",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "tenant_product_categories",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "tenant_product_categories",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "tenant_recipe_scopes",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "tenant_recipe_scopes",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "tenant_regions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "tenant_regions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "branch_product_availability",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "branch_product_availability",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129051000_kitchen_production_workflows.sql#c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "inventory_uom_conversions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql#c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "inventory_uom_conversions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "menu_stock_availability_quotes",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "menu_stock_availability_quotes",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "pricing_change_requests",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "pricing_change_requests",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "pricing_policies",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "pricing_policies",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129051000_kitchen_production_workflows.sql#c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "production_prep_plan_reservations",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql#c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "production_prep_plan_reservations",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "recipe_bom_lines",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "recipe_bom_lines",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "recipe_change_rollout_branches",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "recipe_change_rollout_branches",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "tenant_inventory_catalog_mapping_events",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "tenant_inventory_catalog_mapping_events",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "tenant_product_catalog_mapping_events",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "object": "tenant_product_catalog_mapping_events",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "recipe_change_requests",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "recipe_bom_versions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "tenant_inventory_catalog",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "tenant_product_catalog",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "tenant_product_categories",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "tenant_recipe_scopes",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "tenant_regions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "branch_product_availability",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129051000_kitchen_production_workflows.sql#c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "inventory_uom_conversions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql#c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "inventory_uom_conversions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "menu_stock_availability_quotes",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "pricing_change_requests",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "pricing_policies",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129051000_kitchen_production_workflows.sql#c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "production_prep_plan_reservations",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql#c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "production_prep_plan_reservations",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "recipe_bom_lines",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "recipe_change_rollout_branches",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "tenant_inventory_catalog_mapping_events",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "to": "supabase/migrations/20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "tenant_product_catalog_mapping_events",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129051000_kitchen_production_workflows.sql#c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "object": "recipe_bom_versions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129051000_kitchen_production_workflows.sql#c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "object": "tenant_inventory_catalog",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129051000_kitchen_production_workflows.sql#c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "object": "tenant_product_catalog",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129051000_kitchen_production_workflows.sql#c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "object": "tenant_recipe_scopes",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "to": "supabase/migrations/20261129051000_kitchen_production_workflows.sql#c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "object": "recipe_bom_lines",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "object": "order_branch_routing_decisions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "object": "branch_capacity_slots",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "object": "order_cancellation_requests",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "object": "order_notification_outbox",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "object": "branch_operating_exceptions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "object": "branch_operating_hours",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "object": "branch_service_areas",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "object": "order_business_number_sequences",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "object": "order_notification_attempts",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "object": "order_notification_preferences",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "object": "order_refund_requests",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "to": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql#5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "object": "order_timeline_events",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128030026_20261126192509_bi_analytics.sql#739529bc16cc6e4a3f005e818be66524f67ce20f",
+      "to": "supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql#604495ccee6632c909406b0982bf1c41b2bd6a88",
+      "object": "bi_metric_definitions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128030026_20261126192509_bi_analytics.sql#739529bc16cc6e4a3f005e818be66524f67ce20f",
+      "to": "supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql#604495ccee6632c909406b0982bf1c41b2bd6a88",
+      "object": "bi_metric_snapshots",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261128030026_20261126192509_bi_analytics.sql#739529bc16cc6e4a3f005e818be66524f67ce20f",
+      "to": "supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql#604495ccee6632c909406b0982bf1c41b2bd6a88",
+      "object": "bi_reconciliation_runs",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql#c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "to": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "inventory_uom_conversions",
+      "kind": "static_table_dependency"
+    },
+    {
+      "from": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql#c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "to": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql#abffa343058a48c07e722dbb12f172540aed28a4",
+      "object": "production_prep_plan_reservations",
+      "kind": "static_table_dependency"
+    }
+  ],
+  "ordering_caveat": "Filename timestamp comparison is a warning heuristic only. The dependency graph requires SQL parser validation and exact migration replay before execution ordering is approved."
 }
