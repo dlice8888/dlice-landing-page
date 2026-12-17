@@ -1990,10 +1990,8 @@
       "new_blob_sha": "68985523b8843f07561274a3e6128b7c92299140",
       "old_bytes": 35855,
       "new_bytes": 18963,
-      "patch_fingerprint_fnv1a64": "b02a896b246d2a1b",
-      "patch_available": true,
-      "patch_reconstruction_method": "canonical_full_file_replace_patch",
-      "canonical_patch_bytes": 56124
+      "patch_fingerprint_fnv1a64": "e1931f13a988b53c",
+      "patch_available": true
     },
     {
       "pr": 217,
