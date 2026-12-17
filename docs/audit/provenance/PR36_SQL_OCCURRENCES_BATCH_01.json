@@ -671,9 +671,56 @@
       "applied_version": "20261020193327",
       "applied_name": "multi_branch_pos_erp_foundation",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "7242c0b9f7bfe582"
+      "patch_fingerprint_fnv1a64": "7242c0b9f7bfe582",
+      "sql_fingerprint_fnv1a64": "63938b8bcd6b17a8",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:b5c6bb6b65aa49aad2ac28b42a3839ec01e88436",
+      "source_bytes": 20535,
+      "created_objects": [
+        "public.branch_assignments",
+        "public.branch_expenses",
+        "public.branch_inventory",
+        "public.branches",
+        "public.erp_create_pos_sale",
+        "public.erp_record_stock_movement",
+        "public.inventory_items",
+        "public.job_positions",
+        "public.pos_sale_items",
+        "public.pos_sales",
+        "public.pos_shifts",
+        "public.public",
+        "public.purchase_order_items",
+        "public.purchase_orders",
+        "public.stock_movements",
+        "public.suppliers"
+      ],
+      "referenced_objects": [
+        "public.admin_audit_logs",
+        "public.admin_profiles",
+        "public.anon",
+        "public.b",
+        "public.branch_inventory",
+        "public.branches",
+        "public.current_qty",
+        "public.generate_series",
+        "public.inventory_items",
+        "public.job_positions",
+        "public.jsonb_array_elements",
+        "public.movement_id",
+        "public.p",
+        "public.pos_sale_items",
+        "public.pos_sales",
+        "public.pos_shifts",
+        "public.products",
+        "public.public",
+        "public.purchase_orders",
+        "public.sh",
+        "public.stock_movements",
+        "public.suppliers"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -693,9 +740,27 @@
       "applied_version": "20261020193920",
       "applied_name": "index_erp_foreign_keys",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "9e3f0bf9abcb0fb5"
+      "patch_fingerprint_fnv1a64": "9e3f0bf9abcb0fb5",
+      "sql_fingerprint_fnv1a64": "1db343781462c5b1",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:0dde14b4d5c457093edb78f1d05558b4d0c8c1aa",
+      "source_bytes": 1807,
+      "created_objects": [
+        "public.branch_assignments",
+        "public.branch_expenses",
+        "public.branch_inventory",
+        "public.inventory_items",
+        "public.pos_sale_items",
+        "public.pos_sales",
+        "public.pos_shifts",
+        "public.purchase_order_items",
+        "public.purchase_orders",
+        "public.stock_movements"
+      ],
+      "referenced_objects": [],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -715,9 +780,54 @@
       "applied_version": "20261020194817",
       "applied_name": "order_fulfillment_production_finance_controls",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "72953f5f3701c151"
+      "patch_fingerprint_fnv1a64": "72953f5f3701c151",
+      "sql_fingerprint_fnv1a64": "baf35ac8549c37e9",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:ce0e70333e4de5cecd8eed68533969f81f1e91e3",
+      "source_bytes": 13214,
+      "created_objects": [
+        "public.branch_product_capacity",
+        "public.branches",
+        "public.cash_reconciliations",
+        "public.finance_journal_entries",
+        "public.fiscal_periods",
+        "public.order_reservations",
+        "public.orders",
+        "public.payment_settlement_items",
+        "public.payment_settlements",
+        "public.production_batches",
+        "public.production_consumptions",
+        "public.public",
+        "public.purchase_receipt_items",
+        "public.purchase_receipts",
+        "public.recipe_ingredients",
+        "public.recipes",
+        "public.refund_records",
+        "public.tax_settings"
+      ],
+      "referenced_objects": [
+        "public.admin_profiles",
+        "public.anon",
+        "public.branches",
+        "public.finance_journal_entries",
+        "public.fiscal_periods",
+        "public.inventory_items",
+        "public.orders",
+        "public.payment_records",
+        "public.payment_settlements",
+        "public.pos_sales",
+        "public.pos_shifts",
+        "public.production_batches",
+        "public.products",
+        "public.purchase_order_items",
+        "public.purchase_orders",
+        "public.purchase_receipts",
+        "public.recipes",
+        "public.stock_movements"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -737,9 +847,40 @@
       "applied_version": "20261020195004",
       "applied_name": "atomic_purchase_receiving_and_production_consumption",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "9b66645aa50d537c"
+      "patch_fingerprint_fnv1a64": "9b66645aa50d537c",
+      "sql_fingerprint_fnv1a64": "24ced8eb1a1abf22",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:fa1ae70ed73611c1dedf8d4c13d1d925df6aa166",
+      "source_bytes": 8670,
+      "created_objects": [
+        "public.erp_complete_production_batch",
+        "public.erp_receive_purchase_order"
+      ],
+      "referenced_objects": [
+        "public.actual_qty",
+        "public.admin_audit_logs",
+        "public.all_complete",
+        "public.already_received",
+        "public.batch",
+        "public.branches",
+        "public.jsonb_array_elements",
+        "public.po",
+        "public.poi",
+        "public.production_batches",
+        "public.production_consumptions",
+        "public.public",
+        "public.purchase_order_items",
+        "public.purchase_orders",
+        "public.purchase_receipt_items",
+        "public.purchase_receipts",
+        "public.receipt_id",
+        "public.recipe",
+        "public.recipe_ingredients",
+        "public.recipes"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -759,9 +900,35 @@
       "applied_version": "20261020201601",
       "applied_name": "branch_routed_online_checkout_capacity",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "d1279fba5f7d09e6"
+      "patch_fingerprint_fnv1a64": "d1279fba5f7d09e6",
+      "sql_fingerprint_fnv1a64": "511943457baf5984",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:3ec84618244306ed5097409769872288c096867b",
+      "source_bytes": 6844,
+      "created_objects": [
+        "public.create_order_with_reservations"
+      ],
+      "referenced_objects": [
+        "public.branch_product_capacity",
+        "public.branches",
+        "public.jsonb_array_elements",
+        "public.order_items",
+        "public.order_reservations",
+        "public.order_status_history",
+        "public.orders",
+        "public.product_capacity",
+        "public.products",
+        "public.public",
+        "public.v_branch",
+        "public.v_branch_capacity",
+        "public.v_capacity",
+        "public.v_order_id",
+        "public.v_product",
+        "public.v_reserved"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -781,9 +948,37 @@
       "applied_version": "20261020201654",
       "applied_name": "finance_refund_settlement_and_period_guards",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "33d784fffb59d1b8"
+      "patch_fingerprint_fnv1a64": "33d784fffb59d1b8",
+      "sql_fingerprint_fnv1a64": "39318fdd61938f7d",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:688249d534bbd795739c744f9add490d0775690c",
+      "source_bytes": 4095,
+      "created_objects": [
+        "public.erp_guard_journal_period",
+        "public.erp_guard_refund_amount",
+        "public.finance_journal_entries",
+        "public.payment_settlement_items"
+      ],
+      "referenced_objects": [
+        "new.id",
+        "old.order_id",
+        "old.payment_record_id",
+        "old.pos_sale_id",
+        "old.source_id",
+        "public.already_refunded",
+        "public.fiscal_periods",
+        "public.max_amount",
+        "public.of",
+        "public.on",
+        "public.orders",
+        "public.p",
+        "public.payment_records",
+        "public.pos_sales",
+        "public.refund_records"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -803,9 +998,34 @@
       "applied_version": "20261020201715",
       "applied_name": "branch_capacity_on_order_edits",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "747f677ddead9e26"
+      "patch_fingerprint_fnv1a64": "747f677ddead9e26",
+      "sql_fingerprint_fnv1a64": "b4ca2ecdcf9846c2",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:0f865eb7a98ab17181f4c64028065a8203adbc70",
+      "source_bytes": 5301,
+      "created_objects": [
+        "public.update_order_with_reservations"
+      ],
+      "referenced_objects": [
+        "public.branch_product_capacity",
+        "public.jsonb_array_elements",
+        "public.order_items",
+        "public.order_reservations",
+        "public.order_status_history",
+        "public.orders",
+        "public.payment_records",
+        "public.product_capacity",
+        "public.products",
+        "public.public",
+        "public.v_branch_capacity",
+        "public.v_capacity",
+        "public.v_order",
+        "public.v_product",
+        "public.v_reserved"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -825,9 +1045,28 @@
       "applied_version": "20261020201812",
       "applied_name": "atomic_payment_settlement_matching",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "4465d8fd95807c8f"
+      "patch_fingerprint_fnv1a64": "4465d8fd95807c8f",
+      "sql_fingerprint_fnv1a64": "3dfcdc2e867402eb",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:0c3346e1c736e9e7c747463975037db9fe50d070",
+      "source_bytes": 2735,
+      "created_objects": [
+        "public.erp_match_payment_settlement"
+      ],
+      "referenced_objects": [
+        "public.actual_amt",
+        "public.admin_audit_logs",
+        "public.jsonb_array_elements",
+        "public.payment_records",
+        "public.payment_settlement_items",
+        "public.payment_settlements",
+        "public.pos_sales",
+        "public.public",
+        "public.s"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -847,9 +1086,33 @@
       "applied_version": "20261020202158",
       "applied_name": "immutable_final_refund_records",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "b8090038b79f14dd"
+      "patch_fingerprint_fnv1a64": "b8090038b79f14dd",
+      "sql_fingerprint_fnv1a64": "6b8bc1bf03578c88",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:1f2b98779e24f744fba05bc7de4d8d719a4b7477",
+      "source_bytes": 2360,
+      "created_objects": [
+        "public.erp_guard_refund_amount"
+      ],
+      "referenced_objects": [
+        "new.id",
+        "old.branch_id",
+        "old.external_reference",
+        "old.order_id",
+        "old.payment_record_id",
+        "old.pos_sale_id",
+        "old.processed_by",
+        "old.reviewed_by",
+        "public.already_refunded",
+        "public.max_amount",
+        "public.orders",
+        "public.payment_records",
+        "public.pos_sales",
+        "public.refund_records"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -869,9 +1132,28 @@
       "applied_version": "20261020202449",
       "applied_name": "settlement_match_only_paid_payments",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "1dc7bc5b7bdfdd2d"
+      "patch_fingerprint_fnv1a64": "1dc7bc5b7bdfdd2d",
+      "sql_fingerprint_fnv1a64": "c19094ee21bf481d",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:ce7b3ef09a6bf2d101f11249048e3e9aed54c2ad",
+      "source_bytes": 2747,
+      "created_objects": [
+        "public.erp_match_payment_settlement"
+      ],
+      "referenced_objects": [
+        "public.actual_amt",
+        "public.admin_audit_logs",
+        "public.jsonb_array_elements",
+        "public.payment_records",
+        "public.payment_settlement_items",
+        "public.payment_settlements",
+        "public.pos_sales",
+        "public.public",
+        "public.s"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -891,9 +1173,18 @@
       "applied_version": "20261020202805",
       "applied_name": "refund_guard_all_updates",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "1d1b4725f8c28def"
+      "patch_fingerprint_fnv1a64": "1d1b4725f8c28def",
+      "sql_fingerprint_fnv1a64": "319c18d46adc00cc",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:f306122c8b67f7fe0dbe623de970a541bf6ddc8d",
+      "source_bytes": 284,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.on"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -913,9 +1204,26 @@
       "applied_version": "20261020202830",
       "applied_name": "atomic_recipe_version_activation",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "edf4f72fd4a5d26e"
+      "patch_fingerprint_fnv1a64": "edf4f72fd4a5d26e",
+      "sql_fingerprint_fnv1a64": "06856e01de6c0935",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:a24065edc9e7f15d7e70ad48c75e4b2fc1deed5a",
+      "source_bytes": 1439,
+      "created_objects": [
+        "public.erp_activate_recipe"
+      ],
+      "referenced_objects": [
+        "public.admin_audit_logs",
+        "public.n",
+        "public.products",
+        "public.public",
+        "public.r",
+        "public.recipe_ingredients",
+        "public.recipes"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -935,9 +1243,30 @@
       "applied_version": "20261020202841",
       "applied_name": "deterministic_production_stock_lock_order",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "98b985d287e6aeb0"
+      "patch_fingerprint_fnv1a64": "98b985d287e6aeb0",
+      "sql_fingerprint_fnv1a64": "99a9ec1e938cca37",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:2a1db436ca7b1415ce062873975f37398d9dbff8",
+      "source_bytes": 4210,
+      "created_objects": [
+        "public.erp_complete_production_batch"
+      ],
+      "referenced_objects": [
+        "public.actual_qty",
+        "public.admin_audit_logs",
+        "public.batch",
+        "public.branches",
+        "public.jsonb_array_elements",
+        "public.production_batches",
+        "public.production_consumptions",
+        "public.public",
+        "public.recipe",
+        "public.recipe_ingredients",
+        "public.recipes"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -957,9 +1286,20 @@
       "applied_version": "20261021150339",
       "applied_name": "deny_direct_client_access_on_internal_tables",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "39d241ed5641b0c1"
+      "patch_fingerprint_fnv1a64": "39d241ed5641b0c1",
+      "sql_fingerprint_fnv1a64": "722d08fba0c0d05f",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:0b66980e2fded9b04bc4ce99bb80de7f87e84996",
+      "source_bytes": 2162,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.pg_class",
+        "public.pg_namespace",
+        "public.pg_policies"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -979,9 +1319,37 @@
       "applied_version": "20261021151246",
       "applied_name": "branch_timezone_checkout_cutoff",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "55a54d01e713f170"
+      "patch_fingerprint_fnv1a64": "55a54d01e713f170",
+      "sql_fingerprint_fnv1a64": "312f82dac129c59f",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:7df15f5295304fb33a6b03ad2766b4f0e65e7835",
+      "source_bytes": 7063,
+      "created_objects": [
+        "public.create_order_with_reservations",
+        "public.orders"
+      ],
+      "referenced_objects": [
+        "pg_catalog.pg_timezone_names",
+        "public.branch_product_capacity",
+        "public.branches",
+        "public.jsonb_array_elements",
+        "public.order_items",
+        "public.order_reservations",
+        "public.order_status_history",
+        "public.orders",
+        "public.product_capacity",
+        "public.products",
+        "public.v_branch",
+        "public.v_branch_capacity",
+        "public.v_capacity",
+        "public.v_order_id",
+        "public.v_product",
+        "public.v_reserved",
+        "public.v_timezone"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -1001,9 +1369,30 @@
       "applied_version": "20261021151524",
       "applied_name": "index_remaining_erp_foreign_keys",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "c35a8365fe67b472"
+      "patch_fingerprint_fnv1a64": "c35a8365fe67b472",
+      "sql_fingerprint_fnv1a64": "4099e73cd5f681b6",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:6a71ecbe6dd5f5444d06934340495a678739758b",
+      "source_bytes": 3864,
+      "created_objects": [
+        "public.branch_product_capacity",
+        "public.cash_reconciliations",
+        "public.finance_journal_entries",
+        "public.fiscal_periods",
+        "public.payment_settlements",
+        "public.production_batches",
+        "public.production_consumptions",
+        "public.purchase_receipt_items",
+        "public.purchase_receipts",
+        "public.recipe_ingredients",
+        "public.recipes",
+        "public.refund_records",
+        "public.tax_settings"
+      ],
+      "referenced_objects": [],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
