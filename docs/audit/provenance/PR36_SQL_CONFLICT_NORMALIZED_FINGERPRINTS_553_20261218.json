@@ -1,0 +1,525 @@
+{
+  "repository": "dlice8888/dlice-landing-page",
+  "target_baseline": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "generated_at": "2026-12-18",
+  "source_manifest": "docs/audit/provenance/PR36_SQL_OCCURRENCE_CLASSIFIED_20261217.json",
+  "normalization_spec": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + SQL with BOM removed, CRLF normalized, line/block comments removed outside literals, dollar-quoted bodies preserved, unquoted identifiers/keywords case-folded, whitespace collapsed. String literals and quoted identifiers preserved.",
+  "conflict_occurrence_count": 29,
+  "unique_conflict_blobs": 20,
+  "conflict_path_count": 9,
+  "blob_fingerprints": [
+    {
+      "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "bytes": 75233,
+      "normalized_sql_fingerprint_sha1": "46b05f7a9d3db85462f970ac4c5695b03bf6664c"
+    },
+    {
+      "blob_sha": "efc1232eb2cf9815f3c6c4c732e3f2dfbf243877",
+      "bytes": 15214,
+      "normalized_sql_fingerprint_sha1": "7567cc7afc9663e5f60164fefc156f92c22be486"
+    },
+    {
+      "blob_sha": "cb6095b6c4ec73261b272ff7155b762df3b095d0",
+      "bytes": 7647,
+      "normalized_sql_fingerprint_sha1": "998e57600fb5c365985c520f3deea828d76ff5f0"
+    },
+    {
+      "blob_sha": "85b7f270d231cc86a58a7543e9ac112f57d1f515",
+      "bytes": 2202,
+      "normalized_sql_fingerprint_sha1": "c171b9ce5d422a79559805fb60c81d225755ba7c"
+    },
+    {
+      "blob_sha": "e07cf0467b6ac5bdc44ea98005355e3e84284be7",
+      "bytes": 3746,
+      "normalized_sql_fingerprint_sha1": "ed51ffc12414a0923b24c053d879b950fb4e4c42"
+    },
+    {
+      "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "bytes": 42807,
+      "normalized_sql_fingerprint_sha1": "a8e43a7bf0befe7855f273a44bb9d52465cb230e"
+    },
+    {
+      "blob_sha": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
+      "bytes": 14060,
+      "normalized_sql_fingerprint_sha1": "d84fdcf76e2a7591a81cb4df3c1750e072237d48"
+    },
+    {
+      "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4",
+      "bytes": 66790,
+      "normalized_sql_fingerprint_sha1": "3460c1d598ffe51adf0b71084176c978b052665f"
+    },
+    {
+      "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "bytes": 75203,
+      "normalized_sql_fingerprint_sha1": "46b05f7a9d3db85462f970ac4c5695b03bf6664c"
+    },
+    {
+      "blob_sha": "c69760fe13350d739f4b7e3d95a5f7258355b0fb",
+      "bytes": 10927,
+      "normalized_sql_fingerprint_sha1": "4ef31df004a226cee01fa636b5a5d1f9ba8dd8ac"
+    },
+    {
+      "blob_sha": "40c35a8fca112775c670103d965ca06c93feceb3",
+      "bytes": 13604,
+      "normalized_sql_fingerprint_sha1": "6097f720f46a1b21f9ade285ea7baef87f753bc2"
+    },
+    {
+      "blob_sha": "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "bytes": 42247,
+      "normalized_sql_fingerprint_sha1": "832e0722d1ddaeb7804adf1d23b1e233c67240f6"
+    },
+    {
+      "blob_sha": "6bc1e551224f65efabd11f7a4b420296aec0ed70",
+      "bytes": 13791,
+      "normalized_sql_fingerprint_sha1": "a458d4e2df65280b82ee39bb593993cc4622b9ab"
+    },
+    {
+      "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "bytes": 59775,
+      "normalized_sql_fingerprint_sha1": "8b31b23d100b2bf86b68e2e4540efa347413a473"
+    },
+    {
+      "blob_sha": "d0d65927fd3154a58f5997a5fc1043faeb8571d9",
+      "bytes": 11128,
+      "normalized_sql_fingerprint_sha1": "9003383911e44e033fcea7e6292f782e036b63ce"
+    },
+    {
+      "blob_sha": "17e1422afb75e98b4e70d6a3e83b95260151924c",
+      "bytes": 21312,
+      "normalized_sql_fingerprint_sha1": "832b0899b15e3696e0bf9e978143dc282203b9c8"
+    },
+    {
+      "blob_sha": "6a25092327c2d5889ddaa228b3b99c46728a9612",
+      "bytes": 11577,
+      "normalized_sql_fingerprint_sha1": "2e9a0621337c0cdab8d3e40adafd3f698234a6b0"
+    },
+    {
+      "blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+      "bytes": 7646,
+      "normalized_sql_fingerprint_sha1": "277cc5eaace6fecb5ab25fef51ccfc2be9a3f0e8"
+    },
+    {
+      "blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+      "bytes": 2201,
+      "normalized_sql_fingerprint_sha1": "ba4a2c6c5b422471f9f4e5ac7a8b721b369e9fa9"
+    },
+    {
+      "blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+      "bytes": 3745,
+      "normalized_sql_fingerprint_sha1": "38e3ca3a051f7d6d11c408f26b57e31ab5d50820"
+    }
+  ],
+  "occurrences": [
+    {
+      "pr": 164,
+      "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+      "version": "20261129104922",
+      "source_identity": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql@5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2",
+      "normalized_sql_fingerprint_sha1": "46b05f7a9d3db85462f970ac4c5695b03bf6664c"
+    },
+    {
+      "pr": 164,
+      "path": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+      "version": "20261129133000",
+      "source_identity": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql@6a25092327c2d5889ddaa228b3b99c46728a9612",
+      "blob_sha": "efc1232eb2cf9815f3c6c4c732e3f2dfbf243877",
+      "normalized_sql_fingerprint_sha1": "7567cc7afc9663e5f60164fefc156f92c22be486"
+    },
+    {
+      "pr": 164,
+      "path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+      "version": "20261129171431",
+      "source_identity": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql@8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+      "blob_sha": "cb6095b6c4ec73261b272ff7155b762df3b095d0",
+      "normalized_sql_fingerprint_sha1": "998e57600fb5c365985c520f3deea828d76ff5f0"
+    },
+    {
+      "pr": 164,
+      "path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+      "version": "20261129171529",
+      "source_identity": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql@89af45d083c8ab02fabac72734c47674b4fc2d2e",
+      "blob_sha": "85b7f270d231cc86a58a7543e9ac112f57d1f515",
+      "normalized_sql_fingerprint_sha1": "c171b9ce5d422a79559805fb60c81d225755ba7c"
+    },
+    {
+      "pr": 164,
+      "path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+      "version": "20261129172109",
+      "source_identity": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql@5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+      "blob_sha": "e07cf0467b6ac5bdc44ea98005355e3e84284be7",
+      "normalized_sql_fingerprint_sha1": "ed51ffc12414a0923b24c053d879b950fb4e4c42"
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+      "version": "20261128102000",
+      "source_identity": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql@2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "normalized_sql_fingerprint_sha1": "a8e43a7bf0befe7855f273a44bb9d52465cb230e"
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
+      "version": "20261128103500",
+      "source_identity": "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql@522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
+      "blob_sha": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
+      "normalized_sql_fingerprint_sha1": "d84fdcf76e2a7591a81cb4df3c1750e072237d48"
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+      "version": "20261129050000",
+      "source_identity": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql@abffa343058a48c07e722dbb12f172540aed28a4",
+      "blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4",
+      "normalized_sql_fingerprint_sha1": "3460c1d598ffe51adf0b71084176c978b052665f"
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+      "version": "20261129104922",
+      "source_identity": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql@5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "normalized_sql_fingerprint_sha1": "46b05f7a9d3db85462f970ac4c5695b03bf6664c"
+    },
+    {
+      "pr": 181,
+      "path": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+      "version": "20261129133000",
+      "source_identity": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql@6a25092327c2d5889ddaa228b3b99c46728a9612",
+      "blob_sha": "c69760fe13350d739f4b7e3d95a5f7258355b0fb",
+      "normalized_sql_fingerprint_sha1": "4ef31df004a226cee01fa636b5a5d1f9ba8dd8ac"
+    },
+    {
+      "pr": 215,
+      "path": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql",
+      "version": "20261204194610",
+      "source_identity": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql@40c35a8fca112775c670103d965ca06c93feceb3",
+      "blob_sha": "40c35a8fca112775c670103d965ca06c93feceb3",
+      "normalized_sql_fingerprint_sha1": "6097f720f46a1b21f9ade285ea7baef87f753bc2"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+      "version": "20261128102000",
+      "source_identity": "supabase/migrations/20261128102000_executive_approval_center.sql@607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "blob_sha": "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "normalized_sql_fingerprint_sha1": "832e0722d1ddaeb7804adf1d23b1e233c67240f6"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
+      "version": "20261128103500",
+      "source_identity": "supabase/migrations/20261128103500_order_state_transition_atomic.sql@6bc1e551224f65efabd11f7a4b420296aec0ed70",
+      "blob_sha": "6bc1e551224f65efabd11f7a4b420296aec0ed70",
+      "normalized_sql_fingerprint_sha1": "a458d4e2df65280b82ee39bb593993cc4622b9ab"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+      "version": "20261129050000",
+      "source_identity": "supabase/migrations/20261129050000_menu_recipe_workflows.sql@a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "normalized_sql_fingerprint_sha1": "8b31b23d100b2bf86b68e2e4540efa347413a473"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+      "version": "20261129104922",
+      "source_identity": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql@5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "normalized_sql_fingerprint_sha1": "46b05f7a9d3db85462f970ac4c5695b03bf6664c"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+      "version": "20261129133000",
+      "source_identity": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql@6a25092327c2d5889ddaa228b3b99c46728a9612",
+      "blob_sha": "d0d65927fd3154a58f5997a5fc1043faeb8571d9",
+      "normalized_sql_fingerprint_sha1": "9003383911e44e033fcea7e6292f782e036b63ce"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql",
+      "version": "20261204194610",
+      "source_identity": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql@40c35a8fca112775c670103d965ca06c93feceb3",
+      "blob_sha": "17e1422afb75e98b4e70d6a3e83b95260151924c",
+      "normalized_sql_fingerprint_sha1": "832b0899b15e3696e0bf9e978143dc282203b9c8"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+      "version": "20261129104922",
+      "source_identity": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql@5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "normalized_sql_fingerprint_sha1": "46b05f7a9d3db85462f970ac4c5695b03bf6664c"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+      "version": "20261129133000",
+      "source_identity": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql@6a25092327c2d5889ddaa228b3b99c46728a9612",
+      "blob_sha": "6a25092327c2d5889ddaa228b3b99c46728a9612",
+      "normalized_sql_fingerprint_sha1": "2e9a0621337c0cdab8d3e40adafd3f698234a6b0"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+      "version": "20261129171431",
+      "source_identity": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql@8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+      "blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+      "normalized_sql_fingerprint_sha1": "277cc5eaace6fecb5ab25fef51ccfc2be9a3f0e8"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+      "version": "20261129171529",
+      "source_identity": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql@89af45d083c8ab02fabac72734c47674b4fc2d2e",
+      "blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+      "normalized_sql_fingerprint_sha1": "ba4a2c6c5b422471f9f4e5ac7a8b721b369e9fa9"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+      "version": "20261129172109",
+      "source_identity": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql@5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+      "blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+      "normalized_sql_fingerprint_sha1": "38e3ca3a051f7d6d11c408f26b57e31ab5d50820"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql",
+      "version": "20261204194610",
+      "source_identity": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql@40c35a8fca112775c670103d965ca06c93feceb3",
+      "blob_sha": "40c35a8fca112775c670103d965ca06c93feceb3",
+      "normalized_sql_fingerprint_sha1": "6097f720f46a1b21f9ade285ea7baef87f753bc2"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+      "version": "20261129104922",
+      "source_identity": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql@5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "normalized_sql_fingerprint_sha1": "46b05f7a9d3db85462f970ac4c5695b03bf6664c"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+      "version": "20261129133000",
+      "source_identity": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql@6a25092327c2d5889ddaa228b3b99c46728a9612",
+      "blob_sha": "6a25092327c2d5889ddaa228b3b99c46728a9612",
+      "normalized_sql_fingerprint_sha1": "2e9a0621337c0cdab8d3e40adafd3f698234a6b0"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+      "version": "20261129171431",
+      "source_identity": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql@8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+      "blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+      "normalized_sql_fingerprint_sha1": "277cc5eaace6fecb5ab25fef51ccfc2be9a3f0e8"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+      "version": "20261129171529",
+      "source_identity": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql@89af45d083c8ab02fabac72734c47674b4fc2d2e",
+      "blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+      "normalized_sql_fingerprint_sha1": "ba4a2c6c5b422471f9f4e5ac7a8b721b369e9fa9"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+      "version": "20261129172109",
+      "source_identity": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql@5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+      "blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+      "normalized_sql_fingerprint_sha1": "38e3ca3a051f7d6d11c408f26b57e31ab5d50820"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql",
+      "version": "20261204194610",
+      "source_identity": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql@40c35a8fca112775c670103d965ca06c93feceb3",
+      "blob_sha": "40c35a8fca112775c670103d965ca06c93feceb3",
+      "normalized_sql_fingerprint_sha1": "6097f720f46a1b21f9ade285ea7baef87f753bc2"
+    }
+  ],
+  "group_summary": [
+    {
+      "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+      "occurrence_count": 5,
+      "prs": [
+        164,
+        181,
+        217,
+        246,
+        290
+      ],
+      "unique_blobs": [
+        "75f93d1919da5a23e9b153780f62e80ca64668d2",
+        "5de2bdcb9606ab587f774057220f9419c8f43af6"
+      ],
+      "unique_normalized_fingerprints": [
+        "46b05f7a9d3db85462f970ac4c5695b03bf6664c"
+      ],
+      "classification": "IDENTICAL_AFTER_NORMALIZATION"
+    },
+    {
+      "path": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+      "occurrence_count": 5,
+      "prs": [
+        164,
+        181,
+        217,
+        246,
+        290
+      ],
+      "unique_blobs": [
+        "efc1232eb2cf9815f3c6c4c732e3f2dfbf243877",
+        "c69760fe13350d739f4b7e3d95a5f7258355b0fb",
+        "d0d65927fd3154a58f5997a5fc1043faeb8571d9",
+        "6a25092327c2d5889ddaa228b3b99c46728a9612"
+      ],
+      "unique_normalized_fingerprints": [
+        "7567cc7afc9663e5f60164fefc156f92c22be486",
+        "4ef31df004a226cee01fa636b5a5d1f9ba8dd8ac",
+        "9003383911e44e033fcea7e6292f782e036b63ce",
+        "2e9a0621337c0cdab8d3e40adafd3f698234a6b0"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    },
+    {
+      "path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+      "occurrence_count": 3,
+      "prs": [
+        164,
+        246,
+        290
+      ],
+      "unique_blobs": [
+        "cb6095b6c4ec73261b272ff7155b762df3b095d0",
+        "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5"
+      ],
+      "unique_normalized_fingerprints": [
+        "998e57600fb5c365985c520f3deea828d76ff5f0",
+        "277cc5eaace6fecb5ab25fef51ccfc2be9a3f0e8"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    },
+    {
+      "path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+      "occurrence_count": 3,
+      "prs": [
+        164,
+        246,
+        290
+      ],
+      "unique_blobs": [
+        "85b7f270d231cc86a58a7543e9ac112f57d1f515",
+        "89af45d083c8ab02fabac72734c47674b4fc2d2e"
+      ],
+      "unique_normalized_fingerprints": [
+        "c171b9ce5d422a79559805fb60c81d225755ba7c",
+        "ba4a2c6c5b422471f9f4e5ac7a8b721b369e9fa9"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    },
+    {
+      "path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+      "occurrence_count": 3,
+      "prs": [
+        164,
+        246,
+        290
+      ],
+      "unique_blobs": [
+        "e07cf0467b6ac5bdc44ea98005355e3e84284be7",
+        "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34"
+      ],
+      "unique_normalized_fingerprints": [
+        "ed51ffc12414a0923b24c053d879b950fb4e4c42",
+        "38e3ca3a051f7d6d11c408f26b57e31ab5d50820"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    },
+    {
+      "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+      "occurrence_count": 2,
+      "prs": [
+        181,
+        217
+      ],
+      "unique_blobs": [
+        "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+        "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2"
+      ],
+      "unique_normalized_fingerprints": [
+        "a8e43a7bf0befe7855f273a44bb9d52465cb230e",
+        "832e0722d1ddaeb7804adf1d23b1e233c67240f6"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    },
+    {
+      "path": "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
+      "occurrence_count": 2,
+      "prs": [
+        181,
+        217
+      ],
+      "unique_blobs": [
+        "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
+        "6bc1e551224f65efabd11f7a4b420296aec0ed70"
+      ],
+      "unique_normalized_fingerprints": [
+        "d84fdcf76e2a7591a81cb4df3c1750e072237d48",
+        "a458d4e2df65280b82ee39bb593993cc4622b9ab"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    },
+    {
+      "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+      "occurrence_count": 2,
+      "prs": [
+        181,
+        217
+      ],
+      "unique_blobs": [
+        "abffa343058a48c07e722dbb12f172540aed28a4",
+        "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+      ],
+      "unique_normalized_fingerprints": [
+        "3460c1d598ffe51adf0b71084176c978b052665f",
+        "8b31b23d100b2bf86b68e2e4540efa347413a473"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    },
+    {
+      "path": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql",
+      "occurrence_count": 4,
+      "prs": [
+        215,
+        217,
+        246,
+        290
+      ],
+      "unique_blobs": [
+        "40c35a8fca112775c670103d965ca06c93feceb3",
+        "17e1422afb75e98b4e70d6a3e83b95260151924c"
+      ],
+      "unique_normalized_fingerprints": [
+        "6097f720f46a1b21f9ade285ea7baef87f753bc2",
+        "832b0899b15e3696e0bf9e978143dc282203b9c8"
+      ],
+      "classification": "CONTENT_CONFLICT_REQUIRES_REVIEW"
+    }
+  ],
+  "conclusion": {
+    "identical_after_normalization": 1,
+    "content_conflicts_requiring_review": 8
+  },
+  "limitations": [
+    "Normalized token equality is not proof of identical PostgreSQL runtime semantics where dynamic SQL, execution context, extension versions, RLS, ACL, object ownership, migration ordering, or external dependencies differ.",
+    "Eight of nine conflicting paths retain distinct normalized fingerprints; they are not eligible for automatic disposition.",
+    "One order-management path has two different Git blobs with the same normalized SQL fingerprint, so it is a candidate duplicate but still requires exact migration history and source ownership checks.",
+    "This is not the complete dependency graph for all 163 source migrations."
+  ]
+}
