@@ -99,3 +99,9 @@ Order/payment/fulfillment statuses remain separate. All seven orders being opera
 - P01–P09: **NOT VERIFIED** by this snapshot.
 - Do not set `TENANT_ISOLATION_RELEASED` or `PUBLIC_TENANT_ROUTING_RELEASED` to true.
 - No migration replay or production mutation is authorized by this report.
+
+
+## Exception classification refinement
+- Of the 6 payment records without settlement items, 3 are `paid` totaling Rp 660.000 and 3 are `pending_verification` totaling Rp 660.000.
+- The 3 orders without payment records are all `unpaid`, totaling Rp 660.000; they are not classified as missing paid-payment evidence.
+- The single approved manual bank-transfer submission without a settlement item is Rp 60.000.
