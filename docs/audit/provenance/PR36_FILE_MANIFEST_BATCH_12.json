@@ -1762,11 +1762,12 @@
       "path": "docs/audit/provenance/PR36_DISPOSITION_REGISTER_20261217.md",
       "status": "added",
       "old_blob_sha": null,
-      "new_blob_sha": null,
+      "new_blob_sha": "65bca627a21a68e703e9af8188cdfb9894253d19",
       "old_bytes": null,
-      "new_bytes": null,
+      "new_bytes": 10947,
       "patch_fingerprint_fnv1a64": "ab7418c69aea3848",
-      "patch_available": true
+      "patch_available": true,
+      "blob_resolution_method": "exact_target_tree_553e0b4e"
     },
     {
       "pr": 246,
@@ -1775,11 +1776,12 @@
       "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_01.json",
       "status": "added",
       "old_blob_sha": null,
-      "new_blob_sha": null,
+      "new_blob_sha": "2072d01538081c9939a091aafbea40660b64a37b",
       "old_bytes": null,
-      "new_bytes": null,
+      "new_bytes": 9482,
       "patch_fingerprint_fnv1a64": "c887a70a16302151",
-      "patch_available": true
+      "patch_available": true,
+      "blob_resolution_method": "exact_target_tree_553e0b4e"
     },
     {
       "pr": 246,
@@ -1788,11 +1790,12 @@
       "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_02.json",
       "status": "added",
       "old_blob_sha": null,
-      "new_blob_sha": null,
+      "new_blob_sha": "b533a1177812b1e43091f3c1d5b9075f5aa082f7",
       "old_bytes": null,
-      "new_bytes": null,
+      "new_bytes": 97772,
       "patch_fingerprint_fnv1a64": "7ed78953d583236f",
-      "patch_available": true
+      "patch_available": true,
+      "blob_resolution_method": "exact_target_tree_553e0b4e"
     },
     {
       "pr": 246,
@@ -1801,11 +1804,12 @@
       "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_03.json",
       "status": "added",
       "old_blob_sha": null,
-      "new_blob_sha": null,
+      "new_blob_sha": "71096f0f5335e5c0a27e324bad7459dc1bc6219d",
       "old_bytes": null,
-      "new_bytes": null,
+      "new_bytes": 22486,
       "patch_fingerprint_fnv1a64": "8fafc91e4ed0837c",
-      "patch_available": true
+      "patch_available": true,
+      "blob_resolution_method": "exact_target_tree_553e0b4e"
     },
     {
       "pr": 246,
@@ -1814,11 +1818,12 @@
       "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_04.json",
       "status": "added",
       "old_blob_sha": null,
-      "new_blob_sha": null,
+      "new_blob_sha": "e329409f736f4101c6844e97d6e9993e0cb3995e",
       "old_bytes": null,
-      "new_bytes": null,
+      "new_bytes": 14891,
       "patch_fingerprint_fnv1a64": "4ffc9eedb3e34163",
-      "patch_available": true
+      "patch_available": true,
+      "blob_resolution_method": "exact_target_tree_553e0b4e"
     },
     {
       "pr": 246,
@@ -1827,11 +1832,12 @@
       "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_05.json",
       "status": "added",
       "old_blob_sha": null,
-      "new_blob_sha": null,
+      "new_blob_sha": "1007ef3d84fec037547f4c9c17ebb624695602f2",
       "old_bytes": null,
-      "new_bytes": null,
+      "new_bytes": 43416,
       "patch_fingerprint_fnv1a64": "d4728b290493da1a",
-      "patch_available": true
+      "patch_available": true,
+      "blob_resolution_method": "exact_target_tree_553e0b4e"
     },
     {
       "pr": 246,
@@ -1855,11 +1861,12 @@
       "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_07.json",
       "status": "added",
       "old_blob_sha": null,
-      "new_blob_sha": null,
+      "new_blob_sha": "23859440e0b08be128678de3f81d44f823140c12",
       "old_bytes": null,
-      "new_bytes": null,
+      "new_bytes": 39367,
       "patch_fingerprint_fnv1a64": "392cf309f1ba01ea",
-      "patch_available": true
+      "patch_available": true,
+      "blob_resolution_method": "exact_target_tree_553e0b4e"
     },
     {
       "pr": 246,
@@ -1868,11 +1875,12 @@
       "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_08.json",
       "status": "added",
       "old_blob_sha": null,
-      "new_blob_sha": null,
+      "new_blob_sha": "0b13ab99b88604e4ad15596d00672e45a0402ec8",
       "old_bytes": null,
-      "new_bytes": null,
+      "new_bytes": 18151,
       "patch_fingerprint_fnv1a64": "4b988bc95558d9ad",
-      "patch_available": true
+      "patch_available": true,
+      "blob_resolution_method": "exact_target_tree_553e0b4e"
     },
     {
       "pr": 246,
@@ -1896,11 +1904,12 @@
       "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_10.json",
       "status": "added",
       "old_blob_sha": null,
-      "new_blob_sha": null,
+      "new_blob_sha": "dc4fc7d6782df0988094fe28c886de3c3f499357",
       "old_bytes": null,
-      "new_bytes": null,
+      "new_bytes": 4374,
       "patch_fingerprint_fnv1a64": "a72973dcffbeb862",
-      "patch_available": true
+      "patch_available": true,
+      "blob_resolution_method": "exact_target_tree_553e0b4e"
     },
     {
       "pr": 246,
@@ -1909,11 +1918,12 @@
       "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_11.json",
       "status": "added",
       "old_blob_sha": null,
-      "new_blob_sha": null,
+      "new_blob_sha": "c0188bcf5f87e58bc4842c88b12bb5670a7c84bf",
       "old_bytes": null,
-      "new_bytes": null,
+      "new_bytes": 17059,
       "patch_fingerprint_fnv1a64": "ddc3f55b11ba1abf",
-      "patch_available": true
+      "patch_available": true,
+      "blob_resolution_method": "exact_target_tree_553e0b4e"
     },
     {
       "pr": 246,
