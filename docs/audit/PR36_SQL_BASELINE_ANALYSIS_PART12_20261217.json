@@ -1,0 +1,185 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 12",
+  "rows": [
+    {
+      "blob_sha": "6589eb944b85e39376cff8372f539268ce889f6a",
+      "paths": [
+        "supabase/migrations/20261208140055_finished_goods_foreign_key_indexes.sql"
+      ],
+      "content_chars": 2141,
+      "content_fingerprint": "fnv1a64:5d447a02cd08193b",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "public"
+      ]
+    },
+    {
+      "blob_sha": "6770bef0462f2f451aba4ccbea88953e4c03f3bc",
+      "paths": [
+        "supabase/migrations/20261203140629_pos_cash_preallocated_tender_finalization.sql"
+      ],
+      "content_chars": 2968,
+      "content_fingerprint": "fnv1a64:11928a51662851ab",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "pos_sale_tenders",
+        "pos_tender_idempotency_requests",
+        "v_sequence",
+        "v_tender_id",
+        "v_total"
+      ]
+    },
+    {
+      "blob_sha": "688249d534bbd795739c744f9add490d0775690c",
+      "paths": [
+        "supabase/migrations/20261020201654_finance_refund_settlement_and_period_guards.sql"
+      ],
+      "content_chars": 4095,
+      "content_fingerprint": "fnv1a64:9d93c9195c607a1d",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "erp_guard_journal_period",
+        "erp_guard_refund_amount"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "already_refunded",
+        "fiscal_periods",
+        "max_amount",
+        "new",
+        "of",
+        "old",
+        "on",
+        "orders",
+        "p",
+        "payment_records",
+        "pos_sales",
+        "refund_records"
+      ]
+    },
+    {
+      "blob_sha": "6a25092327c2d5889ddaa228b3b99c46728a9612",
+      "paths": [
+        "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql"
+      ],
+      "content_chars": 11577,
+      "content_fingerprint": "fnv1a64:e60b3a8d351c39cf",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "erp_create_pos_sale_idempotent"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "adjusted_subtotal",
+        "available_qty",
+        "branch_inventory",
+        "input_item",
+        "jsonb_array_elements",
+        "kitchen_ticket_items",
+        "kitchen_tickets",
+        "modifier_row",
+        "pg_trigger",
+        "pos_idempotency_requests",
+        "pos_sale_items",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts",
+        "prior",
+        "product_modifiers",
+        "products",
+        "public",
+        "recipe_ingredients",
+        "recipe_row",
+        "recipe_substitutions",
+        "recipes",
+        "requested_substitution",
+        "stock_movements",
+        "substitution",
+        "the"
+      ]
+    },
+    {
+      "blob_sha": "6a71ecbe6dd5f5444d06934340495a678739758b",
+      "paths": [
+        "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql"
+      ],
+      "content_chars": 3864,
+      "content_fingerprint": "fnv1a64:bc05a85f91de7274",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "6b2ce026be134087401db7ee9af66b0d175d83e2",
+      "paths": [
+        "supabase/migrations/20261208141158_reseller_h2_cutoff_guard.sql"
+      ],
+      "content_chars": 2185,
+      "content_fingerprint": "fnv1a64:240d5b8db37ae8ac",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "dlice_assert_reseller_order_cutoff"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "public"
+      ]
+    },
+    {
+      "blob_sha": "6bc4baa22546e495a53043669e1555da2da8b464",
+      "paths": [
+        "supabase/migrations/20261129153253_pos_reseller_hq_payment_instructions.sql"
+      ],
+      "content_chars": 9648,
+      "content_fingerprint": "fnv1a64:6e93c53a13a6bcc8",
+      "creates_tables": [
+        "reseller_payment_instructions"
+      ],
+      "alters_tables": [
+        "reseller_payment_instructions"
+      ],
+      "creates_functions": [
+        "pos_get_reseller_bank_account_number_atomic",
+        "pos_get_reseller_payment_instructions_atomic",
+        "pos_set_reseller_payment_instructions_atomic"
+      ],
+      "references_tables": [
+        "auth",
+        "tenants",
+        "vault"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "desc",
+        "or",
+        "public",
+        "reseller_payment_instructions",
+        "storage",
+        "tenants",
+        "timestamptz",
+        "v_account_type",
+        "v_id",
+        "v_instruction",
+        "v_secret",
+        "v_version",
+        "vault"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
