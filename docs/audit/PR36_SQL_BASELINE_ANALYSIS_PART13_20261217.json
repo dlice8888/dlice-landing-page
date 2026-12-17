@@ -1,0 +1,257 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 13",
+  "rows": [
+    {
+      "blob_sha": "6cecf3658924f7435f327bd8690b67adef62cf3a",
+      "paths": [
+        "supabase/migrations/20261203130729_tenant_cashier_membership_access_atomic.sql"
+      ],
+      "content_chars": 6639,
+      "content_fingerprint": "fnv1a64:435a3a740cc4b169",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "dlice_set_tenant_cashier_access_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "branch_assignments",
+        "branches",
+        "job_positions",
+        "of",
+        "p_branch_id",
+        "public",
+        "tenant_memberships",
+        "tenants",
+        "v_actor_role",
+        "v_assignment_branch_id",
+        "v_assignment_count",
+        "v_membership_id",
+        "v_profile_role",
+        "v_target_confirmed_at",
+        "v_tenant_id"
+      ]
+    },
+    {
+      "blob_sha": "6e59dae7adeb961ba5a2925a30df8a4890602d81",
+      "paths": [
+        "supabase/migrations/20261124121124_atomic_branch_assignment_audit.sql"
+      ],
+      "content_chars": 5439,
+      "content_fingerprint": "fnv1a64:842365e3d96f6831",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "dlice_save_branch_assignment_audited"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC",
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "branch_assignments",
+        "branches",
+        "job_positions",
+        "p_ends_on",
+        "tenant_memberships",
+        "tenants",
+        "v_assignment",
+        "v_existing",
+        "v_membership_status",
+        "v_position_active",
+        "v_target_role",
+        "v_tenant_id",
+        "v_tenant_status"
+      ]
+    },
+    {
+      "blob_sha": "70014141d3d94ef7f0d4d35a5e81ca139b693a2e",
+      "paths": [
+        "supabase/migrations/20261129152910_pos_refund_approval_version_and_claim_context.sql"
+      ],
+      "content_chars": 3862,
+      "content_fingerprint": "fnv1a64:89fc3d4c9d609f61",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "executive_approval_requests",
+        "v_approval_id",
+        "v_def"
+      ]
+    },
+    {
+      "blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
+      "paths": [
+        "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql"
+      ],
+      "content_chars": 961,
+      "content_fingerprint": "fnv1a64:8c8a96b694d29936",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "727d94b38f301595d821e0c977315d0b2d2e7891",
+      "paths": [
+        "supabase/migrations/20261215155334_inventory_replenishment_request.sql"
+      ],
+      "content_chars": 10165,
+      "content_fingerprint": "fnv1a64:e6a8dfa1693f0f6a",
+      "creates_tables": [
+        "inventory_replenishment_request_events",
+        "inventory_replenishment_requests"
+      ],
+      "alters_tables": [
+        "inventory_replenishment_request_events",
+        "inventory_replenishment_requests"
+      ],
+      "creates_functions": [
+        "inventory_create_replenishment_request",
+        "inventory_replenishment_events_reject_mutation"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "inventory_replenishment_policies",
+        "inventory_replenishment_requests",
+        "tenant_inventory_catalog",
+        "tenants",
+        "warehouses"
+      ],
+      "table_reads_writes": [
+        "a",
+        "inventory_items",
+        "inventory_replenishment_request_events",
+        "inventory_replenishment_requests",
+        "inventory_replenishment_suggestions",
+        "or",
+        "public",
+        "tenant_memberships",
+        "v_existing",
+        "v_request_id",
+        "v_suggestion",
+        "v_unit"
+      ]
+    },
+    {
+      "blob_sha": "739529bc16cc6e4a3f005e818be66524f67ce20f",
+      "paths": [
+        "supabase/migrations/20261128030026_20261126192509_bi_analytics.sql"
+      ],
+      "content_chars": 27271,
+      "content_fingerprint": "fnv1a64:c00760f726139193",
+      "creates_tables": [
+        "bi_metric_definitions",
+        "bi_metric_snapshots",
+        "bi_metric_source_lineage",
+        "bi_reconciliation_runs",
+        "bi_source_watermarks"
+      ],
+      "alters_tables": [
+        "bi_metric_snapshots",
+        "bi_metric_source_lineage",
+        "bi_reconciliation_runs",
+        "public"
+      ],
+      "creates_functions": [
+        "bi_create_metric_snapshot",
+        "bi_create_reconciliation_run",
+        "bi_enforce_snapshot_lineage",
+        "bi_publish_metric_snapshot",
+        "bi_record_source_watermark",
+        "bi_register_metric_source_lineage",
+        "bi_review_reconciliation_run"
+      ],
+      "references_tables": [
+        "auth",
+        "bi_metric_definitions",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "anon",
+        "bi_metric_definitions",
+        "bi_metric_snapshots",
+        "bi_metric_source_lineage",
+        "bi_reconciliation_runs",
+        "bi_source_watermarks",
+        "l",
+        "m",
+        "of",
+        "p_expected_count",
+        "public",
+        "reviewed",
+        "unnest",
+        "v",
+        "v_bad_reconciliations",
+        "v_bad_watermarks",
+        "v_missing",
+        "v_sla",
+        "v_sources"
+      ]
+    },
+    {
+      "blob_sha": "73de50fffd2f2f9a9b377648c0219ddd954f9f14",
+      "paths": [
+        "supabase/migrations/20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql"
+      ],
+      "content_chars": 16167,
+      "content_fingerprint": "fnv1a64:a3abd60c175a19bb",
+      "creates_tables": [
+        "inventory_replenishment_policies",
+        "inventory_stock_ledger",
+        "warehouse_bins"
+      ],
+      "alters_tables": [
+        "inventory_replenishment_policies",
+        "inventory_stock_ledger",
+        "warehouse_bins"
+      ],
+      "creates_functions": [
+        "inventory_post_stock_ledger",
+        "inventory_stock_ledger_reject_mutation"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "inventory_uom_conversions",
+        "tenant_inventory_catalog",
+        "tenants",
+        "warehouse_bins",
+        "warehouses"
+      ],
+      "table_reads_writes": [
+        "desc",
+        "immutable",
+        "inventory_items",
+        "inventory_replenishment_policies",
+        "inventory_stock_balances",
+        "inventory_stock_ledger",
+        "inventory_uom_conversions",
+        "or",
+        "public",
+        "service_role",
+        "tenant_inventory_catalog",
+        "v_balance",
+        "v_base_unit",
+        "v_existing",
+        "v_factor",
+        "v_id",
+        "warehouse_bins",
+        "warehouses"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
