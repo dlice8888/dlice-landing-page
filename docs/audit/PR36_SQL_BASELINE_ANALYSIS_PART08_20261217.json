@@ -1,0 +1,343 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 08",
+  "rows": [
+    {
+      "blob_sha": "457d17095c369095ef6d508760bc8917b2345131",
+      "paths": [
+        "supabase/migrations/20261212190957_security_grant_and_definer_hardening.sql"
+      ],
+      "content_chars": 2253,
+      "content_fingerprint": "fnv1a64:3ff21febe5990999",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_resolve_tenant_account_type"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "anon",
+        "explicitly",
+        "pg_policies",
+        "tenant_memberships",
+        "tenants",
+        "v_account_type"
+      ]
+    },
+    {
+      "blob_sha": "46a4224559d6b86d2c77549aea79ddafd56ba046",
+      "paths": [
+        "supabase/migrations/20261017205317_receipt_payment_notification_gates.sql"
+      ],
+      "content_chars": 5099,
+      "content_fingerprint": "fnv1a64:321e62d49049515d",
+      "creates_tables": [],
+      "alters_tables": [
+        "notification_log",
+        "orders",
+        "payment_records"
+      ],
+      "creates_functions": [
+        "update_order_with_reservations"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "jsonb_array_elements",
+        "order_items",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "payment_records",
+        "product_capacity",
+        "products",
+        "public",
+        "v_capacity",
+        "v_order",
+        "v_product",
+        "v_reserved"
+      ]
+    },
+    {
+      "blob_sha": "4763c9af53011a76583cf857af86a9af6ea0272e",
+      "paths": [
+        "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql"
+      ],
+      "content_chars": 6415,
+      "content_fingerprint": "fnv1a64:fafb13e4057ad6bd",
+      "creates_tables": [
+        "tenant_account_type_events"
+      ],
+      "alters_tables": [
+        "tenant_account_type_events",
+        "tenants"
+      ],
+      "creates_functions": [
+        "prevent_tenant_account_type_event_mutation",
+        "set_tenant_account_type_atomic"
+      ],
+      "references_tables": [
+        "auth",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "or",
+        "pg_constraint",
+        "public",
+        "tenant_account_type_events",
+        "tenant_memberships",
+        "tenants",
+        "v_authorized",
+        "v_event",
+        "v_tenant"
+      ]
+    },
+    {
+      "blob_sha": "499ac1ec9480dad0f89967ceacfe3b1e0e31a2c1",
+      "paths": [
+        "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql"
+      ],
+      "content_chars": 11177,
+      "content_fingerprint": "fnv1a64:738c12c738d3aa06",
+      "creates_tables": [
+        "pos_sale_fulfillment_events",
+        "pos_sale_fulfillments"
+      ],
+      "alters_tables": [
+        "pos_sale_fulfillment_events",
+        "pos_sale_fulfillments"
+      ],
+      "creates_functions": [
+        "pos_create_order_with_fulfillment_atomic"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "pos_sale_fulfillments",
+        "pos_sales",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "an",
+        "branches",
+        "on",
+        "pos_sale_fulfillment_events",
+        "pos_sale_fulfillments",
+        "pos_sales",
+        "public",
+        "v_branch",
+        "v_existing",
+        "v_payment_status"
+      ]
+    },
+    {
+      "blob_sha": "4a71e806af8e86cf428378e374927581f96ff777",
+      "paths": [
+        "supabase/migrations/20261206070554_hr_employee_onboarding_atomic.sql"
+      ],
+      "content_chars": 10987,
+      "content_fingerprint": "fnv1a64:b0da47701c0a11e7",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "hr_find_employee_auth_identity",
+        "hr_onboard_employee_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "branch_assignments",
+        "branches",
+        "hr_employee_lifecycle_events",
+        "hr_employee_records",
+        "job_positions",
+        "jsonb_array_elements",
+        "p_idempotency_key",
+        "p_username",
+        "public",
+        "tenant_memberships",
+        "tenants",
+        "v_assignment",
+        "v_auth_email",
+        "v_branch",
+        "v_employee",
+        "v_event",
+        "v_membership",
+        "v_position",
+        "v_profile",
+        "v_tenant",
+        "v_user_id"
+      ]
+    },
+    {
+      "blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+      "paths": [
+        "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql"
+      ],
+      "content_chars": 112520,
+      "content_fingerprint": "fnv1a64:7c47c79ffec92e3b",
+      "creates_tables": [
+        "hr_attendance_events",
+        "hr_compensation_rates",
+        "hr_employee_lifecycle_events",
+        "hr_employee_records",
+        "hr_leave_requests",
+        "hr_payroll_beneficiary_profiles",
+        "hr_payroll_finance_account_mappings",
+        "hr_payroll_finance_postings",
+        "hr_payroll_lines",
+        "hr_payroll_payment_batches",
+        "hr_payroll_payment_items",
+        "hr_payroll_payment_provider_configs",
+        "hr_payroll_payment_reconciliations",
+        "hr_payroll_provider_events",
+        "hr_payroll_runs",
+        "hr_shift_schedules",
+        "hr_timesheets"
+      ],
+      "alters_tables": [
+        "hr_compensation_rates",
+        "hr_employee_lifecycle_events",
+        "hr_employee_records",
+        "hr_payroll_lines",
+        "hr_payroll_runs",
+        "public"
+      ],
+      "creates_functions": [
+        "hr_apply_employee_lifecycle_event",
+        "hr_apply_payroll_provider_event",
+        "hr_approve_payroll_beneficiary_profile",
+        "hr_approve_payroll_finance_mapping",
+        "hr_approve_payroll_payment_batch",
+        "hr_approve_payroll_payment_provider",
+        "hr_approve_payroll_run",
+        "hr_approve_timesheet",
+        "hr_audit_row_change",
+        "hr_confirm_leave_coverage",
+        "hr_create_employee_record",
+        "hr_create_leave_request",
+        "hr_create_shift_schedule",
+        "hr_generate_payroll_run",
+        "hr_generate_timesheet",
+        "hr_post_payroll_finance_posting",
+        "hr_prepare_payroll_finance_posting",
+        "hr_prepare_payroll_payment_batch",
+        "hr_reconcile_payroll_finance_posting",
+        "hr_reconcile_payroll_payment_batch",
+        "hr_record_attendance",
+        "hr_reject_employee_lifecycle_event_mutation",
+        "hr_reject_payroll_provider_event_mutation",
+        "hr_review_leave_request",
+        "hr_submit_payroll_run",
+        "hr_submit_timesheet"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "fiscal_periods",
+        "hr_compensation_rates",
+        "hr_leave_requests",
+        "hr_payroll_beneficiary_profiles",
+        "hr_payroll_finance_postings",
+        "hr_payroll_lines",
+        "hr_payroll_payment_batches",
+        "hr_payroll_payment_items",
+        "hr_payroll_payment_provider_configs",
+        "hr_payroll_runs",
+        "hr_timesheets",
+        "job_positions",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "anon",
+        "branch_assignments",
+        "branches",
+        "date",
+        "desc",
+        "existing",
+        "f",
+        "finance_journal_entries",
+        "fiscal_periods",
+        "hr_attendance_events",
+        "hr_compensation_rates",
+        "hr_employee_lifecycle_events",
+        "hr_employee_records",
+        "hr_leave_requests",
+        "hr_payroll_beneficiary_profiles",
+        "hr_payroll_finance_account_mappings",
+        "hr_payroll_finance_postings",
+        "hr_payroll_lines",
+        "hr_payroll_payment_batches",
+        "hr_payroll_payment_items",
+        "hr_payroll_payment_provider_configs",
+        "hr_payroll_payment_reconciliations",
+        "hr_payroll_provider_events",
+        "hr_payroll_runs",
+        "hr_shift_schedules",
+        "hr_timesheets",
+        "job_positions",
+        "lateral",
+        "on",
+        "or",
+        "persisted",
+        "public",
+        "r",
+        "reviewed",
+        "tenant_memberships",
+        "the",
+        "true",
+        "unnest",
+        "v",
+        "v_batch",
+        "v_count",
+        "v_entry_id",
+        "v_event",
+        "v_event_ids",
+        "v_evidence",
+        "v_gross",
+        "v_id",
+        "v_item",
+        "v_last_event",
+        "v_leave",
+        "v_map",
+        "v_membership_role",
+        "v_offboarding_actor",
+        "v_owner_count",
+        "v_pending_count",
+        "v_period",
+        "v_post",
+        "v_provider",
+        "v_record",
+        "v_run",
+        "v_total"
+      ]
+    },
+    {
+      "blob_sha": "4cbf95ceb77aba1cfd89895ca774d56ef8c33890",
+      "paths": [
+        "supabase/migrations/20261210132610_branch_manager_remove_finance_permission.sql"
+      ],
+      "content_chars": 1267,
+      "content_fingerprint": "fnv1a64:eee144624d104785",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "job_positions",
+        "the",
+        "v_count",
+        "v_permissions"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
