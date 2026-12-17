@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0.0",
+  "baseline_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "max_workflow_owner_prs": 18,
+  "proposed_domain_count": 18,
+  "workflow_owner_prs_created": 0,
+  "merge_authorized": false,
+  "domains": [
+    {
+      "domain": "Executive Command Center",
+      "candidate_source_prs": [
+        163
+      ],
+      "status": "CANDIDATE",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "POS & Checkout",
+      "candidate_source_prs": [
+        127,
+        161
+      ],
+      "status": "CANDIDATE",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "Order Management",
+      "candidate_source_prs": [
+        123,
+        280,
+        284
+      ],
+      "status": "CANDIDATE",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "Kitchen & Production",
+      "candidate_source_prs": [],
+      "status": "UNASSIGNED_PENDING_PATH_SPLIT",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "Menu & Recipe",
+      "candidate_source_prs": [
+        286
+      ],
+      "status": "CANDIDATE",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "Inventory & Warehouse",
+      "candidate_source_prs": [
+        287
+      ],
+      "status": "CANDIDATE",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "Procurement & Supplier",
+      "candidate_source_prs": [
+        225,
+        279,
+        288
+      ],
+      "status": "CANDIDATE",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "Branch Operations",
+      "candidate_source_prs": [],
+      "status": "UNASSIGNED_PENDING_PATH_SPLIT",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "Delivery & Fulfillment",
+      "candidate_source_prs": [],
+      "status": "UNASSIGNED_PENDING_PATH_SPLIT",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "CRM & Loyalty",
+      "candidate_source_prs": [],
+      "status": "UNASSIGNED_PENDING_PATH_SPLIT",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "Finance & Accounting",
+      "candidate_source_prs": [
+        215,
+        216,
+        217
+      ],
+      "status": "CANDIDATE",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "HR & Workforce",
+      "candidate_source_prs": [
+        146,
+        238
+      ],
+      "status": "CANDIDATE",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "Franchise & Expansion",
+      "candidate_source_prs": [],
+      "status": "UNASSIGNED_PENDING_PATH_SPLIT",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "BI & Analytics",
+      "candidate_source_prs": [],
+      "status": "UNASSIGNED_PENDING_PATH_SPLIT",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "Admin & Access Control",
+      "candidate_source_prs": [
+        285
+      ],
+      "status": "CANDIDATE",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "SaaS Tenant Management",
+      "candidate_source_prs": [
+        71,
+        107
+      ],
+      "status": "CANDIDATE",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "Integrations & Automation",
+      "candidate_source_prs": [
+        104,
+        223
+      ],
+      "status": "CANDIDATE",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    },
+    {
+      "domain": "Quality / Compliance / Security",
+      "candidate_source_prs": [
+        111,
+        117,
+        150,
+        160,
+        167,
+        177,
+        221,
+        222,
+        289,
+        290
+      ],
+      "status": "CANDIDATE",
+      "owner_pr": null,
+      "pr_created": false,
+      "merge_authorized": false
+    }
+  ],
+  "unassigned_source_prs": [
+    {
+      "pr": 162,
+      "reason": "SPLIT_BY_PATH_REQUIRED"
+    },
+    {
+      "pr": 164,
+      "reason": "SPLIT_BY_PATH_REQUIRED"
+    },
+    {
+      "pr": 181,
+      "reason": "SPLIT_BY_PATH_REQUIRED"
+    },
+    {
+      "pr": 278,
+      "reason": "SPLIT_BY_PATH_REQUIRED"
+    },
+    {
+      "pr": 246,
+      "reason": "STAGING_RELEASE_UMBRELLA_NOT_A_WORKFLOW_OWNER"
+    }
+  ],
+  "gate": "Create owner PR only after every unique path has one canonical owner and exact receiver evidence; no mass merge."
+}
