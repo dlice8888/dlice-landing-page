@@ -1,0 +1,401 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 16",
+  "rows": [
+    {
+      "blob_sha": "904c3cf795cd6955ce01671b684e8a81ef494bfd",
+      "paths": [
+        "supabase/migrations/20261212063325_20261211220000_procurement_supplier_invoice_intake.sql"
+      ],
+      "content_chars": 9716,
+      "content_fingerprint": "fnv1a64:33fc1c12c3070382",
+      "creates_tables": [],
+      "alters_tables": [
+        "procurement_supplier_invoices"
+      ],
+      "creates_functions": [
+        "procurement_receive_supplier_invoice"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "branch_assignments",
+        "branches",
+        "btrim",
+        "p_actor_user_id",
+        "p_attachment_mime_type",
+        "p_attachment_object_path",
+        "p_attachment_sha256",
+        "p_attachment_size_bytes",
+        "p_branch_id",
+        "p_due_date",
+        "p_invoice_date",
+        "p_purchase_order_id",
+        "p_subtotal_idr",
+        "p_supplier_id",
+        "p_tax_idr",
+        "procurement_supplier_invoices",
+        "public",
+        "purchase_orders",
+        "set",
+        "storage",
+        "supplier_tenant_links",
+        "suppliers",
+        "tenant_memberships",
+        "v_expected_path",
+        "v_invoice",
+        "v_membership"
+      ]
+    },
+    {
+      "blob_sha": "915dc92b1cc241eba867ccb931ecab67669d25a0",
+      "paths": [
+        "supabase/migrations/20261204171235_pos_historical_cash_backfill_missing_period_fail_closed.sql"
+      ],
+      "content_chars": 8211,
+      "content_fingerprint": "fnv1a64:319d94bed35727dd",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_backfill_historical_cash_tender_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "branches",
+        "finance_journal_entries",
+        "fiscal_periods",
+        "of",
+        "p_actor_user_id",
+        "pos_sale_items",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts",
+        "pos_tender_idempotency_requests",
+        "public",
+        "v_existing",
+        "v_item_count",
+        "v_paid_sales",
+        "v_period_count",
+        "v_sale",
+        "v_shift",
+        "v_tender_id"
+      ]
+    },
+    {
+      "blob_sha": "920955e894434941d9d80b01870dfcdba8c42bc3",
+      "paths": [
+        "supabase/migrations/20261124121026_command_center_summary.sql"
+      ],
+      "content_chars": 5384,
+      "content_fingerprint": "fnv1a64:f5e85f65a59e160f",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "dlice_get_command_center_summary"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "branch_expenses",
+        "branch_inventory",
+        "branch_metrics",
+        "branches",
+        "inventory_items",
+        "kitchen_tickets",
+        "lateral",
+        "orders",
+        "pos_sales",
+        "pos_shifts",
+        "public",
+        "purchase_orders",
+        "purchase_requisitions",
+        "selected_branches"
+      ]
+    },
+    {
+      "blob_sha": "965a89d8d981c95fb123397d7c0c612c2b6a3f33",
+      "paths": [
+        "supabase/migrations/20261215155327_inventory_stocktake_v2.sql"
+      ],
+      "content_chars": 14861,
+      "content_fingerprint": "fnv1a64:95a2fa1c2a90bb8d",
+      "creates_tables": [],
+      "alters_tables": [
+        "stock_count_items",
+        "stock_counts"
+      ],
+      "creates_functions": [
+        "inventory_create_stock_count_v2",
+        "inventory_post_stock_count_v2",
+        "inventory_update_stock_count_item_v2"
+      ],
+      "references_tables": [
+        "auth",
+        "inventory_uom_conversions",
+        "tenants",
+        "warehouse_bins",
+        "warehouses"
+      ],
+      "table_reads_writes": [
+        "desc",
+        "inventory_items",
+        "inventory_stock_balances",
+        "inventory_stock_ledger",
+        "inventory_uom_conversions",
+        "jsonb_array_elements",
+        "p_actor_user_id",
+        "public",
+        "stock_count_items",
+        "stock_counts",
+        "tenant_inventory_catalog",
+        "v_base_unit",
+        "v_count",
+        "v_current",
+        "v_expected",
+        "v_factor",
+        "v_id",
+        "warehouse_bins",
+        "warehouses"
+      ]
+    },
+    {
+      "blob_sha": "96620613d475578718be2679f59d22bee166c3f8",
+      "paths": [
+        "supabase/migrations/20261206070601_pos_sale_fulfillment_transition_atomic.sql"
+      ],
+      "content_chars": 7993,
+      "content_fingerprint": "fnv1a64:84b3c9da6df39bca",
+      "creates_tables": [
+        "pos_sale_fulfillment_transition_requests"
+      ],
+      "alters_tables": [
+        "pos_sale_fulfillment_transition_requests"
+      ],
+      "creates_functions": [
+        "pos_transition_sale_fulfillment_atomic"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "pos_sale_fulfillments",
+        "pos_sales",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "pos_sale_fulfillment_events",
+        "pos_sale_fulfillment_transition_requests",
+        "pos_sale_fulfillments",
+        "public",
+        "v_prior",
+        "v_row"
+      ]
+    },
+    {
+      "blob_sha": "9b22a035eb0bd150d06cf8c19d86816a0c508ef3",
+      "paths": [
+        "supabase/migrations/20261215155329_inventory_uom_conversion_request_approval.sql"
+      ],
+      "content_chars": 13439,
+      "content_fingerprint": "fnv1a64:d42cf21268e19e97",
+      "creates_tables": [
+        "inventory_uom_conversion_request_events",
+        "inventory_uom_conversion_requests"
+      ],
+      "alters_tables": [
+        "inventory_uom_conversion_request_events",
+        "inventory_uom_conversion_requests"
+      ],
+      "creates_functions": [
+        "inventory_uom_request_conversion",
+        "inventory_uom_request_event_reject_mutation",
+        "inventory_uom_review_conversion"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "inventory_uom_conversion_requests",
+        "inventory_uom_conversions",
+        "tenant_inventory_catalog",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "date",
+        "inventory_uom_conversion_request_events",
+        "inventory_uom_conversion_requests",
+        "inventory_uom_conversions",
+        "is",
+        "on",
+        "or",
+        "public",
+        "service_role",
+        "tenant_inventory_catalog",
+        "v_conversion_id",
+        "v_existing",
+        "v_id",
+        "v_request"
+      ]
+    },
+    {
+      "blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+      "paths": [
+        "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql"
+      ],
+      "content_chars": 106059,
+      "content_fingerprint": "fnv1a64:69657d54885d5983",
+      "creates_tables": [
+        "crm_campaign_attributions",
+        "crm_campaign_costs",
+        "crm_campaign_outbox",
+        "crm_campaign_provider_configs",
+        "crm_campaign_provider_events",
+        "crm_campaign_recipients",
+        "crm_customer_consent_events",
+        "crm_customers",
+        "crm_financial_close_projections",
+        "crm_loyalty_earning_rules",
+        "crm_loyalty_ledger",
+        "crm_loyalty_point_allocations",
+        "crm_marketing_campaigns",
+        "crm_reward_vouchers",
+        "crm_rewards",
+        "crm_transaction_links",
+        "crm_voucher_consumptions"
+      ],
+      "alters_tables": [
+        "crm_campaign_provider_configs",
+        "crm_loyalty_earning_rules",
+        "crm_loyalty_ledger",
+        "crm_loyalty_point_allocations",
+        "crm_voucher_consumptions",
+        "public"
+      ],
+      "creates_functions": [
+        "crm_append_loyalty_entry",
+        "crm_apply_campaign_provider_receipt",
+        "crm_approve_campaign",
+        "crm_approve_campaign_provider_config",
+        "crm_approve_loyalty_earning_rule",
+        "crm_audit_insert_row",
+        "crm_auto_link_paid_transaction_customer",
+        "crm_award_loyalty_for_reconciled_close",
+        "crm_build_financial_close_projection",
+        "crm_claim_campaign_outbox",
+        "crm_consume_voucher",
+        "crm_expire_loyalty_points",
+        "crm_finalize_campaign_outbox",
+        "crm_link_transaction_customer",
+        "crm_prepare_campaign_audience",
+        "crm_queue_campaign_outbox",
+        "crm_reconcile_financial_close_projection",
+        "crm_redeem_reward",
+        "crm_reject_append_only_mutation",
+        "crm_reject_point_allocation_mutation",
+        "crm_void_voucher"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "crm_campaign_recipients",
+        "crm_customer_consent_events",
+        "crm_customers",
+        "crm_loyalty_ledger",
+        "crm_marketing_campaigns",
+        "crm_reward_vouchers",
+        "crm_rewards",
+        "crm_transaction_links",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "all",
+        "anon",
+        "branches",
+        "c",
+        "cash_reconciliations",
+        "crm_campaign_outbox",
+        "crm_campaign_provider_configs",
+        "crm_campaign_provider_events",
+        "crm_campaign_recipients",
+        "crm_customer_consent_events",
+        "crm_customers",
+        "crm_financial_close_projections",
+        "crm_loyalty_earning_rules",
+        "crm_loyalty_ledger",
+        "crm_loyalty_point_allocations",
+        "crm_marketing_campaigns",
+        "crm_reward_vouchers",
+        "crm_rewards",
+        "crm_transaction_links",
+        "crm_voucher_consumptions",
+        "durable",
+        "finance_journal_entries",
+        "jsonb_array_elements",
+        "l",
+        "lateral",
+        "loop",
+        "net_amount_idr",
+        "of",
+        "on",
+        "or",
+        "orders",
+        "p_tenant_id",
+        "payment_records",
+        "payment_settlement_items",
+        "payment_settlements",
+        "picked",
+        "pos_sale_tenders",
+        "pos_sales",
+        "ps",
+        "public",
+        "refund_records",
+        "reviewed",
+        "sending",
+        "skip",
+        "the",
+        "v",
+        "v_adjustment_entry",
+        "v_allocated",
+        "v_balance",
+        "v_branch_tenant",
+        "v_campaign",
+        "v_cash_id",
+        "v_close",
+        "v_consumption",
+        "v_count",
+        "v_customer",
+        "v_customer_id",
+        "v_debit",
+        "v_entry",
+        "v_event",
+        "v_existing",
+        "v_expired",
+        "v_expiry_entry",
+        "v_journal_ids",
+        "v_link",
+        "v_original",
+        "v_outbox",
+        "v_payment_ids",
+        "v_prior_reversed",
+        "v_provider",
+        "v_ref_count",
+        "v_refund_evidence",
+        "v_refund_sum",
+        "v_refunds",
+        "v_reversal_id",
+        "v_reward",
+        "v_rule",
+        "v_settlement_ids",
+        "v_subtotal",
+        "v_suppressed",
+        "v_tenant_id",
+        "v_tender_count",
+        "v_voucher"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
