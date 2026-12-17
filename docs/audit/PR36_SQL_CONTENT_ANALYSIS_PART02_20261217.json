@@ -1,0 +1,319 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Non-target migration blob analysis batch 02",
+  "rows": [
+    {
+      "blob_sha": "27b44a8a6832882fc05092a818f7c67147d7a034",
+      "paths": [
+        "supabase/migrations/20261205165400_procurement_supplier_invoice_intake.sql"
+      ],
+      "content_chars": 9550,
+      "content_fingerprint": "fnv1a64:d6944bf4705c5946",
+      "creates_tables": [],
+      "alters_tables": [
+        "procurement_supplier_invoices"
+      ],
+      "creates_functions": [
+        "procurement_receive_supplier_invoice"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "branch_assignments",
+        "branches",
+        "btrim",
+        "p_actor_user_id",
+        "p_attachment_mime_type",
+        "p_attachment_object_path",
+        "p_attachment_sha256",
+        "p_attachment_size_bytes",
+        "p_branch_id",
+        "p_due_date",
+        "p_invoice_date",
+        "p_purchase_order_id",
+        "p_subtotal_idr",
+        "p_supplier_id",
+        "p_tax_idr",
+        "procurement_supplier_invoices",
+        "public",
+        "purchase_orders",
+        "set",
+        "storage",
+        "supplier_tenant_links",
+        "suppliers",
+        "tenant_memberships",
+        "v_expected_path",
+        "v_invoice",
+        "v_membership"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "2933b5f0b33ca3d6be1f70a19efcba8b40d04d6c",
+      "paths": [
+        "supabase/migrations/20261214120000_order_queue_stable_keyset_cursor.sql"
+      ],
+      "content_chars": 3465,
+      "content_fingerprint": "fnv1a64:fe671f930896009a",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "list_unified_order_queue"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "branches",
+        "page",
+        "public",
+        "tenant_memberships",
+        "unified_order_queue_source",
+        "v_allowed",
+        "v_rows"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "2ac9e8847d19525328245cb982e53b1e1384e414",
+      "paths": [
+        "supabase/migrations/20261214123000_order_branch_failover_primary_preference.sql"
+      ],
+      "content_chars": 14681,
+      "content_fingerprint": "fnv1a64:76b77cb9ed7ee317",
+      "creates_tables": [],
+      "alters_tables": [
+        "orders"
+      ],
+      "creates_functions": [
+        "create_order_with_reservations_with_failover",
+        "reserve_order_branch"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC",
+        "admin_audit_logs",
+        "branch_capacity_slots",
+        "branch_operating_exceptions",
+        "branch_operating_hours",
+        "branch_product_availability",
+        "branch_product_capacity",
+        "branch_service_areas",
+        "branches",
+        "jsonb_array_elements",
+        "lower",
+        "of",
+        "order_branch_routing_decisions",
+        "order_reservations",
+        "orders",
+        "p_service_date",
+        "products",
+        "public",
+        "tenant_memberships",
+        "tenant_product_catalog",
+        "the",
+        "v_branch",
+        "v_decision",
+        "v_exception",
+        "v_hours",
+        "v_order",
+        "v_primary_branch_id",
+        "v_product",
+        "v_slot",
+        "v_tenant_id",
+        "v_total_quantity"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "30ef086d776352f76eaf9776001f91d90e2e0b6b",
+      "paths": [
+        "supabase/migrations/20261205151704_procurement_po_approval.sql"
+      ],
+      "content_chars": 31271,
+      "content_fingerprint": "fnv1a64:7fe9e6165dc0d7ef",
+      "creates_tables": [
+        "procurement_purchase_order_approval_policies",
+        "procurement_purchase_order_transitions"
+      ],
+      "alters_tables": [
+        "procurement_purchase_order_approval_policies",
+        "procurement_purchase_order_transitions",
+        "purchase_order_items",
+        "purchase_orders"
+      ],
+      "creates_functions": [
+        "erp_transition_purchase_requisition",
+        "procurement_approve_purchase_order_approval_policy",
+        "procurement_create_purchase_order_approval_policy",
+        "procurement_transition_purchase_order_atomic",
+        "set_purchase_order_item_category_snapshot"
+      ],
+      "references_tables": [
+        "admin_audit_logs",
+        "auth",
+        "branches",
+        "purchase_orders",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "and",
+        "branch_assignments",
+        "branches",
+        "btrim",
+        "desc",
+        "inventory_items",
+        "new",
+        "of",
+        "p_actor_user_id",
+        "p_branch_id",
+        "p_category_id",
+        "p_decision",
+        "p_max_amount_idr",
+        "p_min_amount_idr",
+        "p_priority",
+        "p_required_approvals",
+        "po",
+        "procurement_approval_events",
+        "procurement_purchase_order_approval_policies",
+        "procurement_purchase_order_transitions",
+        "public",
+        "purchase_order_items",
+        "purchase_orders",
+        "purchase_requisition_items",
+        "purchase_requisitions",
+        "req",
+        "suppliers",
+        "tenant_memberships",
+        "timestamptz",
+        "total",
+        "unnest",
+        "v_approval_count",
+        "v_audit_event_id",
+        "v_candidate_count",
+        "v_existing",
+        "v_existing_approval",
+        "v_line_count",
+        "v_membership",
+        "v_po",
+        "v_policy",
+        "v_tenant_id"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "321ed6c759c8f2c83dcd4a70b527f4e8a7811dcb",
+      "paths": [
+        "supabase/migrations/20261130121101_pos_hq_manual_payment_cross_tenant.sql"
+      ],
+      "content_chars": 38156,
+      "content_fingerprint": "fnv1a64:c35c7bb83bb55bf2",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "enforce_pos_tenant_payment_policy",
+        "pos_create_order_with_fulfillment_atomic",
+        "pos_create_settlement_atomic",
+        "pos_decide_manual_payment_atomic",
+        "pos_reconcile_settlement_atomic",
+        "pos_record_tender_atomic",
+        "pos_submit_manual_payment_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC",
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "branch_assignments",
+        "branches",
+        "finance_journal_entries",
+        "job_positions",
+        "jsonb_array_elements",
+        "of",
+        "p_actor_user_id",
+        "p_manual_approved_by",
+        "payment_settings",
+        "payment_settlement_items",
+        "payment_settlements",
+        "pos_manual_payment_decisions",
+        "pos_manual_payment_submissions",
+        "pos_provider_events",
+        "pos_sale_fulfillment_events",
+        "pos_sale_fulfillments",
+        "pos_sale_items",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_tender_idempotency_requests",
+        "storage",
+        "tenants",
+        "v_actual",
+        "v_branch",
+        "v_decision",
+        "v_existing",
+        "v_payment_status",
+        "v_receipt_id",
+        "v_sale",
+        "v_sequence",
+        "v_settlement",
+        "v_submission",
+        "v_tenant_id",
+        "v_tenant_status",
+        "v_tender_id",
+        "v_total"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "348ddfe767fd454ca45174432682e6197f0c619c",
+      "paths": [
+        "supabase/migrations/20261121150000_atomic_customer_payment_proof.sql"
+      ],
+      "content_chars": 6694,
+      "content_fingerprint": "fnv1a64:59fd0d333bb77dae",
+      "creates_tables": [],
+      "alters_tables": [
+        "payment_records"
+      ],
+      "creates_functions": [
+        "submit_customer_payment_proof_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC",
+        "admin_audit_logs",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "p_method",
+        "p_payment_instruction_snapshot",
+        "p_receipt_version",
+        "payment_records",
+        "v_order",
+        "v_payment_id",
+        "v_reservation_count"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "455002d798836ea6c1711e82e048cbe873086b0b",
+      "paths": [
+        "supabase/migrations/20261212210000_admin_revoke_public_default_table_sequence_privileges.sql"
+      ],
+      "content_chars": 570,
+      "content_fingerprint": "fnv1a64:759de4e2468267d0",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC",
+        "inheriting"
+      ],
+      "explicit_depends": []
+    }
+  ],
+  "method": "Exact blob content; Git blob SHA is exact identity. Dependency extraction is regex-based static evidence only."
+}
