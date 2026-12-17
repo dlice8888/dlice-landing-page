@@ -5290,8 +5290,8 @@
       "new_blob_sha": "6589eb944b85e39376cff8372f539268ce889f6a",
       "old_bytes": null,
       "new_bytes": 2141,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "e8ece12faf5ea094",
+      "patch_available": true,
       "version": "20261208140055",
       "target_source_blob_sha": "6589eb944b85e39376cff8372f539268ce889f6a",
       "target_source_bytes": 2141,
@@ -5299,7 +5299,10 @@
       "applied_name": "finished_goods_foreign_key_indexes",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "patch_reconstruction_method": "git_added_blob_unified_patch",
+      "sql_fingerprint_fnv1a64": "fbe38fc1960fb44d",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 246,
@@ -5311,8 +5314,8 @@
       "new_blob_sha": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
       "old_bytes": null,
       "new_bytes": 17202,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "f8edf216dfae580f",
+      "patch_available": true,
       "version": "20261208141147",
       "target_source_blob_sha": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
       "target_source_bytes": 17202,
@@ -5320,7 +5323,10 @@
       "applied_name": "customer_price_policy_quantity_tiers",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "patch_reconstruction_method": "git_added_blob_unified_patch",
+      "sql_fingerprint_fnv1a64": "4494eebe66d8b946",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 246,
@@ -5332,8 +5338,8 @@
       "new_blob_sha": "6b2ce026be134087401db7ee9af66b0d175d83e2",
       "old_bytes": null,
       "new_bytes": 2185,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "d58635fbe7bf6562",
+      "patch_available": true,
       "version": "20261208141158",
       "target_source_blob_sha": "6b2ce026be134087401db7ee9af66b0d175d83e2",
       "target_source_bytes": 2185,
@@ -5341,7 +5347,10 @@
       "applied_name": "reseller_h2_cutoff_guard",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "patch_reconstruction_method": "git_added_blob_unified_patch",
+      "sql_fingerprint_fnv1a64": "886713f77d70d41c",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 246,
@@ -5353,8 +5362,8 @@
       "new_blob_sha": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
       "old_bytes": null,
       "new_bytes": 24964,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "ef3a8b984a378fd8",
+      "patch_available": true,
       "version": "20261208141428",
       "target_source_blob_sha": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
       "target_source_bytes": 24964,
@@ -5362,7 +5371,10 @@
       "applied_name": "reseller_sales_order_aggregate",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "patch_reconstruction_method": "git_added_blob_unified_patch",
+      "sql_fingerprint_fnv1a64": "d1b60c1f6e762a6d",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 246,
@@ -5374,8 +5386,8 @@
       "new_blob_sha": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
       "old_bytes": null,
       "new_bytes": 14281,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "7c8562b95ddd3f49",
+      "patch_available": true,
       "version": "20261208144423",
       "target_source_blob_sha": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
       "target_source_bytes": 14281,
@@ -5383,7 +5395,10 @@
       "applied_name": "public_checkout_owner_price_snapshot",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "patch_reconstruction_method": "git_added_blob_unified_patch",
+      "sql_fingerprint_fnv1a64": "e851405fa52ecd43",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 246,
@@ -5395,8 +5410,8 @@
       "new_blob_sha": "52ea5e39200208fe61c45c327a3de5dc98fcde68",
       "old_bytes": null,
       "new_bytes": 625,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "87cad39b444e64e5",
+      "patch_available": true,
       "version": "20261209182140",
       "target_source_blob_sha": "52ea5e39200208fe61c45c327a3de5dc98fcde68",
       "target_source_bytes": 625,
@@ -5404,7 +5419,10 @@
       "applied_name": "delivery_proof_private_bucket",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "patch_reconstruction_method": "git_added_blob_unified_patch",
+      "sql_fingerprint_fnv1a64": "521b08dfc927128a",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 246,
@@ -5416,8 +5434,8 @@
       "new_blob_sha": "4cbf95ceb77aba1cfd89895ca774d56ef8c33890",
       "old_bytes": null,
       "new_bytes": 1267,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "222f2c35735597f1",
+      "patch_available": true,
       "version": "20261210132610",
       "target_source_blob_sha": "4cbf95ceb77aba1cfd89895ca774d56ef8c33890",
       "target_source_bytes": 1267,
@@ -5425,7 +5443,10 @@
       "applied_name": "branch_manager_remove_finance_permission",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "patch_reconstruction_method": "git_added_blob_unified_patch",
+      "sql_fingerprint_fnv1a64": "1b087cd2fc04db11",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 246,
@@ -5437,8 +5458,8 @@
       "new_blob_sha": "003652a171e7e8f8fb1f29378a50959eb1a548a1",
       "old_bytes": null,
       "new_bytes": 7856,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "2ee07261eb71df8b",
+      "patch_available": true,
       "version": "20261210140511",
       "target_source_blob_sha": "003652a171e7e8f8fb1f29378a50959eb1a548a1",
       "target_source_bytes": 7856,
@@ -5446,7 +5467,10 @@
       "applied_name": "owner_audited_existing_branch_manager_provisioning",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "patch_reconstruction_method": "git_added_blob_unified_patch",
+      "sql_fingerprint_fnv1a64": "b5322fe31f68d14e",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 246,
@@ -5458,8 +5482,8 @@
       "new_blob_sha": "8ad021d17caf9987d33fd00ca36f69b4bc2baf28",
       "old_bytes": null,
       "new_bytes": 4281,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "1a276505602c5d27",
+      "patch_available": true,
       "version": "20261210172847",
       "target_source_blob_sha": "8ad021d17caf9987d33fd00ca36f69b4bc2baf28",
       "target_source_bytes": 4281,
@@ -5467,7 +5491,10 @@
       "applied_name": "retire_legacy_staging_tenant_branch_labels",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "patch_reconstruction_method": "git_added_blob_unified_patch",
+      "sql_fingerprint_fnv1a64": "cf42caddf4dc4714",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 246,
@@ -5479,8 +5506,8 @@
       "new_blob_sha": "070a7af8d74e3c43deb40f36eba0645245b704de",
       "old_bytes": null,
       "new_bytes": 11520,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "4ff4645783e27ac7",
+      "patch_available": true,
       "version": "20261211002331",
       "target_source_blob_sha": "070a7af8d74e3c43deb40f36eba0645245b704de",
       "target_source_bytes": 11520,
@@ -5488,7 +5515,10 @@
       "applied_name": "hr_job_position_head_office_onboarding",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "patch_reconstruction_method": "git_added_blob_unified_patch",
+      "sql_fingerprint_fnv1a64": "e279b8c26acb66f2",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 246,
@@ -5500,8 +5530,8 @@
       "new_blob_sha": "904c3cf795cd6955ce01671b684e8a81ef494bfd",
       "old_bytes": null,
       "new_bytes": 9716,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "6d4722aff7b6d369",
+      "patch_available": true,
       "version": "20261212063325",
       "target_source_blob_sha": "904c3cf795cd6955ce01671b684e8a81ef494bfd",
       "target_source_bytes": 9716,
@@ -5509,7 +5539,10 @@
       "applied_name": "20261211220000_procurement_supplier_invoice_intake",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "patch_reconstruction_method": "git_added_blob_unified_patch",
+      "sql_fingerprint_fnv1a64": "af764f500b09b234",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 246,
@@ -5521,8 +5554,8 @@
       "new_blob_sha": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb",
       "old_bytes": null,
       "new_bytes": 23891,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "9a723c2bd2ed0c40",
+      "patch_available": true,
       "version": "20261212063328",
       "target_source_blob_sha": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb",
       "target_source_bytes": 23891,
@@ -5530,7 +5563,10 @@
       "applied_name": "20261211220100_procurement_supplier_three_way_ap",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "patch_reconstruction_method": "git_added_blob_unified_patch",
+      "sql_fingerprint_fnv1a64": "d90456e04841c3c1",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 246,
@@ -5542,8 +5578,8 @@
       "new_blob_sha": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a",
       "old_bytes": null,
       "new_bytes": 15280,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "7738c91677490d28",
+      "patch_available": true,
       "version": "20261212063330",
       "target_source_blob_sha": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a",
       "target_source_bytes": 15280,
@@ -5551,7 +5587,10 @@
       "applied_name": "20261211220200_procurement_supplier_payment_settlement",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "patch_reconstruction_method": "git_added_blob_unified_patch",
+      "sql_fingerprint_fnv1a64": "02d32d8fad349915",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 246,
@@ -6230,7 +6269,9 @@
       "applied_name": "20261211220000_procurement_supplier_invoice_intake",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "af764f500b09b234",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 279,
@@ -6252,7 +6293,9 @@
       "applied_name": "20261211220100_procurement_supplier_three_way_ap",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "d90456e04841c3c1",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 279,
@@ -6274,7 +6317,9 @@
       "applied_name": "20261211220200_procurement_supplier_payment_settlement",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "02d32d8fad349915",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 279,
@@ -6384,7 +6429,9 @@
       "applied_name": "20261211220000_procurement_supplier_invoice_intake",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "af764f500b09b234",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 284,
@@ -6406,7 +6453,9 @@
       "applied_name": "20261211220100_procurement_supplier_three_way_ap",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "d90456e04841c3c1",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 284,
@@ -6428,7 +6477,9 @@
       "applied_name": "20261211220200_procurement_supplier_payment_settlement",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "02d32d8fad349915",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 284,
@@ -7000,7 +7051,9 @@
       "applied_name": "20261211220000_procurement_supplier_invoice_intake",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "af764f500b09b234",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 289,
@@ -7022,7 +7075,9 @@
       "applied_name": "20261211220100_procurement_supplier_three_way_ap",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "d90456e04841c3c1",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 289,
@@ -7044,7 +7099,9 @@
       "applied_name": "20261211220200_procurement_supplier_payment_settlement",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "02d32d8fad349915",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 289,
@@ -9802,7 +9859,9 @@
       "applied_name": "finished_goods_foreign_key_indexes",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "fbe38fc1960fb44d",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 290,
@@ -9823,7 +9882,9 @@
       "applied_name": "customer_price_policy_quantity_tiers",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "4494eebe66d8b946",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 290,
@@ -9844,7 +9905,9 @@
       "applied_name": "reseller_h2_cutoff_guard",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "886713f77d70d41c",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 290,
@@ -9865,7 +9928,9 @@
       "applied_name": "reseller_sales_order_aggregate",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "d1b60c1f6e762a6d",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 290,
@@ -9886,7 +9951,9 @@
       "applied_name": "public_checkout_owner_price_snapshot",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "e851405fa52ecd43",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 290,
@@ -9907,7 +9974,9 @@
       "applied_name": "delivery_proof_private_bucket",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "521b08dfc927128a",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 290,
@@ -9928,7 +9997,9 @@
       "applied_name": "branch_manager_remove_finance_permission",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "1b087cd2fc04db11",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 290,
@@ -9949,7 +10020,9 @@
       "applied_name": "owner_audited_existing_branch_manager_provisioning",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "b5322fe31f68d14e",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 290,
@@ -9970,7 +10043,9 @@
       "applied_name": "retire_legacy_staging_tenant_branch_labels",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "cf42caddf4dc4714",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 290,
@@ -9991,7 +10066,9 @@
       "applied_name": "hr_job_position_head_office_onboarding",
       "applied_version_match": true,
       "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "e279b8c26acb66f2",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;trim"
     },
     {
       "pr": 290,
