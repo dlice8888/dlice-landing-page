@@ -1,0 +1,2315 @@
+{
+  "schema": "dlice.pr36.sql-analysis-nodes.v1",
+  "scope": "Target-baseline migration SQL nodes 1-63",
+  "nodes": [
+    {
+      "blob_sha": "003652a171e7e8f8fb1f29378a50959eb1a548a1",
+      "paths": [
+        "supabase/migrations/20261210140511_owner_audited_existing_branch_manager_provisioning.sql"
+      ],
+      "content_chars": 7856,
+      "content_fingerprint": "fnv1a64:5e0559096dc1638e",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "dlice_provision_existing_branch_manager_audited"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "branch_assignments",
+        "branch_inventory",
+        "branches",
+        "job_positions",
+        "public",
+        "tenant_memberships",
+        "tenants",
+        "v_assignment",
+        "v_assignment_count",
+        "v_branch",
+        "v_membership",
+        "v_membership_count",
+        "v_position",
+        "v_profile",
+        "v_profile_count",
+        "v_target",
+        "v_tenant"
+      ]
+    },
+    {
+      "blob_sha": "0057f56ed38d8f3949faf5bcfb005d2062d6835e",
+      "paths": [
+        "supabase/migrations/20261025115812_fix_pos_idempotency_digest_schema.sql"
+      ],
+      "content_chars": 10201,
+      "content_fingerprint": "fnv1a64:fa99843fe00b6f78",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "erp_create_pos_sale_idempotent"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "adjusted_subtotal",
+        "available_qty",
+        "branch_inventory",
+        "input_item",
+        "jsonb_array_elements",
+        "kitchen_ticket_items",
+        "kitchen_tickets",
+        "modifier_row",
+        "pos_idempotency_requests",
+        "pos_sale_items",
+        "pos_sales",
+        "pos_shifts",
+        "prior",
+        "product_modifiers",
+        "products",
+        "recipe_ingredients",
+        "recipe_row",
+        "recipe_substitutions",
+        "recipes",
+        "requested_substitution",
+        "stock_movements",
+        "substitution"
+      ]
+    },
+    {
+      "blob_sha": "059d9527693d7064debceee2a0a47fceaca88149",
+      "paths": [
+        "supabase/migrations/20261215155339_procurement_requisition_tenant_scope.sql"
+      ],
+      "content_chars": 15339,
+      "content_fingerprint": "fnv1a64:22484dedb1b13634",
+      "creates_tables": [],
+      "alters_tables": [
+        "purchase_requisition_items",
+        "purchase_requisitions"
+      ],
+      "creates_functions": [
+        "erp_create_purchase_requisition",
+        "erp_transition_purchase_requisition",
+        "procurement_assert_requisition_actor"
+      ],
+      "references_tables": [
+        "branches",
+        "purchase_requisitions"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "branches",
+        "expected_lines",
+        "inventory_items",
+        "item_name",
+        "jsonb_array_elements",
+        "p_actor_user_id",
+        "po",
+        "public",
+        "purchase_order_items",
+        "purchase_orders",
+        "purchase_requisition_items",
+        "purchase_requisitions",
+        "req",
+        "suppliers",
+        "tenant_inventory_catalog",
+        "tenant_memberships",
+        "the",
+        "v_tenant_id"
+      ]
+    },
+    {
+      "blob_sha": "05de44f74943065ee52bcb19780f8b3c071bc9e8",
+      "paths": [
+        "supabase/migrations/20261027140145_revoke_client_execute_on_trigger_only_functions.sql"
+      ],
+      "content_chars": 535,
+      "content_fingerprint": "fnv1a64:dafaee995937acf3",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "API",
+        "PUBLIC"
+      ]
+    },
+    {
+      "blob_sha": "070a7af8d74e3c43deb40f36eba0645245b704de",
+      "paths": [
+        "supabase/migrations/20261211002331_hr_job_position_head_office_onboarding.sql"
+      ],
+      "content_chars": 11520,
+      "content_fingerprint": "fnv1a64:24f6d587d7e9e4b0",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "hr_find_employee_auth_identity",
+        "hr_onboard_employee_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "branch_assignments",
+        "branches",
+        "hr_employee_lifecycle_events",
+        "hr_employee_records",
+        "job_positions",
+        "jsonb_array_elements",
+        "p_idempotency_key",
+        "p_username",
+        "public",
+        "tenant_memberships",
+        "tenants",
+        "v_assignment",
+        "v_auth_email",
+        "v_branch",
+        "v_employee",
+        "v_event",
+        "v_membership",
+        "v_position",
+        "v_profile",
+        "v_tenant",
+        "v_user_id"
+      ]
+    },
+    {
+      "blob_sha": "096ff7715546cf97e3442e4dfd0def1b259524a8",
+      "paths": [
+        "supabase/migrations/20261216191513_harden_historical_cash_backfill_source_evidence.sql"
+      ],
+      "content_chars": 15048,
+      "content_fingerprint": "fnv1a64:cedd5455dbadb685",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_backfill_historical_cash_adjustment_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "executive_approval_decisions",
+        "executive_approval_requests",
+        "finance_journal_entries",
+        "finance_prior_period_adjustments",
+        "fiscal_periods",
+        "kitchen_tickets",
+        "p_actor_user_id",
+        "pos_sale_items",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts",
+        "pos_tender_idempotency_requests",
+        "public",
+        "stock_movements",
+        "tenant_memberships",
+        "v_adjustment",
+        "v_approval",
+        "v_batch_count",
+        "v_decision",
+        "v_existing",
+        "v_journal_id",
+        "v_kds_ticket_count",
+        "v_paid_count",
+        "v_pending_count",
+        "v_period",
+        "v_sale",
+        "v_shift",
+        "v_stock_movement_count",
+        "v_tender_id"
+      ]
+    },
+    {
+      "blob_sha": "0a0a2fe8a72f696fc42f9b2ed25b054dd2b4cd56",
+      "paths": [
+        "supabase/migrations/20261020171825_safe_operational_retention_and_rpc_acl.sql"
+      ],
+      "content_chars": 1561,
+      "content_fingerprint": "fnv1a64:c05747dac8300291",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "cleanup_operational_data"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "cron",
+        "funnel_daily_metrics",
+        "public",
+        "request_rate_limits"
+      ]
+    },
+    {
+      "blob_sha": "0b66980e2fded9b04bc4ce99bb80de7f87e84996",
+      "paths": [
+        "supabase/migrations/20261021150339_deny_direct_client_access_on_internal_tables.sql"
+      ],
+      "content_chars": 2162,
+      "content_fingerprint": "fnv1a64:b08b740121890e41",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "pg_class",
+        "pg_namespace",
+        "pg_policies"
+      ]
+    },
+    {
+      "blob_sha": "0b7236e8ff2843f93e14ef97d10649d62b534539",
+      "paths": [
+        "supabase/migrations/20261129172434_20261130110000_tenant_invite_auth_lookup_security_definer.sql"
+      ],
+      "content_chars": 1297,
+      "content_fingerprint": "fnv1a64:7b1ee333dd7d9596",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC"
+      ]
+    },
+    {
+      "blob_sha": "0c3346e1c736e9e7c747463975037db9fe50d070",
+      "paths": [
+        "supabase/migrations/20261020201812_atomic_payment_settlement_matching.sql"
+      ],
+      "content_chars": 2735,
+      "content_fingerprint": "fnv1a64:ff6cf095590f4eb3",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "erp_match_payment_settlement"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "actual_amt",
+        "admin_audit_logs",
+        "jsonb_array_elements",
+        "payment_records",
+        "payment_settlement_items",
+        "payment_settlements",
+        "pos_sales",
+        "public",
+        "s"
+      ]
+    },
+    {
+      "blob_sha": "0cf042f9134f357837b4ffade4536f420d123ea9",
+      "paths": [
+        "supabase/migrations/20261124121515_index_branch_operation_checklist_updated_by.sql"
+      ],
+      "content_chars": 227,
+      "content_fingerprint": "fnv1a64:3acdca385fc6692e",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "0daad932c98293d2b608d98b1502c107e5aa60c9",
+      "paths": [
+        "supabase/migrations/20261129151410_pos_payment_success_dispatch_kds.sql"
+      ],
+      "content_chars": 350,
+      "content_fingerprint": "fnv1a64:32a1e511bcba41de",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "new",
+        "of"
+      ]
+    },
+    {
+      "blob_sha": "0dde14b4d5c457093edb78f1d05558b4d0c8c1aa",
+      "paths": [
+        "supabase/migrations/20261020193920_index_erp_foreign_keys.sql"
+      ],
+      "content_chars": 1807,
+      "content_fingerprint": "fnv1a64:da61600aa3d5fcc1",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "0f865eb7a98ab17181f4c64028065a8203adbc70",
+      "paths": [
+        "supabase/migrations/20261020201715_branch_capacity_on_order_edits.sql"
+      ],
+      "content_chars": 5301,
+      "content_fingerprint": "fnv1a64:fa3f64fd261c38b6",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "update_order_with_reservations"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "branch_product_capacity",
+        "jsonb_array_elements",
+        "order_items",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "payment_records",
+        "product_capacity",
+        "products",
+        "public",
+        "v_branch_capacity",
+        "v_capacity",
+        "v_order",
+        "v_product",
+        "v_reserved"
+      ]
+    },
+    {
+      "blob_sha": "0f89c8462046c8e53b6a63fb5ab904cb9b13e99f",
+      "paths": [
+        "supabase/migrations/20261129150921_pos_midtrans_settlement_finance_reconciliation.sql"
+      ],
+      "content_chars": 6698,
+      "content_fingerprint": "fnv1a64:c70f4b601153cde6",
+      "creates_tables": [],
+      "alters_tables": [
+        "payment_settlements"
+      ],
+      "creates_functions": [
+        "pos_reconcile_settlement_atomic"
+      ],
+      "references_tables": [
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "branches",
+        "finance_journal_entries",
+        "jsonb_array_elements",
+        "payment_settlement_items",
+        "payment_settlements",
+        "pos_provider_events",
+        "pos_sale_tenders",
+        "pos_sales",
+        "public",
+        "tenant_memberships",
+        "v_actual",
+        "v_role",
+        "v_settlement"
+      ]
+    },
+    {
+      "blob_sha": "0fe9ebcf658b5161e79fa786ad698cd20669d111",
+      "paths": [
+        "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql"
+      ],
+      "content_chars": 716,
+      "content_fingerprint": "fnv1a64:66a90c415177ffa3",
+      "creates_tables": [],
+      "alters_tables": [
+        "admin_profiles"
+      ],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "active"
+      ]
+    },
+    {
+      "blob_sha": "1123978aa263b991c870572aaa7bf096cdfee6e8",
+      "paths": [
+        "supabase/migrations/20261129145243_pos_midtrans_event_guard_and_receipt_snapshot_fix.sql"
+      ],
+      "content_chars": 2834,
+      "content_fingerprint": "fnv1a64:85ad1e9e634e5873",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "pos_sale_tenders",
+        "pos_sales",
+        "true",
+        "v_def",
+        "v_sale",
+        "v_sequence"
+      ]
+    },
+    {
+      "blob_sha": "117aa384c2d8af2b15cdbc381d9dc87a977d74ef",
+      "paths": [
+        "supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql"
+      ],
+      "content_chars": 772,
+      "content_fingerprint": "fnv1a64:e8c6bd560d3203bc",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "142799624e0dfea91e375d07408837ef55f48aeb",
+      "paths": [
+        "supabase/migrations/20261215164142_procurement_receiving_inventory_v2.sql"
+      ],
+      "content_chars": 26235,
+      "content_fingerprint": "fnv1a64:32ba27eceb0a69a3",
+      "creates_tables": [],
+      "alters_tables": [
+        "purchase_receipt_items",
+        "warehouse_bins"
+      ],
+      "creates_functions": [
+        "erp_receive_purchase_order",
+        "procurement_transition_purchase_order_atomic"
+      ],
+      "references_tables": [
+        "inventory_stock_ledger",
+        "warehouse_bins",
+        "warehouses"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "all_complete",
+        "already_received",
+        "branch_assignments",
+        "branches",
+        "default_count",
+        "desc",
+        "existing_line_count",
+        "existing_receipt",
+        "inventory_items",
+        "job_positions",
+        "jsonb_array_elements",
+        "ledger_ids",
+        "left",
+        "p_actor_user_id",
+        "p_decision",
+        "pg_constraint",
+        "po",
+        "poi",
+        "procurement_approval_events",
+        "procurement_purchase_order_approval_policies",
+        "procurement_purchase_order_transitions",
+        "public",
+        "purchase_order_items",
+        "purchase_orders",
+        "purchase_receipt_items",
+        "purchase_receipts",
+        "receipt_id",
+        "receipt_item_id",
+        "tenant_inventory_catalog",
+        "tenant_memberships",
+        "unique_line_count",
+        "unnest",
+        "v_approval_count",
+        "v_audit_event_id",
+        "v_bin_id",
+        "v_candidate_count",
+        "v_existing",
+        "v_existing_approval",
+        "v_item_unit",
+        "v_line_count",
+        "v_membership",
+        "v_po",
+        "v_policy",
+        "v_tenant_id",
+        "v_warehouse_id",
+        "warehouse_bins",
+        "warehouses"
+      ]
+    },
+    {
+      "blob_sha": "17141395c6dde1a4ae56d6b5784740ebea115451",
+      "paths": [
+        "supabase/migrations/20261124121046_enforce_same_tenant_stock_transfers.sql"
+      ],
+      "content_chars": 2988,
+      "content_fingerprint": "fnv1a64:c766071c8f245ee5",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "enforce_stock_transfer_same_tenant",
+        "prevent_branch_tenant_reassignment_with_stock_transfers"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PR",
+        "branches",
+        "of",
+        "old",
+        "public",
+        "stock_transfers",
+        "v_destination_tenant",
+        "v_source_tenant"
+      ]
+    },
+    {
+      "blob_sha": "1841aa7c879444f1fe980a18cc9c9dae5f946aa3",
+      "paths": [
+        "supabase/migrations/20261023160257_purchase_requisitions.sql"
+      ],
+      "content_chars": 11669,
+      "content_fingerprint": "fnv1a64:d0e69f9c4dc194c3",
+      "creates_tables": [
+        "purchase_requisition_items",
+        "purchase_requisitions"
+      ],
+      "alters_tables": [
+        "purchase_requisition_items",
+        "purchase_requisitions"
+      ],
+      "creates_functions": [
+        "erp_create_purchase_requisition",
+        "erp_transition_purchase_requisition"
+      ],
+      "references_tables": [
+        "branches",
+        "inventory_items",
+        "purchase_orders",
+        "purchase_requisitions"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "branches",
+        "inventory_items",
+        "item_name",
+        "jsonb_array_elements",
+        "po",
+        "public",
+        "purchase_order_items",
+        "purchase_orders",
+        "purchase_requisition_items",
+        "purchase_requisitions",
+        "req",
+        "suppliers",
+        "total"
+      ]
+    },
+    {
+      "blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f",
+      "paths": [
+        "supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql"
+      ],
+      "content_chars": 24719,
+      "content_fingerprint": "fnv1a64:1ca9e69a747ab896",
+      "creates_tables": [
+        "pos_cash_reconciliation_snapshots",
+        "pos_shift_cash_movements",
+        "pos_shift_close_snapshots"
+      ],
+      "alters_tables": [
+        "branches",
+        "public"
+      ],
+      "creates_functions": [
+        "pos_actor_can_access_branch",
+        "pos_close_shift_atomic",
+        "pos_open_shift_atomic",
+        "pos_reconcile_cash_drawer_atomic",
+        "pos_record_cash_movement_atomic"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "pos_shifts",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "branch_assignments",
+        "branches",
+        "job_positions",
+        "on",
+        "pos_cash_reconciliation_snapshots",
+        "pos_held_orders",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shift_cash_movements",
+        "pos_shift_close_snapshots",
+        "pos_shifts",
+        "public",
+        "refund_records",
+        "tenant_memberships",
+        "v_branch",
+        "v_closed",
+        "v_id",
+        "v_in",
+        "v_pending",
+        "v_pending_orders",
+        "v_prior",
+        "v_refunds",
+        "v_row",
+        "v_sales",
+        "v_shift",
+        "v_supervisor"
+      ]
+    },
+    {
+      "blob_sha": "1a2f93f560b35d1cf66632748ff1d6ed1f5d7852",
+      "paths": [
+        "supabase/migrations/20261023003006_revoke_direct_client_access_stock_workflows.sql"
+      ],
+      "content_chars": 353,
+      "content_fingerprint": "fnv1a64:e04d956a96153d10",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC"
+      ]
+    },
+    {
+      "blob_sha": "1b6baa68b8774fc2a836dd062539a78b1d882d69",
+      "paths": [
+        "supabase/migrations/20261215155343_procurement_platform_owner_scope.sql"
+      ],
+      "content_chars": 3108,
+      "content_fingerprint": "fnv1a64:0d032b1975efe467",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "procurement_assert_requisition_actor"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_profiles",
+        "auth",
+        "branches",
+        "p_actor_user_id",
+        "public",
+        "tenant_memberships",
+        "v_has_scope",
+        "v_is_platform_owner"
+      ]
+    },
+    {
+      "blob_sha": "1c2e67628f84420d12d2a4e0605101073fff6551",
+      "paths": [
+        "supabase/migrations/20261204170000_pos_historical_cash_shift_snapshot_atomic.sql"
+      ],
+      "content_chars": 10763,
+      "content_fingerprint": "fnv1a64:2aecc24163b2c8d6",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_reconcile_historical_cash_shift_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "branches",
+        "finance_journal_entries",
+        "kitchen_tickets",
+        "pos_cash_reconciliation_snapshots",
+        "pos_sale_items",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shift_cash_movements",
+        "pos_shift_close_snapshots",
+        "pos_shifts",
+        "public",
+        "refund_records",
+        "stock_movements",
+        "v_cash_in",
+        "v_cash_refunds",
+        "v_cash_sales",
+        "v_close_existing",
+        "v_close_snapshot_id",
+        "v_existing",
+        "v_finance_count",
+        "v_item_count",
+        "v_kds_count",
+        "v_pending_count",
+        "v_receipt_count",
+        "v_sale",
+        "v_shift",
+        "v_snapshot_id",
+        "v_stock_count",
+        "v_tenant_id",
+        "v_tender_count"
+      ]
+    },
+    {
+      "blob_sha": "1c3063d0d4221c99e620ff425e8e150a47ad875e",
+      "paths": [
+        "supabase/migrations/20261023160440_purchase_requisition_conversion_index.sql"
+      ],
+      "content_chars": 264,
+      "content_fingerprint": "fnv1a64:aa680c767e723438",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "1ccd71f1df67eccae42e43e260fe601e9e8c36a5",
+      "paths": [
+        "supabase/migrations/20261118165519_20261118193000_revoke_public_stock_workflow_rpc_execute.sql"
+      ],
+      "content_chars": 1388,
+      "content_fingerprint": "fnv1a64:bcc9454d14c049ff",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC"
+      ]
+    },
+    {
+      "blob_sha": "1d94405da9e4d68f1e758c46435f97c9e7ce8d9f",
+      "paths": [
+        "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql"
+      ],
+      "content_chars": 6536,
+      "content_fingerprint": "fnv1a64:7fe9177262b589f9",
+      "creates_tables": [],
+      "alters_tables": [
+        "backup_restore_runs",
+        "branch_settings",
+        "integration_connections",
+        "integration_outbox",
+        "inventory_waste_events",
+        "kitchen_ticket_items",
+        "kitchen_tickets",
+        "offline_sync_receipts",
+        "order_stock_consumptions",
+        "pos_idempotency_requests",
+        "product_modifiers",
+        "recipe_substitutions",
+        "shift_handover_records",
+        "tenant_invites",
+        "tenant_memberships",
+        "tenants",
+        "warehouses"
+      ],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "anon"
+      ]
+    },
+    {
+      "blob_sha": "1f2b98779e24f744fba05bc7de4d8d719a4b7477",
+      "paths": [
+        "supabase/migrations/20261020202158_immutable_final_refund_records.sql"
+      ],
+      "content_chars": 2360,
+      "content_fingerprint": "fnv1a64:05e804fb39063a3a",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "erp_guard_refund_amount"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "already_refunded",
+        "max_amount",
+        "new",
+        "old",
+        "orders",
+        "payment_records",
+        "pos_sales",
+        "refund_records"
+      ]
+    },
+    {
+      "blob_sha": "218db345468c9e26fa67966b5261cc4803f28cd4",
+      "paths": [
+        "supabase/migrations/20261124121059_add_fk_covering_indexes.sql"
+      ],
+      "content_chars": 3088,
+      "content_fingerprint": "fnv1a64:1f277add2dcead9a",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "25f47c726f4c6d2ae0a02346c06194672fe7945a",
+      "paths": [
+        "supabase/migrations/20261204173137_finance_prior_period_adjustment_approval_and_posting.sql"
+      ],
+      "content_chars": 34609,
+      "content_fingerprint": "fnv1a64:073aa293430eb838",
+      "creates_tables": [
+        "finance_prior_period_adjustments"
+      ],
+      "alters_tables": [
+        "executive_approval_policies",
+        "executive_approval_requests",
+        "finance_prior_period_adjustments"
+      ],
+      "creates_functions": [
+        "decide_approval",
+        "enqueue_executive_approval",
+        "pos_backfill_historical_cash_adjustment_atomic",
+        "submit_finance_prior_period_adjustment",
+        "trg_seed_executive_approval_policies"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "finance_journal_entries",
+        "fiscal_periods",
+        "pos_sales",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "a",
+        "admin_audit_logs",
+        "branch_ops_compliance_checks",
+        "branches",
+        "executive_approval_decisions",
+        "executive_approval_delegations",
+        "executive_approval_policies",
+        "executive_approval_requests",
+        "finance_journal_entries",
+        "finance_prior_period_adjustments",
+        "fiscal_periods",
+        "hr_payroll_runs",
+        "of",
+        "p_actor_user_id",
+        "p_created_by",
+        "pos_sale_items",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts",
+        "pos_tender_idempotency_requests",
+        "public",
+        "purchase_requisitions",
+        "refund_records",
+        "set",
+        "tenant_memberships",
+        "tenants",
+        "unnest",
+        "v_adjustment",
+        "v_adjustment_id",
+        "v_approval",
+        "v_approval_id",
+        "v_current_source_version",
+        "v_decision",
+        "v_delegator",
+        "v_existing",
+        "v_id",
+        "v_item_count",
+        "v_journal_id",
+        "v_original_count",
+        "v_original_reference",
+        "v_paid_count",
+        "v_period",
+        "v_policy",
+        "v_role",
+        "v_sale",
+        "v_shift",
+        "v_source_version",
+        "v_tender_id"
+      ]
+    },
+    {
+      "blob_sha": "271797e37de639e8d9a116979a99e1adaf7ae881",
+      "paths": [
+        "supabase/migrations/20261017183540_admin_role_permissions.sql"
+      ],
+      "content_chars": 627,
+      "content_fingerprint": "fnv1a64:595b9eb2929a91e5",
+      "creates_tables": [],
+      "alters_tables": [
+        "admin_profiles"
+      ],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_profiles"
+      ]
+    },
+    {
+      "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "paths": [
+        "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql"
+      ],
+      "content_chars": 42807,
+      "content_fingerprint": "fnv1a64:21748e7d0ebd6862",
+      "creates_tables": [
+        "executive_approval_decisions",
+        "executive_approval_delegations",
+        "executive_approval_policies",
+        "executive_approval_requests"
+      ],
+      "alters_tables": [
+        "executive_approval_decisions",
+        "executive_approval_delegations",
+        "executive_approval_policies",
+        "executive_approval_requests"
+      ],
+      "creates_functions": [
+        "approve_approval_delegation",
+        "claim_approval",
+        "create_approval_delegation",
+        "decide_approval",
+        "enqueue_executive_approval",
+        "executive_approval_actor_role",
+        "list_approval_decision_history",
+        "list_approval_delegations",
+        "list_pending_approvals",
+        "revoke_approval_delegation",
+        "trg_enqueue_branch_compliance_approval",
+        "trg_enqueue_payroll_approval",
+        "trg_enqueue_purchase_requisition_approval",
+        "trg_enqueue_refund_approval",
+        "trg_seed_executive_approval_policies"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "executive_approval_requests",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "a",
+        "admin_audit_logs",
+        "branch_assignments",
+        "branch_ops_compliance_checks",
+        "branches",
+        "executive_approval_decisions",
+        "executive_approval_delegations",
+        "executive_approval_policies",
+        "executive_approval_requests",
+        "expired",
+        "hr_payroll_runs",
+        "job_positions",
+        "new",
+        "of",
+        "orders",
+        "p_actor_user_id",
+        "pos_sales",
+        "public",
+        "purchase_requisitions",
+        "refund_records",
+        "set",
+        "tenant_memberships",
+        "tenants",
+        "unnest",
+        "v_branch",
+        "v_current_source_version",
+        "v_delegator",
+        "v_id",
+        "v_policy",
+        "v_role",
+        "v_row",
+        "v_rows",
+        "v_source_version",
+        "v_tenant",
+        "v_tenant_id"
+      ]
+    },
+    {
+      "blob_sha": "28e4d8e0cbfd650deb55a62da3815b04f36bb821",
+      "paths": [
+        "supabase/migrations/20261019185240_atomic_payment_verification.sql"
+      ],
+      "content_chars": 2527,
+      "content_fingerprint": "fnv1a64:8b4a391f8fea53eb",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "admin_apply_payment_verification"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "payment_records",
+        "public",
+        "v_old_status",
+        "v_payment_status"
+      ]
+    },
+    {
+      "blob_sha": "2933b5f0b33ca3d6be1f70a19efcba8b40d04d6c",
+      "paths": [
+        "supabase/migrations/20261216194403_order_queue_stable_keyset_cursor.sql"
+      ],
+      "content_chars": 3465,
+      "content_fingerprint": "fnv1a64:fe671f930896009a",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "list_unified_order_queue"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "branches",
+        "page",
+        "public",
+        "tenant_memberships",
+        "unified_order_queue_source",
+        "v_allowed",
+        "v_rows"
+      ]
+    },
+    {
+      "blob_sha": "2a1db436ca7b1415ce062873975f37398d9dbff8",
+      "paths": [
+        "supabase/migrations/20261020202841_deterministic_production_stock_lock_order.sql"
+      ],
+      "content_chars": 4210,
+      "content_fingerprint": "fnv1a64:b24c51f62f6e4fef",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "erp_complete_production_batch"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "actual_qty",
+        "admin_audit_logs",
+        "batch",
+        "branches",
+        "jsonb_array_elements",
+        "production_batches",
+        "production_consumptions",
+        "public",
+        "recipe",
+        "recipe_ingredients",
+        "recipes"
+      ]
+    },
+    {
+      "blob_sha": "2ac9e8847d19525328245cb982e53b1e1384e414",
+      "paths": [
+        "supabase/migrations/20261216194408_order_branch_failover_primary_preference.sql"
+      ],
+      "content_chars": 14681,
+      "content_fingerprint": "fnv1a64:76b77cb9ed7ee317",
+      "creates_tables": [],
+      "alters_tables": [
+        "orders"
+      ],
+      "creates_functions": [
+        "create_order_with_reservations_with_failover",
+        "reserve_order_branch"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC",
+        "admin_audit_logs",
+        "branch_capacity_slots",
+        "branch_operating_exceptions",
+        "branch_operating_hours",
+        "branch_product_availability",
+        "branch_product_capacity",
+        "branch_service_areas",
+        "branches",
+        "jsonb_array_elements",
+        "lower",
+        "of",
+        "order_branch_routing_decisions",
+        "order_reservations",
+        "orders",
+        "p_service_date",
+        "products",
+        "public",
+        "tenant_memberships",
+        "tenant_product_catalog",
+        "the",
+        "v_branch",
+        "v_decision",
+        "v_exception",
+        "v_hours",
+        "v_order",
+        "v_primary_branch_id",
+        "v_product",
+        "v_slot",
+        "v_tenant_id",
+        "v_total_quantity"
+      ]
+    },
+    {
+      "blob_sha": "2c7bca9a98c99463e838d8011912e256c64afdb7",
+      "paths": [
+        "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql"
+      ],
+      "content_chars": 26781,
+      "content_fingerprint": "fnv1a64:f01ef74db01a2003",
+      "creates_tables": [
+        "kitchen_ticket_items",
+        "kitchen_tickets",
+        "offline_sync_receipts",
+        "order_stock_consumptions",
+        "pos_idempotency_requests",
+        "product_modifiers",
+        "recipe_substitutions"
+      ],
+      "alters_tables": [
+        "order_items",
+        "pos_sale_items",
+        "products",
+        "public"
+      ],
+      "creates_functions": [
+        "dlice_consume_order_recipe_stock",
+        "dlice_dispatch_kitchen_ticket",
+        "erp_create_pos_sale_idempotent",
+        "erp_transition_kitchen_ticket"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "inventory_items",
+        "kitchen_tickets",
+        "order_items",
+        "orders",
+        "pos_sale_items",
+        "pos_sales",
+        "products",
+        "recipe_ingredients"
+      ],
+      "table_reads_writes": [
+        "adjusted_subtotal",
+        "admin_audit_logs",
+        "anon",
+        "available_qty",
+        "branch_inventory",
+        "input_item",
+        "jsonb_array_elements",
+        "kitchen_ticket_items",
+        "kitchen_tickets",
+        "marker",
+        "modifier_row",
+        "of",
+        "order_items",
+        "order_status_history",
+        "order_stock_consumptions",
+        "orders",
+        "pos_idempotency_requests",
+        "pos_sale_items",
+        "pos_sales",
+        "pos_shifts",
+        "prior",
+        "product_modifiers",
+        "products",
+        "public",
+        "recipe_ingredients",
+        "recipe_row",
+        "recipe_substitutions",
+        "recipes",
+        "requested_substitution",
+        "stock_movements",
+        "substitution",
+        "t",
+        "ticket_id"
+      ]
+    },
+    {
+      "blob_sha": "2da48ce2d793457b39e04e898c9a9555b3a7875f",
+      "paths": [
+        "supabase/migrations/20261128083515_revoke_service_role_receipt_trigger_execute.sql"
+      ],
+      "content_chars": 342,
+      "content_fingerprint": "fnv1a64:e4011ddb56704dce",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC"
+      ]
+    },
+    {
+      "blob_sha": "30ef086d776352f76eaf9776001f91d90e2e0b6b",
+      "paths": [
+        "supabase/migrations/20261206063012_procurement_po_approval.sql"
+      ],
+      "content_chars": 31271,
+      "content_fingerprint": "fnv1a64:7fe9e6165dc0d7ef",
+      "creates_tables": [
+        "procurement_purchase_order_approval_policies",
+        "procurement_purchase_order_transitions"
+      ],
+      "alters_tables": [
+        "procurement_purchase_order_approval_policies",
+        "procurement_purchase_order_transitions",
+        "purchase_order_items",
+        "purchase_orders"
+      ],
+      "creates_functions": [
+        "erp_transition_purchase_requisition",
+        "procurement_approve_purchase_order_approval_policy",
+        "procurement_create_purchase_order_approval_policy",
+        "procurement_transition_purchase_order_atomic",
+        "set_purchase_order_item_category_snapshot"
+      ],
+      "references_tables": [
+        "admin_audit_logs",
+        "auth",
+        "branches",
+        "purchase_orders",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "and",
+        "branch_assignments",
+        "branches",
+        "btrim",
+        "desc",
+        "inventory_items",
+        "new",
+        "of",
+        "p_actor_user_id",
+        "p_branch_id",
+        "p_category_id",
+        "p_decision",
+        "p_max_amount_idr",
+        "p_min_amount_idr",
+        "p_priority",
+        "p_required_approvals",
+        "po",
+        "procurement_approval_events",
+        "procurement_purchase_order_approval_policies",
+        "procurement_purchase_order_transitions",
+        "public",
+        "purchase_order_items",
+        "purchase_orders",
+        "purchase_requisition_items",
+        "purchase_requisitions",
+        "req",
+        "suppliers",
+        "tenant_memberships",
+        "timestamptz",
+        "total",
+        "unnest",
+        "v_approval_count",
+        "v_audit_event_id",
+        "v_candidate_count",
+        "v_existing",
+        "v_existing_approval",
+        "v_line_count",
+        "v_membership",
+        "v_po",
+        "v_policy",
+        "v_tenant_id"
+      ]
+    },
+    {
+      "blob_sha": "323b25fcd338d697f501668a47406b2a3819f624",
+      "paths": [
+        "supabase/migrations/20261212191158_stock_service_definer_search_path_hardening.sql"
+      ],
+      "content_chars": 684,
+      "content_fingerprint": "fnv1a64:3d554dea90ae9758",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [
+        "in"
+      ],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "373459933183f13d787c0a1cb9fdb6a860e8ac62",
+      "paths": [
+        "supabase/migrations/20261129153402_pos_reseller_payment_instruction_vault_publish.sql"
+      ],
+      "content_chars": 2097,
+      "content_fingerprint": "fnv1a64:a6dce1bbbef85d73",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_publish_reseller_payment_instructions_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_profiles",
+        "public",
+        "reseller_payment_instructions",
+        "v_existing"
+      ]
+    },
+    {
+      "blob_sha": "3a266a61a01abe62432cdd49eefaa78c8073275d",
+      "paths": [
+        "supabase/migrations/20261212063335_20261212100000_procurement_ap_tenant_scoped_coa.sql"
+      ],
+      "content_chars": 26501,
+      "content_fingerprint": "fnv1a64:fd85c48003f2f84c",
+      "creates_tables": [
+        "finance_chart_of_accounts"
+      ],
+      "alters_tables": [
+        "finance_chart_of_accounts",
+        "finance_journal_entries",
+        "procurement_ap_finance_account_mappings"
+      ],
+      "creates_functions": [
+        "finance_create_chart_of_account",
+        "procurement_approve_supplier_ap_account_mapping",
+        "procurement_create_supplier_ap_account_mapping",
+        "procurement_finalize_supplier_ap_journal",
+        "procurement_prepare_supplier_ap_journal"
+      ],
+      "references_tables": [
+        "auth",
+        "finance_chart_of_accounts",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "anon",
+        "branch_assignments",
+        "branches",
+        "finance_chart_of_accounts",
+        "finance_journal_entries",
+        "fiscal_periods",
+        "job_positions",
+        "p_idempotency_key",
+        "procurement_ap_finance_account_mappings",
+        "procurement_ap_postings",
+        "procurement_invoice_match_lines",
+        "procurement_supplier_invoices",
+        "public",
+        "tenant_memberships",
+        "v_credit",
+        "v_debit",
+        "v_entry_count",
+        "v_entry_id",
+        "v_expense",
+        "v_id",
+        "v_invoice",
+        "v_mapping",
+        "v_payable",
+        "v_period",
+        "v_posting"
+      ]
+    },
+    {
+      "blob_sha": "3a7e31b55d109d2fc53f5346c09a61d7fc0d36f4",
+      "paths": [
+        "supabase/migrations/20261022124132_stock_transfers_and_counts.sql"
+      ],
+      "content_chars": 18640,
+      "content_fingerprint": "fnv1a64:971e5d303d3a01ea",
+      "creates_tables": [
+        "stock_count_items",
+        "stock_counts",
+        "stock_transfer_items",
+        "stock_transfers"
+      ],
+      "alters_tables": [
+        "stock_count_items",
+        "stock_counts",
+        "stock_transfer_items",
+        "stock_transfers"
+      ],
+      "creates_functions": [
+        "erp_create_stock_count",
+        "erp_create_stock_transfer",
+        "erp_post_stock_count",
+        "erp_transition_stock_transfer",
+        "erp_update_stock_count_item"
+      ],
+      "references_tables": [
+        "admin_profiles",
+        "branches",
+        "inventory_items",
+        "stock_counts",
+        "stock_transfers"
+      ],
+      "table_reads_writes": [
+        "anon",
+        "branch_inventory",
+        "branches",
+        "inventory_items",
+        "jsonb_array_elements",
+        "public",
+        "stock_count_items",
+        "stock_counts",
+        "stock_movements",
+        "stock_transfer_items",
+        "stock_transfers",
+        "v_balance",
+        "v_count",
+        "v_current",
+        "v_expected",
+        "v_id",
+        "v_status",
+        "v_transfer"
+      ]
+    },
+    {
+      "blob_sha": "3bc9c0edae7dc056f0f6f85d288d0467c20e233b",
+      "paths": [
+        "supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql"
+      ],
+      "content_chars": 13975,
+      "content_fingerprint": "fnv1a64:ab72c86ded6b221b",
+      "creates_tables": [],
+      "alters_tables": [
+        "pos_sales",
+        "refund_records"
+      ],
+      "creates_functions": [
+        "erp_create_refund_request_atomic",
+        "erp_guard_refund_amount"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "branches",
+        "new",
+        "of",
+        "old",
+        "orders",
+        "p_branch_id",
+        "payment_records",
+        "pos_sales",
+        "public",
+        "refund_records",
+        "v_already_refunded",
+        "v_fingerprint",
+        "v_order_id",
+        "v_order_remaining",
+        "v_paid_total",
+        "v_payment_id",
+        "v_payment_remaining",
+        "v_pos_sale_id",
+        "v_refund",
+        "v_remaining",
+        "v_sale_total",
+        "v_source_amount",
+        "v_source_branch_id"
+      ]
+    },
+    {
+      "blob_sha": "3ec84618244306ed5097409769872288c096867b",
+      "paths": [
+        "supabase/migrations/20261020201601_branch_routed_online_checkout_capacity.sql"
+      ],
+      "content_chars": 6844,
+      "content_fingerprint": "fnv1a64:63e1c432c9af6cc2",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "create_order_with_reservations"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "branch_product_capacity",
+        "branches",
+        "jsonb_array_elements",
+        "order_items",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "product_capacity",
+        "products",
+        "public",
+        "v_branch",
+        "v_branch_capacity",
+        "v_capacity",
+        "v_order_id",
+        "v_product",
+        "v_reserved"
+      ]
+    },
+    {
+      "blob_sha": "401b47e56c4e957ca8b3efd27cbf6129b8775023",
+      "paths": [
+        "supabase/migrations/20261203130700_pos_cash_tender_allocation_forward_fix.sql"
+      ],
+      "content_chars": 1695,
+      "content_fingerprint": "fnv1a64:c7889d29323b7991",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts"
+      ]
+    },
+    {
+      "blob_sha": "40c35a8fca112775c670103d965ca06c93feceb3",
+      "paths": [
+        "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql"
+      ],
+      "content_chars": 13604,
+      "content_fingerprint": "fnv1a64:5408c76ea2ce005f",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_backfill_historical_cash_adjustment_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "executive_approval_decisions",
+        "executive_approval_requests",
+        "finance_journal_entries",
+        "finance_prior_period_adjustments",
+        "fiscal_periods",
+        "p_actor_user_id",
+        "pos_sale_items",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts",
+        "pos_tender_idempotency_requests",
+        "tenant_memberships",
+        "v_adjustment",
+        "v_approval",
+        "v_batch_count",
+        "v_decision",
+        "v_existing",
+        "v_journal_id",
+        "v_paid_count",
+        "v_period",
+        "v_sale",
+        "v_shift",
+        "v_tender_id"
+      ]
+    },
+    {
+      "blob_sha": "43257d4aced48aea66b25424adc2762b4b9e9945",
+      "paths": [
+        "supabase/migrations/20261207125258_finished_goods_ledger_service_role_acl.sql"
+      ],
+      "content_chars": 382,
+      "content_fingerprint": "fnv1a64:835123a1f4f9dc5d",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "public"
+      ]
+    },
+    {
+      "blob_sha": "457d17095c369095ef6d508760bc8917b2345131",
+      "paths": [
+        "supabase/migrations/20261212190957_security_grant_and_definer_hardening.sql"
+      ],
+      "content_chars": 2253,
+      "content_fingerprint": "fnv1a64:3ff21febe5990999",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_resolve_tenant_account_type"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "anon",
+        "explicitly",
+        "pg_policies",
+        "tenant_memberships",
+        "tenants",
+        "v_account_type"
+      ]
+    },
+    {
+      "blob_sha": "46a4224559d6b86d2c77549aea79ddafd56ba046",
+      "paths": [
+        "supabase/migrations/20261017205317_receipt_payment_notification_gates.sql"
+      ],
+      "content_chars": 5099,
+      "content_fingerprint": "fnv1a64:321e62d49049515d",
+      "creates_tables": [],
+      "alters_tables": [
+        "notification_log",
+        "orders",
+        "payment_records"
+      ],
+      "creates_functions": [
+        "update_order_with_reservations"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "jsonb_array_elements",
+        "order_items",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "payment_records",
+        "product_capacity",
+        "products",
+        "public",
+        "v_capacity",
+        "v_order",
+        "v_product",
+        "v_reserved"
+      ]
+    },
+    {
+      "blob_sha": "4763c9af53011a76583cf857af86a9af6ea0272e",
+      "paths": [
+        "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql"
+      ],
+      "content_chars": 6415,
+      "content_fingerprint": "fnv1a64:fafb13e4057ad6bd",
+      "creates_tables": [
+        "tenant_account_type_events"
+      ],
+      "alters_tables": [
+        "tenant_account_type_events",
+        "tenants"
+      ],
+      "creates_functions": [
+        "prevent_tenant_account_type_event_mutation",
+        "set_tenant_account_type_atomic"
+      ],
+      "references_tables": [
+        "auth",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "or",
+        "pg_constraint",
+        "public",
+        "tenant_account_type_events",
+        "tenant_memberships",
+        "tenants",
+        "v_authorized",
+        "v_event",
+        "v_tenant"
+      ]
+    },
+    {
+      "blob_sha": "499ac1ec9480dad0f89967ceacfe3b1e0e31a2c1",
+      "paths": [
+        "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql"
+      ],
+      "content_chars": 11177,
+      "content_fingerprint": "fnv1a64:738c12c738d3aa06",
+      "creates_tables": [
+        "pos_sale_fulfillment_events",
+        "pos_sale_fulfillments"
+      ],
+      "alters_tables": [
+        "pos_sale_fulfillment_events",
+        "pos_sale_fulfillments"
+      ],
+      "creates_functions": [
+        "pos_create_order_with_fulfillment_atomic"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "pos_sale_fulfillments",
+        "pos_sales",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "an",
+        "branches",
+        "on",
+        "pos_sale_fulfillment_events",
+        "pos_sale_fulfillments",
+        "pos_sales",
+        "public",
+        "v_branch",
+        "v_existing",
+        "v_payment_status"
+      ]
+    },
+    {
+      "blob_sha": "4a71e806af8e86cf428378e374927581f96ff777",
+      "paths": [
+        "supabase/migrations/20261206070554_hr_employee_onboarding_atomic.sql"
+      ],
+      "content_chars": 10987,
+      "content_fingerprint": "fnv1a64:b0da47701c0a11e7",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "hr_find_employee_auth_identity",
+        "hr_onboard_employee_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "branch_assignments",
+        "branches",
+        "hr_employee_lifecycle_events",
+        "hr_employee_records",
+        "job_positions",
+        "jsonb_array_elements",
+        "p_idempotency_key",
+        "p_username",
+        "public",
+        "tenant_memberships",
+        "tenants",
+        "v_assignment",
+        "v_auth_email",
+        "v_branch",
+        "v_employee",
+        "v_event",
+        "v_membership",
+        "v_position",
+        "v_profile",
+        "v_tenant",
+        "v_user_id"
+      ]
+    },
+    {
+      "blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+      "paths": [
+        "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql"
+      ],
+      "content_chars": 112520,
+      "content_fingerprint": "fnv1a64:7c47c79ffec92e3b",
+      "creates_tables": [
+        "hr_attendance_events",
+        "hr_compensation_rates",
+        "hr_employee_lifecycle_events",
+        "hr_employee_records",
+        "hr_leave_requests",
+        "hr_payroll_beneficiary_profiles",
+        "hr_payroll_finance_account_mappings",
+        "hr_payroll_finance_postings",
+        "hr_payroll_lines",
+        "hr_payroll_payment_batches",
+        "hr_payroll_payment_items",
+        "hr_payroll_payment_provider_configs",
+        "hr_payroll_payment_reconciliations",
+        "hr_payroll_provider_events",
+        "hr_payroll_runs",
+        "hr_shift_schedules",
+        "hr_timesheets"
+      ],
+      "alters_tables": [
+        "hr_compensation_rates",
+        "hr_employee_lifecycle_events",
+        "hr_employee_records",
+        "hr_payroll_lines",
+        "hr_payroll_runs",
+        "public"
+      ],
+      "creates_functions": [
+        "hr_apply_employee_lifecycle_event",
+        "hr_apply_payroll_provider_event",
+        "hr_approve_payroll_beneficiary_profile",
+        "hr_approve_payroll_finance_mapping",
+        "hr_approve_payroll_payment_batch",
+        "hr_approve_payroll_payment_provider",
+        "hr_approve_payroll_run",
+        "hr_approve_timesheet",
+        "hr_audit_row_change",
+        "hr_confirm_leave_coverage",
+        "hr_create_employee_record",
+        "hr_create_leave_request",
+        "hr_create_shift_schedule",
+        "hr_generate_payroll_run",
+        "hr_generate_timesheet",
+        "hr_post_payroll_finance_posting",
+        "hr_prepare_payroll_finance_posting",
+        "hr_prepare_payroll_payment_batch",
+        "hr_reconcile_payroll_finance_posting",
+        "hr_reconcile_payroll_payment_batch",
+        "hr_record_attendance",
+        "hr_reject_employee_lifecycle_event_mutation",
+        "hr_reject_payroll_provider_event_mutation",
+        "hr_review_leave_request",
+        "hr_submit_payroll_run",
+        "hr_submit_timesheet"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "fiscal_periods",
+        "hr_compensation_rates",
+        "hr_leave_requests",
+        "hr_payroll_beneficiary_profiles",
+        "hr_payroll_finance_postings",
+        "hr_payroll_lines",
+        "hr_payroll_payment_batches",
+        "hr_payroll_payment_items",
+        "hr_payroll_payment_provider_configs",
+        "hr_payroll_runs",
+        "hr_timesheets",
+        "job_positions",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "anon",
+        "branch_assignments",
+        "branches",
+        "date",
+        "desc",
+        "existing",
+        "f",
+        "finance_journal_entries",
+        "fiscal_periods",
+        "hr_attendance_events",
+        "hr_compensation_rates",
+        "hr_employee_lifecycle_events",
+        "hr_employee_records",
+        "hr_leave_requests",
+        "hr_payroll_beneficiary_profiles",
+        "hr_payroll_finance_account_mappings",
+        "hr_payroll_finance_postings",
+        "hr_payroll_lines",
+        "hr_payroll_payment_batches",
+        "hr_payroll_payment_items",
+        "hr_payroll_payment_provider_configs",
+        "hr_payroll_payment_reconciliations",
+        "hr_payroll_provider_events",
+        "hr_payroll_runs",
+        "hr_shift_schedules",
+        "hr_timesheets",
+        "job_positions",
+        "lateral",
+        "on",
+        "or",
+        "persisted",
+        "public",
+        "r",
+        "reviewed",
+        "tenant_memberships",
+        "the",
+        "true",
+        "unnest",
+        "v",
+        "v_batch",
+        "v_count",
+        "v_entry_id",
+        "v_event",
+        "v_event_ids",
+        "v_evidence",
+        "v_gross",
+        "v_id",
+        "v_item",
+        "v_last_event",
+        "v_leave",
+        "v_map",
+        "v_membership_role",
+        "v_offboarding_actor",
+        "v_owner_count",
+        "v_pending_count",
+        "v_period",
+        "v_post",
+        "v_provider",
+        "v_record",
+        "v_run",
+        "v_total"
+      ]
+    },
+    {
+      "blob_sha": "4cbf95ceb77aba1cfd89895ca774d56ef8c33890",
+      "paths": [
+        "supabase/migrations/20261210132610_branch_manager_remove_finance_permission.sql"
+      ],
+      "content_chars": 1267,
+      "content_fingerprint": "fnv1a64:eee144624d104785",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "job_positions",
+        "the",
+        "v_count",
+        "v_permissions"
+      ]
+    },
+    {
+      "blob_sha": "4da7ae1346267096316c225d3de5e50ef076cad6",
+      "paths": [
+        "supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql"
+      ],
+      "content_chars": 60446,
+      "content_fingerprint": "fnv1a64:ce50dd4cd3df7aa1",
+      "creates_tables": [
+        "delivery_cost_reconciliations",
+        "delivery_dispatches",
+        "delivery_outbox",
+        "delivery_proof_of_delivery",
+        "delivery_provider_configs",
+        "delivery_provider_events",
+        "delivery_provider_quotes",
+        "delivery_storage_evidence"
+      ],
+      "alters_tables": [
+        "delivery_cost_reconciliations",
+        "delivery_dispatches",
+        "delivery_outbox",
+        "delivery_provider_events",
+        "delivery_provider_quotes",
+        "public"
+      ],
+      "creates_functions": [
+        "delivery_approve_provider_config",
+        "delivery_audit_insert",
+        "delivery_book_dispatch",
+        "delivery_book_dispatch_from_quote",
+        "delivery_claim_outbox_batch",
+        "delivery_confirm_provider_booking",
+        "delivery_create_provider_quote",
+        "delivery_finish_outbox",
+        "delivery_get_outbox_job_context",
+        "delivery_ingest_verified_provider_event",
+        "delivery_reconcile_cost",
+        "delivery_record_proof",
+        "delivery_reject_evidence_mutation",
+        "delivery_request_provider_config",
+        "delivery_transition_dispatch"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "delivery_dispatches",
+        "delivery_provider_configs",
+        "delivery_provider_quotes",
+        "finance_journal_entries",
+        "orders",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "anon",
+        "branches",
+        "c",
+        "candidates",
+        "d",
+        "delivery_cost_reconciliations",
+        "delivery_dispatches",
+        "delivery_outbox",
+        "delivery_proof_of_delivery",
+        "delivery_provider_configs",
+        "delivery_provider_events",
+        "delivery_provider_quotes",
+        "finance_journal_entries",
+        "o",
+        "or",
+        "order_status_history",
+        "orders",
+        "p_finance_journal_entry_id",
+        "pg_constraint",
+        "public",
+        "q",
+        "reviewed",
+        "skip",
+        "storage",
+        "v",
+        "v_branch",
+        "v_config",
+        "v_dispatch",
+        "v_event",
+        "v_existing",
+        "v_id",
+        "v_journal",
+        "v_object",
+        "v_order",
+        "v_outbox",
+        "v_proof",
+        "v_quote"
+      ]
+    },
+    {
+      "blob_sha": "4df7c93aa13538b80bacf4f5ae86cbde71369960",
+      "paths": [
+        "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql"
+      ],
+      "content_chars": 16186,
+      "content_fingerprint": "fnv1a64:e0875eb7c8f3587a",
+      "creates_tables": [
+        "backup_restore_runs",
+        "branch_settings",
+        "integration_connections",
+        "integration_outbox",
+        "inventory_waste_events",
+        "shift_handover_records",
+        "tenant_invites",
+        "tenant_memberships",
+        "tenants",
+        "warehouses"
+      ],
+      "alters_tables": [
+        "branch_inventory",
+        "branches",
+        "public"
+      ],
+      "creates_functions": [
+        "dlice_version_branch_setting",
+        "erp_record_inventory_waste"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "integration_connections",
+        "inventory_items",
+        "pos_shifts",
+        "tenants",
+        "warehouses"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "anon",
+        "branch_inventory",
+        "branch_settings",
+        "branches",
+        "current_qty",
+        "date",
+        "desc",
+        "end",
+        "event_id",
+        "inventory_waste_events",
+        "pg_constraint",
+        "prior",
+        "public",
+        "stock_movements",
+        "tenant",
+        "tenant_memberships",
+        "tenants",
+        "then",
+        "warehouses"
+      ]
+    },
+    {
+      "blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
+      "paths": [
+        "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql"
+      ],
+      "content_chars": 8679,
+      "content_fingerprint": "fnv1a64:05f1eb5757761e43",
+      "creates_tables": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "order_items",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "payment_records",
+        "payment_settings",
+        "product_capacity",
+        "products"
+      ],
+      "alters_tables": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "order_items",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "payment_records",
+        "payment_settings",
+        "product_capacity",
+        "products"
+      ],
+      "creates_functions": [
+        "set_updated_at"
+      ],
+      "references_tables": [
+        "auth",
+        "orders",
+        "products"
+      ],
+      "table_reads_writes": [
+        "anon",
+        "on"
+      ]
+    },
+    {
+      "blob_sha": "4f10fa96bb8d39c360588238ee805f8930038a8e",
+      "paths": [
+        "supabase/migrations/20261128030028_20261126192512_saas_tenant_billing.sql"
+      ],
+      "content_chars": 32793,
+      "content_fingerprint": "fnv1a64:1cb8843cc66c835d",
+      "creates_tables": [
+        "saas_invoice_payments",
+        "saas_invoices",
+        "saas_plan_entitlements",
+        "saas_plan_versions",
+        "saas_tenant_offboarding_requests",
+        "saas_tenant_subscriptions",
+        "saas_usage_events"
+      ],
+      "alters_tables": [
+        "public",
+        "saas_tenant_offboarding_requests"
+      ],
+      "creates_functions": [
+        "saas_approve_offboarding",
+        "saas_cancel_subscription",
+        "saas_check_entitlement",
+        "saas_complete_offboarding",
+        "saas_issue_invoice",
+        "saas_record_invoice_payment",
+        "saas_record_usage",
+        "saas_request_offboarding",
+        "saas_start_trial"
+      ],
+      "references_tables": [
+        "auth",
+        "saas_invoices",
+        "saas_plan_versions",
+        "saas_tenant_subscriptions",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "anon",
+        "coalesce",
+        "date",
+        "public",
+        "reviewed",
+        "saas_invoice_payments",
+        "saas_invoices",
+        "saas_plan_entitlements",
+        "saas_plan_versions",
+        "saas_tenant_offboarding_requests",
+        "saas_tenant_subscriptions",
+        "saas_usage_events",
+        "v",
+        "v_enabled",
+        "v_event",
+        "v_invoice",
+        "v_paid",
+        "v_payment",
+        "v_plan",
+        "v_sub",
+        "v_subscription",
+        "v_used"
+      ]
+    },
+    {
+      "blob_sha": "516f6ea0dc61e0ff84134f1a6765678ae42153a9",
+      "paths": [
+        "supabase/migrations/20261129190914_crm_customer_segmentation_atomic.sql"
+      ],
+      "content_chars": 15502,
+      "content_fingerprint": "fnv1a64:f2ac39f13d76490e",
+      "creates_tables": [
+        "crm_customer_segment_memberships",
+        "crm_customer_segment_snapshots",
+        "crm_customer_segments"
+      ],
+      "alters_tables": [
+        "crm_customer_segment_memberships",
+        "crm_customer_segment_snapshots",
+        "crm_customer_segments"
+      ],
+      "creates_functions": [
+        "crm_refresh_customer_segment_atomic"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "crm_customer_segment_snapshots",
+        "crm_customer_segments",
+        "crm_customers",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "anon",
+        "auth",
+        "consent_latest",
+        "crm_customer_consent_events",
+        "crm_customer_segment_memberships",
+        "crm_customer_segment_snapshots",
+        "crm_customer_segments",
+        "crm_customers",
+        "crm_financial_close_projections",
+        "crm_loyalty_ledger",
+        "crm_transaction_links",
+        "customer_closes",
+        "jsonb_array_elements",
+        "jsonb_array_elements_text",
+        "public",
+        "tenant_memberships",
+        "v_existing",
+        "v_metrics",
+        "v_segment",
+        "v_snapshot",
+        "v_source_revision"
+      ]
+    },
+    {
+      "blob_sha": "51dd306c3da674326bf12ef1b0edec5f13ab7963",
+      "paths": [
+        "supabase/migrations/20261124121111_remove_redundant_zero_scan_indexes.sql"
+      ],
+      "content_chars": 335,
+      "content_fingerprint": "fnv1a64:acd37bb878c0b618",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
+      "paths": [
+        "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql"
+      ],
+      "content_chars": 14060,
+      "content_fingerprint": "fnv1a64:c4958a5a08f9619d",
+      "creates_tables": [
+        "order_state_transition_events"
+      ],
+      "alters_tables": [
+        "order_state_transition_events",
+        "orders"
+      ],
+      "creates_functions": [
+        "pos_transition_order_state_atomic"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "orders",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "branches",
+        "notification_log",
+        "of",
+        "order_reservations",
+        "order_state_transition_events",
+        "order_status_history",
+        "orders",
+        "payment_records",
+        "public",
+        "refund_records",
+        "v_existing",
+        "v_order",
+        "v_paid_total",
+        "v_payment",
+        "v_refund_total"
+      ]
+    }
+  ]
+}
