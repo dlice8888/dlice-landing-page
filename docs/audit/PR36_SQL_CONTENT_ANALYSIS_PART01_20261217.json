@@ -1,0 +1,332 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Non-target migration blob analysis batch 01",
+  "rows": [
+    {
+      "blob_sha": "096ff7715546cf97e3442e4dfd0def1b259524a8",
+      "paths": [
+        "supabase/migrations/20261205120000_harden_historical_cash_backfill_source_evidence.sql"
+      ],
+      "content_chars": 15048,
+      "content_fingerprint": "fnv1a64:cedd5455dbadb685",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_backfill_historical_cash_adjustment_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "executive_approval_decisions",
+        "executive_approval_requests",
+        "finance_journal_entries",
+        "finance_prior_period_adjustments",
+        "fiscal_periods",
+        "kitchen_tickets",
+        "p_actor_user_id",
+        "pos_sale_items",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts",
+        "pos_tender_idempotency_requests",
+        "public",
+        "stock_movements",
+        "tenant_memberships",
+        "v_adjustment",
+        "v_approval",
+        "v_batch_count",
+        "v_decision",
+        "v_existing",
+        "v_journal_id",
+        "v_kds_ticket_count",
+        "v_paid_count",
+        "v_pending_count",
+        "v_period",
+        "v_sale",
+        "v_shift",
+        "v_stock_movement_count",
+        "v_tender_id"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "0b7236e8ff2843f93e14ef97d10649d62b534539",
+      "paths": [
+        "supabase/migrations/20261130110000_tenant_invite_auth_lookup_security_definer.sql"
+      ],
+      "content_chars": 1297,
+      "content_fingerprint": "fnv1a64:7b1ee333dd7d9596",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "10990bdb8f1b5d07f0604bb05fe9cfdd2354b97d",
+      "paths": [
+        "supabase/migrations/20261205174500_procurement_supplier_payment_settlement.sql"
+      ],
+      "content_chars": 14400,
+      "content_fingerprint": "fnv1a64:fc0c93da9a442019",
+      "creates_tables": [
+        "procurement_supplier_payment_settlements",
+        "procurement_supplier_payments"
+      ],
+      "alters_tables": [
+        "procurement_ap_postings",
+        "procurement_supplier_payment_settlements",
+        "procurement_supplier_payments"
+      ],
+      "creates_functions": [
+        "prevent_procurement_supplier_payment_mutation",
+        "procurement_reconcile_supplier_payment",
+        "procurement_record_supplier_payment"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "procurement_ap_postings",
+        "procurement_supplier_invoices",
+        "procurement_supplier_payments",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "anon",
+        "branch_assignments",
+        "or",
+        "pg_constraint",
+        "procurement_ap_postings",
+        "procurement_supplier_invoices",
+        "procurement_supplier_payment_settlements",
+        "procurement_supplier_payments",
+        "public",
+        "tenant_memberships",
+        "v_invoice",
+        "v_payment",
+        "v_posting",
+        "v_settlement"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "17e1422afb75e98b4e70d6a3e83b95260151924c",
+      "paths": [
+        "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql"
+      ],
+      "content_chars": 21312,
+      "content_fingerprint": "fnv1a64:afd26a0b7c516862",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_backfill_historical_cash_adjustment_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "executive_approval_decisions",
+        "executive_approval_requests",
+        "finance_journal_entries",
+        "finance_prior_period_adjustments",
+        "fiscal_periods",
+        "p_actor_user_id",
+        "pos_sale_items",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts",
+        "pos_tender_idempotency_requests",
+        "tenant_memberships",
+        "v_adjustment",
+        "v_approval",
+        "v_batch_count",
+        "v_decision",
+        "v_existing",
+        "v_journal_id",
+        "v_paid_count",
+        "v_period",
+        "v_sale",
+        "v_shift",
+        "v_tender_id"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f",
+      "paths": [
+        "supabase/migrations/20261128103000_pos_shift_cash_workflow.sql"
+      ],
+      "content_chars": 24719,
+      "content_fingerprint": "fnv1a64:1ca9e69a747ab896",
+      "creates_tables": [
+        "pos_cash_reconciliation_snapshots",
+        "pos_shift_cash_movements",
+        "pos_shift_close_snapshots"
+      ],
+      "alters_tables": [
+        "branches",
+        "public"
+      ],
+      "creates_functions": [
+        "pos_actor_can_access_branch",
+        "pos_close_shift_atomic",
+        "pos_open_shift_atomic",
+        "pos_reconcile_cash_drawer_atomic",
+        "pos_record_cash_movement_atomic"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "pos_shifts",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "branch_assignments",
+        "branches",
+        "job_positions",
+        "on",
+        "pos_cash_reconciliation_snapshots",
+        "pos_held_orders",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shift_cash_movements",
+        "pos_shift_close_snapshots",
+        "pos_shifts",
+        "public",
+        "refund_records",
+        "tenant_memberships",
+        "v_branch",
+        "v_closed",
+        "v_id",
+        "v_in",
+        "v_pending",
+        "v_pending_orders",
+        "v_prior",
+        "v_refunds",
+        "v_row",
+        "v_sales",
+        "v_shift",
+        "v_supervisor"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "25e578d7bf0ea9b0c76b2c57a1ecad31eeec328c",
+      "paths": [
+        "supabase/migrations/20261129180000_pos_atomic_receipt_persistence.sql"
+      ],
+      "content_chars": 8413,
+      "content_fingerprint": "fnv1a64:26a301736a948ed0",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_create_order_with_fulfillment_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "an",
+        "branches",
+        "pos_sale_fulfillment_events",
+        "pos_sale_fulfillments",
+        "pos_sales",
+        "public",
+        "v_branch",
+        "v_existing",
+        "v_payment_status"
+      ],
+      "explicit_depends": []
+    },
+    {
+      "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "paths": [
+        "supabase/migrations/20261128102000_executive_approval_center.sql"
+      ],
+      "content_chars": 42807,
+      "content_fingerprint": "fnv1a64:21748e7d0ebd6862",
+      "creates_tables": [
+        "executive_approval_decisions",
+        "executive_approval_delegations",
+        "executive_approval_policies",
+        "executive_approval_requests"
+      ],
+      "alters_tables": [
+        "executive_approval_decisions",
+        "executive_approval_delegations",
+        "executive_approval_policies",
+        "executive_approval_requests"
+      ],
+      "creates_functions": [
+        "approve_approval_delegation",
+        "claim_approval",
+        "create_approval_delegation",
+        "decide_approval",
+        "enqueue_executive_approval",
+        "executive_approval_actor_role",
+        "list_approval_decision_history",
+        "list_approval_delegations",
+        "list_pending_approvals",
+        "revoke_approval_delegation",
+        "trg_enqueue_branch_compliance_approval",
+        "trg_enqueue_payroll_approval",
+        "trg_enqueue_purchase_requisition_approval",
+        "trg_enqueue_refund_approval",
+        "trg_seed_executive_approval_policies"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "executive_approval_requests",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "a",
+        "admin_audit_logs",
+        "branch_assignments",
+        "branch_ops_compliance_checks",
+        "branches",
+        "executive_approval_decisions",
+        "executive_approval_delegations",
+        "executive_approval_policies",
+        "executive_approval_requests",
+        "expired",
+        "hr_payroll_runs",
+        "job_positions",
+        "new",
+        "of",
+        "orders",
+        "p_actor_user_id",
+        "pos_sales",
+        "public",
+        "purchase_requisitions",
+        "refund_records",
+        "set",
+        "tenant_memberships",
+        "tenants",
+        "unnest",
+        "v_branch",
+        "v_current_source_version",
+        "v_delegator",
+        "v_id",
+        "v_policy",
+        "v_role",
+        "v_row",
+        "v_rows",
+        "v_source_version",
+        "v_tenant",
+        "v_tenant_id"
+      ],
+      "explicit_depends": []
+    }
+  ],
+  "method": "Fetched exact Git blob bytes. Git blob SHA is exact content identity; FNV1a64 content fingerprint is secondary. Dependency names are regex-extracted static hints, not parsed PostgreSQL AST."
+}
