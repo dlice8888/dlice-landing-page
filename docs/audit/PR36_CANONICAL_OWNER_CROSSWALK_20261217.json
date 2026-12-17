@@ -96,8 +96,8 @@
       "patch_available": true,
       "disposition": "conflicting",
       "base_tree_sha": "e51fe0cc05b4c809406d128c898292f288bd3b5a",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 71,
@@ -267,8 +267,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "ec779a7c032b5fc35f1ad1729efc0d496acfd14d",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "SaaS Tenant Management",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 107,
@@ -305,8 +305,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "ec779a7c032b5fc35f1ad1729efc0d496acfd14d",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "SaaS Tenant Management",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 107,
@@ -362,8 +362,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "ec779a7c032b5fc35f1ad1729efc0d496acfd14d",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "SaaS Tenant Management",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 111,
@@ -438,8 +438,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "dc3ec8960052e3e3844ad20fd0bf0e4e9f5d81e0",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 111,
@@ -514,8 +514,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "dc3ec8960052e3e3844ad20fd0bf0e4e9f5d81e0",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "SaaS Tenant Management",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 111,
@@ -894,8 +894,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "dc3ec8960052e3e3844ad20fd0bf0e4e9f5d81e0",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Order Management",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 127,
@@ -951,8 +951,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "dc3ec8960052e3e3844ad20fd0bf0e4e9f5d81e0",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Order Management",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 127,
@@ -1084,8 +1084,8 @@
       "patch_available": true,
       "disposition": "conflicting",
       "base_tree_sha": "627c5bc7cdafef1d5b39cc008f79e23e05df0916",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 146,
@@ -1103,8 +1103,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "627c5bc7cdafef1d5b39cc008f79e23e05df0916",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Integrations & Automation",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 146,
@@ -1426,8 +1426,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "627c5bc7cdafef1d5b39cc008f79e23e05df0916",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 150,
@@ -1540,8 +1540,8 @@
       "patch_available": true,
       "disposition": "conflicting",
       "base_tree_sha": "627c5bc7cdafef1d5b39cc008f79e23e05df0916",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 150,
@@ -1559,8 +1559,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "627c5bc7cdafef1d5b39cc008f79e23e05df0916",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Integrations & Automation",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 150,
@@ -1730,8 +1730,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 160,
@@ -1844,8 +1844,8 @@
       "patch_available": true,
       "disposition": "conflicting",
       "base_tree_sha": "ba2b0eebb325b61009e72cc33016642adcad132d",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 161,
@@ -1863,8 +1863,8 @@
       "patch_available": true,
       "disposition": "conflicting",
       "base_tree_sha": "ba2b0eebb325b61009e72cc33016642adcad132d",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 161,
@@ -2547,8 +2547,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "1dc588ab78e3b35b4e92ba5e2e14e0b39f6c55f9",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Menu & Recipe",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 162,
@@ -3383,8 +3383,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "5497ee59bfd8d5af04083264d9d2ea2b1636c03c",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 117,
@@ -3744,8 +3744,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "5497ee59bfd8d5af04083264d9d2ea2b1636c03c",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 117,
@@ -4276,8 +4276,8 @@
       "patch_available": true,
       "disposition": "conflicting",
       "base_tree_sha": "5497ee59bfd8d5af04083264d9d2ea2b1636c03c",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 117,
@@ -4789,8 +4789,8 @@
       "patch_available": true,
       "disposition": "conflicting",
       "base_tree_sha": "5497ee59bfd8d5af04083264d9d2ea2b1636c03c",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 117,
@@ -4808,8 +4808,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "5497ee59bfd8d5af04083264d9d2ea2b1636c03c",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 117,
@@ -5891,8 +5891,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "5497ee59bfd8d5af04083264d9d2ea2b1636c03c",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "SaaS Tenant Management",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 117,
@@ -6347,8 +6347,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "5497ee59bfd8d5af04083264d9d2ea2b1636c03c",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 117,
@@ -6423,8 +6423,8 @@
       "patch_available": true,
       "disposition": "conflicting",
       "base_tree_sha": "5497ee59bfd8d5af04083264d9d2ea2b1636c03c",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 117,
@@ -6556,8 +6556,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "5497ee59bfd8d5af04083264d9d2ea2b1636c03c",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 117,
@@ -6708,8 +6708,8 @@
       "patch_available": true,
       "disposition": "conflicting",
       "base_tree_sha": "68107c03819c3b11c59951989acd2249d5585c75",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 163,
@@ -7031,8 +7031,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 164,
@@ -7126,8 +7126,8 @@
       "patch_available": true,
       "disposition": "conflicting",
       "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 164,
@@ -7164,8 +7164,8 @@
       "patch_available": true,
       "disposition": "conflicting",
       "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 164,
@@ -7506,8 +7506,8 @@
       "patch_available": true,
       "disposition": "conflicting",
       "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 164,
@@ -8114,8 +8114,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "c7ffdd0605f2f6cfbc8e53cfc032fe04b243bd62",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Menu & Recipe",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 164,
@@ -8836,8 +8836,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "dd6c0a3cc23ed8b5a648b5f456dec7c6ffdf023b",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 167,
@@ -9007,8 +9007,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 181,
@@ -9064,8 +9064,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 181,
@@ -9083,8 +9083,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 181,
@@ -10185,8 +10185,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "5c180599be7df87f309864a4a79ee52fcb03b073",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 181,
@@ -11268,8 +11268,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "683f5cc94255de93959e9ae91d5c448a5d804498",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 217,
@@ -11686,8 +11686,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "683f5cc94255de93959e9ae91d5c448a5d804498",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 217,
@@ -12389,8 +12389,8 @@
       "patch_available": false,
       "disposition": "identical_to_target",
       "base_tree_sha": "683f5cc94255de93959e9ae91d5c448a5d804498",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 217,
@@ -12636,8 +12636,8 @@
       "patch_available": false,
       "disposition": "identical_to_target",
       "base_tree_sha": "683f5cc94255de93959e9ae91d5c448a5d804498",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 217,
@@ -12788,8 +12788,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "69b79c7e8b43b516d554179a56564136dbcc5433",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 221,
@@ -12807,8 +12807,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "69b79c7e8b43b516d554179a56564136dbcc5433",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 221,
@@ -12826,8 +12826,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "69b79c7e8b43b516d554179a56564136dbcc5433",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 221,
@@ -12845,8 +12845,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "69b79c7e8b43b516d554179a56564136dbcc5433",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 222,
@@ -12997,8 +12997,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "69b79c7e8b43b516d554179a56564136dbcc5433",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 225,
@@ -17538,8 +17538,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "683f5cc94255de93959e9ae91d5c448a5d804498",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 217,
@@ -17557,8 +17557,8 @@
       "patch_available": true,
       "disposition": "conflicting",
       "base_tree_sha": "683f5cc94255de93959e9ae91d5c448a5d804498",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 217,
@@ -18241,8 +18241,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "683f5cc94255de93959e9ae91d5c448a5d804498",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Integrations & Automation",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 217,
@@ -19020,8 +19020,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "683f5cc94255de93959e9ae91d5c448a5d804498",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Menu & Recipe",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 217,
@@ -23485,8 +23485,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "683f5cc94255de93959e9ae91d5c448a5d804498",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 217,
@@ -25632,8 +25632,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "683f5cc94255de93959e9ae91d5c448a5d804498",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 217,
@@ -25746,8 +25746,8 @@
       "patch_available": true,
       "disposition": "conflicting",
       "base_tree_sha": "683f5cc94255de93959e9ae91d5c448a5d804498",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 217,
@@ -25898,8 +25898,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "683f5cc94255de93959e9ae91d5c448a5d804498",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 217,
@@ -27114,8 +27114,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "aaf33d884d83ee39b90f37372b089b1ad7d03842",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 246,
@@ -27931,8 +27931,8 @@
       "patch_available": false,
       "disposition": "identical_to_target",
       "base_tree_sha": "aaf33d884d83ee39b90f37372b089b1ad7d03842",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 246,
@@ -28121,8 +28121,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "d49accd2a5711835dafb3a6b4cf95ed3e9f3e334",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 278,
@@ -28140,8 +28140,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "d49accd2a5711835dafb3a6b4cf95ed3e9f3e334",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 278,
@@ -28387,8 +28387,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "d49accd2a5711835dafb3a6b4cf95ed3e9f3e334",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 279,
@@ -28406,8 +28406,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "d49accd2a5711835dafb3a6b4cf95ed3e9f3e334",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 279,
@@ -28957,8 +28957,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "2e04b8e83def3c35b28cfcacd254d2f51aa7b4db",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 284,
@@ -29698,8 +29698,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "d7e1e40f45f0b2a75b3eefbd66d3aca552c31c55",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 285,
@@ -30078,8 +30078,8 @@
       "patch_available": true,
       "disposition": "unique",
       "base_tree_sha": "d7e1e40f45f0b2a75b3eefbd66d3aca552c31c55",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 286,
@@ -32643,8 +32643,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "4b67e3635760539243fe64aeca2fab22f8cb82ff",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 290,
@@ -33346,8 +33346,8 @@
       "patch_available": false,
       "disposition": "identical_to_target",
       "base_tree_sha": "4b67e3635760539243fe64aeca2fab22f8cb82ff",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 290,
@@ -33612,8 +33612,8 @@
       "patch_available": false,
       "disposition": "identical_to_target",
       "base_tree_sha": "4b67e3635760539243fe64aeca2fab22f8cb82ff",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 290,
@@ -33916,8 +33916,8 @@
       "patch_available": false,
       "disposition": "identical_to_target",
       "base_tree_sha": "aaf33d884d83ee39b90f37372b089b1ad7d03842",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 246,
@@ -37792,8 +37792,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "aaf33d884d83ee39b90f37372b089b1ad7d03842",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 246,
@@ -37811,8 +37811,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "aaf33d884d83ee39b90f37372b089b1ad7d03842",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 246,
@@ -38495,8 +38495,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "aaf33d884d83ee39b90f37372b089b1ad7d03842",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Integrations & Automation",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 246,
@@ -39274,8 +39274,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "aaf33d884d83ee39b90f37372b089b1ad7d03842",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Menu & Recipe",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 246,
@@ -45468,8 +45468,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "aaf33d884d83ee39b90f37372b089b1ad7d03842",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 246,
@@ -48527,8 +48527,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "aaf33d884d83ee39b90f37372b089b1ad7d03842",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 246,
@@ -51966,8 +51966,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "4b67e3635760539243fe64aeca2fab22f8cb82ff",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 290,
@@ -51985,8 +51985,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "4b67e3635760539243fe64aeca2fab22f8cb82ff",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 290,
@@ -52669,8 +52669,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "4b67e3635760539243fe64aeca2fab22f8cb82ff",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Integrations & Automation",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 290,
@@ -53448,8 +53448,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "4b67e3635760539243fe64aeca2fab22f8cb82ff",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Menu & Recipe",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 290,
@@ -58502,8 +58502,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "4b67e3635760539243fe64aeca2fab22f8cb82ff",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Quality/Compliance/Security",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 290,
@@ -61238,8 +61238,8 @@
       "patch_available": true,
       "disposition": "identical_to_target",
       "base_tree_sha": "4b67e3635760539243fe64aeca2fab22f8cb82ff",
-      "canonical_owner_candidate": "CROSS_DOMAIN_REVIEW_REQUIRED",
-      "owner_assignment_status": "BLOCKED_REVIEW"
+      "canonical_owner_candidate": "Admin & Access Control",
+      "owner_assignment_status": "ASSIGNED_SINGLE_OWNER_PATH_AND_SCOPE"
     },
     {
       "pr": 290,
@@ -61490,7 +61490,7 @@
     {
       "path": ".github/workflows/staging-runtime-config-smoke.yml",
       "head_sha": "3704fe26720b992881a5b5021ce4743580587fdb",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "SaaS Tenant Management",
       "prs": [
         107
       ],
@@ -61508,7 +61508,7 @@
     {
       "path": "api/runtime-config.js",
       "head_sha": "3c47cbf15531ccb0c33cf14806661b922423aec1",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "SaaS Tenant Management",
       "prs": [
         107
       ],
@@ -61517,7 +61517,7 @@
     {
       "path": "tests/staging/runtime-config-smoke.mjs",
       "head_sha": "99bf3c61129b8d8ab1ab59895a23a03eb1535355",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "SaaS Tenant Management",
       "prs": [
         107
       ],
@@ -61535,7 +61535,7 @@
     {
       "path": "supabase/config.toml",
       "head_sha": "3c8b41adbc1d44294da50c2ad5b45e0c2c3e118b",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Admin & Access Control",
       "prs": [
         111,
         117
@@ -61572,7 +61572,7 @@
     {
       "path": "supabase/migrations/20261120140000_staging_machine_session_issuance_audit.sql",
       "head_sha": "dab97952c1b1818c64c00b62fb0535b1894b27b8",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "SaaS Tenant Management",
       "prs": [
         111,
         117
@@ -61645,7 +61645,7 @@
     {
       "path": "supabase/migrations/20261121180000_supersede_stale_payment_attempts.sql",
       "head_sha": "eb18d4a92e3474f6a5598e94caf9a805c0ff4073",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Order Management",
       "prs": [
         127
       ],
@@ -61672,7 +61672,7 @@
     {
       "path": "supabase/tests/payment_attempt_supersession.test.sql",
       "head_sha": "5b410a7267e48d3e5c90fb89a50a2f9d4440eb50",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Order Management",
       "prs": [
         127
       ],
@@ -61726,7 +61726,7 @@
     {
       "path": "src/fnb-transactional-workflows.mjs",
       "head_sha": "d2fffd2ab6eb494e981b04bde1374d114e04855c",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Integrations & Automation",
       "prs": [
         146
       ],
@@ -61861,7 +61861,7 @@
     {
       "path": "docs/audit/PRD_GAP_REMEDIATION_PROGRESS_20261126.md",
       "head_sha": "f2bbfe8151dd88e73186063036f586f5aa9b8c71",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         150
       ],
@@ -61915,7 +61915,7 @@
     {
       "path": "src/fnb-transactional-workflows.mjs",
       "head_sha": "1af0451928a8e8e97d4a2572869608dd79c207a2",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Integrations & Automation",
       "prs": [
         150
       ],
@@ -61969,7 +61969,7 @@
     {
       "path": "docs/implementation/NOT_VERIFIED_65_REMEDIATION_BACKLOG_2026-11-28.md",
       "head_sha": "22d006981609b30b365193e9a5fcd93e532e1655",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         160
       ],
@@ -62230,7 +62230,7 @@
     {
       "path": "src/pricing-policy-engine.mjs",
       "head_sha": "e04d66ef9c5a216cebaf731575a05e089e16b8b5",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Menu & Recipe",
       "prs": [
         162
       ],
@@ -62519,7 +62519,7 @@
     {
       "path": ".github/workflows/staging-p0-http.yml",
       "head_sha": "df1f0f0f6b3f8c505dc2635fe58c4620d4f0c327",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Admin & Access Control",
       "prs": [
         117
       ],
@@ -62602,7 +62602,7 @@
     {
       "path": "tests/staging/bootstrap-qa-accounts.mjs",
       "head_sha": "03aad95965ea980d1c4451079d4067809e30e848",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Admin & Access Control",
       "prs": [
         117,
         217
@@ -62612,7 +62612,7 @@
     {
       "path": "tests/staging/run-p0-with-login.mjs",
       "head_sha": "0ac87f9baf046d0ace95d6426e8bf4ba45a5c4dc",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Admin & Access Control",
       "prs": [
         117,
         217
@@ -62713,7 +62713,7 @@
     {
       "path": "docs/MIGRATION_MANIFEST_STAGING_2026-12-01.md",
       "head_sha": "31b006570b77c90998473547dbf66d62153ec51d",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         164
       ],
@@ -62776,7 +62776,7 @@
     {
       "path": ".github/workflows/staging-apply-pr164-migrations.yml",
       "head_sha": "b55bf8fc0dd421500dfe84787f7f69e5ad51ead7",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         167
       ],
@@ -62812,7 +62812,7 @@
     {
       "path": "docs/audits/FOUR_SOURCE_ONLY_MIGRATIONS_DEPENDENCY_AUDIT_20261130.md",
       "head_sha": "3723922ec1bbcd3ffc75dbea26a97eb608e87074",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         181
       ],
@@ -62839,7 +62839,7 @@
     {
       "path": "docs/audits/STAGING_MIGRATION_EXECUTION_RUNBOOK_20261130.md",
       "head_sha": "c80f970059efd33486db4ef9abd081b51f2148c1",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         181
       ],
@@ -62848,7 +62848,7 @@
     {
       "path": "docs/audits/STAGING_MIGRATION_RECONCILIATION_20261130.md",
       "head_sha": "f5ad9b8c17a2740ead4968105f95f6c15a76ba7c",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         181
       ],
@@ -63061,7 +63061,7 @@
     {
       "path": "tests/contracts/staging-migration-reconciliation-manifest.test.mjs",
       "head_sha": "6f5da5dac9f7e7748f5beb5fd283d53c1e638b9c",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         181
       ],
@@ -63232,7 +63232,7 @@
     {
       "path": ".github/workflows/staging-p0-http.yml",
       "head_sha": "37a090c36c37fdd5a0b8efe8309b5568515df4dd",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Admin & Access Control",
       "prs": [
         217
       ],
@@ -63250,7 +63250,7 @@
     {
       "path": "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
       "head_sha": "56048a66ef99484f08f943246d44ee2a5566a047",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         221
       ],
@@ -63259,7 +63259,7 @@
     {
       "path": "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
       "head_sha": "5c74ad77c9f1e9eb6ad237be683b4233e631355b",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         221
       ],
@@ -63268,7 +63268,7 @@
     {
       "path": "docs/audit/STAGING_TOTAL_AUDIT_2026-12-05.md",
       "head_sha": "773567301bd881d38791ed72516f50c2ac72a95a",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         221
       ],
@@ -63277,7 +63277,7 @@
     {
       "path": "tests/contracts/feature-matrix-contract.test.mjs",
       "head_sha": "fa4e889c479318a2a6c09fdf75b71c809939ba23",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         221
       ],
@@ -63295,7 +63295,7 @@
     {
       "path": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
       "head_sha": "2d708d608053e32aac5a1bde0ff580c036410c86",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         225
       ],
@@ -63622,7 +63622,7 @@
     {
       "path": ".github/workflows/staging-apply-approved-migrations.yml",
       "head_sha": "4d015c0a053073509ff76fd1b089c677d40b57c4",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         278
       ],
@@ -63631,7 +63631,7 @@
     {
       "path": "docs/release/MIGRATION_PORT_RECONCILIATION_2026-12-11.md",
       "head_sha": "a06b558b5d4566f2010037d24b47f86894b253ee",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         278
       ],
@@ -63658,7 +63658,7 @@
     {
       "path": "scripts/set-staging-platform-owner.mjs",
       "head_sha": "5a282bab151fa5cfab9c3c11717587f15dc6ab27",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Admin & Access Control",
       "prs": [
         279
       ],
@@ -63667,7 +63667,7 @@
     {
       "path": "scripts/staging-release-contract-tests.mjs",
       "head_sha": "5d49d0bc06c6849f6481005258e44e920bf82c26",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         279
       ],
@@ -63685,7 +63685,7 @@
     {
       "path": "scripts/staging-release-contract-tests.mjs",
       "head_sha": "194a6ecc132db836580f364acc00f8cd72003e92",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Quality/Compliance/Security",
       "prs": [
         284
       ],
@@ -63739,7 +63739,7 @@
     {
       "path": "docs/audit/ROLE_BASED_NAMING_CROSSWALK_20261213.md",
       "head_sha": "6587122e795fe2f987ad02d68f34c10cf2275be0",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Admin & Access Control",
       "prs": [
         285
       ],
@@ -63838,7 +63838,7 @@
     {
       "path": "tests/staging/identity-provisioning.md",
       "head_sha": "94a4dce5a68ca4fd764e2c04dbec8947e4c5e66a",
-      "owner": "CROSS_DOMAIN_REVIEW_REQUIRED",
+      "owner": "Admin & Access Control",
       "prs": [
         285
       ],
@@ -63954,23 +63954,29 @@
     }
   ],
   "owner_summary": {
-    "Executive Command Center": {
-      "unique_occurrences": 31,
-      "conflicting_occurrences": 8,
-      "identical_occurrences": 105,
-      "unique_change_keys": 31
+    "SaaS Tenant Management": {
+      "unique_occurrences": 33,
+      "conflicting_occurrences": 27,
+      "identical_occurrences": 157,
+      "unique_change_keys": 27
     },
-    "POS & Checkout": {
-      "unique_occurrences": 55,
-      "conflicting_occurrences": 57,
-      "identical_occurrences": 326,
-      "unique_change_keys": 46
+    "Quality/Compliance/Security": {
+      "unique_occurrences": 28,
+      "conflicting_occurrences": 33,
+      "identical_occurrences": 48,
+      "unique_change_keys": 28
     },
     "Order Management": {
-      "unique_occurrences": 33,
+      "unique_occurrences": 35,
       "conflicting_occurrences": 82,
       "identical_occurrences": 251,
-      "unique_change_keys": 33
+      "unique_change_keys": 35
+    },
+    "CROSS_DOMAIN_REVIEW_REQUIRED": {
+      "unique_occurrences": 0,
+      "conflicting_occurrences": 49,
+      "identical_occurrences": 520,
+      "unique_change_keys": 0
     },
     "Kitchen & Production": {
       "unique_occurrences": 14,
@@ -63978,11 +63984,35 @@
       "identical_occurrences": 122,
       "unique_change_keys": 13
     },
-    "Menu & Recipe": {
-      "unique_occurrences": 10,
-      "conflicting_occurrences": 13,
-      "identical_occurrences": 118,
-      "unique_change_keys": 10
+    "Admin & Access Control": {
+      "unique_occurrences": 22,
+      "conflicting_occurrences": 24,
+      "identical_occurrences": 150,
+      "unique_change_keys": 18
+    },
+    "POS & Checkout": {
+      "unique_occurrences": 55,
+      "conflicting_occurrences": 57,
+      "identical_occurrences": 326,
+      "unique_change_keys": 46
+    },
+    "CRM & Loyalty": {
+      "unique_occurrences": 4,
+      "conflicting_occurrences": 4,
+      "identical_occurrences": 100,
+      "unique_change_keys": 4
+    },
+    "HR & Workforce": {
+      "unique_occurrences": 16,
+      "conflicting_occurrences": 2,
+      "identical_occurrences": 87,
+      "unique_change_keys": 15
+    },
+    "Integrations & Automation": {
+      "unique_occurrences": 9,
+      "conflicting_occurrences": 6,
+      "identical_occurrences": 36,
+      "unique_change_keys": 9
     },
     "Inventory & Warehouse": {
       "unique_occurrences": 13,
@@ -63990,11 +64020,29 @@
       "identical_occurrences": 164,
       "unique_change_keys": 13
     },
+    "Executive Command Center": {
+      "unique_occurrences": 31,
+      "conflicting_occurrences": 8,
+      "identical_occurrences": 105,
+      "unique_change_keys": 31
+    },
+    "Menu & Recipe": {
+      "unique_occurrences": 11,
+      "conflicting_occurrences": 13,
+      "identical_occurrences": 122,
+      "unique_change_keys": 11
+    },
     "Procurement & Supplier": {
       "unique_occurrences": 14,
       "conflicting_occurrences": 29,
       "identical_occurrences": 134,
       "unique_change_keys": 12
+    },
+    "BI & Analytics": {
+      "unique_occurrences": 2,
+      "conflicting_occurrences": 0,
+      "identical_occurrences": 34,
+      "unique_change_keys": 2
     },
     "Branch Operations": {
       "unique_occurrences": 2,
@@ -64008,66 +64056,52 @@
       "identical_occurrences": 61,
       "unique_change_keys": 0
     },
-    "CRM & Loyalty": {
-      "unique_occurrences": 4,
-      "conflicting_occurrences": 4,
-      "identical_occurrences": 100,
-      "unique_change_keys": 4
-    },
     "Finance & Accounting": {
       "unique_occurrences": 14,
       "conflicting_occurrences": 0,
       "identical_occurrences": 37,
       "unique_change_keys": 11
     },
-    "HR & Workforce": {
-      "unique_occurrences": 16,
-      "conflicting_occurrences": 2,
-      "identical_occurrences": 87,
-      "unique_change_keys": 15
-    },
     "Franchise & Expansion": {
       "unique_occurrences": 0,
       "conflicting_occurrences": 0,
       "identical_occurrences": 27,
       "unique_change_keys": 0
-    },
-    "BI & Analytics": {
-      "unique_occurrences": 2,
-      "conflicting_occurrences": 0,
-      "identical_occurrences": 34,
-      "unique_change_keys": 2
-    },
-    "Admin & Access Control": {
-      "unique_occurrences": 11,
-      "conflicting_occurrences": 22,
-      "identical_occurrences": 145,
-      "unique_change_keys": 10
-    },
-    "SaaS Tenant Management": {
-      "unique_occurrences": 28,
-      "conflicting_occurrences": 27,
-      "identical_occurrences": 157,
-      "unique_change_keys": 23
-    },
-    "Integrations & Automation": {
-      "unique_occurrences": 7,
-      "conflicting_occurrences": 6,
-      "identical_occurrences": 33,
-      "unique_change_keys": 7
-    },
-    "Quality/Compliance/Security": {
-      "unique_occurrences": 11,
-      "conflicting_occurrences": 21,
-      "identical_occurrences": 33,
-      "unique_change_keys": 11
-    },
-    "CROSS_DOMAIN_REVIEW_REQUIRED": {
-      "unique_occurrences": 38,
-      "conflicting_occurrences": 63,
-      "identical_occurrences": 547,
-      "unique_change_keys": 34
     }
   },
-  "method": "Path-semantic candidate mapping only. Ambiguous/shared entry points remain BLOCKED_REVIEW; this is not approval of canonical ownership. Semantic patch review required for cross-domain files and all conflicting dispositions."
+  "method": "Path-semantic candidate mapping only. Ambiguous/shared entry points remain BLOCKED_REVIEW; this is not approval of canonical ownership. Semantic patch review required for cross-domain files and all conflicting dispositions.",
+  "manual_overrides": {
+    ".github/workflows/staging-runtime-config-smoke.yml": "SaaS Tenant Management",
+    "api/runtime-config.js": "SaaS Tenant Management",
+    "tests/staging/runtime-config-smoke.mjs": "SaaS Tenant Management",
+    "supabase/config.toml": "Admin & Access Control",
+    "supabase/migrations/20261120140000_staging_machine_session_issuance_audit.sql": "SaaS Tenant Management",
+    "supabase/migrations/20261121180000_supersede_stale_payment_attempts.sql": "Order Management",
+    "supabase/tests/payment_attempt_supersession.test.sql": "Order Management",
+    "src/fnb-transactional-workflows.mjs": "Integrations & Automation",
+    "docs/audit/PRD_GAP_REMEDIATION_PROGRESS_20261126.md": "Quality/Compliance/Security",
+    "docs/implementation/NOT_VERIFIED_65_REMEDIATION_BACKLOG_2026-11-28.md": "Quality/Compliance/Security",
+    "src/pricing-policy-engine.mjs": "Menu & Recipe",
+    ".github/workflows/staging-p0-http.yml": "Admin & Access Control",
+    "tests/staging/bootstrap-qa-accounts.mjs": "Admin & Access Control",
+    "tests/staging/run-p0-with-login.mjs": "Admin & Access Control",
+    "docs/MIGRATION_MANIFEST_STAGING_2026-12-01.md": "Quality/Compliance/Security",
+    ".github/workflows/staging-apply-pr164-migrations.yml": "Quality/Compliance/Security",
+    "docs/audits/FOUR_SOURCE_ONLY_MIGRATIONS_DEPENDENCY_AUDIT_20261130.md": "Quality/Compliance/Security",
+    "docs/audits/STAGING_MIGRATION_EXECUTION_RUNBOOK_20261130.md": "Quality/Compliance/Security",
+    "docs/audits/STAGING_MIGRATION_RECONCILIATION_20261130.md": "Quality/Compliance/Security",
+    "tests/contracts/staging-migration-reconciliation-manifest.test.mjs": "Quality/Compliance/Security",
+    "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json": "Quality/Compliance/Security",
+    "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json": "Quality/Compliance/Security",
+    "docs/audit/STAGING_TOTAL_AUDIT_2026-12-05.md": "Quality/Compliance/Security",
+    "tests/contracts/feature-matrix-contract.test.mjs": "Quality/Compliance/Security",
+    "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md": "Quality/Compliance/Security",
+    ".github/workflows/staging-apply-approved-migrations.yml": "Quality/Compliance/Security",
+    "docs/release/MIGRATION_PORT_RECONCILIATION_2026-12-11.md": "Quality/Compliance/Security",
+    "scripts/set-staging-platform-owner.mjs": "Admin & Access Control",
+    "scripts/staging-release-contract-tests.mjs": "Quality/Compliance/Security",
+    "docs/audit/ROLE_BASED_NAMING_CROSSWALK_20261213.md": "Admin & Access Control",
+    "tests/staging/identity-provisioning.md": "Admin & Access Control"
+  },
+  "note": "All unique change keys now have one owner value. Ownership is a path/scope disposition; cross-domain runtime surfaces and shared SQL dependencies still require semantic review before port."
 }
