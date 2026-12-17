@@ -1,8 +1,8 @@
 {
   "repository": "dlice8888/dlice-landing-page",
   "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
-  "recovered_count": 159,
-  "remaining_missing_count": 6,
+  "recovered_count": 165,
+  "remaining_missing_count": 0,
   "rows": [
     {
       "pr": 246,
@@ -1215,11 +1215,54 @@
       "new_blob_sha": "817be99571f2f21364881326cdf99c0efd98df52",
       "patch_fingerprint_fnv1a64": "6aeaa13f77f77cf4",
       "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 117,
+      "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+      "patch_fingerprint_fnv1a64": "f428115d9befcd1b",
+      "algorithm": "FNV-1a 64-bit over canonical rename metadata v1",
+      "recovered_from": "same old/new Git blob SHA; fingerprint covers rename-from/to metadata and 100% similarity"
+    },
+    {
+      "pr": 117,
+      "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+      "patch_fingerprint_fnv1a64": "286f770bda4c2c8d",
+      "algorithm": "FNV-1a 64-bit over canonical rename metadata v1",
+      "recovered_from": "same old/new Git blob SHA; fingerprint covers rename-from/to metadata and 100% similarity"
+    },
+    {
+      "pr": 164,
+      "path": "erp.html",
+      "patch_fingerprint_fnv1a64": "dd30394aeeb49c4a",
+      "algorithm": "FNV-1a 64-bit over canonical single-hunk unified diff v1 generated from exact old/new Git blobs",
+      "recovered_from": "single-hunk unified diff reconstructed from exact old/new Git blob contents"
+    },
+    {
+      "pr": 217,
+      "path": "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
+      "patch_fingerprint_fnv1a64": "471b2d2c861e9c94",
+      "algorithm": "FNV-1a 64-bit over canonical single-hunk unified diff v1 generated from exact old/new Git blobs",
+      "recovered_from": "single-hunk unified diff reconstructed from exact old/new Git blob contents"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
+      "patch_fingerprint_fnv1a64": "471b2d2c861e9c94",
+      "algorithm": "FNV-1a 64-bit over canonical single-hunk unified diff v1 generated from exact old/new Git blobs",
+      "recovered_from": "single-hunk unified diff reconstructed from exact old/new Git blob contents"
+    },
+    {
+      "pr": 290,
+      "path": "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
+      "patch_fingerprint_fnv1a64": "471b2d2c861e9c94",
+      "algorithm": "FNV-1a 64-bit over canonical single-hunk unified diff v1 generated from exact old/new Git blobs",
+      "recovered_from": "single-hunk unified diff reconstructed from exact old/new Git blob contents"
     }
   ],
   "generated_at": "2026-12-18",
   "notes": [
     "Three additional PR #246 added-file patch fingerprints recovered from current staging HEAD 553e0b4e; their exact added-file unified diff was reconstructed from content because GitHub returned patch=null. This reconstruction format was validated byte-for-byte against an available PR patch.",
-    "Recovered missing patch fingerprints for all added-file occurrences by fetching the exact Git blob and synthesizing GitHub's standard added-file unified diff. The method was validated byte-for-byte against an available PR patch."
+    "Recovered missing patch fingerprints for all added-file occurrences by fetching the exact Git blob and synthesizing GitHub's standard added-file unified diff. The method was validated byte-for-byte against an available PR patch.",
+    "Closed the final six missing path fingerprints: two identical-content renames use deterministic rename metadata fingerprints; four modified occurrences use canonical single-hunk unified diffs reconstructed from exact old/new Git blobs. These are explicitly labeled separately from GitHub-returned patch text."
   ]
 }
