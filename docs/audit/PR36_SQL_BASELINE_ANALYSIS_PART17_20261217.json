@@ -1,0 +1,298 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 17",
+  "rows": [
+    {
+      "blob_sha": "9fda93c40b3326c5a7b26df94a8f9ad7fe267a4e",
+      "paths": [
+        "supabase/migrations/20261023175946_tenant_branch_integrity_constraints.sql"
+      ],
+      "content_chars": 2811,
+      "content_fingerprint": "fnv1a64:00664acbf7287abd",
+      "creates_tables": [],
+      "alters_tables": [
+        "branch_inventory",
+        "branch_settings",
+        "branches",
+        "integration_outbox",
+        "inventory_waste_events",
+        "shift_handover_records",
+        "warehouses"
+      ],
+      "creates_functions": [],
+      "references_tables": [
+        "branches",
+        "warehouses"
+      ],
+      "table_reads_writes": [
+        "pg_constraint"
+      ]
+    },
+    {
+      "blob_sha": "a00c8a4de33cfae2e44c285a0210ebe649e04e8f",
+      "paths": [
+        "supabase/migrations/20261129145201_pos_payment_intent_midtrans_event_atomic.sql"
+      ],
+      "content_chars": 18588,
+      "content_fingerprint": "fnv1a64:39d12b91de1e7b92",
+      "creates_tables": [
+        "pos_payment_intents",
+        "pos_provider_events"
+      ],
+      "alters_tables": [
+        "pos_payment_intents",
+        "pos_provider_events",
+        "pos_sale_tenders",
+        "pos_sales"
+      ],
+      "creates_functions": [
+        "enforce_pos_tenant_payment_policy",
+        "pos_apply_provider_event_atomic",
+        "pos_create_payment_intent_atomic"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "pos_payment_intents",
+        "pos_sales",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "an",
+        "branches",
+        "finance_journal_entries",
+        "of",
+        "p_tenant_id",
+        "pos_payment_intents",
+        "pos_provider_events",
+        "pos_sale_items",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "public",
+        "tenants",
+        "true",
+        "v_account_type",
+        "v_branch_tenant",
+        "v_def",
+        "v_event",
+        "v_intent",
+        "v_sale",
+        "v_sequence",
+        "v_tenant_id"
+      ]
+    },
+    {
+      "blob_sha": "a1a47ed164d5478f949aaf4bc5c5dfcd3b355f73",
+      "paths": [
+        "supabase/migrations/20261124121018_atomic_owner_and_tenant_bootstrap.sql"
+      ],
+      "content_chars": 4365,
+      "content_fingerprint": "fnv1a64:5135c51eb35087b2",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "dlice_bootstrap_initial_owner",
+        "dlice_create_tenant_with_owner"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC",
+        "admin_audit_logs",
+        "admin_profiles",
+        "auth",
+        "tenant_memberships",
+        "tenants",
+        "v_tenant",
+        "v_tenant_id"
+      ]
+    },
+    {
+      "blob_sha": "a24065edc9e7f15d7e70ad48c75e4b2fc1deed5a",
+      "paths": [
+        "supabase/migrations/20261020202830_atomic_recipe_version_activation.sql"
+      ],
+      "content_chars": 1439,
+      "content_fingerprint": "fnv1a64:f3f0fd00d4fb31b7",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "erp_activate_recipe"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "n",
+        "products",
+        "public",
+        "r",
+        "recipe_ingredients",
+        "recipes"
+      ]
+    },
+    {
+      "blob_sha": "a2c821de8fda9145b24e804bd72125291bec217a",
+      "paths": [
+        "supabase/migrations/20261129152426_pos_midtrans_snap_transaction_persistence.sql"
+      ],
+      "content_chars": 2857,
+      "content_fingerprint": "fnv1a64:b7f549d14d601ac8",
+      "creates_tables": [],
+      "alters_tables": [
+        "pos_payment_intents"
+      ],
+      "creates_functions": [
+        "pos_attach_midtrans_snap_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "pos_payment_intents",
+        "public",
+        "v_intent"
+      ]
+    },
+    {
+      "blob_sha": "a2f56e7f82ecf89b6984b36ae1d30ae7080a02da",
+      "paths": [
+        "supabase/migrations/20261212063333_20261211220300_pos_historical_cash_finance_approval_gate.sql"
+      ],
+      "content_chars": 34165,
+      "content_fingerprint": "fnv1a64:a92965243704e2c0",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "decide_approval",
+        "enqueue_executive_approval",
+        "pos_backfill_historical_cash_tender_approved_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "a",
+        "admin_audit_logs",
+        "branch_assignments",
+        "branch_ops_compliance_checks",
+        "branches",
+        "executive_approval_decisions",
+        "executive_approval_delegations",
+        "executive_approval_policies",
+        "executive_approval_requests",
+        "finance_journal_entries",
+        "finance_prior_period_adjustments",
+        "fiscal_periods",
+        "hr_payroll_runs",
+        "job_positions",
+        "kitchen_tickets",
+        "of",
+        "p_actor_user_id",
+        "pos_sale_items",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts",
+        "pos_tender_idempotency_requests",
+        "public",
+        "purchase_requisitions",
+        "refund_records",
+        "set",
+        "stock_movements",
+        "tenant_memberships",
+        "unnest",
+        "v_approval",
+        "v_approval_decision_count",
+        "v_controller_assignment_count",
+        "v_current_source_version",
+        "v_delegator",
+        "v_existing",
+        "v_historical_sale",
+        "v_id",
+        "v_item_count",
+        "v_kds_ticket_count",
+        "v_membership_count",
+        "v_paid_sales",
+        "v_pending_sales",
+        "v_period",
+        "v_period_count",
+        "v_policy",
+        "v_role",
+        "v_sale",
+        "v_shift",
+        "v_source_version",
+        "v_stock_movement_count",
+        "v_tender_id"
+      ]
+    },
+    {
+      "blob_sha": "a3a7377b10b2bacf91e96cc85f223b7fca9dc74d",
+      "paths": [
+        "supabase/migrations/20261129151238_pos_refund_void_compensation_atomic.sql"
+      ],
+      "content_chars": 25198,
+      "content_fingerprint": "fnv1a64:7cc455db91753edd",
+      "creates_tables": [
+        "pos_refund_items",
+        "pos_refund_process_requests",
+        "pos_sale_void_requests"
+      ],
+      "alters_tables": [
+        "pos_refund_items",
+        "pos_refund_process_requests",
+        "pos_sale_void_requests",
+        "refund_records"
+      ],
+      "creates_functions": [
+        "pos_decide_refund_atomic",
+        "pos_process_refund_atomic",
+        "pos_request_refund_atomic",
+        "pos_void_sale_atomic",
+        "set_pos_sale_payment_recognition"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "pos_sale_items",
+        "pos_sales",
+        "refund_records",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "branch_business_day_policies",
+        "branch_inventory",
+        "branches",
+        "executive_approval_requests",
+        "finance_journal_entries",
+        "jsonb_array_elements",
+        "kitchen_ticket_events",
+        "kitchen_tickets",
+        "loop",
+        "of",
+        "old",
+        "pos_manual_payment_decisions",
+        "pos_manual_payment_submissions",
+        "pos_payment_intents",
+        "pos_refund_items",
+        "pos_refund_process_requests",
+        "pos_sale_items",
+        "pos_sale_tenders",
+        "pos_sale_void_requests",
+        "pos_sales",
+        "public",
+        "refund_records",
+        "stock_movements",
+        "v_approval",
+        "v_approval_id",
+        "v_existing",
+        "v_refund",
+        "v_refunded",
+        "v_refunded_qty",
+        "v_sale",
+        "v_sold_qty",
+        "v_timezone"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
