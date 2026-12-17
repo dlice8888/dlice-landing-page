@@ -1,8 +1,8 @@
 {
   "repository": "dlice8888/dlice-landing-page",
   "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
-  "recovered_count": 24,
-  "remaining_missing_count": 141,
+  "recovered_count": 27,
+  "remaining_missing_count": 138,
   "rows": [
     {
       "pr": 246,
@@ -267,6 +267,34 @@
       "patch_fingerprint_fnv1a64": "7738c91677490d28",
       "algorithm": "FNV-1a 64-bit over UTF-16 code units",
       "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_06.json",
+      "patch_fingerprint_fnv1a64": "56fe84327353753d",
+      "patch_chars": 110316,
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "staging branch 553e0b4e file content; exact added-file unified diff reconstructed; per-file patch endpoint returned null"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_09.json",
+      "patch_fingerprint_fnv1a64": "477085ff3d201959",
+      "patch_chars": 323541,
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "staging branch 553e0b4e file content; exact added-file unified diff reconstructed; per-file patch endpoint returned null"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/SQL_SOURCE_APPLIED_CROSSWALK_20261217.json",
+      "patch_fingerprint_fnv1a64": "eefc24a636333ece",
+      "patch_chars": 107141,
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "staging branch 553e0b4e file content; exact added-file unified diff reconstructed; per-file patch endpoint returned null"
     }
+  ],
+  "generated_at": "2026-12-18",
+  "notes": [
+    "Three additional PR #246 added-file patch fingerprints recovered from current staging HEAD 553e0b4e; their exact added-file unified diff was reconstructed from content because GitHub returned patch=null. This reconstruction format was validated byte-for-byte against an available PR patch."
   ]
 }
