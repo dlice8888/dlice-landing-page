@@ -1,0 +1,61 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Non-target migration blob analysis batch 09",
+  "rows": [
+    {
+      "blob_sha": "efc1232eb2cf9815f3c6c4c732e3f2dfbf243877",
+      "paths": [
+        "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql"
+      ],
+      "content_chars": 15214,
+      "content_fingerprint": "fnv1a64:3a55eb919ef03f0f",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "erp_create_pos_sale_idempotent"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "adjusted_subtotal",
+        "available_qty",
+        "branch_inventory",
+        "branches",
+        "desc",
+        "expanded",
+        "input_item",
+        "inventory_items",
+        "inventory_uom_conversions",
+        "jsonb_array_elements",
+        "kitchen_ticket_items",
+        "kitchen_tickets",
+        "modifier_row",
+        "pos_idempotency_requests",
+        "pos_sale_items",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts",
+        "prior",
+        "product_modifiers",
+        "products",
+        "public",
+        "recipe_bom_lines",
+        "recipe_bom_versions",
+        "recipe_row",
+        "recipe_tree",
+        "recipes",
+        "stock_movements",
+        "tenant_inventory_catalog",
+        "tenant_product_catalog",
+        "tenant_recipe_scopes",
+        "the",
+        "v_bom_cycle",
+        "v_bom_version",
+        "v_tenant_id"
+      ],
+      "explicit_depends": []
+    }
+  ],
+  "method": "Exact blob content; Git blob SHA is exact identity. Dependency extraction is regex-based static evidence only."
+}
