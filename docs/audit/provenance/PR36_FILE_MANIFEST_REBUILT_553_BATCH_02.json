@@ -12,9 +12,11 @@
     "ABSENT": 48,
     "PRESENT_UNDER_OTHER_PATH": 29
   },
-  "patch_fingerprint_missing": 3,
+  "patch_fingerprint_missing": 0,
   "patch_fingerprint_algorithms": [
-    "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic"
+    "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
+    "FNV-1a 64-bit over canonical single-hunk unified diff v1 generated from exact old/new Git blobs",
+    "FNV-1a 64-bit over canonical rename metadata v1"
   ],
   "rows": [
     {
@@ -1642,16 +1644,16 @@
       "new_blob_sha": "371cabbb0dd9ee9a3776588d354f59ae4d8cab0e",
       "old_bytes": 92548,
       "new_bytes": 651144,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "471b2d2c861e9c94",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
       "target_blob_sha": "371cabbb0dd9ee9a3776588d354f59ae4d8cab0e",
       "matching_target_paths": [
         "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json"
       ],
-      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over canonical single-hunk unified diff v1 generated from exact old/new Git blobs",
+      "patch_fingerprint_status": "RECONSTRUCTED_CANONICAL_DIFF"
     },
     {
       "pr": 217,
@@ -16355,16 +16357,16 @@
       "new_blob_sha": "371cabbb0dd9ee9a3776588d354f59ae4d8cab0e",
       "old_bytes": 92548,
       "new_bytes": 651144,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "471b2d2c861e9c94",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
       "target_blob_sha": "371cabbb0dd9ee9a3776588d354f59ae4d8cab0e",
       "matching_target_paths": [
         "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json"
       ],
-      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over canonical single-hunk unified diff v1 generated from exact old/new Git blobs",
+      "patch_fingerprint_status": "RECONSTRUCTED_CANONICAL_DIFF"
     },
     {
       "pr": 246,
@@ -39332,16 +39334,16 @@
       "new_blob_sha": "371cabbb0dd9ee9a3776588d354f59ae4d8cab0e",
       "old_bytes": 92548,
       "new_bytes": 651144,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false,
+      "patch_fingerprint_fnv1a64": "471b2d2c861e9c94",
+      "patch_available": true,
       "target_presence": "EXACT_PATH_IDENTICAL",
       "target_path_match": "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
       "target_blob_sha": "371cabbb0dd9ee9a3776588d354f59ae4d8cab0e",
       "matching_target_paths": [
         "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json"
       ],
-      "patch_fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic",
-      "patch_fingerprint_status": "MISSING"
+      "patch_fingerprint_algorithm": "FNV-1a 64-bit over canonical single-hunk unified diff v1 generated from exact old/new Git blobs",
+      "patch_fingerprint_status": "RECONSTRUCTED_CANONICAL_DIFF"
     },
     {
       "pr": 290,
