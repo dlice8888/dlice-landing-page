@@ -237,3 +237,11 @@ Some controls cannot be enforced by repository code alone:
 - PR #352 renames the four source files to those exact history versions. Each source blob is preserved byte-for-byte; SQL is not reapplied and migration history is not edited.
 - Live checks: `online_order_idempotency` has RLS enabled; anon/authenticated SELECT denied; service_role SELECT allowed. The Order RPCs deny anon/authenticated EXECUTE and allow service_role EXECUTE.
 - Staging history now has 163 rows. Migration replay and file/history parity are separate checks from authenticated P01–P09 and E6 runtime acceptance.
+
+
+## 2026-12-17 — Order Management Staging acceptance checkpoint
+
+- PR #350 merged; four Order migrations applied to Staging in sequence and recorded as versions `20261216194403`, `20261216194408`, `20261216194411`, `20261216194413`.
+- PR #351 merged filename-only parity; source blob SHAs unchanged and old paths removed.
+- History count: 163. Order idempotency table RLS and server-only RPC ACL checks passed.
+- Full E6, authenticated P01–P09 and actual QA Finance Controller provisioning remain open gates.
