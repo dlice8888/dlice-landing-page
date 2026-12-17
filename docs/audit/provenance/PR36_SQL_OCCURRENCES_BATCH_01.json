@@ -21,9 +21,43 @@
       "applied_version": null,
       "applied_name": null,
       "applied_version_match": false,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "c9878baea2b90627"
+      "patch_fingerprint_fnv1a64": "c9878baea2b90627",
+      "sql_fingerprint_fnv1a64": "41b7eaf0792af60f",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:d33f0bda2fa0ebd1ec58a8884e307d6ecfaf298d",
+      "source_bytes": 12167,
+      "created_objects": [
+        "public.erp_create_purchase_order_with_audit",
+        "public.erp_create_warehouse_with_audit",
+        "public.erp_transition_purchase_order_with_audit",
+        "public.platform_bootstrap_tenant_owner"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.admin_audit_logs",
+        "public.admin_profiles",
+        "public.branches",
+        "public.inventory_items",
+        "public.jsonb_array_elements",
+        "public.persisted",
+        "public.public",
+        "public.purchase_order_items",
+        "public.purchase_orders",
+        "public.tenant_memberships",
+        "public.tenants",
+        "public.v_item_name",
+        "public.v_items",
+        "public.v_membership",
+        "public.v_new",
+        "public.v_old",
+        "public.v_po",
+        "public.v_tenant_id",
+        "public.v_warehouse",
+        "public.warehouses"
+      ],
+      "applied_history_status": "NO_EXACT_VERSION_NAME_MATCH"
     },
     {
       "pr": 111,
@@ -43,9 +77,21 @@
       "applied_version": null,
       "applied_name": null,
       "applied_version_match": false,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "17145312e0fa6f29"
+      "patch_fingerprint_fnv1a64": "17145312e0fa6f29",
+      "sql_fingerprint_fnv1a64": "3141e58fabcec489",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:dab97952c1b1818c64c00b62fb0535b1894b27b8",
+      "source_bytes": 912,
+      "created_objects": [
+        "public.staging_machine_session_issuances"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.public"
+      ],
+      "applied_history_status": "NO_EXACT_VERSION_NAME_MATCH"
     },
     {
       "pr": 117,
@@ -115,9 +161,34 @@
       "applied_version": "20261017183535",
       "applied_name": "atomic_checkout_and_private_payment_proofs",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "5abfe0a63908b161"
+      "patch_fingerprint_fnv1a64": "5abfe0a63908b161",
+      "sql_fingerprint_fnv1a64": "96c663abb93e90dc",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:d6c88a9ce8fb7bc3ff4a3b081654a0ccf09d7bbf",
+      "source_bytes": 6040,
+      "created_objects": [
+        "public.create_order_with_reservations",
+        "public.notification_log"
+      ],
+      "referenced_objects": [
+        "public.anon",
+        "public.jsonb_array_elements",
+        "public.order_items",
+        "public.order_reservations",
+        "public.order_status_history",
+        "public.orders",
+        "public.product_capacity",
+        "public.products",
+        "public.public",
+        "public.set",
+        "public.v_capacity",
+        "public.v_order_id",
+        "public.v_product",
+        "storage.buckets"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -137,9 +208,19 @@
       "applied_version": "20261017183537",
       "applied_name": "seed_dlice_catalog",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "6d5b7f3a4ab01453"
+      "patch_fingerprint_fnv1a64": "6d5b7f3a4ab01453",
+      "sql_fingerprint_fnv1a64": "8878fc00211e01b6",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:be2610386c29ec49f0f244cdd7cc43be942d12dd",
+      "source_bytes": 651,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.products",
+        "public.set"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -159,9 +240,20 @@
       "applied_version": "20261017183540",
       "applied_name": "admin_role_permissions",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "77df072b0cd77cf3"
+      "patch_fingerprint_fnv1a64": "77df072b0cd77cf3",
+      "sql_fingerprint_fnv1a64": "5bc04471c1fbe335",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:271797e37de639e8d9a116979a99e1adaf7ae881",
+      "source_bytes": 627,
+      "created_objects": [
+        "public.admin_profiles"
+      ],
+      "referenced_objects": [
+        "public.admin_profiles"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -181,9 +273,22 @@
       "applied_version": "20261017183542",
       "applied_name": "product_catalog_storage",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "913ea4898368d518"
+      "patch_fingerprint_fnv1a64": "913ea4898368d518",
+      "sql_fingerprint_fnv1a64": "efee868bd0e5aea6",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:cb17e408a5e50a18faf3fdb78492551a909d62ab",
+      "source_bytes": 2258,
+      "created_objects": [
+        "public.products"
+      ],
+      "referenced_objects": [
+        "public.products",
+        "public.set",
+        "storage.buckets"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -203,9 +308,18 @@
       "applied_version": "20261017184921",
       "applied_name": "admin_username_accounts",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "fb33c2f91cddded2"
+      "patch_fingerprint_fnv1a64": "fb33c2f91cddded2",
+      "sql_fingerprint_fnv1a64": "cc5c64335dfca76c",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:8e635e90a8aeef6991d0dbc56fdbdc9d25936a60",
+      "source_bytes": 471,
+      "created_objects": [
+        "public.admin_profiles"
+      ],
+      "referenced_objects": [],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -225,9 +339,35 @@
       "applied_version": "20261017205317",
       "applied_name": "receipt_payment_notification_gates",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "58e37d0319f55c33"
+      "patch_fingerprint_fnv1a64": "58e37d0319f55c33",
+      "sql_fingerprint_fnv1a64": "f21eea0ca9ba99e5",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:46a4224559d6b86d2c77549aea79ddafd56ba046",
+      "source_bytes": 5099,
+      "created_objects": [
+        "public.notification_log",
+        "public.orders",
+        "public.payment_records",
+        "public.update_order_with_reservations"
+      ],
+      "referenced_objects": [
+        "public.jsonb_array_elements",
+        "public.order_items",
+        "public.order_reservations",
+        "public.order_status_history",
+        "public.orders",
+        "public.payment_records",
+        "public.product_capacity",
+        "public.products",
+        "public.public",
+        "public.v_capacity",
+        "public.v_order",
+        "public.v_product",
+        "public.v_reserved"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -247,9 +387,20 @@
       "applied_version": "20261017205718",
       "applied_name": "payment_assets_and_settings_seed",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "311f549d594d2a10"
+      "patch_fingerprint_fnv1a64": "311f549d594d2a10",
+      "sql_fingerprint_fnv1a64": "f88e24cca936f35b",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:b3f662993cc098ee6499d5485b9ce7511dfc7648",
+      "source_bytes": 521,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.payment_settings",
+        "public.set",
+        "storage.buckets"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -269,9 +420,24 @@
       "applied_version": "20261019183939",
       "applied_name": "add_free_rate_limiting",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "c5dc17763fecc214"
+      "patch_fingerprint_fnv1a64": "c5dc17763fecc214",
+      "sql_fingerprint_fnv1a64": "3ecb8147b3c1a0fd",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:d790435727b89da257eeddd5ea00c6b507cd2a4d",
+      "source_bytes": 2355,
+      "created_objects": [
+        "public.consume_rate_limit",
+        "public.request_rate_limits"
+      ],
+      "referenced_objects": [
+        "public.public",
+        "public.request_rate_limits",
+        "public.set",
+        "public.v_hits"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -291,9 +457,23 @@
       "applied_version": "20261019184047",
       "applied_name": "add_privacy_preserving_funnel_metrics",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "d7d14092664191da"
+      "patch_fingerprint_fnv1a64": "d7d14092664191da",
+      "sql_fingerprint_fnv1a64": "4326df0beed38280",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:6191d03f50b4834834c94a9e1f8bd5327e80d662",
+      "source_bytes": 1607,
+      "created_objects": [
+        "public.funnel_daily_metrics",
+        "public.record_funnel_event"
+      ],
+      "referenced_objects": [
+        "public.funnel_daily_metrics",
+        "public.public",
+        "public.set"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -313,9 +493,27 @@
       "applied_version": "20261019185240",
       "applied_name": "atomic_payment_verification",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "4f7f8cf08c112635"
+      "patch_fingerprint_fnv1a64": "4f7f8cf08c112635",
+      "sql_fingerprint_fnv1a64": "46b883dfaa5ce31d",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:28e4d8e0cbfd650deb55a62da3815b04f36bb821",
+      "source_bytes": 2527,
+      "created_objects": [
+        "public.admin_apply_payment_verification"
+      ],
+      "referenced_objects": [
+        "public.admin_audit_logs",
+        "public.order_reservations",
+        "public.order_status_history",
+        "public.orders",
+        "public.payment_records",
+        "public.public",
+        "public.v_old_status",
+        "public.v_payment_status"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -335,9 +533,26 @@
       "applied_version": "20261019185629",
       "applied_name": "atomic_operational_status_changes",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "4a9fe6014b958882"
+      "patch_fingerprint_fnv1a64": "4a9fe6014b958882",
+      "sql_fingerprint_fnv1a64": "b1915433808f5b3c",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:af8259a093d1d312742df8169f97cad8ae43aa9e",
+      "source_bytes": 2266,
+      "created_objects": [
+        "public.admin_apply_operational_status_change"
+      ],
+      "referenced_objects": [
+        "public.admin_audit_logs",
+        "public.notification_log",
+        "public.order_status_history",
+        "public.orders",
+        "public.public",
+        "public.v_notification_status",
+        "public.v_old_status"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -357,9 +572,19 @@
       "applied_version": "20261020160307",
       "applied_name": "lock_internal_table_rls",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "e9b6eac5801e937a"
+      "patch_fingerprint_fnv1a64": "e9b6eac5801e937a",
+      "sql_fingerprint_fnv1a64": "e2f2ee6eed8a89e6",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:a4abf5f1226be379f19ffb402db6c82a3e57f6d3",
+      "source_bytes": 3687,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.browser",
+        "public.public"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -379,9 +604,23 @@
       "applied_version": "20261020171825",
       "applied_name": "safe_operational_retention_and_rpc_acl",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "3d2d5307805d4b8e"
+      "patch_fingerprint_fnv1a64": "3d2d5307805d4b8e",
+      "sql_fingerprint_fnv1a64": "c0275ab7a4cf6509",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:0a0a2fe8a72f696fc42f9b2ed25b054dd2b4cd56",
+      "source_bytes": 1561,
+      "created_objects": [
+        "public.cleanup_operational_data"
+      ],
+      "referenced_objects": [
+        "cron.job",
+        "public.funnel_daily_metrics",
+        "public.public",
+        "public.request_rate_limits"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -401,9 +640,18 @@
       "applied_version": "20261020185740",
       "applied_name": "align_product_copy_and_prices",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "07b2b84bd0dcfdcc"
+      "patch_fingerprint_fnv1a64": "07b2b84bd0dcfdcc",
+      "sql_fingerprint_fnv1a64": "a486079a09c8b8b5",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:de0e6d18c2f8605a3e7302eeb23b4a5dac915d81",
+      "source_bytes": 1639,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.products"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 117,
@@ -1215,9 +1463,21 @@
       "applied_version": null,
       "applied_name": null,
       "applied_version_match": false,
-      "dependency_classification": "NOT_PARSED",
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
-      "patch_fingerprint_fnv1a64": "17145312e0fa6f29"
+      "patch_fingerprint_fnv1a64": "17145312e0fa6f29",
+      "sql_fingerprint_fnv1a64": "3141e58fabcec489",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:dab97952c1b1818c64c00b62fb0535b1894b27b8",
+      "source_bytes": 912,
+      "created_objects": [
+        "public.staging_machine_session_issuances"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.public"
+      ],
+      "applied_history_status": "NO_EXACT_VERSION_NAME_MATCH"
     },
     {
       "pr": 123,
