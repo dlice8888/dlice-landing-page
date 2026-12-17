@@ -1,0 +1,215 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 14",
+  "rows": [
+    {
+      "blob_sha": "77bd5bd5dc3f0b66f87d12628af7b573dc94d1a8",
+      "paths": [
+        "supabase/migrations/20261129145439_pos_reseller_manual_approval_and_tender_atomic.sql"
+      ],
+      "content_chars": 19484,
+      "content_fingerprint": "fnv1a64:0d84126e64dd30fd",
+      "creates_tables": [
+        "pos_manual_payment_decisions",
+        "pos_manual_payment_submissions",
+        "pos_tender_idempotency_requests"
+      ],
+      "alters_tables": [
+        "pos_manual_payment_decisions",
+        "pos_manual_payment_submissions",
+        "pos_tender_idempotency_requests"
+      ],
+      "creates_functions": [
+        "pos_decide_manual_payment_atomic",
+        "pos_record_tender_atomic",
+        "pos_submit_manual_payment_atomic",
+        "prevent_pos_manual_payment_ledger_mutation"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "pos_manual_payment_submissions",
+        "pos_sales",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "branches",
+        "finance_journal_entries",
+        "of",
+        "or",
+        "p_manual_approved_by",
+        "pos_manual_payment_decisions",
+        "pos_manual_payment_submissions",
+        "pos_sale_items",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_tender_idempotency_requests",
+        "public",
+        "tenants",
+        "v_account_type",
+        "v_decision",
+        "v_existing",
+        "v_sale",
+        "v_sequence",
+        "v_submission",
+        "v_tender_id",
+        "v_total"
+      ]
+    },
+    {
+      "blob_sha": "7df15f5295304fb33a6b03ad2766b4f0e65e7835",
+      "paths": [
+        "supabase/migrations/20261021151246_branch_timezone_checkout_cutoff.sql"
+      ],
+      "content_chars": 7063,
+      "content_fingerprint": "fnv1a64:1095e155f1fece95",
+      "creates_tables": [],
+      "alters_tables": [
+        "orders"
+      ],
+      "creates_functions": [
+        "create_order_with_reservations"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "branch_product_capacity",
+        "branches",
+        "jsonb_array_elements",
+        "order_items",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "pg_catalog",
+        "product_capacity",
+        "products",
+        "v_branch",
+        "v_branch_capacity",
+        "v_capacity",
+        "v_order_id",
+        "v_product",
+        "v_reserved",
+        "v_timezone"
+      ]
+    },
+    {
+      "blob_sha": "7e439032c43c2415c30e8176a78f4f4a7d6f6927",
+      "paths": [
+        "supabase/migrations/20261204151154_pos_historical_cash_tender_backfill_atomic.sql"
+      ],
+      "content_chars": 8247,
+      "content_fingerprint": "fnv1a64:d99ace81ffc5353d",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_backfill_historical_cash_tender_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "branches",
+        "finance_journal_entries",
+        "fiscal_periods",
+        "of",
+        "p_actor_user_id",
+        "pos_sale_items",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts",
+        "pos_tender_idempotency_requests",
+        "public",
+        "v_existing",
+        "v_item_count",
+        "v_paid_sales",
+        "v_period_count",
+        "v_sale",
+        "v_shift",
+        "v_tender_id"
+      ]
+    },
+    {
+      "blob_sha": "855cce1c90b15a2a3fa6de108feffa72debbddc8",
+      "paths": [
+        "supabase/migrations/20261129145823_pos_midtrans_duplicate_success_guard.sql"
+      ],
+      "content_chars": 2037,
+      "content_fingerprint": "fnv1a64:64f4e223ad68416d",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "pos_payment_intents",
+        "pos_sale_tenders",
+        "pos_sales",
+        "v_def",
+        "v_sale",
+        "v_sequence"
+      ]
+    },
+    {
+      "blob_sha": "874f366c23f9769795d9d160323c2a0cd664b24c",
+      "paths": [
+        "supabase/migrations/20261216193020_admin_default_table_sequence_acl_hardening.sql"
+      ],
+      "content_chars": 691,
+      "content_fingerprint": "fnv1a64:aad71f4ddcbcf592",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PR",
+        "PUBLIC",
+        "inheriting"
+      ]
+    },
+    {
+      "blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+      "paths": [
+        "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql"
+      ],
+      "content_chars": 2201,
+      "content_fingerprint": "fnv1a64:c7bae95fd3df22b5",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "dlice_dispatch_kitchen_ticket"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "branches",
+        "kitchen_ticket_items",
+        "kitchen_tickets",
+        "order_items",
+        "pos_sale_items",
+        "ticket_id",
+        "v_tenant_id"
+      ]
+    },
+    {
+      "blob_sha": "8ad021d17caf9987d33fd00ca36f69b4bc2baf28",
+      "paths": [
+        "supabase/migrations/20261210172847_retire_legacy_staging_tenant_branch_labels.sql"
+      ],
+      "content_chars": 4269,
+      "content_fingerprint": "fnv1a64:a68e5497a17e170c",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "branches",
+        "tenants",
+        "v_isolation",
+        "v_primary",
+        "v_reseller"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
