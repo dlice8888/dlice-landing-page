@@ -1,0 +1,74 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 24",
+  "rows": [
+    {
+      "blob_sha": "faa9bca2661ac8cb4c5e83710c3b3a5fd7864cbc",
+      "paths": [
+        "supabase/migrations/20261124121105_atomic_tenant_invite_lifecycle.sql"
+      ],
+      "content_chars": 9472,
+      "content_fingerprint": "fnv1a64:104265af3d19f525",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "dlice_accept_tenant_invite_atomic",
+        "dlice_create_tenant_invite_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC",
+        "SET",
+        "admin_audit_logs",
+        "auth",
+        "expired",
+        "tenant_invites",
+        "tenant_memberships",
+        "tenants",
+        "v_actor_email",
+        "v_actor_role",
+        "v_existing_role",
+        "v_invite",
+        "v_tenant_status"
+      ]
+    },
+    {
+      "blob_sha": "fbc2a169798483c08bc3f142f064c6178b461e55",
+      "paths": [
+        "supabase/migrations/20261129165214_pos_settlement_actor_authorization_null_guard.sql"
+      ],
+      "content_chars": 8562,
+      "content_fingerprint": "fnv1a64:69b7aa727719ecbb",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_reconcile_settlement_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "admin_profiles",
+        "branches",
+        "finance_journal_entries",
+        "jsonb_array_elements",
+        "payment_settlement_items",
+        "payment_settlements",
+        "pos_manual_payment_decisions",
+        "pos_manual_payment_submissions",
+        "pos_provider_events",
+        "pos_sale_tenders",
+        "pos_sales",
+        "public",
+        "tenant_memberships",
+        "tenants",
+        "v_account_type",
+        "v_actual",
+        "v_role",
+        "v_settlement"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
