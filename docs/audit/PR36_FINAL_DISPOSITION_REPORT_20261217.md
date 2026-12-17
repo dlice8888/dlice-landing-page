@@ -32,7 +32,7 @@ All 36 PRs are pinned to the base/head metadata captured for the requested targe
 | Target byte size | 2980/3232 |
 | Patch fingerprint | 3072/3232 |
 
-Patch fingerprints use deterministic FNV-1a 64-bit over GitHub patch text, not cryptographic SHA-256. GitHub omitted patch bodies for 160 fixed-snapshot occurrences; their patch fingerprints remain null. Exact Git blob SHA remains the content identity.
+Patch fingerprints are present for 3,072 occurrences: 89 have SHA-256 fingerprints from the PR-specific presence evidence, and 2,983 have deterministic FNV-1a 64-bit screening fingerprints. GitHub omitted patch bodies for 160 fixed-snapshot occurrences; their patch fingerprints remain null. Exact Git blob SHA remains the content identity.
 
 ## Per-PR disposition
 
