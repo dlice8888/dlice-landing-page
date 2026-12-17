@@ -53,3 +53,52 @@ This is a **provisional disposition register**, not a merge authorization. KEEP/
 - The remaining PR file manifests, all 163 PR migration occurrences, old/new blob crosswalk for every PR, dependency graph and canonical presence proof are still open.
 - No PR has been merged as part of this audit. #286 was already merged before this operation. #223, #289 and #290 are closed unmerged.
 - Do not enable `TENANT_ISOLATION_RELEASED` or `PUBLIC_TENANT_ROUTING_RELEASED`. Do not run destructive cleanup or production migrations.
+
+
+## Exact-head file-level disposition refresh — 2026-12-18
+
+Baseline: `553e0b4e69da60b8de4a4d6d0d90176637a963ec`. This refresh is evidence-only; it does not authorize merges.
+
+- File occurrences: 3245; unique paths: 1118.
+- Exact path+blob present: 2,576; same blob at another path: 48; path exists with different blob: 417; absent: 204.
+- Canonical ownership: 63 paths finalized under a single owner candidate with exact staging presence; 866 paths have multiple owner candidates; 196 paths have multiple new-blob variants.
+- Conservative file disposition: 63 KEEP, 22 ABSORB, 0 SUPERSEDED, 3160 BLOCKED occurrences. SUPERSEDED is not assigned without replacement proof.
+
+| PR | Unique paths | File occurrences | KEEP | ABSORB | SUPERSEDED | BLOCKED | PR disposition |
+|---:|---:|---:|---:|---:|---:|---:|---|
+| #71 | 8 | 8 | 0 | 0 | 0 | 8 | **BLOCKED** |
+| #104 | 4 | 4 | 0 | 0 | 0 | 4 | **BLOCKED** |
+| #107 | 6 | 6 | 0 | 0 | 0 | 6 | **BLOCKED** |
+| #111 | 11 | 11 | 0 | 0 | 0 | 11 | **BLOCKED** |
+| #117 | 180 | 180 | 0 | 1 | 0 | 179 | **BLOCKED** |
+| #123 | 8 | 8 | 0 | 0 | 0 | 8 | **BLOCKED** |
+| #127 | 13 | 13 | 0 | 0 | 0 | 13 | **BLOCKED** |
+| #146 | 22 | 22 | 0 | 0 | 0 | 22 | **BLOCKED** |
+| #150 | 17 | 17 | 0 | 0 | 0 | 17 | **BLOCKED** |
+| #160 | 5 | 5 | 0 | 0 | 0 | 5 | **BLOCKED** |
+| #161 | 6 | 6 | 0 | 0 | 0 | 6 | **BLOCKED** |
+| #162 | 68 | 68 | 0 | 0 | 0 | 68 | **BLOCKED** |
+| #163 | 15 | 15 | 0 | 0 | 0 | 15 | **BLOCKED** |
+| #164 | 210 | 210 | 0 | 3 | 0 | 207 | **BLOCKED** |
+| #167 | 5 | 5 | 0 | 0 | 0 | 5 | **BLOCKED** |
+| #177 | 1 | 1 | 0 | 0 | 0 | 1 | **BLOCKED** |
+| #181 | 68 | 68 | 0 | 3 | 0 | 65 | **BLOCKED** |
+| #215 | 25 | 25 | 0 | 0 | 0 | 25 | **BLOCKED** |
+| #216 | 9 | 9 | 0 | 0 | 0 | 9 | **BLOCKED** |
+| #217 | 657 | 657 | 0 | 10 | 0 | 647 | **BLOCKED** |
+| #221 | 4 | 4 | 0 | 0 | 0 | 4 | **BLOCKED** |
+| #222 | 1 | 1 | 0 | 0 | 0 | 1 | **BLOCKED** |
+| #223 | 3 | 3 | 0 | 0 | 0 | 3 | **BLOCKED** |
+| #225 | 31 | 31 | 0 | 1 | 0 | 30 | **BLOCKED** |
+| #238 | 1 | 1 | 0 | 0 | 0 | 1 | **BLOCKED** |
+| #246 | 905 | 905 | 63 | 0 | 0 | 842 | **BLOCKED** |
+| #278 | 9 | 9 | 0 | 0 | 0 | 9 | **BLOCKED** |
+| #279 | 26 | 26 | 0 | 0 | 0 | 26 | **BLOCKED** |
+| #280 | 2 | 2 | 0 | 0 | 0 | 2 | **BLOCKED** |
+| #284 | 43 | 43 | 0 | 4 | 0 | 39 | **BLOCKED** |
+| #285 | 24 | 24 | 0 | 0 | 0 | 24 | **BLOCKED** |
+| #286 | 27 | 27 | 0 | 0 | 0 | 27 | **BLOCKED** |
+| #287 | 6 | 6 | 0 | 0 | 0 | 6 | **BLOCKED** |
+| #288 | 10 | 10 | 0 | 0 | 0 | 10 | **BLOCKED** |
+| #289 | 48 | 48 | 0 | 0 | 0 | 48 | **BLOCKED** |
+| #290 | 767 | 767 | 0 | 0 | 0 | 767 | **BLOCKED** |
