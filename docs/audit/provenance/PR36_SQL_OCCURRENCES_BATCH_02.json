@@ -5752,8 +5752,47 @@
       "applied_version": null,
       "applied_name": null,
       "applied_version_match": false,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "37889194301cf6b0",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:27b44a8a6832882fc05092a818f7c67147d7a034",
+      "source_bytes": 9550,
+      "created_objects": [
+        "public.procurement_receive_supplier_invoice",
+        "public.procurement_supplier_invoices"
+      ],
+      "referenced_objects": [
+        "public.admin_audit_logs",
+        "public.branch_assignments",
+        "public.branches",
+        "public.btrim",
+        "public.p_actor_user_id",
+        "public.p_attachment_mime_type",
+        "public.p_attachment_object_path",
+        "public.p_attachment_sha256",
+        "public.p_attachment_size_bytes",
+        "public.p_branch_id",
+        "public.p_due_date",
+        "public.p_invoice_date",
+        "public.p_purchase_order_id",
+        "public.p_subtotal_idr",
+        "public.p_supplier_id",
+        "public.p_tax_idr",
+        "public.procurement_supplier_invoices",
+        "public.public",
+        "public.purchase_orders",
+        "public.set",
+        "public.supplier_tenant_links",
+        "public.suppliers",
+        "public.tenant_memberships",
+        "public.v_expected_path",
+        "public.v_invoice",
+        "public.v_membership",
+        "storage.buckets",
+        "storage.objects"
+      ],
+      "applied_history_status": "NO_EXACT_VERSION_NAME_MATCH"
     },
     {
       "pr": 225,
@@ -5774,8 +5813,56 @@
       "applied_version": null,
       "applied_name": null,
       "applied_version_match": false,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "3eb58b38653167ea",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:987b2403180b20316d98105775b2952d9cf1c63b",
+      "source_bytes": 21813,
+      "created_objects": [
+        "public.procurement_ap_finance_account_mappings",
+        "public.procurement_ap_postings",
+        "public.procurement_approve_supplier_invoice",
+        "public.procurement_finalize_supplier_ap_journal",
+        "public.procurement_match_supplier_invoice",
+        "public.procurement_prepare_supplier_ap_journal",
+        "public.public"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.admin_audit_logs",
+        "public.anon",
+        "public.branch_assignments",
+        "public.branches",
+        "public.finance_journal_entries",
+        "public.fiscal_periods",
+        "public.jsonb_array_elements",
+        "public.p_idempotency_key",
+        "public.procurement_ap_finance_account_mappings",
+        "public.procurement_ap_postings",
+        "public.procurement_approval_events",
+        "public.procurement_invoice_match_lines",
+        "public.procurement_supplier_invoices",
+        "public.public",
+        "public.purchase_order_items",
+        "public.purchase_orders",
+        "public.purchase_receipt_items",
+        "public.purchase_receipts",
+        "public.supplier_tenant_links",
+        "public.tenant_memberships",
+        "public.tenants",
+        "public.v",
+        "public.v_entry_count",
+        "public.v_entry_id",
+        "public.v_invoice",
+        "public.v_line_count",
+        "public.v_mapping",
+        "public.v_period",
+        "public.v_po_item",
+        "public.v_posting",
+        "public.v_receipt_item"
+      ],
+      "applied_history_status": "NO_EXACT_VERSION_NAME_MATCH"
     },
     {
       "pr": 225,
@@ -5796,8 +5883,41 @@
       "applied_version": null,
       "applied_name": null,
       "applied_version_match": false,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "3ca425f3087ab6d7",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:10990bdb8f1b5d07f0604bb05fe9cfdd2354b97d",
+      "source_bytes": 14400,
+      "created_objects": [
+        "public.prevent_procurement_supplier_payment_mutation",
+        "public.procurement_ap_postings",
+        "public.procurement_reconcile_supplier_payment",
+        "public.procurement_record_supplier_payment",
+        "public.procurement_supplier_payment_settlements",
+        "public.procurement_supplier_payments"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.admin_audit_logs",
+        "public.anon",
+        "public.branch_assignments",
+        "public.branches",
+        "public.or",
+        "public.pg_constraint",
+        "public.procurement_ap_postings",
+        "public.procurement_supplier_invoices",
+        "public.procurement_supplier_payment_settlements",
+        "public.procurement_supplier_payments",
+        "public.public",
+        "public.tenant_memberships",
+        "public.tenants",
+        "public.v_invoice",
+        "public.v_payment",
+        "public.v_posting",
+        "public.v_settlement"
+      ],
+      "applied_history_status": "NO_EXACT_VERSION_NAME_MATCH"
     },
     {
       "pr": 246,
@@ -9781,8 +9901,44 @@
       "applied_version": "20261129133000",
       "applied_name": "pos_single_cash_tender_allocation",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "27276e5cfa231bd5",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:6a25092327c2d5889ddaa228b3b99c46728a9612",
+      "source_bytes": 11577,
+      "created_objects": [
+        "public.erp_create_pos_sale_idempotent"
+      ],
+      "referenced_objects": [
+        "public.adjusted_subtotal",
+        "public.available_qty",
+        "public.branch_inventory",
+        "public.input_item",
+        "public.jsonb_array_elements",
+        "public.kitchen_ticket_items",
+        "public.kitchen_tickets",
+        "public.modifier_row",
+        "public.pg_trigger",
+        "public.pos_idempotency_requests",
+        "public.pos_sale_items",
+        "public.pos_sale_tenders",
+        "public.pos_sales",
+        "public.pos_shifts",
+        "public.prior",
+        "public.product_modifiers",
+        "public.products",
+        "public.public",
+        "public.recipe_ingredients",
+        "public.recipe_row",
+        "public.recipe_substitutions",
+        "public.recipes",
+        "public.requested_substitution",
+        "public.stock_movements",
+        "public.substitution",
+        "public.the"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 246,
@@ -10892,8 +11048,19 @@
       "applied_version": "20261203130700",
       "applied_name": "pos_cash_tender_allocation_forward_fix",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "0991772343fe0997",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:401b47e56c4e957ca8b3efd27cbf6129b8775023",
+      "source_bytes": 1695,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.pos_sale_tenders",
+        "public.pos_sales",
+        "public.pos_shifts"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 246,
@@ -10913,8 +11080,36 @@
       "applied_version": "20261203130729",
       "applied_name": "tenant_cashier_membership_access_atomic",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "f98dee2e4b7cc969",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:6cecf3658924f7435f327bd8690b67adef62cf3a",
+      "source_bytes": 6639,
+      "created_objects": [
+        "public.dlice_set_tenant_cashier_access_atomic"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.admin_audit_logs",
+        "public.admin_profiles",
+        "public.branch_assignments",
+        "public.branches",
+        "public.job_positions",
+        "public.of",
+        "public.p_branch_id",
+        "public.public",
+        "public.tenant_memberships",
+        "public.tenants",
+        "public.v_actor_role",
+        "public.v_assignment_branch_id",
+        "public.v_assignment_count",
+        "public.v_membership_id",
+        "public.v_profile_role",
+        "public.v_target_confirmed_at",
+        "public.v_tenant_id"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 246,
@@ -10934,8 +11129,26 @@
       "applied_version": "20261203130840",
       "applied_name": "pos_cash_reconciliation_idempotency_close_gate",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "a5cf77243eb08755",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:c508b508bd7d02ea515dd9542aab7ce00f7ab5c1",
+      "source_bytes": 4606,
+      "created_objects": [
+        "public.pos_cash_reconciliation_snapshots",
+        "public.reject_pos_cash_reconciliation_snapshot_mutation"
+      ],
+      "referenced_objects": [
+        "public.or",
+        "public.pos_cash_reconciliation_snapshots",
+        "public.public",
+        "public.v_existing",
+        "public.v_id",
+        "public.v_ledger",
+        "public.v_reconciliation"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 246,
@@ -11034,8 +11247,21 @@
       "applied_version": "20261203140629",
       "applied_name": "pos_cash_preallocated_tender_finalization",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "3742fd9de186ea13",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:6770bef0462f2f451aba4ccbea88953e4c03f3bc",
+      "source_bytes": 2968,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.pos_sale_tenders",
+        "public.pos_tender_idempotency_requests",
+        "public.v_sequence",
+        "public.v_tender_id",
+        "public.v_total"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 246,
@@ -12024,8 +12250,23 @@
       "applied_version": "20261212164649",
       "applied_name": "20261212110000_revoke_server_only_table_client_grants_and_add_pos_tenant_policy_rpc",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "9d3b6ae136a5b4a4",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:6248b674eb90fe8abb0d5e3e208fb3d715804684",
+      "source_bytes": 2566,
+      "created_objects": [
+        "public.pos_resolve_tenant_account_type"
+      ],
+      "referenced_objects": [
+        "public.anon",
+        "public.public",
+        "public.tenant_memberships",
+        "public.tenants",
+        "public.v_account_type"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 246,
@@ -12045,8 +12286,24 @@
       "applied_version": "20261212190957",
       "applied_name": "security_grant_and_definer_hardening",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "af86653a4db8e725",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:457d17095c369095ef6d508760bc8917b2345131",
+      "source_bytes": 2253,
+      "created_objects": [
+        "public.pos_resolve_tenant_account_type"
+      ],
+      "referenced_objects": [
+        "public.anon",
+        "public.explicitly",
+        "public.pg_policies",
+        "public.tenant_memberships",
+        "public.tenants",
+        "public.v_account_type"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 246,
@@ -12066,8 +12323,17 @@
       "applied_version": "20261212191158",
       "applied_name": "stock_service_definer_search_path_hardening",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "8ed5460bb888ef42",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:323b25fcd338d697f501668a47406b2a3819f624",
+      "source_bytes": 684,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.in"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 246,
@@ -12087,8 +12353,18 @@
       "applied_version": "20261212192430",
       "applied_name": "canonical_tenant_display_names",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "5746d9bee359f254",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:f40dbbe4734277e8b15d5caa4b75c74c98d07694",
+      "source_bytes": 2899,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.branches",
+        "public.tenants"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 246,
@@ -12108,8 +12384,42 @@
       "applied_version": "20261215155325",
       "applied_name": "20261215150000_inventory_warehouse_bin_stock_bucket_replenishment",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "fecdd8164f6f607d",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:73de50fffd2f2f9a9b377648c0219ddd954f9f14",
+      "source_bytes": 16167,
+      "created_objects": [
+        "public.inventory_post_stock_ledger",
+        "public.inventory_replenishment_policies",
+        "public.inventory_stock_ledger",
+        "public.inventory_stock_ledger_reject_mutation",
+        "public.warehouse_bins"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.branches",
+        "public.immutable",
+        "public.inventory_items",
+        "public.inventory_replenishment_policies",
+        "public.inventory_stock_balances",
+        "public.inventory_stock_ledger",
+        "public.inventory_uom_conversions",
+        "public.or",
+        "public.public",
+        "public.service_role",
+        "public.tenant_inventory_catalog",
+        "public.tenants",
+        "public.v_balance",
+        "public.v_base_unit",
+        "public.v_existing",
+        "public.v_factor",
+        "public.v_id",
+        "public.warehouse_bins",
+        "public.warehouses"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 246,
@@ -12129,8 +12439,42 @@
       "applied_version": "20261215155327",
       "applied_name": "20261215170000_inventory_stocktake_v2",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "8e26b0b905802703",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:965a89d8d981c95fb123397d7c0c612c2b6a3f33",
+      "source_bytes": 14861,
+      "created_objects": [
+        "public.inventory_create_stock_count_v2",
+        "public.inventory_post_stock_count_v2",
+        "public.inventory_update_stock_count_item_v2",
+        "public.stock_count_items",
+        "public.stock_counts"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.inventory_items",
+        "public.inventory_stock_balances",
+        "public.inventory_stock_ledger",
+        "public.inventory_uom_conversions",
+        "public.jsonb_array_elements",
+        "public.p_actor_user_id",
+        "public.public",
+        "public.stock_count_items",
+        "public.stock_counts",
+        "public.tenant_inventory_catalog",
+        "public.tenants",
+        "public.v_base_unit",
+        "public.v_count",
+        "public.v_current",
+        "public.v_expected",
+        "public.v_factor",
+        "public.v_id",
+        "public.warehouse_bins",
+        "public.warehouses"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 246,
@@ -12150,8 +12494,37 @@
       "applied_version": "20261215155329",
       "applied_name": "20261215180000_inventory_uom_conversion_request_approval",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "450a3a5304d840f3",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:9b22a035eb0bd150d06cf8c19d86816a0c508ef3",
+      "source_bytes": 13439,
+      "created_objects": [
+        "public.inventory_uom_conversion_request_events",
+        "public.inventory_uom_conversion_requests",
+        "public.inventory_uom_request_conversion",
+        "public.inventory_uom_request_event_reject_mutation",
+        "public.inventory_uom_review_conversion"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.branches",
+        "public.inventory_uom_conversion_request_events",
+        "public.inventory_uom_conversion_requests",
+        "public.inventory_uom_conversions",
+        "public.on",
+        "public.or",
+        "public.public",
+        "public.service_role",
+        "public.tenant_inventory_catalog",
+        "public.tenants",
+        "public.v_conversion_id",
+        "public.v_existing",
+        "public.v_id",
+        "public.v_request"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 246,
@@ -12171,8 +12544,38 @@
       "applied_version": "20261215155331",
       "applied_name": "20261215190000_inventory_bin_transfer_lifecycle",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "a0095bb13d03d18c",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:562ed2f353e87b7e79cdf21cf33bc9c83069c048",
+      "source_bytes": 19480,
+      "created_objects": [
+        "public.inventory_bin_transfer_events",
+        "public.inventory_bin_transfer_events_reject_mutation",
+        "public.inventory_bin_transfer_items",
+        "public.inventory_bin_transfers",
+        "public.inventory_create_bin_transfer",
+        "public.inventory_transition_bin_transfer"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.branches",
+        "public.inventory_bin_transfer_events",
+        "public.inventory_bin_transfer_items",
+        "public.inventory_bin_transfers",
+        "public.jsonb_array_elements",
+        "public.or",
+        "public.public",
+        "public.tenant_inventory_catalog",
+        "public.tenants",
+        "public.v_existing",
+        "public.v_id",
+        "public.v_transfer",
+        "public.warehouse_bins",
+        "public.warehouses"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 246,
@@ -12714,8 +13117,47 @@
       "applied_version": null,
       "applied_name": null,
       "applied_version_match": false,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "37889194301cf6b0",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:27b44a8a6832882fc05092a818f7c67147d7a034",
+      "source_bytes": 9550,
+      "created_objects": [
+        "public.procurement_receive_supplier_invoice",
+        "public.procurement_supplier_invoices"
+      ],
+      "referenced_objects": [
+        "public.admin_audit_logs",
+        "public.branch_assignments",
+        "public.branches",
+        "public.btrim",
+        "public.p_actor_user_id",
+        "public.p_attachment_mime_type",
+        "public.p_attachment_object_path",
+        "public.p_attachment_sha256",
+        "public.p_attachment_size_bytes",
+        "public.p_branch_id",
+        "public.p_due_date",
+        "public.p_invoice_date",
+        "public.p_purchase_order_id",
+        "public.p_subtotal_idr",
+        "public.p_supplier_id",
+        "public.p_tax_idr",
+        "public.procurement_supplier_invoices",
+        "public.public",
+        "public.purchase_orders",
+        "public.set",
+        "public.supplier_tenant_links",
+        "public.suppliers",
+        "public.tenant_memberships",
+        "public.v_expected_path",
+        "public.v_invoice",
+        "public.v_membership",
+        "storage.buckets",
+        "storage.objects"
+      ],
+      "applied_history_status": "NO_EXACT_VERSION_NAME_MATCH"
     },
     {
       "pr": 278,
@@ -12736,8 +13178,56 @@
       "applied_version": null,
       "applied_name": null,
       "applied_version_match": false,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "3eb58b38653167ea",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:987b2403180b20316d98105775b2952d9cf1c63b",
+      "source_bytes": 21813,
+      "created_objects": [
+        "public.procurement_ap_finance_account_mappings",
+        "public.procurement_ap_postings",
+        "public.procurement_approve_supplier_invoice",
+        "public.procurement_finalize_supplier_ap_journal",
+        "public.procurement_match_supplier_invoice",
+        "public.procurement_prepare_supplier_ap_journal",
+        "public.public"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.admin_audit_logs",
+        "public.anon",
+        "public.branch_assignments",
+        "public.branches",
+        "public.finance_journal_entries",
+        "public.fiscal_periods",
+        "public.jsonb_array_elements",
+        "public.p_idempotency_key",
+        "public.procurement_ap_finance_account_mappings",
+        "public.procurement_ap_postings",
+        "public.procurement_approval_events",
+        "public.procurement_invoice_match_lines",
+        "public.procurement_supplier_invoices",
+        "public.public",
+        "public.purchase_order_items",
+        "public.purchase_orders",
+        "public.purchase_receipt_items",
+        "public.purchase_receipts",
+        "public.supplier_tenant_links",
+        "public.tenant_memberships",
+        "public.tenants",
+        "public.v",
+        "public.v_entry_count",
+        "public.v_entry_id",
+        "public.v_invoice",
+        "public.v_line_count",
+        "public.v_mapping",
+        "public.v_period",
+        "public.v_po_item",
+        "public.v_posting",
+        "public.v_receipt_item"
+      ],
+      "applied_history_status": "NO_EXACT_VERSION_NAME_MATCH"
     },
     {
       "pr": 278,
@@ -12758,8 +13248,41 @@
       "applied_version": null,
       "applied_name": null,
       "applied_version_match": false,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "3ca425f3087ab6d7",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:10990bdb8f1b5d07f0604bb05fe9cfdd2354b97d",
+      "source_bytes": 14400,
+      "created_objects": [
+        "public.prevent_procurement_supplier_payment_mutation",
+        "public.procurement_ap_postings",
+        "public.procurement_reconcile_supplier_payment",
+        "public.procurement_record_supplier_payment",
+        "public.procurement_supplier_payment_settlements",
+        "public.procurement_supplier_payments"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.admin_audit_logs",
+        "public.anon",
+        "public.branch_assignments",
+        "public.branches",
+        "public.or",
+        "public.pg_constraint",
+        "public.procurement_ap_postings",
+        "public.procurement_supplier_invoices",
+        "public.procurement_supplier_payment_settlements",
+        "public.procurement_supplier_payments",
+        "public.public",
+        "public.tenant_memberships",
+        "public.tenants",
+        "public.v_invoice",
+        "public.v_payment",
+        "public.v_posting",
+        "public.v_settlement"
+      ],
+      "applied_history_status": "NO_EXACT_VERSION_NAME_MATCH"
     },
     {
       "pr": 279,
@@ -13338,8 +13861,23 @@
       "applied_version": "20261212164649",
       "applied_name": "20261212110000_revoke_server_only_table_client_grants_and_add_pos_tenant_policy_rpc",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "9d3b6ae136a5b4a4",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:6248b674eb90fe8abb0d5e3e208fb3d715804684",
+      "source_bytes": 2566,
+      "created_objects": [
+        "public.pos_resolve_tenant_account_type"
+      ],
+      "referenced_objects": [
+        "public.anon",
+        "public.public",
+        "public.tenant_memberships",
+        "public.tenants",
+        "public.v_account_type"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 284,
@@ -13360,8 +13898,18 @@
       "applied_version": "20261212192430",
       "applied_name": "canonical_tenant_display_names",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "5746d9bee359f254",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:f40dbbe4734277e8b15d5caa4b75c74c98d07694",
+      "source_bytes": 2899,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.branches",
+        "public.tenants"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 284,
@@ -13470,8 +14018,23 @@
       "applied_version": "20261212164649",
       "applied_name": "20261212110000_revoke_server_only_table_client_grants_and_add_pos_tenant_policy_rpc",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "9d3b6ae136a5b4a4",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:6248b674eb90fe8abb0d5e3e208fb3d715804684",
+      "source_bytes": 2566,
+      "created_objects": [
+        "public.pos_resolve_tenant_account_type"
+      ],
+      "referenced_objects": [
+        "public.anon",
+        "public.public",
+        "public.tenant_memberships",
+        "public.tenants",
+        "public.v_account_type"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 285,
@@ -13492,8 +14055,24 @@
       "applied_version": "20261212190957",
       "applied_name": "security_grant_and_definer_hardening",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "af86653a4db8e725",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:457d17095c369095ef6d508760bc8917b2345131",
+      "source_bytes": 2253,
+      "created_objects": [
+        "public.pos_resolve_tenant_account_type"
+      ],
+      "referenced_objects": [
+        "public.anon",
+        "public.explicitly",
+        "public.pg_policies",
+        "public.tenant_memberships",
+        "public.tenants",
+        "public.v_account_type"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 285,
@@ -13514,8 +14093,17 @@
       "applied_version": "20261212191158",
       "applied_name": "stock_service_definer_search_path_hardening",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "8ed5460bb888ef42",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:323b25fcd338d697f501668a47406b2a3819f624",
+      "source_bytes": 684,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.in"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 285,
@@ -13536,8 +14124,18 @@
       "applied_version": "20261212192430",
       "applied_name": "canonical_tenant_display_names",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "5746d9bee359f254",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:f40dbbe4734277e8b15d5caa4b75c74c98d07694",
+      "source_bytes": 2899,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.branches",
+        "public.tenants"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 285,
@@ -13580,8 +14178,42 @@
       "applied_version": "20261215155325",
       "applied_name": "20261215150000_inventory_warehouse_bin_stock_bucket_replenishment",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "fecdd8164f6f607d",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:73de50fffd2f2f9a9b377648c0219ddd954f9f14",
+      "source_bytes": 16167,
+      "created_objects": [
+        "public.inventory_post_stock_ledger",
+        "public.inventory_replenishment_policies",
+        "public.inventory_stock_ledger",
+        "public.inventory_stock_ledger_reject_mutation",
+        "public.warehouse_bins"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.branches",
+        "public.immutable",
+        "public.inventory_items",
+        "public.inventory_replenishment_policies",
+        "public.inventory_stock_balances",
+        "public.inventory_stock_ledger",
+        "public.inventory_uom_conversions",
+        "public.or",
+        "public.public",
+        "public.service_role",
+        "public.tenant_inventory_catalog",
+        "public.tenants",
+        "public.v_balance",
+        "public.v_base_unit",
+        "public.v_existing",
+        "public.v_factor",
+        "public.v_id",
+        "public.warehouse_bins",
+        "public.warehouses"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 286,
@@ -13602,8 +14234,42 @@
       "applied_version": "20261215155327",
       "applied_name": "20261215170000_inventory_stocktake_v2",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "8e26b0b905802703",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:965a89d8d981c95fb123397d7c0c612c2b6a3f33",
+      "source_bytes": 14861,
+      "created_objects": [
+        "public.inventory_create_stock_count_v2",
+        "public.inventory_post_stock_count_v2",
+        "public.inventory_update_stock_count_item_v2",
+        "public.stock_count_items",
+        "public.stock_counts"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.inventory_items",
+        "public.inventory_stock_balances",
+        "public.inventory_stock_ledger",
+        "public.inventory_uom_conversions",
+        "public.jsonb_array_elements",
+        "public.p_actor_user_id",
+        "public.public",
+        "public.stock_count_items",
+        "public.stock_counts",
+        "public.tenant_inventory_catalog",
+        "public.tenants",
+        "public.v_base_unit",
+        "public.v_count",
+        "public.v_current",
+        "public.v_expected",
+        "public.v_factor",
+        "public.v_id",
+        "public.warehouse_bins",
+        "public.warehouses"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 286,
@@ -13624,8 +14290,37 @@
       "applied_version": "20261215155329",
       "applied_name": "20261215180000_inventory_uom_conversion_request_approval",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "450a3a5304d840f3",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:9b22a035eb0bd150d06cf8c19d86816a0c508ef3",
+      "source_bytes": 13439,
+      "created_objects": [
+        "public.inventory_uom_conversion_request_events",
+        "public.inventory_uom_conversion_requests",
+        "public.inventory_uom_request_conversion",
+        "public.inventory_uom_request_event_reject_mutation",
+        "public.inventory_uom_review_conversion"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.branches",
+        "public.inventory_uom_conversion_request_events",
+        "public.inventory_uom_conversion_requests",
+        "public.inventory_uom_conversions",
+        "public.on",
+        "public.or",
+        "public.public",
+        "public.service_role",
+        "public.tenant_inventory_catalog",
+        "public.tenants",
+        "public.v_conversion_id",
+        "public.v_existing",
+        "public.v_id",
+        "public.v_request"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 286,
@@ -13646,8 +14341,38 @@
       "applied_version": "20261215155331",
       "applied_name": "20261215190000_inventory_bin_transfer_lifecycle",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "a0095bb13d03d18c",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:562ed2f353e87b7e79cdf21cf33bc9c83069c048",
+      "source_bytes": 19480,
+      "created_objects": [
+        "public.inventory_bin_transfer_events",
+        "public.inventory_bin_transfer_events_reject_mutation",
+        "public.inventory_bin_transfer_items",
+        "public.inventory_bin_transfers",
+        "public.inventory_create_bin_transfer",
+        "public.inventory_transition_bin_transfer"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.branches",
+        "public.inventory_bin_transfer_events",
+        "public.inventory_bin_transfer_items",
+        "public.inventory_bin_transfers",
+        "public.jsonb_array_elements",
+        "public.or",
+        "public.public",
+        "public.tenant_inventory_catalog",
+        "public.tenants",
+        "public.v_existing",
+        "public.v_id",
+        "public.v_transfer",
+        "public.warehouse_bins",
+        "public.warehouses"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 286,
@@ -14034,8 +14759,23 @@
       "applied_version": "20261212164649",
       "applied_name": "20261212110000_revoke_server_only_table_client_grants_and_add_pos_tenant_policy_rpc",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "9d3b6ae136a5b4a4",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:6248b674eb90fe8abb0d5e3e208fb3d715804684",
+      "source_bytes": 2566,
+      "created_objects": [
+        "public.pos_resolve_tenant_account_type"
+      ],
+      "referenced_objects": [
+        "public.anon",
+        "public.public",
+        "public.tenant_memberships",
+        "public.tenants",
+        "public.v_account_type"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 289,
@@ -14056,8 +14796,18 @@
       "applied_version": "20261212192430",
       "applied_name": "canonical_tenant_display_names",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "5746d9bee359f254",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:f40dbbe4734277e8b15d5caa4b75c74c98d07694",
+      "source_bytes": 2899,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.branches",
+        "public.tenants"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 290,
@@ -18041,8 +18791,44 @@
       "applied_version": "20261129133000",
       "applied_name": "pos_single_cash_tender_allocation",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "27276e5cfa231bd5",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:6a25092327c2d5889ddaa228b3b99c46728a9612",
+      "source_bytes": 11577,
+      "created_objects": [
+        "public.erp_create_pos_sale_idempotent"
+      ],
+      "referenced_objects": [
+        "public.adjusted_subtotal",
+        "public.available_qty",
+        "public.branch_inventory",
+        "public.input_item",
+        "public.jsonb_array_elements",
+        "public.kitchen_ticket_items",
+        "public.kitchen_tickets",
+        "public.modifier_row",
+        "public.pg_trigger",
+        "public.pos_idempotency_requests",
+        "public.pos_sale_items",
+        "public.pos_sale_tenders",
+        "public.pos_sales",
+        "public.pos_shifts",
+        "public.prior",
+        "public.product_modifiers",
+        "public.products",
+        "public.public",
+        "public.recipe_ingredients",
+        "public.recipe_row",
+        "public.recipe_substitutions",
+        "public.recipes",
+        "public.requested_substitution",
+        "public.stock_movements",
+        "public.substitution",
+        "public.the"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 290,
@@ -19152,8 +19938,19 @@
       "applied_version": "20261203130700",
       "applied_name": "pos_cash_tender_allocation_forward_fix",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "0991772343fe0997",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:401b47e56c4e957ca8b3efd27cbf6129b8775023",
+      "source_bytes": 1695,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.pos_sale_tenders",
+        "public.pos_sales",
+        "public.pos_shifts"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 290,
@@ -19173,8 +19970,36 @@
       "applied_version": "20261203130729",
       "applied_name": "tenant_cashier_membership_access_atomic",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "f98dee2e4b7cc969",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:6cecf3658924f7435f327bd8690b67adef62cf3a",
+      "source_bytes": 6639,
+      "created_objects": [
+        "public.dlice_set_tenant_cashier_access_atomic"
+      ],
+      "referenced_objects": [
+        "auth.users",
+        "public.admin_audit_logs",
+        "public.admin_profiles",
+        "public.branch_assignments",
+        "public.branches",
+        "public.job_positions",
+        "public.of",
+        "public.p_branch_id",
+        "public.public",
+        "public.tenant_memberships",
+        "public.tenants",
+        "public.v_actor_role",
+        "public.v_assignment_branch_id",
+        "public.v_assignment_count",
+        "public.v_membership_id",
+        "public.v_profile_role",
+        "public.v_target_confirmed_at",
+        "public.v_tenant_id"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 290,
@@ -19194,8 +20019,26 @@
       "applied_version": "20261203130840",
       "applied_name": "pos_cash_reconciliation_idempotency_close_gate",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "a5cf77243eb08755",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:c508b508bd7d02ea515dd9542aab7ce00f7ab5c1",
+      "source_bytes": 4606,
+      "created_objects": [
+        "public.pos_cash_reconciliation_snapshots",
+        "public.reject_pos_cash_reconciliation_snapshot_mutation"
+      ],
+      "referenced_objects": [
+        "public.or",
+        "public.pos_cash_reconciliation_snapshots",
+        "public.public",
+        "public.v_existing",
+        "public.v_id",
+        "public.v_ledger",
+        "public.v_reconciliation"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 290,
@@ -19294,8 +20137,21 @@
       "applied_version": "20261203140629",
       "applied_name": "pos_cash_preallocated_tender_finalization",
       "applied_version_match": true,
-      "dependency_classification": "NOT_PARSED",
-      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
+      "dependency_classification": "STATIC_OBJECT_REFERENCE_EXTRACTION",
+      "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON",
+      "sql_fingerprint_fnv1a64": "3742fd9de186ea13",
+      "sql_normalization": "LF;collapse_horizontal_and_repeated_whitespace;collapse_blank_lines;trim",
+      "source_identity": "git_blob:6770bef0462f2f451aba4ccbea88953e4c03f3bc",
+      "source_bytes": 2968,
+      "created_objects": [],
+      "referenced_objects": [
+        "public.pos_sale_tenders",
+        "public.pos_tender_idempotency_requests",
+        "public.v_sequence",
+        "public.v_tender_id",
+        "public.v_total"
+      ],
+      "applied_history_status": "MATCHED_VERSION_AND_NAME"
     },
     {
       "pr": 290,
