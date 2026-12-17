@@ -8,7 +8,7 @@
 
 ## Executive disposition
 
-All 36 PRs are pinned to the base/head metadata captured for the requested target baseline. The complete file manifest contains **3,232 PR-file occurrences** across **1,105 distinct paths**. Recursive tree snapshots exist for all 36 PR heads and the target tree (902 blobs; recursive result not truncated).
+All 36 PRs are pinned to the base/head metadata captured for the requested target baseline. The complete file manifest contains **3,232 PR-file occurrences** across **1,105 distinct paths**. Recursive tree snapshots exist for all 36 PR heads and the target tree (902 blobs; recursive result not truncated). Across those repeated per-PR tree comparisons, there are 1,358 head/target divergences outside the PR file delta, 323 head-only paths outside the PR delta, and 14,743 target-only paths absent from PR heads. These are classified as branch/tree divergence, not automatically as inherited; base-tree joins for every such path are still required to separate inherited changes from branch baseline drift.
 
 | Disposition | Occurrences | Meaning |
 |---|---:|---|
@@ -126,8 +126,9 @@ No audit artifact was written to Staging or Production. All artifacts created in
 
 ## Final state
 
-- **File-level PR provenance:** COMPLETE for the pinned 36-PR snapshot (3,232 occurrences; base/head/target blob identity and byte-size evidence).
+- **PR changed-file provenance:** COMPLETE for the pinned 36-PR snapshot (3,232 occurrences; base/head/target blob identity and byte-size evidence). **Inherited-change lineage:** PARTIAL (1,358 non-PR-delta head/target divergences still need base-tree classification).
 - **Patch provenance:** PARTIAL (160 patch bodies unavailable).
+- **Inherited / superseded / deleted disposition:** PARTIAL. No removed-file status appears in the pinned 3,232 occurrences; inherited candidates are retained separately from direct PR deltas. Superseded status is not assigned without semantic patch and migration replacement proof.
 - **Canonical owner assignment:** PARTIAL (154 single-owner candidates; 123 blocked).
 - **SQL source/applied crosswalk:** COMPLETE at exact blob identity for 163 applied versions; 49 other paths not in that source crosswalk.
 - **SQL dependency proof:** PARTIAL (static graph only; parser/replay not executed).
