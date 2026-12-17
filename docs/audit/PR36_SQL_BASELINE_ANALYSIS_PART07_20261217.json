@@ -1,0 +1,267 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 07",
+  "rows": [
+    {
+      "blob_sha": "3a266a61a01abe62432cdd49eefaa78c8073275d",
+      "paths": [
+        "supabase/migrations/20261212063335_20261212100000_procurement_ap_tenant_scoped_coa.sql"
+      ],
+      "content_chars": 26501,
+      "content_fingerprint": "fnv1a64:fd85c48003f2f84c",
+      "creates_tables": [
+        "finance_chart_of_accounts"
+      ],
+      "alters_tables": [
+        "finance_chart_of_accounts",
+        "finance_journal_entries",
+        "procurement_ap_finance_account_mappings"
+      ],
+      "creates_functions": [
+        "finance_create_chart_of_account",
+        "procurement_approve_supplier_ap_account_mapping",
+        "procurement_create_supplier_ap_account_mapping",
+        "procurement_finalize_supplier_ap_journal",
+        "procurement_prepare_supplier_ap_journal"
+      ],
+      "references_tables": [
+        "auth",
+        "finance_chart_of_accounts",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "anon",
+        "branch_assignments",
+        "branches",
+        "finance_chart_of_accounts",
+        "finance_journal_entries",
+        "fiscal_periods",
+        "job_positions",
+        "p_idempotency_key",
+        "procurement_ap_finance_account_mappings",
+        "procurement_ap_postings",
+        "procurement_invoice_match_lines",
+        "procurement_supplier_invoices",
+        "public",
+        "tenant_memberships",
+        "v_credit",
+        "v_debit",
+        "v_entry_count",
+        "v_entry_id",
+        "v_expense",
+        "v_id",
+        "v_invoice",
+        "v_mapping",
+        "v_payable",
+        "v_period",
+        "v_posting"
+      ]
+    },
+    {
+      "blob_sha": "3a7e31b55d109d2fc53f5346c09a61d7fc0d36f4",
+      "paths": [
+        "supabase/migrations/20261022124132_stock_transfers_and_counts.sql"
+      ],
+      "content_chars": 18640,
+      "content_fingerprint": "fnv1a64:971e5d303d3a01ea",
+      "creates_tables": [
+        "stock_count_items",
+        "stock_counts",
+        "stock_transfer_items",
+        "stock_transfers"
+      ],
+      "alters_tables": [
+        "stock_count_items",
+        "stock_counts",
+        "stock_transfer_items",
+        "stock_transfers"
+      ],
+      "creates_functions": [
+        "erp_create_stock_count",
+        "erp_create_stock_transfer",
+        "erp_post_stock_count",
+        "erp_transition_stock_transfer",
+        "erp_update_stock_count_item"
+      ],
+      "references_tables": [
+        "admin_profiles",
+        "branches",
+        "inventory_items",
+        "stock_counts",
+        "stock_transfers"
+      ],
+      "table_reads_writes": [
+        "anon",
+        "branch_inventory",
+        "branches",
+        "inventory_items",
+        "jsonb_array_elements",
+        "public",
+        "stock_count_items",
+        "stock_counts",
+        "stock_movements",
+        "stock_transfer_items",
+        "stock_transfers",
+        "v_balance",
+        "v_count",
+        "v_current",
+        "v_expected",
+        "v_id",
+        "v_status",
+        "v_transfer"
+      ]
+    },
+    {
+      "blob_sha": "3bc9c0edae7dc056f0f6f85d288d0467c20e233b",
+      "paths": [
+        "supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql"
+      ],
+      "content_chars": 13975,
+      "content_fingerprint": "fnv1a64:ab72c86ded6b221b",
+      "creates_tables": [],
+      "alters_tables": [
+        "pos_sales",
+        "refund_records"
+      ],
+      "creates_functions": [
+        "erp_create_refund_request_atomic",
+        "erp_guard_refund_amount"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "branches",
+        "new",
+        "of",
+        "old",
+        "orders",
+        "p_branch_id",
+        "payment_records",
+        "pos_sales",
+        "public",
+        "refund_records",
+        "v_already_refunded",
+        "v_fingerprint",
+        "v_order_id",
+        "v_order_remaining",
+        "v_paid_total",
+        "v_payment_id",
+        "v_payment_remaining",
+        "v_pos_sale_id",
+        "v_refund",
+        "v_remaining",
+        "v_sale_total",
+        "v_source_amount",
+        "v_source_branch_id"
+      ]
+    },
+    {
+      "blob_sha": "3ec84618244306ed5097409769872288c096867b",
+      "paths": [
+        "supabase/migrations/20261020201601_branch_routed_online_checkout_capacity.sql"
+      ],
+      "content_chars": 6844,
+      "content_fingerprint": "fnv1a64:63e1c432c9af6cc2",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "create_order_with_reservations"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "branch_product_capacity",
+        "branches",
+        "jsonb_array_elements",
+        "order_items",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "product_capacity",
+        "products",
+        "public",
+        "v_branch",
+        "v_branch_capacity",
+        "v_capacity",
+        "v_order_id",
+        "v_product",
+        "v_reserved"
+      ]
+    },
+    {
+      "blob_sha": "401b47e56c4e957ca8b3efd27cbf6129b8775023",
+      "paths": [
+        "supabase/migrations/20261203130700_pos_cash_tender_allocation_forward_fix.sql"
+      ],
+      "content_chars": 1695,
+      "content_fingerprint": "fnv1a64:c7889d29323b7991",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts"
+      ]
+    },
+    {
+      "blob_sha": "40c35a8fca112775c670103d965ca06c93feceb3",
+      "paths": [
+        "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql"
+      ],
+      "content_chars": 13604,
+      "content_fingerprint": "fnv1a64:5408c76ea2ce005f",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "pos_backfill_historical_cash_adjustment_atomic"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "executive_approval_decisions",
+        "executive_approval_requests",
+        "finance_journal_entries",
+        "finance_prior_period_adjustments",
+        "fiscal_periods",
+        "p_actor_user_id",
+        "pos_sale_items",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts",
+        "pos_tender_idempotency_requests",
+        "tenant_memberships",
+        "v_adjustment",
+        "v_approval",
+        "v_batch_count",
+        "v_decision",
+        "v_existing",
+        "v_journal_id",
+        "v_paid_count",
+        "v_period",
+        "v_sale",
+        "v_shift",
+        "v_tender_id"
+      ]
+    },
+    {
+      "blob_sha": "43257d4aced48aea66b25424adc2762b4b9e9945",
+      "paths": [
+        "supabase/migrations/20261207125258_finished_goods_ledger_service_role_acl.sql"
+      ],
+      "content_chars": 382,
+      "content_fingerprint": "fnv1a64:835123a1f4f9dc5d",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "public"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
