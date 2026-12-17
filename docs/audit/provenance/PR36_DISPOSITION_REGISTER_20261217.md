@@ -1,7 +1,7 @@
 # PR36 canonical disposition register — 2026-12-17
 
-Target baseline: `8931ec43b79d9795eb06ea17a521db3ad12167bc`
-Current staging HEAD after audit evidence commits: `3a72435125d23afb7bb11899b9f216922c504f8a`
+Target baseline: `553e0b4e69da60b8de4a4d6d0d90176637a963ec`
+Current staging HEAD verified during this audit: `553e0b4e69da60b8de4a4d6d0d90176637a963ec` (audit evidence is on separate review branches)
 
 This is a **provisional disposition register**, not a merge authorization. KEEP/ABSORB/SUPERSEDED/BLOCKED is assigned at PR level; file-level closure remains pending where the file manifest does not yet cover all changed files. Production/main is audit-only.
 
