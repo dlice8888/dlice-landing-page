@@ -1,45 +1,42 @@
-# PR36 file-level provenance — final disposition report
+# PR36 file-level provenance — disposition report (pinned baseline)
 
 **Repository:** `dlice8888/dlice-landing-page`  
-**Target HEAD:** `8931ec43b79d9795eb06ea17a521db3ad12167bc`  
+**Pinned target HEAD:** `8931ec43b79d9795eb06ea17a521db3ad12167bc`  
+**Pinned target tree:** `52cc2a3bc5e878254a71835bc61ab7c1762f008b`  
 **Audit branch:** `audit/pr36-provenance-20261217`  
-**Generated:** 2026-12-17
+**Staging HEAD at latest check:** `553e0b4e69da60b8de4a4d6d0d90176637a963ec`
 
 ## Executive disposition
 
-- 36 PR snapshots captured; 36 PR file lists paginated to the GitHub `changed_files` count.
-- 3,232 PR-file occurrences, across 1,105 distinct paths.
-- 3-way file identity compares each PR base blob, PR head blob and target HEAD blob, with byte sizes where the path exists.
-- Target HEAD tree: `52cc2a3bc5e878254a71835bc61ab7c1762f008b`, 902 blobs, recursive tree not truncated.
-- Recursive head-tree snapshots for all 36 PRs are stored in nine JSON parts.
+All 36 PRs are pinned to the base/head metadata captured for the requested target baseline. The complete file manifest contains **3,232 PR-file occurrences** across **1,105 distinct paths**. Recursive tree snapshots exist for all 36 PR heads and the target tree (902 blobs; recursive result not truncated).
 
-| Disposition | Occurrences | Distinct path + head blob |
-|---|---:|---:|
-| Unique (base == target; head differs) | 303 | 277 |
-| Conflicting (base, head and target differ) | 366 | 324 |
-| Identical to target | 2555 | — |
-| Rename candidates | 8 | — |
+| Disposition | Occurrences | Meaning |
+|---|---:|---|
+| `unique` | 303 | Base blob equals target; PR head blob differs |
+| `conflicting` | 366 | Base, PR head and target blobs differ |
+| `identical_to_target` | 2555 | PR head content already equals target |
+| Rename candidates | 8 | Path rename; source/destination review still required |
 
-**Port gate: BLOCKED.** The 303 unique occurrences are candidates, not approved ports. The 366 conflicting occurrences require patch/semantic resolution. Eight rename dispositions remain provisional. No merge or port was performed.
+**Port gate: BLOCKED.** The 303 unique occurrences are candidates only; 366 conflicting occurrences require reconciliation. No port, merge, or migration execution was performed.
 
-## File manifest completeness
+## File-level evidence coverage
 
-| Field | Coverage |
+| Evidence | Coverage |
 |---|---:|
-| PR occurrences | 3232 |
+| File occurrences | 3232 |
 | Head blob SHA | 3232/3232 |
-| Base blob SHA | 316/3232 |
-| Target blob SHA | 2980/3232 |
-| Head size bytes | 3232/3232 |
-| Base size bytes | 316/3232 |
-| Target size bytes | 2980/3232 |
-| Patch fingerprints | 3072/3232 |
+| Base blob SHA | 316/3232 (null means path absent in base) |
+| Target blob SHA | 2980/3232 (null means path absent in target) |
+| Head byte size | 3232/3232 |
+| Base byte size | 316/3232 |
+| Target byte size | 2980/3232 |
+| Patch fingerprint | 3072/3232 |
 
-Patch fingerprints use deterministic FNV-1a 64-bit over the GitHub patch text; they are screening fingerprints, not cryptographic SHA-256. GitHub did not supply patch text for 160 occurrences, so those values remain null. Exact blob SHA remains the content identity for each file.
+Patch fingerprints use deterministic FNV-1a 64-bit over GitHub patch text, not cryptographic SHA-256. GitHub omitted patch bodies for 160 fixed-snapshot occurrences; their patch fingerprints remain null. Exact Git blob SHA remains the content identity.
 
 ## Per-PR disposition
 
-| PR | PR files | Unique | Conflicting | Identical | Renamed |
+| PR | Files at pinned snapshot | Unique | Conflicting | Identical | Renamed |
 |---:|---:|---:|---:|---:|---:|
 | #71 | 8 | 4 | 4 | 0 | 0 |
 | #104 | 4 | 2 | 2 | 0 | 0 |
@@ -78,51 +75,60 @@ Patch fingerprints use deterministic FNV-1a 64-bit over the GitHub patch text; t
 | #289 | 48 | 0 | 6 | 42 | 0 |
 | #290 | 767 | 0 | 40 | 725 | 2 |
 
-## Canonical owner crosswalk
+## Canonical owner disposition
 
-- Canonical domains: 18.
+The PR-specific owner crosswalk joins exact `PR + path + head blob SHA` and excludes PR #246's later head drift.
+
 - Unique change keys: 277.
-- Unique change keys without exactly one owner: 0.
-- 16 domains currently own at least one unique change; Delivery & Fulfillment and Franchise & Expansion have no unique candidate in this 36-PR set.
-- Ownership is assigned by file/path scope and explicit overrides for shared platform surfaces. This provides a single owner field, but does not replace semantic review of patches or cross-domain behavior.
+- Single-owner candidates: 154.
+- Blocked owner conflicts: 123.
+- Unmatched PR-specific owner rows: 0.
+- The Staging-side path conflict register separately reports 866 paths with multiple owner candidates and 196 paths with multiple new blob versions across its 3,245-occurrence snapshot. Those counts include a later PR #246 head and must not be mixed into the pinned 3,232-occurrence baseline.
 
-## SQL migration audit
+**Owner gate:** 123 unique change keys remain BLOCKED because their path/PR lineage has multiple owner candidates or requires `SPLIT_BY_PATH_REQUIRED` / `BLOCKED_RELEASE_TO_MAIN`. They need patch/hunk-level ownership assignment; assigning one owner by filename alone would be unsafe.
 
-- 614 migration-file occurrences across 212 distinct migration paths.
-- 223 distinct path/blob pairs.
-- 9 migration paths have multiple blob versions.
-- 163 baseline path/blob versions match target HEAD exactly.
-- 57 non-target distinct SQL blob identities were fetched and analyzed; together with 163 baseline identities, 220 unique SQL blobs have static content analysis.
-- Dependency graph: 1773 static table-dependency edges; 69 table names have multiple migration creators; 115 filename timestamp ordering warnings; 2157 references are unresolved against the extracted migration creator set.
+## SQL migration disposition
 
-SQL dependency extraction is regex-based, not a PostgreSQL AST. Function-call edges, dynamic SQL, DO-block execution, extension dependencies and external/base schema objects are not fully resolved. Therefore the graph is a dependency candidate map, not executable ordering approval. Disposable exact-head migration replay and Staging migration-history reconciliation remain required.
+The PR36 SQL inventory contains **614 migration occurrences**, **212 migration paths**, and **223 path/blob pairs**. The source/applied join confirms exact Git blob identity for the 163 applied source versions, while the global path disposition separates:
 
-## Disposition rules and blockers
+| SQL classification | Paths |
+|---|---:|
+| Identical to target source | 157 |
+| Conflicting new blob versions | 6 |
+| Not present in target source crosswalk | 49 |
 
-1. `identical_to_target`: do not port again.
-2. `unique`: candidate for a canonical owner PR after patch review and workflow tests.
-3. `conflicting`: BLOCKED until base/head/target patch is reconciled; do not choose by latest commit or filename.
-4. `renamed_*`: BLOCKED pending source/destination equivalence and migration/test reference updates.
-5. SQL migrations with multiple blob versions, unresolved dependencies or ordering warnings: BLOCKED pending SQL semantic review and exact-head replay.
-6. No Production writes, Staging migration writes, branch merges, or mass ports were performed.
+Six conflicting migration paths:
+- `supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql` (PRs 164, 181, 217, 246, 290)
+- `supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql` (PRs 164, 181, 217, 246, 290)
+- `supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql` (PRs 164, 246, 290)
+- `supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql` (PRs 164, 246, 290)
+- `supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql` (PRs 164, 246, 290)
+- `supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql` (PRs 215, 217, 246, 290)
 
-## Audit artifacts
+The static SQL graph covers 220 distinct SQL blob identities across 212 migration paths, with 1773 candidate table-dependency edges, 69 tables with multiple creators, 115 filename-order warnings and 2157 unresolved/external references.
 
-- `PR36_PROVENANCE_METADATA_20261217.json`
-- `PR36_FINAL_ENRICHED_FILE_MANIFEST_20261217.json`
-- `PR36_TARGET_HEAD_TREE_20261217.json`
-- `PR36_TREE_SNAPSHOT_PART01_20261217.json` through `PART09`
-- `PR36_BASE_BLOB_ENRICHMENT_PART01_20261217.json` through `PART04`
-- `PR36_CANONICAL_OWNER_CROSSWALK_20261217.json`
-- `PR36_SQL_MIGRATION_INVENTORY_20261217.json`
-- `PR36_SQL_DEPENDENCY_GRAPH_20261217.json`
-- `PR36_SQL_CONTENT_ANALYSIS_PART01_20261217.json` through `PART09`
-- `PR36_SQL_BASELINE_ANALYSIS_PART01_20261217.json` through `PART24`
+Dependency edges are regex-derived, not PostgreSQL-AST validated. Function-call edges, dynamic SQL, DO blocks, extension dependencies and exact migration replay remain outstanding. The graph is not an execution-order approval.
 
-## Final status
+## Staging drift / snapshot integrity
 
-**PROVENANCE INVENTORY: COMPLETE at Git blob/tree identity level for all 3,232 file occurrences.**  
-**PATCH REVIEW: PARTIAL** (160 GitHub patch bodies unavailable).  
-**SQL DEPENDENCY VALIDATION: PARTIAL** (static graph only; replay/parser proof outstanding).  
-**CANONICAL OWNERSHIP: ASSIGNED** (277 unique change keys; semantic review remains).  
-**PORT / MERGE: BLOCKED.**
+The pinned PR #246 snapshot uses head `8931ec43b79d9795eb06ea17a521db3ad12167bc` with 892 files. During this audit, PR #246 advanced with Staging; latest observed PR #246 head is `553e0b4e69da60b8de4a4d6d0d90176637a963ec`, with 916 current changed files. Current Staging is 28 commits ahead of the pinned target. The later PR #246 diff and later Staging-side 16-batch manifest must not be substituted for the requested fixed snapshot.
+
+No audit artifact was written to Staging or Production. All artifacts created in this run are on `audit/pr36-provenance-20261217`.
+
+## Required blockers before port
+
+1. Resolve 123 owner-conflicted unique change keys by patch/hunk split and finalize exactly one owner for each.
+2. Review all 366 conflicting file occurrences against their full patch semantics; blob differences alone do not establish merge safety.
+3. Recover/produce patch fingerprints for the 160 occurrences where GitHub did not return patch text.
+4. Resolve six conflicting SQL migration paths, including duplicate-version and source/applied dispositions.
+5. Complete SQL parser-based dependency validation and exact-head disposable migration replay; reconcile all 49 migrations absent from the 163-entry applied source crosswalk against live Staging migration history.
+6. Resolve rename lineage and rerun tests after any owner-specific split.
+
+## Final state
+
+- **File-level PR provenance:** COMPLETE for the pinned 36-PR snapshot (3,232 occurrences; base/head/target blob identity and byte-size evidence).
+- **Patch provenance:** PARTIAL (160 patch bodies unavailable).
+- **Canonical owner assignment:** PARTIAL (154 single-owner candidates; 123 blocked).
+- **SQL source/applied crosswalk:** COMPLETE at exact blob identity for 163 applied versions; 49 other paths not in that source crosswalk.
+- **SQL dependency proof:** PARTIAL (static graph only; parser/replay not executed).
+- **Port / merge:** BLOCKED.
