@@ -139,8 +139,9 @@
       "new_blob_sha": "51392a28f9b591adc2b5bb8143314d4cf8a4c8e8",
       "old_bytes": null,
       "new_bytes": 285589,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "f565d8c7babf9b3f",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 164,
