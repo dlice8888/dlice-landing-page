@@ -1,0 +1,139 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 02",
+  "rows": [
+    {
+      "blob_sha": "0b66980e2fded9b04bc4ce99bb80de7f87e84996",
+      "paths": [
+        "supabase/migrations/20261021150339_deny_direct_client_access_on_internal_tables.sql"
+      ],
+      "content_chars": 2162,
+      "content_fingerprint": "fnv1a64:b08b740121890e41",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "pg_class",
+        "pg_namespace",
+        "pg_policies"
+      ]
+    },
+    {
+      "blob_sha": "0b7236e8ff2843f93e14ef97d10649d62b534539",
+      "paths": [
+        "supabase/migrations/20261129172434_20261130110000_tenant_invite_auth_lookup_security_definer.sql"
+      ],
+      "content_chars": 1297,
+      "content_fingerprint": "fnv1a64:7b1ee333dd7d9596",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "PUBLIC"
+      ]
+    },
+    {
+      "blob_sha": "0c3346e1c736e9e7c747463975037db9fe50d070",
+      "paths": [
+        "supabase/migrations/20261020201812_atomic_payment_settlement_matching.sql"
+      ],
+      "content_chars": 2735,
+      "content_fingerprint": "fnv1a64:ff6cf095590f4eb3",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "erp_match_payment_settlement"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "actual_amt",
+        "admin_audit_logs",
+        "jsonb_array_elements",
+        "payment_records",
+        "payment_settlement_items",
+        "payment_settlements",
+        "pos_sales",
+        "public",
+        "s"
+      ]
+    },
+    {
+      "blob_sha": "0cf042f9134f357837b4ffade4536f420d123ea9",
+      "paths": [
+        "supabase/migrations/20261124121515_index_branch_operation_checklist_updated_by.sql"
+      ],
+      "content_chars": 227,
+      "content_fingerprint": "fnv1a64:3acdca385fc6692e",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "0daad932c98293d2b608d98b1502c107e5aa60c9",
+      "paths": [
+        "supabase/migrations/20261129151410_pos_payment_success_dispatch_kds.sql"
+      ],
+      "content_chars": 350,
+      "content_fingerprint": "fnv1a64:32a1e511bcba41de",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "new",
+        "of"
+      ]
+    },
+    {
+      "blob_sha": "0dde14b4d5c457093edb78f1d05558b4d0c8c1aa",
+      "paths": [
+        "supabase/migrations/20261020193920_index_erp_foreign_keys.sql"
+      ],
+      "content_chars": 1807,
+      "content_fingerprint": "fnv1a64:da61600aa3d5fcc1",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "0f865eb7a98ab17181f4c64028065a8203adbc70",
+      "paths": [
+        "supabase/migrations/20261020201715_branch_capacity_on_order_edits.sql"
+      ],
+      "content_chars": 5301,
+      "content_fingerprint": "fnv1a64:fa3f64fd261c38b6",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "update_order_with_reservations"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "branch_product_capacity",
+        "jsonb_array_elements",
+        "order_items",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "payment_records",
+        "product_capacity",
+        "products",
+        "public",
+        "v_branch_capacity",
+        "v_capacity",
+        "v_order",
+        "v_product",
+        "v_reserved"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
