@@ -62,6 +62,7 @@ Baseline: `553e0b4e69da60b8de4a4d6d0d90176637a963ec`. This refresh is evidence-o
 - File occurrences: 3245; unique paths: 1118.
 - Exact path+blob present: 2,576; same blob at another path: 48; path exists with different blob: 417; absent: 204.
 - Canonical ownership: 63 paths finalized under a single owner candidate with exact staging presence; 866 paths have multiple owner candidates; 196 paths have multiple new-blob variants.
+- Path-semantic candidate grouping: 1,047 of 1,118 unique paths have a candidate domain across the 18 workflow domains; 71 generic/shared paths remain unassigned. These are candidates only, not final owner approvals.
 - Conservative file disposition: 63 KEEP, 22 ABSORB, 0 SUPERSEDED, 3160 BLOCKED occurrences. SUPERSEDED is not assigned without replacement proof.
 
 | PR | Unique paths | File occurrences | KEEP | ABSORB | SUPERSEDED | BLOCKED | PR disposition |
