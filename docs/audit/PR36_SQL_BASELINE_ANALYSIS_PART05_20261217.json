@@ -1,0 +1,272 @@
+{
+  "schema": "dlice.pr36.sql-content-analysis.v1",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+  "scope": "Target-baseline migration blobs batch 05",
+  "rows": [
+    {
+      "blob_sha": "1f2b98779e24f744fba05bc7de4d8d719a4b7477",
+      "paths": [
+        "supabase/migrations/20261020202158_immutable_final_refund_records.sql"
+      ],
+      "content_chars": 2360,
+      "content_fingerprint": "fnv1a64:05e804fb39063a3a",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "erp_guard_refund_amount"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "already_refunded",
+        "max_amount",
+        "new",
+        "old",
+        "orders",
+        "payment_records",
+        "pos_sales",
+        "refund_records"
+      ]
+    },
+    {
+      "blob_sha": "218db345468c9e26fa67966b5261cc4803f28cd4",
+      "paths": [
+        "supabase/migrations/20261124121059_add_fk_covering_indexes.sql"
+      ],
+      "content_chars": 3088,
+      "content_fingerprint": "fnv1a64:1f277add2dcead9a",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": []
+    },
+    {
+      "blob_sha": "25f47c726f4c6d2ae0a02346c06194672fe7945a",
+      "paths": [
+        "supabase/migrations/20261204173137_finance_prior_period_adjustment_approval_and_posting.sql"
+      ],
+      "content_chars": 34609,
+      "content_fingerprint": "fnv1a64:073aa293430eb838",
+      "creates_tables": [
+        "finance_prior_period_adjustments"
+      ],
+      "alters_tables": [
+        "executive_approval_policies",
+        "executive_approval_requests",
+        "finance_prior_period_adjustments"
+      ],
+      "creates_functions": [
+        "decide_approval",
+        "enqueue_executive_approval",
+        "pos_backfill_historical_cash_adjustment_atomic",
+        "submit_finance_prior_period_adjustment",
+        "trg_seed_executive_approval_policies"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "finance_journal_entries",
+        "fiscal_periods",
+        "pos_sales",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "a",
+        "admin_audit_logs",
+        "branch_ops_compliance_checks",
+        "branches",
+        "executive_approval_decisions",
+        "executive_approval_delegations",
+        "executive_approval_policies",
+        "executive_approval_requests",
+        "finance_journal_entries",
+        "finance_prior_period_adjustments",
+        "fiscal_periods",
+        "hr_payroll_runs",
+        "of",
+        "p_actor_user_id",
+        "p_created_by",
+        "pos_sale_items",
+        "pos_sale_receipts",
+        "pos_sale_tenders",
+        "pos_sales",
+        "pos_shifts",
+        "pos_tender_idempotency_requests",
+        "public",
+        "purchase_requisitions",
+        "refund_records",
+        "set",
+        "tenant_memberships",
+        "tenants",
+        "unnest",
+        "v_adjustment",
+        "v_adjustment_id",
+        "v_approval",
+        "v_approval_id",
+        "v_current_source_version",
+        "v_decision",
+        "v_delegator",
+        "v_existing",
+        "v_id",
+        "v_item_count",
+        "v_journal_id",
+        "v_original_count",
+        "v_original_reference",
+        "v_paid_count",
+        "v_period",
+        "v_policy",
+        "v_role",
+        "v_sale",
+        "v_shift",
+        "v_source_version",
+        "v_tender_id"
+      ]
+    },
+    {
+      "blob_sha": "271797e37de639e8d9a116979a99e1adaf7ae881",
+      "paths": [
+        "supabase/migrations/20261017183540_admin_role_permissions.sql"
+      ],
+      "content_chars": 627,
+      "content_fingerprint": "fnv1a64:595b9eb2929a91e5",
+      "creates_tables": [],
+      "alters_tables": [
+        "admin_profiles"
+      ],
+      "creates_functions": [],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_profiles"
+      ]
+    },
+    {
+      "blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "paths": [
+        "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql"
+      ],
+      "content_chars": 42807,
+      "content_fingerprint": "fnv1a64:21748e7d0ebd6862",
+      "creates_tables": [
+        "executive_approval_decisions",
+        "executive_approval_delegations",
+        "executive_approval_policies",
+        "executive_approval_requests"
+      ],
+      "alters_tables": [
+        "executive_approval_decisions",
+        "executive_approval_delegations",
+        "executive_approval_policies",
+        "executive_approval_requests"
+      ],
+      "creates_functions": [
+        "approve_approval_delegation",
+        "claim_approval",
+        "create_approval_delegation",
+        "decide_approval",
+        "enqueue_executive_approval",
+        "executive_approval_actor_role",
+        "list_approval_decision_history",
+        "list_approval_delegations",
+        "list_pending_approvals",
+        "revoke_approval_delegation",
+        "trg_enqueue_branch_compliance_approval",
+        "trg_enqueue_payroll_approval",
+        "trg_enqueue_purchase_requisition_approval",
+        "trg_enqueue_refund_approval",
+        "trg_seed_executive_approval_policies"
+      ],
+      "references_tables": [
+        "auth",
+        "branches",
+        "executive_approval_requests",
+        "tenants"
+      ],
+      "table_reads_writes": [
+        "a",
+        "admin_audit_logs",
+        "branch_assignments",
+        "branch_ops_compliance_checks",
+        "branches",
+        "executive_approval_decisions",
+        "executive_approval_delegations",
+        "executive_approval_policies",
+        "executive_approval_requests",
+        "expired",
+        "hr_payroll_runs",
+        "job_positions",
+        "new",
+        "of",
+        "orders",
+        "p_actor_user_id",
+        "pos_sales",
+        "public",
+        "purchase_requisitions",
+        "refund_records",
+        "set",
+        "tenant_memberships",
+        "tenants",
+        "unnest",
+        "v_branch",
+        "v_current_source_version",
+        "v_delegator",
+        "v_id",
+        "v_policy",
+        "v_role",
+        "v_row",
+        "v_rows",
+        "v_source_version",
+        "v_tenant",
+        "v_tenant_id"
+      ]
+    },
+    {
+      "blob_sha": "28e4d8e0cbfd650deb55a62da3815b04f36bb821",
+      "paths": [
+        "supabase/migrations/20261019185240_atomic_payment_verification.sql"
+      ],
+      "content_chars": 2527,
+      "content_fingerprint": "fnv1a64:8b4a391f8fea53eb",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "admin_apply_payment_verification"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "admin_audit_logs",
+        "order_reservations",
+        "order_status_history",
+        "orders",
+        "payment_records",
+        "public",
+        "v_old_status",
+        "v_payment_status"
+      ]
+    },
+    {
+      "blob_sha": "2933b5f0b33ca3d6be1f70a19efcba8b40d04d6c",
+      "paths": [
+        "supabase/migrations/20261216194403_order_queue_stable_keyset_cursor.sql"
+      ],
+      "content_chars": 3465,
+      "content_fingerprint": "fnv1a64:fe671f930896009a",
+      "creates_tables": [],
+      "alters_tables": [],
+      "creates_functions": [
+        "list_unified_order_queue"
+      ],
+      "references_tables": [],
+      "table_reads_writes": [
+        "branches",
+        "page",
+        "public",
+        "tenant_memberships",
+        "unified_order_queue_source",
+        "v_allowed",
+        "v_rows"
+      ]
+    }
+  ],
+  "method": "Exact Git blob content; static regex dependency hints only."
+}
