@@ -13,8 +13,8 @@
       "new_blob_sha": "d1c01fa3e4422b733c13bf02ffad734293af3652",
       "old_bytes": 2240,
       "new_bytes": 2591,
-      "patch_fingerprint_sha256": "81c93217ffeb7297606e361d668590a8fb570c7197b8a2e49c7b8c0fb8784c4f",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "6c066dc899b033d0"
     },
     {
       "pr": 71,
@@ -27,8 +27,8 @@
       "new_blob_sha": "e58732b34a4bf37b9104e3e4d2af547e3f71d2db",
       "old_bytes": null,
       "new_bytes": 1268,
-      "patch_fingerprint_sha256": "b3858b5431675a12e4ff11c9b3043452d2d4794f74c00251ba559d0e6186c8ab",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "53d5127dabe5bec2"
     },
     {
       "pr": 71,
@@ -41,8 +41,8 @@
       "new_blob_sha": "0c354f7ca2bc8dc86dffe4a46e976520b4a0525b",
       "old_bytes": null,
       "new_bytes": 4779,
-      "patch_fingerprint_sha256": "6d476afbd6136798db0ff784c82fd166f7db5b4173b5062312b2c17c164c88f2",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "21fbf16cb2997d49"
     },
     {
       "pr": 71,
@@ -55,8 +55,8 @@
       "new_blob_sha": "53bd13db7ae878b228321381ef4d4de98b84cfa8",
       "old_bytes": 10923,
       "new_bytes": 11348,
-      "patch_fingerprint_sha256": "d11e732669e403e5fd1f64a7ae45c409152780da8b3d8c061e31c79c96ad912b",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "1d4e3ae0d45ada7a"
     },
     {
       "pr": 71,
@@ -69,8 +69,8 @@
       "new_blob_sha": "358adcdcf8612bbdc64fa37f5feaa43b86335eb9",
       "old_bytes": 211366,
       "new_bytes": 216911,
-      "patch_fingerprint_sha256": "88f0920d8aed25810983bfba5d296134ee8a95cbce8b284a2f125fe57e2a12a5",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "aecbd1e1368d8c95"
     },
     {
       "pr": 71,
@@ -83,8 +83,8 @@
       "new_blob_sha": "d33f0bda2fa0ebd1ec58a8884e307d6ecfaf298d",
       "old_bytes": null,
       "new_bytes": 12167,
-      "patch_fingerprint_sha256": "a38f04d98f77abb49d371327c0c7d769542af732326852952df07c55c332ff86",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "c9878baea2b90627"
     },
     {
       "pr": 71,
@@ -97,8 +97,8 @@
       "new_blob_sha": "c68b2b20de4b20d9e653d13ad140f92d41841321",
       "old_bytes": 11271,
       "new_bytes": 10551,
-      "patch_fingerprint_sha256": "85557734d32daad3e4c283fb8e7bf25b874d54a5f92ee5ad7ed69e04db10b408",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "f7b8b753b4ac6bdf"
     },
     {
       "pr": 71,
@@ -111,8 +111,8 @@
       "new_blob_sha": "65428ecea9fb9d6ec59cb66af947d593420156f4",
       "old_bytes": null,
       "new_bytes": 8433,
-      "patch_fingerprint_sha256": "b64030ee238ff29d99210f8287af01d8e57fe0c7619a6cfa8b8b5ae631f5809e",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "04b3e050dce31cdf"
     },
     {
       "pr": 104,
@@ -125,8 +125,8 @@
       "new_blob_sha": "87375e4825e263e828a6703213897b5c1218fbab",
       "old_bytes": 1503,
       "new_bytes": 2285,
-      "patch_fingerprint_sha256": "70af43d0dd019cfcb29ad7d7cb0d7938fbb852b9d7fc0e3d4dc9d3b7b9135573",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "3d8492c906c8451b"
     },
     {
       "pr": 104,
@@ -139,8 +139,8 @@
       "new_blob_sha": "11ff0f157c729319315cf4e60d255eef1252a19c",
       "old_bytes": null,
       "new_bytes": 1142,
-      "patch_fingerprint_sha256": "20746d4de39900c1e3ff6c951cdf0c039e752b5c2596cf1aa0c61d94cc2b127a",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "9fc0240401514363"
     },
     {
       "pr": 104,
@@ -153,8 +153,8 @@
       "new_blob_sha": "fbfa91717edf96601e78fd9d8cf59010ffe41dfa",
       "old_bytes": null,
       "new_bytes": 20944,
-      "patch_fingerprint_sha256": "04f5887f4db310fda9c38ef86dbedfde6ea78873bac8b96af3046782ab892f99",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "3d929428025a0548"
     },
     {
       "pr": 104,
@@ -167,8 +167,8 @@
       "new_blob_sha": "c6110b0d507988329aac61adebb99f99178cc7b4",
       "old_bytes": null,
       "new_bytes": 1269,
-      "patch_fingerprint_sha256": "d4ae61f51dbffcfc47178cb6ffd55bf7e0a84b88bf882908daa59aadbdaebaef",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "25adeeb939735fe4"
     },
     {
       "pr": 107,
@@ -181,8 +181,8 @@
       "new_blob_sha": "3704fe26720b992881a5b5021ce4743580587fdb",
       "old_bytes": null,
       "new_bytes": 3182,
-      "patch_fingerprint_sha256": "fd27678213065da778c1d843f649f228fde09a36c7b3ad2083a00d1779d77190",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "8b44c1e1b73da0c5"
     },
     {
       "pr": 107,
@@ -195,8 +195,8 @@
       "new_blob_sha": "0cfb1e49f6485d18a963f806c93d588c16c11e76",
       "old_bytes": 3188,
       "new_bytes": 3673,
-      "patch_fingerprint_sha256": "9e8b97603254ae03eba5cab721e4e37bff799078d8a6d63562c898b2b0913ee1",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "13402d1cc27b2210"
     },
     {
       "pr": 107,
@@ -209,8 +209,8 @@
       "new_blob_sha": "3c47cbf15531ccb0c33cf14806661b922423aec1",
       "old_bytes": null,
       "new_bytes": 1980,
-      "patch_fingerprint_sha256": "7c177d3b9526d92522a8e51eb050ee2421140490afefea1e10fb998a92461f16",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "7bcf109cb8fae27e"
     },
     {
       "pr": 107,
@@ -223,8 +223,8 @@
       "new_blob_sha": "ade5823c98a6aa9e5e9799b032a912e300a80667",
       "old_bytes": 130680,
       "new_bytes": 126918,
-      "patch_fingerprint_sha256": "d16cf164ef223ee72145ee9dc4ffcfcca113de3c7358a7c3bf311ca49ecea0ad",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "45bb636b78c7f5b3"
     },
     {
       "pr": 107,
@@ -237,8 +237,8 @@
       "new_blob_sha": "26259bbb3f8736ecd8af8ab9ab61d933e19d0c27",
       "old_bytes": 48164,
       "new_bytes": 48221,
-      "patch_fingerprint_sha256": "79f016a05812af1db00585bb22ccd0eb2fceb574d562f9dce01dc86bbb4f0cbc",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "686263832f210276"
     },
     {
       "pr": 107,
@@ -251,8 +251,9 @@
       "new_blob_sha": "99bf3c61129b8d8ab1ab59895a23a03eb1535355",
       "old_bytes": null,
       "new_bytes": 5683,
-      "patch_fingerprint_sha256": "fac263d5149571d3702a55ca9653efdfd63fa787e5c07f188ad0a0003b237cbd",
-      "patch_available": true
+      "patch_available": true,
+      "patch_fingerprint_fnv1a64": "7e9531918b9604b9"
     }
-  ]
+  ],
+  "fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic"
 }
