@@ -9946,5 +9946,6 @@
       "dependency_classification": "NOT_PARSED",
       "duplicate_conflict_classification": "PENDING_GLOBAL_OCCURRENCE_COMPARISON"
     }
-  ]
+  ],
+  "fingerprint_algorithm": "FNV-1a 64-bit over UTF-16 code units; diagnostic, not cryptographic"
 }
