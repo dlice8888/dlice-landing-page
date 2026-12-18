@@ -75,7 +75,7 @@ select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(
  'Finance Controller permissions are exactly finance, reports and audit');
 select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%hr_finance_onboard_hq_finance_controller_already_assigned%',
  'duplicate active HQ Finance Controller assignment is rejected');
-select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%values (p_tenant_id, p_employee_user_id, ''finance'', v_permissions%',
+select ok(regexp_replace(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)), '\\s+', '', 'g') like '%values(p_tenant_id,p_employee_user_id,''finance'',v_permissions,''active''%',
  'Finance Controller receives finance membership with job-position permissions');
 select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%insert into public.hr_employee_lifecycle_events%' and lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%insert into public.admin_audit_logs%',
  'HQ onboarding appends lifecycle and audit records');
@@ -89,7 +89,7 @@ select ok(has_function_privilege('service_role','public.hr_onboard_finance_contr
  'service_role can execute HQ Finance Controller onboarding');
 select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) not like '%update auth.users%',
  'HQ onboarding RPC never updates Auth metadata');
-select ok(position('where user_id=p_employee_user_id) then raise exception using errcode=''23505'',message=''hr_onboard_membership_already_exists''' in lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) > 0,
+select ok(position('where user_id=p_employee_user_id) then raise exception using errcode=''23505'',message=''hr_onboard_membership_already_exists''' in lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure))) > 0,
  'branch HR onboarding rejects any existing tenant membership, not only target-tenant membership');
 select ok(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%from public.branch_assignments ba where ba.user_id=p_employee_user_id and ba.employment_status=''active''%',
  'branch HR onboarding rejects effective active assignments across all tenants');
