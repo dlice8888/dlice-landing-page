@@ -200,16 +200,14 @@ begin
   end if;
   if exists (
     select 1 from public.tenant_memberships
-    where tenant_id = p_tenant_id and user_id = p_employee_user_id
+    where user_id = p_employee_user_id
   ) then
     raise exception using errcode = '23505', message = 'HR_FINANCE_ONBOARD_MEMBERSHIP_ALREADY_EXISTS';
   end if;
   if exists (
     select 1
     from public.branch_assignments ba
-    join public.branches b on b.id = ba.branch_id
-    where b.tenant_id = p_tenant_id
-      and ba.user_id = p_employee_user_id
+    where ba.user_id = p_employee_user_id
       and ba.employment_status = 'active'
       and ba.starts_on <= p_hired_on
       and (ba.ends_on is null or ba.ends_on >= p_hired_on)
