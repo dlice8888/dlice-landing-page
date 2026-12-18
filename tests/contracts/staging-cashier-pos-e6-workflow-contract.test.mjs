@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const workflow = readFileSync(".github/workflows/staging-cashier-pos-e6.yml", "utf8");
+const posScript = readFileSync("tests/staging/kds-pos-stock-positive.mjs", "utf8");
 
 test("Cashier POS E6 workflow is manual-only and requires explicit staging mutation confirmation", () => {
   const triggers = workflow.split(/^permissions:\s*$/m, 1)[0];
@@ -72,4 +73,24 @@ test("Cashier access, Cashier POS E6 and standalone POS E2E workflows share one 
     assert.match(source, /group: staging-pos-acceptance/);
     assert.match(source, /cancel-in-progress: false/);
   }
+});
+
+test("POS E6 requires an approved non-QA tenant catalog mapping before stock or production mutations", () => {
+  assert.match(posScript, /STAGING_E6_BLOCKED:/);
+  assert.match(posScript, /Owner-approved, active, non-QA tenant catalog mapping/);
+  const mappingPreflight = posScript.indexOf("const currentMapping = tenantCatalog.find");
+  const blockedGuard = posScript.indexOf("STAGING_E6_BLOCKED:");
+  const firstStockWrite = posScript.indexOf('call("erp-stock-movement"');
+  const productionBatch = posScript.indexOf('call("erp-create-production-batch"');
+  assert.ok(mappingPreflight >= 0 && blockedGuard > mappingPreflight);
+  assert.ok(firstStockWrite > blockedGuard);
+  assert.ok(productionBatch > firstStockWrite);
+});
+
+test("POS E6 compensates raw-material seed movements only when production has not started", () => {
+  assert.match(posScript, /const stockSeedMovements = \[\]/);
+  assert.match(posScript, /movement_id: seeded\.movement_id/);
+  assert.match(posScript, /movement_type: "adjustment_out"/);
+  assert.match(posScript, /!productionBatchId/);
+  assert.match(posScript, /cleanup_stock_compensations/);
 });
