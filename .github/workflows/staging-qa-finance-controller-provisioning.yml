@@ -12,7 +12,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [ops/hr-head-office-onboarding]
+    branches: [ops/hr-cross-tenant-guard]
     paths:
       - ".github/workflows/staging-qa-finance-controller-provisioning.yml"
       - "tests/staging/provision-qa-finance-controller.mjs"
@@ -43,7 +43,7 @@ jobs:
         run: node --test tests/staging/provision-qa-finance-controller.contract.test.mjs
 
   provision-qa-finance-controller:
-    if: ${{ (github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_qa_finance_controller_provisioning == true) || (github.ref == 'refs/heads/ops/hr-head-office-onboarding' && github.event_name == 'push' && contains(github.event.head_commit.message, '[run-finance-controller-provisioning]') && contains(github.event.head_commit.message, '[confirm_qa_finance_controller_provisioning=true]') && contains(github.event.head_commit.message, '[confirm_staging_mutations=true]')) }}
+    if: ${{ (github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_qa_finance_controller_provisioning == true) || (github.ref == 'refs/heads/ops/hr-cross-tenant-guard' && github.event_name == 'push' && contains(github.event.head_commit.message, '[run-finance-controller-provisioning]') && contains(github.event.head_commit.message, '[confirm_qa_finance_controller_provisioning=true]') && contains(github.event.head_commit.message, '[confirm_staging_mutations=true]')) }}
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 10
@@ -82,7 +82,7 @@ jobs:
             echo "::error title=Provisioning blocked::Refusing non-Staging Supabase target."
             exit 2
           fi
-          if [[ "$GITHUB_REF" == "refs/heads/ops/hr-head-office-onboarding" ]]; then
+          if [[ "$GITHUB_REF" == "refs/heads/ops/hr-cross-tenant-guard" ]]; then
             [[ "$GITHUB_EVENT_NAME" == "push" && "$CANDIDATE_COMMIT_MESSAGE" == *"[run-finance-controller-provisioning]"* && "$CANDIDATE_COMMIT_MESSAGE" == *"[confirm_qa_finance_controller_provisioning=true]"* && "$CANDIDATE_COMMIT_MESSAGE" == *"[confirm_staging_mutations=true]"* ]] || {
               echo "::error title=Provisioning blocked::Explicit Finance Controller and Staging mutation markers are required."
               exit 2
