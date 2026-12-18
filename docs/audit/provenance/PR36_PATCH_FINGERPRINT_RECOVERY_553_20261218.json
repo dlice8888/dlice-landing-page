@@ -1,0 +1,1268 @@
+{
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "recovered_count": 165,
+  "remaining_missing_count": 0,
+  "rows": [
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/BRANCH_OPERATIONS_CONCRETE_PERSISTENCE_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "b86872403aa70a65e46d7a2c5e785ef6e0ee77cc",
+      "patch_fingerprint_fnv1a64": "5b5614e4f9e5d2e8",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/CRM_FINANCIAL_CLOSE_REVIEW_EXTENSION_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "4b808ff4d463e7050b56e032c252c75a9620f826",
+      "patch_fingerprint_fnv1a64": "7a9869ec5112cd59",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/CRM_LOYALTY_ADAPTERS_EXTENSION_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "0b4e36fc649f12614bc4fddc8d7ed1d313e2ca1c",
+      "patch_fingerprint_fnv1a64": "54b89dbc630b1b4b",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/CRM_LOYALTY_EXPIRY_EXTENSION_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "c5bb0b8fd03c28d9e88e9568145db3f5f346c5a4",
+      "patch_fingerprint_fnv1a64": "ce6db2d0d5d1ecdf",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/CRM_LOYALTY_PGTAP_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "1d1e3f8cb56be00b7282a28d8930450b3ec1cf18",
+      "patch_fingerprint_fnv1a64": "56e6d9b25f77b95b",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/CRM_LOYALTY_SCHEMA_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "8010e675c1f304ca7d7bc51afb3a8b060b00d2cc",
+      "patch_fingerprint_fnv1a64": "0590a6823e779a40",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/DELIVERY_ATOMIC_ADAPTERS_EXTENSION_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "2bc9594ecaf6d9d31f98c70a1cb63f9809ffa1ab",
+      "patch_fingerprint_fnv1a64": "9badf0823ee9013e",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/DELIVERY_FULFILLMENT_SCHEMA_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "ac82e9bb94fc5afbca933add2ac41bfb86ca5057",
+      "patch_fingerprint_fnv1a64": "a51ebec22d6b5733",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/DELIVERY_PROVIDER_STORAGE_SCHEMA_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "31165e99abd677e9573caee07d5bf4a8c0815fdb",
+      "patch_fingerprint_fnv1a64": "9369d9978f7b3088",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/EXECUTIVE_APPROVAL_RPC_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "45255dce8f393fb6f0b4d1f904b535eddf63bde7",
+      "patch_fingerprint_fnv1a64": "746986550441eb5b",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/EXECUTIVE_COMMAND_CENTER_SCHEMA_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "efd6ca3e7f9550cf591f70bb2aff8296898201b7",
+      "patch_fingerprint_fnv1a64": "ae9eee531270744d",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/EXECUTIVE_SALES_APPROVAL_DRAFT.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": "6a9e0045b57ab4c154f53781cda8d6921acec363",
+      "new_blob_sha": "68985523b8843f07561274a3e6128b7c92299140",
+      "patch_fingerprint_fnv1a64": "e1931f13a988b53c",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261208141147_customer_price_policy_quantity_tiers.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
+      "patch_fingerprint_fnv1a64": "c967aafb19c13df5",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261208141158_reseller_h2_cutoff_guard.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "6b2ce026be134087401db7ee9af66b0d175d83e2",
+      "patch_fingerprint_fnv1a64": "7dcac2f6a3d2bc88",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261208141428_reseller_sales_order_aggregate.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
+      "patch_fingerprint_fnv1a64": "ef3a8b984a378fd8",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261208144423_public_checkout_owner_price_snapshot.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
+      "patch_fingerprint_fnv1a64": "7c8562b95ddd3f49",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261209182140_delivery_proof_private_bucket.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "52ea5e39200208fe61c45c327a3de5dc98fcde68",
+      "patch_fingerprint_fnv1a64": "87cad39b444e64e5",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261210132610_branch_manager_remove_finance_permission.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "4cbf95ceb77aba1cfd89895ca774d56ef8c33890",
+      "patch_fingerprint_fnv1a64": "222f2c35735597f1",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261210140511_owner_audited_existing_branch_manager_provisioning.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "003652a171e7e8f8fb1f29378a50959eb1a548a1",
+      "patch_fingerprint_fnv1a64": "2ee07261eb71df8b",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261210172847_retire_legacy_staging_tenant_branch_labels.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "8ad021d17caf9987d33fd00ca36f69b4bc2baf28",
+      "patch_fingerprint_fnv1a64": "2e65be0605ea595b",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261211002331_hr_job_position_head_office_onboarding.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "070a7af8d74e3c43deb40f36eba0645245b704de",
+      "patch_fingerprint_fnv1a64": "4ff4645783e27ac7",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261212063325_20261211220000_procurement_supplier_invoice_intake.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "904c3cf795cd6955ce01671b684e8a81ef494bfd",
+      "patch_fingerprint_fnv1a64": "6d4722aff7b6d369",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb",
+      "patch_fingerprint_fnv1a64": "9a723c2bd2ed0c40",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261212063330_20261211220200_procurement_supplier_payment_settlement.sql",
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "8931ec43b79d9795eb06ea17a521db3ad12167bc",
+      "old_blob_sha": null,
+      "new_blob_sha": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a",
+      "patch_fingerprint_fnv1a64": "7738c91677490d28",
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "GitHub PR #246 unified patch"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_06.json",
+      "patch_fingerprint_fnv1a64": "56fe84327353753d",
+      "patch_chars": 110316,
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "staging branch 553e0b4e file content; exact added-file unified diff reconstructed; per-file patch endpoint returned null"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_09.json",
+      "patch_fingerprint_fnv1a64": "477085ff3d201959",
+      "patch_chars": 323541,
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "staging branch 553e0b4e file content; exact added-file unified diff reconstructed; per-file patch endpoint returned null"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/provenance/SQL_SOURCE_APPLIED_CROSSWALK_20261217.json",
+      "patch_fingerprint_fnv1a64": "eefc24a636333ece",
+      "patch_chars": 107141,
+      "algorithm": "FNV-1a 64-bit over UTF-16 code units",
+      "recovered_from": "staging branch 553e0b4e file content; exact added-file unified diff reconstructed; per-file patch endpoint returned null"
+    },
+    {
+      "pr": 117,
+      "path": "erp.html",
+      "new_blob_sha": "2c48110a03a8ac8943830f25b9f112a28c13d20e",
+      "patch_fingerprint_fnv1a64": "eb04f995f2c81129",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 117,
+      "path": "supabase/functions/dlice-orders/index.ts",
+      "new_blob_sha": "02e466e869a6b2f66462ed8ad6776d1520d31643",
+      "patch_fingerprint_fnv1a64": "7919359075e675df",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 164,
+      "path": "docs/audit/FEATURE_ACCEPTANCE_EVIDENCE_MATRIX_20261129.json",
+      "new_blob_sha": "51392a28f9b591adc2b5bb8143314d4cf8a4c8e8",
+      "patch_fingerprint_fnv1a64": "73058b2544c0269f",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 177,
+      "path": "docs/audit/FEATURE_ACCEPTANCE_EVIDENCE_MATRIX_20261129.json",
+      "new_blob_sha": "b4a6cf78ffd578725576b1a038a768b4e55eed0f",
+      "patch_fingerprint_fnv1a64": "90e5045f2f5ef92f",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "docs/audit/FEATURE_ACCEPTANCE_EVIDENCE_MATRIX_20261129.json",
+      "new_blob_sha": "81111b6ae896356811f27c3ec0e4f05ccbc3622c",
+      "patch_fingerprint_fnv1a64": "223f6d04003a85aa",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "docs/audit/FEATURE_GAP_REMEDIATION_REGISTER_20261121.md",
+      "new_blob_sha": "bbc01b6e6e2c13535149a614d060cf275dc5ed24",
+      "patch_fingerprint_fnv1a64": "6d69fa8aa930ac4b",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "docs/audit/FEATURE_ID_CROSSWALK_20261129.json",
+      "new_blob_sha": "5120c86726c3a731aeb99b8e1768d6d294fbea51",
+      "patch_fingerprint_fnv1a64": "1bd4110b1111c42e",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "docs/audit/NOT_VERIFIED_REMEDIATION_BACKLOG_20261129.json",
+      "new_blob_sha": "cafee9a5c5c859304ddab95518ee2200ffbaaf10",
+      "patch_fingerprint_fnv1a64": "5bcb664dde860da9",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
+      "new_blob_sha": "1850f2232937bacc99ded2b5c4bede43f4263302",
+      "patch_fingerprint_fnv1a64": "564d22f8a0df3e18",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "docs/audit/STAGING_MIGRATION_CROSSWALK_20261129.json",
+      "new_blob_sha": "4cdeb288cea6759519301c357dcdbe1414a2a8e6",
+      "patch_fingerprint_fnv1a64": "fa476ad941c3ce29",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "docs/audit/STAGING_MIGRATION_PROVENANCE_RECONCILIATION_20261203.md",
+      "new_blob_sha": "b8be3fb5e7a1b9fe25ea0f66387b1cf4379c854b",
+      "patch_fingerprint_fnv1a64": "ec6ed9dece93de05",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "docs/audit/SUPABASE_INDEX_PERFORMANCE_REMEDIATION_20261121.md",
+      "new_blob_sha": "624c4e5e62f0065edec4db1c4795d13ac1c11ca9",
+      "patch_fingerprint_fnv1a64": "6210abd77ff53063",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "docs/audit/SUPABASE_UNUSED_INDEX_REVIEW_20261121.md",
+      "new_blob_sha": "72390229a2eefdb8dd40f333364c49faa81a8106",
+      "patch_fingerprint_fnv1a64": "b0f478ee6d682f12",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "docs/audit/T01_T39_SOURCE_PARITY_AUDIT_20261129.md",
+      "new_blob_sha": "5f168a354225f8e56dae2030efabafbfc86b7c73",
+      "patch_fingerprint_fnv1a64": "67d77995a8cbcd1a",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "docs/audits/applied-migration-divergent-bodies-2026-12-04.md",
+      "new_blob_sha": "f78df5813ddbe7f67d1009e345dfb0c7fef9289f",
+      "patch_fingerprint_fnv1a64": "08e3c655115d845d",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "docs/audits/recovered-applied-migration-sql-2026-12-03.md",
+      "new_blob_sha": "71719abdee923f4f2d27dddaf29b29fba0e62be9",
+      "patch_fingerprint_fnv1a64": "c225ff7ed66fbf7a",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "erp.html",
+      "new_blob_sha": "15c4ad8cef01c115eebad8c466892cbc1d4c9d9b",
+      "patch_fingerprint_fnv1a64": "7475a966998d6615",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/functions/dlice-orders/index.ts",
+      "new_blob_sha": "2663d1706908bc9eaf8a6058afaee3478d53bf26",
+      "patch_fingerprint_fnv1a64": "ec992f1023d1a667",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+      "new_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
+      "patch_fingerprint_fnv1a64": "429edbf4c20d57fc",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+      "new_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
+      "patch_fingerprint_fnv1a64": "f8af995996775214",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+      "new_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+      "patch_fingerprint_fnv1a64": "99100ce677c355da",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+      "new_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+      "patch_fingerprint_fnv1a64": "3d9534c9bba2aac9",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/eight_domain_rls_acl.test.sql",
+      "new_blob_sha": "817be99571f2f21364881326cdf99c0efd98df52",
+      "patch_fingerprint_fnv1a64": "6aeaa13f77f77cf4",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/eight_domain_workflow.test.sql",
+      "new_blob_sha": "64945d8c07ea068d827aeae0114078c02c675ddf",
+      "patch_fingerprint_fnv1a64": "16a30f1e1b3197b7",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/finance_prior_period_adjustment_approval_posting.test.sql",
+      "new_blob_sha": "0b3d91107e36f6d20c3b07bd0fdb177da844aa1d",
+      "patch_fingerprint_fnv1a64": "daacda25110e9c24",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/foreign_key_covering_indexes.test.sql",
+      "new_blob_sha": "b434ce3008d3a6678c78b9cb8c377341c6d960db",
+      "patch_fingerprint_fnv1a64": "da2cc3e23f034bad",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/hr_workforce_payroll.test.sql",
+      "new_blob_sha": "31c0d81a2e446544ad8b9611e4e5cc9e14c923a8",
+      "patch_fingerprint_fnv1a64": "728d45f0a13e58cc",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/menu_recipe_kitchen_rpc_parity.test.sql",
+      "new_blob_sha": "8290915c8b8f8c8d3d50c8acb04c617c6a23e5f2",
+      "patch_fingerprint_fnv1a64": "66d4d713e463a200",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/owner_metadata_boolean.test.sql",
+      "new_blob_sha": "0d6d80ac7f6db91a2dbda7fa213dba04206a8848",
+      "patch_fingerprint_fnv1a64": "ab371fe653544982",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/pos_cash_preallocated_tender_finalization.test.sql",
+      "new_blob_sha": "970502ba385468e20cbdb6214ad5617512687620",
+      "patch_fingerprint_fnv1a64": "56c7a053470b5ae1",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/pos_cash_reconciliation_idempotency_close_gate.test.sql",
+      "new_blob_sha": "0a48cb64048fa4491a78b0473589d64552c93b63",
+      "patch_fingerprint_fnv1a64": "be07062e5c59e714",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/pos_checkout_runtime_security_contract.test.sql",
+      "new_blob_sha": "cfb9b10074faffbfe9325d595970906ac21813a9",
+      "patch_fingerprint_fnv1a64": "fb3034fce7d758fb",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/pos_historical_cash_backfill_fail_closed.test.sql",
+      "new_blob_sha": "d429cce20c1f0e17a4c684bf35e017e9ef1195db",
+      "patch_fingerprint_fnv1a64": "ed9387966b8aeb29",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/pos_midtrans_snap_v4_redirect.test.sql",
+      "new_blob_sha": "3aae101cadae145a48e7ad51c6fd1de29ec0fb8c",
+      "patch_fingerprint_fnv1a64": "e0661e69f7b247cd",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/pos_sale_tenant_recipe_bom.test.sql",
+      "new_blob_sha": "4af8f5d27e34062a9f843bdf5e6c10ca644e35e3",
+      "patch_fingerprint_fnv1a64": "e2c56f180908742c",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/service_role_jwt_guard_contract.test.sql",
+      "new_blob_sha": "31d3d76f801aa1888d034855d6cf2904849537a8",
+      "patch_fingerprint_fnv1a64": "56218d825f1e71ba",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/tenant_bootstrap_atomic.test.sql",
+      "new_blob_sha": "26ac0d43595853cd81d3c913d3cf0020e93b25ed",
+      "patch_fingerprint_fnv1a64": "276f186dae1ddfd4",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/tenant_cashier_membership_access.test.sql",
+      "new_blob_sha": "f26fda2b78fa4f7a7f1f971c482bb2c847ed01c9",
+      "patch_fingerprint_fnv1a64": "2446b9f9431d44a0",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/tenant_direct_client_rls_contract.test.sql",
+      "new_blob_sha": "d573a858f4b633f489fc2f15363f58570c2ba92c",
+      "patch_fingerprint_fnv1a64": "f788c306cae853df",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/tenant_invite_atomic.test.sql",
+      "new_blob_sha": "9c778834a0eb5e6f0a12769f1e6a214c71130688",
+      "patch_fingerprint_fnv1a64": "e9255e8bba3baa34",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/tests/tenant_onboarding_atomic.test.sql",
+      "new_blob_sha": "705549e9b902e05e3f9669cac24ecd182845fb1f",
+      "patch_fingerprint_fnv1a64": "60ad51a99c696d32",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "tests/contracts/admin-access-review-recovery-support-workflows.test.mjs",
+      "new_blob_sha": "b6c8cf1b73ed117db624e392787172749ebfeaa9",
+      "patch_fingerprint_fnv1a64": "7b9ae6a7fc0f4e65",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "tests/contracts/admin-permission-audit-contract.test.mjs",
+      "new_blob_sha": "2d18149bbcd725d15ccedc83e7630c755d3ac6da",
+      "patch_fingerprint_fnv1a64": "f2c01e451bfcc048",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "tests/contracts/bi-evidence-ingestion-contract.test.mjs",
+      "new_blob_sha": "21b0b9bebafe8cfebff8d1cb7cd903f91df8871f",
+      "patch_fingerprint_fnv1a64": "809b6a021554958d",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "tests/contracts/bi-forecast-report-alert-workflows.test.mjs",
+      "new_blob_sha": "b2ee37bd3aab01fe037ad248deefdf52ac2e5690",
+      "patch_fingerprint_fnv1a64": "e6ce63e1754d8fdb",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "tests/contracts/blocked-acceptance-remediation-workflows.test.mjs",
+      "new_blob_sha": "a41bfbef6348569a6bd19f53d6bda1e1e487651d",
+      "patch_fingerprint_fnv1a64": "109966d3e4fd84cb",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "tests/contracts/branch-checklist-audit-contract.test.mjs",
+      "new_blob_sha": "4502d05833a13166f3d497d4747ae4be4273eee7",
+      "patch_fingerprint_fnv1a64": "19372bc025836a10",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "tests/contracts/branch-operations-costing-integration.test.mjs",
+      "new_blob_sha": "86deba9a8ab0040529a03c4a9219ac98ad498371",
+      "patch_fingerprint_fnv1a64": "99dc76925a3a4ebb",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "tests/contracts/branch-operations-persistence-sql-contract.test.mjs",
+      "new_blob_sha": "211d3182fb52c6b914b3a0a700fc142d0591258b",
+      "patch_fingerprint_fnv1a64": "7530a3b42e4c94f8",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "tests/contracts/branch-operations-rpc-signature-contract.test.mjs",
+      "new_blob_sha": "fa1163c2cee308cb95760bb907528e9cb3e1e0aa",
+      "patch_fingerprint_fnv1a64": "a0b475ae3fff9257",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "tests/contracts/branch-operations-supabase-repository.test.mjs",
+      "new_blob_sha": "c22dd6f8ee577ad31732148e312708fd1cde1239",
+      "patch_fingerprint_fnv1a64": "18de7a7b4d906195",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "tests/contracts/branch-operations-workflows.test.mjs",
+      "new_blob_sha": "e82eb89b0c453f9683dbe08b3648bed65ffe9ec8",
+      "patch_fingerprint_fnv1a64": "a061fb175f225bb8",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 217,
+      "path": "tests/contracts/branch-product-availability.test.mjs",
+      "new_blob_sha": "63b8aa65638b0f4ba5b5f115d0df9fa66dc95b8c",
+      "patch_fingerprint_fnv1a64": "fa981ebeedbefd7e",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/FEATURE_ACCEPTANCE_EVIDENCE_MATRIX_20261129.json",
+      "new_blob_sha": "81111b6ae896356811f27c3ec0e4f05ccbc3622c",
+      "patch_fingerprint_fnv1a64": "223f6d04003a85aa",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/FEATURE_GAP_REMEDIATION_REGISTER_20261121.md",
+      "new_blob_sha": "bbc01b6e6e2c13535149a614d060cf275dc5ed24",
+      "patch_fingerprint_fnv1a64": "6d69fa8aa930ac4b",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/FEATURE_ID_CROSSWALK_20261129.json",
+      "new_blob_sha": "5120c86726c3a731aeb99b8e1768d6d294fbea51",
+      "patch_fingerprint_fnv1a64": "1bd4110b1111c42e",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/NOT_VERIFIED_REMEDIATION_BACKLOG_20261129.json",
+      "new_blob_sha": "cafee9a5c5c859304ddab95518ee2200ffbaaf10",
+      "patch_fingerprint_fnv1a64": "5bcb664dde860da9",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/PR36_CHANGED_FILE_MANIFEST_20261213_PART1.json",
+      "new_blob_sha": "4f89f89f3751110ed3f06a4845754cbffd458136",
+      "patch_fingerprint_fnv1a64": "22561ab96d9db073",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
+      "new_blob_sha": "1850f2232937bacc99ded2b5c4bede43f4263302",
+      "patch_fingerprint_fnv1a64": "564d22f8a0df3e18",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/PR_DELTA_MIGRATION_WORKFLOW_RECONCILIATION_20261216.md",
+      "new_blob_sha": "f16f5cc65d1e8839be8d9676655d4e684eaad64a",
+      "patch_fingerprint_fnv1a64": "9663e9e723eb1ad2",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/PR_FILE_MANIFEST_51_20261216.json.md",
+      "new_blob_sha": "aa658e3b6291e9a5c3c30efef1b234d420f5fd6d",
+      "patch_fingerprint_fnv1a64": "a1fd8f24af393b2f",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audits/applied-migration-divergent-bodies-2026-12-04.md",
+      "new_blob_sha": "f78df5813ddbe7f67d1009e345dfb0c7fef9289f",
+      "patch_fingerprint_fnv1a64": "08e3c655115d845d",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audits/recovered-applied-migration-sql-2026-12-03.md",
+      "new_blob_sha": "71719abdee923f4f2d27dddaf29b29fba0e62be9",
+      "patch_fingerprint_fnv1a64": "c225ff7ed66fbf7a",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/HR_PAYROLL_FINANCE_PROVIDER_RECONCILIATION_2026-11-28.md",
+      "new_blob_sha": "4e20ca9a78346980f087945d6e1a352614352e2b",
+      "patch_fingerprint_fnv1a64": "9858acb9e68b8d31",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/HR_RECRUITMENT_TRAINING_PERFORMANCE_2026-11-27.md",
+      "new_blob_sha": "25b11fd36b3ca9fd914779cc327e1815782398d5",
+      "patch_fingerprint_fnv1a64": "7cfb6a3b91844004",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/INTEGRATIONS_CONNECTOR_HEALTH_CATALOG_SYNC_2026-11-27.md",
+      "new_blob_sha": "79fc4595e466316f1696239430927de8cbc56b65",
+      "patch_fingerprint_fnv1a64": "2d2f0e87c76cb572",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/INVENTORY_FIFO_FEFO_VALUATION_2026-11-27.md",
+      "new_blob_sha": "1966ab201f901ef1b5a5ab95969987a31e7d2c97",
+      "patch_fingerprint_fnv1a64": "d1d52a30a2ffacd0",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/KITCHEN_ROUTING_FOOD_SAFETY_ALLERGENS_2026-11-27.md",
+      "new_blob_sha": "6e3b24f38d1d539ae382371293dba47737b08cd2",
+      "patch_fingerprint_fnv1a64": "fe5d0728e179eab4",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/MENU_RECIPE_BOM_UNIT_ECONOMICS_2026-11-27.md",
+      "new_blob_sha": "75f84f2907215a745e13f34c0670fc8f13ce00c5",
+      "patch_fingerprint_fnv1a64": "e729e0d1780c6cc6",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/MIDTRANS_POS_INTEGRATION_20261129.md",
+      "new_blob_sha": "f5fe45126f29b51dfadb0de65253b3b0c9224045",
+      "patch_fingerprint_fnv1a64": "fbf231e3a07be39b",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/MIDTRANS_POS_SIMULATION_20261129.md",
+      "new_blob_sha": "e0a2e3349dd69790c05fd6fa86f5a0cebb8092bb",
+      "patch_fingerprint_fnv1a64": "4d52db49698a20e5",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/ORDER_CHANNEL_ETA_SLA_2026-11-27.md",
+      "new_blob_sha": "64150a9e4cbd6ae271130800a472981c2914109c",
+      "patch_fingerprint_fnv1a64": "f6e90d4f577e31a4",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/ORDER_MANAGEMENT_GAP_IMPLEMENTATION_CONTRACT_2026-12-14.md",
+      "new_blob_sha": "fa7bfadf405ca44ff47fe53368ffa733e064ffcd",
+      "patch_fingerprint_fnv1a64": "def926527c2e218a",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/POS_PROMOTION_COUPON_VOUCHER_2026-11-27.md",
+      "new_blob_sha": "3ad39435f99d28f2f87f31c197b20b9bfb83e3d8",
+      "patch_fingerprint_fnv1a64": "f8ec6f0710ad2164",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/PROCUREMENT_SUPPLIER_WORKFLOWS_2026-11-27.md",
+      "new_blob_sha": "46261a847e7b4f9e517bb61447ee9c24f4398bc0",
+      "patch_fingerprint_fnv1a64": "2fc1bf13c327a539",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/QUALITY_PILOT_ROLLBACK_ACCESSIBILITY_GATES_2026-11-27.md",
+      "new_blob_sha": "e15076b0befbec12d3cd6defe1c1d9845922b32f",
+      "patch_fingerprint_fnv1a64": "45ac87d575ebe95a",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/RESELLER_MANUAL_PAYMENT_POLICY_20261129.md",
+      "new_blob_sha": "f4187cb7451b67e429423526b5583ddcf22b5dd9",
+      "patch_fingerprint_fnv1a64": "494e9a8d20343658",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/RESELLER_SALES_ORDER_WORKFLOW.md",
+      "new_blob_sha": "0834d4415d78161684efcbed660df9df382997a6",
+      "patch_fingerprint_fnv1a64": "a8b06f6cfc34fb66",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/SAAS_BILLING_WORKFLOW_2026-11-26.md",
+      "new_blob_sha": "78ab85bf99b9cd8c852118b263bc1bea52e8c19b",
+      "patch_fingerprint_fnv1a64": "7cef26d145496f03",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/STAGING_SCHEMA_RECONNAISSANCE_EIGHT_DOMAINS_2026-11-25.md",
+      "new_blob_sha": "9160f2765b63b59dad3e3b8d99eeccfc3d193093",
+      "patch_fingerprint_fnv1a64": "55114c3c57d9d39a",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "docs/implementation/sql/BI_ANALYTICS_SCHEMA_DRAFT.sql",
+      "new_blob_sha": "f429534b5a064d6cc70bf3cbaa64a50244f5a41c",
+      "patch_fingerprint_fnv1a64": "549d2fec357050aa",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "erp.html",
+      "new_blob_sha": "4c0fa79eb10840dea7692e6e5a40ae1536971ceb",
+      "patch_fingerprint_fnv1a64": "cdb5b8ff563ddfe6",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/functions/dlice-orders/index.ts",
+      "new_blob_sha": "d36f790e3c8c09ba4333db9c3676d0bd8f5e2273",
+      "patch_fingerprint_fnv1a64": "75380cc531d536b8",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+      "new_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
+      "patch_fingerprint_fnv1a64": "429edbf4c20d57fc",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+      "new_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
+      "patch_fingerprint_fnv1a64": "f8af995996775214",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+      "new_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+      "patch_fingerprint_fnv1a64": "99100ce677c355da",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+      "new_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+      "patch_fingerprint_fnv1a64": "3d9534c9bba2aac9",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql",
+      "new_blob_sha": "40c35a8fca112775c670103d965ca06c93feceb3",
+      "patch_fingerprint_fnv1a64": "afd234427adc6c96",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261206063012_procurement_po_approval.sql",
+      "new_blob_sha": "30ef086d776352f76eaf9776001f91d90e2e0b6b",
+      "patch_fingerprint_fnv1a64": "0e25af5b827904de",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261206070554_hr_employee_onboarding_atomic.sql",
+      "new_blob_sha": "4a71e806af8e86cf428378e374927581f96ff777",
+      "patch_fingerprint_fnv1a64": "e461bbfa0363d357",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261206070601_pos_sale_fulfillment_transition_atomic.sql",
+      "new_blob_sha": "96620613d475578718be2679f59d22bee166c3f8",
+      "patch_fingerprint_fnv1a64": "7fab7f132787f088",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261207124419_production_floor_finished_goods_separation.sql",
+      "new_blob_sha": "8ec3049f9cd2688cffa1110c58e6a922d7ea8725",
+      "patch_fingerprint_fnv1a64": "04c67f42c27a453e",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261207125258_finished_goods_ledger_service_role_acl.sql",
+      "new_blob_sha": "43257d4aced48aea66b25424adc2762b4b9e9945",
+      "patch_fingerprint_fnv1a64": "6cd2b301cd86f326",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261208140055_finished_goods_foreign_key_indexes.sql",
+      "new_blob_sha": "6589eb944b85e39376cff8372f539268ce889f6a",
+      "patch_fingerprint_fnv1a64": "e9a743242b338102",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/tests/eight_domain_rls_acl.test.sql",
+      "new_blob_sha": "817be99571f2f21364881326cdf99c0efd98df52",
+      "patch_fingerprint_fnv1a64": "6aeaa13f77f77cf4",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 289,
+      "path": "docs/audit/PR36_CHANGED_FILE_MANIFEST_20261213_PART1.json",
+      "new_blob_sha": "4f89f89f3751110ed3f06a4845754cbffd458136",
+      "patch_fingerprint_fnv1a64": "22561ab96d9db073",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/audit/FEATURE_ACCEPTANCE_EVIDENCE_MATRIX_20261129.json",
+      "new_blob_sha": "81111b6ae896356811f27c3ec0e4f05ccbc3622c",
+      "patch_fingerprint_fnv1a64": "223f6d04003a85aa",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/audit/FEATURE_GAP_REMEDIATION_REGISTER_20261121.md",
+      "new_blob_sha": "bbc01b6e6e2c13535149a614d060cf275dc5ed24",
+      "patch_fingerprint_fnv1a64": "6d69fa8aa930ac4b",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/audit/FEATURE_ID_CROSSWALK_20261129.json",
+      "new_blob_sha": "5120c86726c3a731aeb99b8e1768d6d294fbea51",
+      "patch_fingerprint_fnv1a64": "1bd4110b1111c42e",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/audit/NOT_VERIFIED_REMEDIATION_BACKLOG_20261129.json",
+      "new_blob_sha": "cafee9a5c5c859304ddab95518ee2200ffbaaf10",
+      "patch_fingerprint_fnv1a64": "5bcb664dde860da9",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/audit/PRD_FEATURE_EVIDENCE_LEDGER_20261126.json",
+      "new_blob_sha": "1850f2232937bacc99ded2b5c4bede43f4263302",
+      "patch_fingerprint_fnv1a64": "564d22f8a0df3e18",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/audit/PR_HISTORY_AND_STAGING_RECONCILIATION_2026-11-28.md",
+      "new_blob_sha": "1a5098354e6f044a349748d6fc39c1352b59b7fa",
+      "patch_fingerprint_fnv1a64": "3ad2d3b38c1a3537",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/audit/PR_INVENTORY_CURRENT_RELEASE_GATE_20261121.md",
+      "new_blob_sha": "f99fbb066acaa95e36746d39656aa77bd50c4336",
+      "patch_fingerprint_fnv1a64": "eeb457d81b738013",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/audit/STAGING_MIGRATION_CROSSWALK_20261129.json",
+      "new_blob_sha": "4cdeb288cea6759519301c357dcdbe1414a2a8e6",
+      "patch_fingerprint_fnv1a64": "fa476ad941c3ce29",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/audit/STAGING_MIGRATION_PROVENANCE_2026-12-06.md",
+      "new_blob_sha": "1c015abd934d465eb30eb27500b204a6d754e53b",
+      "patch_fingerprint_fnv1a64": "74b3b114fba24658",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/audit/STAGING_MIGRATION_PROVENANCE_RECONCILIATION_20261203.md",
+      "new_blob_sha": "b8be3fb5e7a1b9fe25ea0f66387b1cf4379c854b",
+      "patch_fingerprint_fnv1a64": "ec6ed9dece93de05",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/audits/applied-migration-divergent-bodies-2026-12-04.md",
+      "new_blob_sha": "f78df5813ddbe7f67d1009e345dfb0c7fef9289f",
+      "patch_fingerprint_fnv1a64": "08e3c655115d845d",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/audits/recovered-applied-migration-sql-2026-12-03.md",
+      "new_blob_sha": "71719abdee923f4f2d27dddaf29b29fba0e62be9",
+      "patch_fingerprint_fnv1a64": "c225ff7ed66fbf7a",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261206120000_customer_price_policy_quantity_tiers.sql",
+      "new_blob_sha": "6e4d595c814133fba7aaf47cf1a8c43a61df08c3",
+      "patch_fingerprint_fnv1a64": "720b54e45db44de3",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261206130000_reseller_h2_cutoff_guard.sql",
+      "new_blob_sha": "6c84d159d4f74ccf48167406db3e724c51d42259",
+      "patch_fingerprint_fnv1a64": "f960f514a9d2435a",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261206143000_reseller_sales_order_aggregate.sql",
+      "new_blob_sha": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
+      "patch_fingerprint_fnv1a64": "b80b05c61c6961d6",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261206160000_public_checkout_owner_price_snapshot.sql",
+      "new_blob_sha": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
+      "patch_fingerprint_fnv1a64": "73e603fa7ef27ed9",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261207131000_finished_goods_foreign_key_indexes.sql",
+      "new_blob_sha": "52933a4abd2ee780d302396ddc5cf8f5471a6568",
+      "patch_fingerprint_fnv1a64": "29234206fdcaec7a",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261208/20261128101500_executive_sales_monitor.sql",
+      "new_blob_sha": "58ef1c259ce1dc4f5864b9402c05b6d6b284a707",
+      "patch_fingerprint_fnv1a64": "bf13c0f8717fe77d",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261208/20261128102000_executive_approval_center.sql",
+      "new_blob_sha": "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+      "patch_fingerprint_fnv1a64": "dd0c6ab24a5ee1cf",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261208/20261128103000_pos_shift_cash_workflow.sql",
+      "new_blob_sha": "18f2ab2bef55ca01aa4833b28b6e65e4af9d397f",
+      "patch_fingerprint_fnv1a64": "f295953d5b262364",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261208/20261128103500_order_state_transition_atomic.sql",
+      "new_blob_sha": "6bc1e551224f65efabd11f7a4b420296aec0ed70",
+      "patch_fingerprint_fnv1a64": "19065e66231282a7",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261208/20261128104000_pos_sale_fulfillment_types.sql",
+      "new_blob_sha": "499ac1ec9480dad0f89967ceacfe3b1e0e31a2c1",
+      "patch_fingerprint_fnv1a64": "3246817fcadedbc5",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261208/20261129050000_menu_recipe_workflows.sql",
+      "new_blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+      "patch_fingerprint_fnv1a64": "1160362688ca6a47",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261208/20261129051000_kitchen_production_workflows.sql",
+      "new_blob_sha": "c60994be66b77b9e8c32f38869ac61e701d2ca45",
+      "patch_fingerprint_fnv1a64": "3c8cc1f53f80e4dd",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261208/20261129153600_pos_manual_approval_atomic_tender_finalize.sql",
+      "new_blob_sha": "622999519057e4d563faf9faa44e4cb473e57b52",
+      "patch_fingerprint_fnv1a64": "4ab9bd6d4013883d",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261208/20261129172425_20261130102000_pos_cash_tender_receipt_finance_finalization.sql",
+      "new_blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+      "patch_fingerprint_fnv1a64": "76488562c72b43b5",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261208/20261129172429_20261130102500_kds_ticket_item_tenant_scope.sql",
+      "new_blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+      "patch_fingerprint_fnv1a64": "36d4f78ca750e9e0",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261208/20261129172431_20261130103000_admin_profile_audited_security_definer_owner_guard.sql",
+      "new_blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+      "patch_fingerprint_fnv1a64": "38e3729def3f63f4",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "docs/migration-source-archive/20261208/20261130102000_pos_cash_tender_receipt_finance_finalization.sql",
+      "new_blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+      "patch_fingerprint_fnv1a64": "76488562c72b43b5",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "erp.html",
+      "new_blob_sha": "7714154837f87935283b6c022569c3013127d34f",
+      "patch_fingerprint_fnv1a64": "f9b1f9c43c0f4c2d",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/functions/dlice-orders/index.ts",
+      "new_blob_sha": "cc42b21a4c32680b7ab742259ec882610e67c266",
+      "patch_fingerprint_fnv1a64": "6ffdcaa7500ed3b9",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+      "new_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
+      "patch_fingerprint_fnv1a64": "429edbf4c20d57fc",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+      "new_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
+      "patch_fingerprint_fnv1a64": "f8af995996775214",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+      "new_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+      "patch_fingerprint_fnv1a64": "99100ce677c355da",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+      "new_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+      "patch_fingerprint_fnv1a64": "3d9534c9bba2aac9",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/tests/eight_domain_rls_acl.test.sql",
+      "new_blob_sha": "817be99571f2f21364881326cdf99c0efd98df52",
+      "patch_fingerprint_fnv1a64": "6aeaa13f77f77cf4",
+      "recovered_from": "Git blob content; synthesized exact added-file unified diff"
+    },
+    {
+      "pr": 117,
+      "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+      "patch_fingerprint_fnv1a64": "f428115d9befcd1b",
+      "algorithm": "FNV-1a 64-bit over canonical rename metadata v1",
+      "recovered_from": "same old/new Git blob SHA; fingerprint covers rename-from/to metadata and 100% similarity"
+    },
+    {
+      "pr": 117,
+      "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+      "patch_fingerprint_fnv1a64": "286f770bda4c2c8d",
+      "algorithm": "FNV-1a 64-bit over canonical rename metadata v1",
+      "recovered_from": "same old/new Git blob SHA; fingerprint covers rename-from/to metadata and 100% similarity"
+    },
+    {
+      "pr": 164,
+      "path": "erp.html",
+      "patch_fingerprint_fnv1a64": "dd30394aeeb49c4a",
+      "algorithm": "FNV-1a 64-bit over canonical single-hunk unified diff v1 generated from exact old/new Git blobs",
+      "recovered_from": "single-hunk unified diff reconstructed from exact old/new Git blob contents"
+    },
+    {
+      "pr": 217,
+      "path": "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
+      "patch_fingerprint_fnv1a64": "471b2d2c861e9c94",
+      "algorithm": "FNV-1a 64-bit over canonical single-hunk unified diff v1 generated from exact old/new Git blobs",
+      "recovered_from": "single-hunk unified diff reconstructed from exact old/new Git blob contents"
+    },
+    {
+      "pr": 246,
+      "path": "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
+      "patch_fingerprint_fnv1a64": "471b2d2c861e9c94",
+      "algorithm": "FNV-1a 64-bit over canonical single-hunk unified diff v1 generated from exact old/new Git blobs",
+      "recovered_from": "single-hunk unified diff reconstructed from exact old/new Git blob contents"
+    },
+    {
+      "pr": 290,
+      "path": "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
+      "patch_fingerprint_fnv1a64": "471b2d2c861e9c94",
+      "algorithm": "FNV-1a 64-bit over canonical single-hunk unified diff v1 generated from exact old/new Git blobs",
+      "recovered_from": "single-hunk unified diff reconstructed from exact old/new Git blob contents"
+    }
+  ],
+  "generated_at": "2026-12-18",
+  "notes": [
+    "Three additional PR #246 added-file patch fingerprints recovered from current staging HEAD 553e0b4e; their exact added-file unified diff was reconstructed from content because GitHub returned patch=null. This reconstruction format was validated byte-for-byte against an available PR patch.",
+    "Recovered missing patch fingerprints for all added-file occurrences by fetching the exact Git blob and synthesizing GitHub's standard added-file unified diff. The method was validated byte-for-byte against an available PR patch.",
+    "Closed the final six missing path fingerprints: two identical-content renames use deterministic rename metadata fingerprints; four modified occurrences use canonical single-hunk unified diffs reconstructed from exact old/new Git blobs. These are explicitly labeled separately from GitHub-returned patch text."
+  ]
+}
