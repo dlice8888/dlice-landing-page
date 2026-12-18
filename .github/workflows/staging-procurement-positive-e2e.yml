@@ -79,7 +79,6 @@ jobs:
           STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
           STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_USER_ID }}
           STAGING_QA_FINANCE_CONTROLLER_EMAIL: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_EMAIL }}
-          STAGING_QA_FINANCE_CONTROLLER_PASSWORD: ${{ secrets.}}
           STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
         run: node tests/staging/procurement-receiving-positive.mjs
       - name: Validate reconciliation artifact even when the E2E fails
