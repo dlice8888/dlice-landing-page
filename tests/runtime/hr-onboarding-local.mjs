@@ -75,7 +75,9 @@ let ownerUsername;
 let validOwner = null;
 const activeOwnerProfiles = ownerProfiles.filter((row) => row.is_active === true).sort((a, b) => String(a.user_id).localeCompare(String(b.user_id)));
 const missingAuthOwnerProfiles = [];
+const incompleteAuthOwnerProfiles = [];
 const invalidAuthOwnerProfiles = [];
+let ownerBootstrapStatus = "REUSED_EXISTING_OWNER_PROFILE";
 for (const profile of activeOwnerProfiles) {
   if (!profile.user_id) {
     invalidAuthOwnerProfiles.push({ user_id: null, reason: "active_owner_profile_missing_user_id" });
@@ -88,8 +90,14 @@ for (const profile of activeOwnerProfiles) {
   }
   if (response.status === 404) {
     missingAuthOwnerProfiles.push(profile);
+  } else if (response.ok && body?.id === profile.user_id
+    && !Object.prototype.hasOwnProperty.call(body.app_metadata ?? {}, "platform_owner")) {
+    // A pre-existing active Owner profile may be present in a fresh local replay
+    // without the hardened app_metadata claim. Keep this repair restricted to
+    // exactly one Owner profile and this loopback-only disposable Auth instance.
+    incompleteAuthOwnerProfiles.push({ profile, user: body });
   } else {
-    invalidAuthOwnerProfiles.push({ user_id: profile.user_id, status: response.status });
+    invalidAuthOwnerProfiles.push({ user_id: profile.user_id, status: response.status, reason: "auth_identity_or_platform_owner_claim_invalid" });
   }
 }
 if (validOwner) {
@@ -125,7 +133,35 @@ if (validOwner) {
   const { response, body } = await requestJson(`${api}/auth/v1/admin/users/${ownerId}`, { headers: serviceHeaders });
   assert.ok(response.ok && body?.id === ownerId && body.app_metadata?.platform_owner === true,
     "local Auth identity must reconcile to the existing Owner profile UUID and boolean platform_owner claim");
+} else if (ownerProfiles.length === 1 && activeOwnerProfiles.length === 1
+  && incompleteAuthOwnerProfiles.length === 1
+  && missingAuthOwnerProfiles.length === 0 && invalidAuthOwnerProfiles.length === 0) {
+  // Reconcile only the app_metadata boolean on the exact, sole active Owner
+  // identity in this disposable local Supabase stack. Never promote a different
+  // Auth user, create a second Owner profile, or touch shared Staging/Production.
+  const existing = incompleteAuthOwnerProfiles[0];
+  ownerId = existing.profile.user_id;
+  ownerUsername = existing.profile.username || `hrowner${ownerId.replaceAll("-", "").slice(0, 12)}`;
+  const { response, body } = await requestJson(`${api}/auth/v1/admin/users/${ownerId}`, {
+    method: "PUT",
+    headers: serviceHeaders,
+    body: JSON.stringify({
+      app_metadata: { ...(existing.user.app_metadata ?? {}), platform_owner: true },
+    }),
+  });
+  assert.ok(response.ok && body?.id === ownerId && body.app_metadata?.platform_owner === true,
+    "the sole existing local Owner identity must receive the boolean platform_owner claim");
 } else {
+  console.error(JSON.stringify({
+    probe: "LOCAL_HR_ONBOARDING",
+    status: "BLOCKED",
+    owner_profile_count: ownerProfiles.length,
+    active_owner_profile_count: activeOwnerProfiles.length,
+    missing_auth_owner_count: missingAuthOwnerProfiles.length,
+    incomplete_platform_owner_claim_count: incompleteAuthOwnerProfiles.length,
+    invalid_auth_owner_count: invalidAuthOwnerProfiles.length,
+    secretsPrinted: false,
+  }));
   throw new Error("Disposable local replay has ambiguous or invalid Owner profiles; refusing to create or promote another Owner identity.");
 }
 const tenantId = randomUUID();
@@ -172,6 +208,7 @@ if (ownerProfiles.length === 0) {
     p_username: ownerUsername,
   });
   assert.equal(ownerBootstrap?.ok, true, "service_role must bootstrap a platform Owner using only the granted Auth columns");
+  ownerBootstrapStatus = "PASS";
 }
 
 const positions = await getRows("job_positions", "code=eq.cashier&is_active=eq.true&select=id,code,is_head_office,default_permissions");
@@ -241,7 +278,8 @@ assert.equal(authLookup, employeeId, "service_role must resolve the confirmed Au
 console.log(JSON.stringify({
   probe: "LOCAL_HR_ONBOARDING",
   status: "PASS",
-  owner_bootstrap: "PASS",
+  owner_identity: "PASS",
+  owner_bootstrap: ownerBootstrapStatus,
   auth_identity_lookup: "PASS",
   hr_onboarding: "PASS",
   idempotent_replay: "PASS",
