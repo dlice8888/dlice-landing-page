@@ -13,6 +13,7 @@ on:
       - "scripts/qa/pos-tenant-bom-consumption.sh"
       - "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
       - "tests/runtime/procurement-supplier-invoice-intake-local.mjs"
+      - "tests/runtime/hr-onboarding-local.mjs"
       - "tests/fixtures/canonical-tenant-replay.sql"
       - ".github/workflows/disposable-migration-replay.yml"
   # Replay candidate migrations on every branch push; this uses only a disposable local database.
@@ -136,6 +137,10 @@ jobs:
             sleep 1
           done
           curl --silent --show-error --fail "${api_url}/auth/v1/health" >/dev/null
+          LOCAL_SUPABASE_PROJECT_DIR="$tmp" \
+            LOCAL_SUPABASE_DISPOSABLE_CONFIRMED=yes \
+            node "$GITHUB_WORKSPACE/tests/runtime/hr-onboarding-local.mjs"
+          echo "PASS: local Auth metadata grants, Owner bootstrap, atomic HR onboarding and idempotent replay completed."
           supabase functions serve dlice-orders --no-verify-jwt >"$tmp/dlice-orders-functions.log" 2>&1 &
           function_pid=$!
           api_port=$((base_port + 1))
