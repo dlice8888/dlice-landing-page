@@ -159,7 +159,7 @@ else
 fi
 
 # Restore the expected exact-head receiver state after the rollback probe.
-psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -f "$REPLACEMENT_MIGRATION_FILE"
+psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 --single-transaction -f "$REPLACEMENT_MIGRATION_FILE"
 psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -Atq -c "
   select case
     when position('POS_TENDER_PREALLOCATED_MISMATCH' in pg_get_functiondef(
