@@ -1,0 +1,722 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "target_tree_sha": "21bb254c14479036c80e54441ea3fbdfbb617c50",
+  "generated_at": "2026-12-18",
+  "file_provenance": {
+    "file_occurrences": 3257,
+    "pr_count": 36,
+    "unique_paths": 1130,
+    "unique_path_blob_changes": 1518,
+    "patch_fingerprint_missing": 0,
+    "source_blob_unresolved": 0,
+    "new_blob_sha_missing": 0,
+    "new_blob_bytes_missing": 0,
+    "target_presence_by_occurrence": {
+      "EXACT_PATH_IDENTICAL": 2588,
+      "PATH_PRESENT_CONTENT_DIFFERS": 417,
+      "ABSENT": 204,
+      "PRESENT_UNDER_OTHER_PATH": 48
+    },
+    "unique_change_receiver_proof": {
+      "exact_blob_presence": 917,
+      "not_exact_blob_presence": 601
+    }
+  },
+  "canonical_ownership": {
+    "unique_changes": 1518,
+    "owner_finalized_unique": 63,
+    "owner_candidate_cardinality": {
+      "exactly_one": 647,
+      "ambiguous_or_none": 871,
+      "no_candidate": 0,
+      "multiple_candidates": 871
+    },
+    "owner_conflict_paths": 866,
+    "blob_conflict_paths": 196,
+    "unassigned_paths": [
+      "supabase/functions/dlice-orders/index.ts",
+      "api/runtime-config.js",
+      "erp.html",
+      "index.html",
+      "supabase/config.toml",
+      "README.md",
+      "docs/2026-10-21-p0-cross-module-acceptance-protocol.md",
+      "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
+      "docs/FNB_OS_PRD_TRACEABILITY_2026-10-23.md",
+      "docs/FNB_OS_SUPERPOWERS_EXECUTION_2026-10-24.md",
+      "docs/FREE_OPTIMIZATION_ROLLOUT.md",
+      "docs/PR_DEPENDENCY_GRAPH.md",
+      "docs/PR_RECONCILIATION_FINAL_REPORT.md",
+      "docs/PR_RECONCILIATION_MASTER.md",
+      "docs/STAGING_23_ITEM_STATUS_2026-10-20.md",
+      "docs/STAGING_INTERNAL_TABLE_DENY_POLICY_ROLLOUT.md",
+      "docs/STAGING_MIGRATION_DRIFT_AND_DENIAL_RUNTIME_EVIDENCE_20261027.md",
+      "docs/STAGING_MIGRATION_RECONCILIATION_2026-10-25.md",
+      "docs/STAGING_RELEASE_CHECKLIST.md",
+      "docs/STAGING_UI_CATALOG_ROLLOUT_2026-10-21.md",
+      "docs/release/MIGRATION_SOURCE_RECOVERY_20261022140302.md",
+      "docs/release/operational-e2e-acceptance.md",
+      "docs/release/performance-assessment.md",
+      "docs/release/pr-76-78-migration-acceptance.md",
+      "docs/release/release-evidence-index.md",
+      "docs/release/staging-baseline.md",
+      "docs/release/staging-configuration-report.md",
+      "docs/release/staging-owner-authorization.md",
+      "supabase/staging-repairs/20261025_owner_operational_profile_bootstrap.sql",
+      "track.html",
+      "vercel.json",
+      "src/fnb-transactional-workflows.mjs",
+      "src/providers/xendit-payout-reconciliation.mjs",
+      "src/providers/xendit-payout-v3.mjs",
+      "docs/implementation/NOT_VERIFIED_65_REMEDIATION_BACKLOG_2026-11-28.md",
+      "src/pricing-policy-engine.mjs",
+      "docs/FEATURE_WORKFLOW_IMPLEMENTATION_NOTES.md",
+      "docs/MIGRATION_MANIFEST_STAGING_2026-12-01.md",
+      "docs/RPC_PARITY_CROSSWALK_PR164.md",
+      "scripts/verify-feature-evidence-gates.mjs",
+      "docs/implementation/BLOCKED_ACCEPTANCE_REMEDIATION_2026-11-27.md",
+      "docs/implementation/EIGHT_DOMAIN_MIGRATION_NOTES_2026-11-27.md",
+      "docs/implementation/EIGHT_DOMAIN_TRANSACTIONAL_ADAPTERS_2026-11-25.md",
+      "docs/implementation/EIGHT_DOMAIN_WORKFLOW_BASELINE_2026-11-25.md",
+      "docs/implementation/SAAS_BILLING_WORKFLOW_2026-11-26.md",
+      "docs/implementation/STAGING_SCHEMA_RECONNAISSANCE_EIGHT_DOMAINS_2026-11-25.md",
+      "docs/release/2026-11-21-free-leaked-password-guard.md",
+      "docs/release/2026-11-21-leaked-password-protection-runbook.md",
+      "docs/release/2026-11-24-fk-index-remediation.md",
+      "docs/release/2026-12-03-staging-cashier-auth-provisioning.md",
+      "docs/release/OWNER_METADATA_BOOLEAN_HARDENING_20261120.md",
+      "src/bi-lineage-freshness.mjs",
+      "src/bi-publication-readiness.mjs",
+      "src/blocked-acceptance-remediation-workflows.mjs",
+      "src/fnb-cross-domain-rules.mjs",
+      "src/fnb-domain-acceptance-rules.mjs",
+      "src/fnb-domain-workflows.mjs",
+      "src/saas-entitlement-enforcement.mjs",
+      "src/supabase-saas-adapter.mjs",
+      "src/workers/bi-evidence-ingestion-worker.mjs",
+      "src/workers/saas-billing-metering-worker.mjs",
+      "docs/architecture/canonical-18-domain-workflow-ownership.md",
+      "docs/legacy-staging-artifacts/README.md",
+      "docs/legacy-staging-artifacts/bootstrap-qa-accounts.mjs",
+      "docs/migration-source-archive/20261206120000_customer_price_policy_quantity_tiers.sql",
+      "docs/release/2026-12-08-staging-migration-history-reconciliation.md",
+      "docs/release/2026-12-10-staging-migration-history-repair-baseline.md",
+      "docs/release/2026-12-14-migration-source-recovery.md",
+      "docs/release/2026-12-15-staging-cors-origin-reconciliation.md",
+      "docs/release/2026-12-16-staging-migration-provenance.md",
+      "docs/release/MIGRATION_PORT_RECONCILIATION_2026-12-11.md"
+    ],
+    "unassigned_path_count": 71,
+    "finalized_file_dispositions": {
+      "BLOCKED": 3160,
+      "ABSORB": 22,
+      "KEEP": 63
+    },
+    "occurrence_disposition_counts": {
+      "BLOCKED": 3172,
+      "ABSORB": 22,
+      "KEEP": 63
+    },
+    "gate": "BLOCKED",
+    "merge_authorized": false
+  },
+  "pr_disposition": {
+    "pr_count": 36,
+    "decisions": {
+      "KEEP": 0,
+      "ABSORB": 0,
+      "SUPERSEDED": 0,
+      "BLOCKED": 36
+    },
+    "decision_counts": {
+      "BLOCKED": 36
+    },
+    "records": [
+      {
+        "pr": 71,
+        "files": 8,
+        "dispositions": {
+          "BLOCKED": 8
+        },
+        "unfinalized": 8,
+        "notExact": 8,
+        "ownerAmbiguous": 3,
+        "missingReceiverBlob": 5,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 104,
+        "files": 4,
+        "dispositions": {
+          "BLOCKED": 4
+        },
+        "unfinalized": 4,
+        "notExact": 4,
+        "ownerAmbiguous": 1,
+        "missingReceiverBlob": 3,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 107,
+        "files": 6,
+        "dispositions": {
+          "BLOCKED": 6
+        },
+        "unfinalized": 6,
+        "notExact": 6,
+        "ownerAmbiguous": 3,
+        "missingReceiverBlob": 3,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 111,
+        "files": 11,
+        "dispositions": {
+          "BLOCKED": 11
+        },
+        "unfinalized": 11,
+        "notExact": 11,
+        "ownerAmbiguous": 4,
+        "missingReceiverBlob": 7,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 117,
+        "files": 180,
+        "dispositions": {
+          "BLOCKED": 179,
+          "ABSORB": 1
+        },
+        "unfinalized": 180,
+        "notExact": 57,
+        "ownerAmbiguous": 172,
+        "missingReceiverBlob": 15,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 123,
+        "files": 8,
+        "dispositions": {
+          "BLOCKED": 8
+        },
+        "unfinalized": 8,
+        "notExact": 8,
+        "ownerAmbiguous": 6,
+        "missingReceiverBlob": 2,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 127,
+        "files": 13,
+        "dispositions": {
+          "BLOCKED": 13
+        },
+        "unfinalized": 13,
+        "notExact": 13,
+        "ownerAmbiguous": 4,
+        "missingReceiverBlob": 9,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 146,
+        "files": 22,
+        "dispositions": {
+          "BLOCKED": 22
+        },
+        "unfinalized": 22,
+        "notExact": 22,
+        "ownerAmbiguous": 5,
+        "missingReceiverBlob": 17,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 150,
+        "files": 17,
+        "dispositions": {
+          "BLOCKED": 17
+        },
+        "unfinalized": 17,
+        "notExact": 17,
+        "ownerAmbiguous": 5,
+        "missingReceiverBlob": 12,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 160,
+        "files": 5,
+        "dispositions": {
+          "BLOCKED": 5
+        },
+        "unfinalized": 5,
+        "notExact": 5,
+        "ownerAmbiguous": 4,
+        "missingReceiverBlob": 1,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 161,
+        "files": 6,
+        "dispositions": {
+          "BLOCKED": 6
+        },
+        "unfinalized": 6,
+        "notExact": 6,
+        "ownerAmbiguous": 5,
+        "missingReceiverBlob": 1,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 162,
+        "files": 68,
+        "dispositions": {
+          "BLOCKED": 68
+        },
+        "unfinalized": 68,
+        "notExact": 68,
+        "ownerAmbiguous": 46,
+        "missingReceiverBlob": 22,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 163,
+        "files": 15,
+        "dispositions": {
+          "BLOCKED": 15
+        },
+        "unfinalized": 15,
+        "notExact": 15,
+        "ownerAmbiguous": 9,
+        "missingReceiverBlob": 6,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 164,
+        "files": 210,
+        "dispositions": {
+          "BLOCKED": 207,
+          "ABSORB": 3
+        },
+        "unfinalized": 210,
+        "notExact": 79,
+        "ownerAmbiguous": 190,
+        "missingReceiverBlob": 20,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 167,
+        "files": 5,
+        "dispositions": {
+          "BLOCKED": 5
+        },
+        "unfinalized": 5,
+        "notExact": 4,
+        "ownerAmbiguous": 2,
+        "missingReceiverBlob": 3,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 177,
+        "files": 1,
+        "dispositions": {
+          "BLOCKED": 1
+        },
+        "unfinalized": 1,
+        "notExact": 1,
+        "ownerAmbiguous": 1,
+        "missingReceiverBlob": 0,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 181,
+        "files": 68,
+        "dispositions": {
+          "BLOCKED": 65,
+          "ABSORB": 3
+        },
+        "unfinalized": 68,
+        "notExact": 47,
+        "ownerAmbiguous": 45,
+        "missingReceiverBlob": 32,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 215,
+        "files": 25,
+        "dispositions": {
+          "BLOCKED": 25
+        },
+        "unfinalized": 25,
+        "notExact": 16,
+        "ownerAmbiguous": 17,
+        "missingReceiverBlob": 11,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 216,
+        "files": 9,
+        "dispositions": {
+          "BLOCKED": 9
+        },
+        "unfinalized": 9,
+        "notExact": 9,
+        "ownerAmbiguous": 5,
+        "missingReceiverBlob": 6,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 217,
+        "files": 657,
+        "dispositions": {
+          "BLOCKED": 647,
+          "ABSORB": 10
+        },
+        "unfinalized": 657,
+        "notExact": 118,
+        "ownerAmbiguous": 637,
+        "missingReceiverBlob": 36,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 221,
+        "files": 4,
+        "dispositions": {
+          "BLOCKED": 4
+        },
+        "unfinalized": 4,
+        "notExact": 4,
+        "ownerAmbiguous": 3,
+        "missingReceiverBlob": 1,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 222,
+        "files": 1,
+        "dispositions": {
+          "BLOCKED": 1
+        },
+        "unfinalized": 1,
+        "notExact": 1,
+        "ownerAmbiguous": 0,
+        "missingReceiverBlob": 1,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 223,
+        "files": 3,
+        "dispositions": {
+          "BLOCKED": 3
+        },
+        "unfinalized": 3,
+        "notExact": 1,
+        "ownerAmbiguous": 3,
+        "missingReceiverBlob": 0,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 225,
+        "files": 31,
+        "dispositions": {
+          "BLOCKED": 30,
+          "ABSORB": 1
+        },
+        "unfinalized": 31,
+        "notExact": 25,
+        "ownerAmbiguous": 30,
+        "missingReceiverBlob": 4,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 238,
+        "files": 1,
+        "dispositions": {
+          "BLOCKED": 1
+        },
+        "unfinalized": 1,
+        "notExact": 1,
+        "ownerAmbiguous": 1,
+        "missingReceiverBlob": 0,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 246,
+        "files": 917,
+        "dispositions": {
+          "BLOCKED": 854,
+          "KEEP": 63
+        },
+        "unfinalized": 854,
+        "notExact": 0,
+        "ownerAmbiguous": 842,
+        "missingReceiverBlob": 0,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 278,
+        "files": 9,
+        "dispositions": {
+          "BLOCKED": 9
+        },
+        "unfinalized": 9,
+        "notExact": 9,
+        "ownerAmbiguous": 7,
+        "missingReceiverBlob": 8,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 279,
+        "files": 26,
+        "dispositions": {
+          "BLOCKED": 26
+        },
+        "unfinalized": 26,
+        "notExact": 11,
+        "ownerAmbiguous": 26,
+        "missingReceiverBlob": 2,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 280,
+        "files": 2,
+        "dispositions": {
+          "BLOCKED": 2
+        },
+        "unfinalized": 2,
+        "notExact": 2,
+        "ownerAmbiguous": 2,
+        "missingReceiverBlob": 0,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 284,
+        "files": 43,
+        "dispositions": {
+          "BLOCKED": 39,
+          "ABSORB": 4
+        },
+        "unfinalized": 43,
+        "notExact": 18,
+        "ownerAmbiguous": 39,
+        "missingReceiverBlob": 6,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 285,
+        "files": 24,
+        "dispositions": {
+          "BLOCKED": 24
+        },
+        "unfinalized": 24,
+        "notExact": 18,
+        "ownerAmbiguous": 17,
+        "missingReceiverBlob": 7,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 286,
+        "files": 27,
+        "dispositions": {
+          "BLOCKED": 27
+        },
+        "unfinalized": 27,
+        "notExact": 3,
+        "ownerAmbiguous": 27,
+        "missingReceiverBlob": 0,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 287,
+        "files": 6,
+        "dispositions": {
+          "BLOCKED": 6
+        },
+        "unfinalized": 6,
+        "notExact": 6,
+        "ownerAmbiguous": 3,
+        "missingReceiverBlob": 3,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 288,
+        "files": 10,
+        "dispositions": {
+          "BLOCKED": 10
+        },
+        "unfinalized": 10,
+        "notExact": 10,
+        "ownerAmbiguous": 1,
+        "missingReceiverBlob": 9,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 289,
+        "files": 48,
+        "dispositions": {
+          "BLOCKED": 48
+        },
+        "unfinalized": 48,
+        "notExact": 6,
+        "ownerAmbiguous": 48,
+        "missingReceiverBlob": 0,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      },
+      {
+        "pr": 290,
+        "files": 767,
+        "dispositions": {
+          "BLOCKED": 767
+        },
+        "unfinalized": 767,
+        "notExact": 40,
+        "ownerAmbiguous": 767,
+        "missingReceiverBlob": 0,
+        "decision": "BLOCKED",
+        "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+      }
+    ]
+  },
+  "workflow_owner_consolidation": {
+    "max_workflow_owner_prs": 18,
+    "domain_count": 18,
+    "owner_prs_created": 0,
+    "merge_authorized": false,
+    "unassigned_source_prs": [
+      {
+        "pr": 162,
+        "reason": "SPLIT_BY_PATH_REQUIRED"
+      },
+      {
+        "pr": 164,
+        "reason": "SPLIT_BY_PATH_REQUIRED"
+      },
+      {
+        "pr": 181,
+        "reason": "SPLIT_BY_PATH_REQUIRED"
+      },
+      {
+        "pr": 278,
+        "reason": "SPLIT_BY_PATH_REQUIRED"
+      },
+      {
+        "pr": 246,
+        "reason": "STAGING_RELEASE_UMBRELLA_NOT_A_WORKFLOW_OWNER"
+      }
+    ],
+    "unassigned_paths": [
+      "supabase/functions/dlice-orders/index.ts",
+      "api/runtime-config.js",
+      "erp.html",
+      "index.html",
+      "supabase/config.toml",
+      "README.md",
+      "docs/2026-10-21-p0-cross-module-acceptance-protocol.md",
+      "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
+      "docs/FNB_OS_PRD_TRACEABILITY_2026-10-23.md",
+      "docs/FNB_OS_SUPERPOWERS_EXECUTION_2026-10-24.md",
+      "docs/FREE_OPTIMIZATION_ROLLOUT.md",
+      "docs/PR_DEPENDENCY_GRAPH.md",
+      "docs/PR_RECONCILIATION_FINAL_REPORT.md",
+      "docs/PR_RECONCILIATION_MASTER.md",
+      "docs/STAGING_23_ITEM_STATUS_2026-10-20.md",
+      "docs/STAGING_INTERNAL_TABLE_DENY_POLICY_ROLLOUT.md",
+      "docs/STAGING_MIGRATION_DRIFT_AND_DENIAL_RUNTIME_EVIDENCE_20261027.md",
+      "docs/STAGING_MIGRATION_RECONCILIATION_2026-10-25.md",
+      "docs/STAGING_RELEASE_CHECKLIST.md",
+      "docs/STAGING_UI_CATALOG_ROLLOUT_2026-10-21.md",
+      "docs/release/MIGRATION_SOURCE_RECOVERY_20261022140302.md",
+      "docs/release/operational-e2e-acceptance.md",
+      "docs/release/performance-assessment.md",
+      "docs/release/pr-76-78-migration-acceptance.md",
+      "docs/release/release-evidence-index.md",
+      "docs/release/staging-baseline.md",
+      "docs/release/staging-configuration-report.md",
+      "docs/release/staging-owner-authorization.md",
+      "supabase/staging-repairs/20261025_owner_operational_profile_bootstrap.sql",
+      "track.html",
+      "vercel.json",
+      "src/fnb-transactional-workflows.mjs",
+      "src/providers/xendit-payout-reconciliation.mjs",
+      "src/providers/xendit-payout-v3.mjs",
+      "docs/implementation/NOT_VERIFIED_65_REMEDIATION_BACKLOG_2026-11-28.md",
+      "src/pricing-policy-engine.mjs",
+      "docs/FEATURE_WORKFLOW_IMPLEMENTATION_NOTES.md",
+      "docs/MIGRATION_MANIFEST_STAGING_2026-12-01.md",
+      "docs/RPC_PARITY_CROSSWALK_PR164.md",
+      "scripts/verify-feature-evidence-gates.mjs",
+      "docs/implementation/BLOCKED_ACCEPTANCE_REMEDIATION_2026-11-27.md",
+      "docs/implementation/EIGHT_DOMAIN_MIGRATION_NOTES_2026-11-27.md",
+      "docs/implementation/EIGHT_DOMAIN_TRANSACTIONAL_ADAPTERS_2026-11-25.md",
+      "docs/implementation/EIGHT_DOMAIN_WORKFLOW_BASELINE_2026-11-25.md",
+      "docs/implementation/SAAS_BILLING_WORKFLOW_2026-11-26.md",
+      "docs/implementation/STAGING_SCHEMA_RECONNAISSANCE_EIGHT_DOMAINS_2026-11-25.md",
+      "docs/release/2026-11-21-free-leaked-password-guard.md",
+      "docs/release/2026-11-21-leaked-password-protection-runbook.md",
+      "docs/release/2026-11-24-fk-index-remediation.md",
+      "docs/release/2026-12-03-staging-cashier-auth-provisioning.md",
+      "docs/release/OWNER_METADATA_BOOLEAN_HARDENING_20261120.md",
+      "src/bi-lineage-freshness.mjs",
+      "src/bi-publication-readiness.mjs",
+      "src/blocked-acceptance-remediation-workflows.mjs",
+      "src/fnb-cross-domain-rules.mjs",
+      "src/fnb-domain-acceptance-rules.mjs",
+      "src/fnb-domain-workflows.mjs",
+      "src/saas-entitlement-enforcement.mjs",
+      "src/supabase-saas-adapter.mjs",
+      "src/workers/bi-evidence-ingestion-worker.mjs",
+      "src/workers/saas-billing-metering-worker.mjs",
+      "docs/architecture/canonical-18-domain-workflow-ownership.md",
+      "docs/legacy-staging-artifacts/README.md",
+      "docs/legacy-staging-artifacts/bootstrap-qa-accounts.mjs",
+      "docs/migration-source-archive/20261206120000_customer_price_policy_quantity_tiers.sql",
+      "docs/release/2026-12-08-staging-migration-history-reconciliation.md",
+      "docs/release/2026-12-10-staging-migration-history-repair-baseline.md",
+      "docs/release/2026-12-14-migration-source-recovery.md",
+      "docs/release/2026-12-15-staging-cors-origin-reconciliation.md",
+      "docs/release/2026-12-16-staging-migration-provenance.md",
+      "docs/release/MIGRATION_PORT_RECONCILIATION_2026-12-11.md"
+    ]
+  },
+  "blockers": [
+    "601 unique path+blob changes lack exact receiver-blob proof.",
+    "Only 63 unique changes have finalized canonical ownership.",
+    "871 unique changes have multiple owner candidates; 71 generic/shared paths remain unassigned.",
+    "All 36 PR-level dispositions remain BLOCKED until every file row is closed.",
+    "Zero of 18 workflow-owner PRs has been created; merge authorization remains false."
+  ]
+}
