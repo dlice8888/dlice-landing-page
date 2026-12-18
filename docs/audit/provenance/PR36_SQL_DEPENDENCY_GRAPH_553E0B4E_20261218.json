@@ -29246,5 +29246,46 @@
     "Two lexical strongly-connected components remain; object-reference cycles need statement-level review before treating graph as a migration DAG.",
     "The graph is lexical and does not fully model dynamic SQL, trigger execution, function bodies, extension state, role ownership, RLS policy semantics or transaction-time dependencies.",
     "Exact source-to-applied version parity is not byte identity; 16 migration history names differ from current source migration names."
-  ]
+  ],
+  "missing_source_provenance": [
+    {
+      "blob_sha": "c1d1de05b61055a0003a889d70b5e41a298caffd",
+      "path": "supabase/migrations/20261121140000_order_expiry_payment_lifecycle.sql",
+      "source_pr": 127,
+      "source_pr_head": "e52ea75a218eedecc513ec52311adaee25f241ba",
+      "pr_state": "OPEN_UNMERGED",
+      "target_status": "ABSENT_FROM_STAGING_SOURCE_AND_HISTORY",
+      "runtime_objects_absent": [
+        "public.expire_stale_order_reservations",
+        "public.idx_order_reservations_active_expiry",
+        "public.idx_payment_records_pending_without_proof"
+      ],
+      "dependency_raw_edge_references": 0,
+      "notes": "Migration defines order reservation expiry, no-proof payment cleanup, payment-verification compensation, and pg_cron scheduling. Runtime presence query confirmed the named function and indexes absent."
+    },
+    {
+      "blob_sha": "eb18d4a92e3474f6a5598e94caf9a805c0ff4073",
+      "path": "supabase/migrations/20261121180000_supersede_stale_payment_attempts.sql",
+      "source_pr": 127,
+      "source_pr_head": "e52ea75a218eedecc513ec52311adaee25f241ba",
+      "pr_state": "OPEN_UNMERGED",
+      "target_status": "ABSENT_FROM_STAGING_SOURCE_AND_HISTORY",
+      "runtime_objects_absent": [
+        "public.payment_records.superseded_by_payment_id",
+        "public.payment_records.superseded_at",
+        "public.payment_records_supersession_state_check",
+        "public.payment_records_one_paid_per_order_idx"
+      ],
+      "dependency_raw_edge_references": 0,
+      "notes": "Migration defines explicit supersession state and updates payment verification. Runtime presence query confirmed the columns, check constraint, and unique index absent."
+    }
+  ],
+  "missing_source_dependency_summary": {
+    "missing_migration_paths": 2,
+    "source_pr": 127,
+    "pr_state": "OPEN_UNMERGED",
+    "missing_raw_edge_references": 50,
+    "missing_unique_edges": 21,
+    "staging_runtime_verification": "ALL_LISTED_OBJECTS_ABSENT"
+  }
 }
