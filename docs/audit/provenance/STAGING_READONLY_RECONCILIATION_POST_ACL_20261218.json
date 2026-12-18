@@ -1,0 +1,65 @@
+{
+  "repository": "dlice8888/dlice-landing-page",
+  "branch": "staging",
+  "branch_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "supabase_project": "higoadrzxnhzbbwhdbmh",
+  "generated_at": "2026-12-18T22:43:00+07:00",
+  "read_only": true,
+  "migration_history": {
+    "source_migrations_at_branch_head": 163,
+    "applied_history_rows": 164,
+    "applied_only_version": "20261218134320",
+    "applied_only_source_candidate_pr": 358,
+    "version_crosswalk_baseline_163_of_163": true
+  },
+  "schema_security": {
+    "public_tables": 256,
+    "rls_enabled_tables": 253,
+    "acl_target_tables": 12,
+    "acl_rls_enabled": 12,
+    "acl_client_select_denied": 12,
+    "acl_service_role_full_dml": 12,
+    "acl_migration_applied": true
+  },
+  "transactions": {
+    "payment_records": 6,
+    "paid_payment_records": 3,
+    "paid_payments_without_settlement_item": 3,
+    "payment_settlements": 66,
+    "payment_settlement_items": 66,
+    "pos_sales": 130,
+    "paid_pos_sales": 107,
+    "paid_sales_without_tender": 7,
+    "paid_sales_without_receipt": 7,
+    "paid_sales_without_finance_journal": 7,
+    "paid_sales_with_all_three": 100,
+    "finance_journal_entries": 166
+  },
+  "production": {
+    "production_batches": 0,
+    "production_batch_outputs": 0,
+    "finished_goods_movements": 0,
+    "finished_goods_inventory_outbox": 0
+  },
+  "workforce": {
+    "hr_employee_records": 1
+  },
+  "acceptance": {
+    "p01_p09": "PASS 9/9 on run 50307771805 (prior candidate evidence)",
+    "hr_onboarding": "PASS on run 50308004143 (prior candidate evidence)",
+    "pos_kds_inventory_finance_e6": "BLOCKED; current QA product lacks Owner-approved non-QA catalog/BOM mapping",
+    "reseller_e2e": "NOT_VERIFIED",
+    "procurement_e2e": "NOT_VERIFIED"
+  },
+  "release_gates": {
+    "tenant_isolation_released": false,
+    "public_tenant_routing_released": false,
+    "production_mutations": false
+  },
+  "limitations": [
+    "The 164 applied history rows do not yet have a 164-source crosswalk on staging HEAD; PR #358 source candidate remains unmerged.",
+    "Seven paid POS sales are missing tender, receipt and Finance journal linkage; three paid payment records lack settlement items.",
+    "No production batch, production output, Finished Goods movement or outbox evidence exists.",
+    "P01-P09 and HR PASS evidence belongs to earlier candidate workflow runs and does not constitute POS E6 or Finance reconciliation."
+  ]
+}
