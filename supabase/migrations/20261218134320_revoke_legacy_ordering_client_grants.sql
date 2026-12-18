@@ -1,8 +1,10 @@
 -- Reassert the server-only ACL contract for legacy ordering and payment tables.
 -- Source migrations already declare these tables server-only; live ACL drift
--- Generated with Supabase CLI v2.122.0 via migration new; applied to Staging at version 20261218134320
--- 553e0b4e69da60b8de4a4d6d0d90176637a963ec. Candidate is not yet applied.
--- showed explicit anon/authenticated grants. No policies are changed; service_role
+-- Generated with Supabase CLI v2.122.0 via migration new.
+-- Applied to Staging at version 20261218134320 while staging branch HEAD was
+-- 553e0b4e69da60b8de4a4d6d0d90176637a963ec. The database repair is live; this
+-- PR carries the missing executable source so branch and applied history can converge.
+-- It reasserts explicit anon/authenticated revokes; no policies are changed; service_role
 -- receives only the five Auth identity columns required by server-only RPCs.
 BEGIN;
 
