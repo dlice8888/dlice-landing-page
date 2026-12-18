@@ -111,8 +111,7 @@ begin
   if not found or v_auth_email is null then
     raise exception using errcode = '42501', message = 'HR_FINANCE_ONBOARD_CONFIRMED_AUTH_USER_REQUIRED';
   end if;
-  if v_auth_email is distinct from lower(p_username) || '@accounts.dlice.internal'
-    or v_auth_username is distinct from p_username then
+  if v_auth_username is distinct from p_username then
     raise exception using errcode = '42501', message = 'HR_FINANCE_ONBOARD_AUTH_USERNAME_MISMATCH';
   end if;
   if v_auth_idempotency_key is distinct from p_idempotency_key then
