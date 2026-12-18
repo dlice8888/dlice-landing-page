@@ -57,5 +57,24 @@ select ok(not has_column_privilege('service_role','auth.users','encrypted_passwo
  and not has_column_privilege('service_role','auth.users','phone_confirmed_at','SELECT')
  and not has_column_privilege('service_role','auth.users','last_sign_in_at','SELECT'),
  'service_role cannot read unrelated sensitive Auth user columns');
+set local role service_role;
+do $auth_column_access$
+begin
+  perform id, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data
+  from auth.users
+  limit 0;
+end
+$auth_column_access$;
+do $auth_sensitive_column_deny$
+begin
+  begin
+    perform encrypted_password from auth.users limit 0;
+    raise exception 'service_role unexpectedly read encrypted_password';
+  exception when insufficient_privilege then
+    null;
+  end;
+end
+$auth_sensitive_column_deny$;
+reset role;
 select * from finish();
 rollback;
