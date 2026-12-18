@@ -74,18 +74,17 @@ let ownerId;
 let ownerUsername;
 let validOwner = null;
 for (const profile of ownerProfiles.filter((row) => row.is_active === true).sort((a, b) => String(a.user_id).localeCompare(String(b.user_id)))) {
-  if (!profile.user_id || !profile.username) continue;
+  if (!profile.user_id) continue;
   const { response, body } = await requestJson(`${api}/auth/v1/admin/users/${profile.user_id}`, { headers: serviceHeaders });
   if (response.ok && body?.id === profile.user_id &&
-      body.app_metadata?.platform_owner === true &&
-      body.email === `${profile.username}@accounts.dlice.internal`) {
+      body.app_metadata?.platform_owner === true) {
     validOwner = profile;
     break;
   }
 }
 if (validOwner) {
   ownerId = validOwner.user_id;
-  ownerUsername = validOwner.username;
+  ownerUsername = validOwner.username || "existing-platform-owner";
 } else if (ownerProfiles.length === 0) {
   ownerId = randomUUID();
   ownerUsername = `hrowner${suffix}`;
