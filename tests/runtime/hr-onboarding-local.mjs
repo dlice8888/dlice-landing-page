@@ -68,6 +68,17 @@ async function rpc(name, args) {
   return body;
 }
 
+async function rpcExpectFailure(name, args, expectedCode, expectedMessage) {
+  const { response, body } = await requestJson(`${rest}/rpc/${name}`, {
+    method: "POST",
+    headers: serviceHeaders,
+    body: JSON.stringify(args),
+  });
+  assert.equal(response.status, 409, `expected SQLSTATE conflict from ${name}, got HTTP ${response.status}`);
+  assert.equal(body?.code, expectedCode);
+  assert.equal(body?.message, expectedMessage);
+}
+
 const suffix = randomUUID().replaceAll("-", "").slice(0, 12);
 const ownerId = randomUUID();
 const tenantId = randomUUID();
@@ -287,6 +298,63 @@ const financeAuthLookup = await rpc("hr_find_employee_auth_identity", {
 });
 assert.equal(financeAuthLookup, financeUserId);
 
+// A blank-permission membership in another tenant must fail closed for both
+// branch-worker and HQ Finance Controller onboarding, with no partial writes.
+const crossUserId = randomUUID();
+const crossUsername = `hrcross${suffix}`;
+const crossEmail = `${crossUsername}@accounts.dlice.internal`;
+const crossIdempotencyKey = `hr-cross-${suffix}`;
+await postAuthUser({
+  id: crossUserId,
+  email: crossEmail,
+  password: `${randomUUID()}Dd4!`,
+  email_confirm: true,
+  app_metadata: { platform_owner: false },
+  user_metadata: { username: crossUsername, hr_onboarding_idempotency_key: crossIdempotencyKey },
+});
+await insertFixture("tenant_memberships", {
+  tenant_id: tenantId,
+  user_id: crossUserId,
+  role: "tenant_member",
+  permissions: [],
+  status: "active",
+});
+const crossBranchArgs = {
+  p_tenant_id: defaultTenantId,
+  p_branch_id: hqBranches[0].id,
+  p_actor_user_id: ownerId,
+  p_employee_user_id: crossUserId,
+  p_username: crossUsername,
+  p_display_name: "HR Local Cross Tenant",
+  p_employee_number: `HR-XTEN-${suffix.toUpperCase()}`,
+  p_job_position_id: positions[0].id,
+  p_hired_on: hiredOn,
+  p_idempotency_key: crossIdempotencyKey,
+};
+await rpcExpectFailure("hr_onboard_employee_atomic", crossBranchArgs, "23505", "HR_ONBOARD_MEMBERSHIP_ALREADY_EXISTS");
+await rpcExpectFailure("hr_onboard_finance_controller_atomic", {
+  ...crossBranchArgs,
+  p_job_position_id: financePositions[0].id,
+  p_employee_number: `HR-FIN-XTEN-${suffix.toUpperCase()}`,
+  p_idempotency_key: `hr-fin-cross-${suffix}`,
+}, "23505", "HR_FINANCE_ONBOARD_MEMBERSHIP_ALREADY_EXISTS");
+const [crossProfiles, crossTargetMemberships, crossAssignments, crossEmployees, crossEvents, crossSourceMemberships] = await Promise.all([
+  getRows("admin_profiles", `user_id=eq.${crossUserId}&select=user_id,role`),
+  getRows("tenant_memberships", `tenant_id=eq.${defaultTenantId}&user_id=eq.${crossUserId}&select=id,user_id,role,permissions`),
+  getRows("branch_assignments", `user_id=eq.${crossUserId}&select=id,branch_id`),
+  getRows("hr_employee_records", `employee_user_id=eq.${crossUserId}&select=id,tenant_id`),
+  getRows("hr_employee_lifecycle_events", `employee_user_id=eq.${crossUserId}&select=id,tenant_id`),
+  getRows("tenant_memberships", `tenant_id=eq.${tenantId}&user_id=eq.${crossUserId}&select=id,user_id,role,permissions,status`),
+]);
+assert.equal(crossProfiles.length, 0);
+assert.equal(crossTargetMemberships.length, 0);
+assert.equal(crossAssignments.length, 0);
+assert.equal(crossEmployees.length, 0);
+assert.equal(crossEvents.length, 0);
+assert.equal(crossSourceMemberships.length, 1);
+assert.equal(crossSourceMemberships[0].role, "tenant_member");
+assert.deepEqual(crossSourceMemberships[0].permissions, []);
+
 console.log(JSON.stringify({
   probe: "LOCAL_HR_ONBOARDING",
   status: "PASS",
@@ -305,6 +373,10 @@ console.log(JSON.stringify({
   finance_membership_role: financeMemberships[0].role,
   finance_permissions: financeMemberships[0].permissions,
   finance_employee_record_count: financeEmployees.length,
+  cross_tenant_fail_closed: "PASS",
+  cross_tenant_source_membership_preserved: crossSourceMemberships.length === 1,
+  cross_tenant_partial_profile_count: crossProfiles.length,
+  cross_tenant_partial_employee_count: crossEmployees.length,
   finance_lifecycle_event_count: financeEvents.length,
   secretsPrinted: false,
 }));
