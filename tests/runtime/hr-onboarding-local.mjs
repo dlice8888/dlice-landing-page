@@ -69,26 +69,40 @@ async function rpc(name, args) {
 }
 
 const suffix = randomUUID().replaceAll("-", "").slice(0, 12);
-const ownerId = randomUUID();
+const existingOwners = await getRows("admin_profiles", "role=eq.owner&is_active=eq.true&select=user_id,username");
+assert.ok(existingOwners.length <= 1, "Disposable local replay must have at most one active Owner profile.");
+let ownerId;
+let ownerUsername;
+if (existingOwners.length === 1) {
+  ownerId = existingOwners[0].user_id;
+  ownerUsername = existingOwners[0].username;
+  assert.ok(ownerId && ownerUsername, "Existing local Owner profile must have its Auth UUID and username.");
+  const { response, body } = await requestJson(`${api}/auth/v1/admin/users/${ownerId}`, { headers: serviceHeaders });
+  assert.ok(response.ok && body?.id === ownerId, `Existing local Owner Auth identity lookup failed: HTTP ${response.status}`);
+  assert.equal(body.app_metadata?.platform_owner, true, "Existing local Owner must have boolean platform_owner metadata.");
+  assert.equal(body.email, `${ownerUsername}@accounts.dlice.internal`, "Existing local Owner email must match its internal username identity.");
+} else {
+  ownerId = randomUUID();
+  ownerUsername = `hrowner${suffix}`;
+  const ownerEmail = `${ownerUsername}@accounts.dlice.internal`;
+  await postAuthUser({
+    id: ownerId,
+    email: ownerEmail,
+    password: `${randomUUID()}Aa1!`,
+    email_confirm: true,
+    app_metadata: { platform_owner: true },
+    user_metadata: { username: ownerUsername },
+  });
+}
 const tenantId = randomUUID();
 const branchId = randomUUID();
 const employeeId = randomUUID();
-const ownerUsername = `hrowner${suffix}`;
-const ownerEmail = `${ownerUsername}@accounts.dlice.internal`;
 const employeeUsername = `hrcashier${suffix}`;
 const employeeEmail = `${employeeUsername}@accounts.dlice.internal`;
 const idempotencyKey = `hr-local-${suffix}`;
 const hiredOn = new Date().toISOString().slice(0, 10);
 const employeeNumber = `HR-LOCAL-${suffix.toUpperCase()}`;
 
-await postAuthUser({
-  id: ownerId,
-  email: ownerEmail,
-  password: `${randomUUID()}Aa1!`,
-  email_confirm: true,
-  app_metadata: { platform_owner: true },
-  user_metadata: { username: ownerUsername },
-});
 await postAuthUser({
   id: employeeId,
   email: employeeEmail,
@@ -118,11 +132,13 @@ await insertFixture("branches", {
   delivery_enabled: false,
 });
 
-const ownerBootstrap = await rpc("dlice_bootstrap_initial_owner", {
-  p_user_id: ownerId,
-  p_username: ownerUsername,
-});
-assert.equal(ownerBootstrap?.ok, true, "service_role must bootstrap a platform Owner using only the granted Auth columns");
+if (existingOwners.length === 0) {
+  const ownerBootstrap = await rpc("dlice_bootstrap_initial_owner", {
+    p_user_id: ownerId,
+    p_username: ownerUsername,
+  });
+  assert.equal(ownerBootstrap?.ok, true, "service_role must bootstrap a platform Owner using only the granted Auth columns");
+}
 
 const positions = await getRows("job_positions", "code=eq.cashier&is_active=eq.true&select=id,code,is_head_office,default_permissions");
 assert.equal(positions.length, 1, "exactly one active Cashier job position is required");
