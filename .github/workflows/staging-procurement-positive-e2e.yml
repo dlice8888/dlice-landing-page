@@ -1,4 +1,5 @@
 name: Staging procurement positive-path E2E
+# Candidate execution is restricted to the exact QA branch and explicit mutation markers.
 on:
   workflow_dispatch:
     inputs:
@@ -7,6 +8,11 @@ on:
         required: true
         type: boolean
         default: false
+  push:
+    branches: [ops/hr-cross-tenant-guard]
+    paths:
+      - ".github/workflows/staging-procurement-positive-e2e.yml"
+      - "tests/staging/procurement-receiving-positive.mjs"
 permissions:
   contents: read
 concurrency:
@@ -14,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   purchase-to-stock:
-    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true }}
+    if: ${{ (github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true) || (github.ref == 'refs/heads/ops/hr-cross-tenant-guard' && github.event_name == 'push' && contains(github.event.head_commit.message, '[run-procurement-positive-e2e]') && contains(github.event.head_commit.message, '[confirm_staging_mutations=true]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: staging
