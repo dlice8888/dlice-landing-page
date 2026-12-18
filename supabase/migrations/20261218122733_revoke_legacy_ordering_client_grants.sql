@@ -2,8 +2,8 @@
 -- Source migrations already declare these tables server-only; live ACL drift
 -- Generated with Supabase CLI v2.122.0 via migration new; based on Staging HEAD
 -- 553e0b4e69da60b8de4a4d6d0d90176637a963ec. Candidate is not yet applied.
--- showed explicit anon/authenticated grants. No policies or service_role grants
--- are changed by this forward-only repair.
+-- showed explicit anon/authenticated grants. No policies are changed; service_role
+-- receives only the five Auth identity columns required by server-only RPCs.
 BEGIN;
 
 REVOKE ALL PRIVILEGES ON TABLE
@@ -20,6 +20,9 @@ REVOKE ALL PRIVILEGES ON TABLE
   public.product_capacity,
   public.request_rate_limits
 FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT (id, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
+  ON TABLE auth.users TO service_role;
 
 DO $verify$
 DECLARE
@@ -63,6 +66,26 @@ BEGIN
   END LOOP;
   IF checked_count <> 12 THEN
     RAISE EXCEPTION 'Expected 12 server-only tables, found %', checked_count;
+  END IF;
+
+  IF NOT has_column_privilege('service_role', 'auth.users', 'id', 'SELECT')
+    OR NOT has_column_privilege('service_role', 'auth.users', 'email', 'SELECT')
+    OR NOT has_column_privilege('service_role', 'auth.users', 'email_confirmed_at', 'SELECT')
+    OR NOT has_column_privilege('service_role', 'auth.users', 'raw_app_meta_data', 'SELECT')
+    OR NOT has_column_privilege('service_role', 'auth.users', 'raw_user_meta_data', 'SELECT') THEN
+    RAISE EXCEPTION 'service_role is missing minimum Auth identity metadata column grants';
+  END IF;
+
+  IF has_column_privilege('anon', 'auth.users', 'id', 'SELECT')
+    OR has_column_privilege('authenticated', 'auth.users', 'id', 'SELECT') THEN
+    RAISE EXCEPTION 'Client roles must not read auth.users';
+  END IF;
+
+  IF has_column_privilege('service_role', 'auth.users', 'encrypted_password', 'SELECT')
+    OR has_column_privilege('service_role', 'auth.users', 'phone', 'SELECT')
+    OR has_column_privilege('service_role', 'auth.users', 'phone_confirmed_at', 'SELECT')
+    OR has_column_privilege('service_role', 'auth.users', 'last_sign_in_at', 'SELECT') THEN
+    RAISE EXCEPTION 'service_role must not receive unrelated sensitive auth.users column grants';
   END IF;
 END
 $verify$;
