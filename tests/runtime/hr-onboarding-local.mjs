@@ -9,7 +9,7 @@ if (!projectDir || process.env.LOCAL_SUPABASE_DISPOSABLE_CONFIRMED !== "yes") {
   process.exit(2);
 }
 
-const statusOutput = execFileSync("npx", ["--yes", "supabase@2.122.0", "status", "-o", "env"], { cwd: projectDir, encoding: "utf8" });
+const statusOutput = execFileSync("supabase", ["status", "-o", "env"], { cwd: projectDir, encoding: "utf8", timeout: 30_000 });
 const local = Object.fromEntries(statusOutput.split(/\r?\n/).flatMap((line) => {
   const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
   return match ? [[match[1], match[2].replace(/^"|"$/g, "")]] : [];
@@ -18,6 +18,7 @@ const api = local.API_URL.replace(/\/$/, "");
 const rest = local.REST_URL.replace(/\/$/, "");
 assert.ok(["127.0.0.1", "localhost", "::1"].includes(new URL(api).hostname), "HR runtime probe requires loopback Supabase");
 assert.ok(local.ANON_KEY && isServiceRoleKey(local.SERVICE_ROLE_KEY), "HR runtime probe requires valid local Supabase credentials");
+console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "local_api_discovered" }));
 
 const serviceHeaders = {
   apikey: local.SERVICE_ROLE_KEY,
@@ -26,7 +27,7 @@ const serviceHeaders = {
 };
 
 async function requestJson(url, options = {}) {
-  const response = await fetch(url, options);
+  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(20_000) });
   const text = await response.text();
   let body = null;
   try { body = text ? JSON.parse(text) : null; } catch { body = null; }
@@ -100,6 +101,7 @@ await postAuthUser({
   app_metadata: { platform_owner: true },
   user_metadata: { username: ownerUsername },
 });
+console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "owner_auth_created" }));
 await postAuthUser({
   id: employeeId,
   email: employeeEmail,
@@ -109,6 +111,7 @@ await postAuthUser({
   user_metadata: { username: employeeUsername, hr_onboarding_idempotency_key: idempotencyKey },
 });
 
+console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "cashier_auth_created" }));
 await insertFixture("tenants", {
   id: tenantId,
   slug: `hr-local-${suffix}`,
@@ -153,6 +156,7 @@ const args = {
   p_idempotency_key: idempotencyKey,
 };
 const first = await rpc("hr_onboard_employee_atomic", args);
+console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "cashier_onboarded" }));
 assert.equal(first?.ok, true);
 assert.equal(first?.replayed, false);
 assert.equal(first?.membership_role, "cashier");
@@ -253,6 +257,7 @@ const financeArgs = {
   p_idempotency_key: financeIdempotencyKey,
 };
 const financeFirst = await rpc("hr_onboard_finance_controller_atomic", financeArgs);
+console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "finance_controller_onboarded" }));
 assert.equal(financeFirst?.ok, true);
 assert.equal(financeFirst?.replayed, false);
 assert.equal(financeFirst?.membership_role, "finance");
@@ -354,6 +359,7 @@ assert.equal(crossEvents.length, 0);
 assert.equal(crossSourceMemberships.length, 1);
 assert.equal(crossSourceMemberships[0].role, "tenant_member");
 assert.deepEqual(crossSourceMemberships[0].permissions, []);
+console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "cross_tenant_fail_closed" }));
 
 console.log(JSON.stringify({
   probe: "LOCAL_HR_ONBOARDING",
