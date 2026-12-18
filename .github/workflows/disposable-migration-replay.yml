@@ -27,6 +27,7 @@ on:
       - "scripts/qa/pos-tenant-bom-consumption.sh"
       - "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
       - "tests/runtime/procurement-supplier-invoice-intake-local.mjs"
+      - "tests/runtime/hr-onboarding-local.mjs"
       - "tests/fixtures/canonical-tenant-replay.sql"
       - ".github/workflows/disposable-migration-replay.yml"
 
