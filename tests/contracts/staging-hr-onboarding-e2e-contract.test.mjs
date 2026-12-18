@@ -10,7 +10,7 @@ test("HR staging E2E is manual on staging and marker-gated on the exact QA candi
   assert.match(workflow, /confirm_staging_mutations:[\s\S]*?default: false/);
   assert.match(workflow, /github\.ref == 'refs\/heads\/staging'/);
   assert.match(workflow, /inputs\.confirm_staging_mutations == true/);
-  assert.match(workflow, /refs\/heads\/chore\/staging-role-account-identifiers/);
+  assert.match(workflow, /refs\/heads\/ops\/hr-cross-tenant-guard/);
   assert.match(workflow, /\[run-hr-onboarding-e2e\]/);
   assert.match(workflow, /\[confirm_staging_mutations=true\]/);
   assert.match(workflow, /environment: staging/);
