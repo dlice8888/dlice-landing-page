@@ -6,6 +6,7 @@ const root = new URL("../../", import.meta.url);
 const workflow = await readFile(new URL(".github/workflows/staging-tenant-isolation-acceptance.yml", root), "utf8");
 const procurement = await readFile(new URL("tests/staging/procurement-receiving-positive.mjs", root), "utf8");
 const isolationProbe = await readFile(new URL("tests/runtime/dlice-tenant-jwt-isolation.mjs", root), "utf8");
+const mutationPolicyAudit = await readFile(new URL(".github/workflows/staging-mutation-policy-audit.yml", root), "utf8");
 
 test("P01-P09 is manual on staging and push-triggered only on the exact read-only QA candidate branch", () => {
   const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
@@ -50,4 +51,12 @@ test("P03 labels the IT identity correctly and proves the expected absence of an
   assert.match(isolationProbe, /IT Auth identity verified; no operational admin profile is expected/);
   assert.match(isolationProbe, /adminProfileCount:profile\.length,expectedAdminProfileCount:0/);
   assert.doesNotMatch(isolationProbe, /it Auth identity and profile verified/);
+});
+
+test("workflow policy audit distinguishes read-only P01-P09 from marker-gated procurement writes", () => {
+  assert.match(mutationPolicyAudit, /assertReadOnlyTenantCandidate\(source\.tenant\)/);
+  assert.match(mutationPolicyAudit, /assertCandidateMutationGated\("procurement"/);
+  assert.match(mutationPolicyAudit, /\[run-procurement-positive-e2e\]/);
+  assert.match(mutationPolicyAudit, /\[confirm_staging_mutations=true\]/);
+  assert.match(mutationPolicyAudit, /assertManualOnly\("kds", source\.kds\)/);
 });
