@@ -1,4 +1,5 @@
 name: Staging procurement positive-path E2E
+# Candidate execution is restricted to the exact QA branch and explicit mutation markers.
 on:
   workflow_dispatch:
     inputs:
