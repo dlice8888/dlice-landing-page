@@ -1,0 +1,487 @@
+{
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "pr_count": 36,
+  "decisions": {
+    "KEEP": 0,
+    "ABSORB": 0,
+    "SUPERSEDED": 0,
+    "BLOCKED": 36
+  },
+  "pr_dispositions": [
+    {
+      "pr": 71,
+      "files": 8,
+      "dispositions": {
+        "BLOCKED": 8
+      },
+      "unfinalized": 8,
+      "notExact": 8,
+      "ownerAmbiguous": 3,
+      "missingReceiverBlob": 5,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 104,
+      "files": 4,
+      "dispositions": {
+        "BLOCKED": 4
+      },
+      "unfinalized": 4,
+      "notExact": 4,
+      "ownerAmbiguous": 1,
+      "missingReceiverBlob": 3,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 107,
+      "files": 6,
+      "dispositions": {
+        "BLOCKED": 6
+      },
+      "unfinalized": 6,
+      "notExact": 6,
+      "ownerAmbiguous": 3,
+      "missingReceiverBlob": 3,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 111,
+      "files": 11,
+      "dispositions": {
+        "BLOCKED": 11
+      },
+      "unfinalized": 11,
+      "notExact": 11,
+      "ownerAmbiguous": 4,
+      "missingReceiverBlob": 7,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 117,
+      "files": 180,
+      "dispositions": {
+        "BLOCKED": 179,
+        "ABSORB": 1
+      },
+      "unfinalized": 180,
+      "notExact": 57,
+      "ownerAmbiguous": 172,
+      "missingReceiverBlob": 15,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 123,
+      "files": 8,
+      "dispositions": {
+        "BLOCKED": 8
+      },
+      "unfinalized": 8,
+      "notExact": 8,
+      "ownerAmbiguous": 6,
+      "missingReceiverBlob": 2,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 127,
+      "files": 13,
+      "dispositions": {
+        "BLOCKED": 13
+      },
+      "unfinalized": 13,
+      "notExact": 13,
+      "ownerAmbiguous": 4,
+      "missingReceiverBlob": 9,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 146,
+      "files": 22,
+      "dispositions": {
+        "BLOCKED": 22
+      },
+      "unfinalized": 22,
+      "notExact": 22,
+      "ownerAmbiguous": 5,
+      "missingReceiverBlob": 17,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 150,
+      "files": 17,
+      "dispositions": {
+        "BLOCKED": 17
+      },
+      "unfinalized": 17,
+      "notExact": 17,
+      "ownerAmbiguous": 5,
+      "missingReceiverBlob": 12,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 160,
+      "files": 5,
+      "dispositions": {
+        "BLOCKED": 5
+      },
+      "unfinalized": 5,
+      "notExact": 5,
+      "ownerAmbiguous": 4,
+      "missingReceiverBlob": 1,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 161,
+      "files": 6,
+      "dispositions": {
+        "BLOCKED": 6
+      },
+      "unfinalized": 6,
+      "notExact": 6,
+      "ownerAmbiguous": 5,
+      "missingReceiverBlob": 1,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 162,
+      "files": 68,
+      "dispositions": {
+        "BLOCKED": 68
+      },
+      "unfinalized": 68,
+      "notExact": 68,
+      "ownerAmbiguous": 46,
+      "missingReceiverBlob": 22,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 163,
+      "files": 15,
+      "dispositions": {
+        "BLOCKED": 15
+      },
+      "unfinalized": 15,
+      "notExact": 15,
+      "ownerAmbiguous": 9,
+      "missingReceiverBlob": 6,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 164,
+      "files": 210,
+      "dispositions": {
+        "BLOCKED": 207,
+        "ABSORB": 3
+      },
+      "unfinalized": 210,
+      "notExact": 79,
+      "ownerAmbiguous": 190,
+      "missingReceiverBlob": 20,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 167,
+      "files": 5,
+      "dispositions": {
+        "BLOCKED": 5
+      },
+      "unfinalized": 5,
+      "notExact": 4,
+      "ownerAmbiguous": 2,
+      "missingReceiverBlob": 3,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 177,
+      "files": 1,
+      "dispositions": {
+        "BLOCKED": 1
+      },
+      "unfinalized": 1,
+      "notExact": 1,
+      "ownerAmbiguous": 1,
+      "missingReceiverBlob": 0,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 181,
+      "files": 68,
+      "dispositions": {
+        "BLOCKED": 65,
+        "ABSORB": 3
+      },
+      "unfinalized": 68,
+      "notExact": 47,
+      "ownerAmbiguous": 45,
+      "missingReceiverBlob": 32,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 215,
+      "files": 25,
+      "dispositions": {
+        "BLOCKED": 25
+      },
+      "unfinalized": 25,
+      "notExact": 16,
+      "ownerAmbiguous": 17,
+      "missingReceiverBlob": 11,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 216,
+      "files": 9,
+      "dispositions": {
+        "BLOCKED": 9
+      },
+      "unfinalized": 9,
+      "notExact": 9,
+      "ownerAmbiguous": 5,
+      "missingReceiverBlob": 6,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 217,
+      "files": 657,
+      "dispositions": {
+        "BLOCKED": 647,
+        "ABSORB": 10
+      },
+      "unfinalized": 657,
+      "notExact": 118,
+      "ownerAmbiguous": 637,
+      "missingReceiverBlob": 36,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 221,
+      "files": 4,
+      "dispositions": {
+        "BLOCKED": 4
+      },
+      "unfinalized": 4,
+      "notExact": 4,
+      "ownerAmbiguous": 3,
+      "missingReceiverBlob": 1,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 222,
+      "files": 1,
+      "dispositions": {
+        "BLOCKED": 1
+      },
+      "unfinalized": 1,
+      "notExact": 1,
+      "ownerAmbiguous": 0,
+      "missingReceiverBlob": 1,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 223,
+      "files": 3,
+      "dispositions": {
+        "BLOCKED": 3
+      },
+      "unfinalized": 3,
+      "notExact": 1,
+      "ownerAmbiguous": 3,
+      "missingReceiverBlob": 0,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 225,
+      "files": 31,
+      "dispositions": {
+        "BLOCKED": 30,
+        "ABSORB": 1
+      },
+      "unfinalized": 31,
+      "notExact": 25,
+      "ownerAmbiguous": 30,
+      "missingReceiverBlob": 4,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 238,
+      "files": 1,
+      "dispositions": {
+        "BLOCKED": 1
+      },
+      "unfinalized": 1,
+      "notExact": 1,
+      "ownerAmbiguous": 1,
+      "missingReceiverBlob": 0,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 246,
+      "files": 917,
+      "dispositions": {
+        "BLOCKED": 854,
+        "KEEP": 63
+      },
+      "unfinalized": 854,
+      "notExact": 0,
+      "ownerAmbiguous": 842,
+      "missingReceiverBlob": 0,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 278,
+      "files": 9,
+      "dispositions": {
+        "BLOCKED": 9
+      },
+      "unfinalized": 9,
+      "notExact": 9,
+      "ownerAmbiguous": 7,
+      "missingReceiverBlob": 8,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 279,
+      "files": 26,
+      "dispositions": {
+        "BLOCKED": 26
+      },
+      "unfinalized": 26,
+      "notExact": 11,
+      "ownerAmbiguous": 26,
+      "missingReceiverBlob": 2,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 280,
+      "files": 2,
+      "dispositions": {
+        "BLOCKED": 2
+      },
+      "unfinalized": 2,
+      "notExact": 2,
+      "ownerAmbiguous": 2,
+      "missingReceiverBlob": 0,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 284,
+      "files": 43,
+      "dispositions": {
+        "BLOCKED": 39,
+        "ABSORB": 4
+      },
+      "unfinalized": 43,
+      "notExact": 18,
+      "ownerAmbiguous": 39,
+      "missingReceiverBlob": 6,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 285,
+      "files": 24,
+      "dispositions": {
+        "BLOCKED": 24
+      },
+      "unfinalized": 24,
+      "notExact": 18,
+      "ownerAmbiguous": 17,
+      "missingReceiverBlob": 7,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 286,
+      "files": 27,
+      "dispositions": {
+        "BLOCKED": 27
+      },
+      "unfinalized": 27,
+      "notExact": 3,
+      "ownerAmbiguous": 27,
+      "missingReceiverBlob": 0,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 287,
+      "files": 6,
+      "dispositions": {
+        "BLOCKED": 6
+      },
+      "unfinalized": 6,
+      "notExact": 6,
+      "ownerAmbiguous": 3,
+      "missingReceiverBlob": 3,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 288,
+      "files": 10,
+      "dispositions": {
+        "BLOCKED": 10
+      },
+      "unfinalized": 10,
+      "notExact": 10,
+      "ownerAmbiguous": 1,
+      "missingReceiverBlob": 9,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 289,
+      "files": 48,
+      "dispositions": {
+        "BLOCKED": 48
+      },
+      "unfinalized": 48,
+      "notExact": 6,
+      "ownerAmbiguous": 48,
+      "missingReceiverBlob": 0,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    },
+    {
+      "pr": 290,
+      "files": 767,
+      "dispositions": {
+        "BLOCKED": 767
+      },
+      "unfinalized": 767,
+      "notExact": 40,
+      "ownerAmbiguous": 767,
+      "missingReceiverBlob": 0,
+      "decision": "BLOCKED",
+      "evidence_basis": "File-level canonical presence ledger; PR decision conservatively blocked unless every row is closed and receiver evidence is complete."
+    }
+  ]
+}
