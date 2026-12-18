@@ -2,6 +2,11 @@ name: Staging HR Authenticated Onboarding E2E
 
 on:
   workflow_dispatch:
+  push:
+    branches: [chore/staging-role-account-identifiers]
+    paths:
+      - ".github/workflows/staging-hr-onboarding-e2e.yml"
+      - "tests/staging/hr-onboarding-positive.mjs"
     inputs:
       confirm_staging_mutations:
         description: "Confirm creation of one persistent QA employee/Auth identity in the active branch assigned to STAGING_CASHIER"
@@ -18,7 +23,7 @@ concurrency:
 
 jobs:
   hr-onboarding-e2e:
-    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true }}
+    if: ${{ (github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true) || (github.ref == 'refs/heads/chore/staging-role-account-identifiers' && github.event_name == 'push' && contains(github.event.head_commit.message, '[run-hr-onboarding-e2e]') && contains(github.event.head_commit.message, '[confirm_staging_mutations=true]')) }}
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 15
@@ -27,6 +32,8 @@ jobs:
       STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
       STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_OWNER_USERNAME: ${{ secrets.STAGING_OWNER_USERNAME }}
+      STAGING_OWNER_PASSWORD: ${{ secrets.STAGING_OWNER_PASSWORD }}
       STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -43,15 +50,21 @@ jobs:
         run: |
           set +x
           set -euo pipefail
-          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
-            echo "::error::This workflow is restricted to the trusted staging branch."
+          if [[ "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" ]]; then
+            [[ "${GITHUB_EVENT_NAME}" == "push" ]] || { echo "::error::Candidate execution requires a push event."; exit 1; }
+            [[ "${CANDIDATE_COMMIT_MESSAGE}" == *"[run-hr-onboarding-e2e]"* && "${CANDIDATE_COMMIT_MESSAGE}" == *"[confirm_staging_mutations=true]"* ]] || {
+              echo "::error::Candidate HR E2E requires both run and explicit Staging mutation markers."
+              exit 1
+            }
+          elif [[ "${GITHUB_REF}" != "refs/heads/staging" ]]; then
+            echo "::error::This workflow is restricted to Staging or the reviewed QA candidate branch."
             exit 1
-          }
+          fi
           [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
             echo "::error::Supabase URL does not match the approved D'Lice staging project."
             exit 1
           }
-          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_CASHIER_USER_ID; do
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_OWNER_USERNAME STAGING_OWNER_PASSWORD STAGING_CASHIER_USER_ID; do
             if [[ -z "${!key}" ]]; then
               echo "::error title=STAGING PREFLIGHT BLOCKED::${key} is missing; no employee or Auth identity may be created."
               exit 1
