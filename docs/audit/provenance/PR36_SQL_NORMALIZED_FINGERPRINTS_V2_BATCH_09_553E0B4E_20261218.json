@@ -1,0 +1,100 @@
+{
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "batch": 9,
+  "batch_size": 15,
+  "total_unique_blobs": 197,
+  "normalization_spec": "SHA-1 over UTF-8 bytes of D'LICE-SQL-NORM-v2\\u0000 + SQL after BOM removal, CRLF normalization, line/nested-block comment removal outside literals, dollar-quoted body/single-string/double-quoted identifier preservation, lowercasing unquoted tokens, whitespace collapse outside preserved literals, and trailing statement terminator trim.",
+  "records": [
+    {
+      "blob_sha": "8ec3049f9cd2688cffa1110c58e6a922d7ea8725",
+      "source_bytes": 35754,
+      "normalized_bytes": 34460,
+      "normalized_sql_fingerprint_v2_sha1": "5eaf73b25e690bd5a1b74f9ddc6ff6b5c5512b70"
+    },
+    {
+      "blob_sha": "9038001cdbcb354d4db9b0e1e64405d63e2487ff",
+      "source_bytes": 463,
+      "normalized_bytes": 271,
+      "normalized_sql_fingerprint_v2_sha1": "2e05595ad99ffb7def1221edc17dd119932041cb"
+    },
+    {
+      "blob_sha": "904c3cf795cd6955ce01671b684e8a81ef494bfd",
+      "source_bytes": 9716,
+      "normalized_bytes": 9622,
+      "normalized_sql_fingerprint_v2_sha1": "bf8e16151ffb7633ffaa04488dc8adbfb12d005f"
+    },
+    {
+      "blob_sha": "915dc92b1cc241eba867ccb931ecab67669d25a0",
+      "source_bytes": 8211,
+      "normalized_bytes": 7967,
+      "normalized_sql_fingerprint_v2_sha1": "72efeec8369c4bb8609484e55829d8253cc5c4eb"
+    },
+    {
+      "blob_sha": "920955e894434941d9d80b01870dfcdba8c42bc3",
+      "source_bytes": 5384,
+      "normalized_bytes": 5371,
+      "normalized_sql_fingerprint_v2_sha1": "84ce8d2f897a473bafbe65dfe1570e7d02a7356c"
+    },
+    {
+      "blob_sha": "965a89d8d981c95fb123397d7c0c612c2b6a3f33",
+      "source_bytes": 14861,
+      "normalized_bytes": 14517,
+      "normalized_sql_fingerprint_v2_sha1": "d931b00b3949e8263224405f8db87142e8304498"
+    },
+    {
+      "blob_sha": "96620613d475578718be2679f59d22bee166c3f8",
+      "source_bytes": 7993,
+      "normalized_bytes": 7818,
+      "normalized_sql_fingerprint_v2_sha1": "2187b2b0cfb4c5a2e3f009248ba0d7c4c8ef4dee"
+    },
+    {
+      "blob_sha": "987b2403180b20316d98105775b2952d9cf1c63b",
+      "source_bytes": 21813,
+      "normalized_bytes": 21733,
+      "normalized_sql_fingerprint_v2_sha1": "893de9cf1aeb69b6a7fd27ff6d528d0febd61379"
+    },
+    {
+      "blob_sha": "9b22a035eb0bd150d06cf8c19d86816a0c508ef3",
+      "source_bytes": 13439,
+      "normalized_bytes": 13069,
+      "normalized_sql_fingerprint_v2_sha1": "eae57b837932f1d114e4dc81f53df92fa970fd41"
+    },
+    {
+      "blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+      "source_bytes": 106059,
+      "normalized_bytes": 101822,
+      "normalized_sql_fingerprint_v2_sha1": "42a1d2f3efb29cdf3b7e62a00262e9db6888f463"
+    },
+    {
+      "blob_sha": "9fda93c40b3326c5a7b26df94a8f9ad7fe267a4e",
+      "source_bytes": 2811,
+      "normalized_bytes": 2643,
+      "normalized_sql_fingerprint_v2_sha1": "0561b54594719136ec8d5dd2a0a108ad9cee813a"
+    },
+    {
+      "blob_sha": "a00c8a4de33cfae2e44c285a0210ebe649e04e8f",
+      "source_bytes": 18588,
+      "normalized_bytes": 18083,
+      "normalized_sql_fingerprint_v2_sha1": "70a177febf2d305937e476d2ad4d490b53ad52e3"
+    },
+    {
+      "blob_sha": "a1a47ed164d5478f949aaf4bc5c5dfcd3b355f73",
+      "source_bytes": 4367,
+      "normalized_bytes": 4350,
+      "normalized_sql_fingerprint_v2_sha1": "957fa69fb1087655b9bb9b936982416d4d18651a"
+    },
+    {
+      "blob_sha": "a24065edc9e7f15d7e70ad48c75e4b2fc1deed5a",
+      "source_bytes": 1439,
+      "normalized_bytes": 1383,
+      "normalized_sql_fingerprint_v2_sha1": "15271603bcfc3715308e28c4f89643b8f2e84fc6"
+    },
+    {
+      "blob_sha": "a2c821de8fda9145b24e804bd72125291bec217a",
+      "source_bytes": 2857,
+      "normalized_bytes": 2845,
+      "normalized_sql_fingerprint_v2_sha1": "30cc8861efadebd1e94cd148ef906ef32242ae0e"
+    }
+  ]
+}
