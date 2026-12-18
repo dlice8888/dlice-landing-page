@@ -4465,3 +4465,63 @@ The primary owner is accountable for the canonical migration/API/UI/test contrac
 - The dedicated verification harness is proposed in draft PR #360 and must not merge until its disposable workflow reports SUCCESS.
 - This addendum does not assert that the 36 PRs have been merged, that the 18 domain owner PRs are all created, or that Staging has been migrated. It records canonical ownership of the adjudicated 29-occurrence subset only.
 - The 36-open-PR snapshot above remains the intake/provenance inventory. Porting is sequential by canonical owner domain after all overlapping file and SQL migration occurrences have a final disposition; historical source PRs close only after every unique delta has a destination or documented retirement.
+
+
+## Live PR ownership intake refresh — 19 Dec 2026
+
+GitHub API snapshot at this refresh: **43 open PRs**. The prior 36-open-PR intake cohort has 34 still open; #342 and #343 are no longer open. Nine additional audit, evidence, security and verification PRs are now open, including this verification PR #360. Therefore the original “36-open-PR” count is a historical intake snapshot, not the live open count. The 18-domain ownership ceiling applies to canonical capability-owner PRs; audit/evidence/verification PRs are supporting work and do not create extra business-domain owners.
+
+| Open PR | Primary domain / disposition class | Review state | Base |
+|---:|---|---|---|
+| #360 | Quality / Compliance / Security — disposable replay and rollback verification | Draft | [object Object] |
+| #359 | Quality / Compliance / Security — guarded QA identity acceptance | Draft | [object Object] |
+| #358 | Admin & Access Control — least-privilege Auth/ordering ACLs | Draft | [object Object] |
+| #357 | Quality / Compliance / Security — file disposition audit | Draft | [object Object] |
+| #356 | Quality / Compliance / Security — file manifest rebuild | Draft | [object Object] |
+| #355 | Quality / Compliance / Security — SQL occurrence/provenance ledger | Draft | [object Object] |
+| #353 | Quality / Compliance / Security — exact-head provenance audit | Draft | [object Object] |
+| #352 | Order Management — migration parity (audit-only support) | Ready for review | [object Object] |
+| #345 | Quality / Compliance / Security — Staging audit checkpoint | Draft | [object Object] |
+| #321 | SaaS Tenant Management — OIDC tenant sessions and P01–P09 | Ready for review | [object Object] |
+| #306 | Quality / Compliance / Security — tenant probe test expansion | Draft | [object Object] |
+| #288 | Procurement & Supplier — supplier settlement evidence | Draft | [object Object] |
+| #287 | Inventory & Warehouse — tenant inventory catalog mapping | Ready for review | [object Object] |
+| #285 | Admin & Access Control — default ACL hardening | Draft | [object Object] |
+| #284 | Order Management — order lifecycle/queue/routing/refund/notifications | Draft | [object Object] |
+| #280 | Order Management — reseller H-2 date validation | Draft | [object Object] |
+| #279 | Procurement & Supplier — invoice/three-way match/settlement | Draft | [object Object] |
+| #278 | Finance & Accounting / Procurement — historical cash + procurement port envelope (noncanonical) | Draft | [object Object] |
+| #246 | Release / promotion envelope — noncanonical | Ready for review | [object Object] |
+| #238 | HR & Workforce — expose guarded HR E2E workflow | Draft | [object Object] |
+| #225 | Procurement & Supplier — procure-to-pay and PO approval | Draft | [object Object] |
+| #222 | SaaS Tenant Management — Tenant B profile activation tests | Draft | [object Object] |
+| #221 | Quality / Compliance / Security — PRD-to-runtime evidence audit | Draft | [object Object] |
+| #217 | Finance & Accounting — historical cash materiality guard (historical broad branch; split ownership) | Draft | [object Object] |
+| #216 | Finance & Accounting — historical cash Finance Controller gate | Draft | [object Object] |
+| #215 | Finance & Accounting — guarded historical cash backfill | Draft | [object Object] |
+| #181 | POS & Checkout — HQ manual payment/tender operations | Draft | [object Object] |
+| #177 | Quality / Compliance / Security — six-gate evidence contracts | Draft | [object Object] |
+| #167 | Executive Command Center — executive approval E6 harness | Draft | [object Object] |
+| #164 | Multi-domain historical feature envelope — noncanonical source; split by capability | Draft | [object Object] |
+| #163 | Executive Command Center — sales monitor and approval contracts | Draft | [object Object] |
+| #162 | Executive Command Center / POS & Checkout — broad foundations; split by capability | Draft | [object Object] |
+| #161 | POS & Checkout — split tender and offline replay | Ready for review | [object Object] |
+| #160 | Quality / Compliance / Security — NOT VERIFIED remediation tracking | Draft | [object Object] |
+| #150 | Quality / Compliance / Security — food safety/recall/CAPA (Quality domain) | Draft | [object Object] |
+| #146 | Integrations & Automation — Xendit payroll payout adapter (HR/Finance dependencies) | Draft | [object Object] |
+| #127 | POS & Checkout — payment-proof atomicity | Draft | [object Object] |
+| #123 | Order Management — public online checkout idempotency | Draft | [object Object] |
+| #117 | SaaS Tenant Management — historical OIDC rebase envelope (noncanonical until split) | Ready for review | [object Object] |
+| #111 | SaaS Tenant Management — OIDC tenant test sessions | Draft | [object Object] |
+| #107 | Integrations & Automation — environment-validated Supabase runtime config | Draft | [object Object] |
+| #104 | Integrations & Automation — production CORS contract (production remains audit-only) | Draft | [object Object] |
+| #71 | SaaS Tenant Management — staging tenant fixtures (legacy source; reconcile with current OIDC) | Draft | [object Object] |
+
+### Canonical owner convergence rules
+
+- Keep one canonical capability-owner PR per business domain. Supporting audit/test PRs are merged or closed only after their evidence has been absorbed into the relevant domain owner PR or the master evidence ledger.
+- Historical umbrella/source envelopes #217, #164, #162, #117, #278 and release promotion #246 are not canonical domain owners; split their unique deltas by file/SQL ownership before closure.
+- Stacked PRs #163 and #161 target #164's feature branch; they are not mergeable as independent staging owners until rebased/ported against the exact Staging base and their inherited changes are deduplicated.
+- #288 is stacked on #279's procurement branch; preserve its supplier settlement delta under Procurement & Supplier, not as a separate domain owner.
+- The nine audit/verification PRs (#345, #352, #353, #355, #356, #357, #358, #359, #360) are supporting governance work. They do not alter the 18-domain capability ownership limit.
+- Domains without a distinct current canonical owner candidate must remain GAP/NOT BUILT or be assigned in a future owner PR; do not force unrelated files into another domain merely to reach 18.
