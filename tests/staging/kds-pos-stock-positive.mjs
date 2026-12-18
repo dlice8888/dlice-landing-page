@@ -63,6 +63,8 @@ let createdShiftId = null;
 let cashReconciliationReason = "";
 let cashReconciliationCreated = false;
 let finishedGoodsPolicyTouched = false;
+let productionBatchId = null;
+const stockSeedMovements = [];
 let qaTenantId = "";
 let productTouched = false;
 
@@ -272,6 +274,16 @@ async function main() {
   assert.equal(fixtureProduct.slug, productSlug, "QA product ID must still map to the expected QA-only slug");
   assert.equal(fixtureProduct.is_active, false, "Refuse to run if the QA fixture product is already active");
 
+  // Never mutate inventory until the product has an Owner-approved, active, non-QA tenant catalog mapping.
+  const tenantCatalog = await adminRows("tenant_product_catalog", {
+    select: "tenant_id,product_id,catalog_version,is_active,mapping_status",
+    tenant_id: `eq.${qaTenantId}`,
+  });
+  const currentMapping = tenantCatalog.find((row) => row.product_id === productId && row.is_active && row.mapping_status === "approved");
+  if (!currentMapping) {
+    throw new Error("STAGING_E6_BLOCKED: the fixed QA-only product is intentionally rejected by tenant catalog publishing; supply an Owner-approved, active, non-QA product with a verified BOM before running production/POS E6. No inventory or business transaction mutations were made.");
+  }
+
   // Activate the fixture only for this run. finally restores it to inactive.
   productTouched = true;
   await call("admin-save-product", {
@@ -326,13 +338,18 @@ async function main() {
   for (const item of targets) {
     const current = balanceOf(inventory, item.id);
     if (current < item.target) {
-      await call("erp-stock-movement", {
+      const seeded = await call("erp-stock-movement", {
         branch_id: branchId,
         inventory_item_id: item.id,
         movement_type: current === 0 ? "opening_balance" : "adjustment_in",
         quantity: item.target - current,
         notes: `AUTOMATED QA seed raw material; ${suffix}`,
       }, ownerToken);
+      stockSeedMovements.push({
+        inventory_item_id: item.id,
+        quantity: item.target - current,
+        movement_id: seeded.movement_id,
+      });
     }
   }
   inventory = await call("erp-list-inventory", { branch_id: branchId }, ownerToken);
@@ -342,27 +359,7 @@ async function main() {
   };
   assert.ok(rawBeforeProduction.flour >= 500 && rawBeforeProduction.second >= 100, "Raw materials must cover the QA production batch");
 
-  // The QA product must be explicitly published into this tenant catalog before production output is allowed.
-  const tenantCatalog = await adminRows("tenant_product_catalog", {
-    select: "tenant_id,product_id,catalog_version,is_active,mapping_status",
-    tenant_id: `eq.${qaTenantId}`,
-  });
-  const currentMapping = tenantCatalog.find((row) => row.product_id === productId && row.is_active && row.mapping_status === "approved");
-  if (!currentMapping) {
-    const nextCatalogVersion = Math.max(0, ...tenantCatalog.map((row) => Number(row.catalog_version) || 0)) + 1;
-    await call("erp-publish-tenant-product-catalog", {
-      tenant_id: qaTenantId,
-      catalog_version: nextCatalogVersion,
-      products: [{
-        product_id: productId,
-        sku: productSlug,
-        name: fixtureProduct.name,
-        evidence_reference: `QA owner-approved fixture catalog mapping ${suffix}`,
-      }],
-      categories: [],
-      branch_ids: [branchId],
-    }, ownerToken);
-  }
+  // Product catalog approval was verified before any inventory movement above.
   const recipeScopes = await adminRows("tenant_recipe_scopes", {
     select: "tenant_id,recipe_id,product_id,is_active",
     tenant_id: `eq.${qaTenantId}`,
@@ -384,7 +381,7 @@ async function main() {
     planned_quantity: plannedOutput,
     notes: `AUTOMATED QA production-floor batch; ${suffix}`,
   }, ownerToken);
-  const productionBatchId = batchCreated.batch?.id;
+  productionBatchId = batchCreated.batch?.id;
   assert.ok(productionBatchId, "Production batch must be created");
   await call("erp-start-production-batch", { batch_id: productionBatchId }, ownerToken);
   const productionConsumptionInput = recipeIngredients.map((row) => ({
@@ -843,12 +840,36 @@ async function main() {
 try {
   await main();
 } catch (error) {
-  const blocked = String(error?.message || "").startsWith("STAGING_AUTH_BLOCKED:");
+  const message = String(error?.message || "");
+  const blocked = message.startsWith("STAGING_AUTH_BLOCKED:") || message.startsWith("STAGING_E6_BLOCKED:");
   evidence.status = blocked ? "BLOCKED" : "FAIL";
-  evidence.error = blocked ? String(error.message) : String(error?.stack || error);
-  console.error(blocked ? error.message : error);
+  evidence.error = blocked ? message : String(error?.stack || error);
+  console.error(blocked ? message : error);
   process.exitCode = 1;
 } finally {
+  if (evidence.status !== "PASS" && stockSeedMovements.length && !productionBatchId && ownerToken) {
+    for (const movement of [...stockSeedMovements].reverse()) {
+      try {
+        const reversed = await call("erp-stock-movement", {
+          branch_id: branchId,
+          inventory_item_id: movement.inventory_item_id,
+          movement_type: "adjustment_out",
+          quantity: movement.quantity,
+          notes: `AUTOMATED QA compensation for pre-production failure; ${suffix}; source movement ${movement.movement_id || "unresolved"}`,
+        }, ownerToken);
+        if (!reversed.movement_id) throw new Error("Compensating stock movement ID was not returned");
+        evidence.cleanup_stock_compensations ??= [];
+        evidence.cleanup_stock_compensations.push({
+          source_movement_id: movement.movement_id || null,
+          compensation_movement_id: reversed.movement_id,
+          inventory_item_id: movement.inventory_item_id,
+          quantity: movement.quantity,
+        });
+      } catch (error) {
+        evidence.cleanup_errors.push(`stock seed compensation ${movement.inventory_item_id}: ${error.message}`);
+      }
+    }
+  }
   await closeCreatedShift();
   await restoreQaProduct();
   if (cashierToken) {
