@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - staging
+      - chore/staging-role-account-identifiers
     paths:
       - .github/workflows/staging-p0-public.yml
       - tests/staging/p0-http-smoke.mjs
