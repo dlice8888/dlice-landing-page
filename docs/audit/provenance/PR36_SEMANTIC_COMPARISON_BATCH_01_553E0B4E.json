@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "receiver_branch": "staging",
+  "batch": 1,
+  "source_rows": 8,
+  "comparison_method": "Exact source/receiver blob content comparison; normalized nonblank line-set overlap metrics.",
+  "rows": [
+    {
+      "path": "scripts/staging-release-contract-tests.mjs",
+      "source_prs": [
+        71
+      ],
+      "source_blob_sha": "53bd13db7ae878b228321381ef4d4de98b84cfa8",
+      "receiver_blob_sha": "de463e267204e99c9743d4a961ebb18d7ff199bc",
+      "source_bytes": 11348,
+      "receiver_bytes": 14834,
+      "source_nonblank_lines": 95,
+      "receiver_nonblank_lines": 129,
+      "shared_lines": 81,
+      "source_coverage": 0.8526,
+      "receiver_coverage": 0.6279,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob content retrieval; trimmed nonblank line-set comparison. Not AST/type/control-flow/behavioral equivalence.",
+      "reason": "Divergent same-path contents. Proposed label is triage only; final decision requires code-aware semantic review and runtime/test evidence."
+    },
+    {
+      "path": "supabase/functions/dlice-orders/index.ts",
+      "source_prs": [
+        71
+      ],
+      "source_blob_sha": "358adcdcf8612bbdc64fa37f5feaa43b86335eb9",
+      "receiver_blob_sha": "d36f790e3c8c09ba4333db9c3676d0bd8f5e2273",
+      "source_bytes": 216852,
+      "receiver_bytes": 467195,
+      "source_nonblank_lines": 1683,
+      "receiver_nonblank_lines": 4277,
+      "shared_lines": 1348,
+      "source_coverage": 0.801,
+      "receiver_coverage": 0.3152,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob content retrieval; trimmed nonblank line-set comparison. Not AST/type/control-flow/behavioral equivalence.",
+      "reason": "Divergent same-path contents. Proposed label is triage only; final decision requires code-aware semantic review and runtime/test evidence."
+    },
+    {
+      "path": "tests/runtime/dlice-tenant-jwt-isolation.mjs",
+      "source_prs": [
+        71
+      ],
+      "source_blob_sha": "c68b2b20de4b20d9e653d13ad140f92d41841321",
+      "receiver_blob_sha": "2f4a0cf51546ef8deab2e23861689d768346780d",
+      "source_bytes": 10551,
+      "receiver_bytes": 13861,
+      "source_nonblank_lines": 144,
+      "receiver_nonblank_lines": 73,
+      "shared_lines": 1,
+      "source_coverage": 0.0069,
+      "receiver_coverage": 0.0137,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob content retrieval; trimmed nonblank line-set comparison. Not AST/type/control-flow/behavioral equivalence.",
+      "reason": "Divergent same-path contents. Proposed label is triage only; final decision requires code-aware semantic review and runtime/test evidence."
+    },
+    {
+      "path": "supabase/functions/dlice-orders/index.ts",
+      "source_prs": [
+        104
+      ],
+      "source_blob_sha": "fbfa91717edf96601e78fd9d8cf59010ffe41dfa",
+      "receiver_blob_sha": "d36f790e3c8c09ba4333db9c3676d0bd8f5e2273",
+      "source_bytes": 20936,
+      "receiver_bytes": 467195,
+      "source_nonblank_lines": 204,
+      "receiver_nonblank_lines": 4277,
+      "shared_lines": 135,
+      "source_coverage": 0.6618,
+      "receiver_coverage": 0.0316,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob content retrieval; trimmed nonblank line-set comparison. Not AST/type/control-flow/behavioral equivalence.",
+      "reason": "Divergent same-path contents. Proposed label is triage only; final decision requires code-aware semantic review and runtime/test evidence."
+    },
+    {
+      "path": ".github/workflows/staging-runtime-cors-probes.yml",
+      "source_prs": [
+        107
+      ],
+      "source_blob_sha": "0cfb1e49f6485d18a963f806c93d588c16c11e76",
+      "receiver_blob_sha": "c66be27affa67475ca9ff7339b7a3b07f7a326d9",
+      "source_bytes": 3673,
+      "receiver_bytes": 3188,
+      "source_nonblank_lines": 68,
+      "receiver_nonblank_lines": 58,
+      "shared_lines": 57,
+      "source_coverage": 0.8382,
+      "receiver_coverage": 0.9828,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob content retrieval; trimmed nonblank line-set comparison. Not AST/type/control-flow/behavioral equivalence.",
+      "reason": "Divergent same-path contents. Proposed label is triage only; final decision requires code-aware semantic review and runtime/test evidence."
+    },
+    {
+      "path": "erp.html",
+      "source_prs": [
+        107
+      ],
+      "source_blob_sha": "ade5823c98a6aa9e5e9799b032a912e300a80667",
+      "receiver_blob_sha": "4c0fa79eb10840dea7692e6e5a40ae1536971ceb",
+      "source_bytes": 126737,
+      "receiver_bytes": 347334,
+      "source_nonblank_lines": 261,
+      "receiver_nonblank_lines": 1202,
+      "shared_lines": 230,
+      "source_coverage": 0.8812,
+      "receiver_coverage": 0.1913,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob content retrieval; trimmed nonblank line-set comparison. Not AST/type/control-flow/behavioral equivalence.",
+      "reason": "Divergent same-path contents. Proposed label is triage only; final decision requires code-aware semantic review and runtime/test evidence."
+    },
+    {
+      "path": "index.html",
+      "source_prs": [
+        107
+      ],
+      "source_blob_sha": "26259bbb3f8736ecd8af8ab9ab61d933e19d0c27",
+      "receiver_blob_sha": "ced463c3e22275b42784900934dd17ef16adb1d7",
+      "source_bytes": 48026,
+      "receiver_bytes": 49424,
+      "source_nonblank_lines": 97,
+      "receiver_nonblank_lines": 97,
+      "shared_lines": 94,
+      "source_coverage": 0.9691,
+      "receiver_coverage": 0.9691,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob content retrieval; trimmed nonblank line-set comparison. Not AST/type/control-flow/behavioral equivalence.",
+      "reason": "Divergent same-path contents. Proposed label is triage only; final decision requires code-aware semantic review and runtime/test evidence."
+    },
+    {
+      "path": ".github/workflows/quality-checks.yml",
+      "source_prs": [
+        111
+      ],
+      "source_blob_sha": "7c16d0a918a202d427aaede8d4de57f5ff683b34",
+      "receiver_blob_sha": "f89a3948ab847d1c0edcb096dbf21bca3087b9c5",
+      "source_bytes": 4513,
+      "receiver_bytes": 17701,
+      "source_nonblank_lines": 91,
+      "receiver_nonblank_lines": 251,
+      "shared_lines": 80,
+      "source_coverage": 0.8791,
+      "receiver_coverage": 0.3187,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob content retrieval; trimmed nonblank line-set comparison. Not AST/type/control-flow/behavioral equivalence.",
+      "reason": "Divergent same-path contents. Proposed label is triage only; final decision requires code-aware semantic review and runtime/test evidence."
+    }
+  ],
+  "gate": "BLOCKED_PENDING_CODE_AWARE_REVIEW"
+}

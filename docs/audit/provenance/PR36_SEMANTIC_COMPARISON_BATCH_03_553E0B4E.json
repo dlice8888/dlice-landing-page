@@ -1,0 +1,154 @@
+{
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "batch": 3,
+  "rows": [
+    {
+      "path": ".github/workflows/staging-kds-pos-stock-positive-e2e.yml",
+      "source_prs": [
+        117
+      ],
+      "source_blob_sha": "46bc51c2876a96fb56588b75facbc004bcba5fee",
+      "receiver_blob_sha": "6ba0bde6e15e4fed34ae5f7753d8efb2ce059681",
+      "source_bytes": 4839,
+      "receiver_bytes": 4991,
+      "source_nonblank_lines": 77,
+      "receiver_nonblank_lines": 72,
+      "shared_lines": 51,
+      "source_coverage": 0.6623,
+      "receiver_coverage": 0.7083,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": ".github/workflows/staging-kitchen-kds-contract.yml",
+      "source_prs": [
+        117,
+        217
+      ],
+      "source_blob_sha": "c1224b59cfcf48b78e1075e05a0035b09b043779",
+      "receiver_blob_sha": "8ec49caf23f1783903a168419f03342e9a42023f",
+      "source_bytes": 803,
+      "receiver_bytes": 1298,
+      "source_nonblank_lines": 21,
+      "receiver_nonblank_lines": 34,
+      "shared_lines": 17,
+      "source_coverage": 0.8095,
+      "receiver_coverage": 0.5,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": ".github/workflows/staging-procurement-positive-e2e.yml",
+      "source_prs": [
+        117
+      ],
+      "source_blob_sha": "c513ba2b83e50fbce1a1e4cb8f639a8e99833093",
+      "receiver_blob_sha": "7c6f1929b681ba42f1551937cbcaf7b8d6e87b81",
+      "source_bytes": 4588,
+      "receiver_bytes": 5666,
+      "source_nonblank_lines": 66,
+      "receiver_nonblank_lines": 75,
+      "shared_lines": 52,
+      "source_coverage": 0.7879,
+      "receiver_coverage": 0.6933,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": ".github/workflows/staging-rest-deny-runtime.yml",
+      "source_prs": [
+        117,
+        217,
+        290
+      ],
+      "source_blob_sha": "28bb75d0074fd64416768d8522691fd645431395",
+      "receiver_blob_sha": "6097977aaebdf79bf9480e11a6a3e854b968ea8b",
+      "source_bytes": 1079,
+      "receiver_bytes": 1444,
+      "source_nonblank_lines": 25,
+      "receiver_nonblank_lines": 35,
+      "shared_lines": 16,
+      "source_coverage": 0.64,
+      "receiver_coverage": 0.4571,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "docs/STAGING_RELEASE_CHECKLIST.md",
+      "source_prs": [
+        117
+      ],
+      "source_blob_sha": "18924ed5b448197d8f55218097882a9d7c160ce0",
+      "receiver_blob_sha": "c7222b390f2730b461c332a6e833dd8107e65b93",
+      "source_bytes": 11148,
+      "receiver_bytes": 26486,
+      "source_nonblank_lines": 95,
+      "receiver_nonblank_lines": 178,
+      "shared_lines": 70,
+      "source_coverage": 0.7368,
+      "receiver_coverage": 0.3933,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "docs/audit/FNB_OS_E2E_TEST_REPORT.md",
+      "source_prs": [
+        117
+      ],
+      "source_blob_sha": "15bda7ea8f0bebe9cdc97548653d6dcfa147612b",
+      "receiver_blob_sha": "5a4bec9d9d9bc27cb2f5f418ca6286ec6269e5ba",
+      "source_bytes": 11560,
+      "receiver_bytes": 34917,
+      "source_nonblank_lines": 66,
+      "receiver_nonblank_lines": 218,
+      "shared_lines": 64,
+      "source_coverage": 0.9697,
+      "receiver_coverage": 0.2936,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "docs/audit/FNB_OS_IMPLEMENTATION_AUDIT.md",
+      "source_prs": [
+        117
+      ],
+      "source_blob_sha": "080b1cb6a2641cfaecec6d820bf65479b7a6f9bd",
+      "receiver_blob_sha": "bd24a6b3a303fa92c31554ffa5fa6247582161c8",
+      "source_bytes": 16791,
+      "receiver_bytes": 34811,
+      "source_nonblank_lines": 98,
+      "receiver_nonblank_lines": 238,
+      "shared_lines": 92,
+      "source_coverage": 0.9388,
+      "receiver_coverage": 0.3866,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "docs/audit/FNB_OS_IMPLEMENTATION_MATRIX.json",
+      "source_prs": [
+        117
+      ],
+      "source_blob_sha": "0500b74b593b1b220d46d83afa7b9dc5f19b978c",
+      "receiver_blob_sha": "371cabbb0dd9ee9a3776588d354f59ae4d8cab0e",
+      "source_bytes": 91336,
+      "receiver_bytes": 650984,
+      "source_nonblank_lines": 829,
+      "receiver_nonblank_lines": 2350,
+      "shared_lines": 601,
+      "source_coverage": 0.725,
+      "receiver_coverage": 0.2557,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    }
+  ],
+  "gate": "BLOCKED_REVIEW_REQUIRED"
+}

@@ -1,0 +1,44 @@
+{
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "target_tree_sha": "21bb254c14479036c80e54441ea3fbdfbb617c50",
+  "source_rows": 3257,
+  "unique_path_blob_changes": 1518,
+  "exact_blob_presence_unique": 917,
+  "not_exact_blob_presence_unique": 601,
+  "owner_finalized_unique": 63,
+  "owner_candidate_cardinality": {
+    "exactly_one": 647,
+    "ambiguous_or_none": 871,
+    "no_candidate": 0,
+    "multiple_candidates": 871
+  },
+  "occurrence_disposition_counts": {
+    "BLOCKED": 3172,
+    "ABSORB": 22,
+    "KEEP": 63
+  },
+  "grouping": {
+    "max_workflow_owner_prs": 18,
+    "domains": 18,
+    "owner_prs_created": 0,
+    "merge_authorized": false,
+    "unassigned_paths": 71,
+    "unassigned_prs": 5
+  },
+  "gate": "BLOCKED",
+  "merge_authorized": false,
+  "rationale": [
+    "Candidate labels are not canonical owner assignments.",
+    "Exact blob presence does not establish ownership or PR disposition.",
+    "Unique path+new_blob identities still include ambiguous/no-owner candidates.",
+    "71 paths remain unassigned in the 18-domain grouping artifact.",
+    "No workflow-owner PR has been created."
+  ],
+  "disposition_policy": {
+    "KEEP": "only when unique change is assigned to one owner and verified present on receiver branch",
+    "ABSORB": "only when exact content is proven absorbed by a canonical receiver change",
+    "SUPERSEDED": "only when a later receiver change demonstrably replaces its behavior/content",
+    "BLOCKED": "default while ownership, blob identity, or receiver evidence remains unresolved"
+  }
+}
