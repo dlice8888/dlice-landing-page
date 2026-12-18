@@ -131,7 +131,6 @@ jobs:
             if (text.includes("github.event_name == 'schedule'")) fail(name + ": mutating job must not run on a schedule");
             if (pushTriggered && !markerGatedCandidatePush) fail(name + ": candidate push is not restricted to the exact QA branch and both confirmation markers");
             else pass(name + ": Staging dispatch requires confirmation=true; candidate push requires exact branch and both markers");
-            else pass(name + ": job gate requires staging + manual dispatch + confirmation=true");
           }
 
           assertConfirmation("kds", source.kds);
