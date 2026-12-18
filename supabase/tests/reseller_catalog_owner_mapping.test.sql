@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(13);
+SELECT plan(14);
 
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_proc WHERE oid='public.dlice_map_reseller_order_catalog_atomic(uuid,uuid,jsonb)'::regprocedure),
@@ -18,10 +18,14 @@ SELECT ok(
   'reseller-catalog mapping RPC is service-role-only'
 );
 
+CREATE TEMP TABLE reseller_catalog_seller_tenant AS
+SELECT id FROM public.tenants
+WHERE slug='dlice-default' AND account_type='standard' AND status IN ('active','trial');
+SELECT is((SELECT count(*)::integer FROM reseller_catalog_seller_tenant),1,
+ 'canonical D’Lice seller tenant exists exactly once in the disposable replay fixture');
+
 INSERT INTO public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
-VALUES
- ('b3000000-0000-4000-8000-000000000001','dlice-default','D''Lice Seller Test','active','starter','{}','standard'),
- ('b3000000-0000-4000-8000-000000000002','reseller-catalog-test','Reseller Catalog Test','active','starter','{}','reseller');
+VALUES ('b3000000-0000-4000-8000-000000000002','reseller-catalog-test','Reseller Catalog Test','active','starter','{}','reseller');
 
 INSERT INTO auth.users(
  id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at
@@ -52,7 +56,7 @@ SELECT set_config('request.jwt.claims','{"role":"service_role"}',true);
 CREATE TEMP TABLE reseller_catalog_map_result AS
 SELECT public.dlice_map_reseller_order_catalog_atomic(
  'b3000000-0000-4000-8000-000000000010',
- 'b3000000-0000-4000-8000-000000000001',
+ (SELECT id FROM reseller_catalog_seller_tenant),
  '[{"product_id":"b3000000-0000-4000-8000-000000000201","evidence_reference":"OWNER-APPROVAL-RESELLER-CATALOG-001"}]'::jsonb
 ) AS response;
 
@@ -61,7 +65,7 @@ SELECT is((SELECT (response->>'mapped_count')::integer FROM reseller_catalog_map
 
 SELECT ok(
  EXISTS (SELECT 1 FROM public.tenant_product_catalog
-  WHERE tenant_id='b3000000-0000-4000-8000-000000000001'
+  WHERE tenant_id=(SELECT id FROM reseller_catalog_seller_tenant)
     AND product_id='b3000000-0000-4000-8000-000000000201'
     AND is_active AND mapping_status='approved'
     AND mapping_source='owner_approved_explicit'),
@@ -69,7 +73,7 @@ SELECT ok(
 );
 SELECT ok(
  (SELECT published_at IS NULL AND published_by IS NULL FROM public.tenant_product_catalog
-  WHERE tenant_id='b3000000-0000-4000-8000-000000000001'
+  WHERE tenant_id=(SELECT id FROM reseller_catalog_seller_tenant)
     AND product_id='b3000000-0000-4000-8000-000000000201'),
  'reseller mapping does not publish the product to public branches'
 );
@@ -83,7 +87,7 @@ SELECT is(
  (SELECT count(*)::integer FROM public.admin_audit_logs
   WHERE actor_user_id='b3000000-0000-4000-8000-000000000010'
     AND action='reseller.catalog.product.mapped'
-    AND entity_id='b3000000-0000-4000-8000-000000000001:b3000000-0000-4000-8000-000000000201'),
+    AND entity_id=(SELECT id::text FROM reseller_catalog_seller_tenant)||':b3000000-0000-4000-8000-000000000201'),
  1,
  'reseller catalog mapping creates an Owner audit event'
 );
@@ -91,7 +95,7 @@ SELECT is(
 SELECT is(
  (SELECT (public.dlice_map_reseller_order_catalog_atomic(
    'b3000000-0000-4000-8000-000000000010',
-   'b3000000-0000-4000-8000-000000000001',
+   (SELECT id FROM reseller_catalog_seller_tenant),
    '[{"product_id":"b3000000-0000-4000-8000-000000000201","evidence_reference":"OWNER-APPROVAL-RESELLER-CATALOG-001"}]'::jsonb
  )->'mappings'->0->>'catalog_version')::integer),
  1,
@@ -104,7 +108,7 @@ INSERT INTO public.customer_price_policies(
  idempotency_key,payload_sha256,created_by
 ) VALUES (
  'b3000000-0000-4000-8000-000000000301',
- 'b3000000-0000-4000-8000-000000000001','reseller','central',NULL,NULL,
+ (SELECT id FROM reseller_catalog_seller_tenant),'reseller','central',NULL,NULL,
  'b3000000-0000-4000-8000-000000000201',10,NULL,8000,now()-interval '1 day',NULL,1,
  'reseller-catalog-tier-001',
  encode(extensions.digest('reseller-catalog-tier-001','sha256'),'hex'),
@@ -131,7 +135,7 @@ SELECT is(
 SELECT throws_ok(
  $$SELECT public.dlice_map_reseller_order_catalog_atomic(
    'b3000000-0000-4000-8000-000000000010',
-   'b3000000-0000-4000-8000-000000000001',
+   (SELECT id FROM reseller_catalog_seller_tenant),
    '[{"product_id":"b3000000-0000-4000-8000-000000000202","evidence_reference":"OWNER-APPROVAL-QA-001"}]'::jsonb
  )$$,
  '42501','RESELLER_CATALOG_PRODUCT_NOT_ELIGIBLE',
@@ -141,7 +145,7 @@ SELECT throws_ok(
 SELECT throws_ok(
  $$SELECT public.dlice_map_reseller_order_catalog_atomic(
    'b3000000-0000-4000-8000-000000000011',
-   'b3000000-0000-4000-8000-000000000001',
+   (SELECT id FROM reseller_catalog_seller_tenant),
    '[{"product_id":"b3000000-0000-4000-8000-000000000201","evidence_reference":"NOT-OWNER-001"}]'::jsonb
  )$$,
  '42501','RESELLER_CATALOG_PLATFORM_OWNER_REQUIRED',
