@@ -1,4 +1,5 @@
 name: Reseller sales-order authenticated staging E2E
+# QA candidate trigger is marker-gated; fixture readiness remains mandatory.
 on:
   push:
     branches: [staging, chore/staging-role-account-identifiers]
