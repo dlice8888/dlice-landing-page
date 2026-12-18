@@ -9,12 +9,17 @@ SELECT ok(
        'price_scope','price_effective_from','price_resolved_at','price_snapshot')),
   'POS sale items persist all seven Owner price snapshot fields'
 );
-SELECT has_check(
-  'public','pos_sale_items','pos_sale_items_price_snapshot_complete',
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_constraint
+    WHERE conrelid='public.pos_sale_items'::regclass
+      AND conname='pos_sale_items_price_snapshot_complete'),
   'new POS items require a complete policy snapshot while historical rows may remain null'
 );
-SELECT has_trigger(
-  'public','pos_sale_items','pos_sale_items_price_snapshot_immutable',
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_trigger
+    WHERE tgrelid='public.pos_sale_items'::regclass
+      AND tgname='pos_sale_items_price_snapshot_immutable'
+      AND NOT tgisinternal),
   'POS price policy snapshots have an immutable update/delete guard'
 );
 SELECT ok(
