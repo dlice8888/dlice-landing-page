@@ -10,7 +10,7 @@ test("provisioning is Staging-only and requires role-specific confirmation", () 
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /inputs\.confirm_qa_finance_controller_provisioning == true/);
   assert.match(workflow, /github\.ref == 'refs\/heads\/staging'/);
-  assert.ok(workflow.includes("refs/heads/ops/hr-head-office-onboarding"));
+  assert.ok(workflow.includes("refs/heads/ops/hr-cross-tenant-guard"));
   assert.ok(workflow.includes("[run-finance-controller-provisioning]"));
   assert.ok(workflow.includes("[confirm_qa_finance_controller_provisioning=true]"));
   assert.ok(workflow.includes("[confirm_staging_mutations=true]"));
