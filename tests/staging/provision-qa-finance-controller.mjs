@@ -210,7 +210,7 @@ async function main() {
           p_display_name: DISPLAY_NAME,
           p_employee_number: employeeNumber,
           p_job_position_id: JOB_POSITION_ID,
-          p_hired_on: databaseDate(),
+          p_hired_on: hiredOn,
           p_idempotency_key: idempotencyKey,
         }),
       },
