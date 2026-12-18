@@ -63,7 +63,7 @@ select ok(not (select prosecdef from pg_proc where oid='public.hr_onboard_financ
  'HQ Finance Controller onboarding RPC uses SECURITY INVOKER');
 select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%hr_finance_onboard_service_role_required%',
  'HQ onboarding requires service_role');
-select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%raw_app_meta_data->''platform_owner''=''true''::jsonb%',
+select ok(regexp_replace(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)), '\s+', '', 'g') like '%raw_app_meta_data->''platform_owner''=''true''::jsonb%',
  'HQ onboarding verifies Platform Owner metadata');
 select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%slug = ''dlice-default''%',
  'HQ onboarding is restricted to the canonical standard tenant');
@@ -75,7 +75,7 @@ select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(
  'Finance Controller permissions are exactly finance, reports and audit');
 select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%hr_finance_onboard_hq_finance_controller_already_assigned%',
  'duplicate active HQ Finance Controller assignment is rejected');
-select ok(regexp_replace(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)), '\\s+', '', 'g') like '%values(p_tenant_id,p_employee_user_id,''finance'',v_permissions,''active''%',
+select ok(regexp_replace(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)), '\s+', '', 'g') like '%values(p_tenant_id,p_employee_user_id,''finance'',v_permissions,''active''%',
  'Finance Controller receives finance membership with job-position permissions');
 select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%insert into public.hr_employee_lifecycle_events%' and lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%insert into public.admin_audit_logs%',
  'HQ onboarding appends lifecycle and audit records');
@@ -89,9 +89,9 @@ select ok(has_function_privilege('service_role','public.hr_onboard_finance_contr
  'service_role can execute HQ Finance Controller onboarding');
 select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) not like '%update auth.users%',
  'HQ onboarding RPC never updates Auth metadata');
-select ok(position('where user_id=p_employee_user_id) then raise exception using errcode=''23505'',message=''hr_onboard_membership_already_exists''' in lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure))) > 0,
+select ok(position('whereuser_id=p_employee_user_id)thenraiseexceptionusingerrcode=''23505'',message=''hr_onboard_membership_already_exists''' in regexp_replace(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)), '\s+', '', 'g')) > 0,
  'branch HR onboarding rejects any existing tenant membership, not only target-tenant membership');
-select ok(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%from public.branch_assignments ba where ba.user_id=p_employee_user_id and ba.employment_status=''active''%',
+select ok(regexp_replace(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)), '\s+', '', 'g') like '%frompublic.branch_assignmentsbawhereba.user_id=p_employee_user_idandba.employment_status=''active''%',
  'branch HR onboarding rejects effective active assignments across all tenants');
 select ok(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) not like '%join public.branches b on b.id=ba.branch_id where b.tenant_id=p_tenant_id and ba.user_id=p_employee_user_id%',
  'branch HR onboarding no longer scopes the assignment conflict check to the target tenant');
