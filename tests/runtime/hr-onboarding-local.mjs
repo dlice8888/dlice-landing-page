@@ -69,7 +69,6 @@ async function rpc(name, args) {
 }
 
 const suffix = randomUUID().replaceAll("-", "").slice(0, 12);
-const suffix = randomUUID().replaceAll("-", "").slice(0, 12);
 const ownerProfiles = await getRows("admin_profiles", "role=eq.owner&select=user_id,username,is_active");
 let ownerId;
 let ownerUsername;
