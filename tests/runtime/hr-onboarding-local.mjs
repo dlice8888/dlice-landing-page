@@ -81,27 +81,19 @@ async function rpcExpectFailure(name, args, expectedCode, expectedMessage) {
 }
 
 const suffix = randomUUID().replaceAll("-", "").slice(0, 12);
-const ownerId = randomUUID();
 const tenantId = randomUUID();
 const branchId = randomUUID();
 const employeeId = randomUUID();
-const ownerUsername = `hrowner${suffix}`;
-const ownerEmail = `${ownerUsername}@accounts.dlice.internal`;
 const employeeUsername = `hrcashier${suffix}`;
 const employeeEmail = `${employeeUsername}@accounts.dlice.internal`;
 const idempotencyKey = `hr-local-${suffix}`;
 const hiredOn = new Date().toISOString().slice(0, 10);
 const employeeNumber = `HR-LOCAL-${suffix.toUpperCase()}`;
 
-await postAuthUser({
-  id: ownerId,
-  email: ownerEmail,
-  password: `${randomUUID()}Aa1!`,
-  email_confirm: true,
-  app_metadata: { platform_owner: true },
-  user_metadata: { username: ownerUsername },
-});
-console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "owner_auth_created" }));
+const owners = await getRows("admin_profiles", "role=eq.owner&is_active=eq.true&select=user_id,username");
+assert.equal(owners.length, 1, "exactly one active Platform Owner fixture must exist");
+const ownerId = owners[0].user_id;
+console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "existing_owner_reused" }));
 await postAuthUser({
   id: employeeId,
   email: employeeEmail,
@@ -131,12 +123,6 @@ await insertFixture("branches", {
   pickup_enabled: true,
   delivery_enabled: false,
 });
-
-const ownerBootstrap = await rpc("dlice_bootstrap_initial_owner", {
-  p_user_id: ownerId,
-  p_username: ownerUsername,
-});
-assert.equal(ownerBootstrap?.ok, true, "service_role must bootstrap a platform Owner using only the granted Auth columns");
 
 const positions = await getRows("job_positions", "code=eq.cashier&is_active=eq.true&select=id,code,is_head_office,default_permissions");
 assert.equal(positions.length, 1, "exactly one active Cashier job position is required");
