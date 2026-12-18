@@ -1,5 +1,5 @@
 begin;
-select plan(52);
+select plan(55);
 select ok(to_regprocedure('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)') is not null,
  'atomic employee onboarding RPC exists');
 select ok(not (select prosecdef from pg_proc where oid='public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure),
@@ -89,6 +89,12 @@ select ok(has_function_privilege('service_role','public.hr_onboard_finance_contr
  'service_role can execute HQ Finance Controller onboarding');
 select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) not like '%update auth.users%',
  'HQ onboarding RPC never updates Auth metadata');
+select ok(position('where user_id=p_employee_user_id) then raise exception using errcode=''23505'',message=''hr_onboard_membership_already_exists''' in lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) > 0,
+ 'branch HR onboarding rejects any existing tenant membership, not only target-tenant membership');
+select ok(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%from public.branch_assignments ba where ba.user_id=p_employee_user_id and ba.employment_status=''active''%',
+ 'branch HR onboarding rejects effective active assignments across all tenants');
+select ok(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) not like '%join public.branches b on b.id=ba.branch_id where b.tenant_id=p_tenant_id and ba.user_id=p_employee_user_id%',
+ 'branch HR onboarding no longer scopes the assignment conflict check to the target tenant');
 set local role service_role;
 do $auth_column_access$
 begin
