@@ -30,6 +30,7 @@ test("positive Staging workflows are explicit and branch-gated", () => {
   assert.ok(procurementWorkflow.includes("https://higoadrzxnhzbbwhdbmh.supabase.co"));
   assert.match(procurementWorkflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY:/);
   assert.doesNotMatch(procurementWorkflow, /STAGING_TEST_OWNER_(?:USERNAME|PASSWORD)/);
+  assert.doesNotMatch(procurementWorkflow, /STAGING_QA_FINANCE_CONTROLLER_PASSWORD/);
 });
 
 test("positive E2E uses existing Auth identities via one-time magic links", () => {
