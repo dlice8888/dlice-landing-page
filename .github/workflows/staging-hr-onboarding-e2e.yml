@@ -2,17 +2,17 @@ name: Staging HR Authenticated Onboarding E2E
 
 on:
   workflow_dispatch:
-  push:
-    branches: [chore/staging-role-account-identifiers]
-    paths:
-      - ".github/workflows/staging-hr-onboarding-e2e.yml"
-      - "tests/staging/hr-onboarding-positive.mjs"
     inputs:
       confirm_staging_mutations:
         description: "Confirm creation of one persistent QA employee/Auth identity in the active branch assigned to STAGING_CASHIER"
         required: true
         type: boolean
         default: false
+  push:
+    branches: [chore/staging-role-account-identifiers]
+    paths:
+      - ".github/workflows/staging-hr-onboarding-e2e.yml"
+      - "tests/staging/hr-onboarding-positive.mjs"
 
 permissions:
   contents: read
@@ -35,6 +35,7 @@ jobs:
       STAGING_OWNER_USERNAME: ${{ secrets.STAGING_OWNER_USERNAME }}
       STAGING_OWNER_PASSWORD: ${{ secrets.STAGING_OWNER_PASSWORD }}
       STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+      CANDIDATE_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
