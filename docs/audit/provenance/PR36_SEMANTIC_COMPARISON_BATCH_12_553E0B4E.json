@@ -1,0 +1,151 @@
+{
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "batch": 12,
+  "rows": [
+    {
+      "path": "src/inventory-reorder-planner.mjs",
+      "source_prs": [
+        162
+      ],
+      "source_blob_sha": "7989f40c24c483b332f51d54d835fe560a628cbb",
+      "receiver_blob_sha": "44cba3373548523afa7963be4273de681d0818e8",
+      "source_bytes": 1135,
+      "receiver_bytes": 1264,
+      "source_nonblank_lines": 9,
+      "receiver_nonblank_lines": 12,
+      "shared_lines": 1,
+      "source_coverage": 0.1111,
+      "receiver_coverage": 0.0833,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "src/inventory-stock-buckets.mjs",
+      "source_prs": [
+        162
+      ],
+      "source_blob_sha": "ccbf375901e7bff6f02d81271172214e543a4770",
+      "receiver_blob_sha": "0932ea44ed1585ceddb574925951b9663226383f",
+      "source_bytes": 1111,
+      "receiver_bytes": 1744,
+      "source_nonblank_lines": 11,
+      "receiver_nonblank_lines": 18,
+      "shared_lines": 1,
+      "source_coverage": 0.0909,
+      "receiver_coverage": 0.0556,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "src/inventory-uom-conversion.mjs",
+      "source_prs": [
+        162
+      ],
+      "source_blob_sha": "ae922be8d8a9643dba714e6bc1139ee8f5e8a0bc",
+      "receiver_blob_sha": "6d23b3535bd6e3c2ea39e6618bb11cc68252bf66",
+      "source_bytes": 2317,
+      "receiver_bytes": 1323,
+      "source_nonblank_lines": 30,
+      "receiver_nonblank_lines": 14,
+      "shared_lines": 1,
+      "source_coverage": 0.0333,
+      "receiver_coverage": 0.0714,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "src/kds-lifecycle.mjs",
+      "source_prs": [
+        162
+      ],
+      "source_blob_sha": "38776c0b8c3975552adf4cff1263c369efdc9722",
+      "receiver_blob_sha": "a4c5416a2df2e49226a59d6848b142c61d35803a",
+      "source_bytes": 1189,
+      "receiver_bytes": 1905,
+      "source_nonblank_lines": 11,
+      "receiver_nonblank_lines": 19,
+      "shared_lines": 1,
+      "source_coverage": 0.0909,
+      "receiver_coverage": 0.0526,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "src/kds-prep-sla.mjs",
+      "source_prs": [
+        162
+      ],
+      "source_blob_sha": "6638d9a254516b1ea9152034e16ac77ed3256e1a",
+      "receiver_blob_sha": "e65f7e957f8f4c1ba8dddaa7f21dec1317c55344",
+      "source_bytes": 818,
+      "receiver_bytes": 1343,
+      "source_nonblank_lines": 7,
+      "receiver_nonblank_lines": 15,
+      "shared_lines": 1,
+      "source_coverage": 0.1429,
+      "receiver_coverage": 0.0667,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "src/kds-station-board.mjs",
+      "source_prs": [
+        162
+      ],
+      "source_blob_sha": "59184181f92b9c4fa765ab146e6414c626660f5b",
+      "receiver_blob_sha": "978a1214def34d3ff0e6676d091442296768ed07",
+      "source_bytes": 1626,
+      "receiver_bytes": 1954,
+      "source_nonblank_lines": 14,
+      "receiver_nonblank_lines": 19,
+      "shared_lines": 1,
+      "source_coverage": 0.0714,
+      "receiver_coverage": 0.0526,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "src/menu-stock-availability.mjs",
+      "source_prs": [
+        162
+      ],
+      "source_blob_sha": "dd1009cf6306aecca160eff847f3bd7d1310958a",
+      "receiver_blob_sha": "6f4a7cbcc29ace942ff11516686b0837dc8ae97e",
+      "source_bytes": 1210,
+      "receiver_bytes": 1431,
+      "source_nonblank_lines": 9,
+      "receiver_nonblank_lines": 15,
+      "shared_lines": 1,
+      "source_coverage": 0.1111,
+      "receiver_coverage": 0.0667,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "src/order-availability-policy.mjs",
+      "source_prs": [
+        162
+      ],
+      "source_blob_sha": "09bfdc4d7a015f65c0029377229577a021d8e8c0",
+      "receiver_blob_sha": "3c439fa24992bf0dbb253d33f629cb8e2420aebb",
+      "source_bytes": 2230,
+      "receiver_bytes": 1706,
+      "source_nonblank_lines": 16,
+      "receiver_nonblank_lines": 16,
+      "shared_lines": 1,
+      "source_coverage": 0.0625,
+      "receiver_coverage": 0.0625,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    }
+  ],
+  "gate": "BLOCKED_REVIEW_REQUIRED"
+}
