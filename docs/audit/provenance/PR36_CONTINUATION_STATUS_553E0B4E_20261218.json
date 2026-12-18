@@ -112,13 +112,49 @@
     "Regenerate source/applied crosswalk for current live history count 164; explain 16 name mismatches and the additional ACL migration.",
     "Assign one canonical owner to all 1,518 unique path/blob changes and verify exact receiver presence; 601 currently lack exact presence evidence.",
     "Close all 36 PR dispositions at file level before creating at most 18 workflow-owner PRs.",
-    "Run exact-head disposable PostgreSQL replay before any owner PR merge sequence.",
-    "Run authenticated P01-P09 and business E2E, then reconcile transaction-level E6."
+    "Run authenticated P01-P09 and business E2E, then reconcile transaction-level E6.",
+    "Investigate failed staging E6 fixture cleanup workflow run 50295746875 (failed with zero jobs) and obtain safe dry-run inventory; no deletion was performed.",
+    "Exact-head disposable migration replay and CRM database replay have PASS evidence, but these local CI results do not close staging E2E or E6."
   ],
   "release_flags": {
     "TENANT_ISOLATION_RELEASED": false,
     "PUBLIC_TENANT_ROUTING_RELEASED": false,
     "production_mutations_allowed": false,
     "staging_merge_authorized": false
-  }
+  },
+  "ci_exact_head": {
+    "head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+    "disposable_migration_replay": {
+      "status": "PASS",
+      "run_id": 50295749546,
+      "workflow": ".github/workflows/disposable-migration-replay.yml",
+      "job_id": 155136920263,
+      "repo_migrations": 163,
+      "injected_test_fixture_migrations": 1,
+      "total_replay_files": 164,
+      "evidence": [
+        "supabase db reset --no-seed completed",
+        "all repository migrations applied",
+        "migration and pgTAP behavior tests passed after forward-drift repair probe",
+        "local supplier invoice intake/idempotency/cross-tenant denial probe passed"
+      ]
+    },
+    "disposable_crm_database_replay": {
+      "status": "PASS",
+      "run_id": 50295749417,
+      "job_id": 155136916746,
+      "files": 64,
+      "tests": 2437,
+      "result": "All tests successful"
+    },
+    "e6_fixture_cleanup": {
+      "status": "FAIL",
+      "run_id": 50295746875,
+      "workflow": ".github/workflows/staging-e6-fixture-cleanup.yml",
+      "jobs_returned": 0,
+      "action": "No account deletion performed; no cleanup job evidence available"
+    },
+    "limitation": "These are exact-HEAD local disposable CI runs. They do not establish staging authenticated E2E, P01-P09 completion, canonical ownership, or transaction reconciliation."
+  },
+  "ci_status": "PARTIAL_PASS_LOCAL_REPLAY_E6_BLOCKED"
 }
