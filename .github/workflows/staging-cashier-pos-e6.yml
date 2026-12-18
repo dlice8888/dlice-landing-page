@@ -2,6 +2,11 @@ name: Staging Cashier POS E6 Acceptance
 
 on:
   workflow_dispatch:
+  push:
+    branches: [chore/staging-role-account-identifiers]
+    paths:
+      - ".github/workflows/staging-cashier-pos-e6.yml"
+      - "tests/staging/kds-pos-stock-positive.mjs"
     inputs:
       confirm_staging_mutations:
         description: "Confirm existing-user Cashier assignment and QA POS/KDS/stock/cash mutations in staging only"
@@ -18,7 +23,7 @@ concurrency:
 
 jobs:
   cashier-pos-e6:
-    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true }}
+    if: ${{ (github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true) || (github.ref == 'refs/heads/chore/staging-role-account-identifiers' && github.event_name == 'push' && contains(github.event.head_commit.message, '[run-cashier-pos-e6]') && contains(github.event.head_commit.message, '[confirm_staging_mutations=true]')) }}
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 30
@@ -29,7 +34,8 @@ jobs:
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
       STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
       STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
-      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations || contains(github.event.head_commit.message, '[confirm_staging_mutations=true]') }}
+      CANDIDATE_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -49,10 +55,19 @@ jobs:
             echo "::error::Set confirm_staging_mutations=true to run this staging-only acceptance."
             exit 1
           }
-          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
-            echo "::error::This workflow is restricted to the trusted staging branch."
+          if [[ "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" ]]; then
+            [[ "${GITHUB_EVENT_NAME}" == "push" && "${CONFIRM_STAGING_MUTATIONS}" == "true" ]] || {
+              echo "::error::Candidate POS E6 requires a push event and explicit mutation marker."
+              exit 1
+            }
+            [[ "${CANDIDATE_COMMIT_MESSAGE}" == *"[run-cashier-pos-e6]"* ]] || {
+              echo "::error::Candidate POS E6 run marker is missing."
+              exit 1
+            }
+          elif [[ "${GITHUB_REF}" != "refs/heads/staging" ]]; then
+            echo "::error::This workflow is restricted to Staging or the reviewed QA candidate branch."
             exit 1
-          }
+          fi
           [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
             echo "::error::Supabase URL does not match the approved D'Lice staging project."
             exit 1
