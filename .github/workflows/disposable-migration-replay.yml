@@ -112,6 +112,22 @@ jobs:
           echo "PASS: all repository migrations applied to the disposable local database."
           db_container="$(docker ps --format '{{.Names}}' | grep -E '^supabase_db_' | head -n 1)"
           : "${db_container:?Supabase local database container was not found}"
+          source_versions_file="$tmp/source_migration_versions.txt"
+          applied_versions_file="$tmp/applied_migration_versions.txt"
+          find supabase/migrations -maxdepth 1 -type f -name '*.sql' -printf '%f\\n' | sed 's/_.*//' | sort > "$source_versions_file"
+          duplicate_versions="$(uniq -d "$source_versions_file")"
+          if [ -n "$duplicate_versions" ]; then
+            echo "::error title=Migration history blocked::Duplicate source migration versions: $duplicate_versions"
+            exit 1
+          fi
+          docker exec \
+            -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
+            "$db_container" bash -lc 'psql "$LOCAL_DB_URL" -tA -v ON_ERROR_STOP=1 -c "select version from supabase_migrations.schema_migrations order by version;"' \
+            | sed 's/\\r$//' > "$applied_versions_file"
+          diff -u "$source_versions_file" "$applied_versions_file"
+          source_version_count="$(wc -l < "$source_versions_file" | tr -d ' ')"
+          applied_version_count="$(wc -l < "$applied_versions_file" | tr -d ' ')"
+          echo "PASS: migration source/history version sets match exactly ($source_version_count/$applied_version_count); no duplicate source versions."
           docker cp "$GITHUB_WORKSPACE/scripts/qa/migration-rollback-probe.sh" "$db_container:/tmp/migration-rollback-probe.sh"
           docker exec \
             -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
