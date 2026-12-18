@@ -5,6 +5,7 @@ import test from "node:test";
 const root = new URL("../../", import.meta.url);
 const workflow = await readFile(new URL(".github/workflows/staging-tenant-isolation-acceptance.yml", root), "utf8");
 const procurement = await readFile(new URL("tests/staging/procurement-receiving-positive.mjs", root), "utf8");
+const isolationProbe = await readFile(new URL("tests/runtime/dlice-tenant-jwt-isolation.mjs", root), "utf8");
 
 test("P01-P09 is manual on staging and push-triggered only on the exact read-only QA candidate branch", () => {
   const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
@@ -42,4 +43,11 @@ test("procurement E2E resolves its active branch and item from role assignments"
   assert.match(procurement, /branch_inventory/);
   assert.match(procurement, /QA-DLICE-FLOUR/);
   assert.doesNotMatch(procurement, /90000000-0000-4000-8000-00000000000[12]|QA-(?:DLICE|TENANT)-[A-Z]\b|Tenant [A-Z]\b/);
+});
+
+test("P03 labels the IT identity correctly and proves the expected absence of an admin profile", () => {
+  assert.match(isolationProbe, /role==="it"&&profile\.length!==0/);
+  assert.match(isolationProbe, /IT Auth identity verified; no operational admin profile is expected/);
+  assert.match(isolationProbe, /adminProfileCount:profile\.length,expectedAdminProfileCount:0/);
+  assert.doesNotMatch(isolationProbe, /it Auth identity and profile verified/);
 });
