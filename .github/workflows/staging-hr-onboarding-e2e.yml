@@ -1,4 +1,4 @@
-name: Staging HR Authenticated Onboarding E2E
+name: Staging Workforce + POS/KDS/Inventory/Finance E6 E2E
 
 on:
   workflow_dispatch:
@@ -13,6 +13,7 @@ on:
     paths:
       - ".github/workflows/staging-hr-onboarding-e2e.yml"
       - "tests/staging/hr-onboarding-positive.mjs"
+      - "tests/staging/kds-pos-stock-positive.mjs"
 
 permissions:
   contents: read
@@ -26,13 +27,13 @@ jobs:
     if: ${{ (github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true) || (github.ref == 'refs/heads/chore/staging-role-account-identifiers' && github.event_name == 'push' && contains(github.event.head_commit.message, '[run-hr-onboarding-e2e]') && contains(github.event.head_commit.message, '[confirm_staging_mutations=true]')) }}
     runs-on: ubuntu-latest
     environment: staging
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
       STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
       STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
-      STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+      STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
       CANDIDATE_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -63,7 +64,7 @@ jobs:
             echo "::error::Supabase URL does not match the approved D'Lice staging project."
             exit 1
           }
-          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_CASHIER_USER_ID; do
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_BRANCH_MANAGER_USER_ID; do
             if [[ -z "${!key}" ]]; then
               echo "::error title=STAGING PREFLIGHT BLOCKED::${key} is missing; no employee or Auth identity may be created."
               exit 1
@@ -93,11 +94,31 @@ jobs:
           }
           NODE
 
+      - name: Run POS, KDS, Inventory and Finance E6 for the newly onboarded Cashier
+        id: pos_e6
+        if: steps.hr_e2e.outcome == 'success'
+        run: node tests/staging/kds-pos-stock-positive.mjs
+
+      - name: Validate POS/KDS/Inventory/Finance E6 reconciliation evidence
+        if: always() && steps.pos_e6.outcome != 'skipped'
+        run: |
+          node --input-type=module <<'NODE'
+          import { existsSync, readFileSync } from "node:fs";
+          const path = "artifacts/kds-pos-stock-reconciliation.json";
+          if (!existsSync(path)) throw new Error("POS E6 reconciliation evidence is missing.");
+          const evidence = JSON.parse(readFileSync(path, "utf8"));
+          if (evidence.status !== "PASS" || evidence.project !== "dlice-staging" || evidence.cleanup_errors?.length) {
+            throw new Error("POS/KDS/Inventory/Finance E6 did not reconcile cleanly.");
+          }
+          NODE
+
       - name: Upload sanitized HR E2E evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: staging-hr-onboarding-e2e-${{ github.run_id }}
-          path: artifacts/hr-onboarding-e2e.json
+          path: |
+            artifacts/hr-onboarding-e2e.json
+            artifacts/kds-pos-stock-reconciliation.json
           if-no-files-found: warn
           retention-days: 30
