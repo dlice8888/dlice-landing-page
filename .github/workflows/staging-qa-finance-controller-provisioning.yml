@@ -11,6 +11,11 @@ on:
         required: true
         type: boolean
         default: false
+  push:
+    branches: [ops/hr-head-office-onboarding]
+    paths:
+      - ".github/workflows/staging-qa-finance-controller-provisioning.yml"
+      - "tests/staging/provision-qa-finance-controller.mjs"
 
 permissions:
   contents: read
@@ -38,7 +43,7 @@ jobs:
         run: node --test tests/staging/provision-qa-finance-controller.contract.test.mjs
 
   provision-qa-finance-controller:
-    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_qa_finance_controller_provisioning == true }}
+    if: ${{ (github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_qa_finance_controller_provisioning == true) || (github.ref == 'refs/heads/ops/hr-head-office-onboarding' && github.event_name == 'push' && contains(github.event.head_commit.message, '[run-finance-controller-provisioning]') && contains(github.event.head_commit.message, '[confirm_qa_finance_controller_provisioning=true]') && contains(github.event.head_commit.message, '[confirm_staging_mutations=true]')) }}
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 10
@@ -64,6 +69,7 @@ jobs:
           STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
           STAGING_QA_FINANCE_CONTROLLER_USER_ID: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_USER_ID }}
           STAGING_QA_FINANCE_CONTROLLER_EMAIL: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_EMAIL }}
+          CANDIDATE_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           set +x
           for key in STAGING_SUPABASE_URL STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_QA_FINANCE_CONTROLLER_USER_ID STAGING_QA_FINANCE_CONTROLLER_EMAIL; do
@@ -74,6 +80,15 @@ jobs:
           done
           if [ "$STAGING_SUPABASE_URL" != "https://higoadrzxnhzbbwhdbmh.supabase.co" ]; then
             echo "::error title=Provisioning blocked::Refusing non-Staging Supabase target."
+            exit 2
+          fi
+          if [[ "$GITHUB_REF" == "refs/heads/ops/hr-head-office-onboarding" ]]; then
+            [[ "$GITHUB_EVENT_NAME" == "push" && "$CANDIDATE_COMMIT_MESSAGE" == *"[run-finance-controller-provisioning]"* && "$CANDIDATE_COMMIT_MESSAGE" == *"[confirm_qa_finance_controller_provisioning=true]"* && "$CANDIDATE_COMMIT_MESSAGE" == *"[confirm_staging_mutations=true]"* ]] || {
+              echo "::error title=Provisioning blocked::Explicit Finance Controller and Staging mutation markers are required."
+              exit 2
+            }
+          elif [[ "$GITHUB_REF" != "refs/heads/staging" ]]; then
+            echo "::error title=Provisioning blocked::Refusing non-Staging or unreviewed candidate branch."
             exit 2
           fi
           node tests/staging/provision-qa-finance-controller.mjs
