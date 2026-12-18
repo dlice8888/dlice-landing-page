@@ -207,7 +207,7 @@ async function main() {
   };
   if (process.env.GITHUB_ENV) {
     assert(/^[0-9a-f-]{36}$/i.test(employeeUserId), "Newly onboarded Cashier user ID must be a UUID.");
-    await appendFile(process.env.GITHUB_ENV, `STAGING_CASHIER_USER_ID=${employeeUserId}\\n`);
+    await appendFile(process.env.GITHUB_ENV, `STAGING_CASHIER_USER_ID=${employeeUserId}\n`);
   }
   await mkdir("artifacts", { recursive: true });
   await writeFile(artifactPath, JSON.stringify(evidence, null, 2));
