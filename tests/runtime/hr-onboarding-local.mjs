@@ -69,17 +69,28 @@ async function rpc(name, args) {
 }
 
 const suffix = randomUUID().replaceAll("-", "").slice(0, 12);
+const suffix = randomUUID().replaceAll("-", "").slice(0, 12);
 const ownerProfiles = await getRows("admin_profiles", "role=eq.owner&select=user_id,username,is_active");
 let ownerId;
 let ownerUsername;
 let validOwner = null;
-for (const profile of ownerProfiles.filter((row) => row.is_active === true).sort((a, b) => String(a.user_id).localeCompare(String(b.user_id)))) {
-  if (!profile.user_id) continue;
+const activeOwnerProfiles = ownerProfiles.filter((row) => row.is_active === true).sort((a, b) => String(a.user_id).localeCompare(String(b.user_id)));
+const missingAuthOwnerProfiles = [];
+const invalidAuthOwnerProfiles = [];
+for (const profile of activeOwnerProfiles) {
+  if (!profile.user_id) {
+    invalidAuthOwnerProfiles.push({ user_id: null, reason: "active_owner_profile_missing_user_id" });
+    continue;
+  }
   const { response, body } = await requestJson(`${api}/auth/v1/admin/users/${profile.user_id}`, { headers: serviceHeaders });
-  if (response.ok && body?.id === profile.user_id &&
-      body.app_metadata?.platform_owner === true) {
+  if (response.ok && body?.id === profile.user_id && body.app_metadata?.platform_owner === true) {
     validOwner = profile;
     break;
+  }
+  if (response.status === 404) {
+    missingAuthOwnerProfiles.push(profile);
+  } else {
+    invalidAuthOwnerProfiles.push({ user_id: profile.user_id, status: response.status });
   }
 }
 if (validOwner) {
@@ -97,8 +108,26 @@ if (validOwner) {
     app_metadata: { platform_owner: true },
     user_metadata: { username: ownerUsername },
   });
+} else if (activeOwnerProfiles.length === 1 && missingAuthOwnerProfiles.length === 1 && invalidAuthOwnerProfiles.length === 0) {
+  // Reconcile the Auth identity for the exact existing Owner profile row. This does not
+  // create another admin_profiles Owner row or promote an existing non-Owner Auth user.
+  const existingOwnerProfile = missingAuthOwnerProfiles[0];
+  ownerId = existingOwnerProfile.user_id;
+  ownerUsername = existingOwnerProfile.username || `hrowner${ownerId.replaceAll("-", "").slice(0, 12)}`;
+  const ownerEmail = `${ownerUsername}@accounts.dlice.internal`;
+  await postAuthUser({
+    id: ownerId,
+    email: ownerEmail,
+    password: `${randomUUID()}Aa1!`,
+    email_confirm: true,
+    app_metadata: { platform_owner: true },
+    user_metadata: { username: ownerUsername },
+  });
+  const { response, body } = await requestJson(`${api}/auth/v1/admin/users/${ownerId}`, { headers: serviceHeaders });
+  assert.ok(response.ok && body?.id === ownerId && body.app_metadata?.platform_owner === true,
+    "local Auth identity must reconcile to the existing Owner profile UUID and boolean platform_owner claim");
 } else {
-  throw new Error("Disposable local replay contains Owner profile rows but none resolve to an active Auth identity with boolean platform_owner=true; refusing to create a second bootstrap Owner.");
+  throw new Error("Disposable local replay has ambiguous or invalid Owner profiles; refusing to create or promote another Owner identity.");
 }
 const tenantId = randomUUID();
 const branchId = randomUUID();
