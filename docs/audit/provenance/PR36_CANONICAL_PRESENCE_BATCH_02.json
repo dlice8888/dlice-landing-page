@@ -1,6 +1,6 @@
 {
   "staging_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
-  "pr_file_rows": 2564,
+  "pr_file_rows": 3257,
   "presence": {
     "exact": 2576,
     "same_blob_other_path": 48,
@@ -87891,6 +87891,406 @@
         "same_blob_other_path": false,
         "staging_blob_sha": "3ebf7b85d07a090df8c6c3fb7f55e0fab613ee2d"
       }
+    },
+    {
+      "pr": 246,
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+      "path": "docs/audit/provenance/PR36_CANONICAL_OWNER_CONFLICTS_20261217.json",
+      "status": "added",
+      "old_blob_sha": null,
+      "new_blob_sha": "df94340eff2de547b5cb4be7e59fee71e1e32326",
+      "old_bytes": null,
+      "new_bytes": 482558,
+      "patch_fingerprint_fnv1a64": "4e3cb24521cb70e0",
+      "patch_available": true,
+      "canonical_owner_candidate": "Quality / Compliance / Security",
+      "staging_blob_sha": "df94340eff2de547b5cb4be7e59fee71e1e32326",
+      "present_exact_in_current_staging": true,
+      "staging_path_exists": true,
+      "owner_finalized": false,
+      "present_same_blob_elsewhere": false,
+      "owner_candidates_for_path": [
+        "Quality / Compliance / Security"
+      ],
+      "canonical_owner": null,
+      "owner_status": "BLOCKED_OWNER_UNASSIGNED",
+      "file_disposition": "BLOCKED",
+      "disposition_evidence": {
+        "owner_candidate_count": 1,
+        "new_blob_variant_count": 1,
+        "exact_staging_presence": true,
+        "same_blob_other_path": false,
+        "staging_blob_sha": "df94340eff2de547b5cb4be7e59fee71e1e32326",
+        "source": "fetch_file(ref=staging) exact blob SHA"
+      }
+    },
+    {
+      "pr": 246,
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+      "path": "docs/audit/provenance/PR36_CANONICAL_PRESENCE_BATCH_01.json",
+      "status": "added",
+      "old_blob_sha": null,
+      "new_blob_sha": "a0863c8c7de40d98b9aea90f4e1ae496f5891be4",
+      "old_bytes": null,
+      "new_bytes": 517889,
+      "patch_fingerprint_fnv1a64": "41a7dfa68f8caeb9",
+      "patch_available": true,
+      "canonical_owner_candidate": "Quality / Compliance / Security",
+      "staging_blob_sha": "a0863c8c7de40d98b9aea90f4e1ae496f5891be4",
+      "present_exact_in_current_staging": true,
+      "staging_path_exists": true,
+      "owner_finalized": false,
+      "present_same_blob_elsewhere": false,
+      "owner_candidates_for_path": [
+        "Quality / Compliance / Security"
+      ],
+      "canonical_owner": null,
+      "owner_status": "BLOCKED_OWNER_UNASSIGNED",
+      "file_disposition": "BLOCKED",
+      "disposition_evidence": {
+        "owner_candidate_count": 1,
+        "new_blob_variant_count": 1,
+        "exact_staging_presence": true,
+        "same_blob_other_path": false,
+        "staging_blob_sha": "a0863c8c7de40d98b9aea90f4e1ae496f5891be4",
+        "source": "fetch_file(ref=staging) exact blob SHA"
+      }
+    },
+    {
+      "pr": 246,
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+      "path": "docs/audit/provenance/PR36_CANONICAL_PRESENCE_BATCH_02.json",
+      "status": "added",
+      "old_blob_sha": null,
+      "new_blob_sha": "2163fbd75dda29c9a49a1e5cf8fdd1539c88ab25",
+      "old_bytes": null,
+      "new_bytes": 1878802,
+      "patch_fingerprint_fnv1a64": "d621376206b86331",
+      "patch_available": true,
+      "canonical_owner_candidate": "Quality / Compliance / Security",
+      "staging_blob_sha": "2163fbd75dda29c9a49a1e5cf8fdd1539c88ab25",
+      "present_exact_in_current_staging": true,
+      "staging_path_exists": true,
+      "owner_finalized": false,
+      "present_same_blob_elsewhere": false,
+      "owner_candidates_for_path": [
+        "Quality / Compliance / Security"
+      ],
+      "canonical_owner": null,
+      "owner_status": "BLOCKED_OWNER_UNASSIGNED",
+      "file_disposition": "BLOCKED",
+      "disposition_evidence": {
+        "owner_candidate_count": 1,
+        "new_blob_variant_count": 1,
+        "exact_staging_presence": true,
+        "same_blob_other_path": false,
+        "staging_blob_sha": "2163fbd75dda29c9a49a1e5cf8fdd1539c88ab25",
+        "source": "fetch_file(ref=staging) exact blob SHA"
+      }
+    },
+    {
+      "pr": 246,
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_12.json",
+      "status": "added",
+      "old_blob_sha": null,
+      "new_blob_sha": "afa74d21bd158871d864c5f0d047bd061dab0c06",
+      "old_bytes": null,
+      "new_bytes": 436459,
+      "patch_fingerprint_fnv1a64": "7c27a879f49e14dc",
+      "patch_available": true,
+      "canonical_owner_candidate": "Quality / Compliance / Security",
+      "staging_blob_sha": "afa74d21bd158871d864c5f0d047bd061dab0c06",
+      "present_exact_in_current_staging": true,
+      "staging_path_exists": true,
+      "owner_finalized": false,
+      "present_same_blob_elsewhere": false,
+      "owner_candidates_for_path": [
+        "Quality / Compliance / Security"
+      ],
+      "canonical_owner": null,
+      "owner_status": "BLOCKED_OWNER_UNASSIGNED",
+      "file_disposition": "BLOCKED",
+      "disposition_evidence": {
+        "owner_candidate_count": 1,
+        "new_blob_variant_count": 1,
+        "exact_staging_presence": true,
+        "same_blob_other_path": false,
+        "staging_blob_sha": "afa74d21bd158871d864c5f0d047bd061dab0c06",
+        "source": "fetch_file(ref=staging) exact blob SHA"
+      }
+    },
+    {
+      "pr": 246,
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_13.json",
+      "status": "added",
+      "old_blob_sha": null,
+      "new_blob_sha": "166cd899c89730c92b19ccd80cf247490221bdef",
+      "old_bytes": null,
+      "new_bytes": 19886,
+      "patch_fingerprint_fnv1a64": "1e9518ddc237f9ef",
+      "patch_available": true,
+      "canonical_owner_candidate": "Quality / Compliance / Security",
+      "staging_blob_sha": "166cd899c89730c92b19ccd80cf247490221bdef",
+      "present_exact_in_current_staging": true,
+      "staging_path_exists": true,
+      "owner_finalized": false,
+      "present_same_blob_elsewhere": false,
+      "owner_candidates_for_path": [
+        "Quality / Compliance / Security"
+      ],
+      "canonical_owner": null,
+      "owner_status": "BLOCKED_OWNER_UNASSIGNED",
+      "file_disposition": "BLOCKED",
+      "disposition_evidence": {
+        "owner_candidate_count": 1,
+        "new_blob_variant_count": 1,
+        "exact_staging_presence": true,
+        "same_blob_other_path": false,
+        "staging_blob_sha": "166cd899c89730c92b19ccd80cf247490221bdef",
+        "source": "fetch_file(ref=staging) exact blob SHA"
+      }
+    },
+    {
+      "pr": 246,
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_14.json",
+      "status": "added",
+      "old_blob_sha": null,
+      "new_blob_sha": "120e355a10685701489c69cbb92c0090f3fa3be8",
+      "old_bytes": null,
+      "new_bytes": 50277,
+      "patch_fingerprint_fnv1a64": "ba212b687eb9806a",
+      "patch_available": true,
+      "canonical_owner_candidate": "Quality / Compliance / Security",
+      "staging_blob_sha": "120e355a10685701489c69cbb92c0090f3fa3be8",
+      "present_exact_in_current_staging": true,
+      "staging_path_exists": true,
+      "owner_finalized": false,
+      "present_same_blob_elsewhere": false,
+      "owner_candidates_for_path": [
+        "Quality / Compliance / Security"
+      ],
+      "canonical_owner": null,
+      "owner_status": "BLOCKED_OWNER_UNASSIGNED",
+      "file_disposition": "BLOCKED",
+      "disposition_evidence": {
+        "owner_candidate_count": 1,
+        "new_blob_variant_count": 1,
+        "exact_staging_presence": true,
+        "same_blob_other_path": false,
+        "staging_blob_sha": "120e355a10685701489c69cbb92c0090f3fa3be8",
+        "source": "fetch_file(ref=staging) exact blob SHA"
+      }
+    },
+    {
+      "pr": 246,
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_15.json",
+      "status": "added",
+      "old_blob_sha": null,
+      "new_blob_sha": "42b6e5fdaa78c2aabd1ba145471e39a61ed8849e",
+      "old_bytes": null,
+      "new_bytes": 34009,
+      "patch_fingerprint_fnv1a64": "bae52ef00befb3cc",
+      "patch_available": true,
+      "canonical_owner_candidate": "Quality / Compliance / Security",
+      "staging_blob_sha": "42b6e5fdaa78c2aabd1ba145471e39a61ed8849e",
+      "present_exact_in_current_staging": true,
+      "staging_path_exists": true,
+      "owner_finalized": false,
+      "present_same_blob_elsewhere": false,
+      "owner_candidates_for_path": [
+        "Quality / Compliance / Security"
+      ],
+      "canonical_owner": null,
+      "owner_status": "BLOCKED_OWNER_UNASSIGNED",
+      "file_disposition": "BLOCKED",
+      "disposition_evidence": {
+        "owner_candidate_count": 1,
+        "new_blob_variant_count": 1,
+        "exact_staging_presence": true,
+        "same_blob_other_path": false,
+        "staging_blob_sha": "42b6e5fdaa78c2aabd1ba145471e39a61ed8849e",
+        "source": "fetch_file(ref=staging) exact blob SHA"
+      }
+    },
+    {
+      "pr": 246,
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_BATCH_16.json",
+      "status": "added",
+      "old_blob_sha": null,
+      "new_blob_sha": "4e914905be35fb1a81ae8a8e43e310bcb73a4703",
+      "old_bytes": null,
+      "new_bytes": 370121,
+      "patch_fingerprint_fnv1a64": "02397bc54bd59009",
+      "patch_available": true,
+      "canonical_owner_candidate": "Quality / Compliance / Security",
+      "staging_blob_sha": "4e914905be35fb1a81ae8a8e43e310bcb73a4703",
+      "present_exact_in_current_staging": true,
+      "staging_path_exists": true,
+      "owner_finalized": false,
+      "present_same_blob_elsewhere": false,
+      "owner_candidates_for_path": [
+        "Quality / Compliance / Security"
+      ],
+      "canonical_owner": null,
+      "owner_status": "BLOCKED_OWNER_UNASSIGNED",
+      "file_disposition": "BLOCKED",
+      "disposition_evidence": {
+        "owner_candidate_count": 1,
+        "new_blob_variant_count": 1,
+        "exact_staging_presence": true,
+        "same_blob_other_path": false,
+        "staging_blob_sha": "4e914905be35fb1a81ae8a8e43e310bcb73a4703",
+        "source": "fetch_file(ref=staging) exact blob SHA"
+      }
+    },
+    {
+      "pr": 246,
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+      "path": "docs/audit/provenance/PR36_SQL_GLOBAL_DISPOSITION_20261217.json",
+      "status": "added",
+      "old_blob_sha": null,
+      "new_blob_sha": "2f239921f81f498fd97d0e3cba72f9d7cac3bd0b",
+      "old_bytes": null,
+      "new_bytes": 729468,
+      "patch_fingerprint_fnv1a64": "fe832132ed391293",
+      "patch_available": true,
+      "canonical_owner_candidate": "Quality / Compliance / Security",
+      "staging_blob_sha": "2f239921f81f498fd97d0e3cba72f9d7cac3bd0b",
+      "present_exact_in_current_staging": true,
+      "staging_path_exists": true,
+      "owner_finalized": false,
+      "present_same_blob_elsewhere": false,
+      "owner_candidates_for_path": [
+        "Quality / Compliance / Security"
+      ],
+      "canonical_owner": null,
+      "owner_status": "BLOCKED_OWNER_UNASSIGNED",
+      "file_disposition": "BLOCKED",
+      "disposition_evidence": {
+        "owner_candidate_count": 1,
+        "new_blob_variant_count": 1,
+        "exact_staging_presence": true,
+        "same_blob_other_path": false,
+        "staging_blob_sha": "2f239921f81f498fd97d0e3cba72f9d7cac3bd0b",
+        "source": "fetch_file(ref=staging) exact blob SHA"
+      }
+    },
+    {
+      "pr": 246,
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+      "path": "docs/audit/provenance/PR36_SQL_GLOBAL_DISPOSITION_20261217_V2.json",
+      "status": "added",
+      "old_blob_sha": null,
+      "new_blob_sha": "4c4fe6f1ad128aec086476d469e7c95a17bb0597",
+      "old_bytes": null,
+      "new_bytes": 762284,
+      "patch_fingerprint_fnv1a64": "aa744a50724dcf51",
+      "patch_available": true,
+      "canonical_owner_candidate": "Quality / Compliance / Security",
+      "staging_blob_sha": "4c4fe6f1ad128aec086476d469e7c95a17bb0597",
+      "present_exact_in_current_staging": true,
+      "staging_path_exists": true,
+      "owner_finalized": false,
+      "present_same_blob_elsewhere": false,
+      "owner_candidates_for_path": [
+        "Quality / Compliance / Security"
+      ],
+      "canonical_owner": null,
+      "owner_status": "BLOCKED_OWNER_UNASSIGNED",
+      "file_disposition": "BLOCKED",
+      "disposition_evidence": {
+        "owner_candidate_count": 1,
+        "new_blob_variant_count": 1,
+        "exact_staging_presence": true,
+        "same_blob_other_path": false,
+        "staging_blob_sha": "4c4fe6f1ad128aec086476d469e7c95a17bb0597",
+        "source": "fetch_file(ref=staging) exact blob SHA"
+      }
+    },
+    {
+      "pr": 246,
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+      "path": "docs/audit/provenance/PR36_SQL_OCCURRENCES_BATCH_01.json",
+      "status": "added",
+      "old_blob_sha": null,
+      "new_blob_sha": "36a00b667f81f8db93526a5c10eb58bac4ecd1da",
+      "old_bytes": null,
+      "new_bytes": 134298,
+      "patch_fingerprint_fnv1a64": "6bd6a6d860e0e6f8",
+      "patch_available": true,
+      "canonical_owner_candidate": "Quality / Compliance / Security",
+      "staging_blob_sha": "36a00b667f81f8db93526a5c10eb58bac4ecd1da",
+      "present_exact_in_current_staging": true,
+      "staging_path_exists": true,
+      "owner_finalized": false,
+      "present_same_blob_elsewhere": false,
+      "owner_candidates_for_path": [
+        "Quality / Compliance / Security"
+      ],
+      "canonical_owner": null,
+      "owner_status": "BLOCKED_OWNER_UNASSIGNED",
+      "file_disposition": "BLOCKED",
+      "disposition_evidence": {
+        "owner_candidate_count": 1,
+        "new_blob_variant_count": 1,
+        "exact_staging_presence": true,
+        "same_blob_other_path": false,
+        "staging_blob_sha": "36a00b667f81f8db93526a5c10eb58bac4ecd1da",
+        "source": "fetch_file(ref=staging) exact blob SHA"
+      }
+    },
+    {
+      "pr": 246,
+      "base_sha": "c45e9959f82c4fd5bf150b519c44773824cd692d",
+      "head_sha": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+      "path": "docs/audit/provenance/PR36_SQL_OCCURRENCES_BATCH_02.json",
+      "status": "added",
+      "old_blob_sha": null,
+      "new_blob_sha": "8c0ebc8f9b249f1139449f1c9d07bb9cf38ab262",
+      "old_bytes": null,
+      "new_bytes": 434029,
+      "patch_fingerprint_fnv1a64": "40cf46a2b0224b23",
+      "patch_available": true,
+      "canonical_owner_candidate": "Quality / Compliance / Security",
+      "staging_blob_sha": "8c0ebc8f9b249f1139449f1c9d07bb9cf38ab262",
+      "present_exact_in_current_staging": true,
+      "staging_path_exists": true,
+      "owner_finalized": false,
+      "present_same_blob_elsewhere": false,
+      "owner_candidates_for_path": [
+        "Quality / Compliance / Security"
+      ],
+      "canonical_owner": null,
+      "owner_status": "BLOCKED_OWNER_UNASSIGNED",
+      "file_disposition": "BLOCKED",
+      "disposition_evidence": {
+        "owner_candidate_count": 1,
+        "new_blob_variant_count": 1,
+        "exact_staging_presence": true,
+        "same_blob_other_path": false,
+        "staging_blob_sha": "8c0ebc8f9b249f1139449f1c9d07bb9cf38ab262",
+        "source": "fetch_file(ref=staging) exact blob SHA"
+      }
     }
+  ],
+  "generated_at": "2026-12-18",
+  "notes": [
+    "2026-12-18 reconciliation: appended 12 omitted PR #246 audit/provenance artifact rows after exact fetch_file(ref=staging) blob SHA verification. Presence is proven; canonical ownership remains unassigned and disposition BLOCKED."
   ]
 }
