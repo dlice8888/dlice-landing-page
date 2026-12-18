@@ -1,7 +1,7 @@
 {
   "repository": "dlice8888/dlice-landing-page",
   "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
-  "target_tree_sha": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "target_tree_sha": "21bb254c14479036c80e54441ea3fbdfbb617c50",
   "generated_at": "2026-12-18",
   "batch_range": "09-16",
   "file_occurrences": 2576,
@@ -54022,5 +54022,13 @@
   "pr246_current_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
   "pr246_changed_files_expected": 917,
   "pr246_manifest_rows": 917,
-  "pr246_head_update_basis": "PR #246 metadata reports head branch staging at 553e0b4e; compare 8931...553e reports exactly 25 added files and no modified/deleted files. Twelve new paths appended; thirteen pre-existing unresolved rows now resolved."
+  "pr246_head_update_basis": "PR #246 metadata reports head branch staging at 553e0b4e; compare 8931...553e reports exactly 25 added files and no modified/deleted files. Twelve new paths appended; thirteen pre-existing unresolved rows now resolved.",
+  "target_tree_sha_verified": true,
+  "target_tree_sha_basis": "GitHub staging commit tree for target_head 553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "patch_fingerprint_policy": {
+    "current_algorithm": "FNV-1a 64-bit over UTF-16 code units",
+    "cryptographic": false,
+    "status": "DIAGNOSTIC_ONLY",
+    "note": "Do not use as sole integrity proof. Validate old/new Git blob SHA and byte sizes; retain source patch provenance per row."
+  }
 }
