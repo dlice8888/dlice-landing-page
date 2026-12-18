@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_staging_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "generated_at": "2026-12-19",
+  "verification_scope": "Read-only revalidation of existing PR36 recovery and SQL V3 artifacts; no staging or production mutation.",
+  "file_recovery": {
+    "source_artifact": "docs/audit/provenance/PR246_SOURCE_BLOB_RECOVERY_553_20261218.json",
+    "source_artifact_blob_sha": "52ed1bcb405991d4ff400ecde0e045d4dd54d9cd",
+    "reconstructed_source_blobs": 13,
+    "blobs_fetchable_by_exact_sha": 13,
+    "byte_length_matches": 13,
+    "mismatches": 0,
+    "method": "Fetched each declared Git blob by exact SHA and independently counted UTF-8 bytes against new_bytes."
+  },
+  "patch_recovery": {
+    "source_artifact": "docs/audit/provenance/PR36_PATCH_FINGERPRINT_RECOVERY_553_20261218.json",
+    "source_artifact_blob_sha": "34f4f937e04d0c018ca2fe64dd1e2c8b54a09deb",
+    "recovered_count": 165,
+    "remaining_missing_count": 0,
+    "note": "Recovery artifact reports FNV-1a 64-bit over UTF-16 code units; diagnostic fingerprint, not cryptographic hash."
+  },
+  "sql_reconciliation": {
+    "source_artifact_blob_sha": "d68adfff4f8bc456963eca19120297b8127a9c23",
+    "occurrences": 614,
+    "source_identity_present": 614,
+    "git_blob_fingerprint_present": 614,
+    "patch_fingerprint_present": 614,
+    "normalized_sql_fingerprint_v1_present": 61,
+    "normalized_sql_fingerprint_v1_missing": 553,
+    "normalized_sql_fingerprint_v2_present": 614,
+    "normalized_sql_fingerprint_v2_missing": 0,
+    "unique_source_blobs": 197,
+    "unique_normalized_sql_fingerprints_v2": 189,
+    "target_source_blob_present": 583,
+    "target_source_missing": 31,
+    "target_path_applied_history_matches": 583,
+    "target_path_applied_history_missing": 0,
+    "conflict_groups": 9,
+    "alternate_blob_count": 11,
+    "absorb_alternates": 5,
+    "superseded_alternates": 6,
+    "all_conflict_groups_dispositioned": true,
+    "dependency_graph": {
+      "migration_files": 163,
+      "nodes": 163,
+      "lexical_edges": 921,
+      "cycles": 0,
+      "ambiguous_creator_references": 0,
+      "missing_graph_nodes": 0,
+      "classified_true_unresolved_objects": 0,
+      "deferred_runtime_forward_reference_occurrences": 5
+    },
+    "caveat": "V2 normalized fingerprint coverage is complete. V1 remains incomplete. Dependency graph is lexical, not PostgreSQL AST or semantic proof."
+  },
+  "canonical_ownership": {
+    "unique_path_blob_changes": 1518,
+    "exact_same_path_receiver_blobs": 917,
+    "exact_blob_other_path": 38,
+    "path_present_content_differs": 375,
+    "absent": 188,
+    "canonical_owner_finalized": 8,
+    "canonical_owner_remaining": 1510,
+    "merge_authorized": false
+  },
+  "migration_history": {
+    "source_migrations": 163,
+    "applied_history_rows": 164,
+    "applied_only_version": "20261218134320",
+    "source_candidate_branch": "ops/staging-acl-hardening",
+    "source_path": "supabase/migrations/20261218134320_revoke_legacy_ordering_client_grants.sql",
+    "source_blob_sha": "5560606649170529977c9a199e4e9bd57fe7d193",
+    "source_bytes": 4181,
+    "status": "SOURCE_HISTORY_DIVERGENCE_OPEN"
+  },
+  "disposition": {
+    "source_pr_count": 36,
+    "decisions": {
+      "ABSORB": 1,
+      "BLOCKED": 35
+    },
+    "workflow_owner_prs_created": 0,
+    "merge_authorized": false
+  },
+  "execution": {
+    "staging_mutated": false,
+    "production_mutated": false,
+    "disposable_postgres_replay": "NOT_EXECUTED",
+    "authenticated_e2e": "NOT_EXECUTED",
+    "e6_reconciliation": "NOT_EXECUTED"
+  },
+  "remaining_release_gates": [
+    "Adjudicate all 601 unique changes without exact same-path receiver proof.",
+    "Finalize canonical owner for remaining 1510 unique changes; candidate labels are not final ownership.",
+    "Resolve all 29 file-level conflicting new blob items against source manifest evidence; do not conflate with SQL V3's 11 alternate blobs across 9 SQL path groups.",
+    "Reconcile the applied-only migration source with staging through an approved sequential PR.",
+    "Complete exact-head disposable PostgreSQL replay, ACL/RLS and rollback verification.",
+    "Run authenticated P01-P09 and product E2E, then reconcile E6 transaction evidence."
+  ],
+  "gate": "BLOCKED"
+}
