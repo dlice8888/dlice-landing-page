@@ -61,6 +61,7 @@ async function getRows(table, query) {
 
 async function getAuthUser(userId) {
   const { response, body } = await requestJson(`${api}/auth/v1/admin/users/${userId}`, { headers: serviceHeaders });
+  if (response.status === 404) return null;
   assert.ok(response.ok, `local Auth Admin lookup failed: HTTP ${response.status}`);
   return body?.user ?? body;
 }
@@ -138,9 +139,17 @@ if (ownerProfiles.length === 0) {
   console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "owner_bootstrapped" }));
 } else {
   const validOwners = [];
+  const missingAuthOwners = [];
+  const nonPlatformOwners = [];
   for (const profile of ownerProfiles) {
     const authUser = await getAuthUser(profile.user_id);
-    if (authUser?.app_metadata?.platform_owner === true) validOwners.push({ profile, authUser });
+    if (!authUser) {
+      missingAuthOwners.push(profile);
+    } else if (authUser.app_metadata?.platform_owner === true) {
+      validOwners.push({ profile, authUser });
+    } else {
+      nonPlatformOwners.push({ profile, authUser });
+    }
   }
   if (validOwners.length === 1) {
     ownerId = validOwners[0].profile.user_id;
@@ -148,9 +157,24 @@ if (ownerProfiles.length === 0) {
       await patchRow("admin_profiles", `user_id=eq.${ownerId}`, { is_active: true });
     }
     console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "existing_owner_reused" }));
-  } else if (validOwners.length === 0 && ownerProfiles.length === 1) {
-    const profile = ownerProfiles[0];
-    const authUser = await getAuthUser(profile.user_id);
+  } else if (validOwners.length === 0 && missingAuthOwners.length === 1 && ownerProfiles.length === 1) {
+    const profile = missingAuthOwners[0];
+    const bootstrapUsername = `hrowner${suffix}`;
+    await postAuthUser({
+      id: profile.user_id,
+      email: `${bootstrapUsername}@accounts.dlice.internal`,
+      password: `${randomUUID()}Aa1!`,
+      email_confirm: true,
+      app_metadata: { platform_owner: true },
+      user_metadata: { username: bootstrapUsername },
+    });
+    if (profile.is_active !== true) {
+      await patchRow("admin_profiles", `user_id=eq.${profile.user_id}`, { is_active: true });
+    }
+    ownerId = profile.user_id;
+    console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "orphan_owner_auth_identity_repaired" }));
+  } else if (validOwners.length === 0 && nonPlatformOwners.length === 1 && ownerProfiles.length === 1) {
+    const { profile, authUser } = nonPlatformOwners[0];
     await updateAuthUser(profile.user_id, {
       app_metadata: { ...(authUser.app_metadata ?? {}), platform_owner: true },
     });
@@ -158,7 +182,7 @@ if (ownerProfiles.length === 0) {
       await patchRow("admin_profiles", `user_id=eq.${profile.user_id}`, { is_active: true });
     }
     ownerId = profile.user_id;
-    console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "owner_fixture_repaired_via_auth_admin" }));
+    console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "owner_metadata_repaired_via_auth_admin" }));
   } else {
     throw new Error("local Platform Owner fixture is ambiguous; refusing to select an actor");
   }
