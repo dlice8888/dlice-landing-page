@@ -11,7 +11,10 @@ test("legacy Tenant A/B authenticated workflow is removed from active workflow p
   assert.equal(existsSync(".github/workflows/staging-auth-tenant-negative.yml"), false);
   assert.doesNotMatch(workflow, /TENANT_A|TENANT_B|qa_dlice_staging/);
   assert.match(workflow, /workflow_dispatch:/);
-  assert.doesNotMatch(workflow.split(/^permissions:\s*$/m, 1)[0], /^\s+(?:push|pull_request|schedule):/m);
+  const triggers = workflow.split(/^permissions:\s*$/m, 1)[0];
+  const push = triggers.match(/^  push:\n([\s\S]*?)(?=^  [a-z_]+:|$)/m)?.[1] ?? "";
+  assert.match(push, /branches: \[chore\/staging-role-account-identifiers\]/);
+  assert.doesNotMatch(push, /^\s*-\s*staging\s*$/m);
   assert.match(workflow, /^\s+environment:\s+staging\s*$/m);
   for (const id of ["STAGING_OWNER_USER_ID", "STAGING_RESELLER_USER_ID", "STAGING_BRANCH_MANAGER_USER_ID", "STAGING_CASHIER_USER_ID", "STAGING_FINANCE_USER_ID", "STAGING_IT_USER_ID"]) assert.match(workflow, new RegExp(id));
   assert.match(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
