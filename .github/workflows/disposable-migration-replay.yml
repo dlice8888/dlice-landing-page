@@ -13,6 +13,7 @@ on:
       - "scripts/qa/pos-tenant-bom-consumption.sh"
       - "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
       - "tests/runtime/procurement-supplier-invoice-intake-local.mjs"
+      - "tests/runtime/hr-onboarding-local.mjs"
       - "tests/fixtures/canonical-tenant-replay.sql"
       - ".github/workflows/disposable-migration-replay.yml"
   # Replay candidate migrations on every branch push; this uses only a disposable local database.
@@ -124,7 +125,12 @@ jobs:
           docker exec \
             -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
             "$db_container" bash /tmp/pos-tenant-bom-consumption.sh
-          # pgTAP may leave gateway services unavailable; restart the local stack before Auth/REST/Edge probes.
+          # pgTAP and disposable probes may leave fixture rows behind. Recreate the empty
+          # post-migration database before Auth/HR runtime so bootstrap tests never inherit
+          # Owner identities created by pgTAP fixtures.
+          supabase db reset --no-seed
+          echo "PASS: clean post-migration runtime database recreated after pgTAP and concurrency probes."
+          # Restart the local stack before Auth/REST/Edge probes.
           supabase start
           api_url="$(supabase status -o env | sed -n 's/^API_URL="\(.*\)"/\1/p')"
           : "${api_url:?Supabase API URL is unavailable after restart}"
@@ -136,6 +142,10 @@ jobs:
             sleep 1
           done
           curl --silent --show-error --fail "${api_url}/auth/v1/health" >/dev/null
+          LOCAL_SUPABASE_PROJECT_DIR="$tmp" \
+            LOCAL_SUPABASE_DISPOSABLE_CONFIRMED=yes \
+            node "$GITHUB_WORKSPACE/tests/runtime/hr-onboarding-local.mjs"
+          echo "PASS: local Auth metadata grants, Owner bootstrap, atomic HR onboarding and idempotent replay completed."
           supabase functions serve dlice-orders --no-verify-jwt >"$tmp/dlice-orders-functions.log" 2>&1 &
           function_pid=$!
           api_port=$((base_port + 1))
