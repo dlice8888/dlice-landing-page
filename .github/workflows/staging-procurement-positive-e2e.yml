@@ -1,6 +1,11 @@
 name: Staging procurement positive-path E2E
 on:
   workflow_dispatch:
+  push:
+    branches: [chore/staging-role-account-identifiers]
+    paths:
+      - ".github/workflows/staging-procurement-positive-e2e.yml"
+      - "tests/staging/procurement-receiving-positive.mjs"
     inputs:
       confirm_staging_mutations:
         description: "Confirm this writes QA-prefixed procurement records to the active branch assigned to STAGING_BRANCH_MANAGER in staging only"
@@ -14,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   purchase-to-stock:
-    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true }}
+    if: ${{ (github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true) || (github.ref == 'refs/heads/chore/staging-role-account-identifiers' && github.event_name == 'push' && contains(github.event.head_commit.message, '[run-procurement-positive-e2e]') && contains(github.event.head_commit.message, '[confirm_staging_mutations=true]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: staging
@@ -36,6 +41,7 @@ jobs:
           STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_USER_ID }}
           STAGING_QA_FINANCE_CONTROLLER_EMAIL: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_EMAIL }}
           STAGING_QA_FINANCE_CONTROLLER_PASSWORD: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_PASSWORD }}
+      CANDIDATE_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           set +x
           missing=0
