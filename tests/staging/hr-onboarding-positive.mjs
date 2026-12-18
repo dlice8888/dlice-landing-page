@@ -57,6 +57,7 @@ function safeError(result) {
   return String(message).slice(0, 300);
 }
 
+// ACL regression: the server-side onboarding RPC reads only the minimum granted Auth identity columns.
 async function main() {
   assert(base === "https://higoadrzxnhzbbwhdbmh.supabase.co", "Refusing to run outside the approved D'Lice staging project.");
   assert(publicKey && serviceKey && ownerUserId && branchManagerUserId, "Missing staging keys, Platform Owner identity, or STAGING_BRANCH_MANAGER_USER_ID.");
