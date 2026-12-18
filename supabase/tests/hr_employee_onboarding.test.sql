@@ -1,5 +1,5 @@
 begin;
-select plan(36);
+select plan(52);
 select ok(to_regprocedure('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)') is not null,
  'atomic employee onboarding RPC exists');
 select ok(not (select prosecdef from pg_proc where oid='public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure),
@@ -57,6 +57,38 @@ select ok(not has_column_privilege('service_role','auth.users','encrypted_passwo
  and not has_column_privilege('service_role','auth.users','phone_confirmed_at','SELECT')
  and not has_column_privilege('service_role','auth.users','last_sign_in_at','SELECT'),
  'service_role cannot read unrelated sensitive Auth user columns');
+select ok(to_regprocedure('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)') is not null,
+ 'dedicated HQ Finance Controller onboarding RPC exists');
+select ok(not (select prosecdef from pg_proc where oid='public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure),
+ 'HQ Finance Controller onboarding RPC uses SECURITY INVOKER');
+select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%hr_finance_onboard_service_role_required%',
+ 'HQ onboarding requires service_role');
+select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%raw_app_meta_data->''platform_owner''=''true''::jsonb%',
+ 'HQ onboarding verifies Platform Owner metadata');
+select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%slug = ''dlice-default''%',
+ 'HQ onboarding is restricted to the canonical standard tenant');
+select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%code = ''dlc-hq''%',
+ 'HQ onboarding is restricted to DLC-HQ branch');
+select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%code = ''finance_controller''%' and lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%is_head_office = true%',
+ 'HQ onboarding accepts only the active head-office Finance Controller position');
+select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%v_permissions <> ''["finance","reports","audit"]''::jsonb%',
+ 'Finance Controller permissions are exactly finance, reports and audit');
+select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%hr_finance_onboard_hq_finance_controller_already_assigned%',
+ 'duplicate active HQ Finance Controller assignment is rejected');
+select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%values (p_tenant_id, p_employee_user_id, ''finance'', v_permissions%',
+ 'Finance Controller receives finance membership with job-position permissions');
+select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%insert into public.hr_employee_lifecycle_events%' and lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%insert into public.admin_audit_logs%',
+ 'HQ onboarding appends lifecycle and audit records');
+select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%hr_finance_onboard_idempotency_collision%',
+ 'HQ onboarding rejects idempotency payload collisions');
+select ok(not has_function_privilege('anon','public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)','EXECUTE'),
+ 'anon cannot execute HQ Finance Controller onboarding');
+select ok(not has_function_privilege('authenticated','public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)','EXECUTE'),
+ 'authenticated cannot execute HQ Finance Controller onboarding');
+select ok(has_function_privilege('service_role','public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)','EXECUTE'),
+ 'service_role can execute HQ Finance Controller onboarding');
+select ok(lower(pg_get_functiondef('public.hr_onboard_finance_controller_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) not like '%update auth.users%',
+ 'HQ onboarding RPC never updates Auth metadata');
 set local role service_role;
 do $auth_column_access$
 begin
