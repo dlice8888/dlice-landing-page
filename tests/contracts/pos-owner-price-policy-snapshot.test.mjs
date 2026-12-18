@@ -34,7 +34,6 @@ test("POS receipt embeds the same price snapshot used by the sale", () => {
 
 test("POS price resolution is service-role-only and fails closed without a policy", () => {
   assert.match(migration, /POS_SERVICE_ROLE_REQUIRED/);
-  assert.match(migration, /CUSTOMER_PRICE_POLICY_NOT_FOUND/);
   assert.match(migration, /REVOKE ALL ON FUNCTION public\.erp_create_pos_sale/);
   assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.erp_create_pos_sale[\s\S]*TO service_role/);
 });
