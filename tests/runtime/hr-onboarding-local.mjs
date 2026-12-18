@@ -59,6 +59,32 @@ async function getRows(table, query) {
   return body;
 }
 
+async function getAuthUser(userId) {
+  const { response, body } = await requestJson(`${api}/auth/v1/admin/users/${userId}`, { headers: serviceHeaders });
+  assert.ok(response.ok, `local Auth Admin lookup failed: HTTP ${response.status}`);
+  return body?.user ?? body;
+}
+
+async function updateAuthUser(userId, payload) {
+  const { response, body } = await requestJson(`${api}/auth/v1/admin/users/${userId}`, {
+    method: "PUT",
+    headers: serviceHeaders,
+    body: JSON.stringify(payload),
+  });
+  assert.ok(response.ok, `local Auth Admin update failed: HTTP ${response.status} ${JSON.stringify(body)}`);
+  return body?.user ?? body;
+}
+
+async function patchRow(table, query, payload) {
+  const { response, body } = await requestJson(`${rest}/${table}?${query}`, {
+    method: "PATCH",
+    headers: { ...serviceHeaders, Prefer: "return=representation" },
+    body: JSON.stringify(payload),
+  });
+  assert.ok(response.ok, `local HR fixture update failed for ${table}: HTTP ${response.status} ${JSON.stringify(body)}`);
+  return body;
+}
+
 async function rpc(name, args) {
   const { response, body } = await requestJson(`${rest}/rpc/${name}`, {
     method: "POST",
@@ -90,10 +116,53 @@ const idempotencyKey = `hr-local-${suffix}`;
 const hiredOn = new Date().toISOString().slice(0, 10);
 const employeeNumber = `HR-LOCAL-${suffix.toUpperCase()}`;
 
-const owners = await getRows("admin_profiles", "role=eq.owner&is_active=eq.true&select=user_id,username");
-assert.equal(owners.length, 1, "exactly one active Platform Owner fixture must exist");
-const ownerId = owners[0].user_id;
-console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "existing_owner_reused" }));
+const ownerProfiles = await getRows("admin_profiles", "role=eq.owner&select=user_id,username,is_active");
+let ownerId;
+if (ownerProfiles.length === 0) {
+  const bootstrapOwnerId = randomUUID();
+  const bootstrapUsername = `hrowner${suffix}`;
+  await postAuthUser({
+    id: bootstrapOwnerId,
+    email: `${bootstrapUsername}@accounts.dlice.internal`,
+    password: `${randomUUID()}Aa1!`,
+    email_confirm: true,
+    app_metadata: { platform_owner: true },
+    user_metadata: { username: bootstrapUsername },
+  });
+  const bootstrap = await rpc("dlice_bootstrap_initial_owner", {
+    p_user_id: bootstrapOwnerId,
+    p_username: bootstrapUsername,
+  });
+  assert.equal(bootstrap?.ok, true);
+  ownerId = bootstrapOwnerId;
+  console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "owner_bootstrapped" }));
+} else {
+  const validOwners = [];
+  for (const profile of ownerProfiles) {
+    const authUser = await getAuthUser(profile.user_id);
+    if (authUser?.app_metadata?.platform_owner === true) validOwners.push({ profile, authUser });
+  }
+  if (validOwners.length === 1) {
+    ownerId = validOwners[0].profile.user_id;
+    if (validOwners[0].profile.is_active !== true) {
+      await patchRow("admin_profiles", `user_id=eq.${ownerId}`, { is_active: true });
+    }
+    console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "existing_owner_reused" }));
+  } else if (validOwners.length === 0 && ownerProfiles.length === 1) {
+    const profile = ownerProfiles[0];
+    const authUser = await getAuthUser(profile.user_id);
+    await updateAuthUser(profile.user_id, {
+      app_metadata: { ...(authUser.app_metadata ?? {}), platform_owner: true },
+    });
+    if (profile.is_active !== true) {
+      await patchRow("admin_profiles", `user_id=eq.${profile.user_id}`, { is_active: true });
+    }
+    ownerId = profile.user_id;
+    console.log(JSON.stringify({ probe: "LOCAL_HR_ONBOARDING", checkpoint: "owner_fixture_repaired_via_auth_admin" }));
+  } else {
+    throw new Error("local Platform Owner fixture is ambiguous; refusing to select an actor");
+  }
+}
 await postAuthUser({
   id: employeeId,
   email: employeeEmail,
