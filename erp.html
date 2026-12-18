@@ -1033,7 +1033,7 @@ async function loadCustomerPriceView(){
  const [productData,scopeData]=await Promise.all([
   call('admin-list-products'),call('admin-list-price-scopes')
  ]);
- customerPriceProducts=(productData.products||[]).filter(p=>p.is_active===true&&!/^qa-/i.test(p.slug||'')&&!/^\\[test only\\]/i.test(p.name||''));
+ customerPriceProducts=(productData.products||[]).filter(p=>p.is_active===true&&!/^qa-/i.test(p.slug||'')&&!/^\[test only\]/i.test(p.name||''));
  customerPriceRegions=scopeData.regions||[];
  customerPriceBranches=scopeData.branches||[];
  customerPriceSellerTenantId=scopeData.seller_tenant_id||'';
