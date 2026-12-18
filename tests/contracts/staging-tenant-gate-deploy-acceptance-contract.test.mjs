@@ -10,8 +10,8 @@ test("P01-P09 is manual on staging and push-triggered only on the exact read-onl
   const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
   assert.match(triggers, /workflow_dispatch:/);
   assert.match(triggers, /push:/);
-  assert.match(triggers, /branches: \\[chore\\/staging-role-account-identifiers\\]/);
-  assert.doesNotMatch(triggers, /branches:\\s*\\[[^\\]]*\\bstaging\\b(?!-role-account-identifiers)[^\\]]*\\]/);
+  assert.match(triggers, /branches: \[chore\/staging-role-account-identifiers\]/);
+  assert.doesNotMatch(triggers, /branches:\s*\[[^\]]*\bstaging\b(?!-role-account-identifiers)[^\]]*\]/);
   assert.match(workflow, /refs\/heads\/staging/);
   assert.match(workflow, /refs\/heads\/chore\/staging-role-account-identifiers/);
   assert.match(workflow, /environment:\s*staging/);
