@@ -4391,3 +4391,77 @@ The Staging code/runtime base at the start of this refresh was 41dc101d5217ba6f4
 PR #341 exact-head CI at `1d026bbd20a8ee63463c90cc5e1d471af70c6206`: runs 49842026339, 49842026345, 49842026273, 49842026284, 49842026370, 49842026198 completed. Quality, Feature/Midtrans, KDS, disposable migration replay, and CRM disposable replay passed. The protected QA Finance provisioning job was skipped by the pull_request trigger and requires a separately confirmed manual staging action. PR #341 has no independent review yet.
 
 Current staging migration history: 157 versions, latest `20261215190335`. No migration from #341 was applied.
+
+
+## PR36 adjudication and canonical ownership addendum — 19 Dec 2026
+
+Baseline for this addendum: `553e0b4e69da60b8de4a4d6d0d90176637a963ec`. The 29 occurrence semantic ledger is recorded separately in `docs/audit/provenance/PR36_29_FILE_SEMANTIC_ADJUDICATION_553E0B4E_20261219.md`; this section integrates its disposition and canonical domain ownership into the PR36 master reconciliation.
+
+### Canonical ownership model — 18 workflow domains
+
+Ownership attaches to the business capability and its canonical domain PR, not to the historical source PR that happened to carry the blob. Broad historical envelopes (#217, #117) and promotion envelope (#246) are provenance sources only; they are not canonical owners. Each file has one primary owner; cross-domain dependencies remain explicit and do not create duplicate migration owners.
+
+| Domain | Canonical ownership boundary |
+|---|---|
+| 1. Executive Command Center | Owner/HQ executive dashboards, sales monitoring, approvals and command-center aggregates |
+| 2. POS & Checkout | POS checkout, tenders, shifts, receipts, cash close and cashier transaction authorization |
+| 3. Order Management | Order lifecycle, queue/keyset, routing/failover, idempotency, status transitions and notifications |
+| 4. Kitchen & Production | KDS, kitchen stations, production planning/output and production execution |
+| 5. Menu & Recipe | Menu catalog, recipe/BOM definition, versioning and recipe-to-product mapping |
+| 6. Inventory & Warehouse | Stock ledger, UOM, bins, inventory movements and finished-goods stock effects |
+| 7. Procurement & Supplier | Requisitions, purchase orders, supplier approvals, receiving, invoices and AP |
+| 8. Branch Operations | Branch configuration, operating controls and branch lifecycle |
+| 9. Delivery & Fulfillment | Dispatch, courier handover, delivery events and fulfillment execution |
+| 10. CRM & Loyalty | Customer segmentation, loyalty and customer lifecycle |
+| 11. Finance & Accounting | Settlement, refund/finance evidence, journals, cash reconciliation and financial close |
+| 12. HR & Workforce | Employee lifecycle, workforce assignment, job positions and HR operations |
+| 13. Franchise & Expansion | Franchise onboarding, expansion pipeline and franchise governance |
+| 14. BI & Analytics | Cross-domain analytical models, metrics and reporting semantics |
+| 15. Admin & Access Control | Platform administration, privileged profiles, role/permission administration and ACL governance |
+| 16. SaaS Tenant Management | Tenant lifecycle, tenant membership, tenant/branch authorization boundaries and tenant invitations |
+| 17. Integrations & Automation | Payment-provider contracts, webhooks, external integrations and automation orchestration |
+| 18. Quality / Compliance / Security | Shared CI, disposable replay, release gates, audit evidence, security controls and recovery tests |
+
+### Canonical owner assignment for the 29 adjudicated occurrences
+
+| Occurrence | Source PR | Canonical domain owner | Disposition |
+|---:|---:|---|---|
+| 1 | #217 | Quality / Compliance / Security | SUPERSEDED |
+| 2 | #217 | Executive Command Center | ABSORB |
+| 3 | #217 | Executive Command Center | ABSORB |
+| 4 | #217 | POS & Checkout | ABSORB |
+| 5 | #217 | Order Management | REPLACE |
+| 6 | #217 | POS & Checkout | ABSORB |
+| 7 | #217 | Menu & Recipe | ABSORB |
+| 8 | #217 | Kitchen & Production | ABSORB |
+| 9 | #217 | POS & Checkout | ABSORB |
+| 10 | #217 | Finance & Accounting | ABSORB |
+| 11 | #217 | Kitchen & Production | ABSORB |
+| 12 | #217 | Admin & Access Control | ABSORB |
+| 13 | #217 | SaaS Tenant Management | ABSORB |
+| 14 | #217 | CRM & Loyalty | ABSORB |
+| 15 | #217 | Integrations & Automation | ABSORB |
+| 16 | #217 | Finance & Accounting | ABSORB |
+| 17 | #217 | POS & Checkout | ABSORB |
+| 18 | #217 | Menu & Recipe | ABSORB |
+| 19 | #217 | POS & Checkout | REPLACE |
+| 20 | #217 | SaaS Tenant Management | ABSORB |
+| 21 | #217 | Quality / Compliance / Security | SUPERSEDED |
+| 22 | #225 | Procurement & Supplier | ABSORB |
+| 23 | #278 | Finance & Accounting | ABSORB |
+| 24 | #278 | Finance & Accounting | ABSORB |
+| 25 | #284 | Finance & Accounting | ABSORB |
+| 26 | #284 | Order Management | ABSORB |
+| 27 | #284 | Order Management | ABSORB |
+| 28 | #284 | Order Management | ABSORB |
+| 29 | #284 | Order Management | ABSORB |
+
+The primary owner is accountable for the canonical migration/API/UI/test contract. For cross-domain effects, the owner must list dependent domains and include their contract tests; dependency does not authorize a second copy of the migration.
+
+### PR36 disposition roll-up
+
+- 29 source occurrences: 25 ABSORB, 2 SUPERSEDED, 2 REPLACE; zero KEEP and zero DROP.
+- The 2 REPLACE items remain runtime-blocked until the dedicated exact-head disposable replay, dependency/ACL/RLS checks and forced-failure rollback probe pass.
+- The dedicated verification harness is proposed in draft PR #360 and must not merge until its disposable workflow reports SUCCESS.
+- This addendum does not assert that the 36 PRs have been merged, that the 18 domain owner PRs are all created, or that Staging has been migrated. It records canonical ownership of the adjudicated 29-occurrence subset only.
+- The 36-open-PR snapshot above remains the intake/provenance inventory. Porting is sequential by canonical owner domain after all overlapping file and SQL migration occurrences have a final disposition; historical source PRs close only after every unique delta has a destination or documented retirement.
