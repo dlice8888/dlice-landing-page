@@ -156,7 +156,10 @@ begin
       and job_position_id = p_job_position_id and employment_status = 'active'
       and starts_on <= p_hired_on and (ends_on is null or ends_on >= p_hired_on);
 
-    if not found
+    if v_employee.id is null
+      or v_profile.user_id is null
+      or v_membership.id is null
+      or v_assignment.id is null
       or v_employee.employment_status <> 'active'
       or v_employee.employee_number <> btrim(p_employee_number)
       or v_employee.job_position_id <> p_job_position_id
@@ -214,6 +217,20 @@ begin
     raise exception using errcode = '23505', message = 'HR_FINANCE_ONBOARD_ACTIVE_ASSIGNMENT_ALREADY_EXISTS';
   end if;
 
+  if exists (
+    select 1
+    from public.branch_assignments ba
+    join public.job_positions jp on jp.id = ba.job_position_id
+    where ba.branch_id = p_branch_id
+      and jp.code = 'finance_controller'
+      and ba.employment_status = 'active'
+      and ba.starts_on <= p_hired_on
+      and (ba.ends_on is null or ba.ends_on >= p_hired_on)
+      and ba.user_id <> p_employee_user_id
+  ) then
+    raise exception using errcode = '23505', message = 'HR_FINANCE_ONBOARD_HQ_FINANCE_CONTROLLER_ALREADY_ASSIGNED';
+  end if;
+
   select * into v_profile
   from public.admin_profiles
   where user_id = p_employee_user_id
@@ -224,7 +241,8 @@ begin
       raise exception using errcode = '23514', message = 'HR_FINANCE_ONBOARD_PROFILE_ROLE_CONFLICT';
     end if;
     update public.admin_profiles
-    set role = 'branch_worker',
+    set username = lower(p_username),
+      role = 'branch_worker',
       display_name = btrim(p_display_name),
       permissions = v_permissions,
       updated_at = now()
