@@ -1,25 +1,24 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
   "receiver_branch": "staging",
   "generated_at": "2026-12-19",
-  "comparison_scope": "First 64 of 375 non-identical source/receiver blob pairs that have a receiver blob recorded in the conflict inventory.",
   "progress": {
-    "completed_pairs": 64,
+    "completed_pairs": 96,
     "total_pairs_with_receiver_blob": 375,
-    "remaining_pairs": 311,
-    "source_receiver_blob_fetches": 128
+    "remaining_pairs": 279,
+    "source_receiver_blob_fetches": 192
   },
-  "method": "Fetched exact Git blob contents by source and receiver SHA; compared byte lengths and trimmed nonblank line-set overlap (source coverage and receiver coverage). This is a lexical structural heuristic only, not AST/type/control-flow/security/behavioral equivalence.",
   "results": {
     "proposed_disposition_counts": {
-      "REPLACE": 60,
+      "REPLACE": 92,
       "SUPERSEDED": 4
     },
-    "final_disposition": "All 64 remain BLOCKED_REVIEW_REQUIRED",
-    "semantic_runtime_tests_executed": 0
+    "final_disposition": "All compared pairs remain BLOCKED_REVIEW_REQUIRED",
+    "runtime_tests_executed": 0
   },
-  "batch_artifacts": [
+  "method": "Exact source and receiver Git blob contents fetched by SHA. Compared byte lengths and unique trimmed nonblank line-set overlap/coverage. Lexical structural triage only, not AST, type, control-flow, security, or behavioral equivalence.",
+  "batches": [
     {
       "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_01_553E0B4E.json",
       "blob_sha": "6f7497ae0927c273c17e8bc8d169629dbb3fd4df",
@@ -59,13 +58,33 @@
       "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_08_553E0B4E.json",
       "blob_sha": "96ca9bc7bdff9d35cee0fe38c683e9e1248c8b08",
       "rows": 8
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_09_553E0B4E.json",
+      "blob_sha": "e36686327ef3ee44a505426b80f0c0f131ddc765",
+      "rows": 8
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_10_553E0B4E.json",
+      "blob_sha": "962f11dc7c0bd98c0e42c69ec5cc6cadd353bc1d",
+      "rows": 8
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_11_553E0B4E.json",
+      "blob_sha": "e8daa69dec94eb02aa089b404794014a4bc11232",
+      "rows": 8
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_12_553E0B4E.json",
+      "blob_sha": "4b4d4640fb469d3d58934bf7d38364965e26feba",
+      "rows": 8
     }
   ],
   "caveats": [
-    "Line-set containment can identify possible supersession but does not prove executable behavior or security equivalence.",
-    "REPLACE is only a triage proposal for divergent same-path contents, not authorization to overwrite receiver.",
-    "No DROP disposition is assigned without proof of dead/unreferenced code or an explicit approved removal.",
-    "No KEEP/ABSORB/SUPERSEDED/REPLACE/DROP decision is final until code-aware review and relevant tests pass."
+    "SUPERSEDED proposal means source nonblank lines are a subset of receiver lines, not proof of feature equivalence.",
+    "REPLACE is a candidate label for divergent same-path content, not permission to overwrite receiver.",
+    "No DROP decisions without dead-code/reference evidence and approved removal.",
+    "No final disposition or canonical owner is assigned from line-set overlap alone."
   ],
   "gate": "BLOCKED"
 }
