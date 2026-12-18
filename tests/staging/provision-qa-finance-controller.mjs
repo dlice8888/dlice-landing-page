@@ -174,7 +174,7 @@ async function main() {
 
     onboardingAttempted = true;
     const result = await requestJson(
-      `${base}/rest/v1/rpc/hr_onboard_employee_atomic`,
+      `${base}/rest/v1/rpc/hr_onboard_finance_controller_atomic`,
       {
         method: "POST",
         headers,
@@ -194,6 +194,31 @@ async function main() {
       "hr_atomic_onboarding_failed",
     );
     if (!result || result.ok !== true) throw new Error("hr_atomic_onboarding_not_confirmed");
+
+    const replay = await requestJson(
+      `${base}/rest/v1/rpc/hr_onboard_finance_controller_atomic`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          p_tenant_id: TENANT_ID,
+          p_branch_id: BRANCH_ID,
+          p_actor_user_id: ownerId,
+          p_employee_user_id: targetUserId,
+          p_username: username,
+          p_display_name: DISPLAY_NAME,
+          p_employee_number: employeeNumber,
+          p_job_position_id: JOB_POSITION_ID,
+          p_hired_on: databaseDate(),
+          p_idempotency_key: idempotencyKey,
+        }),
+      },
+      "hr_atomic_onboarding_idempotent_replay_failed",
+    );
+    if (!replay || replay.ok !== true || replay.replayed !== true ||
+      replay.employee_id !== result.employee_id || replay.event_id !== result.event_id) {
+      throw new Error("hr_atomic_onboarding_idempotent_replay_not_confirmed");
+    }
 
     const [profile, memberships, assignments, employees] = await Promise.all([
       rows(base, "admin_profiles", {
@@ -258,7 +283,7 @@ async function main() {
       admin_audit_events: auditEvents.length,
       permissions: ["finance", "reports", "audit"],
       employee_number: employeeNumber,
-      idempotent_replay: result.replayed === true,
+      idempotent_replay: replay.replayed === true,
       business_data_created: false,
     };
   } catch (error) {
