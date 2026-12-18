@@ -29260,8 +29260,10 @@
         "public.idx_order_reservations_active_expiry",
         "public.idx_payment_records_pending_without_proof"
       ],
-      "dependency_raw_edge_references": 0,
-      "notes": "Migration defines order reservation expiry, no-proof payment cleanup, payment-verification compensation, and pg_cron scheduling. Runtime presence query confirmed the named function and indexes absent."
+      "dependency_raw_edge_references": 32,
+      "notes": "Migration defines order reservation expiry, no-proof payment cleanup, payment-verification compensation, and pg_cron scheduling. Runtime presence query confirmed the named function and indexes absent.",
+      "dependency_unique_edges": 15,
+      "dependent_occurrences": 25
     },
     {
       "blob_sha": "eb18d4a92e3474f6a5598e94caf9a805c0ff4073",
@@ -29276,8 +29278,10 @@
         "public.payment_records_supersession_state_check",
         "public.payment_records_one_paid_per_order_idx"
       ],
-      "dependency_raw_edge_references": 0,
-      "notes": "Migration defines explicit supersession state and updates payment verification. Runtime presence query confirmed the columns, check constraint, and unique index absent."
+      "dependency_raw_edge_references": 18,
+      "notes": "Migration defines explicit supersession state and updates payment verification. Runtime presence query confirmed the columns, check constraint, and unique index absent.",
+      "dependency_unique_edges": 6,
+      "dependent_occurrences": 18
     }
   ],
   "missing_source_dependency_summary": {
