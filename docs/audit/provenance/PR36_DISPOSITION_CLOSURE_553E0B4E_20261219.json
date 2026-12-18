@@ -30,12 +30,16 @@
     "unique_path_blob_changes": 1518,
     "exact_receiver_blob_changes": 917,
     "not_exact_receiver_blob_changes": 601,
-    "canonical_owner_finalized": 0,
+    "canonical_owner_finalized": 8,
     "pr_decisions": {
       "ABSORB": 1,
       "BLOCKED": 35
     },
-    "merge_authorized": false
+    "merge_authorized": false,
+    "canonical_owner_finalized_by_domain": {
+      "BI & Analytics": 8
+    },
+    "canonical_owner_remaining": 1510
   },
   "pr_dispositions": [
     {
@@ -787,5 +791,18 @@
     "No canonical workflow owner has been finalized for any of the 1,518 unique path/blob changes; 1,391 have path-token owner candidates and 127 are unassigned.",
     "SQL semantic fingerprint coverage is incomplete; dependency graph is lexical only and contains ambiguous/external references.",
     "Applied-only migration 20261218134320 has no source file on Staging branch; source exists on PR #358 candidate branch."
-  ]
+  ],
+  "owner_adjudication_update": {
+    "commit": "c4d76e8468020397abc38f6dcb7d5b163b3f1052",
+    "ledger_path": "docs/audit/provenance/PR36_CANONICAL_OWNER_BLOB_LEDGER_553E0B4E_20261219.json",
+    "finalized_domain": "BI & Analytics",
+    "finalized_unique_path_blob_changes": 8,
+    "receiver_proof": "Each row has EXACT_PATH_IDENTICAL, target_blob_sha equals new_blob_sha, and receiver_branch=staging.",
+    "affected_source_prs": [
+      217,
+      246,
+      290
+    ],
+    "pr_dispositions_unchanged": "Those PRs remain BLOCKED because their other file changes still lack complete canonical owner and/or receiver proof."
+  }
 }
