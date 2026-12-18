@@ -114,7 +114,8 @@
     "Close all 36 PR dispositions at file level before creating at most 18 workflow-owner PRs.",
     "Run authenticated P01-P09 and business E2E, then reconcile transaction-level E6.",
     "Investigate failed staging E6 fixture cleanup workflow run 50295746875 (failed with zero jobs) and obtain safe dry-run inventory; no deletion was performed.",
-    "Exact-head disposable migration replay and CRM database replay have PASS evidence, but these local CI results do not close staging E2E or E6."
+    "Exact-head disposable migration replay and CRM database replay have PASS evidence, but these local CI results do not close staging E2E or E6.",
+    "Do not treat P01-P09 unit/contract checks or in_memory_mock fault-injection evidence as authenticated staging E2E."
   ],
   "release_flags": {
     "TENANT_ISOLATION_RELEASED": false,
@@ -154,7 +155,26 @@
       "jobs_returned": 0,
       "action": "No account deletion performed; no cleanup job evidence available"
     },
-    "limitation": "These are exact-HEAD local disposable CI runs. They do not establish staging authenticated E2E, P01-P09 completion, canonical ownership, or transaction reconciliation."
+    "limitation": "These are exact-HEAD local disposable CI runs. They do not establish staging authenticated E2E, P01-P09 completion, canonical ownership, or transaction reconciliation.",
+    "quality_checks": {
+      "status": "PASS",
+      "run_id": 50086986705,
+      "job_id": 154422689627,
+      "workflow": ".github/workflows/quality-checks.yml",
+      "note": "P01-P09 related contract tests are unit/contract checks; they require six role identities but do not execute authenticated staging probes."
+    },
+    "feature_acceptance": {
+      "status": "PASS",
+      "run_id": 50074943261,
+      "workflow": ".github/workflows/feature-acceptance-midtrans.yml",
+      "jobs": [
+        "midtrans-provider-contracts",
+        "feature-evidence-acceptance"
+      ],
+      "note": "Feature fault-injection evidence uses adapter=in_memory_mock; this is not production-like authenticated database E2E."
+    },
+    "staging_e2e_status": "NOT_VERIFIED",
+    "p01_p09_runtime_status": "NOT_EXECUTED_AUTHENTICATED_STAGING"
   },
   "ci_status": "PARTIAL_PASS_LOCAL_REPLAY_E6_BLOCKED"
 }
