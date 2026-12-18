@@ -69,19 +69,24 @@ async function rpc(name, args) {
 }
 
 const suffix = randomUUID().replaceAll("-", "").slice(0, 12);
-const existingOwners = await getRows("admin_profiles", "role=eq.owner&is_active=eq.true&select=user_id,username");
-assert.ok(existingOwners.length <= 1, "Disposable local replay must have at most one active Owner profile.");
+const ownerProfiles = await getRows("admin_profiles", "role=eq.owner&select=user_id,username,is_active");
 let ownerId;
 let ownerUsername;
-if (existingOwners.length === 1) {
-  ownerId = existingOwners[0].user_id;
-  ownerUsername = existingOwners[0].username;
-  assert.ok(ownerId && ownerUsername, "Existing local Owner profile must have its Auth UUID and username.");
-  const { response, body } = await requestJson(`${api}/auth/v1/admin/users/${ownerId}`, { headers: serviceHeaders });
-  assert.ok(response.ok && body?.id === ownerId, `Existing local Owner Auth identity lookup failed: HTTP ${response.status}`);
-  assert.equal(body.app_metadata?.platform_owner, true, "Existing local Owner must have boolean platform_owner metadata.");
-  assert.equal(body.email, `${ownerUsername}@accounts.dlice.internal`, "Existing local Owner email must match its internal username identity.");
-} else {
+let validOwner = null;
+for (const profile of ownerProfiles.filter((row) => row.is_active === true).sort((a, b) => String(a.user_id).localeCompare(String(b.user_id)))) {
+  if (!profile.user_id || !profile.username) continue;
+  const { response, body } = await requestJson(`${api}/auth/v1/admin/users/${profile.user_id}`, { headers: serviceHeaders });
+  if (response.ok && body?.id === profile.user_id &&
+      body.app_metadata?.platform_owner === true &&
+      body.email === `${profile.username}@accounts.dlice.internal`) {
+    validOwner = profile;
+    break;
+  }
+}
+if (validOwner) {
+  ownerId = validOwner.user_id;
+  ownerUsername = validOwner.username;
+} else if (ownerProfiles.length === 0) {
   ownerId = randomUUID();
   ownerUsername = `hrowner${suffix}`;
   const ownerEmail = `${ownerUsername}@accounts.dlice.internal`;
@@ -93,6 +98,8 @@ if (existingOwners.length === 1) {
     app_metadata: { platform_owner: true },
     user_metadata: { username: ownerUsername },
   });
+} else {
+  throw new Error("Disposable local replay contains Owner profile rows but none resolve to an active Auth identity with boolean platform_owner=true; refusing to create a second bootstrap Owner.");
 }
 const tenantId = randomUUID();
 const branchId = randomUUID();
@@ -132,7 +139,7 @@ await insertFixture("branches", {
   delivery_enabled: false,
 });
 
-if (existingOwners.length === 0) {
+if (ownerProfiles.length === 0) {
   const ownerBootstrap = await rpc("dlice_bootstrap_initial_owner", {
     p_user_id: ownerId,
     p_username: ownerUsername,
