@@ -6,10 +6,12 @@ const root = new URL("../../", import.meta.url);
 const workflow = await readFile(new URL(".github/workflows/staging-tenant-isolation-acceptance.yml", root), "utf8");
 const procurement = await readFile(new URL("tests/staging/procurement-receiving-positive.mjs", root), "utf8");
 
-test("P01-P09 is manual, read-only, and restricted to staging or the reviewed candidate branch", () => {
+test("P01-P09 is manual on staging and push-triggered only on the exact read-only QA candidate branch", () => {
   const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
   assert.match(triggers, /workflow_dispatch:/);
-  assert.doesNotMatch(triggers, /push:|pull_request:/);
+  assert.match(triggers, /push:/);
+  assert.match(triggers, /branches: \\[chore\\/staging-role-account-identifiers\\]/);
+  assert.doesNotMatch(triggers, /branches:\\s*\\[[^\\]]*\\bstaging\\b(?!-role-account-identifiers)[^\\]]*\\]/);
   assert.match(workflow, /refs\/heads\/staging/);
   assert.match(workflow, /refs\/heads\/chore\/staging-role-account-identifiers/);
   assert.match(workflow, /environment:\s*staging/);
