@@ -1,0 +1,474 @@
+{
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "generated_at": "2026-12-18",
+  "method": "Exact normalized SQL v2 fingerprint equality across distinct Git blob SHAs, cross-checked against target path/blob presence and applied migration history.",
+  "summary": {
+    "equivalence_groups": 8,
+    "distinct_blob_members": 16,
+    "canonical_sources": 8,
+    "absorbed_alternate_blobs": 8,
+    "all_groups_resolved": true
+  },
+  "groups": [
+    {
+      "normalized_fingerprint_v2": "bf62394ff3ba3f95c983b7dc155b79bbbb2aacf2",
+      "decision": "ABSORB",
+      "canonical_blob_sha": "401b47e56c4e957ca8b3efd27cbf6129b8775023",
+      "canonical_path": "supabase/migrations/20261203130700_pos_cash_tender_allocation_forward_fix.sql",
+      "canonical_owner": "POS & Checkout",
+      "absorbed_blob_shas": [
+        "d0c067e176c2c1502dfbc3c84270c241e50e552d"
+      ],
+      "members": [
+        {
+          "blob_sha": "401b47e56c4e957ca8b3efd27cbf6129b8775023",
+          "occurrences": [
+            {
+              "pr": 246,
+              "path": "supabase/migrations/20261203130700_pos_cash_tender_allocation_forward_fix.sql",
+              "target_path": "supabase/migrations/20261203130700_pos_cash_tender_allocation_forward_fix.sql",
+              "target_blob_sha": "401b47e56c4e957ca8b3efd27cbf6129b8775023",
+              "disposition": "KEEP",
+              "owner": null
+            },
+            {
+              "pr": 290,
+              "path": "supabase/migrations/20261203130700_pos_cash_tender_allocation_forward_fix.sql",
+              "target_path": "supabase/migrations/20261203130700_pos_cash_tender_allocation_forward_fix.sql",
+              "target_blob_sha": "401b47e56c4e957ca8b3efd27cbf6129b8775023",
+              "disposition": "KEEP",
+              "owner": null
+            }
+          ]
+        },
+        {
+          "blob_sha": "d0c067e176c2c1502dfbc3c84270c241e50e552d",
+          "occurrences": [
+            {
+              "pr": 217,
+              "path": "supabase/migrations/20261203123000_pos_cash_tender_allocation_forward_fix.sql",
+              "target_path": null,
+              "target_blob_sha": null,
+              "disposition": "SUPERSEDED",
+              "owner": "POS & Checkout"
+            }
+          ]
+        }
+      ],
+      "evidence": "All member blobs have the same D'LICE-SQL-NORM-v2 fingerprint; canonical blob is present at target path and target migration version is applied."
+    },
+    {
+      "normalized_fingerprint_v2": "02924d2582ce624f1b20ed130eff3693975b408a",
+      "decision": "ABSORB",
+      "canonical_blob_sha": "874f366c23f9769795d9d160323c2a0cd664b24c",
+      "canonical_path": "supabase/migrations/20261216193020_admin_default_table_sequence_acl_hardening.sql",
+      "canonical_owner": "Admin & Access Control",
+      "absorbed_blob_shas": [
+        "455002d798836ea6c1711e82e048cbe873086b0b"
+      ],
+      "members": [
+        {
+          "blob_sha": "455002d798836ea6c1711e82e048cbe873086b0b",
+          "occurrences": [
+            {
+              "pr": 285,
+              "path": "supabase/migrations/20261212210000_admin_revoke_public_default_table_sequence_privileges.sql",
+              "target_path": null,
+              "target_blob_sha": null,
+              "disposition": "ABSORB",
+              "owner": "Admin & Access Control"
+            }
+          ]
+        },
+        {
+          "blob_sha": "874f366c23f9769795d9d160323c2a0cd664b24c",
+          "occurrences": [
+            {
+              "pr": 246,
+              "path": "supabase/migrations/20261216193020_admin_default_table_sequence_acl_hardening.sql",
+              "target_path": "supabase/migrations/20261216193020_admin_default_table_sequence_acl_hardening.sql",
+              "target_blob_sha": "874f366c23f9769795d9d160323c2a0cd664b24c",
+              "disposition": "KEEP",
+              "owner": null
+            }
+          ]
+        }
+      ],
+      "evidence": "All member blobs have the same D'LICE-SQL-NORM-v2 fingerprint; canonical blob is present at target path and target migration version is applied."
+    },
+    {
+      "normalized_fingerprint_v2": "e078981511b969615234023c61c109d063099451",
+      "decision": "ABSORB",
+      "canonical_blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "canonical_path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+      "canonical_owner": "Order Management",
+      "absorbed_blob_shas": [
+        "75f93d1919da5a23e9b153780f62e80ca64668d2"
+      ],
+      "members": [
+        {
+          "blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6",
+          "occurrences": [
+            {
+              "pr": 181,
+              "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+              "target_path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+              "target_blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6",
+              "disposition": "KEEP",
+              "owner": "Order Management"
+            },
+            {
+              "pr": 217,
+              "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+              "target_path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+              "target_blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6",
+              "disposition": "KEEP",
+              "owner": "Order Management"
+            },
+            {
+              "pr": 246,
+              "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+              "target_path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+              "target_blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6",
+              "disposition": "KEEP",
+              "owner": "Order Management"
+            },
+            {
+              "pr": 290,
+              "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+              "target_path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+              "target_blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6",
+              "disposition": "KEEP",
+              "owner": "Order Management"
+            }
+          ]
+        },
+        {
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2",
+          "occurrences": [
+            {
+              "pr": 164,
+              "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+              "target_path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+              "target_blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6",
+              "disposition": "ABSORB",
+              "owner": "Order Management"
+            }
+          ]
+        }
+      ],
+      "evidence": "All member blobs have the same D'LICE-SQL-NORM-v2 fingerprint; canonical blob is present at target path and target migration version is applied."
+    },
+    {
+      "normalized_fingerprint_v2": "199c4e2d2d6605a19df9d3fac1c523778dc5cfd7",
+      "decision": "ABSORB",
+      "canonical_blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+      "canonical_path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+      "canonical_owner": "Admin & Access Control",
+      "absorbed_blob_shas": [
+        "e07cf0467b6ac5bdc44ea98005355e3e84284be7"
+      ],
+      "members": [
+        {
+          "blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+          "occurrences": [
+            {
+              "pr": 164,
+              "path": "supabase/migrations/20261129172431_20261130103000_admin_profile_audited_security_definer_owner_guard.sql",
+              "target_path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+              "target_blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+              "disposition": "ABSORB",
+              "owner": "Admin & Access Control"
+            },
+            {
+              "pr": 181,
+              "path": "supabase/migrations/20261130103000_admin_profile_audited_security_definer_owner_guard.sql",
+              "target_path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+              "target_blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+              "disposition": "ABSORB",
+              "owner": "Admin & Access Control"
+            },
+            {
+              "pr": 217,
+              "path": "supabase/migrations/20261130103000_admin_profile_audited_security_definer_owner_guard.sql",
+              "target_path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+              "target_blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+              "disposition": "ABSORB",
+              "owner": "Admin & Access Control"
+            },
+            {
+              "pr": 246,
+              "path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+              "target_path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+              "target_blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+              "disposition": "KEEP",
+              "owner": "Admin & Access Control"
+            },
+            {
+              "pr": 290,
+              "path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+              "target_path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+              "target_blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+              "disposition": "KEEP",
+              "owner": "Admin & Access Control"
+            }
+          ]
+        },
+        {
+          "blob_sha": "e07cf0467b6ac5bdc44ea98005355e3e84284be7",
+          "occurrences": [
+            {
+              "pr": 164,
+              "path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+              "target_path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+              "target_blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+              "disposition": "ABSORB",
+              "owner": "Admin & Access Control"
+            }
+          ]
+        }
+      ],
+      "evidence": "All member blobs have the same D'LICE-SQL-NORM-v2 fingerprint; canonical blob is present at target path and target migration version is applied."
+    },
+    {
+      "normalized_fingerprint_v2": "3bd733bd717705dc834f9d3988034239a9053feb",
+      "decision": "ABSORB",
+      "canonical_blob_sha": "6cecf3658924f7435f327bd8690b67adef62cf3a",
+      "canonical_path": "supabase/migrations/20261203130729_tenant_cashier_membership_access_atomic.sql",
+      "canonical_owner": "Admin & Access Control",
+      "absorbed_blob_shas": [
+        "e093a748552a3ea0d26a9eb464d8d76c50b9004d"
+      ],
+      "members": [
+        {
+          "blob_sha": "6cecf3658924f7435f327bd8690b67adef62cf3a",
+          "occurrences": [
+            {
+              "pr": 246,
+              "path": "supabase/migrations/20261203130729_tenant_cashier_membership_access_atomic.sql",
+              "target_path": "supabase/migrations/20261203130729_tenant_cashier_membership_access_atomic.sql",
+              "target_blob_sha": "6cecf3658924f7435f327bd8690b67adef62cf3a",
+              "disposition": "KEEP",
+              "owner": null
+            },
+            {
+              "pr": 290,
+              "path": "supabase/migrations/20261203130729_tenant_cashier_membership_access_atomic.sql",
+              "target_path": "supabase/migrations/20261203130729_tenant_cashier_membership_access_atomic.sql",
+              "target_blob_sha": "6cecf3658924f7435f327bd8690b67adef62cf3a",
+              "disposition": "KEEP",
+              "owner": null
+            }
+          ]
+        },
+        {
+          "blob_sha": "e093a748552a3ea0d26a9eb464d8d76c50b9004d",
+          "occurrences": [
+            {
+              "pr": 217,
+              "path": "supabase/migrations/20261203140000_tenant_cashier_membership_access_atomic.sql",
+              "target_path": null,
+              "target_blob_sha": null,
+              "disposition": "ABSORB",
+              "owner": "Admin & Access Control"
+            }
+          ]
+        }
+      ],
+      "evidence": "All member blobs have the same D'LICE-SQL-NORM-v2 fingerprint; canonical blob is present at target path and target migration version is applied."
+    },
+    {
+      "normalized_fingerprint_v2": "1e853e285a76506dd8fd25cb42fab81c62520a48",
+      "decision": "ABSORB",
+      "canonical_blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+      "canonical_path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+      "canonical_owner": "Kitchen & Production",
+      "absorbed_blob_shas": [
+        "85b7f270d231cc86a58a7543e9ac112f57d1f515"
+      ],
+      "members": [
+        {
+          "blob_sha": "85b7f270d231cc86a58a7543e9ac112f57d1f515",
+          "occurrences": [
+            {
+              "pr": 164,
+              "path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+              "target_path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+              "target_blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+              "disposition": "ABSORB",
+              "owner": "Kitchen & Production"
+            }
+          ]
+        },
+        {
+          "blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+          "occurrences": [
+            {
+              "pr": 164,
+              "path": "supabase/migrations/20261129172429_20261130102500_kds_ticket_item_tenant_scope.sql",
+              "target_path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+              "target_blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+              "disposition": "ABSORB",
+              "owner": "Kitchen & Production"
+            },
+            {
+              "pr": 181,
+              "path": "supabase/migrations/20261130102500_kds_ticket_item_tenant_scope.sql",
+              "target_path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+              "target_blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+              "disposition": "ABSORB",
+              "owner": "Kitchen & Production"
+            },
+            {
+              "pr": 217,
+              "path": "supabase/migrations/20261130102500_kds_ticket_item_tenant_scope.sql",
+              "target_path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+              "target_blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+              "disposition": "ABSORB",
+              "owner": "Kitchen & Production"
+            },
+            {
+              "pr": 246,
+              "path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+              "target_path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+              "target_blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+              "disposition": "KEEP",
+              "owner": "Kitchen & Production"
+            },
+            {
+              "pr": 290,
+              "path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+              "target_path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+              "target_blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+              "disposition": "KEEP",
+              "owner": "Kitchen & Production"
+            }
+          ]
+        }
+      ],
+      "evidence": "All member blobs have the same D'LICE-SQL-NORM-v2 fingerprint; canonical blob is present at target path and target migration version is applied."
+    },
+    {
+      "normalized_fingerprint_v2": "96af0e504ea5dd85d821ec1374866412a8a2e10d",
+      "decision": "ABSORB",
+      "canonical_blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+      "canonical_path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+      "canonical_owner": "POS & Checkout",
+      "absorbed_blob_shas": [
+        "cb6095b6c4ec73261b272ff7155b762df3b095d0"
+      ],
+      "members": [
+        {
+          "blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+          "occurrences": [
+            {
+              "pr": 164,
+              "path": "supabase/migrations/20261129172425_20261130102000_pos_cash_tender_receipt_finance_finalization.sql",
+              "target_path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+              "target_blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+              "disposition": "ABSORB",
+              "owner": "POS & Checkout"
+            },
+            {
+              "pr": 181,
+              "path": "supabase/migrations/20261130102000_pos_cash_tender_receipt_finance_finalization.sql",
+              "target_path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+              "target_blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+              "disposition": "ABSORB",
+              "owner": "POS & Checkout"
+            },
+            {
+              "pr": 217,
+              "path": "supabase/migrations/20261130102000_pos_cash_tender_receipt_finance_finalization.sql",
+              "target_path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+              "target_blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+              "disposition": "ABSORB",
+              "owner": "POS & Checkout"
+            },
+            {
+              "pr": 246,
+              "path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+              "target_path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+              "target_blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+              "disposition": "KEEP",
+              "owner": "POS & Checkout"
+            },
+            {
+              "pr": 290,
+              "path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+              "target_path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+              "target_blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+              "disposition": "KEEP",
+              "owner": "POS & Checkout"
+            }
+          ]
+        },
+        {
+          "blob_sha": "cb6095b6c4ec73261b272ff7155b762df3b095d0",
+          "occurrences": [
+            {
+              "pr": 164,
+              "path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+              "target_path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+              "target_blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+              "disposition": "ABSORB",
+              "owner": "POS & Checkout"
+            }
+          ]
+        }
+      ],
+      "evidence": "All member blobs have the same D'LICE-SQL-NORM-v2 fingerprint; canonical blob is present at target path and target migration version is applied."
+    },
+    {
+      "normalized_fingerprint_v2": "936a5f03e4a481fdf3f71d60b8010ecef8feba3a",
+      "decision": "ABSORB",
+      "canonical_blob_sha": "c508b508bd7d02ea515dd9542aab7ce00f7ab5c1",
+      "canonical_path": "supabase/migrations/20261203130840_pos_cash_reconciliation_idempotency_close_gate.sql",
+      "canonical_owner": "Finance & Accounting",
+      "absorbed_blob_shas": [
+        "a44e8b3d9e6c7cd1c056d0c0ee1d042c64467bfe"
+      ],
+      "members": [
+        {
+          "blob_sha": "a44e8b3d9e6c7cd1c056d0c0ee1d042c64467bfe",
+          "occurrences": [
+            {
+              "pr": 217,
+              "path": "supabase/migrations/20261203120000_pos_cash_reconciliation_idempotency_close_gate.sql",
+              "target_path": null,
+              "target_blob_sha": null,
+              "disposition": "ABSORB",
+              "owner": "Finance & Accounting"
+            }
+          ]
+        },
+        {
+          "blob_sha": "c508b508bd7d02ea515dd9542aab7ce00f7ab5c1",
+          "occurrences": [
+            {
+              "pr": 246,
+              "path": "supabase/migrations/20261203130840_pos_cash_reconciliation_idempotency_close_gate.sql",
+              "target_path": "supabase/migrations/20261203130840_pos_cash_reconciliation_idempotency_close_gate.sql",
+              "target_blob_sha": "c508b508bd7d02ea515dd9542aab7ce00f7ab5c1",
+              "disposition": "KEEP",
+              "owner": null
+            },
+            {
+              "pr": 290,
+              "path": "supabase/migrations/20261203130840_pos_cash_reconciliation_idempotency_close_gate.sql",
+              "target_path": "supabase/migrations/20261203130840_pos_cash_reconciliation_idempotency_close_gate.sql",
+              "target_blob_sha": "c508b508bd7d02ea515dd9542aab7ce00f7ab5c1",
+              "disposition": "KEEP",
+              "owner": null
+            }
+          ]
+        }
+      ],
+      "evidence": "All member blobs have the same D'LICE-SQL-NORM-v2 fingerprint; canonical blob is present at target path and target migration version is applied."
+    }
+  ],
+  "limitations": [
+    "Fingerprint equality is lexical equivalence under v2, not proof of runtime semantic equivalence; the applied target source and runtime checks remain authoritative."
+  ]
+}

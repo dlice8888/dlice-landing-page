@@ -1,0 +1,992 @@
+{
+  "repository": "dlice8888/dlice-landing-page",
+  "target_baseline": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "source_manifest": "docs/audit/provenance/PR36_SQL_OCCURRENCE_CLASSIFIED_20261217.json",
+  "generated_at": "2026-12-18",
+  "scope": "All 33 occurrence rows whose patch fingerprint was absent, grouped into 23 unique source blobs.",
+  "recovered_occurrence_count": 33,
+  "unique_source_blob_count": 23,
+  "records": [
+    {
+      "blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
+      "bytes": 8679,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "c4ffa8d95a13e2a1743e144e414ec8efd92a72a2"
+      },
+      "creates_tables": [
+        "public.products",
+        "public.product_capacity",
+        "public.orders",
+        "public.order_items",
+        "public.order_reservations",
+        "public.payment_records",
+        "public.order_status_history",
+        "public.admin_profiles",
+        "public.admin_audit_logs",
+        "public.payment_settings"
+      ],
+      "alters_tables": [
+        "public.products",
+        "public.product_capacity",
+        "public.orders",
+        "public.order_items",
+        "public.order_reservations",
+        "public.payment_records",
+        "public.order_status_history",
+        "public.admin_profiles",
+        "public.admin_audit_logs",
+        "public.payment_settings"
+      ],
+      "references_tables": [
+        "public.products",
+        "public.orders",
+        "auth.users"
+      ],
+      "creates_functions": [
+        "public.set_updated_at"
+      ]
+    },
+    {
+      "blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
+      "bytes": 961,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "21386353053bbd3215e1979f18824d31b4dc4370"
+      },
+      "creates_tables": [],
+      "alters_tables": [],
+      "references_tables": [],
+      "creates_functions": []
+    },
+    {
+      "blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+      "bytes": 106059,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "ee556595f4d645a1651893f650110385ad4921a1"
+      },
+      "creates_tables": [
+        "public.crm_customers",
+        "public.crm_customer_consent_events",
+        "public.crm_loyalty_ledger",
+        "public.crm_rewards",
+        "public.crm_reward_vouchers",
+        "public.crm_transaction_links",
+        "public.crm_marketing_campaigns",
+        "public.crm_campaign_recipients",
+        "public.crm_voucher_consumptions",
+        "public.crm_loyalty_earning_rules",
+        "public.crm_financial_close_projections",
+        "public.crm_campaign_outbox",
+        "public.crm_campaign_provider_events",
+        "public.crm_campaign_attributions",
+        "public.crm_campaign_costs",
+        "public.crm_campaign_provider_configs",
+        "public.crm_loyalty_point_allocations"
+      ],
+      "alters_tables": [
+        "public.crm_loyalty_ledger",
+        "public.crm_voucher_consumptions",
+        "public.crm_campaign_provider_configs",
+        "public.crm_loyalty_earning_rules",
+        "public.crm_loyalty_point_allocations"
+      ],
+      "references_tables": [
+        "public.tenants",
+        "auth.users",
+        "public.branches",
+        "public.crm_customers",
+        "public.crm_loyalty_ledger",
+        "public.crm_rewards",
+        "public.crm_marketing_campaigns",
+        "public.crm_customer_consent_events",
+        "public.crm_reward_vouchers",
+        "public.crm_transaction_links",
+        "public.crm_campaign_recipients"
+      ],
+      "creates_functions": [
+        "public.crm_audit_insert_row",
+        "public.crm_approve_campaign",
+        "public.crm_prepare_campaign_audience",
+        "public.crm_consume_voucher",
+        "public.crm_void_voucher",
+        "public.crm_link_transaction_customer",
+        "public.crm_auto_link_paid_transaction_customer",
+        "public.crm_reject_append_only_mutation",
+        "public.crm_approve_campaign_provider_config",
+        "public.crm_queue_campaign_outbox",
+        "public.crm_claim_campaign_outbox",
+        "public.crm_finalize_campaign_outbox",
+        "public.crm_apply_campaign_provider_receipt",
+        "public.crm_build_financial_close_projection",
+        "public.crm_reconcile_financial_close_projection",
+        "public.crm_reject_point_allocation_mutation",
+        "public.crm_award_loyalty_for_reconciled_close",
+        "public.crm_expire_loyalty_points",
+        "public.crm_redeem_reward",
+        "public.crm_append_loyalty_entry",
+        "public.crm_approve_loyalty_earning_rule"
+      ]
+    },
+    {
+      "blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+      "bytes": 112520,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "09f0a87c391a5b6796dc5536845823856990a329"
+      },
+      "creates_tables": [
+        "public.hr_shift_schedules",
+        "public.hr_attendance_events",
+        "public.hr_leave_requests",
+        "public.hr_timesheets",
+        "public.hr_payroll_runs",
+        "public.hr_payroll_lines",
+        "public.hr_compensation_rates",
+        "public.hr_employee_records",
+        "public.hr_employee_lifecycle_events",
+        "public.hr_payroll_finance_account_mappings",
+        "public.hr_payroll_finance_postings",
+        "public.hr_payroll_payment_provider_configs",
+        "public.hr_payroll_beneficiary_profiles",
+        "public.hr_payroll_payment_batches",
+        "public.hr_payroll_payment_items",
+        "public.hr_payroll_provider_events",
+        "public.hr_payroll_payment_reconciliations"
+      ],
+      "alters_tables": [
+        "public.hr_payroll_runs",
+        "public.hr_payroll_lines",
+        "public.hr_compensation_rates",
+        "public.hr_employee_records",
+        "public.hr_employee_lifecycle_events"
+      ],
+      "references_tables": [
+        "public.tenants",
+        "auth.users",
+        "public.job_positions",
+        "public.branches",
+        "public.hr_payroll_runs",
+        "public.hr_timesheets",
+        "public.hr_compensation_rates",
+        "public.hr_leave_requests",
+        "public.fiscal_periods",
+        "public.hr_payroll_finance_postings",
+        "public.hr_payroll_payment_provider_configs",
+        "public.hr_payroll_payment_batches",
+        "public.hr_payroll_lines",
+        "public.hr_payroll_beneficiary_profiles",
+        "public.hr_payroll_payment_items"
+      ],
+      "creates_functions": [
+        "public.hr_audit_row_change",
+        "public.hr_record_attendance",
+        "public.hr_create_leave_request",
+        "public.hr_confirm_leave_coverage",
+        "public.hr_review_leave_request",
+        "public.hr_create_shift_schedule",
+        "public.hr_generate_timesheet",
+        "public.hr_submit_timesheet",
+        "public.hr_approve_timesheet",
+        "public.hr_generate_payroll_run",
+        "public.hr_submit_payroll_run",
+        "public.hr_approve_payroll_run",
+        "public.hr_reject_employee_lifecycle_event_mutation",
+        "public.hr_create_employee_record",
+        "public.hr_apply_employee_lifecycle_event",
+        "public.hr_approve_payroll_finance_mapping",
+        "public.hr_prepare_payroll_finance_posting",
+        "public.hr_post_payroll_finance_posting",
+        "public.hr_reconcile_payroll_finance_posting",
+        "public.hr_approve_payroll_payment_provider",
+        "public.hr_approve_payroll_beneficiary_profile",
+        "public.hr_prepare_payroll_payment_batch",
+        "public.hr_approve_payroll_payment_batch",
+        "public.hr_apply_payroll_provider_event",
+        "public.hr_reconcile_payroll_payment_batch",
+        "public.hr_reject_payroll_provider_event_mutation"
+      ]
+    },
+    {
+      "blob_sha": "40c35a8fca112775c670103d965ca06c93feceb3",
+      "bytes": 13604,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "6097f720f46a1b21f9ade285ea7baef87f753bc2"
+      },
+      "creates_tables": [],
+      "alters_tables": [],
+      "references_tables": [],
+      "creates_functions": [
+        "public.pos_backfill_historical_cash_adjustment_atomic"
+      ]
+    },
+    {
+      "blob_sha": "30ef086d776352f76eaf9776001f91d90e2e0b6b",
+      "bytes": 31273,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "f4a135fdc88242220dc0272788e369857f37d4ea"
+      },
+      "creates_tables": [
+        "public.procurement_purchase_order_approval_policies",
+        "public.procurement_purchase_order_transitions"
+      ],
+      "alters_tables": [
+        "public.purchase_orders",
+        "public.purchase_order_items",
+        "public.procurement_purchase_order_approval_policies",
+        "public.procurement_purchase_order_transitions"
+      ],
+      "references_tables": [
+        "public.tenants",
+        "auth.users",
+        "public.branches",
+        "public.purchase_orders",
+        "public.admin_audit_logs"
+      ],
+      "creates_functions": [
+        "public.set_purchase_order_item_category_snapshot",
+        "public.procurement_create_purchase_order_approval_policy",
+        "public.procurement_approve_purchase_order_approval_policy",
+        "public.procurement_transition_purchase_order_atomic",
+        "public.erp_transition_purchase_requisition"
+      ]
+    },
+    {
+      "blob_sha": "4a71e806af8e86cf428378e374927581f96ff777",
+      "bytes": 10987,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "8a337e4e38d7cc22668803853e71ec8538bb5804"
+      },
+      "creates_tables": [],
+      "alters_tables": [],
+      "references_tables": [],
+      "creates_functions": []
+    },
+    {
+      "blob_sha": "96620613d475578718be2679f59d22bee166c3f8",
+      "bytes": 7993,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "150ed457d54aeb3fb9a2e7962e49b5e67aa9298c"
+      },
+      "creates_tables": [
+        "public.pos_sale_fulfillment_transition_requests"
+      ],
+      "alters_tables": [
+        "public.pos_sale_fulfillment_transition_requests"
+      ],
+      "references_tables": [
+        "public.tenants",
+        "public.pos_sales",
+        "public.pos_sale_fulfillments",
+        "auth.users",
+        "public.branches"
+      ],
+      "creates_functions": [
+        "public.pos_transition_sale_fulfillment_atomic"
+      ]
+    },
+    {
+      "blob_sha": "8ec3049f9cd2688cffa1110c58e6a922d7ea8725",
+      "bytes": 35754,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "30fbb3ca4ecba9f0dc0737fc8ae3d56a1dfa3720"
+      },
+      "creates_tables": [
+        "public.tenant_finished_goods_policies",
+        "public.finished_goods_reservations",
+        "public.finished_goods_movements"
+      ],
+      "alters_tables": [
+        "public.tenant_finished_goods_policies",
+        "public.finished_goods_reservations",
+        "public.finished_goods_movements"
+      ],
+      "references_tables": [
+        "public.tenants",
+        "public.products",
+        "auth.users",
+        "public.branches",
+        "public.production_batch_outputs",
+        "public.production_batches",
+        "public.pos_sales",
+        "public.pos_sale_items"
+      ],
+      "creates_functions": [
+        "public.reject_finished_goods_movement_mutation",
+        "public.record_production_batch_output",
+        "public.set_tenant_finished_goods_tracking_atomic",
+        "public.consume_finished_goods_for_pos_sale",
+        "public.reconcile_finished_goods_ledger",
+        "public.dlice_consume_order_recipe_stock",
+        "public.consume_pos_sale_recipe_bom_atomic",
+        "public.map_tenant_recipe_scope"
+      ]
+    },
+    {
+      "blob_sha": "43257d4aced48aea66b25424adc2762b4b9e9945",
+      "bytes": 382,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "b8256c1ec8da6bb8ebc6e106900f4e2bcd133994"
+      },
+      "creates_tables": [],
+      "alters_tables": [],
+      "references_tables": [],
+      "creates_functions": []
+    },
+    {
+      "blob_sha": "6589eb944b85e39376cff8372f539268ce889f6a",
+      "bytes": 2141,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "fc7bd673edc8b967a3c8854b67eab192dbe9a474"
+      },
+      "creates_tables": [],
+      "alters_tables": [],
+      "references_tables": [],
+      "creates_functions": []
+    },
+    {
+      "blob_sha": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
+      "bytes": 17202,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "f17302658daf477a3f3d574f753eb0fe3a4e7feb"
+      },
+      "creates_tables": [
+        "public.customer_price_policies"
+      ],
+      "alters_tables": [
+        "public.customer_price_policies"
+      ],
+      "references_tables": [
+        "public.tenants",
+        "public.products",
+        "auth.users"
+      ],
+      "creates_functions": [
+        "public.dlice_set_customer_price_tier",
+        "public.dlice_resolve_customer_product_price",
+        "public.dlice_list_customer_price_policies"
+      ]
+    },
+    {
+      "blob_sha": "6b2ce026be134087401db7ee9af66b0d175d83e2",
+      "bytes": 2185,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "a751631d6f94004026b39096778c34a37371141f"
+      },
+      "creates_tables": [],
+      "alters_tables": [],
+      "references_tables": [],
+      "creates_functions": [
+        "public.dlice_assert_reseller_order_cutoff"
+      ]
+    },
+    {
+      "blob_sha": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
+      "bytes": 24964,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "80a26b8b0e8925fe9a638209adc22794ceea3d3e"
+      },
+      "creates_tables": [
+        "public.reseller_sales_orders",
+        "public.reseller_sales_order_items",
+        "public.reseller_order_price_snapshots",
+        "public.reseller_order_events",
+        "public.reseller_order_approvals",
+        "public.reseller_order_idempotency"
+      ],
+      "alters_tables": [],
+      "references_tables": [
+        "public.tenants",
+        "public.branches",
+        "auth.users",
+        "public.reseller_sales_orders",
+        "public.products",
+        "public.reseller_sales_order_items",
+        "public.customer_price_policies"
+      ],
+      "creates_functions": [
+        "public.dlice_reject_reseller_evidence_mutation",
+        "public.dlice_create_reseller_sales_order",
+        "public.dlice_list_reseller_order_catalog",
+        "public.dlice_list_reseller_sales_orders"
+      ]
+    },
+    {
+      "blob_sha": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
+      "bytes": 14281,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "ef223ef719eaa34558954c9adb329aceb71688d9"
+      },
+      "creates_tables": [],
+      "alters_tables": [
+        "public.order_items"
+      ],
+      "references_tables": [
+        "public.customer_price_policies"
+      ],
+      "creates_functions": [
+        "public.dlice_reject_order_item_price_snapshot_mutation",
+        "public.create_order_with_reservations"
+      ]
+    },
+    {
+      "blob_sha": "52ea5e39200208fe61c45c327a3de5dc98fcde68",
+      "bytes": 625,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "814b69faaa0cdc7dd30586d01a5f70027aa6067d"
+      },
+      "creates_tables": [],
+      "alters_tables": [],
+      "references_tables": [],
+      "creates_functions": []
+    },
+    {
+      "blob_sha": "4cbf95ceb77aba1cfd89895ca774d56ef8c33890",
+      "bytes": 1267,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "d515809ccabee84d5b67c76d1b22b1158c50a6bd"
+      },
+      "creates_tables": [],
+      "alters_tables": [],
+      "references_tables": [],
+      "creates_functions": []
+    },
+    {
+      "blob_sha": "003652a171e7e8f8fb1f29378a50959eb1a548a1",
+      "bytes": 7856,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "183f8986815e45d779e95264b6212e0939d6651c"
+      },
+      "creates_tables": [],
+      "alters_tables": [],
+      "references_tables": [],
+      "creates_functions": [
+        "public.dlice_provision_existing_branch_manager_audited"
+      ]
+    },
+    {
+      "blob_sha": "8ad021d17caf9987d33fd00ca36f69b4bc2baf28",
+      "bytes": 4281,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "f8095b5889cd850c194fa921bf70e2f98ff91be7"
+      },
+      "creates_tables": [],
+      "alters_tables": [],
+      "references_tables": [],
+      "creates_functions": []
+    },
+    {
+      "blob_sha": "070a7af8d74e3c43deb40f36eba0645245b704de",
+      "bytes": 11520,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "1f5624d6293fbe840714b13b189e0136653f0524"
+      },
+      "creates_tables": [],
+      "alters_tables": [],
+      "references_tables": [],
+      "creates_functions": [
+        "public.hr_onboard_employee_atomic",
+        "public.hr_find_employee_auth_identity"
+      ]
+    },
+    {
+      "blob_sha": "904c3cf795cd6955ce01671b684e8a81ef494bfd",
+      "bytes": 9716,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "cd6c395256f78cff09e3329fa90818d6e31a728a"
+      },
+      "creates_tables": [],
+      "alters_tables": [
+        "public.procurement_supplier_invoices"
+      ],
+      "references_tables": [],
+      "creates_functions": [
+        "public.procurement_receive_supplier_invoice"
+      ]
+    },
+    {
+      "blob_sha": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb",
+      "bytes": 23891,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "a9b62c5dbd6f19bb17c02b30da9082d627e179c6"
+      },
+      "creates_tables": [
+        "public.procurement_ap_finance_account_mappings",
+        "public.procurement_ap_postings"
+      ],
+      "alters_tables": [],
+      "references_tables": [],
+      "creates_functions": [
+        "public.procurement_match_supplier_invoice",
+        "public.procurement_approve_supplier_invoice",
+        "public.procurement_prepare_supplier_ap_journal",
+        "public.procurement_finalize_supplier_ap_journal"
+      ]
+    },
+    {
+      "blob_sha": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a",
+      "bytes": 15280,
+      "normalized_sql_fingerprint": {
+        "algorithm": "SHA-1 over D'LICE-SQL-NORM-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed, case-folded unquoted SQL token stream",
+        "value": "7785c7b1766b2b467e6813143f0905c89455b835"
+      },
+      "creates_tables": [
+        "public.procurement_supplier_payments",
+        "public.procurement_supplier_payment_settlements"
+      ],
+      "alters_tables": [
+        "public.procurement_ap_postings",
+        "public.procurement_supplier_payments",
+        "public.procurement_supplier_payment_settlements"
+      ],
+      "references_tables": [
+        "public.tenants",
+        "auth.users",
+        "public.branches",
+        "public.fiscal_periods",
+        "public.procurement_supplier_invoices"
+      ],
+      "creates_functions": [
+        "public.prevent_procurement_supplier_payment_mutation",
+        "public.procurement_record_supplier_payment",
+        "public.procurement_reconcile_supplier_payment"
+      ]
+    }
+  ],
+  "occurrences": [
+    {
+      "pr": 117,
+      "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+      "version": "20261017183506",
+      "source_identity": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql@4e3845519222a225503a8671d6b10f63327feb83",
+      "blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
+      "applied_version": "20261017183506",
+      "applied_name": "initial_dlice_ordering_schema",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "c4ffa8d95a13e2a1743e144e414ec8efd92a72a2"
+    },
+    {
+      "pr": 117,
+      "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+      "version": "20261017183509",
+      "source_identity": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql@7069c9f2034c3838977afd8d442392667f711a90",
+      "blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
+      "applied_version": "20261017183509",
+      "applied_name": "index_ordering_foreign_keys",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "21386353053bbd3215e1979f18824d31b4dc4370"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+      "version": "20261017183506",
+      "source_identity": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql@4e3845519222a225503a8671d6b10f63327feb83",
+      "blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
+      "applied_version": "20261017183506",
+      "applied_name": "initial_dlice_ordering_schema",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "c4ffa8d95a13e2a1743e144e414ec8efd92a72a2"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+      "version": "20261017183509",
+      "source_identity": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql@7069c9f2034c3838977afd8d442392667f711a90",
+      "blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
+      "applied_version": "20261017183509",
+      "applied_name": "index_ordering_foreign_keys",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "21386353053bbd3215e1979f18824d31b4dc4370"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+      "version": "20261128025950",
+      "source_identity": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql@9c09d6b697224592cffb50a8c4d6235f3722052a",
+      "blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+      "applied_version": "20261128025950",
+      "applied_name": "20261126192455_crm_loyalty_financial_close",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "ee556595f4d645a1651893f650110385ad4921a1"
+    },
+    {
+      "pr": 217,
+      "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+      "version": "20261128030011",
+      "source_identity": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql@4b1acff0915f25eafcb26b9fbcd088def34a3465",
+      "blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+      "applied_version": "20261128030011",
+      "applied_name": "20261126192458_hr_workforce_payroll_finance",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "09f0a87c391a5b6796dc5536845823856990a329"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+      "version": "20261017183506",
+      "source_identity": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql@4e3845519222a225503a8671d6b10f63327feb83",
+      "blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
+      "applied_version": "20261017183506",
+      "applied_name": "initial_dlice_ordering_schema",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "c4ffa8d95a13e2a1743e144e414ec8efd92a72a2"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+      "version": "20261017183509",
+      "source_identity": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql@7069c9f2034c3838977afd8d442392667f711a90",
+      "blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
+      "applied_version": "20261017183509",
+      "applied_name": "index_ordering_foreign_keys",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "21386353053bbd3215e1979f18824d31b4dc4370"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+      "version": "20261128025950",
+      "source_identity": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql@9c09d6b697224592cffb50a8c4d6235f3722052a",
+      "blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+      "applied_version": "20261128025950",
+      "applied_name": "20261126192455_crm_loyalty_financial_close",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "ee556595f4d645a1651893f650110385ad4921a1"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+      "version": "20261128030011",
+      "source_identity": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql@4b1acff0915f25eafcb26b9fbcd088def34a3465",
+      "blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+      "applied_version": "20261128030011",
+      "applied_name": "20261126192458_hr_workforce_payroll_finance",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "09f0a87c391a5b6796dc5536845823856990a329"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql",
+      "version": "20261204194610",
+      "source_identity": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql@40c35a8fca112775c670103d965ca06c93feceb3",
+      "blob_sha": "40c35a8fca112775c670103d965ca06c93feceb3",
+      "applied_version": "20261204194610",
+      "applied_name": "20261204194610_enforce_historical_cash_materiality_at_posting",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "6097f720f46a1b21f9ade285ea7baef87f753bc2"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261206063012_procurement_po_approval.sql",
+      "version": "20261206063012",
+      "source_identity": "supabase/migrations/20261206063012_procurement_po_approval.sql@30ef086d776352f76eaf9776001f91d90e2e0b6b",
+      "blob_sha": "30ef086d776352f76eaf9776001f91d90e2e0b6b",
+      "applied_version": "20261206063012",
+      "applied_name": "procurement_po_approval",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "f4a135fdc88242220dc0272788e369857f37d4ea"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261206070554_hr_employee_onboarding_atomic.sql",
+      "version": "20261206070554",
+      "source_identity": "supabase/migrations/20261206070554_hr_employee_onboarding_atomic.sql@4a71e806af8e86cf428378e374927581f96ff777",
+      "blob_sha": "4a71e806af8e86cf428378e374927581f96ff777",
+      "applied_version": "20261206070554",
+      "applied_name": "hr_employee_onboarding_atomic",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "8a337e4e38d7cc22668803853e71ec8538bb5804"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261206070601_pos_sale_fulfillment_transition_atomic.sql",
+      "version": "20261206070601",
+      "source_identity": "supabase/migrations/20261206070601_pos_sale_fulfillment_transition_atomic.sql@96620613d475578718be2679f59d22bee166c3f8",
+      "blob_sha": "96620613d475578718be2679f59d22bee166c3f8",
+      "applied_version": "20261206070601",
+      "applied_name": "pos_sale_fulfillment_transition_atomic",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "150ed457d54aeb3fb9a2e7962e49b5e67aa9298c"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261207124419_production_floor_finished_goods_separation.sql",
+      "version": "20261207124419",
+      "source_identity": "supabase/migrations/20261207124419_production_floor_finished_goods_separation.sql@8ec3049f9cd2688cffa1110c58e6a922d7ea8725",
+      "blob_sha": "8ec3049f9cd2688cffa1110c58e6a922d7ea8725",
+      "applied_version": "20261207124419",
+      "applied_name": "production_floor_finished_goods_separation",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "30fbb3ca4ecba9f0dc0737fc8ae3d56a1dfa3720"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261207125258_finished_goods_ledger_service_role_acl.sql",
+      "version": "20261207125258",
+      "source_identity": "supabase/migrations/20261207125258_finished_goods_ledger_service_role_acl.sql@43257d4aced48aea66b25424adc2762b4b9e9945",
+      "blob_sha": "43257d4aced48aea66b25424adc2762b4b9e9945",
+      "applied_version": "20261207125258",
+      "applied_name": "finished_goods_ledger_service_role_acl",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "b8256c1ec8da6bb8ebc6e106900f4e2bcd133994"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261208140055_finished_goods_foreign_key_indexes.sql",
+      "version": "20261208140055",
+      "source_identity": "supabase/migrations/20261208140055_finished_goods_foreign_key_indexes.sql@6589eb944b85e39376cff8372f539268ce889f6a",
+      "blob_sha": "6589eb944b85e39376cff8372f539268ce889f6a",
+      "applied_version": "20261208140055",
+      "applied_name": "finished_goods_foreign_key_indexes",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "fc7bd673edc8b967a3c8854b67eab192dbe9a474"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261208141147_customer_price_policy_quantity_tiers.sql",
+      "version": "20261208141147",
+      "source_identity": "supabase/migrations/20261208141147_customer_price_policy_quantity_tiers.sql@d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
+      "blob_sha": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
+      "applied_version": "20261208141147",
+      "applied_name": "customer_price_policy_quantity_tiers",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "f17302658daf477a3f3d574f753eb0fe3a4e7feb"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261208141158_reseller_h2_cutoff_guard.sql",
+      "version": "20261208141158",
+      "source_identity": "supabase/migrations/20261208141158_reseller_h2_cutoff_guard.sql@6b2ce026be134087401db7ee9af66b0d175d83e2",
+      "blob_sha": "6b2ce026be134087401db7ee9af66b0d175d83e2",
+      "applied_version": "20261208141158",
+      "applied_name": "reseller_h2_cutoff_guard",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "a751631d6f94004026b39096778c34a37371141f"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261208141428_reseller_sales_order_aggregate.sql",
+      "version": "20261208141428",
+      "source_identity": "supabase/migrations/20261208141428_reseller_sales_order_aggregate.sql@ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
+      "blob_sha": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
+      "applied_version": "20261208141428",
+      "applied_name": "reseller_sales_order_aggregate",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "80a26b8b0e8925fe9a638209adc22794ceea3d3e"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261208144423_public_checkout_owner_price_snapshot.sql",
+      "version": "20261208144423",
+      "source_identity": "supabase/migrations/20261208144423_public_checkout_owner_price_snapshot.sql@b8fff9ba12cb1b25680d5541dd75e18fb7444597",
+      "blob_sha": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
+      "applied_version": "20261208144423",
+      "applied_name": "public_checkout_owner_price_snapshot",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "ef223ef719eaa34558954c9adb329aceb71688d9"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261209182140_delivery_proof_private_bucket.sql",
+      "version": "20261209182140",
+      "source_identity": "supabase/migrations/20261209182140_delivery_proof_private_bucket.sql@52ea5e39200208fe61c45c327a3de5dc98fcde68",
+      "blob_sha": "52ea5e39200208fe61c45c327a3de5dc98fcde68",
+      "applied_version": "20261209182140",
+      "applied_name": "delivery_proof_private_bucket",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "814b69faaa0cdc7dd30586d01a5f70027aa6067d"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261210132610_branch_manager_remove_finance_permission.sql",
+      "version": "20261210132610",
+      "source_identity": "supabase/migrations/20261210132610_branch_manager_remove_finance_permission.sql@4cbf95ceb77aba1cfd89895ca774d56ef8c33890",
+      "blob_sha": "4cbf95ceb77aba1cfd89895ca774d56ef8c33890",
+      "applied_version": "20261210132610",
+      "applied_name": "branch_manager_remove_finance_permission",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "d515809ccabee84d5b67c76d1b22b1158c50a6bd"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261210140511_owner_audited_existing_branch_manager_provisioning.sql",
+      "version": "20261210140511",
+      "source_identity": "supabase/migrations/20261210140511_owner_audited_existing_branch_manager_provisioning.sql@003652a171e7e8f8fb1f29378a50959eb1a548a1",
+      "blob_sha": "003652a171e7e8f8fb1f29378a50959eb1a548a1",
+      "applied_version": "20261210140511",
+      "applied_name": "owner_audited_existing_branch_manager_provisioning",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "183f8986815e45d779e95264b6212e0939d6651c"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261210172847_retire_legacy_staging_tenant_branch_labels.sql",
+      "version": "20261210172847",
+      "source_identity": "supabase/migrations/20261210172847_retire_legacy_staging_tenant_branch_labels.sql@8ad021d17caf9987d33fd00ca36f69b4bc2baf28",
+      "blob_sha": "8ad021d17caf9987d33fd00ca36f69b4bc2baf28",
+      "applied_version": "20261210172847",
+      "applied_name": "retire_legacy_staging_tenant_branch_labels",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "f8095b5889cd850c194fa921bf70e2f98ff91be7"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261211002331_hr_job_position_head_office_onboarding.sql",
+      "version": "20261211002331",
+      "source_identity": "supabase/migrations/20261211002331_hr_job_position_head_office_onboarding.sql@070a7af8d74e3c43deb40f36eba0645245b704de",
+      "blob_sha": "070a7af8d74e3c43deb40f36eba0645245b704de",
+      "applied_version": "20261211002331",
+      "applied_name": "hr_job_position_head_office_onboarding",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "1f5624d6293fbe840714b13b189e0136653f0524"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261212063325_20261211220000_procurement_supplier_invoice_intake.sql",
+      "version": "20261212063325",
+      "source_identity": "supabase/migrations/20261212063325_20261211220000_procurement_supplier_invoice_intake.sql@904c3cf795cd6955ce01671b684e8a81ef494bfd",
+      "blob_sha": "904c3cf795cd6955ce01671b684e8a81ef494bfd",
+      "applied_version": "20261212063325",
+      "applied_name": "20261211220000_procurement_supplier_invoice_intake",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "cd6c395256f78cff09e3329fa90818d6e31a728a"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql",
+      "version": "20261212063328",
+      "source_identity": "supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql@8c7faea80c5c173f0aae8c34b7631e7de8c2cddb",
+      "blob_sha": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb",
+      "applied_version": "20261212063328",
+      "applied_name": "20261211220100_procurement_supplier_three_way_ap",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "a9b62c5dbd6f19bb17c02b30da9082d627e179c6"
+    },
+    {
+      "pr": 246,
+      "path": "supabase/migrations/20261212063330_20261211220200_procurement_supplier_payment_settlement.sql",
+      "version": "20261212063330",
+      "source_identity": "supabase/migrations/20261212063330_20261211220200_procurement_supplier_payment_settlement.sql@b37e49f3eaeeb46463f5539aa2bc76e3d378a37a",
+      "blob_sha": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a",
+      "applied_version": "20261212063330",
+      "applied_name": "20261211220200_procurement_supplier_payment_settlement",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "7785c7b1766b2b467e6813143f0905c89455b835"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+      "version": "20261017183506",
+      "source_identity": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql@4e3845519222a225503a8671d6b10f63327feb83",
+      "blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
+      "applied_version": "20261017183506",
+      "applied_name": "initial_dlice_ordering_schema",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "c4ffa8d95a13e2a1743e144e414ec8efd92a72a2"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+      "version": "20261017183509",
+      "source_identity": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql@7069c9f2034c3838977afd8d442392667f711a90",
+      "blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
+      "applied_version": "20261017183509",
+      "applied_name": "index_ordering_foreign_keys",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "21386353053bbd3215e1979f18824d31b4dc4370"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+      "version": "20261128025950",
+      "source_identity": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql@9c09d6b697224592cffb50a8c4d6235f3722052a",
+      "blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
+      "applied_version": "20261128025950",
+      "applied_name": "20261126192455_crm_loyalty_financial_close",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "ee556595f4d645a1651893f650110385ad4921a1"
+    },
+    {
+      "pr": 290,
+      "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+      "version": "20261128030011",
+      "source_identity": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql@4b1acff0915f25eafcb26b9fbcd088def34a3465",
+      "blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
+      "applied_version": "20261128030011",
+      "applied_name": "20261126192458_hr_workforce_payroll_finance",
+      "applied_version_match": true,
+      "normalized_sql_fingerprint": "09f0a87c391a5b6796dc5536845823856990a329"
+    }
+  ],
+  "partial_dependency_graph": {
+    "scope": "Only these 23 recovered source blobs; inferred from CREATE TABLE, ALTER TABLE, REFERENCES, and selected index targets. Not a complete 163-migration dependency graph.",
+    "edge_count": 8,
+    "edges": [
+      {
+        "dependent_blob": "30ef086d776352f76eaf9776001f91d90e2e0b6b",
+        "dependency_blob": "4e3845519222a225503a8671d6b10f63327feb83",
+        "table": "public.admin_audit_logs"
+      },
+      {
+        "dependent_blob": "8ec3049f9cd2688cffa1110c58e6a922d7ea8725",
+        "dependency_blob": "4e3845519222a225503a8671d6b10f63327feb83",
+        "table": "public.products"
+      },
+      {
+        "dependent_blob": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
+        "dependency_blob": "4e3845519222a225503a8671d6b10f63327feb83",
+        "table": "public.products"
+      },
+      {
+        "dependent_blob": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
+        "dependency_blob": "4e3845519222a225503a8671d6b10f63327feb83",
+        "table": "public.products"
+      },
+      {
+        "dependent_blob": "ad1b83fc8d3c1a8605cbc013a2bf4f1eac88ee74",
+        "dependency_blob": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
+        "table": "public.customer_price_policies"
+      },
+      {
+        "dependent_blob": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
+        "dependency_blob": "d1aaf4ead5657cae3a21afb7c7a4b18b7ccb8ca1",
+        "table": "public.customer_price_policies"
+      },
+      {
+        "dependent_blob": "b8fff9ba12cb1b25680d5541dd75e18fb7444597",
+        "dependency_blob": "4e3845519222a225503a8671d6b10f63327feb83",
+        "table": "public.order_items"
+      },
+      {
+        "dependent_blob": "b37e49f3eaeeb46463f5539aa2bc76e3d378a37a",
+        "dependency_blob": "8c7faea80c5c173f0aae8c34b7631e7de8c2cddb",
+        "table": "public.procurement_ap_postings"
+      }
+    ]
+  },
+  "limitations": [
+    "This recovers normalized SQL fingerprints from actual Git blobs; it does not reconstruct unified patch fingerprints.",
+    "Dependency extraction is lexical and incomplete for dynamic SQL, views, triggers, function-body table references, DO blocks, policies, grants, and cross-migration semantic requirements.",
+    "No disposable PostgreSQL replay was run; no dependency edge is marked validated by execution.",
+    "Existing 29 conflicting-new-blob classification remains unresolved pending normalized fingerprint comparison across every conflicting group."
+  ]
+}

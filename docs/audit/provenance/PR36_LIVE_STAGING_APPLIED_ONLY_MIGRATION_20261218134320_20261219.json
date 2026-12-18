@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "dlice8888/dlice-landing-page",
+  "project_ref": "higoadrzxnhzbbwhdbmh",
+  "observed_at": "2026-12-19",
+  "target_staging_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "migration": {
+    "version": "20261218134320",
+    "name": "revoke_legacy_ordering_client_grants",
+    "source_path": "supabase/migrations/20261218134320_revoke_legacy_ordering_client_grants.sql",
+    "source_branch": "ops/staging-acl-hardening",
+    "source_blob_sha": "5560606649170529977c9a199e4e9bd57fe7d193",
+    "source_bytes": 4181,
+    "applied_statement_count": 1,
+    "applied_history_present": true,
+    "source_file_present_on_staging_branch": false,
+    "staging_lookup_error": "NOT_FOUND: Error code: NOT_FOUND; Error: GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-content\",\"status\":\"404\"}",
+    "source_applied_comparison": {
+      "method": "strip SQL comments, collapse whitespace, case-fold text for this GRANT/REVOKE-only statement; source and applied statement compared after normalization",
+      "result": "MATCH",
+      "caveat": "Heuristic text normalization; not a PostgreSQL AST or byte-identical applied-body proof."
+    }
+  },
+  "acl_probe": {
+    "checked_tables": 12,
+    "all_anon_select_denied": true,
+    "all_authenticated_select_denied": true,
+    "all_anon_insert_denied": true,
+    "all_authenticated_insert_denied": true,
+    "tables": [
+      {
+        "table_name": "admin_audit_logs",
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_insert": false,
+        "authenticated_insert": false
+      },
+      {
+        "table_name": "admin_profiles",
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_insert": false,
+        "authenticated_insert": false
+      },
+      {
+        "table_name": "funnel_daily_metrics",
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_insert": false,
+        "authenticated_insert": false
+      },
+      {
+        "table_name": "notification_log",
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_insert": false,
+        "authenticated_insert": false
+      },
+      {
+        "table_name": "order_items",
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_insert": false,
+        "authenticated_insert": false
+      },
+      {
+        "table_name": "order_reservations",
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_insert": false,
+        "authenticated_insert": false
+      },
+      {
+        "table_name": "order_status_history",
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_insert": false,
+        "authenticated_insert": false
+      },
+      {
+        "table_name": "orders",
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_insert": false,
+        "authenticated_insert": false
+      },
+      {
+        "table_name": "payment_records",
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_insert": false,
+        "authenticated_insert": false
+      },
+      {
+        "table_name": "payment_settings",
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_insert": false,
+        "authenticated_insert": false
+      },
+      {
+        "table_name": "product_capacity",
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_insert": false,
+        "authenticated_insert": false
+      },
+      {
+        "table_name": "request_rate_limits",
+        "anon_select": false,
+        "authenticated_select": false,
+        "anon_insert": false,
+        "authenticated_insert": false
+      }
+    ]
+  },
+  "disposition": "APPLIED_ONLY_SOURCE_GAP",
+  "merge_authorized": false,
+  "required_action": "Carry this exact source blob into the canonical Staging branch through the reviewed security workflow after dependency and canonical ownership closure; do not rerun the already-applied migration."
+}

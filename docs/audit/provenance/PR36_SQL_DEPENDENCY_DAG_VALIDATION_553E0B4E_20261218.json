@@ -1,0 +1,66 @@
+{
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "generated_at": "2026-12-18",
+  "source_artifact": "docs/audit/provenance/PR36_SQL_DEPENDENCY_UNION_GRAPH_553E0B4E.json",
+  "graph_validation": {
+    "node_count": 223,
+    "edge_count": 1524,
+    "valid_edge_count": 1524,
+    "invalid_edge_count": 0,
+    "topological_order_count": 223,
+    "cycle_or_blocked_node_count": 0,
+    "topological_result": "ACYCLIC_LEXICAL_GRAPH",
+    "nodes_with_prior_dependencies": 186,
+    "ambiguous_latest_creator_references": 41,
+    "unresolved_or_external_references": 356
+  },
+  "occurrence_join": {
+    "sql_occurrences": 614,
+    "exact_path_blob_join_coverage": 614,
+    "distinct_blob_count": 197,
+    "unique_path_blob_nodes": 223
+  },
+  "fingerprint_reconciliation": {
+    "normalized_fingerprint_occurrences": 61,
+    "occurrences_total": 614,
+    "missing_normalized_fingerprints": 553,
+    "method": "Normalized fingerprints are available from the exact-source recovery and conflict-normalization artifacts; Git blob SHA-1 is not treated as a normalized SQL fingerprint."
+  },
+  "conflict_reconciliation": {
+    "occurrences": 29,
+    "distinct_blobs": 20,
+    "path_groups": 9,
+    "identical_after_normalization": 1,
+    "content_conflicts_requiring_semantic_review": 8,
+    "unresolved_paths": [
+      "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+      "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+      "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+      "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+      "supabase/migrations/20261128102000_executive_approval_center.sql",
+      "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
+      "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+      "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql"
+    ]
+  },
+  "applied_history": {
+    "baseline_source_migrations": 163,
+    "baseline_applied_history": 163,
+    "baseline_version_matches": 163,
+    "baseline_name_mismatches": 16,
+    "current_applied_history_count": 164,
+    "current_source_branch_count": 163,
+    "applied_only_version": "20261218134320",
+    "applied_only_source_candidate_pr": 358,
+    "source_candidate_branch": "ops/staging-acl-hardening",
+    "source_file": "supabase/migrations/20261218134320_revoke_legacy_ordering_client_grants.sql"
+  },
+  "limitations": [
+    "Graph is lexical, not a PostgreSQL AST or semantic dependency proof.",
+    "Acyclicity only applies to extracted graph edges; ambiguous creator resolution and unresolved/external references remain.",
+    "SQL normalized fingerprint coverage remains 61/614; 553 rows require recovery.",
+    "Eight SQL conflict groups remain semantically unresolved.",
+    "Current staging has one applied migration version not yet present on staging branch HEAD; no migration replay or merge authorization is implied."
+  ]
+}

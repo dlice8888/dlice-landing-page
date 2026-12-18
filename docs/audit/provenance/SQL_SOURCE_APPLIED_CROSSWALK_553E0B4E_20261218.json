@@ -1,0 +1,1482 @@
+{
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "staging_project": "higoadrzxnhzbbwhdbmh",
+  "generated_at": "2026-12-18",
+  "source_migration_count": 163,
+  "applied_migration_count": 163,
+  "version_matches": 163,
+  "name_matches": 147,
+  "name_mismatches": 16,
+  "unmatched_source": [],
+  "unmatched_applied": [],
+  "migrations": [
+    {
+      "path": "supabase/migrations/20261017183506_initial_dlice_ordering_schema.sql",
+      "version": "20261017183506",
+      "source_name": "initial_dlice_ordering_schema",
+      "applied_name": "initial_dlice_ordering_schema",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261017183509_index_ordering_foreign_keys.sql",
+      "version": "20261017183509",
+      "source_name": "index_ordering_foreign_keys",
+      "applied_name": "index_ordering_foreign_keys",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261017183535_atomic_checkout_and_private_payment_proofs.sql",
+      "version": "20261017183535",
+      "source_name": "atomic_checkout_and_private_payment_proofs",
+      "applied_name": "atomic_checkout_and_private_payment_proofs",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261017183537_seed_dlice_catalog.sql",
+      "version": "20261017183537",
+      "source_name": "seed_dlice_catalog",
+      "applied_name": "seed_dlice_catalog",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261017183540_admin_role_permissions.sql",
+      "version": "20261017183540",
+      "source_name": "admin_role_permissions",
+      "applied_name": "admin_role_permissions",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261017183542_product_catalog_storage.sql",
+      "version": "20261017183542",
+      "source_name": "product_catalog_storage",
+      "applied_name": "product_catalog_storage",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261017184921_admin_username_accounts.sql",
+      "version": "20261017184921",
+      "source_name": "admin_username_accounts",
+      "applied_name": "admin_username_accounts",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261017205317_receipt_payment_notification_gates.sql",
+      "version": "20261017205317",
+      "source_name": "receipt_payment_notification_gates",
+      "applied_name": "receipt_payment_notification_gates",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261017205718_payment_assets_and_settings_seed.sql",
+      "version": "20261017205718",
+      "source_name": "payment_assets_and_settings_seed",
+      "applied_name": "payment_assets_and_settings_seed",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261019183939_add_free_rate_limiting.sql",
+      "version": "20261019183939",
+      "source_name": "add_free_rate_limiting",
+      "applied_name": "add_free_rate_limiting",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261019184047_add_privacy_preserving_funnel_metrics.sql",
+      "version": "20261019184047",
+      "source_name": "add_privacy_preserving_funnel_metrics",
+      "applied_name": "add_privacy_preserving_funnel_metrics",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261019185240_atomic_payment_verification.sql",
+      "version": "20261019185240",
+      "source_name": "atomic_payment_verification",
+      "applied_name": "atomic_payment_verification",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261019185629_atomic_operational_status_changes.sql",
+      "version": "20261019185629",
+      "source_name": "atomic_operational_status_changes",
+      "applied_name": "atomic_operational_status_changes",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020160307_lock_internal_table_rls.sql",
+      "version": "20261020160307",
+      "source_name": "lock_internal_table_rls",
+      "applied_name": "lock_internal_table_rls",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020171825_safe_operational_retention_and_rpc_acl.sql",
+      "version": "20261020171825",
+      "source_name": "safe_operational_retention_and_rpc_acl",
+      "applied_name": "safe_operational_retention_and_rpc_acl",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020185740_align_product_copy_and_prices.sql",
+      "version": "20261020185740",
+      "source_name": "align_product_copy_and_prices",
+      "applied_name": "align_product_copy_and_prices",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020193327_multi_branch_pos_erp_foundation.sql",
+      "version": "20261020193327",
+      "source_name": "multi_branch_pos_erp_foundation",
+      "applied_name": "multi_branch_pos_erp_foundation",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020193920_index_erp_foreign_keys.sql",
+      "version": "20261020193920",
+      "source_name": "index_erp_foreign_keys",
+      "applied_name": "index_erp_foreign_keys",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020194817_order_fulfillment_production_finance_controls.sql",
+      "version": "20261020194817",
+      "source_name": "order_fulfillment_production_finance_controls",
+      "applied_name": "order_fulfillment_production_finance_controls",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020195004_atomic_purchase_receiving_and_production_consumption.sql",
+      "version": "20261020195004",
+      "source_name": "atomic_purchase_receiving_and_production_consumption",
+      "applied_name": "atomic_purchase_receiving_and_production_consumption",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020201601_branch_routed_online_checkout_capacity.sql",
+      "version": "20261020201601",
+      "source_name": "branch_routed_online_checkout_capacity",
+      "applied_name": "branch_routed_online_checkout_capacity",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020201654_finance_refund_settlement_and_period_guards.sql",
+      "version": "20261020201654",
+      "source_name": "finance_refund_settlement_and_period_guards",
+      "applied_name": "finance_refund_settlement_and_period_guards",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020201715_branch_capacity_on_order_edits.sql",
+      "version": "20261020201715",
+      "source_name": "branch_capacity_on_order_edits",
+      "applied_name": "branch_capacity_on_order_edits",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020201812_atomic_payment_settlement_matching.sql",
+      "version": "20261020201812",
+      "source_name": "atomic_payment_settlement_matching",
+      "applied_name": "atomic_payment_settlement_matching",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020202158_immutable_final_refund_records.sql",
+      "version": "20261020202158",
+      "source_name": "immutable_final_refund_records",
+      "applied_name": "immutable_final_refund_records",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020202449_settlement_match_only_paid_payments.sql",
+      "version": "20261020202449",
+      "source_name": "settlement_match_only_paid_payments",
+      "applied_name": "settlement_match_only_paid_payments",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020202805_refund_guard_all_updates.sql",
+      "version": "20261020202805",
+      "source_name": "refund_guard_all_updates",
+      "applied_name": "refund_guard_all_updates",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020202830_atomic_recipe_version_activation.sql",
+      "version": "20261020202830",
+      "source_name": "atomic_recipe_version_activation",
+      "applied_name": "atomic_recipe_version_activation",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261020202841_deterministic_production_stock_lock_order.sql",
+      "version": "20261020202841",
+      "source_name": "deterministic_production_stock_lock_order",
+      "applied_name": "deterministic_production_stock_lock_order",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261021150339_deny_direct_client_access_on_internal_tables.sql",
+      "version": "20261021150339",
+      "source_name": "deny_direct_client_access_on_internal_tables",
+      "applied_name": "deny_direct_client_access_on_internal_tables",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261021151246_branch_timezone_checkout_cutoff.sql",
+      "version": "20261021151246",
+      "source_name": "branch_timezone_checkout_cutoff",
+      "applied_name": "branch_timezone_checkout_cutoff",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261021151524_index_remaining_erp_foreign_keys.sql",
+      "version": "20261021151524",
+      "source_name": "index_remaining_erp_foreign_keys",
+      "applied_name": "index_remaining_erp_foreign_keys",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261021182634_branch_operation_checklists.sql",
+      "version": "20261021182634",
+      "source_name": "branch_operation_checklists",
+      "applied_name": "branch_operation_checklists",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261022124132_stock_transfers_and_counts.sql",
+      "version": "20261022124132",
+      "source_name": "stock_transfers_and_counts",
+      "applied_name": "stock_transfers_and_counts",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261022130135_stock_transfer_approval_pick_reconcile.sql",
+      "version": "20261022130135",
+      "source_name": "stock_transfer_approval_pick_reconcile",
+      "applied_name": "stock_transfer_approval_pick_reconcile",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261022140302_add_missing_fk_supporting_indexes.sql",
+      "version": "20261022140302",
+      "source_name": "add_missing_fk_supporting_indexes",
+      "applied_name": "add_missing_fk_supporting_indexes",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261023003006_revoke_direct_client_access_stock_workflows.sql",
+      "version": "20261023003006",
+      "source_name": "revoke_direct_client_access_stock_workflows",
+      "applied_name": "revoke_direct_client_access_stock_workflows",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261023160257_purchase_requisitions.sql",
+      "version": "20261023160257",
+      "source_name": "purchase_requisitions",
+      "applied_name": "purchase_requisitions",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261023160440_purchase_requisition_conversion_index.sql",
+      "version": "20261023160440",
+      "source_name": "purchase_requisition_conversion_index",
+      "applied_name": "purchase_requisition_conversion_index",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261023175347_kitchen_kds_idempotency_modifiers.sql",
+      "version": "20261023175347",
+      "source_name": "kitchen_kds_idempotency_modifiers",
+      "applied_name": "kitchen_kds_idempotency_modifiers",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261023175514_tenant_branch_platform_foundation.sql",
+      "version": "20261023175514",
+      "source_name": "tenant_branch_platform_foundation",
+      "applied_name": "tenant_branch_platform_foundation",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261023175946_tenant_branch_integrity_constraints.sql",
+      "version": "20261023175946",
+      "source_name": "tenant_branch_integrity_constraints",
+      "applied_name": "tenant_branch_integrity_constraints",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261023180455_kds_pos_deferred_dispatch.sql",
+      "version": "20261023180455",
+      "source_name": "kds_pos_deferred_dispatch",
+      "applied_name": "kds_pos_deferred_dispatch",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261025115812_fix_pos_idempotency_digest_schema.sql",
+      "version": "20261025115812",
+      "source_name": "fix_pos_idempotency_digest_schema",
+      "applied_name": "fix_pos_idempotency_digest_schema",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables.sql",
+      "version": "20261027112330",
+      "source_name": "explicit_deny_policies_server_only_tables",
+      "applied_name": "explicit_deny_policies_server_only_tables",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261027140145_revoke_client_execute_on_trigger_only_functions.sql",
+      "version": "20261027140145",
+      "source_name": "revoke_client_execute_on_trigger_only_functions",
+      "applied_name": "revoke_client_execute_on_trigger_only_functions",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261118165519_20261118193000_revoke_public_stock_workflow_rpc_execute.sql",
+      "version": "20261118165519",
+      "source_name": "20261118193000_revoke_public_stock_workflow_rpc_execute",
+      "applied_name": "20261118193000_revoke_public_stock_workflow_rpc_execute",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261119155309_add_branch_worker_profile_role.sql",
+      "version": "20261119155309",
+      "source_name": "add_branch_worker_profile_role",
+      "applied_name": "add_branch_worker_profile_role",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261119182606_revoke_default_public_function_execute.sql",
+      "version": "20261119182606",
+      "source_name": "revoke_default_public_function_execute",
+      "applied_name": "revoke_default_public_function_execute",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261124121018_atomic_owner_and_tenant_bootstrap.sql",
+      "version": "20261124121018",
+      "source_name": "atomic_owner_and_tenant_bootstrap",
+      "applied_name": "atomic_owner_and_tenant_bootstrap",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261124121026_command_center_summary.sql",
+      "version": "20261124121026",
+      "source_name": "command_center_summary",
+      "applied_name": "command_center_summary",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261124121032_atomic_branch_checklist_audit.sql",
+      "version": "20261124121032",
+      "source_name": "atomic_branch_checklist_audit",
+      "applied_name": "atomic_branch_checklist_audit",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261124121039_harden_owner_metadata_boolean.sql",
+      "version": "20261124121039",
+      "source_name": "harden_owner_metadata_boolean",
+      "applied_name": "harden_owner_metadata_boolean",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261124121046_enforce_same_tenant_stock_transfers.sql",
+      "version": "20261124121046",
+      "source_name": "enforce_same_tenant_stock_transfers",
+      "applied_name": "enforce_same_tenant_stock_transfers",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261124121053_atomic_admin_permission_audit.sql",
+      "version": "20261124121053",
+      "source_name": "atomic_admin_permission_audit",
+      "applied_name": "atomic_admin_permission_audit",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261124121059_add_fk_covering_indexes.sql",
+      "version": "20261124121059",
+      "source_name": "add_fk_covering_indexes",
+      "applied_name": "add_fk_covering_indexes",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261124121105_atomic_tenant_invite_lifecycle.sql",
+      "version": "20261124121105",
+      "source_name": "atomic_tenant_invite_lifecycle",
+      "applied_name": "atomic_tenant_invite_lifecycle",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261124121111_remove_redundant_zero_scan_indexes.sql",
+      "version": "20261124121111",
+      "source_name": "remove_redundant_zero_scan_indexes",
+      "applied_name": "remove_redundant_zero_scan_indexes",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261124121118_atomic_admin_profile_mutation_audit.sql",
+      "version": "20261124121118",
+      "source_name": "atomic_admin_profile_mutation_audit",
+      "applied_name": "atomic_admin_profile_mutation_audit",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261124121124_atomic_branch_assignment_audit.sql",
+      "version": "20261124121124",
+      "source_name": "atomic_branch_assignment_audit",
+      "applied_name": "atomic_branch_assignment_audit",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261124121515_index_branch_operation_checklist_updated_by.sql",
+      "version": "20261124121515",
+      "source_name": "index_branch_operation_checklist_updated_by",
+      "applied_name": "index_branch_operation_checklist_updated_by",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261124134101_20261124193500_pos_checkout_lifecycle.sql",
+      "version": "20261124134101",
+      "source_name": "20261124193500_pos_checkout_lifecycle",
+      "applied_name": "20261124193500_pos_checkout_lifecycle",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261124134222_pos_checkout_fk_supporting_indexes.sql",
+      "version": "20261124134222",
+      "source_name": "pos_checkout_fk_supporting_indexes",
+      "applied_name": "pos_checkout_fk_supporting_indexes",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261128025950_20261126192455_crm_loyalty_financial_close.sql",
+      "version": "20261128025950",
+      "source_name": "20261126192455_crm_loyalty_financial_close",
+      "applied_name": "20261126192455_crm_loyalty_financial_close",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261128030011_20261126192458_hr_workforce_payroll_finance.sql",
+      "version": "20261128030011",
+      "source_name": "20261126192458_hr_workforce_payroll_finance",
+      "applied_name": "20261126192458_hr_workforce_payroll_finance",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261128030020_20261126192501_delivery_fulfillment_provider.sql",
+      "version": "20261128030020",
+      "source_name": "20261126192501_delivery_fulfillment_provider",
+      "applied_name": "20261126192501_delivery_fulfillment_provider",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261128030021_20261126192504_franchise_expansion.sql",
+      "version": "20261128030021",
+      "source_name": "20261126192504_franchise_expansion",
+      "applied_name": "20261126192504_franchise_expansion",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261128030024_20261126192506_procurement_supplier.sql",
+      "version": "20261128030024",
+      "source_name": "20261126192506_procurement_supplier",
+      "applied_name": "20261126192506_procurement_supplier",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261128030026_20261126192509_bi_analytics.sql",
+      "version": "20261128030026",
+      "source_name": "20261126192509_bi_analytics",
+      "applied_name": "20261126192509_bi_analytics",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261128030028_20261126192512_saas_tenant_billing.sql",
+      "version": "20261128030028",
+      "source_name": "20261126192512_saas_tenant_billing",
+      "applied_name": "20261126192512_saas_tenant_billing",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261128030031_20261126192514_executive_command_center.sql",
+      "version": "20261128030031",
+      "source_name": "20261126192514_executive_command_center",
+      "applied_name": "20261126192514_executive_command_center",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql",
+      "version": "20261128030033",
+      "source_name": "20261128024514_branch_operations_persistence",
+      "applied_name": "20261128024514_branch_operations_persistence",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261128083515_revoke_service_role_receipt_trigger_execute.sql",
+      "version": "20261128083515",
+      "source_name": "revoke_service_role_receipt_trigger_execute",
+      "applied_name": "revoke_service_role_receipt_trigger_execute",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
+      "version": "20261129104739",
+      "source_name": "20261128102000_executive_approval_center",
+      "applied_name": "20261128102000_executive_approval_center",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129104905_20261128101500_executive_sales_monitor.sql",
+      "version": "20261129104905",
+      "source_name": "20261128101500_executive_sales_monitor",
+      "applied_name": "20261128101500_executive_sales_monitor",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129104908_20261128103000_pos_shift_cash_workflow.sql",
+      "version": "20261129104908",
+      "source_name": "20261128103000_pos_shift_cash_workflow",
+      "applied_name": "20261128103000_pos_shift_cash_workflow",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql",
+      "version": "20261129104911",
+      "source_name": "20261128103500_order_state_transition_atomic",
+      "applied_name": "20261128103500_order_state_transition_atomic",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql",
+      "version": "20261129104914",
+      "source_name": "20261128104000_pos_sale_fulfillment_types",
+      "applied_name": "20261128104000_pos_sale_fulfillment_types",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+      "version": "20261129104916",
+      "source_name": "20261129050000_menu_recipe_workflows",
+      "applied_name": "20261129050000_menu_recipe_workflows",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129104919_20261129051000_kitchen_production_workflows.sql",
+      "version": "20261129104919",
+      "source_name": "20261129051000_kitchen_production_workflows",
+      "applied_name": "20261129051000_kitchen_production_workflows",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+      "version": "20261129104922",
+      "source_name": "20261129100000_order_management_workflows",
+      "applied_name": "20261129100000_order_management_workflows",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129104925_20261129153000_refund_request_atomic.sql",
+      "version": "20261129104925",
+      "source_name": "20261129153000_refund_request_atomic",
+      "applied_name": "20261129153000_refund_request_atomic",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+      "version": "20261129133000",
+      "source_name": "pos_single_cash_tender_allocation",
+      "applied_name": "pos_single_cash_tender_allocation",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129144343_tenant_account_type_hq_authority.sql",
+      "version": "20261129144343",
+      "source_name": "tenant_account_type_hq_authority",
+      "applied_name": "tenant_account_type_hq_authority",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129144700_tenant_account_type_actor_fk_index.sql",
+      "version": "20261129144700",
+      "source_name": "tenant_account_type_actor_fk_index",
+      "applied_name": "tenant_account_type_actor_fk_index",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129145201_pos_payment_intent_midtrans_event_atomic.sql",
+      "version": "20261129145201",
+      "source_name": "pos_payment_intent_midtrans_event_atomic",
+      "applied_name": "pos_payment_intent_midtrans_event_atomic",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129145243_pos_midtrans_event_guard_and_receipt_snapshot_fix.sql",
+      "version": "20261129145243",
+      "source_name": "pos_midtrans_event_guard_and_receipt_snapshot_fix",
+      "applied_name": "pos_midtrans_event_guard_and_receipt_snapshot_fix",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129145439_pos_reseller_manual_approval_and_tender_atomic.sql",
+      "version": "20261129145439",
+      "source_name": "pos_reseller_manual_approval_and_tender_atomic",
+      "applied_name": "pos_reseller_manual_approval_and_tender_atomic",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129145823_pos_midtrans_duplicate_success_guard.sql",
+      "version": "20261129145823",
+      "source_name": "pos_midtrans_duplicate_success_guard",
+      "applied_name": "pos_midtrans_duplicate_success_guard",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129150019_pos_payment_ledger_fk_indexes.sql",
+      "version": "20261129150019",
+      "source_name": "pos_payment_ledger_fk_indexes",
+      "applied_name": "pos_payment_ledger_fk_indexes",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129150426_pos_manual_proof_object_validation.sql",
+      "version": "20261129150426",
+      "source_name": "pos_manual_proof_object_validation",
+      "applied_name": "pos_manual_proof_object_validation",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129150921_pos_midtrans_settlement_finance_reconciliation.sql",
+      "version": "20261129150921",
+      "source_name": "pos_midtrans_settlement_finance_reconciliation",
+      "applied_name": "pos_midtrans_settlement_finance_reconciliation",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129151238_pos_refund_void_compensation_atomic.sql",
+      "version": "20261129151238",
+      "source_name": "pos_refund_void_compensation_atomic",
+      "applied_name": "pos_refund_void_compensation_atomic",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129151338_pos_refund_ledger_immutability_and_limits.sql",
+      "version": "20261129151338",
+      "source_name": "pos_refund_ledger_immutability_and_limits",
+      "applied_name": "pos_refund_ledger_immutability_and_limits",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129151410_pos_payment_success_dispatch_kds.sql",
+      "version": "20261129151410",
+      "source_name": "pos_payment_success_dispatch_kds",
+      "applied_name": "pos_payment_success_dispatch_kds",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129151614_pos_refund_requires_verified_tender.sql",
+      "version": "20261129151614",
+      "source_name": "pos_refund_requires_verified_tender",
+      "applied_name": "pos_refund_requires_verified_tender",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129152426_pos_midtrans_snap_transaction_persistence.sql",
+      "version": "20261129152426",
+      "source_name": "pos_midtrans_snap_transaction_persistence",
+      "applied_name": "pos_midtrans_snap_transaction_persistence",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129152910_pos_refund_approval_version_and_claim_context.sql",
+      "version": "20261129152910",
+      "source_name": "pos_refund_approval_version_and_claim_context",
+      "applied_name": "pos_refund_approval_version_and_claim_context",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129153253_pos_reseller_hq_payment_instructions.sql",
+      "version": "20261129153253",
+      "source_name": "pos_reseller_hq_payment_instructions",
+      "applied_name": "pos_reseller_hq_payment_instructions",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129153402_pos_reseller_payment_instruction_vault_publish.sql",
+      "version": "20261129153402",
+      "source_name": "pos_reseller_payment_instruction_vault_publish",
+      "applied_name": "pos_reseller_payment_instruction_vault_publish",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129163650_pos_manual_approval_atomic_tender_finalize.sql",
+      "version": "20261129163650",
+      "source_name": "pos_manual_approval_atomic_tender_finalize",
+      "applied_name": "pos_manual_approval_atomic_tender_finalize",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129165134_pos_unified_manual_midtrans_settlement_reconciliation.sql",
+      "version": "20261129165134",
+      "source_name": "pos_unified_manual_midtrans_settlement_reconciliation",
+      "applied_name": "pos_unified_manual_midtrans_settlement_reconciliation",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129165214_pos_settlement_actor_authorization_null_guard.sql",
+      "version": "20261129165214",
+      "source_name": "pos_settlement_actor_authorization_null_guard",
+      "applied_name": "pos_settlement_actor_authorization_null_guard",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+      "version": "20261129171431",
+      "source_name": "pos_cash_tender_receipt_finance_finalization",
+      "applied_name": "pos_cash_tender_receipt_finance_finalization",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+      "version": "20261129171529",
+      "source_name": "kds_ticket_item_tenant_scope",
+      "applied_name": "kds_ticket_item_tenant_scope",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+      "version": "20261129172109",
+      "source_name": "admin_profile_audited_security_definer_owner_guard",
+      "applied_name": "admin_profile_audited_security_definer_owner_guard",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129172434_20261130110000_tenant_invite_auth_lookup_security_definer.sql",
+      "version": "20261129172434",
+      "source_name": "20261130110000_tenant_invite_auth_lookup_security_definer",
+      "applied_name": "20261130110000_tenant_invite_auth_lookup_security_definer",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129190914_crm_customer_segmentation_atomic.sql",
+      "version": "20261129190914",
+      "source_name": "crm_customer_segmentation_atomic",
+      "applied_name": "crm_customer_segmentation_atomic",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261129191152_pos_midtrans_snap_v4_redirect_allowlist.sql",
+      "version": "20261129191152",
+      "source_name": "pos_midtrans_snap_v4_redirect_allowlist",
+      "applied_name": "pos_midtrans_snap_v4_redirect_allowlist",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261203130700_pos_cash_tender_allocation_forward_fix.sql",
+      "version": "20261203130700",
+      "source_name": "pos_cash_tender_allocation_forward_fix",
+      "applied_name": "pos_cash_tender_allocation_forward_fix",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261203130729_tenant_cashier_membership_access_atomic.sql",
+      "version": "20261203130729",
+      "source_name": "tenant_cashier_membership_access_atomic",
+      "applied_name": "tenant_cashier_membership_access_atomic",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261203130840_pos_cash_reconciliation_idempotency_close_gate.sql",
+      "version": "20261203130840",
+      "source_name": "pos_cash_reconciliation_idempotency_close_gate",
+      "applied_name": "pos_cash_reconciliation_idempotency_close_gate",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261203140622_pos_sale_tenant_recipe_bom_consumption.sql",
+      "version": "20261203140622",
+      "source_name": "pos_sale_tenant_recipe_bom_consumption",
+      "applied_name": "pos_sale_tenant_recipe_bom_consumption",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261203140629_pos_cash_preallocated_tender_finalization.sql",
+      "version": "20261203140629",
+      "source_name": "pos_cash_preallocated_tender_finalization",
+      "applied_name": "pos_cash_preallocated_tender_finalization",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261203183856_audited_tenant_membership_permissions.sql",
+      "version": "20261203183856",
+      "source_name": "audited_tenant_membership_permissions",
+      "applied_name": "audited_tenant_membership_permissions",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261204151154_pos_historical_cash_tender_backfill_atomic.sql",
+      "version": "20261204151154",
+      "source_name": "pos_historical_cash_tender_backfill_atomic",
+      "applied_name": "pos_historical_cash_tender_backfill_atomic",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261204170000_pos_historical_cash_shift_snapshot_atomic.sql",
+      "version": "20261204170000",
+      "source_name": "pos_historical_cash_shift_snapshot_atomic",
+      "applied_name": "20261204170000_pos_historical_cash_shift_snapshot_atomic",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261204171235_pos_historical_cash_backfill_missing_period_fail_closed.sql",
+      "version": "20261204171235",
+      "source_name": "pos_historical_cash_backfill_missing_period_fail_closed",
+      "applied_name": "20261204171235_pos_historical_cash_backfill_missing_period_fail_closed",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261204173137_finance_prior_period_adjustment_approval_and_posting.sql",
+      "version": "20261204173137",
+      "source_name": "finance_prior_period_adjustment_approval_and_posting",
+      "applied_name": "20261204173137_finance_prior_period_adjustment_approval_and_posting",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql",
+      "version": "20261204194610",
+      "source_name": "enforce_historical_cash_materiality_at_posting",
+      "applied_name": "20261204194610_enforce_historical_cash_materiality_at_posting",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261206063012_procurement_po_approval.sql",
+      "version": "20261206063012",
+      "source_name": "procurement_po_approval",
+      "applied_name": "procurement_po_approval",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261206070554_hr_employee_onboarding_atomic.sql",
+      "version": "20261206070554",
+      "source_name": "hr_employee_onboarding_atomic",
+      "applied_name": "hr_employee_onboarding_atomic",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261206070601_pos_sale_fulfillment_transition_atomic.sql",
+      "version": "20261206070601",
+      "source_name": "pos_sale_fulfillment_transition_atomic",
+      "applied_name": "pos_sale_fulfillment_transition_atomic",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261207124419_production_floor_finished_goods_separation.sql",
+      "version": "20261207124419",
+      "source_name": "production_floor_finished_goods_separation",
+      "applied_name": "production_floor_finished_goods_separation",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261207125258_finished_goods_ledger_service_role_acl.sql",
+      "version": "20261207125258",
+      "source_name": "finished_goods_ledger_service_role_acl",
+      "applied_name": "finished_goods_ledger_service_role_acl",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261208140055_finished_goods_foreign_key_indexes.sql",
+      "version": "20261208140055",
+      "source_name": "finished_goods_foreign_key_indexes",
+      "applied_name": "finished_goods_foreign_key_indexes",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261208141147_customer_price_policy_quantity_tiers.sql",
+      "version": "20261208141147",
+      "source_name": "customer_price_policy_quantity_tiers",
+      "applied_name": "customer_price_policy_quantity_tiers",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261208141158_reseller_h2_cutoff_guard.sql",
+      "version": "20261208141158",
+      "source_name": "reseller_h2_cutoff_guard",
+      "applied_name": "reseller_h2_cutoff_guard",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261208141428_reseller_sales_order_aggregate.sql",
+      "version": "20261208141428",
+      "source_name": "reseller_sales_order_aggregate",
+      "applied_name": "reseller_sales_order_aggregate",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261208144423_public_checkout_owner_price_snapshot.sql",
+      "version": "20261208144423",
+      "source_name": "public_checkout_owner_price_snapshot",
+      "applied_name": "public_checkout_owner_price_snapshot",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261209182140_delivery_proof_private_bucket.sql",
+      "version": "20261209182140",
+      "source_name": "delivery_proof_private_bucket",
+      "applied_name": "delivery_proof_private_bucket",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261210132610_branch_manager_remove_finance_permission.sql",
+      "version": "20261210132610",
+      "source_name": "branch_manager_remove_finance_permission",
+      "applied_name": "branch_manager_remove_finance_permission",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261210140511_owner_audited_existing_branch_manager_provisioning.sql",
+      "version": "20261210140511",
+      "source_name": "owner_audited_existing_branch_manager_provisioning",
+      "applied_name": "owner_audited_existing_branch_manager_provisioning",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261210172847_retire_legacy_staging_tenant_branch_labels.sql",
+      "version": "20261210172847",
+      "source_name": "retire_legacy_staging_tenant_branch_labels",
+      "applied_name": "retire_legacy_staging_tenant_branch_labels",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261211002331_hr_job_position_head_office_onboarding.sql",
+      "version": "20261211002331",
+      "source_name": "hr_job_position_head_office_onboarding",
+      "applied_name": "hr_job_position_head_office_onboarding",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261212063325_20261211220000_procurement_supplier_invoice_intake.sql",
+      "version": "20261212063325",
+      "source_name": "20261211220000_procurement_supplier_invoice_intake",
+      "applied_name": "20261211220000_procurement_supplier_invoice_intake",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql",
+      "version": "20261212063328",
+      "source_name": "20261211220100_procurement_supplier_three_way_ap",
+      "applied_name": "20261211220100_procurement_supplier_three_way_ap",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261212063330_20261211220200_procurement_supplier_payment_settlement.sql",
+      "version": "20261212063330",
+      "source_name": "20261211220200_procurement_supplier_payment_settlement",
+      "applied_name": "20261211220200_procurement_supplier_payment_settlement",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261212063333_20261211220300_pos_historical_cash_finance_approval_gate.sql",
+      "version": "20261212063333",
+      "source_name": "20261211220300_pos_historical_cash_finance_approval_gate",
+      "applied_name": "20261211220300_pos_historical_cash_finance_approval_gate",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261212063335_20261212100000_procurement_ap_tenant_scoped_coa.sql",
+      "version": "20261212063335",
+      "source_name": "20261212100000_procurement_ap_tenant_scoped_coa",
+      "applied_name": "20261212100000_procurement_ap_tenant_scoped_coa",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261212070155_procurement_ap_owner_mapping_approver.sql",
+      "version": "20261212070155",
+      "source_name": "procurement_ap_owner_mapping_approver",
+      "applied_name": "procurement_ap_owner_mapping_approver",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261212164649_20261212110000_revoke_server_only_table_client_grants_and_add_pos_tenant_policy_rpc.sql",
+      "version": "20261212164649",
+      "source_name": "20261212110000_revoke_server_only_table_client_grants_and_add_pos_tenant_policy_rpc",
+      "applied_name": "20261212110000_revoke_server_only_table_client_grants_and_add_pos_tenant_policy_rpc",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261212190957_security_grant_and_definer_hardening.sql",
+      "version": "20261212190957",
+      "source_name": "security_grant_and_definer_hardening",
+      "applied_name": "security_grant_and_definer_hardening",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261212191158_stock_service_definer_search_path_hardening.sql",
+      "version": "20261212191158",
+      "source_name": "stock_service_definer_search_path_hardening",
+      "applied_name": "stock_service_definer_search_path_hardening",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261212192430_canonical_tenant_display_names.sql",
+      "version": "20261212192430",
+      "source_name": "canonical_tenant_display_names",
+      "applied_name": "canonical_tenant_display_names",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261215155325_inventory_warehouse_bin_stock_bucket_replenishment.sql",
+      "version": "20261215155325",
+      "source_name": "inventory_warehouse_bin_stock_bucket_replenishment",
+      "applied_name": "20261215150000_inventory_warehouse_bin_stock_bucket_replenishment",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261215155327_inventory_stocktake_v2.sql",
+      "version": "20261215155327",
+      "source_name": "inventory_stocktake_v2",
+      "applied_name": "20261215170000_inventory_stocktake_v2",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261215155329_inventory_uom_conversion_request_approval.sql",
+      "version": "20261215155329",
+      "source_name": "inventory_uom_conversion_request_approval",
+      "applied_name": "20261215180000_inventory_uom_conversion_request_approval",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261215155331_inventory_bin_transfer_lifecycle.sql",
+      "version": "20261215155331",
+      "source_name": "inventory_bin_transfer_lifecycle",
+      "applied_name": "20261215190000_inventory_bin_transfer_lifecycle",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261215155334_inventory_replenishment_request.sql",
+      "version": "20261215155334",
+      "source_name": "inventory_replenishment_request",
+      "applied_name": "20261215200000_inventory_replenishment_request",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261215155336_finished_goods_inventory_v2_bridge.sql",
+      "version": "20261215155336",
+      "source_name": "finished_goods_inventory_v2_bridge",
+      "applied_name": "20261215210000_finished_goods_inventory_v2_bridge",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261215155339_procurement_requisition_tenant_scope.sql",
+      "version": "20261215155339",
+      "source_name": "procurement_requisition_tenant_scope",
+      "applied_name": "20261215220000_procurement_requisition_tenant_scope",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261215155341_kitchen_ticket_production_batch_link.sql",
+      "version": "20261215155341",
+      "source_name": "kitchen_ticket_production_batch_link",
+      "applied_name": "20261215223000_kitchen_ticket_production_batch_link",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261215155343_procurement_platform_owner_scope.sql",
+      "version": "20261215155343",
+      "source_name": "procurement_platform_owner_scope",
+      "applied_name": "20261215230000_procurement_platform_owner_scope",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261215164142_procurement_receiving_inventory_v2.sql",
+      "version": "20261215164142",
+      "source_name": "procurement_receiving_inventory_v2",
+      "applied_name": "procurement_receiving_inventory_v2",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261215164648_procurement_qa_single_owner_technical_policy_approval.sql",
+      "version": "20261215164648",
+      "source_name": "procurement_qa_single_owner_technical_policy_approval",
+      "applied_name": "procurement_qa_single_owner_technical_policy_approval",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261215190335_pin_tenant_account_resolver_execute_acl.sql",
+      "version": "20261215190335",
+      "source_name": "pin_tenant_account_resolver_execute_acl",
+      "applied_name": "20261215130000_pin_tenant_account_resolver_execute_acl",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261216191513_harden_historical_cash_backfill_source_evidence.sql",
+      "version": "20261216191513",
+      "source_name": "harden_historical_cash_backfill_source_evidence",
+      "applied_name": "20261216100000_harden_historical_cash_backfill_source_evidence",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261216193020_admin_default_table_sequence_acl_hardening.sql",
+      "version": "20261216193020",
+      "source_name": "admin_default_table_sequence_acl_hardening",
+      "applied_name": "20261216110000_admin_default_table_sequence_acl_hardening",
+      "version_match": true,
+      "name_match": false,
+      "classification": "VERSION_MATCH_NAME_MISMATCH"
+    },
+    {
+      "path": "supabase/migrations/20261216194403_order_queue_stable_keyset_cursor.sql",
+      "version": "20261216194403",
+      "source_name": "order_queue_stable_keyset_cursor",
+      "applied_name": "order_queue_stable_keyset_cursor",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261216194408_order_branch_failover_primary_preference.sql",
+      "version": "20261216194408",
+      "source_name": "order_branch_failover_primary_preference",
+      "applied_name": "order_branch_failover_primary_preference",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261216194411_atomic_online_order_idempotency_forward.sql",
+      "version": "20261216194411",
+      "source_name": "atomic_online_order_idempotency_forward",
+      "applied_name": "atomic_online_order_idempotency_forward",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    },
+    {
+      "path": "supabase/migrations/20261216194413_order_status_notification_outbox_enqueue.sql",
+      "version": "20261216194413",
+      "source_name": "order_status_notification_outbox_enqueue",
+      "applied_name": "order_status_notification_outbox_enqueue",
+      "version_match": true,
+      "name_match": true,
+      "classification": "VERSION_AND_NAME_MATCH"
+    }
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "generated_at": "2026-12-18",
+  "source_artifact": "docs/audit/provenance/PR36_SQL_CONFLICT_NORMALIZED_FINGERPRINTS_553_20261218.json",
+  "applied_source_validation": {
+    "applied_rows": 9,
+    "source_files": 9,
+    "matched": 9,
+    "mismatched": 0,
+    "comparison": "SHA-1 over D'LICE-APPLIED-SOURCE-COMPARE-v1\\0 + comment-stripped, CRLF-normalized, whitespace-collapsed SQL; unquoted tokens case-folded; trailing statement terminator trimmed. This is a source-to-applied comparison fingerprint, distinct from the source-manifest normalized_sql_fingerprint.",
+    "rows": [
+      {
+        "version": "20261129104739",
+        "path": "supabase/migrations/20261129104739_20261128102000_executive_approval_center.sql",
+        "canonical_blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+        "applied_source_comparison_fingerprint": "30c7f5fe9175df8d785115177c9f58a5c0129d64",
+        "applied_source_match": true
+      },
+      {
+        "version": "20261129104911",
+        "path": "supabase/migrations/20261129104911_20261128103500_order_state_transition_atomic.sql",
+        "canonical_blob_sha": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
+        "applied_source_comparison_fingerprint": "8aeca22ef21d1be7d7567021c95c93ae9ed143b4",
+        "applied_source_match": true
+      },
+      {
+        "version": "20261129104916",
+        "path": "supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql",
+        "canonical_blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4",
+        "applied_source_comparison_fingerprint": "0e1a47b9e5d32312a2231c5334ca79abaaa68362",
+        "applied_source_match": true
+      },
+      {
+        "version": "20261129104922",
+        "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+        "canonical_blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6",
+        "applied_source_comparison_fingerprint": "748ee65c70aa6fbca782f3f37d26c76c8888c8f1",
+        "applied_source_match": true
+      },
+      {
+        "version": "20261129133000",
+        "path": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+        "canonical_blob_sha": "6a25092327c2d5889ddaa228b3b99c46728a9612",
+        "applied_source_comparison_fingerprint": "f6a52e70913c1dc7df632bf5bc65e816e176115a",
+        "applied_source_match": true
+      },
+      {
+        "version": "20261129171431",
+        "path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+        "canonical_blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+        "applied_source_comparison_fingerprint": "e4fa1b0c49e900232bbd7703faf77876cab262a3",
+        "applied_source_match": true
+      },
+      {
+        "version": "20261129171529",
+        "path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+        "canonical_blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+        "applied_source_comparison_fingerprint": "4ca1aef109dd4642217ddf4b2e02b81e3f3e0639",
+        "applied_source_match": true
+      },
+      {
+        "version": "20261129172109",
+        "path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+        "canonical_blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+        "applied_source_comparison_fingerprint": "75dd0c7f0c3460af116ab005046f124aefbc8502",
+        "applied_source_match": true
+      },
+      {
+        "version": "20261204194610",
+        "path": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql",
+        "canonical_blob_sha": "40c35a8fca112775c670103d965ca06c93feceb3",
+        "applied_source_comparison_fingerprint": "8d9d9b90d55c36abdef3fcd662f933635e093d4d",
+        "applied_source_match": true
+      }
+    ]
+  },
+  "disposition_summary": {
+    "conflict_path_groups": 9,
+    "alternate_blobs": 11,
+    "keep_canonical_source_blobs": 9,
+    "absorb_alternates": 5,
+    "superseded_alternates": 6,
+    "replace": 0,
+    "drop": 0,
+    "blocked": 0
+  },
+  "dispositions": [
+    {
+      "path": "supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",
+      "owner": "Order Management",
+      "canonical_blob_sha": "5de2bdcb9606ab587f774057220f9419c8f43af6",
+      "alternate_blob_shas": [
+        "75f93d1919da5a23e9b153780f62e80ca64668d2"
+      ],
+      "decision": "ABSORB",
+      "reason": "Alternate differs only in comments naming dependency migration timestamps; normalized SQL fingerprint is identical.",
+      "alternate_sources": [
+        {
+          "blob_sha": "75f93d1919da5a23e9b153780f62e80ca64668d2",
+          "prs": [
+            164
+          ]
+        }
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+      "owner": "POS & Checkout",
+      "canonical_blob_sha": "6a25092327c2d5889ddaa228b3b99c46728a9612",
+      "alternate_blob_shas": [
+        "efc1232eb2cf9815f3c6c4c732e3f2dfbf243877",
+        "c69760fe13350d739f4b7e3d95a5f7258355b0fb",
+        "d0d65927fd3154a58f5997a5fc1043faeb8571d9"
+      ],
+      "decision": "SUPERSEDED",
+      "reason": "Alternates are historical intermediate function bodies: one contains legacy recipe_ingredients consumption and tenant-BOM consumption inside POS; another delegates cash tender allocation to the outer RPC and omits the preallocated cash tender; one lacks the guard. Applied migration history and later applied migrations 20261203140622, 20261203140629, and 20261207124419 establish the later runtime chain. Live POS function issues raw materials only in production and the enabled pos_sales_consume_finished_goods trigger consumes Finished Goods.",
+      "alternate_sources": [
+        {
+          "blob_sha": "efc1232eb2cf9815f3c6c4c732e3f2dfbf243877",
+          "prs": [
+            164
+          ]
+        },
+        {
+          "blob_sha": "c69760fe13350d739f4b7e3d95a5f7258355b0fb",
+          "prs": [
+            181
+          ]
+        },
+        {
+          "blob_sha": "d0d65927fd3154a58f5997a5fc1043faeb8571d9",
+          "prs": [
+            217
+          ]
+        }
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+      "owner": "POS & Checkout",
+      "canonical_blob_sha": "8e347014fd4103b6dc43cdabc166d2bfc7e0f6f5",
+      "alternate_blob_shas": [
+        "cb6095b6c4ec73261b272ff7155b762df3b095d0"
+      ],
+      "decision": "ABSORB",
+      "reason": "Alternate adds only a redundant trailing semicolon; no SQL tokens or runtime behavior change. Current source matches applied history.",
+      "alternate_sources": [
+        {
+          "blob_sha": "cb6095b6c4ec73261b272ff7155b762df3b095d0",
+          "prs": [
+            164
+          ]
+        }
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+      "owner": "Kitchen & Production",
+      "canonical_blob_sha": "89af45d083c8ab02fabac72734c47674b4fc2d2e",
+      "alternate_blob_shas": [
+        "85b7f270d231cc86a58a7543e9ac112f57d1f515"
+      ],
+      "decision": "ABSORB",
+      "reason": "Alternate adds only a redundant trailing semicolon; live kitchen ticket dispatch retains tenant_id and item snapshot behavior.",
+      "alternate_sources": [
+        {
+          "blob_sha": "85b7f270d231cc86a58a7543e9ac112f57d1f515",
+          "prs": [
+            164
+          ]
+        }
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+      "owner": "Admin & Access Control",
+      "canonical_blob_sha": "5f74c3dcf8ebf7d7c92fb1b09d6d3d08a07efb34",
+      "alternate_blob_shas": [
+        "e07cf0467b6ac5bdc44ea98005355e3e84284be7"
+      ],
+      "decision": "ABSORB",
+      "reason": "Alternate duplicates the final semicolon after the service_role EXECUTE grant; no SQL tokens or privilege behavior change. Current source matches applied history.",
+      "alternate_sources": [
+        {
+          "blob_sha": "e07cf0467b6ac5bdc44ea98005355e3e84284be7",
+          "prs": [
+            164
+          ]
+        }
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261128102000_executive_approval_center.sql",
+      "owner": "Executive Command Center",
+      "canonical_blob_sha": "2718f27ac73cb9adcb9afc222f8a7c03425a7674",
+      "alternate_blob_shas": [
+        "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2"
+      ],
+      "decision": "SUPERSEDED",
+      "reason": "Alternate omits the seed of approval policies for existing tenants; canonical applied source includes it and the runtime trg_seed_executive_approval_policies function exists with service_role-only execution.",
+      "alternate_sources": [
+        {
+          "blob_sha": "607ab5f3a2cfb5defe5e9cf91a71f2910846bdb2",
+          "prs": [
+            217
+          ]
+        }
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
+      "owner": "Order Management",
+      "canonical_blob_sha": "522d5b0e68c0e8e556ef5ec64832f6877ca4f37d",
+      "alternate_blob_shas": [
+        "6bc1e551224f65efabd11f7a4b420296aec0ed70"
+      ],
+      "decision": "SUPERSEDED",
+      "reason": "Alternate validates refunds against product_subtotal_idr; canonical runtime calculates paid payment total and processed refund total from payment_records/refund_records.",
+      "alternate_sources": [
+        {
+          "blob_sha": "6bc1e551224f65efabd11f7a4b420296aec0ed70",
+          "prs": [
+            217
+          ]
+        }
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+      "owner": "Menu & Recipe",
+      "canonical_blob_sha": "abffa343058a48c07e722dbb12f172540aed28a4",
+      "alternate_blob_shas": [
+        "a8c5d72b96d6b028609c99b809dafcb830eb1eff"
+      ],
+      "decision": "SUPERSEDED",
+      "reason": "Alternate omits map_tenant_inventory_item; canonical source and runtime function include tenant-scoped mapping with service_role-only execution.",
+      "alternate_sources": [
+        {
+          "blob_sha": "a8c5d72b96d6b028609c99b809dafcb830eb1eff",
+          "prs": [
+            217
+          ]
+        }
+      ]
+    },
+    {
+      "path": "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql",
+      "owner": "Finance & Accounting",
+      "canonical_blob_sha": "40c35a8fca112775c670103d965ca06c93feceb3",
+      "alternate_blob_shas": [
+        "17e1422afb75e98b4e70d6a3e83b95260151924c"
+      ],
+      "decision": "ABSORB",
+      "reason": "Alternate removes a redundant COALESCE around a CASE expression with an explicit ELSE 0 and wraps the predicate across lines; the authorization threshold remains equivalent. Current source matches applied history and runtime historical-cash functions remain service_role-only.",
+      "alternate_sources": [
+        {
+          "blob_sha": "17e1422afb75e98b4e70d6a3e83b95260151924c",
+          "prs": [
+            217
+          ]
+        }
+      ]
+    }
+  ],
+  "runtime_evidence": {
+    "pos": {
+      "enabled_trigger": "pos_sales_consume_finished_goods",
+      "trigger_enabled": true,
+      "live_function": "erp_create_pos_sale_idempotent(uuid,uuid,jsonb,text,bigint,text,text,uuid,text)",
+      "live_function_bytes": 7034,
+      "live_function_has_finished_goods_only_comment": true,
+      "live_function_has_raw_material_issue_loop": false,
+      "live_function_preallocates_cash_tender": true,
+      "outer_rpc_calls": "pos_record_tender_atomic",
+      "later_applied_migrations": [
+        "20261203140622_pos_sale_tenant_recipe_bom_consumption.sql",
+        "20261203140629_pos_cash_preallocated_tender_finalization.sql",
+        "20261207124419_production_floor_finished_goods_separation.sql"
+      ]
+    },
+    "order_state": {
+      "runtime_function": "pos_transition_order_state_atomic",
+      "uses_paid_payment_total": true,
+      "uses_processed_refund_total": true
+    },
+    "menu_recipe": {
+      "runtime_function": "map_tenant_inventory_item",
+      "exists": true,
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "service_role_execute": true
+    },
+    "executive_approval": {
+      "runtime_function": "trg_seed_executive_approval_policies",
+      "exists": true,
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "service_role_execute": true
+    },
+    "historical_cash": {
+      "runtime_functions": [
+        "pos_backfill_historical_cash_adjustment_atomic",
+        "pos_reconcile_historical_cash_shift_atomic"
+      ],
+      "service_role_only": true
+    },
+    "kds": {
+      "runtime_function": "dlice_dispatch_kitchen_ticket",
+      "tenant_scope_and_item_snapshots": true
+    },
+    "admin_access": {
+      "runtime_function": "dlice_create_admin_profile_audited",
+      "service_role_only": true
+    }
+  },
+  "limits": [
+    "These dispositions close the nine SQL conflict path groups only; they do not close all 614 SQL occurrences or all 36 PRs.",
+    "The 614-row dependency graph remains lexical with 41 ambiguous creator references and 356 unresolved/external references.",
+    "Production E6 remains blocked because production batches, outputs, Finished Goods movements and outbox are empty.",
+    "The canonical source blobs are present on staging HEAD; 18 workflow-owner PRs have not yet been created."
+  ]
+}
