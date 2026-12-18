@@ -150,6 +150,7 @@ async function main() {
 
   const username = `qa_fin_${targetUserId.replaceAll("-", "").slice(0, 8)}`;
   const employeeNumber = `QA-FIN-${targetUserId.replaceAll("-", "").slice(0, 8).toUpperCase()}`;
+  const hiredOn = databaseDate();
   const idempotencyKey = `qa-finance-controller-${targetUserId}`;
   const originalUserMetadata = financeUser.user_metadata && typeof financeUser.user_metadata === "object"
     ? financeUser.user_metadata
@@ -187,7 +188,7 @@ async function main() {
           p_display_name: DISPLAY_NAME,
           p_employee_number: employeeNumber,
           p_job_position_id: JOB_POSITION_ID,
-          p_hired_on: databaseDate(),
+          p_hired_on: hiredOn,
           p_idempotency_key: idempotencyKey,
         }),
       },
