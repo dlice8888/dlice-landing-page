@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "receiver_branch": "staging",
+  "generated_at": "2026-12-19",
+  "scope": "read-only adjudication checkpoint; no staging or production mutation",
+  "evidence": {
+    "canonical_owner_ledger": {
+      "source_path": "docs/audit/provenance/PR36_CANONICAL_OWNER_BLOB_LEDGER_553E0B4E_20261219.json",
+      "source_blob_sha": "ba1f5714bba76ab55aa92229e0e10fc9d8127bbe",
+      "file_occurrences": 3257,
+      "unique_path_blob_changes": 1518,
+      "unique_paths": 1130,
+      "exact_same_path_receiver_blob_changes": 917,
+      "not_exact_same_path_receiver_blob_changes": 601,
+      "not_exact_split_unique_changes": {
+        "absent": 188,
+        "path_present_content_differs": 375,
+        "present_under_other_path": 38
+      },
+      "owner_candidate_assigned": 1391,
+      "owner_candidate_unassigned": 127,
+      "canonical_owner_finalized": 8,
+      "canonical_owner_remaining": 1510,
+      "blob_conflict_flagged_unique_changes": 584,
+      "blob_conflict_paths": 196
+    },
+    "order_pos_adjudication": {
+      "source_path": "docs/audit/provenance/PR36_ORDER_POS_BLOB_ADJUDICATION_553E0B4E_20261219.json",
+      "source_blob_sha": "35c846142d3519e1e63ac25cf51ee0ba0c03a80d",
+      "rows": 377,
+      "status_counts": {
+        "CONTENT_CONFLICT_REVIEW": 118,
+        "OWNER_CONFLICT_REVIEW": 190,
+        "MISSING_FROM_TARGET_PORT_OR_SUPERSEDE_REVIEW": 47,
+        "EXACT_BLOB_PATH_ALIAS_REVIEW": 16,
+        "EXACT_TARGET_PRESENT_BUT_OWNER_UNFINALIZED": 6
+      },
+      "blob_conflict_rows": 187,
+      "gate": "BLOCKED"
+    },
+    "pr_disposition": {
+      "source_path": "docs/audit/provenance/PR36_DISPOSITION_CLOSURE_553E0B4E_20261219.json",
+      "source_blob_sha": "fc78d347d7ba419678f76832c0b0883b8a759db4",
+      "pr_count": 36,
+      "decisions": {
+        "ABSORB": 1,
+        "BLOCKED": 35
+      },
+      "merge_authorized": false
+    }
+  },
+  "explicit_separation": {
+    "29_conflicting_new_blobs": "Not independently reconciled by this checkpoint; do not equate with 187 Order/POS conflict rows, 584 ledger conflict-flagged unique changes, 196 conflict paths, or 11 SQL alternate blobs. Requires its own blob-identity inventory and per-blob disposition.",
+    "receiver_presence": "Exact blob on staging is not proof of canonical workflow ownership or presence on a designated owner receiver branch.",
+    "sql_conflicts": "SQL normalized fingerprints and migration dispositions do not substitute for file-level blob ownership adjudication."
+  },
+  "blockers": [
+    "601 unique changes still lack exact same-path blob proof on staging.",
+    "Only 8/1518 unique changes have finalized canonical ownership.",
+    "The 377-row Order Management/POS adjudication remains blocked with 187 blob-conflict rows.",
+    "The dedicated inventory and adjudication of the 29 conflicting new blobs remains incomplete.",
+    "Canonical receiver-branch proof for workflow owners is not established.",
+    "36-PR disposition remains 1 ABSORB and 35 BLOCKED."
+  ],
+  "next_gates": [
+    "Reconstruct exact 29-blob conflict inventory: source PRs, path, old/new blob SHA, bytes, patch fingerprint, receiver blob SHA, semantic diff, and KEEP/ABSORB/SUPERSEDED/REPLACE/DROP disposition.",
+    "For all 601 changes, resolve receiver proof by exact blob identity, path alias trace, content-diff review, or absent-change port/supersede evidence.",
+    "Finalize exactly one canonical owner per unique change and prove presence on that owner's receiver branch.",
+    "Recompute per-PR dispositions for all 36 PRs from the completed occurrence-to-unique-change map.",
+    "Only after all gates pass, create at most 18 workflow-owner PRs against staging."
+  ],
+  "mutations": {
+    "audit_branch_only": true,
+    "staging_mutated": false,
+    "production_mutated": false,
+    "workflow_owner_prs_created": 0,
+    "merges_performed": 0,
+    "migrations_applied": 0,
+    "e2e_or_e6_executed": false
+  }
+}
