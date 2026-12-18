@@ -1,7 +1,7 @@
 {
   "repository": "dlice8888/dlice-landing-page",
   "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
-  "target_tree_sha": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "target_tree_sha": "21bb254c14479036c80e54441ea3fbdfbb617c50",
   "generated_at": "2026-12-18",
   "source_migration_count": 163,
   "applied_migration_count": 163,
@@ -20525,6 +20525,52 @@
   "notes": [
     "All 33 previously missing SQL occurrence patch fingerprints were recovered by exact join to the completed file-level manifest using PR + path + new_blob_sha.",
     "Normalized SQL fingerprints are now attached to every occurrence whose source blob is among the 23 recovered missing-fingerprint blobs or 20 normalized conflict blobs (42 unique blobs; 104 occurrence rows).",
-    "Dependency extraction remains partial and lexical for 23 unique blobs; no full 163-migration dependency graph or disposable PostgreSQL replay is claimed."
-  ]
+    "Dependency extraction remains partial and lexical for 23 unique blobs; no full 163-migration dependency graph or disposable PostgreSQL replay is claimed.",
+    "Corrected target_tree_sha to verified tree SHA 21bb254c14479036c80e54441ea3fbdfbb617c50 for target commit 553e0b4e69da60b8de4a4d6d0d90176637a963ec.",
+    "Dependency graph is explicitly marked incomplete: occurrence-level classifications remain NOT_PARSED; partial lexical edges must not authorize migration ordering.",
+    "Applied version matching is a version/name crosswalk and does not establish byte-identical SQL bodies.",
+    "Conflicting path groups and unique blobs are enumerated in conflict_reconciliation; semantic decisions remain review-required."
+  ],
+  "target_tree_sha_verified": true,
+  "dependency_audit": {
+    "status": "INCOMPLETE_NOT_SAFE_FOR_MERGE",
+    "dependency_classification_counts": {
+      "NOT_PARSED": 614
+    },
+    "semantic_dependency_graph_complete": false,
+    "lexical_dependency_edges_recorded": 8,
+    "reason": "All occurrence rows remain NOT_PARSED; partial lexical edges are not a complete PostgreSQL object dependency graph."
+  },
+  "applied_history_reconciliation": {
+    "occurrence_count": 614,
+    "applied_version_matches": 548,
+    "unmatched_occurrences": 66,
+    "source_migrations": 163,
+    "applied_migrations": 163,
+    "note": "Source-to-applied version crosswalk count does not prove byte-identical applied SQL bodies."
+  },
+  "conflict_reconciliation": {
+    "path_groups_requiring_review": 8,
+    "unique_conflicting_blob_count": 18,
+    "conflicting_paths": [
+      "supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql",
+      "supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",
+      "supabase/migrations/20261129171529_kds_ticket_item_tenant_scope.sql",
+      "supabase/migrations/20261129172109_admin_profile_audited_security_definer_owner_guard.sql",
+      "supabase/migrations/20261128102000_executive_approval_center.sql",
+      "supabase/migrations/20261128103500_order_state_transition_atomic.sql",
+      "supabase/migrations/20261129050000_menu_recipe_workflows.sql",
+      "supabase/migrations/20261204194610_enforce_historical_cash_materiality_at_posting.sql"
+    ],
+    "status": "REVIEW_REQUIRED"
+  },
+  "fingerprint_assurance": {
+    "source_identity": "migration path + Git blob SHA-1",
+    "sql_fingerprint": "Git blob SHA-1 over exact source bytes",
+    "semantic_normalization_status": "PARTIAL",
+    "normalized_occurrences": 104,
+    "total_occurrences": 614,
+    "patch_fingerprint_missing": 0,
+    "semantic_equivalence": "NOT_VERIFIED"
+  }
 }
