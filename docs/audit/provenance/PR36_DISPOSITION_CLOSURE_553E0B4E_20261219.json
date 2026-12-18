@@ -1,0 +1,791 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "target_tree_sha": "21bb254c14479036c80e54441ea3fbdfbb617c50",
+  "generated_at": "2026-12-19",
+  "source_artifacts": [
+    {
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_REBUILT_553_BATCH_01.json",
+      "blob_sha": "adf5db79982170bf2565878c516805165acd4517"
+    },
+    {
+      "path": "docs/audit/provenance/PR36_FILE_MANIFEST_REBUILT_553_BATCH_02.json",
+      "blob_sha": "ff021002a0a8da183422708ac2cc91a21e8c52b6"
+    },
+    {
+      "path": "docs/audit/provenance/PR36_PATCH_FINGERPRINT_RECOVERY_553_20261218.json",
+      "blob_sha": "34f4f937e04d0c018ca2fe64dd1e2c8b54a09deb"
+    },
+    {
+      "path": "docs/audit/provenance/PR36_CANONICAL_OWNER_BLOB_LEDGER_553E0B4E_20261219.json",
+      "blob_sha": "40f4fb3eb85f06764947ed980c4024975cd8e852"
+    }
+  ],
+  "summary": {
+    "pr_count": 36,
+    "file_occurrences": 3257,
+    "patch_fingerprint_missing": 0,
+    "source_blob_unresolved": 0,
+    "unique_path_blob_changes": 1518,
+    "exact_receiver_blob_changes": 917,
+    "not_exact_receiver_blob_changes": 601,
+    "canonical_owner_finalized": 0,
+    "pr_decisions": {
+      "ABSORB": 1,
+      "BLOCKED": 35
+    },
+    "merge_authorized": false
+  },
+  "pr_dispositions": [
+    {
+      "pr": 71,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 8,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "ABSENT": 5,
+        "PATH_PRESENT_CONTENT_DIFFERS": 3
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 1,
+      "owner_conflict_occurrences": 3,
+      "blob_conflict_occurrences": 3,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 104,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 4,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "ABSENT": 3,
+        "PATH_PRESENT_CONTENT_DIFFERS": 1
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 1,
+      "owner_conflict_occurrences": 1,
+      "blob_conflict_occurrences": 1,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 107,
+      "state": "not_returned_by_search",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 6,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "ABSENT": 3,
+        "PATH_PRESENT_CONTENT_DIFFERS": 3
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 3,
+      "owner_conflict_occurrences": 3,
+      "blob_conflict_occurrences": 3,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 111,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 11,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 4,
+        "ABSENT": 7
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 1,
+      "owner_conflict_occurrences": 4,
+      "blob_conflict_occurrences": 7,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 117,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 180,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 42,
+        "ABSENT": 13,
+        "EXACT_PATH_IDENTICAL": 123,
+        "PRESENT_UNDER_OTHER_PATH": 2
+      },
+      "exact_path_blob_occurrences": 123,
+      "owner_candidate_unassigned_occurrences": 30,
+      "owner_conflict_occurrences": 172,
+      "blob_conflict_occurrences": 48,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 123,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 8,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 6,
+        "ABSENT": 2
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 2,
+      "owner_conflict_occurrences": 6,
+      "blob_conflict_occurrences": 6,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 127,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 13,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 4,
+        "ABSENT": 9
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 2,
+      "owner_conflict_occurrences": 4,
+      "blob_conflict_occurrences": 4,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 146,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 22,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "ABSENT": 17,
+        "PATH_PRESENT_CONTENT_DIFFERS": 5
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 3,
+      "owner_conflict_occurrences": 5,
+      "blob_conflict_occurrences": 5,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 150,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 17,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "ABSENT": 12,
+        "PATH_PRESENT_CONTENT_DIFFERS": 5
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 2,
+      "owner_conflict_occurrences": 5,
+      "blob_conflict_occurrences": 5,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 160,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 5,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "ABSENT": 1,
+        "PATH_PRESENT_CONTENT_DIFFERS": 4
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 2,
+      "owner_conflict_occurrences": 4,
+      "blob_conflict_occurrences": 4,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 161,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 6,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 5,
+        "ABSENT": 1
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 2,
+      "owner_conflict_occurrences": 5,
+      "blob_conflict_occurrences": 5,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 162,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 68,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 46,
+        "ABSENT": 22
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 3,
+      "owner_conflict_occurrences": 46,
+      "blob_conflict_occurrences": 46,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 163,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 15,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 9,
+        "ABSENT": 6
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 2,
+      "owner_conflict_occurrences": 9,
+      "blob_conflict_occurrences": 9,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 164,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 210,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 59,
+        "EXACT_PATH_IDENTICAL": 131,
+        "ABSENT": 17,
+        "PRESENT_UNDER_OTHER_PATH": 3
+      },
+      "exact_path_blob_occurrences": 131,
+      "owner_candidate_unassigned_occurrences": 8,
+      "owner_conflict_occurrences": 190,
+      "blob_conflict_occurrences": 100,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 167,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 5,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "ABSENT": 3,
+        "PATH_PRESENT_CONTENT_DIFFERS": 1,
+        "EXACT_PATH_IDENTICAL": 1
+      },
+      "exact_path_blob_occurrences": 1,
+      "owner_candidate_unassigned_occurrences": 0,
+      "owner_conflict_occurrences": 2,
+      "blob_conflict_occurrences": 1,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 177,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 1,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 1
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 0,
+      "owner_conflict_occurrences": 1,
+      "blob_conflict_occurrences": 1,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 181,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 68,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 15,
+        "ABSENT": 20,
+        "PRESENT_UNDER_OTHER_PATH": 12,
+        "EXACT_PATH_IDENTICAL": 21
+      },
+      "exact_path_blob_occurrences": 21,
+      "owner_candidate_unassigned_occurrences": 2,
+      "owner_conflict_occurrences": 45,
+      "blob_conflict_occurrences": 19,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 215,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 25,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 5,
+        "ABSENT": 10,
+        "EXACT_PATH_IDENTICAL": 9,
+        "PRESENT_UNDER_OTHER_PATH": 1
+      },
+      "exact_path_blob_occurrences": 9,
+      "owner_candidate_unassigned_occurrences": 2,
+      "owner_conflict_occurrences": 17,
+      "blob_conflict_occurrences": 12,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 216,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 9,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 3,
+        "ABSENT": 5,
+        "PRESENT_UNDER_OTHER_PATH": 1
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 0,
+      "owner_conflict_occurrences": 5,
+      "blob_conflict_occurrences": 4,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 217,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 657,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 82,
+        "EXACT_PATH_IDENTICAL": 539,
+        "ABSENT": 15,
+        "PRESENT_UNDER_OTHER_PATH": 21
+      },
+      "exact_path_blob_occurrences": 539,
+      "owner_candidate_unassigned_occurrences": 55,
+      "owner_conflict_occurrences": 637,
+      "blob_conflict_occurrences": 166,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 221,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 4,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 3,
+        "ABSENT": 1
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 0,
+      "owner_conflict_occurrences": 3,
+      "blob_conflict_occurrences": 3,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 222,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 1,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "ABSENT": 1
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 0,
+      "owner_conflict_occurrences": 0,
+      "blob_conflict_occurrences": 0,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 223,
+      "state": "closed",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 3,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 1,
+        "EXACT_PATH_IDENTICAL": 2
+      },
+      "exact_path_blob_occurrences": 2,
+      "owner_candidate_unassigned_occurrences": 0,
+      "owner_conflict_occurrences": 3,
+      "blob_conflict_occurrences": 1,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 225,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 31,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 21,
+        "EXACT_PATH_IDENTICAL": 6,
+        "PRESENT_UNDER_OTHER_PATH": 1,
+        "ABSENT": 3
+      },
+      "exact_path_blob_occurrences": 6,
+      "owner_candidate_unassigned_occurrences": 3,
+      "owner_conflict_occurrences": 30,
+      "blob_conflict_occurrences": 22,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 238,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 1,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 1
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 0,
+      "owner_conflict_occurrences": 1,
+      "blob_conflict_occurrences": 1,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 246,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 917,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "EXACT_PATH_IDENTICAL": 917
+      },
+      "exact_path_blob_occurrences": 917,
+      "owner_candidate_unassigned_occurrences": 76,
+      "owner_conflict_occurrences": 842,
+      "blob_conflict_occurrences": 184,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 278,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 9,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "ABSENT": 6,
+        "PRESENT_UNDER_OTHER_PATH": 2,
+        "PATH_PRESENT_CONTENT_DIFFERS": 1
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 1,
+      "owner_conflict_occurrences": 7,
+      "blob_conflict_occurrences": 1,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 279,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 26,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 9,
+        "EXACT_PATH_IDENTICAL": 15,
+        "ABSENT": 2
+      },
+      "exact_path_blob_occurrences": 15,
+      "owner_candidate_unassigned_occurrences": 2,
+      "owner_conflict_occurrences": 26,
+      "blob_conflict_occurrences": 12,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 280,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 2,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 2
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 1,
+      "owner_conflict_occurrences": 2,
+      "blob_conflict_occurrences": 2,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 284,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 43,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "EXACT_PATH_IDENTICAL": 25,
+        "PATH_PRESENT_CONTENT_DIFFERS": 12,
+        "PRESENT_UNDER_OTHER_PATH": 5,
+        "ABSENT": 1
+      },
+      "exact_path_blob_occurrences": 25,
+      "owner_candidate_unassigned_occurrences": 3,
+      "owner_conflict_occurrences": 39,
+      "blob_conflict_occurrences": 23,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 285,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 24,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 11,
+        "ABSENT": 7,
+        "EXACT_PATH_IDENTICAL": 6
+      },
+      "exact_path_blob_occurrences": 6,
+      "owner_candidate_unassigned_occurrences": 0,
+      "owner_conflict_occurrences": 17,
+      "blob_conflict_occurrences": 11,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 286,
+      "state": "closed",
+      "merged": true,
+      "decision": "ABSORB",
+      "file_occurrences": 27,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "EXACT_PATH_IDENTICAL": 24,
+        "PATH_PRESENT_CONTENT_DIFFERS": 3
+      },
+      "exact_path_blob_occurrences": 24,
+      "owner_candidate_unassigned_occurrences": 2,
+      "owner_conflict_occurrences": 27,
+      "blob_conflict_occurrences": 10,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Merged PR commit is proven ancestor of target Staging HEAD; absorb prior changes, do not re-merge."
+    },
+    {
+      "pr": 287,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 6,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "ABSENT": 3,
+        "PATH_PRESENT_CONTENT_DIFFERS": 3
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 1,
+      "owner_conflict_occurrences": 3,
+      "blob_conflict_occurrences": 3,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 288,
+      "state": "open",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 10,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 1,
+        "ABSENT": 9
+      },
+      "exact_path_blob_occurrences": 0,
+      "owner_candidate_unassigned_occurrences": 0,
+      "owner_conflict_occurrences": 1,
+      "blob_conflict_occurrences": 1,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 289,
+      "state": "closed",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 48,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "EXACT_PATH_IDENTICAL": 42,
+        "PATH_PRESENT_CONTENT_DIFFERS": 6
+      },
+      "exact_path_blob_occurrences": 42,
+      "owner_candidate_unassigned_occurrences": 2,
+      "owner_conflict_occurrences": 48,
+      "blob_conflict_occurrences": 24,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    },
+    {
+      "pr": 290,
+      "state": "closed",
+      "merged": false,
+      "decision": "BLOCKED",
+      "file_occurrences": 767,
+      "patch_fingerprint_missing": 0,
+      "source_blob_unresolved": 0,
+      "target_presence_counts": {
+        "PATH_PRESENT_CONTENT_DIFFERS": 40,
+        "EXACT_PATH_IDENTICAL": 727
+      },
+      "exact_path_blob_occurrences": 727,
+      "owner_candidate_unassigned_occurrences": 60,
+      "owner_conflict_occurrences": 767,
+      "blob_conflict_occurrences": 166,
+      "canonical_owner": "UNASSIGNED",
+      "owner_status": "BLOCKED_UNTIL_CONTENT_REVIEW_AND_UNIQUE_WORKFLOW_OWNER",
+      "decision_basis": "Patch/source provenance is complete, but exact receiver presence and/or canonical workflow ownership are not proven for all changes in this PR."
+    }
+  ],
+  "policy": {
+    "ABSORB": "Change is already represented by a proven ancestor merge on Staging; no re-merge.",
+    "KEEP": "Only after exact blob presence and canonical owner are proven.",
+    "SUPERSEDED": "Only after replacement change and receiver proof are identified.",
+    "REPLACE": "Only after replacement patch and dependency closure are verified.",
+    "DROP": "Only after explicit evidence that change is obsolete or invalid and no required dependency remains.",
+    "BLOCKED": "Default while any unique change lacks exact receiver proof or canonical owner."
+  },
+  "gate": "BLOCKED",
+  "blockers": [
+    "601 of 1,518 unique path/blob changes do not have exact same-path blob presence on Staging (417 path-present-content-differs, 204 absent, 48 present-under-other-path at occurrence level; unique-change split is 375, 188, 38 respectively).",
+    "No canonical workflow owner has been finalized for any of the 1,518 unique path/blob changes; 1,391 have path-token owner candidates and 127 are unassigned.",
+    "SQL semantic fingerprint coverage is incomplete; dependency graph is lexical only and contains ambiguous/external references.",
+    "Applied-only migration 20261218134320 has no source file on Staging branch; source exists on PR #358 candidate branch."
+  ]
+}
