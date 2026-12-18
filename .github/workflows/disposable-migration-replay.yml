@@ -125,7 +125,12 @@ jobs:
           docker exec \
             -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
             "$db_container" bash /tmp/pos-tenant-bom-consumption.sh
-          # pgTAP may leave gateway services unavailable; restart the local stack before Auth/REST/Edge probes.
+          # pgTAP and disposable probes may leave fixture rows behind. Recreate the empty
+          # post-migration database before Auth/HR runtime so bootstrap tests never inherit
+          # Owner identities created by pgTAP fixtures.
+          supabase db reset --no-seed
+          echo "PASS: clean post-migration runtime database recreated after pgTAP and concurrency probes."
+          # Restart the local stack before Auth/REST/Edge probes.
           supabase start
           api_url="$(supabase status -o env | sed -n 's/^API_URL="\(.*\)"/\1/p')"
           : "${api_url:?Supabase API URL is unavailable after restart}"
