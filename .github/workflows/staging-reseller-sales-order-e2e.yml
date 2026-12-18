@@ -1,7 +1,7 @@
 name: Reseller sales-order authenticated staging E2E
 on:
   push:
-    branches: [staging]
+    branches: [staging, chore/staging-role-account-identifiers]
     paths:
       - ".github/workflows/staging-reseller-sales-order-e2e.yml"
       - "scripts/qa/reseller-sales-order-staging.mjs"
@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   authenticated-reseller-order:
-    if: ${{ github.ref == 'refs/heads/staging' && vars.RESELLER_ORDER_E2E_FIXTURE_READY == 'true' && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[run-reseller-order-e2e]')) || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true)) }}
+    if: ${{ vars.RESELLER_ORDER_E2E_FIXTURE_READY == 'true' && ((github.ref == 'refs/heads/staging' && github.event_name == 'push' && contains(github.event.head_commit.message, '[run-reseller-order-e2e]')) || (github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true) || (github.ref == 'refs/heads/chore/staging-role-account-identifiers' && github.event_name == 'push' && contains(github.event.head_commit.message, '[run-reseller-order-e2e]') && contains(github.event.head_commit.message, '[confirm_staging_mutations=true]'))) }}
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 15
@@ -32,6 +32,8 @@ jobs:
       STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
       STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations || contains(github.event.head_commit.message, '[confirm_staging_mutations=true]') }}
+      CANDIDATE_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,5 +41,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Validate explicit candidate authorization and fixed Staging target
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co" || { echo "::error::Refusing non-Staging Supabase URL"; exit 2; }
+          test "$CONFIRM_STAGING_MUTATIONS" = "true" || { echo "::error::Explicit Staging mutation confirmation is required"; exit 2; }
+          if [[ "$GITHUB_REF" == "refs/heads/chore/staging-role-account-identifiers" ]]; then
+            [[ "$CANDIDATE_COMMIT_MESSAGE" == *"[run-reseller-order-e2e]"* ]] || { echo "::error::Run marker missing"; exit 2; }
+          fi
       - name: Run authenticated reseller sales-order E2E and database reconciliation
         run: node scripts/qa/reseller-sales-order-staging.mjs
