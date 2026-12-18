@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-12-18",
+  "project_ref": "higoadrzxnhzbbwhdbmh",
+  "environment": "staging",
+  "operation": "read_only_sql_reconciliation",
+  "schema_security": {
+    "public_tables": 253,
+    "rls_enabled": 253,
+    "rls_disabled": 0,
+    "force_rls": 88,
+    "anon_granted_tables": 12,
+    "authenticated_granted_tables": 15,
+    "public_security_definer_functions": 80,
+    "anon_executable_security_definer_functions": 0,
+    "authenticated_executable_security_definer_functions": 1
+  },
+  "migration_history": {
+    "applied_count": 163,
+    "source_count": 163,
+    "source_to_applied_version_crosswalk": 163,
+    "byte_identity_verified": false,
+    "exact_head_disposable_replay": false
+  },
+  "operational_counts": {
+    "payment_records": 6,
+    "payment_settlement_items": 66,
+    "payment_settlements": 66,
+    "pos_sales": 130,
+    "finance_journal_entries": 166,
+    "production_batches": 0,
+    "production_batch_outputs": 0,
+    "finished_goods_movements": 0,
+    "finished_goods_inventory_outbox": 0,
+    "hr_employee_records": 0
+  },
+  "reconciliation_gaps": {
+    "paid_payment_records_without_settlement_item": 3,
+    "paid_pos_sales_missing_tender": 7,
+    "paid_pos_sales_missing_receipt": 7,
+    "paid_pos_sales_missing_journal": 7
+  },
+  "acceptance": {
+    "authenticated_p01_p09": "NOT_VERIFIED",
+    "owner_pricing": "NOT_VERIFIED",
+    "standard_buyer": "NOT_VERIFIED",
+    "reseller": "NOT_VERIFIED",
+    "workforce": "NOT_VERIFIED",
+    "pos_inventory_kitchen": "NOT_VERIFIED",
+    "finance_e6": "NOT_CLOSED",
+    "production_data_reconciliation": "BLOCKED_NO_PRODUCTION_BATCHES_OR_OUTPUTS",
+    "finished_goods_reconciliation": "BLOCKED_NO_FINISHED_GOODS_MOVEMENTS_OR_OUTBOX"
+  },
+  "safety": {
+    "staging_mutations_performed": false,
+    "production_accessed": false,
+    "tenant_isolation_released": false,
+    "public_tenant_routing_released": false
+  },
+  "notes": [
+    "All values are read-only observations from the staging database; no data was mutated.",
+    "RLS enabled on every public table does not by itself establish correct policies or least-privilege grants.",
+    "The single authenticated-executable SECURITY DEFINER function requires explicit review of function identity, body, search_path, and auth.uid() enforcement before release.",
+    "Migration count parity is not proof of exact SQL body parity or safe replay.",
+    "No authenticated E2E transaction was created or reconciled in this run."
+  ]
+}
