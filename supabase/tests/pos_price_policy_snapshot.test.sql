@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(23);
+SELECT plan(29);
 
 SELECT ok(
   (SELECT count(*) = 7 FROM information_schema.columns
@@ -117,12 +117,15 @@ VALUES ('b2000000-0000-4000-8000-000000000401',
 SELECT set_config('request.jwt.claims','{"role":"service_role"}',true);
 
 CREATE TEMP TABLE pos_price_test_result AS
-SELECT public.erp_create_pos_sale_idempotent(
+SELECT public.pos_create_order_with_fulfillment_atomic(
+  'b2000000-0000-4000-8000-000000000001',
   'b2000000-0000-4000-8000-000000000101',
+  'b2000000-0000-4000-8000-000000000010',
   'b2000000-0000-4000-8000-000000000401',
+  'pos-price-policy-snapshot-idem-001',
   '[{"slug":"pos-policy-price-test","quantity":2}]'::jsonb,
   'cash',0,'POS price policy snapshot test','Owner policy must override legacy price',
-  'b2000000-0000-4000-8000-000000000010','pos-price-policy-snapshot-idem-001'
+  NULL,'{"order_type":"takeaway"}'::jsonb
 ) AS response;
 
 CREATE TEMP TABLE pos_price_test_ids AS
@@ -132,6 +135,21 @@ SELECT is(
   (SELECT (response->>'total_idr')::bigint FROM pos_price_test_result),
   2468::bigint,
   'POS sale total uses the approved Owner policy price, not legacy product price 99000'
+);
+SELECT is(
+  (SELECT payment_status FROM public.pos_sales WHERE id=(SELECT sale_id FROM pos_price_test_ids)),
+  'paid',
+  'cash POS sale becomes paid only after atomic tender finalization'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.pos_sale_tenders WHERE sale_id=(SELECT sale_id FROM pos_price_test_ids)),
+  1,
+  'cash POS sale has exactly one finalized tender'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.pos_sale_receipts WHERE sale_id=(SELECT sale_id FROM pos_price_test_ids)),
+  1,
+  'cash POS sale has one immutable receipt after tender finalization'
 );
 SELECT is(
   (SELECT unit_price_idr FROM public.pos_sale_items
@@ -170,6 +188,45 @@ SELECT is(
   'POS snapshot stores the resolved line total'
 );
 
+CREATE TEMP TABLE pos_midtrans_result AS
+SELECT public.pos_create_order_with_fulfillment_atomic(
+  'b2000000-0000-4000-8000-000000000001',
+  'b2000000-0000-4000-8000-000000000101',
+  'b2000000-0000-4000-8000-000000000010',
+  'b2000000-0000-4000-8000-000000000401',
+  'pos-price-policy-midtrans-001',
+  '[{"slug":"pos-policy-price-test","quantity":1}]'::jsonb,
+  'midtrans',0,'POS Midtrans pending test','Must remain pending until verified webhook',
+  NULL,'{"order_type":"takeaway"}'::jsonb
+) AS response;
+CREATE TEMP TABLE pos_midtrans_ids AS
+SELECT (response->>'sale_id')::uuid AS sale_id FROM pos_midtrans_result;
+
+SELECT is(
+  (SELECT payment_status FROM public.pos_sales WHERE id=(SELECT sale_id FROM pos_midtrans_ids)),
+  'pending',
+  'Midtrans POS sale remains pending until a verified provider event'
+);
+SELECT is(
+  (SELECT count(*)::integer FROM public.pos_sale_tenders WHERE sale_id=(SELECT sale_id FROM pos_midtrans_ids)),
+  0,
+  'Midtrans pending sale has no tender before provider verification'
+);
+CREATE TEMP TABLE pos_midtrans_intent AS
+SELECT public.pos_create_payment_intent_atomic(
+  'b2000000-0000-4000-8000-000000000001',
+  'b2000000-0000-4000-8000-000000000101',
+  'b2000000-0000-4000-8000-000000000010',
+  (SELECT sale_id FROM pos_midtrans_ids),
+  'pos-price-policy-midtrans-intent-001',
+  'midtrans','midtrans'
+) AS response;
+SELECT ok(
+  (SELECT response->>'intentId' IS NOT NULL FROM pos_midtrans_intent)
+  AND (SELECT payment_status='pending' FROM public.pos_sales WHERE id=(SELECT sale_id FROM pos_midtrans_ids)),
+  'Midtrans payment intent is created while sale remains pending'
+);
+
 CREATE TEMP TABLE pos_price_receipt AS
 SELECT public.erp_get_pos_receipt(
   'b2000000-0000-4000-8000-000000000101',
@@ -192,12 +249,15 @@ SELECT is(
 
 SELECT is(
   (SELECT (response->>'idempotent_replay')::boolean
-   FROM (SELECT public.erp_create_pos_sale_idempotent(
+   FROM (SELECT public.pos_create_order_with_fulfillment_atomic(
+     'b2000000-0000-4000-8000-000000000001',
      'b2000000-0000-4000-8000-000000000101',
+     'b2000000-0000-4000-8000-000000000010',
      'b2000000-0000-4000-8000-000000000401',
+     'pos-price-policy-snapshot-idem-001',
      '[{"slug":"pos-policy-price-test","quantity":2}]'::jsonb,
      'cash',0,'POS price policy snapshot test','Owner policy must override legacy price',
-     'b2000000-0000-4000-8000-000000000010','pos-price-policy-snapshot-idem-001'
+     NULL,'{"order_type":"takeaway"}'::jsonb
    ) AS response) replay),
   true,
   'identical POS retry returns the original sale and snapshot'
@@ -219,13 +279,16 @@ INSERT INTO public.tenant_product_catalog(
 );
 
 SELECT throws_ok(
-  $$SELECT public.erp_create_pos_sale_idempotent(
+  $SELECT public.pos_create_order_with_fulfillment_atomic(
+    'b2000000-0000-4000-8000-000000000001',
     'b2000000-0000-4000-8000-000000000101',
+    'b2000000-0000-4000-8000-000000000010',
     'b2000000-0000-4000-8000-000000000401',
+    'pos-price-policy-missing-001',
     '[{"slug":"pos-policy-missing-price-test","quantity":1}]'::jsonb,
     'cash',0,'No policy test','Must fail closed without an Owner policy',
-    'b2000000-0000-4000-8000-000000000010','pos-price-policy-missing-001'
-  )$$,
+    NULL,'{"order_type":"takeaway"}'::jsonb
+  )$,
   'P0002','CUSTOMER_PRICE_POLICY_NOT_FOUND',
   'POS rejects a published product with no effective Owner price policy'
 );
