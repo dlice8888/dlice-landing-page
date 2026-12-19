@@ -235,7 +235,7 @@ BEGIN
     customer_reference, notes
   ) VALUES (
     v_sale_id, v_code, p_branch_id, p_shift_id, p_actor_user_id,
-    v_subtotal, v_discount, v_sale_total, p_payment_method, 'paid',
+    v_subtotal, v_discount, v_sale_total, p_payment_method, 'pending',
     left(coalesce(p_customer_reference, ''), 120), left(coalesce(p_notes, ''), 500)
   );
 
