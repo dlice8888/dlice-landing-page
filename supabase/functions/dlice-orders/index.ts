@@ -3853,12 +3853,30 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-list-shifts") {
-    const branchId=safeText(body.branch_id,80),ids=await branchIdsForActor().catch(()=>[]);
-    let q=admin.from("pos_shifts").select("id,branch_id,opened_by,closed_by,opening_cash_idr,expected_cash_idr,counted_cash_idr,cash_variance_idr,status,opened_at,closed_at,notes,branches(code,name),admin_profiles!pos_shifts_opened_by_fkey(username,display_name)").order("opened_at",{ascending:false}).limit(100);
-    if(branchId&&!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
-    if(branchId)q=q.eq("branch_id",branchId);else q=ids?.length?q.in("branch_id",ids):q.eq("branch_id","00000000-0000-0000-0000-000000000000");
-    const {data,error}=await q;if(error)return fail("Daftar shift gagal dimuat.",500,origin);
-    return json({shifts:data||[]},200,origin);
+    // POS shift reads are explicitly branch-scoped. A caller must name one branch;
+    // broad "all branches" reads are not available to tenant members.
+    if (!hasPerm("pos")) return fail("Izin POS diperlukan.", 403, origin);
+    const branchId = safeText(body.branch_id, 80);
+    if (!isUuid(branchId)) return fail("Cabang wajib dipilih untuk melihat shift.", 422, origin);
+    if (!isOwner) {
+      try {
+        if (!await branchAccess(branchId)) return fail("Akses cabang tidak diizinkan.", 403, origin);
+      } catch {
+        return fail("Akses cabang sementara tidak dapat diverifikasi.", 503, origin);
+      }
+    } else {
+      const { data: branch, error: branchError } = await admin.from("branches")
+        .select("id").eq("id", branchId).maybeSingle();
+      if (branchError) return fail("Verifikasi cabang gagal.", 503, origin);
+      if (!branch) return fail("Cabang tidak ditemukan.", 404, origin);
+    }
+    const { data, error } = await admin.from("pos_shifts")
+      .select("id,branch_id,opened_by,closed_by,opening_cash_idr,expected_cash_idr,counted_cash_idr,cash_variance_idr,status,opened_at,closed_at,notes,branches(code,name),admin_profiles!pos_shifts_opened_by_fkey(username,display_name)")
+      .eq("branch_id", branchId)
+      .order("opened_at", { ascending: false })
+      .limit(100);
+    if (error) return fail("Daftar shift gagal dimuat.", 500, origin);
+    return json({ shifts: data || [] }, 200, origin);
   }
 
   if (action === "erp-open-shift") {
