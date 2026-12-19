@@ -13,11 +13,14 @@ const workflow = readFileSync(
 
 test("reseller staging order E2E is explicitly gated and staging-environment only", () => {
   assert.match(workflow, /workflow_dispatch:/);
-  assert.match(workflow, /push:\s*\n\s*branches: \[staging\]/);
+  assert.match(workflow, /push:\s*\n\s*branches: \[staging, chore\/staging-role-account-identifiers\]/);
   assert.match(workflow, /confirm_staging_mutations/);
   assert.match(workflow, /inputs\.confirm_staging_mutations == true/);
   assert.match(workflow, /vars\.RESELLER_ORDER_E2E_FIXTURE_READY == 'true'/);
   assert.match(workflow, /\[run-reseller-order-e2e\]/);
+  assert.match(workflow, /\[confirm_staging_mutations=true\]/);
+  assert.match(workflow, /refs\/heads\/chore\/staging-role-account-identifiers/);
+  assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
   assert.doesNotMatch(workflow, /production/i);
