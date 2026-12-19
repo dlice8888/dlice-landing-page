@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+const edgeFunction = readFileSync(new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url), "utf8");
+
 const script = readFileSync(
   new URL("../../scripts/qa/reseller-sales-order-staging.mjs", import.meta.url),
   "utf8",
@@ -52,4 +54,12 @@ test("reseller order E2E reconciles all six durable evidence dimensions", () => 
 test("reseller order E2E remains order-only and revokes its temporary session", () => {
   assert.match(script, /revokeLocalSession/);
   assert.match(script, /order-only; payment, stock, production, fulfillment and Finance E6 remain separate/);
+});
+
+
+test("reseller Edge date guard accepts valid ISO calendar-date shape", () => {
+  const pattern = edgeFunction.match(/if \(!\/(.+?)\/\.test\(fulfillmentDate\)/)?.[1];
+  assert.ok(pattern, "reseller fulfillment-date guard must exist");
+  assert.equal(new RegExp(pattern).test("2026-12-15"), true, "valid YYYY-MM-DD must pass the Edge shape guard");
+  assert.equal(new RegExp(pattern).test("2026-2-5"), false, "non-padded dates must fail the Edge shape guard");
 });
