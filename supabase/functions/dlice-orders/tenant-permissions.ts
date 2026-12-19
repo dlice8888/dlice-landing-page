@@ -90,6 +90,8 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-list-inventory",
   // Certified read-only POS shift listing: explicit POS permission + one authorized branch.
   "erp-list-shifts",
+  // Self-only assignment listing; non-owner queries are constrained by actor ID in the handler.
+  "erp-list-assignments",
   "erp-create-stock-transfer",
   "erp-create-purchase-requisition",
   "erp-link-kitchen-ticket-item-production-batch",
