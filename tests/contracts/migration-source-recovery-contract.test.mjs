@@ -52,13 +52,16 @@ test("canonical tenant replay fixture is present before Supabase startup in both
   const workflow = await readFile(".github/workflows/disposable-migration-replay.yml", "utf8");
   const crmWorkflow = await readFile(".github/workflows/crm-disposable-db.yml", "utf8");
   const fixture = await readFile("tests/fixtures/canonical-tenant-replay.sql", "utf8");
+  const config = await readFile("supabase/config.toml", "utf8");
   const fixtureMigration = "20261212192429_canonical_tenant_replay_fixture.sql";
   const mainInject = workflow.indexOf(fixtureMigration);
   const mainStart = workflow.indexOf("supabase start");
   const crmInject = crmWorkflow.indexOf(fixtureMigration);
-  const crmStart = crmWorkflow.indexOf("supabase start --exclude inbucket");
+  const crmStart = crmWorkflow.indexOf("supabase start --exclude mailpit");
   assert.ok(mainInject >= 0 && mainStart > mainInject, "main replay must inject fixture before startup");
   assert.ok(crmInject >= 0 && crmStart > crmInject, "CRM replay must inject fixture before startup");
+  assert.match(config, /\[local_smtp\]/);
+  assert.doesNotMatch(config, /\[inbucket\]/);
   assert.ok(workflow.includes("supabase db reset --no-seed"));
   assert.ok(crmWorkflow.includes("supabase db reset --no-seed"));
   assert.doesNotMatch(workflow, /supabase db reset --version 20261212191158/);

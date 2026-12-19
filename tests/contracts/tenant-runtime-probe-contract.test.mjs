@@ -1,10 +1,50 @@
-import test from"node:test";import assert from"node:assert/strict";import{readFileSync}from"node:fs";import{spawnSync}from"node:child_process";
-const w=readFileSync(".github/workflows/staging-tenant-isolation-acceptance.yml","utf8"),p=readFileSync("tests/runtime/dlice-tenant-jwt-isolation.mjs","utf8"),h=readFileSync("tests/runtime/staging-passwordless-auth.mjs","utf8");
-test("P01-P09 requires six unique role identities and uses role-based labels only",()=>{for(const id of["P01","P02","P03","P04","P05","P06","P07","P08","P09"])assert.ok(p.includes('"'+id+'"'));for(const n of["STAGING_OWNER_USER_ID","STAGING_RESELLER_USER_ID","STAGING_BRANCH_MANAGER_USER_ID","STAGING_CASHIER_USER_ID","STAGING_FINANCE_USER_ID","STAGING_IT_USER_ID"]){assert.ok(p.includes(n));assert.ok(w.includes(n));}assert.match(p,/new Set\(Object\.values\(ids\)\)\.size!==6/);assert.match(p,/for\(const \[role,userId\] of Object\.entries\(ids\)\)/);assert.match(p,/role\+"_auth_identity_not_verified"/);assert.doesNotMatch(p,/STAGING_TENANT_[A-Z]_|QA-(?:DLICE|TENANT)-[A-Z]/);assert.doesNotMatch(w,/STAGING_TENANT_[A-Z]_|QA-(?:DLICE|TENANT)-[A-Z]/);});
-test("IT remains non-member and unassigned; no fixture grants Branch Manager rights",()=>{assert.match(p,/STAGING_IT_must_have_zero_memberships_and_branch_assignments/);assert.match(p,/tenant_memberships/);assert.match(p,/branch_assignments/);assert.match(p,/erp-list-tenant-memberships/);assert.match(p,/IT operational inventory denied/);assert.doesNotMatch(w,/repair.*fixture/i);});
-test("Branch Manager proves non-empty own-branch access and denies lateral branch reads",()=>{assert.match(p,/branch_manager_active_membership_required/);assert.match(p,/branch_manager_active_assignment_required/);assert.match(p,/role!=="branch_worker"/);assert.match(p,/STAGING_IT_must_have_no_operational_profile/);assert.match(p,/\[401,403\]\.includes\(itMembership\.status\)/);assert.match(p,/balances\.length>0/);assert.match(p,/membershipTenantIds/);assert.match(p,/assignedInventory/);assert.match(p,/sameTenantUnassigned/);assert.match(p,/sameTenantCross\.status===403/);assert.match(p,/foreignCross\.status===403/);});
-test("IT is checked at action, REST/RLS and RPC boundaries",()=>{assert.match(p,/\[401,403\]\.includes\(itInv\.status\)/);assert.match(p,/denied=/);assert.match(p,/\[401,403,404,405\]\.includes\(rpc\.status\)/);});
-test("temporary sessions are revoked and secrets are not logged",()=>{assert.match(p,/revokeLocalSession/);assert.match(h,/auth\/v1\/logout\?scope=local/);assert.match(p,/secretValuesPrinted:false/);assert.doesNotMatch(p,/console\.log\([^\n]*(?:accessToken|serviceRoleKey|publicKey)/);});
-test("missing credentials block all probes",()=>{const r=spawnSync(process.execPath,["tests/runtime/dlice-tenant-jwt-isolation.mjs"],{encoding:"utf8",env:{PATH:process.env.PATH??""}});assert.notEqual(r.status,0);const rows=(r.stdout+"\n"+r.stderr).split(/\r?\n/).flatMap(x=>{try{return[JSON.parse(x)]}catch{return[]}}),ps=rows.filter(x=>/^P\d\d$/.test(x.probeId));assert.equal(ps.length,9);assert.ok(ps.every(x=>x.status==="BLOCKED"&&x.executed===false));});
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 
-test("P08 includes private Storage access denial for Branch Manager and Auth-only IT with a populated admin baseline",()=>{assert.match(p,/storage\/v1\/object\/list\/dlice-payment-proofs/);assert.match(p,/for\(const role of \["branchManager","it"\]\)/);assert.match(p,/storageBaselineVerified/);assert.match(p,/adminVisibleRows/);assert.match(p,/storageDenied/);assert.match(p,/storageBucket:"dlice-payment-proofs"/);});
+const workflow=readFileSync(".github/workflows/staging-tenant-isolation-acceptance.yml","utf8");
+const probe=readFileSync("tests/runtime/dlice-tenant-jwt-isolation.mjs","utf8");
+const fixtures=readFileSync("tests/runtime/tenant-fixture-discovery.mjs","utf8");
+
+test("P01-P09 uses two distinct short-lived tenant sessions issued by the OIDC broker",()=>{
+  for(const id of ["P01","P02","P03","P04","P05","P06","P07","P08","P09"]) assert.ok(probe.includes('"'+id+'"'));
+  assert.match(probe,/STAGING_TENANT_A_ACCESS_TOKEN/);
+  assert.match(probe,/STAGING_TENANT_B_ACCESS_TOKEN/);
+  assert.match(probe,/tokenA !== tokenB/);
+  assert.match(probe,/resolveTenantFixtures/);
+  assert.match(workflow,/ACTIONS_ID_TOKEN_REQUEST_URL/);
+  assert.match(workflow,/staging-tenant-session/);
+  assert.doesNotMatch(workflow,/STAGING_SUPABASE_SERVICE_ROLE_KEY|USERNAME|PASSWORD/);
+  assert.doesNotMatch(probe,/STAGING_SUPABASE_SERVICE_ROLE_KEY|USERNAME|PASSWORD/);
+});
+test("tenant fixture discovery fails closed on shared identities, membership overlap, and branch overlap",()=>{
+  assert.match(fixtures,/tenantIdsDistinct/);
+  assert.match(fixtures,/branchIdsDistinct/);
+  assert.match(fixtures,/membershipAIsCorrect/);
+  assert.match(fixtures,/membershipBIsCorrect/);
+  assert.match(fixtures,/branchAAssignmentIsCorrect/);
+  assert.match(fixtures,/branchBAssignmentIsCorrect/);
+  assert.match(fixtures,/profileAHasSupportedRole/);
+  assert.match(fixtures,/profileBHasSupportedRole/);
+  assert.match(fixtures,/sameTenantRole/);
+  assert.match(fixtures,/permissionSetsEqual/);
+});
+test("cross-tenant reads and stock-transfer writes are explicit negative probes",()=>{
+  assert.match(probe,/cross-tenant inventory read denied/i);
+  assert.match(probe,/cross-tenant stock-transfer write denied/i);
+  assert.match(probe,/erp-create-stock-transfer/);
+  assert.match(probe,/response\.status === 403/);
+});
+test("missing OIDC credentials block every required probe; no false PASS",()=>{
+  const r=spawnSync(process.execPath,["tests/runtime/dlice-tenant-jwt-isolation.mjs"],{encoding:"utf8",env:{PATH:process.env.PATH??""}});
+  assert.notEqual(r.status,0);
+  const rows=(r.stdout+"\n"+r.stderr).split(/\r?\n/).flatMap(x=>{try{return[JSON.parse(x)]}catch{return[]}});
+  const ps=rows.filter(x=>/^P\d\d$/.test(x.probeId));
+  assert.equal(ps.length,9);
+  assert.ok(ps.every(x=>x.status==="BLOCKED"&&x.executed===false));
+});
+test("probe logs never include bearer tokens or secret values",()=>{
+  assert.match(probe,/secretValuesPrinted:\s*false/);
+  assert.doesNotMatch(probe,/console\.log\([^\n]*(?:tokenA|tokenB|access_token|serviceRoleKey|publicKey)/);
+});

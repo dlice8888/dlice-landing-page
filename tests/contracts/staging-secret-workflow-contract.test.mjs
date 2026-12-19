@@ -2,36 +2,54 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
-const workflowPath = ".github/workflows/staging-tenant-isolation-acceptance.yml";
-const workflow = readFileSync(workflowPath, "utf8");
+const workflow = readFileSync(".github/workflows/staging-tenant-isolation-acceptance.yml", "utf8");
 const probe = readFileSync("tests/runtime/dlice-tenant-jwt-isolation.mjs", "utf8");
-const edgeFunction = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
+const broker = readFileSync("supabase/functions/staging-tenant-session/index.ts", "utf8");
+const claims = readFileSync("supabase/functions/staging-tenant-session/claims.ts", "utf8");
+const migration = readFileSync("supabase/migrations/20261216005000_staging_machine_session_issuance_audit.sql", "utf8");
+const config = readFileSync("supabase/config.toml", "utf8");
 
-test("legacy Tenant A/B authenticated workflow is removed from active workflow paths", () => {
-  assert.equal(existsSync(".github/workflows/staging-auth-tenant-negative.yml"), false);
-  assert.doesNotMatch(workflow, /TENANT_A|TENANT_B|qa_dlice_staging/);
-  assert.match(workflow, /workflow_dispatch:/);
-  assert.doesNotMatch(workflow.split(/^permissions:\s*$/m, 1)[0], /^\s+(?:push|pull_request|schedule):/m);
-  assert.match(workflow, /^\s+environment:\s+staging\s*$/m);
-  for (const id of ["STAGING_OWNER_USER_ID", "STAGING_RESELLER_USER_ID", "STAGING_BRANCH_MANAGER_USER_ID", "STAGING_CASHIER_USER_ID", "STAGING_FINANCE_USER_ID", "STAGING_IT_USER_ID"]) assert.match(workflow, new RegExp(id));
-  assert.match(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
+test("tenant isolation workflow uses GitHub OIDC and no username/password or service-role secrets", () => {
+  assert.match(workflow,/workflow_dispatch:/);
+  assert.match(workflow,/id-token: write/);
+  assert.match(workflow,/ACTIONS_ID_TOKEN_REQUEST_URL/);
+  assert.match(workflow,/staging-tenant-session/);
+  assert.match(workflow,/STAGING_TENANT_%s_ACCESS_TOKEN=%s/);
+  assert.match(workflow,/environment:\s*staging/);
+  assert.match(workflow,/if: github\.ref == 'refs\/heads\/staging'/);
+  assert.doesNotMatch(workflow,/STAGING_TENANT_[AB]_(USERNAME|PASSWORD)|STAGING_SUPABASE_(SERVICE_ROLE|SECRET)_KEY/);
+  assert.equal(existsSync(".github/workflows/staging-auth-tenant-negative.yml"),false);
 });
-
-test("role-based P01-P09 requires distinct Owner, Branch Manager, and Auth-only IT identities", () => {
-  assert.match(probe, /const ids=\{owner:process\.env\.STAGING_OWNER_USER_ID,reseller:process\.env\.STAGING_RESELLER_USER_ID,branchManager:process\.env\.STAGING_BRANCH_MANAGER_USER_ID,cashier:process\.env\.STAGING_CASHIER_USER_ID,finance:process\.env\.STAGING_FINANCE_USER_ID,it:process\.env\.STAGING_IT_USER_ID\}/);
-  assert.match(probe, /new Set\(Object\.values\(ids\)\)\.size!==6/);
-  assert.match(probe, /STAGING_IT_must_have_no_operational_profile/);
-  assert.match(probe, /STAGING_IT_must_have_zero_memberships_and_branch_assignments/);
-  assert.match(probe, /const specs=\[\["P01"[\s\S]*?"P09"/);
-  assert.match(probe, /executed:status!=="BLOCKED"/);
-  assert.match(probe, /status:ok\?"PASS":"FAIL"/);
-  assert.match(edgeFunction, /const TENANT_ISOLATION_RELEASED = false;/);
-  assert.match(edgeFunction, /const PUBLIC_TENANT_ROUTING_RELEASED = false;/);
+test("broker validates immutable GitHub workflow identity and exact staging trust boundary", () => {
+  assert.match(broker,/createRemoteJWKSet/);
+  assert.match(broker,/jwtVerify/);
+  assert.match(claims,/refs\/heads\/staging/);
+  assert.ok(claims.includes("repo:dlice8888/dlice-landing-page:environment:staging"));
+  assert.match(broker,/isTrustedStagingWorkflowClaims/);
+  for (const field of ["event_name","workflow_dispatch","repository_id","repository_owner_id","workflow_ref","environment","run_id","run_attempt","jti"]) assert.ok(claims.includes(field) || broker.includes(field));
+  assert.doesNotMatch(claims,/"push"/);
+  assert.match(broker,/staging_machine_session_issuances/);
+  assert.match(broker,/activeTenantIds\.size !== 1/);
+  assert.match(broker,/membership\.role !== "branch_manager"/);
+  assert.match(broker,/profile\?\.role !== "sales_admin"/);
+  assert.match(broker,/generateLink/);
+  assert.match(broker,/verifyOtp/);
+  assert.match(broker,/session_lifetime_out_of_policy/);
+  assert.doesNotMatch(broker,/auth\.admin\.createUser|\.from\(["'](?:tenants|tenant_memberships|branch_assignments)["']\)\.(?:insert|upsert)/);
 });
-
-test("role-based P01-P09 remains read-only and never repairs memberships or branch assignments", () => {
-  assert.match(workflow, /Run read-only role-based P01-P09/);
-  assert.match(probe, /No fixture repair, membership grant, branch assignment, or business-row mutation/);
-  assert.doesNotMatch(probe, /insert\(|update\(|delete\(/i);
-  assert.match(probe, /revokeLocalSession/);
+test("session issuance audit is private to service role and replay constrained", () => {
+  assert.match(migration,/unique \(github_run_id, github_run_attempt, tenant_slot\)/i);
+  assert.match(migration,/unique \(github_jti, tenant_slot\)/i);
+  assert.match(migration,/enable row level security/i);
+  assert.match(migration,/revoke all .* from public, anon, authenticated/i);
+  assert.match(migration,/grant all .* to service_role/i);
+});
+test("tenant probes consume two different broker-issued user sessions, not passwords", () => {
+  assert.match(probe,/STAGING_TENANT_A_ACCESS_TOKEN/);
+  assert.match(probe,/STAGING_TENANT_B_ACCESS_TOKEN/);
+  assert.match(probe,/tokenA !== tokenB/);
+  assert.match(probe,/\/auth\/v1\/user/);
+  assert.match(probe,/resolveTenantFixtures/);
+  assert.doesNotMatch(probe,/STAGING_TENANT_[AB]_(USERNAME|PASSWORD)|STAGING_SUPABASE_SERVICE_ROLE_KEY/);
+  assert.match(config,/\[functions\.staging-tenant-session\][\s\S]*verify_jwt = false/);
 });
