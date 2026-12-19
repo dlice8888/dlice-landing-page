@@ -22,12 +22,25 @@ Live Supabase migration history and the exact Staging migration directory were r
 
 The two source-only files are:
 
-| Version | Source path | Git blob SHA | Bytes | Disposition |
-|---|---|---|---:|---|
-| 20261219192000 | `supabase/migrations/20261219192000_pos_owner_price_policy_snapshot.sql` | `fbff9d963c226f4b17104e794f073d0a157033ce` | 13,864 | Replay passed; not applied to Staging |
-| 20261219193000 | `supabase/migrations/20261219193000_reseller_catalog_owner_mapping.sql` | `68fe0ce9aee702eb97ddebf5186cb0a11b795495` | 5,251 | Replay passed; not applied to Staging |
+| Version | Source path | Git blob SHA | SQL SHA-256 | Bytes | Disposition |
+|---|---|---|---|---:|---|
+| 20261219192000 | `supabase/migrations/20261219192000_pos_owner_price_policy_snapshot.sql` | `fbff9d963c226f4b17104e794f073d0a157033ce` | `449ecfde143d6751f7a690492ab754a9547118c75d3ef5a819d9b2716bf31c57` | 13,864 | Replay passed; not applied to Staging |
+| 20261219193000 | `supabase/migrations/20261219193000_reseller_catalog_owner_mapping.sql` | `68fe0ce9aee702eb97ddebf5186cb0a11b795495` | `526af46c37a1e05ee07006fe89cd71bfac853d03e5ae1108e8c3d0c96af8b7e3` | 5,251 | Replay passed; not applied to Staging |
 
-The 14-digit applied version is the authoritative history key. Supabase migration history does not retain the original SQL body checksum for every applied migration; Git blob SHA identifies the current source blob but must not be represented as proof that the historical applied body was byte-identical.
+A machine-readable inventory is now generated at `docs/audit/SUPABASE_MIGRATION_PROVENANCE_20261219.json`, using [workflow run 50464556748](https://github.com/dlice8888/dlice-landing-page/actions/runs/50464556748). It contains the source Git blob SHA, byte size, raw SQL SHA-256, version/history relation, duplicate fingerprint classification, object references, and best-effort dependency graph for all 167 source files.
+
+Additional results:
+
+- All 165 applied version keys match a source file.
+- 0 applied records lack a source file.
+- 0 duplicate source version prefixes.
+- 0 duplicate SQL SHA-256 groups.
+- History-name relations: 149 EXACT_SOURCE_SUFFIX, 4 EXACT_FULL_FILENAME_STEM, 12 LEGACY_TIMESTAMP_ALIAS.
+- The 12 timestamp aliases still match on the authoritative 14-digit version key, but their old history name differs from the current source stem and must remain visible in provenance review.
+- The two pending migrations' dependencies were resolved to prior source migrations. The only external platform objects identified are `auth.jwt` and, for reseller mapping, `auth.users`.
+- The dependency graph is a schema-qualified lexical scan; it supplements, but does not replace, semantic SQL review.
+
+The 14-digit applied version is the authoritative history key. Supabase migration history does not retain the original SQL body checksum for every applied migration; current source SHA-256 identifies source bytes but cannot prove that the historical applied body was byte-identical.
 
 ## Disposable replay evidence
 
@@ -78,8 +91,11 @@ A byte-for-byte source comparison was performed between the deployed `index.ts` 
 - 165 source-only lines and 6 deployed-only lines were identified by line-set comparison.
 - The deployed `tenant-permissions.ts` and `password-security.ts` files exactly match their Staging source files.
 - The source contains `erp-map-reseller-order-catalog` and calls `dlice_map_reseller_order_catalog_atomic`; deployed version 118 does not contain that RPC call/action.
+- The source also exposes `list_unified_order_queue` and `list_order_timeline` actions; deployed version 118 lacks both.
+- Public checkout behavior differs: Staging source uses the supplied idempotency key as the tracking token, includes canonical request/idempotency handling, and validates a five-digit delivery postal code. Deployed version 118 generates a random tracking token and does not contain those source changes.
+- Six deployed-only lines remain in the old checkout path; this is not a clean additive deployment. The public checkout delta needs an authenticated/anonymous buyer E2E review before deploy.
 
-Disposition: **DEPLOY BLOCKED** until migration application is separately approved and the complete source/deployment diff plus relevant Edge Function authorization contracts are reviewed. No Edge Function deployment was attempted.
+Disposition: **DEPLOY BLOCKED** until migration application is separately approved and the complete source/deployment diff plus buyer/reseller Edge authorization and idempotency contracts are reviewed. No Edge Function deployment was attempted.
 
 ## Owner Pricing & Catalog preflight
 
@@ -112,11 +128,20 @@ The 13 Dec path-only manifests were superseded by a generated exact base/head ma
 - Per path: PR base/head SHAs, status, old/new blob SHA, old/new byte size, SHA-256 of the actual per-file binary patch, and the receiver blob SHA/relation.
 - Status counts: 379 modified, 2,956 added, 526 deleted.
 - Receiver relation counts: 2,649 SAME_AS_PR_HEAD, 959 DIFFERS_FROM_PR_HEAD, 253 ABSENT_FROM_STAGING.
+- 1,154 unique paths across the 36 PRs; 2,707 repeated path occurrences across PRs.
+- Status counts: 379 modified, 2,956 added, 526 deleted.
+- Receiver relation counts (occurrences): 2,649 SAME_AS_PR_HEAD, 959 DIFFERS_FROM_PR_HEAD, 253 ABSENT_FROM_STAGING.
 - No duplicate path entries within any PR; zero missing patch fingerprints.
 - Four gitlink entries are represented by gitlink commit SHA and null blob/byte-size fields, because a gitlink is not a blob.
 - Raw diff disables rename detection, so a rename is represented as delete+add; occurrence counts can exceed GitHub's UI `changed_files` count.
 
-The separate metadata snapshot is `docs/audit/PR36_CURRENT_STATUS_SNAPSHOT_20261219.json`: 32 open, 3 closed unmerged (#223, #289, #290), and 1 merged (#286). The manifest is now rebuilt; port/merge decisions still require semantic comparison and ownership adjudication.
+A blob-equality collision scan over the manifest found 301 unique candidate collision paths: 277 have at least one candidate blob equal to the Staging receiver, and 24 are absent from Staging. The remaining unique paths comprise 662 whose candidate content is already present/absent as expected, 190 single-candidate paths that differ from Staging, and 1 candidate deletion against a present Staging file. These are blob-level classifications only, not semantic KEEP/ABSORB/SUPERSEDED/REPLACE/DROP decisions.
+
+Highest-collision paths include `supabase/functions/dlice-orders/index.ts` (23 PR occurrences, 22 candidate blob variants), `.github/workflows/quality-checks.yml` (20 occurrences, 20 variants), and `.github/workflows/disposable-migration-replay.yml` (15 occurrences, 11 variants). They require semantic ownership adjudication before any port or merge.
+
+PR #246 has 939 raw path occurrences and all 939 match the current Staging receiver; its head is the Staging HEAD and its base is `main`, so it is a promotion envelope, not a domain PR to merge into Staging. PR #217 has 670 occurrences (546 same, 88 different, 36 absent); PR #290 has 776 (717 same, 59 different); PR #117 has 207 (131 same, 61 different, 15 absent).
+
+The separate metadata snapshot is `docs/audit/PR36_CURRENT_STATUS_SNAPSHOT_20261219.json`: 32 open, 3 closed unmerged (#223, #289, #290), and 1 merged (#286). The file-level manifest is rebuilt; semantic conflict disposition remains open.
 
 ## Release governance
 
