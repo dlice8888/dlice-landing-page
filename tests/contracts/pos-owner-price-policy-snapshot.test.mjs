@@ -10,6 +10,7 @@ test("POS sale pricing is resolved server-side and never falls back to legacy pr
   assert.match(migration, /'standard'/);
   assert.doesNotMatch(migration, /v_product\.unit_price_idr/);
   assert.doesNotMatch(migration, /p\.unit_price_idr/);
+  assert.match(migration, /p_payment_method, 'pending'/, "POS sales must remain pending until the verified tender/payment path finalizes them");
 });
 
 test("POS item stores immutable policy identity, scope, effective time and price snapshot", () => {
