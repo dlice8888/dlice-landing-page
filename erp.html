@@ -432,12 +432,43 @@ function openGlobalSearch(){
  $('globalSearchInput').value='';renderGlobalSearch('');setTimeout(()=>$('globalSearchInput').focus(),30);
 }
 function closeGlobalSearch(){const dialog=$('globalSearchDialog');if(dialog){dialog.classList.remove('open');dialog.setAttribute('aria-hidden','true')}}
+let globalSearchSequence=0,globalSearchTimer=null;
+function searchMatches(value,q,keys){return String(keys.map(key=>value?.[key]??'').join(' ')).toLocaleLowerCase('id-ID').includes(q)}
 function renderGlobalSearch(query){
  const root=$('globalSearchResults');if(!root)return;
  const q=String(query||'').trim().toLocaleLowerCase('id-ID'),available=navItems.filter(allowedNav);
  const matches=available.filter(item=>!q||(item[1]+' '+(views[item[0]]?.[1]||'')).toLocaleLowerCase('id-ID').includes(q));
- if(!matches.length){root.innerHTML='<div class="search-empty"><strong>Tidak ada modul yang cocok</strong><span>Periksa ejaan atau kata kunci pencarian.</span></div>';return}
- root.innerHTML=matches.map(([key,label])=>'<button type="button" class="search-result" data-search-view="'+key+'"><span class="search-result-icon">⌕</span><span><strong>'+label+'</strong><small>'+((views[key]||[])[1]||'Buka workspace')+'</small></span><span class="search-result-enter">↵</span></button>').join('');
+ const modules=matches.map(([key,label])=>({kind:'Modul',title:label,detail:(views[key]||[])[1]||'Buka workspace',view:key}));
+ if(q.length<2){root.innerHTML=modules.length?modules.map(x=>'<button type="button" class="search-result" data-search-view="'+x.view+'"><span class="search-result-icon">⌕</span><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.detail)+'</small></span><span class="search-result-enter">↵</span></button>').join(''):'<div class="search-empty"><strong>Tidak ada modul yang cocok</strong><span>Periksa ejaan atau kata kunci pencarian.</span></div>';return}
+ const seq=++globalSearchSequence;
+ root.innerHTML='<div class="search-loading" role="status">Mencari data yang dapat diakses…</div>'+modules.slice(0,5).map(x=>'<button type="button" class="search-result" data-search-view="'+x.view+'"><span class="search-result-icon">⌕</span><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.detail)+'</small></span><span class="search-result-enter">↵</span></button>').join('');
+ if(globalSearchTimer)clearTimeout(globalSearchTimer);
+ globalSearchTimer=setTimeout(()=>searchOperationalRecords(q,seq),220);
+}
+async function searchOperationalRecords(q,seq){
+ const root=$('globalSearchResults');if(!root||!profile||seq!==globalSearchSequence)return;
+ const tasks=[];
+ const branch=branchId();
+ const add=(enabled,kind,action,extra,view,fieldKeys,titleKeys,detailFn)=>{if(enabled)tasks.push(call(action,extra).then(data=>({kind,view,rows:data?.[kind]||data?.orders||data?.sales||data?.items||data?.branches||data?.purchase_orders||data?.employees||[],fieldKeys,titleKeys,detailFn})).catch(()=>null))};
+ add(has('branches')||has('staff')||has('reports')||has('pos')||has('inventory')||has('procurement')||has('finance'),'branches','erp-list-branches',{},'branches',['code','name','city'],['code','name'],x=>x.city||x.status||'Cabang');
+ add(has('orders')||has('pos')||has('reports'),'orders','erp-list-fulfillment-orders',branch?{branch_id:branch}:{},'fulfillment',['customer_name','order_number','transaction_code'],['customer_name','transaction_code','order_number'],x=>[x.requested_date,x.fulfillment_status,x.payment_status].filter(Boolean).join(' · '));
+ add(has('pos')||has('reports'),'sales','erp-list-sales',branch?{branch_id:branch}:{},'pos',['transaction_code','customer_reference'],['transaction_code'],x=>[x.payment_status,x.payment_method,money(x.total_idr)].filter(Boolean).join(' · '));
+ add(has('inventory'),'items','erp-list-inventory',branch?{branch_id:branch}:{},'inventory',['sku','name','category'],['sku','name'],x=>[x.category,x.unit].filter(Boolean).join(' · '));
+ add(has('procurement'),'purchase_orders','erp-list-purchase-orders',branch?{branch_id:branch}:{},'purchasing',['po_number','status'],['po_number'],x=>[x.status,money(x.subtotal_idr)].filter(Boolean).join(' · '));
+ add(has('orders'),'orders','erp-list-reseller-sales-orders',branch?{branch_id:branch,limit:50}:{limit:50},'resellerOrders',['order_number','order_status','payment_status','customer_reference'],['order_number'],x=>['Reseller',x.order_status,x.payment_status].filter(Boolean).join(' · '));
+ add(has('hr')||has('staff'),'employees','erp-hr-list-employees',branch?{branch_id:branch}:{},'hr',['display_name','employee_number','job_title'],['display_name','employee_number'],x=>[x.job_title,x.employment_status].filter(Boolean).join(' · '));
+ const groups=(await Promise.all(tasks)).filter(Boolean);
+ if(seq!==globalSearchSequence||!root.isConnected)return;
+ const result=[];
+ for(const group of groups){
+  const found=group.rows.filter(row=>searchMatches(row,q,group.fieldKeys)).slice(0,5);
+  for(const row of found)result.push({kind:group.kind,title:group.titleKeys.map(k=>row?.[k]).filter(Boolean).join(' · ')||'Record',detail:group.detailFn(row),view:group.view});
+ }
+ const moduleResults=navItems.filter(item=>allowedNav(item)&&((item[1]+' '+(views[item[0]]?.[1]||'')).toLocaleLowerCase('id-ID').includes(q))).map(([view,title])=>({kind:'Modul',title,detail:(views[view]||[])[1]||'Buka workspace',view}));
+ const all=[...result,...moduleResults].slice(0,24);
+ if(!all.length){root.innerHTML='<div class="search-empty"><strong>Tidak ada hasil</strong><span>Tidak ditemukan data pada cabang dan izin akun yang aktif.</span></div>';return}
+ const sections=new Map();for(const item of all){if(!sections.has(item.kind))sections.set(item.kind,[]);sections.get(item.kind).push(item)}
+ root.innerHTML=[...sections.entries()].map(([kind,items])=>'<section class="search-group"><div class="search-group-title">'+esc(kind)+'</div>'+items.map(x=>'<button type="button" class="search-result" data-search-view="'+x.view+'"><span class="search-result-icon">⌕</span><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.detail||'Buka modul terkait')+'</small></span><span class="search-result-enter">↵</span></button>').join('')+'</section>').join('');
  root.querySelectorAll('[data-search-view]').forEach(button=>button.onclick=()=>{showView(button.dataset.searchView);closeGlobalSearch()});
 }
 function showView(view){if(!navItems.some(x=>x[0]===view&&allowedNav(x)))view='dashboard';activeView=view;recentViews.unshift(view);recentViews.splice(5);try{localStorage.setItem('dlice-erp-recent',JSON.stringify(recentViews))}catch{}Object.keys(views).forEach(k=>{const el=$(k+'View');if(el)el.classList.toggle('hidden',k!==view)});$('pageTitle').textContent=views[view][0];$('pageSub').textContent=views[view][1];buildNav();loadActive().catch(e=>note(e.message,true));if(view==='purchaseApproval')loadPurchaseOrderPolicies().catch(e=>note(e.message,true))}
@@ -645,7 +676,7 @@ async function printPosReceipt(saleId){
   if(!r)throw new Error('Snapshot struk immutable tidak tersedia.');
   const rows=(r.items||[]).map(item=>'<tr><td>'+esc(item.product_name||item.product_name_snapshot||'Item')+'</td><td>'+esc(item.quantity)+'</td><td>'+money(item.line_total_idr)+'</td></tr>').join('');
   const tenders=(r.tenders||[]).map(t=>'<p>'+esc(t.payment_method)+' · '+money(t.amount_idr)+'</p>').join('');
-  popup.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Struk '+esc(r.transaction_code||saleId)+'</title><style>body{font:13px system-ui;max-width:340px;margin:24px auto;color:#222}h1{text-align:center;font-size:19px}table{width:100%;border-collapse:collapse;margin:18px 0}td{padding:6px 2px;border-bottom:1px solid #ddd}td:last-child{text-align:right}.total{font-size:18px;font-weight:700;text-align:right}@media print{button{display:none}}</style></head><body><h1>D’Lice · Struk Penjualan</h1><p>'+esc(r.transaction_code||'')+'</p><p>'+esc(new Date(r.created_at||Date.now()).toLocaleString('id-ID'))+'</p><table>'+rows+'</table>'+tenders+'<p>Subtotal: '+money(r.subtotal_idr)+'</p><p>Diskon: '+money(r.discount_idr)+'</p><p class="total">Total: '+money(r.total_idr)+'</p><button onclick="window.print()">Cetak</button><div id="globalSearchDialog" class="search-overlay" role="dialog" aria-modal="true" aria-label="Pencarian modul" aria-hidden="true"><div class="search-backdrop" data-close-search></div><div class="search-dialog"><div class="search-dialog-head"><span class="search-mark">⌕</span><input id="globalSearchInput" type="search" autocomplete="off" placeholder="Cari modul yang dapat Anda akses…" aria-label="Cari modul"><kbd>ESC</kbd></div><div class="search-hint">Pencarian navigasi · hasil dibatasi pada modul yang diizinkan akun</div><div id="globalSearchResults" class="search-results"></div></div></div></body></html>');
+  popup.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Struk '+esc(r.transaction_code||saleId)+'</title><style>body{font:13px system-ui;max-width:340px;margin:24px auto;color:#222}h1{text-align:center;font-size:19px}table{width:100%;border-collapse:collapse;margin:18px 0}td{padding:6px 2px;border-bottom:1px solid #ddd}td:last-child{text-align:right}.total{font-size:18px;font-weight:700;text-align:right}@media print{button{display:none}}</style></head><body><h1>D’Lice · Struk Penjualan</h1><p>'+esc(r.transaction_code||'')+'</p><p>'+esc(new Date(r.created_at||Date.now()).toLocaleString('id-ID'))+'</p><table>'+rows+'</table>'+tenders+'<p>Subtotal: '+money(r.subtotal_idr)+'</p><p>Diskon: '+money(r.discount_idr)+'</p><p class="total">Total: '+money(r.total_idr)+'</p><button onclick="window.print()">Cetak</button><div id="globalSearchDialog" class="search-overlay" role="dialog" aria-modal="true" aria-label="Pencarian modul" aria-hidden="true"><div class="search-backdrop" data-close-search></div><div class="search-dialog"><div class="search-dialog-head"><span class="search-mark">⌕</span><input id="globalSearchInput" type="search" autocomplete="off" placeholder="Cari order, transaksi, produk, pelanggan, cabang, staf, stok…" aria-label="Cari modul"><kbd>ESC</kbd></div><div class="search-hint">Cari transaksi, produk, pelanggan, cabang, staf, stok, dan modul sesuai izin akun</div><div id="globalSearchResults" class="search-results"></div></div></div></body></html>');
   popup.document.close();
  }catch(error){popup.close();note(error.message||'Struk gagal dimuat.',true)}
 }
