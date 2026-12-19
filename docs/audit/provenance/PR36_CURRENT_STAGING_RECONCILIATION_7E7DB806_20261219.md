@@ -4550,8 +4550,9 @@ There are not two applied versions in any of these pairs in the current live his
 ### Previously un-applied migration evidence
 
 - `20261129133000_pos_single_cash_tender_allocation` is now present in Staging applied history and its matching source migration exists.
-- `20261205150000_audited_branch_manager_sales_admin_activation` is absent from current applied history and absent from the current `staging` migration directory under that filename.
-- `20261210140511_owner_audited_existing_branch_manager_provisioning` is present in both current source and applied history. Treat it as a candidate successor only; semantic supersession still requires exact SQL/blob comparison.
+- `20261205150000_audited_branch_manager_sales_admin_activation` is absent from applied history and intentionally archived at `docs/migration-source-archive/20261208/20261205150000_audited_branch_manager_sales_admin_activation.sql`, not in the executable migration directory.
+- Exact semantic review shows the archived file defines `dlice_activate_branch_manager_sales_admin_audited` for a fixed QA-TENANT-B activation path. Current source/applied migration `20261210140511_owner_audited_existing_branch_manager_provisioning` defines `dlice_provision_existing_branch_manager_audited`, and the current `dlice-orders` Edge Function calls the new provisioning RPC; there are zero active Edge references to the archived RPC.
+- Classification: the archived `20261205150000` capability is **SUPERSEDED**, not an unexplained missing executable migration. Do not replay the archived migration or edit migration history.
 
 ### Replay and release posture
 
