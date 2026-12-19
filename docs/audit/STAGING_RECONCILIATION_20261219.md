@@ -220,3 +220,20 @@ Current Staging:
 6. Re-run POS price snapshot, Owner approval, reseller catalog, reseller H-2, and tenant-boundary contracts; then perform authenticated positive-path E2E and ledger reconciliation.
 
 No migration was applied and no catalog, product, or price-policy row was changed during this review.
+
+
+## 10. Deployed Edge Function boundary review — 2026-12-19 18:37 UTC
+
+Read-only inspection of the currently deployed Staging `dlice-orders` Edge Function (version 118; `verify_jwt=false`) confirms that the function performs application-level authentication:
+- Admin/ERP paths resolve the Bearer token with Supabase Auth `getUser(token)`, require an active `admin_profiles` row, and resolve tenant membership permissions; Platform Owner additionally requires the server allowlist and `app_metadata.platform_owner=true`.
+- Public checkout/catalog routing actions remain explicitly blocked with HTTP 423 while `PUBLIC_TENANT_ROUTING_RELEASED=false`.
+- Tenant-sensitive admin/ERP actions remain fail-closed unless individually certified; the function-level tenant release constant is false.
+- Public token-based tracking/payment flows and username/password login are served by this shared function, explaining why the gateway-level JWT verification flag is not sufficient by itself to turn on globally. Do not simply change `verify_jwt` to true without splitting the public/login and authenticated routes and revalidating them.
+
+**Disposition:** retain `verify_jwt=false` only with the current application-level auth contract and existing CORS/rate-limit protections; this is not a release approval. Keep both release gates false. A future hardening change should split public/login and authenticated routes into separate Edge Functions, enable gateway JWT verification on the authenticated function, and run the full positive/negative auth matrix before deployment.
+
+### Current Supabase warnings
+- Leaked-password protection remains disabled (Auth configuration warning).
+- `public.pos_resolve_tenant_account_type(uuid)` is SECURITY DEFINER and executable by authenticated users. Read-only inspection confirmed an in-function `auth.uid()` check, active membership / platform-owner claim check, tenant-status check, and empty `search_path`; anon execution is denied. Keep it as a reviewed warning until a least-privilege redesign is implemented and tested.
+
+No Edge Function was deployed or changed in this review.
