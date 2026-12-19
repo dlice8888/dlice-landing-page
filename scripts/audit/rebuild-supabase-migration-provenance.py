@@ -19,11 +19,12 @@ HISTORY = ROOT / "docs/audit/SUPABASE_APPLIED_MIGRATIONS_20261219.json"
 OUTPUT = ROOT / "docs/audit/SUPABASE_MIGRATION_PROVENANCE_20261219.json"
 MIGRATIONS = ROOT / "supabase/migrations"
 
+IDENT = r"([a-z_][\w$]*)(?![\w$\.])"
 PATTERNS = {
-    "creates_tables": re.compile(r"\bCREATE\s+(?:UNLOGGED\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:(public|auth)\.)?([a-z_][\w$]*)", re.I),
-    "alters_tables": re.compile(r"\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?(?:(public|auth)\.)?([a-z_][\w$]*)", re.I),
-    "creates_functions": re.compile(r"\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:FUNCTION|PROCEDURE)\s+(?:(public|auth)\.)?([a-z_][\w$]*)", re.I),
-    "references_tables": re.compile(r"\b(?:REFERENCES|FROM|JOIN|INSERT\s+INTO|UPDATE|DELETE\s+FROM|TRUNCATE\s+TABLE)\s+(public|auth)\.([a-z_][\w$]*)", re.I),
+    "creates_tables": re.compile(r"\bCREATE\s+(?:UNLOGGED\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:(public|auth)\.)?" + IDENT, re.I),
+    "alters_tables": re.compile(r"\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?(?:(public|auth)\.)?" + IDENT, re.I),
+    "creates_functions": re.compile(r"\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:FUNCTION|PROCEDURE)\s+(?:(public|auth)\.)?" + IDENT, re.I),
+    "references_tables": re.compile(r"\b(?:REFERENCES|FROM|JOIN|INSERT\s+INTO|UPDATE|DELETE\s+FROM|TRUNCATE\s+TABLE)\s+(public|auth)\.([a-z_][\w$]*)(?![\w$\.])", re.I),
     "references_functions": re.compile(r"\b(public|auth)\.([a-z_][\w$]*)\s*\(", re.I),
 }
 
@@ -87,7 +88,9 @@ def main() -> None:
         creates_functions = object_names(PATTERNS["creates_functions"], sql, default_schema=True)
         references_tables = object_names(PATTERNS["references_tables"], sql)
         references_functions = object_names(PATTERNS["references_functions"], sql)
-        references_functions = sorted(set(references_functions) - set(creates_functions))
+        references_functions = sorted(
+            set(references_functions) - set(creates_functions) - set(references_tables)
+        )
 
         history = applied_by_version.get(version, [])
         name_relation = None
@@ -138,21 +141,29 @@ def main() -> None:
     providers: dict[tuple[str, str], str] = {}
     for entry in parsed:
         dependencies = set()
-        external = set()
+        resolved_tables = []
+        resolved_functions = []
+        external = []
         for name in entry["references_tables"]:
             provider = providers.get(("table", name))
             if provider and provider != entry["version"]:
                 dependencies.add(provider)
+                resolved_tables.append({"object": name, "provider_version": provider})
             elif not provider:
-                external.add(name)
+                external.append({"kind": "table", "object": name})
         for name in entry["references_functions"]:
             provider = providers.get(("function", name))
             if provider and provider != entry["version"]:
                 dependencies.add(provider)
+                resolved_functions.append({"object": name, "provider_version": provider})
             elif not provider:
-                external.add(name)
+                external.append({"kind": "function", "object": name})
+        entry["resolved_table_dependencies"] = resolved_tables
+        entry["resolved_function_dependencies"] = resolved_functions
         entry["depends_on_source_migration_versions"] = sorted(dependencies)
-        entry["external_or_unresolved_schema_objects"] = sorted(external)
+        entry["external_or_unresolved_schema_objects"] = sorted(
+            external, key=lambda item: (item["kind"], item["object"])
+        )
         for name in entry["creates_tables"] + entry["alters_tables"]:
             providers[("table", name)] = entry["version"]
         for name in entry["creates_functions"]:
