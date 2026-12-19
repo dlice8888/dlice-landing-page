@@ -165,3 +165,58 @@ This is an intentional authenticated resolver with in-function authorization, no
 - Authenticated browser acceptance for each live role: **NOT VERIFIED**.
 - Release gates remain `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`. P01–P09 is a required security gate, not a substitute for business E6 or authenticated browser acceptance.
 - Production remains untouched. No direct Auth user mutation, fabricated business rows, financial adjustment, shift closure, or release-flag change was performed.
+
+
+## 9. Migration source-to-Staging cross-check — 2026-12-19 18:34 UTC
+
+A fresh repository directory listing and Supabase migration-history query were compared:
+
+- Repository source files: **167** SQL migrations.
+- Supabase Staging applied history: **165** migrations.
+- The two source migrations absent from Staging history are:
+  1. `20261219192000_pos_owner_price_policy_snapshot.sql`
+  2. `20261219193000_reseller_catalog_owner_mapping.sql`
+- Disposable local Supabase replay of the repository migration set passed on candidate commit `3f5a812...`; this proves the source set replays in a clean disposable database, not that these two migrations have been applied to live Staging.
+
+### Migration 20261219192000 — Owner POS price policy snapshot
+
+Reviewed source behavior:
+- Adds immutable per-line policy ID/version, customer type, scope, effective time, resolution time, and JSON price snapshot to `pos_sale_items`.
+- Replaces `erp_create_pos_sale` so POS price resolution must come from `dlice_resolve_customer_product_price`; no fallback to `products.unit_price_idr`.
+- Requires a valid open shift, branch actor scope, approved/published catalog mapping, and an effective Owner price policy.
+- Restricts the sale/receipt functions to service-role execution and makes price snapshots immutable after insertion.
+
+Current Staging prerequisites are not satisfied:
+- `customer_price_policies`: **0 rows**.
+- Product `A` (`item-a`): inactive; legacy `unit_price_idr=10000` is not an approved policy.
+- Existing `dlice-default` tenant catalog row is a non-active `[TEST ONLY]` QA fixture with `pending_approval` status.
+- No eligible active product mapping is currently published for the standard seller tenant.
+
+**Disposition: HOLD / DO NOT APPLY to Staging yet.** Applying this migration before Owner activates/publishes the intended product and creates an effective approved price policy would make POS sale creation fail closed with `CUSTOMER_PRICE_PRODUCT_NOT_PUBLISHED` or `CUSTOMER_PRICE_POLICY_NOT_FOUND`. This is the correct fail-closed behavior, but it would interrupt live Staging POS acceptance.
+
+### Migration 20261219193000 — reseller catalog Owner mapping
+
+Reviewed source behavior:
+- Adds/replaces a service-role-only atomic catalog mapping function.
+- Requires an active Platform Owner admin profile and `raw_app_meta_data.platform_owner=true`.
+- Restricts seller catalog target to active/trial standard tenant `dlice-default`.
+- Rejects inactive, QA-fixture, and test-only products; requires an evidence reference; records explicit Owner approval and audit log.
+- Does not create public branch capacity.
+
+Current Staging:
+- `dlice-default`: 1 catalog row, but it is the inactive QA-only fixture above; 0 active approved mappings.
+- `staging-reseller`: 0 catalog rows and 0 active approved mappings.
+- No eligible approved catalog mapping exists to support reseller E2E.
+
+**Disposition: HOLD pending Owner catalog selection and evidence.** Do not call the mapping function with fabricated evidence or QA-only products. The mapping function itself is service-role-only; its execution requires the official Owner workflow and source evidence.
+
+### Required safe order
+
+1. Owner activates/approves the intended real product catalog entry; product `A` remains the only explicitly stated seed-price candidate at Rp10.000, but its inactive state must be resolved through Owner controls.
+2. Owner creates and approves the effective standard price policy for `A`; other prices remain Owner-entered and are not inferred from legacy product columns.
+3. Owner approves eligible reseller catalog mappings with real evidence references.
+4. Recheck policy, catalog, tenant scope, and effective-date rows read-only.
+5. Apply migration 19192000 and 193000 sequentially to Staging only after exact-head dependency review and explicit Staging mutation authorization.
+6. Re-run POS price snapshot, Owner approval, reseller catalog, reseller H-2, and tenant-boundary contracts; then perform authenticated positive-path E2E and ledger reconciliation.
+
+No migration was applied and no catalog, product, or price-policy row was changed during this review.
