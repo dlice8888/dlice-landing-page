@@ -13,8 +13,8 @@ concurrency:
 
 jobs:
   tenant-isolation:
-    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers'
-    name: Run read-only role-based P01-P09
+    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers' || github.ref == 'refs/heads/test/staging-role-authorization-probes-20261215'
+    name: Run read-only role-based P01-P15
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 20
@@ -22,7 +22,7 @@ jobs:
       - name: Require trusted staging or reviewed candidate ref
         run: |
           set -euo pipefail
-          [[ "${GITHUB_REF}" == "refs/heads/staging" || "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" ]] || {
+          [[ "${GITHUB_REF}" == "refs/heads/staging" || "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" || "${GITHUB_REF}" == "refs/heads/test/staging-role-authorization-probes-20261215" ]] || {
             echo "::error::This workflow can run only from staging or the reviewed role-identity candidate branch."
             exit 1
           }
@@ -34,6 +34,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22"
+
+      - name: Validate role-probe source and contract without Staging credentials
+        run: |
+          set -euo pipefail
+          node --check tests/runtime/dlice-tenant-jwt-isolation.mjs
+          node --test tests/contracts/tenant-runtime-probe-contract.test.mjs
 
       - name: Require fail-closed flags and staging credentials before read-only probes
         env:
@@ -92,7 +98,7 @@ jobs:
           echo "exit_code=$result" >> "$GITHUB_OUTPUT"
           exit "$result"
 
-      - name: Execute P01-P09 and tenant/RLS boundary probes
+      - name: Execute P01-P15 and tenant/RLS boundary probes
         id: probes
         continue-on-error: true
         shell: bash
@@ -115,7 +121,7 @@ jobs:
           echo "exit_code=$result" >> "$GITHUB_OUTPUT"
           exit "$result"
 
-      - name: Summarize P01-P09 and configuration preflight
+      - name: Summarize P01-P15 and configuration preflight
         if: always()
         env:
           PROBE_EXIT_CODE: ${{ steps.probes.outputs.exit_code }}
@@ -146,7 +152,7 @@ jobs:
             `- Commit: \`${process.env.GITHUB_SHA}\``,
             `- Workflow run: ${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`,
             `- Configuration inputs individually checked: ${preflight.length}; values were not logged`,
-            `- Counts: PASS ${summary?.pass ?? 0}, FAILED ${summary?.fail ?? 0}, BLOCKED ${summary?.blocked ?? 9}, SKIPPED ${summary?.skipped ?? 0}`,
+            `- Counts: PASS ${summary?.pass ?? 0}, FAILED ${summary?.fail ?? 0}, BLOCKED ${summary?.blocked ?? 15}, SKIPPED ${summary?.skipped ?? 0}`,
             `- Admin/ERP authentication probe exit code: ${process.env.EDGE_AUTH_EXIT_CODE ?? "not run"}`,
             `- Tenant probe exit code: ${process.env.PROBE_EXIT_CODE ?? "not run"}`,
             "",
