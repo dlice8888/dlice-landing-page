@@ -40,6 +40,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Syntax-check the Owner-approved POS E6 runner
+        run: node --check tests/staging/kds-pos-stock-positive.mjs
+
       - name: Require explicit confirmation and exact staging target
         shell: bash
         run: |
