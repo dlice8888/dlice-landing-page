@@ -276,7 +276,7 @@ async function main() {
       new Date(row.effective_from) <= businessNow && (!row.effective_to || new Date(row.effective_to) > businessNow) &&
       (!row.branch_id || row.branch_id === branchId) &&
       (row.scope === "central" || (row.scope === "regional" && row.region_id === branchRows[0]?.region_id) || (row.scope === "branch" && row.branch_id === branchId))
-    ).sort((a,b) => Number(b.version)-Number(a.version) || Number(Boolean(b.branch_id))-Number(Boolean(a.branch_id)))[0];
+    ).sort((a,b) => ({branch:3,regional:2,central:1}[b.scope] - {branch:3,regional:2,central:1}[a.scope]) || Number(b.version)-Number(a.version))[0];
     const recipe = allRecipes.filter((row) => row.product_id === product.id && row.status === "active" &&
       row.effective_from && row.effective_from <= businessDate && (!row.effective_to || row.effective_to >= businessDate) &&
       Number(row.yield_quantity) > 0 && row.yield_unit &&
@@ -464,6 +464,8 @@ async function main() {
   assert.equal(Number(saleItemRows[0].price_policy_version), Number(selectedPricePolicy.version));
   assert.equal(saleItemRows[0].price_customer_type, "standard");
   assert.equal(Number(saleItemRows[0].unit_price_idr), Number(selectedPricePolicy.unit_price_idr));
+  assert.equal(Number(saleItemRows[0].line_total_idr), saleTotalIdr);
+  assert.equal(Number(saleItemRows[0].quantity), 1);
   assert.ok(saleItemRows[0].price_resolved_at && saleItemRows[0].price_snapshot, "Immutable price snapshot metadata must be persisted");
   evidence.price_snapshot = saleItemRows[0];
   pass("Persisted cash tender allocation and immutable Owner Standard price snapshot match the sale", evidence.tender_allocation);
