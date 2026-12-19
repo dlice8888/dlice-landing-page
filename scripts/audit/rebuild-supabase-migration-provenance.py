@@ -20,11 +20,11 @@ OUTPUT = ROOT / "docs/audit/SUPABASE_MIGRATION_PROVENANCE_20261219.json"
 MIGRATIONS = ROOT / "supabase/migrations"
 
 PATTERNS = {
-    "creates_tables": re.compile(r"\bCREATE\s+(?:UNLOGGED\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:public\.)?([a-z_][\w$]*)", re.I),
-    "alters_tables": re.compile(r"\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?(?:public\.)?([a-z_][\w$]*)", re.I),
-    "creates_functions": re.compile(r"\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:FUNCTION|PROCEDURE)\s+(?:public\.)?([a-z_][\w$]*)", re.I),
-    "references_tables": re.compile(r"\b(?:REFERENCES|FROM|JOIN|INSERT\s+INTO|UPDATE|DELETE\s+FROM|TRUNCATE\s+TABLE)\s+(?:ONLY\s+)?(?:public\.)?([a-z_][\w$]*)", re.I),
-    "references_functions": re.compile(r"\bpublic\.([a-z_][\w$]*)\s*\(", re.I),
+    "creates_tables": re.compile(r"\bCREATE\s+(?:UNLOGGED\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:(public|auth)\.)?([a-z_][\w$]*)", re.I),
+    "alters_tables": re.compile(r"\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?(?:(public|auth)\.)?([a-z_][\w$]*)", re.I),
+    "creates_functions": re.compile(r"\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:FUNCTION|PROCEDURE)\s+(?:(public|auth)\.)?([a-z_][\w$]*)", re.I),
+    "references_tables": re.compile(r"\b(?:REFERENCES|FROM|JOIN|INSERT\s+INTO|UPDATE|DELETE\s+FROM|TRUNCATE\s+TABLE)\s+(public|auth)\.([a-z_][\w$]*)", re.I),
+    "references_functions": re.compile(r"\b(public|auth)\.([a-z_][\w$]*)\s*\(", re.I),
 }
 
 
@@ -35,8 +35,11 @@ def run(args: list[str]) -> str:
     return result.stdout.strip()
 
 
-def object_names(pattern: re.Pattern, sql: str) -> list[str]:
-    return sorted(set(match.lower() for match in pattern.findall(sql)))
+def object_names(pattern: re.Pattern, sql: str, *, default_schema: bool = False) -> list[str]:
+    values = set()
+    for schema, name in pattern.findall(sql):
+        values.add(f"{(schema or 'public').lower()}.{name.lower()}" if default_schema else f"{schema.lower()}.{name.lower()}")
+    return sorted(values)
 
 
 def main() -> None:
@@ -68,7 +71,6 @@ def main() -> None:
     duplicate_sql: dict[str, list[str]] = collections.defaultdict(list)
     parsed: list[dict] = []
 
-    # First pass: exact file identity, SQL fingerprint, and lexical object references.
     for path in files:
         relative = path.relative_to(ROOT).as_posix()
         raw = raw_by_path[relative]
@@ -80,14 +82,15 @@ def main() -> None:
         duplicate_sql[sha256].append(relative)
         git_blob_sha = run(["git", "rev-parse", f"{RECEIVER_SHA}:{relative}"])
 
-        creates_tables = object_names(PATTERNS["creates_tables"], sql)
-        alters_tables = object_names(PATTERNS["alters_tables"], sql)
-        creates_functions = object_names(PATTERNS["creates_functions"], sql)
+        creates_tables = object_names(PATTERNS["creates_tables"], sql, default_schema=True)
+        alters_tables = object_names(PATTERNS["alters_tables"], sql, default_schema=True)
+        creates_functions = object_names(PATTERNS["creates_functions"], sql, default_schema=True)
         references_tables = object_names(PATTERNS["references_tables"], sql)
         references_functions = object_names(PATTERNS["references_functions"], sql)
         references_functions = sorted(set(references_functions) - set(creates_functions))
 
         history = applied_by_version.get(version, [])
+        name_relation = None
         if len(history) > 1:
             relation = "DUPLICATE_APPLIED_VERSION"
         elif not history:
@@ -114,7 +117,7 @@ def main() -> None:
             "sql_sha256": sha256,
             "history_records": history,
             "history_relation": relation,
-            "history_name_relation": name_relation if history else None,
+            "history_name_relation": name_relation,
             "applied_body_sha256_verified": False if history else None,
             "creates_tables": creates_tables,
             "alters_tables": alters_tables,
@@ -132,27 +135,28 @@ def main() -> None:
             "search_path_setting_count": len(re.findall(r"\bSET\s+search_path\b", sql, re.I)),
         })
 
-    # Second pass: infer source migration dependencies by matching referenced
-    # tables/functions to the latest earlier migration that created or altered them.
     providers: dict[tuple[str, str], str] = {}
     for entry in parsed:
         dependencies = set()
-        provided = set()
+        external = set()
         for name in entry["references_tables"]:
             provider = providers.get(("table", name))
             if provider and provider != entry["version"]:
                 dependencies.add(provider)
+            elif not provider:
+                external.add(name)
         for name in entry["references_functions"]:
             provider = providers.get(("function", name))
             if provider and provider != entry["version"]:
                 dependencies.add(provider)
+            elif not provider:
+                external.add(name)
         entry["depends_on_source_migration_versions"] = sorted(dependencies)
+        entry["external_or_unresolved_schema_objects"] = sorted(external)
         for name in entry["creates_tables"] + entry["alters_tables"]:
-            provided.add(("table", name))
+            providers[("table", name)] = entry["version"]
         for name in entry["creates_functions"]:
-            provided.add(("function", name))
-        for key in provided:
-            providers[key] = entry["version"]
+            providers[("function", name)] = entry["version"]
 
     fingerprint_groups = {
         sha: paths for sha, paths in duplicate_sql.items() if len(paths) > 1
@@ -163,6 +167,9 @@ def main() -> None:
 
     pending = [entry for entry in parsed if entry["history_relation"] == "PENDING_SOURCE_ONLY"]
     matched = [entry for entry in parsed if entry["history_relation"] == "APPLIED_VERSION_MATCH"]
+    name_relations = collections.Counter(
+        entry["history_name_relation"] or "PENDING" for entry in parsed
+    )
     manifest = {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "repository": os.environ.get("GITHUB_REPOSITORY", "dlice8888/dlice-landing-page"),
@@ -175,11 +182,12 @@ def main() -> None:
         "source_only_pending_count": len(pending),
         "applied_without_source_count": len(applied_without_source),
         "duplicate_source_version_count": len(duplicate_versions),
-        "duplicate_sql_fingerprint_count": len(fingerprint_groups),
+        "duplicate_sql_fingerprint_group_count": len(fingerprint_groups),
+        "history_name_relation_counts": dict(name_relations),
         "applied_without_source_versions": applied_without_source,
         "duplicate_source_versions": duplicate_versions,
         "duplicate_sql_fingerprints": fingerprint_groups,
-        "dependency_extraction": "best-effort lexical SQL identifier scan; semantic review remains authoritative",
+        "dependency_extraction": "best-effort schema-qualified lexical SQL identifier scan; semantic review remains authoritative",
         "applied_body_checksum_note": "Supabase migration history exposes version/name but not the applied SQL body checksum; sql_sha256 identifies current source bytes and does not prove historical body equality.",
         "migrations": parsed,
     }
@@ -187,8 +195,9 @@ def main() -> None:
     print(
         f"source={len(parsed)} applied={len(applied_rows)} matched={len(matched)} "
         f"pending={len(pending)} applied_without_source={len(applied_without_source)} "
-        f"duplicate_versions={len(duplicate_versions)} duplicate_sql={len(fingerprint_groups)}"
+        f"duplicate_versions={len(duplicate_versions)} duplicate_sql_groups={len(fingerprint_groups)}"
     )
+    print(f"history_name_relations={dict(name_relations)}")
     print(f"Wrote {OUTPUT.relative_to(ROOT)}")
 
 
