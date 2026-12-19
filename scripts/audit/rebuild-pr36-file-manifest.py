@@ -2,8 +2,8 @@
 """Rebuild the 36-PR file manifest against exact GitHub base/head trees.
 
 The receiver SHA is recorded separately so every PR path can be classified
-against the current Staging tree without rewriting the PR's own base/head
-provenance. Renames are represented as delete+add to keep blob identity exact.
+against the current Staging tree without rewriting the PR's own provenance.
+Renames are represented as delete+add so old/new object identities stay clear.
 """
 from __future__ import annotations
 
@@ -69,13 +69,13 @@ def parse_raw_diff(raw: bytes) -> list[dict]:
             "status_detail": status,
             "old_mode": old_mode,
             "new_mode": new_mode,
-            "old_blob_sha": None if set(old_sha) == {"0"} else old_sha,
-            "new_blob_sha": None if set(new_sha) == {"0"} else new_sha,
+            "old_object_sha": None if set(old_sha) == {"0"} else old_sha,
+            "new_object_sha": None if set(new_sha) == {"0"} else new_sha,
         })
     return out
 
 
-def tree_blob(receiver_sha: str, path: str) -> str | None:
+def tree_object(receiver_sha: str, path: str) -> dict | None:
     spec = ":(literal)" + path
     raw = run(["git", "ls-tree", "-z", receiver_sha, "--", spec])
     if not raw:
@@ -85,10 +85,10 @@ def tree_blob(receiver_sha: str, path: str) -> str | None:
         return None
     metadata = record.split(b"\t", 1)[0].decode()
     mode, object_type, sha = metadata.split()
-    return sha if object_type == "blob" else None
+    return {"mode": mode, "type": object_type, "sha": sha}
 
 
-def blob_sizes(shas: set[str]) -> dict[str, int]:
+def blob_sizes(shas: set[str]) -> dict[str, int | None]:
     if not shas:
         return {}
     payload = ("\n".join(sorted(shas)) + "\n").encode()
@@ -96,12 +96,15 @@ def blob_sizes(shas: set[str]) -> dict[str, int]:
         "git", "cat-file",
         "--batch-check=%(objectname) %(objecttype) %(objectsize)"
     ], input_bytes=payload)
-    result = {}
+    result: dict[str, int | None] = {}
     for line in raw.decode().splitlines():
-        sha, object_type, size = line.split()
-        if object_type != "blob":
-            raise RuntimeError(f"expected blob for {sha}, got {object_type}")
-        result[sha] = int(size)
+        parts = line.split()
+        if len(parts) == 2 and parts[1] == "missing":
+            result[parts[0]] = None
+            continue
+        if len(parts) != 3 or parts[1] != "blob":
+            raise RuntimeError(f"expected blob object, got: {line}")
+        result[parts[0]] = int(parts[2])
     return result
 
 
@@ -121,9 +124,10 @@ def main() -> None:
         "repository": REPO,
         "receiver": {"ref": "staging", "sha": RECEIVER_SHA},
         "cohort_size": len(pr_ids),
-        "comparison": "each PR current base SHA -> current head SHA; receiver blob SHA is also recorded against the exact Staging receiver tree",
-        "rename_detection": "disabled; renames are represented as one delete and one add so old/new blob identities remain explicit",
+        "comparison": "each PR current base SHA -> current head SHA; receiver object identity is recorded against the exact Staging receiver tree",
+        "rename_detection": "disabled; renames are represented as one delete and one add",
         "fingerprint_algorithm": "SHA-256 of git diff --binary --no-ext-diff --no-renames for the individual path",
+        "object_note": "For gitlinks (mode 160000), blob SHA and byte size are null; the gitlink commit SHA is recorded separately.",
         "pull_requests": [],
     }
 
@@ -148,24 +152,56 @@ def main() -> None:
             base_sha, head_sha
         ])
         entries = parse_raw_diff(raw)
-        all_shas = {
-            entry[key]
+        receiver_objects = {
+            entry["path"]: tree_object(RECEIVER_SHA, entry["path"])
             for entry in entries
-            for key in ("old_blob_sha", "new_blob_sha")
-            if entry[key]
         }
-        sizes = blob_sizes(all_shas)
+
+        blob_shas: set[str] = set()
+        for entry in entries:
+            for side in ("old", "new"):
+                mode = entry[f"{side}_mode"]
+                sha = entry[f"{side}_object_sha"]
+                if sha and mode != "160000":
+                    blob_shas.add(sha)
+            receiver = receiver_objects[entry["path"]]
+            if receiver and receiver["type"] == "blob":
+                blob_shas.add(receiver["sha"])
+
+        sizes = blob_sizes(blob_shas)
+        missing_blobs = [sha for sha, size in sizes.items() if size is None]
+        if missing_blobs:
+            raise RuntimeError(
+                "blob objects unavailable (not gitlinks): " + ", ".join(missing_blobs[:10])
+            )
 
         for entry in entries:
             path = entry["path"]
-            receiver_blob = tree_blob(RECEIVER_SHA, path)
-            entry["old_size_bytes"] = sizes.get(entry["old_blob_sha"], 0)
-            entry["new_size_bytes"] = sizes.get(entry["new_blob_sha"], 0)
-            entry["receiver_blob_sha"] = receiver_blob
-            entry["receiver_size_bytes"] = sizes.get(receiver_blob) if receiver_blob else None
-            if receiver_blob == entry["new_blob_sha"]:
+            for side in ("old", "new"):
+                mode = entry[f"{side}_mode"]
+                sha = entry[f"{side}_object_sha"]
+                is_gitlink = mode == "160000" and sha is not None
+                entry[f"{side}_blob_sha"] = None if is_gitlink else sha
+                entry[f"{side}_gitlink_sha"] = sha if is_gitlink else None
+                entry[f"{side}_size_bytes"] = (
+                    None if is_gitlink or sha is None else sizes[sha]
+                )
+
+            receiver = receiver_objects[path]
+            entry["receiver_blob_sha"] = (
+                receiver["sha"] if receiver and receiver["type"] == "blob" else None
+            )
+            entry["receiver_gitlink_sha"] = (
+                receiver["sha"] if receiver and receiver["type"] == "commit" else None
+            )
+            entry["receiver_size_bytes"] = (
+                sizes.get(receiver["sha"])
+                if receiver and receiver["type"] == "blob" else None
+            )
+            receiver_object_sha = receiver["sha"] if receiver else None
+            if receiver_object_sha == entry["new_object_sha"]:
                 entry["receiver_relation"] = "SAME_AS_PR_HEAD"
-            elif receiver_blob is None:
+            elif receiver is None:
                 entry["receiver_relation"] = "ABSENT_FROM_STAGING"
             else:
                 entry["receiver_relation"] = "DIFFERS_FROM_PR_HEAD"
