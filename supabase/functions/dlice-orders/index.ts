@@ -765,6 +765,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-executive-get-business-day-cutoff": "branches",
     "erp-executive-set-business-day-cutoff": "branches",
     "erp-record-cash-movement": "pos",
+    "erp-list-branch-tasks": "branches",
+    "erp-list-order-notifications": "orders",
     "erp-reconcile-cash-drawer": "pos",
   };
   const executiveApprovalActions = new Set([
@@ -787,6 +789,28 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
 
+  if(action==="erp-list-branch-tasks"){
+    if(!hasPerm("branches"))return fail("Izin Branch Operations diperlukan untuk Task Inbox.",403,origin);
+    const requestedBranch=safeText(body.branch_id,80),assignedBranchIds=await branchIdsForActor().catch(()=>[]);
+    if(requestedBranch&&!isPlatformOwner&&!assignedBranchIds.includes(requestedBranch))return fail("Cabang tugas di luar penugasan ditolak.",403,origin);
+    let query=admin.from("branch_ops_tasks").select("id,tenant_id,branch_id,title,description,due_at,assignee_user_id,priority,status,source_type,source_id,created_by,completed_at,created_at,updated_at,branches(code,name)").order("due_at",{ascending:true,nullsFirst:false}).limit(100);
+    if(requestedBranch)query=query.eq("branch_id",requestedBranch);
+    else if(!isPlatformOwner)query=assignedBranchIds.length?query.in("branch_id",assignedBranchIds):query.eq("branch_id","00000000-0000-0000-0000-000000000000");
+    const {data,error}=await query;
+    if(error)return fail("Task Inbox belum dapat dimuat.",503,origin);
+    return json({tasks:data||[]},200,origin);
+  }
+  if(action==="erp-list-order-notifications"){
+    if(!hasPerm("orders"))return fail("Izin Order Management diperlukan untuk Notification Center.",403,origin);
+    const requestedBranch=safeText(body.branch_id,80),assignedBranchIds=await branchIdsForActor().catch(()=>[]);
+    if(requestedBranch&&!isPlatformOwner&&!assignedBranchIds.includes(requestedBranch))return fail("Cabang notifikasi di luar penugasan ditolak.",403,origin);
+    let query=admin.from("order_notification_outbox").select("id,tenant_id,branch_id,order_id,channel,status,attempt_count,last_error,created_at,updated_at,branches(code,name)").order("created_at",{ascending:false}).limit(100);
+    if(requestedBranch)query=query.eq("branch_id",requestedBranch);
+    else if(!isPlatformOwner)query=assignedBranchIds.length?query.in("branch_id",assignedBranchIds):query.eq("branch_id","00000000-0000-0000-0000-000000000000");
+    const {data,error}=await query;
+    if(error)return fail("Notification Center belum dapat dimuat.",503,origin);
+    return json({notifications:data||[]},200,origin);
+  }
   if(action==="admin-session-info"){return json({role:actor.profile.role,permissions:actor.profile.permissions||[],display_name:actor.profile.display_name||actor.profile.username||""},200,origin);}
 
   if(action==="admin-payment-settings"){if(!isPlatformOwner)return fail("Hanya Owner.",403,origin);const {data,error}=await admin.from("payment_settings").select("method,display_name,instructions,account_name,account_number,qr_storage_path,is_enabled,updated_at").order("method");if(error)return fail("Pengaturan gagal dimuat.",500,origin);const settings=[];for(const s of data||[]){let qr_url=null;if(s.qr_storage_path){const {data:u}=await admin.storage.from("dlice-payment-assets").createSignedUrl(s.qr_storage_path,3600);qr_url=u?.signedUrl||null;}settings.push({...s,qr_url});}return json({settings},200,origin);}
