@@ -12,10 +12,11 @@ These migrations are part of PR #362 and are **not applied to shared Staging or 
 1. POS resolves the `standard` customer price through `dlice_resolve_customer_product_price` at the database transaction timestamp.
 2. POS does not fall back to `products.unit_price_idr` when an effective Owner policy is absent.
 3. POS sale items retain policy ID/version, customer type, scope, effective time, resolved time, and a JSON price snapshot; receipt snapshots carry the same price evidence.
-4. Price snapshot identity and contents are immutable after insertion.
-5. Reseller catalog mapping is a separate Owner-authorized action, requires explicit approval evidence, excludes QA-only products, and does not publish public branch capacity.
-6. Reseller catalog listing exposes only approved active product mappings with effective central reseller quantity tiers.
-7. Reseller price policies remain central-scope quantity tiers in this batch. Regional/branch reseller price resolution is not enabled by these changes.
+4. POS sales start as `pending`; cash becomes `paid` only after atomic tender finalization, and Midtrans remains `pending` until verified provider confirmation. Manual transfer/QRIS remains pending until HQ approval and tender finalization.
+5. Price snapshot identity and contents are immutable after insertion.
+6. Reseller catalog mapping is a separate Owner-authorized action, requires explicit approval evidence, excludes QA-only products, and does not publish public branch capacity.
+7. Reseller catalog listing exposes only approved active product mappings with effective central reseller quantity tiers.
+8. Reseller price policies remain central-scope quantity tiers in this batch. Regional/branch reseller price resolution is not enabled by these changes.
 
 ## Preconditions before Staging apply
 
