@@ -64,3 +64,17 @@ test("manual POS staging E2E verifies hold/list/resume idempotency and immutable
     /receiptReplay\.snapshot, receipt\.snapshot/,
   ]) assert.match(stagingE2E, assertion);
 });
+
+
+const cashCloseSql = readFileSync("supabase/tests/pos_cash_reconciliation_idempotency_close_gate.test.sql", "utf8");
+
+test("disposable pgTAP suite covers both rejected and successful reconciled shift-close paths", () => {
+  assert.match(cashCloseSql, /select plan\\(28\\)/);
+  assert.match(cashCloseSql, /pos_cash_reconciliation_required/);
+  assert.match(cashCloseSql, /pos_cash_reconciliation_stale/);
+  assert.match(cashCloseSql, /valid close baseline/);
+  assert.match(cashCloseSql, /valid reconciled close/);
+  assert.match(cashCloseSql, /result->'shift'->>'status'[\\s\\S]*?'closed'/);
+  assert.match(cashCloseSql, /successful close writes exactly one immutable close snapshot/);
+  assert.match(cashCloseSql, /successful close snapshot records the operator counted cash amount/);
+});
