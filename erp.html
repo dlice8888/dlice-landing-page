@@ -440,7 +440,7 @@ function closeGlobalSearch(){const dialog=$('globalSearchDialog');if(dialog){dia
 let globalSearchSequence=0,globalSearchTimer=null;
 function recentGlobalSearches(){try{return JSON.parse(localStorage.getItem('dlice-erp-search-recent')||'[]').filter(x=>typeof x==='string').slice(0,6)}catch{return[]}}
 function rememberGlobalSearch(q){const value=String(q||'').trim();if(value.length<2)return;const next=[value,...recentGlobalSearches().filter(x=>x.toLocaleLowerCase('id-ID')!==value.toLocaleLowerCase('id-ID'))].slice(0,6);try{localStorage.setItem('dlice-erp-search-recent',JSON.stringify(next))}catch{}}
-function highlightSearchText(value,q){const safe=esc(value),needle=String(q||'').trim().replace(/[.*+?^${}()|[\\]\\\\]/g,'\\let globalSearchSequence=0,globalSearchTimer=null;');return needle?safe.replace(new RegExp('('+esc(needle)+')','ig'),'<mark>$1</mark>'):safe}
+function highlightSearchText(value,q){const safe=esc(value),needle=esc(String(q||'').trim());if(!needle)return safe;const lower=safe.toLocaleLowerCase('id-ID'),target=needle.toLocaleLowerCase('id-ID');let out='',cursor=0,index;while((index=lower.indexOf(target,cursor))>=0){out+=safe.slice(cursor,index)+'<mark>'+safe.slice(index,index+needle.length)+'</mark>';cursor=index+needle.length}return out+safe.slice(cursor)}
 
 function searchMatches(value,q,keys){return String(keys.map(key=>value?.[key]??'').join(' ')).toLocaleLowerCase('id-ID').includes(q)}
 function renderGlobalSearch(query){
