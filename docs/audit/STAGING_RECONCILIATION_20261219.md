@@ -237,3 +237,29 @@ Read-only inspection of the currently deployed Staging `dlice-orders` Edge Funct
 - `public.pos_resolve_tenant_account_type(uuid)` is SECURITY DEFINER and executable by authenticated users. Read-only inspection confirmed an in-function `auth.uid()` check, active membership / platform-owner claim check, tenant-status check, and empty `search_path`; anon execution is denied. Keep it as a reviewed warning until a least-privilege redesign is implemented and tested.
 
 No Edge Function was deployed or changed in this review.
+
+
+## 11. Latest Staging row-count and membership refresh — 2026-12-19 18:39 UTC
+
+A further read-only SQL refresh confirms the following current counts:
+
+| Entity | Rows |
+|---|---:|
+| Standard orders / items / payment records | 7 / 21 / 6 |
+| Finance journal entries | 166 |
+| POS sales / receipts | 130 / 100 |
+| Payment settlements / settlement items | 66 / 66 |
+| Reseller sales orders | 0 |
+| Inventory stock ledger | 0 |
+| Production batches | 0 |
+| POS shifts / close snapshots | 47 / 4 |
+| Cash reconciliations / POS cash reconciliation snapshots | 0 / 0 |
+| Customer price policies | 0 |
+| Tenant product catalog mappings | 1 |
+
+Tenant membership/catalog refresh:
+- `dlice-default` (Standard, active): 3 active memberships, 1 catalog row, **0 approved active product mappings**.
+- `staging-reseller` (Reseller, trial): 1 active membership, 0 catalog rows, **0 approved active product mappings**.
+- `staging-isolation` (Standard, trial): 0 active memberships, 0 catalog rows.
+
+This confirms that the reseller tenant Owner membership exists but there is still no operational reseller membership/catalog mapping or reseller order. The one active membership is not evidence that reseller sales workflow is ready. No data changed.
