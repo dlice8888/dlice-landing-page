@@ -125,9 +125,16 @@ jobs:
           docker exec \
             -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
             "$db_container" bash /tmp/pos-tenant-bom-consumption.sh
-          # pgTAP and disposable probes may leave fixture rows behind. Recreate the empty
-          # post-migration database before Auth/HR runtime so bootstrap tests never inherit
-          # Owner identities created by pgTAP fixtures.
+          # pgTAP fixtures can create Auth users, while Supabase's local reset preserves
+          # the Auth schema on some CLI/database combinations. Remove only disposable local
+          # Auth identities before the clean runtime reset; CASCADE clears their dependent
+          # profile/membership rows. This container is the per-run local DB, never shared Staging.
+          docker exec "$db_container" psql \
+            'postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
+            -v ON_ERROR_STOP=1 -c 'TRUNCATE TABLE auth.users CASCADE;'
+          echo "PASS: disposable pgTAP Auth fixtures removed before clean HR runtime reset."
+          # Recreate the empty post-migration database before Auth/HR runtime so bootstrap
+          # tests start without any owner identities left by SQL fixtures.
           supabase db reset --no-seed
           echo "PASS: clean post-migration runtime database recreated after pgTAP and concurrency probes."
           # Restart the local stack before Auth/REST/Edge probes.
