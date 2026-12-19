@@ -157,6 +157,10 @@
 <div class="panelhead"><div><h2>Harga Produk · Owner</h2><p class="muted">Atur harga pembeli biasa dan harga reseller bertingkat berdasarkan quantity. Perubahan dicatat dengan versi, masa berlaku, alasan, dan audit.</p></div><button type="button" id="reloadCustomerPrices" class="secondary">Muat ulang</button></div>
 <form id="customerPriceForm" class="formgrid">
 <div class="field"><label for="customerPriceType">Jenis pelanggan</label><select id="customerPriceType" required><option value="standard">Pembeli biasa · Retail</option><option value="reseller">Reseller · Harga quantity tier</option></select></div>
+<div class="field"><label for="customerPriceScope">Cakupan kebijakan harga</label><select id="customerPriceScope" required><option value="central">Pusat · baseline</option><option value="regional">Regional · override</option><option value="branch">Cabang · override paling spesifik</option></select></div>
+<div class="field hidden" id="customerPriceRegionWrap"><label for="customerPriceRegion">Region</label><select id="customerPriceRegion"></select></div>
+<div class="field hidden" id="customerPriceBranchWrap"><label for="customerPriceBranch">Cabang</label><select id="customerPriceBranch"></select></div>
+<div class="field full"><p id="customerPriceScopeHint" class="muted">Hierarki harga: pusat → regional → cabang; kebijakan paling spesifik yang cocok akan berlaku. Harga reseller saat ini menggunakan scope pusat.</p></div>
 <div class="field"><label for="customerPriceProduct">Produk D'Lice</label><select id="customerPriceProduct" required></select></div>
 <div class="field"><label for="customerPriceMinQty">Minimum quantity</label><input id="customerPriceMinQty" type="number" min="1" step="1" value="1" required></div>
 <div class="field"><label for="customerPriceMaxQty">Maksimum quantity (kosong = tanpa batas)</label><input id="customerPriceMaxQty" type="number" min="1" step="1" placeholder="Tanpa batas"></div>
@@ -182,6 +186,8 @@
   <div><h3>Produk aktif yang disetujui Owner</h3><div id="ownerCatalogProducts" class="list"><p class="muted">Memuat produk…</p></div></div>
   <div><h3>Cabang tujuan publikasi</h3><div id="ownerCatalogBranches" class="list"><p class="muted">Pilih tenant untuk melihat cabang aktif.</p></div></div>
   <div class="actions"><button type="submit" id="publishOwnerCatalog">Publikasikan katalog & ketersediaan cabang</button></div>
+  <div class="notice">Katalog reseller memakai mapping produk Owner tanpa membuat branch capacity publik. Produk baru muncul di Login Operasional reseller setelah Owner juga menetapkan quantity-tier price policy.</div>
+  <div class="actions"><button type="button" id="mapResellerCatalog" class="secondary">Map produk terpilih ke katalog reseller</button></div>
   <div id="ownerCatalogPublishResult" class="muted" role="status" aria-live="polite"></div>
  </form>
 </div>
@@ -919,12 +925,27 @@ function customerPriceWibIso(value){
  if(!Number.isFinite(date.getTime()))throw new Error('Tanggal berlaku tidak valid.');
  return date.toISOString();
 }
+let customerPriceProducts=[];
+let customerPriceRegions=[];
+let customerPriceBranches=[];
+let customerPriceSellerTenantId='';
+function customerPriceScopeLabel(policy){
+ if(policy.scope==='regional'){
+  const region=customerPriceRegions.find(item=>item.id===policy.regionId);
+  return 'Regional · '+(region?.name||policy.regionId||'scope tidak diketahui');
+ }
+ if(policy.scope==='branch'){
+  const branch=customerPriceBranches.find(item=>item.id===policy.branchId);
+  return 'Cabang · '+(branch?.code||branch?.name||policy.branchId||'scope tidak diketahui');
+ }
+ return 'Pusat · baseline';
+}
 function renderCustomerPricePolicies(policies){
- const productName=id=>products.find(p=>p.id===id)?.name||id;
+ const productName=id=>customerPriceProducts.find(p=>p.id===id)?.name||id;
  $('customerPricePolicyList').innerHTML=(policies||[]).map(p=>{
   const quantity=p.customerType==='standard'?'Retail · semua quantity':('Reseller · '+p.minQuantity+'–'+(p.maxQuantity??'∞')+' unit');
   const period=new Date(p.effectiveFrom).toLocaleString('id-ID')+' – '+(p.effectiveTo?new Date(p.effectiveTo).toLocaleString('id-ID'):'tanpa akhir');
-  return '<div class="listitem"><div><strong>'+esc(productName(p.productId))+' · '+esc(p.customerType==='standard'?'Pembeli biasa':'Reseller')+'</strong><small>'+esc(quantity)+' · '+money(p.unitPriceIdr)+'/unit</small><small>'+esc(p.scope)+' · v'+esc(p.version)+' · '+esc(period)+'</small></div></div>';
+  return '<div class="listitem"><div><strong>'+esc(productName(p.productId))+' · '+esc(p.customerType==='standard'?'Pembeli biasa':'Reseller')+'</strong><small>'+esc(quantity)+' · '+money(p.unitPriceIdr)+'/unit</small><small>'+esc(customerPriceScopeLabel(p))+' · v'+esc(p.version)+' · '+esc(period)+'</small></div></div>';
  }).join('')||'<p class="muted">Belum ada kebijakan harga. Tetapkan harga retail dan tier reseller pertama dari formulir di atas.</p>';
 }
 async function loadCustomerPricePolicies(){
@@ -961,6 +982,29 @@ async function loadOwnerCatalogTenant(){
 $('ownerCatalogTenant').onchange=()=>loadOwnerCatalogTenant().catch(e=>note(e.message,true));
 $('reloadOwnerCatalog').onclick=()=>loadOwnerCatalogView().then(()=>note('Data katalog diperbarui.')).catch(e=>note(e.message,true));
 $('reloadOwnerCatalogMappings').onclick=()=>loadOwnerCatalogTenant().then(()=>note('Mapping katalog diperbarui.')).catch(e=>note(e.message,true));
+$('mapResellerCatalog').addEventListener('click',async()=>{
+ const button=$('mapResellerCatalog');button.disabled=true;
+ try{
+  const tenantId=$('ownerCatalogTenant').value;
+  const tenant=ownerCatalogTenants.find(item=>item.id===tenantId);
+  if(tenant?.slug!=='dlice-default')throw new Error('Katalog reseller harus menggunakan tenant penjual D\'Lice default.');
+  const productIds=[...document.querySelectorAll('[data-owner-catalog-product]:checked')].map(x=>x.dataset.ownerCatalogProduct);
+  const selectedProducts=productIds.map(id=>{
+   const product=ownerCatalogProducts.find(p=>p.id===id);
+   const evidence=document.querySelector('[data-owner-catalog-evidence="'+id+'"]')?.value.trim()||'';
+   if(!product||evidence.length<8)throw new Error('Setiap produk terpilih wajib memiliki referensi persetujuan Owner minimal 8 karakter.');
+   return {product_id:product.id,evidence_reference:evidence};
+  });
+  if(!selectedProducts.length)throw new Error('Pilih minimal satu produk aktif non-QA untuk katalog reseller.');
+  const result=await call('erp-map-reseller-order-catalog',{seller_tenant_id:tenantId,products:selectedProducts});
+  $('ownerCatalogPublishResult').textContent='Katalog reseller memetakan '+result.catalog.mapped_count+' produk. Branch capacity publik tidak dibuat.';
+  note('Mapping katalog reseller berhasil dan tercatat pada audit log.');
+  document.querySelectorAll('[data-owner-catalog-product]').forEach(x=>x.checked=false);
+  document.querySelectorAll('[data-owner-catalog-evidence]').forEach(x=>x.value='');
+  await loadOwnerCatalogTenant();
+ }catch(error){$('ownerCatalogPublishResult').textContent=error.message;note(error.message,true)}finally{button.disabled=false}
+});
+
 $('ownerCatalogPublishForm').addEventListener('submit',async event=>{
  event.preventDefault();
  const button=$('publishOwnerCatalog');button.disabled=true;
@@ -986,9 +1030,17 @@ $('ownerCatalogPublishForm').addEventListener('submit',async event=>{
 
 async function loadCustomerPriceView(){
  if(!isOwner())throw new Error('Menu harga hanya dapat diakses Owner.');
- const d=await call('admin-list-products');
- products=d.products||[];
- fillSelect('customerPriceProduct',products,'id',p=>p.name,'Pilih produk');
+ const [productData,scopeData]=await Promise.all([
+  call('admin-list-products'),call('admin-list-price-scopes')
+ ]);
+ customerPriceProducts=(productData.products||[]).filter(p=>p.is_active===true&&!/^qa-/i.test(p.slug||'')&&!/^\[test only\]/i.test(p.name||''));
+ customerPriceRegions=scopeData.regions||[];
+ customerPriceBranches=scopeData.branches||[];
+ customerPriceSellerTenantId=scopeData.seller_tenant_id||'';
+ fillSelect('customerPriceProduct',customerPriceProducts,'id',p=>p.name,'Pilih produk aktif');
+ fillSelect('customerPriceRegion',customerPriceRegions,'id',r=>r.region_code+' · '+r.name,'Pilih region');
+ fillSelect('customerPriceBranch',customerPriceBranches,'id',b=>b.code+' · '+b.name,'Pilih cabang');
+ syncCustomerPriceScopeControls();
  await loadCustomerPricePolicies();
 }
 function syncCustomerPriceQuantityFields(){
@@ -998,21 +1050,45 @@ function syncCustomerPriceQuantityFields(){
  if(standard){$('customerPriceMinQty').value='1';$('customerPriceMaxQty').value='';}
  else if(!$('customerPriceMinQty').value||$('customerPriceMinQty').value==='1')$('customerPriceMinQty').value='1';
 }
+function syncCustomerPriceScopeControls(){
+ const reseller=$('customerPriceType').value==='reseller';
+ const scope=$('customerPriceScope');
+ if(reseller)scope.value='central';
+ scope.disabled=reseller;
+ const selected=scope.value;
+ const showRegion=!reseller&&selected==='regional';
+ const showBranch=!reseller&&selected==='branch';
+ $('customerPriceRegionWrap').classList.toggle('hidden',!showRegion);
+ $('customerPriceBranchWrap').classList.toggle('hidden',!showBranch);
+ $('customerPriceRegion').required=showRegion;
+ $('customerPriceBranch').required=showBranch;
+ $('customerPriceScopeHint').textContent=reseller
+  ? 'Harga reseller menggunakan quantity tier pada scope pusat. Regional/cabang tidak digunakan oleh resolver order reseller saat ini.'
+  : 'Hierarki harga: pusat → regional → cabang. Pusat menjadi baseline; kebijakan regional dan cabang yang cocok menjadi override lebih spesifik.';
+}
 syncCustomerPriceQuantityFields();
-$('customerPriceType').onchange=syncCustomerPriceQuantityFields;
+syncCustomerPriceScopeControls();
+$('customerPriceType').onchange=()=>{syncCustomerPriceQuantityFields();syncCustomerPriceScopeControls();};
+$('customerPriceScope').onchange=syncCustomerPriceScopeControls;
 $('customerPriceForm').addEventListener('submit',async event=>{
  event.preventDefault();
  const button=$('saveCustomerPrice');button.disabled=true;
  try{
   const customerType=$('customerPriceType').value;
+  const scope=customerType==='reseller'?'central':$('customerPriceScope').value;
+  const regionId=scope==='regional'?$('customerPriceRegion').value:null;
+  const branchId=scope==='branch'?$('customerPriceBranch').value:null;
+  if(scope==='regional'&&!regionId)throw new Error('Pilih region aktif untuk kebijakan regional.');
+  if(scope==='branch'&&!branchId)throw new Error('Pilih cabang aktif untuk kebijakan cabang.');
   const minQuantity=customerType==='standard'?1:Number($('customerPriceMinQty').value);
   const maxRaw=$('customerPriceMaxQty').value;
   const maxQuantity=customerType==='standard'||!maxRaw?null:Number(maxRaw);
   const effectiveFrom=customerPriceWibIso($('customerPriceFrom').value);
   const effectiveTo=$('customerPriceTo').value?customerPriceWibIso($('customerPriceTo').value):null;
   await call('admin-set-customer-price-tier',{
-   customer_type:customerType,scope:'central',product_id:$('customerPriceProduct').value,
-   min_quantity:minQuantity,max_quantity:maxQuantity,unit_price_idr:Number($('customerPriceUnit').value),
+   seller_tenant_id:customerPriceSellerTenantId,customer_type:customerType,scope,region_id:regionId,branch_id:branchId,
+   product_id:$('customerPriceProduct').value,min_quantity:minQuantity,max_quantity:maxQuantity,
+   unit_price_idr:Number($('customerPriceUnit').value),
    effective_from:effectiveFrom,effective_to:effectiveTo,reason:$('customerPriceReason').value.trim(),
    idempotency_key:crypto.randomUUID()
   });

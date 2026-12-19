@@ -6,7 +6,9 @@ const edge = await readFile(new URL("../../supabase/functions/dlice-orders/index
 
 test("Owner price-policy actions are registered behind the catalog action gate", () => {
   assert.match(edge, /"admin-list-customer-price-policies": "catalog"/);
+  assert.match(edge, /"admin-list-price-scopes": "catalog"/);
   assert.match(edge, /"admin-set-customer-price-tier": "catalog"/);
+  assert.match(edge, /"erp-map-reseller-order-catalog": "catalog"/);
 });
 
 test("only Platform Owner may list or mutate customer price policies", () => {
@@ -33,4 +35,28 @@ test("Edge Function validates quantity, IDR price, effective dates and idempoten
   assert.match(set, /p_min_quantity: minQuantity/);
   assert.match(set, /p_max_quantity: maxQuantity/);
   assert.match(set, /p_effective_from: effectiveFrom\.toISOString\(\)/);
+});
+
+test("Owner price scope discovery is tenant-filtered and exposes only active regions and branches", () => {
+  const scopes = edge.slice(edge.indexOf('if (action === "admin-list-price-scopes")'), edge.indexOf('if (action === "admin-list-customer-price-policies")'));
+  assert.match(scopes, /if \(!isPlatformOwner\)/);
+  assert.match(scopes, /from\("tenant_regions"\)/);
+  assert.match(scopes, /from\("branches"\)/);
+  assert.match(scopes, /eq\("tenant_id", seller\.id\)/);
+  assert.match(scopes, /eq\("is_active", true\)/);
+  assert.match(scopes, /eq\("status", "active"\)/);
+});
+
+test("reseller catalog mapping is Platform Owner-only and does not publish public branch capacity", () => {
+  const mapping = edge.slice(edge.indexOf('if (action === "erp-map-reseller-order-catalog")'), edge.indexOf('if (action === "admin-upload-product-photo")'));
+  assert.match(mapping, /if \(!isPlatformOwner\)/);
+  assert.match(mapping, /dlice_map_reseller_order_catalog_atomic/);
+  assert.match(mapping, /public_branch_capacity_created: false/);
+  assert.doesNotMatch(mapping, /branch_product_capacity|publish_product_catalog/);
+});
+
+test("reseller price policies fail closed outside the central quantity-tier scope", () => {
+  const set = edge.slice(edge.indexOf('if (action === "admin-set-customer-price-tier")'), edge.indexOf('if (action === "erp-map-reseller-order-catalog")'));
+  assert.match(set, /customerType === "reseller" && scope !== "central"/);
+  assert.match(set, /scope regional\/cabang belum menjadi dasar harga order reseller/);
 });

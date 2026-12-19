@@ -693,7 +693,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "admin-configure-product": "catalog",
     "admin-list-products": "catalog",
     "admin-list-customer-price-policies": "catalog",
+    "admin-list-price-scopes": "catalog",
     "admin-set-customer-price-tier": "catalog",
+    "erp-map-reseller-order-catalog": "catalog",
     "admin-save-product": "catalog",
     "admin-upload-product-photo": "catalog",
     "admin-list-staff": "staff",
@@ -1069,6 +1071,21 @@ if (action === "admin-set-profile-role") {
     return json({ products }, 200, origin);
   }
 
+  if (action === "admin-list-price-scopes") {
+    if (!isPlatformOwner) return fail("Hanya Owner yang dapat melihat cakupan harga.", 403, origin);
+    const { data: seller, error: sellerError } = await admin.from("tenants")
+      .select("id,slug,account_type").eq("slug", "dlice-default").eq("account_type", "standard").maybeSingle();
+    if (sellerError || !seller?.id) return fail("Tenant penjual D'Lice tidak ditemukan.", 409, origin);
+    const [{ data: regions, error: regionError }, { data: branches, error: branchError }] = await Promise.all([
+      admin.from("tenant_regions").select("id,tenant_id,region_code,name,is_active")
+        .eq("tenant_id", seller.id).eq("is_active", true).order("region_code"),
+      admin.from("branches").select("id,tenant_id,region_id,code,name,status,timezone")
+        .eq("tenant_id", seller.id).eq("status", "active").order("code"),
+    ]);
+    if (regionError || branchError) return fail("Cakupan region/cabang gagal dimuat.", 503, origin);
+    return json({ seller_tenant_id: seller.id, regions: regions ?? [], branches: branches ?? [] }, 200, origin);
+  }
+
   if (action === "admin-list-customer-price-policies") {
     if (!isPlatformOwner) return fail("Hanya Owner yang dapat melihat kebijakan harga.", 403, origin);
     const customerType = safeText(body.customer_type, 20) || null;
@@ -1100,6 +1117,9 @@ if (action === "admin-set-profile-role") {
     const idempotencyKey = safeText(body.idempotency_key, 160);
     const effectiveFrom = new Date(effectiveFromRaw);
     const effectiveTo = effectiveToRaw ? new Date(effectiveToRaw) : null;
+    if (customerType === "reseller" && scope !== "central") {
+      return fail("Kebijakan harga reseller saat ini menggunakan scope pusat; scope regional/cabang belum menjadi dasar harga order reseller.", 422, origin);
+    }
     if (!productId || !["standard", "reseller"].includes(customerType) ||
         !["central", "regional", "branch"].includes(scope) ||
         !Number.isSafeInteger(minQuantity) || minQuantity < 1 ||
@@ -1144,6 +1164,41 @@ if (action === "admin-set-profile-role") {
       return fail("Kebijakan harga gagal disimpan. Periksa produk dan rentang harga.", 422, origin);
     }
     return json({ policy: data }, 200, origin);
+  }
+
+  if (action === "erp-map-reseller-order-catalog") {
+    if (!isPlatformOwner) return fail("Hanya Platform Owner yang dapat memetakan katalog reseller.", 403, origin);
+    const sellerTenantId = safeText(body.seller_tenant_id, 80);
+    const products = Array.isArray(body.products) ? body.products : [];
+    if (!sellerTenantId || !products.length || products.length > 100) {
+      return fail("Tenant penjual dan minimal satu produk wajib dipilih.", 422, origin);
+    }
+    const cleanedProducts = products.map((item: any) => ({
+      product_id: safeText(item?.product_id ?? item?.productId, 80),
+      evidence_reference: safeText(item?.evidence_reference ?? item?.evidenceReference, 240),
+    }));
+    if (cleanedProducts.some((item: any) =>
+      !item.product_id || !/^[0-9a-f-]{36}$/i.test(item.product_id) ||
+      item.evidence_reference.length < 8
+    ) || new Set(cleanedProducts.map((item: any) => item.product_id)).size !== cleanedProducts.length) {
+      return fail("Setiap produk harus unik dan memiliki referensi persetujuan Owner.", 422, origin);
+    }
+    const { data, error } = await admin.rpc("dlice_map_reseller_order_catalog_atomic", {
+      p_actor_user_id: actor.user.id,
+      p_seller_tenant_id: sellerTenantId,
+      p_products: cleanedProducts,
+    });
+    if (error || !data?.ok) {
+      const message = error?.message || "";
+      if (message.includes("PLATFORM_OWNER_REQUIRED") || message.includes("TENANT_INVALID")) {
+        return fail("Owner atau tenant penjual tidak diizinkan.", 403, origin);
+      }
+      if (message.includes("PRODUCT_NOT_ELIGIBLE")) {
+        return fail("Katalog reseller hanya boleh memuat produk aktif non-QA yang disetujui Owner.", 422, origin);
+      }
+      return fail("Pemetaan katalog reseller gagal; periksa produk dan bukti persetujuan Owner.", 409, origin);
+    }
+    return json({ ok: true, catalog: data, public_branch_capacity_created: false }, 200, origin);
   }
 
   if (action === "admin-upload-product-photo") {

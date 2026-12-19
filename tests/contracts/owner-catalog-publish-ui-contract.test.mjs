@@ -46,6 +46,32 @@ test("catalog publication remains Platform Owner-only and server-authorized", ()
 });
 
 test("price policy dropdown does not present legacy base product prices as resolved customer prices", () => {
-  assert.match(html, /fillSelect\('customerPriceProduct',products,'id',p=>p\.name,'Pilih produk'\)/);
+  assert.match(html, /fillSelect\('customerPriceProduct',customerPriceProducts,'id',p=>p\.name,'Pilih produk aktif'\)/);
   assert.doesNotMatch(html, /fillSelect\('customerPriceProduct',products,'id',p=>p\.name\+' · '\+money\(p\.unit_price_idr\)/);
+});
+
+test("Owner can map active products into the reseller catalog without publishing public branches", () => {
+  assert.match(html, /id="mapResellerCatalog"/);
+  assert.match(html, /erp-map-reseller-order-catalog/);
+  assert.match(html, /tenant\?\.slug!=='dlice-default'/);
+  assert.match(html, /evidence_reference:evidence/);
+  assert.match(html, /public_branch_capacity_created|Branch capacity publik tidak dibuat/);
+  assert.match(edge, /dlice_map_reseller_order_catalog_atomic/);
+  assert.match(edge, /public_branch_capacity_created:\s*false/);
+});
+
+test("Owner pricing UI supports central, regional and branch scopes with reseller central-only behavior", () => {
+  for (const token of [
+    'id="customerPriceScope"',
+    'value="central"',
+    'value="regional"',
+    'value="branch"',
+    'id="customerPriceRegion"',
+    'id="customerPriceBranch"',
+    'id="customerPriceScopeHint"',
+  ]) assert.ok(html.includes(token), "missing price scope UI token: " + token);
+  assert.match(html, /customerType==='reseller'\?'central':\$\('customerPriceScope'\)\.value/);
+  assert.match(html, /Regional\/cabang tidak digunakan oleh resolver order reseller/);
+  assert.match(edge, /customerType === "reseller" && scope !== "central"/);
+  assert.match(edge, /admin-list-price-scopes/);
 });

@@ -18,8 +18,8 @@ psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 -q <<SQL
 begin;
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
 
-insert into public.tenants(id,slug,legal_name,status,plan_code,settings)
-values ('$tenant_id','pos-tenant-bom-test','POS Tenant BOM Test','active','starter','{}');
+insert into public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
+values ('$tenant_id','pos-tenant-bom-test','POS Tenant BOM Test','active','starter','{}','standard');
 insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 values ('$actor_id','authenticated','authenticated','pos-tenant-bom-test@invalid.example','{"platform_owner":true}','{}',now(),now());
 insert into public.admin_profiles(user_id,role,display_name,is_active,permissions)
@@ -45,14 +45,35 @@ values ('$recipe_id','$product_id',1,10,'pcs','active',current_date,'$actor_id',
 insert into public.tenant_product_catalog(
  tenant_id,product_id,catalog_version,is_active,mapping_status,mapping_source,
  mapping_evidence_reference,mapped_by,approved_by,approved_at,published_by,published_at
-) values (
- '$tenant_id','$product_id',1,true,'approved','existing_branch_product_capacity',
- 'pos-tenant-bom-test-catalog','$actor_id','$actor_id',now(),'$actor_id',now()
-);
+) values
+ (
+  '$tenant_id','$product_id',1,true,'approved','existing_branch_product_capacity',
+  'pos-tenant-bom-test-catalog','$actor_id','$actor_id',now(),'$actor_id',now()
+ ),
+ (
+  '$tenant_id','$cash_product_id',1,true,'approved','owner_approved_explicit',
+  'pos-tenant-bom-cash-test-owner-approval','$actor_id','$actor_id',now(),'$actor_id',now()
+ );
 insert into public.branch_product_availability(
  tenant_id,branch_id,product_id,is_available,starts_at,ends_at,reason,updated_by
+) values
+ (
+  '$tenant_id','$branch_id','$product_id',true,now()-interval '1 day',null,'disposable tenant BOM test','$actor_id'
+ ),
+ (
+  '$tenant_id','$branch_id','$cash_product_id',true,now()-interval '1 day',null,'disposable cash price-policy test','$actor_id'
+ );
+insert into public.customer_price_policies(
+ id,seller_tenant_id,customer_type,scope,region_id,branch_id,product_id,
+ min_quantity,max_quantity,unit_price_idr,effective_from,effective_to,version,
+ idempotency_key,payload_sha256,created_by
 ) values (
- '$tenant_id','$branch_id','$product_id',true,now()-interval '1 day',null,'disposable tenant BOM test','$actor_id'
+ 'b4000000-0000-4000-8000-000000000701',
+ '$tenant_id','standard','central',null,null,'$cash_product_id',
+ 1,null,100,now()-interval '1 day',null,1,
+ 'pos-tenant-bom-cash-price-policy-001',
+ encode(extensions.digest('pos-tenant-bom-cash-price-policy-001','sha256'),'hex'),
+ '$actor_id'
 );
 insert into public.tenant_recipe_scopes(tenant_id,recipe_id,product_id,is_active,approved_by,approved_at)
 values ('$tenant_id','$recipe_id','$product_id',true,'$actor_id',now());
