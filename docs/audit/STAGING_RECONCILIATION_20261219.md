@@ -263,3 +263,13 @@ Tenant membership/catalog refresh:
 - `staging-isolation` (Standard, trial): 0 active memberships, 0 catalog rows.
 
 This confirms that the reseller tenant Owner membership exists but there is still no operational reseller membership/catalog mapping or reseller order. The one active membership is not evidence that reseller sales workflow is ready. No data changed.
+
+
+## 12. Buyer catalog publication branch preflight — 2026-12-19 18:41 UTC
+
+The deployed `erp-publish-tenant-product-catalog` action requires every supplied branch to be active, non-QA, belong to the target tenant, and have `accepts_online_orders=true`. A read-only branch preflight found:
+- `dlice-default`: 4 active non-QA branches, **0** active branches accepting online orders; 150 additional branches are planned and inactive.
+- `staging-reseller`: 1 active non-QA branch, `accepts_online_orders=false`.
+- `staging-isolation`: 1 active non-QA branch, `accepts_online_orders=false`.
+
+This is an additional precondition beyond activating product A and creating its Owner-approved price policy. The buyer catalog cannot be published to any current branch under the existing guard. Do not change `accepts_online_orders` merely to pass QA; Owner/Operations must confirm the real branch's online-order readiness, service area, fulfillment capacity, and operational support first. The 150 planned branches must not be activated as fixtures.
