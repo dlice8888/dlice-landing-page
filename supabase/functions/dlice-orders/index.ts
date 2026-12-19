@@ -3679,6 +3679,8 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-list-inventory") {
+    // Branch assignment alone is not an Inventory grant; Cashier/POS users must be denied.
+    if(!hasPerm("inventory"))return fail("Izin Inventory diperlukan.",403,origin);
     const branchId=safeText(body.branch_id,80);
     if(!branchId||!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
     const {data:balances,error:balanceError}=await admin.from("branch_inventory")
