@@ -95,3 +95,73 @@ Run [#50522019867](https://github.com/dlice8888/dlice-landing-page/actions/runs/
 - Do not count pending payment records as collections.
 - Do not treat matched settlement clearing as additional sales revenue.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` must remain unchanged until authenticated P01–P09 and E6 acceptance pass.
+
+
+---
+
+## 8. Verification addendum — 2026-12-19 18:28 UTC
+
+This addendum supersedes the earlier Tenant P01–P09 disposition above. The historical failed run is retained as an audit trail; the corrected identity was revalidated on the exact PR head.
+
+### Exact-head tenant acceptance
+
+- Candidate commit: `3f5a81265dda0c8edd5f41d5eacccde41f854026`.
+- Workflow: [Staging Tenant Isolation Acceptance #50523579355](https://github.com/dlice8888/dlice-landing-page/actions/runs/50523579355).
+- Job: [Run read-only role-based P01–P09](https://github.com/dlice8888/dlice-landing-page/actions/runs/50523579355/job/155894094932).
+- Result: **PASS 9/9; FAIL 0; BLOCKED 0; SKIPPED 0**.
+- Six Auth identity preflights passed. Cashier identity suffix `e01b` resolved to exactly one active Cashier membership and one valid active branch assignment.
+- P01 Owner allowlist: HTTP 200.
+- P02 Branch Manager profile: PASS.
+- P03 IT has no operational profile: PASS.
+- P04 assigned-branch inventory read: HTTP 200, 2 scoped rows.
+- P05 unassigned same-tenant and foreign-tenant inventory: HTTP 403 / 403.
+- P06 IT has no membership/profile/assignment: HTTP 401.
+- P07 IT inventory access: HTTP 401.
+- P08 direct REST/RLS and Storage access denied as expected.
+- P09 direct stock-transfer RPC: HTTP 403.
+- The separate missing/invalid-credential probe covered 287 admin/ERP actions and 574 requests; all 574 passed.
+- Sanitized evidence artifact: [artifact 17324251156](https://github.com/dlice8888/dlice-landing-page/actions/runs/50523579355/artifacts/17324251156).
+
+### Exact-head CI and replay
+
+All following runs checked out the exact candidate SHA above and completed successfully:
+
+| Workflow | Run | Result |
+|---|---:|---|
+| Disposable local Supabase migration replay | [50522767113](https://github.com/dlice8888/dlice-landing-page/actions/runs/50522767113) | PASS |
+| Free CRM disposable database replay and security contracts | [50522767167](https://github.com/dlice8888/dlice-landing-page/actions/runs/50522767167) | PASS |
+| Free quality checks | [50522767152](https://github.com/dlice8888/dlice-landing-page/actions/runs/50522767152) | PASS |
+| Staging Workflow Mutation Policy Audit | [50522767086](https://github.com/dlice8888/dlice-landing-page/actions/runs/50522767086) | PASS |
+| Procurement requisition / receiving contracts | [50522767209](https://github.com/dlice8888/dlice-landing-page/actions/runs/50522767209), [50522767140](https://github.com/dlice8888/dlice-landing-page/actions/runs/50522767140) | PASS |
+| Stock transfer same-tenant boundary | [50522767121](https://github.com/dlice8888/dlice-landing-page/actions/runs/50522767121) | PASS |
+| Feature acceptance / Midtrans contracts | [50522767090](https://github.com/dlice8888/dlice-landing-page/actions/runs/50522767090) | PASS |
+| Kitchen KDS offline contracts | [50522767102](https://github.com/dlice8888/dlice-landing-page/actions/runs/50522767102) | PASS |
+| Staging runtime CORS probes | [50522767105](https://github.com/dlice8888/dlice-landing-page/actions/runs/50522767105) | PASS |
+| QA Finance Controller provisioning contract tests | [50522767109](https://github.com/dlice8888/dlice-landing-page/actions/runs/50522767109) | Contract tests PASS; actual `provision-qa-finance-controller` job SKIPPED |
+
+The skipped provisioning job is not an identity-provisioning PASS and must not be represented as one.
+
+### Fresh read-only Staging count check
+
+A second read-only query at verification time returned the same core counts as the 18:19 UTC snapshot: 7 orders, 21 order items, 6 payment records, 166 finance journal entries, 130 POS sales, 100 receipts, 66 settlements and 66 settlement items, 0 reseller orders, 0 inventory stock-ledger rows, 0 production batches, 47 shifts, 4 shift-close snapshots, and 0 cash reconciliations / cash-reconciliation snapshots. The prior amount-level reconciliation remains applicable; no rows were written.
+
+### Supabase security lint disposition
+
+The current security advisor reports `public.pos_resolve_tenant_account_type(uuid)` as an authenticated-executable SECURITY DEFINER function. Read-only inspection confirms:
+- `anon` cannot execute it; `authenticated` can; `service_role` is not granted execution.
+- It requires `auth.uid()`, checks the caller's platform-owner claim or active membership in the requested tenant, and only returns account type for active/trial tenants.
+- It has an empty `search_path` and schema-qualifies referenced relations.
+
+This is an intentional authenticated resolver with in-function authorization, not an anonymous endpoint. Retain the warning as a reviewed exception unless the implementation is redesigned with equivalent least-privilege semantics. A separate Auth warning remains: leaked-password protection is disabled and requires an Auth configuration change.
+
+### Updated acceptance
+
+- Tenant P01–P09: **PASS** on exact PR head.
+- Disposable migration replay / CRM replay / contract suite: **PASS** on exact PR head.
+- Standard order E2E: **PARTIAL**.
+- POS cash and shift-close reconciliation: **GAP**.
+- Finance E6: **BLOCKED**.
+- Reseller E2E, Inventory E2E, Production E2E: **NOT VERIFIED**.
+- Authenticated browser acceptance for each live role: **NOT VERIFIED**.
+- Release gates remain `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`. P01–P09 is a required security gate, not a substitute for business E6 or authenticated browser acceptance.
+- Production remains untouched. No direct Auth user mutation, fabricated business rows, financial adjustment, shift closure, or release-flag change was performed.
