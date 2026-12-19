@@ -3641,10 +3641,12 @@ if(action==="erp-executive-branch-kpis"){
 
   if (action === "erp-list-assignments") {
     if(!hasPerm("staff")&&!hasPerm("hr")&&!hasPerm("branches"))return fail("Akses penugasan tidak diizinkan.",403,origin);
-    const {data,error}=await admin.from("branch_assignments").select("id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on,branches(code,name,status),job_positions(code,title,department),admin_profiles(username,display_name,role)").order("created_at",{ascending:false}).limit(1000);
+    // Enforce self-only scope in the database query, not after loading other tenants' rows.
+    let assignmentsQuery=admin.from("branch_assignments").select("id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on,branches(code,name,status),job_positions(code,title,department),admin_profiles(username,display_name,role)");
+    if(!isOwner)assignmentsQuery=assignmentsQuery.eq("user_id",actor.user.id);
+    const {data,error}=await assignmentsQuery.order("created_at",{ascending:false}).limit(1000);
     if(error)return fail("Daftar penugasan gagal dimuat.",500,origin);
-    const scoped=isOwner?data||[]:(data||[]).filter((x:any)=>x.user_id===actor.user.id);
-    return json({assignments:scoped},200,origin);
+    return json({assignments:data||[]},200,origin);
   }
 
   if (action === "erp-set-tenant-cashier-access") {
