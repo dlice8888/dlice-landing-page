@@ -279,7 +279,7 @@ INSERT INTO public.tenant_product_catalog(
 );
 
 SELECT throws_ok(
-  $SELECT public.pos_create_order_with_fulfillment_atomic(
+  $$SELECT public.pos_create_order_with_fulfillment_atomic(
     'b2000000-0000-4000-8000-000000000001',
     'b2000000-0000-4000-8000-000000000101',
     'b2000000-0000-4000-8000-000000000010',
@@ -288,7 +288,7 @@ SELECT throws_ok(
     '[{"slug":"pos-policy-missing-price-test","quantity":1}]'::jsonb,
     'cash',0,'No policy test','Must fail closed without an Owner policy',
     NULL,'{"order_type":"takeaway"}'::jsonb
-  )$,
+  )$$,
   'P0002','CUSTOMER_PRICE_POLICY_NOT_FOUND',
   'POS rejects a published product with no effective Owner price policy'
 );
