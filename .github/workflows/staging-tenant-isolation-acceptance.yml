@@ -3,12 +3,6 @@ name: Staging Tenant Isolation Acceptance
 # Manual, read-only acceptance can run against the deployed staging Edge Function from staging or this reviewed candidate branch.
 on:
   workflow_dispatch:
-  push:
-    branches: [chore/staging-role-account-identifiers]
-    paths:
-      - ".github/workflows/staging-tenant-isolation-acceptance.yml"
-      - "tests/runtime/dlice-tenant-jwt-isolation.mjs"
-      - "tests/runtime/dlice-orders-auth-action-probes.mjs"
 
 permissions:
   contents: read
