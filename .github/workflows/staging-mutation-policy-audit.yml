@@ -77,13 +77,15 @@ jobs:
           function assertReadOnlyTenantCandidate(text) {
             const block = triggerBlock("tenant", text);
             if (!/^  workflow_dispatch:\s*$/m.test(block)) fail("tenant: manual trigger missing");
-            if (!/^  push:\s*$/m.test(block) || !/branches:\s*\[chore\/staging-role-account-identifiers\]/.test(block)) {
-              fail("tenant: read-only candidate push must be restricted to the exact QA branch");
+            if (!/^  push:\s*$/m.test(block) ||
+                !/branches:\s*\[chore\/staging-role-account-identifiers,\s*feat\/enterprise-erp-ui-shell-20261219\]/.test(block)) {
+              fail("tenant: read-only candidate push must be restricted to the exact QA and reviewed PR #373 branches");
             }
             if (/^  (schedule|pull_request|pull_request_target):/m.test(block)) fail("tenant: schedule/PR trigger is not allowed");
             if (!/github\.ref\s*==\s*['"]refs\/heads\/staging['"]/.test(text) ||
-                !/github\.ref\s*==\s*['"]refs\/heads\/chore\/staging-role-account-identifiers['"]/.test(text)) {
-              fail("tenant: read-only job must be limited to Staging and the exact QA candidate branch");
+                (!/github\.ref\s*==\s*['"]refs\/heads\/chore\/staging-role-account-identifiers['"]/.test(text) ||
+                 !/github\.ref\s*==\s*['"]refs\/heads\/feat\/enterprise-erp-ui-shell-20261219['"]/.test(text))) {
+              fail("tenant: read-only job must be limited to Staging, the exact QA branch, and reviewed PR #373 candidate");
             }
             if (/confirm_staging_mutations|run-procurement-positive-e2e/.test(text)) fail("tenant: read-only probe must not request or rely on mutation confirmation markers");
             else pass("tenant: read-only P01-P09 may run on Staging or the exact QA candidate branch");
