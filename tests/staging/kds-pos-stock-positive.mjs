@@ -36,8 +36,6 @@ let productSlug = "";
 let productName = "";
 let recipeId = "";
 let selectedPricePolicy = null;
-let ingredientIds = [];
-let ingredientLabels = [];
 const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const operationId = `qa-pos-${suffix}`;
 const deviceId = `qa-device-${suffix}`;
@@ -309,7 +307,6 @@ async function main() {
   const recipe = chosen.recipe;
   assert.equal(recipe.product_id, productId);
   assert.ok(Number.isInteger(Number(recipe.version)) && Number(recipe.version) >= 1, "Recipe must have an explicit positive version");
-  assert.ok(Number.isInteger(Number(recipe.version)) && Number(recipe.version) >= 1, "Recipe must have an explicit positive version");
   assert.ok(recipe.effective_from, "Recipe must have an effective-from date");
   const branchBusinessDate = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
   assert.ok(recipe.effective_from <= branchBusinessDate, "Recipe version must be effective on the QA branch business date");
@@ -332,8 +329,6 @@ async function main() {
   assert.ok(recipeIngredients.length > 0 && recipeIngredients.every((row) =>
     row.inventory_item_id && Number.isFinite(row.quantity_per_yield) && row.quantity_per_yield > 0 && row.unit
   ), "Approved BOM must contain valid required inventory ingredients");
-  ingredientIds = recipeIngredients.map((row) => row.inventory_item_id);
-  ingredientLabels = recipeIngredients.map((row) => row.inventory_item_id);
   pass("Owner-approved product has an active, effective-dated BOM and tenant recipe scope", evidence.recipe_version);
 
   // Require real Staging raw-material availability; do not seed or adjust inventory for acceptance.
@@ -819,29 +814,6 @@ try {
   console.error(blocked ? message : error);
   process.exitCode = 1;
 } finally {
-  if (evidence.status !== "PASS" && stockSeedMovements.length && !productionBatchId && ownerToken) {
-    for (const movement of [...stockSeedMovements].reverse()) {
-      try {
-        const reversed = await call("erp-stock-movement", {
-          branch_id: branchId,
-          inventory_item_id: movement.inventory_item_id,
-          movement_type: "adjustment_out",
-          quantity: movement.quantity,
-          notes: `AUTOMATED QA compensation for pre-production failure; ${suffix}; source movement ${movement.movement_id || "unresolved"}`,
-        }, ownerToken);
-        if (!reversed.movement_id) throw new Error("Compensating stock movement ID was not returned");
-        evidence.cleanup_stock_compensations ??= [];
-        evidence.cleanup_stock_compensations.push({
-          source_movement_id: movement.movement_id || null,
-          compensation_movement_id: reversed.movement_id,
-          inventory_item_id: movement.inventory_item_id,
-          quantity: movement.quantity,
-        });
-      } catch (error) {
-        evidence.cleanup_errors.push(`stock seed compensation ${movement.inventory_item_id}: ${error.message}`);
-      }
-    }
-  }
   await closeCreatedShift();
   // No product, catalog, recipe, price, or Finished Goods approval state is modified by this workflow.
   if (cashierToken) {
