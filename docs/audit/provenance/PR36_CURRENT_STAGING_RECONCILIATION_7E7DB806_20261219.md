@@ -4534,7 +4534,7 @@ GitHub API snapshot at this refresh: **43 open PRs**. The prior 36-open-PR intak
 - GitHub `staging` HEAD: `7e7db806b407091eee8894b3c55ea7e3c48fd6f5`.
 - Supabase Staging project: `higoadrzxnhzbbwhdbmh`, status `ACTIVE_HEALTHY`.
 - Applied migration history: **164 rows**, latest version `20261218134320`.
-- Current source migration directory: **165 SQL migration files**. `20261219191000_hr_employee_scoped_permissions_only` is present in source but is not yet applied to shared Staging.
+- Current source migration directory at the original baseline: **165 SQL migration files**. The HR scoped-permissions migration was subsequently applied to shared Staging by Supabase as version `20261219034616`; this follow-up branch renames the source file to that exact applied version without changing SQL content.
 - The earlier 36-PR file manifest and 614 SQL occurrence manifest remain tied to the older baseline `553e0b4e69da60b8de4a4d6d0d90176637a963ec`; they are not represented as refreshed at this newer HEAD by this addendum.
 
 ### Current migration pair evidence
@@ -4560,3 +4560,12 @@ There are not two applied versions in any of these pairs in the current live his
 - No shared Staging migration or data mutation was made by this audit refresh.
 - Production remains audit-only.
 - Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` until P01–P09 and public routing probes actually execute and pass with zero skipped or blocked probes.
+
+
+## HR scoped-permissions migration application and source alignment
+
+- Applied to Supabase Staging project `higoadrzxnhzbbwhdbmh` after exact-head disposable replay success.
+- Supabase recorded version `20261219034616`, name `hr_employee_scoped_permissions_only`.
+- The original source file was named `20261219191000_hr_employee_scoped_permissions_only.sql`. The Supabase migration API generated the applied timestamp, so the source filename is being aligned to `20261219034616_hr_employee_scoped_permissions_only.sql` in a follow-up PR.
+- No SQL content was changed; only the source filename/version is reconciled. No direct edit to `schema_migrations` was made.
+- Post-apply checks: 165 applied rows; 1 active HR employee; the employee's tenant membership permissions match the assigned job position; the HR onboarding RPC is not SECURITY DEFINER; EXECUTE is denied to anon/authenticated and granted to service_role.
