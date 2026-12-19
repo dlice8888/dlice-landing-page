@@ -1,9 +1,9 @@
 {
   "repository": "dlice8888/dlice-landing-page",
   "target_branch": "staging",
-  "snapshot_at": "2026-12-04 — canonical 189-row ledger and matrix reconciled; 139 PARTIAL / 49 NOT VERIFIED / 1 BLOCKED / 0 DONE. Three matrix rows (D07-F05, D07-F06, D10-F03) synchronized to feature-specific source/test evidence already present in the canonical ledger.",
+  "snapshot_at": "2026-12-05 21:47 WIB — live staging audit at commit 158ab9904a76479fc76f5d9aa30dd50623766014; 139 PARTIAL / 49 GAP / 1 BLOCKED / 0 DONE. All 49 legacy NOT VERIFIED statuses normalized to GAP without awarding completion.",
   "baseline_commit": "aed9353d2d2daac57462a108beb43d983ec54946",
-  "method": "Stable PRD feature IDs reconciled row-by-row against PRD_FEATURE_EVIDENCE_LEDGER_20261126.json; current GitHub PR/code/CI, live Supabase staging schema/data/Auth/Edge Function/Advisor, and Vercel preview/deployment evidence checked. Draft PRs and READY previews do not earn DONE. PARTIAL coverage is not a weighted completion score. Live checkpoint 2026-11-28: exact-head CI and Vercel status rechecked; no feature progress awarded without concrete integration/runtime evidence. Branch Operations candidate batch adds a canonical SQL persistence draft, service-role-only atomic RPCs, explicit Edge Auth/tenant/branch authorization, private server-uploaded evidence, lifecycle UI and contract tests. Draft is not a CLI-generated migration and is not applied; Edge Function is not deployed; ERP mount remains behind BRANCH_OPS_WORKFLOWS_RELEASED=false. No progress score changes until exact-head CI and staging runtime acceptance. Exact-head Free quality checks run 46089862837 completed PASS on commit 01255157a504800612982e908e11b1c9061a822f, including Node syntax, repository/static contracts and Deno type-check for Branch Operations. Disposable migration replay is separate and pending; no branch_ops migration was applied. New Branch Ops evidence download route uses 60-second signed URLs after tenant/branch-scoped metadata and retention lookup. Exact-head Free quality check steps through migration/docs coverage all PASS on 02a072bb99ffdba131e0aa1e3384c17e19316dbc; final cleanup step was still running at snapshot. Latest batch: exact-head Free quality checks PASS and CRM/HR disposable replay + pgTAP PASS; Branch Operations now has concrete server adapter, private Storage verification, UI and workflow source, but its SQL remains a draft and has not been migrated/replayed. Exact-head implementation validation at c9a3065: Free quality checks PASS and disposable canonical migration replay/schema verification/CRM+HR+eight-domain pgTAP PASS. Branch Operations remains a SQL draft and is intentionally excluded from canonical replay until the final migration batch. Latest 2026-11-29 POS increment: seven POS rows moved from NOT VERIFIED to PARTIAL only after feature-specific source, applied migration, authorization and test references were linked; no E2E/E6 credit was awarded.",
+  "method": "Stable PRD feature IDs reconciled row-by-row against PRD_FEATURE_EVIDENCE_LEDGER_20261126.json; current GitHub PR/code/CI, live Supabase staging schema/data/Auth/Edge Function/Advisor, and Vercel preview/deployment evidence checked. Draft PRs and READY previews do not earn DONE. PARTIAL coverage is not a weighted completion score. Live checkpoint 2026-11-28: exact-head CI and Vercel status rechecked; no feature progress awarded without concrete integration/runtime evidence. Branch Operations candidate batch adds a canonical SQL persistence draft, service-role-only atomic RPCs, explicit Edge Auth/tenant/branch authorization, private server-uploaded evidence, lifecycle UI and contract tests. Draft is not a CLI-generated migration and is not applied; Edge Function is not deployed; ERP mount remains behind BRANCH_OPS_WORKFLOWS_RELEASED=false. No progress score changes until exact-head CI and staging runtime acceptance. Exact-head Free quality checks run 46089862837 completed PASS on commit 01255157a504800612982e908e11b1c9061a822f, including Node syntax, repository/static contracts and Deno type-check for Branch Operations. Disposable migration replay is separate and pending; no branch_ops migration was applied. New Branch Ops evidence download route uses 60-second signed URLs after tenant/branch-scoped metadata and retention lookup. Exact-head Free quality check steps through migration/docs coverage all PASS on 02a072bb99ffdba131e0aa1e3384c17e19316dbc; final cleanup step was still running at snapshot. Latest batch: exact-head Free quality checks PASS and CRM/HR disposable replay + pgTAP PASS; Branch Operations now has concrete server adapter, private Storage verification, UI and workflow source, but its SQL remains a draft and has not been migrated/replayed. Exact-head implementation validation at c9a3065: Free quality checks PASS and disposable canonical migration replay/schema verification/CRM+HR+eight-domain pgTAP PASS. Branch Operations remains a SQL draft and is intentionally excluded from canonical replay until the final migration batch. Latest 2026-11-29 POS increment: seven POS rows moved from NOT VERIFIED to PARTIAL only after feature-specific source, applied migration, authorization and test references were linked; no E2E/E6 credit was awarded. Live recheck 2026-12-05: Supabase staging higoadrzxnhzbbwhdbmh PostgreSQL 17.11; 219/219 public tables have RLS, 62 FORCE RLS, one RLS table has no policy (public.products), 47 public SECURITY DEFINER functions audited and zero are executable by anon/authenticated, 157 RLS tables are not FORCE RLS. Security advisor: leaked-password protection disabled; performance advisor: 323 unindexed FK and 135 unused-index notices. dlice-orders runtime v102 index.ts and tenant-permissions.ts exactly match staging source; verify_jwt=false preserved. Vercel latest staging deployment READY at commit 158ab9904a76479fc76f5d9aa30dd50623766014, target null, SSO protection enabled. Exact row counts show no workflow records in CRM, HR, Delivery, Franchise, BI, SaaS, Procurement, Branch Operations, Executive alert/snapshot tables checked; POS core has operational records. These are staging evidence gaps, not proof of missing source code. PRD 189-row statuses are conservative; no DONE assigned from build/PR presence.",
   "release_flags": {
     "TENANT_ISOLATION_RELEASED": false,
     "PUBLIC_TENANT_ROUTING_RELEASED": false
@@ -1843,7 +1843,7 @@
         {
           "requirement": "Online and POS orders / shared queue",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Online order flow and ERP queue foundations exist.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -1974,7 +1974,7 @@
         {
           "requirement": "Hours, cutoff, menu availability, branch capacity",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Branch routing/capacity and WIB/WITA/WIT cutoff contract exist; full browser E2E still needed.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -2028,7 +2028,7 @@
         {
           "requirement": "Branch assignment by area/capacity",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Routing foundation exists; overload/failover cases not proven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -2082,7 +2082,7 @@
         {
           "requirement": "Unique business order number",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "DLC date/sequence formatter exists; uniqueness and concurrency acceptance needed.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -2136,7 +2136,7 @@
         {
           "requirement": "Consistent status/timeline across channels",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Order status history exists; cross-channel parity not proven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -2341,7 +2341,7 @@
         {
           "requirement": "Cancellation/refund and customer order history",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Status/refund/history foundations exist; complete lifecycle and notification proof missing.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -2395,7 +2395,7 @@
         {
           "requirement": "Customer notifications on each state",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Notification log/retry foundations exist; actual delivery and idempotent event handling unverified.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -2471,7 +2471,7 @@
         {
           "requirement": "KDS and kitchen order tickets",
           "source_status": "NOT EVIDENCED",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "KDS tables and dispatch/transition RPCs exist; staging has 6 tickets and 6 items. Station routing and positive live workflow remain unproven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -2604,7 +2604,7 @@
         {
           "requirement": "Queue priority and prep SLA",
           "source_status": "NOT EVIDENCED",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "kitchen_tickets.priority exists and is persisted; SLA targets, overdue escalation and station-level queue behavior are not implemented/proven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -2660,7 +2660,7 @@
         {
           "requirement": "Waiting → in progress → ready → handed over",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Fulfillment/status foundations exist; kitchen-specific state machine and E2E missing.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -2714,7 +2714,7 @@
         {
           "requirement": "Recipes, portion/yield and waste tolerance",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Recipe/BOM and actual consumption structures exist; yield/tolerance calculations incomplete.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -2768,7 +2768,7 @@
         {
           "requirement": "Prep lists and batch planning",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Production batches exist; forecast-driven prep planning not proven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -2822,7 +2822,7 @@
         {
           "requirement": "Actual material consumption",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Atomic production consumption RPC exists; positive recipe-to-stock reconciliation needed.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -2953,7 +2953,7 @@
         {
           "requirement": "Made-to-order vs batch production separation",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Batch/consumption foundations exist; distinct planning/fulfillment paths need acceptance.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -3106,7 +3106,7 @@
         {
           "requirement": "Central product catalog and categories",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Product catalog exists; full category/variant/modifier lifecycle needs proof.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -3160,7 +3160,7 @@
         {
           "requirement": "Per-branch availability",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Branch capacity/availability foundations exist; real branch parity unverified.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -3214,7 +3214,7 @@
         {
           "requirement": "Central, regional and branch-specific pricing",
           "source_status": "NOT EVIDENCED",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "branch_settings has a pricing category and branch settings read/write handlers exist; central/regional hierarchy, effective-date approvals and branch parity remain unproven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -3270,7 +3270,7 @@
         {
           "requirement": "Recipe/BOM and ingredient mapping",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Recipe ingredients and version activation exist.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -3399,7 +3399,7 @@
         {
           "requirement": "Recipe versions and effective dates",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Atomic activation exists; historical version immutability/effective-date tests missing.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -3605,7 +3605,7 @@
         {
           "requirement": "Availability by schedule and stock",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Capacity/availability foundations exist; stock-aware availability not proven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -3659,7 +3659,7 @@
         {
           "requirement": "Recipe change request → costing → approval → rollout",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Version activation exists; full approval/simulation/branch verification missing.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -3812,7 +3812,7 @@
         {
           "requirement": "Inventory item and branch stock",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Inventory items and branch inventory exist.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -3866,7 +3866,7 @@
         {
           "requirement": "Stock movement ledger",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Stock movement table and atomic receiving/production flows exist; all movement sources need reconciliation.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -3920,7 +3920,7 @@
         {
           "requirement": "Warehouse/storage/bin hierarchy",
           "source_status": "NOT EVIDENCED",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "warehouses table and ERP list/create handlers exist; storage zones/bins, location hierarchy and transfer integration remain unproven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -3976,7 +3976,7 @@
         {
           "requirement": "Purchase/use units and conversions",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Item/recipe quantity structures exist; conversion and rounding policy incomplete.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -4107,7 +4107,7 @@
         {
           "requirement": "Available/reserved/in-transit/blocked balances",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Transfer lifecycle exists; full stock-bucket accounting not proven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -4161,7 +4161,7 @@
         {
           "requirement": "Min/max, safety stock and reorder point",
           "source_status": "NOT EVIDENCED",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "inventory_items.min_stock exists; safety stock, reorder policy, supplier lead-time calculations and replenishment workflow remain unproven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -4282,7 +4282,7 @@
         {
           "requirement": "Stock count/cycle count and variance adjustment",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Count/posting foundations exist; full positive reconciliation and approval limits required.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -4413,7 +4413,7 @@
         {
           "requirement": "Adjustments with reasons/approvals/audit",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Restricted workflow/audit foundations exist; risk thresholds and full review trail missing.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -4467,7 +4467,7 @@
         {
           "requirement": "PO receipt → stock ledger → balance reconciliation",
           "source_status": "PARTIAL / GATE",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Receipt-reconciliation endpoint exists; positive procurement workflow has not been run.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -5285,7 +5285,7 @@
         {
           "requirement": "Branch directory, status, timezone and assignments",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Branch master, timezone and job assignments exist; 150 branch data readiness is not established.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -5574,7 +5574,7 @@
         {
           "requirement": "SOP and work instructions",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Operating model/docs exist; in-app versioned SOP delivery not proven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -7359,7 +7359,7 @@
         {
           "requirement": "Finance overview, expenses and approvals",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Branch expense approval foundations exist.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -7563,7 +7563,7 @@
         {
           "requirement": "AR/AP subledgers and aging",
           "source_status": "NOT EVIDENCED",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Complete AR/AP workflows and control-account tie-out missing.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -7832,7 +7832,7 @@
         {
           "requirement": "Tax and invoicing",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Tax settings exist; tax calculations, invoice numbering and compliance tests missing.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -8040,7 +8040,7 @@
         {
           "requirement": "Period close/reopen and backdated-posting controls",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Fiscal period guards exist; close/reopen and full GL acceptance missing.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -10265,7 +10265,7 @@
         {
           "requirement": "User/admin profiles, role and permission actions",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Admin profile and action-level permission foundations exist.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -10319,7 +10319,7 @@
         {
           "requirement": "Branch assignments and scope enforcement",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Server-side branch checks exist; full matrix testing is ongoing.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -10373,7 +10373,7 @@
         {
           "requirement": "Owner/manager/no-permission/inactive identity probes",
           "source_status": "PASS (negative/role suite)",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "An existing negative/role suite reports 21 PASS / 0 FAIL. This is concrete test work, but it is not complete positive business E2E or live acceptance for all roles and inactive identities.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -10428,7 +10428,7 @@
         {
           "requirement": "Audit logs for sensitive actions",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Audit log table and events exist; coverage of all sensitive mutations not proven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -10482,7 +10482,7 @@
         {
           "requirement": "Delegated approval policies and separation of duties",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Some approval gates exist; configurable policy matrix missing.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -10690,7 +10690,7 @@
         {
           "requirement": "API/database deny-by-default and direct-table protection",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "All 45 public tables have RLS; most internal tables have no direct anon/authenticated SELECT. Public catalog access is intentionally exposed and still requires policy review.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -10744,7 +10744,7 @@
         {
           "requirement": "Cross-tenant isolation",
           "source_status": "NOT EVIDENCED",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "P01-P09 live staging acceptance passes 9/9 on commit 666f2a4; supplemental direct RLS/RPC checks 6/6 and 230/230 missing/invalid-auth action probes pass. Cross-tenant writes return 403 with verified zero transfer/item/stock-movement side effects. Remaining gaps: complete mutation/API route coverage, Storage, cache, background jobs, invitation lifecycle, multi-branch/150-branch concurrency, browser E2E and broader operational reconciliation.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -10808,7 +10808,7 @@
         {
           "requirement": "Permission changes themselves audited",
           "source_status": "GATE",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "PR #120 exact head 471f4a330a4da0cb13afe60ddeeb520e28dc0e88 passes all six CI/migration workflows. Audited RPCs cover permission changes, staff profile creation, role and active-state changes; forced audit-failure tests prove rollback. Password reset now writes a durable audit intent before Auth Admin mutation and finalizes success/failure; pending intent survives finalization failure. Live staging mutation-path regression remains NOT RUN.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -11565,7 +11565,7 @@
         {
           "requirement": "Edge Function API and payment proof flow",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Shared \\dlice-orders\\ endpoint and payment proof/status paths exist.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -12066,7 +12066,7 @@
         {
           "requirement": "Secret storage/rotation",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Secret-based CORS config is active; integration credential rotation/least privilege not audited end-to-end.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -12487,7 +12487,7 @@
         {
           "requirement": "Leaked-password protection",
           "source_status": "GATE / WARN",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "The application-layer k-anonymity Pwned Password guard is integrated into official Owner bootstrap, staff creation and staff password reset flows; unit and source-contract tests pass in PR #120. Native Supabase Auth leaked-password protection remains disabled on the current plan and direct Auth password changes can bypass the Edge Function guard; the feature is not DONE.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -12748,7 +12748,7 @@
         {
           "requirement": "Monitoring, system health and incident runbooks",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Rate limits and logs exist; production-grade alert/runbook acceptance missing.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -13169,7 +13169,7 @@
         {
           "requirement": "Forecast-to-Production",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
+          "audit_status": "GAP",
           "evidence_or_gap": "Forecast → recipe requirements → available/expiry-valid stock → PR/transfer → batch/prep → actual consumption/waste → stock and cost reconciliation. Forecasting itself is not proven.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
@@ -14534,7 +14534,7 @@
   },
   "feature_status_counts_current": {
     "PARTIAL": 139,
-    "NOT VERIFIED": 49,
+    "GAP": 49,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -16114,7 +16114,7 @@
   "current_totals": {
     "total": 189,
     "partial": 139,
-    "not_verified": 49,
+    "gap": 49,
     "blocked": 1,
     "done": 0
   },
@@ -16127,7 +16127,7 @@
   },
   "status_counts": {
     "PARTIAL": 139,
-    "NOT VERIFIED": 49,
+    "GAP": 49,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -16136,7 +16136,7 @@
   "feature_totals": {
     "total": 189,
     "partial": 139,
-    "not_verified": 49,
+    "gap": 49,
     "blocked": 1,
     "done": 0
   },
