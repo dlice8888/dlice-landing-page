@@ -121,7 +121,7 @@ The 13 Dec path-only manifests were superseded by a generated exact base/head ma
 
 - Output: `docs/audit/PR36_FILE_MANIFEST_20261219.json`
 - Generator: `scripts/audit/rebuild-pr36-file-manifest.py`
-- Workflow: [PR36 exact file manifest rebuild](https://github.com/dlice8888/dlice-landing-page/actions/runs/50463980204)
+- Workflow: [PR36 exact file manifest rebuild](https://github.com/dlice8888/dlice-landing-page/actions/runs/50464556748)
 - Run ID: `50463980204`; job result: **SUCCESS**
 - Receiver Staging SHA: `61a099637b53a5f529e8e7dc833ad9ac103ae822`
 - 36 PRs; 3,861 PR-path occurrences (not unique repository paths).
