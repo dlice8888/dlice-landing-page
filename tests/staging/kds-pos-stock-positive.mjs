@@ -202,7 +202,7 @@ async function main() {
   branchId = effectiveAssignments[0].branch_id;
   evidence.branch_id = branchId;
   const branchRows = await adminRows("branches", {
-    select: "id,tenant_id,status",
+    select: "id,tenant_id,status,region_id",
     id: `eq.${branchId}`,
     tenant_id: `eq.${qaTenantId}`,
   });
@@ -275,7 +275,7 @@ async function main() {
       Number(row.min_quantity || 1) <= 1 && (row.max_quantity == null || Number(row.max_quantity) >= 1) &&
       new Date(row.effective_from) <= businessNow && (!row.effective_to || new Date(row.effective_to) > businessNow) &&
       (!row.branch_id || row.branch_id === branchId) &&
-      (row.scope === "central" || (row.scope === "branch" && row.branch_id === branchId))
+      (row.scope === "central" || (row.scope === "regional" && row.region_id === branchRows[0]?.region_id) || (row.scope === "branch" && row.branch_id === branchId))
     ).sort((a,b) => Number(b.version)-Number(a.version) || Number(Boolean(b.branch_id))-Number(Boolean(a.branch_id)))[0];
     const recipe = allRecipes.filter((row) => row.product_id === product.id && row.status === "active" &&
       row.effective_from && row.effective_from <= businessDate && (!row.effective_to || row.effective_to >= businessDate) &&
