@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_staging_mutations:
-        description: "Confirm existing-user Cashier assignment and QA POS/KDS/stock/cash mutations in staging only"
+        description: "Confirm existing-user Cashier POS E6 transaction mutations using Owner-approved non-QA product, price, BOM and Finished Goods data in Staging only"
         required: true
         type: boolean
         default: false
@@ -85,7 +85,7 @@ jobs:
           }
           NODE
 
-      - name: Run Cashier POS → offline replay → KDS → stock → cash reconciliation → shift close E2E
+      - name: Run Owner-approved POS → offline replay → production → KDS → Finished Goods → cash reconciliation → shift close E6
         id: cashier_pos_e2e
         run: node tests/staging/kds-pos-stock-positive.mjs
 
@@ -103,7 +103,7 @@ jobs:
           }
           NODE
 
-      - name: Upload sanitized Cashier access and POS E6 evidence
+      - name: Upload sanitized Cashier access and Owner-approved POS E6 evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
