@@ -1,0 +1,668 @@
+{
+  "captured_at": "2026-12-19",
+  "supabase_project_ref": "higoadrzxnhzbbwhdbmh",
+  "source": "Supabase migration history read-only snapshot",
+  "applied_count": 165,
+  "migrations": [
+    {
+      "version": "20261017183506",
+      "name": "initial_dlice_ordering_schema"
+    },
+    {
+      "version": "20261017183509",
+      "name": "index_ordering_foreign_keys"
+    },
+    {
+      "version": "20261017183535",
+      "name": "atomic_checkout_and_private_payment_proofs"
+    },
+    {
+      "version": "20261017183537",
+      "name": "seed_dlice_catalog"
+    },
+    {
+      "version": "20261017183540",
+      "name": "admin_role_permissions"
+    },
+    {
+      "version": "20261017183542",
+      "name": "product_catalog_storage"
+    },
+    {
+      "version": "20261017184921",
+      "name": "admin_username_accounts"
+    },
+    {
+      "version": "20261017205317",
+      "name": "receipt_payment_notification_gates"
+    },
+    {
+      "version": "20261017205718",
+      "name": "payment_assets_and_settings_seed"
+    },
+    {
+      "version": "20261019183939",
+      "name": "add_free_rate_limiting"
+    },
+    {
+      "version": "20261019184047",
+      "name": "add_privacy_preserving_funnel_metrics"
+    },
+    {
+      "version": "20261019185240",
+      "name": "atomic_payment_verification"
+    },
+    {
+      "version": "20261019185629",
+      "name": "atomic_operational_status_changes"
+    },
+    {
+      "version": "20261020160307",
+      "name": "lock_internal_table_rls"
+    },
+    {
+      "version": "20261020171825",
+      "name": "safe_operational_retention_and_rpc_acl"
+    },
+    {
+      "version": "20261020185740",
+      "name": "align_product_copy_and_prices"
+    },
+    {
+      "version": "20261020193327",
+      "name": "multi_branch_pos_erp_foundation"
+    },
+    {
+      "version": "20261020193920",
+      "name": "index_erp_foreign_keys"
+    },
+    {
+      "version": "20261020194817",
+      "name": "order_fulfillment_production_finance_controls"
+    },
+    {
+      "version": "20261020195004",
+      "name": "atomic_purchase_receiving_and_production_consumption"
+    },
+    {
+      "version": "20261020201601",
+      "name": "branch_routed_online_checkout_capacity"
+    },
+    {
+      "version": "20261020201654",
+      "name": "finance_refund_settlement_and_period_guards"
+    },
+    {
+      "version": "20261020201715",
+      "name": "branch_capacity_on_order_edits"
+    },
+    {
+      "version": "20261020201812",
+      "name": "atomic_payment_settlement_matching"
+    },
+    {
+      "version": "20261020202158",
+      "name": "immutable_final_refund_records"
+    },
+    {
+      "version": "20261020202449",
+      "name": "settlement_match_only_paid_payments"
+    },
+    {
+      "version": "20261020202805",
+      "name": "refund_guard_all_updates"
+    },
+    {
+      "version": "20261020202830",
+      "name": "atomic_recipe_version_activation"
+    },
+    {
+      "version": "20261020202841",
+      "name": "deterministic_production_stock_lock_order"
+    },
+    {
+      "version": "20261021150339",
+      "name": "deny_direct_client_access_on_internal_tables"
+    },
+    {
+      "version": "20261021151246",
+      "name": "branch_timezone_checkout_cutoff"
+    },
+    {
+      "version": "20261021151524",
+      "name": "index_remaining_erp_foreign_keys"
+    },
+    {
+      "version": "20261021182634",
+      "name": "branch_operation_checklists"
+    },
+    {
+      "version": "20261022124132",
+      "name": "stock_transfers_and_counts"
+    },
+    {
+      "version": "20261022130135",
+      "name": "stock_transfer_approval_pick_reconcile"
+    },
+    {
+      "version": "20261022140302",
+      "name": "add_missing_fk_supporting_indexes"
+    },
+    {
+      "version": "20261023003006",
+      "name": "revoke_direct_client_access_stock_workflows"
+    },
+    {
+      "version": "20261023160257",
+      "name": "purchase_requisitions"
+    },
+    {
+      "version": "20261023160440",
+      "name": "purchase_requisition_conversion_index"
+    },
+    {
+      "version": "20261023175347",
+      "name": "kitchen_kds_idempotency_modifiers"
+    },
+    {
+      "version": "20261023175514",
+      "name": "tenant_branch_platform_foundation"
+    },
+    {
+      "version": "20261023175946",
+      "name": "tenant_branch_integrity_constraints"
+    },
+    {
+      "version": "20261023180455",
+      "name": "kds_pos_deferred_dispatch"
+    },
+    {
+      "version": "20261025115812",
+      "name": "fix_pos_idempotency_digest_schema"
+    },
+    {
+      "version": "20261027112330",
+      "name": "explicit_deny_policies_server_only_tables"
+    },
+    {
+      "version": "20261027140145",
+      "name": "revoke_client_execute_on_trigger_only_functions"
+    },
+    {
+      "version": "20261118165519",
+      "name": "20261118193000_revoke_public_stock_workflow_rpc_execute"
+    },
+    {
+      "version": "20261119155309",
+      "name": "add_branch_worker_profile_role"
+    },
+    {
+      "version": "20261119182606",
+      "name": "revoke_default_public_function_execute"
+    },
+    {
+      "version": "20261124121018",
+      "name": "atomic_owner_and_tenant_bootstrap"
+    },
+    {
+      "version": "20261124121026",
+      "name": "command_center_summary"
+    },
+    {
+      "version": "20261124121032",
+      "name": "atomic_branch_checklist_audit"
+    },
+    {
+      "version": "20261124121039",
+      "name": "harden_owner_metadata_boolean"
+    },
+    {
+      "version": "20261124121046",
+      "name": "enforce_same_tenant_stock_transfers"
+    },
+    {
+      "version": "20261124121053",
+      "name": "atomic_admin_permission_audit"
+    },
+    {
+      "version": "20261124121059",
+      "name": "add_fk_covering_indexes"
+    },
+    {
+      "version": "20261124121105",
+      "name": "atomic_tenant_invite_lifecycle"
+    },
+    {
+      "version": "20261124121111",
+      "name": "remove_redundant_zero_scan_indexes"
+    },
+    {
+      "version": "20261124121118",
+      "name": "atomic_admin_profile_mutation_audit"
+    },
+    {
+      "version": "20261124121124",
+      "name": "atomic_branch_assignment_audit"
+    },
+    {
+      "version": "20261124121515",
+      "name": "index_branch_operation_checklist_updated_by"
+    },
+    {
+      "version": "20261124134101",
+      "name": "20261124193500_pos_checkout_lifecycle"
+    },
+    {
+      "version": "20261124134222",
+      "name": "pos_checkout_fk_supporting_indexes"
+    },
+    {
+      "version": "20261128025950",
+      "name": "20261126192455_crm_loyalty_financial_close"
+    },
+    {
+      "version": "20261128030011",
+      "name": "20261126192458_hr_workforce_payroll_finance"
+    },
+    {
+      "version": "20261128030020",
+      "name": "20261126192501_delivery_fulfillment_provider"
+    },
+    {
+      "version": "20261128030021",
+      "name": "20261126192504_franchise_expansion"
+    },
+    {
+      "version": "20261128030024",
+      "name": "20261126192506_procurement_supplier"
+    },
+    {
+      "version": "20261128030026",
+      "name": "20261126192509_bi_analytics"
+    },
+    {
+      "version": "20261128030028",
+      "name": "20261126192512_saas_tenant_billing"
+    },
+    {
+      "version": "20261128030031",
+      "name": "20261126192514_executive_command_center"
+    },
+    {
+      "version": "20261128030033",
+      "name": "20261128024514_branch_operations_persistence"
+    },
+    {
+      "version": "20261128083515",
+      "name": "revoke_service_role_receipt_trigger_execute"
+    },
+    {
+      "version": "20261129104739",
+      "name": "20261128102000_executive_approval_center"
+    },
+    {
+      "version": "20261129104905",
+      "name": "20261128101500_executive_sales_monitor"
+    },
+    {
+      "version": "20261129104908",
+      "name": "20261128103000_pos_shift_cash_workflow"
+    },
+    {
+      "version": "20261129104911",
+      "name": "20261128103500_order_state_transition_atomic"
+    },
+    {
+      "version": "20261129104914",
+      "name": "20261128104000_pos_sale_fulfillment_types"
+    },
+    {
+      "version": "20261129104916",
+      "name": "20261129050000_menu_recipe_workflows"
+    },
+    {
+      "version": "20261129104919",
+      "name": "20261129051000_kitchen_production_workflows"
+    },
+    {
+      "version": "20261129104922",
+      "name": "20261129100000_order_management_workflows"
+    },
+    {
+      "version": "20261129104925",
+      "name": "20261129153000_refund_request_atomic"
+    },
+    {
+      "version": "20261129133000",
+      "name": "pos_single_cash_tender_allocation"
+    },
+    {
+      "version": "20261129144343",
+      "name": "tenant_account_type_hq_authority"
+    },
+    {
+      "version": "20261129144700",
+      "name": "tenant_account_type_actor_fk_index"
+    },
+    {
+      "version": "20261129145201",
+      "name": "pos_payment_intent_midtrans_event_atomic"
+    },
+    {
+      "version": "20261129145243",
+      "name": "pos_midtrans_event_guard_and_receipt_snapshot_fix"
+    },
+    {
+      "version": "20261129145439",
+      "name": "pos_reseller_manual_approval_and_tender_atomic"
+    },
+    {
+      "version": "20261129145823",
+      "name": "pos_midtrans_duplicate_success_guard"
+    },
+    {
+      "version": "20261129150019",
+      "name": "pos_payment_ledger_fk_indexes"
+    },
+    {
+      "version": "20261129150426",
+      "name": "pos_manual_proof_object_validation"
+    },
+    {
+      "version": "20261129150921",
+      "name": "pos_midtrans_settlement_finance_reconciliation"
+    },
+    {
+      "version": "20261129151238",
+      "name": "pos_refund_void_compensation_atomic"
+    },
+    {
+      "version": "20261129151338",
+      "name": "pos_refund_ledger_immutability_and_limits"
+    },
+    {
+      "version": "20261129151410",
+      "name": "pos_payment_success_dispatch_kds"
+    },
+    {
+      "version": "20261129151614",
+      "name": "pos_refund_requires_verified_tender"
+    },
+    {
+      "version": "20261129152426",
+      "name": "pos_midtrans_snap_transaction_persistence"
+    },
+    {
+      "version": "20261129152910",
+      "name": "pos_refund_approval_version_and_claim_context"
+    },
+    {
+      "version": "20261129153253",
+      "name": "pos_reseller_hq_payment_instructions"
+    },
+    {
+      "version": "20261129153402",
+      "name": "pos_reseller_payment_instruction_vault_publish"
+    },
+    {
+      "version": "20261129163650",
+      "name": "pos_manual_approval_atomic_tender_finalize"
+    },
+    {
+      "version": "20261129165134",
+      "name": "pos_unified_manual_midtrans_settlement_reconciliation"
+    },
+    {
+      "version": "20261129165214",
+      "name": "pos_settlement_actor_authorization_null_guard"
+    },
+    {
+      "version": "20261129171431",
+      "name": "pos_cash_tender_receipt_finance_finalization"
+    },
+    {
+      "version": "20261129171529",
+      "name": "kds_ticket_item_tenant_scope"
+    },
+    {
+      "version": "20261129172109",
+      "name": "admin_profile_audited_security_definer_owner_guard"
+    },
+    {
+      "version": "20261129172434",
+      "name": "20261130110000_tenant_invite_auth_lookup_security_definer"
+    },
+    {
+      "version": "20261129190914",
+      "name": "crm_customer_segmentation_atomic"
+    },
+    {
+      "version": "20261129191152",
+      "name": "pos_midtrans_snap_v4_redirect_allowlist"
+    },
+    {
+      "version": "20261203130700",
+      "name": "pos_cash_tender_allocation_forward_fix"
+    },
+    {
+      "version": "20261203130729",
+      "name": "tenant_cashier_membership_access_atomic"
+    },
+    {
+      "version": "20261203130840",
+      "name": "pos_cash_reconciliation_idempotency_close_gate"
+    },
+    {
+      "version": "20261203140622",
+      "name": "pos_sale_tenant_recipe_bom_consumption"
+    },
+    {
+      "version": "20261203140629",
+      "name": "pos_cash_preallocated_tender_finalization"
+    },
+    {
+      "version": "20261203183856",
+      "name": "audited_tenant_membership_permissions"
+    },
+    {
+      "version": "20261204151154",
+      "name": "pos_historical_cash_tender_backfill_atomic"
+    },
+    {
+      "version": "20261204170000",
+      "name": "20261204170000_pos_historical_cash_shift_snapshot_atomic"
+    },
+    {
+      "version": "20261204171235",
+      "name": "20261204171235_pos_historical_cash_backfill_missing_period_fail_closed"
+    },
+    {
+      "version": "20261204173137",
+      "name": "20261204173137_finance_prior_period_adjustment_approval_and_posting"
+    },
+    {
+      "version": "20261204194610",
+      "name": "20261204194610_enforce_historical_cash_materiality_at_posting"
+    },
+    {
+      "version": "20261206063012",
+      "name": "procurement_po_approval"
+    },
+    {
+      "version": "20261206070554",
+      "name": "hr_employee_onboarding_atomic"
+    },
+    {
+      "version": "20261206070601",
+      "name": "pos_sale_fulfillment_transition_atomic"
+    },
+    {
+      "version": "20261207124419",
+      "name": "production_floor_finished_goods_separation"
+    },
+    {
+      "version": "20261207125258",
+      "name": "finished_goods_ledger_service_role_acl"
+    },
+    {
+      "version": "20261208140055",
+      "name": "finished_goods_foreign_key_indexes"
+    },
+    {
+      "version": "20261208141147",
+      "name": "customer_price_policy_quantity_tiers"
+    },
+    {
+      "version": "20261208141158",
+      "name": "reseller_h2_cutoff_guard"
+    },
+    {
+      "version": "20261208141428",
+      "name": "reseller_sales_order_aggregate"
+    },
+    {
+      "version": "20261208144423",
+      "name": "public_checkout_owner_price_snapshot"
+    },
+    {
+      "version": "20261209182140",
+      "name": "delivery_proof_private_bucket"
+    },
+    {
+      "version": "20261210132610",
+      "name": "branch_manager_remove_finance_permission"
+    },
+    {
+      "version": "20261210140511",
+      "name": "owner_audited_existing_branch_manager_provisioning"
+    },
+    {
+      "version": "20261210172847",
+      "name": "retire_legacy_staging_tenant_branch_labels"
+    },
+    {
+      "version": "20261211002331",
+      "name": "hr_job_position_head_office_onboarding"
+    },
+    {
+      "version": "20261212063325",
+      "name": "20261211220000_procurement_supplier_invoice_intake"
+    },
+    {
+      "version": "20261212063328",
+      "name": "20261211220100_procurement_supplier_three_way_ap"
+    },
+    {
+      "version": "20261212063330",
+      "name": "20261211220200_procurement_supplier_payment_settlement"
+    },
+    {
+      "version": "20261212063333",
+      "name": "20261211220300_pos_historical_cash_finance_approval_gate"
+    },
+    {
+      "version": "20261212063335",
+      "name": "20261212100000_procurement_ap_tenant_scoped_coa"
+    },
+    {
+      "version": "20261212070155",
+      "name": "procurement_ap_owner_mapping_approver"
+    },
+    {
+      "version": "20261212164649",
+      "name": "20261212110000_revoke_server_only_table_client_grants_and_add_pos_tenant_policy_rpc"
+    },
+    {
+      "version": "20261212190957",
+      "name": "security_grant_and_definer_hardening"
+    },
+    {
+      "version": "20261212191158",
+      "name": "stock_service_definer_search_path_hardening"
+    },
+    {
+      "version": "20261212192430",
+      "name": "canonical_tenant_display_names"
+    },
+    {
+      "version": "20261215155325",
+      "name": "20261215150000_inventory_warehouse_bin_stock_bucket_replenishment"
+    },
+    {
+      "version": "20261215155327",
+      "name": "20261215170000_inventory_stocktake_v2"
+    },
+    {
+      "version": "20261215155329",
+      "name": "20261215180000_inventory_uom_conversion_request_approval"
+    },
+    {
+      "version": "20261215155331",
+      "name": "20261215190000_inventory_bin_transfer_lifecycle"
+    },
+    {
+      "version": "20261215155334",
+      "name": "20261215200000_inventory_replenishment_request"
+    },
+    {
+      "version": "20261215155336",
+      "name": "20261215210000_finished_goods_inventory_v2_bridge"
+    },
+    {
+      "version": "20261215155339",
+      "name": "20261215220000_procurement_requisition_tenant_scope"
+    },
+    {
+      "version": "20261215155341",
+      "name": "20261215223000_kitchen_ticket_production_batch_link"
+    },
+    {
+      "version": "20261215155343",
+      "name": "20261215230000_procurement_platform_owner_scope"
+    },
+    {
+      "version": "20261215164142",
+      "name": "procurement_receiving_inventory_v2"
+    },
+    {
+      "version": "20261215164648",
+      "name": "procurement_qa_single_owner_technical_policy_approval"
+    },
+    {
+      "version": "20261215190335",
+      "name": "20261215130000_pin_tenant_account_resolver_execute_acl"
+    },
+    {
+      "version": "20261216191513",
+      "name": "20261216100000_harden_historical_cash_backfill_source_evidence"
+    },
+    {
+      "version": "20261216193020",
+      "name": "20261216110000_admin_default_table_sequence_acl_hardening"
+    },
+    {
+      "version": "20261216194403",
+      "name": "order_queue_stable_keyset_cursor"
+    },
+    {
+      "version": "20261216194408",
+      "name": "order_branch_failover_primary_preference"
+    },
+    {
+      "version": "20261216194411",
+      "name": "atomic_online_order_idempotency_forward"
+    },
+    {
+      "version": "20261216194413",
+      "name": "order_status_notification_outbox_enqueue"
+    },
+    {
+      "version": "20261218134320",
+      "name": "revoke_legacy_ordering_client_grants"
+    },
+    {
+      "version": "20261219034616",
+      "name": "hr_employee_scoped_permissions_only"
+    }
+  ]
+}

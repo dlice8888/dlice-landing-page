@@ -1,0 +1,53 @@
+name: PR36 and Supabase migration provenance rebuild
+
+on:
+  push:
+    branches:
+      - audit/p0-migration-provenance-replay-20261219
+    paths:
+      - scripts/audit/rebuild-pr36-file-manifest.py
+      - scripts/audit/rebuild-supabase-migration-provenance.py
+      - docs/audit/SUPABASE_APPLIED_MIGRATIONS_20261219.json
+      - .github/workflows/pr36-file-manifest-rebuild.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  rebuild:
+    name: Rebuild PR36 and migration provenance manifests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout full repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Rebuild exact PR36 per-path manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR36_RECEIVER_SHA: 61a099637b53a5f529e8e7dc833ad9ac103ae822
+        run: python3 scripts/audit/rebuild-pr36-file-manifest.py
+
+      - name: Rebuild Supabase migration source/history manifest
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR36_RECEIVER_SHA: 61a099637b53a5f529e8e7dc833ad9ac103ae822
+        run: python3 scripts/audit/rebuild-supabase-migration-provenance.py
+
+      - name: Commit generated manifests to audit branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/audit/PR36_FILE_MANIFEST_20261219.json
+          git add docs/audit/SUPABASE_MIGRATION_PROVENANCE_20261219.json
+          if git diff --cached --quiet; then
+            echo "Manifests are unchanged."
+            exit 0
+          fi
+          git commit -m "docs(audit): rebuild PR36 and SQL migration provenance manifests"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

@@ -1,0 +1,380 @@
+{
+  "generated_at": "2026-12-19",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_staging_head": "61a099637b53a5f529e8e7dc833ad9ac103ae822",
+  "cohort_size": 36,
+  "status_counts": {
+    "open": 32,
+    "closed_unmerged": 3,
+    "merged": 1
+  },
+  "source_manifest_refs": [
+    "docs/audit/PR36_CHANGED_FILE_MANIFEST_20261213_PART1.json",
+    "docs/audit/PR36_CHANGED_FILE_MANIFEST_20261213_PART2.json",
+    "docs/audit/PR36_CHANGED_FILE_MANIFEST_20261213_PART3.json"
+  ],
+  "source_manifest_baseline": "025072999bc84e23d5fa2509485ab709e45fae9b",
+  "limitation": "This file is a current PR metadata snapshot, not the required path-level blob/size/patch-fingerprint manifest. The 13 Dec path lists remain stale against target HEAD 61a099.",
+  "pull_requests": [
+    {
+      "number": 215,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "8fa41da0bd2fde282ea20aba725184345752e47d",
+      "head_ref": "fix/staging-historical-cash-backfill-workflow-20261204",
+      "head_sha": "dbabbfbb8d126d074737e61923cc5807eadcece5",
+      "changed_files": 25
+    },
+    {
+      "number": 216,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "8fa41da0bd2fde282ea20aba725184345752e47d",
+      "head_ref": "fix/pos-historical-cash-finance-approval-gate-20261205",
+      "head_sha": "56893043df4fdf5dcaa625de56bd387c957c0324",
+      "changed_files": 9
+    },
+    {
+      "number": 217,
+      "state": "open",
+      "merged": false,
+      "base_ref": "main",
+      "base_sha": "91d5da6d1cb7f27368da1004f8060238612c2d38",
+      "head_ref": "fix/historical-cash-materiality-sql-guard-20261205",
+      "head_sha": "004f644027f99a17f38a744a4db3e3d613dcb980",
+      "changed_files": 657
+    },
+    {
+      "number": 221,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "158ab9904a76479fc76f5d9aa30dd50623766014",
+      "head_ref": "audit/20261205-total-fnb-os-evidence",
+      "head_sha": "0f09bf8b437f9fdb9217d538cb5c563fe71ca784",
+      "changed_files": 4
+    },
+    {
+      "number": 222,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "158ab9904a76479fc76f5d9aa30dd50623766014",
+      "head_ref": "test/tenant-b-profile-activation-pgtap-20261205",
+      "head_sha": "e4f7eaa7e76d56c2caea79f84195b401283e4913",
+      "changed_files": 1
+    },
+    {
+      "number": 223,
+      "state": "closed",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "158ab9904a76479fc76f5d9aa30dd50623766014",
+      "head_ref": "fix/track-midtrans-status-audit-source-20261205",
+      "head_sha": "d003089b64a4163558ccd0e475c2e0dc2f63545d",
+      "changed_files": 3
+    },
+    {
+      "number": 225,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "158ab9904a76479fc76f5d9aa30dd50623766014",
+      "head_ref": "feat/procurement-supplier-invoice-intake-20261205",
+      "head_sha": "6909a4284549701bccd3f01aa3da64914443f5df",
+      "changed_files": 31
+    },
+    {
+      "number": 246,
+      "state": "open",
+      "merged": false,
+      "base_ref": "main",
+      "base_sha": "91d5da6d1cb7f27368da1004f8060238612c2d38",
+      "head_ref": "staging",
+      "head_sha": "61a099637b53a5f529e8e7dc833ad9ac103ae822",
+      "changed_files": 930
+    },
+    {
+      "number": 278,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "6abb78ef2a6dc88a01280eabead9db81ad66bc66",
+      "head_ref": "reconcile/staging-baseline-6abb78ef-20261211",
+      "head_sha": "23b28236ed42be331c134c5c763e8ff54b13ed36",
+      "changed_files": 9
+    },
+    {
+      "number": 279,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "6abb78ef2a6dc88a01280eabead9db81ad66bc66",
+      "head_ref": "forward/staging-6abb78ef-finance-procurement-pos-20261211",
+      "head_sha": "3ebd2c1afadb255a02f813b611a8defbc08d80b4",
+      "changed_files": 26
+    },
+    {
+      "number": 280,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "6abb78ef2a6dc88a01280eabead9db81ad66bc66",
+      "head_ref": "fix/reseller-fulfillment-date-regex-20261211",
+      "head_sha": "ddc3280d3912af926e90e62b4fb023d682ab48ce",
+      "changed_files": 2
+    },
+    {
+      "number": 284,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "68f9a876b7d7162ebfd31edd0e1d3f83ed195e8b",
+      "head_ref": "forward/order-cancellation-refund-lifecycle-20261212",
+      "head_sha": "4231cd8c7f89c4d4c7b48a7446e5371cd033c104",
+      "changed_files": 43
+    },
+    {
+      "number": 285,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "025072999bc84e23d5fa2509485ab709e45fae9b",
+      "head_ref": "forward/admin-default-acl-hardening-20261212",
+      "head_sha": "c2c7afa950cb00d6685669417864b15358ccb218",
+      "changed_files": 24
+    },
+    {
+      "number": 286,
+      "state": "closed",
+      "merged": true,
+      "base_ref": "staging",
+      "base_sha": "68f9a876b7d7162ebfd31edd0e1d3f83ed195e8b",
+      "head_ref": "forward/menu-recipe-owner-catalog-adapter-20261212",
+      "head_sha": "5201c390b02a126e70bda3922f364c2571d95839",
+      "changed_files": 27
+    },
+    {
+      "number": 287,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "025072999bc84e23d5fa2509485ab709e45fae9b",
+      "head_ref": "forward/inventory-owner-tenant-catalog-mapping-20261212",
+      "head_sha": "bc8d3c84314c74078ca344d1fb4709e82636a0b7",
+      "changed_files": 6
+    },
+    {
+      "number": 288,
+      "state": "open",
+      "merged": false,
+      "base_ref": "forward/staging-6abb78ef-finance-procurement-pos-20261211",
+      "base_sha": "3ebd2c1afadb255a02f813b611a8defbc08d80b4",
+      "head_ref": "forward/procurement-settlement-proof-bytes-20261212",
+      "head_sha": "ed2dd99010346373666a3f99ff56af86524a871b",
+      "changed_files": 10
+    },
+    {
+      "number": 289,
+      "state": "closed",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "68f9a876b7d7162ebfd31edd0e1d3f83ed195e8b",
+      "head_ref": "reconcile/canonical-18-domains-20261212",
+      "head_sha": "8ac9a9b67af5905f63939eba0ce98ee9b59cb75d",
+      "changed_files": 48
+    },
+    {
+      "number": 290,
+      "state": "closed",
+      "merged": false,
+      "base_ref": "main",
+      "base_sha": "e29cf1cb0cc2fd8a872648386dae132aa216fafd",
+      "head_ref": "refactor/canonical-reusable-contract-jobs",
+      "head_sha": "6ede67f7ccd129a09f07dad64d7a83e939c1824a",
+      "changed_files": 767
+    },
+    {
+      "number": 104,
+      "state": "open",
+      "merged": false,
+      "base_ref": "main",
+      "base_sha": "91d5da6d1cb7f27368da1004f8060238612c2d38",
+      "head_ref": "security/production-cors-contract-main-20261120",
+      "head_sha": "a510f349b29c257942cb0c5ce418c14c64ebbb88",
+      "changed_files": 4
+    },
+    {
+      "number": 107,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "39a9c96156b5c0af8b70e689da10cdd9b3b10122",
+      "head_ref": "feat/staging-runtime-config-smoke-20261118",
+      "head_sha": "db6c5fe2ab7d4539b9e119b172e2f309aec4303e",
+      "changed_files": 6
+    },
+    {
+      "number": 111,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "78f929dac2b05f436aaa7f50005310166f8a4779",
+      "head_ref": "feat/staging-oidc-tenant-session-broker-20261120",
+      "head_sha": "016715bfa00d6c400d8320cbd0d2001ff3335ee8",
+      "changed_files": 11
+    },
+    {
+      "number": 117,
+      "state": "open",
+      "merged": false,
+      "base_ref": "main",
+      "base_sha": "91d5da6d1cb7f27368da1004f8060238612c2d38",
+      "head_ref": "rebase/oidc-session-broker-on-staging-20261120",
+      "head_sha": "46a00cb6ce09c0440db2c82a5cec75ef7bda5423",
+      "changed_files": 180
+    },
+    {
+      "number": 123,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "78f929dac2b05f436aaa7f50005310166f8a4779",
+      "head_ref": "feat/online-order-idempotency-20261121",
+      "head_sha": "9024f2ce6067fe4252f5110942017e27ac1ed7b5",
+      "changed_files": 8
+    },
+    {
+      "number": 127,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "78f929dac2b05f436aaa7f50005310166f8a4779",
+      "head_ref": "feat/atomic-payment-proof-upload-20261121",
+      "head_sha": "e52ea75a218eedecc513ec52311adaee25f241ba",
+      "changed_files": 13
+    },
+    {
+      "number": 146,
+      "state": "open",
+      "merged": false,
+      "base_ref": "feat/eight-domain-transactional-workflows-20261125",
+      "base_sha": "e0f31cb5350a7f6777028a64b24414e820925b72",
+      "head_ref": "feat/xendit-payroll-payout-adapter-20261125",
+      "head_sha": "f0a9678a01cb619e8e996b8810ba15c60c45b8ab",
+      "changed_files": 22
+    },
+    {
+      "number": 150,
+      "state": "open",
+      "merged": false,
+      "base_ref": "feat/eight-domain-transactional-workflows-20261125",
+      "base_sha": "e0f31cb5350a7f6777028a64b24414e820925b72",
+      "head_ref": "feat/quality-food-safety-supplier-capa-20261126",
+      "head_sha": "1814db492b21fc9c8eee06d258fedbc4d9a0f8d4",
+      "changed_files": 17
+    },
+    {
+      "number": 160,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "692e209ccdf8e0853f17e53769e32cb33c5035a4",
+      "head_ref": "work/not-verified-65-remediation-20261128",
+      "head_sha": "444ebedf3572c583f41b869a6ac19c8c6939b882",
+      "changed_files": 5
+    },
+    {
+      "number": 161,
+      "state": "open",
+      "merged": false,
+      "base_ref": "feat/executive-pos-order-workflows-20261128",
+      "base_sha": "88c4c027ae03b30c6897eeee39761657465af081",
+      "head_ref": "feat/pos-split-tender-ui-20261128",
+      "head_sha": "83d4e1afb7672e77b6d59377749e4ec9df8ae217",
+      "changed_files": 6
+    },
+    {
+      "number": 162,
+      "state": "open",
+      "merged": false,
+      "base_ref": "feat/executive-pos-order-workflows-20261128",
+      "base_sha": "b691d4acc583a7ad15db84310b8b893170e53f1b",
+      "head_ref": "feat/executive-pos-workflows-20261128",
+      "head_sha": "7413af0a9aa5dfce22103e4e209fffe61a2f8543",
+      "changed_files": 68
+    },
+    {
+      "number": 163,
+      "state": "open",
+      "merged": false,
+      "base_ref": "feat/executive-pos-order-workflows-20261128",
+      "base_sha": "e80cc2569b331d1bb0538b0a3ad99d10ee4ec415",
+      "head_ref": "feat/executive-pos-approval-workflows-20261128",
+      "head_sha": "3d471ea92a715387bb1590eab3e63f11e427e654",
+      "changed_files": 15
+    },
+    {
+      "number": 164,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "692e209ccdf8e0853f17e53769e32cb33c5035a4",
+      "head_ref": "feat/executive-pos-order-workflows-20261128",
+      "head_sha": "80080ea7c21dca746915d4d2d3a6dfe08b44fffb",
+      "changed_files": 210
+    },
+    {
+      "number": 167,
+      "state": "open",
+      "merged": false,
+      "base_ref": "main",
+      "base_sha": "91d5da6d1cb7f27368da1004f8060238612c2d38",
+      "head_ref": "chore/staging-executive-approval-e6-harness",
+      "head_sha": "d4fb2381644b53cabc59b86f9a5dee0d3e42f1e1",
+      "changed_files": 5
+    },
+    {
+      "number": 177,
+      "state": "open",
+      "merged": false,
+      "base_ref": "main",
+      "base_sha": "91d5da6d1cb7f27368da1004f8060238612c2d38",
+      "head_ref": "feat/feature-evidence-six-gate-contract-20261129",
+      "head_sha": "c2dd036883963b8320e6745eeaab422ee27af246",
+      "changed_files": 1
+    },
+    {
+      "number": 181,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "df0aa3a9e6131f1599f00c60b21de6596c37ebc4",
+      "head_ref": "feat/hq-manual-payment-pos-20261130",
+      "head_sha": "29807a503aa8606e81342de96a16b6a0ff2097a8",
+      "changed_files": 68
+    },
+    {
+      "number": 71,
+      "state": "open",
+      "merged": false,
+      "base_ref": "staging",
+      "base_sha": "010fd39b37717d0c29a4f123e94a22ff02eae036",
+      "head_ref": "fix/staging-tenant-fixtures-20261103",
+      "head_sha": "d8bc78dcb4ff1c86ca3207cf608d57785a00b765",
+      "changed_files": 8
+    },
+    {
+      "number": 238,
+      "state": "open",
+      "merged": false,
+      "base_ref": "main",
+      "base_sha": "91d5da6d1cb7f27368da1004f8060238612c2d38",
+      "head_ref": "fix/expose-staging-hr-e2e-workflow-main-20261206",
+      "head_sha": "9c2017b0332c23467b5d79408eba6f36e90e7076",
+      "changed_files": 1
+    }
+  ]
+}
