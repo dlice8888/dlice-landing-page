@@ -532,7 +532,37 @@ function fillSelect(id,items,value,label,empty='Pilih…'){const el=$(id);const 
 async function loadBranches(){const d=await call('erp-list-branches');branches=d.branches||[];fillSelect('branchSelect',branches,'id',b=>b.code+' · '+b.name,'Pilih cabang');fillSelect('transferDestination',branches.filter(b=>b.status==='active'&&b.id!==branchId()),'id',b=>b.code+' · '+b.name,'Pilih cabang tujuan');fillSelect('assignmentBranch',branches,'id',b=>b.code+' · '+b.name,'Pilih cabang');const current=branches.find(b=>b.id===branchId())||branches.find(b=>b.status==='active')||branches[0];if(current)$('branchSelect').value=current.id;const b=activeBranch();$('branchStatusBadge').textContent=b?(b.status==='active'?'Aktif':b.status==='planned'?'Rencana':b.status):'Belum dipilih';$('branchStatusBadge').className='pill '+(b?.status==='active'?'good':b?.status==='planned'?'warn':'');$('branchSelect').disabled=branches.length===0;renderBranchList();$('branchSelect').onchange=()=>refreshResellerManualPaymentOptions().catch(()=>{});refreshResellerManualPaymentOptions().catch(()=>{})}
 async function loadOverview(){
  if(!isOwner()){
-  $('metrics').innerHTML='';$('overviewBranches').innerHTML='';$('overviewText').textContent='Ringkasan lintas tenant dibatasi untuk Platform Owner sampai verifikasi isolasi tenant selesai.';return
+  const branch=activeBranch(),id=branch?.id;
+  $('metrics').innerHTML='';$('overviewBranches').innerHTML='';
+  if(!id){$('overviewText').textContent='Pilih cabang yang ditugaskan untuk melihat ringkasan operasional.';return}
+  $('overviewText').textContent='Memuat ringkasan aktual untuk '+(branch.code+' · '+branch.name)+'…';
+  const jobs=[];
+  const add=(enabled,fn)=>{if(enabled)jobs.push(fn().catch(()=>null))};
+  let salesData=null,ordersData=null,stockData=null,shiftData=null,kitchenData=null,prData=null;
+  add(has('pos')||has('reports'),async()=>{salesData=await call('erp-list-sales',{branch_id:id})});
+  add(has('orders')||has('pos')||has('reports'),async()=>{ordersData=await call('erp-list-fulfillment-orders',{branch_id:id})});
+  add(has('inventory'),async()=>{stockData=await call('erp-list-inventory',{branch_id:id})});
+  add(has('pos'),async()=>{shiftData=await call('erp-list-shifts',{branch_id:id})});
+  add(has('production'),async()=>{kitchenData=await call('erp-list-kitchen-tickets',{branch_id:id})});
+  add(has('procurement'),async()=>{prData=await call('erp-list-purchase-requisitions',{branch_id:id})});
+  await Promise.all(jobs);
+  const sales=salesData?.sales||[],paid=sales.filter(x=>x.payment_status==='paid');
+  const orders=ordersData?.orders||[],items=stockData?.items||[],balances=stockData?.balances||[];
+  const balanceMap=new Map(balances.map(x=>[x.inventory_item_id,x]));
+  const lowStock=items.filter(x=>Number(balanceMap.get(x.id)?.on_hand||0)<=Number(x.min_stock||0)).length;
+  const shifts=shiftData?.shifts||[],tickets=kitchenData?.tickets||kitchenData?.kitchen_tickets||[];
+  const requisitions=prData?.requisitions||prData?.purchase_requisitions||[];
+  const cards=[];
+  if(salesData)cards.push(['Penjualan terbayar',money(paid.reduce((n,x)=>n+Number(x.total_idr||0),0))],['Transaksi POS',paid.length.toLocaleString('id-ID')]);
+  if(ordersData)cards.push(['Order aktif',orders.filter(x=>!['fulfilled','cancelled','failed'].includes(x.fulfillment_status)).length.toLocaleString('id-ID')]);
+  if(stockData)cards.push(['SKU di bawah minimum',lowStock.toLocaleString('id-ID')]);
+  if(shiftData)cards.push(['Shift terbuka',shifts.filter(x=>x.status==='open').length.toLocaleString('id-ID')]);
+  if(kitchenData)cards.push(['Antrean dapur',tickets.length.toLocaleString('id-ID')]);
+  if(prData)cards.push(['Requisition',requisitions.filter(x=>['submitted','pending','under_review'].includes(x.status)).length.toLocaleString('id-ID')]);
+  $('metrics').innerHTML=cards.map(x=>'<div class="metric"><small>'+esc(x[0])+'</small><strong>'+esc(x[1])+'</strong></div>').join('')||'<p class="muted">Tidak ada metrik yang diizinkan untuk role ini.</p>';
+  $('overviewText').textContent='Scope: '+branch.code+' · '+branch.name+'. Data diambil melalui endpoint yang memeriksa permission dan penugasan cabang; metrik yang tidak diizinkan tidak ditampilkan.';
+  $('overviewBranches').innerHTML='<div class="listitem"><div><strong>'+esc(branch.code)+' · '+esc(branch.name)+'</strong><small>Dashboard dibatasi pada cabang aktif. Pilih cabang lain hanya jika tersedia dalam penugasan akun.</small></div><span class="pill good">Scope aktif</span></div>';
+  return;
  }
  const localDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
  if(!$('overviewFrom').value)$('overviewFrom').value=localDate();
