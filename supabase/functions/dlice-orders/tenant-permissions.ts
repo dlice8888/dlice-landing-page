@@ -88,6 +88,8 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-list-tenant-memberships",
   "erp-list-branches",
   "erp-list-inventory",
+  // Certified read-only POS shift listing: explicit POS permission + one authorized branch.
+  "erp-list-shifts",
   "erp-create-stock-transfer",
   "erp-create-purchase-requisition",
   "erp-link-kitchen-ticket-item-production-batch",
