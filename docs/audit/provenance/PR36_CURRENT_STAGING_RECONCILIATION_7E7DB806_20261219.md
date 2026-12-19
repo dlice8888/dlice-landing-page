@@ -4534,6 +4534,7 @@ GitHub API snapshot at this refresh: **43 open PRs**. The prior 36-open-PR intak
 - GitHub `staging` HEAD: `7e7db806b407091eee8894b3c55ea7e3c48fd6f5`.
 - Supabase Staging project: `higoadrzxnhzbbwhdbmh`, status `ACTIVE_HEALTHY`.
 - Applied migration history: **164 rows**, latest version `20261218134320`.
+- Current source migration directory: **165 SQL migration files**. `20261219191000_hr_employee_scoped_permissions_only` is present in source but is not yet applied to shared Staging.
 - The earlier 36-PR file manifest and 614 SQL occurrence manifest remain tied to the older baseline `553e0b4e69da60b8de4a4d6d0d90176637a963ec`; they are not represented as refreshed at this newer HEAD by this addendum.
 
 ### Current migration pair evidence
