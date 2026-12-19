@@ -2,7 +2,7 @@
 -- All committed multi-session fixtures are created and removed only in the disposable replay DB.
 create extension if not exists pgtap with schema extensions;
 begin;
-select plan(24);
+select plan(28);
 
 -- Static contracts retained as a baseline, but are not treated as behavioral proof.
 select ok(
@@ -98,6 +98,8 @@ insert into public.pos_shifts(id,branch_id,opened_by,opening_cash_idr,expected_c
  ('b1000000-0000-4000-8000-000000000301','b1000000-0000-4000-8000-000000000101','b1000000-0000-4000-8000-000000000010',1000,1000,'open'),
  ('b1000000-0000-4000-8000-000000000302','b1000000-0000-4000-8000-000000000101','b1000000-0000-4000-8000-000000000011',1000,1000,'open'),
  ('b1000000-0000-4000-8000-000000000303','b1000000-0000-4000-8000-000000000101','b1000000-0000-4000-8000-000000000012',1000,1000,'open');
+insert into public.pos_shifts(id,branch_id,opened_by,opening_cash_idr,expected_cash_idr,status) values
+ ('b1000000-0000-4000-8000-000000000304','b1000000-0000-4000-8000-000000000101','b1000000-0000-4000-8000-000000000010',1000,1000,'open');
 
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
 
@@ -198,6 +200,37 @@ select throws_ok(
 select throws_ok(
  $$delete from public.pos_cash_reconciliation_snapshots where shift_id='b1000000-0000-4000-8000-000000000301'$$,
  '55000','pos_cash_reconciliation_snapshot_immutable','snapshot DELETE is rejected'
+);
+
+-- Positive path: a current matching reconciliation permits an atomic close and writes its close snapshot.
+select public.pos_reconcile_cash_drawer_atomic(
+ 'b1000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000101',
+ 'b1000000-0000-4000-8000-000000000010','b1000000-0000-4000-8000-000000000304',1000,'valid close baseline'
+);
+create temporary table pos_cash_guard_close_result as
+select public.pos_close_shift_atomic(
+ 'b1000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000101',
+ 'b1000000-0000-4000-8000-000000000010','b1000000-0000-4000-8000-000000000304',1000,'valid reconciled close'
+) as result;
+select is(
+ (select result->'shift'->>'status' from pos_cash_guard_close_result),
+ 'closed',
+ 'a current matching cash reconciliation permits shift close'
+);
+select is(
+ (select status from public.pos_shifts where id='b1000000-0000-4000-8000-000000000304'),
+ 'closed',
+ 'successful close persists the closed shift state'
+);
+select is(
+ (select count(*)::integer from public.pos_shift_close_snapshots where shift_id='b1000000-0000-4000-8000-000000000304'),
+ 1,
+ 'successful close writes exactly one immutable close snapshot'
+);
+select is(
+ (select counted_cash_idr from public.pos_shift_close_snapshots where shift_id='b1000000-0000-4000-8000-000000000304'),
+ 1000::bigint,
+ 'successful close snapshot records the operator counted cash amount'
 );
 
 select * from finish();
