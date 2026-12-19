@@ -101,9 +101,22 @@ The historical PR36 cohort contains 36 PRs. Current GitHub status snapshot:
 - 1 merged: #286.
 - PR #246 remains open and its head SHA is the current Staging HEAD `61a099637b53a5f529e8e7dc833ad9ac103ae822`; it is a Staging promotion envelope, not a domain implementation owner.
 
-The existing path-only PR36 manifests (`PR36_CHANGED_FILE_MANIFEST_20261213_PART1/2/3.json`) were generated 13 Dec against baseline `025072999bc84e23d5fa2509485ab709e45fae9b`. They do not contain the complete required per-path old/new blob SHA, byte sizes, and patch fingerprints against current HEAD `61a099...`.
+The 13 Dec path-only manifests were superseded by a generated exact base/head manifest:
 
-Disposition: the PR36 file-level manifest rebuild remains **OPEN**. Do not describe the 13 Dec path-only inventory as a current exact-head file manifest. The next manifest pass must capture current PR base/head SHAs, per-path old/new blob SHAs, status, byte sizes, and actual patch fingerprints before any port/merge decision.
+- Output: `docs/audit/PR36_FILE_MANIFEST_20261219.json`
+- Generator: `scripts/audit/rebuild-pr36-file-manifest.py`
+- Workflow: [PR36 exact file manifest rebuild](https://github.com/dlice8888/dlice-landing-page/actions/runs/50463980204)
+- Run ID: `50463980204`; job result: **SUCCESS**
+- Receiver Staging SHA: `61a099637b53a5f529e8e7dc833ad9ac103ae822`
+- 36 PRs; 3,861 PR-path occurrences (not unique repository paths).
+- Per path: PR base/head SHAs, status, old/new blob SHA, old/new byte size, SHA-256 of the actual per-file binary patch, and the receiver blob SHA/relation.
+- Status counts: 379 modified, 2,956 added, 526 deleted.
+- Receiver relation counts: 2,649 SAME_AS_PR_HEAD, 959 DIFFERS_FROM_PR_HEAD, 253 ABSENT_FROM_STAGING.
+- No duplicate path entries within any PR; zero missing patch fingerprints.
+- Four gitlink entries are represented by gitlink commit SHA and null blob/byte-size fields, because a gitlink is not a blob.
+- Raw diff disables rename detection, so a rename is represented as delete+add; occurrence counts can exceed GitHub's UI `changed_files` count.
+
+The separate metadata snapshot is `docs/audit/PR36_CURRENT_STATUS_SNAPSHOT_20261219.json`: 32 open, 3 closed unmerged (#223, #289, #290), and 1 merged (#286). The manifest is now rebuilt; port/merge decisions still require semantic comparison and ownership adjudication.
 
 ## Release governance
 
