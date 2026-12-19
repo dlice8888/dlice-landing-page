@@ -117,6 +117,7 @@ Deno.test("only individually scoped P01-P09 and PO acceptance actions are availa
     "erp-list-tenant-memberships",
     "erp-list-branches",
     "erp-list-inventory",
+    "erp-list-shifts",
     "erp-create-stock-transfer",
     "erp-create-purchase-requisition",
     "erp-transition-purchase-requisition",
