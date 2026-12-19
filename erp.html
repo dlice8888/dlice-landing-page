@@ -549,13 +549,16 @@ async function loadOverview(){
   $('overviewText').textContent='Memuat ringkasan aktual untuk '+(branch.code+' · '+branch.name)+'…';
   const jobs=[];
   const add=(enabled,fn)=>{if(enabled)jobs.push(fn().catch(()=>null))};
-  let salesData=null,ordersData=null,stockData=null,shiftData=null,kitchenData=null,prData=null;
+  let salesData=null,ordersData=null,stockData=null,shiftData=null,kitchenData=null,prData=null,financeData=null,reconciliationData=null,hrData=null;
   add(has('pos')||has('reports'),async()=>{salesData=await call('erp-list-sales',{branch_id:id})});
   add(has('orders')||has('pos')||has('reports'),async()=>{ordersData=await call('erp-list-fulfillment-orders',{branch_id:id})});
   add(has('inventory'),async()=>{stockData=await call('erp-list-inventory',{branch_id:id})});
   add(has('pos'),async()=>{shiftData=await call('erp-list-shifts',{branch_id:id})});
   add(has('production'),async()=>{kitchenData=await call('erp-list-kitchen-tickets',{branch_id:id})});
   add(has('procurement'),async()=>{prData=await call('erp-list-purchase-requisitions',{branch_id:id})});
+  add(has('finance'),async()=>{financeData=await call('erp-list-expenses',{branch_id:id})});
+  add(has('finance')||has('reports'),async()=>{reconciliationData=await call('erp-list-cash-reconciliations',{branch_id:id})});
+  add(has('hr')||has('staff'),async()=>{hrData=await call('erp-hr-list-employees',{branch_id:id})});
   await Promise.all(jobs);
   const sales=salesData?.sales||[],paid=sales.filter(x=>x.payment_status==='paid');
   const orders=ordersData?.orders||[],items=stockData?.items||[],balances=stockData?.balances||[];
@@ -570,6 +573,9 @@ async function loadOverview(){
   if(shiftData)cards.push(['Shift terbuka',shifts.filter(x=>x.status==='open').length.toLocaleString('id-ID')]);
   if(kitchenData)cards.push(['Antrean dapur',tickets.length.toLocaleString('id-ID')]);
   if(prData)cards.push(['Requisition',requisitions.filter(x=>['submitted','pending','under_review'].includes(x.status)).length.toLocaleString('id-ID')]);
+  if(financeData){const expenses=financeData.expenses||[];cards.push(['Biaya cabang',money(expenses.reduce((n,x)=>n+Number(x.amount_idr||0),0))],['Biaya menunggu review',expenses.filter(x=>x.status==='pending_approval').length.toLocaleString('id-ID')]);}
+  if(reconciliationData){const rows=reconciliationData.reconciliations||[];cards.push(['Rekonsiliasi kas tertunda',rows.filter(x=>['submitted','pending'].includes(x.status)).length.toLocaleString('id-ID')]);}
+  if(hrData){const employees=hrData.employees||[];cards.push(['Staf aktif',employees.filter(x=>x.employment_status==='active').length.toLocaleString('id-ID')],['Employee records',employees.filter(x=>!!x.employee_number).length.toLocaleString('id-ID')]);}
   $('metrics').innerHTML=cards.map(x=>'<div class="metric"><small>'+esc(x[0])+'</small><strong>'+esc(x[1])+'</strong></div>').join('')||'<p class="muted">Tidak ada metrik yang diizinkan untuk role ini.</p>';
   $('overviewText').textContent='Scope: '+branch.code+' · '+branch.name+'. Data diambil melalui endpoint yang memeriksa permission dan penugasan cabang; metrik yang tidak diizinkan tidak ditampilkan.';
   $('overviewBranches').innerHTML='<div class="listitem"><div><strong>'+esc(branch.code)+' · '+esc(branch.name)+'</strong><small>Dashboard dibatasi pada cabang aktif. Pilih cabang lain hanya jika tersedia dalam penugasan akun.</small></div><span class="pill good">Scope aktif</span></div>';
