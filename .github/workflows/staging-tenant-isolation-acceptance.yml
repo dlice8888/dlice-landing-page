@@ -222,3 +222,4 @@ jobs:
 # Exact-head read-only tenant-isolation revalidation trigger — 2026-12-21.
 # Cross-module acceptance distinguishes certified P2P scope from O2C/Finance
 # actions intentionally held behind the closed global release gate.
+# Candidate-only trigger retained until exact-head P01-P09 and E6 evidence is accepted.
