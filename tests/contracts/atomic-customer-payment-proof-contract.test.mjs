@@ -4,7 +4,7 @@ import test from "node:test";
 
 const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 const migration = readFileSync("supabase/migrations/20261220170000_atomic_customer_payment_proof.sql", "utf8");
-const lifecycleMigration = readFileSync("supabase/migrations/20261220180000_order_reservation_expiry_and_late_payment_guard.sql", "utf8");
+const lifecycleMigration = readFileSync("supabase/migrations/20261220161300_order_reservation_expiry_and_late_payment_guard.sql", "utf8");
 const checkout = readFileSync("index.html", "utf8");
 
 test("customer proof handler uses one atomic database RPC instead of split writes", () => {
