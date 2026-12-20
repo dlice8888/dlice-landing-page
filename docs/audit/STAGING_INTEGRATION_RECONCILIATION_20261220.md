@@ -954,3 +954,17 @@ These rows were not mutated. The future expiry worker must process in bounded ba
 - No PR #394 migration has been applied to hosted Staging; no cron job has been installed by this PR. Production remains audit-only.
 - Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`. Authenticated E2E and persisted transaction reconciliation remain mandatory before E6.
 
+
+
+### #151–#160 — eight-domain consolidation and QA evidence
+
+- #151's one-line CRM financial-close SQL correction was carried into #153; the standalone PR was closed as no longer needed.
+- #152 converted the eight domain SQL drafts to official migration candidates and passed its recorded disposable replay/pgTAP (17 files, 1,547 assertions), but it was not merged independently. Its schema/test work was consolidated by #153.
+- #153 merged the dependency chain #144 → #145 → #152 → #153. It carries eight domain migrations (CRM/Loyalty, HR/Payroll/Finance, Delivery, Franchise, Procurement, BI, SaaS Billing, Executive Command Center) and Branch Operations persistence/API/UI. Do not interpret its merge as E6 acceptance for every feature.
+- #154 merged the migration filename/ledger reconciliation after #153. Its recorded Staging checkpoint: 72 applied versions, source filenames aligned, 146/146 public tables with RLS, seven Branch Operations tables, private evidence bucket, service-role-only RPC ACL and three deployed Edge Function versions.
+- #155 is a documentation/test-only correction deriving matrix rollups from the canonical 189-feature ledger.
+- #156 merged a forward-only ACL migration revoking direct EXECUTE on the immutable POS receipt trigger function from all API roles, including service_role; the trigger binding remains.
+- #157 and #159 are documentation-only live-Staging evidence refreshes; neither adds business functionality.
+- #158 merged a guarded, staging-only Auth Admin repair script/workflow for the existing Platform Owner claim. The workflow is manually gated; merge alone does not prove the workflow was executed or that both Auth metadata and Edge Function allowlist match.
+- #160 remains open and is a 65-feature remediation backlog document, not an implementation PR. It does not upgrade feature status or close E6 gaps.
+
