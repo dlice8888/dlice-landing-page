@@ -893,3 +893,14 @@ Disposition:
 ### PR #127 current-base split — PR #392
 
 The atomic proof-submission delta from stale #127 is being ported in fresh-base PR #392 (current Staging base, 7 commits ahead / 0 behind). It includes the atomic DB RPC, 19 pgTAP assertions, current Edge Function and browser request UUID reuse. #392 deliberately excludes #127's separate unpaid-order expiry worker and payment-attempt supersession migrations pending current-schema dependency review. Do not merge #127 wholesale. Browser response-drop/concurrency and global Storage orphan-sweeper E2E remain NOT RUN.
+
+
+### Fresh Order/payment lifecycle check — 2026-12-20
+
+Read-only Staging catalog review found:
+- No public expiry RPC is installed.
+- No active pg_cron job expires online-order reservations; the only current cron job is operational data retention.
+- `order_reservations.status` supports `expired`, and `order_status_history.status_type` supports `reservation`.
+- `orders.payment_status` does **not** support `expired`; do not add that status casually. Current accepted values are unpaid, pending_verification, paid, partially_refunded, rejected and refunded.
+- Current `admin_apply_payment_verification` locks the order and payment record but does not reject a payment decision solely because fulfillment/operational status is already failed/cancelled. This must be hardened before automated expiry is enabled.
+- The proposed #127 expiry migration also replaces `admin_apply_payment_verification`; do not apply it wholesale. A current-base follow-up must split the expiry worker from the verification RPC, preserve the existing payment decision semantics, and add a negative test proving cancelled/expired reservations cannot later be marked paid.
