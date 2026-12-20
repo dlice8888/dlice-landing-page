@@ -89,29 +89,21 @@ jobs:
             else pass("tenant: read-only P01-P09 may run on Staging or the exact QA candidate branch");
           }
 
-          function assertCandidateMutationGated(name, text, runMarker) {
+          function assertCandidateMutationGated(name, text) {
             const block = triggerBlock(name, text);
             if (!/^  workflow_dispatch:\s*$/m.test(block)) fail(name + ": manual Staging trigger missing");
-            if (!/^  push:\s*$/m.test(block) || !/branches:\s*\[chore\/staging-role-account-identifiers\]/.test(block)) {
-              fail(name + ": candidate push must be restricted to the exact QA branch");
-            }
-            if (/^  (schedule|pull_request|pull_request_target):/m.test(block)) fail(name + ": schedule/PR trigger is not allowed");
+            if (/^  (push|schedule|pull_request|pull_request_target):/m.test(block)) fail(name + ": only manual dispatch is allowed for positive-path mutations");
             if (!/confirm_staging_mutations:\s*[\s\S]{0,220}?required:\s*true[\s\S]{0,120}?type:\s*boolean[\s\S]{0,120}?default:\s*false/.test(text)) {
               fail(name + ": required boolean confirmation defaulting to false is missing");
             }
             const manualGate = /github\.ref\s*==\s*['"]refs\/heads\/staging['"][\s\S]{0,160}?github\.event_name\s*==\s*['"]workflow_dispatch['"][\s\S]{0,160}?inputs\.confirm_staging_mutations\s*==\s*true/.test(text);
-            const candidateRunMarker = "[run-procurement-positive-e2e]";
-            const candidateConfirmationMarker = "[confirm_staging_mutations=true]";
-            const candidateGate = text.includes("github.ref == 'refs/heads/chore/staging-role-account-identifiers'") &&
-              text.includes("github.event_name == 'push'") &&
-              text.includes(candidateRunMarker) && text.includes(candidateConfirmationMarker);
-            if (!manualGate || !candidateGate) fail(name + ": mutation job must require explicit confirmation on Staging dispatch and both markers on the exact candidate push");
+            if (!manualGate) fail(name + ": job must require Staging ref, manual dispatch, and confirmation=true");
             if (!text.includes("https://higoadrzxnhzbbwhdbmh.supabase.co")) fail(name + ": fixed Staging project URL is missing");
-            else pass(name + ": candidate mutations require both commit markers; Staging dispatch requires confirmation=true");
+            else pass(name + ": positive-path mutations require explicit manual Staging confirmation");
           }
 
           assertReadOnlyTenantCandidate(source.tenant);
-          assertCandidateMutationGated("procurement", source.procurement, "[run-procurement-positive-e2e]");
+          assertCandidateMutationGated("procurement", source.procurement);
 
           const auditTriggers = triggerBlock("audit", source.audit);
           if (!/^  workflow_dispatch:\s*$/m.test(auditTriggers)) fail("audit: manual trigger missing");
@@ -125,12 +117,9 @@ jobs:
             if (!/github\.ref\s*==\s*['"]refs\/heads\/staging['"]/.test(text)) fail(name + ": job is not restricted to staging ref");
             if (!/github\.event_name\s*==\s*['"]workflow_dispatch['"]/.test(text)) fail(name + ": job is not restricted to workflow_dispatch");
             if (!/inputs\.confirm_staging_mutations\s*==\s*true/.test(text)) fail(name + ": job does not require confirmation=true");
-            const pushTriggered = text.includes("github.event_name == 'push'");
-            const markerGatedCandidatePush = text.includes("github.ref == 'refs/heads/chore/staging-role-account-identifiers'") &&
-              pushTriggered && text.includes("[run-procurement-positive-e2e]") && text.includes("[confirm_staging_mutations=true]");
-            if (text.includes("github.event_name == 'schedule'")) fail(name + ": mutating job must not run on a schedule");
-            if (pushTriggered && !markerGatedCandidatePush) fail(name + ": candidate push is not restricted to the exact QA branch and both confirmation markers");
-            else pass(name + ": Staging dispatch requires confirmation=true; candidate push requires exact branch and both markers");
+            if (/github\.event_name\s*==\s*['"]schedule['"]/.test(text)) fail(name + ": mutating job must not run on a schedule");
+            if (/github\.event_name\s*==\s*['"]push['"]/.test(text)) fail(name + ": mutating job must not run on push");
+            else pass(name + ": Staging dispatch requires confirmation=true; no push or schedule path is allowed");
           }
 
           assertConfirmation("kds", source.kds);
@@ -150,6 +139,6 @@ jobs:
             for (const item of failures) console.error("FAIL " + item);
             process.exitCode = 1;
           } else {
-            console.log("POLICY AUDIT PASS: KDS mutations are manual-only; procurement candidate mutations are marker-gated; tenant probes are read-only; scheduled workflow is policy-only.");
+            console.log("POLICY AUDIT PASS: KDS and procurement mutations are manual-only; tenant probes are read-only; scheduled workflow is policy-only.");
           }
           NODE
