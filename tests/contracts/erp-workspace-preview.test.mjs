@@ -154,3 +154,11 @@ test('workspace renderer presents differentiated cards without enabling operatio
  assert.match(html,/Tidak ada Auth, API operasional, data tenant\/cabang nyata/);
  assert.match(html,/document\.querySelectorAll\('#app button:not\(\[data-view\]\),#app input,#app select,#app textarea'\)/);
 });
+
+test('preview position selector groups all canonical positions by HR department',async()=>{
+ const html=await readFile(new URL('../../erp.html',import.meta.url),'utf8');
+ assert.match(html,/const positionGroups=\[\.\.\.new Set\(ERP_PREVIEW_POSITIONS\.map\(p=>p\.department\)\)\]/);
+ assert.match(html,/ERP_PREVIEW_POSITIONS\.filter\(p=>p\.department===department\)/);
+ assert.match(html,/<optgroup label=/);
+ assert.equal(new Set(ERP_PREVIEW_POSITIONS.map(p=>p.code)).size,17);
+});
