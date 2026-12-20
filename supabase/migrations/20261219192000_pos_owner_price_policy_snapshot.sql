@@ -12,35 +12,54 @@ ALTER TABLE public.pos_sale_items
   ADD COLUMN IF NOT EXISTS price_resolved_at timestamptz,
   ADD COLUMN IF NOT EXISTS price_snapshot jsonb;
 
-ALTER TABLE public.pos_sale_items
-  ADD CONSTRAINT pos_sale_items_price_policy_id_fkey
-  FOREIGN KEY (price_policy_id) REFERENCES public.customer_price_policies(id)
-  ON DELETE RESTRICT;
+-- The database may already contain these exact objects from a prior
+-- timestamp alias. Guard the canonical forward migration so it can reconcile
+-- history without failing on an already-correct Staging schema.
+DO $migration$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid='public.pos_sale_items'::regclass
+      AND conname='pos_sale_items_price_policy_id_fkey'
+  ) THEN
+    ALTER TABLE public.pos_sale_items
+      ADD CONSTRAINT pos_sale_items_price_policy_id_fkey
+      FOREIGN KEY (price_policy_id) REFERENCES public.customer_price_policies(id)
+      ON DELETE RESTRICT;
+  END IF;
 
-ALTER TABLE public.pos_sale_items
-  ADD CONSTRAINT pos_sale_items_price_snapshot_complete
-  CHECK (
-    (
-      price_policy_id IS NULL
-      AND price_policy_version IS NULL
-      AND price_customer_type IS NULL
-      AND price_scope IS NULL
-      AND price_effective_from IS NULL
-      AND price_resolved_at IS NULL
-      AND price_snapshot IS NULL
-    )
-    OR
-    (
-      price_policy_id IS NOT NULL
-      AND price_policy_version IS NOT NULL
-      AND price_customer_type IN ('standard','reseller')
-      AND price_scope IN ('central','regional','branch')
-      AND price_effective_from IS NOT NULL
-      AND price_resolved_at IS NOT NULL
-      AND price_snapshot IS NOT NULL
-      AND jsonb_typeof(price_snapshot) = 'object'
-    )
-  );
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid='public.pos_sale_items'::regclass
+      AND conname='pos_sale_items_price_snapshot_complete'
+  ) THEN
+    ALTER TABLE public.pos_sale_items
+      ADD CONSTRAINT pos_sale_items_price_snapshot_complete
+      CHECK (
+        (
+          price_policy_id IS NULL
+          AND price_policy_version IS NULL
+          AND price_customer_type IS NULL
+          AND price_scope IS NULL
+          AND price_effective_from IS NULL
+          AND price_resolved_at IS NULL
+          AND price_snapshot IS NULL
+        )
+        OR
+        (
+          price_policy_id IS NOT NULL
+          AND price_policy_version IS NOT NULL
+          AND price_customer_type IN ('standard','reseller')
+          AND price_scope IN ('central','regional','branch')
+          AND price_effective_from IS NOT NULL
+          AND price_resolved_at IS NOT NULL
+          AND price_snapshot IS NOT NULL
+          AND jsonb_typeof(price_snapshot) = 'object'
+        )
+      );
+  END IF;
+END;
+$migration$;
 
 CREATE OR REPLACE FUNCTION public.reject_pos_sale_price_snapshot_mutation()
 RETURNS trigger
