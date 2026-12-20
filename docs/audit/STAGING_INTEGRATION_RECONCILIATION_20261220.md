@@ -705,3 +705,37 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - #258–#265 are metadata-only migration-history repair workflow corrections, not schema migrations; they must never be counted as DDL applied.
 - #269/#270 concern the one pending POS cash-tender source and Finished Goods-only invariant. Do not apply that pending migration without exact dependency replay and a proof that the guard preserves the live Finished Goods trigger.
 - #268's signed-URL implementation still requires a current authenticated retrieval/denial test and deployment evidence; merged source alone is not runtime acceptance.
+
+
+## Semantic / domain trace — PR cohort #271–#290
+
+| PR | Status / change | Evidence and disposition |
+|---|---|---|
+| #271 | Merged; canonical POS migration history repair | Metadata-only repair after #270's DDL was already applied; target was 135 applied / 0 pending / 0 remote-only. Do not count it as a schema migration. |
+| #272 | Merged; expose POS migration repair workflow on main | Workflow discoverability only; manual Staging dispatch, exact project and confirmation required. |
+| #273 | Merged; precise Cashier access failure evidence | Read-only artifact improvement; does not change identities or permissions. |
+| #274 | Merged; reseller quantity-tier-only semantics | Confirms per-SKU-line quantity tier, no pooled SKU quantities and no customer/reseller-level override. Regression contract only; no order or price data mutation. |
+| #275 | Merged; quantity-tier/effective-date boundary tests | Adds rollback-only pgTAP for inclusive tier boundaries and missing/future/expired policy fail-closed behavior. Does not seed real pricing or create orders. |
+| #276 | Merged; authenticated Reseller sales-order E2E workflow | Manual-only, stable existing Reseller fixture, idempotent retry and order/price snapshot/history reconciliation. It is order-only and explicitly excludes payment/settlement completion. |
+| #277 | Closed-unmerged; Reseller authenticated order E2E snapshot | Explicitly superseded by current Staging descendant; source/test/migration/workflow changes are already present. No reopen. |
+| #278 | Open; controlled port of pending Cash/Procurement migrations | Source-only controlled port; not permission to apply. Keep HOLD until full dependency replay, exact source/body parity, and Finance approval gate are verified. |
+| #279 | Open; integrated Procurement supplier invoice/three-way/AP/payment/settlement | Candidate carries #216 Finance approval and #225 supplier workflow migrations. Keep HOLD until current-base exact-head replay, tenant isolation, proof-byte verification, SoD and authenticated AP/settlement E2E pass. |
+| #280 | Open; reseller H-2 fulfillment-date Edge validation | Fixes a double-escaped regex before DB H-2 cutoff. No deployment or authenticated reseller E2E claimed. Require exact-head tests and live cutoff/idempotency probe before merge. |
+| #281 | Closed-unmerged; supplier invoice byte verification and tenant-scoped COA/AP controls | Stacked on #279. Verify whether its exact code/tests were absorbed by later #284/#288 or current canonical Procurement branch before disposition; do not merge the stale stack. |
+| #282 | Closed-unmerged; tenant Owner AP mapping approval | Stacked follow-up on #279; migration is already applied as `20261212120000_procurement_ap_owner_mapping_approver`. Source/test provenance must be checked in the canonical branch; do not reapply. |
+| #283 | Merged; restore historical Cash Finance approval gate source | Source restoration only for applied Staging version `20261212063333`; do not execute again. |
+| #284 | Open; seven Order Management baseline gaps | Candidate owner for queue, cutoff/capacity, failover, numbering, timeline, cancellation/refund and notification outbox. Keep HOLD until narrow current-base ownership, migration replay, API/UI path tests and order lifecycle E2E/reconciliation pass. |
+| #285 | Open; Admin default table/sequence ACL hardening | Draft forward-only migration. Require exact-head disposable replay, pgTAP, default privilege owner verification and review of service-role inheritance before merge. |
+| #286 | Merged; Menu/Recipe Owner catalog adapter | Selectively ports safe Owner publication and recipe-scope mapping through existing authenticated Edge actions; no new migration. It deliberately avoids copying the broad #164 adapter. |
+| #287 | Open; Owner-authorized tenant inventory catalog mapping | Candidate uses existing service-role-only RPC through authenticated Edge action and Owner guard. Keep HOLD until exact-head tests and current UI/branch mapping integration are verified. |
+| #288 | Open; server-verified supplier settlement proof | Stacked Procurement follow-up on #279; requires signed-in Finance membership, private proof byte validation, tenant/branch/idempotency binding and audited settlement RPC. Do not merge independently before #279's current-base consolidation. |
+| #289 | Closed-unmerged; broad canonical 18-domain ownership/E6 consolidation | Large consolidation snapshot with reusable workflow refactor and multi-domain acceptance. Do not merge wholesale; preserve its ownership matrix and extract only unique tested deltas to current domain-owner PRs. |
+| #290 | Closed-unmerged; reusable contract job refactor snapshot | Stale broad CI refactor; use the current reusable workflows on Staging, and do not restore this branch wholesale. |
+
+### Cohort #271–#290 conclusions
+
+- #271/#272 are migration-history workflow changes, not DDL.
+- #274/#275 define the reseller price-tier semantics; #276 is order-only E2E and does not close reseller payment/Finance.
+- #278/#279/#281/#282/#288 form one Procurement/Finance dependency chain. Do not merge the stacked candidates separately or execute pending migrations before exact-head replay and Finance approval controls.
+- #284 is the canonical Order Management owner candidate; #285 is an independent Admin ACL candidate.
+- #289/#290 are broad consolidation snapshots; no wholesale merge.
