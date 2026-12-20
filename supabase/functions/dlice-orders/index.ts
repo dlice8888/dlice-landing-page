@@ -3337,11 +3337,23 @@ if(action==="erp-executive-branch-kpis"){
     if(!/^[A-Z0-9_-]{2,40}$/.test(code)||name.length<2||!["central","branch","cold_storage","transit"].includes(type))return fail("Data gudang tidak valid.",422,origin);
     if(!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
     const {data:branch}=await admin.from("branches").select("tenant_id").eq("id",branchId).maybeSingle();if(!branch)return fail("Cabang tidak ditemukan.",404,origin);
-    const {data:membership}=await admin.from("tenant_memberships").select("role").eq("tenant_id",branch.tenant_id).eq("user_id",actor.user.id).eq("status","active").maybeSingle();
-    if(!membership||!["tenant_owner","tenant_admin"].includes(String(membership.role)))return fail("Hanya Tenant Owner/Admin yang dapat membuat gudang.",403,origin);
-    const {data:warehouse,error}=await admin.from("warehouses").insert({tenant_id:branch.tenant_id,branch_id:branchId,code,name,warehouse_type:type,is_default:body.is_default===true}).select("*").single();
-    if(error||!warehouse)return fail("Gudang gagal dibuat; kode atau gudang default mungkin sudah ada.",409,origin);
-    return json({ok:true,warehouse},201,origin);
+    const {data:result,error}=await admin.rpc("erp_create_warehouse_with_audit",{
+      p_actor_user_id:actor.user.id,
+      p_branch_id:branchId,
+      p_code:code,
+      p_name:name,
+      p_warehouse_type:type,
+      p_is_default:body.is_default===true
+    });
+    if(error){
+      if(error.message.includes("tenant_owner_or_admin_required"))return fail("Hanya Tenant Owner/Admin yang dapat membuat gudang.",403,origin);
+      if(error.message.includes("active_branch_not_found"))return fail("Cabang tidak ditemukan atau tidak aktif.",404,origin);
+      if(error.message.includes("invalid_warehouse_input"))return fail("Data gudang tidak valid.",422,origin);
+      return fail("Gudang gagal dibuat; kode atau gudang default mungkin sudah ada.",409,origin);
+    }
+    const warehouse=result?.warehouse;
+    if(!warehouse)return fail("Gudang gagal dibuat.",409,origin);
+    return json({ok:true,warehouse,audit_recorded:result?.audit_recorded===true},201,origin);
   }
 
   if (action === "erp-list-integrations") {
