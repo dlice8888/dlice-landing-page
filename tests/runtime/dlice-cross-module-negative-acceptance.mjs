@@ -15,6 +15,7 @@ const results = [];
 // The deployed Staging Edge Function deliberately returns 423 for tenant-sensitive
 // actions while TENANT_ISOLATION_RELEASED=false. This acceptance verifies that the
 // fail-closed gate remains active; it does NOT certify positive branch-scoped access.
+// Keep P2P's certified branch-scope check independent from O2C/Finance locks.
 const EXPECTED_CLOSED_GATE_HTTP_STATUS = 423;
 let token = null;
 
