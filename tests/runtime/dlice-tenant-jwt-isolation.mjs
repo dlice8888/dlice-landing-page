@@ -23,6 +23,19 @@ async function main(){
    catch{emit("PREFLIGHT","FAIL",role+"_auth_identity_not_verified",{identity:role,userIdMasked:mask(userId)});throw Error(role+"_auth_identity_not_verified");}
    emit("PREFLIGHT","PASS",role+"_auth_identity_exists",{identity:role,userIdMasked:mask(userId),emailConfirmed:true});
   }
+  const cashierMemberships=await rows("tenant_memberships",{select:"id,tenant_id,user_id,role,status",user_id:"eq."+ids.cashier,status:"eq.active",role:"eq.cashier"});
+  const cashierAssignments=await rows("branch_assignments",{select:"id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on",user_id:"eq."+ids.cashier,employment_status:"eq.active"});
+  const cashierPositions=await rows("job_positions",{select:"id,code,is_active",code:"eq.cashier",is_active:"eq.true"});
+  const today=new Date().toISOString().slice(0,10);
+  const validCashierAssignments=cashierAssignments.filter(a=>a.starts_on<=today&&(!a.ends_on||a.ends_on>=today)&&cashierPositions.some(p=>p.id===a.job_position_id));
+  const cashierBranches=validCashierAssignments.length?await rows("branches",{select:"id,tenant_id,status",id:"in.("+[...new Set(validCashierAssignments.map(a=>a.branch_id))].join(",")+")",status:"eq.active"}):[];
+  const cashierTenantIds=new Set(cashierMemberships.map(m=>m.tenant_id));
+  const cashierRoleVerified=cashierMemberships.length===1&&validCashierAssignments.length>0&&cashierBranches.some(b=>cashierTenantIds.has(b.tenant_id));
+  if(!cashierRoleVerified){
+   emit("PREFLIGHT","FAIL","cashier_identity_missing_active_cashier_membership_or_branch_assignment",{identity:"cashier",userIdMasked:mask(ids.cashier),activeCashierMembershipCount:cashierMemberships.length,validCashierAssignmentCount:validCashierAssignments.length,valuesPrinted:false});
+   throw Error("cashier_identity_role_assignment_not_verified");
+  }
+  emit("PREFLIGHT","PASS","cashier_active_membership_and_branch_assignment_verified",{identity:"cashier",userIdMasked:mask(ids.cashier),activeCashierMembershipCount:cashierMemberships.length,validCashierAssignmentCount:validCashierAssignments.length,valuesPrinted:false});
   for(const role of ["owner","branchManager","it"]){
    const userId=ids[role];
    const profile=await rows("admin_profiles",{select:"user_id,role,is_active",user_id:"eq."+userId,limit:"2"});
@@ -37,7 +50,7 @@ async function main(){
   const memberships=await rows("tenant_memberships",{select:"id,tenant_id,user_id,role,permissions,status",user_id:"eq."+ids.branchManager,status:"eq.active"});
   if(!memberships.length||memberships.some(m=>m.role!=="branch_manager"))throw Error("branch_manager_active_membership_required");
   const assignments=await rows("branch_assignments",{select:"id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on",user_id:"eq."+ids.branchManager,employment_status:"eq.active"}),positions=await rows("job_positions",{select:"id,code,is_active",code:"eq.branch_manager",is_active:"eq.true"});
-  const today=new Date().toISOString().slice(0,10),valid=assignments.filter(a=>a.starts_on<=today&&(!a.ends_on||a.ends_on>=today));
+  const branchManagerToday=new Date().toISOString().slice(0,10),valid=assignments.filter(a=>a.starts_on<=branchManagerToday&&(!a.ends_on||a.ends_on>=branchManagerToday));
   if(!valid.length)throw Error("branch_manager_active_assignment_required");if(!positions.length||valid.some(a=>!positions.some(p=>p.id===a.job_position_id)))throw Error("branch_manager_job_position_not_verified");if(!memberships.some(m=>m.role==="branch_manager"&&Array.isArray(m.permissions)&&m.permissions.includes("inventory")))throw Error("branch_manager_inventory_permission_missing");
   const branchIds=[...new Set(valid.map(a=>a.branch_id))],branches=await rows("branches",{select:"id,tenant_id,status",id:"in.("+branchIds.join(",")+")",status:"eq.active"}),membershipTenantIds=new Set(memberships.filter(m=>m.role==="branch_manager"&&Array.isArray(m.permissions)&&m.permissions.includes("inventory")).map(m=>m.tenant_id)),assignedInventory=await rows("branch_inventory",{select:"branch_id",branch_id:"in.("+branchIds.join(",")+")"});
   const own=branches.find(b=>branchIds.includes(b.id)&&membershipTenantIds.has(b.tenant_id)&&assignedInventory.some(row=>row.branch_id===b.id));if(!own)throw Error("assigned_active_branch_with_inventory_and_matching_membership_required");ownBranch=own.id;ownTenant=own.tenant_id;

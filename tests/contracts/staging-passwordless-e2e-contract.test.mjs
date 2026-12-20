@@ -58,8 +58,9 @@ test("passwordless helper never creates or mutates Auth users", () => {
 test("P01-P09 is manual on Staging and push-triggered only on the exact read-only QA branch", () => {
   assert.match(tenantWorkflow, /workflow_dispatch:/);
   assert.match(tenantWorkflow, /^  push:/m);
-  assert.ok(tenantWorkflow.includes("branches: [chore/staging-role-account-identifiers]"));
+  assert.match(tenantWorkflow, /branches: \[chore\/staging-role-account-identifiers, feat\/enterprise-erp-ui-shell-20261219\]/);
   assert.ok(!tenantWorkflow.includes("branches: [staging"));
   assert.ok(tenantWorkflow.includes("refs/heads/staging"));
   assert.ok(tenantWorkflow.includes("refs/heads/chore/staging-role-account-identifiers"));
+  assert.ok(tenantWorkflow.includes("refs/heads/feat/enterprise-erp-ui-shell-20261219"));
 });
