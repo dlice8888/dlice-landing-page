@@ -58,8 +58,12 @@ test("passwordless helper never creates or mutates Auth users", () => {
 test("P01-P09 is manual on Staging and push-triggered only on the exact read-only QA branch", () => {
   assert.match(tenantWorkflow, /workflow_dispatch:/);
   assert.match(tenantWorkflow, /^  push:/m);
-  assert.ok(tenantWorkflow.includes("branches: [chore/staging-role-account-identifiers]"));
-  assert.ok(!tenantWorkflow.includes("branches: [staging"));
+  assert.ok(tenantWorkflow.includes("branches: [chore/staging-role-account-identifiers, fix/ui-layout-no-overlap-20261220]"));
+  assert.ok(tenantWorkflow.includes("pull_request:"));
+  assert.ok(tenantWorkflow.includes("branches: [staging]"));
+  assert.ok(tenantWorkflow.includes("github.event.pull_request.head.ref == 'fix/ui-layout-no-overlap-20261220'"));
+  const tenantPush = tenantWorkflow.match(/^  push:\n([\s\S]*?)(?=^  [a-z_]+:|$)/m)?.[1] ?? "";
+  assert.doesNotMatch(tenantPush, /branches:\s*\[[^\]]*\bstaging\b(?!-role-account-identifiers)[^\]]*\]/);
   assert.ok(tenantWorkflow.includes("refs/heads/staging"));
   assert.ok(tenantWorkflow.includes("refs/heads/chore/staging-role-account-identifiers"));
 });

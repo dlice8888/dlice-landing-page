@@ -48,6 +48,69 @@ test("branch_worker UI uses the Owner-only role action and does not grant global
   assert.match(erp, /Branch Worker bukan Owner\/Admin/);
 });
 
+test("Reseller order navigation fails closed without the tenant orders permission", () => {
+  assert.match(erp, /function allowedNav\(item\)\{if\(item\[0\]==='resellerOrders'\)return has\('orders'\)/);
+  assert.match(erp, /function has\(p\)\{return isOwner\(\)\|\|\(profile\?\.permissions\|\|\[\]\)\.includes\(p\)/);
+  assert.match(erp, /if\(!navItems\.some\(x=>x\[0\]===view&&allowedNav\(x\)\)\)view='dashboard'/);
+});
+
+test("Platform & Tenant navigation is reachable only by the verified platform Owner", () => {
+  assert.match(erp, /\['platform','Platform & Tenant','branches'\]/);
+  assert.match(erp, /if\(item\[0\]==='platform'\)return isOwner\(\)/);
+  assert.doesNotMatch(erp, /if\(item\[0\]==='platform'\)return isOwner\(\)\|\|has\('branches'\)/);
+  assert.match(erp, /if\(activeView==='platform'\)\{await loadTenants\(\);await loadIntegrations\(\);await loadBackupRuns\(\)/);
+});
+
+test("Platform Owner tenant, integration and backup views are global while tenant users remain scoped", () => {
+  const tenantStart = edge.indexOf('if (action === "erp-list-tenants")');
+  const tenantEnd = edge.indexOf('if (action === "erp-list-backup-restore-runs")', tenantStart);
+  assert.ok(tenantStart >= 0 && tenantEnd > tenantStart);
+  const tenantHandler = edge.slice(tenantStart, tenantEnd);
+  assert.match(tenantHandler, /if\(!isOwner&&!tenantIds\.length\)/);
+  assert.match(tenantHandler, /if\(!isOwner\)q=q\.in\("id",tenantIds\)/);
+  assert.doesNotMatch(tenantHandler, /if\(!tenantIds\.length\)return fail/);
+
+  const backupStart = tenantEnd;
+  const backupEnd = edge.indexOf('if (action === "erp-list-tenant-memberships")', backupStart);
+  assert.ok(backupEnd > backupStart);
+  const backupHandler = edge.slice(backupStart, backupEnd);
+  assert.match(backupHandler, /if\(!isOwner&&!tenantIds\.length\)/);
+  assert.match(backupHandler, /if\(!isOwner\)q=q\.in\("tenant_id",tenantIds\)/);
+  assert.doesNotMatch(backupHandler, /if\(tenantIds\.length\)q=q\.in/);
+
+  const integrationStart = edge.indexOf('if (action === "erp-list-integrations")');
+  const integrationEnd = edge.indexOf('if (action === "erp-save-integration")', integrationStart);
+  assert.ok(integrationStart >= 0 && integrationEnd > integrationStart);
+  const integrationHandler = edge.slice(integrationStart, integrationEnd);
+  assert.match(integrationHandler, /if\(!isOwner&&!tenantIds\.length\)/);
+  assert.match(integrationHandler, /if\(!isOwner\)q=q\.in\("tenant_id",tenantIds\)/);
+  assert.doesNotMatch(integrationHandler, /if\(!tenantIds\.length\)return fail/);
+});
+
+test("integration connection secrets and raw config are never returned to the browser", () => {
+  const listStart = edge.indexOf('if (action === "erp-list-integrations")');
+  const listEnd = edge.indexOf('if (action === "erp-save-integration")', listStart);
+  assert.ok(listStart >= 0 && listEnd > listStart);
+  const listHandler = edge.slice(listStart, listEnd);
+  assert.doesNotMatch(listHandler, /select\([^\n]*config|select\("[^"]*secret_reference/);
+  assert.match(listHandler, /has_config:true/);
+
+  const saveEnd = edge.indexOf('if (action === "erp-create-backup-restore-run")');
+  const saveStart = listEnd;
+  assert.ok(saveEnd > saveStart);
+  const saveHandler = edge.slice(saveStart, saveEnd);
+  assert.match(saveHandler, /select\("id,tenant_id,provider,display_name,status,updated_at"\)/);
+  assert.match(saveHandler, /connection:\{\.\.\.connection,has_config:true\}/);
+  assert.doesNotMatch(saveHandler, /select\("[^"]*(?:config|secret_reference)/);
+
+  const loadStart = erp.indexOf("async function loadIntegrations()");
+  const loadEnd = erp.indexOf("\n", loadStart);
+  const loadUi = erp.slice(loadStart, loadEnd > loadStart ? loadEnd : loadStart + 1200);
+  assert.match(loadUi, /Konfigurasi tersimpan; detail sensitif hanya diproses server/);
+  assert.doesNotMatch(loadUi, /JSON\.stringify\(x\.config/);
+  assert.doesNotMatch(loadUi, /x\.secret_reference/);
+});
+
 test("quality workflow executes this contract test", () => {
   assert.match(workflow, /node --test tests\/contracts\/tenant-worker-profile-role-contract\.test\.mjs/);
 });

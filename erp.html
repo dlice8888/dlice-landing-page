@@ -7,6 +7,90 @@
 @media(max-width:760px){.wrap{width:calc(100% - 24px)}.topin{min-height:66px}.topactions{gap:7px}.who{display:none}.app{display:block}.sidebar{display:none}.mobilebar{display:flex;gap:7px;overflow-x:auto;position:sticky;top:66px;z-index:8;padding:8px 0 10px;margin-bottom:12px;background:var(--cream)}.mobilebar .navbtn{white-space:nowrap;flex:0 0 auto;padding:9px 12px;min-height:40px}.metrics{gap:8px}.metric{padding:13px}.panel{padding:14px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.heading h1{font-size:32px}.branchbar{align-items:stretch}.branchbar select{max-width:none;width:100%}.branchbar .field{width:100%}.positem{grid-template-columns:minmax(0,1fr) 76px}.positem .pricecol{grid-column:1/-1;display:flex;justify-content:space-between}.listitem{display:block}.listitem .actions{justify-content:flex-start;margin-top:10px}main{padding-top:14px}}
 @media(max-width:390px){.metrics{grid-template-columns:1fr 1fr}.metric strong{font-size:21px}.brand{font-size:19px}.topactions button{padding:9px 10px}.positem{gap:7px;padding:9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+
+/* 2026-12-20 layout integrity: prevent content collisions at every viewport. */
+:root{--erp-layout-gap:clamp(10px,1.4vw,22px)}
+html,body{max-width:100%;min-width:320px}
+body{overflow-x:clip}
+main,.wrap,.app,.workspace,.sidebar,.panel,.metric,.field,.branchbar,.heading,.panelhead,.actions,.listitem,.notice,.tablewrap{min-width:0;max-width:100%}
+.app{grid-template-columns:minmax(184px,230px) minmax(0,1fr);column-gap:var(--erp-layout-gap)}
+.sidebar{align-self:start;max-height:calc(100dvh - 112px);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.workspace>*{min-width:0;max-width:100%}
+.heading,.panelhead{align-items:flex-start}
+.heading>*,.panelhead>*{min-width:0;max-width:100%}
+.heading .actions,.panelhead .actions,.actions{display:flex;flex-wrap:wrap;align-items:center;min-width:0}
+.heading button,.panelhead button,.actions button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.navbtn{width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.mobilebar{max-width:100%;min-width:0;overscroll-behavior-x:contain;scrollbar-width:thin}
+.mobilebar .navbtn{width:auto;max-width:min(78vw,280px);white-space:normal;text-align:center;flex:0 0 auto}
+.branchbar>*{min-width:0}
+.branchbar .field{flex:1 1 220px}
+.branchbar select{width:100%;min-width:0;max-width:100%}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric strong,.metric small,.panel h2,.panel p,.listitem strong,.listitem small,td,th{overflow-wrap:anywhere;word-break:normal}
+.tablewrap{width:100%;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x}
+.tablewrap table{width:100%;min-width:600px}
+.formgrid>*{min-width:0}
+.formgrid input,.formgrid select,.formgrid textarea{max-width:100%;min-width:0}
+.listitem{flex-wrap:wrap}
+.listitem>*{min-width:0;max-width:100%}
+.listitem .actions{max-width:100%}
+.positem{grid-template-columns:minmax(0,1fr) minmax(72px,95px) minmax(88px,110px)}
+.positem>*{min-width:0}
+@media(max-width:1050px){
+  .app{grid-template-columns:minmax(176px,200px) minmax(0,1fr)}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .app{display:block}
+  .sidebar{display:none}
+  .mobilebar{position:relative;top:auto;z-index:auto;display:flex;flex-wrap:nowrap;margin:0 0 12px;padding:8px 0 10px;max-width:100%}
+  .mobilebar .navbtn{flex:0 0 auto}
+  .heading{gap:10px}
+  .heading>div:first-child{flex:1 1 100%}
+  .heading .actions{width:100%}
+  .heading .actions button{flex:0 1 auto}
+  .branchbar{display:flex;flex-wrap:wrap}
+  .branchbar .field{flex:1 1 100%;width:100%}
+  .branchbar .pill{max-width:100%;overflow-wrap:anywhere}
+  .panelhead{display:flex;flex-wrap:wrap}
+  .panelhead>div{flex:1 1 100%}
+  .panelhead>button{max-width:100%}
+  .listitem{display:flex;flex-wrap:wrap}
+  .listitem .actions{justify-content:flex-start}
+  .positem{grid-template-columns:minmax(0,1fr) minmax(68px,82px)}
+  .positem .pricecol{grid-column:1/-1}
+}
+@media(max-width:480px){
+  .topin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 0}
+  .brand{min-width:0;max-width:100%;font-size:clamp(17px,5vw,20px);overflow-wrap:anywhere}
+  .brand small{font-size:9px;letter-spacing:.1em;overflow-wrap:anywhere}
+  .topactions{display:flex;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;min-width:0;gap:6px}
+  .topactions button{max-width:100%;white-space:normal}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metric{min-width:0;padding:11px}
+  .metric strong{font-size:clamp(18px,5vw,22px)}
+  .panel{padding:12px}
+  .actions button{flex:1 1 auto}
+  .mobilebar .navbtn{max-width:72vw;padding:9px 10px}
+}
+@media(max-width:360px){
+  .wrap{width:calc(100% - 20px)}
+  .topin{align-items:flex-start}
+  .topactions{width:100%;justify-content:flex-start}
+  .heading h1{font-size:clamp(25px,8vw,30px)}
+  .metrics{grid-template-columns:1fr 1fr;gap:7px}
+  .metric{padding:9px}
+  .metric strong{font-size:18px}
+  .mobilebar{gap:5px}
+  .mobilebar .navbtn{max-width:68vw;font-size:11px}
+  .positem{grid-template-columns:minmax(0,1fr) 68px;padding:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mobilebar{scroll-behavior:auto}
+}
+
 </style></head><body>
 <header class="topbar"><div class="wrap topin"><a href="index.html" class="brand" aria-label="Kembali ke website D’Lice">D’Lice <small>OPERASIONAL · POS · MULTI-BRANCH ERP</small></a><div class="topactions"><span id="who" class="who"></span><button id="refresh" class="secondary hidden">Refresh</button><button id="logout" class="secondary hidden">Keluar</button></div></div></header>
 <main class="wrap">
@@ -348,7 +432,7 @@ let session=null,profile=null,branches=[],positions=[],staff=[],inventory=[],bal
 const BRANCH_OPS_WORKFLOWS_RELEASED=false; // Keep disabled until official migration, function deployment and tenant A/B acceptance.
 let branchOpsWorkflowUnmount=null,branchOpsWorkflowKey='';
 const views={fulfillment:['Order & fulfillment','Pesanan online dan status pemenuhan cabang.'],production:['Produksi & BOM','Resep, batch, dan konsumsi bahan aktual.'],dashboard:['Ringkasan usaha','Pantau kesiapan cabang, POS, stok, dan keuangan.'],pos:['Point of Sale','Penjualan kasir, shift, dan rekonsiliasi kas.'],inventory:['Persediaan','Master SKU, saldo per cabang, dan ledger stok.'],purchasing:['Purchasing','Requisition → approval → purchase order → penerimaan.'],finance:['Keuangan cabang','Biaya operasional dan pemisahan tugas approval.'],branches:['Cabang & SDM','Master cabang, jabatan, dan penugasan staf.'],operations:['Operasional cabang','Checklist pembukaan dan penutupan harian dengan kontrol item kritis.'],reports:['Laporan & kontrol','Ringkasan penjualan serta batas kesiapan sistem.'],platform:['SaaS & Tenant','Onboarding tenant, konfigurasi cabang, integrasi dan metadata backup.'],crm:['CRM & Loyalty','Pelanggan, consent, poin, dan reward tenant.'],hr:['HR & Workforce','Penugasan staf dan catatan absensi cabang.'],delivery:['Delivery & Fulfillment','Booking kurir dan status pengiriman cabang.'],franchise:['Franchise & Expansion','Aplikasi, due diligence, dan kelayakan lokasi.'],bi:['BI & Analytics','Snapshot KPI terpublikasi dan bukti rekonsiliasi.'],pricing:['Harga Produk','Harga retail dan tier reseller hanya dapat diatur Owner.'],catalog:['Katalog Publik','Publikasikan katalog buyer dan ketersediaan cabang dengan persetujuan Owner.'],resellerOrders:['Pesanan Reseller','Katalog D’Lice, quantity tier, H-2 cutoff, dan riwayat sales order.'],saas:['SaaS Tenant Management','Katalog paket dan subscription tenant.'],executive:['Executive Command Center','Alert operasional dan verifikasi independen.']};
-const navItems=[['dashboard','Ringkasan','reports'],['fulfillment','Order & fulfillment','orders'],['production','Produksi & BOM','production'],['pos','POS','pos'],['inventory','Persediaan','inventory'],['purchasing','Purchasing','procurement'],['finance','Keuangan','finance'],['branches','Cabang & SDM','branches'],['operations','Checklist operasional','branches'],['reports','Laporan','reports'],['crm','CRM & Loyalty','crm'],['hr','HR & Workforce','hr'],['delivery','Delivery & Fulfillment','orders'],['franchise','Franchise & Expansion','branches'],['bi','BI & Analytics','reports'],['resellerOrders','Pesanan Reseller','orders'],['pricing','Harga Produk','catalog'],['catalog','Katalog Publik','catalog'],['saas','SaaS Tenant Management','branches'],['executive','Executive Command Center','reports']];
+const navItems=[['dashboard','Ringkasan','reports'],['fulfillment','Order & fulfillment','orders'],['production','Produksi & BOM','production'],['pos','POS','pos'],['inventory','Persediaan','inventory'],['purchasing','Purchasing','procurement'],['finance','Keuangan','finance'],['branches','Cabang & SDM','branches'],['operations','Checklist operasional','branches'],['reports','Laporan','reports'],['crm','CRM & Loyalty','crm'],['hr','HR & Workforce','hr'],['delivery','Delivery & Fulfillment','orders'],['franchise','Franchise & Expansion','branches'],['bi','BI & Analytics','reports'],['resellerOrders','Pesanan Reseller','orders'],['pricing','Harga Produk','catalog'],['catalog','Katalog Publik','catalog'],['saas','SaaS Tenant Management','branches'],['platform','Platform & Tenant','branches'],['executive','Executive Command Center','reports']];
 views.purchaseApproval=['Approval PO','Buat dan tinjau kebijakan approval PO dengan pemisahan tugas Tenant Owner.'];
 navItems.push(['purchaseApproval','Approval PO','branches']);
 function isOwner(){return profile?.role==='owner'}function has(p){return isOwner()||(profile?.permissions||[]).includes(p)||(profile?.permissions||[]).includes('*')}
@@ -383,7 +467,7 @@ async function offlineQueueDelete(id){const db=await openOfflineDb();return new 
 function offlineDeviceId(){let id=localStorage.getItem('dlice-offline-device-id');if(!id){id=crypto.randomUUID();localStorage.setItem('dlice-offline-device-id',id)}return id}
 async function refreshOfflineQueueStatus(){try{const q=await offlineQueueList(),current=session?.user?.id,blocked=q.filter(x=>!x.actor_user_id||!current||x.actor_user_id!==current).length;$('offlineQueueStatus').textContent=q.length+' transaksi menunggu sinkronisasi. '+(blocked?blocked+' antrean memerlukan akun pembuat atau pemeriksaan manual; data lokal tidak dihapus. ':'')+(navigator.onLine?'Jaringan terdeteksi online.':'Jaringan offline; transaksi belum dikonfirmasi server.')}catch(e){$('offlineQueueStatus').textContent='Antrean offline tidak tersedia pada browser ini.'}}
 function note(message,error=false){$('notice').textContent=message;$('notice').classList.toggle('hidden',!message);$('notice').classList.toggle('error',error)}
-function allowedNav(item){if(item[0]==='resellerOrders')return true;if(item[0]==='dashboard')return has('reports')||has('branches')||has('pos')||has('inventory')||has('finance')||has('procurement');if(item[0]==='branches')return has('branches')||has('hr')||has('staff');if(item[0]==='pricing'||item[0]==='catalog')return isOwner();if(item[0]==='platform')return isOwner()||has('branches');if(item[0]==='purchasing')return has('procurement')||has('finance');return has(item[2])}
+function allowedNav(item){if(item[0]==='resellerOrders')return has('orders');if(item[0]==='dashboard')return has('reports')||has('branches')||has('pos')||has('inventory')||has('finance')||has('procurement');if(item[0]==='branches')return has('branches')||has('hr')||has('staff');if(item[0]==='pricing'||item[0]==='catalog')return isOwner();if(item[0]==='platform')return isOwner();if(item[0]==='purchasing')return has('procurement')||has('finance');return has(item[2])}
 function buildNav(){const items=navItems.filter(allowedNav);for(const id of ['desktopNav','mobileNav'])$(id).innerHTML=items.map(([key,label])=>'<button type="button" class="navbtn '+(activeView===key?'active':'')+'" data-view="'+key+'">'+label+'</button>').join('');document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view))}
 function showView(view){if(!navItems.some(x=>x[0]===view&&allowedNav(x)))view='dashboard';activeView=view;Object.keys(views).forEach(k=>{const el=$(k+'View');if(el)el.classList.toggle('hidden',k!==view)});$('pageTitle').textContent=views[view][0];$('pageSub').textContent=views[view][1];buildNav();loadActive().catch(e=>note(e.message,true));if(view==='purchaseApproval')loadPurchaseOrderPolicies().catch(e=>note(e.message,true))}
 function branchId(){return $('branchSelect').value}function activeBranch(){return branches.find(b=>b.id===branchId())}
@@ -1424,7 +1508,7 @@ $('crmEarningRuleForm').onsubmit=async ev=>{ev.preventDefault();try{await call('
 $('crmRewardForm').onsubmit=async ev=>{ev.preventDefault();try{await call('erp-crm-create-reward',{tenant_id:$('crmTenant').value,name:$('crmRewardName').value,description:$('crmRewardDescription').value,points_cost:Number($('crmRewardPoints').value),starts_at:new Date($('crmRewardStarts').value).toISOString(),expires_at:new Date($('crmRewardExpires').value).toISOString()});$('crmRewardForm').reset();await loadCrmRewards();note('Reward tersimpan sebagai draft; belum dapat ditukarkan.')}catch(e){note(e.message,true)}};
 
 async function loadBranchSettings(){const branch=$('settingBranch').value||branchId();if(!branch){$('branchSettingsList').innerHTML='<p class="muted">Pilih cabang.</p>';return}const d=await call('erp-list-branch-settings',{branch_id:branch});$('branchSettingsList').innerHTML=(d.settings||[]).map(x=>'<div class="listitem"><div><strong>'+esc(x.category)+' · '+esc(x.setting_key)+' v'+esc(x.version)+'</strong><small>'+esc(JSON.stringify(x.setting_value))+' · berlaku '+esc(x.effective_from)+'</small></div></div>').join('')||'<p class="muted">Belum ada konfigurasi aktif.</p>'}
-async function loadIntegrations(){const d=await call('erp-list-integrations');$('integrationList').innerHTML=(d.integrations||[]).map(x=>'<div class="listitem"><div><strong>'+esc(x.display_name)+' · '+esc(x.provider)+'</strong><small>'+esc(x.status)+' · tenant '+esc(x.tenant_id)+' · secret ref '+esc(x.secret_reference||'—')+'</small><small>'+esc(JSON.stringify(x.config||{}))+'</small></div></div>').join('')||'<p class="muted">Belum ada koneksi integrasi.</p>'}
+async function loadIntegrations(){const d=await call('erp-list-integrations');$('integrationList').innerHTML=(d.integrations||[]).map(x=>'<div class="listitem"><div><strong>'+esc(x.display_name)+' · '+esc(x.provider)+'</strong><small>'+esc(x.status)+' · tenant '+esc(x.tenant_id)+'</small><small>'+ (x.has_config?'Konfigurasi tersimpan; detail sensitif hanya diproses server.':'Belum ada konfigurasi.')+'</small></div></div>').join('')||'<p class="muted">Belum ada koneksi integrasi.</p>'}
 async function loadBackupRuns(){const d=await call('erp-list-backup-restore-runs');$('backupRunList').innerHTML=(d.runs||[]).map(x=>'<div class="listitem"><div><strong>'+esc(x.run_type)+' · '+esc(x.status)+'</strong><small>'+esc(x.tenant_id||'platform')+' · '+esc(new Date(x.created_at).toLocaleString('id-ID'))+'</small><small>'+esc(x.notes||x.error_code||'Belum ada hasil eksekusi')+'</small></div></div>').join('')||'<p class="muted">Belum ada riwayat backup/restore.</p>'}
 $('loadTenants').onclick=()=>loadTenants().catch(e=>note(e.message,true));
 $('loadFinanceAccessCandidates').onclick=async()=>{const button=$('loadFinanceAccessCandidates');button.disabled=true;try{await Promise.all([loadTenants(),loadStaff()]);note('Tenant dan kandidat Finance Controller dimuat.')}catch(error){$('tenantFinanceAccessResult').textContent=error.message||'Kandidat Finance gagal dimuat.';note(error.message||'Kandidat Finance gagal dimuat.',true)}finally{button.disabled=false}};

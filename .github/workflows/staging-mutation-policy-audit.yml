@@ -77,16 +77,23 @@ jobs:
           function assertReadOnlyTenantCandidate(text) {
             const block = triggerBlock("tenant", text);
             if (!/^  workflow_dispatch:\s*$/m.test(block)) fail("tenant: manual trigger missing");
-            if (!/^  push:\s*$/m.test(block) || !/branches:\s*\[chore\/staging-role-account-identifiers\]/.test(block)) {
-              fail("tenant: read-only candidate push must be restricted to the exact QA branch");
+            if (!/^  push:\s*$/m.test(block) ||
+                !block.includes("chore/staging-role-account-identifiers") ||
+                !block.includes("fix/ui-layout-no-overlap-20261220")) {
+              fail("tenant: read-only push must be limited to the exact reviewed candidate branches");
             }
-            if (/^  (schedule|pull_request|pull_request_target):/m.test(block)) fail("tenant: schedule/PR trigger is not allowed");
+            if (!/^  pull_request:\s*$/m.test(block) || !/branches:\s*\[staging\]/.test(block)) {
+              fail("tenant: PR trigger must target only the Staging base branch");
+            }
+            if (/^  (schedule|pull_request_target):/m.test(block)) fail("tenant: schedule or pull_request_target trigger is not allowed");
             if (!/github\.ref\s*==\s*['"]refs\/heads\/staging['"]/.test(text) ||
-                !/github\.ref\s*==\s*['"]refs\/heads\/chore\/staging-role-account-identifiers['"]/.test(text)) {
-              fail("tenant: read-only job must be limited to Staging and the exact QA candidate branch");
+                !/github\.ref\s*==\s*['"]refs\/heads\/chore\/staging-role-account-identifiers['"]/.test(text) ||
+                !/github\.ref\s*==\s*['"]refs\/heads\/fix\/ui-layout-no-overlap-20261220['"]/.test(text) ||
+                !/github\.event_name\s*==\s*['"]pull_request['"][\s\S]{0,180}?github\.event\.pull_request\.head\.ref\s*==\s*['"]fix\/ui-layout-no-overlap-20261220['"]/.test(text)) {
+              fail("tenant: read-only job must be limited to Staging and the two exact reviewed candidate refs");
             }
             if (/confirm_staging_mutations|run-procurement-positive-e2e/.test(text)) fail("tenant: read-only probe must not request or rely on mutation confirmation markers");
-            else pass("tenant: read-only P01-P09 may run on Staging or the exact QA candidate branch");
+            else pass("tenant: read-only P01-P09 may run on Staging and exact reviewed candidate refs");
           }
 
           function assertCandidateMutationGated(name, text, runMarker) {
@@ -136,8 +143,9 @@ jobs:
           assertConfirmation("kds", source.kds);
           assertConfirmation("procurement", source.procurement);
 
-          if (!/github\.ref\s*==\s*['"]refs\/heads\/staging['"]/.test(source.tenant)) fail("tenant: acceptance job is not restricted to staging");
-          else pass("tenant: authenticated probes restricted to staging");
+          if (!/github\.ref\s*==\s*['"]refs\/heads\/staging['"]/.test(source.tenant) ||
+              !source.tenant.includes("fix/ui-layout-no-overlap-20261220")) fail("tenant: acceptance job is not restricted to Staging and the exact reviewed candidate branch");
+          else pass("tenant: authenticated probes restricted to Staging and exact reviewed candidate branch");
 
           if (!/^permissions:\s*\r?\n  contents:\s*read\s*$/m.test(source.audit)) fail("audit: permissions must be contents: read only");
           else pass("audit: contents: read only");
