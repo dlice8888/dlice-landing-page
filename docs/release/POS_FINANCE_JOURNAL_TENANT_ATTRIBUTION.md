@@ -14,7 +14,7 @@ reporting, reconciliation, and access control.
   `payment_settlements.tenant_id`. If a branch is supplied, it must belong to the
   same tenant.
 - A missing source tenant or a caller-supplied conflicting tenant is rejected.
-  The database trigger derives `tenant_id` before the journal row is written.
+  The database trigger derives `tenant_id` before the journal row is written. Its trigger-only helper is not directly executable by `PUBLIC`, `anon`, `authenticated`, or `service_role`, including the explicit `postgres` default-privilege grant to `service_role`.
 
 ## Historical data
 
