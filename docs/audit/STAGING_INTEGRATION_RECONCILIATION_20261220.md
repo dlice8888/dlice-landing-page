@@ -272,3 +272,14 @@ The remaining work is semantic and runtime verification for all 358 PRs:
 5. Run or verify exact-head tests and authenticated positive/negative E2E. Only then decide keep, integrate, reopen, or close.
 
 No PR was bulk reopened/closed/merged in this sweep. The 358-manifest coverage is a completed inventory layer, **not** a completed end-to-end audit.
+
+
+### Additional tenant-resolver claim-context probe — 2026-12-20
+
+A read-only PL/pgSQL probe set transaction-local JWT claim context for an active tenant member and exercised the live resolver:
+- Positive path: the user's own active tenant resolved to an account type.
+- Negative path: a different active tenant with no membership for that user raised the expected insufficient-privilege error.
+- Result: **PASS** for the function's membership-boundary logic under transaction-local JWT claim context.
+- ACL independently verified: authenticated EXECUTE = true; anon = false; service_role = false.
+
+This is a database claim-context contract probe, **not** a signed-token HTTP request or authenticated browser E2E. P01–P09 and full tenant runtime acceptance remain outstanding.
