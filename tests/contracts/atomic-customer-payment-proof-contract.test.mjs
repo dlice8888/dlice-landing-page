@@ -43,9 +43,11 @@ test("database RPC serializes proof/expiry and records one atomic audit trail", 
 });
 
 test("customer browser reuses one upload request UUID until success", () => {
-  assert.match(checkout, /activeOrder\.proofUploadRequestId \|\|= crypto\.randomUUID\(\)/);
+  assert.match(checkout, /proofUploadFileFingerprint!==proofFileFingerprint/);
+  assert.match(checkout, /activeOrder\.proofUploadRequestId=crypto\.randomUUID\(\)/);
   assert.match(checkout, /upload_request_id:activeOrder\.proofUploadRequestId/);
   assert.match(checkout, /activeOrder\.proofUploadRequestId=null/);
+  assert.match(checkout, /activeOrder\.proofUploadFileFingerprint=null/);
 });
 
 test("orphan cleanup is bounded and only removes unreferenced old objects", () => {
