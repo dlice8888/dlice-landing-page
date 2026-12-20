@@ -135,14 +135,15 @@ BEGIN
         SELECT 1 FROM public.payment_records p
         WHERE p.order_id = o.id
           AND p.status = 'pending_verification'
+          AND p.proof_storage_path IS NOT NULL
       )
     ORDER BY (
       SELECT min(r.expires_at)
       FROM public.order_reservations r
       WHERE r.order_id = o.id AND r.status = 'active' AND r.expires_at <= v_now
     ), o.id
-    FOR UPDATE OF o SKIP LOCKED
     LIMIT p_batch_size
+    FOR UPDATE OF o SKIP LOCKED
   LOOP
     -- The route decision and order are serialized before reservation/capacity rows.
     SELECT * INTO v_routing
