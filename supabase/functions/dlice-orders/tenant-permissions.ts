@@ -41,6 +41,43 @@ export function hasTenantScopedHeadOfficePermission(
   );
 }
 
+/**
+ * Resolve grants for one explicit tenant context. Cross-tenant memberships never
+ * participate in this calculation. Multiple active membership rows for the same
+ * tenant are intersected (never unioned), and wildcard grants cannot widen a
+ * narrower membership. Callers must still enforce role, position, branch/region,
+ * action, and row-level scope independently.
+ */
+export function resolveTenantPermissionsForTenant(
+  memberships: TenantMembershipPermission[],
+  tenantId: string,
+): string[] {
+  if (!Array.isArray(memberships) || typeof tenantId !== "string" || tenantId.trim().length === 0) return [];
+
+  const scopedMemberships = memberships.filter(
+    (membership) => membership.tenant_id === tenantId && membership.status === "active",
+  );
+  if (scopedMemberships.length === 0) return [];
+
+  const permissionSets = scopedMemberships.map((membership) => {
+    const values = Array.isArray(membership.permissions) ? membership.permissions : [];
+    return new Set(
+      values
+        .filter((value): value is string => typeof value === "string")
+        .map((value) => value.trim())
+        .filter((value) => value.length > 0),
+    );
+  });
+
+  const constrainedSets = permissionSets.filter((set) => !set.has("*"));
+  if (constrainedSets.length === 0) return ["*"];
+
+  const [first, ...rest] = constrainedSets;
+  return [...first]
+    .filter((permission) => rest.every((set) => set.has(permission)))
+    .sort();
+}
+
 export function resolveTenantScopedPermissions(
   memberships: TenantMembershipPermission[],
 ): string[] {
