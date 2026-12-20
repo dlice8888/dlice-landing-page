@@ -904,3 +904,14 @@ Read-only Staging catalog review found:
 - `orders.payment_status` does **not** support `expired`; do not add that status casually. Current accepted values are unpaid, pending_verification, paid, partially_refunded, rejected and refunded.
 - Current `admin_apply_payment_verification` locks the order and payment record but does not reject a payment decision solely because fulfillment/operational status is already failed/cancelled. This must be hardened before automated expiry is enabled.
 - The proposed #127 expiry migration also replaces `admin_apply_payment_verification`; do not apply it wholesale. A current-base follow-up must split the expiry worker from the verification RPC, preserve the existing payment decision semantics, and add a negative test proving cancelled/expired reservations cannot later be marked paid.
+
+
+### Expiry backlog measurement — 2026-12-20
+
+Read-only current Staging counts:
+- 9 active reservations are past expires_at.
+- 3 unpaid orders meet the stale-reservation expiry candidate criteria (no proof-bearing pending payment).
+- 0 pending-verification orders with expired held reservations and no proof.
+- 2 pending no-proof payment attempts remain attached to orders already marked paid.
+
+These rows were not mutated. The future expiry worker must process in bounded batches, lock order before reservations, preserve proof-bearing pending orders for manual review, and close stale no-proof attempts on already-paid orders. A rollback-only dry run and source-to-ledger verification must precede scheduling the cron job.
