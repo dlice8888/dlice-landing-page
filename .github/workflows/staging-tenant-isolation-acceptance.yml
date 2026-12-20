@@ -4,7 +4,7 @@ name: Staging Tenant Isolation Acceptance
 on:
   workflow_dispatch:
   push:
-    branches: [chore/staging-role-account-identifiers]
+    branches: [chore/staging-role-account-identifiers, fix/staging-cross-module-gate-aware-acceptance-20261221]
     paths:
       - ".github/workflows/staging-tenant-isolation-acceptance.yml"
       - "tests/runtime/dlice-tenant-jwt-isolation.mjs"
@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   tenant-isolation:
-    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers'
+    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers' || github.ref == 'refs/heads/fix/staging-cross-module-gate-aware-acceptance-20261221'
     name: Run read-only role-based P01-P09
     runs-on: ubuntu-latest
     environment: staging
