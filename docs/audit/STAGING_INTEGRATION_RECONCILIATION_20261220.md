@@ -999,3 +999,16 @@ These rows were not mutated. The future expiry worker must process in bounded ba
 
 File-level overlap shows #171 shares 46/68 paths with #162 and 8/15 paths with #163; #162 still has Executive service/UI acceptance files not carried by #171, and #163 still has an Executive persistence migration/repository not present under those source paths on current Staging. #164 is 370 commits ahead and 803 behind current Staging, while #162/#163 target a stale feature base. Keep these open as extraction/reconciliation candidates; do not merge any of these stale branches wholesale and do not close them solely because #171 merged.
 
+
+
+### #181–#190 — HQ payment, Midtrans audits, Cashier access and POS cash E6
+
+- #181 remains open and is the active HQ manual bank-transfer/static-QRIS candidate across Standard and Reseller tenants. It includes cross-tenant HQ authority checks and three migration candidates; keep it separate from merged #179's reseller-only policy. Exact Staging migration/application and authenticated payment E6 must be verified before merge.
+- #182 and #183 are closed read-only Midtrans reconciliation/audit PRs. They document unresolved pending intents and provide a fixed-ID, read-only status lookup; they do not confirm provider settlement, persist payment state or repair orphan sales.
+- #184 merged the KDS ticket item relation disambiguation, resolving PostgREST PGRST201/HTTP 300 while retaining the composite branch+ticket join. Its body records Staging Edge versions 99/101 and a targeted workflow success.
+- #185 merged Platform Owner-controlled Cashier/POS-only membership narrowing with an atomic RPC, audit events, pgTAP and a guarded Staging acceptance workflow. The merge alone does not prove the manual Staging workflow was dispatched.
+- #186 is a staging E2E test-only change requiring explicit staging credentials and mutation confirmation; no run is claimed from its body.
+- #187 and #188 are closed unmerged cash-reconciliation/shift-close candidates. #187 recorded disposable replay, 214 pgTAP assertions and static checks PASS, but no hosted Staging migration/E2E. #188 ports the work to current Staging and adds idempotency/close gates; check the later merged descendant and live ledger before declaring the feature accepted.
+- #189 is documentation-only migration provenance: it preserves recovered applied SQL under `docs/audits/`, not executable migrations, and documents 82 source vs 111 applied records at that historical checkpoint.
+- #190 was closed as superseded by merged #195; its tenant-scoped recipe BOM/stock-consumption delta was explicitly carried to #195. Do not merge #190's stale base or duplicate cash/KDS changes.
+
