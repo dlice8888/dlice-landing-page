@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(30);
+SELECT plan(31);
 
 INSERT INTO public.tenants (id,slug,legal_name)
 VALUES ('d2000000-0000-4000-8000-000000000001','qa-proof-20261220','QA Proof')
