@@ -135,7 +135,7 @@ Other schema objects exist, but these zero-row lifecycles are not proven operati
 
 Supabase issue checks currently report:
 - Leaked-password protection disabled.
-- `public.pos_resolve_tenant_account_type(uuid)` is a SECURITY DEFINER function executable by `authenticated`; confirm intended exposure and narrow the ACL if not required.
+- `public.pos_resolve_tenant_account_type(uuid)` is SECURITY DEFINER and executable by `authenticated`. This is an **intentional, documented ACL**: migration `20261215190335_pin_tenant_account_resolver_execute_acl.sql` revokes PUBLIC/anon and grants authenticated only; the function checks `auth.uid()`, active tenant membership or platform-owner metadata, and uses an empty search_path. The pgTAP ACL test explicitly asserts authenticated allowed, anon denied, and service_role denied. Do not revoke authenticated EXECUTE blindly. The remaining evidence gap is authenticated cross-tenant negative runtime testing, not an unknown intended ACL.
 
 Live `dlice-orders` is ACTIVE v120 with `verify_jwt=false`. Handler-level authentication and action authorization must be verified for every route; do not infer safety from CORS or the global JWT setting. Other active webhook functions with `verify_jwt=false` require provider-signature verification and route-specific review.
 
@@ -209,7 +209,7 @@ Fresh Staging checks after the Finance repair still identify:
 ### Security warning disposition
 
 - Leaked-password protection remains disabled at the Supabase Auth platform level.
-- `public.pos_resolve_tenant_account_type(uuid)` is SECURITY DEFINER and executable by `authenticated`. Its body requires `auth.uid()` and an active tenant membership (or platform-owner app metadata), and sets an empty search_path. This looks like an intentionally user-context resolver, so its EXECUTE grant was **not** revoked blindly. It remains a security review item requiring explicit call-path confirmation and negative tenant tests.
+- `public.pos_resolve_tenant_account_type(uuid)` is SECURITY DEFINER and executable by `authenticated` by design. The Staging migration and pgTAP contract explicitly require this ACL and deny PUBLIC/anon/service_role; the function checks `auth.uid()` plus active tenant membership or platform-owner metadata and sets an empty search_path. No ACL change was made. Authenticated cross-tenant negative runtime tests remain required.
 - No release flags were changed. `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain mandatory.
 
 ### Tests and changes in this execution
