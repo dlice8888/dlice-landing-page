@@ -53,10 +53,10 @@ test("P03 labels the IT identity correctly and proves the expected absence of an
   assert.doesNotMatch(isolationProbe, /it Auth identity and profile verified/);
 });
 
-test("workflow policy audit distinguishes read-only P01-P09 from marker-gated procurement writes", () => {
+test("workflow policy audit distinguishes read-only P01-P09 from manually confirmed procurement writes", () => {
   assert.match(mutationPolicyAudit, /assertReadOnlyTenantCandidate\(source\.tenant\)/);
-  assert.match(mutationPolicyAudit, /assertCandidateMutationGated\("procurement"/);
-  assert.match(mutationPolicyAudit, /\[run-procurement-positive-e2e\]/);
-  assert.match(mutationPolicyAudit, /\[confirm_staging_mutations=true\]/);
+  assert.match(mutationPolicyAudit, /assertCandidateMutationGated\("procurement", source\.procurement\)/);
+  assert.doesNotMatch(mutationPolicyAudit, /candidateRunMarker|candidateConfirmationMarker/);
+  assert.match(mutationPolicyAudit, /positive-path mutations require explicit manual Staging confirmation/);
   assert.match(mutationPolicyAudit, /assertManualOnly\("kds", source\.kds\)/);
 });
