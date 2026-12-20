@@ -590,3 +590,37 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - PR #388 merged as `66b26d77303c3fd094af5cd7f2dc5e11bf06a054`; Finance tenant-attribution trigger was applied to Staging.
 - PR #389 merged as `2edf37c0d882efef55c48b66569068f2b8e35f33`. It aligns source filename `20261220145758_finance_pos_journal_tenant_attribution.sql` with the one applied Staging history row `20261220145758 / finance_pos_journal_tenant_attribution`. Free quality checks, disposable migration replay and CRM disposable replay passed on exact PR head. Vercel Preview was blocked by build-rate limit; no app deploy was required for this source-only parity PR.
 - PR #390 is the narrow implementation candidate for the missing atomic warehouse-create audit event found while reviewing #71. Its exact-head Free quality, Procurement contracts, Midtrans/feature contracts, KDS offline contracts, runtime CORS, same-tenant transfer boundary and disposable migration replay are being checked. It is not yet merged or applied to Staging.
+
+
+## Semantic / payment, procurement and tenant trace — PR cohort #211–#230
+
+| PR | Status / change | Evidence and disposition |
+|---|---|---|
+| #211 | Merged; restore two applied Order Management/refund migration sources | Exact source restoration only for versions already applied; no DDL reapplication. |
+| #212 | Merged; guarded historical cash tender repair RPC | Adds an allowlisted service-role-only atomic repair for seven legacy cash-paid POS sales, original business date/cashier/branch, Finance period and zero-partial-state checks. Merge does not prove the seven sales were repaired; a separately gated Finance approval and runner are required. |
+| #213 | Merged; align historical cash migration source version | Reconciles the applied migration to version `20261204151154`; source parity only. |
+| #214 | Merged; reconstruct historical cash shift snapshots | Adds an exact-allowlist, idempotent RPC that verifies closed shift facts, tender, receipt, posted Finance journal, KDS, stock, no pending payments and zero cash variance before snapshot creation. It must run after the historical tender repair and still requires separate execution evidence. |
+| #215 | Open; guarded seven-sale historical cash backfill workflow | Keep HOLD. Exact-head test results reported in the body are partial; do not execute until Finance Controller approval gate, open period, original business date, and independent pre/post reconciliation are verified. |
+| #216 | Open; Finance Controller approval gate for historical cash repair | Required safety layer for #212/#215. Keep HOLD until approval inbox, distinct Controller identity, open period and explicit manual confirmation all pass; cashier access must not trigger Finance posting. |
+| #217 | Open; historical cash materiality SQL guard | Based on `main`; no merge. Reconcile its SQL with #215/#216 and the current staging baseline before use. |
+| #218 | Merged; prevent global release flag from unlocking uncertified ERP routes | Important fail-closed authorization rule: each tenant-sensitive action needs individual certification; global release flag alone cannot enable all routes. Keep this control. |
+| #219 | Merged; audited Tenant B acceptance/repair path | Adds manual-only fixture repair, fixed staging deployment and P01–P09 probes. Its body explicitly says runtime deployment and probes are not proven by the PR's contract-only validation. |
+| #220 | Merged; audited Tenant B profile activation | Narrow Owner-audited activation of existing QA Tenant B identity; changes only profile role/is_active and preserves global permissions. A merged helper is not proof it was executed against the real fixture. |
+| #221 | Open; 5-Dec live 189-feature evidence audit | Documentation-only; preserve its explicit orphaned cash and empty lifecycle evidence. Counts are historical and need refresh against current Staging. |
+| #222 | Open; pgTAP for Tenant B profile activation | Tests the RPC introduced by #220. It is a useful test-only follow-up; verify exact-head disposable replay and then merge if it remains the canonical test. |
+| #223 | Closed-unmerged; restore read-only Midtrans status audit source | Restores a deployed v12 source absent from Git and removes 18 hard-coded order IDs. Verify whether this source was later carried into Staging; no payment state or settlement is changed by a read-only status audit. |
+| #224 | Merged; Procurement PO approval workflow | Local disposable replay and local tenant/Finance acceptance passed, but its body explicitly says Staging promotion and real-identity acceptance have not run. Keep PO workflow release status below DONE until two distinct active Owners approve the policy and authorized requester/Finance identities complete Staging E2E. |
+| #225 | Open; integrated supplier procure-to-pay and PO approval | Local exact-head replay and 31 pgTAP files / 1,925 assertions passed according to its body; supplier invoice → three-way match → AP → payment → settlement workflow still needs shared Staging deployment and authenticated end-to-end evidence. Vercel build-rate limit is an external Preview blocker, not a database replay failure. |
+| #226 | Merged; reseller H-2 cutoff and quantity-tier pricing core | Implements server-side, effective-dated pricing and H-2 domain rules. Verify Owner UI writes, immutable order-item snapshots, cutoff timezone and actual reseller checkout E2E before accepting the full feature. |
+| #227 | Merged; restore exact applied historical cash migration sources | Source restoration only for already-applied versions; no DDL reapplication. |
+| #228 | Merged; tenant-scoped outbound Reseller sales orders | Distinct from supplier Procurement POs. Adds separate order tables, forced RLS, immutable price snapshots, H-2 cutoff and tenant-scoped server-side pricing. Requires authenticated Reseller E2E, HQ approval, transfer proof and Finance settlement reconciliation. |
+| #229 | Merged; Owner pricing for public Standard checkout | Public checkout now resolves Standard price server-side and snapshots policy version; browser price/tenant fields are not trusted. Still requires authenticated checkout/payment/capacity/fulfillment/Finance E2E. |
+| #230 | Closed-unmerged; atomic HR employee onboarding | Source candidate for existing Auth identity, branch-worker profile, tenant membership, job-position-derived assignment, employee record and audit. It was not applied to Staging; verify whether later HR PRs absorbed it before any reopen. |
+
+### Cohort #211–#230 conclusions
+
+- #212/#214 provide a controlled repair mechanism, not proof the seven historical cash sales were actually repaired. #215/#216 are the required execution/approval chain and remain gated.
+- #224/#225 are distinct: #224 establishes PO approval; #225 adds supplier invoice/AP/payment/settlement. Neither can be declared operational solely from local replay.
+- #226/#228/#229 establish the Standard/Reseller pricing and sales-order foundation, but the user-facing workflows and Finance settlement still need authenticated E2E.
+- #218 must remain in place; no global release toggle may bypass per-action tenant certification.
+- #230 remains in the HR audit queue until a later canonical onboarding workflow is verified.
