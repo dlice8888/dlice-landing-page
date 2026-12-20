@@ -796,3 +796,29 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - #317/#318 are the correct Inventory/Kitchen/Procurement integration owners after the dependency chain. Their live acceptance still depends on mapping approval, transactional outbox processing, P2P receiving and ledger reconciliation.
 - #319 is the canonical governance/crosswalk port from #289, not evidence that all 189 features are complete.
 - #320 is a read-only Midtrans diagnostic; it must not be counted as payment settlement or Finance reconciliation.
+
+
+## Semantic / canonical-owner trace — PR cohort #321–#350
+
+| PR | Status / change | Evidence and disposition |
+|---|---|---|
+| #321 | Open; clean Staging OIDC tenant-session broker and P01–P09 | Keep HOLD until GitHub OIDC subject/ref/environment/run claims, JTI replay protection, session expiry, one-time use and all P01–P09 probes pass on exact head. It must not create Auth users or mutate memberships/roles/assignments. |
+| #322–#339 | No PRs exist for these numbers in this repository. | Do not reopen or treat as missing implementation. |
+| #340/#341 | Closed-unmerged; Finance historical Cash source evidence hardening | Intermediate Domain 11 ports. #342 is the canonical merged successor; do not merge the duplicates. |
+| #342 | Merged; canonical Finance historical Cash adjustment approval | Ports the source-evidence hardening migration once, adds Finance prior-period approval/posting and fail-closed tests, and resolves the #215/#216 conflict by excluding the competing direct privileged posting path. The applied source version is aligned by #346. It still requires actual seven-sale Finance approval/posting and reconciliation; schema presence is not execution. |
+| #343 | Closed-unmerged; Admin default table/sequence ACL | Explicitly superseded by clean current-Staging #348. Its source is one of three normalized-identical SQL candidates; no separate merge. |
+| #344 | Closed-unmerged; Order Management seven-gap implementation | Explicitly superseded by #350, which ports its 24 audited source paths onto newer Staging and reconciles four migrations. #284 remains open for residual/inherited paths; #350 does not automatically close #284. |
+| #345 | Open; exact-head Staging disposition checkpoint | Documentation-only interim audit of #342–#344. Preserve it as a checkpoint, not as the final PR crosswalk. |
+| #346 | Merged; align Finance source filename with applied Staging version | Source-only alignment to applied version `20261216191513`; no DDL reapplication. |
+| #347 | Closed-unmerged; Admin ACL owner port | Explicitly superseded by #348 after newer Staging base; no reopen. |
+| #348 | Merged; canonical Admin default ACL owner port | Retains one forward-only default table/sequence ACL migration after comparing #215/#285/#343 sources; preserves service_role default access and adds four pgTAP assertions. |
+| #349 | Merged; align Admin ACL source filename | Source-only alignment to applied version `20261216193020`; no DDL reapplication. |
+| #350 | Merged; canonical current-Staging Order Management owner port | Clean-base successor to #344; ports queue, branch preference/failover, idempotency, notification outbox and cancellation/refund lifecycle with four canonical migrations. This is source integration; require authenticated customer/Owner/Finance lifecycle E2E and notification outbox delivery/reconciliation before DONE. |
+
+### Cohort #321–#350 conclusions
+
+- #321 remains an OIDC acceptance candidate, not a release-ready workflow until actual trusted identity probes execute.
+- #342 resolves a competing Finance historical-cash implementation path; keep only the approval-gated, source-evidence version. Seven legacy cash sales still require explicit posting and ledger/snapshot reconciliation.
+- #348/#349 are the canonical Admin default ACL implementation and source parity; #343/#347 are superseded.
+- #350 is the canonical Order Management port from #344, but #284 still carries residual inherited paths and must not be closed until those are dispositioned.
+- #345 is an interim audit document, not the complete #1–#379 audit.
