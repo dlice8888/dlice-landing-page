@@ -19,6 +19,9 @@ test("cross-module negative acceptance covers P2P, O2C, Finance, and impossible-
     "erp-post-stock-count",
   ]) assert.ok(runtime.includes(action), `missing action coverage: ${action}`);
   assert.match(runtime, /const EXPECTED_CLOSED_GATE_HTTP_STATUS = 423;/);
+  assert.match(runtime, /own\.status === 200 && ownScoped && foreign\.status === 403/);
+  assert.match(runtime, /P2P-BRANCH-SCOPE[\s\S]*?"branch-scoped"/);
+  assert.match(runtime, /O2C-BRANCH-GATE-CLOSED[\s\S]*?"gate-closed"/);
   assert.match(runtime, /own\.status === EXPECTED_CLOSED_GATE_HTTP_STATUS/);
   assert.match(runtime, /foreign\.status === EXPECTED_CLOSED_GATE_HTTP_STATUS/);
   assert.match(runtime, /branchScopeAuthorization: "NOT_EVALUATED_WHILE_GATE_CLOSED"/);
