@@ -12,14 +12,14 @@ INSERT INTO public.products (id,slug,name,unit_price_idr,is_active,category,disp
 VALUES ('d2000000-0000-4000-8000-000000000003','qa-proof-20261220','QA Proof Product',1500,true,'pastry',99997)
 ON CONFLICT (id) DO UPDATE SET is_active=true,unit_price_idr=1500;
 INSERT INTO public.orders
-(id,order_number,tracking_token_hash,customer_name,customer_whatsapp,requested_date,requested_time,receiving_method,
+(id,tracking_token_hash,customer_name,customer_whatsapp,requested_date,requested_time,receiving_method,
  product_subtotal_idr,payment_status,operational_status,fulfillment_status,branch_id,
  receipt_version,receipt_confirmed_version,receipt_snapshot,state_version)
 VALUES
-('d2000000-0000-4000-8000-000000000011',910000001,repeat('a',64),'QA Proof','6280000000001',current_date+3,'12:00','pickup',
+('d2000000-0000-4000-8000-000000000011',repeat('a',64),'QA Proof','6280000000001',current_date+3,'12:00','pickup',
  1500,'unpaid','received','unassigned','d2000000-0000-4000-8000-000000000002',1,1,
  '{"payment_method":"bank_transfer","payment_instruction":{"bank":"QA","account":"0000"}}',1),
-('d2000000-0000-4000-8000-000000000012',910000002,repeat('b',64),'QA Expired','6280000000002',current_date+3,'12:00','pickup',
+('d2000000-0000-4000-8000-000000000012',repeat('b',64),'QA Expired','6280000000002',current_date+3,'12:00','pickup',
  1500,'unpaid','received','unassigned','d2000000-0000-4000-8000-000000000002',1,1,
  '{"payment_method":"bank_transfer","payment_instruction":{"bank":"QA","account":"0000"}}',1);
 INSERT INTO public.order_reservations(order_id,product_id,service_date,quantity,status,expires_at,branch_id)
