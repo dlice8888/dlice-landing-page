@@ -400,3 +400,16 @@ This is a focused first cohort, not yet the full 358-PR semantic audit.
 - #68–#70 improve the two-tenant test harness but do not, by themselves, prove the protected workflow actually passed with valid A/B credentials.
 - #61's 68/68 direct anon denial probes do not substitute for authenticated cross-tenant positive/negative probes.
 - No PR in this cohort was reopened or newly closed during this review.
+
+
+## PR #71 — open stale branch, not safe to merge wholesale
+
+Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; compare to current Staging: 44 commits ahead / 1,564 behind; eight changed paths.
+
+- Its tenant-isolation workflow/fixture paths overlap later merged #72, #75, #81, #89, #97/#100 and #110. The later fixture-discovery and tenant-permission model must remain canonical; do not restore legacy hard-coded user/tenant/branch fallback behavior.
+- Its migration `20261108090000_atomic_tenant_audit_operations.sql` is not in Staging applied history and is not present as a current source migration.
+- Live catalog confirms these legacy RPCs are absent: `platform_bootstrap_tenant_owner`, `erp_create_warehouse_with_audit`, `erp_transition_purchase_order_with_audit`, `erp_create_purchase_order_with_audit`.
+- The tenant-B-specific bootstrap RPC in #71 hardcodes the QA Tenant B/branch IDs and is superseded by the generic atomic bootstrap path (#78/#102).
+- The old purchase-order create/transition RPCs are superseded by the current Procurement approval/transition/receiving RPC family.
+- **One residual functional gap needs explicit disposition:** current `erp-create-warehouse` Edge action still inserts directly into `warehouses` after authorization checks and does not write an atomic `admin_audit_logs` event. The #71 warehouse-audit RPC was never applied. Port this one narrow audited-create behavior onto current Staging (with tests) or explicitly accept/document the current audit limitation before closing #71.
+- Do not merge #71 as-is. Keep it open/blocked until the warehouse audit delta is ported or formally rejected; all other legacy deltas are superseded by newer paths.
