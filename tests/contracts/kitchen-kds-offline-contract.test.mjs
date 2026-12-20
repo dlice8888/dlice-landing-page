@@ -134,8 +134,10 @@ test("manual staging E2E covers the required POS to report vertical slice", () =
   }
   assert.match(kdsE2E, /idempotent_replay/);
   assert.match(kdsE2E, /erp-complete-production-batch/);
-  assert.match(kdsE2E, /Raw material must be issued by production batch, not POS/);
-  assert.match(kdsE2E, /POS sale must not consume raw materials/);
+  assert.match(kdsE2E, /POS sale must not consume raw material/);
+  assert.match(kdsE2E, /finished-goods balance/);
+  assert.match(kdsE2E, /POS deducts Finished Goods only; raw-material balance remains unchanged/);
+  assert.match(kdsE2E, /raw_materials_unchanged: true/);
   assert.match(kdsE2E, /finished_goods_movements/);
   assert.match(kdsE2E, /erp-reconcile-finished-goods/);
   assert.match(kdsE2E, /finally/);
@@ -185,13 +187,16 @@ test("legacy branch access helpers require active tenant membership before grant
 });
 
 
-test("staging KDS E2E keeps the QA recipe reusable and deactivates its product fixture", () => {
-  assert.match(kdsE2E, /async function restoreQaProduct\(\)/);
-  assert.match(kdsE2E, /erp-set-tenant-finished-goods-tracking[\s\S]{0,220}enabled: false/);
-  assert.doesNotMatch(kdsE2E, /erp-set-product-stock-tracking/);
-  assert.match(kdsE2E, /is_active: false/);
-  assert.match(kdsE2E, /assert\.ok\(\["draft", "active"\]\.includes\(recipe\.status\)/);
-  assert.doesNotMatch(kdsE2E, /recipeWasDraft|retireQaRecipe|erp-retire-recipe/);
+test("staging KDS E2E uses only existing Owner-approved non-QA business records", () => {
+  assert.match(kdsE2E, /No product activation, price creation, recipe activation/);
+  assert.match(kdsE2E, /!\/qa\|test\|fixture\|sample\/i/);
+  assert.match(kdsE2E, /mapping_status === "approved"/);
+  assert.match(kdsE2E, /row\.is_active && row\.mapping_status === "approved"/);
+  assert.match(kdsE2E, /row\.tracking_enabled/);
+  assert.doesNotMatch(kdsE2E, /restoreQaProduct|erp-set-tenant-finished-goods-tracking|erp-set-product-stock-tracking/);
+  assert.match(kdsE2E, /finally \{/);
+  assert.match(kdsE2E, /closeCreatedShift\(\)/);
+  assert.match(kdsE2E, /revokeLocalSession/);
 });
 
 test("manual POS E2E uses the existing least-privilege Cashier identity for transaction and shift mutations", () => {
