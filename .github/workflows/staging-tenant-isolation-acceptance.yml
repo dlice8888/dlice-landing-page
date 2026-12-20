@@ -3,6 +3,9 @@ name: Staging Tenant Isolation Acceptance
 # Manual, read-only acceptance can run against the deployed staging Edge Function from staging or this reviewed candidate branch.
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [staging]
+    types: [opened, synchronize, reopened]
   push:
     branches: [chore/staging-role-account-identifiers, fix/ui-layout-no-overlap-20261220]
     paths:
@@ -19,7 +22,7 @@ concurrency:
 
 jobs:
   tenant-isolation:
-    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers' || github.ref == 'refs/heads/fix/ui-layout-no-overlap-20261220'
+    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers' || github.ref == 'refs/heads/fix/ui-layout-no-overlap-20261220' || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/ui-layout-no-overlap-20261220')
     name: Run read-only role-based P01-P09
     runs-on: ubuntu-latest
     environment: staging
@@ -28,7 +31,7 @@ jobs:
       - name: Require trusted staging or reviewed candidate ref
         run: |
           set -euo pipefail
-          [[ "${GITHUB_REF}" == "refs/heads/staging" || "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" || "${GITHUB_REF}" == "refs/heads/fix/ui-layout-no-overlap-20261220" ]] || {
+          [[ "${GITHUB_REF}" == "refs/heads/staging" || "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" || "${GITHUB_REF}" == "refs/heads/fix/ui-layout-no-overlap-20261220" || ( "${GITHUB_EVENT_NAME}" == "pull_request" && "${GITHUB_HEAD_REF}" == "fix/ui-layout-no-overlap-20261220" ) ]] || {
             echo "::error::This workflow can run only from staging, the reviewed role-identity candidate branch, or the reviewed UI candidate branch."
             exit 1
           }
