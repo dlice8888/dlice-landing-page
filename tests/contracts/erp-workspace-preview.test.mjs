@@ -163,3 +163,23 @@ test('preview position selector groups all canonical positions by HR department'
  assert.match(html,/<optgroup label=/);
  assert.equal(new Set(ERP_PREVIEW_POSITIONS.map(p=>p.code)).size,17);
 });
+
+
+test('temporary position switcher is keyboard-accessible, announced, and explicitly not authentication',async()=>{
+ const html=await readFile(new URL('../../erp.html',import.meta.url),'utf8');
+ assert.match(html,/<div id="previewSwitcher" class="preview-switcher" role="group" aria-label="Gerbang preview workspace sementara, bukan autentikasi">/);
+ assert.match(html,/<select id="previewPosition" aria-label="Pilih job position untuk preview workspace">/);
+ assert.match(html,/<span id="who" class="who" aria-live="polite" aria-atomic="true"><\/span>/);
+ assert.match(html,/picker\.addEventListener\('change',\(\)=>selectPreviewPosition\(picker\.value\)\)/);
+ assert.match(html,/\.preview-switcher:focus-within select\{outline:3px solid var\(--rose\);outline-offset:2px\}/);
+});
+
+test('preview selector and workspace cards have explicit desktop, tablet, and mobile layout breakpoints',async()=>{
+ const html=await readFile(new URL('../../erp.html',import.meta.url),'utf8');
+ assert.match(html,/@media\(max-width:1050px\)\{\.preview-section-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}\}/);
+ assert.match(html,/@media\(max-width:520px\)\{\.preview-section-grid\{grid-template-columns:1fr\}/);
+ assert.match(html,/@media\(max-width:760px\)\{[^}]*\.preview-switcher\{order:3;flex:1 1 100%;max-width:none/);
+ assert.match(html,/\.preview-section-card\{min-width:0/);
+ assert.match(html,/\.preview-metric\{min-width:0/);
+ assert.match(html,/\.preview-section-stats b\{[^}]*overflow-wrap:anywhere/);
+});
