@@ -137,3 +137,29 @@ The `orders` table had a `service_role_only` policy in the inspected snapshot. T
 6. Negative tenant-A/B and unassigned-branch probes remain mandatory; current metadata joins do not replace P01–P09.
 
 No Staging records, Auth identities, RLS policies, migrations, or Production objects were changed during this recheck.
+
+## Server authorization source review — dlice-orders
+
+Read-only source inspection of `supabase/functions/dlice-orders/index.ts` and `tenant-permissions.ts` on this branch adds the following implementation facts. These are source-level findings, not runtime security acceptance.
+
+### Existing safeguards observed
+
+- The Edge Function validates the bearer token with `authClient.auth.getUser(token)`, then requires an active `admin_profiles` row.
+- Global Platform Owner identity is not derived from the HR Owner position: the helper requires active profile, `profile.role === "owner"`, explicit server-side user-ID allowlist, and `app_metadata.platform_owner === true`.
+- Non-platform users derive coarse permissions from active tenant memberships. The current helper intersects permission sets across all active memberships; a wildcard is neutral when intersecting a narrower membership.
+- Tenant-sensitive admin/ERP actions are fail-closed unless explicitly listed as tenant-scoped acceptance actions. Global release flags remain false.
+- The branch authorization helper resolves the branch tenant, checks an active membership in that tenant, then grants tenant-wide branch access only to `tenant_owner` / `tenant_admin`; other members need a branch assignment.
+- Direct browser access to inspected operational tables remains denied by Staging RLS; the Edge Function uses server-side service credentials after authenticating the caller.
+
+### Gaps requiring code-level closure before enabling the corresponding action
+
+1. `resolveTenantScopedPermissions` intersects all active memberships globally, not per selected tenant. This is conservative for permission breadth but is not a substitute for resolving an explicit tenant context per request.
+2. The inspected `branchAccess` helper checks `employment_status = active` but does not itself apply `starts_on <= today` and `ends_on IS NULL OR ends_on >= today`. The separate branch-ID resolver does apply dates. Normalize these helpers before enabling branch-scoped writes.
+3. The current action permission map is coarse (e.g. one `finance` or `inventory` permission can cover multiple action names). It does not encode create vs approve vs post vs reconcile, thresholds, maker/checker, or read-only audit.
+4. `hasFinanceHQ` combines the coarse membership finance permission with `is_head_office` and HR `default_permissions`; this does not establish action-specific Finance Controller authority or SoD.
+5. `tenant_owner` / `tenant_admin` role grants tenant-wide branch enumeration/access within the membership tenant. This is distinct from Platform Owner, but the two active wildcard `tenant_owner` memberships still require explicit confirmation that no route treats them as cross-tenant/global.
+6. Position code is not consistently part of the request-time action predicate. A valid tenant role plus broad permission can pass a coarse gate without proving the user's current active branch assignment carries the required canonical position.
+7. The `erp-list-assignments` route is self-only for non-owners, but its `isOwner` exception is Platform Owner rather than tenant Owner. HR/tenant assignment administration therefore needs a separately scoped authorization design.
+8. Source inspection alone cannot certify every branch/tenant query or database RPC. Each allowlisted acceptance action and every proposed write action needs a per-handler review plus negative tests for wrong tenant, unassigned branch, inactive/expired assignment, wrong position, wrong action, and maker/checker conflict.
+
+**Decision:** keep Auth integration and operational access deferred. Do not add additional actions to the tenant-scoped allowlist or broaden coarse permissions to make preview navigation work. Preview navigation is static and independent of these server permissions.
