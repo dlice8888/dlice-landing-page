@@ -30,4 +30,5 @@ test('trigger helper is not directly executable by API roles', () => {
   assert.match(migration, /revoke all on function public\.finance_enforce_pos_journal_tenant_attribution\(\) from public/i);
   assert.match(migration, /from anon/i);
   assert.match(migration, /from authenticated/i);
+  assert.match(migration, /from service_role/i);
 });
