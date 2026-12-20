@@ -1,18 +1,18 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-11-28",
+  "generated_at": "2026-12-05",
   "repository": "dlice8888/dlice-landing-page",
   "source_matrix_commit": "5cd77aa5eb927485d69fa8c5d601dca244fadb92",
   "prd_feature_count": 189,
-  "status": "POS_AND_SECONDARY_DOMAIN_IMPLEMENTATION_INCREMENT_RECONCILED; 52_NOT_VERIFIED_REMAIN",
+  "status": "POS_AND_SECONDARY_DOMAIN_IMPLEMENTATION_INCREMENT_RECONCILED; 49_GAP_REMAIN",
   "source_counts": {
     "PARTIAL": 139,
-    "NOT VERIFIED": 49,
+    "GAP": 49,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
   },
-  "status_semantics": "PARTIAL requires a feature-specific active implementation PR or concrete code/schema/auth/test evidence. NOT VERIFIED remains for features without a mapped implementation path or evidence. BLOCKED is an explicit acceptance prerequisite. Score PARTIAL features only from evidence dimensions weighted 20/20/15/15/20/10. DONE requires exact-head code/database/auth/workflow/E2E/reconciliation evidence, with no blocked or skipped acceptance.",
+  "status_semantics": "PARTIAL requires feature-specific implementation evidence. GAP means the requirement lacks sufficient mapped implementation/evidence for acceptance; it is not a claim that no code exists. BLOCKED is an explicit acceptance prerequisite. Score PARTIAL features only from evidence dimensions weighted 20/20/15/15/20/10. DONE requires exact-head code/database/auth/workflow/E2E/reconciliation evidence, with no blocked or skipped acceptance.",
   "feature_rows": [
     {
       "feature_id": "D01-F01",
@@ -1791,7 +1791,7 @@
       "domain": "Order Management",
       "requirement": "Online and POS orders / shared queue",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Online order flow and ERP queue foundations exist.",
       "source": {
@@ -1932,7 +1932,7 @@
       "domain": "Order Management",
       "requirement": "Hours, cutoff, menu availability, branch capacity",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Branch routing/capacity and WIB/WITA/WIT cutoff contract exist; full browser E2E still needed.",
       "source": {
@@ -1987,7 +1987,7 @@
       "domain": "Order Management",
       "requirement": "Branch assignment by area/capacity",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Routing foundation exists; overload/failover cases not proven.",
       "source": {
@@ -2042,7 +2042,7 @@
       "domain": "Order Management",
       "requirement": "Unique business order number",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "DLC date/sequence formatter exists; uniqueness and concurrency acceptance needed.",
       "source": {
@@ -2097,7 +2097,7 @@
       "domain": "Order Management",
       "requirement": "Consistent status/timeline across channels",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Order status history exists; cross-channel parity not proven.",
       "source": {
@@ -2307,7 +2307,7 @@
       "domain": "Order Management",
       "requirement": "Cancellation/refund and customer order history",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Status/refund/history foundations exist; complete lifecycle and notification proof missing.",
       "source": {
@@ -2362,7 +2362,7 @@
       "domain": "Order Management",
       "requirement": "Customer notifications on each state",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Notification log/retry foundations exist; actual delivery and idempotent event handling unverified.",
       "source": {
@@ -2417,7 +2417,7 @@
       "domain": "Kitchen & Production",
       "requirement": "KDS and kitchen order tickets",
       "source_status": "NOT EVIDENCED",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "KDS tables and dispatch/transition RPCs exist; staging has 6 tickets and 6 items. Station routing and positive live workflow remain unproven.",
       "source": {
@@ -2558,7 +2558,7 @@
       "domain": "Kitchen & Production",
       "requirement": "Queue priority and prep SLA",
       "source_status": "NOT EVIDENCED",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "kitchen_tickets.priority exists and is persisted; SLA targets, overdue escalation and station-level queue behavior are not implemented/proven.",
       "source": {
@@ -2613,7 +2613,7 @@
       "domain": "Kitchen & Production",
       "requirement": "Waiting → in progress → ready → handed over",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Fulfillment/status foundations exist; kitchen-specific state machine and E2E missing.",
       "source": {
@@ -2668,7 +2668,7 @@
       "domain": "Kitchen & Production",
       "requirement": "Recipes, portion/yield and waste tolerance",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Recipe/BOM and actual consumption structures exist; yield/tolerance calculations incomplete.",
       "source": {
@@ -2723,7 +2723,7 @@
       "domain": "Kitchen & Production",
       "requirement": "Prep lists and batch planning",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Production batches exist; forecast-driven prep planning not proven.",
       "source": {
@@ -2778,7 +2778,7 @@
       "domain": "Kitchen & Production",
       "requirement": "Actual material consumption",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Atomic production consumption RPC exists; positive recipe-to-stock reconciliation needed.",
       "source": {
@@ -2919,7 +2919,7 @@
       "domain": "Kitchen & Production",
       "requirement": "Made-to-order vs batch production separation",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Batch/consumption foundations exist; distinct planning/fulfillment paths need acceptance.",
       "source": {
@@ -3060,7 +3060,7 @@
       "domain": "Menu, Recipe & Product Engineering",
       "requirement": "Central product catalog and categories",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Product catalog exists; full category/variant/modifier lifecycle needs proof.",
       "source": {
@@ -3115,7 +3115,7 @@
       "domain": "Menu, Recipe & Product Engineering",
       "requirement": "Per-branch availability",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Branch capacity/availability foundations exist; real branch parity unverified.",
       "source": {
@@ -3170,7 +3170,7 @@
       "domain": "Menu, Recipe & Product Engineering",
       "requirement": "Central, regional and branch-specific pricing",
       "source_status": "NOT EVIDENCED",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "branch_settings has a pricing category and branch settings read/write handlers exist; central/regional hierarchy, effective-date approvals and branch parity remain unproven.",
       "source": {
@@ -3225,7 +3225,7 @@
       "domain": "Menu, Recipe & Product Engineering",
       "requirement": "Recipe/BOM and ingredient mapping",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Recipe ingredients and version activation exist.",
       "source": {
@@ -3364,7 +3364,7 @@
       "domain": "Menu, Recipe & Product Engineering",
       "requirement": "Recipe versions and effective dates",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Atomic activation exists; historical version immutability/effective-date tests missing.",
       "source": {
@@ -3589,7 +3589,7 @@
       "domain": "Menu, Recipe & Product Engineering",
       "requirement": "Availability by schedule and stock",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Capacity/availability foundations exist; stock-aware availability not proven.",
       "source": {
@@ -3644,7 +3644,7 @@
       "domain": "Menu, Recipe & Product Engineering",
       "requirement": "Recipe change request → costing → approval → rollout",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Version activation exists; full approval/simulation/branch verification missing.",
       "source": {
@@ -3785,7 +3785,7 @@
       "domain": "Inventory & Warehouse",
       "requirement": "Inventory item and branch stock",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Inventory items and branch inventory exist.",
       "source": {
@@ -3840,7 +3840,7 @@
       "domain": "Inventory & Warehouse",
       "requirement": "Stock movement ledger",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Stock movement table and atomic receiving/production flows exist; all movement sources need reconciliation.",
       "source": {
@@ -3895,7 +3895,7 @@
       "domain": "Inventory & Warehouse",
       "requirement": "Warehouse/storage/bin hierarchy",
       "source_status": "NOT EVIDENCED",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "warehouses table and ERP list/create handlers exist; storage zones/bins, location hierarchy and transfer integration remain unproven.",
       "source": {
@@ -3950,7 +3950,7 @@
       "domain": "Inventory & Warehouse",
       "requirement": "Purchase/use units and conversions",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Item/recipe quantity structures exist; conversion and rounding policy incomplete.",
       "source": {
@@ -4091,7 +4091,7 @@
       "domain": "Inventory & Warehouse",
       "requirement": "Available/reserved/in-transit/blocked balances",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Transfer lifecycle exists; full stock-bucket accounting not proven.",
       "source": {
@@ -4146,7 +4146,7 @@
       "domain": "Inventory & Warehouse",
       "requirement": "Min/max, safety stock and reorder point",
       "source_status": "NOT EVIDENCED",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "inventory_items.min_stock exists; safety stock, reorder policy, supplier lead-time calculations and replenishment workflow remain unproven.",
       "source": {
@@ -4264,7 +4264,7 @@
       "domain": "Inventory & Warehouse",
       "requirement": "Stock count/cycle count and variance adjustment",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Count/posting foundations exist; full positive reconciliation and approval limits required.",
       "source": {
@@ -4405,7 +4405,7 @@
       "domain": "Inventory & Warehouse",
       "requirement": "Adjustments with reasons/approvals/audit",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Restricted workflow/audit foundations exist; risk thresholds and full review trail missing.",
       "source": {
@@ -4460,7 +4460,7 @@
       "domain": "Inventory & Warehouse",
       "requirement": "PO receipt → stock ledger → balance reconciliation",
       "source_status": "PARTIAL / GATE",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Receipt-reconciliation endpoint exists; positive procurement workflow has not been run.",
       "source": {
@@ -5253,7 +5253,7 @@
       "domain": "Branch Operations",
       "requirement": "Branch directory, status, timezone and assignments",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Branch master, timezone and job assignments exist; 150 branch data readiness is not established.",
       "source": {
@@ -5555,7 +5555,7 @@
       "domain": "Branch Operations",
       "requirement": "SOP and work instructions",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Operating model/docs exist; in-app versioned SOP delivery not proven.",
       "source": {
@@ -7279,7 +7279,7 @@
       "domain": "Finance & Accounting",
       "requirement": "Finance overview, expenses and approvals",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Branch expense approval foundations exist.",
       "source": {
@@ -7484,7 +7484,7 @@
       "domain": "Finance & Accounting",
       "requirement": "AR/AP subledgers and aging",
       "source_status": "NOT EVIDENCED",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Complete AR/AP workflows and control-account tie-out missing.",
       "source": {
@@ -7742,7 +7742,7 @@
       "domain": "Finance & Accounting",
       "requirement": "Tax and invoicing",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Tax settings exist; tax calculations, invoice numbering and compliance tests missing.",
       "source": {
@@ -7969,7 +7969,7 @@
       "domain": "Finance & Accounting",
       "requirement": "Period close/reopen and backdated-posting controls",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Fiscal period guards exist; close/reopen and full GL acceptance missing.",
       "source": {
@@ -10073,7 +10073,7 @@
       "domain": "Admin, Identity & Access Control",
       "requirement": "User/admin profiles, role and permission actions",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Admin profile and action-level permission foundations exist.",
       "source": {
@@ -10128,7 +10128,7 @@
       "domain": "Admin, Identity & Access Control",
       "requirement": "Branch assignments and scope enforcement",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Server-side branch checks exist; full matrix testing is ongoing.",
       "source": {
@@ -10183,7 +10183,7 @@
       "domain": "Admin, Identity & Access Control",
       "requirement": "Owner/manager/no-permission/inactive identity probes",
       "source_status": "PASS (negative/role suite)",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "An existing negative/role suite reports 21 PASS / 0 FAIL. This is concrete test work, but it is not complete positive business E2E or live acceptance for all roles and inactive identities.",
       "source": {
@@ -10238,7 +10238,7 @@
       "domain": "Admin, Identity & Access Control",
       "requirement": "Audit logs for sensitive actions",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Audit log table and events exist; coverage of all sensitive mutations not proven.",
       "source": {
@@ -10293,7 +10293,7 @@
       "domain": "Admin, Identity & Access Control",
       "requirement": "Delegated approval policies and separation of duties",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Some approval gates exist; configurable policy matrix missing.",
       "source": {
@@ -10520,7 +10520,7 @@
       "domain": "Admin, Identity & Access Control",
       "requirement": "API/database deny-by-default and direct-table protection",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "All 45 public tables have RLS; most internal tables have no direct anon/authenticated SELECT. Public catalog access is intentionally exposed and still requires policy review.",
       "source": {
@@ -10575,7 +10575,7 @@
       "domain": "Admin, Identity & Access Control",
       "requirement": "Cross-tenant isolation",
       "source_status": "NOT EVIDENCED",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "P01-P09 live staging acceptance passes 9/9 on commit 666f2a4; supplemental direct RLS/RPC checks 6/6 and 230/230 missing/invalid-auth action probes pass. Cross-tenant writes return 403 with verified zero transfer/item/stock-movement side effects. Remaining gaps: complete mutation/API route coverage, Storage, cache, background jobs, invitation lifecycle, multi-branch/150-branch concurrency, browser E2E and broader operational reconciliation.",
       "source": {
@@ -10630,7 +10630,7 @@
       "domain": "Admin, Identity & Access Control",
       "requirement": "Permission changes themselves audited",
       "source_status": "GATE",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "PR #120 exact head 471f4a330a4da0cb13afe60ddeeb520e28dc0e88 passes all six CI/migration workflows. Audited RPCs cover permission changes, staff profile creation, role and active-state changes; forced audit-failure tests prove rollback. Password reset now writes a durable audit intent before Auth Admin mutation and finalizes success/failure; pending intent survives finalization failure. Live staging mutation-path regression remains NOT RUN.",
       "source": {
@@ -11241,7 +11241,7 @@
       "domain": "Integrations & Automation",
       "requirement": "Edge Function API and payment proof flow",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Shared \\dlice-orders\\ endpoint and payment proof/status paths exist.",
       "source": {
@@ -11747,7 +11747,7 @@
       "domain": "Integrations & Automation",
       "requirement": "Secret storage/rotation",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Secret-based CORS config is active; integration credential rotation/least privilege not audited end-to-end.",
       "source": {
@@ -12146,7 +12146,7 @@
       "domain": "Quality, Compliance & Security",
       "requirement": "Leaked-password protection",
       "source_status": "GATE / WARN",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "The application-layer k-anonymity Pwned Password guard is integrated into official Owner bootstrap, staff creation and staff password reset flows; unit and source-contract tests pass in PR #120. Native Supabase Auth leaked-password protection remains disabled on the current plan and direct Auth password changes can bypass the Edge Function guard; the feature is not DONE.",
       "source": {
@@ -12392,7 +12392,7 @@
       "domain": "Quality, Compliance & Security",
       "requirement": "Monitoring, system health and incident runbooks",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Rate limits and logs exist; production-grade alert/runbook acceptance missing.",
       "source": {
@@ -12822,7 +12822,7 @@
       "domain": "Quality, Compliance & Security",
       "requirement": "Forecast-to-Production",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
+      "audit_status": "GAP",
       "work_status": "GAP_REMEDIATION_REQUIRED",
       "evidence_or_gap": "Forecast → recipe requirements → available/expiry-valid stock → PR/transfer → batch/prep → actual consumption/waste → stock and cost reconciliation. Forecasting itself is not proven.",
       "source": {
