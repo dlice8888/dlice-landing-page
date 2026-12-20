@@ -71,8 +71,11 @@ const duplicatePairs = [
   ],
   [
     "20261208144423_public_checkout_owner_price_snapshot.sql",
-  "20261220161300_order_reservation_expiry_and_late_payment_guard.sql",
     "20261208144511_public_checkout_owner_price_snapshot.sql"
+  ],
+  [
+    "20261220161300_order_reservation_expiry_and_late_payment_guard.sql",
+    "20261220180000_order_reservation_expiry_and_late_payment_guard.sql"
   ]
 ];
 
