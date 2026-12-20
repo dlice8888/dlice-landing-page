@@ -4,7 +4,7 @@ name: Staging Tenant Isolation Acceptance
 on:
   workflow_dispatch:
   push:
-    branches: [chore/staging-role-account-identifiers]
+    branches: [chore/staging-role-account-identifiers, fix/staging-cross-module-gate-aware-acceptance-20261221]
     paths:
       - ".github/workflows/staging-tenant-isolation-acceptance.yml"
       - "tests/runtime/dlice-tenant-jwt-isolation.mjs"
@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   tenant-isolation:
-    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers'
+    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers' || github.ref == 'refs/heads/fix/staging-cross-module-gate-aware-acceptance-20261221'
     name: Run read-only role-based P01-P09
     runs-on: ubuntu-latest
     environment: staging
@@ -30,7 +30,7 @@ jobs:
       - name: Require trusted staging or reviewed candidate ref
         run: |
           set -euo pipefail
-          [[ "${GITHUB_REF}" == "refs/heads/staging" || "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" ]] || {
+          [[ "${GITHUB_REF}" == "refs/heads/staging" || "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" || "${GITHUB_REF}" == "refs/heads/fix/staging-cross-module-gate-aware-acceptance-20261221" ]] || {
             echo "::error::This workflow can run only from staging or the reviewed role-identity candidate branch."
             exit 1
           }
@@ -220,3 +220,6 @@ jobs:
           fi
 
 # Exact-head read-only tenant-isolation revalidation trigger — 2026-12-21.
+# Cross-module acceptance distinguishes certified P2P scope from O2C/Finance
+# actions intentionally held behind the closed global release gate.
+# Candidate-only trigger retained until exact-head P01-P09 and E6 evidence is accepted.

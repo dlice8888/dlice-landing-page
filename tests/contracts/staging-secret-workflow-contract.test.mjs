@@ -13,7 +13,7 @@ test("legacy Tenant A/B authenticated workflow is removed from active workflow p
   assert.match(workflow, /workflow_dispatch:/);
   const triggers = workflow.split(/^permissions:\s*$/m, 1)[0];
   const push = triggers.match(/^  push:\n([\s\S]*?)(?=^  [a-z_]+:|$)/m)?.[1] ?? "";
-  assert.match(push, /branches: \[chore\/staging-role-account-identifiers\]/);
+  assert.match(push, /branches: \[chore\/staging-role-account-identifiers, fix\/staging-cross-module-gate-aware-acceptance-20261221\]/);
   assert.doesNotMatch(push, /^\s*-\s*staging\s*$/m);
   assert.match(workflow, /^\s+environment:\s+staging\s*$/m);
   for (const id of ["STAGING_OWNER_USER_ID", "STAGING_RESELLER_USER_ID", "STAGING_BRANCH_MANAGER_USER_ID", "STAGING_CASHIER_USER_ID", "STAGING_FINANCE_USER_ID", "STAGING_IT_USER_ID"]) assert.match(workflow, new RegExp(id));

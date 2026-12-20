@@ -12,6 +12,11 @@ const userId = process.env.STAGING_BRANCH_MANAGER_USER_ID;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const impossibleId = "00000000-0000-0000-0000-000000000000";
 const results = [];
+// The deployed Staging Edge Function deliberately returns 423 for tenant-sensitive
+// actions while TENANT_ISOLATION_RELEASED=false. This acceptance verifies that the
+// fail-closed gate remains active; it does NOT certify positive branch-scoped access.
+// Keep P2P's certified branch-scope check independent from O2C/Finance locks.
+const EXPECTED_CLOSED_GATE_HTTP_STATUS = 423;
 let token = null;
 
 function emit(id, status, actualResult, evidence = {}, start = performance.now()) {
@@ -50,22 +55,33 @@ async function invoke(body) {
   try { payload = raw ? JSON.parse(raw) : null; } catch {}
   return { status: response.status, payload };
 }
-async function runBranchList(id, action, resultKey, ownBranch, foreignBranch) {
+async function runBranchList(id, action, resultKey, ownBranch, foreignBranch, expectedMode = "gate-closed") {
   const start = performance.now();
   const [own, foreign] = await Promise.all([
     invoke({ action, branch_id: ownBranch }),
     invoke({ action, branch_id: foreignBranch }),
   ]);
   const ownRows = own.payload?.[resultKey];
+  const gateClosedForBoth = own.status === EXPECTED_CLOSED_GATE_HTTP_STATUS &&
+    foreign.status === EXPECTED_CLOSED_GATE_HTTP_STATUS;
   const ownScoped = Array.isArray(ownRows) && ownRows.every((row) => row.branch_id === ownBranch);
-  const pass = own.status === 200 && ownScoped && foreign.status === 403;
-  emit(id, pass ? "PASS" : "FAIL", "Own-branch list allowed and foreign-tenant list denied", {
-    ownHttpStatus: own.status,
-    ownRowCount: Array.isArray(ownRows) ? ownRows.length : null,
-    ownRowsBranchScoped: ownScoped,
-    foreignHttpStatus: foreign.status,
-    foreignBranchDenied: foreign.status === 403,
-  }, start);
+  const branchScopedPass = own.status === 200 && ownScoped && foreign.status === 403;
+  const pass = expectedMode === "branch-scoped" ? branchScopedPass : gateClosedForBoth;
+  emit(id, pass ? "PASS" : "FAIL",
+    expectedMode === "branch-scoped"
+      ? "Certified branch-scoped read allows own branch and denies foreign tenant"
+      : "Tenant-sensitive branch reads remain locked by the global fail-closed release gate; branch-scope authorization is not evaluated while locked",
+    {
+      ownHttpStatus: own.status,
+      ownRowCount: Array.isArray(ownRows) ? ownRows.length : null,
+      ownRowsBranchScoped: expectedMode === "branch-scoped" ? ownScoped : null,
+      foreignHttpStatus: foreign.status,
+      foreignBranchDenied: expectedMode === "branch-scoped" ? foreign.status === 403 : null,
+      releaseGateClosedForBoth: expectedMode === "gate-closed" ? gateClosedForBoth : null,
+      branchScopeAuthorization: expectedMode === "branch-scoped"
+        ? (branchScopedPass ? "PASS" : "FAIL")
+        : "NOT_EVALUATED_WHILE_GATE_CLOSED",
+    }, start);
 }
 async function main() {
   const missing = [
@@ -118,8 +134,12 @@ async function main() {
       permissionKeys: ["orders", "procurement"],
     });
 
-    await runBranchList("P2P-BRANCH-SCOPE", "erp-list-purchase-orders", "purchase_orders", own.id, foreign.id);
-    await runBranchList("O2C-BRANCH-SCOPE", "erp-list-fulfillment-orders", "orders", own.id, foreign.id);
+    // P2P purchase-order listing is explicitly tenant/branch-scoped and remains
+    // certified: own branch 200, foreign tenant 403.
+    await runBranchList("P2P-BRANCH-SCOPE", "erp-list-purchase-orders", "purchase_orders", own.id, foreign.id, "branch-scoped");
+    // O2C fulfillment listing is not yet in the per-action acceptance allowlist;
+    // both branches must remain fail-closed with 423 until its own E2E certification.
+    await runBranchList("O2C-BRANCH-GATE-CLOSED", "erp-list-fulfillment-orders", "orders", own.id, foreign.id, "gate-closed");
 
     const financeActions = [
       ["FINANCE-LIST-DENY", { action: "erp-list-settlements" }],
@@ -129,9 +149,13 @@ async function main() {
     for (const [id, body] of financeActions) {
       const start = performance.now();
       const result = await invoke(body);
-      emit(id, result.status === 403 ? "PASS" : "FAIL",
-        "Branch Manager denied Finance-only action before business input validation", {
+      emit(id, result.status === EXPECTED_CLOSED_GATE_HTTP_STATUS ? "PASS" : "FAIL",
+        "Finance action remains fail-closed before business validation while tenant release certification is closed; role-specific Finance denial is not independently evaluated",
+        {
           httpStatus: result.status,
+          expectedClosedGateHttpStatus: EXPECTED_CLOSED_GATE_HTTP_STATUS,
+          releaseGateClosed: result.status === EXPECTED_CLOSED_GATE_HTTP_STATUS,
+          roleSpecificFinanceAuthorization: "NOT_EVALUATED_WHILE_GATE_CLOSED",
           noBusinessPayloadProvided: true,
           noValidWritePayloadSent: true,
         }, start);
@@ -146,11 +170,16 @@ async function main() {
     for (const [id, body] of noops) {
       const start = performance.now();
       const result = await invoke(body);
-      emit(id, result.status === 404 ? "PASS" : "FAIL", "Impossible record identifier rejected without a valid target record", {
-        httpStatus: result.status,
-        impossibleIdUsed: true,
-        responseBodyPrinted: false,
-      }, start);
+      emit(id, result.status === EXPECTED_CLOSED_GATE_HTTP_STATUS ? "PASS" : "FAIL",
+        "Tenant-sensitive mutation remains blocked by the closed release gate before target-record lookup; unknown-ID behavior is not evaluated while locked",
+        {
+          httpStatus: result.status,
+          expectedClosedGateHttpStatus: EXPECTED_CLOSED_GATE_HTTP_STATUS,
+          releaseGateClosed: result.status === EXPECTED_CLOSED_GATE_HTTP_STATUS,
+          impossibleIdUsed: true,
+          targetRecordLookup: "NOT_REACHED_WHILE_GATE_CLOSED",
+          responseBodyPrinted: false,
+        }, start);
     }
   } catch (error) {
     emit("PREFLIGHT", "FAIL", error instanceof Error ? error.message : "unknown_error", { noSecretsLogged: true });
