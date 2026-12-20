@@ -34,9 +34,9 @@ All 17 were active at review time. Preview fixture metadata is not an HR write a
 ## Staging membership and assignment snapshot
 Read-only aggregate snapshot:
 - Job positions: 17 total / 17 active.
-- Tenant memberships: 76 total — 5 active (2 `tenant_owner`, 1 `branch_manager`, 1 `cashier`, 1 `finance`? See note below) and 71 revoked. The role/status query should be treated as authoritative: active `branch_manager` 1, `cashier` 1, `finance` 1, `tenant_owner` 2; revoked `branch_manager` 37 and `tenant_admin` 34. Total rows from this grouping = 76.
+- Tenant memberships: 76 total — 5 active (2 `tenant_owner`, 1 `branch_manager`, 1 `cashier`, 1 `finance`? See note below) and 71 revoked. Active roles: `branch_manager` 1, `cashier` 1, `finance` 1, `tenant_owner` 2; revoked roles: `branch_manager` 37 and `tenant_admin` 34. Total rows = 76.
 - Branch assignments: 42 total; 3 active across 3 users and 2 branches; 39 inactive across 37 users and 5 branches.
-- Active assignment positions: Branch Manager 1, Cashier 1, Finance Controller 1. This is not evidence that all 17 positions have provisioned users.
+- Active assignment positions: Branch Manager 1, Cashier 1, Finance Controller 1. Each of the 3 active assignments joins to exactly one active tenant membership for the same user and branch tenant; 0 active assignment/membership scope mismatches were returned. Their tenant roles and permission arrays align with the corresponding position defaults. This is not evidence that all 17 positions have provisioned users.
 
 ## Canonical default permission matrix
 The `default_permissions` values are copied from the live HR master into the preview catalog and covered by contract tests. These are defaults, not effective access grants. Effective authorization still requires the intersection of:
@@ -53,6 +53,10 @@ The Staging `pg_policies` snapshot shows direct-client deny policies for:
 - `public.job_positions`: restrictive deny for `anon` and `authenticated`.
 - `public.branch_assignments`: restrictive deny for `anon` and `authenticated`.
 - `public.tenant_memberships`: deny for `anon` and `authenticated`.
+- `public.branches`, `public.pos_sales`, `public.finance_journal_entries`, `public.branch_inventory`, `public.inventory_items`, `public.inventory_stock_ledger`, `public.stock_movements`, `public.stock_transfers`, and related stock/Finished Goods tables: direct-client deny policies for `anon`/`authenticated`.
+- `public.orders`: `service_role_only` policy; no direct authenticated/anonymous row access policy was present in the inspected policy snapshot.
+
+These findings are policy metadata inspection, not a substitute for executing authenticated positive/negative tenant-A/B probes.
 
 Keep these boundaries. Do not expose these tables to the browser to populate the preview selector. The preview catalog is a checked-in static snapshot, not a client-side Data API read.
 
