@@ -154,7 +154,7 @@ Read-only source inspection of `supabase/functions/dlice-orders/index.ts` and `t
 ### Gaps requiring code-level closure before enabling the corresponding action
 
 1. `resolveTenantScopedPermissions` intersects all active memberships globally, not per selected tenant. This is conservative for permission breadth but is not a substitute for resolving an explicit tenant context per request.
-2. The inspected `branchAccess` helper checks `employment_status = active` but does not itself apply `starts_on <= today` and `ends_on IS NULL OR ends_on >= today`. The separate branch-ID resolver does apply dates. Normalize these helpers before enabling branch-scoped writes.
+2. The inspected `branchAccess` helper in current `dlice-orders/index.ts` applies `starts_on <= today` and `(ends_on IS NULL OR ends_on >= today)` alongside `employment_status = active`. Date validity is **not** a current gap in this helper; preserve these predicates with regression tests.
 3. The current action permission map is coarse (e.g. one `finance` or `inventory` permission can cover multiple action names). It does not encode create vs approve vs post vs reconcile, thresholds, maker/checker, or read-only audit.
 4. `hasFinanceHQ` combines the coarse membership finance permission with `is_head_office` and HR `default_permissions`; this does not establish action-specific Finance Controller authority or SoD.
 5. `tenant_owner` / `tenant_admin` role grants tenant-wide branch enumeration/access within the membership tenant. This is distinct from Platform Owner, but the two active wildcard `tenant_owner` memberships still require explicit confirmation that no route treats them as cross-tenant/global.
