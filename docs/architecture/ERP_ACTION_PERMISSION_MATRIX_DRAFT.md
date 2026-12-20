@@ -163,3 +163,66 @@ Read-only source inspection of `supabase/functions/dlice-orders/index.ts` and `t
 8. Source inspection alone cannot certify every branch/tenant query or database RPC. Each allowlisted acceptance action and every proposed write action needs a per-handler review plus negative tests for wrong tenant, unassigned branch, inactive/expired assignment, wrong position, wrong action, and maker/checker conflict.
 
 **Decision:** keep Auth integration and operational access deferred. Do not add additional actions to the tenant-scoped allowlist or broaden coarse permissions to make preview navigation work. Preview navigation is static and independent of these server permissions.
+
+
+## Action decision grid — explicit deny-by-default baseline
+
+This grid decomposes the proposed job duties into action verbs. It is a **target policy specification**, not an enabled grant. A blank/denied cell must remain denied until an owner-approved policy, handler enforcement, and negative tests exist. The preview dropdown does not evaluate this grid.
+
+| Position | Read | Create / submit | Update | Approve | Post / settle | Reconcile | Mandatory scope |
+|---|---|---|---|---|---|---|---|
+| Branch Manager | Assigned branch operations | Checklist, expense/stock request, shift close request | Draft branch records | Only separately delegated operational items; never own request | Deny finance posting | Submit branch cash/stock reconciliation; independent checker required | One active assigned branch |
+| Shift Leader | Assigned shift orders/KDS/POS | Handover, cash count, quality check | Own open-shift tasks | Deny own shift close/variance | Deny | Submit shift close; independent approver for variance | Assigned branch + active shift |
+| Customer Service | Tenant-authorized order/customer subset | Complaint, service note, refund request | Own open service case | Deny refund approval | Deny capture/settlement | Deny finance reconciliation | Tenant + assigned channel/case |
+| Finance Admin | Explicitly assigned finance records | Draft journal, expense evidence, statement import, match proposal | Own unposted drafts only | Deny | Deny own posting/settlement | Prepare reconciliation only; cannot certify own work | Tenant + explicitly assigned branch set |
+| Finance Controller | Authorized finance records and evidence | Exception/reconciliation proposal | Unposted records within assigned workflow | Eligible independent items only; never own maker record | Only explicit post/settle grant after approval | Eligible ledger/bank/cash reconciliation; exclude own maker chain | Tenant + explicitly assigned finance scope; HQ is not global |
+| Delivery Coordinator | Assigned delivery jobs | Dispatch assignment, POD, exception | Own open delivery state | Deny refunds/payment changes | Deny | Delivery exception reconciliation only | Assigned branch + assigned delivery job |
+| Internal Auditor | Audit-approved tenant/branch evidence | Deny business mutations; audit export request only | Deny | Deny | Deny | Read/verify only; cannot write reconciliation result | Explicit audit scope; read-only |
+| Marketing & CRM | Minimized tenant campaign/customer data | Draft campaign/content | Own draft campaign | Deny price publication approval | Deny | Aggregated campaign metrics only | Tenant + campaign/customer purpose |
+| Owner / Direktur | Tenant(s) explicitly owned | Policy/pricing/budget proposals | Draft tenant configuration | Designated high-impact approvals with SoD | No blanket finance posting; explicit separate grant required | Oversight/read review; not self-certification | Explicit tenant ownership; never inferred as Platform Owner |
+| Area Manager | Assigned region/branch metrics | Regional action plan | Own draft plan | Only delegated operational exception | Deny | Regional operational review only | Explicit, active region-to-branch mapping; currently unproven |
+| Head of Operations | Explicit tenant/branch operational data | SOP/capacity/escalation proposals | Own operational drafts | Delegated operational exceptions only | Deny finance posting | Operational review only | Explicit tenant + assigned branch set; Head Office flag alone is insufficient |
+| HR / People Operations | Tenant employee/workforce fields by sensitivity | Onboarding/assignment/schedule requests | Permitted employee lifecycle fields | Independent onboarding/assignment approval only; no self-approval | Deny payroll posting unless separate grant | HR process review, not finance certification | Tenant + assigned workforce/branch scope |
+| Kitchen / Production Crew | Assigned station tickets and operational instructions | Output/waste/QC records | Own open production task | Deny | Deny | Production count submission only | Assigned branch + shift + station |
+| Kitchen / Production Lead | Assigned production and operational recipe data | Batch plan/output/QC | Own open production plans | Production release only if independent and separately granted | Deny finance posting | Production output/waste reconciliation submission | Assigned branch + production area; confidential R&D BOM excluded |
+| Cashier / POS | Own shift and authorized branch catalog | POS sale/tender/receipt/cash count | Own open cart/shift only | Deny refund/price override approval | Capture only through approved payment flow; no journal posting | Submit own shift close; independent review | Assigned branch + active cashier shift |
+| Inventory Controller | Assigned warehouse/bin/stock bucket | Receipt, movement, count, transfer/adjustment request | Draft/unposted movement only | Deny own adjustment/transfer approval | Deny finance posting | Submit stock variance; independent checker | Assigned branch/warehouse + permitted stock bucket |
+| Procurement / Purchasing | Assigned vendors, requisitions, PO and receiving status | Requisition, quote, draft PO, receiving evidence | Own draft procurement records | Deny own PO approval and own receiving verification | Deny supplier payment | Submit three-way match; independent finance approval | Tenant + explicit vendor/branch assignment |
+
+### Mandatory deny rules (apply to every position)
+
+- No active membership for the requested tenant → deny.
+- Membership tenant differs from target row tenant → deny.
+- Branch does not belong to requested tenant → deny.
+- Branch-scoped action without a current active assignment for that branch → deny, except a separately verified tenant-owner/admin branch-wide policy limited to that same tenant.
+- Assignment not yet effective, expired, inactive, or attached to a different job_position_id → deny.
+- Membership role, canonical active position, and action grant are incompatible → deny; never infer one dimension from another.
+- default_permissions is not an action grant. A preview fixture or visible navigation item is never an authorization credential.
+- tenant_owner, tenant_admin, wildcard permission, or HR Owner position does not imply Platform Owner. Platform Owner remains a separate trusted identity predicate.
+- Area/region access without explicit active region-to-branch mapping → deny. is_head_office does not create a global or regional scope.
+- Internal Auditor write/approve/post actions → deny. Finance maker approving/posting/reconciling own source chain → deny.
+- Cashier refund approval, arbitrary price override, inventory adjustment approval, procurement self-approval, and Kitchen access to confidential R&D BOM/costing → deny unless a separate, approved policy explicitly defines otherwise.
+- A service-role Edge Function/RPC must still authorize the originating user; service credentials do not confer user authority.
+
+### Minimum per-handler negative test matrix
+
+Every allowlisted or newly enabled handler must prove all applicable cases against both read and mutation paths:
+
+| Probe | Expected result |
+|---|---|
+| Active user, matching tenant, matching active branch/position/action | Allow only the explicitly approved action |
+| Tenant A identity targeting Tenant B row | Deny; no read leakage or mutation |
+| Active membership but unassigned branch | Deny |
+| Branch belongs to another tenant | Deny |
+| Revoked/inactive membership | Deny |
+| Assignment starts in future or ended before current business date | Deny |
+| Assignment position differs from required position | Deny |
+| Correct coarse permission but wrong action verb (read vs approve/post/reconcile) | Deny |
+| Maker attempts own approval, posting, or independent reconciliation | Deny |
+| Internal Auditor attempts create/update/approve/post | Deny |
+| Tenant Owner wildcard attempts cross-tenant or Platform Owner-only action | Deny |
+| Area Manager without explicit active region mapping | Deny |
+| Missing/invalid/revoked bearer session | Deny before data access |
+| Retry of a financial/stock mutation with same idempotency key | No duplicate ledger effect |
+
+No production permission, RLS, Auth, migration, or Staging record is changed by this specification.
