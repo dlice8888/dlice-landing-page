@@ -440,3 +440,16 @@ Kamus istilah resmi diterapkan pada seluruh 18 domain bisnis dan seluruh halaman
 Penerapan bahasa merupakan lapisan penyajian. Perubahan istilah yang terlihat pengguna tidak boleh mengubah nilai status yang tersimpan, kode transaksi, identitas data, hak akses, perhitungan harga, atau aturan bisnis. Setiap istilah harus konsisten pada seluruh workspace.
 
 **Kanal Reseller wajib terlihat jelas sebagai kanal bisnis tersendiri**, dan tidak boleh diterjemahkan atau digabungkan ke menu Pengadaan/Pemasok. Nama menu yang disarankan adalah **Reseller** atau **Pengelolaan Reseller**, dengan subhalaman **Katalog Reseller**, **Pesanan Reseller**, **Kebijakan Harga Reseller**, dan **Pembayaran Reseller**.
+
+
+### 26.7 Akun dan Ruang Kerja Mitra Reseller
+- Akun Reseller tetap merupakan jenis akun mitra eksternal yang berbeda dari akun karyawan dan akun pemasok.
+- Reseller menggunakan halaman Login yang sama sebagai pintu masuk platform, tetapi setelah identitas dan keanggotaannya diverifikasi, pengguna diarahkan hanya ke **Ruang Kerja Reseller**.
+- Ruang Kerja Reseller merupakan ruang kerja mitra dengan cakupan terbatas pada profil kemitraan, katalog reseller, harga yang berlaku, pesanan, pembayaran, pemenuhan, dokumen, dan laporan milik reseller tersebut.
+- Ruang Kerja Reseller bukan salah satu dari 17 posisi karyawan HR, tidak dihitung sebagai posisi jabatan, dan tidak memperoleh navigasi atau hak akses internal ERP.
+- Ketentuan ini tidak menambah permukaan aplikasi utama keempat. Landing Page, Login Page, dan ERP tetap menjadi tiga batas utama produk; ruang kerja mitra merupakan jalur akses terbatas dalam platform yang sama.
+- Pemisahan identitas, keanggotaan, tenant, dan cakupan data wajib mencegah reseller melihat data reseller lain maupun data internal D’Lice.
+- Pengelolaan pesanan reseller oleh Owner/karyawan berwenang pada ERP internal tetap berbeda dari portal mandiri reseller. Keduanya terhubung ke catatan transaksi yang sama sesuai hak akses.
+
+Catatan rancangan internal: transaksi reseller dicatat dalam kelompok entitas penjualan tersendiri (misalnya `reseller_sales_orders`, rincian pesanan, snapshot harga, riwayat peristiwa, persetujuan, dan pencegahan transaksi ganda). Entitas pengadaan pemasok tetap terpisah.
+
