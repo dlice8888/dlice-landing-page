@@ -23,6 +23,13 @@ test("provisioning reconciles profile, membership, assignment, HR and audit reco
   assert.match(script, /admin_audit_logs/);
   assert.match(script, /hr_employee_lifecycle_events/);
 });
+test("Finance permissions remain tenant-scoped, never global profile permissions", () => {
+  assert.match(script, /priorProfiles\[0\]\.permissions\.length === 0/);
+  assert.match(script, /profile\[0\]\.permissions\.length === 0/);
+  assert.match(script, /priorMemberships\[0\]\.permissions\.includes\(p\)/);
+  assert.match(script, /memberships\[0\]\.permissions\.includes\(permission\)/);
+});
+
 test("source contains no credential literal or Production endpoint", () => {
   assert.doesNotMatch(script, /eyJ[A-Za-z0-9_-]{20,}\./);
   assert.doesNotMatch(script, /prod(uction)?\.supabase\.co/i);
