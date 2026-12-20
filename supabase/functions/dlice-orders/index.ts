@@ -568,14 +568,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
       if (!proofStateCommitted) return fail("Status bukti dan reservasi belum konsisten. Hubungi admin untuk pemeriksaan.", 409, origin);
       return json({ ok: true, message: "Bukti pembayaran sudah tercatat dan menunggu pemeriksaan admin." }, 200, origin);
     }
-    if (!allStillActive && !reservations.every((r) => r.status === "held_for_verification")) return fail("Batas 15 menit telah lewat. Hubungi admin; jangan melakukan pembayaran baru sebelum dikonfirmasi.", 409, origin);
-      const { error: updateError } = await admin.from("order_reservations").update({ status: "held_for_verification", payment_declared_at: new Date().toISOString() }).eq("order_id", order.id).eq("status", "active");
-      if (updateError) return fail("Pernyataan pembayaran belum tersimpan.", 500, origin);
-      const {data:updatedOrder,error:stateError}=await admin.from("orders").update({payment_status:"pending_verification",state_version:order.state_version+1,updated_at:new Date().toISOString()}).eq("id",order.id).eq("state_version",order.state_version).select("id").maybeSingle();
-      if(stateError||!updatedOrder)return fail("Status pembayaran berubah saat bukti dikirim. Muat ulang pesanan.",409,origin);
-      await admin.from("order_status_history").insert({ order_id: order.id, status_type: "payment", old_status: order.payment_status, new_status: "pending_verification", note: "Customer confirmed payment after uploading proof" });
-      return json({ ok: true, message: "Bukti pembayaran sudah tercatat dan menunggu pemeriksaan admin." }, 200, origin);
-    }
     if (!allStillActive && !reservations.every((r) => r.status === "held_for_verification")) return fail("Reservasi sudah berakhir; hubungi admin sebelum mengunggah bukti.", 409, origin);
     const mime = safeText(body.mime_type, 50);
     const encoded = safeText(body.file_base64, 7_000_000);
