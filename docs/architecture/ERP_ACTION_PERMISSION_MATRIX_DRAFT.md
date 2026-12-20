@@ -1,0 +1,84 @@
+# ERP Action-Level Permission Matrix — Draft for Owner Review
+
+Status: **DESIGN DRAFT — NOT AN AUTHORIZATION POLICY**  
+Date: 2026-12-20  
+Branch: refactor/separate-erp-login-20261220
+
+This document translates the 17 canonical HR positions into proposed action boundaries. It is a design review artifact only. It does not grant access, change default_permissions, modify RLS, or authorize live operations. Auth remains deferred.
+
+## Enforcement model required before Auth
+
+An action is allowed only when every condition is true:
+
+1. Authenticated user and valid current session.
+2. Active tenant membership for the requested tenant.
+3. Active branch assignment for the requested branch, when the action is branch-scoped.
+4. Assigned job position is active and belongs to the assignment.
+5. Membership role, position, and action grant are mutually compatible.
+6. The target row belongs to the same tenant; branch rows must resolve to that tenant.
+7. Action-specific limits, approval state, and segregation-of-duties checks pass.
+
+Effective access must be the **intersection**, never the union, of membership role, position grants, tenant scope, branch/region assignment, and action policy. job_positions.default_permissions are coarse defaults only. tenant_memberships.role must not be treated as a synonym for job_positions.code.
+
+## Proposed position matrix
+
+| Canonical HR position | Proposed data scope | Proposed permitted actions | Explicit restrictions / separation |
+|---|---|---|---|
+| Branch Manager | Assigned branch only | Read branch orders, POS totals, inventory and staff schedule; manage branch checklist; initiate stock adjustments and expenses within policy limits; submit shift/cash reconciliation | Cannot approve own adjustment/expense; no cross-tenant or unassigned-branch access; no journal editing |
+| Shift Leader | Assigned branch + active shift | View shift orders/KDS; assign station work; record handover; submit shift close and cash count; record quality/SOP checks | Shift close and cash variance require a separate approver above configured threshold; cannot alter posted payments or journals |
+| Customer Service | Orders and customer records within assigned tenant/channel | Read order/payment status; create complaint and refund request; add customer-service notes; escalate delivery issues | Refund request is not refund approval; no payment capture, settlement, price override, or customer export by default |
+| Finance Admin | Tenant finance workspace; branch set explicitly assigned | Prepare expense evidence, draft journals, import statements, match settlement items, prepare reconciliation | Maker only: cannot approve/post/reconcile own prepared record; no user/role administration |
+| Finance Controller | Tenant finance scope, with branch visibility defined by membership/assignment | Review and approve eligible journals/settlements; reconcile payment, bank, cash and ledger; close finance period | Cannot approve own prepared item; cannot bypass source/tenant validation; high-risk adjustments require second approval |
+| Delivery Coordinator | Assigned branch and assigned delivery jobs | Assign courier, update dispatch state, attach proof of delivery, record failed delivery and exception | No price override, refund approval, payment/settlement mutation, or access to unrelated customer records |
+| Internal Auditor | Read-only tenant scope; branch scope explicitly assigned or formally granted | Read audit trail, transaction and ledger evidence, stock movement, approval history; export approved audit evidence | No create/update/delete/approve/void actions; no self-assigned scope; audit access itself must be logged |
+| Marketing & CRM | Tenant-scoped campaign data; customer attributes minimized | Draft campaigns, manage permitted catalog content, view aggregated funnel/loyalty metrics, create campaign reports | No raw finance/payroll access; no unrestricted customer export; no price publication without Pricing approval |
+| Owner / Direktur | Tenant-wide oversight for the tenant(s) explicitly owned | Read company/branch KPIs; propose and approve pricing, budgets, policies, and designated high-impact actions; manage tenant-level configuration | Owner position alone is not Platform Owner. Cross-tenant platform access requires separate trusted platform entitlement. Maker-checker still applies to self-prepared financial records |
+| Area Manager | Assigned region and its branch IDs only | Read regional KPIs; review branch exceptions; initiate operational action plans; approve defined branch operational exceptions | Region-to-branch mapping must be explicit and time-bound; no other region/tenant; no finance journal posting |
+| Head of Operations | Tenant-wide operations or explicitly assigned branch set | Read operational performance; manage SOP, capacity and escalation; approve designated operational exceptions; review branch readiness | Head Office flag is not global scope; no finance posting, payroll approval, or unrestricted tenant administration |
+| HR / People Operations | Tenant employee directory and assigned branch workforce | Manage employee lifecycle, onboarding, job-position assignment requests, training, schedule and performance records | Cannot approve own onboarding/payroll; sensitive compensation data requires separate HR/payroll grant; cannot grant platform-owner entitlement |
+| Kitchen / Production Crew | Assigned branch + active production shift/station | Read assigned KDS tickets and execution instructions; update task status; record output, waste and quality checks | No recipe/BOM cost or confidential R&D formula access; no stock adjustment approval, procurement, or sales/payment actions |
+| Kitchen / Production Lead | Assigned branch + production area | Plan batches, prioritize KDS, record production output/waste, review operational recipe instructions and quality | Confidential R&D BOM/costing remains Owner/R&D restricted; no procurement approval, finance posting, or stock adjustment approval |
+| Cashier / POS | Assigned branch + active cashier shift | Create POS sale, record approved tender, issue receipt, view own shift totals, submit cash count and shift-close request | No arbitrary price override, refund approval, journal edit, stock adjustment, or access to another branch; refunds require separate approval |
+| Inventory Controller | Assigned branch/warehouse and stock buckets | Receive approved goods, record bin movement, count stock, submit opname/variance and transfer requests | Cannot approve own stock adjustment/transfer; sales consume Finished Goods only; no raw-material consumption by POS |
+| Procurement / Purchasing | Tenant procurement scope plus explicitly assigned vendors/branches | Create requisitions, compare supplier quotes, draft PO, track delivery, attach vendor documents | Cannot approve own PO above policy threshold, receive/verify own purchase alone, or execute supplier payment; vendor/branch scope explicit |
+
+## Cross-cutting action controls
+
+| Action family | Required control |
+|---|---|
+| Read | Tenant ownership + branch/region assignment + field-level sensitivity |
+| Create / draft | Position grant + scope; record actor and source |
+| Update | Same scope as read plus immutable audit event; deny changes to posted/closed records |
+| Approve | Separate grant and eligible approver; maker must differ from checker |
+| Post / settle / reconcile | Source validation, idempotency, tenant attribution, period and balance checks |
+| Refund / void / price override | Separate action grant, reason, threshold, approval, and immutable event |
+| Stock adjustment / transfer | Source/destination branch scope, approval state, ledger event and reconciliation |
+| HR lifecycle / role assignment | HR authority plus tenant scope; privileged grants require separate trusted workflow |
+| Audit / export | Read-only scope, minimized fields, export reason and audit log |
+
+## Known conflicts to resolve before Auth
+
+1. Branch Manager job description includes branch open/close, stock adjustments, expense limits and cash reconciliation, but canonical defaults omit explicit branches and finance scopes.
+2. Shift Leader cash handover and shift-close actions are not represented by the current coarse pos/reports defaults.
+3. Customer Service refund-request duties must not be conflated with refund approval.
+4. Finance Admin and Finance Controller need explicit maker-checker separation.
+5. Internal Auditor must be enforced read-only at action/API/RLS level, not just by hiding buttons.
+6. Area Manager requires a maintained region-to-branch mapping; Head of Operations requires explicit tenant/branch scope.
+7. Owner / Direktur is a tenant business position, not a synonym for the trusted Platform Owner entitlement.
+8. Kitchen positions must not expose confidential Owner/R&D BOM or costing.
+9. Inventory and Procurement need receive/approve/adjust separation and Finished Goods-only POS consumption.
+10. A job-position preview or hidden navigation item must never be treated as authorization.
+
+## Required technical acceptance before enabling Auth
+
+- Resolve the owner-approved action matrix and thresholds.
+- Implement server-side authorization for every write RPC/Edge Function; do not trust browser permissions.
+- Enforce tenant and branch ownership in every read/write path and RLS policy.
+- Add negative tests for cross-tenant, unassigned branch, inactive membership/assignment, revoked session, wrong position, wrong role, maker-checker conflict, and read-only auditor writes.
+- Prove P01–P09 execute and PASS on the synchronized exact HEAD.
+- Complete authenticated E2E transactions and reconcile POS, payment, settlement, journal, stock, production, outbox, and shift ledgers (E6).
+- Keep operational release gates closed until all acceptance evidence is complete.
+
+## Decision boundary
+
+This matrix is intentionally a **proposal**. Do not silently change canonical HR defaults, membership roles, database policies, or production authorization to match it. Owner approval and technical implementation/replay are separate gates.
