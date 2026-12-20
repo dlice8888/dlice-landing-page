@@ -300,3 +300,37 @@ This is a database claim-context contract probe, **not** a signed-token HTTP req
 - Production was not changed.
 
 This closes the narrow POS journal tenant-attribution defect and its prevention control. It does not close the broader seven POS sales' tender/receipt/finalization workflow, three paid online payment settlement-item gaps, P01–P09, or E6.
+
+
+## Semantic / migration trace — initial PR cohort #1–#20
+
+This is a focused first cohort, not yet the full 358-PR semantic audit.
+
+| PR | Change class | Staging evidence / disposition |
+|---|---|---|
+| #1–#3 | Early ordering backend, catalog, Indonesian operational copy | Closed as incorporated into staging history; PR bodies say their heads are ancestors of the staging integration branch. Do not reopen absent a unique delta. Current `admin.html`, `index.html`, and `dlice-orders` exist on Staging. |
+| #4 | Free hardening, rate limit, privacy-safe funnel, payment verification and atomic operational status | Merged. All four source migrations are represented in Staging applied history: `20261019183939`, `20261019184047`, `20261019185240`, `20261019185629`. Current `dlice-orders` and quality workflow exist. |
+| #5 | Internal-table RLS / service-role policy | Merged. Canonical Staging migration `20261020160307_lock_internal_table_rls` is present in applied history and source file exists on Staging. |
+| #6 | 23-item readiness documentation | Merged documentation-only. It does not represent implementation of all 23 items. |
+| #7 | Staging release contract tests | Merged. `scripts/staging-release-contract-tests.mjs` and quality workflow exist on Staging. These are source contracts, not authenticated E2E. |
+| #8 | PRD master documentation sync | Merged documentation-only; current `docs/PRD_MASTER.md` exists. |
+| #9 | Duplicate free-hardening integration branch | Closed after 13/14 files were identical to Staging and the remaining workflow was older. No need to reopen; preserve newer Staging workflow. |
+| #10 | Release contract / Edge Function source overlap | Changed-file manifest exists; current test script and `dlice-orders` source exist. Exact PR state and unique semantic delta need a separate issue-level check before formal closure. |
+| #11 | Safe operational retention and RPC ACL | Merged. Canonical applied migration `20261020171825_safe_operational_retention_and_rpc_acl` exists. |
+| #12 | Retention/RPC audit and migration/test overlap with #11 | Same canonical applied migration and release contract script are present. Treat as migration alias/overlap; do not reapply. Exact PR-level unique test/docs delta still needs confirmation before closing the PR record. |
+| #13 | Staging implementation audit | Merged documentation-only; not runtime acceptance. |
+| #14 | Responsive Staging experience and catalog | Merged. Canonical catalog migration `20261020185740_align_product_copy_and_prices` exists in applied history; current `index.html` exists. |
+| #15 | Catalog migration-history alignment | Merged; reconciles source filename to already-applied Staging version `20261020185740`. No SQL reapplication. |
+| #16 | Multi-branch POS/ERP foundation | Merged. Canonical applied migration `20261020193327_multi_branch_pos_erp_foundation`; current `erp.html` (353 KB) and `dlice-orders` exist. The PR body itself limits the claim: 150 branches are planned placeholders, not active branches; routing, BOM consumption, supplier receipt automation, payroll/tax, refunds and full settlement remain gated. |
+| #17 | Multi-branch foundation migration-history alignment | Merged; source migration renamed to already-applied version `20261020193327`. No second application. |
+| #18 | ERP branch isolation and job-based permissions | Merged follow-up. Current `erp.html` and `dlice-orders` exist. This establishes code presence, not P01–P09 or authenticated browser acceptance. |
+| #19 | ERP foreign-key supporting indexes | Merged. Canonical applied migration `20261020193920_index_erp_foreign_keys` exists. |
+| #20 | ERP index migration-history alignment | Merged; reconciles source to already-applied version `20261020193920`. No reapplication. |
+
+### Cohort #1–#20 conclusions
+
+- No reason to reopen #1–#9 or #13–#20 solely because they are Closed: their source deltas are represented by current Staging files or canonical applied migration history, with the caveats above for #10/#12.
+- Do not infer 150 operational branches from the #16 planned placeholders.
+- Migrations #14/#15, #16/#17 and #19/#20 are examples of implementation plus history-alignment PR pairs; apply only the canonical version already recorded in Supabase.
+- #10 and #12 remain in the audit queue for exact PR metadata/unique-doc-and-test delta confirmation. No bulk close/reopen action taken.
+- Presence of code/migrations does not prove all functions are connected to UI, that authenticated authorization is correct at runtime, or that E6 transaction reconciliation passed.
