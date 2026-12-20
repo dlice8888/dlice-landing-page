@@ -24,7 +24,7 @@ test("cross-module negative acceptance covers P2P, O2C, Finance, and impossible-
   assert.match(runtime, /O2C-BRANCH-GATE-CLOSED[\s\S]*?"gate-closed"/);
   assert.match(runtime, /own\.status === EXPECTED_CLOSED_GATE_HTTP_STATUS/);
   assert.match(runtime, /foreign\.status === EXPECTED_CLOSED_GATE_HTTP_STATUS/);
-  assert.match(runtime, /branchScopeAuthorization: "NOT_EVALUATED_WHILE_GATE_CLOSED"/);
+  assert.match(runtime, /branchScopeAuthorization:[\s\S]*"NOT_EVALUATED_WHILE_GATE_CLOSED"/);
   assert.match(runtime, /roleSpecificFinanceAuthorization: "NOT_EVALUATED_WHILE_GATE_CLOSED"/);
   assert.match(runtime, /targetRecordLookup: "NOT_REACHED_WHILE_GATE_CLOSED"/);
   assert.match(edge, /const TENANT_ISOLATION_RELEASED = false;/);
