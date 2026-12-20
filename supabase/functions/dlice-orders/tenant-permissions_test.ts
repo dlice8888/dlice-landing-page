@@ -122,13 +122,16 @@ Deno.test("wildcard in one membership does not widen another membership", () => 
   }
 });
 
-Deno.test("wildcard is retained when every active membership explicitly grants it", () => {
-  const permissions = resolveTenantScopedPermissions([
+Deno.test("wildcard-only memberships never become global permissions in the legacy unscoped resolver", () => {
+  const multipleWildcardMemberships = resolveTenantScopedPermissions([
     { tenant_id: "tenant-a", status: "active", permissions: ["*"] },
     { tenant_id: "tenant-b", status: "active", permissions: ["*"] },
   ]);
-  if (permissions.join(",") !== "*") {
-    throw new Error("Expected explicit all-tenant wildcard grant");
+  const singleWildcardMembership = resolveTenantScopedPermissions([
+    { tenant_id: "tenant-a", status: "active", permissions: ["*"] },
+  ]);
+  if (multipleWildcardMemberships.length !== 0 || singleWildcardMembership.length !== 0) {
+    throw new Error("Wildcard-only memberships must fail closed without explicit tenant context");
   }
 });
 
