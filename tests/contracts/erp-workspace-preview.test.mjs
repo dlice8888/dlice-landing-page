@@ -8,6 +8,28 @@ test('preview positions exactly mirror the 17 active canonical Staging HR positi
  const expected=['branch_manager','shift_lead','customer_service','finance_clerk','finance_controller','delivery_coordinator','internal_auditor','marketing','owner','area_manager','head_ops','hr_manager','kitchen_staff','kitchen_lead','cashier','inventory_controller','procurement_officer'];
  assert.equal(ERP_PREVIEW_POSITIONS.length,17);
  assert.deepEqual(new Set(ERP_PREVIEW_POSITIONS.map(p=>p.code)),new Set(expected));
+ const canonical={
+  branch_manager:['81c829ec-8f42-437e-9b55-7cb5c3ce3ca4',['orders','catalog','inventory','procurement','pos','reports','staff']],
+  shift_lead:['038c6cb8-ca3e-4bd8-82a0-bbd9f09379db',['orders','inventory','pos','reports']],
+  customer_service:['d3f95e21-ec8e-4ab9-b87b-f01bcdc6e9c9',['orders','reports']],
+  finance_clerk:['6c727e47-3831-4f0d-ba44-680e78f914bf',['finance','reports']],
+  finance_controller:['cc6510b2-6e49-4f17-b17e-742339fc2708',['finance','reports','audit']],
+  delivery_coordinator:['d8016401-5795-47ca-94ae-2c25c53f4722',['orders','reports']],
+  internal_auditor:['ae88d493-f07d-419a-8172-c5affa18ba83',['audit','reports']],
+  marketing:['07a7efd1-0e6e-452f-8719-79b6dc182145',['reports','catalog']],
+  owner:['5655a19d-7463-4389-a674-08043ef77e1b',['branches','staff','settings','reports','finance','orders','catalog','inventory','procurement','pos','audit','hr']],
+  area_manager:['d263dc19-9370-4cfd-b0a2-8887921c38f1',['reports','orders','inventory','pos']],
+  head_ops:['e80f841f-a7d5-4b88-82fe-a7dd21b53033',['branches','reports','orders','inventory','procurement','pos','audit']],
+  hr_manager:['2e77dc07-004d-4006-8f47-fdedeac93126',['hr','staff','reports']],
+  kitchen_staff:['06d68e7e-ce0c-4658-bf7a-a54c19c72f2f',['orders','inventory']],
+  kitchen_lead:['eeea66d8-94c4-476d-ae56-cba24cc50080',['orders','inventory','reports']],
+  cashier:['8b537e68-5b3e-4072-9ce0-c482286ea531',['pos']],
+  inventory_controller:['a59c1f22-aacb-43dc-9a35-ca2c051ee59d',['inventory','reports']],
+  procurement_officer:['9ea68386-53c1-4304-8f01-ac4c09534e7b',['procurement','inventory','reports']]
+ };
+ for(const position of ERP_PREVIEW_POSITIONS){
+  assert.deepEqual([position.id,position.permissions],canonical[position.code],position.code+' must match canonical HR id and default_permissions');
+ }
  assert.equal(new Set(ERP_PREVIEW_POSITIONS.map(p=>p.id)).size,17);
  assert.ok(ERP_PREVIEW_POSITIONS.every(p=>p.label&&p.group&&p.department&&p.description&&Array.isArray(p.permissions)&&p.active===true));
 });
