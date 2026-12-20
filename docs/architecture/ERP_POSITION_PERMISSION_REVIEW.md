@@ -80,3 +80,7 @@ Position-to-workspace routes are explicit in the preview catalog. Owner sees the
 
 ## Safety
 `ERP_PREVIEW_ONLY=true`; no Supabase client is initialized in the page, no Auth session is read, operational API helper rejects requests, and all operational controls are disabled. No migration, seed, Auth metadata update, or business mutation was performed.
+
+
+## Action-level matrix draft
+A separate proposed action-level matrix covering all 17 canonical positions, data scope, permitted actions, explicit restrictions, maker-checker controls, and pre-Auth acceptance gates is maintained in [ERP_ACTION_PERMISSION_MATRIX_DRAFT.md](./ERP_ACTION_PERMISSION_MATRIX_DRAFT.md). It is deliberately marked as a design proposal, not an authorization policy. No database permissions, RLS, or HR defaults are changed by that document.
