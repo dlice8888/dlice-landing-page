@@ -888,3 +888,8 @@ Disposition:
 - Do not synthesize settlement items for the three paid bank transfers; first reconcile provider/bank evidence and the original payment record.
 - Do not execute the seven historical cash tender/Finance backfill until the existing guarded Finance approval workflow has a valid Finance Controller identity and approved posting evidence. A generic Staging mutation confirmation does not replace Finance separation-of-duties.
 - The rollback-only POS tender simulation and warehouse trigger probes left no persistent rows.
+
+
+### PR #127 current-base split — PR #392
+
+The atomic proof-submission delta from stale #127 is being ported in fresh-base PR #392 (current Staging base, 7 commits ahead / 0 behind). It includes the atomic DB RPC, 19 pgTAP assertions, current Edge Function and browser request UUID reuse. #392 deliberately excludes #127's separate unpaid-order expiry worker and payment-attempt supersession migrations pending current-schema dependency review. Do not merge #127 wholesale. Browser response-drop/concurrency and global Storage orphan-sweeper E2E remain NOT RUN.
