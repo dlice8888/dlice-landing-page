@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
-const migration = readFileSync("supabase/migrations/20261220170000_atomic_customer_payment_proof.sql", "utf8");
+const migration = readFileSync("supabase/migrations/20261220153902_atomic_customer_payment_proof.sql", "utf8");
+const archivedMigration = readFileSync("docs/migration-source-archive/20261220/20261220170000_atomic_customer_payment_proof.sql", "utf8");
 const lifecycleMigration = readFileSync("supabase/migrations/20261220161300_order_reservation_expiry_and_late_payment_guard.sql", "utf8");
 const checkout = readFileSync("index.html", "utf8");
 
@@ -30,6 +31,10 @@ test("customer proof handler uses one atomic database RPC instead of split write
   assert.doesNotMatch(handler, /admin\.from\("payment_records"\)\.(insert|update)/);
   assert.doesNotMatch(handler, /admin\.from\("order_reservations"\)\.update/);
   assert.doesNotMatch(handler, /admin\.from\("orders"\)\.update/);
+});
+
+test("canonical migration source is byte-identical to the archived filename", () => {
+  assert.equal(migration, archivedMigration);
 });
 
 test("database RPC serializes proof/expiry and records one atomic audit trail", () => {
