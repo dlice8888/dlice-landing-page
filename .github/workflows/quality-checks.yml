@@ -33,6 +33,8 @@ jobs:
         run: node scripts/staging-release-contract-tests.mjs
       - name: Verify P0 staging QA provisioning is manual-only and explicitly confirmed
         run: node --test tests/contracts/staging-p0-http-manual-gate-contract.test.mjs
+      - name: Verify positive-path Staging mutation workflows are manual-only
+        run: node --test tests/contracts/staging-scheduled-mutation-gate.test.mjs
       - name: Run KDS POS stock and offline recovery contract
         run: node --test tests/contracts/kitchen-kds-offline-contract.test.mjs
       - name: Run POS hold/resume and immutable receipt UI contracts
