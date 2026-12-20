@@ -637,3 +637,37 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - `dlice-orders` deployed ACTIVE v121 with `verify_jwt=false` preserved (function performs its own authentication). Retrieved deployed source contains the audited RPC call and no longer directly inserts into `warehouses`.
 - PR #71 closed as superseded after its remaining warehouse audit delta was carried by #390; other legacy bootstrap/PO/fixture deltas are replaced by #78/#102, #224/#225 and #75/#110/#132 respectively.
 - PR #391 is now aligning the warehouse migration source filename to the actual applied version; no DDL reapplication is intended.
+
+
+## Semantic / domain trace — PR cohort #231–#250
+
+| PR | Status / change | Evidence and disposition |
+|---|---|---|
+| #231 | Closed-unmerged; POS fulfillment lifecycle/E6 candidate | Carried forward with HR onboarding in merged #234. Do not reopen. |
+| #232 | Merged; expose protected Cashier POS E6 workflow on main | Workflow registration only; dispatch remains manual, staging-only and explicitly confirmed. |
+| #233 | Closed-unmerged; Procurement migration filename alignment | Superseded by clean-base #235. No reopen. |
+| #234 | Merged; HR onboarding + POS fulfillment on current Staging | Canonical port of #230 and #231. It adds atomic HR onboarding and versioned POS fulfillment transitions with action-auth probe coverage. It still requires authenticated HR E2E and POS E6 artifacts. |
+| #235 | Merged; align Procurement PO approval migration source | Reconciles to applied version `20261206063012`; source parity only. |
+| #236 | Merged; align HR and POS fulfillment migration sources | Reconciles to applied versions `20261206070554` and `20261206070601`; source parity only. |
+| #237 | Merged; authenticated Staging HR onboarding E2E workflow | Provides the manual-only existing Owner session workflow and persisted Auth/profile/membership/assignment/employee/audit assertions. It still needs actual protected dispatch evidence. |
+| #238 | Open; expose HR E2E workflow on main | Workflow registration only; keep open until default-branch discovery is verified and workflow remains manual-only with explicit Staging confirmation. |
+| #239 | Merged; separate Raw Materials from Finished Goods | Establishes Raw Material → Production Batch → Finished Goods → POS, removes POS direct raw-material/BOM consumption, and adds append-only Finished Goods ledger/tenant policy. Its own body says full acceptance is not certified until tracking is activated and reconciliation is run. Verify actual output batch, FG reservations, POS consumption and refund/void release before marking operational. |
+| #240 | Merged; remove duplicate source migration files | Keeps one canonical executable migration per logical change and archives byte-identical duplicates. Do not restore archived copies under active migrations. |
+| #241 | Merged; reconcile source versions to applied history | Source-only reconciliation after approved Staging applications; archived superseded candidates remain non-executable. |
+| #242 | Merged; public menu gated by Owner-published catalog | Public listing uses seller tenant and active Owner-approved catalog mappings; no fallback to global product price. Requires live catalog publication and public customer checkout tests. |
+| #243 | Merged; reconcile all applied source versions with Staging history | Canonical source/history cleanup for the 8-Dec checkpoint. It preserves exact applied SQL bodies and archive-only divergent candidates; do not replay archived SQL. |
+| #244 | Merged; Owner-controlled public catalog publishing workspace | Adds approval evidence, active non-QA branch restrictions and audited publication RPC. Its body says no catalog mapping/branch/order mutation was executed by the PR. |
+| #245 | Merged; audited tenant catalog publishing UI | Connects the Owner UI to the publish action and removes legacy global unit price from the customer policy selector. Its 8-Dec evidence says only four branches active, 150 planned, and online ordering disabled on all four. Do not infer 150 active branches. |
+| #246 | Open; `staging` snapshot PR targeting `main` | Broad promotion shortcut with large overlapping tree. Never merge wholesale or use it to bypass Production audit-only policy. |
+| #247 | Merged; role-based Staging account identifiers and P01–P09 | Replaces ambiguous Tenant A/B assumptions with six role identities (Owner, Reseller, Branch Manager, Cashier, Finance, IT) and a manual-only acceptance workflow. The PR body reports the role matrix and static wiring, not a current exact-head P01–P09 run. |
+| #248 | Merged; create private Delivery proof bucket | Fixes a real handler-to-Storage dependency: deployed Edge action expected `delivery-proof`, but bucket was absent. Adds private bucket with 5 MiB/MIME restrictions and pgTAP. |
+| #249 | Merged; align Delivery proof migration source version | Source-only alignment to applied Staging version `20261209182140`; no reapplication. |
+| #250 | Closed-unmerged; audited branch-scoped private proof retrieval | Explicitly superseded by rebased #252, which carries the implementation and fixes action inventory from 270 to 271. No reopen. |
+
+### Cohort #231–#250 conclusions
+
+- #234/#235/#236 are the canonical HR + POS fulfillment integration and migration parity chain; #231/#233 are stale source branches.
+- #239 is a foundational inventory control: POS must consume Finished Goods only. Require persisted production output and Finished Goods ledger reconciliation, not just schema presence.
+- #242/#244/#245 provide catalog publication/pricing guardrails but do not establish active online-order branches or public checkout E2E.
+- #246 is a non-mergeable Staging-to-main snapshot; #247's role matrix is not itself proof that all role identities passed P01–P09.
+- #248/#249 are a concrete example of an API-to-Storage runtime gap closed by adding the missing private bucket and aligning source history.
