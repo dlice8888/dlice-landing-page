@@ -236,6 +236,7 @@ WITH candidates AS (
     AND pending.amount_idr = paid.amount_idr
     AND paid.verified_by IS NOT NULL
     AND paid.verified_at IS NOT NULL
+    AND pending.created_at <= paid.verified_at
     AND (
       SELECT count(*) FROM public.payment_records paid_count
       WHERE paid_count.order_id = pending.order_id AND paid_count.status = 'paid'
