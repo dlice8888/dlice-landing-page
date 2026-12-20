@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_staging_mutations:
-        description: "Confirm existing-user Cashier assignment and QA POS/KDS/stock/cash mutations in staging only"
+        description: "Confirm existing-user Cashier POS E6 transaction mutations using Owner-approved non-QA product, price, BOM and Finished Goods data in Staging only"
         required: true
         type: boolean
         default: false
@@ -27,6 +27,8 @@ jobs:
       STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
       STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
       CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -37,6 +39,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Syntax-check the Owner-approved POS E6 runner
+        run: node --check tests/staging/kds-pos-stock-positive.mjs
 
       - name: Require explicit confirmation and exact staging target
         shell: bash
@@ -55,7 +60,7 @@ jobs:
             echo "::error::Supabase URL does not match the approved D'Lice staging project."
             exit 1
           }
-          for key in STAGING_SUPABASE_ANON_KEY STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY; do
+          for key in STAGING_SUPABASE_ANON_KEY STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_CASHIER_USER_ID; do
             if [[ -z "${!key}" ]]; then
               echo "::error title=STAGING PREFLIGHT BLOCKED::${key} is missing; no mutations may run."
               exit 1
@@ -68,7 +73,7 @@ jobs:
           }
           NODE
 
-      - name: Assign the existing confirmed user to Cashier/POS and verify branch isolation
+      - name: Verify existing Cashier/POS membership and branch isolation
         run: node tests/staging/cashier-access-positive.mjs
 
       - name: Validate Cashier access acceptance evidence
@@ -76,12 +81,14 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
           const evidence = JSON.parse(readFileSync("artifacts/cashier-access-evidence.json", "utf8"));
-          if (evidence.result !== "PASS" || evidence.target_user_id !== "b930897c-f8fb-443b-9056-e70c08b31446") {
+          const cashierId = process.env.STAGING_CASHIER_USER_ID || "";
+          const expectedTarget = cashierId.length > 12 ? cashierId.slice(0, 8) + "…"+ cashierId.slice(-4) : cashierId;
+          if (evidence.result !== "PASS" || !cashierId || evidence.target_user_id !== expectedTarget) {
             throw new Error("Cashier access acceptance did not produce PASS for the designated existing user.");
           }
           NODE
 
-      - name: Run Cashier POS → offline replay → KDS → stock → cash reconciliation → shift close E2E
+      - name: Run Owner-approved POS → offline replay → production → KDS → Finished Goods → cash reconciliation → shift close E6
         id: cashier_pos_e2e
         run: node tests/staging/kds-pos-stock-positive.mjs
 
@@ -99,7 +106,7 @@ jobs:
           }
           NODE
 
-      - name: Upload sanitized Cashier access and POS E6 evidence
+      - name: Upload sanitized Cashier access and Owner-approved POS E6 evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
