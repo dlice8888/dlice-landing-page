@@ -24,9 +24,9 @@ test("positive Staging workflows are explicit and branch-gated", () => {
   assert.match(procurementWorkflow, /confirm_staging_mutations:/);
   assert.match(procurementWorkflow, /environment: staging/);
   assert.ok(procurementWorkflow.includes("refs/heads/staging"));
-  assert.ok(procurementWorkflow.includes("refs/heads/chore/staging-role-account-identifiers"));
-  assert.ok(procurementWorkflow.includes("[run-procurement-positive-e2e]"));
-  assert.ok(procurementWorkflow.includes("[confirm_staging_mutations=true]"));
+  assert.doesNotMatch(procurementWorkflow, /^  push:/m);
+  assert.doesNotMatch(procurementWorkflow, /run-procurement-positive-e2e/);
+  assert.doesNotMatch(procurementWorkflow, /confirm_staging_mutations=true/);
   assert.ok(procurementWorkflow.includes("https://higoadrzxnhzbbwhdbmh.supabase.co"));
   assert.match(procurementWorkflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY:/);
   assert.doesNotMatch(procurementWorkflow, /STAGING_TEST_OWNER_(?:USERNAME|PASSWORD)/);
