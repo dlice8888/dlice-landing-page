@@ -1018,7 +1018,7 @@ File-level overlap shows #171 shares 46/68 paths with #162 and 8/15 paths with #
 
 ### PR inventory and coverage boundary
 - The audited inventory query for PR numbers #1–#379 returned 358 actual PRs; #71–#379 returned 290 actual PRs (19 missing numbers in that range).
-- After the three verified supersession closures (#71, #123, #377), the inventory checkpoint is #1–#379: 45 Open, 218 Merged, 95 Closed-unmerged; #71–#379: 45 Open, 162 Merged, 83 Closed-unmerged.
+- After the verified supersession closures (#71, #123, #377, #379) and refresh of the repository inventory: #1–#379 has 42 Open, 218 Merged, 98 Closed-unmerged; #71–#379 has 42 Open, 162 Merged, 86 Closed-unmerged. There are 21 missing PR numbers in #1–#379 and 19 missing numbers in #71–#379.
 - These are status counts, not proof that every feature in every PR is integrated. Full per-PR feature→DB→RLS→RPC→UI→test→runtime reconciliation is still incomplete, especially #1–#70 and the later ranges not yet reviewed.
 
 ### PR #392 payment proof — merged and deployed
@@ -1042,4 +1042,4 @@ File-level overlap shows #171 shares 46/68 paths with #162 and 8/15 paths with #
 ### Release posture
 - Production remained audit-only; no Production migration or data mutation occurred.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain closed.
-- PR #379's documentation branch diverged from current Staging (36 ahead / 10 behind). This refreshed report is re-based from the post-#394 Staging commit and supersedes the stale #379 audit branch once the new documentation PR is accepted.
+- PR #379's documentation branch diverged from current Staging (36 ahead / 10 behind), so it was closed unmerged as superseded by fresh-base PR #395. This report is based on the post-#394 Staging commit.
