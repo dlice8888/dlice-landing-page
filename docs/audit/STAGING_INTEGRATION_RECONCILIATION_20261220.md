@@ -981,3 +981,21 @@ These rows were not mutated. The future expiry worker must process in bounded ba
 - #168 is a docs-only cross-platform audit. #169 merged a stable Feature ID reconciliation and canonical 4-Dec feature rollup (139 PARTIAL, 49 NOT VERIFIED, 1 BLOCKED, 0 DONE).
 - #170 is not an actual PR number in the repository inventory.
 
+
+
+### #171–#180 — PR164 descendants, CRM segmentation and payment policy
+
+- #171 merged targeted corrections and 133/210 changed paths shared with #164. Its exact-head validation recorded 635/635 repository contracts PASS, 19 SQL test files / 1,692 assertions PASS, CRM disposable replay PASS, plus KDS/CORS/Procurement/stock-transfer checks. #171 is a validated integration descendant, not proof all 39 #164 features are E6 complete.
+- #172 was closed as redundant; its POS receipt contract fix was committed directly to #171.
+- #173 and #174 were closed as duplicates after the CRM segmentation work was moved to #176.
+- #175 (tenant-scoped PO approval policy) was closed unmerged. It adds a source adapter and contracts, but its own body says the database must own the atomic PO transition RPC; do not call it implemented until that RPC, migration, ACL and runtime evidence are matched to a later accepted PR.
+- #176 merged CRM customer segmentation. The source, adapter, SQL migration and pgTAP test blobs from #164's unique CRM delta are byte-identical on current Staging.
+- #177 is documentation-only and adds six-gate feature acceptance metadata; it does not upgrade any feature status.
+- #178 merged Midtrans sandbox/provider contracts and six-gate CI enforcement. It explicitly did not apply a Staging migration or deploy an Edge Function; eight atomic payment/refund/settlement RPCs, authenticated payment intent, webhook persistence, Finance posting, secrets and E6 reconciliation remained open at its recorded checkpoint.
+- #179 merged reseller-specific manual payment policy and associated POS/payment migrations. It does not imply Standard tenants may use the same HQ manual methods.
+- #180 was closed unmerged; its proposed expansion of HQ bank transfer/static QRIS to Standard tenants was source/contract-only. Do not reopen unless the current business policy explicitly requires this expansion and the code is revalidated against later payment-policy work.
+
+### #162–#164 unique Executive delta remains unresolved
+
+File-level overlap shows #171 shares 46/68 paths with #162 and 8/15 paths with #163; #162 still has Executive service/UI acceptance files not carried by #171, and #163 still has an Executive persistence migration/repository not present under those source paths on current Staging. #164 is 370 commits ahead and 803 behind current Staging, while #162/#163 target a stale feature base. Keep these open as extraction/reconciliation candidates; do not merge any of these stale branches wholesale and do not close them solely because #171 merged.
+
