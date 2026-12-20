@@ -283,3 +283,20 @@ A read-only PL/pgSQL probe set transaction-local JWT claim context for an active
 - ACL independently verified: authenticated EXECUTE = true; anon = false; service_role = false.
 
 This is a database claim-context contract probe, **not** a signed-token HTTP request or authenticated browser E2E. P01–P09 and full tenant runtime acceptance remain outstanding.
+
+
+---
+
+## Verified implementation follow-up — PR #388 / Finance tenant attribution
+
+- PR #388 merged into Staging: merge commit `66b26d77303c3fd094af5cd7f2dc5e11bf06a054`.
+- Exact-head CI at `46dde5d8c8cf09fd8197ffef9fb92e9d6f0578a2`: disposable local Supabase migration replay **PASS**; pgTAP executed within that replay **PASS**; Free CRM disposable replay **PASS**; Free quality checks **PASS**; Feature acceptance/Midtrans contracts **PASS**; Kitchen KDS offline contracts **PASS**.
+- Finance Controller provisioning workflow contract passed, but actual provisioning job was **SKIPPED**; it is not counted as an executed provisioning test.
+- Migration applied to Staging under version `20261220145758` (`finance_pos_journal_tenant_attribution`).
+- Post-migration Staging verification: trigger installed; helper direct EXECUTE denied to anon/authenticated/service_role; Finance journals 166; NULL tenant journals 0.
+- Rollback-only Staging trigger probe: all seven paid POS QA sales without existing journal inherited the authoritative branch tenant; an attempted foreign-tenant journal insert was rejected; post-rollback QA probe rows = 0.
+- Existing 166 journal rows were not rewritten by the migration. Historical repair was already separately performed and rechecked.
+- PR #377 closed as superseded by #388; provenance and unique functional delta retained. The older workflow edit from #377 was intentionally not carried because it removed safer startup diagnostics.
+- Production was not changed.
+
+This closes the narrow POS journal tenant-attribution defect and its prevention control. It does not close the broader seven POS sales' tender/receipt/finalization workflow, three paid online payment settlement-item gaps, P01–P09, or E6.
