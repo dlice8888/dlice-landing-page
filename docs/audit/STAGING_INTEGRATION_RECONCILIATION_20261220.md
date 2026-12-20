@@ -442,7 +442,7 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 
 ### Cohort #111–#130 conclusions
 
-- Keep #111/#117, #123 and #127 out of merge until their exact-head security and runtime evidence is complete.
+- Keep #111/#117 and #127 out of merge until their exact-head security and runtime evidence is complete. #123 is closed as source-superseded by #350/#351; retain its browser retry/concurrency E2E requirement.
 - #113/#116/#122 are superseded by #118/#119, #117 and #136 respectively; no bulk reopen.
 - #120's merge must not be confused with successful tenant acceptance: its own P03 failure and P04–P09 blocked results remain part of the evidence chain.
 - #123/#127 concern distinct lifecycle boundaries (public order idempotency versus payment-proof/attempt compensation); they must not be collapsed into one PR or assumed to cover each other.
