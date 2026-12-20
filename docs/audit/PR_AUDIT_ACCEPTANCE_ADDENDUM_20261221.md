@@ -87,3 +87,26 @@ No PR was reopened, closed, merged or retargeted as part of this addendum. No ho
 4. Reconcile the resulting sale, tender, receipt, payment journal, production batch, KDS ticket, Finished Goods movement, Inventory v2 ledger, cash reconciliation and shift close.
 5. Resolve the 7 POS and 3 online payment exceptions only with source-verified transaction evidence.
 6. Keep both release flags false until all current-head acceptance evidence passes.
+
+
+## Additional semantic dispositions (verified 2026-12-21)
+
+| PR(s) | Evidence / canonical path | Disposition |
+|---|---|---|
+| #144, #145, #152 | Merged #153 consolidates the eight-domain workflow kernel, transactional orchestration, official migrations and ACL hardening. | Superseded |
+| #173, #174 | Duplicate CRM segmentation branches consolidated into merged #176. #176 still records persistence schema/refresh RPC as outstanding at that time; source engine alone is PARTIAL. | Superseded source branches; feature not DONE |
+| #165 | Two Executive sales provenance/approval fixes were applied directly to open Draft #164. | Keep #165 closed; #164 remains an open integration gate |
+| #175 | Current source has PO approval workflow/adapter/tests; live DB has procurement_purchase_order_approval_policies, procurement_purchase_order_transitions and procurement_transition_purchase_order_atomic(...). | Superseded by current PO owner; authenticated P2P E2E remains required |
+| #187, #188 | Merged #194 is the canonical cash reconciliation/shift-close path using pos_cash_reconciliation_snapshots and atomic reconciliation/close RPCs; no E6 runtime claim. | Superseded |
+| #190 | Merged #195 carries tenant-scoped recipe BOM consumption and cash preallocated tender forward fix. | Superseded |
+| #200 | Merged #201 carries audited membership permission/revocation and stable Reseller E6 changes. | Superseded |
+| #223 | Merged #320 ports read-only Midtrans status audit source and contracts. | Superseded |
+| #250 | Explicitly superseded by #252. | Superseded |
+| #252 | Carries private branch-scoped Delivery proof retrieval; still needs authenticated upload/retrieval and cross-branch runtime proof. | Keep historical/current source; runtime PARTIAL |
+| #277 | PR body confirms current Staging is a fast-forward descendant of its head and all relevant reseller files are present. | Superseded by current Staging |
+| #303, #305 | Old Inventory Finished Goods bridge and Kitchen production-batch stacks; clean ports #315/#316 and canonical merged #317/#318 carry their deltas. | Superseded |
+| #304, #307, #308, #309, #316 | Procurement stack ported through clean staging ports and canonical merged #318; source versions restored by #311/#312. | Superseded; do not reapply candidate migration timestamps |
+| #143, #161 | Current POS checkout deliberately fails closed for split/non-cash tender pending provider verification; UI controls for split tender and non-cash methods are disabled. | Not an active split-tender feature; keep blocked until provider acceptance |
+| #289 | Canonical 18-domain coordinator Draft; its own evidence states P01–P09 and operational E6 are not accepted. | Tracking/ownership reference, not acceptance evidence |
+
+These additions supplement the first verified tranche. They do not complete semantic review of every PR #1–#379.
