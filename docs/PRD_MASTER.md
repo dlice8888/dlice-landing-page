@@ -374,7 +374,7 @@ Penyempurnaan dokumen tidak dengan sendirinya mengubah kode, basis data, hak aks
 
 ## 26. Kanal Penjualan Reseller — Ketentuan yang Dipertahankan dan Dipertegas
 
-**Akun Reseller tetap merupakan bagian resmi dari D’Lice FnB Operating System.** Reseller adalah mitra penjualan kembali yang menjalankan skema usaha berbeda dari pelanggan umum. Kanal ini tidak boleh dihapus, disamakan dengan pelanggan umum, atau diperlakukan sebagai pemasok.
+**Akun Reseller tetap merupakan bagian resmi dari D’Lice FnB Operating System.** Reseller adalah mitra penjualan kembali yang menjalankan skema usaha berbeda dari pelanggan umum. Kanal ini tidak boleh dihapus, disamakan dengan pelanggan umum, atau diperlakukan sebagai pemasok. Reseller bukan pemasok.
 
 ### 26.1 Pemisahan hubungan bisnis
 - **Pelanggan Umum:** membeli produk untuk konsumsi/penggunaan sendiri melalui kanal pemesanan umum.
