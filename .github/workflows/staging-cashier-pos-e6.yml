@@ -73,6 +73,9 @@ jobs:
           }
           NODE
 
+      - name: Record Platform Owner Cashier/POS access approval
+        run: node tests/staging/owner-cashier-access-attestation.mjs
+
       - name: Verify existing Cashier/POS membership and branch isolation
         run: node tests/staging/cashier-access-positive.mjs
 
