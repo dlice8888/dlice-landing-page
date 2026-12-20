@@ -118,10 +118,8 @@ async function main() {
       permissionKeys: ["orders", "procurement"],
     });
 
-    await runBranchList("P2P-OWN-READ", "erp-list-purchase-orders", "purchase_orders", own.id, foreign.id);
-    await runBranchList("P2P-FOREIGN-DENY", "erp-list-purchase-orders", "purchase_orders", foreign.id, foreign.id);
-    await runBranchList("O2C-OWN-READ", "erp-list-fulfillment-orders", "orders", own.id, foreign.id);
-    await runBranchList("O2C-FOREIGN-DENY", "erp-list-fulfillment-orders", "orders", foreign.id, foreign.id);
+    await runBranchList("P2P-BRANCH-SCOPE", "erp-list-purchase-orders", "purchase_orders", own.id, foreign.id);
+    await runBranchList("O2C-BRANCH-SCOPE", "erp-list-fulfillment-orders", "orders", own.id, foreign.id);
 
     const financeActions = [
       ["FINANCE-LIST-DENY", { action: "erp-list-settlements" }],
@@ -166,9 +164,9 @@ async function main() {
   const pass = required.filter((item) => item.status === "PASS").length;
   const fail = required.filter((item) => item.status === "FAIL").length;
   const blocked = results.filter((item) => item.status === "BLOCKED").length;
-  const ok = required.length === 11 && pass === 11 && fail === 0 && blocked === 0 &&
+  const ok = required.length === 9 && pass === 9 && fail === 0 && blocked === 0 &&
     !results.some((item) => item.probeId === "PREFLIGHT" || item.probeId === "SESSION-CLEANUP");
-  console.log(JSON.stringify({ probeId: "SUMMARY", timestamp: new Date().toISOString(), status: ok ? "PASS" : "FAIL", pass, fail, blocked, skipped: 0, required: 11, secretValuesPrinted: false }));
+  console.log(JSON.stringify({ probeId: "SUMMARY", timestamp: new Date().toISOString(), status: ok ? "PASS" : "FAIL", pass, fail, blocked, skipped: 0, required: 9, secretValuesPrinted: false }));
   if (!ok) process.exitCode = 1;
 }
 await main();
