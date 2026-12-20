@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(8);
+SELECT plan(9);
 
 -- The canonical disposable fixture supplies two tenants and two branches.
 -- All identities and business rows created here are rolled back at the end.
@@ -176,6 +176,11 @@ SELECT throws_ok(
   '23514',
   'POS_SETTLEMENT_JOURNAL_SOURCE_TENANT_NOT_FOUND',
   'settlement journal rejects missing settlement source'
+);
+
+SELECT ok(
+  NOT has_function_privilege('service_role','public.finance_enforce_pos_journal_tenant_attribution()','EXECUTE'),
+  'service_role cannot directly execute the trigger-only helper'
 );
 
 SELECT * FROM finish();
