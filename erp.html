@@ -757,7 +757,6 @@ async function bootstrap(){
  document.querySelectorAll('#app button:not([data-view]),#app input,#app select,#app textarea').forEach(el=>{el.disabled=true;el.setAttribute('aria-disabled','true')});
  buildNav();showView('dashboard');
 }
-session=null;profile=null;location.replace('login.html')};
 $('refresh').onclick=async()=>{try{await loadBranches();await loadActive();note('Data diperbarui.')}catch(e){note(e.message,true)}};
 $('loadView').onclick=async()=>{try{await loadBranches();await loadActive();note('Data diperbarui.')}catch(e){note(e.message,true)}};
 $('loadOverview').onclick=()=>loadOverview().then(()=>note('Ringkasan operasional diperbarui.')).catch(e=>note(e.message,true));
