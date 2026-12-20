@@ -48,6 +48,12 @@ test("branch_worker UI uses the Owner-only role action and does not grant global
   assert.match(erp, /Branch Worker bukan Owner\/Admin/);
 });
 
+test("Reseller order navigation fails closed without the tenant orders permission", () => {
+  assert.match(erp, /function allowedNav\(item\)\{if\(item\[0\]==='resellerOrders'\)return has\('orders'\)/);
+  assert.match(erp, /function has\(p\)\{return isOwner\(\)\|\|\(profile\?\.permissions\|\|\[\]\)\.includes\(p\)/);
+  assert.match(erp, /if\(!navItems\.some\(x=>x\[0\]===view&&allowedNav\(x\)\)\)view='dashboard'/);
+});
+
 test("quality workflow executes this contract test", () => {
   assert.match(workflow, /node --test tests\/contracts\/tenant-worker-profile-role-contract\.test\.mjs/);
 });
