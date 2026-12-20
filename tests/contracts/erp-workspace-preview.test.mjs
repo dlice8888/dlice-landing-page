@@ -50,8 +50,9 @@ test('every ERP workspace has synthetic preview metrics and table rows',()=>{
 });
 test('all position workspace routes resolve to visible ERP navigation entries',async()=>{
  const html=await readFile(new URL('../../erp.html',import.meta.url),'utf8');
- const nav=html.match(/const navItems=\\[(.*?)\\];/s)?.[1]||'';
- const routeKeys=new Set([...nav.matchAll(/\\['([A-Za-z0-9]+)'/g)].map(m=>m[1]));
+ const navStart=html.indexOf('const navItems=['),navEnd=html.indexOf('];',navStart);
+ const nav=html.slice(navStart,navEnd);
+ const routeKeys=new Set([...nav.matchAll(/\['([A-Za-z0-9]+)'/g)].map(m=>m[1]));
  routeKeys.add('purchaseApproval');
  for(const position of ERP_PREVIEW_POSITIONS){
   for(const key of position.workspaces)assert.ok(routeKeys.has(key),position.code+' route '+key+' must exist in ERP navigation');
@@ -60,12 +61,12 @@ test('all position workspace routes resolve to visible ERP navigation entries',a
 });
 test('preview selector is responsive, keyboard-visible, and remains outside disabled operational controls',async()=>{
  const html=await readFile(new URL('../../erp.html',import.meta.url),'utf8');
- assert.match(html,/\.preview-switcher select\\{[^}]*min-height:44px/);
- assert.match(html,/\.preview-switcher:focus-within select\\{outline:3px/);
- assert.match(html,/@media\\(max-width:760px\\)\\{[^}]*\.preview-switcher\\{order:3;flex:1 1 100%/);
- assert.match(html,/@media\\(max-width:390px\\)\\{[^}]*\.preview-switcher label\\{min-width:92px/);
+ assert.ok(html.includes('.preview-switcher select{width:100%;min-width:0;min-height:44px'));
+ assert.ok(html.includes('.preview-switcher:focus-within select{outline:3px'));
+ assert.ok(html.includes('.preview-switcher{order:3;flex:1 1 100%;max-width:none'));
+ assert.ok(html.includes('.preview-switcher label{min-width:92px;font-size:9px'));
  assert.ok(html.indexOf('id="previewSwitcher"')<html.indexOf('id="app"'));
- assert.match(html,/picker\\.addEventListener\\('change',\\(\\)=>selectPreviewPosition\\(picker\\.value\\)\\)/);
+ assert.ok(html.includes("picker.addEventListener('change',()=>selectPreviewPosition(picker.value))"));
 });
 test('preview position permission helpers preserve canonical permissions and fail closed',()=>{
  const cashier=getPreviewPosition('cashier');
