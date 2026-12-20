@@ -624,3 +624,16 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - #226/#228/#229 establish the Standard/Reseller pricing and sales-order foundation, but the user-facing workflows and Finance settlement still need authenticated E2E.
 - #218 must remain in place; no global release toggle may bypass per-action tenant certification.
 - #230 remains in the HR audit queue until a later canonical onboarding workflow is verified.
+
+
+### PR #390 implementation result — warehouse audit
+
+- PR #390 merged to Staging as `e214a5d0b5164c22f91db8eb200b9ab122b50e86`.
+- Exact-head checks: Free quality, disposable migration replay (including pgTAP), Procurement receiving/requisition contracts, Feature/Midtrans contracts, Kitchen KDS offline contracts, Staging runtime CORS, and stock-transfer same-tenant boundary all **PASS**.
+- Finance Controller provisioning workflow contract passed, but the actual provisioning job was **SKIPPED**. Vercel Preview was blocked by the account build-rate limit; no web frontend changed in this PR.
+- Migration applied to Staging as `20261220151259 / atomic_warehouse_create_audit`.
+- Live ACL: function exists; anon EXECUTE=false, authenticated EXECUTE=false, service_role EXECUTE=true.
+- Rollback-only Staging probe: active Tenant Owner create+audit PASS; Branch Manager denied; missing branch denied; after rollback, zero QA warehouse rows remain.
+- `dlice-orders` deployed ACTIVE v121 with `verify_jwt=false` preserved (function performs its own authentication). Retrieved deployed source contains the audited RPC call and no longer directly inserts into `warehouses`.
+- PR #71 closed as superseded after its remaining warehouse audit delta was carried by #390; other legacy bootstrap/PO/fixture deltas are replaced by #78/#102, #224/#225 and #75/#110/#132 respectively.
+- PR #391 is now aligning the warehouse migration source filename to the actual applied version; no DDL reapplication is intended.
