@@ -108,7 +108,7 @@ test('preview workspace catalog explicitly disclaims authorization semantics',as
 test('preview sidebar does not imply operational changes are audited or persisted',async()=>{
  const html=await readFile(new URL('../../erp.html',import.meta.url),'utf8');
  assert.match(html,/<p id="workspaceFootnote" class="footnote">/);
- assert.match(html,/\$\('workspaceFootnote'\)\.textContent='Preview UI\\/UX saja\\. Tidak ada perubahan data atau transaksi yang disimpan\\.'/);
+ assert.match(html,/\$\('workspaceFootnote'\)\.textContent='Preview UI\/UX saja\\. Tidak ada perubahan data atau transaksi yang disimpan\\.'/);
  assert.doesNotMatch(html,/Perubahan data dicatat melalui layanan operasional/);
 });
 
