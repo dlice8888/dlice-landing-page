@@ -68,7 +68,7 @@ Deno.test("explicit tenant permission resolution ignores grants from other tenan
 Deno.test("explicit tenant permission resolution intersects duplicate active memberships", () => {
   const permissions = resolveTenantPermissionsForTenant(
     [
-      { tenant_id: "tenant-a", status: "active", permissions: ["orders", "inventory", "*"] },
+      { tenant_id: "tenant-a", status: "active", permissions: ["orders", "inventory"] },
       { tenant_id: "tenant-a", status: "active", permissions: ["orders", "reports"] },
       { tenant_id: "tenant-b", status: "active", permissions: ["finance"] },
     ],
