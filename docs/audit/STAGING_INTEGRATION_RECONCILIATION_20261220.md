@@ -583,3 +583,10 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - #203/#205/#208 provide hold/resume/receipt functionality; split-tender UI and E2E remain explicitly excluded in those PRs.
 - #207 is a read-only reconciliation surface; it must report missing tender/receipt/journal rows rather than synthesizing them.
 - #209/#210 are the protected Cashier E6 path. A workflow definition or historical run on a parent SHA is not current exact-head E6.
+
+
+## December 20 follow-up — migration provenance and warehouse audit
+
+- PR #388 merged as `66b26d77303c3fd094af5cd7f2dc5e11bf06a054`; Finance tenant-attribution trigger was applied to Staging.
+- PR #389 merged as `2edf37c0d882efef55c48b66569068f2b8e35f33`. It aligns source filename `20261220145758_finance_pos_journal_tenant_attribution.sql` with the one applied Staging history row `20261220145758 / finance_pos_journal_tenant_attribution`. Free quality checks, disposable migration replay and CRM disposable replay passed on exact PR head. Vercel Preview was blocked by build-rate limit; no app deploy was required for this source-only parity PR.
+- PR #390 is the narrow implementation candidate for the missing atomic warehouse-create audit event found while reviewing #71. Its exact-head Free quality, Procurement contracts, Midtrans/feature contracts, KDS offline contracts, runtime CORS, same-tenant transfer boundary and disposable migration replay are being checked. It is not yet merged or applied to Staging.
