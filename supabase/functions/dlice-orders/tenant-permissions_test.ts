@@ -135,6 +135,16 @@ Deno.test("wildcard-only memberships never become global permissions in the lega
   }
 });
 
+Deno.test("explicit tenant resolver retains wildcard only inside its requested tenant", () => {
+  const permissions = resolveTenantPermissionsForTenant([
+    { tenant_id: "tenant-a", status: "active", permissions: ["*"] },
+    { tenant_id: "tenant-b", status: "active", permissions: ["orders"] },
+  ], "tenant-a");
+  if (permissions.join(",") !== "*") {
+    throw new Error("An explicit tenant-scoped wildcard must remain scoped to the requested tenant");
+  }
+});
+
 Deno.test("inactive memberships cannot contribute permissions", () => {
   const permissions = resolveTenantScopedPermissions([
     { tenant_id: "tenant-a", status: "inactive", permissions: ["*"] },
