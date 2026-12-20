@@ -481,3 +481,37 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - #148/#149 are useful local QA capabilities but do not prove managed recovery or real 150-branch application readiness.
 - #146 and #150 remain open capability candidates with external-provider and quality/traceability acceptance gates.
 - #143 remains a closed-unmerged candidate requiring a later source-level delta check against current POS lifecycle implementations before final closure classification.
+
+
+## Semantic / integration trace — PR cohort #151–#170
+
+| PR | Status / change | Evidence and disposition |
+|---|---|---|
+| #151 | Closed-unmerged; CRM financial-close SQL syntax correction | Explicitly carried byte-identically into merged #153. Do not reopen. |
+| #152 | Closed-unmerged; official eight-domain migrations and ACL hardening | Its 17-table/1,547-assertion disposable replay passed, but this stacked branch was consolidated through #153. Do not merge separately or reapply its migration set. |
+| #153 | Merged; consolidation of #144 → #145 → #152 plus Branch Operations persistence | Main integration PR for eight domain schema slices and Branch Operations persistence/API/UI. It carries #151's SQL fix and adds audited service-role RPCs, private evidence storage and tenant/branch guards. This is source integration, not proof all eight workflows have live business transactions. |
+| #154 | Merged; migration source/history parity after #153 | Aligns ten source filenames with generated Staging history after nine migrations were applied. Source parity only; no reapplication. |
+| #155 | Merged; canonical 189-feature matrix rollups | Documentation/test integrity change; useful for keeping aggregate counts derived from stable feature IDs. |
+| #156 | Merged; revoke service-role EXECUTE on immutable receipt trigger | Security correction: trigger binding remains intact while direct EXECUTE is denied to API roles, including service_role. Retain its pgTAP ACL assertion. |
+| #157 | Merged; 28-Nov live evidence reconciliation | Documentation-only historical snapshot; preserve its PARTIAL/NOT VERIFIED/BLOCKED distinctions and do not treat it as current. |
+| #158 | Merged; guarded staging Owner Auth Admin repair | Provides an explicit, staging-only Auth Admin API repair path with existing-Owner UUID verification, metadata preservation and independent GET verification. It is not permission to edit Auth metadata via SQL or to change Production. |
+| #159 | Merged; exact-head acceptance blockers | Documentation-only. It distinguishes parent-commit P01–P09 evidence from missing exact-head acceptance. |
+| #160 | Open; remediation backlog for 65 NOT VERIFIED features | Documentation-only planning artifact. Keep it aligned to current stable Feature IDs; it does not itself implement the tickets. |
+| #161 | Open; split tender POS UI and offline replay | Source-only candidate based on an older feature branch. Read-only prerequisite checks report the RPC and ACL exist, but UI integration, exact-head CI and live split-tender E2E remain required. Do not merge until based on current Staging and reconciled with POS lifecycle successors. |
+| #162 | Open; Executive sales monitor and POS foundations | Stacked on #164. Keep as a dependent feature branch, not an independent merge candidate. |
+| #163 | Open; Executive sales monitor and approval contracts | Also stacked on #164. Require current-base migration replay, read-model reconciliation and authenticated Owner E6 before acceptance. |
+| #164 | Open Draft; 39-ticket Executive/POS/Order/Kitchen/Menu/Inventory source implementation | Broad source candidate with many domain modules, adapters, UI integration points and SQL drafts. It is not a deployable/mergeable monolith until migrations, UI/API wiring, exact-head tests, branch isolation and E6 are separated by canonical domain owners. #167's migration/E6 jobs were skipped at its audit checkpoint; do not claim its schema or Executive approval workflow is live. |
+| #165 | Closed-unmerged; Executive sales provenance/approval migration replay fixes | Explicitly applied to #164 branch; no separate merge needed. |
+| #166 | Merged; guarded staging Owner Auth repair workflow | CI-only/manual staging workflow. Does not change tenant release flags or Production. |
+| #167 | Open; manual PR #164 migration apply and Executive Approval E6 harness | Keep gated. Its migration apply and Executive Approval E6 jobs were SKIPPED in the referenced audit checkpoint; no shared Staging migration or approval transaction is proven by that run. |
+| #168 | Closed-unmerged; 29-Nov live FnB OS audit | Historical evidence snapshot; do not treat source-level PR #164 CI as proof of Staging migration/E6 because the #167 jobs were skipped. |
+| #169 | Merged; stable 189 Feature ID crosswalk | Canonical historical matrix at 4-Dec: 139 PARTIAL / 49 NOT VERIFIED / 1 BLOCKED / 0 DONE. This is a snapshot, not the current Dec-20 score. |
+| #170 | No PR exists in this repository. | Do not reopen or count it as missing implementation. |
+
+### Cohort #151–#170 conclusions
+
+- #153 is the canonical consolidation for #144/#145/#152 and #151; do not merge stacked parents separately.
+- #154 is migration filename alignment only. Verify exact applied versions before any later migration work.
+- #164/#167 remain a high-risk broad implementation/E6 pair. Split by domain and require migration replay plus actual E6 artifacts; skipped workflow jobs are not PASS.
+- #161/#162/#163 are stacked POS/Executive candidates and need current-Staging rebase/ownership reconciliation before merge.
+- #169 is the stable historical Feature ID crosswalk; current feature status must be refreshed from current evidence, not copied forward.
