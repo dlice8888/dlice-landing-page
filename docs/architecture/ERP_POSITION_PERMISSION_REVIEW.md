@@ -34,7 +34,7 @@ All 17 were active at review time. Preview fixture metadata is not an HR write a
 ## Staging membership and assignment snapshot
 Read-only aggregate snapshot:
 - Job positions: 17 total / 17 active.
-- Tenant memberships: 76 total — 5 active (2 `tenant_owner`, 1 `branch_manager`, 1 `cashier`, 1 `finance`? See note below) and 71 revoked. Active roles: `branch_manager` 1, `cashier` 1, `finance` 1, `tenant_owner` 2; revoked roles: `branch_manager` 37 and `tenant_admin` 34. Total rows = 76.
+- Tenant memberships: 76 total — 5 active (2 `tenant_owner`, 1 `branch_manager`, 1 `cashier`, 1 `finance`) and 71 revoked. Active roles: `branch_manager` 1, `cashier` 1, `finance` 1, `tenant_owner` 2; revoked roles: `branch_manager` 37 and `tenant_admin` 34. Total rows = 76.
 - Branch assignments: 42 total; 3 active across 3 users and 2 branches; 39 inactive across 37 users and 5 branches.
 - Active assignment positions: Branch Manager 1, Cashier 1, Finance Controller 1. Each of the 3 active assignments joins to exactly one active tenant membership for the same user and branch tenant; 0 active assignment/membership scope mismatches were returned. Their tenant roles and permission arrays align with the corresponding position defaults. This is not evidence that all 17 positions have provisioned users.
 
@@ -66,6 +66,11 @@ The ERP shell now has synthetic, non-operational content fixtures for dashboard,
 Position-to-workspace routes are explicit in the preview catalog. Owner sees the broad preview set; specialist positions see a constrained workspace subset. All metrics and rows are synthetic labels/data; no actual customer, employee, branch, order, payment, stock, or finance record is read.
 
 ## Known authorization gaps / next gates
+- Branch Manager's job description includes branch opening/closing, stock adjustments, expense limits, and cash reconciliation, while its current default permission array omits explicit `branches` and `finance` scopes. Map these to action-level permissions before Auth.
+- Shift Leader's cash handover/shift responsibilities need explicit shift-close and cash-handover actions; `pos`/`reports` alone are not a complete action matrix.
+- Customer Service can request refunds, but the current `orders`/`reports` defaults do not define refund approval authority.
+- Finance Admin and Finance Controller require explicit maker-checker/approval boundaries; broad `finance` is not sufficient to express SoD.
+- Internal Auditor needs explicit read-only action enforcement, not only `audit`/`reports` labels.
 - The 17 `default_permissions` arrays are not a complete action-level permission matrix. They do not encode approve vs create vs read vs reconcile, SoD, limits, or per-tenant/branch scope.
 - Membership roles and position codes are separate dimensions; do not equate `tenant_memberships.role` with `job_positions.code`.
 - Area Manager and Head of Operations need explicit assigned-region/branch scope; Head Office flags are not an automatic global data grant.
