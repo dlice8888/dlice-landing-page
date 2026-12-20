@@ -1,0 +1,73 @@
+# ERP Position Workspace & Access Review (Staging)
+
+Review date: 2026-12-20
+Environment: Supabase Staging project `higoadrzxnhzbbwhdbmh`
+Source: read-only catalog and policy queries; no business data or schema changed.
+
+## Architecture
+Landing Page, Login Page, and ERP remain three top-level surfaces. All position/jobdesk workspaces are views inside one ERP shell. Login/Auth/session integration remains deferred until the final phase.
+
+## Canonical HR master reconciliation
+The preview catalog now matches the 17 active rows in `public.job_positions`, using canonical UUID, code, title, department, job description, and `default_permissions` as read-only metadata. The initial invented preview labels (Assistant Branch Manager, Senior Cashier, etc.) were removed; they are not canonical positions.
+
+Canonical active positions:
+- Branch Manager (`branch_manager`)
+- Shift Leader (`shift_lead`)
+- Customer Service (`customer_service`)
+- Finance Admin (`finance_clerk`)
+- Finance Controller (`finance_controller`)
+- Delivery Coordinator (`delivery_coordinator`)
+- Internal Auditor (`internal_auditor`)
+- Marketing & CRM (`marketing`)
+- Owner / Direktur (`owner`)
+- Area Manager (`area_manager`)
+- Head of Operations (`head_ops`)
+- HR / People Operations (`hr_manager`)
+- Kitchen / Production Crew (`kitchen_staff`)
+- Kitchen / Production Lead (`kitchen_lead`)
+- Cashier / POS (`cashier`)
+- Inventory Controller (`inventory_controller`)
+- Procurement / Purchasing (`procurement_officer`)
+
+All 17 were active at review time. Preview fixture metadata is not an HR write and does not seed or alter the master.
+
+## Staging membership and assignment snapshot
+Read-only aggregate snapshot:
+- Job positions: 17 total / 17 active.
+- Tenant memberships: 76 total — 5 active (2 `tenant_owner`, 1 `branch_manager`, 1 `cashier`, 1 `finance`? See note below) and 71 revoked. The role/status query should be treated as authoritative: active `branch_manager` 1, `cashier` 1, `finance` 1, `tenant_owner` 2; revoked `branch_manager` 37 and `tenant_admin` 34. Total rows from this grouping = 76.
+- Branch assignments: 42 total; 3 active across 3 users and 2 branches; 39 inactive across 37 users and 5 branches.
+- Active assignment positions: Branch Manager 1, Cashier 1, Finance Controller 1. This is not evidence that all 17 positions have provisioned users.
+
+## Canonical default permission matrix
+The `default_permissions` values are copied from the live HR master into the preview catalog and covered by contract tests. These are defaults, not effective access grants. Effective authorization still requires the intersection of:
+1. Authenticated identity and current session.
+2. Active tenant membership and its role/permissions.
+3. Active branch assignment and its `job_position_id`.
+4. Requested action and server-side policy.
+5. Tenant ownership of the target row and branch-to-tenant relationship.
+
+A preview selection never simulates or grants these conditions. It changes only visible navigation.
+
+## RLS observation
+The Staging `pg_policies` snapshot shows direct-client deny policies for:
+- `public.job_positions`: restrictive deny for `anon` and `authenticated`.
+- `public.branch_assignments`: restrictive deny for `anon` and `authenticated`.
+- `public.tenant_memberships`: deny for `anon` and `authenticated`.
+
+Keep these boundaries. Do not expose these tables to the browser to populate the preview selector. The preview catalog is a checked-in static snapshot, not a client-side Data API read.
+
+## Workspace preview coverage
+The ERP shell now has synthetic, non-operational content fixtures for dashboard, order/fulfilment, production/KDS, POS, inventory, procurement, finance, branch operations, reports, CRM, HR, delivery, franchise, BI, pricing, catalog, reseller orders, SaaS tenant management, executive command center, and PO approval.
+
+Position-to-workspace routes are explicit in the preview catalog. Owner sees the broad preview set; specialist positions see a constrained workspace subset. All metrics and rows are synthetic labels/data; no actual customer, employee, branch, order, payment, stock, or finance record is read.
+
+## Known authorization gaps / next gates
+- The 17 `default_permissions` arrays are not a complete action-level permission matrix. They do not encode approve vs create vs read vs reconcile, SoD, limits, or per-tenant/branch scope.
+- Membership roles and position codes are separate dimensions; do not equate `tenant_memberships.role` with `job_positions.code`.
+- Area Manager and Head of Operations need explicit assigned-region/branch scope; Head Office flags are not an automatic global data grant.
+- Owner's preview navigation is not a production global access grant.
+- Need a role × position × tenant membership × active branch assignment × action matrix, including negative tenant-A/B tests, before Auth activation.
+- Need P01–P09 and authenticated E6 transaction + ledger reconciliation after Auth integration. No release gate is changed by this preview work.
+
+## Safety
+`ERP_PREVIEW_ONLY=true`; no Supabase client is initialized in the page, no Auth session is read, operational API helper rejects requests, and all operational controls are disabled. No migration, seed, Auth metadata update, or business mutation was performed.
