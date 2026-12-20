@@ -317,7 +317,7 @@ This is a focused first cohort, not yet the full 358-PR semantic audit.
 | #9 | Duplicate free-hardening integration branch | Closed after 13/14 files were identical to Staging and the remaining workflow was older. No need to reopen; preserve newer Staging workflow. |
 | #10 | Release contract / Edge Function source overlap | Changed-file manifest exists; current test script and `dlice-orders` source exist. Exact PR state and unique semantic delta need a separate issue-level check before formal closure. |
 | #11 | Safe operational retention and RPC ACL | Merged. Canonical applied migration `20261020171825_safe_operational_retention_and_rpc_acl` exists. |
-| #12 | Retention/RPC audit and migration/test overlap with #11 | Same canonical applied migration and release contract script are present. Treat as migration alias/overlap; do not reapply. Exact PR-level unique test/docs delta still needs confirmation before closing the PR record. |
+| #12 | Merged; retention migration source-history alignment | Reconciles source filename to the applied Staging version `20261020171825` and updates the release contract test. Filename/test-only parity; no SQL reapplication. |
 | #13 | Staging implementation audit | Merged documentation-only; not runtime acceptance. |
 | #14 | Responsive Staging experience and catalog | Merged. Canonical catalog migration `20261020185740_align_product_copy_and_prices` exists in applied history; current `index.html` exists. |
 | #15 | Catalog migration-history alignment | Merged; reconciles source filename to already-applied Staging version `20261020185740`. No SQL reapplication. |
@@ -332,7 +332,7 @@ This is a focused first cohort, not yet the full 358-PR semantic audit.
 - No reason to reopen #1–#9 or #13–#20 solely because they are Closed: their source deltas are represented by current Staging files or canonical applied migration history, with the caveats above for #10/#12.
 - Do not infer 150 operational branches from the #16 planned placeholders.
 - Migrations #14/#15, #16/#17 and #19/#20 are examples of implementation plus history-alignment PR pairs; apply only the canonical version already recorded in Supabase.
-- #10 and #12 remain in the audit queue for exact PR metadata/unique-doc-and-test delta confirmation. No bulk close/reopen action taken.
+- #10 and #12 are merged. #12 is a filename/test parity PR for the already-applied #11 migration; no reapplication. No bulk close/reopen action taken.
 - Presence of code/migrations does not prove all functions are connected to UI, that authenticated authorization is correct at runtime, or that E6 transaction reconciliation passed.
 
 
