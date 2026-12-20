@@ -1123,3 +1123,15 @@ File-level overlap shows #171 shares 46/68 paths with #162 and 8/15 paths with #
 - #239 merged the Raw Material → Production Batch → Finished Goods → POS separation: POS consumes Finished Goods, not raw materials; Finished Goods use tenant policy and append-only ledger, and activation is Owner-gated. Its migration sources are in the current Staging ledger, but E6 production-output/sale reconciliation remains separate.
 - #240 merged migration-source duplicate cleanup and history reconciliation. It removed duplicate source files, archived exact bytes outside the executable migration directory and retained one intentionally pending source migration; it did not mutate Staging migration history or apply a migration.
 
+
+
+### #241–#250 — pricing source provenance, Owner catalog and delivery proof
+
+- #241 and #243 merged migration source/history reconciliation. #241 restores six canonical source files byte-for-byte from the applied ledger; #243 restores 20 mismatched applied-version sources and archives superseded candidates outside the executable migration directory. They are provenance repairs, not new business logic.
+- #242 merged the public catalog fail-closed gate: only active Owner-approved tenant product mappings are returned; no fallback to global legacy product price. If no approved mapping exists, the public menu is empty.
+- #244 and #245 merged Owner-controlled public catalog publishing UI and server-side audited RPC wiring. They do not publish catalog mappings, activate branches or enable public routing by themselves. The 8-Dec snapshot recorded four active branches and 150 planned branches; all four active branches had online ordering disabled.
+- #246 remains an open, broad `Staging` snapshot PR with hundreds of changed files and no useful PR description. Do not merge it wholesale; compare its effective delta against all later merged Staging descendants and close only after proving no unique code is lost.
+- #247 merged role-based staging identity governance for Owner, Reseller, Branch Manager, Cashier, Finance and IT; P01–P09 was made read-only and Owner-audited Branch Manager provisioning was added. Its historical pass does not replace current-head P01–P09.
+- #248 merged the private `delivery-proof` Storage bucket required by the existing Edge handler, with size/MIME restrictions and no client Storage policy. #249 reconciled its source filename to applied version `20261209182140`; no second DDL application.
+- #250 was closed as superseded by rebased #252, which carried the audited branch-scoped private delivery-proof retrieval implementation and corrected the action inventory count.
+
