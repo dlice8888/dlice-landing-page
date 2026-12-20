@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(29);
+SELECT plan(30);
 
 SELECT ok(
   (SELECT count(*) = 7 FROM information_schema.columns
@@ -14,6 +14,13 @@ SELECT ok(
     WHERE conrelid='public.pos_sale_items'::regclass
       AND conname='pos_sale_items_price_snapshot_complete'),
   'new POS items require a complete policy snapshot while historical rows may remain null'
+);
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_constraint
+    WHERE conrelid='public.pos_sale_items'::regclass
+      AND conname='pos_sale_items_price_policy_id_fkey'
+      AND pg_get_constraintdef(oid) LIKE 'FOREIGN KEY (price_policy_id)%customer_price_policies(id)%ON DELETE RESTRICT'),
+  'POS price policy snapshots reference an existing Owner policy and cannot orphan it'
 );
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_trigger
