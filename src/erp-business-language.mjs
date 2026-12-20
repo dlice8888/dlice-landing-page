@@ -21,6 +21,7 @@ const PHRASES = [
   ["BI & reporting", "Analisis & Pelaporan Bisnis"],
   ["CRM & Loyalty", "Pelanggan & Loyalitas"],
   ["HR & Workforce", "SDM & Ketenagakerjaan"],
+  ["Finance & accounting", "Keuangan & Akuntansi"],
   ["POS & checkout", "Kasir & Pembayaran"],
   ["Order & fulfillment", "Pesanan & Pemenuhan"],
   ["Order management", "Pengelolaan Pesanan"],
