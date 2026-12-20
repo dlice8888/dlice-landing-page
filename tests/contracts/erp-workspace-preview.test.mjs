@@ -103,3 +103,10 @@ test('preview workspace catalog explicitly disclaims authorization semantics',as
  const html=await readFile(new URL('../../src/erp-workspace-preview.mjs',import.meta.url),'utf8');
  assert.match(html,/Never use this module for production authorization/);
 });
+
+test('preview hides live operational chrome so workspace review stays fixture-only',async()=>{
+ const html=await readFile(new URL('../../erp.html',import.meta.url),'utf8');
+ assert.ok(html.includes('.erp-preview-mode .heading,.erp-preview-mode .branchbar,.erp-preview-mode #notice{display:none!important}'));
+ assert.ok(html.includes("document.documentElement.classList.add('erp-preview-mode')"));
+ assert.ok(html.includes("document.querySelectorAll('#app button:not([data-view]),#app input,#app select,#app textarea')"));
+});
