@@ -1148,3 +1148,15 @@ File-level overlap shows #171 shares 46/68 paths with #162 and 8/15 paths with #
 - #258 merged the manual migration-history repair workflow's 134-source / 137-history preflight and target 132 applied / 2 pending / 0 remote-only. #260 exposed the workflow on the default branch; both remain manual metadata repair, not a migration application.
 - None of these workflow registrations alone prove the manual dispatch or current P01–P09 status. Production and release flags remain unchanged.
 
+
+
+### #261–#270 — migration repair hardening, Head Office HR and delivery proof
+
+- #261–#265 merged successive fixes to the protected migration-history repair workflow: remote preflight/postflight, remote-targeted metadata repair, non-interactive confirmation, and idempotent handling when the five historical remote-only versions were already reverted. This workflow only repairs migration metadata; it never runs pending DDL.
+- #266 merged HR Head Office rules and migration provenance: the Finance Controller job position is assigned only to active `DLC-HQ`, branch roles cannot be assigned to HQ, and permissions are scoped to tenant membership/profile. It also retired a superseded pending tenant-label migration into the archive.
+- #267 aligned the HR migration source to applied version `20261211002331` and retained the one intentionally pending POS cash-tender source.
+- #268 merged the rebased audited private delivery-proof retrieval Edge action, including permission, evidence, bucket, tenant/branch/dispatch path checks, 60-second signed URL and audit persistence before returning the URL. Its PR explicitly did not deploy the Edge Function to Staging.
+- #269 corrected the intentionally pending `20261129133000_pos_single_cash_tender_allocation.sql` source so POS does not deduct raw materials; production batch completion issues raw materials and POS consumes Finished Goods.
+- #270 added a replay guard to preserve the final Finished Goods-only POS trigger when that historical pending migration is eventually applied. Neither #269 nor #270 applied the pending migration to Staging.
+- The pending migration must remain unapplied until exact-head replay, function-anchor review and current Finished Goods trigger verification pass.
+
