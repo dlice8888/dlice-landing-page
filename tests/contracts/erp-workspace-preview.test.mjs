@@ -30,7 +30,7 @@ test('preview position permission helpers preserve canonical permissions and fai
  const cashier=getPreviewPosition('cashier');
  assert.deepEqual(cashier.permissions,['pos']);
  assert.ok(getPreviewUiPermissions(cashier).includes('pos'));
- assert.equal(getPreviewPosition('unknown-position').code,'owner');
+ assert.equal(getPreviewPosition('unknown-position'),null);
 });
 test('ERP preview does not initialize Auth client and operational API calls are blocked',async()=>{
  const html=await readFile(new URL('../../erp.html',import.meta.url),'utf8');
