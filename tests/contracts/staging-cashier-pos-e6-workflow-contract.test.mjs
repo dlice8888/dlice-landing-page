@@ -75,22 +75,26 @@ test("Cashier access, Cashier POS E6 and standalone POS E2E workflows share one 
   }
 });
 
-test("POS E6 requires an approved non-QA tenant catalog mapping before stock or production mutations", () => {
+test("POS E6 requires an existing Owner-approved non-QA catalog mapping before production mutations", () => {
   assert.match(posScript, /STAGING_E6_BLOCKED:/);
-  assert.match(posScript, /Owner-approved, active, non-QA tenant catalog mapping/);
-  const mappingPreflight = posScript.indexOf("const currentMapping = tenantCatalog.find");
+  assert.match(posScript, /no Owner-approved, active, published non-QA tenant catalog product exists/);
+  assert.match(posScript, /const approvedMappings = tenantCatalog\.filter/);
+  assert.match(posScript, /mapping_status === "approved"/);
+  assert.match(posScript, /!\/qa\|test\|fixture\|sample\/i/);
+  const mappingPreflight = posScript.indexOf("const approvedMappings = tenantCatalog.filter");
   const blockedGuard = posScript.indexOf("STAGING_E6_BLOCKED:");
-  const firstStockWrite = posScript.indexOf('call("erp-stock-movement"');
+  const inventoryPreflight = posScript.indexOf('const inventory = await call("erp-list-inventory"');
   const productionBatch = posScript.indexOf('call("erp-create-production-batch"');
   assert.ok(mappingPreflight >= 0 && blockedGuard > mappingPreflight);
-  assert.ok(firstStockWrite > blockedGuard);
-  assert.ok(productionBatch > firstStockWrite);
+  assert.ok(inventoryPreflight > blockedGuard);
+  assert.ok(productionBatch > inventoryPreflight);
 });
 
-test("POS E6 compensates raw-material seed movements only when production has not started", () => {
-  assert.match(posScript, /const stockSeedMovements = \[\]/);
-  assert.match(posScript, /movement_id: seeded\.movement_id/);
-  assert.match(posScript, /movement_type: "adjustment_out"/);
-  assert.match(posScript, /!productionBatchId/);
-  assert.match(posScript, /cleanup_stock_compensations/);
+test("POS E6 never seeds raw-material inventory and requires existing balances", () => {
+  assert.match(posScript, /const stockSeedMovements = \[\]; \/\/ retained for backwards-compatible artifact schema; no stock seeding is performed/);
+  assert.match(posScript, /do not seed or adjust inventory for acceptance/);
+  assert.match(posScript, /rawBeforeProduction\[ingredient\.inventory_item_id\] >= ingredient\.quantity_per_yield/);
+  assert.doesNotMatch(posScript, /call\(["']erp-stock-movement["']/);
+  assert.doesNotMatch(posScript, /movement_id: seeded\.movement_id|cleanup_stock_compensations/);
+  assert.match(posScript, /productionBatchId = batchCreated\.batch\?\.id/);
 });
