@@ -218,3 +218,5 @@ jobs:
             echo "::error::Staging tenant-isolation acceptance did not pass; see the structured evidence above."
             exit 1
           fi
+
+# Exact-head read-only tenant-isolation revalidation trigger — 2026-12-21.
