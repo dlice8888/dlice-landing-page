@@ -1096,3 +1096,18 @@ File-level overlap shows #171 shares 46/68 paths with #162 and 8/15 paths with #
 - #217 is Draft/Open against `main`, has 657 changed paths relative to its base, and is 49 ahead / 698 behind current Staging (14 paths in the merge-base comparison). It must not be merged wholesale; only source/migration deltas proven unique to current Staging should be ported.
 - No seven-sale historical cash backfill or Finance posting was performed in this continuation. The workflow remains a separately approved, controller-gated operation.
 
+
+
+### #221–#230 — procurement, pricing, reseller orders and HR onboarding
+
+- #221 remains open and is an audit/matrix correction (139 PARTIAL / 49 GAP / 1 BLOCKED / 0 DONE at its historical source snapshot). It does not implement workflows.
+- #222 remains open with pgTAP coverage for the Tenant B profile-activation RPC; its exact-head replay/quality passed, but test-only changes do not apply the underlying migration or activate the fixture.
+- #223 was closed unmerged after restoring the read-only Midtrans status-audit Edge Function source and removing hard-coded sandbox IDs. No deployment was performed by that PR; later source/deployment parity must be checked separately.
+- #224 merged tenant-scoped Procurement PO approval, versioned transitions and audit, with 28 pgTAP files / 1,866 assertions in its recorded disposable replay. Its body says real-identity Staging acceptance remained outstanding.
+- #225 remains open for integrated Procurement procure-to-pay (invoice intake, three-way match, AP, supplier payment and settlement). Its exact-head disposable tests passed, but live Standard/Reseller acceptance and bank/provider settlement evidence remain. Do not equate passing local SQL with supplier payment E6.
+- #226 merged Standard fixed pricing + Reseller quantity-tier pricing, H-2 cutoff guard, Owner-only policy controls and fail-closed server price resolution.
+- #227 merged exact restoration of six applied historical-cash migration sources; source recovery only, not migration application.
+- #228 merged persisted Reseller outbound sales orders, separate from supplier Procurement POs, with H-2 cutoff, immutable price snapshots, tenant/branch RLS and idempotent aggregate.
+- #229 merged public Standard checkout Owner pricing, using server-side policy resolution and immutable order-item price snapshots; browser price input is not trusted.
+- #230 was closed unmerged after proposing atomic HR onboarding/lifecycle governance. Current Staging has a separately versioned HR onboarding migration; compare its exact function/test delta before deciding whether #230 is superseded. Do not reopen/merge the stale branch wholesale.
+
