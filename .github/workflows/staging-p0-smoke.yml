@@ -7,11 +7,12 @@ on:
         description: "Exact Vercel Preview URL for this staging branch (never production)"
         required: true
         type: string
-        default: "https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app"
+        default: "https://dlice-landing-page-git-fix-ui-layout-no-o-080578-dlice8888-7332.vercel.app"
   push:
     branches:
       - staging
       - chore/staging-role-account-identifiers
+      - fix/ui-layout-no-overlap-20261220
     paths:
       - .github/workflows/staging-p0-smoke.yml
       - erp.html
@@ -35,7 +36,7 @@ jobs:
       - name: Checkout staging test branch
         uses: actions/checkout@v4
         with:
-          ref: staging
+          ref: ${{ github.sha }}
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -47,7 +48,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run desktop and mobile browser smoke tests
         env:
-          PREVIEW_URL: ${{ inputs.preview_url || 'https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app' }}
+          PREVIEW_URL: ${{ inputs.preview_url || (github.ref == 'refs/heads/fix/ui-layout-no-overlap-20261220' && 'https://dlice-landing-page-git-fix-ui-layout-no-o-080578-dlice8888-7332.vercel.app' || 'https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app') }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: |
           set -o pipefail
