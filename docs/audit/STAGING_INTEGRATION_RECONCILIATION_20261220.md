@@ -865,3 +865,11 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - #373/#374/#378 share UI/API authorization surfaces. Merge them only as one canonical ERP shell with workspaces by job position, not separate ERP applications.
 - #368 and #371 were correctly closed without merge; #360 is superseded by #367; #377 is superseded by #388.
 - PR #1–#379 now has complete changed-file manifests, but its semantic/runtime audit is still not complete. The PR36 sub-ledger's 3,172 BLOCKED rows are a warning against claiming that file presence equals full integration.
+
+
+### PR #391 migration source parity completion
+
+- PR #391 merged as `c50498e7008abc99f4cfaba36f5a0a166e616cba`.
+- Exact-head Free quality, disposable migration replay and CRM disposable replay all **PASS**.
+- Canonical active source is now `20261220151259_atomic_warehouse_create_audit.sql`, byte length 2,727, source blob `7f9dd7a647ee950c0635ea3cef89536094a84841`.
+- Supabase Staging history has exactly `20261220151259 / atomic_warehouse_create_audit`; old `20261220160000` path is absent. No DDL was reapplied.
