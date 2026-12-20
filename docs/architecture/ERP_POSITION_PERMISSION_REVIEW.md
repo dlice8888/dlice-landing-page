@@ -98,3 +98,18 @@ A second read-only join of active memberships, active branch assignments, canoni
 The Staging RLS catalog was re-read. `anon` and `authenticated` have explicit false/false direct-client deny policies on `job_positions`, `branch_assignments`, `tenant_memberships`, `branches`, `pos_sales`, `finance_journal_entries`, `inventory_stock_ledger`, and `stock_transfers`. `orders` is protected by a `service_role_only` policy in the inspected snapshot. This verifies the direct-client boundary only; it does not prove every service-role Edge Function/RPC checks the originating user's identity, membership, branch, action, and maker-checker constraints.
 
 See [ERP_ACTION_PERMISSION_MATRIX_DRAFT.md](./ERP_ACTION_PERMISSION_MATRIX_DRAFT.md) for the detailed 17-position duty/default-permission reconciliation and concrete blockers. No data, schema, RLS, or Auth mutation was performed.
+
+## Server-side authorization code review — 2026-12-20
+
+Read-only inspection of `supabase/functions/dlice-orders/index.ts` and `tenant-permissions.ts` confirms several fail-closed safeguards: bearer token validation via Auth `getUser`, active profile requirement, Platform Owner dual/triple-source identity check (profile role + server allowlist + `app_metadata.platform_owner`), active membership permission intersection, and a closed allowlist for tenant-scoped acceptance actions while global tenant release remains disabled.
+
+This review also found unresolved code-level gaps:
+- Coarse permission sets are intersected across all active memberships rather than resolved for an explicit tenant context.
+- The inspected `branchAccess` helper checks active employment status but omits `starts_on` / `ends_on` validity; a separate branch-ID resolver does apply date filters.
+- The action map does not distinguish read/create/approve/post/reconcile, thresholds, or maker-checker.
+- Finance HQ checks use broad finance membership permission plus Head Office/default-permission metadata; this does not prove Finance Controller SoD.
+- Some handler gates do not consistently bind the current HR position to the requested action.
+- Tenant Owner/Admin branch-wide scope is tenant-limited in the helper, but the two active wildcard tenant_owner memberships require negative cross-tenant proof.
+- Source inspection does not replace per-handler review and negative tenant-A/B, wrong-position, expired-assignment and maker-checker tests.
+
+Detailed evidence and remediation gates are in [ERP_ACTION_PERMISSION_MATRIX_DRAFT.md](./ERP_ACTION_PERMISSION_MATRIX_DRAFT.md). These are blockers to enabling the affected actions, not reasons to expose live APIs in preview. Auth remains deferred and the release gates remain closed. No source authorization logic, RLS, schema, or Staging/Production data was changed by this review.
