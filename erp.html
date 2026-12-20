@@ -750,7 +750,7 @@ async function bootstrap(){
  document.querySelector('main.wrap').prepend(banner);
  document.documentElement.classList.add('erp-preview-mode');
  const switcher=$('previewSwitcher'),picker=$('previewPosition');
- picker.innerHTML=ERP_PREVIEW_POSITIONS.map(p=>'<option value="'+esc(p.code)+'">'+esc(p.department)+' · '+esc(p.label)+'</option>').join('');
+ const positionGroups=[...new Set(ERP_PREVIEW_POSITIONS.map(p=>p.department))];picker.innerHTML=positionGroups.map(department=>'<optgroup label="'+esc(department)+'">'+ERP_PREVIEW_POSITIONS.filter(p=>p.department===department).map(p=>'<option value="'+esc(p.code)+'">'+esc(p.label)+'</option>').join('')+'</optgroup>').join('');
  picker.value=position.code;switcher.style.display='flex';
  function selectPreviewPosition(code){
   const selected=getPreviewPosition(code);if(!selected)return;
