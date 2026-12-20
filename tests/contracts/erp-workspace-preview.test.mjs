@@ -190,3 +190,20 @@ test('preview selector and workspace cards have explicit desktop, tablet, and mo
  assert.match(html,/\.preview-metric\{min-width:0/);
  assert.match(html,/\.preview-section-stats b\{[^}]*overflow-wrap:anywhere/);
 });
+
+
+test('ERP shell layout prevents overlap and horizontal page overflow on desktop, tablet, and narrow mobile',async()=>{
+ const html=await readFile(new URL('../../erp.html',import.meta.url),'utf8');
+ for(const rule of [
+  'html,body{max-width:100%;min-width:320px}',
+  '.app{grid-template-columns:minmax(184px,230px) minmax(0,1fr)',
+  '.sidebar{align-self:start;max-height:calc(100dvh - 112px);overflow:auto',
+  '.tablewrap{width:100%;overflow-x:auto',
+  '@media(max-width:1050px)',
+  '@media(max-width:760px)',
+  '@media(max-width:480px)',
+  '@media(max-width:360px)',
+  '.topin{display:flex;flex-wrap:wrap',
+  '.mobilebar{position:relative;top:auto'
+ ]) assert.ok(html.includes(rule),'missing responsive layout safeguard: '+rule);
+});
