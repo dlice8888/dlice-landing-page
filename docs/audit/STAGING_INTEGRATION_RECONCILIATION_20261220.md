@@ -1043,3 +1043,17 @@ File-level overlap shows #171 shares 46/68 paths with #162 and 8/15 paths with #
 - Production remained audit-only; no Production migration or data mutation occurred.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain closed.
 - PR #379's documentation branch diverged from current Staging (36 ahead / 10 behind), so it was closed unmerged as superseded by fresh-base PR #395. This report is based on the post-#394 Staging commit.
+
+
+### #191–#200 — migration provenance, cash E6 and tenant fixture governance
+
+- #191 merged the 3-Dec migration provenance audit (83 source files / 111 applied records at that historical checkpoint). It is documentation-only and preserves recovered SQL under `docs/audits/`, not the executable migration directory.
+- #192 and #193 merged the guarded Cashier staging acceptance workflow and its Auth harness correction. They register tooling; merge does not prove the manual workflow was dispatched.
+- #194 merged the current-Staging cash reconciliation/shift-close integration from #186/#188, with forward-only cash tender repair, immutable/idempotent snapshots, close gate and expanded disposable concurrency/E2E tests. Its own body states no shared Staging or Production migration was applied at that checkpoint.
+- #195 merged the unique tenant-scoped recipe BOM consumption delta from #190 on current Staging, plus the cash preallocation forward fix and Edge wiring. Enforcement remains disabled by default until rollout gates are met.
+- #196 corrected the Cashier acceptance workflow to run against trusted `staging` with explicit `confirm_staging_mutations=true`.
+- #197 replaced the ambiguous Tenant B Auth identity with a protected secret input; the prior cross-membership empty-permission behavior is fail-closed and must not be weakened.
+- #198 made Reseller E6 manual-only with stable cashier/approver fixture identities and explicit protected readiness variable. It prevents per-run Auth user creation.
+- #199 merged audited tenant permission grant/revoke RPCs and hardening of audited branch assignment, with tenant scoping, Owner claim checks, allowlists, idempotency and audit.
+- #200 was closed as superseded by clean staging-based PR #201; its five-file permission/RPC delta was carried forward. Do not reopen #200.
+
