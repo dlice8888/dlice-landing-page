@@ -1087,3 +1087,12 @@ File-level overlap shows #171 shares 46/68 paths with #162 and 8/15 paths with #
 - #219 merged the manual audited Tenant B acceptance/repair path, but the PR explicitly does not claim runtime deployment or P01–P09 PASS.
 - #220 merged the source for a narrowly scoped audited Tenant B branch-manager profile activation RPC, but the PR explicitly states no migration replay/application or Staging mutation. Verify whether its migration is later applied before claiming the fixture is active.
 
+
+
+### Historical cash open-branch disposition detail
+
+- #215 is still Draft/Open on branch `fix/staging-historical-cash-backfill-workflow-20261204`: 74 commits ahead / 698 behind current Staging. Its 13/13 historical exact-head checks are not current-head evidence.
+- #216 is still Draft/Open on `fix/pos-historical-cash-finance-approval-gate-20261205`: 59 ahead / 698 behind. It adds a separate Finance Controller gate and must not be bypassed by the Cashier acceptance workflow.
+- #217 is Draft/Open against `main`, has 657 changed paths relative to its base, and is 49 ahead / 698 behind current Staging (14 paths in the merge-base comparison). It must not be merged wholesale; only source/migration deltas proven unique to current Staging should be ported.
+- No seven-sale historical cash backfill or Finance posting was performed in this continuation. The workflow remains a separately approved, controller-gated operation.
+
