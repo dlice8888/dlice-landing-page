@@ -5,6 +5,7 @@ import {
   shouldBlockTenantSensitiveAction,
   resolveTenantScopedBranchIds,
   resolveTenantScopedPermissions,
+  resolveTenantPermissionsForTenant,
 } from "./tenant-permissions.ts";
 
 Deno.test("Head Office permission requires an active membership and assignment in the target tenant", () => {
@@ -51,6 +52,49 @@ Deno.test("tenant grants are intersected, never unioned across tenants", () => {
   }
 });
 
+Deno.test("explicit tenant permission resolution ignores grants from other tenants", () => {
+  const permissions = resolveTenantPermissionsForTenant(
+    [
+      { tenant_id: "tenant-a", status: "active", permissions: ["orders", "inventory"] },
+      { tenant_id: "tenant-b", status: "active", permissions: ["orders", "reports", "finance"] },
+    ],
+    "tenant-a",
+  );
+  if (permissions.join(",") !== "inventory,orders") {
+    throw new Error(`Expected tenant-a grants only, got: ${permissions.join(",")}`);
+  }
+});
+
+Deno.test("explicit tenant permission resolution intersects duplicate active memberships", () => {
+  const permissions = resolveTenantPermissionsForTenant(
+    [
+      { tenant_id: "tenant-a", status: "active", permissions: ["orders", "inventory"] },
+      { tenant_id: "tenant-a", status: "active", permissions: ["orders", "reports"] },
+      { tenant_id: "tenant-b", status: "active", permissions: ["finance"] },
+    ],
+    "tenant-a",
+  );
+  if (permissions.join(",") !== "orders") {
+    throw new Error(`Expected the tenant-a intersection, got: ${permissions.join(",")}`);
+  }
+});
+
+Deno.test("explicit tenant permission resolution fails closed for missing, inactive, or blank tenant context", () => {
+  const memberships = [
+    { tenant_id: "tenant-a", status: "inactive", permissions: ["*"] },
+    { tenant_id: "tenant-b", status: "active", permissions: ["orders"] },
+  ];
+  if (resolveTenantPermissionsForTenant(memberships, "tenant-a").length !== 0) {
+    throw new Error("Inactive membership must not grant tenant-a permissions");
+  }
+  if (resolveTenantPermissionsForTenant(memberships, "tenant-c").length !== 0) {
+    throw new Error("Missing tenant membership must return no permissions");
+  }
+  if (resolveTenantPermissionsForTenant(memberships, " ").length !== 0) {
+    throw new Error("Blank tenant context must fail closed");
+  }
+});
+
 Deno.test("global-profile-only grants are not accepted without memberships", () => {
   const permissions = resolveTenantScopedPermissions([]);
   if (permissions.length !== 0) {
@@ -78,13 +122,26 @@ Deno.test("wildcard in one membership does not widen another membership", () => 
   }
 });
 
-Deno.test("wildcard is retained when every active membership explicitly grants it", () => {
-  const permissions = resolveTenantScopedPermissions([
+Deno.test("wildcard-only memberships never become global permissions in the legacy unscoped resolver", () => {
+  const multipleWildcardMemberships = resolveTenantScopedPermissions([
     { tenant_id: "tenant-a", status: "active", permissions: ["*"] },
     { tenant_id: "tenant-b", status: "active", permissions: ["*"] },
   ]);
+  const singleWildcardMembership = resolveTenantScopedPermissions([
+    { tenant_id: "tenant-a", status: "active", permissions: ["*"] },
+  ]);
+  if (multipleWildcardMemberships.length !== 0 || singleWildcardMembership.length !== 0) {
+    throw new Error("Wildcard-only memberships must fail closed without explicit tenant context");
+  }
+});
+
+Deno.test("explicit tenant resolver retains wildcard only inside its requested tenant", () => {
+  const permissions = resolveTenantPermissionsForTenant([
+    { tenant_id: "tenant-a", status: "active", permissions: ["*"] },
+    { tenant_id: "tenant-b", status: "active", permissions: ["orders"] },
+  ], "tenant-a");
   if (permissions.join(",") !== "*") {
-    throw new Error("Expected explicit all-tenant wildcard grant");
+    throw new Error("An explicit tenant-scoped wildcard must remain scoped to the requested tenant");
   }
 });
 

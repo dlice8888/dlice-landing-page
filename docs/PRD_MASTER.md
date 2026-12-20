@@ -212,3 +212,244 @@ Status operasional dipisahkan dari status pembayaran:
 
 ## 15. Batas perubahan
 Dokumen ini adalah backlog dan kontrak kebutuhan. Menambahkan persyaratan ke PRD tidak berarti kode aplikasi, skema Supabase, atau deployment telah berubah. Setiap implementasi harus mengikuti audit baseline, perubahan sekecil yang diperlukan, pengujian, serta verifikasi produksi.
+
+
+---
+
+# Lampiran Arsitektur Terpadu — Master PRD v2
+**Tanggal keputusan:** 20 Desember 2026  
+**Status:** Penyempurnaan arsitektur; tidak menggantikan atau menghapus kebutuhan lama.
+
+## 16. Arah Produk dan Prinsip Arsitektur
+
+D’Lice adalah **Integrated FnB Business Operating System** untuk mengelola kegiatan usaha makanan dan minuman dari pelanggan, penjualan, produksi, persediaan, pengadaan, keuangan, sumber daya manusia, pelanggan, hingga pengendalian perusahaan dan cabang.
+
+Arah pengembangan mengambil:
+- pendekatan ERP modular dan terintegrasi sebagai referensi dari Odoo;
+- kemudahan administrasi bisnis Indonesia sebagai referensi dari Mekari;
+- arsitektur SaaS multi-tenant dan multi-cabang sebagai fondasi;
+- satu aplikasi ERP dengan workspace sesuai posisi/jabatan, uraian pekerjaan, peran, dan cakupan kewenangan;
+- integrasi POS, Pengelolaan Pesanan, Dapur dan Produksi, Menu dan Resep, Persediaan, Pengadaan, Pengiriman, Keuangan, SDM, Pelanggan, Analitik, dan Pusat Kendali Eksekutif.
+
+D’Lice bukan kumpulan aplikasi departemen yang hanya disatukan oleh dashboard. Setiap bagian tetap memiliki tanggung jawab yang jelas, tetapi proses bisnis, data, dan pengendaliannya saling terhubung.
+
+## 17. Struktur Aplikasi
+
+1. **Landing Page** — situs publik, informasi produk, pemasaran, dan pemesanan pelanggan umum.
+2. **Login Page** — halaman masuk pengguna yang berwenang.
+3. **ERP Application** — satu aplikasi operasional dengan satu kerangka utama dan workspace sesuai pekerjaan.
+
+Workspace bukan aplikasi terpisah. Pemilihan workspace saat pratinjau hanya untuk meninjau tampilan dan tidak memberikan hak operasional.
+
+### 17.1 Pratinjau Workspace
+- Pratinjau menggunakan data contoh sintetis.
+- Pratinjau tidak membaca data pelanggan, transaksi, persediaan, keuangan, atau data operasional lainnya.
+- Pratinjau tidak membuat sesi pengguna dan tidak memberikan kewenangan.
+- Pilihan workspace mengikuti master posisi SDM yang telah disahkan.
+- Posisi yang tidak dikenal tidak boleh memperoleh akses operasional.
+
+## 18. Prinsip Multi-Perusahaan dan Multi-Cabang
+
+- Satu platform dapat melayani banyak perusahaan/tenant.
+- Setiap tenant dapat mempunyai wilayah dan banyak cabang.
+- Setiap data dan transaksi memiliki kepemilikan perusahaan dan cakupan cabang yang jelas.
+- Pengguna hanya dapat melihat dan melakukan tindakan sesuai keanggotaan, posisi/peran, hak tindakan, dan penugasan wilayah/cabang.
+- Pemilik Platform berbeda dari Pemilik Perusahaan/Tenant.
+- Laporan konsolidasi hanya menampilkan cakupan yang memang menjadi kewenangan pengguna.
+- Batas tenant dan cabang berlaku konsisten pada transaksi, persediaan, pengadaan, keuangan, SDM, pelanggan, laporan, penyimpanan dokumen, dan integrasi.
+
+## 19. Workspace, Posisi, Peran, dan Kewenangan
+
+Workspace mengikuti posisi dan uraian pekerjaan. Posisi menjelaskan tanggung jawab pekerjaan, sedangkan peran, hak tindakan, dan cakupan menentukan kewenangan.
+
+Pemeriksaan kewenangan wajib menjawab:
+1. Siapa pengguna yang sedang masuk?
+2. Apakah keanggotaannya masih aktif?
+3. Apa posisi dan perannya?
+4. Tindakan apa yang diperbolehkan?
+5. Perusahaan mana yang boleh diakses?
+6. Wilayah dan cabang mana yang boleh diakses?
+7. Apakah tindakan memerlukan persetujuan pihak lain?
+
+Posisi tidak otomatis memberikan seluruh kewenangan. Berlaku prinsip kewenangan minimum, penolakan secara bawaan jika izin tidak ditemukan, pemeriksaan pihak berbeda untuk transaksi tertentu, serta pencatatan aktivitas penting.
+
+## 20. Integrasi Proses Bisnis
+
+### 20.1 Penjualan hingga Pelaporan Keuangan
+Pelanggan/Pesanan → Penetapan Harga → Kasir/Pembayaran → Dapur dan Pemenuhan → Persediaan Barang Jadi → Penyelesaian Pembayaran → Pencatatan Keuangan → Rekonsiliasi → Laporan Manajemen.
+
+### 20.2 Pengadaan hingga Pembayaran Pemasok
+Permintaan Pembelian → Persetujuan → Pesanan Pembelian → Penerimaan Barang → Pemeriksaan Kuantitas dan Kualitas → Kartu Persediaan → Tagihan Pemasok → Utang Usaha → Pembayaran Pemasok → Rekonsiliasi.
+
+### 20.3 Produksi hingga Barang Jadi
+Resep/BOM yang disetujui → Perencanaan Produksi → Pemakaian Bahan Baku → Barang Dalam Proses → Hasil Produksi Barang Jadi → Pencatatan Persediaan → Perhitungan Biaya dan Selisih Produksi.
+
+### 20.4 Ketentuan Persediaan
+Penjualan mengurangi persediaan **Barang Jadi**. Pemakaian **Bahan Baku** dicatat melalui proses produksi. Alur persediaan adalah Bahan Baku → Barang Dalam Proses → Barang Jadi. Resep dan komposisi yang bersifat rahasia hanya dapat dilihat oleh pihak yang berwenang.
+
+### 20.5 Status Transaksi
+Status pesanan, pembayaran, dan pemenuhan pesanan merupakan tiga status berbeda. Ketiganya harus mempunyai riwayat perubahan, alasan, waktu, pihak yang melakukan, serta hubungan yang dapat ditelusuri.
+
+## 21. Standar Administrasi Bisnis Indonesia
+
+Sistem mendukung rupiah, format tanggal dan waktu Indonesia, zona waktu cabang, ketentuan pajak, akuntansi, penggajian, dokumen transaksi, pembayaran, penyelesaian dana, pemasok, dan pelaporan. Aturan bisnis harus diterapkan pada perhitungan dan pencatatan, bukan hanya pada tampilan.
+
+## 22. Standar Bahasa dan Istilah Produk
+
+Bahasa antarmuka D’Lice menggunakan **Bahasa Indonesia bisnis yang profesional, ringkas, konsisten, dan mudah dipahami**. Gaya istilah mengacu pada kejelasan produk bisnis seperti Odoo dan Mekari, bukan bahasa pemrograman.
+
+Pedoman:
+- Gunakan nama proses bisnis yang dikenal pengguna.
+- Utamakan kata kerja yang jelas untuk tombol dan tindakan.
+- Gunakan istilah yang sama untuk proses yang sama di seluruh workspace.
+- Hindari singkatan internal, istilah kode, nama tabel, dan istilah teknis pengembangan pada antarmuka pengguna.
+- Istilah industri yang sudah lazim seperti POS, KDS, SKU, dan QRIS boleh dipakai bila membantu pemahaman; berikan penjelasan pada konteks pertama bila diperlukan.
+- Pesan kesalahan menjelaskan masalah dan langkah yang dapat dilakukan pengguna.
+- Status harus menjelaskan kondisi bisnis, bukan kondisi sistem pemrograman.
+- Sediakan kamus istilah resmi dan kendali perubahan istilah.
+
+### 22.1 Kamus Istilah Antarmuka Awal
+
+| Istilah yang digunakan di D’Lice | Makna bagi pengguna |
+|---|---|
+| Pusat Kendali Eksekutif | Ringkasan kinerja perusahaan dan cabang |
+| Penjualan | Transaksi penjualan pelanggan |
+| Pesanan | Permintaan pembelian dari pelanggan |
+| Pembayaran | Dana yang dibayarkan pelanggan |
+| Penyelesaian Pembayaran | Pencocokan dana yang diterima dengan transaksi |
+| Pemenuhan Pesanan | Proses menyiapkan dan menyerahkan pesanan |
+| Dapur | Pengelolaan antrean dan pekerjaan dapur |
+| Produksi | Pengolahan bahan menjadi produk |
+| Resep dan Komposisi | Bahan, takaran, hasil, dan cara pembuatan |
+| Bahan Baku | Bahan yang digunakan untuk produksi |
+| Barang Dalam Proses | Produk yang sedang dikerjakan |
+| Barang Jadi | Produk yang siap dijual atau diserahkan |
+| Persediaan | Jumlah dan pergerakan barang |
+| Gudang | Lokasi penyimpanan persediaan |
+| Pemindahan Stok | Perpindahan barang antar lokasi/cabang |
+| Permintaan Pembelian | Pengajuan kebutuhan barang |
+| Pesanan Pembelian | Pemesanan barang kepada pemasok |
+| Penerimaan Barang | Pencatatan barang yang diterima |
+| Pemasok | Pihak penyedia barang atau jasa |
+| Keuangan | Pengelolaan penerimaan, pengeluaran, dan saldo |
+| Akuntansi | Pencatatan dan pelaporan keuangan |
+| Karyawan | Data tenaga kerja |
+| Posisi/Jabatan | Kedudukan pekerjaan dalam organisasi |
+| Penugasan Cabang | Penempatan karyawan pada cabang |
+| Hak Akses | Tindakan yang boleh dilakukan pengguna |
+| Persetujuan | Keputusan resmi atas pengajuan |
+| Riwayat Aktivitas | Catatan tindakan dan perubahan |
+| Rekonsiliasi | Pencocokan catatan dengan bukti sumber |
+| Laporan | Informasi untuk pemantauan dan keputusan |
+
+Istilah di atas adalah kamus awal. Istilah legal, akuntansi, perpajakan, dan ketenagakerjaan harus ditinjau sesuai konteks Indonesia sebelum dijadikan istilah final.
+
+### 22.2 Rujukan Mutu Bahasa dan Pengalaman Pengguna
+Gunakan prinsip bahasa yang jelas dan berpusat pada pengguna serta prinsip interaksi manusia-sistem. Rujukan yang relevan meliputi ISO 24495-1 (plain language) dan ISO 9241-110 (dialogue principles). Pencantuman rujukan ini tidak berarti produk telah tersertifikasi atau dinyatakan memenuhi seluruh persyaratan ISO.
+
+## 23. Standar Penerimaan dan Bukti
+
+Kebutuhan lama, Feature ID, alur kerja, dan kriteria penerimaan tetap berlaku. Untuk fitur kritis, bukti harus mencakup kebutuhan, rancangan data, kewenangan, tampilan, pengujian, bukti penggunaan pada lingkungan uji, transaksi menyeluruh, serta rekonsiliasi.
+
+E6 berarti transaksi menyeluruh dengan pengguna terautentikasi dan pencocokan hasil terhadap catatan operasional/keuangan terkait. Tampilan halaman, keberhasilan uji unit, atau status penggabungan pekerjaan saja tidak cukup untuk menyatakan fitur kritis selesai.
+
+## 24. Aturan Pelestarian Kebutuhan dan Pengendalian Perubahan
+
+- Seluruh 189 Feature ID pada daftar fitur resmi tetap dipertahankan.
+- Tidak ada kebutuhan lama yang dihapus atau diganti hanya karena penyempurnaan arsitektur.
+- Kategori **Existing** berarti kebutuhan lama tetap berlaku tanpa perubahan substansi.
+- Kategori **Refined** berarti kebutuhan lama tetap berlaku, dengan penjelasan atau kriteria penerimaan yang diperjelas.
+- Kategori **Added** berarti ketentuan baru yang melengkapi kebutuhan lama; tidak menggantikan Feature ID lama.
+- Kategori **Superseded** hanya boleh digunakan bila ada keputusan eksplisit yang mengganti persyaratan lama, disertai alasan, rujukan keputusan, dan pemetaan ke persyaratan pengganti.
+- Pada penyempurnaan tanggal 20 Desember 2026, tidak ada Feature ID lama yang dinyatakan Superseded.
+- Status perubahan dalam matriks tidak mengubah status pelaksanaan fitur. Status audit seperti PARTIAL, NOT VERIFIED, BLOCKED, atau DONE tetap dicatat terpisah.
+
+Matriks lengkap 189 Feature ID dan ketentuan tambahan disimpan pada `docs/FNB_OS_PRD_CHANGE_MATRIX_20261220.csv`.
+
+## 25. Batas Perubahan dan Keamanan Rilis
+
+Penyempurnaan dokumen tidak dengan sendirinya mengubah kode, basis data, hak akses, atau lingkungan operasional. Landing Page, Login Page, dan ERP tetap dipisahkan. Pratinjau workspace tetap menggunakan data sintetis. Autentikasi operasional mengikuti urutan implementasi yang telah disetujui. Pengujian isolasi perusahaan dan pengalihan pelanggan publik tetap menjadi prasyarat sebelum akses operasional dibuka.
+
+
+
+## 26. Kanal Penjualan Reseller — Ketentuan yang Dipertahankan dan Dipertegas
+
+**Akun Reseller tetap merupakan bagian resmi dari D’Lice FnB Operating System.** Reseller adalah mitra penjualan kembali yang menjalankan skema usaha berbeda dari pelanggan umum. Kanal ini tidak boleh dihapus, disamakan dengan pelanggan umum, atau diperlakukan sebagai pemasok. Reseller bukan pemasok.
+
+### 26.1 Pemisahan hubungan bisnis
+- **Pelanggan Umum:** membeli produk untuk konsumsi/penggunaan sendiri melalui kanal pemesanan umum.
+- **Reseller:** membeli produk untuk dijual kembali berdasarkan ketentuan kemitraan, harga, jumlah minimum, jadwal pemesanan, pembayaran, dan persetujuan yang berlaku.
+- **Pemasok:** menjual atau menyediakan barang/jasa kepada D’Lice melalui proses pengadaan.
+- Satu pihak dapat mempunyai lebih dari satu hubungan bisnis hanya jika hubungan tersebut didaftarkan dan disetujui secara terpisah. Status sebagai reseller tidak otomatis memberikan akses karyawan, pemasok, atau pengelola perusahaan.
+
+### 26.2 Sistem terintegrasi, kebijakan transaksi terpisah
+Kanal Pelanggan Umum dan Reseller menggunakan data induk produk, katalog yang disetujui, ketersediaan, persediaan, pemenuhan, dan pencatatan keuangan D’Lice yang terintegrasi. Namun, setiap kanal mempunyai kebijakan komersial dan alur transaksi masing-masing.
+
+Akun Reseller sekurang-kurangnya mempunyai:
+- profil mitra dan status keanggotaan;
+- katalog dan ketersediaan produk khusus reseller;
+- kebijakan harga reseller yang dikelola Pemilik;
+- ketentuan jumlah minimum dan jenjang kuantitas;
+- jadwal pemesanan dan batas waktu pemesanan;
+- pesanan penjualan reseller dan riwayat perubahan;
+- bukti pembayaran dan proses pemeriksaan kantor pusat;
+- status pemenuhan dan penyerahan pesanan;
+- riwayat penyelesaian pembayaran serta pencatatan keuangan;
+- laporan penjualan dan pembelian reseller sesuai hak akses.
+
+### 26.3 Pemisahan transaksi dari pengadaan pemasok
+Pesanan reseller merupakan **transaksi penjualan D’Lice kepada mitra reseller**, bukan Purchase Order untuk membeli barang dari pemasok. Data transaksi reseller dipisahkan dari dokumen pengadaan pemasok, termasuk daftar pesanan, rincian barang, snapshot harga, riwayat peristiwa, persetujuan, dan kunci pencegah transaksi ganda.
+
+Nama proses antarmuka yang digunakan:
+- **Akun Reseller**
+- **Daftar Mitra Reseller**
+- **Katalog Reseller**
+- **Kebijakan Harga Reseller**
+- **Pesanan Reseller**
+- **Jadwal Pemesanan Reseller**
+- **Bukti Pembayaran Reseller**
+- **Persetujuan Pesanan Reseller**
+- **Pemenuhan Pesanan Reseller**
+- **Riwayat Transaksi Reseller**
+- **Laporan Penjualan Reseller**
+
+### 26.4 Ketentuan harga dan pembayaran
+- Harga akhir ditetapkan oleh kebijakan server berdasarkan kanal, tenant, produk, jumlah, ruang lingkup kebijakan, masa berlaku, dan versi kebijakan.
+- Harga yang disetujui disimpan sebagai snapshot pada setiap rincian transaksi agar perubahan harga berikutnya tidak mengubah transaksi terdahulu.
+- Ketentuan harga Pelanggan Umum dan Reseller tidak boleh saling tertukar.
+- Pembayaran reseller dapat menggunakan transfer bank atau QRIS sesuai kebijakan yang disetujui; bukti pembayaran diperiksa oleh pihak kantor pusat yang berwenang.
+- Pesanan, pembayaran, dan pemenuhan pesanan mempunyai status serta riwayat masing-masing.
+- Transaksi reseller harus direkonsiliasi dengan penerimaan pembayaran, penyelesaian dana, persediaan Barang Jadi, dan pencatatan keuangan.
+
+### 26.5 Waktu pemesanan dan keputusan yang masih terbuka
+Ketentuan minimum pemesanan H-2 dan batas waktu pukul 00.00 mengikuti zona waktu operasional yang ditetapkan. Perhitungan menggunakan waktu server dan kalender bisnis yang berlaku.
+
+Dua hal berikut tetap memerlukan keputusan bisnis eksplisit sebelum aturan final diberlakukan:
+1. Apakah pemesanan ditutup saat memasuki H-2 atau masih dapat dilakukan sepanjang H-2 sampai pukul 00.00 H-1.
+2. Apakah tingkat harga reseller hanya berdasarkan jumlah pembelian atau juga berdasarkan tingkatan kemitraan reseller.
+
+Dokumen ini tidak menetapkan salah satu pilihan tersebut secara sepihak.
+
+### 26.6 Integrasi dengan 18 domain
+Aktivitas reseller terhubung dengan Katalog Produk, Kebijakan Harga, Pengelolaan Pesanan, POS/Penjualan, Dapur dan Produksi, Persediaan, Pengiriman dan Pemenuhan, Keuangan dan Akuntansi, CRM/Pelanggan, Analitik, serta Pusat Kendali Eksekutif. Hak reseller hanya berlaku pada portal/fitur mitra yang ditetapkan; reseller tidak otomatis memperoleh akses ke workspace internal D’Lice.
+
+## 27. Penerapan Bahasa Bisnis pada Seluruh Workspace
+
+Kamus istilah resmi diterapkan pada seluruh 18 domain bisnis dan seluruh halaman pendukung di dalam ERP, termasuk navigasi, judul halaman, uraian, tombol tindakan, label dan petunjuk formulir, pilihan, status, notifikasi, tabel, laporan, dan pesan kesalahan.
+
+Penerapan bahasa merupakan lapisan penyajian. Perubahan istilah yang terlihat pengguna tidak boleh mengubah nilai status yang tersimpan, kode transaksi, identitas data, hak akses, perhitungan harga, atau aturan bisnis. Setiap istilah harus konsisten pada seluruh workspace.
+
+**Kanal Reseller wajib terlihat jelas sebagai kanal bisnis tersendiri**, dan tidak boleh diterjemahkan atau digabungkan ke menu Pengadaan/Pemasok. Nama menu yang disarankan adalah **Reseller** atau **Pengelolaan Reseller**, dengan subhalaman **Katalog Reseller**, **Pesanan Reseller**, **Kebijakan Harga Reseller**, dan **Pembayaran Reseller**.
+
+
+### 26.7 Akun dan Ruang Kerja Mitra Reseller
+- Akun Reseller tetap merupakan jenis akun mitra eksternal yang berbeda dari akun karyawan dan akun pemasok.
+- Reseller menggunakan halaman Login yang sama sebagai pintu masuk platform, tetapi setelah identitas dan keanggotaannya diverifikasi, pengguna diarahkan hanya ke **Ruang Kerja Reseller**.
+- Ruang Kerja Reseller merupakan ruang kerja mitra dengan cakupan terbatas pada profil kemitraan, katalog reseller, harga yang berlaku, pesanan, pembayaran, pemenuhan, dokumen, dan laporan milik reseller tersebut.
+- Ruang Kerja Reseller bukan salah satu dari 17 posisi karyawan HR, tidak dihitung sebagai posisi jabatan, dan tidak memperoleh navigasi atau hak akses internal ERP.
+- Ketentuan ini tidak menambah permukaan aplikasi utama keempat. Landing Page, Login Page, dan ERP tetap menjadi tiga batas utama produk; ruang kerja mitra merupakan jalur akses terbatas dalam platform yang sama.
+- Pemisahan identitas, keanggotaan, tenant, dan cakupan data wajib mencegah reseller melihat data reseller lain maupun data internal D’Lice.
+- Pengelolaan pesanan reseller oleh Owner/karyawan berwenang pada ERP internal tetap berbeda dari portal mandiri reseller. Keduanya terhubung ke catatan transaksi yang sama sesuai hak akses.
+
+Catatan rancangan internal: transaksi reseller dicatat dalam kelompok entitas penjualan tersendiri (misalnya `reseller_sales_orders`, rincian pesanan, snapshot harga, riwayat peristiwa, persetujuan, dan pencegahan transaksi ganda). Entitas pengadaan pemasok tetap terpisah.
+
