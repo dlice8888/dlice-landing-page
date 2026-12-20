@@ -915,3 +915,42 @@ Read-only current Staging counts:
 - 2 pending no-proof payment attempts remain attached to orders already marked paid.
 
 These rows were not mutated. The future expiry worker must process in bounded batches, lock order before reservations, preserve proof-bearing pending orders for manual review, and close stale no-proof attempts on already-paid orders. A rollback-only dry run and source-to-ledger verification must precede scheduling the cron job.
+
+
+## PR audit continuation — batches #131–#150 and current payment/order remediation
+
+### #131–#142 — migration parity, tenant security, and audit records
+
+- #131, #133–#135, #137, #140, #142 and #147 are audit/matrix documentation updates; they do not implement business workflows.
+- #132 merged a workflow trigger change so tenant acceptance reruns for Auth, Edge Function and migration changes. Its historical exact-head evidence recorded P01–P09 9/9 and 230 auth probes PASS on the November staging head; this is historical evidence, not a current-head release authorization.
+- #136 merged the FK covering-index remediation; #141 merged the exact migration-ledger filename reconciliation and checklist FK index. The November 24 checkpoint recorded 61 applied migrations and 0 unindexed foreign keys.
+- #138 merged same-tenant stock-transfer guards, Owner metadata boolean hardening and service-role RPC boundary changes. #139 was closed as superseded by #138; its seven file blobs were carried into the merged tree.
+- #140's audit refresh was carried by #142. The November 24 feature register remained 189 features: 95 PARTIAL, 88 NOT VERIFIED, 6 BLOCKED, 0 DONE.
+
+### #143–#150 — POS, eight-domain orchestration, recovery, scale and Quality
+
+- #143 was closed unmerged after its Staging POS E2E was blocked by missing Owner `app_metadata.platform_owner`; its split-tender/hold-resume/receipt functions were subsequently integrated through merged #203, #205, #207 and #208, with protected Cashier E2E/workflow work in #209/#210. Do not reopen #143 without a unique-delta comparison.
+- #144 and #145 were closed as superseded by merged #153. #145's CRM/HR/Finance/Delivery/Franchise/BI/SaaS SQL remained draft-only at its close; #153 is the consolidated descendant, not proof every domain is E6 accepted.
+- #146 remains open Draft. Its payroll/Xendit adapter has quality-contract evidence, but exact-head database replay/pgTAP, provider webhook acceptance and bank payout reconciliation were not proven in the recorded review. No live payout or merchant contract is assumed.
+- #147 is documentation-only; its feature matrix moved to 134 PARTIAL, 49 NOT VERIFIED, 6 BLOCKED, 0 DONE.
+- #148 and #149 merged as disposable PostgreSQL restore and 150-branch tenant-isolation drills. They do not prove managed Supabase PITR, Auth/Storage recovery, 150 live branches, API/write contention or production SLOs.
+- #150 remains open. Quality/food-safety/recall/CAPA SQL is still draft-only; workflow UI, scheduled worker, procurement/inventory/order integration, disposable DB replay and Staging reconciliation remain gaps.
+
+### Payment proof implementation — PR #392
+
+- PR #392 merged to `staging` on 2026-12-20.
+- The `atomic_customer_payment_proof` migration is present in the Staging migration ledger (database-generated version `20261220153902`).
+- Live catalog check confirms `submit_customer_payment_proof_atomic(uuid,uuid,text,integer,text,integer,jsonb)` exists as SECURITY INVOKER with empty search_path; EXECUTE is denied to anon/authenticated and granted to service_role.
+- Deployed `dlice-orders` v123 `index.ts` is byte-identical to the current Staging source (473,349 bytes); the atomic proof handler and ambiguous-RPC-commit lookup are deployed.
+- Safe invalid-input smoke call returned `{ok:false,code:'invalid_input'}` without touching an order.
+- PR #392 exact-head quality and disposable migration replay workflows passed. QA Finance Controller provisioning was skipped; no authenticated browser payment-proof E2E or transaction reconciliation is claimed.
+
+### Current Order Management follow-up — PR #394
+
+- PR #394 is an open Draft based on current Staging; it adds bounded reservation expiry, one-minute pg_cron scheduling, routed-capacity release, reservation history/audit and late-payment approval guards.
+- Exact-head Free quality checks passed, including all repository Node source contracts. KDS offline contract and feature/Midtrans contract workflows passed.
+- The Staging QA provisioning workflow's contract job passed, but the provisioning job was skipped.
+- Exact-head disposable local Supabase migration replay remains in progress at the time of this update. Therefore the 31 pgTAP assertions, migration replay and merge gate are NOT YET PASS.
+- No PR #394 migration has been applied to hosted Staging; no cron job has been installed by this PR. Production remains audit-only.
+- Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`. Authenticated E2E and persisted transaction reconciliation remain mandatory before E6.
+
