@@ -54,6 +54,13 @@ test("Reseller order navigation fails closed without the tenant orders permissio
   assert.match(erp, /if\(!navItems\.some\(x=>x\[0\]===view&&allowedNav\(x\)\)\)view='dashboard'/);
 });
 
+test("Platform & Tenant navigation is reachable only by the verified platform Owner", () => {
+  assert.match(erp, /\['platform','Platform & Tenant','branches'\]/);
+  assert.match(erp, /if\(item\[0\]==='platform'\)return isOwner\(\)/);
+  assert.doesNotMatch(erp, /if\(item\[0\]==='platform'\)return isOwner\(\)\|\|has\('branches'\)/);
+  assert.match(erp, /if\(activeView==='platform'\)\{await loadTenants\(\);await loadIntegrations\(\);await loadBackupRuns\(\)/);
+});
+
 test("quality workflow executes this contract test", () => {
   assert.match(workflow, /node --test tests\/contracts\/tenant-worker-profile-role-contract\.test\.mjs/);
 });
