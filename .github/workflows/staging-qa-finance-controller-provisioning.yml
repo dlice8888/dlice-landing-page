@@ -84,7 +84,7 @@ jobs:
           mkdir -p artifacts
           file=artifacts/qa-finance-controller-provisioning.json
           if [ ! -s "$file" ] || ! node -e 'const fs=require("node:fs"); const x=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); if (!x || typeof x !== "object" || typeof x.result !== "string") process.exit(1)' "$file" 2>/dev/null; then
-            printf '{"schema_version":1,"result":"failed","stage":"artifact_validation","reason":"missing_or_invalid_provisioning_artifact","environment":"staging"}\\n' > "$file"
+            printf '{"schema_version":1,"result":"failed","stage":"artifact_validation","reason":"missing_or_invalid_provisioning_artifact","environment":"staging"}\n' > "$file"
             echo "::error title=Provisioning artifact invalid::No valid reconciliation artifact was produced."
             exit 1
           fi
