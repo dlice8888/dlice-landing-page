@@ -133,3 +133,24 @@ test('preview selector and workspace renderer remain fixture-only and fail close
  assert.match(html,/document\.querySelectorAll\('#app button:not\(\[data-view\]\),#app input,#app select,#app textarea'\)/);
  assert.match(preview,/Never use this module for production authorization/);
 });
+
+test('all 21 workspaces provide three differentiated jobdesk panels for responsive preview',()=>{
+ const keys=Object.keys(ERP_PREVIEW_WORKSPACES);
+ assert.equal(keys.length,21);
+ for(const key of keys){
+  const sections=ERP_PREVIEW_WORKSPACES[key].sections;
+  assert.ok(Array.isArray(sections)&&sections.length===3,key+' must define three workspace-specific panels');
+  for(const section of sections){
+   assert.equal(section.length,8,key+' panel must define title, process, description, two metric pairs and context');
+   assert.ok(section.every(value=>typeof value==='string'&&value.length>0),key+' panel content must be complete');
+  }
+ }
+});
+test('workspace renderer presents differentiated cards without enabling operational controls',async()=>{
+ const html=await readFile(new URL('../../erp.html',import.meta.url),'utf8');
+ assert.match(html,/data\.sections\|\|\[\]/);
+ assert.match(html,/preview-section-grid/);
+ assert.match(html,/preview-section-stats/);
+ assert.match(html,/Tidak ada Auth, API operasional, data tenant\/cabang nyata/);
+ assert.match(html,/document\.querySelectorAll\('#app button:not\(\[data-view\]\),#app input,#app select,#app textarea'\)/);
+});
