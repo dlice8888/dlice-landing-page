@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const migration = await readFile(new URL("../../supabase/migrations/20261219192000_pos_owner_price_policy_snapshot.sql", import.meta.url), "utf8");
+const migration = await readFile(new URL("../../supabase/migrations/20261219190557_pos_owner_price_policy_snapshot.sql", import.meta.url), "utf8");
 
 test("POS sale pricing is resolved server-side and never falls back to legacy product price", () => {
   assert.match(migration, /dlice_resolve_customer_product_price/);
