@@ -610,6 +610,26 @@ Deno.serve(async (req: Request): Promise<Response> => {
     });
 
     if (proofError || !proofResult?.ok) {
+      const uploadKey = safeText(body.upload_request_id, 64);
+      const { data: committedProof, error: commitLookupError } = await admin
+        .from("payment_records")
+        .select("id,proof_storage_path")
+        .eq("order_id", order.id)
+        .eq("proof_upload_key", uploadKey)
+        .maybeSingle();
+      if (commitLookupError) {
+        // The RPC may have committed before a transport failure. Never delete an
+        // object while the database commit outcome is uncertain; the same key is
+        // safe to retry and the bounded orphan cleanup can reconcile later.
+        return fail("Status unggahan belum dapat dipastikan. Jangan ganti file atau ID unggahan; coba periksa kembali.", 503, origin);
+      }
+      if (committedProof) {
+        if (committedProof.proof_storage_path !== path) {
+          await admin.storage.from("dlice-payment-proofs").remove([path]);
+        }
+        await cleanupOrphanPaymentProofs(order.id);
+        return json({ ok: true, message: "Bukti tersimpan secara privat dan menunggu verifikasi admin." }, 200, origin);
+      }
       await admin.storage.from("dlice-payment-proofs").remove([path]);
       const code = proofResult?.code;
       if (code === "proof_already_pending") return fail("Bukti pembayaran sudah diterima dan sedang menunggu pemeriksaan admin.", 409, origin);
