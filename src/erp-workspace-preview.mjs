@@ -26,7 +26,7 @@ export const ERP_PREVIEW_POSITIONS = [
  {id:"9ea68386-53c1-4304-8f01-ac4c09534e7b",code:"procurement_officer",label:"Procurement / Purchasing",group:"Supply Chain",department:"Supply Chain",permissions:["procurement","inventory","reports"],description:"Mengelola vendor, permintaan pembelian, purchase order, perbandingan harga, penerimaan barang dan dokumen vendor.",workspaces:["dashboard","inventory","purchasing","reports"],headOffice:true,active:true}
 ];
 export function getPreviewPosition(key){
- return ERP_PREVIEW_POSITIONS.find(position=>position.code===key||position.id===key) || ERP_PREVIEW_POSITIONS.find(position=>position.code==="owner");
+ return ERP_PREVIEW_POSITIONS.find(position=>position.code===key||position.id===key) || null;
 }
 export function getPreviewUiPermissions(position){
  return [...new Set(position.permissions.flatMap(permission=>UI_PERMISSION_MAP[permission]||[]))];
