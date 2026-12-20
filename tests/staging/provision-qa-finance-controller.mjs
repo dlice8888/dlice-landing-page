@@ -133,10 +133,11 @@ async function main() {
   if (hasPriorState) {
     const exactReplay = priorProfiles.length === 1 &&
       priorProfiles[0].role === "branch_worker" && priorProfiles[0].is_active === true &&
-      Array.isArray(priorProfiles[0].permissions) &&
-      ["finance", "reports", "audit"].every((p) => priorProfiles[0].permissions.includes(p)) &&
+      Array.isArray(priorProfiles[0].permissions) && priorProfiles[0].permissions.length === 0 &&
       priorMemberships.length === 1 && priorMemberships[0].tenant_id === TENANT_ID &&
       priorMemberships[0].role === "finance" && priorMemberships[0].status === "active" &&
+      Array.isArray(priorMemberships[0].permissions) &&
+      ["finance", "reports", "audit"].every((p) => priorMemberships[0].permissions.includes(p)) &&
       priorAssignments.length === 1 && priorAssignments[0].branch_id === BRANCH_ID &&
       priorAssignments[0].job_position_id === JOB_POSITION_ID && priorAssignments[0].employment_status === "active" &&
       priorEmployees.length === 1 && priorEmployees[0].tenant_id === TENANT_ID &&
@@ -225,8 +226,7 @@ async function main() {
 
     const valid = profile.length === 1 &&
       profile[0].role === "branch_worker" && profile[0].is_active === true &&
-      Array.isArray(profile[0].permissions) &&
-      ["finance", "reports", "audit"].every((permission) => profile[0].permissions.includes(permission)) &&
+      Array.isArray(profile[0].permissions) && profile[0].permissions.length === 0 &&
       memberships.length === 1 && memberships[0].role === "finance" &&
       memberships[0].status === "active" &&
       Array.isArray(memberships[0].permissions) &&
