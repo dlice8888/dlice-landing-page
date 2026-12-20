@@ -10,7 +10,7 @@
 </style></head><body>
 <header class="topbar"><div class="wrap topin"><a href="index.html" class="brand" aria-label="Kembali ke website D’Lice">D’Lice <small>OPERASIONAL · POS · MULTI-BRANCH ERP</small></a><div id="previewSwitcher" class="preview-switcher" role="group" aria-label="Gerbang preview workspace sementara, bukan autentikasi"><label for="previewPosition">LIHAT WORKSPACE</label><select id="previewPosition" aria-label="Pilih job position untuk preview workspace"><option value="">Memuat jabatan…</option></select></div><div class="topactions"><span id="who" class="who" aria-live="polite" aria-atomic="true"></span><button id="refresh" class="secondary hidden">Refresh</button><button id="logout" class="secondary hidden">Keluar</button></div></div></header>
 <main class="wrap">
-<div id="app" class="hidden"><div class="mobilebar" id="mobileNav"></div><div class="app"><aside class="sidebar"><div class="navtitle">WORKSPACE</div><div id="desktopNav" class="stack"></div><p class="footnote">Warna dan identitas mengikuti sistem D’Lice. Perubahan data dicatat melalui layanan operasional.</p></aside><div class="workspace">
+<div id="app" class="hidden"><div class="mobilebar" id="mobileNav"></div><div class="app"><aside class="sidebar"><div class="navtitle">WORKSPACE</div><div id="desktopNav" class="stack"></div><p id="workspaceFootnote" class="footnote">Warna dan identitas mengikuti sistem D’Lice.</p></aside><div class="workspace">
 <div class="heading"><div><span class="eyebrow">Owner & operational cockpit</span><h1 id="pageTitle">Ringkasan usaha</h1><p id="pageSub" class="muted">Pantau kesiapan cabang, POS, stok, dan keuangan.</p></div><div class="actions"><button id="loadView" class="secondary">Muat ulang data</button></div></div>
 <section id="previewWorkspacePanel" class="preview-workspace-panel hidden" aria-live="polite"></section>
 <div class="branchbar"><div class="field" style="min-width:min(100%,280px);flex:1"><label for="branchSelect">Cabang aktif</label><select id="branchSelect"><option value="">Memuat cabang…</option></select></div><span id="branchStatusBadge" class="pill">Memuat</span><button id="refreshBranches" class="secondary">Perbarui cabang</button></div>
@@ -749,6 +749,7 @@ async function bootstrap(){
  banner.innerHTML='<strong>MODE PRATINJAU UI/UX — AUTH & DATA LIVE NONAKTIF</strong><p>Landing Page, Login Page, dan ERP adalah tiga sekat terpisah. Gunakan pilihan jabatan di samping identitas ERP untuk meninjau workspace berdasarkan jobdesk. Semua konten bersifat sintetis; tidak ada koneksi Auth, API operasional, atau database.</p>';
  document.querySelector('main.wrap').prepend(banner);
  document.documentElement.classList.add('erp-preview-mode');
+ $('workspaceFootnote').textContent='Preview UI/UX saja. Tidak ada perubahan data atau transaksi yang disimpan.';
  const switcher=$('previewSwitcher'),picker=$('previewPosition');
  const positionGroups=[...new Set(ERP_PREVIEW_POSITIONS.map(p=>p.department))];picker.innerHTML=positionGroups.map(department=>'<optgroup label="'+esc(department)+'">'+ERP_PREVIEW_POSITIONS.filter(p=>p.department===department).map(p=>'<option value="'+esc(p.code)+'">'+esc(p.label)+'</option>').join('')+'</optgroup>').join('');
  picker.value=position.code;switcher.style.display='flex';
