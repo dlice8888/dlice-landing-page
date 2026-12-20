@@ -42,7 +42,7 @@ async function main(){
  const membership=memberships[0];
  const assignments=await rows("branch_assignments",{select:"id,branch_id,job_position_id,employment_status,starts_on,ends_on,branches!inner(tenant_id,status),job_positions!inner(code,is_active,default_permissions)",user_id:`eq.${cashierUserId}`,employment_status:"eq.active"});
  const today=new Date().toISOString().slice(0,10);
- const effective=assignments.filter(a=>a.starts_on<=today&&(!a.ends_on||a.ends_on>=today)&&a.branches?.tenant_id===membership.tenant_id&&["active","planned"].includes(a.branches?.status)&&a.job_positions?.code==="cashier"&&a.job_positions?.is_active===true&&JSON.stringify(a.job_positions?.default_permissions)==='["pos"]');
+ const effective=assignments.filter(a=>a.starts_on<=today&&(!a.ends_on||a.ends_on>=today)&&a.branches?.tenant_id===membership.tenant_id&&a.branches?.status==="active"&&a.job_positions?.code==="cashier"&&a.job_positions?.is_active===true&&JSON.stringify(a.job_positions?.default_permissions)==='["pos"]');
  assert.equal(effective.length,1,"Exactly one effective Cashier/POS assignment in the member's tenant is required.");
  const branchId=effective[0].branch_id;
  const response=await fetch(edgeUrl,{method:"POST",headers:{apikey:publicKey,authorization:`Bearer ${ownerSession.accessToken}`,"content-type":"application/json"},body:JSON.stringify({action:"erp-set-tenant-cashier-access",user_id:cashierUserId,branch_id:branchId}),signal:AbortSignal.timeout(30000)});
