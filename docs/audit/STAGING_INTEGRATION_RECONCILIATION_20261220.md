@@ -413,3 +413,37 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - The old purchase-order create/transition RPCs are superseded by the current Procurement approval/transition/receiving RPC family.
 - **One residual functional gap needs explicit disposition:** current `erp-create-warehouse` Edge action still inserts directly into `warehouses` after authorization checks and does not write an atomic `admin_audit_logs` event. The #71 warehouse-audit RPC was never applied. Port this one narrow audited-create behavior onto current Staging (with tests) or explicitly accept/document the current audit limitation before closing #71.
 - Do not merge #71 as-is. Keep it open/blocked until the warehouse audit delta is ported or formally rejected; all other legacy deltas are superseded by newer paths.
+
+
+## Semantic / release-gate trace — PR cohort #111–#130
+
+| PR | Status / change | Evidence and disposition |
+|---|---|---|
+| #111 | Open; GitHub OIDC tenant-session broker | Introduces an alternative to long-lived A/B passwords for P01–P09, with exact OIDC subject/ref/workflow/environment/run validation, one-time session issuance and replay audit. Keep separate from #117 until branch ancestry, trust policy and exact-head security tests are reconciled. Do not merge either OIDC snapshot wholesale. |
+| #112 | Closed-unmerged; strict boolean platform-owner metadata | Its proposed migration is a forward-only correction for bootstrap RPCs. Current Staging has later canonical hardening `20261124121039_harden_owner_metadata_boolean`; do not reopen or replay the older timestamp. Verify exact body parity and test coverage at the later canonical source before marking absorbed. |
+| #113 | Closed-unmerged; scheduled staging mutation bypass correction | Superseded by merged #118 and #119. Staging KDS/Procurement mutation workflows must require manual dispatch and explicit `confirm_staging_mutations=true`; schedule-only policy audit must remain read-only. Do not reopen. |
+| #114 | Closed-unmerged; carry-forward of PR #31 cross-module tenant acceptance | The historical #31 21-PASS harness was known to rely on legacy credentials and hard-coded Branch B fixture. Later P01–P09 and supplemental P2P/O2C/Finance probes are the canonical acceptance path; preserve the specific probe requirements, not the stale harness. |
+| #115 | Closed-unmerged; 636-file Staging snapshot to main | Broad branch snapshot, not a reviewable owner-domain change. Never merge or reopen wholesale. |
+| #116 | Closed-unmerged; backup OIDC stack | Explicitly superseded by #117; its unique ACL migration is byte-identical to the later canonical source. No reopen. |
+| #117 | Open; OIDC/session broker rebase | Broad rebase candidate with no exact-head workflow result in the earlier check. It overlaps #111 and tenant fixture-discovery changes. Keep HOLD until a narrow clean-base compare and trusted OIDC negative tests pass. |
+| #118 | Merged; explicit confirmation for Staging mutation workflows | Removes push/schedule triggers from KDS/POS/Stock and requires manual Staging dispatch with explicit confirmation. Retain as the policy baseline. |
+| #119 | Merged; disables automatic Staging mutations and adds scheduled policy audit | Applies the safe manual-only rule on `main` and makes the scheduled audit read-only with no secrets, OIDC token, or Staging Environment. |
+| #120 | Merged; atomic staff permissions, invites and branch assignment | Source merge is not live acceptance. Its own report says no migration was applied and no Edge Function deployed; P01/P02 PASS, P03 FAIL, P04–P09 BLOCKED at its checkpoint. Keep the P03 failure visible; later #128/#129 correct probe behavior but do not retroactively convert #120's run into a pass. |
+| #121 | Merged; 189-feature/18-domain evidence matrix | Documentation-only. Corrected arithmetic to 92 PARTIAL + 91 NOT VERIFIED + 6 BLOCKED + 0 DONE. It is a traceability baseline, not code acceptance. |
+| #122 | Closed-unmerged; 24 covering indexes for 26 FK findings | Later clean-base PR #136 carries the reviewed index remediation onto current Staging. Do not reopen the stale branch; retain the index-coverage and non-redundancy assertions. |
+| #123 | Open; public online checkout idempotency | Local disposable tests are not shared Staging E2E. Require exact-head replay, concurrent/retry fault injection, stable reservation count, and authenticated customer checkout before merge. Keep `PUBLIC_TENANT_ROUTING_RELEASED=false`. |
+| #124 | Closed-unmerged; application-layer breached-password check | This is not a replacement for Supabase-native leaked-password protection and only covers the three official password flows. Preserve the documented residual gap; verify whether the code was ported into the current Edge Function before closing its functional disposition. |
+| #125 | Closed-unmerged; unpaid-order expiry/payment-attempt compensation | Identified real stale reservations and payment-attempt inconsistencies. Do not assume merged or repaired from its closed state. Verify current expiry worker, cron, compensation logic and source-level tests; historical paid/proof-bearing orders must not be expired blindly. |
+| #126 | Closed-unmerged; direct-client tenant RLS contract tests | Provides useful pgTAP/denylist/tenant-scope work, but later P03 relation fixes and current tenant acceptance probes must be checked for complete coverage. Do not reopen without identifying a unique test or policy gap. |
+| #127 | Open; atomic payment-proof submission and expiry/compensation | Keep HOLD until exact-head disposable migration replay is PASS, payment-proof retry/fault-injection tests pass, and payment attempt/sibling proof handling is reconciled. No shared Staging migration/deploy is authorized by this PR alone. |
+| #128 | Merged; fixes P03 membership lookup relation failure | Removes an invalid PostgREST embed where no FK exists and uses the authenticated actor profile. This fixes the specific HTTP 503 path, not all P01–P09. |
+| #129 | Merged; aligns bootstrap-owner auth probe status | Correctly expects HTTP 403 for a missing bootstrap secret rather than weakening the endpoint to 401. Its body records 228/230 probes on a preceding run and P01–P09 plus six supplemental probes passing on a later commit; verify exact current-head evidence before release. |
+| #130 | Merged; passwordless positive-path E2E using existing Auth identities | Removes dependency on unavailable stored passwords by using one-time magic links and requires manual Staging mutation confirmation. It explicitly does not close the underlying positive E2E issue until business transaction artifacts and reconciliation are reviewed. |
+
+### Cohort #111–#130 conclusions
+
+- Keep #111/#117, #123 and #127 out of merge until their exact-head security and runtime evidence is complete.
+- #113/#116/#122 are superseded by #118/#119, #117 and #136 respectively; no bulk reopen.
+- #120's merge must not be confused with successful tenant acceptance: its own P03 failure and P04–P09 blocked results remain part of the evidence chain.
+- #123/#127 concern distinct lifecycle boundaries (public order idempotency versus payment-proof/attempt compensation); they must not be collapsed into one PR or assumed to cover each other.
+- #124/#125/#126 require a later source/runtime cross-check before their unique deltas can be marked fully absorbed. No PR in this cohort was reopened or closed during this review.
