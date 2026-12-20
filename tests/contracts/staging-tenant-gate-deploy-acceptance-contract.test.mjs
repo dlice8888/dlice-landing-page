@@ -8,12 +8,11 @@ const procurement = await readFile(new URL("tests/staging/procurement-receiving-
 const isolationProbe = await readFile(new URL("tests/runtime/dlice-tenant-jwt-isolation.mjs", root), "utf8");
 const mutationPolicyAudit = await readFile(new URL(".github/workflows/staging-mutation-policy-audit.yml", root), "utf8");
 
-test("P01-P09 is manual on staging and push-triggered only on the exact read-only QA candidate branch", () => {
+test("P01-P09 is manual on staging and push-triggered only on Staging or exact read-only QA candidate branches", () => {
   const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
   assert.match(triggers, /workflow_dispatch:/);
   assert.match(triggers, /push:/);
-  assert.match(triggers, /branches: \[chore\/staging-role-account-identifiers, fix\/staging-cross-module-gate-aware-acceptance-20261221\]/);
-  assert.doesNotMatch(triggers, /branches:\s*\[[^\]]*\bstaging\b(?!-role-account-identifiers|-cross-module-gate-aware-acceptance-20261221)[^\]]*\]/);
+  assert.match(triggers, /branches: \[staging, chore\/staging-role-account-identifiers, fix\/staging-cross-module-gate-aware-acceptance-20261221\]/);
   assert.match(workflow, /refs\/heads\/staging/);
   assert.match(workflow, /refs\/heads\/chore\/staging-role-account-identifiers/);
   assert.match(workflow, /refs\/heads\/fix\/staging-cross-module-gate-aware-acceptance-20261221/);
