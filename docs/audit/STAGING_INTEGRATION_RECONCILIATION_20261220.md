@@ -1135,3 +1135,16 @@ File-level overlap shows #171 shares 46/68 paths with #162 and 8/15 paths with #
 - #248 merged the private `delivery-proof` Storage bucket required by the existing Edge handler, with size/MIME restrictions and no client Storage policy. #249 reconciled its source filename to applied version `20261209182140`; no second DDL application.
 - #250 was closed as superseded by rebased #252, which carried the audited branch-scoped private delivery-proof retrieval implementation and corrected the action inventory count.
 
+
+
+### #251–#260 — migration-history repair, delivery proof and identity probes
+
+- #251 merged a guarded migration-history repair workflow baseline update (131 source / 130 applied / 1 pending at that checkpoint). It is metadata-only; it does not run DDL or pending migrations.
+- #252 was closed unmerged and superseded by merged #268. The current Staging `dlice-orders` source contains `erp-get-delivery-proof-url`; verify the current deployed Edge version and authenticated branch-denial E2E before treating delivery proof retrieval as accepted.
+- #253 merged an idempotent migration removing Finance from the Branch Manager job-position defaults. #254 aligned the source to the applied Staging version `20261210132610`; Finance Controller permissions remain separate.
+- #255 made the auth action inventory dynamic so every discovered action is tested rather than relying on a stale hard-coded count.
+- #256 merged source-version reconciliation for the Owner-audited existing Branch Manager provisioning migration `20261210140511`.
+- #257 corrected P07 to accept either 401 or 403 for an IT identity with no operational profile/membership, while still rejecting any 2xx data access. #259 corrected the aggregator to count only P01–P09 rather than six informational preflight rows; its recorded run had 9 PASS / 0 FAIL / 0 BLOCKED / 0 SKIPPED.
+- #258 merged the manual migration-history repair workflow's 134-source / 137-history preflight and target 132 applied / 2 pending / 0 remote-only. #260 exposed the workflow on the default branch; both remain manual metadata repair, not a migration application.
+- None of these workflow registrations alone prove the manual dispatch or current P01–P09 status. Production and release flags remain unchanged.
+
