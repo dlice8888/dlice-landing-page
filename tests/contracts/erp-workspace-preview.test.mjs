@@ -110,3 +110,26 @@ test('preview hides live operational chrome so workspace review stays fixture-on
  assert.ok(html.includes("document.documentElement.classList.add('erp-preview-mode')"));
  assert.ok(html.includes("document.querySelectorAll('#app button:not([data-view]),#app input,#app select,#app textarea')"));
 });
+
+
+test('all 21 preview workspaces are reachable from at least one of the 17 position fixtures',()=>{
+ const reachable=new Set(ERP_PREVIEW_POSITIONS.flatMap(position=>position.workspaces));
+ const expected=['dashboard','fulfillment','production','pos','inventory','purchasing','finance','branches','operations','reports','crm','hr','delivery','franchise','bi','pricing','catalog','resellerOrders','saas','executive','purchaseApproval'];
+ assert.deepEqual([...reachable].sort(),[...expected].sort());
+ for(const position of ERP_PREVIEW_POSITIONS){
+  assert.ok(position.workspaces.includes('dashboard'),position.code+' must have a stable workspace landing route');
+  assert.ok(position.workspaces.every(key=>Object.hasOwn(ERP_PREVIEW_WORKSPACES,key)),position.code+' must only expose defined preview content');
+ }
+});
+
+test('preview selector and workspace renderer remain fixture-only and fail closed for unknown positions',async()=>{
+ const html=await readFile(new URL('../../erp.html',import.meta.url),'utf8');
+ const preview=await readFile(new URL('../../src/erp-workspace-preview.mjs',import.meta.url),'utf8');
+ assert.match(html,/function selectPreviewPosition\(code\)/);
+ assert.match(html,/getPreviewPosition\(code\)/);
+ assert.match(html,/if\(!position\)return false/);
+ assert.match(html,/renderPreviewWorkspace\(view\)/);
+ assert.match(html,/ERP_PREVIEW_WORKSPACES\[view\]/);
+ assert.match(html,/document\.querySelectorAll\('#app button:not\(\[data-view\]\),#app input,#app select,#app textarea'\)/);
+ assert.match(preview,/Never use this module for production authorization/);
+});
