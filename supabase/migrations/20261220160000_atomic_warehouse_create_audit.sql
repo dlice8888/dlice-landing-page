@@ -26,6 +26,7 @@ begin
 
   if p_code is null or p_code !~ '^[A-Z0-9_-]{2,40}$'
      or p_name is null or length(trim(p_name)) < 2 or length(trim(p_name)) > 120
+     or p_warehouse_type is null
      or p_warehouse_type not in ('central','branch','cold_storage','transit') then
     raise exception 'invalid_warehouse_input' using errcode = '22023';
   end if;
