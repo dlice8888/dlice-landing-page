@@ -98,6 +98,15 @@ BEGIN
     RETURN false;
   END IF;
 
+  IF p_result = 'paid' AND EXISTS (
+    SELECT 1 FROM public.payment_records existing_paid
+    WHERE existing_paid.order_id = p_order_id
+      AND existing_paid.id <> p_payment_id
+      AND existing_paid.status = 'paid'
+  ) THEN
+    RETURN false;
+  END IF;
+
   IF p_result = 'paid' AND (
     v_proof_path IS NULL
     OR length(v_proof_path) = 0
@@ -223,6 +232,10 @@ WITH candidates AS (
   WHERE o.payment_status = 'paid'
     AND pending.status = 'pending_verification'
     AND (pending.proof_storage_path IS NULL OR length(pending.proof_storage_path)=0)
+    AND pending.method = paid.method
+    AND pending.amount_idr = paid.amount_idr
+    AND paid.verified_by IS NOT NULL
+    AND paid.verified_at IS NOT NULL
     AND (
       SELECT count(*) FROM public.payment_records paid_count
       WHERE paid_count.order_id = pending.order_id AND paid_count.status = 'paid'
