@@ -84,3 +84,7 @@ Position-to-workspace routes are explicit in the preview catalog. Owner sees the
 
 ## Action-level matrix draft
 A separate proposed action-level matrix covering all 17 canonical positions, data scope, permitted actions, explicit restrictions, maker-checker controls, and pre-Auth acceptance gates is maintained in [ERP_ACTION_PERMISSION_MATRIX_DRAFT.md](./ERP_ACTION_PERMISSION_MATRIX_DRAFT.md). It is deliberately marked as a design proposal, not an authorization policy. No database permissions, RLS, or HR defaults are changed by that document.
+
+
+## Fresh Staging scope recheck
+Read-only recheck after adding the action-level draft returned the same catalog/assignment totals: 17/17 active job positions; 76 memberships (5 active, 71 revoked); 42 branch assignments (3 active, 39 inactive). All 3 active assignments joined to an active membership for the branch's tenant; 0 branch-tenant mismatches and 0 missing/inactive assigned branches. The active role/position pairs are Branch Manager / branch_manager, Cashier / cashier, and Finance Controller / finance. Their membership permission arrays matched the canonical position defaults in all 3 cases. Only 3 of 17 positions currently have an active branch assignment; the other 14 are preview-only and must not be mistaken for provisioned workforce identities. Two active tenant_owner memberships are not counted as branch assignments. No records were changed.
