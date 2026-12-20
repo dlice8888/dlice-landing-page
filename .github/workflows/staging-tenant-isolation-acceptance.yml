@@ -204,6 +204,7 @@ jobs:
         env:
           PROBE_EXIT_CODE: ${{ steps.probes.outputs.exit_code }}
           EDGE_AUTH_EXIT_CODE: ${{ steps.edge-auth.outputs.exit_code }}
+          CROSS_MODULE_EXIT_CODE: ${{ steps.cross-module.outputs.exit_code }}
         run: |
           if [ "${CROSS_MODULE_EXIT_CODE:-}" != "0" ]; then
             echo "::error::Cross-module P2P/O2C/Finance negative acceptance failed."
