@@ -225,3 +225,50 @@ Fresh Staging checks after the Finance repair still identify:
 2. Resolve the 3 legacy online payments using their payment-proof and bank-settlement evidence; do not create settlement items without matching bank/provider evidence.
 3. Complete the per-PR inventory and delta mapping for all PRs #1–#379; this execution does not certify that audit complete.
 4. Run authenticated P01–P09 and domain E6 workflows, then merge only exact-head, dependency-ordered canonical PRs with successful replay and reconciliation.
+
+
+---
+
+## PR file-manifest sweep — 2026-12-20
+
+The changed-file manifest retrieval has now been run for every integer PR number in #1–#379. The result is **358 actual PR manifests retrieved**; the 21 non-existent numbers were #34, #45, #170, and #322–#339.
+
+| Scope | Actual PRs with changed-file manifests | Non-existent numbers |
+|---|---:|---:|
+| #1–#70 | 68 | 2 |
+| #71–#379 | 290 | 19 |
+| #1–#379 | **358** | **21** |
+
+Current status inventory for the requested range #71–#379: 290 actual PRs, 48 Open, 162 Merged, and 80 Closed-unmerged. For #1–#379: 358 actual PRs, 48 Open, 218 Merged, and 92 Closed-unmerged. These status counts are inventory only.
+
+### What this sweep establishes
+
+- A changed-file list is now available for every actual PR in #1–#379.
+- It identifies exact path overlap, migration-file collisions, repeated workflow snapshots, and broad stacked branches.
+- It does **not** yet establish semantic equivalence, whether each function is present on current Staging, correct runtime call paths, test pass status on exact HEAD, or business E6. The functional trace and disposition remain incomplete.
+
+### High-risk overlap / consolidation clusters identified from manifests
+
+- Early foundation and timestamp-alias snapshots: #1–#2, #4/#9, #11/#12, #14/#15, #16/#17, #19/#20, and #21/#22.
+- Branch operations, Owner bootstrap, Command Center, worker identity and RPC ACL: #76/#103, #77/#105, #78/#102, #86/#90/#98, and #99/#106.
+- Large Staging/QA workflow snapshots: #115/#116/#117; #217; #246; #277; #290; #361; and #363. These contain broad overlapping workflow, migration, docs, and application snapshots and must not be merged wholesale.
+- Domain implementation snapshots and later ports: #138/#141; #143; #144/#145/#152/#153/#164/#171; #179/#180/#181; #194/#195; #198–#201; #224/#225; #284/#344/#350.
+- Inventory / Finished Goods / Procurement / Kitchen overlap: #286, #295, #298–#305, and #307–#318. These must be reconciled as one dependency graph (Inventory v2 → UOM/bin/transfer/replenishment → Finished Goods bridge → Kitchen batch linkage → Procurement receiving/AP), not merged as independent snapshots.
+- Order Management ports and forward migrations: #284/#344/#350/#351.
+- Pricing/reseller owner mapping: #362 and its successor/source-provenance work #385; do not reapply already-applied historical versions.
+- Current workspace and tenant acceptance overlap: #373/#374/#378. These share ERP UI and authorization surfaces; reconcile by canonical workspace/permission model before merge.
+
+### PR-number gaps
+
+The following numbers are not PRs in this repository and should not be reopened or treated as missing work: #34, #45, #170, and #322–#339.
+
+### Next audit layer
+
+The remaining work is semantic and runtime verification for all 358 PRs:
+1. Fetch each PR's title, state, head/base SHA, merge result, commit ancestry, reviews, and exact-head checks.
+2. Compare each unique file delta with current Staging and map it to the canonical owner among 18 domains.
+3. Read the actual changed SQL, Edge Function, adapter, UI, and test bodies for each functional delta; identify absorbed, superseded, conflicting, or still-missing behavior.
+4. Validate migration version/body provenance and dependencies, not merely filename-prefix equality.
+5. Run or verify exact-head tests and authenticated positive/negative E2E. Only then decide keep, integrate, reopen, or close.
+
+No PR was bulk reopened/closed/merged in this sweep. The 358-manifest coverage is a completed inventory layer, **not** a completed end-to-end audit.
