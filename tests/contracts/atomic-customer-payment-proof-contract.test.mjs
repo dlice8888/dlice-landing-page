@@ -23,8 +23,8 @@ test("customer proof handler uses one atomic database RPC instead of split write
   assert.match(handler, /p_upload_key:/);
   assert.match(handler, /if \(proofError \|\| !proofResult\?\.ok\)/);
   assert.match(handler, /commitLookupError/);
-  assert.match(handler, /if \(commitLookupError\)[\\s\\S]*?return fail/);
-  assert.match(handler, /if \(committedProof\)[\\s\\S]*?return json/);
+  assert.match(handler, /if \(commitLookupError\)[\s\S]*?return fail/);
+  assert.match(handler, /if \(committedProof\)[\s\S]*?return json/);
   assert.match(handler, /storage\.from\("dlice-payment-proofs"\)\.remove\(\[path\]\)/);
   assert.doesNotMatch(handler, /admin\.from\("payment_records"\)\.(insert|update)/);
   assert.doesNotMatch(handler, /admin\.from\("order_reservations"\)\.update/);
