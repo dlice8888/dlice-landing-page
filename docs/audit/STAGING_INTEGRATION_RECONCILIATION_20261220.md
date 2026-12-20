@@ -739,3 +739,36 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - #278/#279/#281/#282/#288 form one Procurement/Finance dependency chain. Do not merge the stacked candidates separately or execute pending migrations before exact-head replay and Finance approval controls.
 - #284 is the canonical Order Management owner candidate; #285 is an independent Admin ACL candidate.
 - #289/#290 are broad consolidation snapshots; no wholesale merge.
+
+
+## Semantic / Inventory, Kitchen and Procurement trace — PR cohort #291–#310
+
+| PR | Status / change | Evidence and disposition |
+|---|---|---|
+| #291 | Closed-unmerged; canonical role naming and dynamic Reseller fixture discovery | Candidate replaces fixed-ID/password assumptions with existing Auth UUIDs and runtime discovery. Check later #306/#310 and current tenant acceptance workflows for carried behavior; do not merge stale branch wholesale. |
+| #292 | Closed-unmerged; restore applied migration sources and repair security replay | Temporary exact-head replay bridge; seven restored SQL sources belong to their originating domain owners. Do not keep this as a separate domain merge; verify source files are retained under canonical domain ownership and applied versions. |
+| #293/#294 | Closed-unmerged; Order Management seven-gap readiness contracts | Documentation/preparation only; both preserve #284 as domain owner. They explicitly say no runtime implementation or migration. Keep #284 as the active Order owner candidate. |
+| #295 | Merged; POS Finished Goods consumption boundary tests | Adds pgTAP assertions that POS consumes Finished Goods, not raw materials; production batch completion creates Finished Goods outputs and ledger rows are immutable. Retain as critical Inventory/Kitchen invariant. |
+| #296 | Merged; Menu/Recipe Owner-only catalog/BOM ACL tests | 25 pgTAP assertions for forced RLS, direct client denial and service-role-only RPCs. It is a security test, not proof of Owner UI workflow E2E. |
+| #297 | Closed-unmerged; repair pgTAP ACL/replay contracts | Fixes malformed procedural tests and distinguishes trigger-returning functions from callable RPCs; authenticated tenant resolver is the intentional exception. Verify its fixes were carried into the current replay harness before closing the unique test disposition. |
+| #298 | Closed-unmerged; Inventory/Warehouse ACL acceptance | Defines 29 assertions across forced RLS, direct client deny, service-role-only Inventory APIs. The body's live baseline had 155 warehouses but zero UOM conversions, stock counts, transfers or waste events; this is a schema/security baseline, not operational Inventory acceptance. |
+| #299 | Closed-unmerged; authenticated Inventory v2 stocktake API | Adds bin/warehouse stocktake, UOM-aware count, independent approval and replenishment policy APIs. It is stacked on #298 and later Inventory owner PRs; do not merge alone. |
+| #300 | Closed-unmerged; UOM conversion approval lifecycle | Adds tenant/item/effective-date scoped request/approval with maker-checker and append-only events. Keep as dependency in the Inventory v2 stack; require current-base integration and real stocktake E2E. |
+| #301 | Closed-unmerged; cross-branch bin transfer lifecycle | Adds tenant-scoped bin transfers with reservation/in-transit/receipt ledger transitions and maker-checker. This is distinct from the older inter-branch stock transfer flow; require exact ledger reconciliation. |
+| #302 | Closed-unmerged; audited replenishment requests | Adds idempotent tenant-scoped request snapshots from server-side suggestions. It is not a PO/requisition; downstream Procurement conversion remains a separate step. |
+| #303 | Closed-unmerged; Kitchen Finished Goods → Inventory v2 bridge | Large 71-ahead/271-behind candidate with tenant/branch/product mapping, independent approval and transactional outbox. Do not merge wholesale; reconcile its unique bridge semantics with current Inventory/Kitchen successors (#315–#318). |
+| #304 | Closed-unmerged; tenant-scoped Procurement requisition ACL | Adds tenant_id/backfill/composite FKs, forced RLS, no direct DML, service-role RPCs and maker/checker. Stacked after #305 and carried into integration candidate #307 and later Procurement ports. Do not merge the stale stack independently. |
+| #305 | Closed-unmerged; link KDS ticket items to production batches | Adds immutable tenant/branch/product-validated batch linkage and append-only link events. Stacked after #303; reconcile against the current Kitchen domain owner (#315) before any reactivation. |
+| #306 | Open; expand role-based tenant isolation from P01–P09 to P01–P15 | Keep HOLD until all 15 probes execute and pass with unambiguous Owner, Reseller, Branch Manager, Cashier, Finance and IT fixtures. Missing fixtures are BLOCKED, never PASS. |
+| #307 | Closed-unmerged; two-parent Kitchen/Procurement integration candidate | GitHub-generated merge of #305/#304 for exact replay, but no reason to merge this stale candidate if current Staging has a newer canonical port. Use it as provenance only. |
+| #308 | Closed-unmerged; verified Platform Owner requisition scope | Forward-only Owner guard; must be included in the canonical Procurement branch if still required. Do not merge its stacked base separately. |
+| #309 | Closed-unmerged; PO receiving to Inventory v2 posting | Adds warehouse/bin provenance and idempotent receipt-to-ledger posting; body describes deployed Staging v116 and no legacy branch_inventory/stock_movements writes. Later #316 and #318 are the newer Procurement owner/receiving stack; compare unique ledger behavior before final close. |
+| #310 | Merged; manual QA Finance Controller provisioning workflow | Provides a guarded Staging-only existing-identity onboarding path through audited HR RPC and exact Finance/Reports/Audit scope. Workflow merge is not proof the Finance identity was provisioned; its actual job may be skipped until manually confirmed. |
+
+### Cohort #291–#310 conclusions
+
+- #295/#296 are important persistent security/inventory invariants; preserve their tests.
+- #299–#302 are interdependent Inventory v2 capabilities, not separate mergeable snapshots; they require the canonical sequence UOM → bin transfer → stocktake/replenishment → Finished Goods bridge.
+- #303–#309 are stacked Kitchen/Inventory/Procurement candidates and must be reconciled together with #315–#318, not merged individually.
+- #306 is the current expanded role-based acceptance candidate; P01–P15 must be executed, not just present in source.
+- #310 is an operational provisioning workflow, but actual provisioning remains a separately gated action and is not inferred from the merged workflow file.
