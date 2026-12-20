@@ -93,7 +93,8 @@ test('ERP preview does not initialize Auth client and operational API calls are 
  assert.match(html,/id="previewPosition"/);
  assert.match(html,/id="previewSwitcher"/);
  assert.ok(html.indexOf('<a href="index.html" class="brand"')<html.indexOf('<div id="previewSwitcher"'));
- assert.ok(html.includes("picker.innerHTML=positionGroups.map"));\n assert.ok(html.includes("ERP_PREVIEW_POSITIONS.filter(p=>p.department===department)"));
+ assert.ok(html.includes("picker.innerHTML=positionGroups.map"));
+ assert.ok(html.includes("ERP_PREVIEW_POSITIONS.filter(p=>p.department===department)"));
  assert.ok(html.includes("if(ERP_PREVIEW_ONLY)return (profile?.previewWorkspaces||[]).includes(item[0])"));
  assert.match(html,/id="previewWorkspacePanel"/);
  assert.doesNotMatch(html,/createClient\s*\(/);
