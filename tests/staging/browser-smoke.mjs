@@ -108,7 +108,7 @@ try {
           const r = el.getBoundingClientRect();
           return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
         };
-        const controls = [...document.querySelectorAll("button:visible, input:visible")].filter(visible);
+        const controls = [...document.querySelectorAll("button, input")].filter(visible);
         const boxes = controls.map(rect);
         const overlaps = [];
         for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
