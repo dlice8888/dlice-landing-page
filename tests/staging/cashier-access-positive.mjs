@@ -118,8 +118,8 @@ async function main() {
   await probe("erp-list-assignments",{branch_id:branchId},403);
   await probe("erp-list-inventory",{branch_id:branchId},403);
   evidence.check_stage="owner_audit_trail";
-  const audits=await rows("admin_audit_logs",{select:"id,actor_user_id,action,entity_type,entity_id,metadata,created_at",action:"eq.tenant_membership_cashier_access_updated",metadata:`cs.${JSON.stringify({target_user_id:cashierUserId,tenant_id:tenantId,branch_id:branchId})}`,order:"created_at.desc",limit:"10"});
-  const accessAudit=audits.filter(a=>a.action==="tenant_membership_cashier_access_updated"&&a.metadata?.target_user_id===cashierUserId&&a.metadata?.tenant_id===tenantId&&a.metadata?.branch_id===branchId);
+  const audits=await rows("admin_audit_logs",{select:"id,actor_user_id,action,entity_type,entity_id,metadata,created_at",action:"in.(tenant_membership_cashier_access_updated,tenant_membership_cashier_access_verified)",metadata:`cs.${JSON.stringify({target_user_id:cashierUserId,tenant_id:tenantId,branch_id:branchId})}`,order:"created_at.desc",limit:"10"});
+  const accessAudit=audits.filter(a=>["tenant_membership_cashier_access_updated","tenant_membership_cashier_access_verified"].includes(a.action)&&a.actor_user_id===ownerUserId&&a.metadata?.target_user_id===cashierUserId&&a.metadata?.tenant_id===tenantId&&a.metadata?.branch_id===branchId);
   assert.ok(accessAudit.length>0,"Owner-audited Cashier permission transition must exist for this exact user, tenant, and branch.");
   evidence.audit_events=accessAudit.map(a=>({id:mask(a.id),actor_user_id:mask(a.actor_user_id),action:a.action,entity_type:a.entity_type,entity_id:mask(a.entity_id),created_at:a.created_at}));
   evidence.result="PASS"; evidence.completed_at=new Date().toISOString(); await save();
