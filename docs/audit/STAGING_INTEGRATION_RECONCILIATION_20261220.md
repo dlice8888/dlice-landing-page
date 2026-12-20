@@ -1,101 +1,156 @@
-# Staging Integration Reconciliation — 2026-12-20
+# Staging Integration Reconciliation — 2026-12-20 (refresh)
 
 ## Scope and safety boundary
 
 Repository: `dlice8888/dlice-landing-page`  
-Target branch snapshot: `staging` at `a878a7aef242a5a3a98ecf2382af333e19cf18ac`  
+Current Staging HEAD at verification: `e0cfcfaad3b77c560f998aae683bba3ccf73f86f`  
 Supabase target: `higoadrzxnhzbbwhdbmh` (`dlice-staging`, PostgreSQL 17, ACTIVE_HEALTHY).
 
-This is a read-only reconciliation checkpoint. No hosted Staging or Production schema/data was mutated. Production remains audit-only. Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`.
+This is a read-only reconciliation refresh. No hosted Staging or Production schema/data was mutated. Production remains audit-only. Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`.
 
-## PR inventory snapshot: #71–#378
+## Complete GitHub PR inventory
 
-GitHub PR search returned 289 PR records in the requested number range:
-- 162 merged
-- 44 open
-- 83 closed without merge
-- 19 issue-number slots did not appear as PRs in the search result (do not assume these are missing PRs; confirm issue-vs-PR type).
+GitHub REST inventory was paginated across all pull requests in the repository. The repository's actual PR numbers run from #1 to #387, but PR numbers are not contiguous.
 
-These counts are an inventory snapshot, not a functional integration score. A merged PR is not proof of E6 acceptance. A closed unmerged PR is not automatically safe to reopen.
+| Scope | Actual PR records | Open | Closed | Merged | Closed unmerged |
+|---|---:|---:|---:|---:|---:|
+| Entire history (#1–#387) | 366 | 48 | 318 | 224 | 94 |
+| Requested range (#71–#378) | 289 | 47 | 242 | 162 | 80 |
 
-Disposition examples verified from PR metadata:
-- #371 is a disposable-only test PR; its body explicitly says it must not be merged and should close after replay evidence is captured. Keep closed.
-- #360 explicitly says it is superseded by #367; #367 is merged. Keep #360 closed.
-- #377 remains an open Draft; its body says exact-head replay and runtime migration verification are pending.
-- #378 remains an open Draft; its preview/UI evidence does not claim authenticated E2E or E6. Its current head is not the current Staging HEAD.
-- #372 is an open audit PR based on an older Staging baseline; refresh its provenance against the current HEAD before relying on its totals.
+These are repository-state counts, not a feature-completion score. A merged PR is not proof of runtime integration or E6. A closed-unmerged PR is not automatically safe to reopen. Each PR still requires file-level delta, commit ancestry, dependency, migration, and test disposition.
 
-Reopen rule: reopen only a closed, unmerged PR whose unique required changes are still absent from the canonical receiving branch and whose branch can be reconciled safely. Do not reopen already merged PRs. For merged work that is incomplete, create a corrective PR. Close obsolete PRs only with explicit replacement/absorption evidence.
+### Reopen/close policy
+
+- Reopen only a closed, unmerged PR when its unique required delta is still absent from the canonical receiving branch and its branch can be reconciled safely.
+- A merged PR cannot be reopened as the same PR. Create a corrective PR if merged functionality is incomplete.
+- Close an obsolete PR only after its unique delta is proven absorbed by a better canonical PR/commit, or its disposable/audit-only purpose has been completed and its evidence retained.
+- Do not bulk reopen, bulk close, bulk merge, or merge the divergent `main` and `staging` branches wholesale.
+
+### Recent disposition examples
+
+- #385 is merged into current Staging and restores the canonical source files for already-applied pricing/reseller migration versions.
+- #386 is closed unmerged and superseded by #385; do not reopen it.
+- #379 is this audit checkpoint. It has been refreshed from its stale initial snapshot. Keep it Draft until the complete PR-by-PR file/commit disposition and remaining acceptance gates are complete.
+- #371 and #360 remain closed as disposable/superseded test work respectively; their historical evidence should remain traceable.
+- #377 remains a Draft Finance tenant-attribution change; its exact-head migration replay, tenant-negative tests, and historical reconciliation must be completed before merge.
+- #372 remains an audit/provenance candidate; rely only on its refreshed evidence at the current Staging HEAD.
+- #373/#374/#378 remain UI/workspace integration candidates; overlapping paths and base commits must be reconciled before merge.
+- #246 is a broad Staging promotion envelope and must not be merged wholesale.
 
 ## Branch and release controls
 
-- Current `staging` HEAD: `a878a7aef242a5a3a98ecf2382af333e19cf18ac`.
-- Current `main` HEAD: `1cd385c169e0269c3873e54f7f04feceb5895cf2`.
-- GitHub compare reports `main` and `staging` as diverged: Staging is 1,865 commits ahead and 64 behind. Do not merge the branches wholesale.
-- GitHub branch metadata reports branch protection disabled on both `main` and `staging`. Establish required checks/review protections before release.
-- On current Staging HEAD, these push workflows completed successfully: Free quality checks (run 50618402875), Feature acceptance/Midtrans contracts (50618402917), and disposable local Supabase migration replay (50618402908).
-- The E6 fixture-cleanup workflow run 50618401605 concluded failure but the Actions API returned zero jobs. Treat this as unresolved workflow-level evidence, not a passing cleanup test and not a test assertion failure.
+- Current `staging` HEAD: `e0cfcfaad3b77c560f998aae683bba3ccf73f86f`.
+- Current compare: `main` and `staging` are diverged; Staging is 1,870 commits ahead and 66 behind main.
+- Do not merge the branches wholesale. Reconcile owner PRs and unique file deltas against current Staging.
+- Branch protection metadata reports protection disabled; required checks and review protections must be addressed before release.
+- Current Staging push workflows on the exact HEAD:
+  - Free quality checks — SUCCESS (run 50626023773).
+  - Free CRM disposable database replay — SUCCESS (50626023809).
+  - Disposable local Supabase migration replay — SUCCESS (50626023749).
+  - Staging Kitchen KDS Offline Contract Tests — SUCCESS (50626023819).
+  - Feature acceptance and Midtrans contracts — SUCCESS (50626023765).
+  - Staging E6 fixture-cleanup workflow — FAILURE (50626022677); Actions API returned zero jobs. Treat as unresolved workflow-level evidence, not a passing cleanup test and not proof of a failing assertion.
+- These runs do not establish authenticated Staging E6 or P01–P09 on this exact HEAD.
 
-## Migration provenance — release blocker
+## Migration source/history reconciliation
 
-Current exact-head tree/history crosswalk:
-- 167 migration source files under `supabase/migrations/`.
+Current exact-head inventory:
+- 168 SQL files under `supabase/migrations/`.
 - 168 applied migration-history records in hosted Staging.
-- 165 version prefixes are shared.
-- Two source-only migrations are pending:
-  - `20261219192000_pos_owner_price_policy_snapshot.sql`
-  - `20261219193000_reseller_catalog_owner_mapping.sql`
-- Three applied history versions have no matching source file in the current Staging migration directory:
-  - `20261219190557` — applied history name `pos_owner_price_policy_snapshot`
-  - `20261219190606` — applied history name `reseller_catalog_owner_mapping`
-  - `20261219190649` — applied history name `reseller_catalog_owner_mapping`
+- 168 exact version-prefix matches.
+- 0 source-only versions.
+- 0 applied-history versions without source.
+- 0 duplicate migration version prefixes.
 
-The two source-only migrations were confirmed present in the current Staging tree. The three applied-only source gaps were not found anywhere in the current recursive Staging tree, including the migration source archive. The two applied reseller versions also share the same history name, so their version-by-version ownership and SQL body provenance require explicit adjudication.
+This supersedes the earlier stale finding of 167 source files, 168 history rows, two source-only versions, and three applied-only versions.
 
-A successful disposable replay on this HEAD is useful, but does not establish schema parity with hosted Staging while three applied migration sources are absent. Do not apply either pending migration to hosted Staging until the three applied sources are recovered or formally dispositioned, the exact source/history crosswalk is complete, and a disposable replay validates the complete canonical source set.
+### Provenance correction by PR #385
 
-## Staging database and operational evidence
+PR #385 merged at current Staging HEAD `e0cfcfa...`. It:
+- Restored canonical source files for the three already-applied versions:
+  - `20261219190557_pos_owner_price_policy_snapshot.sql`
+  - `20261219190606_reseller_catalog_owner_mapping.sql`
+  - `20261219190649_reseller_catalog_owner_mapping.sql`
+- Archived the two later-timestamped candidate files under `docs/migration-source-archive/20261220/`.
+- Added migration alias/source parity contracts.
+- Ran six exact-head workflows successfully: quality, CRM disposable replay, Finance Controller provisioning, Feature acceptance/Midtrans, Kitchen KDS/Offline, and disposable migration replay.
 
-- 253 public tables were returned; all 253 report RLS enabled. This does not prove every policy, grant, RPC, or tenant predicate is correct.
-- Supabase issue checks report:
-  - Leaked-password protection disabled.
-  - `public.pos_resolve_tenant_account_type(uuid)` is a SECURITY DEFINER function executable by `authenticated`; review intended exposure and narrow the ACL if not explicitly required.
-- Live `dlice-orders` Edge Function is ACTIVE version 120 with `verify_jwt=false`. Its handler-level authentication and action authorization must be audited per route; do not infer safety from CORS or the function's global setting.
-- Data counts:
-  - `payment_records`: 6; 3 paid records have no settlement item, totaling Rp660,000.
-  - `pos_sales`: 107 paid; 7 lack a tender, receipt, and `pos_sale_payment` journal link.
-  - `finance_journal_entries`: 166; all 166 have `tenant_id IS NULL`.
-  - The 100 `pos_sale_payment` journal rows each match a POS sale and its branch; all 100 source branches have a tenant.
-  - The 66 `pos_manual_settlement` journal rows each match a settlement with a tenant; no conflicting tenant was found between the settlement and its linked sale branches.
-  - `reseller_sales_orders`: 0; `customer_price_policies`: 0.
-  - `inventory_stock_ledger`: 0; `finished_goods_movements`: 0; `production_batch_outputs`: 0.
-  - `procurement_supplier_invoices`: 0; `procurement_supplier_payments`: 0.
-  - `order_notification_outbox`: 0.
-  - HR has 17 active job positions and 2 employee records.
+The two reseller history entries have different version prefixes but the same history name. This is not a duplicate version; still verify their distinct version-to-body provenance and intended idempotent alias semantics in the migration contract. The archived candidate SQL files are not active migrations and must not be applied.
 
-These counts show schema presence in several domains but not completed live workflow integration. Historical Finance tenant attribution appears source-derivable for the inspected journal rows, but no historical backfill was performed. Prepare a deterministic dry-run mapping, validate row-by-row ownership and branch/tenant consistency, then obtain the required explicit Staging mutation confirmation before any repair.
+Migration source/history version parity is now clear. It does not by itself prove every migration's business semantics, RLS/ACL correctness, runtime use, or E6 acceptance.
+
+## Supabase Staging — read-only operational reconciliation
+
+Project `higoadrzxnhzbbwhdbmh` is ACTIVE_HEALTHY. All 253 public tables returned by the current table inventory report RLS enabled. RLS enabled does not prove that policies, grants, views, SECURITY DEFINER functions, Edge routes, or tenant predicates are correct.
+
+### Payments, POS, and Finance
+
+Read-only SQL on current Staging returned:
+
+| Check | Result |
+|---|---:|
+| `payment_records` | 6 |
+| Paid payment records without settlement item | 3 |
+| Amount of those paid/unsettled records | Rp660,000 |
+| `pos_sales` | 130 |
+| Paid POS sales without tender | 7 |
+| Paid POS sales without receipt | 7 |
+| Paid POS sales without matching `pos_sale_payment` journal | 7 |
+| `finance_journal_entries` | 166 |
+| Journal rows with `tenant_id IS NULL` | 166 |
+
+A separate read-only source mapping check found:
+- 100/100 `pos_sale_payment` journal rows map to POS sales whose branch has a tenant.
+- 66/66 `pos_manual_settlement` journal rows map to settlements whose tenant is populated.
+- No other journal source types were present in the 166-row set.
+
+This gives a deterministic source-side candidate mapping for all 166 Finance rows. It is not permission to mutate historical rows. No tenant backfill, POS backfill, settlement repair, or synthetic transaction was performed. Before any repair, produce row-level dry-run output, assert branch/tenant consistency, define reversibility and audit logging, and obtain explicit Staging mutation approval.
+
+### Business lifecycle evidence
+
+The following live row counts are zero:
+- `reseller_sales_orders`
+- `inventory_stock_ledger`
+- `finished_goods_movements`
+- `production_batches`
+- `purchase_requisitions`
+- `purchase_orders`
+- `purchase_receipts`
+- `order_notification_outbox`
+
+Other schema objects exist, but these zero-row lifecycles are not proven operationally. Required authenticated positive workflows include Reseller order/approval/settlement; Raw Material → WIP → Finished Goods; KDS production batch linkage; Finished Goods inventory posting and POS consumption; procurement requisition → approval → PO → receiving → invoice match → supplier settlement; and order notification outbox delivery.
+
+### Security and Edge Function checks
+
+Supabase issue checks currently report:
+- Leaked-password protection disabled.
+- `public.pos_resolve_tenant_account_type(uuid)` is a SECURITY DEFINER function executable by `authenticated`; confirm intended exposure and narrow the ACL if not required.
+
+Live `dlice-orders` is ACTIVE v120 with `verify_jwt=false`. Handler-level authentication and action authorization must be verified for every route; do not infer safety from CORS or the global JWT setting. Other active webhook functions with `verify_jwt=false` require provider-signature verification and route-specific review.
 
 ## Domain acceptance status
 
-No domain is certified complete solely from schema presence or static contracts. The following require authenticated runtime evidence and reconciliation before release:
-- POS/payment/Finance: resolve the 7 paid POS sales without tender/receipt/journal and 3 paid payment records without settlement item; reconcile immutable receipt, tender, settlement, and ledger totals.
-- Pricing/reseller: verify Owner policy publication/effective dates, immutable price snapshots, reseller catalog mapping, H-2 cutoff, approvals, and a complete reseller order E6.
-- Inventory/Kitchen: prove Raw Material → WIP → Finished Goods, stock ledger movements, KDS production batch links, and POS consumption of Finished Goods only.
-- Procurement: prove requisition → approval → PO → receiving → invoice three-way match → supplier settlement → inventory/Finance posting.
-- Order Management: prove routing, capacity, idempotency, state transitions, cancellation/refund, and notification outbox delivery.
-- HR/workforce: prove position-based workspace access, employee lifecycle, branch assignment, and action-level permission denial.
-- All tenants: execute authenticated P01–P09 (and current required expanded probes) with no skipped/blocked probes represented as PASS.
+No domain is certified DONE solely from schema presence, migration parity, static contracts, or green disposable CI. The following remain unaccepted until authenticated runtime evidence and reconciliation exist:
+
+- POS/Payment/Finance: resolve 7 paid sales without tender/receipt/journal and 3 paid payment records without settlement item; reconcile sale totals, tender allocation, immutable receipt, settlement, cash drawer, refund, stock movement, and balanced Finance journal.
+- Owner pricing/Reseller: verify Owner publication, effective date/scope, immutable order price snapshot, quantity tiers, reseller catalog mapping, H-2/cutoff, approval, payment, and a complete authenticated reseller E6.
+- Inventory/Kitchen: prove Raw Material → WIP → Finished Goods, stock ledger, KDS production-batch linkage, and POS consumption of Finished Goods only.
+- Procurement: prove requisition → approval → PO → receiving → invoice three-way match → supplier settlement → Inventory/Finance posting.
+- Order Management: prove routing, capacity, idempotency, state transitions, cancellation/refund, notification outbox and delivery.
+- HR/Workforce: prove employee lifecycle, position-based workspace access, branch assignment, and action-level allow/deny.
+- SaaS tenant/security: execute authenticated P01–P09 and required expanded probes; no skipped/blocked probe may be represented as PASS.
+- Executive/BI/CRM/Franchise/Delivery/Quality: map each feature to UI, DB entity/relation, RLS/ACL, API/RPC, test, runtime event, and reconciliation evidence.
 
 ## Required next sequence
 
-1. Recover and review the three applied migration source gaps; identify the authoritative originating PR/commit for each.
-2. Rebuild a current-HEAD migration source/history ledger; adjudicate the two source-only pricing/reseller migrations and the duplicate reseller migration history names.
-3. Run disposable PostgreSQL/Supabase replay from the complete canonical source set, plus pgTAP/RLS/ACL and rollback checks.
-4. Rebase/refresh PR #377, #372, #373, #374, and #378 individually onto the current Staging HEAD; do not merge a branch carrying unrelated historical commits.
-5. Repair Finance/POS reconciliation with source-level evidence and explicit Staging-only mutation approval; no guessed tenant attribution or destructive fixture cleanup.
-6. Execute authenticated P01–P09 and domain E2E transactions; capture database reconciliation as E6 evidence.
-7. Merge domain PRs sequentially only after exact-head CI and dependency gates pass. Apply migrations to Staging only after source parity and replay pass. Production remains audit-only.
+1. Complete the 366-PR file-level inventory: all 48 open PRs and 94 closed-unmerged PRs; map each unique delta to one of 18 canonical domains, current Staging commits, migration files, and tests. Keep merged PRs as provenance; corrective work uses new PRs.
+2. Refresh each candidate against current Staging HEAD; identify stale bases, cross-PR path overlaps, stacked dependencies, and already-absorbed changes. No bulk merge.
+3. Produce and review a row-level dry-run Finance tenant attribution mapping for all 166 rows; separately reconcile the 7 POS and 3 payment/settlement exceptions. Do not invent or overwrite historical transaction evidence.
+4. Complete authenticated P01–P09; run POS, Reseller, Kitchen/Finished Goods, Procurement, and Finance positive E2E workflows with exact-head DB reconciliation.
+5. Resolve Supabase security warnings and verify all Edge Function route authorization and webhook signatures.
+6. Merge canonical domain PRs sequentially only after exact-head quality, disposable migration replay, pgTAP/RLS/ACL, runtime E2E, and dependency checks pass.
+7. Apply migrations to shared Staging only after source parity, full replay, dependency review, rollback plan, and explicit Staging mutation approval. Production remains audit-only.
 
 ## Acceptance rule
 
-A feature is DONE only when its UI, API/RPC, database entity/relations, RLS/ACL, tests, and runtime evidence are linked and verified. E6 requires an authenticated transaction plus matching database reconciliation. Static tests, a successful local replay, a deployed preview, or a green workflow with skipped jobs are not substitutes for E6.
+A feature is DONE only when its UI, API/RPC, database entity/relations, RLS/ACL, tests, and runtime evidence are linked and verified. E6 requires an authenticated business transaction plus matching database reconciliation. A successful disposable replay, static contract, preview deployment, or workflow with skipped/unavailable jobs is not a substitute for E6.
