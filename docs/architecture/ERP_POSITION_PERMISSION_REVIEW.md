@@ -113,3 +113,18 @@ This review also found unresolved code-level gaps:
 - Source inspection does not replace per-handler review and negative tenant-A/B, wrong-position, expired-assignment and maker-checker tests.
 
 Detailed evidence and remediation gates are in [ERP_ACTION_PERMISSION_MATRIX_DRAFT.md](./ERP_ACTION_PERMISSION_MATRIX_DRAFT.md). These are blockers to enabling the affected actions, not reasons to expose live APIs in preview. Auth remains deferred and the release gates remain closed. No source authorization logic, RLS, schema, or Staging/Production data was changed by this review.
+
+
+## Read-only Staging recheck — 2026-12-20 (after PR #226/#227 integration)
+
+A fresh aggregate query against project `higoadrzxnhzbbwhdbmh` returned:
+
+- Canonical job positions: **17 total / 17 active**.
+- HR employee records: **2 total / 2 active**.
+- Active employee records joined to an active canonical position: **2**.
+- Active employee records joined to an active tenant membership: **2**.
+- Active employee records joined to a matching active branch assignment (same user, position, and tenant): **2**.
+- Branch assignments: **42 total / 3 currently active**.
+- All **3** currently active branch assignments join to an active tenant membership for the same user and branch tenant.
+
+This is a narrow aggregate reconciliation, not proof that all 17 positions have assigned employees. Fifteen positions remain without a matching active employee record in this snapshot. No employee names, user identifiers, or personal data are copied into this review. No HR, membership, assignment, Auth, or business records were modified.
