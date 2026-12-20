@@ -1,7 +1,7 @@
 -- Owner-audited membership downgrade for an already provisioned/accepted cashier identity.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(12);
 
 insert into public.tenants(id,slug,legal_name,status,plan_code,settings)
 values ('b5000000-0000-4000-8000-000000000001','cashier-access-test','Cashier Access Test','active','starter','{}');
@@ -80,6 +80,20 @@ select is((public.dlice_set_tenant_cashier_access_atomic(
  'b5000000-0000-4000-8000-000000000101',
  'b5000000-0000-4000-8000-000000000011'
 )->>'changed'),'false','replay is idempotent and does not repeat the access transition');
+select is((select count(*)::integer from public.admin_audit_logs
+ where actor_user_id='b5000000-0000-4000-8000-000000000010'
+   and action='tenant_membership_cashier_access_verified'
+   and metadata->>'target_user_id'='b5000000-0000-4000-8000-000000000011'
+   and metadata->>'tenant_id'='b5000000-0000-4000-8000-000000000001'
+   and metadata->>'branch_id'='b5000000-0000-4000-8000-000000000101'),1,
+ 'idempotent Owner re-attestation writes a distinct verification audit event');
+select ok(exists(select 1 from public.admin_audit_logs
+ where actor_user_id='b5000000-0000-4000-8000-000000000010'
+   and action='tenant_membership_cashier_access_verified'
+   and metadata->>'verification_only'='true'
+   and metadata->>'role'='cashier'
+   and metadata->'permissions'='["pos"]'::jsonb),
+ 'verification event records the already-correct state without claiming a permission change');
 select throws_ok(
  $$select public.dlice_set_tenant_cashier_access_atomic(
   'b5000000-0000-4000-8000-000000000011',
