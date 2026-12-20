@@ -367,3 +367,36 @@ This is a focused first cohort, not yet the full 358-PR semantic audit.
 - #35/#36 are the important Procurement source/API/UI path; their historical PR merge status does not replace current authenticated PO receiving and requisition E2E.
 - #40 provides valuable historical E6-like reconciliation for one POS/KDS/stock slice, but does not close current tenant isolation, 150-branch readiness, Finished Goods separation, or all 18 domains.
 - No PR in this cohort was reopened or newly closed during this review.
+
+
+## Semantic / security trace — PR cohort #41–#70
+
+| PR | Status / change | Evidence and disposition |
+|---|---|---|
+| #41 | Merged; exposes staging-only E2E workflows from default branch | Workflow entry-point change only; body explicitly says no workflow was dispatched by this PR. Keep as CI plumbing, not business E2E evidence. |
+| #42 | Merged; explicit deny-all policies for server-only tables | Migration is represented in Staging history as `20261027112330_explicit_deny_policies_server_only_tables`; later source/history reconciliation #59 aligns its canonical filename. |
+| #43 | Closed-unmerged; scheduled Procurement E2E | Explicitly superseded by merged #44 because the repository default branch is `main`, not `staging`. Do not reopen. |
+| #44 | Merged; guarded daily staging Procurement and KDS/POS E2E schedules | Correct default-branch scheduling and fixed Staging target. Its own body says positive E2E artifacts still require review; a schedule is not a PASS. |
+| #46–#56 | Merged; POS/KDS/stock E2E reliability, Owner-only fixture, digest fix, reusable QA recipe, scope, contracts and staging trigger | This is a coherent test-hardening sequence. #51 fixes the real `extensions.digest()` search-path runtime defect; #55 aligns its applied migration version; #56 ensures Staging pushes trigger the positive E2E. Preserve the final canonical implementation and test artifact, not stale intermediate harness versions. |
+| #57 | Merged; clarifies Owner credential preflight | Workflow messaging/fail-closed behavior only; not a credential or runtime success claim. |
+| #58 | Merged; fail-closed unscoped refund guard | Security boundary hardening. It intentionally blocks legacy actions while tenant isolation is uncertified; keep release flags closed until expanded tenant probes pass. |
+| #59 | Merged; deny-policy migration-history alignment | Source filename aligned to already-applied Staging version `20261027112330`; no DDL reapplication. |
+| #60 | Merged; migration drift and no-mutation evidence | Documentation-only historical snapshot. It explicitly does not certify full JWT/PostgREST tenant isolation. |
+| #61 | Merged; migration provenance plus 68 direct REST denial probes | Historical evidence reports 68/68 direct anon CRUD denials and unchanged before/after counts across 17 server-only tables. This is useful API denial evidence, but not the full authenticated two-tenant positive/negative proof. Its body also reported 26 FK coverage gaps at that time, subsequently handled by later index PRs. |
+| #62 | Closed-unmerged; trigger-only RPC EXECUTE revokes | Unique SQL change was already applied to Staging as `20261027140145`; merged #67 later synchronizes the source file. Do not reopen or reapply. |
+| #63 | Closed-unmerged; production `dlice-orders` CORS hardening, base `main` | Production is audit-only under the current release boundary. Runtime probes were not proven in its body; do not reopen or merge this into the Staging ERP work. Keep production review separate. |
+| #64 | Closed-unmerged; early same-tenant stock-transfer guard proposal | Its migration was not applied as written. Staging now has stronger forward-only migration `20261124121046_enforce_same_tenant_stock_transfers`: deterministic branch-row locks, same-tenant transfer enforcement, and a guard against changing a branch tenant after transfer history exists. This is a stronger successor; do not reopen the stale proposal. |
+| #65 | Merged; staff password minimum adjustment | Source validation only at its checkpoint; the PR body says Supabase Auth provider settings and deployed runtime still needed verification. Do not equate source merge with Auth policy acceptance. |
+| #66 | Merged; public P0 checks independent of Owner login | Adds non-mutating CORS, anonymous-auth denial and direct REST RLS checks. Authenticated Owner/branch tests remain separate and are not covered by this public-only workflow. |
+| #67 | Merged; canonical source for already-applied trigger ACL migration | Restores source parity for version `20261027140145`; no DDL reapplication. |
+| #68 | Merged; authenticated two-tenant runtime isolation workflow | The PR initially used legacy Owner/Branch secret names and the trusted job is separate from PR static checks. |
+| #69 | Merged; maps tenant runtime workflow to A/B secret names | Corrects secret-name mapping, but body says actual two-tenant authentication and read-only checks run after merge; this PR alone does not prove they passed. |
+| #70 | Merged; per-tenant login and JWT fallback | Improves per-tenant credential fallback. It is a test harness correction, not evidence that both identities successfully authenticated or that every P01–P09 probe passed. |
+
+### Cohort #41–#70 conclusions
+
+- #43 is explicitly superseded by #44; #62's applied DDL is source-synced by #67; #64's guard was superseded by the stronger #20261124121046 implementation. None should be reopened as-is.
+- #63 is a production-branch change and remains outside the current Staging implementation scope.
+- #68–#70 improve the two-tenant test harness but do not, by themselves, prove the protected workflow actually passed with valid A/B credentials.
+- #61's 68/68 direct anon denial probes do not substitute for authenticated cross-tenant positive/negative probes.
+- No PR in this cohort was reopened or newly closed during this review.
