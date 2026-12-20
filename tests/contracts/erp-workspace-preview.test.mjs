@@ -68,6 +68,18 @@ test('preview selector is responsive, keyboard-visible, and remains outside disa
  assert.ok(html.indexOf('id="previewSwitcher"')<html.indexOf('id="app"'));
  assert.ok(html.includes("picker.addEventListener('change',()=>selectPreviewPosition(picker.value))"));
 });
+test('Landing, Login, and ERP remain separate linked surfaces',async()=>{
+ const landing=await readFile(new URL('../../index.html',import.meta.url),'utf8');
+ const login=await readFile(new URL('../../login.html',import.meta.url),'utf8');
+ const erp=await readFile(new URL('../../erp.html',import.meta.url),'utf8');
+ assert.ok(landing.includes('href="login.html"'));
+ assert.ok(!landing.includes('href="erp.html"'));
+ assert.ok(login.includes('href="index.html"'));
+ assert.ok(login.includes('href="erp.html"'));
+ assert.ok(login.includes('AUTH BELUM DIAKTIFKAN'));
+ assert.ok(!/type="password"|type="email"/.test(login));
+ assert.ok(erp.includes('id="previewSwitcher"'));
+});
 test('preview position permission helpers preserve canonical permissions and fail closed',()=>{
  const cashier=getPreviewPosition('cashier');
  assert.deepEqual(cashier.permissions,['pos']);
