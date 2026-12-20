@@ -55,11 +55,10 @@ test("passwordless helper never creates or mutates Auth users", () => {
   assert.doesNotMatch(authHelper, /createUser|updateUserById|password:/);
 });
 
-test("P01-P09 is manual on Staging and push-triggered only on the exact read-only QA branch", () => {
+test("P01-P09 is manual and push-triggered only on Staging or exact read-only QA branches", () => {
   assert.match(tenantWorkflow, /workflow_dispatch:/);
   assert.match(tenantWorkflow, /^  push:/m);
-  assert.ok(tenantWorkflow.includes("branches: [chore/staging-role-account-identifiers, fix/staging-cross-module-gate-aware-acceptance-20261221]"));
-  assert.ok(!tenantWorkflow.includes("branches: [staging"));
+  assert.ok(tenantWorkflow.includes("branches: [staging, chore/staging-role-account-identifiers, fix/staging-cross-module-gate-aware-acceptance-20261221]"));
   assert.ok(tenantWorkflow.includes("refs/heads/staging"));
   assert.ok(tenantWorkflow.includes("refs/heads/chore/staging-role-account-identifiers"));
 });
