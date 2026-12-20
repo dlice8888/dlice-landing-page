@@ -20,6 +20,17 @@ VALUES (
   'Finance Journal Trigger Test'
 );
 
+-- The POS tenant payment policy requires an active tenant membership.
+-- Use the canonical disposable tenant that owns the fixture branch.
+INSERT INTO public.tenant_memberships (tenant_id, user_id, role, permissions, status)
+VALUES (
+  '00000000-0000-4000-8000-000000000002',
+  'b1000000-0000-4000-8000-000000000001',
+  'tenant_owner',
+  '["*"]'::jsonb,
+  'active'
+);
+
 INSERT INTO public.pos_shifts (id, branch_id, opened_by)
 VALUES (
   'b1000000-0000-4000-8000-000000000002',
