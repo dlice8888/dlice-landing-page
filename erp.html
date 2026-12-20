@@ -737,6 +737,7 @@ window.addEventListener('online',()=>{refreshOfflineQueueStatus().catch(()=>{});
 async function bootstrap(){
  session=null;
  const position=getPreviewPosition('owner');
+ if(!position)throw new Error('Master job position preview belum tersedia.');
  profile={role:'preview',previewPosition:position.code,permissions:getPreviewUiPermissions(position),previewWorkspaces:position.workspaces,canonicalPermissions:position.permissions,display_name:position.label};
  $('app').classList.remove('hidden');$('refresh').classList.add('hidden');$('logout').classList.add('hidden');
  $('who').textContent='MODE PRATINJAU · '+position.label.toUpperCase();
@@ -745,16 +746,18 @@ async function bootstrap(){
  document.querySelector('.branchbar')?.classList.add('hidden');$('loadView')?.classList.add('hidden');
  $('previewWorkspacePanel')?.classList.remove('hidden');
  const banner=document.createElement('section');banner.className='notice';banner.style.marginBottom='16px';
- banner.innerHTML='<strong>MODE PRATINJAU UI/UX — AUTH & DATA LIVE NONAKTIF</strong><p>Landing Page, Login Page, dan ERP adalah tiga sekat terpisah. Pilih jabatan HR untuk meninjau workspace di dalam satu ERP. Data di layar sepenuhnya sintetis; tidak ada koneksi Auth, API operasional, atau database.</p><label for="previewPosition">Preview position / jobdesk</label><select id="previewPosition" style="display:block;width:100%;max-width:440px;min-height:44px;margin-top:6px;padding:8px;border-radius:8px;border:1px solid var(--line)">'+ERP_PREVIEW_POSITIONS.map(p=>'<option value="'+p.code+'">'+p.group+' · '+p.label+'</option>').join('')+'</select><p id="previewPositionDescription">Workspace preview: '+position.group+' · '+position.description+'</p>';
+ banner.innerHTML='<strong>MODE PRATINJAU UI/UX — AUTH & DATA LIVE NONAKTIF</strong><p>Landing Page, Login Page, dan ERP adalah tiga sekat terpisah. Gunakan pilihan jabatan di samping identitas ERP untuk meninjau workspace berdasarkan jobdesk. Semua konten bersifat sintetis; tidak ada koneksi Auth, API operasional, atau database.</p>';
  document.querySelector('main.wrap').prepend(banner);
- const picker=banner.querySelector('#previewPosition');picker.value=position.code;
- picker.addEventListener('change',()=>{
-  const selected=getPreviewPosition(picker.value);
+ const switcher=$('previewSwitcher'),picker=$('previewPosition');
+ picker.innerHTML=ERP_PREVIEW_POSITIONS.map(p=>'<option value="'+esc(p.code)+'">'+esc(p.department)+' · '+esc(p.label)+'</option>').join('');
+ picker.value=position.code;switcher.style.display='flex';
+ function selectPreviewPosition(code){
+  const selected=getPreviewPosition(code);if(!selected)return;
   profile={role:'preview',previewPosition:selected.code,permissions:getPreviewUiPermissions(selected),previewWorkspaces:selected.workspaces,canonicalPermissions:selected.permissions,display_name:selected.label};
   $('who').textContent='MODE PRATINJAU · '+selected.label.toUpperCase();
-  banner.querySelector('#previewPositionDescription').textContent='Workspace preview: '+selected.group+' · '+selected.description;
   const first=navItems.find(item=>allowedNav(item));showView(first?first[0]:'dashboard');
- });
+ }
+ picker.addEventListener('change',()=>selectPreviewPosition(picker.value));
  document.querySelectorAll('#app button:not([data-view]),#app input,#app select,#app textarea').forEach(el=>{el.disabled=true;el.setAttribute('aria-disabled','true')});
  buildNav();showView('dashboard');
 }
