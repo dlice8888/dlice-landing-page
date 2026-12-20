@@ -217,7 +217,7 @@ async function main() {
         limit: "2",
       }, headers, "verify_branch_assignment_failed"),
       rows(base, "hr_employee_records", {
-        select: "tenant_id,employee_user_id,employee_number,display_name_snapshot,primary_branch_id,job_position_id,employment_status",
+        select: "id,tenant_id,employee_user_id,employee_number,display_name_snapshot,primary_branch_id,job_position_id,employment_status",
         tenant_id: `eq.${TENANT_ID}`,
         employee_user_id: `eq.${targetUserId}`,
         limit: "2",
