@@ -976,7 +976,7 @@ async function loadOwnerCatalogView(){
  ]);
  ownerCatalogTenants=tenantData.tenants||[];
  ownerCatalogBranches=branchData.branches||[];
- ownerCatalogProducts=(productData.products||[]).filter(p=>!/^qa-/i.test(p.slug||'')&&!/^\\[test only\\]/i.test(p.name||''));
+ ownerCatalogProducts=(productData.products||[]).filter(p=>!/^qa-/i.test(p.slug||'')&&!/^\[test only\]/i.test(p.name||''));
  renderOwnerProductList();
  fillSelect('ownerCatalogTenant',ownerCatalogTenants,'id',t=>(t.legal_name||t.slug)+' · '+t.slug,'Pilih tenant katalog');
  if(!$('ownerCatalogTenant').value){
