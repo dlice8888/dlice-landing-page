@@ -77,15 +77,15 @@ test("legacy payment declaration endpoint is read-only after atomic proof submis
 });
 
 test("expired reservations are released safely and late payment cannot revive cancelled orders", () => {
-  assert.match(lifecycleMigration, /CREATE OR REPLACE FUNCTION public\\.expire_stale_order_reservations/);
-  assert.match(lifecycleMigration, /SECURITY DEFINER[\\s\\S]*?SET search_path TO ''/);
+  assert.match(lifecycleMigration, /CREATE OR REPLACE FUNCTION public\.expire_stale_order_reservations/);
+  assert.match(lifecycleMigration, /SECURITY DEFINER[\s\S]*?SET search_path TO ''/);
   assert.match(lifecycleMigration, /FOR UPDATE OF o SKIP LOCKED/);
-  assert.match(lifecycleMigration, /status = 'pending_verification'[\\s\\S]*?NOT EXISTS/);
+  assert.match(lifecycleMigration, /status = 'pending_verification'[\s\S]*?NOT EXISTS/);
   assert.match(lifecycleMigration, /status = 'expired'/);
   assert.match(lifecycleMigration, /capacity_released_at/);
-  assert.match(lifecycleMigration, /cron\\.schedule\\([\\s\\S]*?\\* \\* \\* \\* \\*/);
-  assert.match(lifecycleMigration, /REVOKE ALL ON FUNCTION public\\.expire_stale_order_reservations[\\s\\S]*?FROM PUBLIC, anon, authenticated/);
-  assert.match(lifecycleMigration, /v_operational_status IN \\('cancelled','completed'\\)/);
-  assert.match(lifecycleMigration, /v_fulfillment_status IN \\('failed','cancelled','fulfilled'\\)/);
+  assert.match(lifecycleMigration, /cron\.schedule\([\s\S]*?\* \* \* \* \*/);
+  assert.match(lifecycleMigration, /REVOKE ALL ON FUNCTION public\.expire_stale_order_reservations[\s\S]*?FROM PUBLIC, anon, authenticated/);
+  assert.match(lifecycleMigration, /v_operational_status IN \('cancelled','completed'\)/);
+  assert.match(lifecycleMigration, /v_fulfillment_status IN \('failed','cancelled','fulfilled'\)/);
   assert.match(lifecycleMigration, /status = 'held_for_verification'/);
 });
