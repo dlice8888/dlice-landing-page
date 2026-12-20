@@ -671,3 +671,37 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - #242/#244/#245 provide catalog publication/pricing guardrails but do not establish active online-order branches or public checkout E2E.
 - #246 is a non-mergeable Staging-to-main snapshot; #247's role matrix is not itself proof that all role identities passed P01–P09.
 - #248/#249 are a concrete example of an API-to-Storage runtime gap closed by adding the missing private bucket and aligning source history.
+
+
+## Semantic / release-control trace — PR cohort #251–#270
+
+| PR | Status / change | Evidence and disposition |
+|---|---|---|
+| #251 | Merged; reconcile migration-repair baseline after Delivery bucket | Updates the protected history-only repair workflow baseline after #248/#249. It does not execute migrations or DDL. |
+| #252 | Closed-unmerged; audited private Delivery proof retrieval | Stale rebase; its unique implementation was ported to merged #268. No reopen. |
+| #253 | Merged; remove Finance permission from Branch Manager default | Narrow migration removes Finance from exactly one active job-position default, without rewriting memberships/profiles/Auth/assignments. |
+| #254 | Merged; align Branch Manager migration source history | Reconciles source filename to applied version `20261210132610`; no DDL reapplication. |
+| #255 | Merged; dynamic action-auth inventory | Removes brittle hard-coded 270 count and tests every discovered action. Important because Edge action count changes over time; keep inventory dynamically discovered. |
+| #256 | Merged; align Owner-audited Branch Manager provisioning migration | Source-only parity to applied version `20261210140511`. |
+| #257 | Merged; accept fail-closed 401 for unprovisioned IT inventory access | Corrects P07's expected status to accept either 401 or 403 while still rejecting all 2xx access. A denial must remain denial; do not weaken the endpoint. |
+| #258 | Merged; correct migration-history repair baseline | Reconciles metadata-only remote history repair to the verified 132 applied + 2 pending + 0 remote-only state at that checkpoint. It intentionally does not apply the two pending migrations. |
+| #259 | Merged; P01–P09 summary count correction | Counts only P01–P09; six PREFLIGHT rows remain informational. Its historical run 9/9 PASS must not be mistaken for current Dec-20 exact-head evidence. |
+| #260 | Merged; expose migration history repair workflow on main | Workflow discoverability only; repair remains manual, staging-only, explicit-confirmation, metadata-only. |
+| #261 | Merged; use remote migration list in repair workflow | Corrects workflow to inspect the remote project, not a nonexistent local database. |
+| #262 | Merged; port remote migration list fix to Staging workflow | Workflow-only correction on the branch where dispatch actually executes. |
+| #263 | Merged; target remote migration history repair | Adds `--remote` so the approved metadata-only repair targets the linked Staging project. No SQL migration is executed. |
+| #264 | Merged; non-interactive migration repair confirmation | Adds CLI `--yes` while retaining exact branch/project/version allowlists and manual confirmation. |
+| #265 | Merged; parse migration-list separators and make repair idempotent | Prevents repeat repair after the five remote-only versions have already been retired. Keeps exact 132/2/0 assertions. |
+| #266 | Merged; HR Head Office onboarding and label provenance | Adds DLC-HQ-specific assignment constraints and Finance Controller role mapping; also retires a superseded pending source. Verify current employee onboarding E2E separately. |
+| #267 | Merged; align HR migration source version | Source-only alignment to applied version `20261211002331`; no HR employee identity or record is created by the migration. |
+| #268 | Merged; current-base audited Delivery proof retrieval | Canonical successor to #252. Adds permission/evidence/bucket/tenant/branch/dispatch validation, 60-second signed URL and audit persistence before URL return. Its body says no deployment was performed by the PR; verify current deployed version and authenticated cross-branch denial separately. |
+| #269 | Merged; keep raw-material consumption in Production only | Corrects the intentionally pending POS cash-tender source so POS does not decrement raw materials; POS consumes Finished Goods through the ledger trigger. Source remained pending pending migration review. |
+| #270 | Merged; preserve chronological POS replay and Finished Goods state | Adds a fail-closed guard so replay of the historical pending POS migration does not downgrade the active Finished Goods-only trigger. No Supabase mutation. |
+
+### Cohort #251–#270 conclusions
+
+- #252 is superseded by #268; do not reopen.
+- #255 and #257 are key test-integrity controls: dynamic action inventory and strict denial semantics.
+- #258–#265 are metadata-only migration-history repair workflow corrections, not schema migrations; they must never be counted as DDL applied.
+- #269/#270 concern the one pending POS cash-tender source and Finished Goods-only invariant. Do not apply that pending migration without exact dependency replay and a proof that the guard preserves the live Finished Goods trigger.
+- #268's signed-URL implementation still requires a current authenticated retrieval/denial test and deployment evidence; merged source alone is not runtime acceptance.
