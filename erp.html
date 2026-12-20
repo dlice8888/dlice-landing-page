@@ -423,6 +423,8 @@ main,.wrap,.app,.workspace,.sidebar,.panel,.metric,.field,.branchbar,.heading,.p
 <script type="module">
 import { ERP_PREVIEW_POSITIONS, getPreviewPosition, getPreviewUiPermissions } from './src/erp-workspace-preview.mjs';
 import { ERP_PREVIEW_WORKSPACES } from './src/erp-workspace-preview-content.mjs';
+import { applyDliceBusinessLanguage } from './src/erp-business-language.mjs';
+applyDliceBusinessLanguage(document);
 const API=null; // No operational API client exists in preview; Auth integration is a later phase.
 const ERP_PREVIEW_ONLY=true; // Auth and live data intentionally deferred.
 const $=id=>document.getElementById(id),money=n=>'Rp'+Number(n||0).toLocaleString('id-ID'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
