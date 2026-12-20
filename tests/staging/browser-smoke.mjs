@@ -87,6 +87,48 @@ try {
     const overflow = await homepage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     assert.equal(overflow, false, "homepage has horizontal overflow at mobile width");
   });
+  // Responsive regression matrix for the reviewed candidate. These checks cover
+  // unauthenticated shell geometry only; authenticated role dashboards require
+  // the separate credentialed acceptance workflow.
+  for (const width of [320, 360, 390, 430, 768, 820, 1024, 1280, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: width < 600 ? 844 : 900 } });
+    await configurePage(page);
+    await check(`BROWSER-ERP-RESPONSIVE-${width}`, async () => {
+      const response = await page.goto(`${base}/erp.html`, { waitUntil: "domcontentloaded", timeout: 45000 });
+      assert.ok(response && response.status() < 400, `HTTP ${response?.status()}`);
+      await assertNotVercelProtection(page);
+      await page.locator("#username").waitFor({ state: "visible", timeout: 15000 });
+      const geometry = await page.evaluate(() => {
+        const visible = (el) => {
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return s.display !== "none" && s.visibility !== "hidden" && r.width > 0 && r.height > 0;
+        };
+        const rect = (el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+        };
+        const controls = [...document.querySelectorAll("button:visible, input:visible")].filter(visible);
+        const boxes = controls.map(rect);
+        const overlaps = [];
+        for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i], b = boxes[j];
+          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 &&
+              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) overlaps.push([i, j]);
+        }
+        return {
+          width: window.innerWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+          controlCount: controls.length,
+          overlappingControls: overlaps.length
+        };
+      });
+      assert.ok(geometry.scrollWidth <= width + 1, `horizontal overflow: ${JSON.stringify(geometry)}`);
+      assert.equal(geometry.overlappingControls, 0, `interactive controls overlap: ${JSON.stringify(geometry)}`);
+    });
+    await page.close();
+  }
+
 } finally {
   await browser.close();
 }
