@@ -7,6 +7,90 @@
 @media(max-width:760px){.wrap{width:calc(100% - 24px)}.topin{min-height:66px;flex-wrap:wrap;padding:9px 0;gap:8px}.preview-switcher{order:3;flex:1 1 100%;max-width:none;gap:8px}.preview-switcher label{min-width:106px}.topactions{gap:7px}.who{display:none}.app{display:block}.sidebar{display:none}.mobilebar{display:flex;gap:7px;overflow-x:auto;position:sticky;top:66px;z-index:8;padding:8px 0 10px;margin-bottom:12px;background:var(--cream)}.mobilebar .navbtn{white-space:nowrap;flex:0 0 auto;padding:9px 12px;min-height:40px}.metrics{gap:8px}.metric{padding:13px}.panel{padding:14px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.heading h1{font-size:32px}.branchbar{align-items:stretch}.branchbar select{max-width:none;width:100%}.branchbar .field{width:100%}.positem{grid-template-columns:minmax(0,1fr) 76px}.positem .pricecol{grid-column:1/-1;display:flex;justify-content:space-between}.listitem{display:block}.listitem .actions{justify-content:flex-start;margin-top:10px}main{padding-top:14px}}
 @media(max-width:390px){.metrics{grid-template-columns:1fr 1fr}.metric strong{font-size:21px}.brand{font-size:19px}.brand small{font-size:8px;letter-spacing:.12em}.preview-switcher label{min-width:92px;font-size:9px}.topactions button{padding:9px 10px}.positem{gap:7px;padding:9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+
+/* 2026-12-20 layout integrity: prevent content collisions at every viewport. */
+:root{--erp-layout-gap:clamp(10px,1.4vw,22px)}
+html,body{max-width:100%;min-width:320px}
+body{overflow-x:clip}
+main,.wrap,.app,.workspace,.sidebar,.panel,.metric,.field,.branchbar,.heading,.panelhead,.actions,.listitem,.notice,.tablewrap{min-width:0;max-width:100%}
+.app{grid-template-columns:minmax(184px,230px) minmax(0,1fr);column-gap:var(--erp-layout-gap)}
+.sidebar{align-self:start;max-height:calc(100dvh - 112px);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.workspace>*{min-width:0;max-width:100%}
+.heading,.panelhead{align-items:flex-start}
+.heading>*,.panelhead>*{min-width:0;max-width:100%}
+.heading .actions,.panelhead .actions,.actions{display:flex;flex-wrap:wrap;align-items:center;min-width:0}
+.heading button,.panelhead button,.actions button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.navbtn{width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.mobilebar{max-width:100%;min-width:0;overscroll-behavior-x:contain;scrollbar-width:thin}
+.mobilebar .navbtn{width:auto;max-width:min(78vw,280px);white-space:normal;text-align:center;flex:0 0 auto}
+.branchbar>*{min-width:0}
+.branchbar .field{flex:1 1 220px}
+.branchbar select{width:100%;min-width:0;max-width:100%}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric strong,.metric small,.panel h2,.panel p,.listitem strong,.listitem small,td,th{overflow-wrap:anywhere;word-break:normal}
+.tablewrap{width:100%;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x}
+.tablewrap table{width:100%;min-width:600px}
+.formgrid>*{min-width:0}
+.formgrid input,.formgrid select,.formgrid textarea{max-width:100%;min-width:0}
+.listitem{flex-wrap:wrap}
+.listitem>*{min-width:0;max-width:100%}
+.listitem .actions{max-width:100%}
+.positem{grid-template-columns:minmax(0,1fr) minmax(72px,95px) minmax(88px,110px)}
+.positem>*{min-width:0}
+@media(max-width:1050px){
+  .app{grid-template-columns:minmax(176px,200px) minmax(0,1fr)}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .app{display:block}
+  .sidebar{display:none}
+  .mobilebar{position:relative;top:auto;z-index:auto;display:flex;flex-wrap:nowrap;margin:0 0 12px;padding:8px 0 10px;max-width:100%}
+  .mobilebar .navbtn{flex:0 0 auto}
+  .heading{gap:10px}
+  .heading>div:first-child{flex:1 1 100%}
+  .heading .actions{width:100%}
+  .heading .actions button{flex:0 1 auto}
+  .branchbar{display:flex;flex-wrap:wrap}
+  .branchbar .field{flex:1 1 100%;width:100%}
+  .branchbar .pill{max-width:100%;overflow-wrap:anywhere}
+  .panelhead{display:flex;flex-wrap:wrap}
+  .panelhead>div{flex:1 1 100%}
+  .panelhead>button{max-width:100%}
+  .listitem{display:flex;flex-wrap:wrap}
+  .listitem .actions{justify-content:flex-start}
+  .positem{grid-template-columns:minmax(0,1fr) minmax(68px,82px)}
+  .positem .pricecol{grid-column:1/-1}
+}
+@media(max-width:480px){
+  .topin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 0}
+  .brand{min-width:0;max-width:100%;font-size:clamp(17px,5vw,20px);overflow-wrap:anywhere}
+  .brand small{font-size:9px;letter-spacing:.1em;overflow-wrap:anywhere}
+  .topactions{display:flex;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;min-width:0;gap:6px}
+  .topactions button{max-width:100%;white-space:normal}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metric{min-width:0;padding:11px}
+  .metric strong{font-size:clamp(18px,5vw,22px)}
+  .panel{padding:12px}
+  .actions button{flex:1 1 auto}
+  .mobilebar .navbtn{max-width:72vw;padding:9px 10px}
+}
+@media(max-width:360px){
+  .wrap{width:calc(100% - 20px)}
+  .topin{align-items:flex-start}
+  .topactions{width:100%;justify-content:flex-start}
+  .heading h1{font-size:clamp(25px,8vw,30px)}
+  .metrics{grid-template-columns:1fr 1fr;gap:7px}
+  .metric{padding:9px}
+  .metric strong{font-size:18px}
+  .mobilebar{gap:5px}
+  .mobilebar .navbtn{max-width:68vw;font-size:11px}
+  .positem{grid-template-columns:minmax(0,1fr) 68px;padding:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mobilebar{scroll-behavior:auto}
+}
+
 </style></head><body>
 <header class="topbar"><div class="wrap topin"><a href="index.html" class="brand" aria-label="Kembali ke website D’Lice">D’Lice <small>OPERASIONAL · POS · MULTI-BRANCH ERP</small></a><div id="previewSwitcher" class="preview-switcher" role="group" aria-label="Gerbang preview workspace sementara, bukan autentikasi"><label for="previewPosition">LIHAT WORKSPACE</label><select id="previewPosition" aria-label="Pilih job position untuk preview workspace"><option value="">Memuat jabatan…</option></select></div><div class="topactions"><span id="who" class="who" aria-live="polite" aria-atomic="true"></span><button id="refresh" class="secondary hidden">Refresh</button><button id="logout" class="secondary hidden">Keluar</button></div></div></header>
 <main class="wrap">
