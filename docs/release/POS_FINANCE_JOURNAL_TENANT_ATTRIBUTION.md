@@ -1,5 +1,9 @@
 # POS Finance journal tenant attribution
 
+## Applied Staging migration
+
+Supabase Staging records this migration as version `20261220145758` (`finance_pos_journal_tenant_attribution`). The repository source filename uses the exact applied version; this PR is source/history alignment only and does not reapply DDL.
+
 ## Scope
 
 The POS payment and settlement journal write paths must persist the tenant that owns
