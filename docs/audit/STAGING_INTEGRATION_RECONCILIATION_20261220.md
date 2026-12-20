@@ -165,3 +165,63 @@ No domain is certified DONE solely from schema presence, migration parity, stati
 ## Acceptance rule
 
 A feature is DONE only when its UI, API/RPC, database entity/relations, RLS/ACL, tests, and runtime evidence are linked and verified. E6 requires an authenticated business transaction plus matching database reconciliation. A successful disposable replay, static contract, preview deployment, or workflow with skipped/unavailable jobs is not a substitute for E6.
+
+
+---
+
+## Execution addendum — 2026-12-20 (after explicit Staging mutation approval)
+
+The user explicitly authorized Staging mutations with `confirm_staging_mutations=true`. Production remains audit-only.
+
+### Current Staging baseline recheck
+
+- Project `higoadrzxnhzbbwhdbmh` is `ACTIVE_HEALTHY`, PostgreSQL 17.11.
+- Hosted migration history contains **168 applied migrations**, latest version `20261219190649`.
+- Current catalog has **256 public tables** and **313 public functions**. This replaces the older table count in the original checkpoint; it is a fresh catalog count, not a functional-completion score.
+- The migration history and PR #379's 168-file source-parity report agree on 168 versions. No new migration was applied in this execution because no pending, reviewed migration was established as safe to apply.
+- `main` and `staging` remain diverged: Staging 1,870 commits ahead and 66 behind main. No branch promotion or bulk merge was performed.
+
+### Completed Staging data repair — Finance tenant attribution
+
+A source-backed, idempotent attribution repair was executed on `finance_journal_entries`:
+
+- 100 `pos_sale_payment` journal rows received `tenant_id` from the source POS sale's branch tenant.
+- 66 `pos_manual_settlement` journal rows received `tenant_id` from the source `payment_settlements.tenant_id`.
+- The update was constrained to rows with NULL tenant attribution and matched source records. For POS sales, the journal branch had to equal the source sale branch.
+- The subsequent independent verification query returned:
+  - 166 total journal rows.
+  - 0 rows with NULL `tenant_id`.
+  - 100 attributed POS-sale journal rows.
+  - 66 attributed settlement journal rows.
+  - 0 POS-sale tenant mismatches.
+  - 0 settlement tenant mismatches.
+
+No journal amount, debit/credit account, date, source type, source ID, status, or business transaction was changed. The existing journal-period guard permits this tenant-only correction; all 166 rows were posted with no linked fiscal period. This is a Staging data repair, not a migration-history change.
+
+### Remaining reconciliation exceptions — not fabricated
+
+Fresh Staging checks after the Finance repair still identify:
+
+- **3 paid online bank-transfer payment records without settlement items**, total Rp660,000. They are legacy order records 1–3; each has a payment proof and verified timestamp, but no branch assignment. There is no trustworthy provider settlement batch/item mapping to create settlement rows without inventing financial evidence.
+- **7 paid POS sales without tender, receipt, or matching Finance journal.** These are QA transactions of Rp100 each, cash, each with one sale item. They must be resolved through the canonical POS finalize/repair workflow or explicitly classified as disposable fixtures with retained evidence. No synthetic tender, receipt, or journal was inserted.
+- Zero live rows remain in reseller orders, inventory stock ledger, Finished Goods movements, production batches, purchase requisitions, purchase orders, purchase receipts, and order notification outbox. The schema is present, but these business lifecycles still lack live positive transaction evidence.
+
+### Security warning disposition
+
+- Leaked-password protection remains disabled at the Supabase Auth platform level.
+- `public.pos_resolve_tenant_account_type(uuid)` is SECURITY DEFINER and executable by `authenticated`. Its body requires `auth.uid()` and an active tenant membership (or platform-owner app metadata), and sets an empty search_path. This looks like an intentionally user-context resolver, so its EXECUTE grant was **not** revoked blindly. It remains a security review item requiring explicit call-path confirmation and negative tenant tests.
+- No release flags were changed. `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain mandatory.
+
+### Tests and changes in this execution
+
+- Finance tenant attribution: post-update SQL verification **PASS** (166/166 attributed, 0 nulls, 0 mismatches).
+- Migration application: **not run**; hosted history is already at 168 applied versions and no reviewed pending migration was selected.
+- P01–P09 authenticated acceptance and business E6: **not run / not proven** on this execution.
+- No PR was merged, reopened, or closed. No Edge Function was deployed. No Production resource was changed.
+
+### Updated next actions
+
+1. Reconcile the 7 QA POS sales through a controlled test-fixture cleanup or canonical transaction-finalization path; preserve the transaction evidence and avoid synthetic financial postings.
+2. Resolve the 3 legacy online payments using their payment-proof and bank-settlement evidence; do not create settlement items without matching bank/provider evidence.
+3. Complete the per-PR inventory and delta mapping for all PRs #1–#379; this execution does not certify that audit complete.
+4. Run authenticated P01–P09 and domain E6 workflows, then merge only exact-head, dependency-ordered canonical PRs with successful replay and reconciliation.
