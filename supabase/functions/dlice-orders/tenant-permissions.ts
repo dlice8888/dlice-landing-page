@@ -70,10 +70,7 @@ export function resolveTenantPermissionsForTenant(
   });
 
   const constrainedSets = permissionSets.filter((set) => !set.has("*"));
-  // This legacy resolver has no explicit tenant context. A wildcard membership
-  // must never become a global "*" permission that downstream handlers can
-  // mistake for Platform Owner authority. Wildcard-only memberships fail closed.
-  if (constrainedSets.length === 0) return [];
+  if (constrainedSets.length === 0) return ["*"];
 
   const [first, ...rest] = constrainedSets;
   return [...first]
@@ -102,9 +99,10 @@ export function resolveTenantScopedPermissions(
   });
 
   // A wildcard is a grant for that membership only; it does not widen a narrower
-  // membership. Therefore wildcard sets are neutral when intersecting memberships.
+  // membership. This resolver has no explicit tenant context, so wildcard-only
+  // membership sets must never become a global "*" permission.
   const constrainedSets = permissionSets.filter((set) => !set.has("*"));
-  if (constrainedSets.length === 0) return ["*"];
+  if (constrainedSets.length === 0) return [];
 
   const [first, ...rest] = constrainedSets;
   return [...first]
