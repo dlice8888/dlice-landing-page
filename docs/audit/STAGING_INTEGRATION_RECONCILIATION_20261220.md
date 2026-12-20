@@ -772,3 +772,27 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - #303–#309 are stacked Kitchen/Inventory/Procurement candidates and must be reconciled together with #315–#318, not merged individually.
 - #306 is the current expanded role-based acceptance candidate; P01–P15 must be executed, not just present in source.
 - #310 is an operational provisioning workflow, but actual provisioning remains a separately gated action and is not inferred from the merged workflow file.
+
+
+## Semantic / domain consolidation trace — PR cohort #311–#320
+
+| PR | Status / change | Evidence and disposition |
+|---|---|---|
+| #311 | Merged; canonical source recovery for applied Inventory/Kitchen/Procurement migrations | Sole canonical source owner for eleven already-applied domain migrations plus ACL correction; removes duplicate migration paths from #298–#309. Source restoration, not DDL rollout. |
+| #312 | Merged; align tenant-account resolver ACL source version | Reconciles to applied version `20261215190335`. Authenticated EXECUTE is intentional for the guarded resolver; anon and service_role are denied. Do not blindly revoke authenticated. |
+| #313 | Merged; restore five applied Procurement/AP migration sources | Source restoration only for versions `20261212063325`, `20261212063328`, `20261212063330`, `20261212063335`, `20261212070155`; includes regression tests and release note. No reapplication. |
+| #314 | Closed-unmerged; Inventory & Warehouse authenticated operations | Broad candidate based on #298; its unique Edge API, release notes, pgTAP and Node contracts were ported to merged #317 (and its exact current Inventory base). Do not reopen. |
+| #315 | Closed-unmerged; Kitchen Finished Goods bridge and KDS production-batch linkage | Intermediate domain port from #303/#305, later superseded by clean-base #317. Do not merge the stacked branch. |
+| #316 | Closed-unmerged; Procurement requisition, invoice evidence and receiving | Intermediate stacked port from #307–#309, later superseded by clean-base #318. Do not merge separately. |
+| #317 | Merged; canonical Kitchen & Production owner | Clean-base port of Finished Goods bridge, POS Finished Goods boundary, KDS production-batch linkage, updated Edge Function/tenant permissions, tests, release notes and CI. No new migration; canonical applied sources are from #311. Requires live mapping approval, outbox processing and stock-ledger reconciliation before operational acceptance. |
+| #318 | Merged; canonical Procurement & Supplier owner | Clean-base port of requisitions, supplier invoice byte verification, AP/receiving contracts and authenticated P2P acceptance. No new migration; source versions restored by #311/#313. The PR body still requires protected Staging positive receiving E2E; merge alone is not E6. |
+| #319 | Merged; current 18-domain governance and migration provenance | Clean-base port of unique #289 governance paths and current replay/security contracts. Historical feature statuses remain conservative; do not treat the 18-domain ledger as live acceptance. |
+| #320 | Merged; read-only Midtrans status audit | Canonical source for #223's read-only sandbox GET lookup with authenticated Platform Owner, explicit read-only confirmation and bounded IDs. It does not mutate Midtrans or D’Lice payment state; no settlement is created. |
+
+### Cohort #311–#320 conclusions
+
+- #311/#312/#313 are source-provenance and ACL-history reconciliation; do not replay applied SQL.
+- #314/#315/#316 are superseded by canonical domain owners #317/#318; no wholesale reactivation.
+- #317/#318 are the correct Inventory/Kitchen/Procurement integration owners after the dependency chain. Their live acceptance still depends on mapping approval, transactional outbox processing, P2P receiving and ledger reconciliation.
+- #319 is the canonical governance/crosswalk port from #289, not evidence that all 189 features are complete.
+- #320 is a read-only Midtrans diagnostic; it must not be counted as payment settlement or Finance reconciliation.
