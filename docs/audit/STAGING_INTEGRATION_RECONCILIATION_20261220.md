@@ -1072,3 +1072,18 @@ File-level overlap shows #171 shares 46/68 paths with #162 and 8/15 paths with #
 - #209 merged the existing least-privilege Cashier E2E harness, but its PR states the workflow was not dispatched and no runtime PASS/E6 was claimed.
 - #210 merged a single manual-only Cashier POS E6 workflow that sequences Cashier access acceptance before POS/KDS/stock/cash E2E and requires explicit staging mutation confirmation. Its PR also states no workflow dispatch occurred. The connected GitHub action surface available in this session does not provide workflow dispatch, so current POS E6 remains NOT VERIFIED.
 
+
+
+### #211–#220 — historical cash repair, Finance approval and tenant release gates
+
+- #211 merged exact source restoration for two already-applied Order Management/refund migrations. It restores migration provenance only; no schema replay or business-data mutation.
+- #212 merged a service-role-only, atomic repair RPC and manual runner for seven historical cash-paid QA sales. Its own body describes a guarded staging dispatch; do not infer that the seven sales were actually backfilled from merge status.
+- #213 merged the migration source filename alignment to the Staging-generated version `20261204151154`; the SQL body is byte-identical to the applied body.
+- #214 merged an exact-allowlist RPC to reconstruct historical cash reconciliation snapshots after tender backfill. Its PR explicitly did not apply the migration.
+- #215 remains open Draft for the guarded seven-sale backfill; exact-head CI was 13/13 PASS in its recorded update, but it is unmerged and no approvals are recorded.
+- #216 remains open for the Finance Controller approval gate. It separates Cashier acceptance, request submission and actual historical cash posting into mutually exclusive manual operations. No posting is inferred from source/contract tests.
+- #217 remains open with a broad historical-cash materiality SQL guard candidate; its empty description and large file set require a separate provenance/base review before any action.
+- #218 merged a critical per-action tenant security gate: uncertified tenant-sensitive routes remain blocked even if a global release flag is later changed. This is stronger than relying only on the global release switch.
+- #219 merged the manual audited Tenant B acceptance/repair path, but the PR explicitly does not claim runtime deployment or P01–P09 PASS.
+- #220 merged the source for a narrowly scoped audited Tenant B branch-manager profile activation RPC, but the PR explicitly states no migration replay/application or Staging mutation. Verify whether its migration is later applied before claiming the fixture is active.
+
