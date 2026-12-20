@@ -43,5 +43,5 @@ test('ERP preview does not initialize Auth client and operational API calls are 
 });
 test('preview workspace catalog explicitly disclaims authorization semantics',async()=>{
  const html=await readFile(new URL('../../src/erp-workspace-preview.mjs',import.meta.url),'utf8');
- assert.match(html,/NOT authorization/);
+ assert.match(html,/Never use this module for production authorization/);
 });
