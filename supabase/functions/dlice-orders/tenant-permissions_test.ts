@@ -5,6 +5,7 @@ import {
   shouldBlockTenantSensitiveAction,
   resolveTenantScopedBranchIds,
   resolveTenantScopedPermissions,
+  resolveTenantPermissionsForTenant,
 } from "./tenant-permissions.ts";
 
 Deno.test("Head Office permission requires an active membership and assignment in the target tenant", () => {
@@ -48,6 +49,49 @@ Deno.test("tenant grants are intersected, never unioned across tenants", () => {
   ]);
   if (permissions.join(",") !== "orders") {
     throw new Error(`Expected only shared grant 'orders', got: ${permissions.join(",")}`);
+  }
+});
+
+Deno.test("explicit tenant permission resolution ignores grants from other tenants", () => {
+  const permissions = resolveTenantPermissionsForTenant(
+    [
+      { tenant_id: "tenant-a", status: "active", permissions: ["orders", "inventory"] },
+      { tenant_id: "tenant-b", status: "active", permissions: ["orders", "reports", "finance"] },
+    ],
+    "tenant-a",
+  );
+  if (permissions.join(",") !== "inventory,orders") {
+    throw new Error(`Expected tenant-a grants only, got: ${permissions.join(",")}`);
+  }
+});
+
+Deno.test("explicit tenant permission resolution intersects duplicate active memberships", () => {
+  const permissions = resolveTenantPermissionsForTenant(
+    [
+      { tenant_id: "tenant-a", status: "active", permissions: ["orders", "inventory", "*"] },
+      { tenant_id: "tenant-a", status: "active", permissions: ["orders", "reports"] },
+      { tenant_id: "tenant-b", status: "active", permissions: ["finance"] },
+    ],
+    "tenant-a",
+  );
+  if (permissions.join(",") !== "orders") {
+    throw new Error(`Expected the tenant-a intersection, got: ${permissions.join(",")}`);
+  }
+});
+
+Deno.test("explicit tenant permission resolution fails closed for missing, inactive, or blank tenant context", () => {
+  const memberships = [
+    { tenant_id: "tenant-a", status: "inactive", permissions: ["*"] },
+    { tenant_id: "tenant-b", status: "active", permissions: ["orders"] },
+  ];
+  if (resolveTenantPermissionsForTenant(memberships, "tenant-a").length !== 0) {
+    throw new Error("Inactive membership must not grant tenant-a permissions");
+  }
+  if (resolveTenantPermissionsForTenant(memberships, "tenant-c").length !== 0) {
+    throw new Error("Missing tenant membership must return no permissions");
+  }
+  if (resolveTenantPermissionsForTenant(memberships, " ").length !== 0) {
+    throw new Error("Blank tenant context must fail closed");
   }
 });
 
