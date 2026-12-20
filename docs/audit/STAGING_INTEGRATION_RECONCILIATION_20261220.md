@@ -1111,3 +1111,15 @@ File-level overlap shows #171 shares 46/68 paths with #162 and 8/15 paths with #
 - #229 merged public Standard checkout Owner pricing, using server-side policy resolution and immutable order-item price snapshots; browser price input is not trusted.
 - #230 was closed unmerged and its onboarding migration/UI/RPC work was superseded by merged #234 (atomic HR onboarding + POS fulfillment), #236 (migration ledger filename alignment), #237 (manual authenticated HR onboarding E2E), #266 (Head Office/Finance Controller position rules), #310 (QA Finance Controller workflow) and #375 (tenant-scoped permission reconciliation). Staging ledger confirms HR onboarding version `20261206070554`. Do not reopen #230.
 
+
+
+### #231–#240 — POS fulfillment, HR E2E, Finished Goods and migration history
+
+- #231's POS fulfillment lifecycle/RPC and Cashier E6 harness work was integrated into merged #234 on current Staging. #231 itself was closed unmerged; do not reopen it.
+- #232 merged the protected Cashier POS E6 workflow to the default branch for manual discovery; workflow presence is not evidence it was dispatched.
+- #233 was a migration filename-only alignment for PO approval; #235 is the merged canonical Staging-based filename reconciliation to applied ledger version `20261206063012`.
+- #234 merged the combined atomic HR onboarding + POS fulfillment RPC/UI/E2E source from #230/#231 onto current Staging. #236 then aligned the applied migration filenames to `20261206070554` (HR) and `20261206070601` (POS fulfillment).
+- #237 merged a protected authenticated HR onboarding E2E workflow, but its PR only registers the manual harness. #238 remains open to expose that workflow on the default branch; check its current default-branch presence before closing or merging.
+- #239 merged the Raw Material → Production Batch → Finished Goods → POS separation: POS consumes Finished Goods, not raw materials; Finished Goods use tenant policy and append-only ledger, and activation is Owner-gated. Its migration sources are in the current Staging ledger, but E6 production-output/sale reconciliation remains separate.
+- #240 merged migration-source duplicate cleanup and history reconciliation. It removed duplicate source files, archived exact bytes outside the executable migration directory and retained one intentionally pending source migration; it did not mutate Staging migration history or apply a migration.
+
