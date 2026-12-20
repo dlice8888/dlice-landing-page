@@ -873,3 +873,18 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - Exact-head Free quality, disposable migration replay and CRM disposable replay all **PASS**.
 - Canonical active source is now `20261220151259_atomic_warehouse_create_audit.sql`, byte length 2,727, source blob `7f9dd7a647ee950c0635ea3cef89536094a84841`.
 - Supabase Staging history has exactly `20261220151259 / atomic_warehouse_create_audit`; old `20261220160000` path is absent. No DDL was reapplied.
+
+
+### Fresh Staging transaction exception check — 2026-12-20
+
+Read-only queries after PR #388–#390:
+- Finance journal rows: 166; rows with NULL tenant_id: **0**.
+- Paid POS sales missing at least one of tender, immutable receipt, or POS Finance journal: **7**, total **Rp700** (QA-sized fixtures).
+- Paid bank-transfer payment records missing a settlement item: **3**, total **Rp660,000**.
+- Active Finance Controller tenant memberships: **0**.
+- HR employee records: 2; employee records linked to an active Finance Controller membership: 0.
+
+Disposition:
+- Do not synthesize settlement items for the three paid bank transfers; first reconcile provider/bank evidence and the original payment record.
+- Do not execute the seven historical cash tender/Finance backfill until the existing guarded Finance approval workflow has a valid Finance Controller identity and approved posting evidence. A generic Staging mutation confirmation does not replace Finance separation-of-duties.
+- The rollback-only POS tender simulation and warehouse trigger probes left no persistent rows.
