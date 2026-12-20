@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(14);
+SELECT plan(15);
 
 INSERT INTO auth.users
 (id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,
@@ -43,7 +43,8 @@ VALUES
 ('d7000000-0000-4000-8000-000000000021','d7000000-0000-4000-8000-000000000011','bank_transfer',1500,'pending_verification','qa/payment/current.png'),
 ('d7000000-0000-4000-8000-000000000022','d7000000-0000-4000-8000-000000000011','bank_transfer',1500,'pending_verification',NULL),
 ('d7000000-0000-4000-8000-000000000023','d7000000-0000-4000-8000-000000000011','bank_transfer',1500,'unpaid',NULL),
-('d7000000-0000-4000-8000-000000000024','d7000000-0000-4000-8000-000000000011','bank_transfer',1500,'pending_verification','qa/payment/proof-bearing.png');
+('d7000000-0000-4000-8000-000000000024','d7000000-0000-4000-8000-000000000011','bank_transfer',1500,'pending_verification','qa/payment/proof-bearing.png',
+('d7000000-0000-4000-8000-000000000025','d7000000-0000-4000-8000-000000000011','bank_transfer',1500,'unpaid','qa/payment/unpaid-but-proof.png');
 
 SELECT set_config('request.jwt.claim.role','service_role',true);
 SELECT set_config('request.jwt.claims','{"role":"service_role"}',true);
@@ -87,6 +88,11 @@ SELECT is(
  (SELECT status FROM public.payment_records WHERE id='d7000000-0000-4000-8000-000000000024'),
  'pending_verification',
  'proof-bearing sibling attempt remains pending for manual double-payment review'
+);
+SELECT is(
+ (SELECT status FROM public.payment_records WHERE id='d7000000-0000-4000-8000-000000000025'),
+ 'unpaid',
+ 'an unpaid sibling that already has proof is retained for manual review'
 );
 
 SELECT is(
