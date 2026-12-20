@@ -71,11 +71,12 @@ const duplicatePairs = [
   ],
   [
     "20261208144423_public_checkout_owner_price_snapshot.sql",
+  "20261220161300_order_reservation_expiry_and_late_payment_guard.sql",
     "20261208144511_public_checkout_owner_price_snapshot.sql"
   ]
 ];
 
-test("all 21 canonical migration sources use the exact versions recorded in staging history", async () => {
+test("all 22 canonical migration sources use the exact versions recorded in staging history", async () => {
   for (const file of canonical) {
     const content = await readFile(new URL("../../supabase/migrations/" + file, import.meta.url), "utf8");
     assert.ok(content.length > 0, file + " must not be empty");
