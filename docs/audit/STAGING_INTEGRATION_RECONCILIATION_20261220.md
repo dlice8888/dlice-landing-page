@@ -968,3 +968,16 @@ These rows were not mutated. The future expiry worker must process in bounded ba
 - #158 merged a guarded, staging-only Auth Admin repair script/workflow for the existing Platform Owner claim. The workflow is manually gated; merge alone does not prove the workflow was executed or that both Auth metadata and Edge Function allowlist match.
 - #160 remains open and is a 65-feature remediation backlog document, not an implementation PR. It does not upgrade feature status or close E6 gaps.
 
+
+
+### #161–#169 — 39-ticket candidate, Executive/Order/POS, and audit crosswalk
+
+- #161 is closed unmerged and adds split-tender checkout UI/offline replay using an existing service-role-only RPC. Its unique offline replay/UI delta must be checked against later checkout restoration work (#393); do not reopen or discard it based only on the existing RPC.
+- #162 remains open Draft with broad Executive sales monitor and POS/Order/Kitchen/Menu/Inventory foundations. #163 remains open with Executive sales/approval persistence and migrations. Both overlap #164 in `erp.html`, `dlice-orders`, Executive workflows and shared domain modules.
+- #164 remains the main open Draft candidate for 39 tickets across Executive, POS, Order, Kitchen, Menu and Inventory. It has source modules/adapters/UI and some official migrations, but Order/Kitchen/Menu gaps remained partly draft-only in its recorded evidence. It explicitly marks all 39 tickets PARTIAL and does not claim Staging E2E/E6. Do not merge the large branch wholesale; reconcile #162/#163 and later descendants by file/function/RPC lineage first.
+- #165's two Executive replay/provenance fixes were applied directly to #164; #165 was closed as superseded, not independently merged.
+- #166 merged a guarded Staging-only Owner Auth Admin repair workflow. This is tooling, not evidence the workflow was dispatched or that the Auth claim and Edge allowlist were both verified on current Staging.
+- #167 remains open with manual migration-apply and Executive approval E6 workflows. Its existence does not mean the migrations were applied or E6 passed; workflow status must be checked at exact current head.
+- #168 is a docs-only cross-platform audit. #169 merged a stable Feature ID reconciliation and canonical 4-Dec feature rollup (139 PARTIAL, 49 NOT VERIFIED, 1 BLOCKED, 0 DONE).
+- #170 is not an actual PR number in the repository inventory.
+
