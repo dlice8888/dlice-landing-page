@@ -87,6 +87,30 @@ test("Platform Owner tenant, integration and backup views are global while tenan
   assert.doesNotMatch(integrationHandler, /if\(!tenantIds\.length\)return fail/);
 });
 
+test("integration connection secrets and raw config are never returned to the browser", () => {
+  const listStart = edge.indexOf('if (action === "erp-list-integrations")');
+  const listEnd = edge.indexOf('if (action === "erp-save-integration")', listStart);
+  assert.ok(listStart >= 0 && listEnd > listStart);
+  const listHandler = edge.slice(listStart, listEnd);
+  assert.doesNotMatch(listHandler, /select\([^\n]*config|select\("[^"]*secret_reference/);
+  assert.match(listHandler, /has_config:true/);
+
+  const saveEnd = edge.indexOf('if (action === "erp-create-backup-restore-run")');
+  const saveStart = listEnd;
+  assert.ok(saveEnd > saveStart);
+  const saveHandler = edge.slice(saveStart, saveEnd);
+  assert.match(saveHandler, /select\("id,tenant_id,provider,display_name,status,updated_at"\)/);
+  assert.match(saveHandler, /connection:\{\.\.\.connection,has_config:true\}/);
+  assert.doesNotMatch(saveHandler, /select\("[^"]*(?:config|secret_reference)/);
+
+  const loadStart = erp.indexOf("async function loadIntegrations()");
+  const loadEnd = erp.indexOf("\n", loadStart);
+  const loadUi = erp.slice(loadStart, loadEnd > loadStart ? loadEnd : loadStart + 1200);
+  assert.match(loadUi, /Konfigurasi tersimpan; detail sensitif hanya diproses server/);
+  assert.doesNotMatch(loadUi, /JSON\.stringify\(x\.config/);
+  assert.doesNotMatch(loadUi, /x\.secret_reference/);
+});
+
 test("quality workflow executes this contract test", () => {
   assert.match(workflow, /node --test tests\/contracts\/tenant-worker-profile-role-contract\.test\.mjs/);
 });
