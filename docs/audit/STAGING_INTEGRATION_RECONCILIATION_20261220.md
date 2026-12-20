@@ -106,6 +106,17 @@ A separate read-only source mapping check found:
 
 This gives a deterministic source-side candidate mapping for all 166 Finance rows. It is not permission to mutate historical rows. No tenant backfill, POS backfill, settlement repair, or synthetic transaction was performed. Before any repair, produce row-level dry-run output, assert branch/tenant consistency, define reversibility and audit logging, and obtain explicit Staging mutation approval.
 
+
+### Finance source mapping — row-level negative checks
+A second read-only query checked source presence, branch attribution, and tenant consistency for all 166 journal rows:
+- 0 POS payment journals with a missing source sale/tenant.
+- 0 POS journal branch mismatches against the source sale.
+- 0 settlement journals with a missing source settlement/tenant.
+- 0 settlement-item tenant mismatches against the settlement tenant.
+- 0 settlement journal branch mismatches against linked sales.
+
+This strengthens the deterministic dry-run candidate for tenant attribution but does not authorize or perform an UPDATE. The historical `tenant_id` values remain NULL until a separately approved, audited, reversible Staging repair is run.
+
 ### Business lifecycle evidence
 
 The following live row counts are zero:
