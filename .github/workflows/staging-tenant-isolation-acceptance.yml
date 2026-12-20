@@ -9,6 +9,8 @@ on:
       - ".github/workflows/staging-tenant-isolation-acceptance.yml"
       - "tests/runtime/dlice-tenant-jwt-isolation.mjs"
       - "tests/runtime/dlice-orders-auth-action-probes.mjs"
+      - "tests/runtime/dlice-cross-module-negative-acceptance.mjs"
+      - "tests/contracts/cross-module-negative-acceptance-contract.test.mjs"
 
 permissions:
   contents: read
@@ -121,11 +123,31 @@ jobs:
           echo "exit_code=$result" >> "$GITHUB_OUTPUT"
           exit "$result"
 
+
+      - name: Execute read-only cross-module P2P, O2C and Finance boundary probes
+        id: cross-module
+        continue-on-error: true
+        shell: bash
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+        run: |
+          set +e
+          node tests/runtime/dlice-cross-module-negative-acceptance.mjs > cross-module-negative-evidence.jsonl 2>&1
+          result=$?
+          set -e
+          cat cross-module-negative-evidence.jsonl
+          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
+          exit "$result"
+
       - name: Summarize P01-P09 and configuration preflight
         if: always()
         env:
           PROBE_EXIT_CODE: ${{ steps.probes.outputs.exit_code }}
           EDGE_AUTH_EXIT_CODE: ${{ steps.edge-auth.outputs.exit_code }}
+          CROSS_MODULE_EXIT_CODE: ${{ steps.cross-module.outputs.exit_code }}
           GITHUB_SHA: ${{ github.sha }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
@@ -173,6 +195,7 @@ jobs:
           path: |
             staging-tenant-isolation-evidence.jsonl
             dlice-orders-auth-action-evidence.jsonl
+            cross-module-negative-evidence.jsonl
           if-no-files-found: warn
           retention-days: 30
 
@@ -181,7 +204,12 @@ jobs:
         env:
           PROBE_EXIT_CODE: ${{ steps.probes.outputs.exit_code }}
           EDGE_AUTH_EXIT_CODE: ${{ steps.edge-auth.outputs.exit_code }}
+          CROSS_MODULE_EXIT_CODE: ${{ steps.cross-module.outputs.exit_code }}
         run: |
+          if [ "${CROSS_MODULE_EXIT_CODE:-}" != "0" ]; then
+            echo "::error::Cross-module P2P/O2C/Finance negative acceptance failed."
+            exit 1
+          fi
           if [ "${EDGE_AUTH_EXIT_CODE:-}" != "0" ]; then
             echo "::error::Admin/ERP missing or invalid authentication probes failed."
             exit 1
