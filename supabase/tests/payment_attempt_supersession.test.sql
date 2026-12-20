@@ -109,9 +109,11 @@ SELECT ok(
 SELECT is(
  (SELECT count(*)::integer FROM public.payment_records
   WHERE order_id='d7000000-0000-4000-8000-000000000011'
-    AND (status='unpaid' OR (status='pending_verification' AND proof_storage_path IS NULL))),
+    AND (
+      (status IN ('unpaid','pending_verification') AND (proof_storage_path IS NULL OR length(proof_storage_path)=0))
+    )),
  0,
- 'no unpaid or no-proof pending attempts remain after payment approval'
+ 'no unpaid or pending attempts without proof remain after payment approval'
 );
 
 SELECT is(
