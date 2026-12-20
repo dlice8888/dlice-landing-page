@@ -127,7 +127,7 @@ test('preview selector and workspace renderer remain fixture-only and fail close
  const preview=await readFile(new URL('../../src/erp-workspace-preview.mjs',import.meta.url),'utf8');
  assert.match(html,/function selectPreviewPosition\(code\)/);
  assert.match(html,/getPreviewPosition\(code\)/);
- assert.match(html,/if\(!position\)return false/);
+ assert.match(html,/const selected=getPreviewPosition\(code\);if\(!selected\)return;/);
  assert.match(html,/renderPreviewWorkspace\(view\)/);
  assert.match(html,/ERP_PREVIEW_WORKSPACES\[view\]/);
  assert.match(html,/document\.querySelectorAll\('#app button:not\(\[data-view\]\),#app input,#app select,#app textarea'\)/);
