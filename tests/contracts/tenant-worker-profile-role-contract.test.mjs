@@ -61,6 +61,32 @@ test("Platform & Tenant navigation is reachable only by the verified platform Ow
   assert.match(erp, /if\(activeView==='platform'\)\{await loadTenants\(\);await loadIntegrations\(\);await loadBackupRuns\(\)/);
 });
 
+test("Platform Owner tenant, integration and backup views are global while tenant users remain scoped", () => {
+  const tenantStart = edge.indexOf('if (action === "erp-list-tenants")');
+  const tenantEnd = edge.indexOf('if (action === "erp-list-backup-restore-runs")', tenantStart);
+  assert.ok(tenantStart >= 0 && tenantEnd > tenantStart);
+  const tenantHandler = edge.slice(tenantStart, tenantEnd);
+  assert.match(tenantHandler, /if\(!isOwner&&!tenantIds\.length\)/);
+  assert.match(tenantHandler, /if\(!isOwner\)q=q\.in\("id",tenantIds\)/);
+  assert.doesNotMatch(tenantHandler, /if\(!tenantIds\.length\)return fail/);
+
+  const backupStart = tenantEnd;
+  const backupEnd = edge.indexOf('if (action === "erp-list-tenant-memberships")', backupStart);
+  assert.ok(backupEnd > backupStart);
+  const backupHandler = edge.slice(backupStart, backupEnd);
+  assert.match(backupHandler, /if\(!isOwner&&!tenantIds\.length\)/);
+  assert.match(backupHandler, /if\(!isOwner\)q=q\.in\("tenant_id",tenantIds\)/);
+  assert.doesNotMatch(backupHandler, /if\(tenantIds\.length\)q=q\.in/);
+
+  const integrationStart = edge.indexOf('if (action === "erp-list-integrations")');
+  const integrationEnd = edge.indexOf('if (action === "erp-save-integration")', integrationStart);
+  assert.ok(integrationStart >= 0 && integrationEnd > integrationStart);
+  const integrationHandler = edge.slice(integrationStart, integrationEnd);
+  assert.match(integrationHandler, /if\(!isOwner&&!tenantIds\.length\)/);
+  assert.match(integrationHandler, /if\(!isOwner\)q=q\.in\("tenant_id",tenantIds\)/);
+  assert.doesNotMatch(integrationHandler, /if\(!tenantIds\.length\)return fail/);
+});
+
 test("quality workflow executes this contract test", () => {
   assert.match(workflow, /node --test tests\/contracts\/tenant-worker-profile-role-contract\.test\.mjs/);
 });
