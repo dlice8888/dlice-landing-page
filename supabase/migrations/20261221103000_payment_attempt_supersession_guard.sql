@@ -147,10 +147,8 @@ BEGIN
           updated_at = now()
       WHERE order_id = p_order_id
         AND id <> p_payment_id
-        AND (
-          status = 'unpaid'
-          OR (status = 'pending_verification' AND (proof_storage_path IS NULL OR length(proof_storage_path)=0))
-        )
+        AND status IN ('unpaid','pending_verification')
+        AND (proof_storage_path IS NULL OR length(proof_storage_path)=0)
       RETURNING id
     )
     SELECT coalesce(array_agg(id),ARRAY[]::uuid[])
