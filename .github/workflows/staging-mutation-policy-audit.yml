@@ -120,7 +120,6 @@ jobs:
             if (/github\.event_name\s*==\s*['"]schedule['"]/.test(text)) fail(name + ": mutating job must not run on a schedule");
             if (/github\.event_name\s*==\s*['"]push['"]/.test(text)) fail(name + ": mutating job must not run on push");
             else pass(name + ": Staging dispatch requires confirmation=true; no push or schedule path is allowed");
-            else pass(name + ": Staging dispatch requires confirmation=true; candidate push requires exact branch and both markers");
           }
 
           assertConfirmation("kds", source.kds);
