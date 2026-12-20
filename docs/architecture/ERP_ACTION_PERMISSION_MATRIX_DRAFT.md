@@ -82,3 +82,58 @@ Effective access must be the **intersection**, never the union, of membership ro
 ## Decision boundary
 
 This matrix is intentionally a **proposal**. Do not silently change canonical HR defaults, membership roles, database policies, or production authorization to match it. Owner approval and technical implementation/replay are separate gates.
+
+## Staging evidence reconciliation (read-only, 2026-12-20)
+
+The following facts were rechecked against the current Staging database after this proposal was written. They are evidence about current fixtures and metadata, not authorization acceptance.
+
+### Canonical HR defaults vs job duties
+
+| Position | Canonical `default_permissions` | Gap exposed by job description |
+|---|---|---|
+| Branch Manager | orders, catalog, inventory, procurement, pos, reports, staff | Opening/closing, expense and stock approval, complaints and cash reconciliation need explicit action grants and limits. |
+| Shift Leader | orders, inventory, pos, reports | Cash handover, shift close, production readiness and quality checks need distinct actions. |
+| Customer Service | orders, reports | Refund request is a workflow action; refund approval is not granted by this default. |
+| Finance Admin | finance, reports | Draft/prepare only; no self-approval or posting of own work. |
+| Finance Controller | finance, reports, audit | Reconcile/review/approve only under explicit maker-checker; broad finance scope is not blanket posting authority. |
+| Delivery Coordinator | orders, reports | Delivery dispatch/proof/exception only; no payment, settlement or refund action. |
+| Internal Auditor | audit, reports | Strict read-only must be enforced on every server command/RPC and database path. |
+| Marketing & CRM | reports, catalog | Campaign/customer scope only; no sensitive finance or unrestricted customer export. |
+| Owner / Direktur | branches, staff, settings, reports, finance, orders, catalog, inventory, procurement, pos, audit, hr | Tenant business-owner scope; not Platform Owner. Financial SoD still applies. |
+| Area Manager | reports, orders, inventory, pos | Assigned-region scope is not currently evidenced by active region-linked assignments. |
+| Head of Operations | branches, reports, orders, inventory, procurement, pos, audit | Job description spans 150 branches, but `is_head_office=true` is not a tenant/region/branch grant. |
+| HR / People Operations | hr, staff, reports | Employee lifecycle and assignment requests only; no self-payroll approval or platform-owner grant. |
+| Kitchen / Production Crew | orders, inventory | Assigned station/shift execution, output, waste and safety checks; no confidential BOM/costing. |
+| Kitchen / Production Lead | orders, inventory, reports | Batch planning and operational recipe instruction; no Owner/R&D confidential BOM or costing. |
+| Cashier / POS | pos | POS sale, approved tender, receipt, own-shift cash count and close request; no arbitrary override/refund approval. |
+| Inventory Controller | inventory, reports | Receive/count/move/submit variance; own adjustment/transfer approval must be separate. |
+| Procurement / Purchasing | procurement, inventory, reports | Vendor/requisition/PO/receiving work; no self-approval, independent receiving verification, or supplier payment. |
+
+### Current active Staging membership and branch scope
+
+Read-only joins of active tenant memberships, active branch assignments, job positions and branch/region records returned:
+- One active Branch Manager assignment, role `branch_manager`, branch `STAGING-OPS-01`, tenant `00000000-0000-4000-8000-000000000001`.
+- One active Cashier assignment, role `cashier`, same branch and tenant.
+- One active Finance Controller assignment, role `finance`, HQ branch `DLC-HQ`, same tenant.
+- Two additional active `tenant_owner` memberships with wildcard permission arrays but no branch assignment in this join. Their wildcard membership permission is not proof of a Platform Owner entitlement and must not be used to bypass a separate trusted owner boundary.
+- All three active branch assignments match an active membership for the branch tenant and the canonical position defaults. This is a limited positive data-integrity check, not a permission or RLS probe.
+- All three active assigned branches currently have `region_id IS NULL`; the joined `tenant_regions` values are therefore absent. Regional access for Area Manager cannot be enabled from current assignment evidence. Do not infer region membership from `is_head_office`, city, or branch naming.
+
+### RLS and API enforcement observations
+
+The current Staging policy catalog returned explicit `deny_direct_client_access` policies (`USING false`, `WITH CHECK false`) for `anon` and `authenticated` on:
+- `job_positions`, `branch_assignments`, `tenant_memberships`, `branches`
+- `pos_sales`, `finance_journal_entries`, `inventory_stock_ledger`, `stock_transfers`
+
+The `orders` table had a `service_role_only` policy in the inspected snapshot. This preserves the no-direct-client-access boundary for the inspected objects. It does not prove the service-role Edge Functions/RPCs enforce per-user tenant/branch/action authorization; every server entry point must be audited separately before Auth.
+
+### Concrete pre-Auth blockers
+
+1. No active region-linked assignment exists in the checked active sample; Area Manager region-to-branch access remains unproven.
+2. Head Office flag is descriptive metadata only; explicit tenant/branch scope must be sourced from membership and assignment records.
+3. Two active tenant-owner memberships have `permissions=["*"]`; prove they cannot confer platform-wide authority or bypass position/action policy.
+4. Active Finance Controller has both `finance` and `audit`; define whether that combination is allowed for a single identity and separate preparation, approval, posting, and audit of own actions.
+5. Confirm every service-role-only server path independently validates caller identity, active membership, assigned branch, target tenant, position/action grant, and SoD before performing a write.
+6. Negative tenant-A/B and unassigned-branch probes remain mandatory; current metadata joins do not replace P01–P09.
+
+No Staging records, Auth identities, RLS policies, migrations, or Production objects were changed during this recheck.
