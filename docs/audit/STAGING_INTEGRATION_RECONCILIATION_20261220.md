@@ -1109,5 +1109,5 @@ File-level overlap shows #171 shares 46/68 paths with #162 and 8/15 paths with #
 - #227 merged exact restoration of six applied historical-cash migration sources; source recovery only, not migration application.
 - #228 merged persisted Reseller outbound sales orders, separate from supplier Procurement POs, with H-2 cutoff, immutable price snapshots, tenant/branch RLS and idempotent aggregate.
 - #229 merged public Standard checkout Owner pricing, using server-side policy resolution and immutable order-item price snapshots; browser price input is not trusted.
-- #230 was closed unmerged after proposing atomic HR onboarding/lifecycle governance. Current Staging has a separately versioned HR onboarding migration; compare its exact function/test delta before deciding whether #230 is superseded. Do not reopen/merge the stale branch wholesale.
+- #230 was closed unmerged and its onboarding migration/UI/RPC work was superseded by merged #234 (atomic HR onboarding + POS fulfillment), #236 (migration ledger filename alignment), #237 (manual authenticated HR onboarding E2E), #266 (Head Office/Finance Controller position rules), #310 (QA Finance Controller workflow) and #375 (tenant-scoped permission reconciliation). Staging ledger confirms HR onboarding version `20261206070554`. Do not reopen #230.
 
