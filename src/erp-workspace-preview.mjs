@@ -1,23 +1,33 @@
-// UI-only preview catalog. These values control preview navigation only; they are NOT authorization policy.
+// Canonical Staging HR master snapshot (read-only verified 2026-12-20).
+// Preview-only UI metadata. Never use this module for production authorization.
+const UI_PERMISSION_MAP = {
+ branches:["branches"], staff:["staff","hr"], settings:["platform"],
+ reports:["reports","bi","executive"], finance:["finance"], orders:["fulfillment","delivery","production","resellerOrders"],
+ catalog:["crm"], inventory:["inventory","production"], procurement:["purchasing"],
+ pos:["pos"], audit:["reports"], hr:["hr"]
+};
 export const ERP_PREVIEW_POSITIONS = [
- {id:"tenant_owner",label:"Tenant Owner",group:"Leadership",permissions:["*"]},
- {id:"branch_manager",label:"Branch Manager",group:"Branch Operations",permissions:["branches","reports","pos","inventory","finance","procurement","orders","production","hr","crm"]},
- {id:"assistant_branch_manager",label:"Assistant Branch Manager",group:"Branch Operations",permissions:["branches","reports","pos","inventory","orders","production"]},
- {id:"cashier",label:"Cashier",group:"POS & Checkout",permissions:["pos"]},
- {id:"senior_cashier",label:"Senior Cashier",group:"POS & Checkout",permissions:["pos","reports"]},
- {id:"kitchen_lead",label:"Kitchen Lead",group:"Kitchen & Production",permissions:["production","orders","inventory"]},
- {id:"kitchen_staff",label:"Kitchen Staff",group:"Kitchen & Production",permissions:["production","orders"]},
- {id:"production_supervisor",label:"Production Supervisor",group:"Kitchen & Production",permissions:["production","inventory","reports"]},
- {id:"warehouse_supervisor",label:"Warehouse Supervisor",group:"Inventory & Warehouse",permissions:["inventory","procurement","reports"]},
- {id:"warehouse_staff",label:"Warehouse Staff",group:"Inventory & Warehouse",permissions:["inventory"]},
- {id:"procurement_officer",label:"Procurement Officer",group:"Procurement & Supplier",permissions:["procurement","inventory"]},
- {id:"finance_controller",label:"Finance Controller",group:"Finance & Accounting",permissions:["finance","reports"]},
- {id:"finance_staff",label:"Finance Staff",group:"Finance & Accounting",permissions:["finance"]},
- {id:"hr_manager",label:"HR Manager",group:"HR & Workforce",permissions:["hr","branches","reports"]},
- {id:"hr_staff",label:"HR Staff",group:"HR & Workforce",permissions:["hr"]},
- {id:"delivery_coordinator",label:"Delivery Coordinator",group:"Delivery & Fulfillment",permissions:["orders","delivery"]},
- {id:"franchise_manager",label:"Franchise Manager",group:"Franchise & Expansion",permissions:["branches","franchise","reports"]}
+ {id:"81c829ec-8f42-437e-9b55-7cb5c3ce3ca4",code:"branch_manager",label:"Branch Manager",group:"Branch Operations",department:"Branch Operations",permissions:["orders","catalog","inventory","procurement","pos","reports","staff"],description:"Memimpin satu cabang, membuka/menutup operasional, menyetujui penyesuaian stok dan biaya sesuai batas, menyelesaikan keluhan dan rekonsiliasi kas.",headOffice:false,active:true},
+ {id:"038c6cb8-ca3e-4bd8-82a0-bbd9f09379db",code:"shift_lead",label:"Shift Leader",group:"Branch Operations",department:"Branch Operations",permissions:["orders","inventory","pos","reports"],description:"Memimpin shift, serah terima kas, memeriksa kesiapan produksi, kualitas, kebersihan, dan penyelesaian pesanan.",headOffice:false,active:true},
+ {id:"d3f95e21-ec8e-4ab9-b87b-f01bcdc6e9c9",code:"customer_service",label:"Customer Service",group:"Customer Experience",department:"Customer Experience",permissions:["orders","reports"],description:"Menangani pertanyaan, status order, komplain, refund request, dan tindak lanjut pelanggan dengan log yang dapat diaudit.",headOffice:false,active:true},
+ {id:"6c727e47-3831-4f0d-ba44-680e78f914bf",code:"finance_clerk",label:"Finance Admin",group:"Finance",department:"Finance",permissions:["finance","reports"],description:"Memeriksa bukti pembayaran, mencatat biaya, mengumpulkan dokumen dan menyiapkan rekonsiliasi; tidak menyetujui transaksi sendiri.",headOffice:true,active:true},
+ {id:"cc6510b2-6e49-4f17-b17e-742339fc2708",code:"finance_controller",label:"Finance Controller",group:"Finance",department:"Finance",permissions:["finance","reports","audit"],description:"Merekonsiliasi penjualan, bank, biaya dan kas antar cabang; meninjau pengecualian dan menyiapkan laporan periodik.",headOffice:true,active:true},
+ {id:"d8016401-5795-47ca-94ae-2c25c53f4722",code:"delivery_coordinator",label:"Delivery Coordinator",group:"Fulfilment",department:"Fulfilment",permissions:["orders","reports"],description:"Mengatur kurir dan rute, bukti serah terima, kegagalan pengantaran, dan status pesanan delivery.",headOffice:false,active:true},
+ {id:"ae88d493-f07d-419a-8172-c5affa18ba83",code:"internal_auditor",label:"Internal Auditor",group:"Governance",department:"Governance",permissions:["audit","reports"],description:"Melakukan pemeriksaan read-only terhadap jejak audit, transaksi, stok, biaya, dan pemisahan tugas; tidak mengubah transaksi yang diaudit.",headOffice:true,active:true},
+ {id:"07a7efd1-0e6e-452f-8719-79b6dc182145",code:"marketing",label:"Marketing & CRM",group:"Growth",department:"Growth",permissions:["reports","catalog"],description:"Mengelola promosi, kalender kampanye, analisis funnel agregat, dan eksperimen peningkatan konversi tanpa mengakses data finansial sensitif.",headOffice:true,active:true},
+ {id:"5655a19d-7463-4389-a674-08043ef77e1b",code:"owner",label:"Owner / Direktur",group:"Leadership",department:"Leadership",permissions:["branches","staff","settings","reports","finance","orders","catalog","inventory","procurement","pos","audit","hr"],description:"Menetapkan strategi, mengawasi KPI seluruh cabang, menyetujui kebijakan harga, anggaran, akses, dan keputusan risiko. Tidak menjalankan transaksi rutin sebagai default.",headOffice:false,active:true},
+ {id:"d263dc19-9370-4cfd-b0a2-8887921c38f1",code:"area_manager",label:"Area Manager",group:"Operations",department:"Operations",permissions:["reports","orders","inventory","pos"],description:"Mengawasi 5–10 cabang, audit stok dan layanan, menindaklanjuti KPI dan masalah cabang; hanya cabang yang ditugaskan.",headOffice:true,active:true},
+ {id:"e80f841f-a7d5-4b88-82fe-a7dd21b53033",code:"head_ops",label:"Head of Operations",group:"Operations",department:"Operations",permissions:["branches","reports","orders","inventory","procurement","pos","audit"],description:"Memantau SLA pesanan, kapasitas produksi, kualitas, kepatuhan SOP, dan kinerja 150 cabang; melakukan eskalasi dan pembinaan manajer cabang.",headOffice:true,active:true},
+ {id:"2e77dc07-004d-4006-8f47-fdedeac93126",code:"hr_manager",label:"HR / People Operations",group:"People",department:"People",permissions:["hr","staff","reports"],description:"Mengelola struktur jabatan, onboarding, pelatihan, penjadwalan tenaga kerja, dan evaluasi performa; tidak dapat menyetujui payroll sendiri.",headOffice:true,active:true},
+ {id:"06d68e7e-ce0c-4658-bf7a-a54c19c72f2f",code:"kitchen_staff",label:"Kitchen / Production Crew",group:"Production",department:"Production",permissions:["orders","inventory"],description:"Menyiapkan produk sesuai SOP, mencatat hasil dan waste, menjaga kebersihan dan keselamatan pangan.",headOffice:false,active:true},
+ {id:"eeea66d8-94c4-476d-ae56-cba24cc50080",code:"kitchen_lead",label:"Kitchen / Production Lead",group:"Production",department:"Production",permissions:["orders","inventory","reports"],description:"Mengatur batch produksi, resep dan standar mutu, prioritas order, hasil produksi, waste, serta kebutuhan bahan baku.",headOffice:false,active:true},
+ {id:"8b537e68-5b3e-4072-9ce0-c482286ea531",code:"cashier",label:"Cashier / POS",group:"Sales",department:"Sales",permissions:["pos"],description:"Mencatat penjualan POS, menerima metode pembayaran yang disetujui, mencetak/menampilkan struk, menjaga kas, dan melakukan tutup shift.",headOffice:false,active:true},
+ {id:"a59c1f22-aacb-43dc-9a35-ca2c051ee59d",code:"inventory_controller",label:"Inventory Controller",group:"Supply Chain",department:"Supply Chain",permissions:["inventory","reports"],description:"Menerima dan menghitung stok, mencatat pergerakan, stock opname, minimum stock, kedaluwarsa dan selisih.",headOffice:false,active:true},
+ {id:"9ea68386-53c1-4304-8f01-ac4c09534e7b",code:"procurement_officer",label:"Procurement / Purchasing",group:"Supply Chain",department:"Supply Chain",permissions:["procurement","inventory","reports"],description:"Mengelola vendor, permintaan pembelian, purchase order, perbandingan harga, penerimaan barang dan dokumen vendor.",headOffice:true,active:true}
 ];
-export function getPreviewPosition(id){
- return ERP_PREVIEW_POSITIONS.find(position=>position.id===id) || ERP_PREVIEW_POSITIONS[0];
+export function getPreviewPosition(key){
+ return ERP_PREVIEW_POSITIONS.find(position=>position.code===key||position.id===key) || ERP_PREVIEW_POSITIONS.find(position=>position.code==="owner");
+}
+export function getPreviewUiPermissions(position){
+ return [...new Set(position.permissions.flatMap(permission=>UI_PERMISSION_MAP[permission]||[]))];
 }
