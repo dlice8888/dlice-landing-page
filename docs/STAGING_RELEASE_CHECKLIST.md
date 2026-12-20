@@ -237,3 +237,11 @@ Some controls cannot be enforced by repository code alone:
 - PR #352 renames the four source files to those exact history versions. Each source blob is preserved byte-for-byte; SQL is not reapplied and migration history is not edited.
 - Live checks: `online_order_idempotency` has RLS enabled; anon/authenticated SELECT denied; service_role SELECT allowed. The Order RPCs deny anon/authenticated EXECUTE and allow service_role EXECUTE.
 - Staging history now has 163 rows. Migration replay and file/history parity are separate checks from authenticated P01–P09 and E6 runtime acceptance.
+
+## 2026-12-20 — Online reservation expiry migration source/history parity
+
+- Staging migration history records version `20261220161300` with name `order_reservation_expiry_and_late_payment_guard`; the hosted migration is already applied and must not be replayed against Staging.
+- Canonical repository source is `supabase/migrations/20261220161300_order_reservation_expiry_and_late_payment_guard.sql`, matching the applied history version.
+- The former source filename `20261220180000_order_reservation_expiry_and_late_payment_guard.sql` is retained byte-identically under `docs/migration-source-archive/20261208/` for provenance only; it is not a pending migration and must never be replayed.
+- The contract test verifies the canonical filename against migration history and checks the old filename as an archived duplicate pair.
+- No hosted DDL, migration-history edits, or operational data mutations are part of this source-parity correction. Exact-head quality, disposable migration replay, and CRM replay are required before merge.
