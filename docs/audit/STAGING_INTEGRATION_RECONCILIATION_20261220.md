@@ -515,3 +515,37 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - #164/#167 remain a high-risk broad implementation/E6 pair. Split by domain and require migration replay plus actual E6 artifacts; skipped workflow jobs are not PASS.
 - #161/#162/#163 are stacked POS/Executive candidates and need current-Staging rebase/ownership reconciliation before merge.
 - #169 is the stable historical Feature ID crosswalk; current feature status must be refreshed from current evidence, not copied forward.
+
+
+## Semantic / domain trace — PR cohort #171–#190
+
+| PR | Status / change | Evidence and disposition |
+|---|---|---|
+| #171 | Merged; POS cash workflow replay and exact-head contract corrections | Exact-head historical checks: 635/635 contracts and 19 SQL test files / 1,692 assertions PASS. This repairs migration syntax and contract signatures from #164; do not reopen. |
+| #172 | Closed-unmerged; POS receipt contract correction | Explicitly committed directly to #171; redundant. No reopen. |
+| #173 | Closed-unmerged; CRM segmentation duplicate | Moved to #174 then clean-base #176. No reopen. |
+| #174 | Closed-unmerged; CRM segmentation staging port | Superseded by merged #176. No reopen. |
+| #175 | Closed-unmerged; Procurement PO approval policy | Stacked on #164. Trace the current Procurement policy RPCs and tests before disposition; do not merge the stale stack. |
+| #176 | Merged; tenant-scoped CRM customer segmentation | First clean-base CRM segmentation slice. It relies on atomic RPC for complete membership snapshot and audit; verify current RPC body and runtime use before claiming CRM E6. |
+| #177 | Open; six-gate feature evidence matrix | Documentation-only on `main`; reconcile source ledger Feature IDs against current canonical Staging ledger before merging. It does not promote any feature to DONE. |
+| #178 | Merged; Midtrans sandbox adapter and six-gate CI | Adapter/provider contracts passed, but its own body says no Staging migration or Edge Function deployment, and no full payment workflow was yet accepted. Treat as provider adapter foundation, not payment E6. |
+| #179 | Merged; reseller-only manual payment methods | Implements the reseller payment policy at its checkpoint. Later #180/#181 propose HQ-centralized instructions for both Standard and Reseller; reconcile current canonical policy before retaining the reseller-only restriction. |
+| #180 | Closed-unmerged; HQ centralized manual bank transfer/QRIS | Source/contract-only; explicitly superseded by #181. No reopen. |
+| #181 | Open; HQ-controlled bank transfer/static QRIS | Keep HOLD until exact-head migration/ACL replay, tenant/Owner/HQ Finance authorization, proof review, immutable tender/receipt/Finance posting, and authenticated reconciliation pass. Do not assume #179 plus #181 are compatible without one canonical policy. |
+| #182 | Closed-unmerged; read-only Midtrans SQL reconciliation | Duplicate predecessor to #183. No reopen. |
+| #183 | Closed-unmerged; read-only Midtrans status audit | Preserves useful provider-status evidence, but is read-only and fixed to 18 legacy QA orders. It is not a payment repair or settlement write path. Current Owner audit tool/runtime must be verified before closing its capability gap. |
+| #184 | Merged; disambiguates KDS ticket item PostgREST relationship | Fixes PGRST201/HTTP 300 by pinning the composite branch+ticket FK. Historical evidence reports deployed Edge Function v101. This is a concrete API relation fix, not broad Kitchen acceptance. |
+| #185 | Merged; Owner staff account creation/password reset UI | Adds Cashier/POS membership transition with exact active branch assignment and atomic permission/profile/audit updates. It remains behind tenant-scope release gate. |
+| #186 | Closed-unmerged; cash drawer reconciliation snapshot in POS E2E | Adds useful acceptance assertions but must be traced to the canonical cash reconciliation workflow and current automated harness. Do not reopen without proving the snapshot/zero-variance assertions are missing. |
+| #187 | Closed-unmerged; database-enforced cash reconciliation before shift close | Adds immutable snapshot, close trigger, and service-role RPC; disposable replay and 214 pgTAP assertions passed, but its body says no Staging migration or runtime E2E was applied. Keep the underlying requirement open until a later canonical PR is proven to carry and deploy the guard. |
+| #188 | Closed-unmerged; authenticated cash reconciliation E2E carry-forward | Clean-base test harness for reconciliation before shift close, but no shared Staging migration/deploy acceptance is claimed. Verify whether later #194/#195 or subsequent POS cash work carried the exact unique acceptance. |
+| #189 | Closed-unmerged; migration provenance audit | Historical snapshot of 82 source/111 applied records and archive-only SQL recovery. It is superseded by later exact-head migration provenance work; do not replay archived SQL or copy it into active migrations. |
+| #190 | Closed-unmerged; tenant-scoped recipe BOM consumption | Explicitly superseded by consolidated #195 on current Staging. No reopen. |
+
+### Cohort #171–#190 conclusions
+
+- #171 and #176 are merged implementation slices; #172–#174 are duplicate/superseded branches.
+- #181 remains the active manual-payment policy candidate; reconcile it against #179 before any deployment or real payment flow.
+- #187/#188 identify a material POS cash reconciliation requirement. Their local pgTAP success is not proof the migration or authenticated E2E is active on current Staging.
+- #183 is a read-only diagnostic, not a settlement completion path.
+- #190 is explicitly carried by #195; no stale recipe-BOM branch merge.
