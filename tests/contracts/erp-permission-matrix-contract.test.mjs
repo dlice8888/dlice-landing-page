@@ -9,9 +9,13 @@ const sourceUrl = new URL('../../supabase/functions/dlice-orders/tenant-permissi
 test('the proposed action matrix covers every canonical HR position exactly once', async () => {
   const matrix = await readFile(matrixUrl, 'utf8');
   assert.equal(ERP_PREVIEW_POSITIONS.length, 17);
+  const table = matrix.split('## Cross-cutting action controls')[0];
+  const rows = table.split('\n').filter(line => line.startsWith('|') && !line.startsWith('| Canonical HR position |') && !line.startsWith('|---'));
+  const positionRows = rows.filter(line => ERP_PREVIEW_POSITIONS.some(position => line.startsWith('| ' + position.label + ' |')));
+  assert.equal(positionRows.length, 17, 'the position matrix must contain exactly 17 decision rows');
   for (const position of ERP_PREVIEW_POSITIONS) {
-    const rows = matrix.split('\n').filter(line => line.startsWith('|') && line.includes(position.label));
-    assert.equal(rows.length, 1, position.code + ' must have one action decision row');
+    const matching = positionRows.filter(line => line.startsWith('| ' + position.label + ' |'));
+    assert.equal(matching.length, 1, position.code + ' must have one action decision row');
   }
 });
 
