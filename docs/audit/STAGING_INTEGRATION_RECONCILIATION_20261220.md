@@ -447,3 +447,37 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - #120's merge must not be confused with successful tenant acceptance: its own P03 failure and P04–P09 blocked results remain part of the evidence chain.
 - #123/#127 concern distinct lifecycle boundaries (public order idempotency versus payment-proof/attempt compensation); they must not be collapsed into one PR or assumed to cover each other.
 - #124/#125/#126 require a later source/runtime cross-check before their unique deltas can be marked fully absorbed. No PR in this cohort was reopened or closed during this review.
+
+
+## Semantic / release-gate trace — PR cohort #131–#150
+
+| PR | Status / change | Evidence and disposition |
+|---|---|---|
+| #131 | Merged; migration parity and 189-feature audit correction | Historical snapshot: 56 source files / 49 applied / 7 source-only at that checkpoint. It is superseded by later exact-head migration parity; do not use its counts as current. |
+| #132 | Merged; P01–P09 acceptance trigger coverage | Ensures trusted Staging acceptance reruns on Auth, Edge Function and migration changes. Trigger coverage is CI wiring, not a probe result. |
+| #133 | Merged; current-head P01–P09/230-action evidence matrix | Records a historical checkpoint with P01–P09 9/9, supplemental RLS/RPC 6/6, and 230/230 action auth probes PASS on SHA `666f2a432e236f15161cef8d2d9905279d0f5144`. This is valuable historical proof, not current-head acceptance. |
+| #134 | Merged; provisional tenant-isolation rescore | Raises provisional tenant/member isolation to 58% based on #133's historical evidence. The same body lists remaining Storage/cache/background-job and full mutation-route gaps. Do not carry the score forward without current evidence. |
+| #135 | Merged; live PR inventory and file overlap | Documentation-only snapshot; counts and SHAs are historical. |
+| #136 | Merged; clean-base FK covering-index remediation | Replaces stale #122 with a current-Staging-based candidate. It adds 24 non-redundant indexes covering 26 FK constraints and tests two proposed index removals against composite unique-index coverage. Keep the non-redundancy reasoning; do not merge/reopen #122. |
+| #137 | Merged; PR inventory after tenant supersession/FK rebase | Documentation-only. Records #126 superseded by #128 and #136 as replacement for #122. |
+| #138 | Merged; same-tenant stock transfer + Owner metadata + service-role guards | PR body reports exact-head validation, 11 migrations applied one-by-one, migration history reconciled by #141, 12/12 legacy RPC role guards replaced, and P01–P09 9/9 plus supplemental 6/6 and 230/230 action probes PASS at its 24-Nov checkpoint. This is a strong historical security acceptance point; it does not certify current post-December feature routes. |
+| #139 | Closed-unmerged; Owner metadata boolean/JWT hardening | Explicitly superseded by #138, which integrated its migration/tests/workflow/docs with stock-transfer boundary hardening. No reopen. |
+| #140 | Closed-unmerged; 189-feature audit refresh | Explicitly superseded by #142; no audit content discarded. |
+| #141 | Merged; reconcile generated migration versions and checklist FK index | Aligns 11 source migration filenames to actual Supabase-generated versions and adds the checklist updated_by FK index. Source/history parity only; no reapplication. |
+| #142 | Merged; finalizes historical P0/189-feature audit | Documentation-only. Its historical baseline says 95 PARTIAL + 88 NOT VERIFIED + 6 BLOCKED + 0 DONE. It does not certify the present-day 18-domain implementation. |
+| #143 | Closed-unmerged; POS split tender, hold/resume and immutable receipts | Candidate branch contains a substantial POS vertical slice. Do not assume closed means integrated; trace its unique RPC/UI/test deltas to later canonical POS workflow PRs and exact Staging source before disposition. |
+| #144 | Closed-unmerged; eight-domain workflow kernel | Explicitly superseded by merged #153, which consolidated tested kernel and descendant changes. Do not reopen. |
+| #145 | Closed-unmerged; transactional orchestration across eight domains | Its branch was stacked on #144; trace individual modules to merged #153 and subsequent domain PRs. Do not merge this stale stacked branch wholesale. |
+| #146 | Open Draft; Xendit payroll payout adapter | Provider integration candidate only. No executed provider contract or onboarded merchant account is assumed. Keep gated on provider credentials/contract, idempotency, signed callbacks, Finance reconciliation and sandbox evidence; do not treat as operational payroll payout. |
+| #147 | Closed-unmerged; 189-feature matrix refresh | Documentation-only historical rescore. Its body explicitly says the 46 moved features are only implementation-start coverage, not E2E acceptance. |
+| #148 | Merged; disposable PostgreSQL backup/restore drill | Provides a local PostgreSQL restore rehearsal with checksums, schema/RLS/grants and tenant isolation. It does not prove Supabase managed backups, PITR, Auth/Storage backup, Production RPO/RTO or real restore. |
+| #149 | Merged; 150-branch tenant isolation concurrency probe | Synthetic disposable PostgreSQL test with 150 Tenant A branches, one Tenant B branch and 50 concurrent clients. It does not certify 150 real branches, application/API load, write contention, Edge Function/network performance or Production SLO. |
+| #150 | Open; food safety, recall and supplier CAPA | Quality-domain implementation candidate. Keep unmerged until tenant/branch policy approval, lot traceability, quarantine/recall and CAPA workflows have exact-head tests and auditable end-to-end evidence. |
+
+### Cohort #131–#150 conclusions
+
+- #138/#139/#141 form a clear integration/supersession chain. #139 is not reopened; #141 is migration filename reconciliation only.
+- #144/#145 are stacked implementation candidates superseded by #153; their individual unique domain behavior still needs receiver-path verification, not wholesale remerge.
+- #148/#149 are useful local QA capabilities but do not prove managed recovery or real 150-branch application readiness.
+- #146 and #150 remain open capability candidates with external-provider and quality/traceability acceptance gates.
+- #143 remains a closed-unmerged candidate requiring a later source-level delta check against current POS lifecycle implementations before final closure classification.
