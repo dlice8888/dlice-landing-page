@@ -370,3 +370,73 @@ Matriks lengkap 189 Feature ID dan ketentuan tambahan disimpan pada `docs/FNB_OS
 
 Penyempurnaan dokumen tidak dengan sendirinya mengubah kode, basis data, hak akses, atau lingkungan operasional. Landing Page, Login Page, dan ERP tetap dipisahkan. Pratinjau workspace tetap menggunakan data sintetis. Autentikasi operasional mengikuti urutan implementasi yang telah disetujui. Pengujian isolasi perusahaan dan pengalihan pelanggan publik tetap menjadi prasyarat sebelum akses operasional dibuka.
 
+
+
+## 26. Kanal Penjualan Reseller — Ketentuan yang Dipertahankan dan Dipertegas
+
+**Akun Reseller tetap merupakan bagian resmi dari D’Lice FnB Operating System.** Reseller adalah mitra penjualan kembali yang menjalankan skema usaha berbeda dari pelanggan umum. Kanal ini tidak boleh dihapus, disamakan dengan pelanggan umum, atau diperlakukan sebagai pemasok.
+
+### 26.1 Pemisahan hubungan bisnis
+- **Pelanggan Umum:** membeli produk untuk konsumsi/penggunaan sendiri melalui kanal pemesanan umum.
+- **Reseller:** membeli produk untuk dijual kembali berdasarkan ketentuan kemitraan, harga, jumlah minimum, jadwal pemesanan, pembayaran, dan persetujuan yang berlaku.
+- **Pemasok:** menjual atau menyediakan barang/jasa kepada D’Lice melalui proses pengadaan.
+- Satu pihak dapat mempunyai lebih dari satu hubungan bisnis hanya jika hubungan tersebut didaftarkan dan disetujui secara terpisah. Status sebagai reseller tidak otomatis memberikan akses karyawan, pemasok, atau pengelola perusahaan.
+
+### 26.2 Sistem terintegrasi, kebijakan transaksi terpisah
+Kanal Pelanggan Umum dan Reseller menggunakan data induk produk, katalog yang disetujui, ketersediaan, persediaan, pemenuhan, dan pencatatan keuangan D’Lice yang terintegrasi. Namun, setiap kanal mempunyai kebijakan komersial dan alur transaksi masing-masing.
+
+Akun Reseller sekurang-kurangnya mempunyai:
+- profil mitra dan status keanggotaan;
+- katalog dan ketersediaan produk khusus reseller;
+- kebijakan harga reseller yang dikelola Pemilik;
+- ketentuan jumlah minimum dan jenjang kuantitas;
+- jadwal pemesanan dan batas waktu pemesanan;
+- pesanan penjualan reseller dan riwayat perubahan;
+- bukti pembayaran dan proses pemeriksaan kantor pusat;
+- status pemenuhan dan penyerahan pesanan;
+- riwayat penyelesaian pembayaran serta pencatatan keuangan;
+- laporan penjualan dan pembelian reseller sesuai hak akses.
+
+### 26.3 Pemisahan transaksi dari pengadaan pemasok
+Pesanan reseller merupakan **transaksi penjualan D’Lice kepada mitra reseller**, bukan Purchase Order untuk membeli barang dari pemasok. Data transaksi reseller dipisahkan dari dokumen pengadaan pemasok, termasuk daftar pesanan, rincian barang, snapshot harga, riwayat peristiwa, persetujuan, dan kunci pencegah transaksi ganda.
+
+Nama proses antarmuka yang digunakan:
+- **Akun Reseller**
+- **Daftar Mitra Reseller**
+- **Katalog Reseller**
+- **Kebijakan Harga Reseller**
+- **Pesanan Reseller**
+- **Jadwal Pemesanan Reseller**
+- **Bukti Pembayaran Reseller**
+- **Persetujuan Pesanan Reseller**
+- **Pemenuhan Pesanan Reseller**
+- **Riwayat Transaksi Reseller**
+- **Laporan Penjualan Reseller**
+
+### 26.4 Ketentuan harga dan pembayaran
+- Harga akhir ditetapkan oleh kebijakan server berdasarkan kanal, tenant, produk, jumlah, ruang lingkup kebijakan, masa berlaku, dan versi kebijakan.
+- Harga yang disetujui disimpan sebagai snapshot pada setiap rincian transaksi agar perubahan harga berikutnya tidak mengubah transaksi terdahulu.
+- Ketentuan harga Pelanggan Umum dan Reseller tidak boleh saling tertukar.
+- Pembayaran reseller dapat menggunakan transfer bank atau QRIS sesuai kebijakan yang disetujui; bukti pembayaran diperiksa oleh pihak kantor pusat yang berwenang.
+- Pesanan, pembayaran, dan pemenuhan pesanan mempunyai status serta riwayat masing-masing.
+- Transaksi reseller harus direkonsiliasi dengan penerimaan pembayaran, penyelesaian dana, persediaan Barang Jadi, dan pencatatan keuangan.
+
+### 26.5 Waktu pemesanan dan keputusan yang masih terbuka
+Ketentuan minimum pemesanan H-2 dan batas waktu pukul 00.00 mengikuti zona waktu operasional yang ditetapkan. Perhitungan menggunakan waktu server dan kalender bisnis yang berlaku.
+
+Dua hal berikut tetap memerlukan keputusan bisnis eksplisit sebelum aturan final diberlakukan:
+1. Apakah pemesanan ditutup saat memasuki H-2 atau masih dapat dilakukan sepanjang H-2 sampai pukul 00.00 H-1.
+2. Apakah tingkat harga reseller hanya berdasarkan jumlah pembelian atau juga berdasarkan tingkatan kemitraan reseller.
+
+Dokumen ini tidak menetapkan salah satu pilihan tersebut secara sepihak.
+
+### 26.6 Integrasi dengan 18 domain
+Aktivitas reseller terhubung dengan Katalog Produk, Kebijakan Harga, Pengelolaan Pesanan, POS/Penjualan, Dapur dan Produksi, Persediaan, Pengiriman dan Pemenuhan, Keuangan dan Akuntansi, CRM/Pelanggan, Analitik, serta Pusat Kendali Eksekutif. Hak reseller hanya berlaku pada portal/fitur mitra yang ditetapkan; reseller tidak otomatis memperoleh akses ke workspace internal D’Lice.
+
+## 27. Penerapan Bahasa Bisnis pada Seluruh Workspace
+
+Kamus istilah resmi diterapkan pada seluruh 18 domain bisnis dan seluruh halaman pendukung di dalam ERP, termasuk navigasi, judul halaman, uraian, tombol tindakan, label dan petunjuk formulir, pilihan, status, notifikasi, tabel, laporan, dan pesan kesalahan.
+
+Penerapan bahasa merupakan lapisan penyajian. Perubahan istilah yang terlihat pengguna tidak boleh mengubah nilai status yang tersimpan, kode transaksi, identitas data, hak akses, perhitungan harga, atau aturan bisnis. Setiap istilah harus konsisten pada seluruh workspace.
+
+**Kanal Reseller wajib terlihat jelas sebagai kanal bisnis tersendiri**, dan tidak boleh diterjemahkan atau digabungkan ke menu Pengadaan/Pemasok. Nama menu yang disarankan adalah **Reseller** atau **Pengelolaan Reseller**, dengan subhalaman **Katalog Reseller**, **Pesanan Reseller**, **Kebijakan Harga Reseller**, dan **Pembayaran Reseller**.
