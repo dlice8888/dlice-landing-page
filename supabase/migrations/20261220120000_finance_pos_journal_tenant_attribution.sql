@@ -59,6 +59,7 @@ $function$;
 revoke all on function public.finance_enforce_pos_journal_tenant_attribution() from public;
 revoke all on function public.finance_enforce_pos_journal_tenant_attribution() from anon;
 revoke all on function public.finance_enforce_pos_journal_tenant_attribution() from authenticated;
+revoke all on function public.finance_enforce_pos_journal_tenant_attribution() from service_role;
 
 drop trigger if exists finance_pos_journal_tenant_attribution
   on public.finance_journal_entries;
