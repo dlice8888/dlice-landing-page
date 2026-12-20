@@ -200,6 +200,8 @@ jobs:
         run: node --test tests/runtime/commerce-fault-injection.test.mjs
       - name: Verify Supabase API key compatibility helper
         run: node --check tests/runtime/supabase-api-key.mjs
+      - name: Verify cross-module negative acceptance contract
+        run: node --test tests/contracts/cross-module-negative-acceptance-contract.test.mjs
       - name: Verify runtime tenant-isolation probe evidence
         run: |
           node --check tests/runtime/dlice-tenant-jwt-isolation.mjs
