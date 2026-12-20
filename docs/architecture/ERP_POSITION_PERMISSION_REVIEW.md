@@ -105,7 +105,7 @@ Read-only inspection of `supabase/functions/dlice-orders/index.ts` and `tenant-p
 
 This review also found unresolved code-level gaps:
 - Coarse permission sets are intersected across all active memberships rather than resolved for an explicit tenant context.
-- The inspected `branchAccess` helper checks active employment status but omits `starts_on` / `ends_on` validity; a separate branch-ID resolver does apply date filters.
+- The inspected `branchAccess` helper applies `starts_on <= today` and `(ends_on IS NULL OR ends_on >= today)` together with `employment_status = active`. Date validity is **not** a current gap in this helper; retain regression coverage.
 - The action map does not distinguish read/create/approve/post/reconcile, thresholds, or maker-checker.
 - Finance HQ checks use broad finance membership permission plus Head Office/default-permission metadata; this does not prove Finance Controller SoD.
 - Some handler gates do not consistently bind the current HR position to the requested action.
