@@ -54,7 +54,7 @@ async function invoke(body) {
   try { payload = raw ? JSON.parse(raw) : null; } catch {}
   return { status: response.status, payload };
 }
-async function runBranchList(id, action, resultKey, ownBranch, foreignBranch) {
+async function runBranchList(id, action, resultKey, ownBranch, foreignBranch, expectedMode = "gate-closed") {
   const start = performance.now();
   const [own, foreign] = await Promise.all([
     invoke({ action, branch_id: ownBranch }),
@@ -63,16 +63,23 @@ async function runBranchList(id, action, resultKey, ownBranch, foreignBranch) {
   const ownRows = own.payload?.[resultKey];
   const gateClosedForBoth = own.status === EXPECTED_CLOSED_GATE_HTTP_STATUS &&
     foreign.status === EXPECTED_CLOSED_GATE_HTTP_STATUS;
-  emit(id, gateClosedForBoth ? "PASS" : "FAIL",
-    "Tenant-sensitive branch reads remain locked by the global fail-closed release gate; branch-scope authorization is not evaluated while locked",
+  const ownScoped = Array.isArray(ownRows) && ownRows.every((row) => row.branch_id === ownBranch);
+  const branchScopedPass = own.status === 200 && ownScoped && foreign.status === 403;
+  const pass = expectedMode === "branch-scoped" ? branchScopedPass : gateClosedForBoth;
+  emit(id, pass ? "PASS" : "FAIL",
+    expectedMode === "branch-scoped"
+      ? "Certified branch-scoped read allows own branch and denies foreign tenant"
+      : "Tenant-sensitive branch reads remain locked by the global fail-closed release gate; branch-scope authorization is not evaluated while locked",
     {
       ownHttpStatus: own.status,
       ownRowCount: Array.isArray(ownRows) ? ownRows.length : null,
-      ownRowsBranchScoped: null,
+      ownRowsBranchScoped: expectedMode === "branch-scoped" ? ownScoped : null,
       foreignHttpStatus: foreign.status,
-      foreignBranchDenied: null,
-      releaseGateClosedForBoth: gateClosedForBoth,
-      branchScopeAuthorization: "NOT_EVALUATED_WHILE_GATE_CLOSED",
+      foreignBranchDenied: expectedMode === "branch-scoped" ? foreign.status === 403 : null,
+      releaseGateClosedForBoth: expectedMode === "gate-closed" ? gateClosedForBoth : null,
+      branchScopeAuthorization: expectedMode === "branch-scoped"
+        ? (branchScopedPass ? "PASS" : "FAIL")
+        : "NOT_EVALUATED_WHILE_GATE_CLOSED",
     }, start);
 }
 async function main() {
@@ -126,8 +133,12 @@ async function main() {
       permissionKeys: ["orders", "procurement"],
     });
 
-    await runBranchList("P2P-BRANCH-SCOPE", "erp-list-purchase-orders", "purchase_orders", own.id, foreign.id);
-    await runBranchList("O2C-BRANCH-SCOPE", "erp-list-fulfillment-orders", "orders", own.id, foreign.id);
+    // P2P purchase-order listing is explicitly tenant/branch-scoped and remains
+    // certified: own branch 200, foreign tenant 403.
+    await runBranchList("P2P-BRANCH-SCOPE", "erp-list-purchase-orders", "purchase_orders", own.id, foreign.id, "branch-scoped");
+    // O2C fulfillment listing is not yet in the per-action acceptance allowlist;
+    // both branches must remain fail-closed with 423 until its own E2E certification.
+    await runBranchList("O2C-BRANCH-GATE-CLOSED", "erp-list-fulfillment-orders", "orders", own.id, foreign.id, "gate-closed");
 
     const financeActions = [
       ["FINANCE-LIST-DENY", { action: "erp-list-settlements" }],
