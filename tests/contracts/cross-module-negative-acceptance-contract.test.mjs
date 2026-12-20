@@ -30,6 +30,9 @@ test("cross-module negative acceptance covers P2P, O2C, Finance, and impossible-
   assert.match(edge, /const TENANT_ISOLATION_RELEASED = false;/);
   assert.match(edge, /shouldBlockTenantSensitiveAction\(action,\s*isPlatformOwner\)/);
   assert.match(runtime, /noValidWritePayloadSent: true/);
+  assert.match(runtime, /expectedMode === "gate-closed" \\? "BLOCKED" : "PASS"/);
+  assert.match(runtime, /authorizationEvaluated: status !== "BLOCKED"/);
+  assert.match(runtime, /status === "BLOCKED" \\? 2 : 1/);
   assert.match(runtime, /impossibleIdUsed: true/);
   assert.match(runtime, /revokeLocalSession/);
   assert.match(runtime, /secretValuesPrinted: false/);
