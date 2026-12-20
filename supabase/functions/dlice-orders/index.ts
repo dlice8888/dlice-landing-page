@@ -3141,17 +3141,19 @@ if(action==="erp-executive-branch-kpis"){
   if (action === "erp-list-tenants") {
     if(!hasPerm("branches")&&!isOwner)return fail("Izin tenant tidak diizinkan.",403,origin);
     const tenantIds=await tenantIdsForActor().catch(()=>[]);
-    if(!tenantIds.length)return fail("Keanggotaan tenant aktif diperlukan.",403,origin);
-    const {data,error}=await admin.from("tenants").select("id,slug,legal_name,status,plan_code,settings,created_at,updated_at,tenant_memberships(user_id,role,status)").in("id",tenantIds).order("legal_name");
+    if(!isOwner&&!tenantIds.length)return fail("Keanggotaan tenant aktif diperlukan.",403,origin);
+    let q=admin.from("tenants").select("id,slug,legal_name,status,plan_code,settings,created_at,updated_at,tenant_memberships(user_id,role,status)").order("legal_name");
+    if(!isOwner)q=q.in("id",tenantIds);
+    const {data,error}=await q;
     if(error)return fail("Daftar tenant belum tersedia. Pastikan migrasi platform sudah diterapkan.",503,origin);
     return json({tenants:data||[]},200,origin);
   }
 
   if (action === "erp-list-backup-restore-runs") {
     const tenantIds=await tenantIdsForActor().catch(()=>[]);
-    if(!tenantIds.length&&!isOwner)return fail("Keanggotaan tenant aktif diperlukan.",403,origin);
+    if(!isOwner&&!tenantIds.length)return fail("Keanggotaan tenant aktif diperlukan.",403,origin);
     let q=admin.from("backup_restore_runs").select("id,tenant_id,run_type,status,artifact_reference,started_by,started_at,completed_at,verified_at,restored_at,checksum_sha256,error_code,notes,created_at").order("created_at",{ascending:false}).limit(100);
-    if(tenantIds.length)q=q.in("tenant_id",tenantIds);else q=q.is("tenant_id",null);
+    if(!isOwner)q=q.in("tenant_id",tenantIds);
     const {data,error}=await q;if(error)return fail("Riwayat backup/restore belum tersedia.",503,origin);
     return json({runs:data||[]},200,origin);
   }
@@ -3347,8 +3349,10 @@ if(action==="erp-executive-branch-kpis"){
   if (action === "erp-list-integrations") {
     if(!hasPerm("branches")&&!isOwner)return fail("Izin integrasi tenant tidak diizinkan.",403,origin);
     const tenantIds=await tenantIdsForActor().catch(()=>[]);
-    if(!tenantIds.length)return fail("Keanggotaan tenant aktif diperlukan.",403,origin);
-    const {data,error}=await admin.from("integration_connections").select("id,tenant_id,provider,display_name,status,config,last_success_at,last_error_at,last_error_code,created_at,updated_at").in("tenant_id",tenantIds).order("provider");
+    if(!isOwner&&!tenantIds.length)return fail("Keanggotaan tenant aktif diperlukan.",403,origin);
+    let q=admin.from("integration_connections").select("id,tenant_id,provider,display_name,status,config,last_success_at,last_error_at,last_error_code,created_at,updated_at").order("provider");
+    if(!isOwner)q=q.in("tenant_id",tenantIds);
+    const {data,error}=await q;
     if(error)return fail("Daftar integrasi belum tersedia.",503,origin);
     return json({integrations:data||[]},200,origin);
   }
