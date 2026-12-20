@@ -822,3 +822,46 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - #348/#349 are the canonical Admin default ACL implementation and source parity; #343/#347 are superseded.
 - #350 is the canonical Order Management port from #344, but #284 still carries residual inherited paths and must not be closed until those are dispositioned.
 - #345 is an interim audit document, not the complete #1–#379 audit.
+
+
+## Semantic / exact-head trace — PR cohort #351–#379
+
+| PR | Status / change | Evidence and disposition |
+|---|---|---|
+| #351 | Merged; align Order source files with applied versions | Source-only parity for four Order migrations `20261216194403`, `20261216194408`, `20261216194411`, `20261216194413`; no DDL reapplication. |
+| #352 | Open; Order migration parity and canonical owner evidence | Documentation/evidence checkpoint after #350/#351. Keep as a living audit, not merge authorization or release acceptance. |
+| #353 | Open; PR36 exact-head provenance refresh | Audit-only; at its stated checkpoint 165 missing file patches, 33 missing SQL patches, nine conflicting migration paths and semantic dependency parsing remained. Do not merge or apply any PR36 REPLACE candidates from this partial checkpoint. |
+| #354 | Closed-unmerged; first SQL occurrence classification | Invalid stale baseline targeting old SHA `8931ec43`, not requested `553e0b4e`. Explicitly withdrawn; do not use its ledger. |
+| #355 | Open; rebuilt 614 SQL occurrences against `553e0b4e` | Audit-only; records patch fingerprints and source/history crosswalk but not a unified normalized SQL equivalence for all occurrences. It explicitly leaves 66 occurrences without applied-version matches. Keep blocked pending semantic/dependency classification. |
+| #356 | Open; rebuilt 36-PR file manifests against `553e0b4e` | Audit-only; 3,257 occurrences/36 PRs/1,130 paths, but file occurrence presence is not canonical owner integration. Keep separate from the complete PR #1–#379 manifest inventory. |
+| #357 | Open; 36-PR file-level disposition at `553e0b4e` | Audit-only; 63 KEEP, 22 ABSORB, 3,172 BLOCKED, with only 63 rows finalized. It explicitly does not claim all unique deltas are present on canonical owner branches. Keep blocked; do not bulk merge PR36. |
+| #358 | Merged; restore applied ACL source and scope employee permissions | Restores applied ACL migration source and makes global profile permissions empty while job-position permissions remain on tenant membership/branch assignment. Exact-head disposable replay and HR runtime fixture preflight are reported. |
+| #359 | Merged; role-based Staging identities and guarded E2E | Historical exact role-based P01–P09 PASS 9/9, 0 fail/blocked/skipped, plus guarded HR/Reseller workflows and POS E6 prerequisites. This is a valuable checkpoint, not current Dec-20 exact-head P01–P09/E6. |
+| #360 | Closed-unmerged; PR36 replacement replay/rollback gate | Explicitly superseded by #367; replay harness/workflow path already present on Staging. No reopen. |
+| #361 | Open; PR36 29 semantic adjudication | Broad audit branch targeting `main`; do not merge as executable work. Require current-Staging baseline and source-level proof for each disposition. |
+| #362 | Merged; Owner pricing snapshots and Reseller catalog mapping | Replaces POS legacy global price fallback with server-side Owner policy snapshot and receipt snapshot; adds Owner central/regional/branch pricing controls and Reseller catalog mapping. Migration sources #385 later reconciled. Requires live Standard/Reseller checkout and Finance E2E. |
+| #363 | Open; broad Staging ACL hardening snapshot to main | Broad snapshot on `main`, overlaps #358 and #348. Never merge wholesale; preserve only unique, proven ACL deltas through canonical Admin/Security owner. |
+| #364 | Closed-unmerged; refresh PR36 replay on stale exact head | Replaced by later current-base PR36 evidence; do not use it to claim latest Staging acceptance. |
+| #365 | Merged; align HR migration source with applied history | Source-only alignment to applied version `20261219034616`; no employee/permission mutation. |
+| #366 | Merged; correct Reseller H-2 date regex | Narrow Edge validation fix; cutoff semantics unchanged. This is the clean current-base successor to #280. Requires actual Reseller E2E for full acceptance. |
+| #367 | Merged; PR36 ownership ledger addendum | Ports canonical 18-domain ownership and 29-occurrence disposition onto current Staging; explicitly no migration/data mutation and no bulk merge authority. |
+| #368 | Closed-unmerged; broad P01–P09 push trigger | Correctly rejected by mutation-policy audit. Existing guarded exact QA candidate branch is the approved execution route; no broad trigger. No reopen. |
+| #369 | Merged; harden disposable Edge runtime readiness | Fixes false readiness on HTTP 502 and emits sanitized Edge diagnostics. It does not weaken tests or convert errors to PASS. |
+| #370 | Merged; expose guarded Reseller E2E on main | Workflow discoverability only; manual Staging dispatch, explicit mutation confirmation, protected environment. No Reseller order was created by merging this PR. |
+| #371 | Closed-unmerged; disposable replay of two Owner pricing/Reseller catalog migrations | Explicit test-only PR; intentionally not to be merged. It records replay evidence only; do not merge. |
+| #372 | Open; migration provenance and PR36 rebuild | Audit-only; no Staging/Production mutation. Keep separate from feature implementation and require exact-head SQL/manifest completeness before disposition. |
+| #373 | Open; enterprise ERP shell and 18-domain navigation | UI candidate. It shares `erp.html`, Edge Function and workflow surfaces with #374/#378. Keep HOLD until single canonical workspace/permission model, source overlap and exact-head UI/access tests are reconciled. |
+| #374 | Open; responsive ERP layout and navigation hardening | Overlaps #373/#378 on ERP UI and authorization surfaces. Do not merge independently until current shell, role-based workspace and route guards are reconciled. |
+| #375 | Merged; QA Finance Controller scoped permissions fix | Corrects provisioning preflight to keep `admin_profiles.permissions=[]` and scope Finance/Reports/Audit only to tenant membership. No Supabase data mutation occurred in this PR. |
+| #376 | Merged; expose guarded Finance provisioning workflow on main | Workflow discoverability only; provisioning remains manual, Staging-only, exact-project and explicit-confirmation gated. |
+| #377 | Closed-unmerged; POS journal tenant attribution | Unique delta ported to #388 and merged; old workflow regression intentionally excluded. No reopen. |
+| #378 | Open; HR-aligned position workspace previews | Preview-only architecture: no Supabase client/Auth/operational API in preview mode, 17 canonical job positions and synthetic workspace fixtures. Overlaps #373/#374 ERP shell. Keep HOLD until unified shell integration and UI acceptance; do not merge a second ERP application. |
+| #379 | Open; Staging integration/migration audit | Living audit document. This ledger has been extended with #1–#379 cohorts and the Dec-20 implementation follow-ups. It remains an audit artifact, not a functional acceptance claim. |
+
+### Cohort #351–#379 conclusions
+
+- #351/#365 are migration filename parity only; #352/#353/#355–#357/#361/#372 are audit/provenance artifacts, not feature merges.
+- #362 is the canonical pricing integration; #366 is the clean date-validation correction; #375/#376 are Finance provisioning scope and dispatch safeguards.
+- #373/#374/#378 share UI/API authorization surfaces. Merge them only as one canonical ERP shell with workspaces by job position, not separate ERP applications.
+- #368 and #371 were correctly closed without merge; #360 is superseded by #367; #377 is superseded by #388.
+- PR #1–#379 now has complete changed-file manifests, but its semantic/runtime audit is still not complete. The PR36 sub-ledger's 3,172 BLOCKED rows are a warning against claiming that file presence equals full integration.
