@@ -34,4 +34,8 @@ test('reseller remains a distinct connected sales channel, not supplier procurem
  assert.match(prd,/reseller_sales_orders/);
  assert.match(prd,/Pelanggan Umum/);
  assert.match(prd,/Pesanan Pembelian/);
+ assert.match(prd,/Ruang Kerja Reseller/);
+ assert.match(prd,/bukan salah satu dari 17 posisi karyawan HR/);
+ const html=await readFile(new URL('../../erp.html',import.meta.url),'utf8');
+ assert.match(html,/\['resellerOrders','Pesanan Reseller'/);
 });
