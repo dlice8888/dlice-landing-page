@@ -549,3 +549,37 @@ Current PR metadata: open; head `d8bc78dcb4ff1c86ca3207cf608d57785a00b765`; comp
 - #187/#188 identify a material POS cash reconciliation requirement. Their local pgTAP success is not proof the migration or authenticated E2E is active on current Staging.
 - #183 is a read-only diagnostic, not a settlement completion path.
 - #190 is explicitly carried by #195; no stale recipe-BOM branch merge.
+
+
+## Semantic / runtime-acceptance trace — PR cohort #191–#210
+
+| PR | Status / change | Evidence and disposition |
+|---|---|---|
+| #191 | Merged; 3-Dec migration provenance snapshot | Historical inventory of 83 source/111 applied versions. Superseded by later December source/history reconciliation; do not use its counts as current. |
+| #192 | Merged; register Cashier acceptance workflow on main | Workflow definition only; it does not dispatch or mutate Staging. |
+| #193 | Merged; Cashier Auth harness contract fix | Test harness only; requires a later manual protected run to prove acceptance. |
+| #194 | Merged; consolidated POS cash reconciliation E6 on current Staging | Canonical successor to #186/#187/#188. Adds immutable/idempotent reconciliation snapshots, shift-close guard, forward-only cash tender allocation repair and authenticated E2E evidence. The PR body separates earlier #188 PASS from current run evidence; verify current latest E2E artifacts and actual migration ledger before claiming POS cash E6. |
+| #195 | Merged; tenant-scoped recipe BOM consumption | Canonical successor to #190. Adds tenant-scoped BOM snapshot/consumption, recipe publication/change approvals, and avoids duplicate cash tender finalization. Requires current stock ledger reconciliation to prove Finished Goods consumption and no raw-material direct deduction. |
+| #196 | Merged; fixes Cashier acceptance ref to trusted Staging | Workflow branch gate correction; no business mutation itself. |
+| #197 | Merged; isolates Tenant B acceptance identity | Removes ambiguous multi-tenant fixture user in favor of dedicated secret-bound identity. This is required for fail-closed permission tests; it does not prove the workflow ran. |
+| #198 | Merged; stable Reseller E6 fixtures and manual-only policy | Establishes stable Reseller cashier/approver fixture inputs and disables mutation until protected readiness variable is explicitly enabled. No automatic user creation; still requires a manually dispatched authenticated Reseller E6. |
+| #199 | Closed-unmerged; audited membership permissions/revocation | Ported as clean-base #201. Do not reopen. |
+| #200 | Closed-unmerged; Reseller E6 carry-forward snapshot | Explicitly superseded by #201 after #198. No reopen. |
+| #201 | Merged; audited tenant membership permissions | Canonical permission grant/revoke RPCs, strict Owner JSON boolean metadata, tenant-scoped assignment retirement, last-admin protection and audit. It integrates Finance-only permission for Reseller approver while Cashier remains POS-only. |
+| #202 | Merged; protects absorbed checkout lifecycle security contract | Catalog/ACL regression contract for checkout idempotency, held orders, immutable receipts, tender and fulfillment RPCs. No business transaction. |
+| #203 | Merged; wires branch-scoped hold/resume/split tender/receipt actions | Adds authenticated Edge Function routes and actor/branch checks over existing atomic RPCs. It explicitly excludes the modifier-list route due to insufficient tenant scope; no split-tender UI activation is implied unless later UI PRs do so. |
+| #204 | Merged; P0 QA provisioning manual-only | Removes automatic push provisioning and requires explicit manual confirmation. Workflow safety only. |
+| #205 | Merged; Cashier hold/resume and immutable receipt controls | Adds UI for actor-scoped holds/resume and server receipt retrieval. Its body explicitly leaves split tender disabled pending provider/payment-state verification. |
+| #206 | Merged; carries PR #114 cross-module tenant isolation probes to current Staging | Adds dynamic A/B branch-scoped P2P/O2C read tests, Finance least-privilege denials and impossible-ID write no-op probes. It does not dispatch the trusted runtime workflow. |
+| #207 | Merged; exposes persisted tender and reconciliation evidence | Read-only report now shows actual tender allocations, immutable receipt, shift/cash snapshots, KDS, stock and audit evidence; missing tender rows are surfaced rather than inferred from sale.payment_method. This is an important reconciliation tool, not a repair. |
+| #208 | Merged; hold/resume and immutable receipt replay E2E | Adds authenticated E2E for idempotent hold, changed-payload rejection, resume stability and byte-identical receipt retrieval. Explicitly excludes split-tender E2E/UI activation. |
+| #209 | Merged; protected POS E2E as existing Cashier | Uses existing least-privilege Cashier fixture and preflight; no new Auth identity. The workflow must run manually and leave persisted tender, KDS, stock, cash and audit evidence before E6 is accepted. |
+| #210 | Merged; protected one-shot Cashier POS E6 workflow | Orchestrates Cashier access acceptance before POS/KDS/stock/cash E2E, manual-only on Staging with explicit confirmation. Workflow merge is not itself proof that the one-shot workflow ran successfully on current HEAD. |
+
+### Cohort #191–#210 conclusions
+
+- #194 is the canonical POS cash reconciliation successor; #195 is the canonical recipe-BOM successor. Do not reopen #187/#188/#190 or reapply their stale branches.
+- #198/#201 establish the Reseller fixture and permission model, but the Reseller E6 workflow remains separately gated and must be manually executed.
+- #203/#205/#208 provide hold/resume/receipt functionality; split-tender UI and E2E remain explicitly excluded in those PRs.
+- #207 is a read-only reconciliation surface; it must report missing tender/receipt/journal rows rather than synthesizing them.
+- #209/#210 are the protected Cashier E6 path. A workflow definition or historical run on a parent SHA is not current exact-head E6.
