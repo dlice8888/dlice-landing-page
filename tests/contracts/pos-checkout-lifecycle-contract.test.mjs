@@ -110,10 +110,13 @@ test("offline replay rejects split tender until provider verification is impleme
   assert.doesNotMatch(block, /erp_create_pos_sale_split_tender_idempotent/);
 });
 
-test("POS reconciliation includes tender allocation and cash drawer components", () => {
+test("POS reconciliation includes tender total, receipt, shift, cash and audit evidence", () => {
   const block = actionBlock("erp-reconcile-pos-sale", "erp-list-sales");
   assert.match(block, /pos_sale_tenders/);
-  assert.match(block, /allocated_total_idr/);
-  assert.match(block, /cash_tender_idr/);
-  assert.match(block, /payment_reconciliation/);
+  assert.match(block, /tender_total_idr/);
+  assert.match(block, /tender_matches_sale_total/);
+  assert.match(block, /immutable_receipt_present/);
+  assert.match(block, /shift_snapshot_present/);
+  assert.match(block, /cash_reconciliations/);
+  assert.match(block, /audit_events/);
 });
