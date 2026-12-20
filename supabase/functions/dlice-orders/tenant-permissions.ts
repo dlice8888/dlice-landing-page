@@ -70,7 +70,10 @@ export function resolveTenantPermissionsForTenant(
   });
 
   const constrainedSets = permissionSets.filter((set) => !set.has("*"));
-  if (constrainedSets.length === 0) return ["*"];
+  // This legacy resolver has no explicit tenant context. A wildcard membership
+  // must never become a global "*" permission that downstream handlers can
+  // mistake for Platform Owner authority. Wildcard-only memberships fail closed.
+  if (constrainedSets.length === 0) return [];
 
   const [first, ...rest] = constrainedSets;
   return [...first]
