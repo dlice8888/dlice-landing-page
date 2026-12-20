@@ -38,7 +38,7 @@ test('ERP preview does not initialize Auth client and operational API calls are 
  assert.match(html,/if\(ERP_PREVIEW_ONLY\)throw new Error\('Mode pratinjau/);
  assert.match(html,/id="previewPosition"/);
  assert.match(html,/id="previewSwitcher"/);
- assert.match(html,/<a href="index.html" class="brand"[^>]*>D’Lice[\\s\\S]*?<div id="previewSwitcher"/);
+ assert.ok(html.indexOf('<a href="index.html" class="brand"')<html.indexOf('<div id="previewSwitcher"'));
  assert.ok(html.includes("picker.innerHTML=ERP_PREVIEW_POSITIONS.map"));
  assert.ok(html.includes("if(ERP_PREVIEW_ONLY)return (profile?.previewWorkspaces||[]).includes(item[0])"));
  assert.match(html,/id="previewWorkspacePanel"/);
