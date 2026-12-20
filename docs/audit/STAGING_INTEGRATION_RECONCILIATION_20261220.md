@@ -1057,3 +1057,18 @@ File-level overlap shows #171 shares 46/68 paths with #162 and 8/15 paths with #
 - #199 merged audited tenant permission grant/revoke RPCs and hardening of audited branch assignment, with tenant scoping, Owner claim checks, allowlists, idempotency and audit.
 - #200 was closed as superseded by clean staging-based PR #201; its five-file permission/RPC delta was carried forward. Do not reopen #200.
 
+
+
+### #201–#210 — audited tenancy permissions and protected POS acceptance
+
+- #201 merged the clean Staging-based tenant permission grant/revoke RPC delta from #199, with active Owner + JSON boolean claim checks, strict allowlist, tenant-scoped assignment retirement, last-admin protection, atomic audit and idempotency. Its PR body still required a separate Staging migration apply and manual E6 dispatch; merge alone is not that acceptance.
+- #202 merged pgTAP catalog/security assertions for the existing POS checkout lifecycle (RLS, SECURITY INVOKER and service_role-only EXECUTE).
+- #203 merged branch-scoped Edge routes for hold/resume, split tender and immutable receipt retrieval. It deliberately excluded an unsafe global modifier route; authenticated staging E2E remained separate.
+- #204 merged the change making staging P0 HTTP provisioning manual-only with explicit `confirm_staging_mutations=true`; the earlier automatic workflow failed closed before any account creation.
+- #205 merged Cashier UI hold/resume and immutable receipt controls. Split tender remained disabled pending payment/receipt/Finance verification.
+- #206 merged additional Tenant A/B cross-module read and impossible-ID negative probes; the protected workflow was not dispatched by that PR.
+- #207 merged read-only POS reconciliation evidence, including persisted tender, immutable receipt, shift/cash snapshot, KDS, stock and Finance evidence. It explicitly did not dispatch staging E2E or claim POS E6.
+- #208 merged hold/resume and immutable receipt replay assertions into the existing staging harness; it explicitly excluded split-tender E2E.
+- #209 merged the existing least-privilege Cashier E2E harness, but its PR states the workflow was not dispatched and no runtime PASS/E6 was claimed.
+- #210 merged a single manual-only Cashier POS E6 workflow that sequences Cashier access acceptance before POS/KDS/stock/cash E2E and requires explicit staging mutation confirmation. Its PR also states no workflow dispatch occurred. The connected GitHub action surface available in this session does not provide workflow dispatch, so current POS E6 remains NOT VERIFIED.
+
