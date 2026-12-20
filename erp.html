@@ -167,6 +167,7 @@
 <div class="field"><label for="customerPriceUnit">Harga per unit (Rp)</label><input id="customerPriceUnit" type="number" min="0" step="1" required></div>
 <div class="field"><label for="customerPriceFrom">Mulai berlaku · WIB</label><input id="customerPriceFrom" type="datetime-local" required></div>
 <div class="field"><label for="customerPriceTo">Akhir berlaku (opsional) · WIB</label><input id="customerPriceTo" type="datetime-local"></div>
+<div class="field full" id="retailTierSyncWrap"><label style="display:flex;align-items:center;gap:8px"><input id="syncRetailToTierOne" type="checkbox" checked> Samakan harga retail dengan reseller tier pertama (minimum 1)</label><small class="muted">Saat menyimpan tier reseller minimum 1, sistem juga menyimpan kebijakan retail dengan nominal dan tanggal berlaku yang sama melalui jalur Owner.</small></div>
 <div class="field full"><label for="customerPriceReason">Alasan perubahan</label><textarea id="customerPriceReason" maxlength="1000" minlength="8" required placeholder="Contoh: penyesuaian harga bahan baku / program tier reseller"></textarea></div>
 <div class="field full"><button type="submit" id="saveCustomerPrice">Simpan kebijakan harga</button></div>
 </form>
@@ -1139,13 +1140,18 @@ $('customerPriceForm').addEventListener('submit',async event=>{
   const maxQuantity=customerType==='standard'||!maxRaw?null:Number(maxRaw);
   const effectiveFrom=customerPriceWibIso($('customerPriceFrom').value);
   const effectiveTo=$('customerPriceTo').value?customerPriceWibIso($('customerPriceTo').value):null;
-  await call('admin-set-customer-price-tier',{
-   seller_tenant_id:customerPriceSellerTenantId,customer_type:customerType,scope,region_id:regionId,branch_id:branchId,
+  const pricePayload={
+   seller_tenant_id:customerPriceSellerTenantId,scope,region_id:regionId,branch_id:branchId,
    product_id:$('customerPriceProduct').value,min_quantity:minQuantity,max_quantity:maxQuantity,
    unit_price_idr:Number($('customerPriceUnit').value),
-   effective_from:effectiveFrom,effective_to:effectiveTo,reason:$('customerPriceReason').value.trim(),
-   idempotency_key:crypto.randomUUID()
-  });
+   effective_from:effectiveFrom,effective_to:effectiveTo,reason:$('customerPriceReason').value.trim()
+  };
+  await call('admin-set-customer-price-tier',{...pricePayload,customer_type:customerType,idempotency_key:crypto.randomUUID()});
+  if(customerType==='reseller'&&minQuantity===1&&$('syncRetailToTierOne').checked){
+   await call('admin-set-customer-price-tier',{...pricePayload,customer_type:'standard',min_quantity:1,max_quantity:null,
+    reason:'Sinkronisasi harga retail dengan reseller tier pertama: '+$('customerPriceReason').value.trim(),
+    idempotency_key:crypto.randomUUID()});
+  }
   note('Kebijakan harga tersimpan dan tercatat di audit log.');
   $('customerPriceReason').value='';
   await loadCustomerPricePolicies();
