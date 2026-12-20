@@ -48,6 +48,25 @@ test('every ERP workspace has synthetic preview metrics and table rows',()=>{
   assert.ok(fixture.title&&fixture.description&&fixture.metrics.length>=3&&fixture.rows.length>=2,key+' fixture incomplete');
  }
 });
+test('all position workspace routes resolve to visible ERP navigation entries',async()=>{
+ const html=await readFile(new URL('../../erp.html',import.meta.url),'utf8');
+ const nav=html.match(/const navItems=\\[(.*?)\\];/s)?.[1]||'';
+ const routeKeys=new Set([...nav.matchAll(/\\['([A-Za-z0-9]+)'/g)].map(m=>m[1]));
+ routeKeys.add('purchaseApproval');
+ for(const position of ERP_PREVIEW_POSITIONS){
+  for(const key of position.workspaces)assert.ok(routeKeys.has(key),position.code+' route '+key+' must exist in ERP navigation');
+  assert.equal(new Set(position.workspaces).size,position.workspaces.length,position.code+' must not contain duplicate routes');
+ }
+});
+test('preview selector is responsive, keyboard-visible, and remains outside disabled operational controls',async()=>{
+ const html=await readFile(new URL('../../erp.html',import.meta.url),'utf8');
+ assert.match(html,/\.preview-switcher select\\{[^}]*min-height:44px/);
+ assert.match(html,/\.preview-switcher:focus-within select\\{outline:3px/);
+ assert.match(html,/@media\\(max-width:760px\\)\\{[^}]*\.preview-switcher\\{order:3;flex:1 1 100%/);
+ assert.match(html,/@media\\(max-width:390px\\)\\{[^}]*\.preview-switcher label\\{min-width:92px/);
+ assert.ok(html.indexOf('id="previewSwitcher"')<html.indexOf('id="app"'));
+ assert.match(html,/picker\\.addEventListener\\('change',\\(\\)=>selectPreviewPosition\\(picker\\.value\\)\\)/);
+});
 test('preview position permission helpers preserve canonical permissions and fail closed',()=>{
  const cashier=getPreviewPosition('cashier');
  assert.deepEqual(cashier.permissions,['pos']);
