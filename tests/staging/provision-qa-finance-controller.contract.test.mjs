@@ -22,6 +22,7 @@ test("provisioning reconciles profile, membership, assignment, HR and audit reco
   assert.match(script, /qa_finance_audit_event_reconciliation_failed/);
   assert.match(script, /admin_audit_logs/);
   assert.match(script, /hr_employee_lifecycle_events/);
+  assert.match(script, /select: "id,tenant_id,employee_user_id,employee_number,display_name_snapshot,primary_branch_id,job_position_id,employment_status"/);
 });
 test("Finance permissions remain tenant-scoped, never global profile permissions", () => {
   assert.match(script, /priorProfiles\[0\]\.permissions\.length === 0/);
