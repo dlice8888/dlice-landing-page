@@ -9,26 +9,26 @@ test('preview positions exactly mirror the 17 active canonical Staging HR positi
  assert.equal(ERP_PREVIEW_POSITIONS.length,17);
  assert.deepEqual(new Set(ERP_PREVIEW_POSITIONS.map(p=>p.code)),new Set(expected));
  const canonical={
-  branch_manager:['81c829ec-8f42-437e-9b55-7cb5c3ce3ca4',['orders','catalog','inventory','procurement','pos','reports','staff']],
-  shift_lead:['038c6cb8-ca3e-4bd8-82a0-bbd9f09379db',['orders','inventory','pos','reports']],
-  customer_service:['d3f95e21-ec8e-4ab9-b87b-f01bcdc6e9c9',['orders','reports']],
-  finance_clerk:['6c727e47-3831-4f0d-ba44-680e78f914bf',['finance','reports']],
-  finance_controller:['cc6510b2-6e49-4f17-b17e-742339fc2708',['finance','reports','audit']],
-  delivery_coordinator:['d8016401-5795-47ca-94ae-2c25c53f4722',['orders','reports']],
-  internal_auditor:['ae88d493-f07d-419a-8172-c5affa18ba83',['audit','reports']],
-  marketing:['07a7efd1-0e6e-452f-8719-79b6dc182145',['reports','catalog']],
-  owner:['5655a19d-7463-4389-a674-08043ef77e1b',['branches','staff','settings','reports','finance','orders','catalog','inventory','procurement','pos','audit','hr']],
-  area_manager:['d263dc19-9370-4cfd-b0a2-8887921c38f1',['reports','orders','inventory','pos']],
-  head_ops:['e80f841f-a7d5-4b88-82fe-a7dd21b53033',['branches','reports','orders','inventory','procurement','pos','audit']],
-  hr_manager:['2e77dc07-004d-4006-8f47-fdedeac93126',['hr','staff','reports']],
-  kitchen_staff:['06d68e7e-ce0c-4658-bf7a-a54c19c72f2f',['orders','inventory']],
-  kitchen_lead:['eeea66d8-94c4-476d-ae56-cba24cc50080',['orders','inventory','reports']],
-  cashier:['8b537e68-5b3e-4072-9ce0-c482286ea531',['pos']],
-  inventory_controller:['a59c1f22-aacb-43dc-9a35-ca2c051ee59d',['inventory','reports']],
-  procurement_officer:['9ea68386-53c1-4304-8f01-ac4c09534e7b',['procurement','inventory','reports']]
+  area_manager:['d263dc19-9370-4cfd-b0a2-8887921c38f1','Area Manager','Operations','Mengawasi 5–10 cabang, audit stok dan layanan, menindaklanjuti KPI dan masalah cabang; hanya cabang yang ditugaskan.',['reports','orders','inventory','pos']],
+  branch_manager:['81c829ec-8f42-437e-9b55-7cb5c3ce3ca4','Branch Manager','Branch Operations','Memimpin satu cabang, membuka/menutup operasional, menyetujui penyesuaian stok dan biaya sesuai batas, menyelesaikan keluhan dan rekonsiliasi kas.',['orders','catalog','inventory','procurement','pos','reports','staff']],
+  cashier:['8b537e68-5b3e-4072-9ce0-c482286ea531','Cashier / POS','Sales','Mencatat penjualan POS, menerima metode pembayaran yang disetujui, mencetak/menampilkan struk, menjaga kas, dan melakukan tutup shift.',['pos']],
+  customer_service:['d3f95e21-ec8e-4ab9-b87b-f01bcdc6e9c9','Customer Service','Customer Experience','Menangani pertanyaan, status order, komplain, refund request, dan tindak lanjut pelanggan dengan log yang dapat diaudit.',['orders','reports']],
+  delivery_coordinator:['d8016401-5795-47ca-94ae-2c25c53f4722','Delivery Coordinator','Fulfilment','Mengatur kurir dan rute, bukti serah terima, kegagalan pengantaran, dan status pesanan delivery.',['orders','reports']],
+  finance_clerk:['6c727e47-3831-4f0d-ba44-680e78f914bf','Finance Admin','Finance','Memeriksa bukti pembayaran, mencatat biaya, mengumpulkan dokumen dan menyiapkan rekonsiliasi; tidak menyetujui transaksi sendiri.',['finance','reports']],
+  finance_controller:['cc6510b2-6e49-4f17-b17e-742339fc2708','Finance Controller','Finance','Merekonsiliasi penjualan, bank, biaya dan kas antar cabang; meninjau pengecualian dan menyiapkan laporan periodik.',['finance','reports','audit']],
+  head_ops:['e80f841f-a7d5-4b88-82fe-a7dd21b53033','Head of Operations','Operations','Memantau SLA pesanan, kapasitas produksi, kualitas, kepatuhan SOP, dan kinerja 150 cabang; melakukan eskalasi dan pembinaan manajer cabang.',['branches','reports','orders','inventory','procurement','pos','audit']],
+  hr_manager:['2e77dc07-004d-4006-8f47-fdedeac93126','HR / People Operations','People','Mengelola struktur jabatan, onboarding, pelatihan, penjadwalan tenaga kerja, dan evaluasi performa; tidak dapat menyetujui payroll sendiri.',['hr','staff','reports']],
+  internal_auditor:['ae88d493-f07d-419a-8172-c5affa18ba83','Internal Auditor','Governance','Melakukan pemeriksaan read-only terhadap jejak audit, transaksi, stok, biaya, dan pemisahan tugas; tidak mengubah transaksi yang diaudit.',['audit','reports']],
+  inventory_controller:['a59c1f22-aacb-43dc-9a35-ca2c051ee59d','Inventory Controller','Supply Chain','Menerima dan menghitung stok, mencatat pergerakan, stock opname, minimum stock, kedaluwarsa dan selisih.',['inventory','reports']],
+  kitchen_staff:['06d68e7e-ce0c-4658-bf7a-a54c19c72f2f','Kitchen / Production Crew','Production','Menyiapkan produk sesuai SOP, mencatat hasil dan waste, menjaga kebersihan dan keselamatan pangan.',['orders','inventory']],
+  kitchen_lead:['eeea66d8-94c4-476d-ae56-cba24cc50080','Kitchen / Production Lead','Production','Mengatur batch produksi, resep dan standar mutu, prioritas order, hasil produksi, waste, serta kebutuhan bahan baku.',['orders','inventory','reports']],
+  marketing:['07a7efd1-0e6e-452f-8719-79b6dc182145','Marketing & CRM','Growth','Mengelola promosi, kalender kampanye, analisis funnel agregat, dan eksperimen peningkatan konversi tanpa mengakses data finansial sensitif.',['reports','catalog']],
+  owner:['5655a19d-7463-4389-a674-08043ef77e1b','Owner / Direktur','Leadership','Menetapkan strategi, mengawasi KPI seluruh cabang, menyetujui kebijakan harga, anggaran, akses, dan keputusan risiko. Tidak menjalankan transaksi rutin sebagai default.',['branches','staff','settings','reports','finance','orders','catalog','inventory','procurement','pos','audit','hr']],
+  procurement_officer:['9ea68386-53c1-4304-8f01-ac4c09534e7b','Procurement / Purchasing','Supply Chain','Mengelola vendor, permintaan pembelian, purchase order, perbandingan harga, penerimaan barang dan dokumen vendor.',['procurement','inventory','reports']],
+  shift_lead:['038c6cb8-ca3e-4bd8-82a0-bbd9f09379db','Shift Leader','Branch Operations','Memimpin shift, serah terima kas, memeriksa kesiapan produksi, kualitas, kebersihan, dan penyelesaian pesanan.',['orders','inventory','pos','reports']]
  };
  for(const position of ERP_PREVIEW_POSITIONS){
-  assert.deepEqual([position.id,position.permissions],canonical[position.code],position.code+' must match canonical HR id and default_permissions');
+  assert.deepEqual([position.id,position.label,position.department,position.description,position.permissions],canonical[position.code],position.code+' must match canonical HR ID, title, department, job description and default_permissions');
  }
  assert.equal(new Set(ERP_PREVIEW_POSITIONS.map(p=>p.id)).size,17);
  assert.ok(ERP_PREVIEW_POSITIONS.every(p=>p.label&&p.group&&p.department&&p.description&&Array.isArray(p.permissions)&&p.active===true));
