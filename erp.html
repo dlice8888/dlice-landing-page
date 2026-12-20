@@ -741,6 +741,7 @@ async function bootstrap(){
  $('app').classList.remove('hidden');$('refresh').classList.add('hidden');$('logout').classList.add('hidden');
  $('who').textContent='MODE PRATINJAU · '+position.label.toUpperCase();
  $('branchForm').classList.add('hidden');$('assignmentForm').classList.add('hidden');
+ document.querySelector('.heading')?.classList.add('hidden');
  document.querySelector('.branchbar')?.classList.add('hidden');$('loadView')?.classList.add('hidden');
  $('previewWorkspacePanel')?.classList.remove('hidden');
  const banner=document.createElement('section');banner.className='notice';banner.style.marginBottom='16px';
