@@ -1,5 +1,9 @@
 # Warehouse creation — atomic audit record
 
+## Applied Staging migration
+
+Supabase Staging records this migration as version `20261220151259` (`atomic_warehouse_create_audit`). This PR aligns the repository filename with that applied history row; the SQL body is unchanged and no DDL is reapplied.
+
 ## Operational rule
 
 Warehouse creation is a tenant-scoped Owner/Admin action. The selected active branch is the source of the warehouse tenant. Creating a warehouse and recording its audit event must commit or roll back together.

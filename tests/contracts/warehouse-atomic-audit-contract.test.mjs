@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const edge = readFileSync(new URL('../../supabase/functions/dlice-orders/index.ts', import.meta.url), 'utf8');
-const migration = readFileSync(new URL('../../supabase/migrations/20261220160000_atomic_warehouse_create_audit.sql', import.meta.url), 'utf8');
+const migration = readFileSync(new URL('../../supabase/migrations/20261220151259_atomic_warehouse_create_audit.sql', import.meta.url), 'utf8');
 const start = edge.indexOf('if (action === "erp-create-warehouse")');
 const end = edge.indexOf('if (action === "erp-list-integrations")', start);
 const handler = edge.slice(start, end);
