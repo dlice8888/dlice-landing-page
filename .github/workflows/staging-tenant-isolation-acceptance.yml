@@ -4,7 +4,7 @@ name: Staging Tenant Isolation Acceptance
 on:
   workflow_dispatch:
   push:
-    branches: [chore/staging-role-account-identifiers, fix/staging-cross-module-gate-aware-acceptance-20261221]
+    branches: [staging, chore/staging-role-account-identifiers, fix/staging-cross-module-gate-aware-acceptance-20261221]
     paths:
       - ".github/workflows/staging-tenant-isolation-acceptance.yml"
       - "tests/runtime/dlice-tenant-jwt-isolation.mjs"
