@@ -334,3 +334,36 @@ This is a focused first cohort, not yet the full 358-PR semantic audit.
 - Migrations #14/#15, #16/#17 and #19/#20 are examples of implementation plus history-alignment PR pairs; apply only the canonical version already recorded in Supabase.
 - #10 and #12 remain in the audit queue for exact PR metadata/unique-doc-and-test delta confirmation. No bulk close/reopen action taken.
 - Presence of code/migrations does not prove all functions are connected to UI, that authenticated authorization is correct at runtime, or that E6 transaction reconciliation passed.
+
+
+## Semantic / dependency trace — PR cohort #21–#40
+
+| PR | Status / change | Evidence and disposition |
+|---|---|---|
+| #21 | Closed-unmerged; order/fulfillment/production/Finance schema foundation | Its head is behind current Staging with 0 unique commits ahead. The two core migrations `20261020194817` and `20261020195004` are in Staging history. Do not reopen; its original body correctly warned that receiving/production RPCs were not yet wired at that time. Later workflow slices must be independently accepted. |
+| #22 | Closed-unmerged; broad UI/API wiring for checkout, fulfillment, production, settlement, refunds and fiscal controls | Head compare shows one commit ahead but 1,728 behind; the only compare paths are an audit document and `index.html`. The audit document is byte-identical to current Staging; its `index.html` is an older 47,969-byte version versus current 49,424-byte version. Core migrations and Edge Function are present on Staging. No reason to reopen wholesale; the old UI snapshot is not a safe integration source. Preserve the explicit outstanding browser/E2E and provider-refund limitations from its PR body. |
+| #23 | Responsive UX and motion | Merged. Treat as UI refinement, not operational workflow acceptance. |
+| #24 | CORS, branch assignment, permissions and timezone hardening | Merged. PR body records applied Staging migrations `20261021150339`, `20261021151246`, `20261021151524`; at its checkpoint it reported 27/27 internal tables with restrictive deny policies and 0 direct client SELECT grants. Current exact-head negative/runtime checks still need revalidation; historical checkpoint is not current acceptance. |
+| #25 | 18-domain evidence audit | Merged documentation-only; its own body says coverage estimates are not completion claims. |
+| #26 | Branch opening/closing checklists | Merged. Body reports migration `20261021182634`, active Edge Function v35, CORS and unauthenticated/direct-Data-API denials. Historical evidence is not proof current exact-head behavior. |
+| #27 | Stock transfer and cycle count | Merged. Body reports migration `20261022124132`, Edge Function v37, restrictive RLS/ACL and idempotent terminal transitions. Still requires current authenticated transfer/count E2E and ledger reconciliation. |
+| #28 | Exact-origin CORS contract | Merged source/contract change. Its body explicitly requires secret configuration and authenticated browser E2E; do not treat source checks alone as release acceptance. |
+| #29 | Superpowers submodule and engineering workflow | Merged tooling-only. The submodule verification run passed; it does not implement FnB business workflows. |
+| #30 | P0 security + P1 stock integration | Merged to Staging at `ac7035ebb770a6c43ed2d5fa938669d8f4a14186`. PR body records 30 security PASS, browser smoke PASS, quality/contracts PASS, Vercel Preview READY, deployed Edge Function v48 and role/branch negative checks. This is a useful historical vertical-slice acceptance checkpoint, not current 150-branch or all-domain E6. |
+| #31 | Next workflow acceptance gate | Closed-unmerged; its two unique paths are not present on current Staging. It recorded 21 PASS/0 FAIL using QA identities and impossible-UUID mutation probes, but it was a test gate rather than a business implementation. Keep closed pending review of whether later P01–P09 and domain E2E supersede its coverage; do not reopen merely to merge an old test harness. |
+| #32 | CORS exact secret allowlist | Merged. Runtime secret value and current deployed endpoint must be verified independently; PR body said secret confirmation/runtime probes were still required. |
+| #33 | 18-domain staging evidence map | Merged documentation-only; estimates are not acceptance. |
+| #35 | PO receiving line-ID/API/UI contract and positive E2E harness | Merged. It identifies a real API-to-form contract defect and adds an explicit Staging mutation-gated positive P2P test. Retain its E2E as a required workflow check; do not infer it ran successfully merely from merge. |
+| #36 | Purchase requisition → approval → draft PO | Merged source implementation and contracts. PR body says shared Staging migration/deploy and authenticated positive/negative E2E were still required at its checkpoint. |
+| #37 | Runtime CORS workflow gate | Merged; historical gate targeted Edge Function v52. Current exact-head workflow must be verified before release. |
+| #38 | Older requisition-to-stock harness | Closed-unmerged explicitly because the harness changed; #39 is its replacement. Its test file differs from the current Staging file; do not reopen the stale harness. |
+| #39 | Updated requisition-to-stock harness | Merged; adds Owner-only reconciliation and lifecycle audit assertions. It is the successor to #38. |
+| #40 | Kitchen/KDS, offline POS and SaaS branch-platform vertical slice | Merged. Strong historical E2E evidence on commit `27f50b513ed6b8348baf76f333c25460f21d2d81`: POS → payment → KDS served, idempotent/offline replay, recipe stock movements and sales/KDS/stock/audit reconciliation. It explicitly did not certify tenant onboarding, browser fault injection, backup/restore, or 1/10/50/150 branch load/recovery. |
+
+### Cohort #21–#40 conclusions
+
+- #21 is fully behind current Staging; #22's remaining UI snapshot is older than current Staging and its audit doc is identical. Neither warrants mass reopening.
+- #38 is explicitly superseded by #39. #31's old harness is not present on Staging; decide on its test coverage through the current acceptance matrix, not by reviving the old workflow.
+- #35/#36 are the important Procurement source/API/UI path; their historical PR merge status does not replace current authenticated PO receiving and requisition E2E.
+- #40 provides valuable historical E6-like reconciliation for one POS/KDS/stock slice, but does not close current tenant isolation, 150-branch readiness, Finished Goods separation, or all 18 domains.
+- No PR in this cohort was reopened or newly closed during this review.
