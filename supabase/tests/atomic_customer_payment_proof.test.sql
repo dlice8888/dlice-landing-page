@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(19);
+SELECT plan(30);
 
 INSERT INTO public.tenants (id,slug,legal_name)
 VALUES ('d2000000-0000-4000-8000-000000000001','qa-proof-20261220','QA Proof')
@@ -21,11 +21,22 @@ VALUES
  '{"payment_method":"bank_transfer","payment_instruction":{"bank":"QA","account":"0000"}}',1),
 ('d2000000-0000-4000-8000-000000000012',repeat('b',64),'QA Expired','6280000000002',current_date+3,'12:00','pickup',
  1500,'unpaid','received','unassigned','d2000000-0000-4000-8000-000000000002',1,1,
+ '{"payment_method":"bank_transfer","payment_instruction":{"bank":"QA","account":"0000"}}',1),
+('d2000000-0000-4000-8000-000000000013',repeat('c',64),'QA Cancelled','6280000000003',current_date+3,'12:00','pickup',
+ 1500,'pending_verification','cancelled','cancelled','d2000000-0000-4000-8000-000000000002',1,1,
  '{"payment_method":"bank_transfer","payment_instruction":{"bank":"QA","account":"0000"}}',1);
 INSERT INTO public.order_reservations(order_id,product_id,service_date,quantity,status,expires_at,branch_id)
 VALUES
 ('d2000000-0000-4000-8000-000000000011','d2000000-0000-4000-8000-000000000003',current_date+3,1,'active',now()+interval '10 minutes','d2000000-0000-4000-8000-000000000002'),
-('d2000000-0000-4000-8000-000000000012','d2000000-0000-4000-8000-000000000003',current_date+3,1,'active',now()-interval '1 minute','d2000000-0000-4000-8000-000000000002');
+('d2000000-0000-4000-8000-000000000012','d2000000-0000-4000-8000-000000000003',current_date+3,1,'active',now()-interval '1 minute','d2000000-0000-4000-8000-000000000002'),
+('d2000000-0000-4000-8000-000000000013','d2000000-0000-4000-8000-000000000003',current_date+3,1,'held_for_verification',now()-interval '1 minute','d2000000-0000-4000-8000-000000000002');
+
+INSERT INTO public.payment_records
+(order_id,method,amount_idr,status,proof_storage_path,receipt_version,payment_instruction_snapshot,proof_upload_key)
+VALUES
+('d2000000-0000-4000-8000-000000000013','bank_transfer',1500,'pending_verification',
+ 'd2000000-0000-4000-8000-000000000013/late-proof.png',1,
+ '{"bank":"QA","account":"0000"}','d2000000-0000-4000-8000-000000000031');
 
 CREATE TEMP TABLE proof_first AS
 SELECT public.submit_customer_payment_proof_atomic(
@@ -97,6 +108,31 @@ SELECT is((SELECT result->>'code' FROM (
 SELECT ok(NOT has_function_privilege('anon','public.submit_customer_payment_proof_atomic(uuid,uuid,text,integer,text,integer,jsonb)','EXECUTE'),'anon cannot execute proof RPC');
 SELECT ok(NOT has_function_privilege('authenticated','public.submit_customer_payment_proof_atomic(uuid,uuid,text,integer,text,integer,jsonb)','EXECUTE'),'authenticated cannot execute proof RPC');
 SELECT ok(has_function_privilege('service_role','public.submit_customer_payment_proof_atomic(uuid,uuid,text,integer,text,integer,jsonb)','EXECUTE'),'service_role can execute proof RPC');
+
+-- An expired active reservation is released, while a proof already under review remains held.
+UPDATE public.order_reservations
+SET expires_at = now() - interval '1 minute'
+WHERE order_id = 'd2000000-0000-4000-8000-000000000011'
+  AND status = 'held_for_verification';
+
+SELECT ok(public.expire_stale_order_reservations(100) >= 1,'expiry worker processes expired active reservations');
+SELECT is((SELECT status FROM public.order_reservations WHERE order_id='d2000000-0000-4000-8000-000000000012'),'expired','stale unpaid reservation is marked expired');
+SELECT is((SELECT status FROM public.order_reservations WHERE order_id='d2000000-0000-4000-8000-000000000011'),'held_for_verification','proof under review is not expired even after original hold deadline');
+SELECT ok(EXISTS(SELECT 1 FROM public.order_status_history WHERE order_id='d2000000-0000-4000-8000-000000000012' AND status_type='reservation' AND new_status='expired'),'reservation expiry is recorded in order history');
+SELECT is((SELECT payment_status || ':' || operational_status FROM public.orders WHERE id='d2000000-0000-4000-8000-000000000012'),'unpaid:received','expiry does not conflate reservation and order/payment states');
+
+SELECT ok(NOT public.admin_apply_payment_verification(
+ 'd2000000-0000-4000-8000-000000000013',
+ (SELECT id FROM public.payment_records WHERE order_id='d2000000-0000-4000-8000-000000000013'),
+ NULL,'paid','late verification'
+),'cancelled order cannot be marked paid by late verification');
+SELECT is((SELECT status FROM public.payment_records WHERE order_id='d2000000-0000-4000-8000-000000000013'),'pending_verification','rejected late verification leaves payment record unchanged');
+SELECT is((SELECT payment_status FROM public.orders WHERE id='d2000000-0000-4000-8000-000000000013'),'pending_verification','rejected late verification leaves order payment state unchanged');
+
+SELECT ok(EXISTS(SELECT 1 FROM cron.job WHERE jobname='dlice-expire-online-order-reservations' AND active),'minute expiry schedule is installed');
+SELECT ok(NOT has_function_privilege('anon','public.expire_stale_order_reservations(integer)','EXECUTE'),'anon cannot execute expiry worker');
+SELECT ok(NOT has_function_privilege('authenticated','public.expire_stale_order_reservations(integer)','EXECUTE'),'authenticated cannot execute expiry worker');
+SELECT ok(has_function_privilege('service_role','public.expire_stale_order_reservations(integer)','EXECUTE'),'service_role can execute expiry worker');
 
 SELECT * FROM finish();
 ROLLBACK;
