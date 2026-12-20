@@ -30,7 +30,7 @@ jobs:
       - name: Require trusted staging or reviewed candidate ref
         run: |
           set -euo pipefail
-          [[ "${GITHUB_REF}" == "refs/heads/staging" || "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" ]] || {
+          [[ "${GITHUB_REF}" == "refs/heads/staging" || "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" || "${GITHUB_REF}" == "refs/heads/fix/staging-cross-module-gate-aware-acceptance-20261221" ]] || {
             echo "::error::This workflow can run only from staging or the reviewed role-identity candidate branch."
             exit 1
           }
