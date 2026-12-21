@@ -59,7 +59,7 @@ async function rest(path) {
 async function edge(accessToken, payload) {
   const result = await request(base + "/functions/v1/dlice-orders", {
     method: "POST",
-    headers: headers(publicKey, { "Content-Type": "application/json" }),
+    headers: { apikey: publicKey, Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
   return result;
