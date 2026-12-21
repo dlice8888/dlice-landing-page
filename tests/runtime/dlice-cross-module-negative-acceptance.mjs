@@ -237,7 +237,12 @@ async function main() {
         }, start);
     }
   } catch (error) {
-    emit("PREFLIGHT", "FAIL", error instanceof Error ? error.message : "unknown_error", { noSecretsLogged: true });
+    const message = error instanceof Error ? error.message : "unknown_error";
+    const financeFixtureMissing = [
+      "active_finance_workforce_profile_required",
+      "finance_hq_and_foreign_tenant_fixtures_required",
+    ].includes(message);
+    emit("PREFLIGHT", financeFixtureMissing ? "BLOCKED" : "FAIL", message, { noSecretsLogged: true });
   } finally {
     if (token) {
       try { await revokeLocalSession({ baseUrl: base, publicKey, accessToken: token }); }
@@ -252,7 +257,10 @@ async function main() {
   const pass = required.filter((item) => item.status === "PASS").length;
   const fail = required.filter((item) => item.status === "FAIL").length;
   const blocked = results.filter((item) => item.status === "BLOCKED").length;
-  const preflightFailed = results.some((item) => item.probeId === "PREFLIGHT" || item.probeId === "SESSION-CLEANUP");
+  const preflightFailed = results.some((item) =>
+    (item.probeId === "PREFLIGHT" && item.status === "FAIL") ||
+    (item.probeId === "SESSION-CLEANUP" && item.status === "FAIL")
+  );
   const ok = required.length === 11 && pass === 11 && fail === 0 && blocked === 0 && !preflightFailed;
   const status = ok ? "PASS" : (fail === 0 && blocked > 0 && !preflightFailed ? "BLOCKED" : "FAIL");
   console.log(JSON.stringify({ probeId: "SUMMARY", timestamp: new Date().toISOString(), status, pass, fail, blocked, skipped: 0, required: 11, secretValuesPrinted: false }));
