@@ -49,6 +49,10 @@ async function rest(path) {
   return body;
 }
 async function edge(accessToken, payload) {
+  if (payload.action === "erp-create-reseller-sales-order" && lastOrderRequestAt) {
+    const waitMs = Math.max(0, 5100 - (Date.now() - lastOrderRequestAt));
+    if (waitMs) await new Promise((resolve) => setTimeout(resolve, waitMs));
+  }
   const response = await fetch(base + "/functions/v1/dlice-orders", {
     method: "POST",
     headers: { apikey: publicKey, authorization: "Bearer " + accessToken, "content-type": "application/json" },
@@ -57,6 +61,7 @@ async function edge(accessToken, payload) {
     redirect: "manual",
   });
   const body = await response.json().catch(() => ({}));
+  if (payload.action === "erp-create-reseller-sales-order") lastOrderRequestAt = Date.now();
   return { status: response.status, body };
 }
 function jakartaDatePlus(days) {
@@ -70,6 +75,7 @@ function jakartaDatePlus(days) {
 }
 
 let session;
+let lastOrderRequestAt = 0;
 const orderEvidence = [];
 try {
   validateEnvironment();
