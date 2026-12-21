@@ -1081,7 +1081,7 @@
           "work_status": "IN_PROGRESS",
           "feature_id": "D02-F05",
           "progress_pct": 38,
-          "scoring_status": "NOT_SCORED_FEATURE_LEVEL",
+          "scoring_status": "SCORED_WITH_EXPLICIT_PARTIAL_CREDIT",
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
@@ -1151,7 +1151,7 @@
           ],
           "work_started_at": "2026-11-27",
           "work_evidence": "PR #153: approved promotion calculations and atomic voucher redemption source with contract tests. DB/RLS, adapter, Edge route, POS UI, refund reversal and staging E2E remain open.",
-          "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
+          "progress_status": "IN_PROGRESS_EVIDENCE_WEIGHTED",
           "score_method": "PASS=100% of dimension weight; PARTIAL=50%; UNVERIFIED=0%; weighted total rounded to nearest integer."
         },
         {
@@ -3114,13 +3114,13 @@
         {
           "requirement": "Central product catalog and categories",
           "source_status": "PARTIAL",
-          "audit_status": "PARTIAL",
+          "audit_status": "NOT VERIFIED",
           "evidence_or_gap": "PR #426 merged at c8cbd138b4ac14dbed57cb6c81b7a6003b4c2520 adds four-Cookies Owner import/catalog mapping path and contract coverage. Staging still has 0 of the four target Cookies products; catalog publication and authenticated Owner runtime verification remain pending.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 91
           },
-          "work_status": "IN_PROGRESS",
+          "work_status": "GAP_REMEDIATION_REQUIRED",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D05-F01",
           "progress_pct": null,
@@ -3233,13 +3233,13 @@
         {
           "requirement": "Central, regional and branch-specific pricing",
           "source_status": "NOT EVIDENCED",
-          "audit_status": "PARTIAL",
+          "audit_status": "NOT VERIFIED",
           "evidence_or_gap": "PR #426 merged at c8cbd138b4ac14dbed57cb6c81b7a6003b4c2520 adds four standard buyer price policies and 28 reseller quantity-tier policies through the authenticated Owner Edge Function. Staging currently has 0 customer_price_policies; effective-date approval/import and immutable snapshot E2E remain pending.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 93
           },
-          "work_status": "IN_PROGRESS",
+          "work_status": "GAP_REMEDIATION_REQUIRED",
           "progress_percent": null,
           "progress_note": "Implementation foundation verified; weighted acceptance score remains unscored pending decomposition and workflow evidence.",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
@@ -12159,7 +12159,7 @@
           "work_status": "IN_PROGRESS",
           "feature_id": "D17-F09",
           "progress_pct": 38,
-          "scoring_status": "NOT_SCORED_FEATURE_LEVEL",
+          "scoring_status": "SCORED_WITH_EXPLICIT_PARTIAL_CREDIT",
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
@@ -12229,7 +12229,7 @@
           ],
           "work_started_at": "2026-11-27",
           "work_evidence": "PR #153: approved connector/capability resolution, authoritative health telemetry and durable alerts, verified atomic catalog import/sync source plus contract tests. Provider adapters, vault, webhook signatures, UI and staging E2E remain open.",
-          "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
+          "progress_status": "IN_PROGRESS_EVIDENCE_WEIGHTED",
           "score_method": "PASS=100% of dimension weight; PARTIAL=50%; UNVERIFIED=0%; weighted total rounded to nearest integer."
         }
       ],
