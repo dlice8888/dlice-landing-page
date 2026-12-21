@@ -17,16 +17,16 @@ concurrency:
 
 jobs:
   cookies-reseller-order:
-    if: \${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true }}
+    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_mutations == true }}
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 45
     env:
-      STAGING_SUPABASE_URL: \${{ secrets.STAGING_SUPABASE_URL }}
-      STAGING_SUPABASE_PUBLIC_KEY: \${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
-      STAGING_SUPABASE_SERVICE_ROLE_KEY: \${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-      STAGING_RESELLER_USER_ID: \${{ secrets.STAGING_RESELLER_USER_ID }}
-      CONFIRM_STAGING_MUTATIONS: \${{ inputs.confirm_staging_mutations }}
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
     steps:
       - name: Validate explicit Staging authorization and approved project
         shell: bash
@@ -37,7 +37,7 @@ jobs:
           test "$CONFIRM_STAGING_MUTATIONS" = "true"
           test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
           for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_RESELLER_USER_ID; do
-            test -n "\${!key}" || {
+            test -n "${!key}" || {
               echo "::error::Missing required GitHub Environment secret: $key"
               exit 1
             }
@@ -45,7 +45,7 @@ jobs:
 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -59,7 +59,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: reseller-cookies-order-acceptance-\${{ github.run_id }}-\${{ github.run_attempt }}
+          name: reseller-cookies-order-acceptance-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/reseller-cookies-order-acceptance.json
           if-no-files-found: warn
           retention-days: 30
