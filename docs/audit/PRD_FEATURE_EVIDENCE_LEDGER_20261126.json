@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-21",
+  "generated_at": "2026-12-22",
   "repository": "dlice8888/dlice-landing-page",
   "source_matrix_commit": "5cd77aa5eb927485d69fa8c5d601dca244fadb92",
   "prd_feature_count": 189,
-  "status": "POS_AND_SECONDARY_DOMAIN_IMPLEMENTATION_INCREMENT_RECONCILED; 52_NOT_VERIFIED_REMAIN",
+  "status": "FOUNDATION_RECONCILED; COOKIES_MASTER_AND_PRICING_IMPORTED; RESELLER_ORDER_E2E_AND_APPROVAL_PENDING",
   "source_counts": {
     "PARTIAL": 139,
     "NOT VERIFIED": 49,
@@ -13874,48 +13874,67 @@
     "e6": "NOT_PROVEN"
   },
   "latest_implementation_checkpoint": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "repository": "dlice8888/dlice-landing-page",
     "target_branch": "staging",
-    "staging_head_at_checkpoint": "3bc062a1f8c1816cfe9f5ec81ff5856855ddd170",
-    "security_pr": {
-      "number": 427,
-      "status": "MERGED",
-      "merge_commit": "bfbfbfe4f3d0fd83a64d15bf568a7bf7a69797fe",
-      "candidate_head": "f8c1427bcb41cdd26284d3496a10ed18f5df57a9"
-    },
+    "staging_head_at_checkpoint": "e821973d7ec42761195505f72df08a3ab25558f6",
     "migration_reconciliation": {
-      "source_sql_files": 176,
-      "applied_versions": 176,
+      "source_sql_files": 177,
+      "applied_versions": 177,
       "source_only": [],
       "applied_only": [],
       "duplicate_source_versions": [],
       "duplicate_applied_versions": [],
+      "latest_source_version": "20261221165523",
+      "latest_applied_version": "20261221165523",
       "result": "EXACT_PARITY",
-      "note": "Freshly rechecked against Staging and staging branch. No source-only or applied-only versions."
+      "evidence": "Exact staging HEAD tree compared by migration version to Supabase Staging list_migrations."
+    },
+    "disposable_replay": {
+      "run_id": 50851780227,
+      "run_number": 4233,
+      "conclusion": "success"
     },
     "live_staging_checkpoint": {
       "project_ref": "higoadrzxnhzbbwhdbmh",
-      "products": 5,
-      "active_products": 3,
-      "cookies_products_registered": 0,
-      "customer_price_policies": 0,
+      "cookies_products_registered": 4,
+      "cookies_products_active": 4,
+      "standard_price_policies": 4,
+      "reseller_price_policies": 28,
+      "reseller_price_policy_effective_from": "2026-12-22T00:00:00+07:00",
+      "reseller_price_approval_reference": "OWNER-PRICE-001",
+      "catalog_mappings_approved": 4,
+      "policy_wrong_effective_date_count": 0,
+      "import_run_id": 50849970986,
+      "import_run_attempt": 3,
+      "import_status": "PASS",
+      "import_artifact": "owner-reseller-pricelist-import-50849970986-3",
       "reseller_sales_orders": 0,
       "reseller_sales_order_items": 0,
       "reseller_order_approvals": 0,
       "reseller_order_price_snapshots": 0,
-      "cookies_catalog_import": "NOT_EXECUTED",
-      "authenticated_reseller_e2e": "NOT_RUN",
+      "authenticated_reseller_order_e2e": "NOT_RUN",
       "e6_reconciliation": "NOT_PROVEN"
+    },
+    "reseller_identity": {
+      "reseller_tenant_slug": "staging-reseller",
+      "reseller_tenant_status": "trial",
+      "reseller_membership": "ACTIVE",
+      "reseller_membership_role": "tenant_owner",
+      "reseller_branch_id": "a4f985a5-21bd-4ec6-b3e0-627fc2c32a9a",
+      "reseller_branch_status": "active",
+      "reseller_branch_timezone": "Asia/Jakarta",
+      "branch_assignment": "NOT_REQUIRED_FOR_TENANT_OWNER; branch-level assignment is required for non-admin/non-owner reseller members"
     },
     "security_findings": {
       "rls_enabled_no_policy": [],
-      "rls_deny_policy_tables": [
+      "four_service_only_tables": [
         "public.products",
         "public.online_order_idempotency",
         "public.procurement_purchase_order_approval_policies",
         "public.procurement_purchase_order_transitions"
       ],
+      "four_table_client_access": "anon/authenticated SELECT denied; explicit deny policy on all four; service_role SELECT granted; RLS enabled",
       "security_definer_warning": {
         "function": "public.pos_resolve_tenant_account_type(uuid)",
         "security_definer": true,
@@ -13923,7 +13942,7 @@
         "anon_execute": false,
         "authenticated_execute": true,
         "service_role_execute": false,
-        "disposition": "Review all caller paths before changing ACL; warning retained."
+        "disposition": "Retain warning pending caller-path review; body checks auth.uid, active membership or platform_owner app_metadata, and active/trial tenant."
       },
       "leaked_password_protection": "DISABLED_WARN"
     },
@@ -13933,8 +13952,12 @@
       "auth_without_profile": 6,
       "profile_without_auth": 0,
       "tenant_memberships": 76,
+      "active_memberships": 5,
       "branch_assignments": 42,
+      "active_branch_assignments": 3,
       "branches_total": 156,
+      "active_branches": 6,
+      "active_job_positions": 17,
       "auth_only_disposition": "6 Auth-only identities remain unprovisioned pending business-owner classification."
     },
     "release_flags": {
@@ -13950,27 +13973,33 @@
         "done": 0
       },
       "counts_are_fresh_recount": false,
-      "note": "Historical canonical feature counts preserved, not a fresh recount. Four service-only RLS tables now have explicit restrictive deny policies applied in Staging. No feature promoted to DONE without feature-specific runtime E0-E6 evidence."
+      "note": "Historical canonical feature counts preserved, not a fresh recount. Cookies import is proven; reseller order E2E, approval, payment and Finance reconciliation remain unverified."
     },
     "remaining_gates": [
       "Enable leaked-password protection through authorized Supabase Auth settings",
-      "Review and resolve SECURITY DEFINER ACL warning with complete caller-path evidence",
-      "Classify six Auth-only identities before any profile or membership provisioning",
-      "Complete Owner price import with approved effective timestamp, approval reference, Staging confirmation and authenticated Owner session",
-      "Authenticated reseller H-2/cutoff/finalization/idempotency/approval E2E and database reconciliation",
-      "P01-P09 tenant isolation probes and E6 acceptance"
+      "Review public.pos_resolve_tenant_account_type(uuid) caller paths before changing authenticated EXECUTE",
+      "Classify six Auth-only identities before provisioning or disabling",
+      "Run authenticated Cookies reseller order E2E; verify all four products, seven tiers, H-2 cutoff, idempotency and immutable snapshots",
+      "Implement and verify HQ order approval lifecycle; reseller_order_approvals has no order approval records or approval RPC",
+      "Complete payment proof/HQ approval/settlement/Finance E6 and downstream inventory/production/fulfillment reconciliation",
+      "Execute P01-P09 tenant isolation probes and E6 acceptance"
     ],
     "workflow_evidence": {
       "successful_runs": [
-        50848360128,
-        50848360176
+        50851780313,
+        50851780221,
+        50851780177,
+        50851780227,
+        50851780259
       ],
+      "owner_import_run": 50849970986,
+      "owner_import_attempt": 3,
       "failed_runs": [
-        50848356972
+        50851776293
       ],
-      "failed_run_note": "staging-e6-fixture-cleanup workflow failed; no E6 acceptance credited."
+      "failed_run_note": "staging-e6-fixture-cleanup failed with zero jobs; no E6 acceptance credited."
     },
-    "vercel_preview": "NO_DEPLOYMENT_FOUND_FOR_EXACT_HEAD",
-    "status": "FOUNDATION_RECONCILED; COOKIES_PRICING_IMPORT_AND_RESELLER_E2E_PENDING"
+    "vercel_preview": "NOT_RECHECKED_FOR_EXACT_HEAD",
+    "status": "MIGRATION_PARITY_AND_COOKIES_PRICING_IMPORTED; RESELLER_ORDER_APPROVAL_AND_AUTHENTICATED_E2E_PENDING"
   }
 }
