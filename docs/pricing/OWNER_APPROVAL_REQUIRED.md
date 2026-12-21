@@ -1,13 +1,20 @@
-# Owner approval required before Staging price import
+# Persetujuan Owner — harga empat produk Cookies D’Lice
 
-The seven-product, 39-tier reseller manifest in `scripts/qa/owner-reseller-pricelist-import-staging.mjs` is not considered approved solely because it is committed in code or an arbitrary approval reference is entered at dispatch.
+Manifest impor Staging ini hanya mencakup empat produk Cookies dan 32 kebijakan harga: empat harga pembeli ecer serta 28 tier reseller. Produk di luar daftar ini tidak dibuat atau diubah.
 
-Before running the Staging import, the Owner must review the exact product names and every tier price, then set the protected GitHub Environment secret `RESELLER_PRICE_APPROVED_MANIFEST_SHA256` to this exact manifest digest:
+Semua harga adalah per toples. Harga ecer sama dengan tier reseller minimum 1. Untuk reseller, tier minimum tertinggi yang tercapai berlaku untuk seluruh kuantitas produk yang sama.
 
-`9eb4296a0745a39135f0e98dc3b83d4785fadbfece9acd3bfacd8a22020b78cb`
+| Produk | Ecer / Tier 1 | 3 | 10 | 25 | 50 | 100 | 500 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Bola Salju | Rp100.000 | Rp85.000 | Rp80.000 | Rp75.000 | Rp70.000 | Rp65.000 | Rp60.000 |
+| Nastar | Rp120.000 | Rp105.000 | Rp100.000 | Rp95.000 | Rp90.000 | Rp85.000 | Rp80.000 |
+| Lidah Kucing Rainbow | Rp115.000 | Rp100.000 | Rp95.000 | Rp90.000 | Rp85.000 | Rp80.000 | Rp75.000 |
+| Rambutan Cookies | Rp130.000 | Rp115.000 | Rp110.000 | Rp105.000 | Rp100.000 | Rp95.000 | Rp90.000 |
 
-The workflow also requires `confirm_staging_mutations=true`, an explicit effective timestamp with timezone, and an Owner approval reference. The import script recomputes the manifest SHA-256 and refuses all catalog/price writes if the protected secret is absent or does not match.
+Protected GitHub Environment secret `RESELLER_PRICE_APPROVED_MANIFEST_SHA256` harus berisi checksum:
 
-The checksum covers the ordered product names, slugs, and all minimum-quantity/unit-price pairs. Any edit to a product or price changes the checksum and requires renewed Owner approval.
+`701bb6aa6aa23b5df93215b32e2ad3510d5f3bbb544457fc60c603a0ece9dbeb`
 
-Until that approval is supplied, do not run realistic Reseller price-boundary or Reseller E6 simulations against this manifest. Existing Staging catalog and price rows remain unchanged.
+Workflow mensyaratkan `confirm_staging_mutations=true`, timestamp efektif ISO-8601 dengan zona waktu eksplisit, dan referensi persetujuan Owner. Script menghitung ulang checksum dan menolak mutasi jika secret tidak cocok.
+
+Semua penulisan katalog dan harga dilakukan melalui Edge Function dengan sesi Platform Owner; tidak ada INSERT/UPDATE langsung melalui SQL/REST. Setiap kebijakan mencatat identitas Owner, versi, masa berlaku, alasan, dan idempotency key. Workflow tidak mengaktifkan public tenant routing, tidak mengubah cabang online, tidak membuat transaksi, dan tidak mengubah Production.
