@@ -1142,7 +1142,7 @@ $('importOwnerResellerPriceList').addEventListener('click',async()=>{
   let savedTiers=0;
   for(const item of resolved){for(let i=0;i<item.tiers.length;i++){
    const [minQuantity,unitPriceIdr]=item.tiers[i],maxQuantity=i+1<item.tiers.length?item.tiers[i+1][0]-1:null;
-   await call('admin-set-customer-price-tier',{seller_tenant_id:sellerTenantId,customer_type:'reseller',scope:'central',region_id:null,branch_id:null,product_id:item.productId,min_quantity:minQuantity,max_quantity:maxQuantity,unit_price_idr:unitPriceIdr,effective_from:effectiveFrom,effective_to:null,reason,idempotency_key:crypto.randomUUID()});
+   await call('admin-set-customer-price-tier',{seller_tenant_id:sellerTenantId,customer_type:'reseller',scope:'central',region_id:null,branch_id:null,product_id:item.productId,min_quantity:minQuantity,max_quantity:maxQuantity,unit_price_idr:unitPriceIdr,effective_from:effectiveFrom,effective_to:null,reason,idempotency_key:'reseller-pricelist-v1:'+item.slug+':'+minQuantity+':'+effectiveFrom});
    savedTiers++;
   }}
   result.textContent='Berhasil: 7 produk dipetakan ke katalog reseller dan '+savedTiers+' tier harga disimpan melalui akun Owner.';
