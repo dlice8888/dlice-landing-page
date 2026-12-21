@@ -1198,16 +1198,20 @@ $('importOwnerResellerPriceList').addEventListener('click',async()=>{
    resolved.push({...item,productId:product.id});
   }
   result.textContent='Memetakan 4 produk Cookies ke katalog reseller…';
-  const evidence=('owner-provided-pricelist-images:conversation-attachments;'+reason).slice(0,240);
+  const evidence=('owner-approved-four-Cookies-price-manifest:'+reason).slice(0,240);
   await call('erp-map-reseller-order-catalog',{seller_tenant_id:sellerTenantId,products:resolved.map(p=>({product_id:p.productId,evidence_reference:evidence}))});
-  let savedTiers=0;
-  for(const item of resolved){for(let i=0;i<item.tiers.length;i++){
-   const [minQuantity,unitPriceIdr]=item.tiers[i],maxQuantity=i+1<item.tiers.length?item.tiers[i+1][0]-1:null;
-   await call('admin-set-customer-price-tier',{seller_tenant_id:sellerTenantId,customer_type:'reseller',scope:'central',region_id:null,branch_id:null,product_id:item.productId,min_quantity:minQuantity,max_quantity:maxQuantity,unit_price_idr:unitPriceIdr,effective_from:effectiveFrom,effective_to:null,reason,idempotency_key:'reseller-pricelist-v1:'+item.slug+':'+minQuantity+':'+effectiveFrom});
-   savedTiers++;
-  }}
-  result.textContent='Berhasil: 7 produk dipetakan ke katalog reseller dan '+savedTiers+' tier harga disimpan melalui akun Owner.';
-  note('Impor pricelist reseller berhasil. Periksa riwayat kebijakan harga untuk verifikasi.');
+  let savedBuyerPrices=0,savedTiers=0;
+  for(const item of resolved){
+   await call('admin-set-customer-price-tier',{seller_tenant_id:sellerTenantId,customer_type:'standard',scope:'central',region_id:null,branch_id:null,product_id:item.productId,min_quantity:1,max_quantity:null,unit_price_idr:item.buyerPrice,effective_from:effectiveFrom,effective_to:null,reason,idempotency_key:'standard-price-v1:'+item.slug+':1:'+effectiveFrom});
+   savedBuyerPrices++;
+   for(let i=0;i<item.tiers.length;i++){
+    const [minQuantity,unitPriceIdr]=item.tiers[i],maxQuantity=i+1<item.tiers.length?item.tiers[i+1][0]-1:null;
+    await call('admin-set-customer-price-tier',{seller_tenant_id:sellerTenantId,customer_type:'reseller',scope:'central',region_id:null,branch_id:null,product_id:item.productId,min_quantity:minQuantity,max_quantity:maxQuantity,unit_price_idr:unitPriceIdr,effective_from:effectiveFrom,effective_to:null,reason,idempotency_key:'reseller-pricelist-v1:'+item.slug+':'+minQuantity+':'+effectiveFrom});
+    savedTiers++;
+   }
+  }
+  result.textContent='Berhasil: 4 produk Cookies dipetakan, '+savedBuyerPrices+' harga pembeli dan '+savedTiers+' tier reseller disimpan melalui akun Owner.';
+  note('Impor harga Cookies pembeli dan reseller berhasil. Periksa riwayat kebijakan harga untuk verifikasi.');
   await loadCustomerPriceView();await loadOwnerCatalogView();
  }catch(error){result.textContent='Impor belum selesai: '+error.message;note(error.message,true)}
  finally{button.disabled=false}
