@@ -13674,7 +13674,7 @@
       "rls_enabled": 68,
       "rls_disabled": 0
     },
-    "applied_migrations": 63,
+    "applied_migrations": 175,
     "supabase_advisors": {
       "security": "auth_leaked_password_protection WARN/DISABLED",
       "performance": "82 unused-index findings; no index drops without workload evidence",
@@ -13700,7 +13700,10 @@
       "provisional_scores": 7,
       "unscored_partial": 138,
       "feature_ledger_contract": "PASS"
-    }
+    },
+    "source_migrations": 175,
+    "migration_parity": "EXACT_PARITY",
+    "security_rls_no_policy_count": 4
   },
   "progress_scoring": {
     "scored_partial_features": 53,
@@ -13851,12 +13854,11 @@
     "staging_head_at_checkpoint": "c8cbd138b4ac14dbed57cb6c81b7a6003b4c2520",
     "candidate_security_pr": {
       "number": 427,
-      "head_sha": "5b3d09f5a00a5ad86dc7e0ce2405be6e6c44dc91",
+      "head_sha": "52a4d6f38ada0fd528d625ef17f558715742962b",
       "status": "OPEN_NOT_MERGED",
       "migration": "20261221190000_explicit_deny_client_rls_for_service_only_tables.sql",
-      "exact_head_contract_and_disposable_replay": "PASS",
-      "vercel_preview": "BLOCKED_BY_HOBBY_DEPLOYMENT_RATE_LIMIT; GitHub status reports retry in 24 hours",
-      "shared_staging_migration_applied": false
+      "github_actions": "MIGRATION_REPLAY_AND_CONTRACT_WORKFLOWS_PASS; QA_FINANCE_PROVISIONING_JOB_SKIPPED_BY_PR_EVENT_GUARD",
+      "vercel_preview": "NO_PREVIEW_DEPLOYMENT; REQUIRED_VERCEL_STATUS_FAILURE_RATE_LIMIT"
     },
     "migration_reconciliation": {
       "source_sql_files": 175,
@@ -13871,9 +13873,16 @@
     "live_staging_checkpoint": {
       "project_ref": "higoadrzxnhzbbwhdbmh",
       "products": 5,
+      "active_products": 3,
       "customer_price_policies": 0,
       "reseller_sales_orders": 0,
       "reseller_sales_order_items": 0,
+      "reseller_order_approvals": 0,
+      "reseller_order_events": 0,
+      "reseller_order_idempotency": 0,
+      "reseller_order_price_snapshots": 0,
+      "reseller_payment_instructions": 34,
+      "cookies_products_registered": 0,
       "cookies_catalog_import": "NOT_EXECUTED",
       "authenticated_reseller_e2e": "NOT_RUN",
       "e6_reconciliation": "NOT_PROVEN"
@@ -13885,8 +13894,38 @@
         "public.procurement_purchase_order_approval_policies",
         "public.procurement_purchase_order_transitions"
       ],
-      "security_definer_warning": "public.pos_resolve_tenant_account_type(uuid) remains callable by authenticated; function checks auth.uid(), platform_owner claim or active tenant membership, active tenant status/type, and locks search_path to empty. ACL retained pending caller-path review.",
+      "security_definer_warning": {
+        "function": "public.pos_resolve_tenant_account_type(uuid)",
+        "owner": "postgres",
+        "security_definer": true,
+        "search_path": "",
+        "anon_execute": false,
+        "authenticated_execute": true,
+        "service_role_execute": false,
+        "guard": "requires auth.uid(); requires platform_owner=true or active tenant membership; tenant must be active/trial and account_type standard/reseller",
+        "disposition": "do not revoke without caller-path migration; retain for now"
+      },
       "leaked_password_protection": "DISABLED_WARN"
+    },
+    "identity_audit": {
+      "auth_users": 83,
+      "admin_profiles": 77,
+      "auth_without_profile": 6,
+      "profile_without_auth": 0,
+      "tenant_memberships": 76,
+      "active_memberships": 5,
+      "revoked_memberships": 71,
+      "membership_without_auth": 0,
+      "branch_assignments": 42,
+      "active_assignments": 3,
+      "inactive_assignments": 39,
+      "assignment_without_auth": 0,
+      "assignment_without_branch": 0,
+      "assignment_without_job_position": 0,
+      "active_job_positions": 17,
+      "active_branches": 6,
+      "planned_branches": 150,
+      "disposition": "classify six Auth-only identities before profile creation; no automatic grants"
     },
     "release_flags": {
       "TENANT_ISOLATION_RELEASED": false,
@@ -13901,12 +13940,12 @@
         "done": 0
       },
       "counts_are_fresh_recount": false,
-      "note": "Historical canonical counts are preserved; this checkpoint adds live implementation evidence only. No feature was promoted to DONE or reclassified without complete feature-specific E0-E6 evidence."
+      "note": "Historical canonical counts preserved; live checkpoint evidence updated. No feature promoted to DONE or reclassified without complete feature-specific E0-E6 evidence."
     },
     "remaining_gates": [
-      "Vercel preview deployment for exact PR head",
-      "Merge and separately approved Staging application of PR #427 migration",
-      "Enable Supabase leaked-password protection through authorized Auth settings",
+      "Resolve Vercel preview deployment rate limit for exact PR head",
+      "Merge PR #427 only after required checks are green; then apply migration through approved Staging path",
+      "Enable leaked-password protection through authorized Supabase Auth settings",
       "Complete Owner price import with approved effective timestamp, approval reference, Staging confirmation and Owner session",
       "Authenticated reseller H-2/cutoff/finalization/idempotency/approval E2E and DB reconciliation",
       "P01-P09 tenant isolation probes and E6 acceptance"
