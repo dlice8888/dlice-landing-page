@@ -29,3 +29,62 @@ No mass reopen/close is performed. The already verified superseded candidates re
 - Cross-module O2C/Finance responses HTTP 423 mean release-gate BLOCKED, not role-authorization PASS.
 - Cashier POS E6 and Reseller E6 have no authenticated E6 run on this HEAD.
 - Production remains audit-only.
+
+## Read-only reconciliation refresh — 2026-12-21
+
+### Migration source/history
+
+- SQL migration source files at Staging HEAD: **174**.
+- Hosted Staging applied migration records: **174**.
+- Source-only versions: **0**.
+- Applied-only versions: **0**.
+- Duplicate source prefixes: **0**.
+- Duplicate applied versions: **0**.
+- First/last versions match: `20261017183506` through `20261220175123`.
+
+This is exact version-prefix parity. It does not substitute for full disposable replay or prove that every migration's behavior is correct.
+
+### Online order payment reconciliation
+
+Three legacy online bank-transfer payments are persisted as paid, each Rp220.000 (Rp660.000 total). All three have a stored private proof object and verification metadata. The three objects have identical ETag metadata; file existence is verified, but the image contents and corresponding bank credits have not been independently authenticated.
+
+All three payments lack a linked `payment_settlement_items` row and a payment-sourced Finance journal entry. Do not synthesize settlement or journal records. Keep them as reconciliation exceptions until the bank statement/provider source and proof contents are matched.
+
+### Seven historical POS QA sales
+
+The seven `POS-QA-DLICE-A` sales in the legacy QA cohort are paid at Rp100 each and their shifts are marked closed. Each has zero linked tender, immutable receipt, matching Finance journal, Finished Goods movement, cash-reconciliation snapshot, shift-close snapshot, or shift cash movement.
+
+**Disposition: RETAIN as historical QA/audit evidence; DO NOT hard-delete or treat as E6.** The existing E6 fixture cleanup workflow is an Auth-account cleanup procedure, not a POS sale/ledger cleanup procedure. A future cleanup must use an explicit, audited reversal/fixture procedure that preserves the original sale and closed-shift history. No such sale cleanup was run.
+
+There are also 119 separate `POS-QA-RESELLER-E6` sales in the staging QA cohort (96 paid, 23 unpaid). They are outside the seven historical POS-QA-DLICE-A rows and require their own transaction/shift reconciliation before any cleanup decision.
+
+### Approved product and E6 preflight
+
+- Product `A` exists at Rp10.000 but is inactive.
+- It has no active tenant catalog mapping, Owner approval/publish metadata, or customer price policy.
+- The legacy active products are not published in the tenant catalog either; the reseller catalog currently has no active product/tier to select.
+
+Therefore the approved product prerequisite is **NOT MET**. Do not activate, publish, or invent a reseller tier through direct SQL. Cashier POS E6 and Reseller E6 remain blocked until the Owner workflow explicitly activates the product and saves the required effective buyer/reseller price policies. Reseller E6 additionally requires its fixture-readiness gate.
+
+### Cross-module acceptance correction
+
+PR #406 changes the read-only cross-module probe classification so that HTTP 423 while the global release gate is closed is recorded as `BLOCKED`, with `executed=true` and `authorizationEvaluated=false`. It does not relax Edge Function tenant or Finance checks.
+
+Run 50805517111 executed authenticated P01-P09 (9 PASS), then the cross-module probes: P2P branch scope 1 PASS; O2C/Finance and guarded mutation probes 8 BLOCKED; 0 FAIL. The workflow correctly did not report the complete cross-module acceptance as PASS because the release gate remains closed.
+
+### PR disposition rules applied
+
+- Keep #386 closed: its pricing/catalog migration-source work is superseded by merged #385 and the current exact 174/174 source/history parity.
+- Keep #396 closed: the already-applied reservation-expiry migration has its canonical source version in current Staging; source/history parity is exact. Do not reopen or reapply DDL.
+- Keep #382 closed: current Staging mutation workflows are manual-confirmation gated; the updated policy audit passes on the reviewed candidate.
+- Keep #379 closed as a historical audit checkpoint; #407 is the refreshed #1–#405 metadata snapshot, not a declaration that all feature functions are integrated.
+- Keep #371 and #360 closed as historical/disposable replay evidence; do not replay their old migrations against hosted Staging.
+- Existing verified supersession groups remain as listed in `PR_AUDIT_ACCEPTANCE_ADDENDUM_20261221.md`. For every other closed-unmerged PR, retain `REVIEW_REQUIRED` until its unique changed-file delta, canonical replacement, dependencies, and tests are proven.
+
+### Remaining release gates
+
+- Cashier POS E6: NOT RUN — no approved/published product and effective policy available.
+- Reseller E6: NOT RUN — no active reseller catalog product/tier; fixture readiness not established.
+- Payment/settlement/receipt/journal/production/Finished Goods/shift-close E6 reconciliation: NOT PASSED.
+- `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
+- Production remains audit-only.
