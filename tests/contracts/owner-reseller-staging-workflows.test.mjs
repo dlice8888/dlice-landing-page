@@ -17,15 +17,18 @@ test("Owner import uses existing authenticated Platform Owner identity and fixed
   assert.match(importRunner, /created_by, ownerUserId/);
 });
 
-test("Owner import manifest contains seven approved products and 39 tiers", () => {
-  assert.match(importRunner, /Peyek Kacang Kembang Goyang/);
-  assert.match(importRunner, /Akar Kelapa/);
-  assert.match(importRunner, /Sagoon Taro Keju/);
-  assert.match(importRunner, /Bola Salju/);
-  assert.match(importRunner, /Nastar/);
-  assert.match(importRunner, /Lidah Kucing Rainbow/);
-  assert.match(importRunner, /Rambutan Cookies/);
-  assert.match(importRunner, /assert\.equal\(expectedTierCount, 39\)/);
+test("Owner import manifest contains exactly four Cookies, four standard prices and 28 reseller tiers", () => {
+  for (const product of ["Bola Salju", "Nastar", "Lidah Kucing Rainbow", "Rambutan Cookies"]) {
+    assert.match(importRunner, new RegExp(product.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+  for (const excluded of ["Peyek Kacang Kembang Goyang", "Akar Kelapa", "Sagoon Taro Keju"]) {
+    assert.doesNotMatch(importRunner, new RegExp(excluded));
+  }
+  assert.match(importRunner, /assert\.equal\(priceList.length, 4\)/);
+  assert.match(importRunner, /assert\.equal\(expectedTierCount, 28\)/);
+  assert.match(importRunner, /buyerPrice/);
+  assert.match(importRunner, /customer_type: "standard"/);
+  assert.match(importRunner, /customer_type: "reseller"/);
   assert.match(importRunner, /mapping_status, "approved"/);
 });
 

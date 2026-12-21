@@ -1173,13 +1173,10 @@ $('customerPriceForm').addEventListener('submit',async event=>{
 });
 
 const ownerResellerPriceList=[
- {name:'Peyek Kacang Kembang Goyang',slug:'peyek-kacang-kembang-goyang',tiers:[[1,55000],[3,50000]]},
- {name:'Akar Kelapa',slug:'akar-kelapa',tiers:[[1,55000],[3,50000]]},
- {name:'Sagoon Taro Keju',slug:'sagoon-taro-keju',tiers:[[1,120000],[3,105000],[10,100000],[25,95000],[50,90000],[100,85000],[500,80000]]},
- {name:'Bola Salju',slug:'bola-salju',tiers:[[1,100000],[3,85000],[10,80000],[25,75000],[50,70000],[100,65000],[500,60000]]},
- {name:'Nastar',slug:'nastar',tiers:[[1,120000],[3,105000],[10,100000],[25,95000],[50,90000],[100,85000],[500,80000]]},
- {name:'Lidah Kucing Rainbow',slug:'lidah-kucing-rainbow',tiers:[[1,115000],[3,100000],[10,95000],[25,90000],[50,85000],[100,80000],[500,75000]]},
- {name:'Rambutan Cookies',slug:'rambutan-cookies',tiers:[[1,130000],[3,115000],[10,110000],[25,105000],[50,100000],[100,95000],[500,90000]]},
+ {name:'Bola Salju',slug:'bola-salju',buyerPrice:100000,tiers:[[1,100000],[3,85000],[10,80000],[25,75000],[50,70000],[100,65000],[500,60000]]},
+ {name:'Nastar',slug:'nastar',buyerPrice:120000,tiers:[[1,120000],[3,105000],[10,100000],[25,95000],[50,90000],[100,85000],[500,80000]]},
+ {name:'Lidah Kucing Rainbow',slug:'lidah-kucing-rainbow',buyerPrice:115000,tiers:[[1,115000],[3,100000],[10,95000],[25,90000],[50,85000],[100,80000],[500,75000]]},
+ {name:'Rambutan Cookies',slug:'rambutan-cookies',buyerPrice:130000,tiers:[[1,130000],[3,115000],[10,110000],[25,105000],[50,100000],[100,95000],[500,90000]]},
 ];
 function ownerResellerPriceEffectiveWib(value){if(!value)throw new Error('Tentukan tanggal mulai berlaku.');return customerPriceWibIso(value);}
 $('importOwnerResellerPriceList').addEventListener('click',async()=>{
@@ -1188,7 +1185,7 @@ $('importOwnerResellerPriceList').addEventListener('click',async()=>{
  let effectiveFrom,reason;
  try{effectiveFrom=ownerResellerPriceEffectiveWib($('ownerResellerPriceEffectiveFrom').value);reason=$('ownerResellerPriceReason').value.trim();if(reason.length<8)throw new Error('Referensi persetujuan Owner minimal 8 karakter.');}
  catch(error){note(error.message,true);return;}
- if(!confirm('Tambahkan 7 produk dan seluruh 39 tier harga reseller ke tenant D’Lice? Harga berlaku mulai '+$('ownerResellerPriceEffectiveFrom').value+' WIB.'))return;
+ if(!confirm('Tambahkan 4 produk Cookies, 4 harga pembeli, dan 28 tier harga reseller ke tenant D’Lice? Harga berlaku mulai '+$('ownerResellerPriceEffectiveFrom').value+' WIB.'))return;
  button.disabled=true;result.textContent='Menyiapkan produk…';
  try{
   const scope=await call('admin-list-price-scopes'),sellerTenantId=scope.seller_tenant_id;
@@ -1196,21 +1193,25 @@ $('importOwnerResellerPriceList').addEventListener('click',async()=>{
   const current=await call('admin-list-products'),bySlug=new Map((current.products||[]).map(p=>[p.slug,p])),resolved=[];
   for(let index=0;index<ownerResellerPriceList.length;index++){
    const item=ownerResellerPriceList[index];let product=bySlug.get(item.slug);
-   if(!product){const saved=await call('admin-save-product',{name:item.name,slug:item.slug,description:'Produk D’Lice untuk kanal reseller; harga ditentukan melalui kebijakan tier reseller.',category:'pastry',display_order:200+index,unit_price_idr:null,is_active:true,badge:null,image_path:null});product=saved.product;}
+   if(!product){const saved=await call('admin-save-product',{name:item.name,slug:item.slug,description:'Produk Cookies D’Lice untuk pembeli dan reseller; harga ditentukan melalui kebijakan harga Owner.',category:'pastry',display_order:200+index,unit_price_idr:null,is_active:true,badge:null,image_path:null});product=saved.product;}
    if(!product?.id||product.is_active!==true||/^qa-/i.test(product.slug||''))throw new Error('Produk '+item.name+' belum aktif atau tidak memenuhi syarat katalog.');
    resolved.push({...item,productId:product.id});
   }
-  result.textContent='Memetakan 7 produk ke katalog reseller…';
-  const evidence=('owner-provided-pricelist-images:conversation-attachments;'+reason).slice(0,240);
+  result.textContent='Memetakan 4 produk Cookies ke katalog reseller…';
+  const evidence=('owner-approved-four-Cookies-price-manifest:'+reason).slice(0,240);
   await call('erp-map-reseller-order-catalog',{seller_tenant_id:sellerTenantId,products:resolved.map(p=>({product_id:p.productId,evidence_reference:evidence}))});
-  let savedTiers=0;
-  for(const item of resolved){for(let i=0;i<item.tiers.length;i++){
-   const [minQuantity,unitPriceIdr]=item.tiers[i],maxQuantity=i+1<item.tiers.length?item.tiers[i+1][0]-1:null;
-   await call('admin-set-customer-price-tier',{seller_tenant_id:sellerTenantId,customer_type:'reseller',scope:'central',region_id:null,branch_id:null,product_id:item.productId,min_quantity:minQuantity,max_quantity:maxQuantity,unit_price_idr:unitPriceIdr,effective_from:effectiveFrom,effective_to:null,reason,idempotency_key:'reseller-pricelist-v1:'+item.slug+':'+minQuantity+':'+effectiveFrom});
-   savedTiers++;
-  }}
-  result.textContent='Berhasil: 7 produk dipetakan ke katalog reseller dan '+savedTiers+' tier harga disimpan melalui akun Owner.';
-  note('Impor pricelist reseller berhasil. Periksa riwayat kebijakan harga untuk verifikasi.');
+  let savedBuyerPrices=0,savedTiers=0;
+  for(const item of resolved){
+   await call('admin-set-customer-price-tier',{seller_tenant_id:sellerTenantId,customer_type:'standard',scope:'central',region_id:null,branch_id:null,product_id:item.productId,min_quantity:1,max_quantity:null,unit_price_idr:item.buyerPrice,effective_from:effectiveFrom,effective_to:null,reason,idempotency_key:'standard-price-v1:'+item.slug+':1:'+effectiveFrom});
+   savedBuyerPrices++;
+   for(let i=0;i<item.tiers.length;i++){
+    const [minQuantity,unitPriceIdr]=item.tiers[i],maxQuantity=i+1<item.tiers.length?item.tiers[i+1][0]-1:null;
+    await call('admin-set-customer-price-tier',{seller_tenant_id:sellerTenantId,customer_type:'reseller',scope:'central',region_id:null,branch_id:null,product_id:item.productId,min_quantity:minQuantity,max_quantity:maxQuantity,unit_price_idr:unitPriceIdr,effective_from:effectiveFrom,effective_to:null,reason,idempotency_key:'reseller-pricelist-v1:'+item.slug+':'+minQuantity+':'+effectiveFrom});
+    savedTiers++;
+   }
+  }
+  result.textContent='Berhasil: 4 produk Cookies dipetakan, '+savedBuyerPrices+' harga pembeli dan '+savedTiers+' tier reseller disimpan melalui akun Owner.';
+  note('Impor harga Cookies pembeli dan reseller berhasil. Periksa riwayat kebijakan harga untuk verifikasi.');
   await loadCustomerPriceView();await loadOwnerCatalogView();
  }catch(error){result.textContent='Impor belum selesai: '+error.message;note(error.message,true)}
  finally{button.disabled=false}
