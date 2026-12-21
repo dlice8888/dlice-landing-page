@@ -1137,7 +1137,7 @@ $('importOwnerResellerPriceList').addEventListener('click',async()=>{
    resolved.push({...item,productId:product.id});
   }
   result.textContent='Memetakan 7 produk ke katalog reseller…';
-  const evidence=('owner-approved-upload:file_00000000dd4c8211bc5ab4e514d56f93;file_00000000a2d48211b85a3a6b2524c028;'+reason).slice(0,240);
+  const evidence=('owner-provided-pricelist-images:conversation-attachments;'+reason).slice(0,240);
   await call('erp-map-reseller-order-catalog',{seller_tenant_id:sellerTenantId,products:resolved.map(p=>({product_id:p.productId,evidence_reference:evidence}))});
   let savedTiers=0;
   for(const item of resolved){for(let i=0;i<item.tiers.length;i++){
