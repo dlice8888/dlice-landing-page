@@ -62,7 +62,7 @@ function jakartaDatePlus(days) {
 
 const memberships = await rest(
   "tenant_memberships?select=tenant_id,role,status&user_id=eq." +
-  encodeURIComponent(resellerUserId) + "&status=eq.active",
+  encodeURIComponent(resellerUserId) + "&tenant_id=eq." + encodeURIComponent(resellerTenantId) + "&status=eq.active",
 );
 assert.equal(memberships.length, 1, "Reseller fixture must have exactly one active membership.");
 assert.equal(memberships[0].tenant_id, resellerTenantId,
