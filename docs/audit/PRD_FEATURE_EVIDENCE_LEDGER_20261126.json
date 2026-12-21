@@ -4,7 +4,7 @@
   "repository": "dlice8888/dlice-landing-page",
   "source_matrix_commit": "5cd77aa5eb927485d69fa8c5d601dca244fadb92",
   "prd_feature_count": 189,
-  "status": "MIGRATION_PARITY_177_OF_177; RLS_NO_POLICY_ZERO; COOKIES_PRICING_IMPORTED; WORKFLOW_PUBLISHED_MAIN; RESELLER_ACCEPTANCE_NOT_RUN",
+  "status": "MIGRATION_PARITY_177_OF_177; RLS_NO_POLICY_ZERO; COOKIES_PRICING_IMPORTED; RESELLER_IDENTITY_FIX_MERGED; RESELLER_ACCEPTANCE_PENDING",
   "source_counts": {
     "PARTIAL": 139,
     "NOT VERIFIED": 49,
@@ -13877,7 +13877,7 @@
     "date": "2026-12-22",
     "repository": "dlice8888/dlice-landing-page",
     "target_branch": "staging",
-    "staging_head_at_checkpoint": "545636dd74728c491d3ec7bfe5724b91321dec25",
+    "staging_head_at_checkpoint": "4b6288d3ed3ea7631d322114c75dcf9f3f0d378f",
     "migration_reconciliation": {
       "source_sql_files": 177,
       "applied_versions": 177,
@@ -14080,8 +14080,7 @@
     },
     "followup_verification": {
       "date": "2026-12-22",
-      "staging_head": "545636dd74728c491d3ec7bfe5724b91321dec25",
-      "source_tree_commit": "7cfcb609ec28602b6706b2871efd145e12066e37",
+      "staging_head": "4b6288d3ed3ea7631d322114c75dcf9f3f0d378f",
       "migration_reconciliation": {
         "source_sql_files": 177,
         "applied_versions": 177,
@@ -14089,64 +14088,67 @@
         "applied_only": [],
         "duplicate_source_versions": [],
         "duplicate_applied_versions": [],
-        "result": "EXACT_PARITY",
-        "latest_version": "20261221165523"
+        "result": "EXACT_PARITY"
       },
-      "rls": {
+      "security": {
         "rls_enabled_tables": 253,
-        "rls_tables_without_policy": 0
-      },
-      "products_and_prices": {
-        "total_products": 9,
-        "cookies_products_active": 4,
-        "standard_price_policies": 4,
-        "reseller_price_policies": 28,
-        "total_price_policies": 32,
-        "seller_tenant_id": "00000000-0000-4000-8000-000000000001",
-        "scope": "central",
-        "effective_from": "2026-12-22T00:00:00+07:00",
-        "created_by": "378f02bc-2719-4b07-9107-4ce94299aa27",
-        "reseller_sales_orders": 0,
-        "reseller_sales_order_items": 0,
-        "reseller_order_price_snapshots": 0
+        "rls_tables_without_policy": 0,
+        "security_advisor_warnings": [
+          "auth_leaked_password_protection disabled",
+          "authenticated can execute public.pos_resolve_tenant_account_type(uuid) SECURITY DEFINER"
+        ],
+        "no_acl_change": true
       },
       "identity": {
         "auth_users": 83,
         "profiles": 77,
-        "tenant_memberships": 76,
+        "memberships": 76,
         "active_memberships": 5,
         "branch_assignments": 42,
         "active_branch_assignments": 3,
         "branches": 156,
-        "active_branches": 6
+        "active_branches": 6,
+        "reseller_tenant_active_memberships": 1,
+        "reseller_owner_identity": "378f02bc-2719-4b07-9107-4ce94299aa27",
+        "reseller_role": "tenant_owner",
+        "reseller_branch_timezone": "Asia/Jakarta"
       },
-      "security": {
-        "public_security_definer_functions": 83,
-        "anon_execute_count": 0,
-        "authenticated_execute_count": 1,
-        "authenticated_function": "public.pos_resolve_tenant_account_type(uuid)",
-        "function_body_checks_auth_uid_membership_or_platform_owner_and_active_trial_tenant": true,
-        "disposition": "No ACL change; caller-path review and negative tests remain required.",
-        "leaked_password_protection": "DISABLED_WARN"
+      "cookies_prices": {
+        "active_products": 4,
+        "standard_policies": 4,
+        "reseller_policies": 28,
+        "total_policies": 32,
+        "effective_from": "2026-12-22T00:00:00+07:00",
+        "seller_tenant_id": "00000000-0000-4000-8000-000000000001",
+        "scope": "central",
+        "audit_actor_count": 1
       },
-      "workflow_publication": {
-        "pr": 430,
-        "merged": true,
-        "merge_commit": "5a0ad03ce0f0bfc222f6a2245b112c1c04c73f9e",
-        "default_branch": "main",
-        "workflow_id": 462864861,
-        "state": "active",
-        "workflow_path": ".github/workflows/staging-reseller-cookies-order-e2e.yml",
-        "dispatch_tool_available_in_current_connection": false,
-        "live_acceptance": "NOT_RUN"
+      "reseller_acceptance": {
+        "previous_run_id": 50870454710,
+        "previous_run_conclusion": "failure",
+        "failure": "Configured STAGING_RESELLER_USER_ID did not have active membership in reseller tenant; failure occurred before first order create.",
+        "fix_pr": 432,
+        "fix_merged": true,
+        "fix_merge_commit": "4b6288d3ed3ea7631d322114c75dcf9f3f0d378f",
+        "identity_resolution": "Read-only findActiveOwnerUserId resolves the sole active Owner profile; authenticated Edge API performs order writes.",
+        "workflow_ref": "staging",
+        "explicit_mutation_confirmation_required": true,
+        "live_acceptance": "NOT_RUN_AFTER_FIX",
+        "reseller_sales_orders": 0,
+        "reseller_sales_order_items": 0,
+        "reseller_order_price_snapshots": 0,
+        "reseller_order_events": 0,
+        "reseller_order_idempotency": 0,
+        "target_persistent_qa_orders": 15,
+        "target_qa_order_lines": 57
       },
       "unresolved": [
-        "Run manual workflow_dispatch on ref staging with confirm_staging_mutations=true; verify 15 persisted QA orders and 57 item lines.",
-        "Enable leaked-password protection through Supabase Auth settings.",
-        "Review pos_resolve_tenant_account_type authenticated RPC caller path and negative tests before changing ACL.",
+        "Dispatch the Cookies reseller acceptance workflow on staging with confirm_staging_mutations=true; verify 15 persisted QA orders and 57 item lines plus immutable snapshots.",
+        "Enable leaked-password protection in Supabase Auth settings.",
+        "Review authenticated RPC caller path and negative tests for pos_resolve_tenant_account_type(uuid) before changing ACL.",
         "Classify six Auth-only identities before provisioning or disabling.",
-        "Implement and verify reseller payment-proof submission, HQ approval and settlement.",
-        "Complete Finance E6 and downstream inventory/production/fulfillment reconciliation."
+        "Implement and verify payment proof, HQ approval and settlement in reseller order flow.",
+        "Complete Finance E6 and downstream inventory, production, fulfillment reconciliation."
       ]
     }
   }
