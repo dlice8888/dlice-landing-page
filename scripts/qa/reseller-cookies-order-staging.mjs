@@ -158,6 +158,7 @@ try {
   const fulfillmentDate = jakartaDatePlus(3);
   const evidence = [];
   const orderPayloads = [];
+  const tiersBySlug = new Map();
   for (const spec of productSpecs) {
     const product = productBySlug.get(spec.slug);
     const catalogProduct = catalog.find((p) => p.product_id === product.id);
@@ -171,101 +172,116 @@ try {
       const policy = policies.find((p) => p.id === tiers[i].policy_id);
       assert.ok(policy, "Catalog tier must reference the approved effective policy.");
     }
+    tiersBySlug.set(spec.slug, tiers);
+  }
 
-    for (const quantity of quantities) {
-      const payload = {
-        action: "erp-create-reseller-sales-order",
-        branch_id: branchId,
-        fulfillment_date: fulfillmentDate,
-        items: [{ product_id: product.id, quantity }],
-        idempotency_key: "qa-cookies-" + runKey + "-" + spec.slug + "-" + quantity,
-        customer_reference: "QA-COOKIES-" + runKey + "-" + spec.slug + "-" + quantity,
-      };
-      const created = await createOrder(session.accessToken, payload);
-      assert.ok(created.status === 201 || created.status === 200,
-        "Cookies order creation failed for " + spec.slug + " x" + quantity + " (HTTP " + created.status + ").");
-      assert.ok(created.body.orderId);
-      assert.equal(created.body.replayed, false);
-      orderPayloads.push({ payload, orderId: created.body.orderId, spec, product, quantity });
+  // One order contains all four Cookies SKUs at the same quantity. This covers
+  // 52 SKU/quantity combinations with 13 persistent QA orders, not 52 orders.
+  for (const quantity of quantities) {
+    const itemsPayload = productSpecs.map((spec) => ({
+      product_id: productBySlug.get(spec.slug).id,
+      quantity,
+    }));
+    const payload = {
+      action: "erp-create-reseller-sales-order",
+      branch_id: branchId,
+      fulfillment_date: fulfillmentDate,
+      items: itemsPayload,
+      idempotency_key: "qa-cookies-" + runKey + "-all-products-" + quantity,
+      customer_reference: "QA-COOKIES-" + runKey + "-ALL-" + quantity,
+    };
+    const created = await createOrder(session.accessToken, payload);
+    assert.equal(created.status, 201,
+      "Cookies order creation failed at quantity " + quantity + " (HTTP " + created.status + ").");
+    assert.ok(created.body.orderId);
+    assert.equal(created.body.replayed, false);
+    orderPayloads.push({ orderId: created.body.orderId, quantity });
 
-      const orderFilter = encodeURIComponent(created.body.orderId);
-      const [orders, items, snapshots, events, idem] = await Promise.all([
-        rest("reseller_sales_orders?" + query({
-          select: "id,seller_tenant_id,reseller_tenant_id,reseller_branch_id,submitted_by,fulfillment_date,timezone,order_status,payment_status,fulfillment_status,subtotal_idr,total_idr",
-          id: "eq." + created.body.orderId,
-        })),
-        rest("reseller_sales_order_items?" + query({
-          select: "id,order_id,product_id,product_name_snapshot,quantity,unit_price_idr,line_total_idr",
-          order_id: "eq." + created.body.orderId,
-        })),
-        rest("reseller_order_price_snapshots?" + query({
-          select: "id,order_id,order_item_id,seller_tenant_id,policy_id,policy_version,policy_scope,quantity,unit_price_idr,line_total_idr",
-          order_id: "eq." + created.body.orderId,
-        })),
-        rest("reseller_order_events?" + query({
-          select: "id,order_id,event_type,actor_user_id", order_id: "eq." + created.body.orderId,
-        })),
-        rest("reseller_order_idempotency?" + query({
-          select: "reseller_tenant_id,actor_user_id,idempotency_key,order_id",
-          order_id: "eq." + created.body.orderId,
-        })),
-      ]);
-      assert.equal(orders.length, 1);
-      assert.equal(items.length, 1);
-      assert.equal(snapshots.length, 1);
-      assert.equal(events.filter((e) => e.event_type === "order.submitted").length, 1);
-      assert.equal(idem.length, 1);
-      const order = orders[0], item = items[0], snapshot = snapshots[0];
+    const [orders, items, snapshots, events, idem] = await Promise.all([
+      rest("reseller_sales_orders?" + query({
+        select: "id,seller_tenant_id,reseller_tenant_id,reseller_branch_id,submitted_by,fulfillment_date,timezone,order_status,payment_status,fulfillment_status,subtotal_idr,total_idr",
+        id: "eq." + created.body.orderId,
+      })),
+      rest("reseller_sales_order_items?" + query({
+        select: "id,order_id,product_id,product_name_snapshot,quantity,unit_price_idr,line_total_idr",
+        order_id: "eq." + created.body.orderId,
+      })),
+      rest("reseller_order_price_snapshots?" + query({
+        select: "id,order_id,order_item_id,seller_tenant_id,policy_id,policy_version,policy_scope,quantity,unit_price_idr,line_total_idr",
+        order_id: "eq." + created.body.orderId,
+      })),
+      rest("reseller_order_events?" + query({
+        select: "id,order_id,event_type,actor_user_id", order_id: "eq." + created.body.orderId,
+      })),
+      rest("reseller_order_idempotency?" + query({
+        select: "reseller_tenant_id,actor_user_id,idempotency_key,order_id",
+        order_id: "eq." + created.body.orderId,
+      })),
+    ]);
+    assert.equal(orders.length, 1);
+    assert.equal(items.length, 4);
+    assert.equal(snapshots.length, 4);
+    assert.equal(events.filter((e) => e.event_type === "order.submitted").length, 1);
+    assert.equal(idem.length, 1);
+    const order = orders[0];
+    let expectedSubtotal = 0;
+    assert.equal(order.seller_tenant_id, sellerTenantId);
+    assert.equal(order.reseller_tenant_id, tenantId);
+    assert.equal(order.reseller_branch_id, branchId);
+    assert.equal(order.submitted_by, resellerUserId);
+    assert.equal(order.fulfillment_date, fulfillmentDate);
+    assert.equal(order.timezone, "Asia/Jakarta");
+    assert.equal(order.order_status, "submitted");
+    assert.equal(order.payment_status, "unpaid");
+    assert.equal(order.fulfillment_status, "unassigned");
+    for (const spec of productSpecs) {
+      const product = productBySlug.get(spec.slug);
+      const item = items.find((row) => row.product_id === product.id);
+      assert.ok(item, "Missing order line for " + spec.slug);
+      const snapshot = snapshots.find((row) => row.order_item_id === item.id);
+      assert.ok(snapshot, "Missing immutable price snapshot for " + spec.slug);
+      const tiers = tiersBySlug.get(spec.slug);
       const price = expectedPrice(spec, quantity);
-      assert.equal(order.seller_tenant_id, sellerTenantId);
-      assert.equal(order.reseller_tenant_id, tenantId);
-      assert.equal(order.reseller_branch_id, branchId);
-      assert.equal(order.submitted_by, resellerUserId);
-      assert.equal(order.fulfillment_date, fulfillmentDate);
-      assert.equal(order.timezone, "Asia/Jakarta");
-      assert.equal(order.order_status, "submitted");
-      assert.equal(order.payment_status, "unpaid");
-      assert.equal(order.fulfillment_status, "unassigned");
-      assert.equal(item.product_id, product.id);
+      const expectedPolicy = tiers.find((t) => Number(t.min_quantity) === expectedTierMin(quantity));
       assert.equal(item.product_name_snapshot, spec.name);
       assert.equal(Number(item.quantity), quantity);
       assert.equal(Number(item.unit_price_idr), price);
       assert.equal(Number(item.line_total_idr), quantity * price);
-      assert.equal(Number(order.subtotal_idr), quantity * price);
-      assert.equal(Number(order.total_idr), quantity * price);
-      assert.equal(snapshot.order_item_id, item.id);
       assert.equal(snapshot.seller_tenant_id, sellerTenantId);
-      assert.equal(snapshot.policy_id, tiers.find((t) => Number(t.min_quantity) === expectedTierMin(quantity)).policy_id);
-      assert.equal(Number(snapshot.policy_version), Number(tiers.find((t) => Number(t.min_quantity) === expectedTierMin(quantity)).policy_version));
+      assert.equal(snapshot.policy_id, expectedPolicy.policy_id);
+      assert.equal(Number(snapshot.policy_version), Number(expectedPolicy.policy_version));
       assert.equal(snapshot.policy_scope, "central");
       assert.equal(Number(snapshot.quantity), quantity);
       assert.equal(Number(snapshot.unit_price_idr), price);
       assert.equal(Number(snapshot.line_total_idr), quantity * price);
-      assert.equal(events[0].actor_user_id, resellerUserId);
-      assert.equal(idem[0].reseller_tenant_id, tenantId);
-      assert.equal(idem[0].actor_user_id, resellerUserId);
-      assert.equal(idem[0].idempotency_key, payload.idempotency_key);
+      expectedSubtotal += quantity * price;
       evidence.push({
         product: spec.name, quantity, unit_price_idr: price, line_total_idr: quantity * price,
-        order_id: created.body.orderId, snapshot_verified: true, event_verified: true, idempotency_verified: true,
+        order_id: created.body.orderId, snapshot_verified: true,
       });
     }
-
-    const replayPayload = {
-      action: "erp-create-reseller-sales-order",
-      branch_id: branchId,
-      fulfillment_date: fulfillmentDate,
-      items: [{ product_id: product.id, quantity: 1 }],
-      idempotency_key: "qa-cookies-replay-" + runKey + "-" + spec.slug,
-      customer_reference: "QA-COOKIES-REPLAY-" + runKey + "-" + spec.slug,
-    };
-    const first = await createOrder(session.accessToken, replayPayload);
-    assert.equal(first.status, 201);
-    const replay = await createOrder(session.accessToken, replayPayload);
-    assert.equal(replay.status, 200);
-    assert.equal(replay.body.orderId, first.body.orderId);
-    assert.equal(replay.body.replayed, true);
+    assert.equal(Number(order.subtotal_idr), expectedSubtotal);
+    assert.equal(Number(order.total_idr), expectedSubtotal);
+    assert.equal(events[0].actor_user_id, resellerUserId);
+    assert.equal(idem[0].reseller_tenant_id, tenantId);
+    assert.equal(idem[0].actor_user_id, resellerUserId);
+    assert.equal(idem[0].idempotency_key, payload.idempotency_key);
   }
+
+  const replayPayload = {
+    action: "erp-create-reseller-sales-order",
+    branch_id: branchId,
+    fulfillment_date: fulfillmentDate,
+    items: productSpecs.map((spec) => ({ product_id: productBySlug.get(spec.slug).id, quantity: 1 })),
+    idempotency_key: "qa-cookies-replay-" + runKey,
+    customer_reference: "QA-COOKIES-REPLAY-" + runKey,
+  };
+  const first = await createOrder(session.accessToken, replayPayload);
+  assert.equal(first.status, 201);
+  const replay = await createOrder(session.accessToken, replayPayload);
+  assert.equal(replay.status, 200);
+  assert.equal(replay.body.orderId, first.body.orderId);
+  assert.equal(replay.body.replayed, true);
 
   const tamperProduct = productBySlug.get("bola-salju");
   const tamper = await createOrder(session.accessToken, {
