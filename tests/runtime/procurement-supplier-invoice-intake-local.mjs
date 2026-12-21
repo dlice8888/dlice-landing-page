@@ -81,7 +81,7 @@ async function edgeCall(token, payload) {
   // finishes cold-starting. Retry only 502, bounded to six total attempts; all
   // application responses (including 4xx/5xx from the handler) are returned as-is.
   for (let attempt = 0; attempt < 6; attempt += 1) {
-    result = await requestJson(`${api/functions/v1/dlice-orders`, {
+    result = await requestJson(`${api}/functions/v1/dlice-orders`, {
       method: "POST",
       headers: { apikey: local.ANON_KEY, authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: JSON.stringify(payload),
