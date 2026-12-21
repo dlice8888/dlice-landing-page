@@ -7,6 +7,7 @@ const workflow = readFileSync(new URL("../../.github/workflows/staging-reseller-
 const legacyOrderScript = readFileSync(new URL("../../scripts/qa/reseller-sales-order-staging.mjs", import.meta.url), "utf8");
 const priceBoundaryScript = readFileSync(new URL("../../scripts/qa/reseller-price-boundary-staging.mjs", import.meta.url), "utf8");
 const resellerE6Script = readFileSync(new URL("../../scripts/qa/reseller-e6-staging.mjs", import.meta.url), "utf8");
+const resellerOrderMigration = readFileSync(new URL("../../supabase/migrations/20261208141428_reseller_sales_order_aggregate.sql", import.meta.url), "utf8");
 
 test("Cookies reseller E2E is manual, Staging-only and explicitly mutation-gated", () => {
   assert.match(workflow, /workflow_dispatch:/);
@@ -80,4 +81,13 @@ test("Cookies order fixture reconciles exactly 15 persisted QA orders and 57 lin
   assert.match(script, /Exactly 15 successful QA orders should persist/);
   assert.match(script, /Exactly 57 QA order lines should persist/);
   assert.match(script, /persistent_qa_orders: orderPayloads.length \\+ 2/);
+});
+
+test("reseller idempotent retry is resolved before H-2 cutoff for existing orders", () => {
+  const replayIndex = resellerOrderMigration.indexOf("SELECT * INTO v_existing FROM public.reseller_order_idempotency");
+  const cutoffIndex = resellerOrderMigration.indexOf("IF (v_now AT TIME ZONE v_timezone)::date >= v_cutoff_date");
+  assert.ok(replayIndex >= 0 && cutoffIndex > replayIndex,
+    "An existing idempotency record must be replayed before evaluating cutoff for new orders.");
+  assert.match(resellerOrderMigration, /RESELLER_ORDER_IDEMPOTENCY_MISMATCH/);
+  assert.match(resellerOrderMigration, /Evaluate cutoff only for a new order/);
 });
