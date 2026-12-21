@@ -3,13 +3,6 @@ name: Staging Owner Reseller Pricelist Import
 on:
   workflow_dispatch:
     inputs:
-      action:
-        description: "Preflight only or perform the authenticated Owner import"
-        required: true
-        type: choice
-        options:
-          - preflight
-          - import
       confirm_staging_mutations:
         description: "Required only when action=import"
         required: true
@@ -42,7 +35,7 @@ jobs:
       STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
       STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
-      RESELLER_PRICE_ACTION: ${{ inputs.action }}
+      RESELLER_PRICE_ACTION: import
       CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
       RESELLER_PRICE_EFFECTIVE_FROM: ${{ inputs.effective_from }}
       RESELLER_PRICE_APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
@@ -55,12 +48,10 @@ jobs:
             echo "::error::Owner price import is restricted to the trusted Staging branch."
             exit 1
           }
-          if [ "$RESELLER_PRICE_ACTION" = "import" ]; then
-            test "$CONFIRM_STAGING_MUTATIONS" = "true" || {
-              echo "::error::Set confirm_staging_mutations=true before importing."
-              exit 1
-            }
-          fi
+          test "$CONFIRM_STAGING_MUTATIONS" = "true" || {
+            echo "::error::Set confirm_staging_mutations=true before importing."
+            exit 1
+          }
 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
