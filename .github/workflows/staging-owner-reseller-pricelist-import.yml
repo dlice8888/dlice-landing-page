@@ -76,7 +76,7 @@ jobs:
             }
           done
 
-      - name: Execute seven-product / 39-tier import with authenticated Platform Owner session
+      - name: Execute four-Cookies / 4-buyer + 28-reseller price import with authenticated Platform Owner session
         run: node scripts/qa/owner-reseller-pricelist-import-staging.mjs
 
       - name: Upload sanitized import and reconciliation evidence
