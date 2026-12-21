@@ -133,6 +133,7 @@ jobs:
           STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
           STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}
         run: |
           set +e
           node tests/runtime/dlice-cross-module-negative-acceptance.mjs > cross-module-negative-evidence.jsonl 2>&1
