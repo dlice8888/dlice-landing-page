@@ -17,15 +17,17 @@ test("Owner import uses existing authenticated Platform Owner identity and fixed
   assert.match(importRunner, /created_by, ownerUserId/);
 });
 
-test("Owner import manifest contains seven approved products and 39 tiers", () => {
-  assert.match(importRunner, /Peyek Kacang Kembang Goyang/);
-  assert.match(importRunner, /Akar Kelapa/);
-  assert.match(importRunner, /Sagoon Taro Keju/);
+test("Owner import manifest contains four approved Cookies, four buyer prices, and 28 reseller tiers", () => {
   assert.match(importRunner, /Bola Salju/);
   assert.match(importRunner, /Nastar/);
   assert.match(importRunner, /Lidah Kucing Rainbow/);
   assert.match(importRunner, /Rambutan Cookies/);
-  assert.match(importRunner, /assert\.equal\(expectedTierCount, 39\)/);
+  assert.match(importRunner, /customer_type: "standard"/);
+  assert.match(importRunner, /cookies-buyer-v1:/);
+  assert.match(importRunner, /cookies-reseller-v1:/);
+  assert.match(importRunner, /buyerWritten, 4/);
+  assert.match(importRunner, /resellerWritten, 28/);
+  assert.match(importRunner, /assert\.equal\(expectedTierCount, 28\)/);
   assert.match(importRunner, /mapping_status, "approved"/);
 });
 
