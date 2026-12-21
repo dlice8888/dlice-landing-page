@@ -5419,9 +5419,28 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-list-settlements") {
-    if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
-    const {data,error}=await admin.from("payment_settlements").select("*,payment_settlement_items(id,payment_record_id,pos_sale_id,amount_idr)").order("settlement_date",{ascending:false}).limit(300);
-    if(error)return fail("Settlement belum dapat dimuat.",500,origin);return json({settlements:data||[]},200,origin);
+    // Read-only settlement listing is scoped to tenants where this Finance actor
+    // has both active membership permission and an active Finance Head Office assignment.
+    const requestedTenantId=safeText(body.tenant_id,80);
+    let financeTenantIds:string[]=[];
+    if(!isOwner){
+      const memberships=await tenantIdsForActor().catch(()=>[]);
+      const checks=await Promise.all(memberships.map(async tenantId=>({
+        tenantId,allowed:await hasHQPermissionForTenant("finance",tenantId),
+      })));
+      financeTenantIds=checks.filter(item=>item.allowed===true).map(item=>item.tenantId);
+      if(!financeTenantIds.length)return fail("Akses Finance Head Office pada tenant terkait diperlukan.",403,origin);
+      if(requestedTenantId&&!financeTenantIds.includes(requestedTenantId))
+        return fail("Akses settlement untuk tenant ini tidak diizinkan.",403,origin);
+    }
+    let q=admin.from("payment_settlements")
+      .select("*,payment_settlement_items(id,payment_record_id,pos_sale_id,amount_idr)")
+      .order("settlement_date",{ascending:false}).limit(300);
+    if(requestedTenantId)q=q.eq("tenant_id",requestedTenantId);
+    else if(!isOwner)q=q.in("tenant_id",financeTenantIds);
+    const {data,error}=await q;
+    if(error)return fail("Settlement belum dapat dimuat.",500,origin);
+    return json({settlements:data||[]},200,origin);
   }
 
   if (action === "erp-create-settlement") {
