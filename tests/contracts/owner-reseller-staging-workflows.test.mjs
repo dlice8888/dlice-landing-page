@@ -49,3 +49,10 @@ test("Manual mutation workflows are restricted to Staging and require explicit c
   assert.match(boundaryWorkflow, /inputs\.confirm_staging_mutations == true/);
   assert.match(boundaryWorkflow, /environment: staging/);
 });
+
+test("Owner reseller price import requires exact Owner-approved manifest checksum", () => {
+  assert.match(importRunner, /RESELLER_PRICE_APPROVED_MANIFEST_SHA256/);
+  assert.match(importRunner, /createHash\("sha256"\)/);
+  assert.match(importRunner, /approvedManifestSha256, manifestSha256/);
+  assert.match(importWorkflow, /RESELLER_PRICE_APPROVED_MANIFEST_SHA256: \$\{\{ secrets\.RESELLER_PRICE_APPROVED_MANIFEST_SHA256 \}\}/);
+});

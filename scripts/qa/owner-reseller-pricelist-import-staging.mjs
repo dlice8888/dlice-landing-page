@@ -6,6 +6,7 @@
  * post-write verification; it never writes catalog or price rows directly.
  */
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { tokenForExistingUser, revokeLocalSession } from "../../tests/runtime/staging-passwordless-auth.mjs";
 import { serviceRoleHeaders } from "../../tests/runtime/supabase-api-key.mjs";
@@ -18,6 +19,7 @@ const ownerUserId = process.env.STAGING_OWNER_USER_ID || "";
 const action = process.env.RESELLER_PRICE_ACTION || "preflight";
 const effectiveFromRaw = process.env.RESELLER_PRICE_EFFECTIVE_FROM || "";
 const reason = (process.env.RESELLER_PRICE_APPROVAL_REFERENCE || "").trim();
+const approvedManifestSha256 = (process.env.RESELLER_PRICE_APPROVED_MANIFEST_SHA256 || "").trim().toLowerCase();
 const confirmed = process.env.CONFIRM_STAGING_MUTATIONS === "true";
 const edgeUrl = new URL(base + "/functions/v1/dlice-orders");
 
@@ -33,6 +35,9 @@ const priceList = [
 const expectedTierCount = priceList.reduce((sum, product) => sum + product.tiers.length, 0);
 assert.equal(priceList.length, 7);
 assert.equal(expectedTierCount, 39);
+const manifestSha256 = createHash("sha256")
+  .update(JSON.stringify(priceList.map(({ name, slug, tiers }) => ({ name, slug, tiers }))))
+  .digest("hex");
 
 function assertEnvironment() {
   assert.equal(base, BASE_EXPECTED, "Refusing to operate outside the approved Staging project.");
@@ -48,6 +53,9 @@ function assertEnvironment() {
     assert.ok(/(?:Z|[+-]\d{2}:\d{2})$/.test(effectiveFromRaw),
       "RESELLER_PRICE_EFFECTIVE_FROM must be ISO-8601 with an explicit timezone offset.");
     assert.ok(Number.isFinite(Date.parse(effectiveFromRaw)), "Effective date is invalid.");
+    assert.match(approvedManifestSha256, /^[a-f0-9]{64}$/, "Owner-approved manifest SHA-256 secret is required.");
+    assert.equal(approvedManifestSha256, manifestSha256,
+      "Price manifest does not match the exact SHA-256 approved by the Owner; no catalog or price mutations may run.");
   }
 }
 
@@ -246,6 +254,8 @@ try {
     effective_from: action === "import" ? new Date(effectiveFromRaw).toISOString() : null,
     product_slugs: priceList.map((product) => product.slug),
     mutation_performed: action === "import",
+    price_manifest_sha256: manifestSha256,
+    approval_reference: action === "import" ? reason : null,
     verified_at: new Date().toISOString(),
   };
   await mkdir("artifacts", { recursive: true });
