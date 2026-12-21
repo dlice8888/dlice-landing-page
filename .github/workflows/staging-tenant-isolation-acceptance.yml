@@ -4,7 +4,7 @@ name: Staging Tenant Isolation Acceptance
 on:
   workflow_dispatch:
   push:
-    branches: [staging, chore/staging-role-account-identifiers, fix/cross-module-423-blocked-and-pr-inventory-20261221]
+    branches: [staging, chore/staging-role-account-identifiers, fix/cross-module-423-blocked-and-pr-inventory-20261221, fix/cross-module-finance-tenant-read-acceptance-20261221]
     paths:
       - ".github/workflows/staging-tenant-isolation-acceptance.yml"
       - "tests/runtime/dlice-tenant-jwt-isolation.mjs"
@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   tenant-isolation:
-    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers' || github.ref == 'refs/heads/fix/cross-module-423-blocked-and-pr-inventory-20261221'
+    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers' || github.ref == 'refs/heads/fix/cross-module-423-blocked-and-pr-inventory-20261221' || github.ref == 'refs/heads/fix/cross-module-finance-tenant-read-acceptance-20261221'
     name: Run read-only role-based P01-P09
     runs-on: ubuntu-latest
     environment: staging
@@ -133,6 +133,7 @@ jobs:
           STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
           STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}
         run: |
           set +e
           node tests/runtime/dlice-cross-module-negative-acceptance.mjs > cross-module-negative-evidence.jsonl 2>&1
