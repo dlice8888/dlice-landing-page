@@ -75,7 +75,7 @@ jobs:
             }
           done
 
-      - name: Execute Owner-authenticated preflight or seven-product / 39-tier import
+      - name: Execute seven-product / 39-tier import with authenticated Platform Owner session
         run: node scripts/qa/owner-reseller-pricelist-import-staging.mjs
 
       - name: Upload sanitized import and reconciliation evidence
