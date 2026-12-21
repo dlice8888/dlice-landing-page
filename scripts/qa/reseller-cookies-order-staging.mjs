@@ -316,6 +316,16 @@ try {
   }));
   assert.equal(cutoffIdem.length, 0, "Rejected H-2 order must not leave an idempotency record.");
 
+  const persistentOrderIds = [...orderPayloads.map((row) => row.orderId), first.body.orderId, tamper.body.orderId];
+  const persistedOrders = await rest("reseller_sales_orders?" + query({
+    select: "id", id: "in.(" + persistentOrderIds.join(",") + ")",
+  }));
+  const persistedItems = await rest("reseller_sales_order_items?" + query({
+    select: "id", order_id: "in.(" + persistentOrderIds.join(",") + ")",
+  }));
+  assert.equal(persistedOrders.length, 15, "Exactly 15 successful QA orders should persist.");
+  assert.equal(persistedItems.length, 57, "Exactly 57 QA order lines should persist across the 15 orders.");
+
   const history = await edge(session.accessToken, {
     action: "erp-list-reseller-sales-orders", branch_id: branchId, limit: 100,
   });
