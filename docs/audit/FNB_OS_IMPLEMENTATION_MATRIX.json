@@ -1,9 +1,9 @@
 {
   "repository": "dlice8888/dlice-landing-page",
   "target_branch": "staging",
-  "snapshot_at": "2026-12-04 — canonical 189-row ledger and matrix reconciled; 139 PARTIAL / 49 NOT VERIFIED / 1 BLOCKED / 0 DONE. Three matrix rows (D07-F05, D07-F06, D10-F03) synchronized to feature-specific source/test evidence already present in the canonical ledger.",
-  "baseline_commit": "aed9353d2d2daac57462a108beb43d983ec54946",
-  "method": "Stable PRD feature IDs reconciled row-by-row against PRD_FEATURE_EVIDENCE_LEDGER_20261126.json; current GitHub PR/code/CI, live Supabase staging schema/data/Auth/Edge Function/Advisor, and Vercel preview/deployment evidence checked. Draft PRs and READY previews do not earn DONE. PARTIAL coverage is not a weighted completion score. Live checkpoint 2026-11-28: exact-head CI and Vercel status rechecked; no feature progress awarded without concrete integration/runtime evidence. Branch Operations candidate batch adds a canonical SQL persistence draft, service-role-only atomic RPCs, explicit Edge Auth/tenant/branch authorization, private server-uploaded evidence, lifecycle UI and contract tests. Draft is not a CLI-generated migration and is not applied; Edge Function is not deployed; ERP mount remains behind BRANCH_OPS_WORKFLOWS_RELEASED=false. No progress score changes until exact-head CI and staging runtime acceptance. Exact-head Free quality checks run 46089862837 completed PASS on commit 01255157a504800612982e908e11b1c9061a822f, including Node syntax, repository/static contracts and Deno type-check for Branch Operations. Disposable migration replay is separate and pending; no branch_ops migration was applied. New Branch Ops evidence download route uses 60-second signed URLs after tenant/branch-scoped metadata and retention lookup. Exact-head Free quality check steps through migration/docs coverage all PASS on 02a072bb99ffdba131e0aa1e3384c17e19316dbc; final cleanup step was still running at snapshot. Latest batch: exact-head Free quality checks PASS and CRM/HR disposable replay + pgTAP PASS; Branch Operations now has concrete server adapter, private Storage verification, UI and workflow source, but its SQL remains a draft and has not been migrated/replayed. Exact-head implementation validation at c9a3065: Free quality checks PASS and disposable canonical migration replay/schema verification/CRM+HR+eight-domain pgTAP PASS. Branch Operations remains a SQL draft and is intentionally excluded from canonical replay until the final migration batch. Latest 2026-11-29 POS increment: seven POS rows moved from NOT VERIFIED to PARTIAL only after feature-specific source, applied migration, authorization and test references were linked; no E2E/E6 credit was awarded.",
+  "snapshot_at": "2026-12-21 — checkpoint update at staging merge commit c8cbd138b4ac14dbed57cb6c81b7a6003b4c2520. Historical feature counts below are retained from the 2026-12-04 canonical reconciliation and are NOT represented as a fresh 2026-12-21 recount. PR #426 merged four-Cookies buyer/reseller pricing importer and Owner panel; code/contract CI passed, but live product/price import, catalog publication, reseller E2E and E6 remain unverified. A follow-up security migration is proposed separately to add restrictive deny policies for four service-role-only RLS tables; pending PR review/application. Production remains audit-only.",
+  "baseline_commit": "c8cbd138b4ac14dbed57cb6c81b7a6003b4c2520",
+  "method": "Stable PRD feature IDs reconciled row-by-row against PRD_FEATURE_EVIDENCE_LEDGER_20261126.json; current GitHub PR/code/CI, live Supabase staging schema/data/Auth/Edge Function/Advisor, and Vercel preview/deployment evidence checked. Draft PRs and READY previews do not earn DONE. PARTIAL coverage is not a weighted completion score. Live checkpoint 2026-11-28: exact-head CI and Vercel status rechecked; no feature progress awarded without concrete integration/runtime evidence. Branch Operations candidate batch adds a canonical SQL persistence draft, service-role-only atomic RPCs, explicit Edge Auth/tenant/branch authorization, private server-uploaded evidence, lifecycle UI and contract tests. Draft is not a CLI-generated migration and is not applied; Edge Function is not deployed; ERP mount remains behind BRANCH_OPS_WORKFLOWS_RELEASED=false. No progress score changes until exact-head CI and staging runtime acceptance. Exact-head Free quality checks run 46089862837 completed PASS on commit 01255157a504800612982e908e11b1c9061a822f, including Node syntax, repository/static contracts and Deno type-check for Branch Operations. Disposable migration replay is separate and pending; no branch_ops migration was applied. New Branch Ops evidence download route uses 60-second signed URLs after tenant/branch-scoped metadata and retention lookup. Exact-head Free quality check steps through migration/docs coverage all PASS on 02a072bb99ffdba131e0aa1e3384c17e19316dbc; final cleanup step was still running at snapshot. Latest batch: exact-head Free quality checks PASS and CRM/HR disposable replay + pgTAP PASS; Branch Operations now has concrete server adapter, private Storage verification, UI and workflow source, but its SQL remains a draft and has not been migrated/replayed. Exact-head implementation validation at c9a3065: Free quality checks PASS and disposable canonical migration replay/schema verification/CRM+HR+eight-domain pgTAP PASS. Branch Operations remains a SQL draft and is intentionally excluded from canonical replay until the final migration batch. Latest 2026-11-29 POS increment: seven POS rows moved from NOT VERIFIED to PARTIAL only after feature-specific source, applied migration, authorization and test references were linked; no E2E/E6 credit was awarded. Checkpoint discipline 2026-12-21: only exact-head merged code and direct Staging reads are recorded; PR presence/CI does not award E2E/E6/DONE. Current direct Staging read: 175 applied migrations through 20261221142819; four target products absent among five existing product rows; customer_price_policies=0; reseller_sales_orders=0; one tenant_product_catalog mapping for seller tenant slug dlice-default. Source/applied provenance was previously reconciled at 175/175 on the Staging branch. A new explicit restrictive client-deny RLS migration is pending review and is not applied.",
   "release_flags": {
     "TENANT_ISOLATION_RELEASED": false,
     "PUBLIC_TENANT_ROUTING_RELEASED": false
@@ -1073,7 +1073,7 @@
           "requirement": "Discounts, coupons, vouchers, special pricing",
           "source_status": "NOT EVIDENCED",
           "audit_status": "PARTIAL",
-          "evidence_or_gap": "Rule engine, approvals, and audit evidence missing.",
+          "evidence_or_gap": "PR #426 includes buyer/reseller price manifest hashing, tier boundary contracts, and Owner price import UI. No Staging price policies or buyer checkout E2E evidence yet; keep PARTIAL.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 50
@@ -1130,16 +1130,24 @@
             }
           },
           "crosswalk": {
-            "status": "MATCHED_ACTIVE_PR",
+            "status": "MATCHED_MERGED_PR",
             "matched_prs": [
-              153
+              153,
+              426
             ],
             "audit_pr": 147,
-            "notes": "Implementation-start evidence only; DB, POS UI, refund and E2E acceptance remain.",
-            "pr_evidence": []
+            "notes": "Merged source and contract tests are implementation evidence only; live Staging import, authenticated E2E and E6 are not verified.",
+            "pr_evidence": [
+              {
+                "pr": 426,
+                "kind": "four-Cookies Owner catalog and buyer/reseller price import path",
+                "limitation": "No Staging import, authenticated reseller order, payment or ledger reconciliation evidence."
+              }
+            ]
           },
           "active_prs": [
-            153
+            153,
+            426
           ],
           "work_started_at": "2026-11-27",
           "work_evidence": "PR #153: approved promotion calculations and atomic voucher redemption source with contract tests. DB/RLS, adapter, Edge route, POS UI, refund reversal and staging E2E remain open.",
@@ -3107,7 +3115,7 @@
           "requirement": "Central product catalog and categories",
           "source_status": "PARTIAL",
           "audit_status": "NOT VERIFIED",
-          "evidence_or_gap": "Product catalog exists; full category/variant/modifier lifecycle needs proof.",
+          "evidence_or_gap": "PR #426 merged at c8cbd138b4ac14dbed57cb6c81b7a6003b4c2520 adds four-Cookies Owner import/catalog mapping path and contract coverage. Staging still has 0 of the four target Cookies products; catalog publication and authenticated Owner runtime verification remain pending.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 91
@@ -3150,12 +3158,23 @@
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
+            "status": "MATCHED_MERGED_PR",
+            "matched_prs": [
+              426
+            ],
             "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
-          }
+            "notes": "Merged source and contract tests are implementation evidence only; live Staging import, authenticated E2E and E6 are not verified.",
+            "pr_evidence": [
+              {
+                "pr": 426,
+                "kind": "four-Cookies Owner catalog and buyer/reseller price import path",
+                "limitation": "No Staging import, authenticated reseller order, payment or ledger reconciliation evidence."
+              }
+            ]
+          },
+          "active_prs": [
+            426
+          ]
         },
         {
           "requirement": "Per-branch availability",
@@ -3215,7 +3234,7 @@
           "requirement": "Central, regional and branch-specific pricing",
           "source_status": "NOT EVIDENCED",
           "audit_status": "NOT VERIFIED",
-          "evidence_or_gap": "branch_settings has a pricing category and branch settings read/write handlers exist; central/regional hierarchy, effective-date approvals and branch parity remain unproven.",
+          "evidence_or_gap": "PR #426 merged at c8cbd138b4ac14dbed57cb6c81b7a6003b4c2520 adds four standard buyer price policies and 28 reseller quantity-tier policies through the authenticated Owner Edge Function. Staging currently has 0 customer_price_policies; effective-date approval/import and immutable snapshot E2E remain pending.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 93
@@ -3260,12 +3279,23 @@
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
+            "status": "MATCHED_MERGED_PR",
+            "matched_prs": [
+              426
+            ],
             "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
-          }
+            "notes": "Merged source and contract tests are implementation evidence only; live Staging import, authenticated E2E and E6 are not verified.",
+            "pr_evidence": [
+              {
+                "pr": 426,
+                "kind": "four-Cookies Owner catalog and buyer/reseller price import path",
+                "limitation": "No Staging import, authenticated reseller order, payment or ledger reconciliation evidence."
+              }
+            ]
+          },
+          "active_prs": [
+            426
+          ]
         },
         {
           "requirement": "Recipe/BOM and ingredient mapping",
@@ -12121,7 +12151,7 @@
           "requirement": "Import/export and catalog synchronization",
           "source_status": "NOT EVIDENCED",
           "audit_status": "PARTIAL",
-          "evidence_or_gap": "Validated imports, conflict resolution and scheduled sync missing.",
+          "evidence_or_gap": "PR #426 adds an Owner-authorized four-Cookies catalog/price import workflow with protected manifest checksum and sanitized reconciliation artifact. Import has not been dispatched; no runtime catalog sync evidence yet.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 264
@@ -12178,16 +12208,24 @@
             }
           },
           "crosswalk": {
-            "status": "MATCHED_ACTIVE_PR",
+            "status": "MATCHED_MERGED_PR",
             "matched_prs": [
-              153
+              153,
+              426
             ],
             "audit_pr": 147,
-            "notes": "Implementation-start evidence only; no provider is considered connected; staging and reconciliation gates remain.",
-            "pr_evidence": []
+            "notes": "Merged source and contract tests are implementation evidence only; live Staging import, authenticated E2E and E6 are not verified.",
+            "pr_evidence": [
+              {
+                "pr": 426,
+                "kind": "four-Cookies Owner catalog and buyer/reseller price import path",
+                "limitation": "No Staging import, authenticated reseller order, payment or ledger reconciliation evidence."
+              }
+            ]
           },
           "active_prs": [
-            153
+            153,
+            426
           ],
           "work_started_at": "2026-11-27",
           "work_evidence": "PR #153: approved connector/capability resolution, authoritative health telemetry and durable alerts, verified atomic catalog import/sync source plus contract tests. Provider adapters, vault, webhook signatures, UI and staging E2E remain open.",
