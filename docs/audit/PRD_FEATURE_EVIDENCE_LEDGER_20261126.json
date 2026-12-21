@@ -4,7 +4,7 @@
   "repository": "dlice8888/dlice-landing-page",
   "source_matrix_commit": "5cd77aa5eb927485d69fa8c5d601dca244fadb92",
   "prd_feature_count": 189,
-  "status": "MIGRATION_PARITY_AND_COOKIES_PRICING_IMPORTED; COOKIES_RESELLER_ORDER_ACCEPTANCE_HARNESS_MERGED; LIVE_E2E_AND_PAYMENT_APPROVAL_PENDING",
+  "status": "MIGRATION_PARITY_177_OF_177; RLS_NO_POLICY_ZERO; COOKIES_PRICING_IMPORTED; RESELLER_ACCEPTANCE_NOT_RUN",
   "source_counts": {
     "PARTIAL": 139,
     "NOT VERIFIED": 49,
@@ -13877,7 +13877,7 @@
     "date": "2026-12-22",
     "repository": "dlice8888/dlice-landing-page",
     "target_branch": "staging",
-    "staging_head_at_checkpoint": "99080483ac091d23fb4c662552a8c0e9478f5c82",
+    "staging_head_at_checkpoint": "7cfcb609ec28602b6706b2871efd145e12066e37",
     "migration_reconciliation": {
       "source_sql_files": 177,
       "applied_versions": 177,
@@ -14032,6 +14032,51 @@
         "no_auto_cleanup": true
       },
       "safety": "All business writes use authenticated dlice-orders Edge API; service_role PostgREST calls are read-only; fixed Staging URL; production not targeted."
+    },
+    "recheck_on_head": {
+      "source_tree_commit": "7cfcb609ec28602b6706b2871efd145e12066e37",
+      "migration_reconciliation": {
+        "source_sql_files": 177,
+        "applied_versions": 177,
+        "source_only": [],
+        "applied_only": [],
+        "duplicate_source_versions": [],
+        "duplicate_applied_versions": [],
+        "latest_source_version": "20261221165523",
+        "latest_applied_version": "20261221165523",
+        "result": "EXACT_PARITY",
+        "method": "Re-enumerated complete recursive Git tree at exact staging commit and compared migration version sets with Supabase Staging list_migrations."
+      },
+      "security": {
+        "rls_enabled_tables": 253,
+        "rls_tables_without_policy": 0,
+        "public_security_definer_functions": 83,
+        "definer_anon_execute": 0,
+        "definer_authenticated_execute": 1,
+        "authenticated_function": "public.pos_resolve_tenant_account_type(uuid)",
+        "function_acl_disposition": "No ACL change; caller-path review and negative tests still required."
+      },
+      "identity": {
+        "auth_users": 83,
+        "admin_profiles": 77,
+        "auth_without_profile": 6,
+        "profile_without_auth": 0,
+        "tenant_memberships": 76,
+        "active_memberships": 5,
+        "branch_assignments": 42,
+        "active_branch_assignments": 3,
+        "branches_total": 156,
+        "active_branches": 6,
+        "active_job_positions": 17,
+        "auth_only_disposition": "Six Auth-only accounts remain unprovisioned pending owner classification."
+      },
+      "unresolved": {
+        "leaked_password_protection": "DISABLED; requires authorized Supabase Auth settings change",
+        "cookies_reseller_acceptance": "NOT_RUN; workflow_dispatch tool unavailable in current GitHub connector",
+        "reseller_order_e2e": "NOT_RUN",
+        "payment_proof_and_hq_approval": "NOT_IMPLEMENTED_OR_VERIFIED",
+        "finance_e6": "NOT_PROVEN"
+      }
     }
   }
 }
