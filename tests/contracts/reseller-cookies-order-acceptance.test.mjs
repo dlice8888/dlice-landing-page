@@ -4,6 +4,9 @@ import { readFileSync } from "node:fs";
 
 const script = readFileSync(new URL("../../scripts/qa/reseller-cookies-order-staging.mjs", import.meta.url), "utf8");
 const workflow = readFileSync(new URL("../../.github/workflows/staging-reseller-cookies-order-e2e.yml", import.meta.url), "utf8");
+const legacyOrderScript = readFileSync(new URL("../../scripts/qa/reseller-sales-order-staging.mjs", import.meta.url), "utf8");
+const priceBoundaryScript = readFileSync(new URL("../../scripts/qa/reseller-price-boundary-staging.mjs", import.meta.url), "utf8");
+const resellerE6Script = readFileSync(new URL("../../scripts/qa/reseller-e6-staging.mjs", import.meta.url), "utf8");
 
 test("Cookies reseller E2E is manual, Staging-only and explicitly mutation-gated", () => {
   assert.match(workflow, /workflow_dispatch:/);
@@ -59,4 +62,10 @@ test("Cookies order acceptance verifies H-2 cutoff, immutable snapshots, idempot
 test("Cookies order acceptance does not claim HQ order approval or downstream E6", () => {
   assert.match(script, /ORDER APPROVAL IS NOT IMPLEMENTED IN THE CURRENT RPC\/API/);
   assert.match(script, /OUT OF SCOPE FOR ORDER-ONLY ACCEPTANCE/);
+});
+
+test("all reseller QA preflights scope active membership to the reseller tenant", () => {
+  assert.match(legacyOrderScript, /tenant_id=eq\." \+ encodeURIComponent\(resellerTenantId\)/);
+  assert.match(priceBoundaryScript, /tenant_id=eq\." \+ encodeURIComponent\(resellerTenantId\)/);
+  assert.match(resellerE6Script, /tenant_id=eq\." \+ encodeURIComponent\(tenantId\)/);
 });
