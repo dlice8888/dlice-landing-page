@@ -13,10 +13,9 @@ const financeUserId = process.env.STAGING_FINANCE_USER_ID;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const impossibleId = "00000000-0000-0000-0000-000000000000";
 const results = [];
-// The deployed Staging Edge Function deliberately returns 423 for tenant-sensitive
-// actions while TENANT_ISOLATION_RELEASED=false. This acceptance verifies that the
-// fail-closed gate remains active; it does NOT certify positive branch-scoped access.
-// Keep P2P's certified branch-scope check independent from O2C/Finance locks.
+// Read-only P2P, O2C fulfillment and Finance settlement listing are certified
+// independently with branch/tenant-scoped authorization. Finance mutations and
+// other uncertified tenant-sensitive writes must remain fail-closed with HTTP 423.
 const EXPECTED_CLOSED_GATE_HTTP_STATUS = 423;
 let token = null;
 let financeToken = null;
@@ -168,10 +167,10 @@ async function main() {
       .filter(m => m.status === "active" && Array.isArray(m.permissions) &&
         (m.permissions.includes("finance") || m.permissions.includes("*")))
       .map(m => m.tenant_id));
-    const today = new Date().toISOString().slice(0,10);
+    const financeToday = new Date().toISOString().slice(0,10);
     const financeTenantIds = new Set();
     for (const assignment of financeAssignments) {
-      if (assignment.starts_on > today || (assignment.ends_on && assignment.ends_on < today)) continue;
+      if (assignment.starts_on > financeToday || (assignment.ends_on && assignment.ends_on < financeToday)) continue;
       const branch = Array.isArray(assignment.branches) ? assignment.branches[0] : assignment.branches;
       const position = Array.isArray(assignment.job_positions) ? assignment.job_positions[0] : assignment.job_positions;
       if (branch?.tenant_id && financeMembershipTenantIds.has(branch.tenant_id) &&
