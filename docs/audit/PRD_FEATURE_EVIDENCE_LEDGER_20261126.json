@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-11-28",
+  "generated_at": "2026-12-21",
   "repository": "dlice8888/dlice-landing-page",
   "source_matrix_commit": "5cd77aa5eb927485d69fa8c5d601dca244fadb92",
   "prd_feature_count": 189,
@@ -13843,5 +13843,73 @@
     "ui_wiring": "NOT_IMPLEMENTED",
     "authenticated_e2e": "NOT_RUN",
     "e6": "NOT_PROVEN"
+  },
+  "latest_implementation_checkpoint": {
+    "date": "2026-12-21",
+    "repository": "dlice8888/dlice-landing-page",
+    "target_branch": "staging",
+    "staging_head_at_checkpoint": "c8cbd138b4ac14dbed57cb6c81b7a6003b4c2520",
+    "candidate_security_pr": {
+      "number": 427,
+      "head_sha": "5b3d09f5a00a5ad86dc7e0ce2405be6e6c44dc91",
+      "status": "OPEN_NOT_MERGED",
+      "migration": "20261221190000_explicit_deny_client_rls_for_service_only_tables.sql",
+      "exact_head_contract_and_disposable_replay": "PASS",
+      "vercel_preview": "BLOCKED_BY_HOBBY_DEPLOYMENT_RATE_LIMIT; GitHub status reports retry in 24 hours",
+      "shared_staging_migration_applied": false
+    },
+    "migration_reconciliation": {
+      "source_sql_files": 175,
+      "applied_versions": 175,
+      "source_only": [],
+      "applied_only": [],
+      "duplicate_source_versions": [],
+      "duplicate_applied_versions": [],
+      "latest_version": "20261221142819",
+      "result": "EXACT_PARITY"
+    },
+    "live_staging_checkpoint": {
+      "project_ref": "higoadrzxnhzbbwhdbmh",
+      "products": 5,
+      "customer_price_policies": 0,
+      "reseller_sales_orders": 0,
+      "reseller_sales_order_items": 0,
+      "cookies_catalog_import": "NOT_EXECUTED",
+      "authenticated_reseller_e2e": "NOT_RUN",
+      "e6_reconciliation": "NOT_PROVEN"
+    },
+    "security_findings": {
+      "rls_enabled_no_policy": [
+        "public.products",
+        "public.online_order_idempotency",
+        "public.procurement_purchase_order_approval_policies",
+        "public.procurement_purchase_order_transitions"
+      ],
+      "security_definer_warning": "public.pos_resolve_tenant_account_type(uuid) remains callable by authenticated; function checks auth.uid(), platform_owner claim or active tenant membership, active tenant status/type, and locks search_path to empty. ACL retained pending caller-path review.",
+      "leaked_password_protection": "DISABLED_WARN"
+    },
+    "release_flags": {
+      "TENANT_ISOLATION_RELEASED": false,
+      "PUBLIC_TENANT_ROUTING_RELEASED": false
+    },
+    "feature_status_disposition": {
+      "status_counts": {
+        "total": 189,
+        "partial": 139,
+        "not_verified": 49,
+        "blocked": 1,
+        "done": 0
+      },
+      "counts_are_fresh_recount": false,
+      "note": "Historical canonical counts are preserved; this checkpoint adds live implementation evidence only. No feature was promoted to DONE or reclassified without complete feature-specific E0-E6 evidence."
+    },
+    "remaining_gates": [
+      "Vercel preview deployment for exact PR head",
+      "Merge and separately approved Staging application of PR #427 migration",
+      "Enable Supabase leaked-password protection through authorized Auth settings",
+      "Complete Owner price import with approved effective timestamp, approval reference, Staging confirmation and Owner session",
+      "Authenticated reseller H-2/cutoff/finalization/idempotency/approval E2E and DB reconciliation",
+      "P01-P09 tenant isolation probes and E6 acceptance"
+    ]
   }
 }
