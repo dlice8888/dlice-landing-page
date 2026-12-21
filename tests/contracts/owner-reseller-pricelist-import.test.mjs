@@ -13,18 +13,21 @@ test("Owner reseller pricelist import is explicit and Owner-only", () => {
 });
 
 test("Owner import includes exactly four Cookies, four retail prices and 28 reseller tiers", () => {
+  const start = erp.indexOf("const ownerResellerPriceList=");
+  const end = erp.indexOf("$('reloadCustomerPrices').onclick", start);
+  const manifest = erp.slice(start, end);
   for (const product of ["Bola Salju", "Nastar", "Lidah Kucing Rainbow", "Rambutan Cookies"]) {
-    assert.ok(erp.includes("name:'" + product + "'"), "missing " + product);
+    assert.ok(manifest.includes("name:'" + product + "'"), "missing " + product);
   }
   for (const excluded of ["Peyek Kacang Kembang Goyang", "Akar Kelapa", "Sagoon Taro Keju"]) {
-    assert.ok(!erp.includes("name:'" + excluded + "'"), "unexpected non-Cookies product " + excluded);
+    assert.ok(!manifest.includes("name:'" + excluded + "'"), "unexpected non-Cookies product " + excluded);
   }
-  for (const amount of [100000,120000,115000,130000,85000,80000,75000,70000,65000,60000,105000,95000,90000,85000]) {
-    assert.ok(erp.includes(String(amount)), "missing approved price " + amount);
+  for (const amount of [100000,120000,115000,130000,85000,80000,75000,70000,65000,60000,105000,95000,90000]) {
+    assert.ok(manifest.includes(String(amount)), "missing approved price " + amount);
   }
 });
 
-test("Owner import maps reseller catalog before saving reseller-only central price tiers", () => {
+test("Owner import maps Cookies catalog before saving standard and reseller central price policies", () => {
   const start = erp.indexOf("const ownerResellerPriceList=");
   const end = erp.indexOf("$('reloadCustomerPrices').onclick", start);
   const block = erp.slice(start, end);
