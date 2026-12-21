@@ -873,6 +873,41 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
   if(action==="admin-mark-notification-sent"){const orderId=safeText(body.order_id,80),type=safeText(body.notification_type,60);if(!orderId||!["payment_verified_whatsapp","customer_order_whatsapp"].includes(type))return fail("Notifikasi tidak valid.",422,origin);const {data:n}=await admin.from("notification_log").select("id,order_id").eq("order_id",orderId).eq("notification_type",type).order("created_at",{ascending:false}).limit(1).maybeSingle();if(!n)return fail("Catatan notifikasi tidak ditemukan.",404,origin);const {data:notificationOrder}=await admin.from("orders").select("branch_id").eq("id",n.order_id).maybeSingle();if(!await actorCanAccessBranch(notificationOrder?.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);const {error}=await admin.from("notification_log").update({status:"sent",sent_at:new Date().toISOString(),attempts:1,last_error:null}).eq("id",n.id);if(error)return fail("Status pengiriman gagal dicatat.",500,origin);await admin.from("admin_audit_logs").insert({actor_user_id:actor.user.id,action:"mark_whatsapp_notification_sent",entity_type:"notification",entity_id:n.id,metadata:{order_id:orderId,notification_type:type}});return json({ok:true},200,origin);}
 
+  if (action === "owner-command-center") {
+    if (!isPlatformOwner) return fail("Hanya Platform Owner yang dapat membuka pemantauan seluruh jobdesk.", 403, origin);
+    const [profilesResult, membershipsResult, assignmentsResult, positionsResult, tenantsResult, branchesResult] = await Promise.all([
+      admin.from("admin_profiles").select("user_id,username,role,display_name,is_active,permissions,created_at").order("created_at", { ascending: true }),
+      admin.from("tenant_memberships").select("id,tenant_id,user_id,role,permissions,status,created_at,tenants(slug,legal_name,status,account_type)").order("created_at", { ascending: true }),
+      admin.from("branch_assignments").select("id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on,branches(id,tenant_id,code,name,status),job_positions(id,code,title,department),admin_profiles(username,display_name,role)").order("created_at", { ascending: false }).limit(5000),
+      admin.from("job_positions").select("id,code,title,department,job_description,default_permissions,recommended_headcount_per_branch,is_head_office,is_active").order("is_head_office", { ascending: false }).order("department").order("title"),
+      admin.from("tenants").select("id,slug,legal_name,status,plan_code,account_type,created_at").order("created_at", { ascending: true }),
+      admin.from("branches").select("id,tenant_id,code,name,status,city,province").order("code"),
+    ]);
+    const failed = [profilesResult, membershipsResult, assignmentsResult, positionsResult, tenantsResult, branchesResult].some((result) => result.error);
+    if (failed) {
+      console.error("owner_command_center_read_failed", {
+        profiles: profilesResult.error?.code ?? null,
+        memberships: membershipsResult.error?.code ?? null,
+        assignments: assignmentsResult.error?.code ?? null,
+        positions: positionsResult.error?.code ?? null,
+        tenants: tenantsResult.error?.code ?? null,
+        branches: branchesResult.error?.code ?? null,
+      });
+      return fail("Data pemantauan belum lengkap. Tidak ada perubahan data yang dilakukan.", 503, origin);
+    }
+    return json({
+      generated_at: new Date().toISOString(),
+      accounts: profilesResult.data ?? [],
+      memberships: membershipsResult.data ?? [],
+      assignments: assignmentsResult.data ?? [],
+      positions: positionsResult.data ?? [],
+      tenants: tenantsResult.data ?? [],
+      branches: branchesResult.data ?? [],
+      account_source: "admin_profiles",
+      account_source_note: "Daftar ini mencakup akun yang memiliki profil operasional. Akun Auth tanpa admin_profiles tidak ditampilkan.",
+    }, 200, origin);
+  }
+
   if (action === "admin-list-staff") {
     if (!isPlatformOwner) return fail("Hanya Pemilik yang dapat mengelola izin staf.", 403, origin);
     const { data, error } = await admin.from("admin_profiles").select("user_id,username,role,display_name,is_active,permissions").order("created_at", { ascending: true });
