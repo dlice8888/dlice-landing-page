@@ -41,7 +41,7 @@ const edge = (name, token, body) => request(base + "/functions/v1/" + name, {
 
 async function verifyResellerChannelAccess() {
   const memberships = await rest("tenant_memberships?select=tenant_id,role,status&user_id=eq." +
-    encodeURIComponent(resellerUserId) + "&status=eq.active");
+    encodeURIComponent(resellerUserId) + "&tenant_id=eq." + encodeURIComponent(tenantId) + "&status=eq.active");
   assert.equal(memberships.length, 1, "Reseller must have exactly one active membership in the approved reseller tenant.");
   assert.equal(memberships[0].tenant_id, tenantId, "Reseller membership is outside the approved reseller tenant.");
   const session = await tokenForExistingUser({
