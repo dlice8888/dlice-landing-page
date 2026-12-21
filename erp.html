@@ -786,8 +786,8 @@ async function loadOwnerCommandCenter(){
  $("ownerMonitorMetrics").innerHTML=[["Akun operasional",accounts.length],["Akun aktif",activeAccounts],["Membership aktif",activeMemberships],["Penugasan aktif",activeAssignments],["Jabatan",positions.length],["Tenant / cabang",tenants.length+" / "+allBranches.length]].map(x=>'<div class="metric"><small>'+esc(x[0])+'</small><strong>'+esc(x[1])+'</strong></div>').join("");
  $("ownerAccountsTable").innerHTML='<table><thead><tr><th>Akun</th><th>Profil</th><th>Status</th><th>Membership tenant</th><th>Penugasan cabang / jabatan</th><th>Izin profil</th></tr></thead><tbody>'+accounts.map(a=>{
   const ms=membershipsByUser[a.user_id]||[],as=assignmentsByUser[a.user_id]||[];
-  const mText=ms.map(m=>(m.tenants?.legal_name||m.tenants?.slug||m.tenant_id)+" · "+m.role+" · "+m.status).join("<br>")||"Tidak ada membership";
-  const aText=as.map(x=>(x.branches?.code||"—")+" "+(x.branches?.name||"")+" · "+(x.job_positions?.title||"Jabatan tidak tersedia")+" · "+x.employment_status).join("<br>")||"Belum ada penugasan";
+  const mText=ms.map(m=>esc((m.tenants?.legal_name||m.tenants?.slug||m.tenant_id)+" · "+m.role+" · "+m.status)).join("<br>")||"Tidak ada membership";
+  const aText=as.map(x=>esc((x.branches?.code||"—")+" "+(x.branches?.name||"")+" · "+(x.job_positions?.title||"Jabatan tidak tersedia")+" · "+x.employment_status)).join("<br>")||"Belum ada penugasan";
   return '<tr><td><strong>'+esc(a.display_name||a.username||a.user_id)+'</strong><small>'+esc(a.username||"")+'</small><small>'+esc(a.user_id)+'</small></td><td>'+esc(a.role)+'</td><td><span class="pill '+(a.is_active?"good":"warn")+'">'+(a.is_active?"Aktif":"Nonaktif")+'</span></td><td>'+mText+'</td><td>'+aText+'</td><td>'+esc(Array.isArray(a.permissions)?a.permissions.join(", "):"—")+'</td></tr>';
  }).join("")+'</tbody></table>';
  const deptCounts=positions.reduce((m,p)=>(m[p.department||"Lainnya"]=(m[p.department||"Lainnya"]||0)+1,m),{});
