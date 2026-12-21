@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_staging_mutations:
-        description: "Authorize 61 disposable Cookies reseller order probes in Staging only"
+        description: "Authorize 17 QA order attempts; 15 successful QA orders will remain in Staging as audit evidence and are not auto-deleted"
         required: true
         type: boolean
         default: false
@@ -52,7 +52,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run authenticated four-Cookies reseller order, tier, H-2, idempotency and snapshot reconciliation
+      - name: Run authenticated 13-order Cookies tier matrix, H-2, idempotency and snapshot reconciliation
         run: node scripts/qa/reseller-cookies-order-staging.mjs
 
       - name: Upload sanitized Cookies order reconciliation evidence
