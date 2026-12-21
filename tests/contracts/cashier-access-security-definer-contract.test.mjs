@@ -14,8 +14,8 @@ const original = readFileSync(
 
 test("Cashier attestation remains SECURITY INVOKER and never reads auth.users", () => {
   assert.match(migration, /security invoker[\s\S]*set search_path=''|set search_path=''[\s\S]*security invoker/i);
-  const executableSql = migration.replace(/^\\s*--.*$/gm, "");
-  assert.doesNotMatch(executableSql, /security definer|auth\\.users/i);
+  const executableSql = migration.replace(/^\s*--.*$/gm, "");
+  assert.doesNotMatch(executableSql, /security definer|auth\.users/i);
   assert.match(migration, /revoke all on function public\.dlice_set_tenant_cashier_access_atomic[\s\S]*from public, anon, authenticated/i);
   assert.match(migration, /grant execute on function public\.dlice_set_tenant_cashier_access_atomic[\s\S]*to service_role/i);
 });
@@ -33,5 +33,6 @@ test("Cashier attestation preserves service-role, active Owner, membership, bran
   assert.match(original, /v_membership_status<>'active'/);
   assert.match(original, /v_assignment_count<>1[\s\S]*v_assignment_branch_id is distinct from p_branch_id/);
   assert.match(original, /v_job_code<>'cashier'[\s\S]*v_job_permissions is distinct from '\["pos"\]'::jsonb/);
-  assert.doesNotMatch(migration, /auth\.users/);
+  const executableSql = migration.replace(/^\s*--.*$/gm, "");
+  assert.doesNotMatch(executableSql, /auth\.users/);
 });
