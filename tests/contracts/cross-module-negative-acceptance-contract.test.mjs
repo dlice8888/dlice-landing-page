@@ -25,7 +25,11 @@ test("cross-module negative acceptance covers P2P, O2C, Finance, and impossible-
   assert.match(runtime, /own\.status === EXPECTED_CLOSED_GATE_HTTP_STATUS/);
   assert.match(runtime, /foreign\.status === EXPECTED_CLOSED_GATE_HTTP_STATUS/);
   assert.match(runtime, /branchScopeAuthorization:[\s\S]*"NOT_EVALUATED_WHILE_GATE_CLOSED"/);
-  assert.match(runtime, /roleSpecificFinanceAuthorization: "NOT_EVALUATED_WHILE_GATE_CLOSED"/);
+  assert.match(runtime, /FINANCE-MANAGER-DENY/);
+  assert.match(runtime, /FINANCE-OWN-TENANT-READ/);
+  assert.match(runtime, /FINANCE-FOREIGN-TENANT-DENY/);
+  assert.match(edge, /hasHQPermissionForTenant\("finance",tenantId\)/);
+  assert.match(edge, /q\.in\("tenant_id",financeTenantIds\)/);
   assert.match(runtime, /targetRecordLookup: "NOT_REACHED_WHILE_GATE_CLOSED"/);
   assert.match(edge, /const TENANT_ISOLATION_RELEASED = false;/);
   assert.match(edge, /shouldBlockTenantSensitiveAction\(action,\s*isPlatformOwner\)/);
@@ -41,6 +45,7 @@ test("cross-module negative acceptance covers P2P, O2C, Finance, and impossible-
 test("protected staging acceptance runs and retains cross-module negative evidence", () => {
   assert.match(workflow, /node tests\/runtime\/dlice-cross-module-negative-acceptance\.mjs/);
   assert.match(workflow, /STAGING_BRANCH_MANAGER_USER_ID/);
+  assert.match(workflow, /STAGING_FINANCE_USER_ID: \\$\\{\\{ secrets\\.STAGING_FINANCE_USER_ID \\}\\}/);
   assert.match(workflow, /environment:\s*staging/);
   assert.match(workflow, /cross-module-negative-evidence\.jsonl/);
   assert.match(workflow, /CROSS_MODULE_EXIT_CODE/);
