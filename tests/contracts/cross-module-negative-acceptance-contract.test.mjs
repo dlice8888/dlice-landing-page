@@ -31,6 +31,8 @@ test("cross-module read acceptance proves P2P, O2C and Finance tenant boundaries
   assert.ok(runtime.includes('targetRecordLookup: "NOT_REACHED_WHILE_GATE_CLOSED"'));
   assert.ok(runtime.includes('expectedMode === "gate-closed" ? "BLOCKED" : "PASS"'));
   assert.ok(runtime.includes('authorizationEvaluated: status !== "BLOCKED"'));
+  assert.ok(runtime.includes('financeFixtureMissing ? "BLOCKED" : "FAIL"'));
+  assert.ok(runtime.includes('item.probeId === "PREFLIGHT" && item.status === "FAIL"'));
   assert.ok(runtime.includes('status === "BLOCKED" ? 2 : 1'));
   assert.ok(runtime.includes("impossibleIdUsed: true"));
   assert.ok(runtime.includes("revokeLocalSession"));
