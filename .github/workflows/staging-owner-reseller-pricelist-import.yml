@@ -1,0 +1,88 @@
+name: Staging Owner Reseller Pricelist Import
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_mutations:
+        description: "Required only when action=import"
+        required: true
+        type: boolean
+        default: false
+      effective_from:
+        description: "Effective timestamp in ISO-8601 with timezone, e.g. 2026-12-22T00:00:00+07:00"
+        required: true
+        type: string
+      approval_reference:
+        description: "Owner approval reference for the approved pricelist"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-owner-reseller-pricelist-import
+  cancel-in-progress: false
+
+jobs:
+  owner-import:
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 20
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      RESELLER_PRICE_ACTION: import
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+      RESELLER_PRICE_EFFECTIVE_FROM: ${{ inputs.effective_from }}
+      RESELLER_PRICE_APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
+    steps:
+      - name: Require trusted Staging ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/staging" || {
+            echo "::error::Owner price import is restricted to the trusted Staging branch."
+            exit 1
+          }
+          test "$CONFIRM_STAGING_MUTATIONS" = "true" || {
+            echo "::error::Set confirm_staging_mutations=true before importing."
+            exit 1
+          }
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+
+      - name: Validate protected Staging secrets without printing values
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID; do
+            test -n "${!key}" || {
+              echo "::error::Missing required GitHub Environment secret: $key"
+              exit 1
+            }
+          done
+
+      - name: Execute seven-product / 39-tier import with authenticated Platform Owner session
+        run: node scripts/qa/owner-reseller-pricelist-import-staging.mjs
+
+      - name: Upload sanitized import and reconciliation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: owner-reseller-pricelist-import-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/owner-reseller-pricelist-import.json
+          if-no-files-found: warn
+          retention-days: 30
