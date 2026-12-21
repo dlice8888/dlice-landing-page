@@ -132,3 +132,11 @@ test("runtime acceptance requires a confirmed disposable loopback stack and repo
   assert.match(replayWorkflow, /tests\/runtime\/procurement-supplier-invoice-intake-local\.mjs/);
   assert.match(replayWorkflow, /kill "\$function_pid"/);
 });
+
+
+test("local supplier invoice runtime retries only transient Edge gateway 502 with a strict bound", () => {
+  assert.match(runtimeProbe, /attempt < 6/);
+  assert.match(runtimeProbe, /result\.response\.status !== 502/);
+  assert.match(runtimeProbe, /setTimeout\(resolve, 300 \* \(attempt \+ 1\)\)/);
+  assert.ok(runtimeProbe.includes("application responses (including 4xx/5xx from the handler) are returned as-is."));
+});

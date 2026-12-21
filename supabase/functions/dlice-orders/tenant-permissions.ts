@@ -97,6 +97,10 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-link-kitchen-ticket-item-production-batch",
   "erp-transition-purchase-requisition",
   "erp-list-purchase-orders",
+  // Read-only O2C fulfillment listing is branch-filtered in the Edge handler.
+  "erp-list-fulfillment-orders",
+  // Read-only settlement listing is permitted only after tenant-specific Finance HQ authorization.
+  "erp-list-settlements",
   "erp-list-purchase-order-approval-policies",
   "erp-create-purchase-order-approval-policy",
   "erp-approve-purchase-order-approval-policy",

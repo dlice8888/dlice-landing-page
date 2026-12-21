@@ -5,49 +5,44 @@ import { readFileSync } from "node:fs";
 const runtime = readFileSync("tests/runtime/dlice-cross-module-negative-acceptance.mjs", "utf8");
 const workflow = readFileSync(".github/workflows/staging-tenant-isolation-acceptance.yml", "utf8");
 const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
+const permissions = readFileSync("supabase/functions/dlice-orders/tenant-permissions.ts", "utf8");
 
-test("cross-module negative acceptance covers P2P, O2C, Finance, and impossible-ID boundaries", () => {
+test("cross-module read acceptance proves P2P, O2C and Finance tenant boundaries", () => {
   for (const action of [
-    "erp-list-purchase-orders",
-    "erp-list-fulfillment-orders",
-    "erp-list-settlements",
-    "erp-create-settlement",
-    "erp-create-cash-reconciliation",
-    "erp-receive-purchase-order",
-    "erp-update-fulfillment",
-    "erp-transition-stock-transfer",
-    "erp-post-stock-count",
-  ]) assert.ok(runtime.includes(action), `missing action coverage: ${action}`);
-  assert.match(runtime, /const EXPECTED_CLOSED_GATE_HTTP_STATUS = 423;/);
-  assert.match(runtime, /own\.status === 200 && ownScoped && foreign\.status === 403/);
-  assert.match(runtime, /P2P-BRANCH-SCOPE[\s\S]*?"branch-scoped"/);
-  assert.match(runtime, /O2C-BRANCH-GATE-CLOSED[\s\S]*?"gate-closed"/);
-  assert.match(runtime, /own\.status === EXPECTED_CLOSED_GATE_HTTP_STATUS/);
-  assert.match(runtime, /foreign\.status === EXPECTED_CLOSED_GATE_HTTP_STATUS/);
-  assert.match(runtime, /branchScopeAuthorization:[\s\S]*"NOT_EVALUATED_WHILE_GATE_CLOSED"/);
-  assert.match(runtime, /roleSpecificFinanceAuthorization: "NOT_EVALUATED_WHILE_GATE_CLOSED"/);
-  assert.match(runtime, /targetRecordLookup: "NOT_REACHED_WHILE_GATE_CLOSED"/);
-  assert.match(edge, /const TENANT_ISOLATION_RELEASED = false;/);
-  assert.match(edge, /shouldBlockTenantSensitiveAction\(action,\s*isPlatformOwner\)/);
-  assert.match(runtime, /noValidWritePayloadSent: true/);
-  assert.match(runtime, /expectedMode === "gate-closed" \? "BLOCKED" : "PASS"/);
-  assert.match(runtime, /authorizationEvaluated: evidence\.authorizationEvaluated === true/);
-  assert.match(runtime, /expectedDeny \? "PASS" : "FAIL"/);
-  assert.match(runtime, /expectedGateDenial: expectedDeny/);
-  assert.match(runtime, /expectedGateDenialPass/);
-  assert.match(runtime, /roleSpecificFinanceAuthorization: "NOT_EVALUATED_WHILE_GATE_CLOSED"/);
-  assert.match(runtime, /status === "BLOCKED" \? 2 : 1/);
-  assert.match(runtime, /expectedMode === "gate-closed" \? "BLOCKED" : "PASS"/);
-  assert.match(runtime, /impossibleIdUsed: true/);
-  assert.match(runtime, /revokeLocalSession/);
-  assert.match(runtime, /secretValuesPrinted: false/);
+    "erp-list-purchase-orders", "erp-list-fulfillment-orders", "erp-list-settlements",
+    "erp-create-settlement", "erp-create-cash-reconciliation", "erp-receive-purchase-order",
+    "erp-update-fulfillment", "erp-transition-stock-transfer", "erp-post-stock-count",
+  ]) assert.ok(runtime.includes(action), "missing action coverage: " + action);
+  assert.ok(runtime.includes('runBranchList("P2P-BRANCH-SCOPE"'));
+  assert.ok(runtime.includes('runBranchList("O2C-BRANCH-SCOPE"'));
+  assert.ok(runtime.includes("FINANCE-MANAGER-DENY"));
+  assert.ok(runtime.includes("FINANCE-OWN-TENANT-READ"));
+  assert.ok(runtime.includes("FINANCE-FOREIGN-TENANT-DENY"));
+  assert.ok(edge.includes('hasHQPermissionForTenant("finance",tenantId)'));
+  assert.ok(edge.includes('q.in("tenant_id",financeTenantIds)'));
+  assert.ok(permissions.includes('"erp-list-fulfillment-orders"'));
+  assert.ok(permissions.includes('"erp-list-settlements"'));
+  assert.ok(edge.includes("const TENANT_ISOLATION_RELEASED = false;"));
+  assert.ok(edge.includes("shouldBlockTenantSensitiveAction(action, isPlatformOwner)"));
+  assert.ok(runtime.includes("EXPECTED_CLOSED_GATE_HTTP_STATUS = 423"));
+  assert.ok(runtime.includes("FINANCE-CREATE-SETTLEMENT-DENY"));
+  assert.ok(runtime.includes("FINANCE-CREATE-CASH-DENY"));
+  assert.ok(runtime.includes("noValidWritePayloadSent: true"));
+  assert.ok(runtime.includes('targetRecordLookup: "NOT_REACHED_WHILE_GATE_CLOSED"'));
+  assert.ok(runtime.includes('expectedMode === "gate-closed" ? "BLOCKED" : "PASS"'));
+  assert.ok(runtime.includes('authorizationEvaluated: status !== "BLOCKED"'));
+  assert.ok(runtime.includes('status === "BLOCKED" ? 2 : 1'));
+  assert.ok(runtime.includes("impossibleIdUsed: true"));
+  assert.ok(runtime.includes("revokeLocalSession"));
+  assert.ok(runtime.includes("secretValuesPrinted: false"));
 });
 
-test("protected staging acceptance runs and retains cross-module negative evidence", () => {
-  assert.match(workflow, /node tests\/runtime\/dlice-cross-module-negative-acceptance\.mjs/);
-  assert.match(workflow, /STAGING_BRANCH_MANAGER_USER_ID/);
-  assert.match(workflow, /environment:\s*staging/);
-  assert.match(workflow, /cross-module-negative-evidence\.jsonl/);
-  assert.match(workflow, /CROSS_MODULE_EXIT_CODE/);
-  assert.match(workflow, /fix\/cross-module-423-blocked-and-pr-inventory-20261221/);
+test("protected Staging workflow supplies both existing test identities", () => {
+  assert.ok(workflow.includes("node tests/runtime/dlice-cross-module-negative-acceptance.mjs"));
+  assert.ok(workflow.includes("STAGING_BRANCH_MANAGER_USER_ID"));
+  assert.ok(workflow.includes("STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}"));
+  assert.ok(workflow.includes("environment: staging"));
+  assert.ok(workflow.includes("cross-module-negative-evidence.jsonl"));
+  assert.ok(workflow.includes("CROSS_MODULE_EXIT_CODE"));
+  assert.ok(workflow.includes("branches: [staging, chore/staging-role-account-identifiers, fix/cross-module-423-blocked-and-pr-inventory-20261221]"));
 });
