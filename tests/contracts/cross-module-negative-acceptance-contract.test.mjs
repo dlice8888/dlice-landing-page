@@ -44,5 +44,5 @@ test("protected staging acceptance runs and retains cross-module negative eviden
   assert.match(workflow, /environment:\s*staging/);
   assert.match(workflow, /cross-module-negative-evidence\.jsonl/);
   assert.match(workflow, /CROSS_MODULE_EXIT_CODE/);
-  assert.match(workflow, /fix\/staging-cross-module-gate-aware-acceptance-20261221/);
+  assert.match(workflow, /fix\/cross-module-423-blocked-and-pr-inventory-20261221/);
 });
