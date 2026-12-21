@@ -18,6 +18,7 @@ for (const table of ["tenant_memberships", "branch_assignments", "job_positions"
 }
 assert.doesNotMatch(action, /\.(insert|update|upsert|delete)\s*\(/, "Monitoring endpoint must remain read-only");
 assert.match(action, /return json\(/, "Endpoint must return the monitoring read model");
+assert.match(action, /admin_profiles!branch_assignments_user_id_fkey\(/, "Assignment owner profile relation must disambiguate user_id from assigned_by foreign keys");
 
 assert.match(ui, /\['ownerMonitor','Pemantauan Jobdesk','branches'\]/, "Owner navigation entry must exist");
 assert.match(ui, /id="ownerMonitorView"/, "Owner monitoring view must exist");
