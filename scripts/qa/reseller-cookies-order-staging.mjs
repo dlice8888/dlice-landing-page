@@ -98,7 +98,7 @@ try {
   assert.equal(auth.body.id, resellerUserId, "Authenticated reseller identity mismatch.");
 
   const memberships = await rest("tenant_memberships?" + query({
-    select: "tenant_id,role,status", user_id: "eq." + resellerUserId, status: "eq.active",
+    select: "tenant_id,role,status", user_id: "eq." + resellerUserId, tenant_id: "eq." + tenantId, status: "eq.active",
   }));
   assert.equal(memberships.length, 1, "Reseller must have exactly one active tenant membership.");
   assert.equal(memberships[0].tenant_id, tenantId);
