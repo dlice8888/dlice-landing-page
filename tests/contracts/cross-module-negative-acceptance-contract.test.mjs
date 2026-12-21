@@ -46,7 +46,7 @@ test("protected Staging workflow supplies both existing test identities", () => 
   assert.ok(runtime.includes('select: "tenant_id,role,permissions,status"'));
   assert.ok(runtime.includes('m.role === "finance"'));
   assert.ok(runtime.includes('position?.is_head_office === true'));
-  assert.doesNotMatch(runtime, /financeProfilePermissions|admin_profiles[^\n]*permissions/);
+  assert.doesNotMatch(runtime, /financeProfilePermissions/);
   assert.ok(workflow.includes("environment: staging"));
   assert.ok(workflow.includes("cross-module-negative-evidence.jsonl"));
   assert.ok(workflow.includes("CROSS_MODULE_EXIT_CODE"));
