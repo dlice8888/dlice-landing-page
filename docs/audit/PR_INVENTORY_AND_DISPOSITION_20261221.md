@@ -52,9 +52,9 @@ All three payments lack a linked `payment_settlement_items` row and a payment-so
 
 ### Seven historical POS QA sales
 
-The seven `POS-QA-DLICE-A` sales in the legacy QA cohort are paid at Rp100 each and their shifts are marked closed. Each has zero linked tender, immutable receipt, matching Finance journal, Finished Goods movement, cash-reconciliation snapshot, shift-close snapshot, or shift cash movement.
+The `POS-QA-DLICE-A` cohort contains 11 sales. Seven incomplete legacy rows are paid at Rp100 each and their shifts are marked closed; each has zero linked tender, immutable receipt, matching Finance journal, Finished Goods movement, cash-reconciliation snapshot, shift-close snapshot, or shift cash movement. Four later rows are also paid at Rp100 and have one tender, receipt, Finance journal, and shift-close snapshot each, but all four still lack Finished Goods movement.
 
-**Disposition: RETAIN as historical QA/audit evidence; DO NOT hard-delete or treat as E6.** The existing E6 fixture cleanup workflow is an Auth-account cleanup procedure, not a POS sale/ledger cleanup procedure. A future cleanup must use an explicit, audited reversal/fixture procedure that preserves the original sale and closed-shift history. No such sale cleanup was run.
+**Disposition: RETAIN all 11 as historical QA/audit evidence; DO NOT hard-delete or treat as full E6.** The seven incomplete rows are incomplete fixtures; the four later rows are partial POS/Finance/shift-close evidence but still fail the Finished Goods leg. The existing E6 fixture cleanup workflow is an Auth-account cleanup procedure, not a POS sale/ledger cleanup procedure. A future cleanup must use an explicit, audited reversal/fixture procedure that preserves the original sale and closed-shift history. No such sale cleanup was run.
 
 There are also 119 separate `POS-QA-RESELLER-E6` sales in the staging QA cohort (96 paid, 23 unpaid). They are outside the seven historical POS-QA-DLICE-A rows and require their own transaction/shift reconciliation before any cleanup decision.
 
