@@ -150,21 +150,21 @@ async function main() {
       baseUrl: base, publicKey, serviceRoleKey, userId: financeUserId,
     })).accessToken;
     const [financeProfiles, financeMemberships, financeAssignments] = await Promise.all([
-      rows("admin_profiles", { select: "user_id,permissions,is_active", user_id: "eq." + financeUserId }),
-      rows("tenant_memberships", { select: "tenant_id,permissions,status", user_id: "eq." + financeUserId, status: "eq.active" }),
+      rows("admin_profiles", { select: "user_id,role,is_active", user_id: "eq." + financeUserId }),
+      rows("tenant_memberships", { select: "tenant_id,role,permissions,status", user_id: "eq." + financeUserId, status: "eq.active" }),
       rows("branch_assignments", {
         select: "branch_id,employment_status,starts_on,ends_on,branches!inner(tenant_id),job_positions!inner(is_head_office,default_permissions)",
         user_id: "eq." + financeUserId, employment_status: "eq.active",
       }),
     ]);
     const financeProfile = financeProfiles[0];
-    const financeProfilePermissions = Array.isArray(financeProfile?.permissions) ? financeProfile.permissions : [];
-    if (!financeProfile || financeProfile.is_active !== true ||
-        !(financeProfilePermissions.includes("finance") || financeProfilePermissions.includes("*"))) {
-      throw new Error("active_finance_profile_permission_required");
+    // Global admin_profiles.permissions are deliberately empty for workforce users.
+    // Finance authorization comes only from active tenant membership + HQ job assignment.
+    if (!financeProfile || financeProfile.is_active !== true || financeProfile.role !== "branch_worker") {
+      throw new Error("active_finance_workforce_profile_required");
     }
     const financeMembershipTenantIds = new Set(financeMemberships
-      .filter(m => m.status === "active" && Array.isArray(m.permissions) &&
+      .filter(m => m.status === "active" && m.role === "finance" && Array.isArray(m.permissions) &&
         (m.permissions.includes("finance") || m.permissions.includes("*")))
       .map(m => m.tenant_id));
     const financeToday = new Date().toISOString().slice(0,10);

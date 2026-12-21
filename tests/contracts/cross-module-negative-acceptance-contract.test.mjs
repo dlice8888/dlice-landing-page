@@ -41,6 +41,12 @@ test("protected Staging workflow supplies both existing test identities", () => 
   assert.ok(workflow.includes("node tests/runtime/dlice-cross-module-negative-acceptance.mjs"));
   assert.ok(workflow.includes("STAGING_BRANCH_MANAGER_USER_ID"));
   assert.ok(workflow.includes("STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}"));
+  assert.ok(runtime.includes('select: "user_id,role,is_active"'));
+  assert.ok(runtime.includes('financeProfile.role !== "branch_worker"'));
+  assert.ok(runtime.includes('select: "tenant_id,role,permissions,status"'));
+  assert.ok(runtime.includes('m.role === "finance"'));
+  assert.ok(runtime.includes('position?.is_head_office === true'));
+  assert.doesNotMatch(runtime, /financeProfilePermissions/);
   assert.ok(workflow.includes("environment: staging"));
   assert.ok(workflow.includes("cross-module-negative-evidence.jsonl"));
   assert.ok(workflow.includes("CROSS_MODULE_EXIT_CODE"));
