@@ -81,8 +81,8 @@ Run 50805517111 executed authenticated P01-P09 (9 PASS), then the cross-module p
 ### PR disposition rules applied
 
 - Keep #386 closed: its pricing/catalog migration-source work is superseded by merged #385 and the current exact 174/174 source/history parity.
-- Keep #396 closed: the already-applied reservation-expiry migration has its canonical source version in current Staging; source/history parity is exact. Do not reopen or reapply DDL.
-- Keep #382 closed: current Staging mutation workflows are manual-confirmation gated; the updated policy audit passes on the reviewed candidate.
+- Keep #396 closed: the reservation-expiry migration provenance is preserved by merged #397, and its canonical source version is present in current Staging; source/history parity is exact. Do not reopen or reapply DDL.
+- Keep #382 closed: its manual-only Staging mutation policy is superseded by merged #384; current Staging mutation workflows remain manual-confirmation gated and the updated policy audit passes.
 - Keep #379 closed as a historical audit checkpoint; #407 is the refreshed #1–#405 metadata snapshot, not a declaration that all feature functions are integrated.
 - Keep #371 and #360 closed as historical/disposable replay evidence; do not replay their old migrations against hosted Staging.
 - Existing verified supersession groups remain as listed in `PR_AUDIT_ACCEPTANCE_ADDENDUM_20261221.md`. For every other closed-unmerged PR, retain `REVIEW_REQUIRED` until its unique changed-file delta, canonical replacement, dependencies, and tests are proven.
