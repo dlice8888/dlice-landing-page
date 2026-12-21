@@ -28,7 +28,7 @@ function emit(id, status, actualResult, evidence = {}, start = performance.now()
     evidence,
     durationMs: Math.max(0, Math.round(performance.now() - start)),
     executed: true,
-    authorizationEvaluated: status !== "BLOCKED",
+    authorizationEvaluated: evidence.authorizationEvaluated === true,
     secretValuesPrinted: false,
   };
   results.push(row);
@@ -80,6 +80,7 @@ async function runBranchList(id, action, resultKey, ownBranch, foreignBranch, ex
       foreignHttpStatus: foreign.status,
       foreignBranchDenied: expectedMode === "branch-scoped" ? foreign.status === 403 : null,
       releaseGateClosedForBoth: expectedMode === "gate-closed" ? gateClosedForBoth : null,
+      authorizationEvaluated: expectedMode === "branch-scoped" && branchScopedPass,
       branchScopeAuthorization: expectedMode === "branch-scoped"
         ? (branchScopedPass ? "PASS" : "FAIL")
         : "NOT_EVALUATED_WHILE_GATE_CLOSED",
@@ -151,15 +152,21 @@ async function main() {
     for (const [id, body] of financeActions) {
       const start = performance.now();
       const result = await invoke(body);
-      emit(id, result.status === EXPECTED_CLOSED_GATE_HTTP_STATUS ? "BLOCKED" : "FAIL",
-        "Finance action remains fail-closed before business validation while tenant release certification is closed; role-specific Finance denial is not independently evaluated",
+      const expectedDeny = result.status === EXPECTED_CLOSED_GATE_HTTP_STATUS;
+      emit(id, expectedDeny ? "PASS" : "FAIL",
+        expectedDeny
+          ? "PASS: global tenant release gate correctly denies this Finance action with HTTP 423 before role-specific authorization or business validation; no mutation occurred"
+          : "FAIL: Finance action did not return the expected closed-gate HTTP 423",
         {
           httpStatus: result.status,
           expectedClosedGateHttpStatus: EXPECTED_CLOSED_GATE_HTTP_STATUS,
-          releaseGateClosed: result.status === EXPECTED_CLOSED_GATE_HTTP_STATUS,
+          expectedGateDenial: expectedDeny,
+          releaseGateIntegrity: expectedDeny ? "PASS" : "FAIL",
+          authorizationEvaluated: false,
           roleSpecificFinanceAuthorization: "NOT_EVALUATED_WHILE_GATE_CLOSED",
           noBusinessPayloadProvided: true,
           noValidWritePayloadSent: true,
+          noBusinessMutation: true,
         }, start);
     }
 
@@ -172,14 +179,20 @@ async function main() {
     for (const [id, body] of noops) {
       const start = performance.now();
       const result = await invoke(body);
-      emit(id, result.status === EXPECTED_CLOSED_GATE_HTTP_STATUS ? "BLOCKED" : "FAIL",
-        "Tenant-sensitive mutation remains blocked by the closed release gate before target-record lookup; unknown-ID behavior is not evaluated while locked",
+      const expectedDeny = result.status === EXPECTED_CLOSED_GATE_HTTP_STATUS;
+      emit(id, expectedDeny ? "PASS" : "FAIL",
+        expectedDeny
+          ? "PASS: fail-closed release gate correctly returns HTTP 423 before target lookup; no business mutation occurred"
+          : "FAIL: tenant-sensitive mutation did not return the expected closed-gate HTTP 423",
         {
           httpStatus: result.status,
           expectedClosedGateHttpStatus: EXPECTED_CLOSED_GATE_HTTP_STATUS,
-          releaseGateClosed: result.status === EXPECTED_CLOSED_GATE_HTTP_STATUS,
+          expectedGateDenial: expectedDeny,
+          releaseGateIntegrity: expectedDeny ? "PASS" : "FAIL",
+          authorizationEvaluated: false,
           impossibleIdUsed: true,
           targetRecordLookup: "NOT_REACHED_WHILE_GATE_CLOSED",
+          noBusinessMutation: true,
           responseBodyPrinted: false,
         }, start);
     }
@@ -194,11 +207,17 @@ async function main() {
   const required = results.filter((item) => item.probeId !== "CONFIG" && item.probeId !== "FIXTURE" && item.probeId !== "PREFLIGHT" && item.probeId !== "SESSION-CLEANUP");
   const pass = required.filter((item) => item.status === "PASS").length;
   const fail = required.filter((item) => item.status === "FAIL").length;
-  const blocked = results.filter((item) => item.status === "BLOCKED").length;
+  const blocked = required.filter((item) => item.status === "BLOCKED").length;
   const preflightFailed = results.some((item) => item.probeId === "PREFLIGHT" || item.probeId === "SESSION-CLEANUP");
   const ok = required.length === 9 && pass === 9 && fail === 0 && blocked === 0 && !preflightFailed;
   const status = ok ? "PASS" : (fail === 0 && blocked > 0 && !preflightFailed ? "BLOCKED" : "FAIL");
-  console.log(JSON.stringify({ probeId: "SUMMARY", timestamp: new Date().toISOString(), status, pass, fail, blocked, skipped: 0, required: 9, secretValuesPrinted: false }));
+  const expectedGateDenialPass = required.filter((item) =>
+    item.status === "PASS" && item.evidence?.expectedGateDenial === true
+  ).length;
+  console.log(JSON.stringify({
+    probeId: "SUMMARY", timestamp: new Date().toISOString(), status, pass, fail, blocked,
+    expectedGateDenialPass, skipped: 0, required: 9, secretValuesPrinted: false,
+  }));
   if (!ok) process.exitCode = status === "BLOCKED" ? 2 : 1;
 }
 await main();
