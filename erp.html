@@ -155,6 +155,16 @@
 <section id="pricingView" class="hidden">
 <div class="panel">
 <div class="panelhead"><div><h2>Harga Produk · Owner</h2><p class="muted">Atur harga pembeli biasa dan harga reseller bertingkat berdasarkan quantity. Perubahan dicatat dengan versi, masa berlaku, alasan, dan audit.</p></div><button type="button" id="reloadCustomerPrices" class="secondary">Muat ulang</button></div>
+<div class="panel" id="ownerResellerPriceImportPanel">
+ <div class="panelhead"><div><h3>Impor Katalog & Pricelist Reseller D’Lice</h3><p class="muted">Daftar dari dua gambar pricelist yang diberikan. Proses hanya berjalan dari sesi Platform Owner, membuat produk yang belum ada, memetakan katalog reseller, lalu menyimpan harga bertingkat melalui kebijakan harga resmi.</p></div></div>
+ <div class="formgrid">
+  <div class="field"><label for="ownerResellerPriceEffectiveFrom">Mulai berlaku · WIB</label><input id="ownerResellerPriceEffectiveFrom" type="datetime-local" required></div>
+  <div class="field"><label for="ownerResellerPriceReason">Alasan / referensi persetujuan Owner</label><input id="ownerResellerPriceReason" type="text" minlength="8" maxlength="240" value="Input pricelist Reseller D’Lice berdasarkan gambar pricelist yang disetujui Owner" required></div>
+  <div class="field full"><p class="muted">Harga disimpan sebagai harga per toples. Tier 1, 3, 10, 25, 50, 100, dan 500 menggunakan harga satuan dari tier minimum tertinggi yang tercapai untuk seluruh kuantitas produk. Dua produk dengan dua tier hanya memiliki batas 1 dan 3.</p></div>
+  <div class="field full"><button type="button" id="importOwnerResellerPriceList">Tambahkan 7 produk & 39 kebijakan harga reseller</button></div>
+ </div>
+ <div id="ownerResellerPriceImportResult" class="muted" role="status" aria-live="polite"></div>
+</div>
 <form id="customerPriceForm" class="formgrid">
 <div class="field"><label for="customerPriceType">Jenis pelanggan</label><select id="customerPriceType" required><option value="standard">Pembeli biasa · Retail</option><option value="reseller">Reseller · Harga quantity tier</option></select></div>
 <div class="field"><label for="customerPriceScope">Cakupan kebijakan harga</label><select id="customerPriceScope" required><option value="central">Pusat · baseline</option><option value="regional">Regional · override</option><option value="branch">Cabang · override paling spesifik</option></select></div>
@@ -1097,6 +1107,51 @@ $('customerPriceForm').addEventListener('submit',async event=>{
   await loadCustomerPricePolicies();
  }catch(error){note(error.message,true)}finally{button.disabled=false}
 });
+
+const ownerResellerPriceList=[
+ {name:'Peyek Kacang Kembang Goyang',slug:'peyek-kacang-kembang-goyang',tiers:[[1,55000],[3,50000]]},
+ {name:'Akar Kelapa',slug:'akar-kelapa',tiers:[[1,55000],[3,50000]]},
+ {name:'Sagoon Taro Keju',slug:'sagoon-taro-keju',tiers:[[1,120000],[3,105000],[10,100000],[25,95000],[50,90000],[100,85000],[500,80000]]},
+ {name:'Bola Salju',slug:'bola-salju',tiers:[[1,100000],[3,85000],[10,80000],[25,75000],[50,70000],[100,65000],[500,60000]]},
+ {name:'Nastar',slug:'nastar',tiers:[[1,120000],[3,105000],[10,100000],[25,95000],[50,90000],[100,85000],[500,80000]]},
+ {name:'Lidah Kucing Rainbow',slug:'lidah-kucing-rainbow',tiers:[[1,115000],[3,100000],[10,95000],[25,90000],[50,85000],[100,80000],[500,75000]]},
+ {name:'Rambutan Cookies',slug:'rambutan-cookies',tiers:[[1,130000],[3,115000],[10,110000],[25,105000],[50,100000],[100,95000],[500,90000]]},
+];
+function ownerResellerPriceEffectiveWib(value){if(!value)throw new Error('Tentukan tanggal mulai berlaku.');return customerPriceWibIso(value);}
+$('importOwnerResellerPriceList').addEventListener('click',async()=>{
+ const button=$('importOwnerResellerPriceList'),result=$('ownerResellerPriceImportResult');
+ if(!isOwner()){note('Hanya Platform Owner yang dapat mengimpor katalog dan harga reseller.',true);return;}
+ let effectiveFrom,reason;
+ try{effectiveFrom=ownerResellerPriceEffectiveWib($('ownerResellerPriceEffectiveFrom').value);reason=$('ownerResellerPriceReason').value.trim();if(reason.length<8)throw new Error('Referensi persetujuan Owner minimal 8 karakter.');}
+ catch(error){note(error.message,true);return;}
+ if(!confirm('Tambahkan 7 produk dan seluruh 39 tier harga reseller ke tenant D’Lice? Harga berlaku mulai '+$('ownerResellerPriceEffectiveFrom').value+' WIB.'))return;
+ button.disabled=true;result.textContent='Menyiapkan produk…';
+ try{
+  const scope=await call('admin-list-price-scopes'),sellerTenantId=scope.seller_tenant_id;
+  if(!sellerTenantId)throw new Error('Tenant penjual D’Lice tidak ditemukan.');
+  const current=await call('admin-list-products'),bySlug=new Map((current.products||[]).map(p=>[p.slug,p])),resolved=[];
+  for(let index=0;index<ownerResellerPriceList.length;index++){
+   const item=ownerResellerPriceList[index];let product=bySlug.get(item.slug);
+   if(!product){const saved=await call('admin-save-product',{name:item.name,slug:item.slug,description:'Produk D’Lice untuk kanal reseller; harga ditentukan melalui kebijakan tier reseller.',category:'pastry',display_order:200+index,unit_price_idr:null,is_active:true,badge:null,image_path:null});product=saved.product;}
+   if(!product?.id||product.is_active!==true||/^qa-/i.test(product.slug||''))throw new Error('Produk '+item.name+' belum aktif atau tidak memenuhi syarat katalog.');
+   resolved.push({...item,productId:product.id});
+  }
+  result.textContent='Memetakan 7 produk ke katalog reseller…';
+  const evidence=('owner-provided-pricelist-images:conversation-attachments;'+reason).slice(0,240);
+  await call('erp-map-reseller-order-catalog',{seller_tenant_id:sellerTenantId,products:resolved.map(p=>({product_id:p.productId,evidence_reference:evidence}))});
+  let savedTiers=0;
+  for(const item of resolved){for(let i=0;i<item.tiers.length;i++){
+   const [minQuantity,unitPriceIdr]=item.tiers[i],maxQuantity=i+1<item.tiers.length?item.tiers[i+1][0]-1:null;
+   await call('admin-set-customer-price-tier',{seller_tenant_id:sellerTenantId,customer_type:'reseller',scope:'central',region_id:null,branch_id:null,product_id:item.productId,min_quantity:minQuantity,max_quantity:maxQuantity,unit_price_idr:unitPriceIdr,effective_from:effectiveFrom,effective_to:null,reason,idempotency_key:'reseller-pricelist-v1:'+item.slug+':'+minQuantity+':'+effectiveFrom});
+   savedTiers++;
+  }}
+  result.textContent='Berhasil: 7 produk dipetakan ke katalog reseller dan '+savedTiers+' tier harga disimpan melalui akun Owner.';
+  note('Impor pricelist reseller berhasil. Periksa riwayat kebijakan harga untuk verifikasi.');
+  await loadCustomerPriceView();await loadOwnerCatalogView();
+ }catch(error){result.textContent='Impor belum selesai: '+error.message;note(error.message,true)}
+ finally{button.disabled=false}
+});
+
 $('reloadCustomerPrices').onclick=()=>loadCustomerPriceView().then(()=>note('Kebijakan harga diperbarui.')).catch(error=>note(error.message,true));
 async function loadSaasOffboarding(){
  const tenant=$('saasTenant').value;if(!tenant){$('saasOffboardingList').innerHTML='<p class="muted">Pilih tenant.</p>';return}
