@@ -64,7 +64,13 @@ There are also 119 separate `POS-QA-RESELLER-E6` sales in the staging QA cohort 
 - Staging currently has 5 product rows (3 active), only 1 tenant catalog mapping row (inactive), and 0 customer price policies.
 - Product `A` has no active tenant catalog mapping, Owner approval/publish metadata, or customer price policy. The other active products are not published in the tenant catalog either; the reseller catalog currently has no active product/tier to select.
 
+Staging has 5 product rows (3 globally active), only 1 tenant catalog mapping (a QA-only fixture mapping in tenant `dlice-default`, inactive and `pending_approval`), 0 customer price policies, 0 approved tenant recipe scopes, and 0 tenant Finished Goods policies. The Reseller tenant's active `Es Buah Premium` product has no reseller catalog mapping or active quantity tier. The only recipe row is active but has no approved tenant scope.
+
 Therefore the approved product prerequisite is **NOT MET**. Do not activate, publish, or invent a reseller tier through direct SQL. Cashier POS E6 and Reseller E6 remain blocked until the Owner workflow explicitly activates the product and saves the required effective buyer/reseller price policies. Reseller E6 additionally requires its fixture-readiness gate.
+
+The Reseller transaction tables `reseller_sales_orders`, `reseller_sales_order_items`, `reseller_order_events`, `reseller_order_approvals`, `reseller_order_price_snapshots`, and `reseller_order_idempotency` currently contain zero rows; 34 `reseller_payment_instructions` are payment-instruction master records, not sales orders. The separate `POS-QA-RESELLER-E6` POS cohort has 119 sales (96 paid, 23 pending), zero Finished Goods movements, and zero shift-close snapshots.
+
+The workflow named `reseller-e6-staging.yml` verifies reseller channel access but then creates Cashier POS sales and QA-only manual settlements; it does not create a `reseller_sales_orders` record or test the reseller H-2 cutoff. The separate `staging-reseller-sales-order-e2e.yml` script only submits a reseller order and verifies idempotency, immutable price snapshot, and history; its own evidence explicitly leaves payment, stock, production, fulfillment, and Finance E6 separate. Thus neither existing workflow alone constitutes the requested full Reseller E6.
 
 ### Cross-module acceptance correction
 
