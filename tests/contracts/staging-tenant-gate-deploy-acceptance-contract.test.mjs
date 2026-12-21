@@ -12,10 +12,10 @@ test("P01-P09 is manual on staging and push-triggered only on Staging or exact r
   const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
   assert.match(triggers, /workflow_dispatch:/);
   assert.match(triggers, /push:/);
-  assert.match(triggers, /branches: \[staging, chore\/staging-role-account-identifiers, fix\/staging-cross-module-gate-aware-acceptance-20261221\]/);
+  assert.match(triggers, /branches: \[staging, chore\/staging-role-account-identifiers, fix\/cross-module-423-blocked-and-pr-inventory-20261221\]/);
   assert.match(workflow, /refs\/heads\/staging/);
   assert.match(workflow, /refs\/heads\/chore\/staging-role-account-identifiers/);
-  assert.match(workflow, /refs\/heads\/fix\/staging-cross-module-gate-aware-acceptance-20261221/);
+  assert.match(workflow, /refs\/heads\/fix\/cross-module-423-blocked-and-pr-inventory-20261221/);
   assert.match(workflow, /environment:\s*staging/);
   assert.match(workflow, /TENANT_ISOLATION_RELEASED = false/);
   assert.match(workflow, /PUBLIC_TENANT_ROUTING_RELEASED = false/);
