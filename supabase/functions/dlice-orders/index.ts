@@ -878,7 +878,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const [profilesResult, membershipsResult, assignmentsResult, positionsResult, tenantsResult, branchesResult] = await Promise.all([
       admin.from("admin_profiles").select("user_id,username,role,display_name,is_active,permissions,created_at").order("created_at", { ascending: true }),
       admin.from("tenant_memberships").select("id,tenant_id,user_id,role,permissions,status,created_at,tenants(slug,legal_name,status,account_type)").order("created_at", { ascending: true }),
-      admin.from("branch_assignments").select("id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on,branches(id,tenant_id,code,name,status),job_positions(id,code,title,department),admin_profiles(username,display_name,role)").order("created_at", { ascending: false }).limit(5000),
+      admin.from("branch_assignments").select("id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on,branches(id,tenant_id,code,name,status),job_positions(id,code,title,department),admin_profiles!branch_assignments_user_id_fkey(username,display_name,role)").order("created_at", { ascending: false }).limit(5000),
       admin.from("job_positions").select("id,code,title,department,job_description,default_permissions,recommended_headcount_per_branch,is_head_office,is_active").order("is_head_office", { ascending: false }).order("department").order("title"),
       admin.from("tenants").select("id,slug,legal_name,status,plan_code,account_type,created_at").order("created_at", { ascending: true }),
       admin.from("branches").select("id,tenant_id,code,name,status,city,province").order("code"),
