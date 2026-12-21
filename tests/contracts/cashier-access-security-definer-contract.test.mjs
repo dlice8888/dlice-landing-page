@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const migration = readFileSync(
-  "supabase/migrations/20261221140100_cashier_access_invoker_auth_admin_confirmation.sql",
+  "supabase/migrations/20261221142819_cashier_access_invoker_auth_admin_confirmation.sql",
   "utf8",
 );
 const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
