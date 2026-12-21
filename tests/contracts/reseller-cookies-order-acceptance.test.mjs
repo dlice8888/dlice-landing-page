@@ -18,7 +18,7 @@ test("Cookies reseller E2E is manual, Staging-only and explicitly mutation-gated
   assert.match(workflow, /refs\/heads\/staging/);
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
-  assert.match(workflow, /STAGING_RESELLER_USER_ID/);
+  assert.doesNotMatch(workflow, /STAGING_RESELLER_USER_ID/);
   assert.match(workflow, /CONFIRM_STAGING_MUTATIONS/);
   assert.doesNotMatch(workflow, /production/i);
 });
@@ -40,6 +40,7 @@ test("Cookies order acceptance covers all four Owner-approved products and seven
 });
 
 test("Cookies order acceptance uses authenticated Edge actions and read-only DB reconciliation", () => {
+  assert.match(script, /findActiveOwnerUserId/);
   assert.match(script, /tokenForExistingUser/);
   assert.match(script, /erp-list-reseller-order-catalog/);
   assert.match(script, /erp-create-reseller-sales-order/);
