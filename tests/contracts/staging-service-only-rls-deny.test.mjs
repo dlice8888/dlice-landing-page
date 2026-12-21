@@ -18,13 +18,13 @@ test("service-only RLS tables have explicit restrictive deny policies for browse
   for (const [table, policy] of expected) {
     assert.match(migration, new RegExp("CREATE POLICY " + policy + "\\s+ON public\\." + table));
     assert.match(migration, /AS RESTRICTIVE/);
-    assert.match(migration, /FOR ALL\\s+TO anon, authenticated/);
-    assert.match(migration, /USING \\(false\\)\\s+WITH CHECK \\(false\\)/);
+    assert.match(migration, /FOR ALL\s+TO anon, authenticated/);
+    assert.match(migration, /USING \(false\)\s+WITH CHECK \(false\)/);
   }
 });
 
 test("migration does not grant browser or service-role privileges", () => {
-  assert.doesNotMatch(migration, /\\bGRANT\\b/i);
-  assert.doesNotMatch(migration, /\\bALTER TABLE\\b/i);
+  assert.doesNotMatch(migration, /\bGRANT\b/i);
+  assert.doesNotMatch(migration, /\bALTER TABLE\b/i);
   assert.match(migration, /service_role and postgres are deliberately excluded/);
 });
