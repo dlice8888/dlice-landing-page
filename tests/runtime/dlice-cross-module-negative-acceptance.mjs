@@ -99,7 +99,7 @@ async function main() {
   if (missing.length || !correctTarget || !uuid.test(userId || "") || !isServiceRoleKey(serviceRoleKey) ||
       !publicKey || publicKey.startsWith("sb_secret_")) {
     emit("CONFIG", "BLOCKED", "Staging credential or target preflight failed", { missing, correctTarget, valuesPrinted: false });
-    console.log(JSON.stringify({ probeId: "SUMMARY", status: "FAIL", pass: 0, fail: 0, blocked: 1, required: 12, secretValuesPrinted: false }));
+    console.log(JSON.stringify({ probeId: "SUMMARY", status: "FAIL", pass: 0, fail: 0, blocked: 1, required: 11, secretValuesPrinted: false }));
     process.exitCode = 2;
     return;
   }
