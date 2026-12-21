@@ -134,6 +134,14 @@ try {
   assert.equal(policies.filter((p) => p.customer_type === "standard").length, 4);
   assert.equal(policies.filter((p) => p.customer_type === "reseller").length, 28);
   assert.ok(policies.every((p) => p.scope === "central" && p.effective_to === null));
+  for (const spec of productSpecs) {
+    const product = productBySlug.get(spec.slug);
+    const standardPolicy = policies.find((p) => p.product_id === product.id && p.customer_type === "standard");
+    assert.ok(standardPolicy, "Retail policy is missing for " + spec.slug);
+    assert.equal(Number(standardPolicy.min_quantity), 1);
+    assert.equal(standardPolicy.max_quantity, null);
+    assert.equal(Number(standardPolicy.unit_price_idr), spec.retail);
+  }
   assert.equal(new Set(policies.map((p) => p.created_by)).size, 1,
     "All approved price policies must retain the same Owner audit actor.");
 
