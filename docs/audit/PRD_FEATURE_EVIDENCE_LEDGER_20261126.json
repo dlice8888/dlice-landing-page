@@ -4,7 +4,7 @@
   "repository": "dlice8888/dlice-landing-page",
   "source_matrix_commit": "5cd77aa5eb927485d69fa8c5d601dca244fadb92",
   "prd_feature_count": 189,
-  "status": "FOUNDATION_RECONCILED; COOKIES_MASTER_AND_PRICING_IMPORTED; RESELLER_ORDER_E2E_AND_APPROVAL_PENDING",
+  "status": "MIGRATION_PARITY_AND_COOKIES_PRICING_IMPORTED; COOKIES_RESELLER_ORDER_ACCEPTANCE_HARNESS_MERGED; LIVE_E2E_AND_HQ_APPROVAL_PENDING",
   "source_counts": {
     "PARTIAL": 139,
     "NOT VERIFIED": 49,
@@ -13877,7 +13877,7 @@
     "date": "2026-12-22",
     "repository": "dlice8888/dlice-landing-page",
     "target_branch": "staging",
-    "staging_head_at_checkpoint": "e821973d7ec42761195505f72df08a3ab25558f6",
+    "staging_head_at_checkpoint": "97ab058c8d845580ff349dd25c20b2459edc011b",
     "migration_reconciliation": {
       "source_sql_files": 177,
       "applied_versions": 177,
@@ -13979,13 +13979,14 @@
       "Enable leaked-password protection through authorized Supabase Auth settings",
       "Review public.pos_resolve_tenant_account_type(uuid) caller paths before changing authenticated EXECUTE",
       "Classify six Auth-only identities before provisioning or disabling",
-      "Run authenticated Cookies reseller order E2E; verify all four products, seven tiers, H-2 cutoff, idempotency and immutable snapshots",
-      "Implement and verify HQ order approval lifecycle; reseller_order_approvals has no order approval records or approval RPC",
+      "Run the merged authenticated Cookies reseller order E2E workflow with explicit confirm_staging_mutations=true",
+      "Implement and verify HQ order approval lifecycle; reseller_order_approvals currently has no order approval records or approval RPC",
       "Complete payment proof/HQ approval/settlement/Finance E6 and downstream inventory/production/fulfillment reconciliation",
       "Execute P01-P09 tenant isolation probes and E6 acceptance"
     ],
     "workflow_evidence": {
       "successful_runs": [
+        50853405686,
         50851780313,
         50851780221,
         50851780177,
@@ -13997,9 +13998,23 @@
       "failed_runs": [
         50851776293
       ],
-      "failed_run_note": "staging-e6-fixture-cleanup failed with zero jobs; no E6 acceptance credited."
+      "failed_run_note": "staging-e6-fixture-cleanup failed with zero jobs; no E6 acceptance credited.",
+      "cookies_order_acceptance_pr": 428
     },
-    "vercel_preview": "NOT_RECHECKED_FOR_EXACT_HEAD",
-    "status": "MIGRATION_PARITY_AND_COOKIES_PRICING_IMPORTED; RESELLER_ORDER_APPROVAL_AND_AUTHENTICATED_E2E_PENDING"
+    "vercel_preview": "BLOCKED: api-deployments-free-per-day rate limit (>100 deployments; retry in 24 hours)",
+    "status": "MIGRATION_PARITY_AND_COOKIES_PRICING_IMPORTED; COOKIES_RESELLER_ORDER_ACCEPTANCE_HARNESS_MERGED; LIVE_E2E_AND_HQ_APPROVAL_PENDING",
+    "cookies_order_acceptance": {
+      "pr": 428,
+      "status": "MERGED",
+      "merge_commit": "97ab058c8d845580ff349dd25c20b2459edc011b",
+      "script": "scripts/qa/reseller-cookies-order-staging.mjs",
+      "workflow": ".github/workflows/staging-reseller-cookies-order-e2e.yml",
+      "contract_test": "tests/contracts/reseller-cookies-order-acceptance.test.mjs",
+      "exact_head_quality_run": 50853405686,
+      "quality": "PASS",
+      "live_e2e": "NOT_RUN; workflow is manual-only and requires confirm_staging_mutations=true",
+      "coverage": "4 Cookies products; 4 buyer policies; 28 reseller tiers; 52 quantity boundaries per product set; immutable price snapshot, idempotency, price tampering and H-2 rejection checks",
+      "safety": "All writes use authenticated dlice-orders Edge API; direct PostgREST service_role calls are read-only; fixed Staging URL only."
+    }
   }
 }
