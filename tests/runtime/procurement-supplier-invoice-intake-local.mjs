@@ -76,11 +76,20 @@ async function login(email, password) {
 }
 
 async function edgeCall(token, payload) {
-  return requestJson(`${api}/functions/v1/dlice-orders`, {
-    method: "POST",
-    headers: { apikey: local.ANON_KEY, authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+  let result = null;
+  // The local Edge Runtime may return a transient gateway 502 while its isolate
+  // finishes cold-starting. Retry only 502, bounded to six total attempts; all
+  // application responses (including 4xx/5xx from the handler) are returned as-is.
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    result = await requestJson(`${api/functions/v1/dlice-orders`, {
+      method: "POST",
+      headers: { apikey: local.ANON_KEY, authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (result.response.status !== 502 || attempt === 5) return result;
+    await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)));
+  }
+  return result;
 }
 
 const suffix = randomUUID().replaceAll("-", "").slice(0, 12);
