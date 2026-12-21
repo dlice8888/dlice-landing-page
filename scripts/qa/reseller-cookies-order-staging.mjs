@@ -2,12 +2,11 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
-import { tokenForExistingUser, revokeLocalSession } from "../../tests/runtime/staging-passwordless-auth.mjs";
+import { findActiveOwnerUserId, tokenForExistingUser, revokeLocalSession } from "../../tests/runtime/staging-passwordless-auth.mjs";
 
 const base = (process.env.STAGING_SUPABASE_URL || "").replace(/\/+$/, "");
 const publicKey = process.env.STAGING_SUPABASE_PUBLIC_KEY || process.env.STAGING_SUPABASE_ANON_KEY || "";
 const serviceKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY || "";
-const resellerUserId = String(process.env.STAGING_RESELLER_USER_ID || "").trim();
 const tenantId = "aa712d6a-ffc5-44c5-a15b-11054b83b26c";
 const branchId = "a4f985a5-21bd-4ec6-b3e0-627fc2c32a9a";
 const sellerTenantId = "00000000-0000-4000-8000-000000000001";
@@ -38,9 +37,7 @@ assert.equal(process.env.CONFIRM_STAGING_MUTATIONS, "true",
 assert.equal(base, "https://higoadrzxnhzbbwhdbmh.supabase.co",
   "Refusing to operate outside the approved D'Lice Staging project.");
 assert.ok(publicKey && serviceKey, "Staging public and service-role keys are required.");
-assert.match(resellerUserId,
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
-  "STAGING_RESELLER_USER_ID must identify the existing approved reseller identity.");
+const resellerUserId = await findActiveOwnerUserId({ baseUrl: base, serviceRoleKey: serviceKey });
 
 const headers = (key, extra = {}) => ({ apikey: key, Authorization: "Bearer " + key, ...extra });
 async function request(url, options = {}) {
