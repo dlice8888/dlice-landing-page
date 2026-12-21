@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const migration = readFileSync(
-  "supabase/migrations/20261221190000_cashier_access_security_definer_least_privilege.sql",
+  "supabase/migrations/20261221140100_cashier_access_security_definer_least_privilege.sql",
   "utf8",
 );
 const source = readFileSync(
