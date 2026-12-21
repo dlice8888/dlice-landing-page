@@ -77,12 +77,13 @@ jobs:
           function assertReadOnlyTenantCandidate(text) {
             const block = triggerBlock("tenant", text);
             if (!/^  workflow_dispatch:\s*$/m.test(block)) fail("tenant: manual trigger missing");
-            if (!/^  push:\s*$/m.test(block) || !/branches:\s*\[staging,\s*chore\/staging-role-account-identifiers,\s*fix\/staging-cross-module-gate-aware-acceptance-20261221\]/.test(block)) {
+            if (!/^  push:\s*$/m.test(block) || !/branches:\s*\[staging,\s*chore\/staging-role-account-identifiers,\s*fix\/cross-module-423-blocked-and-pr-inventory-20261221\]/.test(block)) {
               fail("tenant: read-only push must be restricted to Staging and the two exact reviewed QA branches");
             }
             if (/^  (schedule|pull_request|pull_request_target):/m.test(block)) fail("tenant: schedule/PR trigger is not allowed");
             if (!/github\.ref\s*==\s*['"]refs\/heads\/staging['"]/.test(text) ||
-                !/github\.ref\s*==\s*['"]refs\/heads\/chore\/staging-role-account-identifiers['"]/.test(text)) {
+                !/github\.ref\s*==\s*['"]refs\/heads\/chore\/staging-role-account-identifiers['"]/.test(text) ||
+                !/github\.ref\s*==\s*['"]refs\/heads\/fix\/cross-module-423-blocked-and-pr-inventory-20261221['"]/.test(text)) {
               fail("tenant: read-only job must be limited to Staging and the exact QA candidate branch");
             }
             if (/confirm_staging_mutations|run-procurement-positive-e2e/.test(text)) fail("tenant: read-only probe must not request or rely on mutation confirmation markers");
