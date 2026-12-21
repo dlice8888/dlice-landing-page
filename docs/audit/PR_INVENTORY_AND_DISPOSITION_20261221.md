@@ -109,3 +109,7 @@ PR #406 was squash-merged as `74d6d9b6799a3705b2dcaa98ea8896672d1dd858`. The cur
 - PR #406 changes test/acceptance semantics and policy allowlisting only; no database migration or business-row mutation was introduced.
 
 The exact Staging HEAD therefore has authenticated P01–P09 PASS, but cross-module acceptance and E6 remain blocked. Release flags remain false.
+
+## Manifest completeness limitation
+
+The CSV is a 384-row PR metadata snapshot with title, state, base/head refs and SHAs, dates, URL, and initial disposition class. GitHub's list response did not populate `changed_files`, `additions`, or `deletions`; those columns remain blank. Therefore this artifact is **not yet a complete changed-file manifest**, and no claim is made that every function across PR #1–405 has been traced through DB entities, RLS, RPC/API, UI, tests, and runtime evidence. The 101 closed-unmerged PRs have conservative per-number triage; only the explicitly documented groups have a verified supersession decision. All remaining rows stay closed and `REVIEW_REQUIRED`—not reopened or declared obsolete—until their per-PR file deltas and canonical replacements are checked.
