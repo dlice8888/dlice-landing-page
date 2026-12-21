@@ -9,7 +9,7 @@ on:
       - "scripts/qa/reseller-price-boundary-staging.mjs"
       - "tests/contracts/owner-reseller-staging-workflows.test.mjs"
   push:
-    branches: [staging]
+    branches: [staging, feat/owner-reseller-price-list-import-20261221]
     paths:
       - ".github/workflows/staging-owner-reseller-pricelist-import.yml"
       - ".github/workflows/staging-reseller-price-boundaries.yml"
