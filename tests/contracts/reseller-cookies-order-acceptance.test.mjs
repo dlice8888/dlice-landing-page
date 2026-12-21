@@ -80,7 +80,7 @@ test("all reseller QA preflights scope active membership to the reseller tenant"
 test("Cookies order fixture reconciles exactly 15 persisted QA orders and 57 lines", () => {
   assert.match(script, /Exactly 15 successful QA orders should persist/);
   assert.match(script, /Exactly 57 QA order lines should persist/);
-  assert.match(script, /persistent_qa_orders: orderPayloads.length \\+ 2/);
+  assert.match(script, /persistent_qa_orders: orderPayloads.length \+ 2/);
 });
 
 test("reseller idempotent retry is resolved before H-2 cutoff for existing orders", () => {
