@@ -1,0 +1,45 @@
+name: Owner Command Center contract
+on:
+  pull_request:
+    branches: [staging]
+    paths:
+      - supabase/functions/dlice-orders/index.ts
+      - erp.html
+      - tests/contracts/owner-command-center-contract.test.mjs
+      - .github/workflows/owner-command-center-contract.yml
+  push:
+    branches: [staging]
+    paths:
+      - supabase/functions/dlice-orders/index.ts
+      - erp.html
+      - tests/contracts/owner-command-center-contract.test.mjs
+      - .github/workflows/owner-command-center-contract.yml
+permissions:
+  contents: read
+concurrency:
+  group: owner-command-center-contract
+  cancel-in-progress: false
+jobs:
+  reusable-contract:
+    uses: ./.github/workflows/reusable-node-contract.yml
+    with:
+      check_name: owner-command-center-contract
+      test_command: node tests/contracts/owner-command-center-contract.test.mjs
+      node_version: '22'
+      timeout_minutes: 5
+      checkout_ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+  contract:
+    needs: reusable-contract
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Preserve the required Owner Command Center check
+        shell: bash
+        run: |
+          if [[ "${{ needs.reusable-contract.result }}" != "success" ]]; then
+            echo "::error::Owner Command Center contract did not succeed."
+            exit 1
+          fi
+          echo "PASS: Owner Command Center contract succeeded."
