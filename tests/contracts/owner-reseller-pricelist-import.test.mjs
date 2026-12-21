@@ -9,16 +9,18 @@ test("Owner reseller pricelist import is explicit and Owner-only", () => {
   assert.match(erp, /id="ownerResellerPriceEffectiveFrom"/);
   assert.match(erp, /id="importOwnerResellerPriceList"/);
   assert.match(erp, /if\(!isOwner\(\)\)/);
-  assert.match(erp, /confirm\('Tambahkan 7 produk dan seluruh 39 tier harga reseller/);
+  assert.match(erp, /confirm\('Tambahkan 4 produk Cookies, 4 harga pembeli, dan 28 tier harga reseller/);
 });
 
-test("Owner import includes all seven products and source price tiers", () => {
-  for (const product of [
-    "Peyek Kacang Kembang Goyang", "Akar Kelapa", "Sagoon Taro Keju",
-    "Bola Salju", "Nastar", "Lidah Kucing Rainbow", "Rambutan Cookies"
-  ]) assert.ok(erp.includes("name:'" + product + "'"), "missing " + product);
-  for (const amount of [55000,50000,120000,105000,100000,95000,90000,85000,80000,75000,70000,65000,60000,115000]) {
-    assert.ok(erp.includes(String(amount)), "missing tier price " + amount);
+test("Owner import includes exactly four Cookies, four retail prices and 28 reseller tiers", () => {
+  for (const product of ["Bola Salju", "Nastar", "Lidah Kucing Rainbow", "Rambutan Cookies"]) {
+    assert.ok(erp.includes("name:'" + product + "'"), "missing " + product);
+  }
+  for (const excluded of ["Peyek Kacang Kembang Goyang", "Akar Kelapa", "Sagoon Taro Keju"]) {
+    assert.ok(!erp.includes("name:'" + excluded + "'"), "unexpected non-Cookies product " + excluded);
+  }
+  for (const amount of [100000,120000,115000,130000,85000,80000,75000,70000,65000,60000,105000,95000,90000,85000]) {
+    assert.ok(erp.includes(String(amount)), "missing approved price " + amount);
   }
 });
 
@@ -30,7 +32,10 @@ test("Owner import maps reseller catalog before saving reseller-only central pri
   assert.match(block, /admin-save-product/);
   assert.match(block, /erp-map-reseller-order-catalog/);
   assert.match(block, /admin-set-customer-price-tier/);
+  assert.match(block, /customer_type:'standard'/);
   assert.match(block, /customer_type:'reseller',scope:'central'/);
+  assert.match(block, /buyerPrice/);
+  assert.match(block, /standard-price-v1:/);
   assert.match(block, /unit_price_idr:null,is_active:true/);
   assert.match(block, /idempotency_key:'reseller-pricelist-v1:'/);
 });
