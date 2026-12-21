@@ -25,7 +25,6 @@ jobs:
       STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
       STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-      STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
       CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
     steps:
       - name: Validate explicit Staging authorization and approved project
@@ -36,7 +35,7 @@ jobs:
           test "$GITHUB_REF" = "refs/heads/staging"
           test "$CONFIRM_STAGING_MUTATIONS" = "true"
           test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
-          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_RESELLER_USER_ID; do
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY; do
             test -n "${!key}" || {
               echo "::error::Missing required GitHub Environment secret: $key"
               exit 1
