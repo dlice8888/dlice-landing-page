@@ -43,6 +43,7 @@ test("protected Staging workflow supplies both existing test identities", () => 
   assert.ok(workflow.includes("STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}"));
   assert.ok(runtime.includes('select: "user_id,role,is_active"'));
   assert.ok(runtime.includes('financeProfile.role !== "branch_worker"'));
+  assert.ok(runtime.includes('select: "tenant_id,role,permissions,status"'));
   assert.ok(runtime.includes('m.role === "finance"'));
   assert.ok(runtime.includes('position?.is_head_office === true'));
   assert.doesNotMatch(runtime, /financeProfilePermissions|admin_profiles[^\n]*permissions/);
