@@ -33,6 +33,7 @@ test("Cookies order acceptance uses authenticated Edge actions and read-only DB 
   assert.match(script, /tokenForExistingUser/);
   assert.match(script, /erp-list-reseller-order-catalog/);
   assert.match(script, /erp-create-reseller-sales-order/);
+  assert.match(script, /Authorization: "Bearer " \+ accessToken/);
   assert.match(script, /erp-list-reseller-sales-orders/);
   assert.match(script, /reseller_sales_orders/);
   assert.match(script, /reseller_sales_order_items/);
