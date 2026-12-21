@@ -11,6 +11,8 @@ const resellerE6Script = readFileSync(new URL("../../scripts/qa/reseller-e6-stag
 test("Cookies reseller E2E is manual, Staging-only and explicitly mutation-gated", () => {
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /confirm_staging_mutations:/);
+  assert.match(workflow, /15 successful QA orders will remain in Staging as audit evidence and are not auto-deleted/);
+  assert.doesNotMatch(workflow, /disposable Cookies reseller order probes/);
   assert.match(workflow, /inputs\.confirm_staging_mutations == true/);
   assert.match(workflow, /refs\/heads\/staging/);
   assert.match(workflow, /environment: staging/);
@@ -26,9 +28,13 @@ test("Cookies order acceptance covers all four Owner-approved products and seven
   }
   assert.match(script, /product_count: 4/);
   assert.match(script, /price_policy_count: 32/);
+  assert.match(script, /quantity_boundary_order_count: orderPayloads.length/);
+  assert.match(script, /quantity_boundary_line_count: evidence.length/);
+  assert.match(script, /persistent_qa_orders: orderPayloads.length \+ 2/);
   assert.match(script, /reseller_tier_count: 28/);
   assert.match(script, /const tierMins = \[1, 3, 10, 25, 50, 100, 500\]/);
   assert.match(script, /const quantities = \[1, 2, 3, 9, 10, 24, 25, 49, 50, 99, 100, 499, 500\]/);
+  assert.match(script, /52 SKU\/quantity combinations with 13 persistent QA orders/);
   assert.match(script, /2026-12-21T17:00:00\+00:00/);
 });
 
