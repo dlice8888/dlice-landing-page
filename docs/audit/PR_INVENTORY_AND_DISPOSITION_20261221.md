@@ -48,7 +48,7 @@ This is exact version-prefix parity. It does not substitute for full disposable 
 
 Three legacy online bank-transfer payments are persisted as paid, each Rp220.000 (Rp660.000 total). All three have a stored private proof object and verification metadata. The three objects have identical ETag metadata; file existence is verified, but the image contents and corresponding bank credits have not been independently authenticated.
 
-All three payments lack a linked `payment_settlement_items` row and a payment-sourced Finance journal entry. Do not synthesize settlement or journal records. Keep them as reconciliation exceptions until the bank statement/provider source and proof contents are matched.
+All three payments lack a linked `payment_settlement_items` row and a payment-sourced or order-sourced Finance journal entry. Their orders have `receipt_version=1` but no `receipt_snapshot`, no confirmed receipt version, no branch assignment, and `fulfillment_status=unassigned`. No order-linked production/Finished Goods chain or POS shift-close relation can be established. Do not synthesize receipt, settlement, production, Finished Goods, or journal records. Keep them as reconciliation exceptions until the bank statement/provider source and proof contents are matched.
 
 ### Seven historical POS QA sales
 
