@@ -27,7 +27,8 @@ function emit(id, status, actualResult, evidence = {}, start = performance.now()
     actualResult,
     evidence,
     durationMs: Math.max(0, Math.round(performance.now() - start)),
-    executed: status !== "BLOCKED",
+    executed: true,
+    authorizationEvaluated: status !== "BLOCKED",
     secretValuesPrinted: false,
   };
   results.push(row);
@@ -67,7 +68,8 @@ async function runBranchList(id, action, resultKey, ownBranch, foreignBranch, ex
   const ownScoped = Array.isArray(ownRows) && ownRows.every((row) => row.branch_id === ownBranch);
   const branchScopedPass = own.status === 200 && ownScoped && foreign.status === 403;
   const pass = expectedMode === "branch-scoped" ? branchScopedPass : gateClosedForBoth;
-  emit(id, pass ? "PASS" : "FAIL",
+  const outcome = pass ? (expectedMode === "gate-closed" ? "BLOCKED" : "PASS") : "FAIL";
+  emit(id, outcome,
     expectedMode === "branch-scoped"
       ? "Certified branch-scoped read allows own branch and denies foreign tenant"
       : "Tenant-sensitive branch reads remain locked by the global fail-closed release gate; branch-scope authorization is not evaluated while locked",
@@ -149,7 +151,7 @@ async function main() {
     for (const [id, body] of financeActions) {
       const start = performance.now();
       const result = await invoke(body);
-      emit(id, result.status === EXPECTED_CLOSED_GATE_HTTP_STATUS ? "PASS" : "FAIL",
+      emit(id, result.status === EXPECTED_CLOSED_GATE_HTTP_STATUS ? "BLOCKED" : "FAIL",
         "Finance action remains fail-closed before business validation while tenant release certification is closed; role-specific Finance denial is not independently evaluated",
         {
           httpStatus: result.status,
@@ -170,7 +172,7 @@ async function main() {
     for (const [id, body] of noops) {
       const start = performance.now();
       const result = await invoke(body);
-      emit(id, result.status === EXPECTED_CLOSED_GATE_HTTP_STATUS ? "PASS" : "FAIL",
+      emit(id, result.status === EXPECTED_CLOSED_GATE_HTTP_STATUS ? "BLOCKED" : "FAIL",
         "Tenant-sensitive mutation remains blocked by the closed release gate before target-record lookup; unknown-ID behavior is not evaluated while locked",
         {
           httpStatus: result.status,
@@ -193,9 +195,10 @@ async function main() {
   const pass = required.filter((item) => item.status === "PASS").length;
   const fail = required.filter((item) => item.status === "FAIL").length;
   const blocked = results.filter((item) => item.status === "BLOCKED").length;
-  const ok = required.length === 9 && pass === 9 && fail === 0 && blocked === 0 &&
-    !results.some((item) => item.probeId === "PREFLIGHT" || item.probeId === "SESSION-CLEANUP");
-  console.log(JSON.stringify({ probeId: "SUMMARY", timestamp: new Date().toISOString(), status: ok ? "PASS" : "FAIL", pass, fail, blocked, skipped: 0, required: 9, secretValuesPrinted: false }));
-  if (!ok) process.exitCode = 1;
+  const preflightFailed = results.some((item) => item.probeId === "PREFLIGHT" || item.probeId === "SESSION-CLEANUP");
+  const ok = required.length === 9 && pass === 9 && fail === 0 && blocked === 0 && !preflightFailed;
+  const status = ok ? "PASS" : (fail === 0 && blocked > 0 && !preflightFailed ? "BLOCKED" : "FAIL");
+  console.log(JSON.stringify({ probeId: "SUMMARY", timestamp: new Date().toISOString(), status, pass, fail, blocked, skipped: 0, required: 9, secretValuesPrinted: false }));
+  if (!ok) process.exitCode = status === "BLOCKED" ? 2 : 1;
 }
 await main();

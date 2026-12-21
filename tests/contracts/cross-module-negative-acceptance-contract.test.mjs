@@ -30,6 +30,9 @@ test("cross-module negative acceptance covers P2P, O2C, Finance, and impossible-
   assert.match(edge, /const TENANT_ISOLATION_RELEASED = false;/);
   assert.match(edge, /shouldBlockTenantSensitiveAction\(action,\s*isPlatformOwner\)/);
   assert.match(runtime, /noValidWritePayloadSent: true/);
+  assert.match(runtime, /expectedMode === "gate-closed" \? "BLOCKED" : "PASS"/);
+  assert.match(runtime, /authorizationEvaluated: status !== "BLOCKED"/);
+  assert.match(runtime, /status === "BLOCKED" \? 2 : 1/);
   assert.match(runtime, /impossibleIdUsed: true/);
   assert.match(runtime, /revokeLocalSession/);
   assert.match(runtime, /secretValuesPrinted: false/);
@@ -41,5 +44,5 @@ test("protected staging acceptance runs and retains cross-module negative eviden
   assert.match(workflow, /environment:\s*staging/);
   assert.match(workflow, /cross-module-negative-evidence\.jsonl/);
   assert.match(workflow, /CROSS_MODULE_EXIT_CODE/);
-  assert.match(workflow, /fix\/staging-cross-module-gate-aware-acceptance-20261221/);
+  assert.match(workflow, /fix\/cross-module-423-blocked-and-pr-inventory-20261221/);
 });
