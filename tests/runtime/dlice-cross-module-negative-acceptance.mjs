@@ -151,7 +151,7 @@ async function main() {
     })).accessToken;
     const [financeProfiles, financeMemberships, financeAssignments] = await Promise.all([
       rows("admin_profiles", { select: "user_id,role,is_active", user_id: "eq." + financeUserId }),
-      rows("tenant_memberships", { select: "tenant_id,permissions,status", user_id: "eq." + financeUserId, status: "eq.active" }),
+      rows("tenant_memberships", { select: "tenant_id,role,permissions,status", user_id: "eq." + financeUserId, status: "eq.active" }),
       rows("branch_assignments", {
         select: "branch_id,employment_status,starts_on,ends_on,branches!inner(tenant_id),job_positions!inner(is_head_office,default_permissions)",
         user_id: "eq." + financeUserId, employment_status: "eq.active",
