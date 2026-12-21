@@ -44,5 +44,5 @@ test("protected Staging workflow supplies both existing test identities", () => 
   assert.ok(workflow.includes("environment: staging"));
   assert.ok(workflow.includes("cross-module-negative-evidence.jsonl"));
   assert.ok(workflow.includes("CROSS_MODULE_EXIT_CODE"));
-  assert.ok(workflow.includes("fix/cross-module-finance-tenant-read-acceptance-20261221"));
+  assert.ok(workflow.includes("branches: [staging, chore/staging-role-account-identifiers, fix/cross-module-423-blocked-and-pr-inventory-20261221]"));
 });
