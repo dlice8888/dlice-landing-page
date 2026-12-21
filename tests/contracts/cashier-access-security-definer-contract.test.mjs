@@ -21,11 +21,9 @@ test("Cashier attestation remains SECURITY INVOKER and never reads auth.users", 
 });
 
 test("Edge Function verifies Platform Owner and target confirmation through Auth Admin", () => {
-  assert.ok(edge.includes("const isPlatformOwner = isPlatformOwnerIdentity({"));
-  assert.ok(edge.includes("appMetadata: actor.user.app_metadata"));
-  assert.ok(edge.includes("allowlistedUserIds: PLATFORM_OWNER_USER_IDS"));
+  assert.ok(edge.includes("const isPlatformOwner = isPlatformOwnerIdentity({ userId: actor.user.id, profileRole: actor.profile.role, profileIsActive: actor.profile.is_active, appMetadata: actor.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS });"));
   assert.match(edge, /const isOwner = isPlatformOwner/);
-  assert.ok(edge.includes('if(!isOwner)return fail("Hanya Platform Owner'));
+  assert.ok(edge.includes('if(!isOwner)return fail("Hanya Platform Owner yang dapat menetapkan membership Cashier/POS.",403,origin);'));
   assert.match(edge, /admin\.auth\.admin\.getUserById\(userId\)/);
   assert.match(edge, /email_confirmed_at\|\|targetAuthUser\.phone_confirmed_at/);
   assert.match(edge, /admin\.rpc\("dlice_set_tenant_cashier_access_atomic"/);
