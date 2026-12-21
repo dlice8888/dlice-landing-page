@@ -13877,7 +13877,7 @@
     "date": "2026-12-21",
     "repository": "dlice8888/dlice-landing-page",
     "target_branch": "staging",
-    "staging_head_at_checkpoint": "9de4e13167b159fff2dd0fc39e9e2da838880430",
+    "staging_head_at_checkpoint": "3bc062a1f8c1816cfe9f5ec81ff5856855ddd170",
     "security_pr": {
       "number": 427,
       "status": "MERGED",
@@ -13891,23 +13891,19 @@
       "applied_only": [],
       "duplicate_source_versions": [],
       "duplicate_applied_versions": [],
-      "latest_version": "20261221163550",
       "result": "EXACT_PARITY",
-      "note": "176 source migration files exactly match 176 applied versions. Staging applied version 20261221163550 was reconciled to the canonical source filename; stale 20261221190000 filename removed. The RLS contract test path was updated to the applied source filename after the first post-merge static run exposed a stale path."
+      "note": "Freshly rechecked against Staging and staging branch. No source-only or applied-only versions."
     },
     "live_staging_checkpoint": {
       "project_ref": "higoadrzxnhzbbwhdbmh",
       "products": 5,
       "active_products": 3,
+      "cookies_products_registered": 0,
       "customer_price_policies": 0,
       "reseller_sales_orders": 0,
       "reseller_sales_order_items": 0,
       "reseller_order_approvals": 0,
-      "reseller_order_events": 0,
-      "reseller_order_idempotency": 0,
       "reseller_order_price_snapshots": 0,
-      "reseller_payment_instructions": 34,
-      "cookies_products_registered": 0,
       "cookies_catalog_import": "NOT_EXECUTED",
       "authenticated_reseller_e2e": "NOT_RUN",
       "e6_reconciliation": "NOT_PROVEN"
@@ -13927,7 +13923,7 @@
         "anon_execute": false,
         "authenticated_execute": true,
         "service_role_execute": false,
-        "disposition": "review caller paths before ACL change; warning retained"
+        "disposition": "Review all caller paths before changing ACL; warning retained."
       },
       "leaked_password_protection": "DISABLED_WARN"
     },
@@ -13936,26 +13932,10 @@
       "admin_profiles": 77,
       "auth_without_profile": 6,
       "profile_without_auth": 0,
-      "auth_only_claim_platform_owner_true": 0,
-      "auth_only_has_signed_in": 4,
-      "auth_only_never_signed_in": 2,
-      "auth_only_with_active_membership": 0,
-      "auth_only_with_active_branch_assignment": 0,
       "tenant_memberships": 76,
-      "active_memberships": 5,
-      "revoked_memberships": 71,
-      "membership_without_auth": 0,
       "branch_assignments": 42,
-      "active_assignments": 3,
-      "inactive_assignments": 39,
-      "assignment_without_auth": 0,
-      "assignment_without_branch": 0,
-      "assignment_without_job_position": 0,
-      "active_job_positions": 17,
       "branches_total": 156,
-      "active_branches": 6,
-      "planned_branches": 150,
-      "disposition": "six Auth-only identities have no platform_owner claim and no active membership/branch assignment; four have prior sign-in and two have never signed in. Keep unprovisioned pending business-owner classification."
+      "auth_only_disposition": "6 Auth-only identities remain unprovisioned pending business-owner classification."
     },
     "release_flags": {
       "TENANT_ISOLATION_RELEASED": false,
@@ -13979,6 +13959,18 @@
       "Complete Owner price import with approved effective timestamp, approval reference, Staging confirmation and authenticated Owner session",
       "Authenticated reseller H-2/cutoff/finalization/idempotency/approval E2E and database reconciliation",
       "P01-P09 tenant isolation probes and E6 acceptance"
-    ]
+    ],
+    "workflow_evidence": {
+      "successful_runs": [
+        50848360128,
+        50848360176
+      ],
+      "failed_runs": [
+        50848356972
+      ],
+      "failed_run_note": "staging-e6-fixture-cleanup workflow failed; no E6 acceptance credited."
+    },
+    "vercel_preview": "NO_DEPLOYMENT_FOUND_FOR_EXACT_HEAD",
+    "status": "FOUNDATION_RECONCILED; COOKIES_PRICING_IMPORT_AND_RESELLER_E2E_PENDING"
   }
 }
