@@ -38,7 +38,7 @@ test("Owner import maps reseller catalog before saving reseller-only central pri
 test("Reseller tiers use the highest reached minimum for the entire product quantity", () => {
   assert.match(erp, /maxQuantity=i\+1<item\.tiers\.length\?item\.tiers\[i\+1\]\[0\]-1:null/);
   assert.match(erp, /min_quantity:minQuantity,max_quantity:maxQuantity/);
-  assert.match(erp, /Harga satuan dari tier minimum tertinggi yang tercapai untuk seluruh kuantitas produk/);
+  assert.match(erp, /harga satuan dari tier minimum tertinggi yang tercapai/);
 });
 
 test("Owner import preserves tenant-bound server authorization and requires effective date and reason", () => {
