@@ -24,19 +24,16 @@ const confirmed = process.env.CONFIRM_STAGING_MUTATIONS === "true";
 const edgeUrl = new URL(base + "/functions/v1/dlice-orders");
 
 const priceList = [
-  { name: "Peyek Kacang Kembang Goyang", slug: "peyek-kacang-kembang-goyang", tiers: [[1,55000],[3,50000]] },
-  { name: "Akar Kelapa", slug: "akar-kelapa", tiers: [[1,55000],[3,50000]] },
-  { name: "Sagoon Taro Keju", slug: "sagoon-taro-keju", tiers: [[1,120000],[3,105000],[10,100000],[25,95000],[50,90000],[100,85000],[500,80000]] },
-  { name: "Bola Salju", slug: "bola-salju", tiers: [[1,100000],[3,85000],[10,80000],[25,75000],[50,70000],[100,65000],[500,60000]] },
-  { name: "Nastar", slug: "nastar", tiers: [[1,120000],[3,105000],[10,100000],[25,95000],[50,90000],[100,85000],[500,80000]] },
-  { name: "Lidah Kucing Rainbow", slug: "lidah-kucing-rainbow", tiers: [[1,115000],[3,100000],[10,95000],[25,90000],[50,85000],[100,80000],[500,75000]] },
-  { name: "Rambutan Cookies", slug: "rambutan-cookies", tiers: [[1,130000],[3,115000],[10,110000],[25,105000],[50,100000],[100,95000],[500,90000]] },
+  { name: "Bola Salju", slug: "bola-salju", buyerPrice: 100000, tiers: [[1,100000],[3,85000],[10,80000],[25,75000],[50,70000],[100,65000],[500,60000]] },
+  { name: "Nastar", slug: "nastar", buyerPrice: 120000, tiers: [[1,120000],[3,105000],[10,100000],[25,95000],[50,90000],[100,85000],[500,80000]] },
+  { name: "Lidah Kucing Rainbow", slug: "lidah-kucing-rainbow", buyerPrice: 115000, tiers: [[1,115000],[3,100000],[10,95000],[25,90000],[50,85000],[100,80000],[500,75000]] },
+  { name: "Rambutan Cookies", slug: "rambutan-cookies", buyerPrice: 130000, tiers: [[1,130000],[3,115000],[10,110000],[25,105000],[50,100000],[100,95000],[500,90000]] },
 ];
 const expectedTierCount = priceList.reduce((sum, product) => sum + product.tiers.length, 0);
-assert.equal(priceList.length, 7);
-assert.equal(expectedTierCount, 39);
+assert.equal(priceList.length, 4);
+assert.equal(expectedTierCount, 28);
 const manifestSha256 = createHash("sha256")
-  .update(JSON.stringify(priceList.map(({ name, slug, tiers }) => ({ name, slug, tiers }))))
+  .update(JSON.stringify(priceList.map(({ name, slug, buyerPrice, tiers }) => ({ name, slug, buyerPrice, tiers }))))
   .digest("hex");
 
 function assertEnvironment() {
@@ -126,7 +123,7 @@ try {
         action: "admin-save-product",
         name: expected.name,
         slug: expected.slug,
-        description: "Produk D’Lice untuk kanal reseller; harga ditentukan melalui kebijakan tier reseller.",
+        description: "Produk Cookies D’Lice untuk pembeli dan reseller; harga ditentukan melalui kebijakan harga Owner.",
         category: "pastry",
         display_order: 200 + index,
         unit_price_idr: null,
@@ -143,9 +140,9 @@ try {
   }
 
   if (action === "import") {
-    assert.equal(resolved.length, 7, "All seven products must be resolved before mapping.");
+    assert.equal(resolved.length, 4, "All four Cookies products must be resolved before mapping.");
     const effectiveFrom = new Date(effectiveFromRaw).toISOString();
-    const evidenceReference = ("Owner-approved reseller pricelist PR #408: " + reason).slice(0, 240);
+    const evidenceReference = ("Owner-approved four-Cookies price manifest: " + reason).slice(0, 240);
     const mapped = await edge(ownerSession.accessToken, {
       action: "erp-map-reseller-order-catalog",
       seller_tenant_id: scope.seller_tenant_id,
@@ -155,10 +152,29 @@ try {
       })),
     });
     assert.equal(mapped.ok, true);
-    assert.equal(Number(mapped.catalog?.mapped_count), 7);
+    assert.equal(Number(mapped.catalog?.mapped_count), 4);
 
+    let buyerWritten = 0;
     let written = 0;
     for (const product of resolved) {
+      const buyerSaved = await edge(ownerSession.accessToken, {
+        action: "admin-set-customer-price-tier",
+        seller_tenant_id: scope.seller_tenant_id,
+        customer_type: "standard",
+        scope: "central",
+        region_id: null,
+        branch_id: null,
+        product_id: product.productId,
+        min_quantity: 1,
+        max_quantity: null,
+        unit_price_idr: product.buyerPrice,
+        effective_from: effectiveFrom,
+        effective_to: null,
+        reason,
+        idempotency_key: "standard-price-v1:" + product.slug + ":1:" + effectiveFrom,
+      });
+      assert.ok(buyerSaved.policy?.policyId, "Owner buyer price action did not return a policy ID.");
+      buyerWritten++;
       for (let index = 0; index < product.tiers.length; index++) {
         const [minQuantity, unitPriceIdr] = product.tiers[index];
         const maxQuantity = index + 1 < product.tiers.length
@@ -184,14 +200,15 @@ try {
         written++;
       }
     }
-    assert.equal(written, 39);
+    assert.equal(buyerWritten, 4, "Exactly four standard buyer prices must be written.");
+    assert.equal(written, 28, "Exactly 28 reseller quantity tiers must be written.");
   }
 
   const productRows = await readRows("products", {
     select: "id,slug,name,is_active,unit_price_idr",
     slug: "in.(" + priceList.map((product) => product.slug).join(",") + ")",
   });
-  assert.equal(productRows.length, 7, "Expected exactly seven imported product slugs.");
+  assert.equal(productRows.length, 4, "Expected exactly four Cookies product slugs.");
   const productIds = productRows.map((product) => product.id);
   const idFilter = "in.(" + productIds.join(",") + ")";
   const mappings = await readRows("tenant_product_catalog", {
@@ -199,7 +216,7 @@ try {
     tenant_id: "eq." + scope.seller_tenant_id,
     product_id: idFilter,
   });
-  assert.equal(mappings.length, 7, "Expected seven reseller catalog mappings.");
+  assert.equal(mappings.length, 4, "Expected four reseller catalog mappings.");
   for (const mapping of mappings) {
     assert.equal(mapping.is_active, true);
     assert.equal(mapping.mapping_status, "approved");
@@ -213,10 +230,26 @@ try {
     policies = await readRows("customer_price_policies", {
       select: "id,seller_tenant_id,customer_type,scope,product_id,min_quantity,max_quantity,unit_price_idr,effective_from,effective_to,version,idempotency_key,created_by",
       seller_tenant_id: "eq." + scope.seller_tenant_id,
-      customer_type: "eq.reseller",
       scope: "eq.central",
       product_id: idFilter,
     });
+    const expectedBuyerByKey = new Map();
+    for (const product of priceList) {
+      expectedBuyerByKey.set("standard-price-v1:" + product.slug + ":1:" + effectiveFrom, product.buyerPrice);
+    }
+    const buyerPolicies = policies.filter((policy) => expectedBuyerByKey.has(policy.idempotency_key));
+    assert.equal(buyerPolicies.length, 4, "Exactly four standard buyer price policies must be persisted.");
+    for (const policy of buyerPolicies) {
+      const product = productRows.find((row) => row.id === policy.product_id);
+      assert.equal(policy.customer_type, "standard");
+      assert.equal(product?.slug, policy.idempotency_key.split(":")[1]);
+      assert.equal(Number(policy.min_quantity), 1);
+      assert.equal(policy.max_quantity, null);
+      assert.equal(Number(policy.unit_price_idr), expectedBuyerByKey.get(policy.idempotency_key));
+      assert.equal(new Date(policy.effective_from).toISOString(), effectiveFrom);
+      assert.equal(policy.effective_to, null);
+      assert.equal(policy.created_by, ownerUserId);
+    }
     const expectedByKey = new Map();
     for (const product of priceList) {
       for (let index = 0; index < product.tiers.length; index++) {
@@ -227,7 +260,7 @@ try {
       }
     }
     const imported = policies.filter((policy) => expectedByKey.has(policy.idempotency_key));
-    assert.equal(imported.length, 39, "Exactly 39 imported reseller price tiers must be persisted.");
+    assert.equal(imported.length, 28, "Exactly 28 imported reseller price tiers must be persisted.");
     for (const policy of imported) {
       const expected = expectedByKey.get(policy.idempotency_key);
       const product = productRows.find((row) => row.id === policy.product_id);
@@ -250,7 +283,9 @@ try {
     seller_tenant_id: "verified",
     product_count: productRows.length,
     mapping_count: mappings.length,
-    tier_count: action === "import" ? 39 : null,
+    buyer_price_count: action === "import" ? 4 : null,
+    tier_count: action === "import" ? 28 : null,
+    price_policy_count: action === "import" ? 32 : null,
     effective_from: action === "import" ? new Date(effectiveFromRaw).toISOString() : null,
     product_slugs: priceList.map((product) => product.slug),
     mutation_performed: action === "import",
