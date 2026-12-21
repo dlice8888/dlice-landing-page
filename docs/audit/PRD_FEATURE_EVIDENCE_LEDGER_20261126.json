@@ -4,7 +4,7 @@
   "repository": "dlice8888/dlice-landing-page",
   "source_matrix_commit": "5cd77aa5eb927485d69fa8c5d601dca244fadb92",
   "prd_feature_count": 189,
-  "status": "MIGRATION_PARITY_177_OF_177; RLS_NO_POLICY_ZERO; COOKIES_PRICING_IMPORTED; RESELLER_ACCEPTANCE_NOT_RUN",
+  "status": "MIGRATION_PARITY_177_OF_177; RLS_NO_POLICY_ZERO; COOKIES_PRICING_IMPORTED; WORKFLOW_PUBLISHED_MAIN; RESELLER_ACCEPTANCE_NOT_RUN",
   "source_counts": {
     "PARTIAL": 139,
     "NOT VERIFIED": 49,
@@ -13877,7 +13877,7 @@
     "date": "2026-12-22",
     "repository": "dlice8888/dlice-landing-page",
     "target_branch": "staging",
-    "staging_head_at_checkpoint": "7cfcb609ec28602b6706b2871efd145e12066e37",
+    "staging_head_at_checkpoint": "545636dd74728c491d3ec7bfe5724b91321dec25",
     "migration_reconciliation": {
       "source_sql_files": 177,
       "applied_versions": 177,
@@ -14077,6 +14077,77 @@
         "payment_proof_and_hq_approval": "NOT_IMPLEMENTED_OR_VERIFIED",
         "finance_e6": "NOT_PROVEN"
       }
+    },
+    "followup_verification": {
+      "date": "2026-12-22",
+      "staging_head": "545636dd74728c491d3ec7bfe5724b91321dec25",
+      "source_tree_commit": "7cfcb609ec28602b6706b2871efd145e12066e37",
+      "migration_reconciliation": {
+        "source_sql_files": 177,
+        "applied_versions": 177,
+        "source_only": [],
+        "applied_only": [],
+        "duplicate_source_versions": [],
+        "duplicate_applied_versions": [],
+        "result": "EXACT_PARITY",
+        "latest_version": "20261221165523"
+      },
+      "rls": {
+        "rls_enabled_tables": 253,
+        "rls_tables_without_policy": 0
+      },
+      "products_and_prices": {
+        "total_products": 9,
+        "cookies_products_active": 4,
+        "standard_price_policies": 4,
+        "reseller_price_policies": 28,
+        "total_price_policies": 32,
+        "seller_tenant_id": "00000000-0000-4000-8000-000000000001",
+        "scope": "central",
+        "effective_from": "2026-12-22T00:00:00+07:00",
+        "created_by": "378f02bc-2719-4b07-9107-4ce94299aa27",
+        "reseller_sales_orders": 0,
+        "reseller_sales_order_items": 0,
+        "reseller_order_price_snapshots": 0
+      },
+      "identity": {
+        "auth_users": 83,
+        "profiles": 77,
+        "tenant_memberships": 76,
+        "active_memberships": 5,
+        "branch_assignments": 42,
+        "active_branch_assignments": 3,
+        "branches": 156,
+        "active_branches": 6
+      },
+      "security": {
+        "public_security_definer_functions": 83,
+        "anon_execute_count": 0,
+        "authenticated_execute_count": 1,
+        "authenticated_function": "public.pos_resolve_tenant_account_type(uuid)",
+        "function_body_checks_auth_uid_membership_or_platform_owner_and_active_trial_tenant": true,
+        "disposition": "No ACL change; caller-path review and negative tests remain required.",
+        "leaked_password_protection": "DISABLED_WARN"
+      },
+      "workflow_publication": {
+        "pr": 430,
+        "merged": true,
+        "merge_commit": "5a0ad03ce0f0bfc222f6a2245b112c1c04c73f9e",
+        "default_branch": "main",
+        "workflow_id": 462864861,
+        "state": "active",
+        "workflow_path": ".github/workflows/staging-reseller-cookies-order-e2e.yml",
+        "dispatch_tool_available_in_current_connection": false,
+        "live_acceptance": "NOT_RUN"
+      },
+      "unresolved": [
+        "Run manual workflow_dispatch on ref staging with confirm_staging_mutations=true; verify 15 persisted QA orders and 57 item lines.",
+        "Enable leaked-password protection through Supabase Auth settings.",
+        "Review pos_resolve_tenant_account_type authenticated RPC caller path and negative tests before changing ACL.",
+        "Classify six Auth-only identities before provisioning or disabling.",
+        "Implement and verify reseller payment-proof submission, HQ approval and settlement.",
+        "Complete Finance E6 and downstream inventory/production/fulfillment reconciliation."
+      ]
     }
   }
 }
