@@ -46,7 +46,7 @@ This is exact version-prefix parity. It does not substitute for full disposable 
 
 ### Online order payment reconciliation
 
-Three legacy online bank-transfer payments are persisted as paid, each Rp220.000 (Rp660.000 total). All three have a stored private proof object and verification metadata. The three objects have identical ETag metadata; file existence is verified, but the image contents and corresponding bank credits have not been independently authenticated.
+Three active legacy online bank-transfer payments are persisted as paid, each Rp220.000 (Rp660.000 total). Two earlier attempts (orders #1 and #2) are explicitly marked `superseded` and have no proof; they must not be double-counted. All three active paid records have a stored private proof object and verification metadata. The three objects have identical ETag metadata; file existence is verified, but the image contents and corresponding bank credits have not been independently authenticated.
 
 All three payments lack a linked `payment_settlement_items` row and a payment-sourced or order-sourced Finance journal entry. Their orders have `receipt_version=1` but no `receipt_snapshot`, no confirmed receipt version, no branch assignment, and `fulfillment_status=unassigned`. No order-linked production/Finished Goods chain or POS shift-close relation can be established. Do not synthesize receipt, settlement, production, Finished Goods, or journal records. Keep them as reconciliation exceptions until the bank statement/provider source and proof contents are matched.
 
@@ -61,8 +61,8 @@ There are also 119 separate `POS-QA-RESELLER-E6` sales in the staging QA cohort 
 ### Approved product and E6 preflight
 
 - Product `A` exists at Rp10.000 but is inactive.
-- It has no active tenant catalog mapping, Owner approval/publish metadata, or customer price policy.
-- The legacy active products are not published in the tenant catalog either; the reseller catalog currently has no active product/tier to select.
+- Staging currently has 5 product rows (3 active), only 1 tenant catalog mapping row (inactive), and 0 customer price policies.
+- Product `A` has no active tenant catalog mapping, Owner approval/publish metadata, or customer price policy. The other active products are not published in the tenant catalog either; the reseller catalog currently has no active product/tier to select.
 
 Therefore the approved product prerequisite is **NOT MET**. Do not activate, publish, or invent a reseller tier through direct SQL. Cashier POS E6 and Reseller E6 remain blocked until the Owner workflow explicitly activates the product and saves the required effective buyer/reseller price policies. Reseller E6 additionally requires its fixture-readiness gate.
 
@@ -88,3 +88,18 @@ Run 50805517111 executed authenticated P01-P09 (9 PASS), then the cross-module p
 - Payment/settlement/receipt/journal/production/Finished Goods/shift-close E6 reconciliation: NOT PASSED.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
 - Production remains audit-only.
+
+
+## Post-merge exact-HEAD revalidation — 2026-12-21
+
+PR #406 was squash-merged as `74d6d9b6799a3705b2dcaa98ea8896672d1dd858`. The current Staging branch HEAD is that exact commit.
+
+- P01–P09: **9 PASS / 0 FAIL / 0 BLOCKED / 0 SKIPPED**, authenticated run 50806447568.
+- Cross-module: **1 PASS / 8 BLOCKED / 0 FAIL / 0 SKIPPED**. The P2P branch-scope check passed. O2C, Finance, and guarded mutations remain BLOCKED by HTTP 423 while release gates are closed. The workflow's enforcement step correctly fails the overall run rather than marking the cross-module acceptance as PASS.
+- Free quality checks: PASS, run 50806447539.
+- Feature acceptance and Midtrans contracts: PASS, run 50806447538.
+- Staging workflow mutation policy audit: PASS, run 50806447616.
+- Vercel status: success.
+- PR #406 changes test/acceptance semantics and policy allowlisting only; no database migration or business-row mutation was introduced.
+
+The exact Staging HEAD therefore has authenticated P01–P09 PASS, but cross-module acceptance and E6 remain blocked. Release flags remain false.
