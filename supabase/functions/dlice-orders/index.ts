@@ -3727,11 +3727,17 @@ if(action==="erp-executive-branch-kpis"){
     if(!isOwner)return fail("Hanya Platform Owner yang dapat menetapkan membership Cashier/POS.",403,origin);
     const userId=safeText(body.user_id,80),branchId=safeText(body.branch_id,80);
     if(!userId||!branchId)return fail("Akun staf dan cabang wajib dipilih.",422,origin);
+    // Auth Admin is the trusted source for confirmation state; do not query auth.users
+    // from Postgres or grant broad auth.users privileges to service_role.
+    const {data:targetAuthData,error:targetAuthError}=await admin.auth.admin.getUserById(userId);
+    const targetAuthUser=targetAuthData?.user;
+    if(targetAuthError||!targetAuthUser||!(targetAuthUser.email_confirmed_at||targetAuthUser.phone_confirmed_at))
+      return fail("Akun staf harus sudah mengonfirmasi email atau nomor telepon sebelum ditetapkan sebagai Cashier/POS.",409,origin);
     const {data,error}=await admin.rpc("dlice_set_tenant_cashier_access_atomic",{
       p_actor_user_id:actor.user.id,p_branch_id:branchId,p_target_user_id:userId,
     });
     if(error?.code==="PGRST202"||error?.code==="42883")return fail("CASHIER_ACCESS_MIGRATION_NOT_APPLIED: migration cashier access belum diterapkan ke staging.",503,origin);
-    if(error||!data)return fail("Perubahan membership Cashier/POS ditolak; pastikan akun sudah confirmed, membership aktif, dan hanya memiliki satu assignment Cashier/POS pada cabang ini.",409,origin);
+    if(error||!data)return fail("Perubahan membership Cashier/POS ditolak; pastikan membership aktif dan hanya ada satu assignment Cashier/POS pada cabang ini.",409,origin);
     return json({ok:true,cashier_access:data},200,origin);
   }
 
