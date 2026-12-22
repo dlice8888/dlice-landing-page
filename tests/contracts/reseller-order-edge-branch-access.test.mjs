@@ -56,3 +56,10 @@ test("due prices are finalized before reseller order listing or new order creati
   assert.match(edge, /if \(finalizeError \|\| Number\(finalized\?\.failedCount \|\| 0\) > 0\)/);
   assert.match(edge, /RESELLER_TIER1_RETAIL_PRICE_PARITY_REQUIRED/);
 });
+
+test("reseller provisional edits carry a durable idempotency key end-to-end", () => {
+  assert.match(edge, /const idempotencyKey = safeText\(body\.idempotency_key, 160\)/);
+  assert.match(edge, /p_idempotency_key: idempotencyKey/);
+  assert.match(ui, /idempotencyKey:crypto\.randomUUID\(\)/);
+  assert.match(ui, /idempotency_key:resellerEditingOrder\.idempotencyKey/);
+});
