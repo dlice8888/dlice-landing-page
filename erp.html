@@ -451,7 +451,7 @@ async function startResellerOrderEdit(order){
  await loadResellerOrderCatalog();
  for(const item of order.items||[]){const input=$('resellerQty_'+item.product_id);if(input)input.value=String(item.quantity)}
  $('resellerFulfillmentDate').value=order.fulfillment_date;
- resellerEditingOrder={id:order.id,stateVersion:Number(order.state_version||1)};
+ resellerEditingOrder={id:order.id,stateVersion:Number(order.state_version||1),idempotencyKey:crypto.randomUUID()};
  $('submitResellerOrder').textContent='Simpan perubahan pesanan';
  $('resellerOrderResult').textContent='Mengubah RSO-'+order.order_number+'. Perubahan hanya dapat disimpan sebelum cutoff.';
  resellerEstimate();
@@ -466,7 +466,7 @@ $('submitResellerOrder')?.addEventListener('click',async()=>{
  button.disabled=true;
  try{
   if(resellerEditingOrder){
-   const {data}=await call('erp-edit-reseller-sales-order',{branch_id:branch.id,order_id:resellerEditingOrder.id,expected_version:resellerEditingOrder.stateVersion,items});
+   const {data}=await call('erp-edit-reseller-sales-order',{branch_id:branch.id,order_id:resellerEditingOrder.id,expected_version:resellerEditingOrder.stateVersion,items,idempotency_key:resellerEditingOrder.idempotencyKey});
    result.textContent='Perubahan pesanan tersimpan. Harga final dan tagihan menunggu cutoff H-2.';
    resetResellerOrderEdit();
   }else{
