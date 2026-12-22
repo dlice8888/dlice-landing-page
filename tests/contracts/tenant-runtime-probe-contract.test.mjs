@@ -15,3 +15,6 @@ test("role probes require active profile, membership, permission and scoped bran
 test("expanded workflow only runs from staging or the named probe candidate and checks source contract first",()=>{assert.match(w,/refs\/heads\/test\/staging-role-authorization-probes-20261215/);assert.match(w,/Validate role-probe source and contract without Staging credentials/);assert.match(w,/Run read-only role-based P01-P15/);assert.match(w,/summary\?\.blocked \?\? 15/);});
 
 test("missing role prerequisites are recorded as BLOCKED, not a false PASS",()=>{assert.match(p,/FIXTURE_REQUIRED:/);assert.match(p,/fixtureBlocked\?"BLOCKED":"FAIL"/);assert.match(p,/prerequisiteBlocked:fixtureBlocked/);});
+
+
+test("P10-P15 role groups execute independently after an earlier role-group failure",()=>{assert.match(p,/try\{[\s\S]*const resellerScope/);assert.match(p,/for\(const id of \["P10","P11"\]\)/);assert.match(p,/for\(const id of \["P12","P13"\]\)/);assert.match(p,/for\(const id of \["P14","P15"\]\)/);assert.match(p,/Independent reseller probe group failed/);assert.match(p,/Independent cashier probe group failed/);assert.match(p,/Independent finance probe group failed/);});
