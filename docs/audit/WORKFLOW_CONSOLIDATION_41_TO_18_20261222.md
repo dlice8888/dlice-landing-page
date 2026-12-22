@@ -1,18 +1,18 @@
-# FnB OS GitHub governance consolidation — 41 workflows → 18 domains
+# FnB OS GitHub governance consolidation — 32 Staging workflows → 18 domains
 
 Date: 2026-12-22
 Repository: `dlice8888/dlice-landing-page`
-Observed Staging HEAD: `e6bb37e6e67284a10ef9e1ae8ad4ff20cc8171ee`
+Observed Staging HEAD: `59fb6ebe336f2f2653fabede8540bed5449f84f4`
 
 ## Target and current measured state
 
 | Object | Current | Target | Disposition |
 |---|---:|---:|---|
 | Open implementation issues | 18 | ≤18 | Achieved: exactly #322–#339 |
-| Open PRs | 45 | ≤18 | Not achieved; three redundant PRs closed after provenance checks |
-| Staging workflow YAML files | 41 | ≤18 | Not achieved; mapping below is the approved consolidation inventory, not a deletion authorization |
+| Open PRs | 37 | ≤18 | Not achieved; bulk snapshots and superseded OIDC drafts closed; 19 excess remain |
+| Staging workflow YAML files | 32 | ≤18 | Not achieved; main is now 18; Staging still needs job-by-job consolidation |
 
-Historic merged/closed PRs remain visible as audit records. The target concerns active work and executable workflow definitions, not deletion of history.
+Main workflow YAML count is exactly 18 after PR #447. Staging workflow YAML count remains 32. PR #445 and #450 are merged to Staging; PR #447 is merged to main. PRs #111, #117, #246, #361, #448 and #449 are closed with source branches preserved. Historic merged/closed PRs remain visible as audit records. The target concerns active work and executable workflow definitions, not deletion of history.
 
 ## Canonical issue ownership (one per domain)
 

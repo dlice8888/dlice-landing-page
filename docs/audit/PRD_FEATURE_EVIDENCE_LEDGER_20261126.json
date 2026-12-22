@@ -4,7 +4,7 @@
   "repository": "dlice8888/dlice-landing-page",
   "source_matrix_commit": "ff406de61fbe271030641e5dd19ad4b9d0972d60",
   "prd_feature_count": 189,
-  "status": "P0_SOURCE_APPLIED_MIGRATION_CROSSWALK_179_179_PASS; TARGETED_RLS_PASS; COOKIES_CATALOG_APPROVED_BUT_UNPUBLISHED; BUYER_AND_RESELLER_PRICES_PRESENT; RESELLER_CUTOFF_SCHEDULER_ACTIVE; POST_CUTOFF_QA_FINALIZATION_PENDING_2026_12_23_0000_WIB; PAYMENT_FINANCE_E6_PENDING; TWO_SECURITY_WARNINGS_OPEN; MAIN_18_WORKFLOWS_STAGING_32_OPEN_PRS_38",
+  "status": "P0_MIGRATION_PARITY_179_179; RLS_ZERO_GAPS; P01_P09_PASS_9_OF_9; P2P_O2C_FINANCE_READ_BOUNDARIES_PASS; WRITE_PROBES_BLOCKED_BY_CLOSED_RELEASE_GATES; RESELLER_PROVISIONAL_E2E_PASS; POST_CUTOFF_FINALIZATION_PENDING; PAYMENT_FINANCE_E6_PENDING; MAIN_WORKFLOWS_18; STAGING_WORKFLOWS_32; OPEN_PRS_37",
   "source_counts": {
     "PARTIAL": 140,
     "NOT VERIFIED": 48,
@@ -13992,14 +13992,101 @@
     "edge_function_deployment": "dlice-orders version 128; verify_jwt=false; application-level authentication and action-specific tenant checks retained",
     "tenant_isolation_release": "false — global release gate intentionally remains closed; only four reseller branch-scoped actions are individually certified by negative E2E",
     "public_tenant_routing_release": "false",
-    "authenticated_reseller_order_e2e": "PASS for provisional order path; post-cutoff snapshot/finalization still pending actual cutoff",
+    "authenticated_reseller_order_e2e": {
+      "run_id": 51067730922,
+      "status": "PASS",
+      "qa_orders": [
+        "3a9d76d8-72cd-447b-9b40-9da02e2a6efc",
+        "db155f14-70b6-4df3-ab75-57f57f6a62d7"
+      ],
+      "product": "Bola Salju",
+      "quantity_per_order": 3,
+      "expected_unit_price_idr": 85000,
+      "expected_total_idr": 255000,
+      "cutoff_at": "2026-12-23T00:00:00+07:00",
+      "post_cutoff_snapshot_and_owner_decision": "PENDING"
+    },
     "owner_approval": "Owner inbox read without branch_id PASS; approval before finalization correctly rejected",
     "payment_settlement_finance_e6": "NOT_PROVEN",
     "leaked_password_protection": "NOT_ENABLED",
     "production": "AUDIT_ONLY",
-    "note": "Staging only. Two QA provisional orders remain in the system with accurate Cookies product and quantity-tier data. Their D-2 cutoff is 2026-12-23 00:00 Asia/Jakarta; scheduler is active. Do not claim E6 until final snapshots, Owner decision, payment, settlement, receipt, Kitchen/fulfillment, stock ledger and Finance journal reconcile."
+    "note": "Staging only. Two QA provisional orders remain in the system with accurate Cookies product and quantity-tier data. Their D-2 cutoff is 2026-12-23 00:00 Asia/Jakarta; scheduler is active. Do not claim E6 until final snapshots, Owner decision, payment, settlement, receipt, Kitchen/fulfillment, stock ledger and Finance journal reconcile.",
+    "current_staging_head": "59fb6ebe336f2f2653fabede8540bed5449f84f4",
+    "staging_tenant_isolation_run": {
+      "run_id": 51071024718,
+      "overall_workflow": "FAILURE — cross-module mutation probes remain BLOCKED by expected HTTP 423 closed release gate",
+      "p01_p09": {
+        "status": "PASS",
+        "pass": 9,
+        "fail": 0,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "auth_action_probes": "PASS",
+      "p2p_branch_scope_read": "PASS — own branch 200, foreign tenant 403",
+      "o2c_branch_scope_read": "PASS — own branch 200, foreign tenant 403",
+      "finance_manager_denied": "PASS — 403",
+      "finance_own_tenant_read": "PASS — 200",
+      "finance_foreign_tenant_denied": "PASS — 403",
+      "finance_settlement_and_cash_mutations": "BLOCKED — expected HTTP 423; no business payload sent",
+      "p2p_o2c_stock_mutations": "BLOCKED — expected HTTP 423 before target lookup",
+      "release_flags": {
+        "TENANT_ISOLATION_RELEASED": false,
+        "PUBLIC_TENANT_ROUTING_RELEASED": false
+      }
+    },
+    "finance_qa_fixture": {
+      "identity": "dedicated QA Finance Controller",
+      "profile_role": "branch_worker",
+      "profile_active": true,
+      "membership_role": "finance",
+      "membership_status": "active",
+      "permissions": [
+        "finance",
+        "reports",
+        "audit"
+      ],
+      "branch_code": "DLC-HQ",
+      "job_position": "finance_controller",
+      "head_office": true,
+      "fixture_source": "existing active Auth identity; workflow maps the cross-module test to STAGING_QA_FINANCE_CONTROLLER_USER_ID"
+    },
+    "workflow_pr_issue_counts": {
+      "open_issues": 18,
+      "open_prs": 37,
+      "main_workflows": 18,
+      "staging_workflows": 32,
+      "target": 18
+    },
+    "merged_prs": [
+      {
+        "number": 445,
+        "branch": "staging",
+        "merge_commit": "6775551c8aac6e7365d82ff57ebd73e6bd7e33ad",
+        "purpose": "Reseller provisional pricing/cutoff/finalization/Owner approval"
+      },
+      {
+        "number": 450,
+        "branch": "staging",
+        "merge_commit": "59fb6ebe336f2f2653fabede8540bed5449f84f4",
+        "purpose": "Use active QA Finance Controller identity for cross-module probes"
+      },
+      {
+        "number": 447,
+        "branch": "main",
+        "purpose": "Retire stale migration-history repair workflow; main workflow count 18"
+      }
+    ],
+    "closed_prs": [
+      111,
+      117,
+      246,
+      361,
+      448,
+      449
+    ]
   },
-  "current_staging_head": "8f3634bea50ee26ba11cf3e5bf2a877c643c2865",
+  "current_staging_head": "59fb6ebe336f2f2653fabede8540bed5449f84f4",
   "implementation_candidate_pr": 445,
   "implementation_candidate_commit": "660ed3011ef1d78e2c0c16ef667fa39850e6f5c8",
   "implementation_candidate_branch": "feat/reseller-cutoff-cron-followup-20261222",
@@ -14117,5 +14204,12 @@
       "pr445": "MERGED_TO_STAGING",
       "pr447": "MERGED_TO_MAIN"
     }
-  }
+  },
+  "workflow_counts": {
+    "main": 18,
+    "staging": 32,
+    "target": 18
+  },
+  "open_issue_count": 18,
+  "open_pr_count": 37
 }

@@ -343,3 +343,58 @@ The owner issue map is #322–#339, one issue per domain. Current PR owner candi
 - Domain 18 Quality / Compliance / Security: #319 merged.
 
 This is a canonical owner/status snapshot, not a claim that all 18 domains have complete file-level provenance. #71–#288 inherited/stacked-branch file/blob/SQL ledger remains incomplete; #289–#344 file-level audit is complete only for the explicit PRs and paths documented above, not every PR in the range.
+
+
+## 22. Order Management Staging application and final filename parity
+
+- PR #350 merged to Staging at `a483c3d2dbde965b49ba3559313bdc19c85e614c`.
+- Its exact-head CI included successful full disposable PostgreSQL migration replay and all Order-related contracts. The full quality suite passed after its initial run; all final PR-head workflows passed.
+- Four Order migrations applied sequentially. Live Supabase history:
+  - `20261216194403` — `order_queue_stable_keyset_cursor`
+  - `20261216194408` — `order_branch_failover_primary_preference`
+  - `20261216194411` — `atomic_online_order_idempotency_forward`
+  - `20261216194413` — `order_status_notification_outbox_enqueue`
+- PR #351 merged filename-only parity at `9de29b1ea1a5c0cd3756cdf242e38515992888e6`. All four source blobs match their pre-rename exact blob SHAs and byte counts; old timestamped paths are absent. No SQL reapplication and no `schema_migrations` edit.
+- PR #351 exact-head quality, CRM replay, KDS, feature/Midtrans and disposable PostgreSQL migration replay all passed after the four contract tests were corrected to read the applied Staging filename prefixes.
+- Post-merge push workflows are running at this checkpoint; their final conclusions are not yet recorded.
+
+## 23. Current release acceptance after Order migration
+
+- Staging migration history: 163 rows, including all four Order versions and prior #304 replacement / requisition / Finance / Admin ACL records.
+- Live Order ACL/RLS: `online_order_idempotency` RLS enabled; anon/authenticated SELECT denied; service_role SELECT allowed. Order RPCs checked deny anon/authenticated EXECUTE and allow service_role EXECUTE.
+- Read-only ledger counts at this checkpoint: orders 7; order_items 21; order timeline events 0; order notification outbox 0; online idempotency rows 0; purchase orders/items/receipts/receipt items 0; supplier invoices 0; production batches/consumptions/outputs 0; Finished Goods movements 0; HR employee records 0; Finance journal entries 166.
+- These are data-presence checks, not E6 reconciliation. No synthetic rows were inserted.
+- P01–P09 authenticated runtime run remains NOT EXECUTED. The earlier #306 run failed in the test harness at P05; #321 contains the two-session OIDC approach but remains stale and has not completed its manual acceptance dispatch.
+- QA Finance Controller provisioning remains SKIPPED in the workflow. Contract tests pass; the actual provisioning job does not run on pull_request/push events.
+- No workflow-dispatch action is exposed by the connected GitHub toolset. Do not replace the approved manual workflow path with direct Auth metadata edits or SQL inserts.
+
+## 24. Resolved owner PR replacements
+
+- #346 merged as Finance migration filename/history parity.
+- #343 closed unmerged; its Admin ACL behavior is owned by clean current-Staging PR #348, merged and applied. #349 then aligned the source filename with applied history.
+- #344 closed unmerged; its audited 24-path Order source port is owned by clean current-Staging PR #350, merged and applied. #351 aligned the four migration source filenames with applied history.
+- #284 remains open for residual file-level disposition; #344 closure does not close its inherited or other unique files.
+- #351 is a provenance-only rename PR; no behavior changes are included in it.
+
+## 25. Remaining global provenance scope
+
+The current PR metadata index contains 255 PR records in the requested #71–#344 range. #170 is not a pull request (404 from the PR endpoint), and #322–#339 are issue records, not PRs. A full file-by-file blob/SQL manifest for all 255 PRs has NOT been completed by this checkpoint. The existing manifests are detailed for selected owners and supersession chains, not a complete per-file inventory for the full range. Do not mark the 18-domain canonical manifest as complete until every PR's changed path, exact base/head SHA, file blob, SQL fingerprint, inherited parent owner, dependency and unique canonical owner has been reconciled.
+
+
+## Additional file-level provenance continuation — 2026-12-17
+
+- PR #73/#74 snapshot: #73 has 126 changed files / 45 migration paths; #74 has 162 / 52. #79 is an older inherited snapshot and is 35 commits behind #74 with no ahead commits.
+- All 52 migration sources in #74 are mapped to current Staging: 48 exact path/blob matches; four historical paths map to normalized or hardened current sources. The 12 migration files in #141 were independently fetched at both PR head and current Staging and all 12 blobs/byte counts match.
+- PR #77/#78 migration duplicates resolve to #138 hardened source and #141 normalized versions. PR #86/#90/#98 branch-worker migration resolves to one applied source. PR #109/#112 source SQL is byte-identical to the applied #141 normalized paths. PR #120/#122 migration sources are mapped to current applied paths; four #120 service-role guards were hardened from `auth.role()` to JWT role claim in the current source.
+- PR #123's old online-idempotency SQL is superseded by #350's forward migration, which adds server-side pricing resolution and immutable price snapshots. PR #125/#127 order-expiry source is byte-identical across those PRs; #127 payment-proof and stale-attempt migrations remain unapplied.
+- Current file-level slice and exact blob/byte evidence: `docs/audit/PR_FILE_PROVENANCE_071_103_VERIFIED_SLICE_20261217.md`.
+- Current 18-domain disposition: `docs/audit/CANONICAL_18_DOMAIN_OWNER_MAP_20261217.md`. It marks unassigned domains and multi-PR domains rather than inventing a single owner.
+
+## Current staging acceptance refresh
+
+- PR #350 merged to Staging at `a483c3d2dbde965b49ba3559313bdc19c85e614c`; all ten exact-head PR workflows succeeded, including disposable PostgreSQL migration replay.
+- PR #351 merged at `9de29b1ea1a5c0cd3756cdf242e38515992888e6`; filename-only Order migration parity is preserved byte-for-byte.
+- Staging migration history: 163 rows; Order applied versions `20261216194403`, `20261216194408`, `20261216194411`, `20261216194413`.
+- Order RLS/ACL: `online_order_idempotency` RLS enabled; anon/authenticated SELECT denied, service_role SELECT allowed; checked Order RPCs deny anon/authenticated EXECUTE and allow service_role.
+- QA Finance provisioning job remains `skipped` (contract-tests passed). P01–P09 have no current-head authenticated run. E6 is not proven.
+- Read-only E6 counts: orders 7, order_items 21, order timeline events 0, notification outbox 0, online_order_idempotency 0; purchase requisitions/POs/receipts 0; production batches/consumptions/outputs 0; Finished Goods movements 0; HR employee records 0; Finance journal entries 166.
