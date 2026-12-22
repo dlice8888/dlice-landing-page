@@ -3718,6 +3718,7 @@ if(action==="erp-executive-branch-kpis"){
     if (error) {
       const message = error.message || "";
       return fail(message.includes("RESELLER_H2_CUTOFF_PASSED") ? "Cutoff pemesanan H-2 sudah lewat untuk tanggal tersebut."
+        : message.includes("RESELLER_TIER1_RETAIL_PRICE_PARITY_REQUIRED") ? "Harga tier pertama reseller harus sama dengan harga pembeli."
         : message.includes("RESELLER_PRICE_TIER_NOT_FOUND") ? "Quantity tidak memiliki tier harga reseller yang aktif."
         : message.includes("RESELLER_PRODUCT_NOT_AVAILABLE") ? "Produk tidak tersedia pada katalog D’Lice yang dipublikasikan."
         : message.includes("RESELLER_ORDER_IDEMPOTENCY_MISMATCH") ? "Kunci retry sudah terpakai untuk isi pesanan berbeda."
