@@ -43,3 +43,12 @@ The current Edge implementation processes due orders before listing reseller his
 ## Current status
 
 Draft PR #442. The current Staging baseline has 177 source migrations and 177 applied versions; this candidate adds one new source migration that is not applied to Staging. The PR's disposable replay and pgTAP evidence are pending. No shared Staging or Production business data has been changed.
+
+
+## Scheduler and edit-idempotency refinement — 22 Dec 2026
+
+- The `pg_cron` scheduler now runs every minute without depending on a reseller user request.
+- A private `internal.reseller_cutoff_finalizer_runs` ledger records success, partial failure, failure, counts, timestamps and sanitized error state; API roles have no schema/table/function access.
+- The finalizer accepts the trusted `postgres` scheduler session or a `service_role` JWT; it still rejects `anon` and `authenticated`.
+- Provisional edit idempotency key is now passed from the reseller UI through the Edge Function to the RPC; the UI retains the key for retries.
+- The latest exact-head migration replay and pgTAP results are pending for this refinement.
