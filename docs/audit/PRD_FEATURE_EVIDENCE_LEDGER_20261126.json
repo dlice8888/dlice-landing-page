@@ -4,7 +4,7 @@
   "repository": "dlice8888/dlice-landing-page",
   "source_matrix_commit": "ff406de61fbe271030641e5dd19ad4b9d0972d60",
   "prd_feature_count": 189,
-  "status": "MIGRATION_PARITY_177_OF_177; RLS_NO_POLICY_ZERO; COOKIES_PRICING_IMPORTED; RESELLER_CUTOFF_PR442_DRAFT; DISPOSABLE_REPLAY_PENDING; AUTHENTICATED_E2E_PENDING",
+  "status": "MIGRATION_PARITY_177_APPLIED_178_SOURCE; COOKIES_PRICING_IMPORTED; RESELLER_CUTOFF_HQ_APPROVAL_IMPLEMENTED; EXACT_HEAD_REPLAY_PENDING; AUTHENTICATED_E2E_PENDING",
   "source_counts": {
     "PARTIAL": 140,
     "NOT VERIFIED": 48,
@@ -13899,10 +13899,34 @@
       "20261222183000"
     ],
     "applied_only_versions": [],
-    "note": "The sole source-only migration is the reseller provisional pricing/cutoff finalization candidate. It is intentionally not applied to hosted Staging pending exact-head replay and explicit staging migration authorization."
+    "note": "Candidate migration is source-only pending exact-head replay and explicit staging migration authorization. Do not treat candidate code or disposable CI as hosted Staging acceptance.",
+    "candidate_pr": 445,
+    "candidate_branch": "feat/reseller-cutoff-cron-followup-20261222",
+    "candidate_head": "9ba9c5d6a68040a04bc7203861983666d1656c84",
+    "candidate_features": [
+      "Reseller provisional order before cutoff; price and total remain null until finalization",
+      "Asia/Jakarta cutoff and H-2 validation; highest reached quantity tier per SKU",
+      "Immutable price snapshots and idempotent create/edit/finalization",
+      "pg_cron minute scheduler with internal run audit and 30-day retention",
+      "Platform Owner approval inbox; approval after final price; payment locked until approved",
+      "Immutable approval decision with reason and event history",
+      "Active branch assignment required before reseller order create/list/edit and before global finalizer trigger"
+    ],
+    "exact_head_ci": {
+      "static_quality": "PASS",
+      "contract_tests": "IN_PROGRESS_AT_RECORDING",
+      "disposable_migration_replay": "IN_PROGRESS_AT_RECORDING",
+      "finance_qa_provisioning": "SKIPPED",
+      "authenticated_reseller_e2e": "NOT_RUN",
+      "e6_payment_settlement_finance_reconciliation": "NOT_PROVEN"
+    },
+    "staging_migration": "NOT_APPLIED",
+    "edge_function_deployment": "NOT_DEPLOYED",
+    "production": "AUDIT_ONLY"
   },
   "current_staging_head": "ff406de61fbe271030641e5dd19ad4b9d0972d60",
-  "implementation_candidate_pr": null,
-  "implementation_candidate_commit": "c85c85e38c6d0b8ee554999f70d31ef4aa63bdb2",
-  "implementation_candidate_branch": "feat/reseller-cutoff-cron-followup-20261222"
+  "implementation_candidate_pr": 445,
+  "implementation_candidate_commit": "9ba9c5d6a68040a04bc7203861983666d1656c84",
+  "implementation_candidate_branch": "feat/reseller-cutoff-cron-followup-20261222",
+  "latest_candidate_head": "9ba9c5d6a68040a04bc7203861983666d1656c84"
 }
