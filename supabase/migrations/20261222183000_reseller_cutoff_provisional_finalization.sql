@@ -8,7 +8,8 @@ ALTER TABLE public.reseller_sales_orders
   ADD COLUMN IF NOT EXISTS pricing_state text NOT NULL DEFAULT 'finalized',
   ADD COLUMN IF NOT EXISTS cutoff_at timestamptz,
   ADD COLUMN IF NOT EXISTS finalized_at timestamptz,
-  ADD COLUMN IF NOT EXISTS finalization_key text;
+  ADD COLUMN IF NOT EXISTS finalization_key text,
+  ADD COLUMN IF NOT EXISTS approval_status text NOT NULL DEFAULT 'not_required';
 
 ALTER TABLE public.reseller_sales_orders
   ADD CONSTRAINT reseller_sales_orders_pricing_state_check
@@ -26,6 +27,15 @@ WHERE o.cutoff_at IS NULL;
 
 ALTER TABLE public.reseller_sales_orders
   VALIDATE CONSTRAINT reseller_sales_orders_pricing_state_check;
+
+ALTER TABLE public.reseller_sales_orders
+  ADD CONSTRAINT reseller_sales_orders_approval_status_check
+  CHECK (approval_status IN ('not_required','pending','approved','rejected')) NOT VALID;
+ALTER TABLE public.reseller_sales_orders
+  VALIDATE CONSTRAINT reseller_sales_orders_approval_status_check;
+
+CREATE UNIQUE INDEX IF NOT EXISTS reseller_order_approvals_order_type_unique
+  ON public.reseller_order_approvals(order_id,approval_type);
 
 CREATE TABLE IF NOT EXISTS public.reseller_sales_order_provisional_items (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -52,8 +62,13 @@ CREATE OR REPLACE FUNCTION public.dlice_guard_reseller_payment_before_finalizati
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
 AS $$
 BEGIN
-  IF OLD.pricing_state <> 'finalized' AND NEW.payment_status IS DISTINCT FROM OLD.payment_status THEN
-    RAISE EXCEPTION 'RESELLER_PRICE_FINALIZATION_REQUIRED' USING ERRCODE='55000';
+  IF NEW.payment_status IS DISTINCT FROM OLD.payment_status THEN
+    IF OLD.pricing_state <> 'finalized' THEN
+      RAISE EXCEPTION 'RESELLER_PRICE_FINALIZATION_REQUIRED' USING ERRCODE='55000';
+    END IF;
+    IF OLD.approval_status IN ('pending','rejected') THEN
+      RAISE EXCEPTION 'RESELLER_ORDER_APPROVAL_REQUIRED' USING ERRCODE='55000';
+    END IF;
   END IF;
   RETURN NEW;
 END;
@@ -129,9 +144,9 @@ BEGIN
   IF v_now >= v_cutoff THEN RAISE EXCEPTION 'RESELLER_H2_CUTOFF_PASSED' USING ERRCODE='P0001'; END IF;
   INSERT INTO public.reseller_sales_orders(
     seller_tenant_id,reseller_tenant_id,reseller_branch_id,fulfillment_date,timezone,
-    subtotal_idr,total_idr,submitted_by,customer_reference,pricing_state,cutoff_at
+    subtotal_idr,total_idr,submitted_by,customer_reference,pricing_state,cutoff_at,approval_status
   ) VALUES(v_seller_tenant_id,v_reseller_tenant_id,p_reseller_branch_id,p_fulfillment_date,v_timezone,
-    0,0,p_actor_user_id,nullif(btrim(p_customer_reference),''),'provisional',v_cutoff)
+    0,0,p_actor_user_id,nullif(btrim(p_customer_reference),''),'provisional',v_cutoff,'pending')
   RETURNING id,order_number INTO v_order_id,v_order_number;
   FOR v_item IN SELECT value FROM jsonb_array_elements(p_items) LOOP
     IF jsonb_typeof(v_item)<>'object'
@@ -155,11 +170,13 @@ BEGIN
   INSERT INTO public.reseller_order_events(order_id,event_type,to_status,actor_user_id,metadata)
   VALUES(v_order_id,'order.provisional','submitted',p_actor_user_id,
     jsonb_build_object('item_count',v_count,'pricing_state','provisional','cutoff_at',v_cutoff,'timezone',v_timezone));
+  INSERT INTO public.reseller_order_approvals(order_id,approval_type,decision,requested_by,requested_at)
+  VALUES(v_order_id,'order','pending',p_actor_user_id,v_now);
   INSERT INTO public.reseller_order_idempotency(reseller_tenant_id,actor_user_id,idempotency_key,payload_sha256,order_id)
   VALUES(v_reseller_tenant_id,p_actor_user_id,p_idempotency_key,v_payload_hash,v_order_id);
   RETURN jsonb_build_object('orderId',v_order_id,'orderNumber',v_order_number,
     'orderStatus','submitted','paymentStatus','unpaid','fulfillmentStatus','unassigned',
-    'pricingState','provisional','cutoffAt',v_cutoff,'totalIdr',null,'replayed',false);
+    'pricingState','provisional','approvalStatus','pending','cutoffAt',v_cutoff,'totalIdr',null,'replayed',false);
 END;
 $$;
 
@@ -433,6 +450,104 @@ BEGIN
 END;
 $job$;
 
+CREATE OR REPLACE FUNCTION public.dlice_list_reseller_order_approvals(
+  p_actor_user_id uuid,p_limit integer DEFAULT 50
+) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $approval_list$
+DECLARE v_rows jsonb;
+BEGIN
+  IF coalesce(auth.jwt()->>'role','')<>'service_role' OR p_actor_user_id IS NULL THEN
+    RAISE EXCEPTION 'TRUSTED_RESELLER_APPROVAL_CALL_REQUIRED' USING ERRCODE='42501';
+  END IF;
+  IF p_limit IS NULL OR p_limit<1 OR p_limit>100 THEN
+    RAISE EXCEPTION 'RESELLER_APPROVAL_LIMIT_INVALID' USING ERRCODE='22023';
+  END IF;
+  IF NOT EXISTS(
+    SELECT 1 FROM public.admin_profiles ap JOIN auth.users au ON au.id=ap.user_id
+    WHERE ap.user_id=p_actor_user_id AND ap.role='owner' AND ap.is_active IS TRUE
+      AND au.raw_app_meta_data->'platform_owner'='true'::jsonb
+  ) THEN RAISE EXCEPTION 'ACTIVE_PLATFORM_OWNER_REQUIRED' USING ERRCODE='42501'; END IF;
+
+  SELECT coalesce(jsonb_agg(q.row_data ORDER BY q.requested_at),'[]'::jsonb) INTO v_rows
+  FROM (
+    SELECT a.requested_at,jsonb_build_object(
+      'approval_id',a.id,'order_id',o.id,'order_number',o.order_number,
+      'reseller_tenant',t.legal_name,'reseller_tenant_slug',t.slug,
+      'branch_code',b.code,'branch_name',b.name,
+      'fulfillment_date',o.fulfillment_date,'cutoff_at',o.cutoff_at,
+      'total_idr',o.total_idr,'submitted_at',o.submitted_at,
+      'requested_by',a.requested_by,
+      'items',(SELECT coalesce(jsonb_agg(jsonb_build_object(
+        'product_name',i.product_name_snapshot,'quantity',i.quantity,
+        'unit_price_idr',i.unit_price_idr,'line_total_idr',i.line_total_idr
+      ) ORDER BY i.created_at),'[]'::jsonb)
+      FROM public.reseller_sales_order_items i WHERE i.order_id=o.id)
+    ) AS row_data
+    FROM public.reseller_order_approvals a
+    JOIN public.reseller_sales_orders o ON o.id=a.order_id
+    JOIN public.tenants t ON t.id=o.reseller_tenant_id
+    JOIN public.branches b ON b.id=o.reseller_branch_id
+    WHERE a.approval_type='order' AND a.decision='pending'
+      AND o.pricing_state='finalized' AND o.approval_status='pending'
+    ORDER BY a.requested_at
+    LIMIT p_limit
+  ) q;
+  RETURN jsonb_build_object('approvals',v_rows);
+END;
+$approval_list$;
+
+CREATE OR REPLACE FUNCTION public.dlice_decide_reseller_order_approval(
+  p_actor_user_id uuid,p_order_id uuid,p_decision text,p_reason text
+) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $approval_decide$
+DECLARE v_order public.reseller_sales_orders%ROWTYPE; v_approval public.reseller_order_approvals%ROWTYPE;
+BEGIN
+  IF coalesce(auth.jwt()->>'role','')<>'service_role' THEN
+    RAISE EXCEPTION 'SERVICE_ROLE_REQUIRED' USING ERRCODE='42501';
+  END IF;
+  IF p_actor_user_id IS NULL OR p_order_id IS NULL OR p_decision NOT IN ('approved','rejected')
+     OR length(btrim(coalesce(p_reason,'')))<8 OR length(btrim(p_reason))>1000 THEN
+    RAISE EXCEPTION 'RESELLER_ORDER_APPROVAL_INPUT_INVALID' USING ERRCODE='22023';
+  END IF;
+  IF NOT EXISTS(
+    SELECT 1 FROM public.admin_profiles ap JOIN auth.users au ON au.id=ap.user_id
+    WHERE ap.user_id=p_actor_user_id AND ap.role='owner' AND ap.is_active IS TRUE
+      AND au.raw_app_meta_data->'platform_owner'='true'::jsonb
+  ) THEN RAISE EXCEPTION 'ACTIVE_PLATFORM_OWNER_REQUIRED' USING ERRCODE='42501'; END IF;
+
+  SELECT * INTO v_order FROM public.reseller_sales_orders WHERE id=p_order_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'RESELLER_ORDER_NOT_FOUND' USING ERRCODE='P0002'; END IF;
+  IF v_order.pricing_state<>'finalized' THEN
+    RAISE EXCEPTION 'RESELLER_PRICE_FINALIZATION_REQUIRED' USING ERRCODE='55000';
+  END IF;
+  SELECT * INTO v_approval FROM public.reseller_order_approvals
+  WHERE order_id=p_order_id AND approval_type='order' FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'RESELLER_ORDER_APPROVAL_NOT_FOUND' USING ERRCODE='P0002'; END IF;
+  IF v_approval.decision<>'pending' THEN
+    IF v_approval.decision=p_decision AND v_approval.decided_by=p_actor_user_id
+       AND v_approval.decision_reason=btrim(p_reason) THEN
+      RETURN jsonb_build_object('orderId',p_order_id,'decision',v_approval.decision,'replayed',true);
+    END IF;
+    RAISE EXCEPTION 'RESELLER_ORDER_APPROVAL_ALREADY_DECIDED' USING ERRCODE='23505';
+  END IF;
+
+  UPDATE public.reseller_order_approvals
+  SET decision=p_decision,decided_by=p_actor_user_id,decision_reason=btrim(p_reason),decided_at=statement_timestamp()
+  WHERE id=v_approval.id;
+  UPDATE public.reseller_sales_orders
+  SET approval_status=p_decision,updated_at=statement_timestamp()
+  WHERE id=p_order_id;
+  INSERT INTO public.reseller_order_events(order_id,event_type,from_status,to_status,actor_user_id,metadata)
+  VALUES(p_order_id,CASE WHEN p_decision='approved' THEN 'order.approved' ELSE 'order.rejected' END,
+    'pending',p_decision,p_actor_user_id,jsonb_build_object('approval_id',v_approval.id,'reason',left(btrim(p_reason),1000)));
+  RETURN jsonb_build_object('orderId',p_order_id,'decision',p_decision,'replayed',false);
+END;
+$approval_decide$;
+
+REVOKE ALL ON FUNCTION public.dlice_list_reseller_order_approvals(uuid,integer) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.dlice_decide_reseller_order_approval(uuid,uuid,text,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.dlice_list_reseller_order_approvals(uuid,integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.dlice_decide_reseller_order_approval(uuid,uuid,text,text) TO service_role;
 REVOKE ALL ON FUNCTION public.dlice_create_reseller_sales_order_provisional(uuid,uuid,date,jsonb,text,text) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.dlice_edit_reseller_sales_order_provisional(uuid,uuid,uuid,integer,jsonb,text) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.dlice_finalize_reseller_sales_order(uuid) FROM PUBLIC,anon,authenticated;
@@ -457,10 +572,9 @@ BEGIN
   WHERE b.id=p_reseller_branch_id AND b.status='active' AND t.account_type='reseller' AND t.status IN ('active','trial');
   IF v_tenant IS NULL THEN RAISE EXCEPTION 'RESELLER_BRANCH_SCOPE_DENIED' USING ERRCODE='42501'; END IF;
   IF NOT EXISTS(SELECT 1 FROM public.tenant_memberships m WHERE m.user_id=p_actor_user_id AND m.tenant_id=v_tenant AND m.status='active')
-    OR (NOT EXISTS(SELECT 1 FROM public.tenant_memberships m WHERE m.user_id=p_actor_user_id AND m.tenant_id=v_tenant AND m.status='active' AND m.role IN ('tenant_admin','tenant_owner'))
-      AND NOT EXISTS(SELECT 1 FROM public.branch_assignments a WHERE a.user_id=p_actor_user_id AND a.branch_id=p_reseller_branch_id
-        AND a.employment_status='active' AND a.starts_on<=(statement_timestamp() AT TIME ZONE v_timezone)::date
-        AND (a.ends_on IS NULL OR a.ends_on>=(statement_timestamp() AT TIME ZONE v_timezone)::date))) THEN
+    OR NOT EXISTS(SELECT 1 FROM public.branch_assignments a WHERE a.user_id=p_actor_user_id AND a.branch_id=p_reseller_branch_id
+      AND a.employment_status='active' AND a.starts_on<=(statement_timestamp() AT TIME ZONE v_timezone)::date
+      AND (a.ends_on IS NULL OR a.ends_on>=(statement_timestamp() AT TIME ZONE v_timezone)::date)) THEN
     RAISE EXCEPTION 'RESELLER_BRANCH_SCOPE_DENIED' USING ERRCODE='42501';
   END IF;
   SELECT coalesce(jsonb_agg(row_data ORDER BY submitted_at DESC),'[]'::jsonb) INTO v_orders
@@ -468,7 +582,7 @@ BEGIN
     SELECT o.submitted_at,jsonb_build_object(
       'id',o.id,'order_number',o.order_number,'fulfillment_date',o.fulfillment_date,
       'order_status',o.order_status,'payment_status',o.payment_status,
-      'fulfillment_status',o.fulfillment_status,'state_version',o.state_version,'pricing_state',o.pricing_state,
+      'fulfillment_status',o.fulfillment_status,'state_version',o.state_version,'pricing_state',o.pricing_state,'approval_status',o.approval_status,
       'cutoff_at',o.cutoff_at,'finalized_at',o.finalized_at,
       'subtotal_idr',CASE WHEN o.pricing_state='finalized' THEN o.subtotal_idr ELSE NULL END,
       'total_idr',CASE WHEN o.pricing_state='finalized' THEN o.total_idr ELSE NULL END,
