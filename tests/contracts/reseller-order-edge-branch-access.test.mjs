@@ -8,6 +8,10 @@ const edge = readFileSync(
   new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url),
   "utf8",
 );
+const tenantPermissions = readFileSync(
+  new URL("../../supabase/functions/dlice-orders/tenant-permissions.ts", import.meta.url),
+  "utf8",
+);
 const migration = readFileSync(
   new URL("../../supabase/migrations/20261222130443_20261222183000_reseller_cutoff_provisional_finalization.sql", import.meta.url),
   "utf8",
@@ -81,4 +85,31 @@ test("reseller order HQ approval is restricted to Platform Owner and routed thro
   assert.match(ui, /id="resellerOrderApprovalPanel"/);
   assert.match(ui, /call\('erp-list-reseller-order-approvals'/);
   assert.match(ui, /call\('erp-decide-reseller-order-approval'/);
+});
+
+test("reseller order actions are individually tenant-scoped before global tenant release", () => {
+  for (const action of [
+    "erp-list-reseller-order-catalog",
+    "erp-list-reseller-sales-orders",
+    "erp-create-reseller-sales-order",
+    "erp-edit-reseller-sales-order",
+  ]) assert.ok(tenantPermissions.includes('"' + action + '"'), "missing individual branch-scope certification: " + action);
+  const start = edge.indexOf('if (["erp-list-reseller-order-catalog"');
+  const end = edge.indexOf('if (action === "erp-list-branches")', start);
+  assert.ok(start >= 0 && end > start, "reseller branch-scoped route block must exist");
+  const scoped = edge.slice(start, end);
+  assert.match(scoped, /branchAccess\(branchId\)/);
+  assert.match(scoped, /if \(!branchId \|\| !hasScopedBranchAccess\)/);
+  assert.match(scoped, /dlice_create_reseller_sales_order_provisional/);
+  assert.match(scoped, /dlice_edit_reseller_sales_order_provisional/);
+});
+
+test("Platform Owner reseller approvals are HQ-only and do not depend on a reseller branch id", () => {
+  const approvalStart = edge.indexOf('if (action === "erp-list-reseller-order-approvals")');
+  const scopeStart = edge.indexOf('if (["erp-list-reseller-order-catalog"');
+  assert.ok(approvalStart >= 0 && approvalStart < scopeStart,
+    "HQ approval routes must be handled outside the reseller branch-scoped block");
+  assert.match(edge.slice(approvalStart, scopeStart), /if \(!isPlatformOwner\)/);
+  assert.match(edge.slice(approvalStart, scopeStart), /dlice_list_reseller_order_approvals/);
+  assert.match(edge.slice(approvalStart, scopeStart), /dlice_decide_reseller_order_approval/);
 });

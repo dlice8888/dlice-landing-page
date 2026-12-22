@@ -93,6 +93,12 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   // Self-only assignment listing; non-owner queries are constrained by actor ID in the handler.
   "erp-list-assignments",
   "erp-create-stock-transfer",
+  // Reseller order routes are certified individually: every handler requires an active
+  // membership plus an explicit assignment to the requested reseller branch.
+  "erp-list-reseller-order-catalog",
+  "erp-list-reseller-sales-orders",
+  "erp-create-reseller-sales-order",
+  "erp-edit-reseller-sales-order",
   "erp-create-purchase-requisition",
   "erp-link-kitchen-ticket-item-production-batch",
   "erp-transition-purchase-requisition",

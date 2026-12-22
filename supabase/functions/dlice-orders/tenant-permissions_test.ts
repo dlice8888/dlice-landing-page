@@ -120,6 +120,10 @@ Deno.test("only individually scoped P01-P09 and PO acceptance actions are availa
     "erp-list-shifts",
     "erp-list-assignments",
     "erp-create-stock-transfer",
+    "erp-list-reseller-order-catalog",
+    "erp-list-reseller-sales-orders",
+    "erp-create-reseller-sales-order",
+    "erp-edit-reseller-sales-order",
     "erp-create-purchase-requisition",
     "erp-transition-purchase-requisition",
     "erp-list-purchase-orders",
@@ -127,6 +131,10 @@ Deno.test("only individually scoped P01-P09 and PO acceptance actions are availa
     "erp-create-purchase-order-approval-policy",
     "erp-approve-purchase-order-approval-policy",
     "erp-update-purchase-order",
+    "erp-list-reseller-order-catalog",
+    "erp-list-reseller-sales-orders",
+    "erp-create-reseller-sales-order",
+    "erp-edit-reseller-sales-order",
   ];
   if (scopedAcceptanceActions.some((action) => isTenantSensitiveAction(action))) {
     throw new Error("Only certified P01-P09 and PO acceptance actions may pass the pre-release gate");

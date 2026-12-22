@@ -3655,27 +3655,7 @@ if(action==="erp-executive-branch-kpis"){
     return json(result, 200, origin);
   }
 
-  if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order"].includes(action)) {
-    if (!actor) return fail("Sesi operasional tidak valid.", 401, origin);
-    const branchId = safeText(body.branch_id, 80);
-    const hasScopedBranchAccess = branchId ? await branchAccess(branchId) : false;
-    if (!isOwner && !hasPerm("orders") && !hasScopedBranchAccess)
-      return fail("Akses sales order reseller tidak diizinkan.", 403, origin);
-    if (!branchId || !hasScopedBranchAccess) return fail("Akses cabang reseller tidak diizinkan.", 403, origin);
-    const { data: branch, error: branchError } = await admin.from("branches")
-      .select("id,tenant_id,status").eq("id",branchId).maybeSingle();
-    if (branchError || !branch || branch.status !== "active") return fail("Cabang reseller tidak ditemukan atau tidak aktif.", 404, origin);
-    const { data: tenant, error: tenantError } = await admin.from("tenants")
-      .select("id,account_type,status").eq("id",branch.tenant_id).maybeSingle();
-    if (tenantError || !tenant || tenant.account_type !== "reseller" || !["active","trial"].includes(tenant.status))
-      return fail("Workspace ini hanya tersedia untuk tenant Reseller aktif.", 403, origin);
-    if (action === "erp-list-reseller-order-catalog") {
-      const { data, error } = await admin.rpc("dlice_list_reseller_order_catalog", {
-        p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
-      });
-      if (error) return fail("Katalog reseller belum tersedia atau akses ditolak.", 409, origin);
-      return json(data, 200, origin);
-    }
+    // Platform Owner approval inbox and decisions are global HQ actions, not branch-scoped reseller actions.
     if (action === "erp-list-reseller-order-approvals") {
       if (!isPlatformOwner) return fail("Hanya Platform Owner.",403,origin);
       const { data, error } = await admin.rpc("dlice_list_reseller_order_approvals", {
@@ -3698,6 +3678,28 @@ if(action==="erp-executive-branch-kpis"){
         ? "Order sudah memiliki keputusan persetujuan."
         : "Keputusan persetujuan order reseller ditolak.",409,origin);
       return json({decision:data},200,origin);
+    }
+  
+if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order","erp-edit-reseller-sales-order"].includes(action)) {
+    if (!actor) return fail("Sesi operasional tidak valid.", 401, origin);
+    const branchId = safeText(body.branch_id, 80);
+    const hasScopedBranchAccess = branchId ? await branchAccess(branchId) : false;
+    if (!isOwner && !hasPerm("orders") && !hasScopedBranchAccess)
+      return fail("Akses sales order reseller tidak diizinkan.", 403, origin);
+    if (!branchId || !hasScopedBranchAccess) return fail("Akses cabang reseller tidak diizinkan.", 403, origin);
+    const { data: branch, error: branchError } = await admin.from("branches")
+      .select("id,tenant_id,status").eq("id",branchId).maybeSingle();
+    if (branchError || !branch || branch.status !== "active") return fail("Cabang reseller tidak ditemukan atau tidak aktif.", 404, origin);
+    const { data: tenant, error: tenantError } = await admin.from("tenants")
+      .select("id,account_type,status").eq("id",branch.tenant_id).maybeSingle();
+    if (tenantError || !tenant || tenant.account_type !== "reseller" || !["active","trial"].includes(tenant.status))
+      return fail("Workspace ini hanya tersedia untuk tenant Reseller aktif.", 403, origin);
+    if (action === "erp-list-reseller-order-catalog") {
+      const { data, error } = await admin.rpc("dlice_list_reseller_order_catalog", {
+        p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
+      });
+      if (error) return fail("Katalog reseller belum tersedia atau akses ditolak.", 409, origin);
+      return json(data, 200, origin);
     }
     if (action === "erp-list-reseller-sales-orders") {
       const limit=Math.min(100,Math.max(1,Number(body.limit)||50));
