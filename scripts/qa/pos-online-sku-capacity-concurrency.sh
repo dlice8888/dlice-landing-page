@@ -63,7 +63,7 @@ insert into public.pos_sales(
  payment_method,payment_status,customer_reference,notes,created_at
 ) values (
  '$baseline_sale_id','POS-QUOTA-RACE-BASELINE','$branch_id','$shift_id','$actor_id',
- 990000,0,990000,'bank_transfer','paid','quota-race-baseline','Disposable baseline',statement_timestamp()
+ 990000,0,990000,'cash','paid','quota-race-baseline','Disposable baseline',statement_timestamp()
 );
 insert into public.pos_sale_items(
  sale_id,product_id,product_name_snapshot,quantity,unit_price_idr,line_total_idr
@@ -77,7 +77,7 @@ select set_config('request.jwt.claims','{"role":"service_role"}',true);
 select public.erp_create_pos_sale(
  '$branch_id','$shift_id',
  jsonb_build_array(jsonb_build_object('slug','quota-race-cookie','quantity',1)),
- 'bank_transfer',0,'quota-race-pos-contender','Disposable concurrent POS quota contender','$actor_id'
+ 'cash',0,'quota-race-pos-contender','Disposable concurrent POS quota contender','$actor_id'
 );
 select pg_sleep(3);
 commit;
