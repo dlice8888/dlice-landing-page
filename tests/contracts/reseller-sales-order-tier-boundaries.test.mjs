@@ -25,7 +25,7 @@ test("reseller SQL acceptance rejects future, expired, and missing price tiers",
 
 test("reseller SQL acceptance keeps fixtures transactional and rolls them back", () => {
   assert.match(sql, /^BEGIN;/);
-  assert.match(sql, /SELECT plan\(53\);/);
+  assert.match(sql, /SELECT plan\(54\);/);
   assert.match(sql, /provisional order has no immutable price snapshots before cutoff/i);
   assert.match(sql, /same edit idempotency key replays the original result/i);
   assert.match(sql, /database scheduler wrapper finalizes due orders without a service-role JWT/i);
@@ -33,6 +33,7 @@ test("reseller SQL acceptance keeps fixtures transactional and rolls them back",
   assert.match(sql, /payment status cannot change while the order price is provisional/i);
   assert.match(sql, /active tenant membership without branch assignment cannot create a reseller order/i);
   assert.match(sql, /active tenant membership without branch assignment cannot edit a reseller order/i);
+  assert.match(sql, /tenant membership without branch assignment cannot list reseller order history/i);
   assert.match(sql, /payment remains blocked after cutoff until HQ approves the finalized order/i);
   assert.match(sql, /Platform Owner can approve the finalized reseller order/i);
   assert.match(sql, /same approval decision and reason replay idempotently/i);
