@@ -67,10 +67,17 @@ test("calculates each product independently and sums per-line totals", () => {
 });
 
 test("does not combine quantities across different products", () => {
-  assert.throws(() => calculateFinalResellerOrderPrice({
+  const result = calculateFinalResellerOrderPrice({
     ...base,
-    lines: [{ productId: "nastar", productName: "Nastar", quantity: 2 }],
-  }), { code: "RESELLER_PRICE_TIER_NOT_REACHED" });
+    lines: [
+      { productId: "bola", productName: "Bola Salju", quantity: 2 },
+      { productId: "nastar", productName: "Nastar", quantity: 2 },
+    ],
+  });
+  assert.equal(result.lines[0].unitPriceIdr, 100000);
+  assert.equal(result.lines[0].policyId, "bola-1");
+  assert.equal(result.lines[1].unitPriceIdr, 120000);
+  assert.equal(result.lines[1].policyId, "nastar-1");
 });
 
 test("does not issue final billing before cutoff", () => {
