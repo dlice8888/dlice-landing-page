@@ -249,7 +249,7 @@ Some controls cannot be enforced by repository code alone:
 ## 2026-12-22 — DLC-HQ shared daily SKU capacity (PR #452)
 
 - Canonical owner: POS & Checkout issue #323; related Order Management #324, Kitchen & Production #325, and Branch Operations #329.
-- Candidate migration: `20261222190000_dlc_hq_shared_daily_sku_capacity.sql`; contract test: `supabase/tests/dlc_hq_shared_daily_sku_capacity.test.sql`.
+- Candidate migration: `20261222144721_dlc_hq_shared_daily_sku_capacity.sql`; contract test: `supabase/tests/dlc_hq_shared_daily_sku_capacity.test.sql`.
 - Business rule: DLC-HQ has a shared ceiling of 100 units per SKU per service date across Standard Buyer online checkout and POS. Service timezone is `Asia/Makassar`. Reseller purchase orders are excluded from this quota and continue to use the separate H-2 / 00:00 cutoff flow.
 - The migration seeds a branch-scoped policy only when the DLC-HQ branch fixture exists, lazily creates branch/SKU/date capacity rows, serializes online and POS consumption on the same row, includes consumed online reservations, and subtracts only processed POS refund quantities. It validates POS payment-date assignment as well as item insertion.
 - It does not enable online ordering, change fulfillment flags, alter global production capacity, or mutate product/pricing data. Production remains audit-only.
