@@ -114,9 +114,9 @@ async function main(){
   const resellerCatalog=await invoke(tokens.reseller,{action:"erp-list-reseller-order-catalog",branch_id:resellerScope.branch.id});
   const resellerOrders=await invoke(tokens.reseller,{action:"erp-list-reseller-sales-orders",branch_id:resellerScope.branch.id,limit:5});
   const resellerForeignBranches=await rows("branches",{select:"id,tenant_id,status",status:"eq.active",limit:"1000"}); const resellerForeignBranch=resellerForeignBranches.find(b=>b.tenant_id!==resellerScope.branch.tenant_id); if(!resellerForeignBranch)throw Error("reseller_foreign_tenant_branch_fixture_required"); const resellerForeign=await invoke(tokens.reseller,{action:"erp-list-reseller-sales-orders",branch_id:resellerForeignBranch.id,limit:5});
-  const resellerPos=await invoke(tokens.reseller,{action:"erp-list-held-pos-orders",branch_id:resellerScope.branch.id});
+  const resellerPosShift=await invoke(tokens.reseller,{action:"erp-list-shifts",branch_id:resellerScope.branch.id});
   emit("P10",resellerCatalog.status===200&&resellerOrders.status===200?"PASS":"FAIL","Reseller reads own tenant catalog and sales-order list",{catalogHttpStatus:resellerCatalog.status,salesOrdersHttpStatus:resellerOrders.status,branchIdMasked:mask(resellerScope.branch.id),tenantAccountType:resellerScope.tenant.account_type});
-  emit("P11",resellerForeign.status===403&&[401,403].includes(resellerPos.status)?"PASS":"FAIL","Reseller is denied foreign-tenant sales orders and branch POS action",{foreignTenantHttpStatus:resellerForeign.status,posActionHttpStatus:resellerPos.status,foreignBranchMasked:mask(foreignBranch)});
+  emit("P11",resellerForeign.status===403&&resellerPosShift.status===403?"PASS":"FAIL","Reseller is denied foreign-tenant sales orders and the certified read-only POS shift action",{foreignTenantHttpStatus:resellerForeign.status,posReadHttpStatus:resellerPosShift.status,foreignBranchMasked:mask(resellerForeignBranch.id)});
 
   const cashierScope=await roleScope("cashier","pos",null,true);
   const cashierOwn=await invoke(tokens.cashier,{action:"erp-list-held-pos-orders",branch_id:cashierScope.branch.id});
