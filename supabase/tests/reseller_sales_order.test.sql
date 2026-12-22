@@ -405,13 +405,13 @@ SELECT ok((SELECT (public.dlice_edit_reseller_sales_order_provisional(
  'rso-provisional-edit-qa-01'
  )->>'replayed')::boolean),'same edit idempotency key replays the original result');
 SELECT throws_ok(
- $SELECT public.dlice_edit_reseller_sales_order_provisional(
+ $q$SELECT public.dlice_edit_reseller_sales_order_provisional(
  'c6000000-0000-4000-8000-000000000010',
  'c6000000-0000-4000-8000-000000000101',
  (SELECT (result->>'orderId')::uuid FROM reseller_provisional_created),
  1,
  '[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":16}]'::jsonb,
- 'rso-provisional-edit-qa-01')$,
+ 'rso-provisional-edit-qa-01' )$q$,
  '23505','RESELLER_ORDER_EDIT_IDEMPOTENCY_MISMATCH',
  'rejects an edit idempotency key reused with a different payload'
 );
@@ -421,9 +421,9 @@ UPDATE public.reseller_sales_orders
 SET cutoff_at=statement_timestamp()-interval '1 minute'
 WHERE id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created);
 SELECT throws_ok(
- $UPDATE public.reseller_sales_orders
+ $q$UPDATE public.reseller_sales_orders
    SET payment_status='paid'
-   WHERE id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)$,
+   WHERE id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created )$q$,
  '55000','RESELLER_PRICE_FINALIZATION_REQUIRED',
  'payment status cannot change while the order price is provisional'
 );
@@ -461,9 +461,9 @@ SELECT ok((public.dlice_finalize_reseller_sales_order(
  (SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)
  )->>'replayed')::boolean,'repeated finalization safely replays the finalized order');
 SELECT lives_ok(
- $UPDATE public.reseller_sales_orders
+ $q$UPDATE public.reseller_sales_orders
    SET payment_status='paid'
-   WHERE id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)$,
+   WHERE id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created )$q$,
  'payment status may advance after immutable price finalization'
 );
 
