@@ -1,7 +1,21 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(25);
+SELECT plan(30);
 SELECT has_column('public','reseller_sales_orders','pricing_state','orders record provisional/finalized pricing lifecycle');
+SELECT has_column('public','reseller_sales_orders','approval_status','new reseller orders carry a separate HQ approval state');
+SELECT ok(to_regprocedure('public.dlice_list_reseller_order_approvals(uuid,integer)') IS NOT NULL,
+ 'Owner approval inbox RPC exists');
+SELECT ok(to_regprocedure('public.dlice_decide_reseller_order_approval(uuid,uuid,text,text)') IS NOT NULL,
+ 'Owner order decision RPC exists');
+SELECT ok(has_function_privilege('service_role','public.dlice_list_reseller_order_approvals(uuid,integer)','EXECUTE')
+ AND has_function_privilege('service_role','public.dlice_decide_reseller_order_approval(uuid,uuid,text,text)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','public.dlice_list_reseller_order_approvals(uuid,integer)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','public.dlice_decide_reseller_order_approval(uuid,uuid,text,text)','EXECUTE'),
+ 'approval RPCs are service-role-only');
+SELECT ok(EXISTS(SELECT 1 FROM pg_indexes WHERE schemaname='public'
+ AND indexname='reseller_order_approvals_order_type_unique')
+ AND (SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='public.reseller_order_approvals'::regclass),
+ 'approval records are unique per order/type and forced-RLS');
 SELECT has_table('internal','reseller_cutoff_finalizer_runs','internal cron execution ledger records every finalizer run');
 SELECT ok((SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='internal.reseller_cutoff_finalizer_runs'::regclass)
  AND NOT has_table_privilege('anon','internal.reseller_cutoff_finalizer_runs','SELECT')
