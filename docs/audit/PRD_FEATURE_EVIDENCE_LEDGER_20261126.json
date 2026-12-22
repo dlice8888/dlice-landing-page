@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-22",
+  "generated_at": "2026-12-22T20:59:40+07:00",
   "repository": "dlice8888/dlice-landing-page",
   "source_matrix_commit": "59fb6ebe336f2f2653fabede8540bed5449f84f4",
   "prd_feature_count": 189,
@@ -14257,5 +14257,15 @@
       "conclusion": "success",
       "note": "Replay was executed on the same source head that contains all 179 migration files, including the two reseller cutoff migrations. Later commits 59fb6ebe and subsequent docs-only ledger/map commits do not change migration SQL."
     }
+  },
+  "repository_head_at_snapshot": "865461765035026a8423c754a2ca1b04664285be",
+  "governance_snapshot": {
+    "open_canonical_issues": 18,
+    "open_pull_requests": 32,
+    "workflow_files_main": 18,
+    "workflow_files_staging": 32,
+    "measured_at": "2026-12-22T20:59:40+07:00",
+    "measurement_method": "GitHub REST open pulls collection and branch .github/workflows directory contents",
+    "note": "Source matrix code evidence remains pinned to source_matrix_commit; repository_head_at_snapshot identifies current Staging HEAD. No business-code changes were introduced by this documentation refresh."
   }
 }
