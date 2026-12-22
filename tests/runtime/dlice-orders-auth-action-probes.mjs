@@ -51,11 +51,11 @@ const groupedActions = [...source.matchAll(/const\s+\w+\s*=\s*new Set\(\[([\s\S]
 const actions = [...new Set([...explicitActions, ...groupedActions])]
   .filter((action) => action.startsWith("admin-") || action.startsWith("erp-"))
   .sort();
-if (actions.length !== 286) {
+if (actions.length !== 288) {
   console.error(JSON.stringify({
     probe: "EDGE_ACTION_AUTH_INVENTORY",
     status: "FAIL",
-    expectedActions: 286,
+    expectedActions: 288,
     actualActions: actions.length,
     valuesPrinted: false,
   }));
