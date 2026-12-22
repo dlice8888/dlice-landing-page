@@ -8,7 +8,7 @@ const acceptance = tenantPermissions.match(/const TENANT_SCOPED_ACCEPTANCE_ACTIO
 const migration = await readFile(new URL("../../supabase/migrations/20261203130729_tenant_cashier_membership_access_atomic.sql", import.meta.url), "utf8");
 const pgTap = await readFile(new URL("../../supabase/tests/tenant_cashier_membership_access.test.sql", import.meta.url), "utf8");
 const ui = await readFile(new URL("../../erp.html", import.meta.url), "utf8");
-const workflow = await readFile(new URL("../../.github/workflows/staging-cashier-access-acceptance.yml", import.meta.url), "utf8");
+const workflow = await readFile(new URL("../../.github/workflows/pos-checkout.yml", import.meta.url), "utf8");
 const stagingScript = await readFile(new URL("../staging/cashier-access-positive.mjs", import.meta.url), "utf8");
 
 const routeStart=edge.indexOf('if (action === "erp-set-tenant-cashier-access")');
