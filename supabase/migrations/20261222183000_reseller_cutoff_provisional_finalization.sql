@@ -97,10 +97,7 @@ BEGIN
     WHERE m.user_id=p_actor_user_id AND m.tenant_id=v_reseller_tenant_id AND m.status='active') THEN
     RAISE EXCEPTION 'ACTIVE_RESELLER_MEMBERSHIP_REQUIRED' USING ERRCODE='42501';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.tenant_memberships m
-      WHERE m.user_id=p_actor_user_id AND m.tenant_id=v_reseller_tenant_id
-        AND m.status='active' AND m.role IN ('tenant_admin','tenant_owner'))
-    AND NOT EXISTS (SELECT 1 FROM public.branch_assignments a
+  IF NOT EXISTS (SELECT 1 FROM public.branch_assignments a
       WHERE a.user_id=p_actor_user_id AND a.branch_id=p_reseller_branch_id
         AND a.employment_status='active'
         AND a.starts_on <= (v_now AT TIME ZONE v_timezone)::date
@@ -202,9 +199,7 @@ BEGIN
     AND m.tenant_id=v_order.reseller_tenant_id AND m.status='active') THEN
     RAISE EXCEPTION 'ACTIVE_RESELLER_MEMBERSHIP_REQUIRED' USING ERRCODE='42501';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.tenant_memberships m WHERE m.user_id=p_actor_user_id
-      AND m.tenant_id=v_order.reseller_tenant_id AND m.status='active' AND m.role IN ('tenant_admin','tenant_owner'))
-    AND NOT EXISTS (SELECT 1 FROM public.branch_assignments a WHERE a.user_id=p_actor_user_id
+  IF NOT EXISTS (SELECT 1 FROM public.branch_assignments a WHERE a.user_id=p_actor_user_id
       AND a.branch_id=p_reseller_branch_id AND a.employment_status='active'
       AND a.starts_on <= (statement_timestamp() AT TIME ZONE v_order.timezone)::date
       AND (a.ends_on IS NULL OR a.ends_on >= (statement_timestamp() AT TIME ZONE v_order.timezone)::date)) THEN
