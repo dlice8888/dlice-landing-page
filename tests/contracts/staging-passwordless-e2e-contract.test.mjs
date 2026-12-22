@@ -58,7 +58,7 @@ test("passwordless helper never creates or mutates Auth users", () => {
 test("P01-P15 tenant acceptance is manual-only on Staging or exact reviewed QA branches", () => {
   const triggers = tenantWorkflow.slice(0, tenantWorkflow.indexOf("permissions:"));
   assert.match(triggers, /workflow_dispatch:/);
-  assert.doesNotMatch(triggers, /^\\s+(?:push|pull_request|schedule):/m);
+  assert.doesNotMatch(triggers, /^\s+(?:push|pull_request|schedule):/m);
   for (const ref of [
     "refs/heads/staging",
     "refs/heads/chore/staging-role-account-identifiers",
