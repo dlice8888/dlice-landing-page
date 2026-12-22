@@ -4,7 +4,7 @@
   "repository": "dlice8888/dlice-landing-page",
   "source_matrix_commit": "59fb6ebe336f2f2653fabede8540bed5449f84f4",
   "prd_feature_count": 189,
-  "status": "P0_SOURCE_APPLIED_MIGRATION_CROSSWALK_179_179_PASS; PUBLIC_RLS_255_255_PASS_ZERO_TABLES_WITHOUT_POLICY; SECURITY_DEFINER_CALLPATH_REVIEW_OPEN; AUTH_LEAKED_PASSWORD_PROTECTION_OWNER_ACTION_REQUIRED; COOKIES_CATALOG_APPROVED_BUT_UNPUBLISHED_BRANCH_GATE_BLOCKED; BUYER_PRICES_4_RESELLER_TIERS_28_PRESENT; RESELLER_CUTOFF_SCHEDULER_ACTIVE_POST_CUTOFF_QA_PENDING_2026_12_23_0000_WIB; PAYMENT_FINANCE_E6_PENDING; MAIN_18_STAGING_32_OPEN_PRS_32",
+  "status": "P0_SOURCE_APPLIED_MIGRATION_CROSSWALK_179_179_PASS; PUBLIC_RLS_255_255_PASS_ZERO_TABLES_WITHOUT_POLICY; SECURITY_DEFINER_CALLPATH_REVIEW_OPEN; AUTH_LEAKED_PASSWORD_PROTECTION_OWNER_ACTION_REQUIRED; COOKIES_CATALOG_APPROVED_BUT_UNPUBLISHED_BRANCH_GATE_BLOCKED; BUYER_PRICES_4_RESELLER_TIERS_28_PRESENT; RESELLER_CUTOFF_SCHEDULER_ACTIVE_POST_CUTOFF_QA_PENDING_2026_12_23_0000_WIB; PAYMENT_FINANCE_E6_PENDING; P01_P09_PROBE_PASS_9_OF_9_ON_59FB; CROSS_MODULE_NEGATIVE_ACCEPTANCE_BLOCKED_6_OF_11; MAIN_18_STAGING_32_OPEN_PRS_32",
   "source_counts": {
     "PARTIAL": 140,
     "NOT VERIFIED": 48,
@@ -14214,9 +14214,38 @@
     "release_gates": {
       "tenant_isolation_released": false,
       "public_tenant_routing_released": false,
-      "p01_p09": "NOT_ACCEPTED",
+      "p01_p09": "PASS_9_OF_9_ON_CODE_HEAD_59fb6ebe336f2f2653fabede8540bed5449f84f4",
       "authenticated_e6": "NOT_ACCEPTED",
-      "production": "AUDIT_ONLY"
+      "production": "AUDIT_ONLY",
+      "cross_module_acceptance": "BLOCKED_6_OF_11_BY_CLOSED_RELEASE_GATES"
+    },
+    "ci_evidence": {
+      "run_id": 51071024718,
+      "head_sha": "59fb6ebe336f2f2653fabede8540bed5449f84f4",
+      "workflow": "Staging Tenant Isolation Acceptance",
+      "p01_p09": {
+        "status": "PASS",
+        "pass": 9,
+        "failed": 0,
+        "blocked": 0,
+        "skipped": 0,
+        "required": 9
+      },
+      "extended_cross_module": {
+        "status": "BLOCKED",
+        "pass": 5,
+        "failed": 0,
+        "blocked": 6,
+        "skipped": 0,
+        "required": 11,
+        "reason": "Finance mutations and P2P/O2C unknown-ID mutation probes were intentionally blocked by the closed release gate before authorization/record lookup."
+      },
+      "aggregate_workflow_conclusion": "failure",
+      "release_flags": {
+        "tenant_isolation_released": false,
+        "public_tenant_routing_released": false
+      },
+      "note": "P01-P09 is PASS at tested code HEAD 59fb6ebe. The aggregate workflow failed because the separate extended cross-module negative acceptance had six gate-blocked cases. Subsequent Staging commits 7de6cb4 and 6bcfbec were documentation-only and did not change application code; a new exact-branch run is still desirable."
     }
   }
 }
