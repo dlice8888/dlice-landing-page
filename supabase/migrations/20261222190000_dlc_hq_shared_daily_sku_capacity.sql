@@ -5,6 +5,7 @@ BEGIN;
 CREATE TABLE IF NOT EXISTS public.branch_product_daily_capacity_policy (
   branch_id uuid PRIMARY KEY REFERENCES public.branches(id) ON DELETE RESTRICT,
   units_per_sku integer NOT NULL CHECK (units_per_sku > 0),
+  service_timezone text NOT NULL DEFAULT 'Asia/Jakarta',
   effective_from date NOT NULL DEFAULT current_date,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
@@ -14,11 +15,17 @@ REVOKE ALL ON public.branch_product_daily_capacity_policy FROM PUBLIC, anon, aut
 
 -- Explicit business rule supplied for DLC-HQ. This is a quota policy, not the
 -- branch-wide daily_order_capacity and does not enable online ordering.
-INSERT INTO public.branch_product_daily_capacity_policy(branch_id, units_per_sku)
-VALUES ('a536c3f4-668d-4877-91a9-e5df2bb7f2ac', 100)
+INSERT INTO public.branch_product_daily_capacity_policy(branch_id, units_per_sku, service_timezone)
+VALUES ('a536c3f4-668d-4877-91a9-e5df2bb7f2ac', 100, 'Asia/Makassar')
 ON CONFLICT (branch_id) DO UPDATE
 SET units_per_sku = EXCLUDED.units_per_sku,
+    service_timezone = EXCLUDED.service_timezone,
     updated_at = now();
+
+UPDATE public.branches
+   SET timezone = 'Asia/Makassar'
+ WHERE id = 'a536c3f4-668d-4877-91a9-e5df2bb7f2ac'
+   AND timezone IS DISTINCT FROM 'Asia/Makassar';
 
 CREATE OR REPLACE FUNCTION public.dlice_enforce_pos_daily_sku_capacity()
 RETURNS trigger
@@ -33,10 +40,9 @@ DECLARE
   v_capacity public.branch_product_capacity%ROWTYPE;
   v_used bigint;
 BEGIN
-  SELECT policy.units_per_sku, coalesce(nullif(branch.timezone, ''), 'Asia/Jakarta')
+  SELECT policy.units_per_sku, policy.service_timezone
     INTO v_policy, v_timezone
     FROM public.branch_product_daily_capacity_policy policy
-    JOIN public.branches branch ON branch.id = policy.branch_id
    WHERE policy.branch_id = (
      SELECT sale.branch_id FROM public.pos_sales sale WHERE sale.id = NEW.sale_id
    );
@@ -82,42 +88,8 @@ BEGIN
        WHERE refund_item.sale_item_id = sale_item.id
          AND refund.status = 'processed'
     ) refund_totals ON true
-   WHERE sale.branch_id = (
-       SELECT parent_sale.branch_id FROM public.pos_sales parent_sale WHERE parent_sale.id = NEW.sale_id
-     )
-     AND sale.business_date = v_service_date
-     AND sale.payment_status <> 'voided'
-     AND sale_item.product_id = NEW.product_id
-     AND sale_item.id <> NEW.id;
-
-  SELECT v_used + coalesce(sum(reservation.quantity), 0)
-    INTO v_used
-    FROM public.order_reservations reservation
-   WHERE reservation.branch_id = v_capacity.branch_id
-     AND reservation.product_id = NEW.product_id
-     AND reservation.service_date = v_service_date
-     AND (
-       reservation.status = 'held_for_verification'
-       OR (reservation.status = 'active' AND reservation.expires_at > statement_timestamp())
-     );
-
-  -- Previous POS lines are added separately; this SELECT intentionally adds
-  -- only the online reservation portion to the already-computed POS quantity.
-  SELECT coalesce(sum(
-    greatest(0, sale_item.quantity - coalesce(refund_totals.refunded_quantity, 0))
-  ), 0)
-    INTO v_used
-    FROM public.pos_sales sale
-    JOIN public.pos_sale_items sale_item ON sale_item.sale_id = sale.id
-    LEFT JOIN LATERAL (
-      SELECT sum(refund_item.quantity)::integer AS refunded_quantity
-        FROM public.pos_refund_items refund_item
-        JOIN public.refund_records refund ON refund.id = refund_item.refund_id
-       WHERE refund_item.sale_item_id = sale_item.id
-         AND refund.status = 'processed'
-    ) refund_totals ON true
    WHERE sale.branch_id = v_capacity.branch_id
-     AND sale.business_date = v_service_date
+     AND coalesce(sale.business_date, (sale.created_at AT TIME ZONE v_timezone)::date) = v_service_date
      AND sale.payment_status <> 'voided'
      AND sale_item.product_id = NEW.product_id
      AND sale_item.id <> NEW.id;
@@ -265,8 +237,10 @@ BEGIN
     RAISE EXCEPTION 'branch_not_online' USING ERRCODE = '22023';
   END IF;
 
-  SELECT coalesce(nullif(v_branch.timezone, ''), 'Asia/Jakarta')
-    INTO v_timezone;
+  SELECT coalesce(
+    (SELECT policy.service_timezone FROM public.branch_product_daily_capacity_policy policy WHERE policy.branch_id = v_branch.id),
+    nullif(v_branch.timezone, ''), 'Asia/Jakarta'
+  ) INTO v_timezone;
 
   IF NOT EXISTS (
     SELECT 1 FROM pg_catalog.pg_timezone_names WHERE name = v_timezone
@@ -431,7 +405,7 @@ BEGIN
                AND rr.status = 'processed'
           ) refunds ON true
          WHERE s.branch_id = v_branch.id
-           AND s.business_date = v_requested_date
+           AND coalesce(s.business_date, (s.created_at AT TIME ZONE v_timezone)::date) = v_requested_date
            AND s.payment_status <> 'voided'
            AND si.product_id = v_product.id
       ), 0)
