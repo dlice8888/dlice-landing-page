@@ -392,7 +392,7 @@ REVOKE ALL ON internal.reseller_cutoff_finalizer_runs FROM PUBLIC,anon,authentic
 
 CREATE OR REPLACE FUNCTION internal.run_reseller_cutoff_finalizer(p_limit integer DEFAULT 100)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
-AS $
+AS $fn$
 DECLARE v_run_id bigint; v_result jsonb; v_finalized integer:=0; v_failed integer:=0;
 BEGIN
   IF session_user<>'postgres' THEN
@@ -422,10 +422,10 @@ BEGIN
     RETURN jsonb_build_object('runId',v_run_id,'status','failed','error',SQLSTATE);
   END;
 END;
-$;
+$fn$;
 REVOKE ALL ON FUNCTION internal.run_reseller_cutoff_finalizer(integer) FROM PUBLIC,anon,authenticated,service_role;
 
-DO $
+DO $job$
 DECLARE v_job_id bigint;
 BEGIN
   SELECT jobid INTO v_job_id FROM cron.job WHERE jobname='dlice-reseller-cutoff-finalizer';
@@ -436,7 +436,7 @@ BEGIN
     'SELECT internal.run_reseller_cutoff_finalizer(100);'
   );
 END;
-$;
+$job$;
 
 REVOKE ALL ON FUNCTION public.dlice_create_reseller_sales_order_provisional(uuid,uuid,date,jsonb,text,text) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.dlice_edit_reseller_sales_order_provisional(uuid,uuid,uuid,integer,jsonb,text) FROM PUBLIC,anon,authenticated;
