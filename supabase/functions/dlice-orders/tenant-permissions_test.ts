@@ -98,7 +98,7 @@ Deno.test("inactive memberships cannot contribute permissions", () => {
   }
 });
 
-Deno.test("only individually scoped P01-P09 and PO acceptance actions are available before release", () => {
+Deno.test("only individually scoped P01-P09, PO and reseller acceptance actions are available before release", () => {
   const protectedActions = [
     "admin-list-orders",
     "admin-set-permissions",
@@ -133,13 +133,9 @@ Deno.test("only individually scoped P01-P09 and PO acceptance actions are availa
     "erp-create-purchase-order-approval-policy",
     "erp-approve-purchase-order-approval-policy",
     "erp-update-purchase-order",
-    "erp-list-reseller-order-catalog",
-    "erp-list-reseller-sales-orders",
-    "erp-create-reseller-sales-order",
-    "erp-edit-reseller-sales-order",
   ];
   if (scopedAcceptanceActions.some((action) => isTenantSensitiveAction(action))) {
-    throw new Error("Only certified P01-P09 and PO acceptance actions may pass the pre-release gate");
+    throw new Error("Only individually certified tenant-scoped actions may pass the pre-release gate");
   }
   const exemptActions = ["admin-login", "admin-session-info", "track-order"];
   if (exemptActions.some((action) => isTenantSensitiveAction(action))) {
