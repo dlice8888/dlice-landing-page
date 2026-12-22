@@ -1057,7 +1057,7 @@ async function loadOwnerCatalogView(){
   const dlice=ownerCatalogTenants.find(t=>t.slug==='dlice-default');
   if(dlice)$('ownerCatalogTenant').value=dlice.id;
  }
- $('ownerCatalogProducts').innerHTML=ownerCatalogProducts.map(p=>'<div class="listitem"><div style="flex:1;min-width:0"><strong>'+esc(p.name)+'</strong><small>SKU '+esc(p.slug)+' · Produk aktif</small><div class="field" style="margin-top:8px"><label>Referensi persetujuan Owner</label><input type="text" maxlength="240" data-owner-catalog-evidence="'+esc(p.id)+'" placeholder="ID keputusan / dokumen persetujuan Owner"></div></div><label style="display:flex;align-items:center;gap:8px;white-space:nowrap"><input type="checkbox" data-owner-catalog-product="'+esc(p.id)+'"> Pilih</label></div>').join('')||'<p class="muted">Tidak ada produk aktif non-QA yang dapat dipublikasikan.</p>';
+ $('ownerCatalogProducts').innerHTML=ownerCatalogProducts.filter(p=>p.is_active===true).map(p=>'<div class="listitem"><div style="flex:1;min-width:0"><strong>'+esc(p.name)+'</strong><small>SKU '+esc(p.slug)+' · Produk aktif</small><div class="field" style="margin-top:8px"><label>Referensi persetujuan Owner</label><input type="text" maxlength="240" data-owner-catalog-evidence="'+esc(p.id)+'" placeholder="ID keputusan / dokumen persetujuan Owner"></div></div><label style="display:flex;align-items:center;gap:8px;white-space:nowrap"><input type="checkbox" data-owner-catalog-product="'+esc(p.id)+'"> Pilih</label></div>').join('')||'<p class="muted">Tidak ada produk aktif non-QA yang dapat dipublikasikan.</p>';
  await loadOwnerCatalogTenant();
 }
 async function loadOwnerCatalogTenant(){
