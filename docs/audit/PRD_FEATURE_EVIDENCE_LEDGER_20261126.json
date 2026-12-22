@@ -4,7 +4,7 @@
   "repository": "dlice8888/dlice-landing-page",
   "source_matrix_commit": "ff406de61fbe271030641e5dd19ad4b9d0972d60",
   "prd_feature_count": 189,
-  "status": "P0_STAGING_MIGRATIONS_179_179_RECONCILED; RLS_ZERO_GAPS; RESELLER_AUTHENTIC_ORDER_E2E_PASS_PROVISIONAL; POST_CUTOFF_FINALIZATION_PENDING; OWNER_APPROVAL_PAYMENT_FINANCE_E6_PENDING; TWO_SECURITY_ADVISOR_WARNINGS_OPEN; ISSUE_PR_WORKFLOW_CONSOLIDATION_PENDING",
+  "status": "P0_MIGRATION_REPLAY_179_PASS; TARGETED_RLS_PASS; COOKIES_CATALOG_APPROVED_BUT_UNPUBLISHED; BUYER_AND_RESELLER_PRICES_PRESENT; AUTHENTICATED_RESELLER_PROVISIONAL_E2E_PASS; POST_CUTOFF_FINALIZATION_PENDING; OWNER_PUBLICATION_AND_FINANCE_E6_PENDING; TWO_SECURITY_WARNINGS_OPEN; MAIN_18_WORKFLOWS_STAGING_32_OPEN_PRS_41",
   "source_counts": {
     "PARTIAL": 140,
     "NOT VERIFIED": 48,
@@ -14003,5 +14003,68 @@
   "implementation_candidate_pr": 445,
   "implementation_candidate_commit": "660ed3011ef1d78e2c0c16ef667fa39850e6f5c8",
   "implementation_candidate_branch": "feat/reseller-cutoff-cron-followup-20261222",
-  "latest_candidate_head": "660ed3011ef1d78e2c0c16ef667fa39850e6f5c8"
+  "latest_candidate_head": "660ed3011ef1d78e2c0c16ef667fa39850e6f5c8",
+  "latest_reconciliation": {
+    "reconciled_at": "2026-12-22",
+    "code_head": "8d594f989448bb1806b9718c61846fd9a9718a4b",
+    "staging_project_ref": "higoadrzxnhzbbwhdbmh",
+    "production": "AUDIT_ONLY_NO_MUTATIONS",
+    "migration_history": {
+      "applied": 179,
+      "source_count_asserted_by_exact_head_workflow": 179,
+      "latest_applied_version": "20261222130531",
+      "disposable_exact_head_replay_run": 51068463097,
+      "replay_conclusion": "SUCCESS",
+      "full_file_level_source_history_crosswalk": "NOT_YET_INDEPENDENTLY_RECONCILED"
+    },
+    "targeted_rls": {
+      "tables": [
+        "products",
+        "procurement_purchase_order_approval_policies",
+        "procurement_purchase_order_transitions",
+        "reseller_order_price_snapshots"
+      ],
+      "all_rls_enabled": true,
+      "all_have_explicit_deny_client_policy": true
+    },
+    "catalog_and_pricing": {
+      "cookies_catalog_approved_mappings": 4,
+      "cookies_catalog_published_mappings": 0,
+      "active_standard_price_policies": 4,
+      "active_reseller_tier_policies": 28,
+      "products": 4,
+      "audit_actor_missing": 0,
+      "owner_publication": "BLOCKED_PENDING_OWNER_ACTION"
+    },
+    "reseller": {
+      "authenticated_provisional_order_e2e_run": 51067730922,
+      "job_conclusion": "SUCCESS",
+      "post_cutoff_finalization_and_immutable_snapshot": "PENDING",
+      "payment_settlement_receipt_fulfillment_finance_e6": "PENDING"
+    },
+    "auth_and_security": {
+      "auth_users": 83,
+      "active_tenant_memberships_aggregate": 6,
+      "date_valid_active_branch_assignments_aggregate": 4,
+      "security_advisor_warnings": [
+        "authenticated SECURITY DEFINER public.pos_resolve_tenant_account_type(uuid)",
+        "leaked-password protection disabled; Supabase Auth plan/Owner action required"
+      ]
+    },
+    "release_gates": {
+      "TENANT_ISOLATION_RELEASED": false,
+      "PUBLIC_TENANT_ROUTING_RELEASED": false,
+      "P01_P09": "NOT_ACCEPTED",
+      "E6": "NOT_ACCEPTED"
+    },
+    "issue_pr_workflow_consolidation": {
+      "canonical_issues": "18_FOUNDATION_ISSUES_ESTABLISHED",
+      "main_workflow_yaml_count": 18,
+      "staging_workflow_yaml_count": 32,
+      "open_pull_requests_observed": 41,
+      "target_open_pr_maximum": 18,
+      "target_workflow_maximum": 18,
+      "pr_448": "DRAFT_HOLD_1953_COMMITS_998_FILES_NOT_SAFE_TO_MERGE"
+    }
+  }
 }
