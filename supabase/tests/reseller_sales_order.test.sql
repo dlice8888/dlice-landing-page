@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(43);
+SELECT plan(53);
 
 -- Deterministic fixtures; the transaction is rolled back after assertions.
 INSERT INTO public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
@@ -386,6 +386,15 @@ SELECT throws_ok(
 SELECT is((SELECT result->>'pricingState' FROM reseller_provisional_created),'provisional',
  'new lifecycle creates a provisional order before cutoff');
 SELECT is(
+ (SELECT approval_status FROM public.reseller_sales_orders
+  WHERE id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)),
+ 'pending','new reseller order starts with pending HQ approval');
+SELECT is(
+ (SELECT count(*)::integer FROM public.reseller_order_approvals
+  WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)
+    AND approval_type='order' AND decision='pending'),
+ 1,'provisional order creates exactly one pending HQ order approval');
+SELECT is(
  (SELECT count(*)::integer FROM public.reseller_sales_order_items
   WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)),
  0,'provisional order has no priced order items before cutoff');
@@ -484,11 +493,56 @@ SELECT ok(EXISTS(
 SELECT ok((public.dlice_finalize_reseller_sales_order(
  (SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)
  )->>'replayed')::boolean,'repeated finalization safely replays the finalized order');
+SELECT throws_ok(
+ $q$UPDATE public.reseller_sales_orders
+   SET payment_status='paid'
+   WHERE id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)$q$,
+ '55000','RESELLER_ORDER_APPROVAL_REQUIRED',
+ 'payment remains blocked after cutoff until HQ approves the finalized order'
+);
+SELECT is(
+ jsonb_array_length((public.dlice_list_reseller_order_approvals(
+ 'c6000000-0000-4000-8000-000000000010',50)->'approvals')),
+ 1,'Owner approval inbox lists finalized reseller orders awaiting decision');
+SELECT throws_ok(
+ $q$SELECT public.dlice_decide_reseller_order_approval(
+ 'c6000000-0000-4000-8000-000000000011',
+ (SELECT (result->>'orderId')::uuid FROM reseller_provisional_created),
+ 'approved','Not an Owner decision')$q$,
+ '42501','ACTIVE_PLATFORM_OWNER_REQUIRED',
+ 'non-Owner cannot approve a reseller order');
+CREATE TEMP TABLE reseller_order_approval_decision AS
+SELECT public.dlice_decide_reseller_order_approval(
+ 'c6000000-0000-4000-8000-000000000010',
+ (SELECT (result->>'orderId')::uuid FROM reseller_provisional_created),
+ 'approved','Verified final quantity and price policy'
+) AS result;
+SELECT is((SELECT result->>'decision' FROM reseller_order_approval_decision),'approved',
+ 'Platform Owner can approve the finalized reseller order');
+SELECT is(
+ (SELECT approval_status FROM public.reseller_sales_orders
+  WHERE id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)),
+ 'approved','approval decision updates the order approval state');
+SELECT ok((public.dlice_decide_reseller_order_approval(
+ 'c6000000-0000-4000-8000-000000000010',
+ (SELECT (result->>'orderId')::uuid FROM reseller_provisional_created),
+ 'approved','Verified final quantity and price policy'
+ )->>'replayed')::boolean,'same approval decision and reason replay idempotently');
+SELECT is(
+ (SELECT decision FROM public.reseller_order_approvals
+  WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)
+    AND approval_type='order'),
+ 'approved','approval record preserves the Owner decision');
+SELECT ok(EXISTS(
+ SELECT 1 FROM public.reseller_order_events
+ WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)
+   AND event_type='order.approved'
+),'Owner decision appends an order approval audit event');
 SELECT lives_ok(
  $q$UPDATE public.reseller_sales_orders
    SET payment_status='paid'
    WHERE id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created )$q$,
- 'payment status may advance after immutable price finalization'
+ 'payment status may advance only after price finalization and HQ approval'
 );
 
 SELECT * FROM finish();
