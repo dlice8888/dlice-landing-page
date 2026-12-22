@@ -121,6 +121,118 @@ CREATE TRIGGER pos_sale_items_daily_sku_capacity
 BEFORE INSERT ON public.pos_sale_items
 FOR EACH ROW EXECUTE FUNCTION public.dlice_enforce_pos_daily_sku_capacity();
 
+-- A pending POS tender is initially reserved on its creation date. Payment
+-- recognition can assign the authoritative business_date later (branch cutoff
+-- policy); revalidate the same quota before that date transition is committed.
+CREATE OR REPLACE FUNCTION public.dlice_validate_pos_sale_business_date_capacity()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_policy integer;
+  v_timezone text;
+  v_service_date date;
+  v_item record;
+  v_capacity public.branch_product_capacity%ROWTYPE;
+  v_other_pos bigint;
+  v_online bigint;
+  v_current_sale bigint;
+BEGIN
+  IF NEW.payment_status NOT IN ('paid','partially_refunded','refunded') THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT policy.units_per_sku, policy.service_timezone
+    INTO v_policy, v_timezone
+    FROM public.branch_product_daily_capacity_policy policy
+   WHERE policy.branch_id = NEW.branch_id;
+  IF NOT FOUND THEN
+    RETURN NEW;
+  END IF;
+
+  v_service_date := coalesce(NEW.business_date, (NEW.created_at AT TIME ZONE v_timezone)::date);
+
+  FOR v_item IN
+    SELECT sale_item.product_id, sum(sale_item.quantity)::bigint AS quantity
+      FROM public.pos_sale_items sale_item
+     WHERE sale_item.sale_id = NEW.id
+       AND sale_item.product_id IS NOT NULL
+     GROUP BY sale_item.product_id
+     ORDER BY sale_item.product_id
+  LOOP
+    INSERT INTO public.branch_product_capacity(
+      branch_id, product_id, service_date, capacity, reserved_quantity
+    ) VALUES (NEW.branch_id, v_item.product_id, v_service_date, v_policy, 0)
+    ON CONFLICT (branch_id, product_id, service_date) DO NOTHING;
+
+    SELECT * INTO v_capacity
+      FROM public.branch_product_capacity
+     WHERE branch_id = NEW.branch_id
+       AND product_id = v_item.product_id
+       AND service_date = v_service_date
+     FOR UPDATE;
+
+    IF NOT FOUND OR v_capacity.capacity <> v_policy THEN
+      RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = 'branch_capacity_policy_mismatch';
+    END IF;
+
+    SELECT coalesce(sum(greatest(0, sale_item.quantity - coalesce(refunds.refunded_quantity,0))),0)
+      INTO v_other_pos
+      FROM public.pos_sales sale
+      JOIN public.pos_sale_items sale_item ON sale_item.sale_id = sale.id
+      LEFT JOIN LATERAL (
+        SELECT sum(refund_item.quantity)::integer AS refunded_quantity
+          FROM public.pos_refund_items refund_item
+          JOIN public.refund_records refund ON refund.id = refund_item.refund_id
+         WHERE refund_item.sale_item_id = sale_item.id
+           AND refund.status = 'processed'
+      ) refunds ON true
+     WHERE sale.branch_id = NEW.branch_id
+       AND sale.id <> NEW.id
+       AND coalesce(sale.business_date, (sale.created_at AT TIME ZONE v_timezone)::date) = v_service_date
+       AND sale.payment_status <> 'voided'
+       AND sale_item.product_id = v_item.product_id;
+
+    SELECT coalesce(sum(greatest(0, sale_item.quantity - coalesce(refunds.refunded_quantity,0))),0)
+      INTO v_current_sale
+      FROM public.pos_sale_items sale_item
+      LEFT JOIN LATERAL (
+        SELECT sum(refund_item.quantity)::integer AS refunded_quantity
+          FROM public.pos_refund_items refund_item
+          JOIN public.refund_records refund ON refund.id = refund_item.refund_id
+         WHERE refund_item.sale_item_id = sale_item.id
+           AND refund.status = 'processed'
+      ) refunds ON true
+     WHERE sale_item.sale_id = NEW.id
+       AND sale_item.product_id = v_item.product_id;
+
+    SELECT coalesce(sum(reservation.quantity),0)
+      INTO v_online
+      FROM public.order_reservations reservation
+     WHERE reservation.branch_id = NEW.branch_id
+       AND reservation.product_id = v_item.product_id
+       AND reservation.service_date = v_service_date
+       AND (
+         reservation.status = 'held_for_verification'
+         OR (reservation.status = 'active' AND reservation.expires_at > statement_timestamp())
+       );
+
+    IF v_other_pos + v_current_sale + v_online > v_capacity.capacity THEN
+      RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = 'branch_daily_sku_capacity_exceeded';
+    END IF;
+  END LOOP;
+
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.dlice_validate_pos_sale_business_date_capacity() FROM PUBLIC, anon, authenticated;
+CREATE TRIGGER z_pos_sales_daily_sku_capacity
+BEFORE UPDATE OF payment_status ON public.pos_sales
+FOR EACH ROW EXECUTE FUNCTION public.dlice_validate_pos_sale_business_date_capacity();
+
 -- Forward-only exactly-once checkout built from the current staging function definition.
 -- Preserves Owner pricing resolver, immutable price snapshots, duplicate-line rejection,
 -- branch-local cutoff, timezone, and locked product/branch capacity checks.
