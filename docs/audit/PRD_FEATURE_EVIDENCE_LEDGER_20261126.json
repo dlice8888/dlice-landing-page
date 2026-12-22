@@ -14209,7 +14209,8 @@
       "target_open_prs": 18,
       "target_staging_workflows": 18,
       "pr_consolidation_status": "NOT_ACHIEVED",
-      "workflow_consolidation_status": "NOT_ACHIEVED"
+      "workflow_consolidation_status": "NOT_ACHIEVED",
+      "latest_staging_head_before_this_ledger_update": "4f8fe63fbed87038d05adac99b2e35004362b1a5"
     },
     "release_gates": {
       "tenant_isolation_released": false,
@@ -14246,6 +14247,15 @@
         "public_tenant_routing_released": false
       },
       "note": "P01-P09 is PASS at tested code HEAD 59fb6ebe. The aggregate workflow failed because the separate extended cross-module negative acceptance had six gate-blocked cases. Subsequent Staging commits 7de6cb4 and 6bcfbec were documentation-only and did not change application code; a new exact-branch run is still desirable."
+    },
+    "migration_replay": {
+      "run_id": 51068463097,
+      "workflow": "disposable-migration-replay.yml",
+      "head_sha": "8d594f989448bb1806b9718c61846fd9a9718a4b",
+      "source_migration_files_at_replay_head": 179,
+      "applied_history_versions_at_reconciliation": 179,
+      "conclusion": "success",
+      "note": "Replay was executed on the same source head that contains all 179 migration files, including the two reseller cutoff migrations. Later commits 59fb6ebe and subsequent docs-only ledger/map commits do not change migration SQL."
     }
   }
 }
