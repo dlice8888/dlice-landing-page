@@ -39,6 +39,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.reseller_sales_order_provisional_
 CREATE INDEX IF NOT EXISTS reseller_sales_orders_due_pricing_idx
   ON public.reseller_sales_orders(cutoff_at, id)
   WHERE pricing_state='provisional';
+CREATE UNIQUE INDEX IF NOT EXISTS reseller_sales_orders_finalization_key_unique
+  ON public.reseller_sales_orders(finalization_key)
+  WHERE finalization_key IS NOT NULL;
 
 CREATE OR REPLACE FUNCTION public.dlice_guard_reseller_payment_before_finalization()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
@@ -54,6 +57,8 @@ DROP TRIGGER IF EXISTS reseller_payment_requires_finalized_price ON public.resel
 CREATE TRIGGER reseller_payment_requires_finalized_price
 BEFORE UPDATE OF payment_status ON public.reseller_sales_orders
 FOR EACH ROW EXECUTE FUNCTION public.dlice_guard_reseller_payment_before_finalization();
+REVOKE ALL ON FUNCTION public.dlice_guard_reseller_payment_before_finalization() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.dlice_guard_reseller_payment_before_finalization() TO service_role;
 
 CREATE OR REPLACE FUNCTION public.dlice_create_reseller_sales_order_provisional(
   p_actor_user_id uuid, p_reseller_branch_id uuid, p_fulfillment_date date,
@@ -219,6 +224,7 @@ CREATE OR REPLACE FUNCTION public.dlice_finalize_reseller_sales_order(p_order_id
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
 AS $$
 DECLARE v_order public.reseller_sales_orders%ROWTYPE; v_item record; v_policy public.customer_price_policies%ROWTYPE;
+  v_reseller_tier1_price bigint; v_standard_tier1_price bigint;
   v_item_id uuid; v_line bigint; v_total bigint:=0; v_count integer:=0; v_actor uuid;
 BEGIN
   IF coalesce(auth.jwt()->>'role','')<>'service_role' THEN
@@ -241,13 +247,40 @@ BEGIN
   END IF;
   FOR v_item IN SELECT * FROM public.reseller_sales_order_provisional_items
     WHERE order_id=p_order_id ORDER BY product_id LOOP
+    -- Tier 1 is the buyer retail price; verify parity against the policy effective at the order cutoff.
+    SELECT cp.unit_price_idr INTO v_reseller_tier1_price
+    FROM public.customer_price_policies cp
+    JOIN public.admin_profiles ap ON ap.user_id=cp.created_by AND ap.role='owner' AND ap.is_active IS TRUE
+    JOIN auth.users au ON au.id=cp.created_by AND au.raw_app_meta_data->'platform_owner'='true'::jsonb
+    WHERE cp.seller_tenant_id=v_order.seller_tenant_id AND cp.customer_type='reseller'
+      AND cp.scope='central' AND cp.product_id=v_item.product_id AND cp.min_quantity=1
+      AND (cp.max_quantity IS NULL OR cp.max_quantity>=1)
+      AND cp.effective_from<=v_order.cutoff_at
+      AND (cp.effective_to IS NULL OR cp.effective_to>v_order.cutoff_at)
+    ORDER BY cp.effective_from DESC,cp.version DESC LIMIT 1;
+    IF NOT FOUND THEN RAISE EXCEPTION 'RESELLER_PRICE_TIER_NOT_FOUND' USING ERRCODE='P0002'; END IF;
+
+    SELECT cp.unit_price_idr INTO v_standard_tier1_price
+    FROM public.customer_price_policies cp
+    JOIN public.admin_profiles ap ON ap.user_id=cp.created_by AND ap.role='owner' AND ap.is_active IS TRUE
+    JOIN auth.users au ON au.id=cp.created_by AND au.raw_app_meta_data->'platform_owner'='true'::jsonb
+    WHERE cp.seller_tenant_id=v_order.seller_tenant_id AND cp.customer_type='standard'
+      AND cp.scope='central' AND cp.product_id=v_item.product_id AND cp.min_quantity=1
+      AND (cp.max_quantity IS NULL OR cp.max_quantity>=1)
+      AND cp.effective_from<=v_order.cutoff_at
+      AND (cp.effective_to IS NULL OR cp.effective_to>v_order.cutoff_at)
+    ORDER BY cp.effective_from DESC,cp.version DESC LIMIT 1;
+    IF NOT FOUND OR v_standard_tier1_price IS DISTINCT FROM v_reseller_tier1_price THEN
+      RAISE EXCEPTION 'RESELLER_TIER1_RETAIL_PRICE_PARITY_REQUIRED' USING ERRCODE='55000';
+    END IF;
+
     SELECT cp.* INTO v_policy FROM public.customer_price_policies cp
     JOIN public.admin_profiles ap ON ap.user_id=cp.created_by AND ap.role='owner' AND ap.is_active IS TRUE
     JOIN auth.users au ON au.id=cp.created_by AND au.raw_app_meta_data->'platform_owner'='true'::jsonb
     WHERE cp.seller_tenant_id=v_order.seller_tenant_id AND cp.customer_type='reseller'
       AND cp.scope='central' AND cp.product_id=v_item.product_id
-      AND cp.effective_from<=statement_timestamp()
-      AND (cp.effective_to IS NULL OR cp.effective_to>statement_timestamp())
+      AND cp.effective_from<=v_order.cutoff_at
+      AND (cp.effective_to IS NULL OR cp.effective_to>v_order.cutoff_at)
       AND cp.min_quantity<=v_item.quantity
       AND (cp.max_quantity IS NULL OR cp.max_quantity>=v_item.quantity)
     ORDER BY cp.min_quantity DESC,cp.effective_from DESC,cp.version DESC LIMIT 1;
@@ -275,7 +308,7 @@ BEGIN
   INSERT INTO public.reseller_order_events(order_id,event_type,from_status,to_status,actor_user_id,metadata)
   VALUES(p_order_id,'order.price_finalized','submitted','submitted',v_actor,
     jsonb_build_object('item_count',v_count,'total_idr',v_total,'cutoff_at',v_order.cutoff_at,
-      'finalized_at',statement_timestamp(),'policy_resolution','owner_approved_effective_highest_tier'));
+      'finalized_at',statement_timestamp(),'policy_resolution','owner_authored_effective_highest_tier'));
   DELETE FROM public.reseller_sales_order_provisional_items WHERE order_id=p_order_id;
   RETURN jsonb_build_object('orderId',p_order_id,'pricingState','finalized','totalIdr',v_total,'replayed',false);
 END;
@@ -289,7 +322,7 @@ BEGIN
   IF coalesce(auth.jwt()->>'role','')<>'service_role' THEN
     RAISE EXCEPTION 'SERVICE_ROLE_REQUIRED' USING ERRCODE='42501';
   END IF;
-  IF p_limit<1 OR p_limit>500 THEN RAISE EXCEPTION 'INVALID_BATCH_LIMIT' USING ERRCODE='22023'; END IF;
+  IF p_limit IS NULL OR p_limit<1 OR p_limit>500 THEN RAISE EXCEPTION 'INVALID_BATCH_LIMIT' USING ERRCODE='22023'; END IF;
   FOR v_order_id IN SELECT id FROM public.reseller_sales_orders
     WHERE pricing_state='provisional' AND cutoff_at<=statement_timestamp()
     ORDER BY cutoff_at,id LIMIT p_limit FOR UPDATE SKIP LOCKED LOOP
