@@ -1,5 +1,9 @@
 -- Reseller provisional pricing lifecycle. Forward-only: existing finalized orders remain immutable.
 -- Policy effective windows are resolved at persisted cutoff_at; tier 1 must equal standard retail.
+CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog;
+CREATE SCHEMA IF NOT EXISTS internal;
+REVOKE ALL ON SCHEMA internal FROM PUBLIC,anon,authenticated,service_role;
+
 ALTER TABLE public.reseller_sales_orders
   ADD COLUMN IF NOT EXISTS pricing_state text NOT NULL DEFAULT 'finalized',
   ADD COLUMN IF NOT EXISTS cutoff_at timestamptz,
@@ -259,8 +263,8 @@ DECLARE v_order public.reseller_sales_orders%ROWTYPE; v_item record; v_policy pu
   v_reseller_tier1_price bigint; v_standard_tier1_price bigint;
   v_item_id uuid; v_line bigint; v_total bigint:=0; v_count integer:=0; v_actor uuid;
 BEGIN
-  IF coalesce(auth.jwt()->>'role','')<>'service_role' THEN
-    RAISE EXCEPTION 'SERVICE_ROLE_REQUIRED' USING ERRCODE='42501';
+  IF coalesce(auth.jwt()->>'role','')<>'service_role' AND session_user<>'postgres' THEN
+    RAISE EXCEPTION 'TRUSTED_FINALIZER_CONTEXT_REQUIRED' USING ERRCODE='42501';
   END IF;
   SELECT * INTO v_order FROM public.reseller_sales_orders WHERE id=p_order_id FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'RESELLER_ORDER_NOT_FOUND' USING ERRCODE='P0002'; END IF;
@@ -351,8 +355,8 @@ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
 AS $$
 DECLARE v_order_id uuid; v_done integer:=0; v_results jsonb:='[]'::jsonb;
 BEGIN
-  IF coalesce(auth.jwt()->>'role','')<>'service_role' THEN
-    RAISE EXCEPTION 'SERVICE_ROLE_REQUIRED' USING ERRCODE='42501';
+  IF coalesce(auth.jwt()->>'role','')<>'service_role' AND session_user<>'postgres' THEN
+    RAISE EXCEPTION 'TRUSTED_FINALIZER_CONTEXT_REQUIRED' USING ERRCODE='42501';
   END IF;
   IF p_limit IS NULL OR p_limit<1 OR p_limit>500 THEN RAISE EXCEPTION 'INVALID_BATCH_LIMIT' USING ERRCODE='22023'; END IF;
   FOR v_order_id IN SELECT id FROM public.reseller_sales_orders
@@ -368,6 +372,71 @@ BEGIN
   RETURN jsonb_build_object('finalizedCount',v_done,'failedCount',jsonb_array_length(v_results)-v_done,'orders',v_results);
 END;
 $$;
+
+CREATE TABLE IF NOT EXISTS internal.reseller_cutoff_finalizer_runs (
+  run_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  started_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  finished_at timestamptz,
+  status text NOT NULL DEFAULT 'running' CHECK (status IN ('running','succeeded','partial_failure','failed')),
+  finalized_count integer NOT NULL DEFAULT 0 CHECK (finalized_count>=0),
+  failed_count integer NOT NULL DEFAULT 0 CHECK (failed_count>=0),
+  result jsonb,
+  error_message text,
+  executor_role name NOT NULL DEFAULT session_user
+);
+CREATE INDEX IF NOT EXISTS reseller_cutoff_finalizer_runs_started_at_idx
+  ON internal.reseller_cutoff_finalizer_runs(started_at DESC);
+ALTER TABLE internal.reseller_cutoff_finalizer_runs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE internal.reseller_cutoff_finalizer_runs FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON internal.reseller_cutoff_finalizer_runs FROM PUBLIC,anon,authenticated,service_role;
+
+CREATE OR REPLACE FUNCTION internal.run_reseller_cutoff_finalizer(p_limit integer DEFAULT 100)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $fn$
+DECLARE v_run_id bigint; v_result jsonb; v_finalized integer:=0; v_failed integer:=0;
+BEGIN
+  IF session_user<>'postgres' THEN
+    RAISE EXCEPTION 'POSTGRES_SCHEDULER_CONTEXT_REQUIRED' USING ERRCODE='42501';
+  END IF;
+  IF p_limit IS NULL OR p_limit<1 OR p_limit>500 THEN
+    RAISE EXCEPTION 'INVALID_BATCH_LIMIT' USING ERRCODE='22023';
+  END IF;
+  INSERT INTO internal.reseller_cutoff_finalizer_runs DEFAULT VALUES RETURNING run_id INTO v_run_id;
+  DELETE FROM internal.reseller_cutoff_finalizer_runs WHERE started_at<clock_timestamp()-interval '30 days';
+  BEGIN
+    v_result:=public.dlice_finalize_due_reseller_sales_orders(p_limit);
+    v_finalized:=coalesce((v_result->>'finalizedCount')::integer,0);
+    v_failed:=coalesce((v_result->>'failedCount')::integer,0);
+    UPDATE internal.reseller_cutoff_finalizer_runs
+    SET finished_at=clock_timestamp(),
+        status=CASE WHEN v_failed=0 THEN 'succeeded' ELSE 'partial_failure' END,
+        finalized_count=v_finalized,failed_count=v_failed,result=v_result
+    WHERE run_id=v_run_id;
+    RETURN jsonb_build_object('runId',v_run_id,'status',CASE WHEN v_failed=0 THEN 'succeeded' ELSE 'partial_failure' END,
+      'finalizedCount',v_finalized,'failedCount',v_failed);
+  EXCEPTION WHEN OTHERS THEN
+    UPDATE internal.reseller_cutoff_finalizer_runs
+    SET finished_at=clock_timestamp(),status='failed',failed_count=1,
+        error_message=left(SQLSTATE||':'||SQLERRM,1000)
+    WHERE run_id=v_run_id;
+    RETURN jsonb_build_object('runId',v_run_id,'status','failed','error',SQLSTATE);
+  END;
+END;
+$fn$;
+REVOKE ALL ON FUNCTION internal.run_reseller_cutoff_finalizer(integer) FROM PUBLIC,anon,authenticated,service_role;
+
+DO $job$
+DECLARE v_job_id bigint;
+BEGIN
+  SELECT jobid INTO v_job_id FROM cron.job WHERE jobname='dlice-reseller-cutoff-finalizer';
+  IF v_job_id IS NOT NULL THEN PERFORM cron.unschedule(v_job_id); END IF;
+  PERFORM cron.schedule(
+    'dlice-reseller-cutoff-finalizer',
+    '* * * * *',
+    'SELECT internal.run_reseller_cutoff_finalizer(100);'
+  );
+END;
+$job$;
 
 REVOKE ALL ON FUNCTION public.dlice_create_reseller_sales_order_provisional(uuid,uuid,date,jsonb,text,text) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.dlice_edit_reseller_sales_order_provisional(uuid,uuid,uuid,integer,jsonb,text) FROM PUBLIC,anon,authenticated;

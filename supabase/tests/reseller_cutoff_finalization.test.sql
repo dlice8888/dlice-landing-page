@@ -1,7 +1,23 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(20);
+SELECT plan(25);
 SELECT has_column('public','reseller_sales_orders','pricing_state','orders record provisional/finalized pricing lifecycle');
+SELECT has_table('internal','reseller_cutoff_finalizer_runs','internal cron execution ledger records every finalizer run');
+SELECT ok((SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='internal.reseller_cutoff_finalizer_runs'::regclass)
+ AND NOT has_table_privilege('anon','internal.reseller_cutoff_finalizer_runs','SELECT')
+ AND NOT has_table_privilege('authenticated','internal.reseller_cutoff_finalizer_runs','SELECT')
+ AND NOT has_table_privilege('service_role','internal.reseller_cutoff_finalizer_runs','SELECT'),
+ 'finalizer run ledger is forced-RLS and inaccessible to API roles');
+SELECT ok(has_function_privilege('postgres','internal.run_reseller_cutoff_finalizer(integer)','EXECUTE')
+ AND NOT has_function_privilege('service_role','internal.run_reseller_cutoff_finalizer(integer)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','internal.run_reseller_cutoff_finalizer(integer)','EXECUTE'),
+ 'scheduler wrapper can only be invoked by the database owner');
+SELECT ok(EXISTS(SELECT 1 FROM cron.job WHERE jobname='dlice-reseller-cutoff-finalizer'
+ AND schedule='* * * * *' AND username='postgres' AND active),
+ 'independent Postgres cron invokes the cutoff finalizer every minute');
+SELECT ok(position('session_user<>''postgres''' in pg_get_functiondef('public.dlice_finalize_due_reseller_sales_orders(integer)'::regprocedure))>0
+ AND position('session_user<>''postgres''' in pg_get_functiondef('public.dlice_finalize_reseller_sales_order(uuid)'::regprocedure))>0,
+ 'only service-role requests or postgres scheduler context can execute finalization');
 SELECT has_column('public','reseller_sales_orders','cutoff_at','orders persist timezone-aware H-2 cutoff');
 SELECT has_column('public','reseller_sales_orders','finalized_at','orders persist finalization timestamp');
 SELECT has_table('public','reseller_sales_order_provisional_items','provisional quantities are stored separately from immutable priced items');

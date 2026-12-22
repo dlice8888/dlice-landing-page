@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(24);
+SELECT plan(41);
 
 -- Deterministic fixtures; the transaction is rolled back after assertions.
 INSERT INTO public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
@@ -15,13 +15,13 @@ ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,email_confirmed_at,created_at,updated_at)
 VALUES
- ('c6000000-0000-4000-8000-000000000010','authenticated','authenticated','reseller-order-owner@invalid.example','{}','{}',now(),now(),now()),
+ ('c6000000-0000-4000-8000-000000000010','authenticated','authenticated','reseller-order-owner@invalid.example','{"platform_owner":true}','{}',now(),now(),now()),
  ('c6000000-0000-4000-8000-000000000011','authenticated','authenticated','reseller-order-unassigned@invalid.example','{}','{}',now(),now(),now())
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.admin_profiles(user_id,role,display_name,is_active,permissions)
 VALUES
- ('c6000000-0000-4000-8000-000000000010','branch_worker','Reseller Order QA Owner',true,'["orders"]'),
+ ('c6000000-0000-4000-8000-000000000010','owner','Reseller Order QA Owner',true,'["orders"]'),
  ('c6000000-0000-4000-8000-000000000011','branch_worker','Reseller Order QA Unassigned',true,'["orders"]')
 ON CONFLICT (user_id) DO NOTHING;
 
@@ -105,6 +105,19 @@ VALUES
   'reseller','central','c6000000-0000-4000-8000-000000000203',40,49,750,
   now()-interval '2 days',now()-interval '1 day',1,'rso-price-tier-qa-05',repeat('e',64),
   'c6000000-0000-4000-8000-000000000010')
+ON CONFLICT (id) DO NOTHING;
+
+-- Standard retail tier 1 must match reseller tier 1 at the persisted cutoff.
+INSERT INTO public.customer_price_policies(
+ id,seller_tenant_id,customer_type,scope,product_id,min_quantity,max_quantity,unit_price_idr,
+ effective_from,effective_to,version,idempotency_key,payload_sha256,created_by
+)
+VALUES (
+ 'c6000000-0000-4000-8000-000000000306','00000000-0000-4000-8000-000000000001',
+ 'standard','central','c6000000-0000-4000-8000-000000000201',1,NULL,950,
+ now()-interval '1 day',NULL,1,'rso-price-standard-tier1-qa',repeat('f',64),
+ 'c6000000-0000-4000-8000-000000000010'
+)
 ON CONFLICT (id) DO NOTHING;
 
 SELECT ok(
@@ -344,6 +357,114 @@ SELECT throws_ok(
    WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_order_created)$$,
  '55000','RESELLER_ORDER_EVIDENCE_IMMUTABLE',
  'rejects mutation of the immutable order timeline'
+);
+
+
+-- New provisional lifecycle: no amount or immutable price evidence exists before cutoff.
+CREATE TEMP TABLE reseller_provisional_created AS
+SELECT public.dlice_create_reseller_sales_order_provisional(
+ 'c6000000-0000-4000-8000-000000000010',
+ 'c6000000-0000-4000-8000-000000000101',
+ current_date+10,
+ '[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":12}]'::jsonb,
+ 'rso-provisional-create-qa-01',
+ 'Cutoff lifecycle E2E'
+) AS result;
+
+SELECT is((SELECT result->>'pricingState' FROM reseller_provisional_created),'provisional',
+ 'new lifecycle creates a provisional order before cutoff');
+SELECT is(
+ (SELECT count(*)::integer FROM public.reseller_sales_order_items
+  WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)),
+ 0,'provisional order has no priced order items before cutoff');
+SELECT is(
+ (SELECT count(*)::integer FROM public.reseller_order_price_snapshots
+  WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)),
+ 0,'provisional order has no immutable price snapshots before cutoff');
+
+-- Edit uses a stable idempotency key. Replaying the same payload is safe; changing payload is rejected.
+CREATE TEMP TABLE reseller_provisional_edit AS
+SELECT public.dlice_edit_reseller_sales_order_provisional(
+ 'c6000000-0000-4000-8000-000000000010',
+ 'c6000000-0000-4000-8000-000000000101',
+ (SELECT (result->>'orderId')::uuid FROM reseller_provisional_created),
+ 1,
+ '[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":15}]'::jsonb,
+ 'rso-provisional-edit-qa-01'
+) AS result;
+SELECT is((SELECT (result->>'replayed')::boolean FROM reseller_provisional_edit),false,
+ 'first provisional edit applies the requested quantities');
+SELECT is((SELECT (result->>'stateVersion')::integer FROM reseller_provisional_edit),2,
+ 'provisional edit advances optimistic state version');
+SELECT ok((SELECT (public.dlice_edit_reseller_sales_order_provisional(
+ 'c6000000-0000-4000-8000-000000000010',
+ 'c6000000-0000-4000-8000-000000000101',
+ (SELECT (result->>'orderId')::uuid FROM reseller_provisional_created),
+ 1,
+ '[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":15}]'::jsonb,
+ 'rso-provisional-edit-qa-01'
+ )->>'replayed')::boolean),'same edit idempotency key replays the original result');
+SELECT throws_ok(
+ $q$SELECT public.dlice_edit_reseller_sales_order_provisional(
+ 'c6000000-0000-4000-8000-000000000010',
+ 'c6000000-0000-4000-8000-000000000101',
+ (SELECT (result->>'orderId')::uuid FROM reseller_provisional_created),
+ 1,
+ '[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":16}]'::jsonb,
+ 'rso-provisional-edit-qa-01' )$q$,
+ '23505','RESELLER_ORDER_EDIT_IDEMPOTENCY_MISMATCH',
+ 'rejects an edit idempotency key reused with a different payload'
+);
+
+-- Simulate a persisted cutoff instant in the past, then run the same trusted PostgreSQL wrapper used by pg_cron.
+UPDATE public.reseller_sales_orders
+SET cutoff_at=statement_timestamp()-interval '1 minute'
+WHERE id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created);
+SELECT throws_ok(
+ $q$UPDATE public.reseller_sales_orders
+   SET payment_status='paid'
+   WHERE id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created )$q$,
+ '55000','RESELLER_PRICE_FINALIZATION_REQUIRED',
+ 'payment status cannot change while the order price is provisional'
+);
+SELECT set_config('request.jwt.claims','{}',true);
+CREATE TEMP TABLE reseller_cron_finalization AS
+SELECT internal.run_reseller_cutoff_finalizer(100) AS result;
+SELECT is((SELECT result->>'status' FROM reseller_cron_finalization),'succeeded',
+ 'database scheduler wrapper finalizes due orders without a service-role JWT');
+SELECT is(
+ (SELECT pricing_state FROM public.reseller_sales_orders
+  WHERE id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)),
+ 'finalized','scheduler transitions the order to finalized');
+SELECT is(
+ (SELECT total_idr::bigint FROM public.reseller_sales_orders
+  WHERE id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)),
+ 13500::bigint,'finalizer applies the highest reached quantity tier to the edited quantity');
+SELECT is(
+ (SELECT count(*)::integer FROM public.reseller_order_price_snapshots
+  WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)),
+ 1,'finalizer writes one immutable price snapshot per product line');
+SELECT is(
+ (SELECT unit_price_idr::bigint FROM public.reseller_sales_order_items
+  WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)),
+ 900::bigint,'finalizer resolves the 10-20 unit tier from Owner policy');
+SELECT is(
+ (SELECT count(*)::integer FROM internal.reseller_cutoff_finalizer_runs
+  WHERE status='succeeded' AND finalized_count>=1 AND failed_count=0),
+ 1,'scheduler execution ledger records the successful finalization');
+SELECT ok(EXISTS(
+ SELECT 1 FROM public.reseller_order_events
+ WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)
+   AND event_type='order.price_finalized'
+),'finalization appends an immutable audit timeline event');
+SELECT ok((public.dlice_finalize_reseller_sales_order(
+ (SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)
+ )->>'replayed')::boolean,'repeated finalization safely replays the finalized order');
+SELECT lives_ok(
+ $q$UPDATE public.reseller_sales_orders
+   SET payment_status='paid'
+   WHERE id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created )$q$,
+ 'payment status may advance after immutable price finalization'
 );
 
 SELECT * FROM finish();

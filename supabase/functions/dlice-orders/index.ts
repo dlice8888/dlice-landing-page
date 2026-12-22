@@ -3687,11 +3687,13 @@ if(action==="erp-executive-branch-kpis"){
       const orderId = safeText(body.order_id, 80);
       const expectedVersion = Number(body.expected_version);
       const items = body.items;
-      if (!orderId || !Number.isInteger(expectedVersion) || expectedVersion < 1 || !Array.isArray(items))
-        return fail("Order, versi data, dan item pesanan wajib diisi.", 422, origin);
+      const idempotencyKey = safeText(body.idempotency_key, 160);
+      if (!orderId || !Number.isInteger(expectedVersion) || expectedVersion < 1 || !Array.isArray(items) || !idempotencyKey)
+        return fail("Order, versi data, item pesanan, dan kunci idempotensi wajib diisi.", 422, origin);
       const { data, error } = await admin.rpc("dlice_edit_reseller_sales_order_provisional", {
         p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
         p_order_id: orderId, p_expected_version: expectedVersion, p_items: items,
+        p_idempotency_key: idempotencyKey,
       });
       if (error) return fail(error.message?.includes("RESELLER_ORDER_NOT_EDITABLE_OR_STALE")
         ? "Pesanan sudah melewati cutoff atau berubah. Muat ulang pesanan."
