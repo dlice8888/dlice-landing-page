@@ -83,6 +83,17 @@ jobs:
           }
           NODE
 
+      - name: Load current Staging dlice-orders source for exact action inventory
+        id: staging-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin staging
+          mkdir -p .staging-source/supabase/functions/dlice-orders
+          git show FETCH_HEAD:supabase/functions/dlice-orders/index.ts > .staging-source/supabase/functions/dlice-orders/index.ts
+          test -s .staging-source/supabase/functions/dlice-orders/index.ts
+          echo "sha=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Verify missing and invalid authentication across all admin and ERP actions
         id: edge-auth
         continue-on-error: true
@@ -90,6 +101,8 @@ jobs:
         env:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
           STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          DLICE_ORDERS_SOURCE_PATH: .staging-source/supabase/functions/dlice-orders/index.ts
+          DLICE_ORDERS_SOURCE_SHA: ${{ steps.staging-source.outputs.sha }}
         run: |
           set +e
           node tests/runtime/dlice-orders-auth-action-probes.mjs > dlice-orders-auth-action-evidence.jsonl 2>&1
