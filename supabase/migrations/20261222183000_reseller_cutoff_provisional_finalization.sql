@@ -402,6 +402,7 @@ BEGIN
     RAISE EXCEPTION 'INVALID_BATCH_LIMIT' USING ERRCODE='22023';
   END IF;
   INSERT INTO internal.reseller_cutoff_finalizer_runs DEFAULT VALUES RETURNING run_id INTO v_run_id;
+  DELETE FROM internal.reseller_cutoff_finalizer_runs WHERE started_at<clock_timestamp()-interval '30 days';
   BEGIN
     v_result:=public.dlice_finalize_due_reseller_sales_orders(p_limit);
     v_finalized:=coalesce((v_result->>'finalizedCount')::integer,0);
