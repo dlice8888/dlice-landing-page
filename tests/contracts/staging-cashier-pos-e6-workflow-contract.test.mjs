@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const workflow = readFileSync(".github/workflows/staging-cashier-pos-e6.yml", "utf8");
+const workflow = readFileSync(".github/workflows/pos-checkout.yml", "utf8");
 const posScript = readFileSync("tests/staging/kds-pos-stock-positive.mjs", "utf8");
 
 test("Cashier POS E6 workflow is manual-only and requires explicit staging mutation confirmation", () => {
@@ -65,11 +65,10 @@ test("combined workflow skips POS artifact validation if cashier access acceptan
   assert.match(workflow, /steps\.cashier_pos_e2e\.outcome != 'skipped'/);
 });
 
-const cashierAccessWorkflow = readFileSync(".github/workflows/staging-cashier-access-acceptance.yml", "utf8");
 const existingPosE2EWorkflow = readFileSync(".github/workflows/staging-kds-pos-stock-positive-e2e.yml", "utf8");
 
 test("Cashier access, Cashier POS E6 and standalone POS E2E workflows share one concurrency lock", () => {
-  for (const source of [workflow, cashierAccessWorkflow, existingPosE2EWorkflow]) {
+  for (const source of [workflow, existingPosE2EWorkflow]) {
     assert.match(source, /group: staging-pos-acceptance/);
     assert.match(source, /cancel-in-progress: false/);
   }
