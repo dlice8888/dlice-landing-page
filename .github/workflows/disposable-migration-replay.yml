@@ -144,8 +144,15 @@ jobs:
           # Owner identities created by pgTAP fixtures.
           supabase db reset --no-seed
           echo "PASS: clean post-migration runtime database recreated after pgTAP and concurrency probes."
-          # Restart the local stack before Auth/REST/Edge probes.
-          supabase start
+          # Restart quietly: Supabase prints disposable local API keys on stdout.
+          # Keep generated credentials out of public Actions logs.
+          restart_log="$tmp/supabase-restart.log"
+          if ! supabase start >"$restart_log" 2>&1; then
+            echo "::error::Disposable Supabase failed to restart."
+            grep -viE '(key|secret|password|jwt|token|authorization|bearer)' "$restart_log" | tail -80 || true
+            exit 1
+          fi
+          rm -f "$restart_log"
           api_url="$(supabase status -o env | sed -n 's/^API_URL="\(.*\)"/\1/p')"
           : "${api_url:?Supabase API URL is unavailable after restart}"
           for attempt in $(seq 1 30); do
