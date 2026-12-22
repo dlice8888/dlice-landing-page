@@ -47,6 +47,39 @@ const sha256 = async (value: string) => {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map((v) => v.toString(16).padStart(2, "0")).join("");
 };
+const cleanupOrphanPaymentProofs = async (orderId: string): Promise<void> => {
+  try {
+    const storage = admin.storage.from("dlice-payment-proofs");
+    const { data: objects, error: listError } = await storage.list(orderId, {
+      limit: 100,
+      sortBy: { column: "created_at", order: "asc" },
+    });
+    if (listError || !objects?.length) return;
+    const cutoff = Date.now() - 60 * 60 * 1000;
+    const candidates = objects
+      .filter((object) => object.id !== null && object.created_at && new Date(object.created_at).getTime() < cutoff)
+      .map((object) => `${orderId}/${object.name}`);
+    if (!candidates.length) return;
+    const { data: referenced, error: referenceError } = await admin
+      .from("payment_records")
+      .select("proof_storage_path")
+      .eq("order_id", orderId)
+      .in("proof_storage_path", candidates);
+    if (referenceError || !referenced) return;
+    const referencedPaths = new Set(referenced.map((row: { proof_storage_path: string | null }) => row.proof_storage_path));
+    const orphans = candidates.filter((path) => !referencedPaths.has(path));
+    if (orphans.length) {
+      const { error: removeError } = await storage.remove(orphans);
+      if (removeError) console.warn("Payment proof orphan cleanup failed.");
+    }
+  } catch {
+    console.warn("Payment proof orphan cleanup skipped.");
+  }
+};
+const sha256Bytes = async (value: Uint8Array) => {
+  const digest = await crypto.subtle.digest("SHA-256", value.slice().buffer);
+  return [...new Uint8Array(digest)].map((v) => v.toString(16).padStart(2, "0")).join("");
+};
 const checkNewPassword = async (password: string, origin: string | null): Promise<Response | null> => {
   const result = await checkPwnedPassword(password);
   if (result === "compromised") return fail("Kata sandi ini terdeteksi dalam daftar kebocoran. Gunakan kata sandi baru yang unik.", 422, origin);
@@ -209,6 +242,90 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return json({ ok: true }, 200, origin);
   }
 
+  const isUuid = (value: unknown): value is string =>
+    typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+
+  if (action === "list-order-queue") {
+    const actor = await getAdmin(req);
+    if (!actor) return fail("Silakan masuk dengan akun operasional yang aktif.", 401, origin);
+    if (!actor.profile.permissions.includes("*") && !actor.profile.permissions.includes("orders")) return fail("Izin Order Management diperlukan.", 403, origin);
+    const tenantId = safeText(body.tenant_id, 64);
+    const rawBranches = Array.isArray(body.branch_ids) ? body.branch_ids : [];
+    const branchIds = rawBranches.slice(0, 50);
+    const channels = Array.isArray(body.channels) ? body.channels : null;
+    const statuses = Array.isArray(body.statuses) ? body.statuses : null;
+    const limit = body.limit === undefined ? 50 : Number(body.limit);
+    const cursor = body.cursor && typeof body.cursor === "object" ? body.cursor as Record<string, unknown> : null;
+    if (!isUuid(tenantId) || rawBranches.length > 50 || branchIds.some((id) => !isUuid(id)) ||
+        (channels !== null && (channels.length > 2 || channels.some((x) => !["online", "pos"].includes(x)))) ||
+        (statuses !== null && (statuses.length > 20 || statuses.some((x) => typeof x !== "string" || x.length > 40))) ||
+        !Number.isInteger(limit) || limit < 1 || limit > 200) {
+      return fail("Filter antrean pesanan tidak valid.", 422, origin);
+    }
+    let cursorCreatedAt: string | null = null;
+    let cursorSourceId: string | null = null;
+    if (cursor !== null) {
+      cursorCreatedAt = typeof cursor.createdAt === "string" ? cursor.createdAt : null;
+      cursorSourceId = isUuid(cursor.sourceId) ? cursor.sourceId : null;
+      if (!cursorCreatedAt || !Number.isFinite(Date.parse(cursorCreatedAt)) || !cursorSourceId) {
+        return fail("Cursor antrean tidak valid.", 422, origin);
+      }
+    }
+    const { data, error } = await admin.rpc("list_unified_order_queue", {
+      p_tenant_id: tenantId,
+      p_actor_user_id: actor.user.id,
+      p_branch_ids: branchIds.length ? branchIds : null,
+      p_channels: channels,
+      p_cursor_created_at: cursorCreatedAt,
+      p_cursor_source_id: cursorSourceId,
+      p_limit: limit,
+      p_statuses: statuses,
+    });
+    if (error) return fail("Antrean pesanan tidak dapat dimuat atau scope cabang ditolak.", error.code === "42501" ? 403 : 409, origin);
+    return json(data, 200, origin);
+  }
+
+  if (action === "get-order-timeline") {
+    const actor = await getAdmin(req);
+    if (!actor) return fail("Silakan masuk dengan akun operasional yang aktif.", 401, origin);
+    if (!actor.profile.permissions.includes("*") && !actor.profile.permissions.includes("orders")) return fail("Izin Order Management diperlukan.", 403, origin);
+    const tenantId = safeText(body.tenant_id, 64);
+    const branchId = safeText(body.branch_id, 64);
+    const orderId = safeText(body.order_id, 64);
+    if (!isUuid(tenantId) || !isUuid(branchId) || !isUuid(orderId)) {
+      return fail("Identitas pesanan tidak valid.", 422, origin);
+    }
+    const { data, error } = await admin.rpc("list_order_timeline", {
+      p_tenant_id: tenantId,
+      p_branch_id: branchId,
+      p_actor_user_id: actor.user.id,
+      p_order_id: orderId,
+    });
+    if (error) return fail("Timeline tidak ditemukan atau scope cabang ditolak.", error.code === "42501" ? 403 : 404, origin);
+    return json({ events: data ?? [] }, 200, origin);
+  }
+
+  if (action === "request-order-cancellation") {
+  const limited=await consumeRateLimit("request-order-cancellation",requestIp(req),6,10*60);
+  if(limited===null)return fail("Layanan keamanan sementara tidak tersedia. Coba lagi nanti.",503,origin);
+  if(!limited)return fail("Terlalu banyak permintaan pembatalan. Coba lagi nanti.",429,origin);
+  const token=safeText(body.tracking_token,100),reason=safeText(body.reason,500),idempotencyKey=safeText(body.idempotency_key,120);
+  if(token.length!==64||reason.length<4||idempotencyKey.length<8)
+    return fail("Token, alasan minimal 4 karakter, dan idempotency key wajib diisi.",422,origin);
+  const tokenHash=await sha256(token);
+  const {data:order,error:orderError}=await admin.from("orders").select("id,branch_id").eq("tracking_token_hash",tokenHash).maybeSingle();
+  if(orderError||!order)return fail("Pesanan tidak ditemukan atau token tidak valid.",404,origin);
+  const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",order.branch_id).maybeSingle();
+  if(branchError||!branch?.tenant_id)return fail("Tenant pesanan tidak dapat diverifikasi.",409,origin);
+  const {data,error}=await admin.rpc("cancel_order_with_compensations",{
+    p_tenant_id:branch.tenant_id,p_order_id:order.id,p_actor_user_id:null,p_tracking_token:token,
+    p_reason:reason,p_idempotency_key:idempotencyKey,p_action:"request",
+    p_expected_version:null,p_cancellation_request_id:null
+  });
+  if(error||!data?.cancellationRequestId)return fail("Permintaan pembatalan gagal disimpan.",409,origin);
+  return json({ok:true,cancellation:data},data.idempotentReplay?200:201,origin);
+}
+
   if (action === "admin-funnel-summary") {
     const actor = await getAdmin(req);
     if (!actor) return fail("Sesi operasional tidak valid.", 401, origin);
@@ -319,6 +436,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   if (action === "create-order") {
+    const idempotencyKey = safeText(body.idempotency_key, 64).toLowerCase();
+    if (!/^[a-f0-9]{64}$/.test(idempotencyKey)) return fail("Kunci checkout tidak valid. Muat ulang formulir dan coba kembali.", 422, origin);
     const customerName = safeText(body.customer_name, 120);
     const customerWhatsapp = normPhone(safeText(body.customer_whatsapp, 30));
     const requestedDate = safeText(body.requested_date, 10);
@@ -357,18 +476,40 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const ipMatches=cityHint?choices.filter((b:any)=>String(b.city||"").toLowerCase()===cityHint):[];
     const selectedBranchId=requestedBranchId||(ipMatches.length===1?ipMatches[0].id:(choices.length===1?choices[0].id:""));
     if(!selectedBranchId)return json({error:"Pilih cabang pemenuhan untuk melanjutkan.",code:"branch_selection_required",branches:choices.map((b:any)=>({id:b.id,city:b.city})),ip_location_hint:cityHint||null},409,origin);
-    const chosen=choices.find((b:any)=>b.id===selectedBranchId);
+    let chosen=choices.find((b:any)=>b.id===selectedBranchId);
+    if(!chosen&&requestedBranchId&&receivingMethodKey==="delivery"){
+      const {data:requestedBranch,error:requestedBranchError}=await admin.from("branches")
+        .select("id,city,status,accepts_online_orders,pickup_enabled,delivery_enabled,daily_order_capacity")
+        .eq("id",selectedBranchId).eq("tenant_id",seller.id).maybeSingle();
+      if(requestedBranchError)return fail("Cabang utama belum dapat diverifikasi.",503,origin);
+      if(!requestedBranch)return fail("Cabang utama tidak valid untuk tenant penjual.",422,origin);
+      chosen=requestedBranch;
+    }
     if(!chosen)return fail("Cabang tidak aktif atau tidak melayani metode penerimaan ini.",422,origin);
-    const branchSelectionSource=ipMatches.length===1&&ipMatches[0].id===chosen.id?"ip_estimate":requestedBranchId?"customer_choice":"customer_choice";
+    const branchSelectionSource=ipMatches.length===1&&ipMatches[0].id===selectedBranchId?"ip_estimate":"customer_choice";
     if(receivingMethodKey==="delivery"&&(!deliveryAddress||deliveryAddress.length<8))return fail("Alamat delivery wajib diisi lengkap.",422,origin);
+    const deliveryPostalCode=safeText(body.postal_code,5);
+    if(receivingMethodKey==="delivery"&&!/^[0-9]{5}$/.test(deliveryPostalCode))return fail("Kode pos pengantaran wajib 5 digit agar jangkauan dan cabang pengganti dapat divalidasi.",422,origin);
     const items = normalized.map((item) => ({ product_id: products.find((p) => p.slug === item.slug)!.id, quantity: item.quantity }));
-    const trackingToken = randomToken();
+    const trackingToken = idempotencyKey;
     const trackingHash = await sha256(trackingToken);
-    const { data: created, error } = await admin.rpc("create_order_with_reservations", {
+    const canonicalRequest = {
+      customer_name: customerName, customer_whatsapp: customerWhatsapp, requested_date: requestedDate,
+      requested_time: requestedTime, receiving_method: receivingMethod,
+      delivery_address: receivingMethod === "delivery" ? deliveryAddress : null,
+      postal_code: receivingMethod === "delivery" ? deliveryPostalCode : null,
+      customer_notes: notes || null, branch_id: selectedBranchId, branch_selection_source: branchSelectionSource,
+      items: [...items].sort((a, b) => a.product_id.localeCompare(b.product_id)).map((item) => ({ product_id: item.product_id, quantity: item.quantity })),
+    };
+    const requestFingerprint = await sha256(JSON.stringify(canonicalRequest));
+    const checkoutRpc=receivingMethodKey==="delivery"?"create_order_with_reservations_with_failover":"create_order_with_reservations";
+    const { data: created, error } = await admin.rpc(checkoutRpc, {
       p_order: {
         customer_name: customerName, customer_whatsapp: customerWhatsapp, requested_date: requestedDate,
         requested_time: requestedTime, receiving_method: receivingMethod, delivery_address: receivingMethod === "delivery" ? deliveryAddress : null,
         customer_notes: notes || null, branch_id: selectedBranchId, branch_selection_source: branchSelectionSource,
+        ...(receivingMethodKey==="delivery"?{postal_code:deliveryPostalCode}:{}),
+        idempotency_key_hash: trackingHash, idempotency_request_fingerprint: requestFingerprint,
       },
       p_items: items,
       p_tracking_token_hash: trackingHash,
@@ -381,6 +522,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
         branch_capacity_not_configured: "Kapasitas menu di cabang untuk tanggal tersebut belum dibuka. Silakan pilih tanggal lain atau hubungi admin.",
         branch_capacity_exceeded: "Kapasitas cabang untuk menu/tanggal tersebut sudah penuh. Pilih cabang atau tanggal lain.",
         branch_daily_capacity_exceeded: "Cabang sudah mencapai kapasitas pesanan pada tanggal tersebut. Pilih tanggal lain atau cabang lain.",
+        postal_code_not_serviceable: "Kode pos belum termasuk area layanan cabang D’Lice yang aktif.",
+        idempotency_key_payload_mismatch: "Kunci checkout sudah digunakan untuk isi pesanan yang berbeda. Gunakan data pesanan semula atau mulai checkout baru.",
+        invalid_idempotency_key: "Kunci checkout tidak valid. Muat ulang formulir dan coba kembali.",
         branch_not_online: "Cabang ini belum dibuka untuk menerima pesanan online.",
         branch_method_unavailable: "Cabang tidak melayani metode penerimaan yang dipilih.",
         same_day_cutoff_passed: "Batas pemesanan hari ini pukul 18.00 waktu lokal cabang sudah lewat.",
@@ -400,7 +544,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       reservation_expires_at: created.reservation_expires_at, receipt_version: orderMeta.receipt_version, items: lines ?? [],
       receipt: { transaction_code: transactionCode, receipt_version: orderMeta.receipt_version, customer_name: orderMeta.customer_name, customer_whatsapp: orderMeta.customer_whatsapp, requested_date: orderMeta.requested_date, requested_time: orderMeta.requested_time, receiving_method: orderMeta.receiving_method, delivery_address: orderMeta.delivery_address, customer_notes: orderMeta.customer_notes, items: lines ?? [], subtotal_idr: orderMeta.product_subtotal_idr },
       message: "Pesanan tersimpan. Lanjutkan pembayaran dalam 15 menit; jika Anda menyatakan sudah membayar atau mengirim bukti sebelum tenggat, kapasitas akan ditahan sampai admin memeriksa.",
-    }, 201, origin);
+    }, created.idempotent_replay === true ? 200 : 201, origin);
   }
 
   if (action === "declare-payment" || action === "upload-proof") {
@@ -409,21 +553,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const tokenHash = await sha256(token);
     const { data: order, error: orderError } = await admin.from("orders").select("id,payment_status,requested_date,requested_time,receiving_method,customer_whatsapp,product_subtotal_idr,receipt_version,receipt_confirmed_version,receipt_snapshot,state_version").eq("tracking_token_hash", tokenHash).maybeSingle();
     if (orderError || !order) return fail("Pesanan tidak ditemukan.", 404, origin);
-    const { data: reservations, error: reservationError } = await admin.from("order_reservations").select("id,status,expires_at").eq("order_id", order.id);
+    const { data: reservations, error: reservationError } = await admin.from("order_reservations").select("id,status,expires_at,payment_declared_at").eq("order_id", order.id);
     if (reservationError || !reservations?.length) return fail("Reservasi pesanan tidak ditemukan.", 409, origin);
     if (reservations.some((r) => r.status === "expired" || r.status === "released")) return fail("Reservasi sudah berakhir. Hubungi admin untuk memeriksa ketersediaan.", 409, origin);
     const allStillActive = reservations.every((r) => r.status === "active" && new Date(r.expires_at).getTime() > Date.now());
-    if(action==="upload-proof"){const method=safeText(body.method,30),version=Number(body.receipt_version);if(!["bank_transfer","dlice_qris"].includes(method)||!Number.isInteger(version))return fail("Metode/versi struk tidak valid.",422,origin);if(version!==order.receipt_version||order.receipt_confirmed_version!==version||order.receipt_snapshot?.payment_method!==method||!order.receipt_snapshot?.payment_instruction)return fail("Struk dan instruksi pembayaran terbaru wajib dikonfirmasi.",409,origin);}
+    if(action==="upload-proof"){const method=safeText(body.method,30),version=Number(body.receipt_version),uploadKey=safeText(body.upload_request_id,64);if(!["bank_transfer","dlice_qris"].includes(method)||!Number.isInteger(version)||! /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uploadKey))return fail("Metode, versi struk, atau ID unggahan tidak valid.",422,origin);if(version!==order.receipt_version||order.receipt_confirmed_version!==version||order.receipt_snapshot?.payment_method!==method||!order.receipt_snapshot?.payment_instruction)return fail("Struk dan instruksi pembayaran terbaru wajib dikonfirmasi.",409,origin);}
     if (action === "declare-payment") {
       const { data: proofPayment, error: proofLookupError } = await admin.from("payment_records").select("id,proof_storage_path").eq("order_id", order.id).eq("status", "pending_verification").not("proof_storage_path", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle();
       if (proofLookupError) return fail("Status bukti pembayaran belum dapat diperiksa.", 500, origin);
       if (!proofPayment?.proof_storage_path) return fail("Unggah bukti pembayaran terlebih dahulu. Bukti wajib tersedia sebelum pembayaran dapat diverifikasi.", 422, origin);
-      if (!allStillActive && !reservations.every((r) => r.status === "held_for_verification")) return fail("Batas 15 menit telah lewat. Hubungi admin; jangan melakukan pembayaran baru sebelum dikonfirmasi.", 409, origin);
-      const { error: updateError } = await admin.from("order_reservations").update({ status: "held_for_verification", payment_declared_at: new Date().toISOString() }).eq("order_id", order.id).eq("status", "active");
-      if (updateError) return fail("Pernyataan pembayaran belum tersimpan.", 500, origin);
-      const {data:updatedOrder,error:stateError}=await admin.from("orders").update({payment_status:"pending_verification",state_version:order.state_version+1,updated_at:new Date().toISOString()}).eq("id",order.id).eq("state_version",order.state_version).select("id").maybeSingle();
-      if(stateError||!updatedOrder)return fail("Status pembayaran berubah saat bukti dikirim. Muat ulang pesanan.",409,origin);
-      await admin.from("order_status_history").insert({ order_id: order.id, status_type: "payment", old_status: order.payment_status, new_status: "pending_verification", note: "Customer confirmed payment after uploading proof" });
+      const proofStateCommitted = order.payment_status === "pending_verification" &&
+        reservations.length > 0 &&
+        reservations.every((reservation) => reservation.status === "held_for_verification" && reservation.payment_declared_at !== null);
+      if (!proofStateCommitted) return fail("Status bukti dan reservasi belum konsisten. Hubungi admin untuk pemeriksaan.", 409, origin);
       return json({ ok: true, message: "Bukti pembayaran sudah tercatat dan menunggu pemeriksaan admin." }, 200, origin);
     }
     if (!allStillActive && !reservations.every((r) => r.status === "held_for_verification")) return fail("Reservasi sudah berakhir; hubungi admin sebelum mengunggah bukti.", 409, origin);
@@ -453,20 +595,55 @@ Deno.serve(async (req: Request): Promise<Response> => {
       "application/pdf": asciiAt(0, "%PDF-"),
     };
     if (!signatureMatches[mime]) return fail("Isi file tidak sesuai dengan format bukti yang dipilih.", 422, origin);
-    const { data: existingPending, error: pendingLookupError } = await admin.from("payment_records").select("id,proof_storage_path").eq("order_id", order.id).eq("status", "pending_verification").order("created_at", { ascending: false }).limit(1).maybeSingle();
-    if (pendingLookupError) return fail("Data pembayaran belum dapat diperiksa.", 500, origin);
     const path = `${order.id}/${crypto.randomUUID()}.${extByMime[mime]}`;
     const { error: uploadError } = await admin.storage.from("dlice-payment-proofs").upload(path, binary, { contentType: mime, upsert: false });
     if (uploadError) return fail("Unggahan bukti gagal. Coba kembali.", 500, origin);
-    const paymentValues = { method: body.method === "dlice_qris" ? "dlice_qris" : "bank_transfer", amount_idr: order.product_subtotal_idr, proof_storage_path: path, receipt_version: order.receipt_version, payment_instruction_snapshot: order.receipt_snapshot.payment_instruction };
-    const { error: payError } = existingPending
-      ? await admin.from("payment_records").update(paymentValues).eq("id", existingPending.id)
-      : await admin.from("payment_records").insert({ order_id: order.id, ...paymentValues, status: "pending_verification" });
-    if (payError) return fail("Bukti tersimpan tetapi pencatatan pembayaran gagal; hubungi admin dan jangan unggah ulang dulu.", 500, origin);
-    await admin.from("order_reservations").update({ status: "held_for_verification", proof_received_at: new Date().toISOString() }).eq("order_id", order.id).eq("status", "active");
-    const {data:updatedOrder,error:stateError}=await admin.from("orders").update({payment_status:"pending_verification",state_version:order.state_version+1,updated_at:new Date().toISOString()}).eq("id",order.id).eq("state_version",order.state_version).select("id").maybeSingle();
-      if(stateError||!updatedOrder)return fail("Status pembayaran berubah saat bukti dikirim. Muat ulang pesanan.",409,origin);
-    await admin.from("order_status_history").insert({ order_id: order.id, status_type: "payment", old_status: order.payment_status, new_status: "pending_verification", note: "Payment proof uploaded; awaiting admin verification" });
+
+    const { data: proofResult, error: proofError } = await admin.rpc("submit_customer_payment_proof_atomic", {
+      p_order_id: order.id,
+      p_upload_key: safeText(body.upload_request_id, 64),
+      p_method: body.method === "dlice_qris" ? "dlice_qris" : "bank_transfer",
+      p_amount_idr: order.product_subtotal_idr,
+      p_proof_storage_path: path,
+      p_receipt_version: order.receipt_version,
+      p_payment_instruction_snapshot: order.receipt_snapshot.payment_instruction,
+    });
+
+    if (proofError || !proofResult?.ok) {
+      const uploadKey = safeText(body.upload_request_id, 64);
+      const { data: committedProof, error: commitLookupError } = await admin
+        .from("payment_records")
+        .select("id,proof_storage_path")
+        .eq("order_id", order.id)
+        .eq("proof_upload_key", uploadKey)
+        .maybeSingle();
+      if (commitLookupError) {
+        // The RPC may have committed before a transport failure. Never delete an
+        // object while the database commit outcome is uncertain; the same key is
+        // safe to retry and the bounded orphan cleanup can reconcile later.
+        return fail("Status unggahan belum dapat dipastikan. Jangan ganti file atau ID unggahan; coba periksa kembali.", 503, origin);
+      }
+      if (committedProof) {
+        if (committedProof.proof_storage_path !== path) {
+          await admin.storage.from("dlice-payment-proofs").remove([path]);
+        }
+        await cleanupOrphanPaymentProofs(order.id);
+        return json({ ok: true, message: "Bukti tersimpan secara privat dan menunggu verifikasi admin." }, 200, origin);
+      }
+      await admin.storage.from("dlice-payment-proofs").remove([path]);
+      const code = proofResult?.code;
+      if (code === "proof_already_pending") return fail("Bukti pembayaran sudah diterima dan sedang menunggu pemeriksaan admin.", 409, origin);
+      if (code === "reservation_expired") return fail("Batas reservasi sudah lewat. Hubungi admin untuk pemeriksaan; unggahan tidak diteruskan.", 409, origin);
+      if (code === "receipt_changed") return fail("Struk atau instruksi pembayaran berubah. Muat ulang pesanan sebelum mengunggah bukti.", 409, origin);
+      if (code === "order_payment_closed") return fail("Status pembayaran pesanan sudah ditutup dan tidak menerima bukti baru.", 409, origin);
+      if (code === "order_not_found") return fail("Pesanan tidak ditemukan.", 404, origin);
+      return fail("Bukti tidak dapat dicatat secara atomik. Silakan coba kembali.", 500, origin);
+    }
+
+    if (proofResult.idempotent_replay === true) {
+      await admin.storage.from("dlice-payment-proofs").remove([path]);
+    }
+    await cleanupOrphanPaymentProofs(order.id);
     return json({ ok: true, message: "Bukti tersimpan secara privat dan menunggu verifikasi admin." }, 200, origin);
   }
 
@@ -571,6 +748,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-list-reseller-order-catalog": "orders",
     "erp-list-reseller-sales-orders": "orders",
     "erp-create-reseller-sales-order": "orders",
+    "erp-edit-reseller-sales-order": "orders",
     "admin-list-orders": "orders",
     "admin-update-status": "orders",
     "admin-verify-payment": "orders",
@@ -578,7 +756,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "admin-configure-product": "catalog",
     "admin-list-products": "catalog",
     "admin-list-customer-price-policies": "catalog",
+    "admin-list-price-scopes": "catalog",
     "admin-set-customer-price-tier": "catalog",
+    "erp-map-reseller-order-catalog": "catalog",
     "admin-save-product": "catalog",
     "admin-upload-product-photo": "catalog",
     "admin-list-staff": "staff",
@@ -626,6 +806,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-request-recipe-change": "production",
     "erp-approve-recipe-change": "production",
     "erp-set-tenant-recipe-bom-enforcement": "production",
+    "erp-link-kitchen-ticket-item-production-batch": "production",
     "erp-list-expenses": "finance",
     "erp-create-expense": "finance",
     "erp-review-expense": "finance",
@@ -654,6 +835,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-executive-approval-history","erp-executive-list-approval-delegations","erp-executive-create-approval-delegation",
     "erp-executive-approve-approval-delegation","erp-executive-revoke-approval-delegation",
   ]);
+  const resellerOrderApprovalActions = new Set(["erp-list-reseller-order-approvals","erp-decide-reseller-order-approval"]);
+  if (resellerOrderApprovalActions.has(action) && !isPlatformOwner) {
+    return fail("Hanya Platform Owner yang dapat memutuskan persetujuan sales order reseller.",403,origin);
+  }
   // This broad action gate is only the first layer: the approval RPC still checks
   // tenant role, branch, category, SoD, amount limit, delegation and expiry.
   if (!isPlatformOwner && executiveApprovalActions.has(action) && !actor.profile.permissions.includes("*") &&
@@ -662,7 +847,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const requiredPermission = permissionForAction[action];
-  const resellerOrderActions = new Set(["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order"]);
+  const resellerOrderActions = new Set(["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order","erp-edit-reseller-sales-order"]);
   if (requiredPermission && !isPlatformOwner && !actor.profile.permissions.includes("*") &&
       !actor.profile.permissions.includes(requiredPermission) && !resellerOrderActions.has(action)) {
     return fail("Akses ditolak. Pemilik belum memberikan izin untuk bagian ini.", 403, origin);
@@ -692,6 +877,41 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return json({ok:true,order_id:orderId,notification_type:"payment_verified_whatsapp",whatsapp_url:`https://wa.me/${o.customer_whatsapp}?text=${encodeURIComponent(msg)}`,notification:"manual_action_required",message:"Konfirmasi pembayaran dibuat. Kirim pesan dan tandai terkirim setelah benar-benar terkirim."},200,origin);
   }
   if(action==="admin-mark-notification-sent"){const orderId=safeText(body.order_id,80),type=safeText(body.notification_type,60);if(!orderId||!["payment_verified_whatsapp","customer_order_whatsapp"].includes(type))return fail("Notifikasi tidak valid.",422,origin);const {data:n}=await admin.from("notification_log").select("id,order_id").eq("order_id",orderId).eq("notification_type",type).order("created_at",{ascending:false}).limit(1).maybeSingle();if(!n)return fail("Catatan notifikasi tidak ditemukan.",404,origin);const {data:notificationOrder}=await admin.from("orders").select("branch_id").eq("id",n.order_id).maybeSingle();if(!await actorCanAccessBranch(notificationOrder?.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);const {error}=await admin.from("notification_log").update({status:"sent",sent_at:new Date().toISOString(),attempts:1,last_error:null}).eq("id",n.id);if(error)return fail("Status pengiriman gagal dicatat.",500,origin);await admin.from("admin_audit_logs").insert({actor_user_id:actor.user.id,action:"mark_whatsapp_notification_sent",entity_type:"notification",entity_id:n.id,metadata:{order_id:orderId,notification_type:type}});return json({ok:true},200,origin);}
+
+  if (action === "owner-command-center") {
+    if (!isPlatformOwner) return fail("Hanya Platform Owner yang dapat membuka pemantauan seluruh jobdesk.", 403, origin);
+    const [profilesResult, membershipsResult, assignmentsResult, positionsResult, tenantsResult, branchesResult] = await Promise.all([
+      admin.from("admin_profiles").select("user_id,username,role,display_name,is_active,permissions,created_at").order("created_at", { ascending: true }),
+      admin.from("tenant_memberships").select("id,tenant_id,user_id,role,permissions,status,created_at,tenants(slug,legal_name,status,account_type)").order("created_at", { ascending: true }),
+      admin.from("branch_assignments").select("id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on,branches(id,tenant_id,code,name,status),job_positions(id,code,title,department),admin_profiles!branch_assignments_user_id_fkey(username,display_name,role)").order("created_at", { ascending: false }).limit(5000),
+      admin.from("job_positions").select("id,code,title,department,job_description,default_permissions,recommended_headcount_per_branch,is_head_office,is_active").order("is_head_office", { ascending: false }).order("department").order("title"),
+      admin.from("tenants").select("id,slug,legal_name,status,plan_code,account_type,created_at").order("created_at", { ascending: true }),
+      admin.from("branches").select("id,tenant_id,code,name,status,city,province").order("code"),
+    ]);
+    const failed = [profilesResult, membershipsResult, assignmentsResult, positionsResult, tenantsResult, branchesResult].some((result) => result.error);
+    if (failed) {
+      console.error("owner_command_center_read_failed", {
+        profiles: profilesResult.error?.code ?? null,
+        memberships: membershipsResult.error?.code ?? null,
+        assignments: assignmentsResult.error?.code ?? null,
+        positions: positionsResult.error?.code ?? null,
+        tenants: tenantsResult.error?.code ?? null,
+        branches: branchesResult.error?.code ?? null,
+      });
+      return fail("Data pemantauan belum lengkap. Tidak ada perubahan data yang dilakukan.", 503, origin);
+    }
+    return json({
+      generated_at: new Date().toISOString(),
+      accounts: profilesResult.data ?? [],
+      memberships: membershipsResult.data ?? [],
+      assignments: assignmentsResult.data ?? [],
+      positions: positionsResult.data ?? [],
+      tenants: tenantsResult.data ?? [],
+      branches: branchesResult.data ?? [],
+      account_source: "admin_profiles",
+      account_source_note: "Daftar ini mencakup akun yang memiliki profil operasional. Akun Auth tanpa admin_profiles tidak ditampilkan.",
+    }, 200, origin);
+  }
 
   if (action === "admin-list-staff") {
     if (!isPlatformOwner) return fail("Hanya Pemilik yang dapat mengelola izin staf.", 403, origin);
@@ -953,6 +1173,21 @@ if (action === "admin-set-profile-role") {
     return json({ products }, 200, origin);
   }
 
+  if (action === "admin-list-price-scopes") {
+    if (!isPlatformOwner) return fail("Hanya Owner yang dapat melihat cakupan harga.", 403, origin);
+    const { data: seller, error: sellerError } = await admin.from("tenants")
+      .select("id,slug,account_type").eq("slug", "dlice-default").eq("account_type", "standard").maybeSingle();
+    if (sellerError || !seller?.id) return fail("Tenant penjual D'Lice tidak ditemukan.", 409, origin);
+    const [{ data: regions, error: regionError }, { data: branches, error: branchError }] = await Promise.all([
+      admin.from("tenant_regions").select("id,tenant_id,region_code,name,is_active")
+        .eq("tenant_id", seller.id).eq("is_active", true).order("region_code"),
+      admin.from("branches").select("id,tenant_id,region_id,code,name,status,timezone")
+        .eq("tenant_id", seller.id).eq("status", "active").order("code"),
+    ]);
+    if (regionError || branchError) return fail("Cakupan region/cabang gagal dimuat.", 503, origin);
+    return json({ seller_tenant_id: seller.id, regions: regions ?? [], branches: branches ?? [] }, 200, origin);
+  }
+
   if (action === "admin-list-customer-price-policies") {
     if (!isPlatformOwner) return fail("Hanya Owner yang dapat melihat kebijakan harga.", 403, origin);
     const customerType = safeText(body.customer_type, 20) || null;
@@ -984,6 +1219,9 @@ if (action === "admin-set-profile-role") {
     const idempotencyKey = safeText(body.idempotency_key, 160);
     const effectiveFrom = new Date(effectiveFromRaw);
     const effectiveTo = effectiveToRaw ? new Date(effectiveToRaw) : null;
+    if (customerType === "reseller" && scope !== "central") {
+      return fail("Kebijakan harga reseller saat ini menggunakan scope pusat; scope regional/cabang belum menjadi dasar harga order reseller.", 422, origin);
+    }
     if (!productId || !["standard", "reseller"].includes(customerType) ||
         !["central", "regional", "branch"].includes(scope) ||
         !Number.isSafeInteger(minQuantity) || minQuantity < 1 ||
@@ -1028,6 +1266,41 @@ if (action === "admin-set-profile-role") {
       return fail("Kebijakan harga gagal disimpan. Periksa produk dan rentang harga.", 422, origin);
     }
     return json({ policy: data }, 200, origin);
+  }
+
+  if (action === "erp-map-reseller-order-catalog") {
+    if (!isPlatformOwner) return fail("Hanya Platform Owner yang dapat memetakan katalog reseller.", 403, origin);
+    const sellerTenantId = safeText(body.seller_tenant_id, 80);
+    const products = Array.isArray(body.products) ? body.products : [];
+    if (!sellerTenantId || !products.length || products.length > 100) {
+      return fail("Tenant penjual dan minimal satu produk wajib dipilih.", 422, origin);
+    }
+    const cleanedProducts = products.map((item: any) => ({
+      product_id: safeText(item?.product_id ?? item?.productId, 80),
+      evidence_reference: safeText(item?.evidence_reference ?? item?.evidenceReference, 240),
+    }));
+    if (cleanedProducts.some((item: any) =>
+      !item.product_id || !/^[0-9a-f-]{36}$/i.test(item.product_id) ||
+      item.evidence_reference.length < 8
+    ) || new Set(cleanedProducts.map((item: any) => item.product_id)).size !== cleanedProducts.length) {
+      return fail("Setiap produk harus unik dan memiliki referensi persetujuan Owner.", 422, origin);
+    }
+    const { data, error } = await admin.rpc("dlice_map_reseller_order_catalog_atomic", {
+      p_actor_user_id: actor.user.id,
+      p_seller_tenant_id: sellerTenantId,
+      p_products: cleanedProducts,
+    });
+    if (error || !data?.ok) {
+      const message = error?.message || "";
+      if (message.includes("PLATFORM_OWNER_REQUIRED") || message.includes("TENANT_INVALID")) {
+        return fail("Owner atau tenant penjual tidak diizinkan.", 403, origin);
+      }
+      if (message.includes("PRODUCT_NOT_ELIGIBLE")) {
+        return fail("Katalog reseller hanya boleh memuat produk aktif non-QA yang disetujui Owner.", 422, origin);
+      }
+      return fail("Pemetaan katalog reseller gagal; periksa produk dan bukti persetujuan Owner.", 409, origin);
+    }
+    return json({ ok: true, catalog: data, public_branch_capacity_created: false }, 200, origin);
   }
 
   if (action === "admin-upload-product-photo") {
@@ -2191,13 +2464,153 @@ if (action === "admin-set-profile-role") {
     }
   }
 
-    const procurementInvoiceActions=new Set(["erp-procurement-list-invoices","erp-procurement-match-invoice","erp-procurement-approve-invoice"]);
+    const procurementInvoiceBranchAccess = async (branchId: string): Promise<boolean> => {
+  if (isPlatformOwner) return true;
+  const { data: branch, error: branchError } = await admin.from("branches").select("tenant_id,status").eq("id", branchId).maybeSingle();
+  if (branchError || !branch || branch.status !== "active") return false;
+  const { data: membership, error: membershipError } = await admin.from("tenant_memberships").select("role").eq("tenant_id", branch.tenant_id).eq("user_id", actor.user.id).eq("status", "active").maybeSingle();
+  if (membershipError || !membership) return false;
+  if (["tenant_owner", "tenant_admin"].includes(String(membership.role))) return true;
+  const today = todayDate();
+  const { data, error } = await admin.from("branch_assignments").select("id").eq("branch_id", branchId).eq("user_id", actor.user.id).eq("employment_status", "active").lte("starts_on", today).or(`ends_on.is.null,ends_on.gte.${today}`).limit(1);
+  if (error) return false;
+  if (data?.length) return true;
+  // A Finance Controller with an active HQ assignment may work across branches
+  // inside their own tenant, but never across a tenant membership boundary.
+  if (!hasPerm("finance")) return false;
+  const hq = await admin.from("branch_assignments")
+    .select("job_positions(is_head_office,default_permissions),branches!inner(tenant_id)")
+    .eq("user_id", actor.user.id)
+    .eq("employment_status", "active")
+    .eq("branches.tenant_id", branch.tenant_id)
+    .lte("starts_on", today)
+    .or(`ends_on.is.null,ends_on.gte.${today}`);
+  return !hq.error && (hq.data || []).some((row: any) =>
+    row.job_positions?.is_head_office === true &&
+    Array.isArray(row.job_positions?.default_permissions) &&
+    row.job_positions.default_permissions.includes("finance")
+  );
+};
+const procurementInvoiceActions=new Set(["erp-procurement-list-invoices","erp-procurement-create-invoice","erp-procurement-match-invoice","erp-procurement-approve-invoice","erp-procurement-prepare-ap","erp-procurement-finalize-ap","erp-procurement-record-payment","erp-procurement-reconcile-payment"]);
   if(procurementInvoiceActions.has(action)){
-    if(!hasPerm("procurement"))return fail("Izin invoice procurement tidak diizinkan.",403,origin);
+    if(!isPlatformOwner&&!hasPerm("procurement")&&!hasPerm("finance"))return fail("Izin Procurement atau Finance diperlukan.",403,origin);
+    const financeInvoiceActions = new Set(["erp-procurement-prepare-ap","erp-procurement-finalize-ap","erp-procurement-record-payment","erp-procurement-reconcile-payment"]);
+    const invoiceReadAllowed = action === "erp-procurement-list-invoices" && (hasPerm("procurement") || hasPerm("finance"));
+    const invoicePermission = financeInvoiceActions.has(action) ? "finance" : "procurement";
+    if(!invoiceReadAllowed && !hasPerm(invoicePermission))return fail("Izin domain invoice/AP tidak diizinkan.",403,origin);
     const branchId=safeText(body.branch_id,64),invoiceId=safeText(body.invoice_id,64);
+    if(action==="erp-procurement-create-invoice"){
+      const purchaseOrderId=safeText(body.purchase_order_id,64);
+      const invoiceNumber=safeText(body.supplier_invoice_number,120);
+      const invoiceDate=safeText(body.invoice_date,10);
+      const dueDate=safeText(body.due_date,10)||null;
+      const idempotencyKey=safeText(body.idempotency_key,64).toLowerCase();
+      const mime=typeof body.mime_type==="string"?body.mime_type:"";
+      const encoded=typeof body.file_base64==="string"?body.file_base64:"";
+      const extensionByMime:Record<string,string>={"application/pdf":"pdf","image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+      const extension=extensionByMime[mime];
+      const parseAmount=(value:unknown)=>typeof value==="number"||typeof value==="string"&&value.trim().length>0?Number(value):Number.NaN;
+      const subtotal=parseAmount(body.subtotal_idr),tax=parseAmount(body.tax_idr??0);
+      const isIsoDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(`${value}T00:00:00.000Z`))&&new Date(`${value}T00:00:00.000Z`).toISOString().slice(0,10)===value;
+      if(!/^[0-9a-f-]{36}$/i.test(branchId)||!/^[0-9a-f-]{36}$/i.test(purchaseOrderId)||
+        invoiceNumber.length<1||!isIsoDate(invoiceDate)||(dueDate!==null&&(!isIsoDate(dueDate)||dueDate<invoiceDate))||
+        !Number.isSafeInteger(subtotal)||subtotal<0||!Number.isSafeInteger(tax)||tax<0||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(idempotencyKey)||
+        !extension||encoded.length<4||encoded.length>7_000_000||
+        !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded))
+        return fail("Data invoice atau bukti supplier tidak valid.",422,origin);
+      if(!await procurementInvoiceBranchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data:branch,error:branchError}=await admin.from("branches").select("id,tenant_id,status").eq("id",branchId).maybeSingle();
+      if(branchError)return fail("Kepemilikan tenant/cabang belum dapat diverifikasi.",503,origin);
+      if(!branch||branch.status!=="active")return fail("Cabang aktif tidak ditemukan.",404,origin);
+      const {data:purchaseOrder,error:purchaseOrderError}=await admin.from("purchase_orders")
+        .select("id,branch_id,supplier_id,status").eq("id",purchaseOrderId).eq("branch_id",branchId).maybeSingle();
+      if(purchaseOrderError)return fail("Purchase order belum dapat diverifikasi.",503,origin);
+      if(!purchaseOrder||!purchaseOrder.supplier_id||!["ordered","partially_received","received"].includes(purchaseOrder.status))
+        return fail("Invoice hanya dapat diterima untuk PO vendor yang sudah dipesan.",409,origin);
+      const {data:supplierLink,error:supplierLinkError}=await admin.from("supplier_tenant_links")
+        .select("id").eq("tenant_id",branch.tenant_id).eq("supplier_id",purchaseOrder.supplier_id).eq("status","active").maybeSingle();
+      if(supplierLinkError)return fail("Relasi supplier belum dapat diverifikasi.",503,origin);
+      if(!supplierLink)return fail("Supplier belum aktif pada tenant ini.",403,origin);
+      let bytes:Uint8Array;
+      try{bytes=Uint8Array.from(atob(encoded),character=>character.charCodeAt(0));}
+      catch{return fail("Format file bukti supplier tidak valid.",422,origin);}
+      if(bytes.byteLength<1)return fail("File bukti supplier kosong.",422,origin);
+      if(bytes.byteLength>5*1024*1024)return fail("Ukuran bukti supplier maksimal 5 MB.",413,origin);
+      const startsWith=(signature:number[])=>signature.every((byte,index)=>bytes[index]===byte);
+      const asciiAt=(offset:number,expected:string)=>[...expected].every((character,index)=>bytes[offset+index]===character.charCodeAt(0));
+      const signatureMatches:Record<string,boolean>={
+        "application/pdf":asciiAt(0,"%PDF-"),
+        "image/jpeg":startsWith([0xff,0xd8,0xff]),
+        "image/png":startsWith([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]),
+        "image/webp":asciiAt(0,"RIFF")&&asciiAt(8,"WEBP")
+      };
+      if(!signatureMatches[mime])return fail("Isi file tidak sesuai dengan format bukti supplier.",422,origin);
+      const digest=await sha256Bytes(bytes);
+      const proofPath=`tenants/${branch.tenant_id}/branches/${branchId}/invoice-proofs/${idempotencyKey}-${digest}.${extension}`;
+      const {data:existingInvoice,error:existingInvoiceError}=await admin.from("procurement_supplier_invoices")
+        .select("id,status,supplier_invoice_number,branch_id,purchase_order_id,supplier_id,invoice_date,due_date,subtotal_idr,tax_idr,attachment_object_path,attachment_sha256,attachment_mime_type,attachment_size_bytes,received_by,total_idr")
+        .eq("tenant_id",branch.tenant_id).eq("idempotency_key",idempotencyKey).maybeSingle();
+      if(existingInvoiceError)return fail("Invoice sebelumnya belum dapat diverifikasi.",503,origin);
+      if(existingInvoice){
+        if(existingInvoice.branch_id!==branchId||existingInvoice.purchase_order_id!==purchaseOrderId||
+          existingInvoice.supplier_id!==purchaseOrder.supplier_id||existingInvoice.supplier_invoice_number!==invoiceNumber||
+          existingInvoice.invoice_date!==invoiceDate||existingInvoice.due_date!==(dueDate??null)||
+          Number(existingInvoice.subtotal_idr)!==subtotal||Number(existingInvoice.tax_idr)!==tax||
+          existingInvoice.attachment_object_path!==proofPath||existingInvoice.attachment_sha256!==digest||
+          existingInvoice.attachment_mime_type!==mime||Number(existingInvoice.attachment_size_bytes)!==bytes.byteLength||
+          existingInvoice.received_by!==actor.user.id)
+          return fail("Kunci idempotensi sudah dipakai untuk invoice atau bukti yang berbeda.",409,origin);
+        const {data:existingProof,error:existingProofError}=await admin.storage.from("dlice-supplier-invoice-proofs").download(proofPath);
+        if(existingProofError||!existingProof)return fail("Invoice tercatat tetapi bukti privat tidak dapat diverifikasi.",503,origin);
+        if(await sha256Bytes(new Uint8Array(await existingProof.arrayBuffer()))!==digest)
+          return fail("Hash bukti privat tidak cocok dengan invoice.",409,origin);
+        return json({invoice:{invoice_id:existingInvoice.id,status:existingInvoice.status,
+          supplier_invoice_number:existingInvoice.supplier_invoice_number,total_idr:existingInvoice.total_idr,created:false}},200,origin);
+      }
+      const storage=admin.storage.from("dlice-supplier-invoice-proofs");
+      const folder=`tenants/${branch.tenant_id}/branches/${branchId}/invoice-proofs`;
+      const filename=`${idempotencyKey}-${digest}.${extension}`;
+      const {data:proofList,error:proofListError}=await storage.list(folder,{search:filename,limit:10});
+      if(proofListError)return fail("Bukti supplier belum dapat diperiksa.",503,origin);
+      let uploadedNow=false;
+      if((proofList||[]).some(object=>object.name===filename)){
+        const {data:existingProof,error:existingProofError}=await storage.download(proofPath);
+        if(existingProofError||!existingProof)return fail("Bukti supplier yang sudah ada belum dapat dibaca.",503,origin);
+        if(await sha256Bytes(new Uint8Array(await existingProof.arrayBuffer()))!==digest)
+          return fail("Hash bukti supplier yang tersimpan tidak cocok.",409,origin);
+      }else{
+        const {error:uploadError}=await storage.upload(proofPath,bytes,{contentType:mime,upsert:false});
+        if(uploadError)return fail("Bukti supplier gagal diunggah; ulangi permintaan dengan kunci idempotensi yang sama.",503,origin);
+        uploadedNow=true;
+      }
+      const {data,error}=await admin.rpc("procurement_receive_supplier_invoice",{
+        p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_purchase_order_id:purchaseOrderId,
+        p_supplier_id:purchaseOrder.supplier_id,p_supplier_invoice_number:invoiceNumber,
+        p_invoice_date:invoiceDate,p_due_date:dueDate,p_subtotal_idr:subtotal,p_tax_idr:tax,
+        p_attachment_object_path:proofPath,p_attachment_sha256:digest,
+        p_attachment_mime_type:mime,p_attachment_size_bytes:bytes.byteLength,
+        p_idempotency_key:idempotencyKey,p_actor_user_id:actor.user.id
+      });
+      if(error){
+        let cleanupFailed=false;
+        if(uploadedNow){
+          const {error:cleanupError}=await storage.remove([proofPath]);
+          cleanupFailed=!!cleanupError;
+        }
+        const status=error.code==="23505"?409:error.code==="42501"?403:
+          ["22023","23503","23514"].includes(error.code||"")?422:500;
+        return fail(cleanupFailed
+          ?"Invoice ditolak dan bukti sementara tidak dapat dibersihkan; hubungi administrator."
+          :"Invoice supplier ditolak. Periksa PO, supplier aktif, tanggal, nilai, dan bukti.",
+          status,origin);
+      }
+      const created=data?.created===true;
+      return json({invoice:data},created?201:200,origin);
+    }
     if(action==="erp-procurement-list-invoices"){
-      if(!branchId||!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
-      const {data,error}=await admin.from("procurement_supplier_invoices").select("id,supplier_id,purchase_order_id,supplier_invoice_number,invoice_date,due_date,subtotal_idr,tax_idr,total_idr,status,received_by,approved_by,created_at,procurement_invoice_match_lines(id,match_status,quantity_variance,unit_cost_variance_idr)").eq("branch_id",branchId).order("created_at",{ascending:false}).limit(100);
+      if(!branchId||!await procurementInvoiceBranchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data,error}=await admin.from("procurement_supplier_invoices").select("id,branch_id,supplier_id,purchase_order_id,supplier_invoice_number,invoice_date,due_date,subtotal_idr,tax_idr,total_idr,status,received_by,approved_by,created_at,procurement_invoice_match_lines(id,match_status,quantity_variance,unit_cost_variance_idr)").eq("branch_id",branchId).order("created_at",{ascending:false}).limit(100);
       if(error)return fail("Invoice supplier belum tersedia. Terapkan migrasi pada batch final.",503,origin);
       return json({invoices:data||[]},200,origin);
     }
@@ -2208,10 +2621,76 @@ if (action === "admin-set-profile-role") {
       const {data:invoice,error:invoiceError}=await admin.from("procurement_supplier_invoices").select("id,tenant_id,branch_id,status,received_by").eq("id",invoiceId).maybeSingle();
       if(invoiceError)return fail("Invoice belum dapat diverifikasi.",503,origin);
       if(!invoice)return fail("Invoice tidak ditemukan.",404,origin);
-      if(!await branchAccess(invoice.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+      if(!await procurementInvoiceBranchAccess(invoice.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
       const {data,error}=await admin.rpc("procurement_approve_supplier_invoice",{p_invoice_id:invoiceId,p_actor_user_id:actor.user.id,p_reason:reason});
       if(error)return fail("Persetujuan invoice ditolak. Pastikan three-way match bersih dan approver berbeda dari penerima invoice.",409,origin);
       return json({approval:data},200,origin);
+    }
+    if(action==="erp-procurement-prepare-ap"){
+      const fiscalPeriodId=safeText(body.fiscal_period_id,64);
+      const idempotencyKey=safeText(body.idempotency_key,160).toLowerCase();
+      if(!/^[0-9a-f-]{36}$/i.test(invoiceId)||!/^[0-9a-f-]{36}$/i.test(fiscalPeriodId)||idempotencyKey.length<8)
+        return fail("Invoice, periode fiskal, atau kunci AP tidak valid.",422,origin);
+      const {data:invoice,error:invoiceError}=await admin.from("procurement_supplier_invoices").select("id,tenant_id,branch_id,status").eq("id",invoiceId).maybeSingle();
+      if(invoiceError||!invoice)return fail("Invoice belum dapat diverifikasi.",invoiceError?503:404,origin);
+      if(!await procurementInvoiceBranchAccess(invoice.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data,error}=await admin.rpc("procurement_prepare_supplier_ap_journal",{
+        p_invoice_id:invoiceId,p_fiscal_period_id:fiscalPeriodId,
+        p_idempotency_key:idempotencyKey,p_actor_user_id:actor.user.id
+      });
+      if(error)return fail("Draft jurnal AP ditolak. Pastikan invoice approved, match bersih, periode terbuka, mapping approved, dan izin Finance.",409,origin);
+      return json({posting:data},200,origin);
+    }
+    if(action==="erp-procurement-finalize-ap"){
+      const postingId=safeText(body.posting_id,64);
+      if(!/^[0-9a-f-]{36}$/i.test(postingId))
+        return fail("Posting ID tidak valid.",422,origin);
+      const {data:posting,error:postingError}=await admin.from("procurement_ap_postings").select("id,tenant_id,branch_id,status").eq("id",postingId).maybeSingle();
+      if(postingError||!posting)return fail("Posting AP belum dapat diverifikasi.",postingError?503:404,origin);
+      if(!await procurementInvoiceBranchAccess(posting.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data,error}=await admin.rpc("procurement_finalize_supplier_ap_journal",{p_posting_id:postingId,p_actor_user_id:actor.user.id});
+      if(error)return fail("Posting AP ditolak. Perlu approver Finance independen dari penyusun draft dan periode fiskal terbuka.",409,origin);
+      return json({posting:data},200,origin);
+    }
+    if(action==="erp-procurement-record-payment"){
+      const apPostingId=safeText(body.ap_posting_id,64);
+      const method=safeText(body.payment_method,32).toLowerCase();
+      const providerReference=safeText(body.provider_reference,180);
+      const idempotencyKey=safeText(body.idempotency_key,160);
+      const amount=typeof body.amount_idr==="number"||typeof body.amount_idr==="string"?Number(body.amount_idr):Number.NaN;
+      if(!/^[0-9a-f-]{36}$/i.test(invoiceId)||!/^[0-9a-f-]{36}$/i.test(apPostingId)
+        ||!["bank_transfer","qris"].includes(method)||providerReference.length<1
+        ||idempotencyKey.length<8||!Number.isSafeInteger(amount)||amount<=0)
+        return fail("Data pembayaran supplier tidak valid.",422,origin);
+      const {data:posting,error:postingError}=await admin.from("procurement_ap_postings")
+        .select("id,tenant_id,branch_id,invoice_id,status,amount_idr")
+        .eq("id",apPostingId).eq("invoice_id",invoiceId).maybeSingle();
+      if(postingError||!posting)return fail("Posting AP pembayaran belum dapat diverifikasi.",postingError?503:404,origin);
+      if(!await procurementInvoiceBranchAccess(posting.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data,error}=await admin.rpc("procurement_record_supplier_payment",{
+        p_invoice_id:invoiceId,p_ap_posting_id:apPostingId,p_payment_method:method,
+        p_amount_idr:amount,p_provider_reference:providerReference,
+        p_idempotency_key:idempotencyKey,p_actor_user_id:actor.user.id
+      });
+      if(error)return fail("Pembayaran supplier ditolak. Invoice/AP harus posted, jumlah harus tepat, dan eksekutor harus independen.",409,origin);
+      return json({payment:data},200,origin);
+    }
+    if(action==="erp-procurement-reconcile-payment"){
+      const paymentId=safeText(body.payment_id,64);
+      const evidenceSha256=safeText(body.evidence_sha256,64).toLowerCase();
+      const idempotencyKey=safeText(body.idempotency_key,160);
+      if(!/^[0-9a-f-]{36}$/i.test(paymentId)||!/^[0-9a-f]{64}$/.test(evidenceSha256)||idempotencyKey.length<8)
+        return fail("Bukti settlement supplier tidak valid.",422,origin);
+      const {data:payment,error:paymentError}=await admin.from("procurement_supplier_payments")
+        .select("id,tenant_id,branch_id,status").eq("id",paymentId).maybeSingle();
+      if(paymentError||!payment)return fail("Pembayaran supplier belum dapat diverifikasi.",paymentError?503:404,origin);
+      if(!await procurementInvoiceBranchAccess(payment.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+      const {data,error}=await admin.rpc("procurement_reconcile_supplier_payment",{
+        p_payment_id:paymentId,p_evidence_sha256:evidenceSha256,
+        p_idempotency_key:idempotencyKey,p_actor_user_id:actor.user.id
+      });
+      if(error)return fail("Settlement supplier ditolak. Wajib bukti hash cocok, payment executed, AP posted, dan reconciler independen.",409,origin);
+      return json({settlement:data},200,origin);
     }
     if(!/^[0-9a-f-]{36}$/i.test(invoiceId)||!Array.isArray(body.lines)||body.lines.length<1||body.lines.length>100)
       return fail("Invoice atau baris pencocokan tidak valid.",422,origin);
@@ -2221,7 +2700,7 @@ if (action === "admin-set-profile-role") {
     const {data:invoice,error:invoiceError}=await admin.from("procurement_supplier_invoices").select("id,tenant_id,branch_id,status").eq("id",invoiceId).maybeSingle();
     if(invoiceError)return fail("Invoice belum dapat diverifikasi.",503,origin);
     if(!invoice)return fail("Invoice tidak ditemukan.",404,origin);
-    if(!await branchAccess(invoice.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
+    if(!await procurementInvoiceBranchAccess(invoice.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
     const tolerance=Number(body.tolerance_idr??0);
     if(!Number.isSafeInteger(tolerance)||tolerance<0||tolerance>1000000)return fail("Toleransi harga tidak valid.",422,origin);
     const {data,error}=await admin.rpc("procurement_match_supplier_invoice",{p_invoice_id:invoiceId,p_lines:lines,p_tolerance_idr:tolerance,p_actor_user_id:actor.user.id});
@@ -2960,11 +3439,23 @@ if(action==="erp-executive-branch-kpis"){
     if(!/^[A-Z0-9_-]{2,40}$/.test(code)||name.length<2||!["central","branch","cold_storage","transit"].includes(type))return fail("Data gudang tidak valid.",422,origin);
     if(!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
     const {data:branch}=await admin.from("branches").select("tenant_id").eq("id",branchId).maybeSingle();if(!branch)return fail("Cabang tidak ditemukan.",404,origin);
-    const {data:membership}=await admin.from("tenant_memberships").select("role").eq("tenant_id",branch.tenant_id).eq("user_id",actor.user.id).eq("status","active").maybeSingle();
-    if(!membership||!["tenant_owner","tenant_admin"].includes(String(membership.role)))return fail("Hanya Tenant Owner/Admin yang dapat membuat gudang.",403,origin);
-    const {data:warehouse,error}=await admin.from("warehouses").insert({tenant_id:branch.tenant_id,branch_id:branchId,code,name,warehouse_type:type,is_default:body.is_default===true}).select("*").single();
-    if(error||!warehouse)return fail("Gudang gagal dibuat; kode atau gudang default mungkin sudah ada.",409,origin);
-    return json({ok:true,warehouse},201,origin);
+    const {data:result,error}=await admin.rpc("erp_create_warehouse_with_audit",{
+      p_actor_user_id:actor.user.id,
+      p_branch_id:branchId,
+      p_code:code,
+      p_name:name,
+      p_warehouse_type:type,
+      p_is_default:body.is_default===true
+    });
+    if(error){
+      if(error.message.includes("tenant_owner_or_admin_required"))return fail("Hanya Tenant Owner/Admin yang dapat membuat gudang.",403,origin);
+      if(error.message.includes("active_branch_not_found"))return fail("Cabang tidak ditemukan atau tidak aktif.",404,origin);
+      if(error.message.includes("invalid_warehouse_input"))return fail("Data gudang tidak valid.",422,origin);
+      return fail("Gudang gagal dibuat; kode atau gudang default mungkin sudah ada.",409,origin);
+    }
+    const warehouse=result?.warehouse;
+    if(!warehouse)return fail("Gudang gagal dibuat.",409,origin);
+    return json({ok:true,warehouse,audit_recorded:result?.audit_recorded===true},201,origin);
   }
 
   if (action === "erp-list-integrations") {
@@ -3164,7 +3655,32 @@ if(action==="erp-executive-branch-kpis"){
     return json(result, 200, origin);
   }
 
-  if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order"].includes(action)) {
+    // Platform Owner approval inbox and decisions are global HQ actions, not branch-scoped reseller actions.
+    if (action === "erp-list-reseller-order-approvals") {
+      if (!isPlatformOwner) return fail("Hanya Platform Owner.",403,origin);
+      const { data, error } = await admin.rpc("dlice_list_reseller_order_approvals", {
+        p_actor_user_id: actor.user.id, p_limit: Math.min(100,Math.max(1,Number(body.limit)||50)),
+      });
+      if (error) return fail("Antrean persetujuan reseller belum tersedia atau akses ditolak.",409,origin);
+      return json({approvals:data?.approvals||[]},200,origin);
+    }
+    if (action === "erp-decide-reseller-order-approval") {
+      if (!isPlatformOwner) return fail("Hanya Platform Owner.",403,origin);
+      const orderId=safeText(body.order_id,80),decision=safeText(body.decision,20),reason=safeText(body.reason,1000);
+      if (!/^[0-9a-f-]{36}$/i.test(orderId)||!["approved","rejected"].includes(decision)||reason.length<8)
+        return fail("Order, keputusan, dan alasan persetujuan wajib diisi dengan benar.",422,origin);
+      const { data, error } = await admin.rpc("dlice_decide_reseller_order_approval", {
+        p_actor_user_id: actor.user.id, p_order_id: orderId, p_decision: decision, p_reason: reason,
+      });
+      if (error) return fail(error.message?.includes("RESELLER_PRICE_FINALIZATION_REQUIRED")
+        ? "Harga order belum final; persetujuan baru dapat diberikan setelah cutoff."
+        : error.message?.includes("RESELLER_ORDER_APPROVAL_ALREADY_DECIDED")
+        ? "Order sudah memiliki keputusan persetujuan."
+        : "Keputusan persetujuan order reseller ditolak.",409,origin);
+      return json({decision:data},200,origin);
+    }
+  
+if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order","erp-edit-reseller-sales-order"].includes(action)) {
     if (!actor) return fail("Sesi operasional tidak valid.", 401, origin);
     const branchId = safeText(body.branch_id, 80);
     const hasScopedBranchAccess = branchId ? await branchAccess(branchId) : false;
@@ -3186,11 +3702,28 @@ if(action==="erp-executive-branch-kpis"){
       return json(data, 200, origin);
     }
     if (action === "erp-list-reseller-sales-orders") {
+      const limit=Math.min(100,Math.max(1,Number(body.limit)||50));
       const { data, error } = await admin.rpc("dlice_list_reseller_sales_orders", {
-        p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
-        p_limit: Math.min(100, Math.max(1, Number(body.limit) || 50)),
+        p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId, p_limit: limit,
       });
-      if (error) return fail("Riwayat sales order reseller gagal dimuat.", 409, origin);
+      if (error) return fail("Riwayat sales order reseller gagal dimuat. Pastikan membership aktif dan scope cabang diizinkan.", 409, origin);
+      return json(data, 200, origin);
+    }
+    if (action === "erp-edit-reseller-sales-order") {
+      const orderId = safeText(body.order_id, 80);
+      const expectedVersion = Number(body.expected_version);
+      const items = body.items;
+      const idempotencyKey = safeText(body.idempotency_key, 160);
+      if (!orderId || !Number.isInteger(expectedVersion) || expectedVersion < 1 || !Array.isArray(items) || !idempotencyKey)
+        return fail("Order, versi data, item pesanan, dan kunci idempotensi wajib diisi.", 422, origin);
+      const { data, error } = await admin.rpc("dlice_edit_reseller_sales_order_provisional", {
+        p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
+        p_order_id: orderId, p_expected_version: expectedVersion, p_items: items,
+        p_idempotency_key: idempotencyKey,
+      });
+      if (error) return fail(error.message?.includes("RESELLER_ORDER_NOT_EDITABLE_OR_STALE")
+        ? "Pesanan sudah melewati cutoff atau berubah. Muat ulang pesanan."
+        : "Perubahan pesanan reseller gagal disimpan.", 409, origin);
       return json(data, 200, origin);
     }
     if (action === "erp-create-reseller-sales-order") {
@@ -3200,9 +3733,9 @@ if(action==="erp-executive-branch-kpis"){
     const fulfillmentDate = safeText(body.fulfillment_date, 10);
     const items = body.items;
     const key = safeText(body.idempotency_key, 160);
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(fulfillmentDate) || !Array.isArray(items) || !key)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fulfillmentDate) || !Array.isArray(items) || !key)
       return fail("Tanggal, item, dan kunci idempotensi wajib diisi.", 422, origin);
-    const { data, error } = await admin.rpc("dlice_create_reseller_sales_order", {
+    const { data, error } = await admin.rpc("dlice_create_reseller_sales_order_provisional", {
       p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
       p_fulfillment_date: fulfillmentDate, p_items: items,
       p_idempotency_key: key, p_customer_reference: safeText(body.customer_reference,160) || null,
@@ -3210,6 +3743,7 @@ if(action==="erp-executive-branch-kpis"){
     if (error) {
       const message = error.message || "";
       return fail(message.includes("RESELLER_H2_CUTOFF_PASSED") ? "Cutoff pemesanan H-2 sudah lewat untuk tanggal tersebut."
+        : message.includes("RESELLER_TIER1_RETAIL_PRICE_PARITY_REQUIRED") ? "Harga tier pertama reseller harus sama dengan harga pembeli."
         : message.includes("RESELLER_PRICE_TIER_NOT_FOUND") ? "Quantity tidak memiliki tier harga reseller yang aktif."
         : message.includes("RESELLER_PRODUCT_NOT_AVAILABLE") ? "Produk tidak tersedia pada katalog D’Lice yang dipublikasikan."
         : message.includes("RESELLER_ORDER_IDEMPOTENCY_MISMATCH") ? "Kunci retry sudah terpakai untuk isi pesanan berbeda."
@@ -3264,21 +3798,29 @@ if(action==="erp-executive-branch-kpis"){
 
   if (action === "erp-list-assignments") {
     if(!hasPerm("staff")&&!hasPerm("hr")&&!hasPerm("branches"))return fail("Akses penugasan tidak diizinkan.",403,origin);
-    const {data,error}=await admin.from("branch_assignments").select("id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on,branches(code,name,status),job_positions(code,title,department),admin_profiles(username,display_name,role)").order("created_at",{ascending:false}).limit(1000);
+    // Enforce self-only scope in the database query, not after loading other tenants' rows.
+    let assignmentsQuery=admin.from("branch_assignments").select("id,branch_id,user_id,job_position_id,employment_status,starts_on,ends_on,branches(code,name,status),job_positions(code,title,department),admin_profiles(username,display_name,role)");
+    if(!isOwner)assignmentsQuery=assignmentsQuery.eq("user_id",actor.user.id);
+    const {data,error}=await assignmentsQuery.order("created_at",{ascending:false}).limit(1000);
     if(error)return fail("Daftar penugasan gagal dimuat.",500,origin);
-    const scoped=isOwner?data||[]:(data||[]).filter((x:any)=>x.user_id===actor.user.id);
-    return json({assignments:scoped},200,origin);
+    return json({assignments:data||[]},200,origin);
   }
 
   if (action === "erp-set-tenant-cashier-access") {
     if(!isOwner)return fail("Hanya Platform Owner yang dapat menetapkan membership Cashier/POS.",403,origin);
     const userId=safeText(body.user_id,80),branchId=safeText(body.branch_id,80);
     if(!userId||!branchId)return fail("Akun staf dan cabang wajib dipilih.",422,origin);
+    // Auth Admin is the trusted source for confirmation state; do not query auth.users
+    // from Postgres or grant broad auth.users privileges to service_role.
+    const {data:targetAuthData,error:targetAuthError}=await admin.auth.admin.getUserById(userId);
+    const targetAuthUser=targetAuthData?.user;
+    if(targetAuthError||!targetAuthUser||!(targetAuthUser.email_confirmed_at||targetAuthUser.phone_confirmed_at))
+      return fail("Akun staf harus sudah mengonfirmasi email atau nomor telepon sebelum ditetapkan sebagai Cashier/POS.",409,origin);
     const {data,error}=await admin.rpc("dlice_set_tenant_cashier_access_atomic",{
       p_actor_user_id:actor.user.id,p_branch_id:branchId,p_target_user_id:userId,
     });
     if(error?.code==="PGRST202"||error?.code==="42883")return fail("CASHIER_ACCESS_MIGRATION_NOT_APPLIED: migration cashier access belum diterapkan ke staging.",503,origin);
-    if(error||!data)return fail("Perubahan membership Cashier/POS ditolak; pastikan akun sudah confirmed, membership aktif, dan hanya memiliki satu assignment Cashier/POS pada cabang ini.",409,origin);
+    if(error||!data)return fail("Perubahan membership Cashier/POS ditolak; pastikan membership aktif dan hanya ada satu assignment Cashier/POS pada cabang ini.",409,origin);
     return json({ok:true,cashier_access:data},200,origin);
   }
 
@@ -3300,6 +3842,8 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-list-inventory") {
+    // Branch assignment alone is not an Inventory grant; Cashier/POS users must be denied.
+    if(!hasPerm("inventory"))return fail("Izin Inventory diperlukan.",403,origin);
     const branchId=safeText(body.branch_id,80);
     if(!branchId||!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
     const {data:balances,error:balanceError}=await admin.from("branch_inventory")
@@ -3476,12 +4020,30 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-list-shifts") {
-    const branchId=safeText(body.branch_id,80),ids=await branchIdsForActor().catch(()=>[]);
-    let q=admin.from("pos_shifts").select("id,branch_id,opened_by,closed_by,opening_cash_idr,expected_cash_idr,counted_cash_idr,cash_variance_idr,status,opened_at,closed_at,notes,branches(code,name),admin_profiles!pos_shifts_opened_by_fkey(username,display_name)").order("opened_at",{ascending:false}).limit(100);
-    if(branchId&&!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
-    if(branchId)q=q.eq("branch_id",branchId);else q=ids?.length?q.in("branch_id",ids):q.eq("branch_id","00000000-0000-0000-0000-000000000000");
-    const {data,error}=await q;if(error)return fail("Daftar shift gagal dimuat.",500,origin);
-    return json({shifts:data||[]},200,origin);
+    // POS shift reads are explicitly branch-scoped. A caller must name one branch;
+    // broad "all branches" reads are not available to tenant members.
+    if (!hasPerm("pos")) return fail("Izin POS diperlukan.", 403, origin);
+    const branchId = safeText(body.branch_id, 80);
+    if (!isUuid(branchId)) return fail("Cabang wajib dipilih untuk melihat shift.", 422, origin);
+    if (!isOwner) {
+      try {
+        if (!await branchAccess(branchId)) return fail("Akses cabang tidak diizinkan.", 403, origin);
+      } catch {
+        return fail("Akses cabang sementara tidak dapat diverifikasi.", 503, origin);
+      }
+    } else {
+      const { data: branch, error: branchError } = await admin.from("branches")
+        .select("id").eq("id", branchId).maybeSingle();
+      if (branchError) return fail("Verifikasi cabang gagal.", 503, origin);
+      if (!branch) return fail("Cabang tidak ditemukan.", 404, origin);
+    }
+    const { data, error } = await admin.from("pos_shifts")
+      .select("id,branch_id,opened_by,closed_by,opening_cash_idr,expected_cash_idr,counted_cash_idr,cash_variance_idr,status,opened_at,closed_at,notes,branches(code,name),admin_profiles!pos_shifts_opened_by_fkey(username,display_name)")
+      .eq("branch_id", branchId)
+      .order("opened_at", { ascending: false })
+      .limit(100);
+    if (error) return fail("Daftar shift gagal dimuat.", 500, origin);
+    return json({ shifts: data || [] }, 200, origin);
   }
 
   if (action === "erp-open-shift") {
@@ -3768,7 +4330,7 @@ if(action==="erp-executive-branch-kpis"){
     if(!hasPerm("production")&&!hasPerm("pos")&&!hasPerm("orders"))return fail("Izin KDS tidak diizinkan.",403,origin);
     const branchId=safeText(body.branch_id,80),status=safeText(body.status,20),ids=await branchIdsForActor().catch(()=>[]);
     if(branchId&&!await branchAccess(branchId))return fail("Akses cabang tidak diizinkan.",403,origin);
-    let q=admin.from("kitchen_tickets").select("id,ticket_number,branch_id,order_id,pos_sale_id,status,version,priority,notes,created_at,accepted_at,started_at,ready_at,served_at,branches(code,name),kitchen_ticket_items!kitchen_ticket_items_branch_ticket_scope_fk(id,product_id,product_name_snapshot,quantity,modifier_snapshot,substitution_snapshot,notes,status)").order("priority").order("created_at").limit(300);
+    let q=admin.from("kitchen_tickets").select("id,ticket_number,branch_id,order_id,pos_sale_id,status,version,priority,notes,created_at,accepted_at,started_at,ready_at,served_at,branches(code,name),kitchen_ticket_items!kitchen_ticket_items_branch_ticket_scope_fk(id,product_id,product_name_snapshot,quantity,modifier_snapshot,substitution_snapshot,notes,status,production_batch_id)").order("priority").order("created_at").limit(300);
     if(branchId)q=q.eq("branch_id",branchId);else q=ids?.length?q.in("branch_id",ids):q.eq("branch_id","00000000-0000-0000-0000-000000000000");
     if(status){if(!["queued","accepted","preparing","ready","served","cancelled","blocked"].includes(status))return fail("Status KDS tidak valid.",422,origin);q=q.eq("status",status);}
     const {data,error}=await q;if(error)return fail("Antrean kitchen belum dapat dimuat. Pastikan migrasi KDS sudah diterapkan.",503,origin);
@@ -3785,6 +4347,33 @@ if(action==="erp-executive-branch-kpis"){
     if(!await branchAccess(ticket.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
     const {data,error}=await admin.rpc("erp_transition_kitchen_ticket",{p_ticket_id:ticketId,p_next_status:next,p_actor_user_id:actor.user.id,p_notes:note||null});
     if(error)return fail(error.message.includes("kitchen_ticket_transition_invalid")?"Perubahan status KDS tidak diizinkan dari status saat ini.":"Status tiket kitchen gagal disimpan.",409,origin);
+    return json(data,200,origin);
+  }
+
+  if (action === "erp-link-kitchen-ticket-item-production-batch") {
+    if (!hasPerm("production")) return fail("Izin produksi diperlukan untuk menghubungkan tiket dengan batch.",403,origin);
+    const ticketItemId=safeText(body.ticket_item_id,80);
+    const batchId=safeText(body.production_batch_id,80);
+    const idempotencyKey=safeText(body.idempotency_key,160);
+    if(!ticketItemId||!batchId||idempotencyKey.length<8) return fail("Data relasi tiket dan batch tidak valid.",422,origin);
+    const {data:item,error:itemError}=await admin.from("kitchen_ticket_items")
+      .select("id,tenant_id,branch_id,kitchen_ticket_id,product_id,status,production_batch_id")
+      .eq("id",ticketItemId).maybeSingle();
+    if(itemError)return fail("Item tiket kitchen belum dapat diverifikasi.",503,origin);
+    if(!item)return fail("Item tiket kitchen tidak ditemukan.",404,origin);
+    const accessFailure=await requireBranchAccess(item.branch_id);
+    if(accessFailure)return accessFailure;
+    const {data:batch,error:batchError}=await admin.from("production_batches")
+      .select("id,branch_id,status").eq("id",batchId).maybeSingle();
+    if(batchError)return fail("Batch produksi belum dapat diverifikasi.",503,origin);
+    if(!batch)return fail("Batch produksi tidak ditemukan.",404,origin);
+    if(batch.branch_id!==item.branch_id)return fail("Batch harus berasal dari cabang yang sama dengan tiket.",409,origin);
+    const {data,error}=await admin.rpc("kitchen_link_ticket_item_production_batch",{
+      p_ticket_item_id:ticketItemId,p_batch_id:batchId,p_actor_user_id:actor.user.id,p_idempotency_key:idempotencyKey
+    });
+    if(error)return fail(error.message.includes("PRODUCTION_PERMISSION_DENIED")?"Izin produksi tidak diizinkan."
+      :error.message.includes("PRODUCT_MISMATCH")?"Produk batch tidak sesuai dengan item tiket."
+      :"Relasi tiket ke batch produksi gagal disimpan.",409,origin);
     return json(data,200,origin);
   }
 
@@ -4583,21 +5172,30 @@ if(action==="erp-executive-branch-kpis"){
     if(receiptError||!receipt)return fail("Receipt tidak ditemukan untuk purchase order ini.",404,origin);
     if(!await branchAccess(receipt.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
     const [lines,audit]=await Promise.all([
-      admin.from("purchase_receipt_items").select("id,receipt_id,purchase_order_item_id,inventory_item_id,quantity_received,unit_cost_idr").eq("receipt_id",receipt.id),
+      admin.from("purchase_receipt_items").select("id,receipt_id,purchase_order_item_id,inventory_item_id,quantity_received,unit_cost_idr,warehouse_id,bin_id,inventory_ledger_id").eq("receipt_id",receipt.id),
       admin.from("admin_audit_logs").select("id,action,entity_type,entity_id,metadata,created_at").eq("entity_type","purchase_receipt").eq("entity_id",receipt.id).eq("action","erp_purchase_receipt_posted")
     ]);
     if(lines.error||audit.error)return fail("Rekonsiliasi receipt/audit gagal dimuat.",500,origin);
     const itemIds=[...new Set((lines.data||[]).map((x:any)=>x.inventory_item_id))];
+    const ledgerIds=[...new Set((lines.data||[]).map((x:any)=>x.inventory_ledger_id).filter(Boolean))];
     let movements:any[]=[];
     if(itemIds.length){
       const {data,error}=await admin.from("stock_movements")
         .select("id,branch_id,inventory_item_id,movement_type,quantity,notes,created_by,created_at")
         .eq("branch_id",receipt.branch_id).eq("movement_type","receipt").in("inventory_item_id",itemIds)
         .ilike("notes", "%receipt "+receipt.receipt_number+"%");
-      if(error)return fail("Rekonsiliasi stock movement gagal dimuat.",500,origin);
+      if(error)return fail("Rekonsiliasi legacy stock movement gagal dimuat.",500,origin);
       movements=data||[];
     }
-    return json({receipt,receipt_items:lines.data||[],stock_movements:movements,audit_events:audit.data||[]},200,origin);
+    let ledgerEntries:any[]=[];
+    if(ledgerIds.length){
+      const {data,error}=await admin.from("inventory_stock_ledger")
+        .select("id,tenant_id,branch_id,warehouse_id,bin_id,inventory_item_id,stock_bucket,movement_type,quantity_delta_base,base_unit,reference_type,reference_id,idempotency_key,created_by,created_at")
+        .eq("branch_id",receipt.branch_id).in("id",ledgerIds);
+      if(error)return fail("Rekonsiliasi Inventory v2 ledger gagal dimuat.",500,origin);
+      ledgerEntries=data||[];
+    }
+    return json({receipt,receipt_items:lines.data||[],stock_movements:movements,inventory_ledger_entries:ledgerEntries,audit_events:audit.data||[]},200,origin);
   }
 
 
@@ -4910,9 +5508,28 @@ if(action==="erp-executive-branch-kpis"){
   }
 
   if (action === "erp-list-settlements") {
-    if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
-    const {data,error}=await admin.from("payment_settlements").select("*,payment_settlement_items(id,payment_record_id,pos_sale_id,amount_idr)").order("settlement_date",{ascending:false}).limit(300);
-    if(error)return fail("Settlement belum dapat dimuat.",500,origin);return json({settlements:data||[]},200,origin);
+    // Read-only settlement listing is scoped to tenants where this Finance actor
+    // has both active membership permission and an active Finance Head Office assignment.
+    const requestedTenantId=safeText(body.tenant_id,80);
+    let financeTenantIds:string[]=[];
+    if(!isOwner){
+      const memberships=await tenantIdsForActor().catch(()=>[]);
+      const checks=await Promise.all(memberships.map(async tenantId=>({
+        tenantId,allowed:await hasHQPermissionForTenant("finance",tenantId),
+      })));
+      financeTenantIds=checks.filter(item=>item.allowed===true).map(item=>item.tenantId);
+      if(!financeTenantIds.length)return fail("Akses Finance Head Office pada tenant terkait diperlukan.",403,origin);
+      if(requestedTenantId&&!financeTenantIds.includes(requestedTenantId))
+        return fail("Akses settlement untuk tenant ini tidak diizinkan.",403,origin);
+    }
+    let q=admin.from("payment_settlements")
+      .select("*,payment_settlement_items(id,payment_record_id,pos_sale_id,amount_idr)")
+      .order("settlement_date",{ascending:false}).limit(300);
+    if(requestedTenantId)q=q.eq("tenant_id",requestedTenantId);
+    else if(!isOwner)q=q.in("tenant_id",financeTenantIds);
+    const {data,error}=await q;
+    if(error)return fail("Settlement belum dapat dimuat.",500,origin);
+    return json({settlements:data||[]},200,origin);
   }
 
   if (action === "erp-create-settlement") {
@@ -4948,6 +5565,49 @@ if(action==="erp-executive-branch-kpis"){
     }
     if(error){const msg=error.message||"";return fail(msg.includes("POS_MANUAL_SETTLEMENT_RESELLER_ONLY")?"Settlement transfer/QRIS hanya tersedia untuk akun Reseller.":msg.includes("POS_MANUAL_SETTLEMENT_REQUIRES_APPROVED_TENDER")?"Settlement manual memerlukan bukti dan approval yang sudah sah.":msg.includes("POS_SETTLEMENT_SALE_HAS_NO_VERIFIED_MIDTRANS_EVENT")?"Settlement Midtrans memerlukan event provider yang sudah terverifikasi.":msg.includes("POS_SETTLEMENT_GROSS_TOTAL_MISMATCH")?"Total transaksi POS tidak sama dengan bruto settlement.":msg.includes("POS_SETTLEMENT_SALE_AMOUNT_OR_METHOD_OR_TENANT_MISMATCH")?"Nominal, metode, atau tenant transaksi tidak cocok dengan settlement.":msg.includes("settlement_gross_mismatch")?"Total transaksi tidak sama dengan bruto settlement.":msg.includes("settlement_amount_mismatch")?"Nominal transaksi berbeda dari catatan sumber.":msg.includes("payment_not_verified")?"Pembayaran online belum terverifikasi.":msg.includes("pos_sale_not_paid")?"Penjualan POS belum berstatus lunas.":msg.includes("duplicate key")?"Transaksi sudah dicocokkan di settlement lain.":"Pencocokan settlement gagal. Periksa transaksi dan statusnya.",409,origin);}
     return json(data,200,origin);
+  }
+
+  if (action === "erp-cancel-order") {
+    if(!hasPerm("orders"))return fail("Izin Order Management diperlukan.",403,origin);
+    const orderId=safeText(body.order_id,80),reason=safeText(body.reason,500),
+      idempotencyKey=safeText(body.idempotency_key,120),decision=safeText(body.action,20),
+      requestId=safeText(body.cancellation_request_id,80)||null;
+    if(!orderId||reason.length<4||idempotencyKey.length<8||!["request","approve","reject"].includes(decision))
+      return fail("Data pembatalan tidak valid.",422,origin);
+    const {data:order,error:orderError}=await admin.from("orders").select("id,branch_id,state_version").eq("id",orderId).maybeSingle();
+    if(orderError||!order)return fail("Pesanan tidak ditemukan.",404,origin);
+    if(!await actorCanAccessBranch(order.branch_id))return fail("Akses cabang pesanan tidak diizinkan.",403,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",order.branch_id).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant pesanan tidak dapat diverifikasi.",409,origin);
+    const expectedVersion=decision==="request"?null:Number(body.expected_version);
+    if(decision!=="request"&&(expectedVersion===null||!Number.isSafeInteger(expectedVersion)||expectedVersion<1||!requestId))
+      return fail("Keputusan memerlukan request ID dan expected version.",422,origin);
+    const {data,error}=await admin.rpc("cancel_order_with_compensations",{
+      p_tenant_id:branch.tenant_id,p_order_id:order.id,p_actor_user_id:actor.user.id,p_tracking_token:null,
+      p_reason:reason,p_idempotency_key:idempotencyKey,p_action:decision,
+      p_expected_version:expectedVersion,p_cancellation_request_id:requestId
+    });
+    if(error)return fail(error.message?.includes("SEPARATION_OF_DUTIES")?"Pembuat permintaan tidak boleh menyetujui pembatalannya sendiri.":error.message?.includes("STALE_VERSION")?"Status pesanan berubah. Muat ulang sebelum memutuskan.":"Proses pembatalan gagal atau permintaan sudah berubah.",409,origin);
+    return json({ok:true,cancellation:data},data?.idempotentReplay?200:201,origin);
+  }
+
+  if (action === "erp-materialize-order-cancellation-refund") {
+    if(!hasPerm("finance"))return fail("Izin Finance diperlukan.",403,origin);
+    const orderId=safeText(body.order_id,80),refundRequestId=safeText(body.refund_request_id,80),
+      idempotencyKey=safeText(body.idempotency_key,120),expectedVersion=Number(body.expected_version);
+    if(!orderId||!refundRequestId||idempotencyKey.length<8||!Number.isSafeInteger(expectedVersion)||expectedVersion<1)
+      return fail("Data materialisasi refund tidak valid.",422,origin);
+    const {data:order,error:orderError}=await admin.from("orders").select("id,branch_id,state_version").eq("id",orderId).maybeSingle();
+    if(orderError||!order)return fail("Pesanan tidak ditemukan.",404,origin);
+    if(!await actorCanAccessBranch(order.branch_id))return fail("Akses Finance untuk cabang tidak diizinkan.",403,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",order.branch_id).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant pesanan tidak dapat diverifikasi.",409,origin);
+    const {data,error}=await admin.rpc("materialize_order_cancellation_refund",{
+      p_tenant_id:branch.tenant_id,p_order_id:order.id,p_actor_user_id:actor.user.id,
+      p_refund_request_id:refundRequestId,p_expected_version:expectedVersion,p_idempotency_key:idempotencyKey
+    });
+    if(error)return fail(error.message?.includes("STALE_VERSION")?"Status pesanan berubah. Muat ulang sebelum materialisasi.":"Materialisasi refund gagal atau approval pembatalan belum lengkap.",409,origin);
+    return json({ok:true,refund:data},data?.idempotentReplay?200:201,origin);
   }
 
   if (action === "erp-list-refunds") {

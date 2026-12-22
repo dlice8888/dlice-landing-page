@@ -16,6 +16,16 @@
 <div class="branchbar"><div class="field" style="min-width:min(100%,280px);flex:1"><label for="branchSelect">Cabang aktif</label><select id="branchSelect"><option value="">Memuat cabang…</option></select></div><span id="branchStatusBadge" class="pill">Memuat</span><button id="refreshBranches" class="secondary">Perbarui cabang</button></div>
 <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
 <section id="dashboardView"><div class="panel"><div class="panelhead"><div><h2>Command Center</h2><p class="muted">Penjualan dan order memakai tanggal kalender lokal setiap cabang; shift, stok, KDS, dan approval menunjukkan antrean saat ini.</p></div><button id="loadOverview" class="secondary">Terapkan filter</button></div><div class="formgrid"><div class="field"><label for="overviewFrom">Dari tanggal</label><input id="overviewFrom" type="date"></div><div class="field"><label for="overviewThrough">Sampai tanggal</label><input id="overviewThrough" type="date"></div><div class="field full"><label for="overviewBranch">Cabang</label><select id="overviewBranch"><option value="">Semua cabang</option></select></div></div></div><div class="metrics" id="metrics"></div><div class="panel"><div class="panelhead"><div><h2>Kinerja dan antrean cabang</h2><p class="muted">Agregat penjualan hanya memasukkan transaksi POS berstatus paid.</p></div></div><div id="overviewText" class="notice">Memuat ringkasan…</div><div id="overviewBranches" class="tablewrap" style="margin-top:14px"></div><p class="footnote">Ringkasan lintas tenant hanya tersedia bagi Platform Owner yang diverifikasi server-side. Data region belum tersedia pada schema cabang.</p></div></section>
+<section id="ownerMonitorView" class="hidden">
+<div class="panel"><div class="panelhead"><div><h2>Owner Command Center · Pemantauan Seluruh Jobdesk</h2><p class="muted">Mode pemeriksaan hanya-baca. Owner dapat meninjau seluruh akun operasional, membership tenant, penugasan cabang, jabatan, dan workspace tanpa login sebagai staf.</p></div><button id="refreshOwnerMonitor" class="secondary">Perbarui seluruh data</button></div><p id="ownerMonitorGenerated" class="footnote">Data belum dimuat.</p><div id="ownerMonitorNotice" class="notice">Menunggu pemuatan data.</div></div>
+<div class="metrics" id="ownerMonitorMetrics"></div>
+<div class="panel"><div class="panelhead"><div><h2>Seluruh akun operasional</h2><p class="muted">Sumber akun: admin_profiles. Akun Auth yang belum memiliki profil operasional tidak termasuk daftar ini.</p></div></div><div id="ownerAccountsTable" class="tablewrap"></div></div>
+<div class="panel"><div class="panelhead"><div><h2>Jabatan dan penugasan staf</h2><p class="muted">Status penugasan ditampilkan apa adanya; data nonaktif tidak diaktifkan otomatis.</p></div></div><div id="ownerPositionsSummary" class="metrics"></div><div id="ownerAssignmentsTable" class="tablewrap"></div></div>
+<div class="panel"><div class="panelhead"><div><h2>Tenant dan cabang</h2><p class="muted">Ringkasan keanggotaan tenant dan cabang yang tercatat pada Staging.</p></div></div><div id="ownerTenantsTable" class="tablewrap"></div></div>
+<div class="panel"><div class="panelhead"><div><h2>Akses workspace setiap jobdesk</h2><p class="muted">Owner dapat membuka workspace untuk pemeriksaan. Hak tindakan staf tetap mengikuti izin dan scope masing-masing; tampilan Owner tidak menyamar sebagai akun staf.</p></div></div><div id="ownerWorkspaceLinks" class="actions"></div></div>
+<div class="panel"><div class="panelhead"><div><h2>Status implementasi per domain</h2><p class="muted">Status awal sengaja ditandai Belum Terverifikasi sampai bukti end-to-end dan rekonsiliasi tersedia. Tampilan ini tidak menganggap menu yang tampil sebagai bukti fungsi selesai.</p></div></div><div id="ownerDomainMatrix" class="tablewrap"></div></div>
+<div class="panel"><div class="panelhead"><div><h2>Masalah yang perlu ditindaklanjuti</h2></div></div><div id="ownerOpenIssues"></div></div>
+</section>
 <section id="posView" class="hidden"><div class="panel"><div class="panelhead"><div><h2>Shift kasir</h2><p class="muted">Buka shift sebelum transaksi. Saldo kas awal menjadi dasar rekonsiliasi.</p></div><button id="loadShifts" class="secondary">Muat shift</button></div><div class="formgrid"><div class="field"><label>Saldo kas awal (Rp)</label><input id="openingCash" type="number" min="0" step="1000" value="0"></div><div class="field" style="align-self:end"><button id="openShift">Buka shift saya</button></div></div><div id="shiftList" class="list" style="margin-top:14px"></div></div><div class="panel"><h2>Cash drawer · cash-in/out & rekonsiliasi</h2><p class="muted">Pergerakan kas dicatat idempotent dan saldo expected dihitung dari transaksi, tender, refund, serta cash movement.</p>
 <form id="cashMovementForm" class="formgrid"><div class="field"><label>Shift</label><select id="cashMovementShift" required><option value="">Pilih shift terbuka</option></select></div><div class="field"><label>Jenis</label><select id="cashMovementType"><option value="cash_in">Cash in</option><option value="cash_out">Cash out</option></select></div><div class="field"><label>Nominal (Rp)</label><input id="cashMovementAmount" type="number" min="1" step="1" required></div><div class="field"><label>Alasan</label><input id="cashMovementReason" required minlength="3" maxlength="500"></div><div class="field full"><button type="submit">Catat pergerakan kas</button></div></form>
 <form id="cashReconcileForm" class="formgrid" style="margin-top:12px"><div class="field"><label>Shift rekonsiliasi</label><select id="cashReconcileShift" required><option value="">Pilih shift terbuka</option></select></div><div class="field"><label>Kas hasil hitung (Rp)</label><input id="cashReconcileCounted" type="number" min="0" step="1" required></div><div class="field"><label>Alasan / bukti</label><input id="cashReconcileReason" required minlength="3" maxlength="500"></div><div class="field" style="align-self:end"><button type="submit" class="secondary">Rekonsiliasi drawer</button></div></form></div><div class="panel"><div class="panelhead"><div><h2>Antrean order online</h2><p class="muted">Order online untuk cabang ini terlihat bersama pekerjaan kasir; status operasional dikelola dari fulfillment.</p></div><button id="loadPosOnlineQueue" class="secondary">Muat order</button></div><div id="posOnlineQueue" class="list"></div><div class="actions" style="margin-top:12px"><button type="button" id="openFulfillmentFromPos" class="secondary">Kelola fulfillment</button></div></div><div class="panel"><div class="panelhead"><div><h2>Transaksi POS</h2><p class="muted">Harga dibaca ulang oleh server dari katalog aktif. Struk transaksi menyimpan snapshot nama dan harga.</p></div></div><div class="field"><label>Shift terbuka</label><select id="shiftSelect"><option value="">Pilih shift terbuka</option></select></div><div id="posItems" class="positems" style="margin-top:12px"></div><div class="formgrid" style="margin-top:14px"><div class="field" id="posDiscountField"><label>Diskon transaksi (IDR · khusus Owner)</label><input id="posDiscount" type="number" min="0" step="1" inputmode="numeric" value="0"></div><div class="field" id="posPaymentField"><label>Metode pembayaran</label><select id="posPayment"><option value="cash">Tunai</option><option value="midtrans">Midtrans</option><option value="qris" disabled>QRIS statis (khusus Reseller · konfigurasi HQ diperlukan)</option><option value="bank_transfer" disabled>Transfer bank (khusus Reseller · konfigurasi HQ diperlukan)</option></select><p class="muted">Tunai diproses langsung. Midtrans diverifikasi melalui payment intent dan webhook. Transfer bank/QRIS statis hanya untuk Reseller setelah instruksi pembayaran HQ dipublikasikan.</p></div><div class="field"><label>Jenis order</label><select id="posOrderType"><option value="takeaway">Takeaway</option><option value="dine_in">Dine-in</option><option value="pickup">Pickup terjadwal</option><option value="delivery">Delivery</option></select></div><div class="field hidden" id="posTableCodeField"><label>Nomor meja</label><input id="posTableCode" maxlength="40" placeholder="Contoh: T-01"></div><div class="field hidden" id="posPickupAtField"><label>Waktu pickup (waktu lokal cabang)</label><input id="posPickupAt" type="datetime-local"></div><div class="field hidden" id="posDeliveryAddressField"><label>Alamat delivery</label><input id="posDeliveryAddress" maxlength="500"></div><div class="field hidden" id="posDeliveryAreaField"><label>Kode area delivery</label><input id="posDeliveryArea" maxlength="80"></div><div class="field"><label>Referensi pelanggan (opsional)</label><input id="posCustomer" maxlength="120" placeholder="Nama / nomor struk eksternal"></div><div class="field full"><label>Catatan (opsional)</label><input id="posNotes" maxlength="500"></div><div class="field full"><label><input type="checkbox" id="posUseSplitTender" disabled> Gunakan split tender (2–5 metode pembayaran)</label></div></div><div id="posSplitTenderFields" class="formgrid hidden"><div class="field"><label>Metode tender 1</label><select id="posTender1Method"><option value="cash">Tunai</option><option value="qris" disabled>QRIS (belum aktif)</option><option value="card" disabled>Kartu (belum aktif)</option><option value="bank_transfer" disabled>Transfer bank (belum aktif)</option></select></div><div class="field"><label>Nominal tender 1 (IDR)</label><input id="posTender1Amount" type="number" min="1" step="1" inputmode="numeric"></div><div class="field"><label>Metode tender 2</label><select id="posTender2Method"><option value="qris" disabled>QRIS (belum aktif)</option><option value="cash">Tunai</option><option value="card" disabled>Kartu (belum aktif)</option><option value="bank_transfer" disabled>Transfer bank (belum aktif)</option></select></div><div class="field"><label>Nominal tender 2 (IDR)</label><input id="posTender2Amount" type="number" min="1" step="1" inputmode="numeric"></div><p class="muted full">Total alokasi harus sama persis dengan total yang dihitung server. Pembayaran belum dianggap lunas sebelum status transaksi terverifikasi.</p></div><div class="totalline"><span>Perkiraan total</span><strong id="posTotal">Rp0</strong></div><div class="actions"><button id="submitSale">Simpan transaksi POS</button><button type="button" id="syncOfflineSales" class="secondary">Sinkronkan transaksi tertunda</button></div><div id="offlineQueueStatus" class="muted" style="margin-top:8px">Antrean offline belum diperiksa.</div><div id="posResult" class="muted" style="margin-top:12px"></div><div class="actions" style="margin-top:10px"><button type="button" id="holdPosOrder" class="secondary">Simpan sebagai hold</button><button type="button" id="refreshHeldPosOrders" class="secondary">Muat transaksi hold</button></div><div id="posHeldOrders" class="list" style="margin-top:10px"></div><div id="posManualPaymentPanel" class="panel hidden" style="margin-top:14px">
@@ -34,7 +44,11 @@
 <div class="panel"><div class="panelhead"><div><h2>Stock opname / cycle count</h2><p class="muted">Snapshot saldo dibuat di server. Jumlah aktual harus diisi untuk setiap item sebelum posting; selisih masuk ke ledger stok dengan referensi opname.</p></div><button id="loadStockCounts" type="button" class="secondary">Muat opname</button></div><div class="actions"><button id="createStockCount" type="button">Mulai opname untuk semua SKU aktif</button></div><div id="stockCountList" class="stack" style="margin-top:16px"></div></div>
 </section>
 <section id="purchasingView" class="hidden"><div class="panel"><div class="panelhead"><div><h2>Purchase requisition</h2><p class="muted">Ajukan kebutuhan cabang sebelum dibuat menjadi purchase order. Pengajuan, persetujuan Owner, dan konversi ke PO dicatat terpisah.</p></div><button id="loadPR" type="button" class="secondary">Muat requisition</button></div><form id="prForm" class="stack"><div class="formgrid"><div class="field"><label for="prPurpose">Tujuan pembelian</label><input id="prPurpose" maxlength="200" minlength="3" required placeholder="Contoh: kebutuhan produksi akhir pekan"></div><div class="field"><label for="prNeededBy">Dibutuhkan tanggal</label><input id="prNeededBy" type="date"></div><div class="field full"><label for="prNotes">Catatan</label><input id="prNotes" maxlength="500" placeholder="Konteks kebutuhan atau catatan operasional"></div></div><div id="prLines" class="stack"></div><div class="actions"><button id="addPRLine" type="button" class="secondary">Tambah item</button><button type="submit">Simpan draft requisition</button></div></form><div id="prList" class="list" style="margin-top:16px"></div></div><div class="panel" style="margin-top:16px"><div class="panelhead"><div><h2>Purchase order</h2><p class="muted">Buat permintaan pembelian sebagai draft; approval Owner dipisahkan dari pengajuan.</p></div><button id="loadPO" class="secondary">Muat purchase order</button></div><form id="poForm" class="formgrid"><div class="field"><label>Item persediaan</label><select id="poItem" required></select></div><div class="field"><label>Jumlah</label><input id="poQty" type="number" min="0.001" step="0.001" value="1" required></div><div class="field"><label>Estimasi harga satuan (Rp)</label><input id="poCost" type="number" min="0" step="1" value="0" required></div><div class="field"><label>Catatan vendor / kebutuhan</label><input id="poNotes" maxlength="500"></div><div class="field full"><button>Buat draft PO</button></div></form><div id="poList" class="list" style="margin-top:16px"></div></div><div class="panel" style="margin-top:16px"><div class="panelhead"><div><h2>Supplier invoice · Three-way match</h2><p class="muted">Cocokkan baris invoice dengan PO dan receipt yang diterima. Invoice hanya dapat disetujui setelah three-way match bersih oleh approver independen. Pembayaran dan posting AP ke Finance tetap menunggu workflow jurnal final.</p></div><button type="button" id="loadSupplierInvoices" class="secondary">Muat invoice</button></div><div id="supplierInvoiceList" class="list"></div>
-<form id="supplierInvoiceMatchForm" class="stack" style="margin-top:12px"><div class="field"><label>Invoice ID</label><input id="supplierInvoiceId" required placeholder="UUID invoice"></div><div class="field"><label>Baris pencocokan (JSON)</label><textarea id="supplierInvoiceLines" required rows="5" placeholder='[{"purchase_order_item_id":"UUID","receipt_item_id":"UUID","invoiced_quantity":1,"invoiced_unit_cost_idr":10000}]'></textarea></div><div class="field"><label>Toleransi harga (IDR)</label><input id="supplierInvoiceTolerance" type="number" min="0" max="1000000" value="0"></div><button type="submit">Jalankan three-way match</button></form></div><div id="supplierOwnershipPanel" class="panel" style="margin-top:16px"><div class="panelhead"><div><h2>Supplier ownership per tenant</h2><p class="muted">Master supplier lama bersifat global. Tenant hanya boleh menggunakan supplier setelah relasi eksplisit disetujui Owner lain.</p></div><button type="button" id="loadSupplierLinks" class="secondary">Muat relasi</button></div>
+<form id="supplierInvoiceMatchForm" class="stack" style="margin-top:12px"><div class="field"><label>Invoice ID</label><input id="supplierInvoiceId" required placeholder="UUID invoice"></div><div class="field"><label>Baris pencocokan (JSON)</label><textarea id="supplierInvoiceLines" required rows="5" placeholder='[{"purchase_order_item_id":"UUID","receipt_item_id":"UUID","invoiced_quantity":1,"invoiced_unit_cost_idr":10000}]'></textarea></div><div class="field"><label>Toleransi harga (IDR)</label><input id="supplierInvoiceTolerance" type="number" min="0" max="1000000" value="0"></div><button type="submit">Jalankan three-way match</button></form></div><form id="supplierInvoiceApForm" class="formgrid" style="margin-top:12px"><div class="field"><label>Invoice ID untuk AP</label><input id="supplierApInvoiceId" required placeholder="UUID invoice"></div><div class="field"><label>Fiscal period ID</label><input id="supplierApFiscalPeriodId" required placeholder="UUID periode terbuka"></div><div class="field"><label>Kunci idempotensi draft AP</label><input id="supplierApIdempotencyKey" maxlength="160" placeholder="contoh: ap-invoice-UUID-draft-1"></div><div class="field full"><button type="submit">Siapkan draft jurnal AP</button></div></form>
+<form id="supplierInvoiceApFinalizeForm" class="formgrid" style="margin-top:12px"><div class="field"><label>AP posting ID</label><input id="supplierApPostingId" required placeholder="UUID posting AP draft"></div><div class="field full"><button type="submit">Finance post jurnal AP</button></div></form>
+<form id="supplierPaymentForm" class="formgrid" style="margin-top:12px"><div class="field"><label>Invoice ID</label><input id="supplierPaymentInvoiceId" required placeholder="UUID invoice posted"></div><div class="field"><label>AP posting ID</label><input id="supplierPaymentPostingId" required placeholder="UUID posting AP posted"></div><div class="field"><label>Metode pembayaran</label><select id="supplierPaymentMethod"><option value="bank_transfer">Transfer bank</option><option value="qris">QRIS</option></select></div><div class="field"><label>Nominal (Rp)</label><input id="supplierPaymentAmount" type="number" min="1" step="1" required></div><div class="field"><label>Referensi provider/bank</label><input id="supplierPaymentReference" maxlength="180" required></div><div class="field"><label>Kunci idempotensi</label><input id="supplierPaymentIdempotencyKey" maxlength="160"></div><div class="field full"><button type="submit">Catat eksekusi pembayaran supplier</button></div></form>
+<form id="supplierSettlementForm" class="formgrid" style="margin-top:12px"><div class="field"><label>Payment ID</label><input id="supplierSettlementPaymentId" required placeholder="UUID payment executed"></div><div class="field"><label>SHA-256 bukti settlement</label><input id="supplierSettlementEvidenceSha" minlength="64" maxlength="64" pattern="[0-9a-fA-F]{64}" required></div><div class="field"><label>Kunci idempotensi settlement</label><input id="supplierSettlementIdempotencyKey" maxlength="160"></div><div class="field full"><button type="submit">Rekonsiliasi settlement supplier</button></div></form>
+<div class="panel" style="margin-top:16px"><div class="panelhead"><div><h2>Terima invoice supplier</h2><p class="muted">Unggah bukti privat untuk PO yang sudah dipesan. Retry payload identik memakai kunci idempotensi yang sama.</p></div></div><form id="supplierInvoiceIntakeForm" class="formgrid"><div class="field"><label for="supplierInvoicePO">Purchase order</label><select id="supplierInvoicePO" required></select></div><div class="field"><label for="supplierInvoiceNumber">Nomor invoice supplier</label><input id="supplierInvoiceNumber" maxlength="120" required></div><div class="field"><label for="supplierInvoiceDate">Tanggal invoice</label><input id="supplierInvoiceDate" type="date" required></div><div class="field"><label for="supplierInvoiceDueDate">Jatuh tempo</label><input id="supplierInvoiceDueDate" type="date"></div><div class="field"><label for="supplierInvoiceSubtotal">Subtotal (Rp)</label><input id="supplierInvoiceSubtotal" type="number" min="0" step="1" required></div><div class="field"><label for="supplierInvoiceTax">Pajak (Rp)</label><input id="supplierInvoiceTax" type="number" min="0" step="1" value="0" required></div><div class="field full"><label for="supplierInvoiceProof">Bukti invoice (PDF/JPEG/PNG/WebP, maks. 5 MB)</label><input id="supplierInvoiceProof" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required></div><div class="field full"><button id="supplierInvoiceSubmit">Terima invoice & unggah bukti privat</button></div></form></div></div><div id="supplierOwnershipPanel" class="panel" style="margin-top:16px"><div class="panelhead"><div><h2>Supplier ownership per tenant</h2><p class="muted">Master supplier lama bersifat global. Tenant hanya boleh menggunakan supplier setelah relasi eksplisit disetujui Owner lain.</p></div><button type="button" id="loadSupplierLinks" class="secondary">Muat relasi</button></div>
 <div class="formgrid"><div class="field"><label>Tenant</label><select id="supplierTenant"></select></div><div class="field"><label>Supplier aktif (ID)</label><select id="supplierMaster"></select></div><div class="field"><label>Jenis hubungan</label><select id="supplierRelationship"><option value="exclusive">Eksklusif</option><option value="shared">Shared dengan tenant lain</option></select></div><div class="field"><button type="button" id="requestSupplierLink">Ajukan relasi supplier</button></div></div><div id="supplierLinkList" class="list" style="margin-top:14px"></div></div><div class="panel" style="margin-top:16px"><div class="panelhead"><div><h2>Penerimaan barang</h2><p class="muted">Posting penerimaan akan memperbarui ledger stok secara atomik.</p></div></div><form id="receiptForm" class="formgrid"><div class="field"><label>Purchase order</label><select id="receiptPO" required></select></div><div class="field"><label>Nomor bukti penerimaan</label><input id="receiptNumber" minlength="5" maxlength="60" required></div><div class="field"><label>Referensi surat jalan</label><input id="receiptReference" maxlength="120"></div><div class="field"><label>Item diterima (JSON)</label><textarea id="receiptItems" required placeholder='[{"purchase_order_item_id":"...","quantity_received":1}]'></textarea></div><div class="field full"><label>Catatan</label><input id="receiptNotes" maxlength="500"></div><div class="field full"><button>Posting penerimaan & perbarui stok</button></div></form><p class="muted">Pilih PO untuk mengisi jumlah awal. Koreksi jumlah berdasarkan barang yang benar-benar diterima.</p></div></section>
 <section id="financeView" class="hidden"><div class="panel"><div class="panelhead"><div><h2>Biaya cabang</h2><p class="muted">Pengeluaran baru berstatus menunggu persetujuan. Pembuat tidak boleh menyetujui biayanya sendiri.</p></div><button id="loadExpenses" class="secondary">Muat biaya</button></div><form id="expenseForm" class="formgrid"><div class="field"><label>Kategori</label><select id="expenseCategory"><option>Supplies</option><option>Bahan baku</option><option>Transportasi</option><option>Utilitas</option><option>Perawatan</option><option>Marketing</option><option>Lainnya</option></select></div><div class="field"><label>Jumlah (Rp)</label><input id="expenseAmount" type="number" min="1" step="1" required></div><div class="field"><label>Metode pembayaran</label><select id="expenseMethod"><option value="cash">Tunai</option><option value="bank_transfer">Transfer bank</option><option value="qris">QRIS</option><option value="other">Lainnya</option></select></div><div class="field"><label>Referensi kuitansi</label><input id="expenseReceipt" maxlength="120"></div><div class="field full"><label>Deskripsi</label><textarea id="expenseDescription" maxlength="240" required></textarea></div><div class="field full"><button>Ajukan biaya untuk persetujuan</button></div></form><div id="expenseList" class="list" style="margin-top:16px"></div></div><div class="panel"><div class="panelhead"><div><h2>Settlement pembayaran</h2><p class="muted">Catat bruto, biaya provider, dan dana bersih yang benar-benar diterima.</p></div><button id="loadSettlements" class="secondary">Muat</button></div><form id="settlementForm" class="formgrid"><div class="field"><label>Kode settlement</label><input id="settlementCode" required maxlength="60"></div><div class="field"><label>Metode</label><select id="settlementMethod"><option value="bank_transfer">Transfer bank · Reseller</option><option value="qris">QRIS statis · Reseller</option><option value="midtrans">Midtrans</option></select></div><div class="field"><label>Tanggal</label><input id="settlementDate" type="date" required></div><div class="field"><label>Bruto (Rp)</label><input id="settlementGross" type="number" min="0" step="1" required></div><div class="field"><label>Biaya provider (Rp)</label><input id="settlementFee" type="number" min="0" step="1" value="0" required></div><div class="field"><label>Dana diterima (Rp)</label><input id="settlementReceived" type="number" min="0" step="1"></div><div class="field full"><label>Referensi provider</label><input id="settlementReference" maxlength="120"></div><div class="field full"><button>Buat settlement</button></div></form><div id="settlementList" class="list" style="margin-top:14px"></div><form id="settlementMatchForm" class="formgrid" style="margin-top:14px"><div class="field"><label>Settlement yang dicocokkan</label><select id="settlementMatchId" required></select></div><div class="field"><label>Item transaksi (JSON)</label><textarea id="settlementMatchItems" required placeholder='[{"pos_sale_id":"UUID","amount_idr":100000}]'></textarea></div><div class="field full"><button>Cocokkan transaksi secara atomik</button></div></form><p class="muted">Nominal setiap item diverifikasi ke sumber transaksi dan tidak boleh dicocokkan dua kali.</p></div>
 <div class="panel"><div class="panelhead"><div><h2>Refund</h2><p class="muted">Refund harus melalui permintaan, persetujuan pihak berbeda, lalu pencatatan referensi provider saat benar-benar diproses.</p></div><button id="loadRefunds" class="secondary">Muat refund</button></div><form id="refundForm" class="formgrid"><div class="field"><label>ID Order (opsional)</label><input id="refundOrderId"></div><div class="field"><label>ID Payment record (opsional)</label><input id="refundPaymentId"></div><div class="field"><label>ID POS sale (opsional)</label><input id="refundPosId"></div><div class="field"><label>ID cabang (opsional)</label><input id="refundBranchId"></div><div class="field"><label>Jumlah refund (Rp)</label><input id="refundAmount" type="number" min="1" step="1" required></div><div class="field"><label>Alasan</label><input id="refundReason" maxlength="500" required></div><div class="field full"><button>Ajukan refund</button></div></form><div id="refundList" class="list" style="margin-top:14px"></div></div>
@@ -151,8 +165,22 @@
 <section id="pricingView" class="hidden">
 <div class="panel">
 <div class="panelhead"><div><h2>Harga Produk · Owner</h2><p class="muted">Atur harga pembeli biasa dan harga reseller bertingkat berdasarkan quantity. Perubahan dicatat dengan versi, masa berlaku, alasan, dan audit.</p></div><button type="button" id="reloadCustomerPrices" class="secondary">Muat ulang</button></div>
+<div class="panel" id="ownerResellerPriceImportPanel">
+ <div class="panelhead"><div><h3>Impor Katalog & Pricelist Reseller D’Lice</h3><p class="muted">Daftar dari dua gambar pricelist yang diberikan. Proses hanya berjalan dari sesi Platform Owner, membuat produk yang belum ada, memetakan katalog reseller, lalu menyimpan harga bertingkat melalui kebijakan harga resmi.</p></div></div>
+ <div class="formgrid">
+  <div class="field"><label for="ownerResellerPriceEffectiveFrom">Mulai berlaku · WIB</label><input id="ownerResellerPriceEffectiveFrom" type="datetime-local" required></div>
+  <div class="field"><label for="ownerResellerPriceReason">Alasan / referensi persetujuan Owner</label><input id="ownerResellerPriceReason" type="text" minlength="8" maxlength="240" value="Input pricelist Reseller D’Lice berdasarkan gambar pricelist yang disetujui Owner" required></div>
+  <div class="field full"><p class="muted">Harga disimpan sebagai harga per toples. Tier 1, 3, 10, 25, 50, 100, dan 500 menggunakan harga satuan dari tier minimum tertinggi yang tercapai untuk seluruh kuantitas produk. Dua produk dengan dua tier hanya memiliki batas 1 dan 3.</p></div>
+  <div class="field full"><button type="button" id="importOwnerResellerPriceList">Tambahkan 7 produk & 39 kebijakan harga reseller</button></div>
+ </div>
+ <div id="ownerResellerPriceImportResult" class="muted" role="status" aria-live="polite"></div>
+</div>
 <form id="customerPriceForm" class="formgrid">
 <div class="field"><label for="customerPriceType">Jenis pelanggan</label><select id="customerPriceType" required><option value="standard">Pembeli biasa · Retail</option><option value="reseller">Reseller · Harga quantity tier</option></select></div>
+<div class="field"><label for="customerPriceScope">Cakupan kebijakan harga</label><select id="customerPriceScope" required><option value="central">Pusat · baseline</option><option value="regional">Regional · override</option><option value="branch">Cabang · override paling spesifik</option></select></div>
+<div class="field hidden" id="customerPriceRegionWrap"><label for="customerPriceRegion">Region</label><select id="customerPriceRegion"></select></div>
+<div class="field hidden" id="customerPriceBranchWrap"><label for="customerPriceBranch">Cabang</label><select id="customerPriceBranch"></select></div>
+<div class="field full"><p id="customerPriceScopeHint" class="muted">Hierarki harga: pusat → regional → cabang; kebijakan paling spesifik yang cocok akan berlaku. Harga reseller saat ini menggunakan scope pusat.</p></div>
 <div class="field"><label for="customerPriceProduct">Produk D'Lice</label><select id="customerPriceProduct" required></select></div>
 <div class="field"><label for="customerPriceMinQty">Minimum quantity</label><input id="customerPriceMinQty" type="number" min="1" step="1" value="1" required></div>
 <div class="field"><label for="customerPriceMaxQty">Maksimum quantity (kosong = tanpa batas)</label><input id="customerPriceMaxQty" type="number" min="1" step="1" placeholder="Tanpa batas"></div>
@@ -168,6 +196,23 @@
 </section>
 <section id="catalogView" class="hidden">
 <div class="panel">
+ <div class="panelhead"><div><h2>Master Produk · Owner</h2><p class="muted">Buat dan perbarui produk. Produk baru disimpan nonaktif; aktivasi dilakukan secara eksplisit setelah pemeriksaan Owner. Setiap perubahan dicatat oleh server.</p></div><button type="button" id="reloadOwnerProducts" class="secondary">Muat produk</button></div>
+ <form id="ownerProductForm" class="formgrid">
+  <input id="ownerProductId" type="hidden">
+  <div class="field"><label for="ownerProductName">Nama produk</label><input id="ownerProductName" maxlength="120" required></div>
+  <div class="field"><label for="ownerProductSlug">Kode produk (slug)</label><input id="ownerProductSlug" maxlength="80" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required></div>
+  <div class="field"><label for="ownerProductCategory">Kategori</label><select id="ownerProductCategory"><option value="pastry">Pastry / Cookies</option><option value="fresh">Fresh</option><option value="other">Lainnya</option></select></div>
+  <div class="field"><label for="ownerProductOrder">Urutan tampilan</label><input id="ownerProductOrder" type="number" min="0" step="1" value="0" required></div>
+  <div class="field full"><label for="ownerProductDescription">Deskripsi</label><textarea id="ownerProductDescription" maxlength="1000"></textarea></div>
+  <div class="field"><label for="ownerProductBadge">Label produk (opsional)</label><input id="ownerProductBadge" maxlength="60"></div>
+  <div class="field"><label for="ownerProductPrice">Harga dasar lama (opsional)</label><input id="ownerProductPrice" type="number" min="0" step="1" placeholder="Gunakan kebijakan harga untuk harga retail/reseller"></div>
+  <div class="field"><label style="display:flex;align-items:center;gap:8px"><input id="ownerProductActive" type="checkbox"> Aktifkan produk</label><small class="muted">Aktif hanya setelah pemeriksaan Owner selesai.</small></div>
+  <div class="field full"><div class="actions"><button type="submit" id="saveOwnerProduct">Simpan produk</button><button type="button" id="resetOwnerProduct" class="secondary">Batal / produk baru</button></div></div>
+ </form>
+ <div id="ownerProductStatus" class="notice" role="status">Produk baru secara default nonaktif. Persetujuan katalog reseller dilakukan melalui referensi keputusan Owner pada bagian Mapping Katalog.</div>
+ <div id="ownerProductList" class="list"></div>
+</div>
+<div class="panel">
  <div class="panelhead"><div><h2>Katalog Publik · Owner</h2><p class="muted">Publikasikan hanya produk aktif yang dipilih Owner, dengan referensi persetujuan eksplisit dan cabang aktif yang dipilih. Katalog landing page publik membaca tenant D’Lice default.</p></div><button type="button" id="reloadOwnerCatalog" class="secondary">Muat ulang</button></div>
  <form id="ownerCatalogPublishForm" class="stack">
   <div class="formgrid">
@@ -178,6 +223,8 @@
   <div><h3>Produk aktif yang disetujui Owner</h3><div id="ownerCatalogProducts" class="list"><p class="muted">Memuat produk…</p></div></div>
   <div><h3>Cabang tujuan publikasi</h3><div id="ownerCatalogBranches" class="list"><p class="muted">Pilih tenant untuk melihat cabang aktif.</p></div></div>
   <div class="actions"><button type="submit" id="publishOwnerCatalog">Publikasikan katalog & ketersediaan cabang</button></div>
+  <div class="notice">Katalog reseller memakai mapping produk Owner tanpa membuat branch capacity publik. Produk baru muncul di Login Operasional reseller setelah Owner juga menetapkan quantity-tier price policy.</div>
+  <div class="actions"><button type="button" id="mapResellerCatalog" class="secondary">Map produk terpilih ke katalog reseller</button></div>
   <div id="ownerCatalogPublishResult" class="muted" role="status" aria-live="polite"></div>
  </form>
 </div>
@@ -212,6 +259,10 @@
 <div class="field"><label>Berakhir</label><input id="executiveDelegationEnd" type="datetime-local" required></div>
 <div class="field full"><button type="submit">Ajukan delegasi</button></div></form>
 <button type="button" id="loadExecutiveDelegations" class="secondary">Muat delegasi</button><div id="executiveDelegationList" class="list" style="margin-top:12px"></div></div>
+<div class="panel hidden" id="resellerOrderApprovalPanel">
+ <div class="panelhead"><div><h2>Persetujuan Sales Order Reseller</h2><p class="muted">Order baru dapat disetujui setelah cutoff dan harga final. Keputusan Owner dicatat pada riwayat persetujuan.</p></div><button type="button" id="loadResellerOrderApprovals" class="secondary">Muat antrean reseller</button></div>
+ <div id="resellerOrderApprovalList" class="list"><p class="muted">Belum dimuat.</p></div>
+</div>
 <div class="panel"><div class="panelhead"><div><h2>Executive · Alert & verifikasi</h2><p class="muted">Resolusi alert membutuhkan bukti; verifikasi wajib dilakukan oleh pengguna berbeda dari penyelesai.</p></div><button type="button" id="loadExecutiveAlerts" class="secondary">Muat alert</button></div>
 <div class="field"><label>Tenant</label><select id="executiveTenant"></select></div><div id="executiveAlertList" class="list" style="margin-top:14px"></div><div class="divider" style="margin:16px 0"></div><h3>KPI per cabang</h3><p class="muted">Menampilkan snapshot KPI cabang yang telah dipublikasikan. Cabang tanpa snapshot tidak ditampilkan sebagai nol.</p><button type="button" id="loadExecutiveBranchKpis" class="secondary">Muat KPI cabang</button><div id="executiveBranchKpiList" class="list" style="margin-top:12px"></div><div class="divider" style="margin:16px 0"></div><h3>Ranking resmi cabang</h3><p class="muted">Ranking hanya dipublikasikan jika seluruh 1–150 cabang aktif memiliki snapshot BI published dan target cabang yang disetujui pada periode yang sama.</p><form id="executiveRankingForm" class="formgrid"><div class="field"><label>Metric ID</label><input id="executiveRankingMetric" required placeholder="UUID metric BI"></div><div class="field"><label>Periode mulai</label><input id="executiveRankingStart" type="date" required></div><div class="field"><label>Periode akhir</label><input id="executiveRankingEnd" type="date" required></div><div class="field full"><button type="submit">Publikasikan ranking lengkap</button></div></form><button type="button" id="loadExecutiveRankings" class="secondary">Muat ranking</button><div id="executiveRankingList" class="list" style="margin-top:12px"></div></div>
 <div class="notice">Ranking persisten 1–150 cabang sudah memiliki jalur publish berbasis snapshot BI dan target aktif. Target authoring/approval UI, otomatisasi alert, region/company rollup, dan drilldown company → region → branch → shift → transaction masih perlu diselesaikan.</div>
@@ -337,8 +388,8 @@ const $=id=>document.getElementById(id),money=n=>'Rp'+Number(n||0).toLocaleStrin
 let session=null,profile=null,branches=[],positions=[],staff=[],inventory=[],balances=[],shifts=[],sales=[],expenses=[],purchaseOrders=[],purchaseRequisitions=[],products=[],recipeCache=[],modifierCache=[],substitutionCache=[],activeView='dashboard',prLineIds=[0],prNextLineId=1,resellerPaymentInstructions=null,pendingManualPayment=null,posResumeIdempotencyKey=null;
 const BRANCH_OPS_WORKFLOWS_RELEASED=false; // Keep disabled until official migration, function deployment and tenant A/B acceptance.
 let branchOpsWorkflowUnmount=null,branchOpsWorkflowKey='';
-const views={fulfillment:['Order & fulfillment','Pesanan online dan status pemenuhan cabang.'],production:['Produksi & BOM','Resep, batch, dan konsumsi bahan aktual.'],dashboard:['Ringkasan usaha','Pantau kesiapan cabang, POS, stok, dan keuangan.'],pos:['Point of Sale','Penjualan kasir, shift, dan rekonsiliasi kas.'],inventory:['Persediaan','Master SKU, saldo per cabang, dan ledger stok.'],purchasing:['Purchasing','Requisition → approval → purchase order → penerimaan.'],finance:['Keuangan cabang','Biaya operasional dan pemisahan tugas approval.'],branches:['Cabang & SDM','Master cabang, jabatan, dan penugasan staf.'],operations:['Operasional cabang','Checklist pembukaan dan penutupan harian dengan kontrol item kritis.'],reports:['Laporan & kontrol','Ringkasan penjualan serta batas kesiapan sistem.'],platform:['SaaS & Tenant','Onboarding tenant, konfigurasi cabang, integrasi dan metadata backup.'],crm:['CRM & Loyalty','Pelanggan, consent, poin, dan reward tenant.'],hr:['HR & Workforce','Penugasan staf dan catatan absensi cabang.'],delivery:['Delivery & Fulfillment','Booking kurir dan status pengiriman cabang.'],franchise:['Franchise & Expansion','Aplikasi, due diligence, dan kelayakan lokasi.'],bi:['BI & Analytics','Snapshot KPI terpublikasi dan bukti rekonsiliasi.'],pricing:['Harga Produk','Harga retail dan tier reseller hanya dapat diatur Owner.'],catalog:['Katalog Publik','Publikasikan katalog buyer dan ketersediaan cabang dengan persetujuan Owner.'],resellerOrders:['Pesanan Reseller','Katalog D’Lice, quantity tier, H-2 cutoff, dan riwayat sales order.'],saas:['SaaS Tenant Management','Katalog paket dan subscription tenant.'],executive:['Executive Command Center','Alert operasional dan verifikasi independen.']};
-const navItems=[['dashboard','Ringkasan','reports'],['fulfillment','Order & fulfillment','orders'],['production','Produksi & BOM','production'],['pos','POS','pos'],['inventory','Persediaan','inventory'],['purchasing','Purchasing','procurement'],['finance','Keuangan','finance'],['branches','Cabang & SDM','branches'],['operations','Checklist operasional','branches'],['reports','Laporan','reports'],['crm','CRM & Loyalty','crm'],['hr','HR & Workforce','hr'],['delivery','Delivery & Fulfillment','orders'],['franchise','Franchise & Expansion','branches'],['bi','BI & Analytics','reports'],['resellerOrders','Pesanan Reseller','orders'],['pricing','Harga Produk','catalog'],['catalog','Katalog Publik','catalog'],['saas','SaaS Tenant Management','branches'],['executive','Executive Command Center','reports']];
+const views={ownerMonitor:['Pemantauan Seluruh Jobdesk','Pusat pemeriksaan akun, jabatan, workspace, dan bukti implementasi.'],fulfillment:['Order & fulfillment','Pesanan online dan status pemenuhan cabang.'],production:['Produksi & BOM','Resep, batch, dan konsumsi bahan aktual.'],dashboard:['Ringkasan usaha','Pantau kesiapan cabang, POS, stok, dan keuangan.'],pos:['Point of Sale','Penjualan kasir, shift, dan rekonsiliasi kas.'],inventory:['Persediaan','Master SKU, saldo per cabang, dan ledger stok.'],purchasing:['Purchasing','Requisition → approval → purchase order → penerimaan.'],finance:['Keuangan cabang','Biaya operasional dan pemisahan tugas approval.'],branches:['Cabang & SDM','Master cabang, jabatan, dan penugasan staf.'],operations:['Operasional cabang','Checklist pembukaan dan penutupan harian dengan kontrol item kritis.'],reports:['Laporan & kontrol','Ringkasan penjualan serta batas kesiapan sistem.'],platform:['SaaS & Tenant','Onboarding tenant, konfigurasi cabang, integrasi dan metadata backup.'],crm:['CRM & Loyalty','Pelanggan, consent, poin, dan reward tenant.'],hr:['HR & Workforce','Penugasan staf dan catatan absensi cabang.'],delivery:['Delivery & Fulfillment','Booking kurir dan status pengiriman cabang.'],franchise:['Franchise & Expansion','Aplikasi, due diligence, dan kelayakan lokasi.'],bi:['BI & Analytics','Snapshot KPI terpublikasi dan bukti rekonsiliasi.'],pricing:['Harga Produk','Harga retail dan tier reseller hanya dapat diatur Owner.'],catalog:['Katalog Publik','Publikasikan katalog buyer dan ketersediaan cabang dengan persetujuan Owner.'],resellerOrders:['Pesanan Reseller','Katalog D’Lice, quantity tier, H-2 cutoff, dan riwayat sales order.'],saas:['SaaS Tenant Management','Katalog paket dan subscription tenant.'],executive:['Executive Command Center','Alert operasional dan verifikasi independen.']};
+const navItems=[['ownerMonitor','Pemantauan Jobdesk','branches'],['dashboard','Ringkasan','reports'],['fulfillment','Order & fulfillment','orders'],['production','Produksi & BOM','production'],['pos','POS','pos'],['inventory','Persediaan','inventory'],['purchasing','Purchasing','procurement'],['finance','Keuangan','finance'],['branches','Cabang & SDM','branches'],['operations','Checklist operasional','branches'],['reports','Laporan','reports'],['crm','CRM & Loyalty','crm'],['hr','HR & Workforce','hr'],['delivery','Delivery & Fulfillment','orders'],['franchise','Franchise & Expansion','branches'],['bi','BI & Analytics','reports'],['resellerOrders','Pesanan Reseller','orders'],['pricing','Harga Produk','catalog'],['catalog','Katalog Publik','catalog'],['saas','SaaS Tenant Management','branches'],['executive','Executive Command Center','reports']];
 views.purchaseApproval=['Approval PO','Buat dan tinjau kebijakan approval PO dengan pemisahan tugas Tenant Owner.'];
 navItems.push(['purchaseApproval','Approval PO','branches']);
 function isOwner(){return profile?.role==='owner'}function has(p){return isOwner()||(profile?.permissions||[]).includes(p)||(profile?.permissions||[]).includes('*')}
@@ -378,6 +429,8 @@ function buildNav(){const items=navItems.filter(allowedNav);for(const id of ['de
 function showView(view){if(!navItems.some(x=>x[0]===view&&allowedNav(x)))view='dashboard';activeView=view;Object.keys(views).forEach(k=>{const el=$(k+'View');if(el)el.classList.toggle('hidden',k!==view)});$('pageTitle').textContent=views[view][0];$('pageSub').textContent=views[view][1];buildNav();loadActive().catch(e=>note(e.message,true));if(view==='purchaseApproval')loadPurchaseOrderPolicies().catch(e=>note(e.message,true))}
 function branchId(){return $('branchSelect').value}function activeBranch(){return branches.find(b=>b.id===branchId())}
 let resellerCatalog=[];
+let resellerEditingOrder=null;
+let resellerCreateIdempotency=null;
 let ownerCatalogTenants=[],ownerCatalogBranches=[],ownerCatalogProducts=[],ownerCatalogMappings=[];
 function localDateInTimezone(timeZone='Asia/Jakarta'){const parts=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=k=>parts.find(p=>p.type===k)?.value||'';return get('year')+'-'+get('month')+'-'+get('day')}
 function resellerEstimate(){let total=0;for(const p of resellerCatalog){const q=Number($('resellerQty_'+p.product_id)?.value||0);if(q<1)continue;const tier=(p.tiers||[]).find(t=>q>=Number(t.min_quantity)&&(t.max_quantity===null||q<=Number(t.max_quantity)));if(tier)total+=q*Number(tier.unit_price_idr)}$('resellerOrderEstimate').textContent=money(total)}
@@ -395,18 +448,46 @@ async function loadResellerOrderCatalog(){
 async function loadResellerOrderHistory(){
  const root=$('resellerOrderHistory');if(!root)return;const branch=activeBranch();if(!branch?.id){root.textContent='Pilih cabang reseller yang ditugaskan.';return}
  root.textContent='Memuat riwayat…';let data;try{data=await call('erp-list-reseller-sales-orders',{branch_id:branch.id,limit:50})}catch(error){root.textContent='Riwayat belum tersedia: '+error.message;return}
- const orders=data?.orders||[];root.innerHTML=orders.map(o=>'<div class="listitem"><div><strong>RSO-'+esc(o.order_number)+' <span class="pill">'+esc(o.order_status)+'</span></strong><small>'+esc(o.fulfillment_date)+' · '+new Date(o.submitted_at).toLocaleString('id-ID')+'</small><small>Payment: '+esc(o.payment_status)+' · Fulfillment: '+esc(o.fulfillment_status)+'</small><small>'+((o.items||[]).map(i=>esc(i.product_name)+' × '+i.quantity+' · '+money(i.line_total_idr)).join(' | '))+'</small></div><strong>'+money(o.subtotal_idr)+'</strong></div>').join('')||'<p class="muted">Belum ada sales order reseller.</p>';
+ const orders=data?.orders||[];root.innerHTML=orders.map(o=>'<div class="listitem"><div><strong>RSO-'+esc(o.order_number)+' <span class="pill">'+esc(o.order_status)+'</span></strong><small>'+esc(o.fulfillment_date)+' · '+new Date(o.submitted_at).toLocaleString('id-ID')+'</small><small>Harga: '+(o.pricing_state==='finalized'?'Final':'Menunggu finalisasi · cutoff '+esc(o.cutoff_at||''))+' · Persetujuan HQ: '+(o.pricing_state!=='finalized'?'Menunggu harga final':o.approval_status==='approved'?'Disetujui':o.approval_status==='rejected'?'Ditolak':o.approval_status==='pending'?'Menunggu persetujuan':'Tidak diperlukan')+' · Payment: '+esc(o.payment_status)+' · Fulfillment: '+esc(o.fulfillment_status)+'</small><small>'+((o.items||[]).map(i=>esc(i.product_name)+' × '+i.quantity+(o.pricing_state==='finalized'?' · '+money(i.line_total_idr):'')).join(' | '))+'</small>'+(o.pricing_state==='provisional'?'<button type="button" class="secondary" data-edit-reseller-order="'+esc(o.id)+'">Ubah pesanan</button>':'')+'</div><strong>'+(o.pricing_state==='finalized'?money(o.subtotal_idr):'Menunggu finalisasi harga')+'</strong></div>').join('')||'<p class="muted">Belum ada sales order reseller.</p>';
+root.querySelectorAll('[data-edit-reseller-order]').forEach(button=>button.addEventListener('click',()=>startResellerOrderEdit(orders.find(o=>o.id===button.dataset.editResellerOrder))));
 }
+async function startResellerOrderEdit(order){
+ if(!order||order.pricing_state!=='provisional')return;
+ await loadResellerOrderCatalog();
+ for(const item of order.items||[]){const input=$('resellerQty_'+item.product_id);if(input)input.value=String(item.quantity)}
+ $('resellerFulfillmentDate').value=order.fulfillment_date;
+ resellerEditingOrder={id:order.id,stateVersion:Number(order.state_version||1),idempotencyKey:crypto.randomUUID()};
+ $('submitResellerOrder').textContent='Simpan perubahan pesanan';
+ $('resellerOrderResult').textContent='Mengubah RSO-'+order.order_number+'. Perubahan hanya dapat disimpan sebelum cutoff.';
+ resellerEstimate();
+}
+function resetResellerOrderEdit(){resellerEditingOrder=null;$('submitResellerOrder').textContent='Kirim pesanan reseller'}
 $('loadResellerCatalog')?.addEventListener('click',()=>loadResellerOrderCatalog().catch(e=>note(e.message,true)));
 $('refreshResellerOrders')?.addEventListener('click',()=>loadResellerOrderHistory().catch(e=>note(e.message,true)));
 $('submitResellerOrder')?.addEventListener('click',async()=>{
  const branch=activeBranch(),fulfillmentDate=$('resellerFulfillmentDate').value,items=resellerCatalog.map(p=>({product_id:p.product_id,quantity:Number($('resellerQty_'+p.product_id)?.value||0)})).filter(x=>x.quantity>0);
  const result=$('resellerOrderResult'),button=$('submitResellerOrder');result.textContent='';
  if(!branch?.id||!fulfillmentDate||!items.length){result.textContent='Pilih cabang, tanggal pemenuhan dan minimal satu produk.';return}
+ const customerReference=$('resellerCustomerReference').value.trim()||null;
+ const createPayload=JSON.stringify({branch_id:branch.id,fulfillment_date:fulfillmentDate,items,customer_reference:customerReference});
+ if(!resellerEditingOrder){
+  if(resellerCreateIdempotency&&resellerCreateIdempotency.payload!==createPayload){
+   result.textContent='Isi pesanan berubah setelah percobaan sebelumnya. Muat ulang workspace dan periksa riwayat pesanan sebelum membuat pesanan baru.';
+   return;
+  }
+  if(!resellerCreateIdempotency)resellerCreateIdempotency={key:crypto.randomUUID(),payload:createPayload};
+ }
  button.disabled=true;
  try{
-  const {data}=await call('erp-create-reseller-sales-order',{branch_id:branch.id,fulfillment_date:fulfillmentDate,items,idempotency_key:crypto.randomUUID(),customer_reference:$('resellerCustomerReference').value.trim()||null});
-  result.textContent='Sales order tersimpan: RSO-'+data.orderNumber+' · '+money(data.subtotalIdr||0)+' · '+(data.replayed?'Permintaan idempoten diputar ulang.':'Menunggu instruksi pembayaran / proses HQ.');
+  if(resellerEditingOrder){
+   const {data}=await call('erp-edit-reseller-sales-order',{branch_id:branch.id,order_id:resellerEditingOrder.id,expected_version:resellerEditingOrder.stateVersion,items,idempotency_key:resellerEditingOrder.idempotencyKey});
+   result.textContent='Perubahan pesanan tersimpan. Harga final dan tagihan menunggu cutoff H-2.';
+   resetResellerOrderEdit();
+  }else{
+   const {data}=await call('erp-create-reseller-sales-order',{branch_id:branch.id,fulfillment_date:fulfillmentDate,items,idempotency_key:resellerCreateIdempotency.key,customer_reference:customerReference});
+   resellerCreateIdempotency=null;
+   result.textContent='Sales order tersimpan: RSO-'+data.orderNumber+' · Harga final menunggu cutoff H-2, lalu persetujuan HQ. Belum ada tagihan pembayaran.';
+  }
   document.querySelectorAll('[data-reseller-qty]').forEach(el=>el.value='0');resellerEstimate();await loadResellerOrderHistory();
  }catch(e){result.textContent='Order tidak dibuat: '+(e.message||'Kesalahan server.');}
  finally{button.disabled=false}
@@ -614,7 +695,7 @@ async function loadPR(){
 async function loadSupplierInvoices(){
  const branch=branchId();if(!branch){$('supplierInvoiceList').innerHTML='<p class="muted">Pilih cabang aktif.</p>';return}
  const d=await call('erp-procurement-list-invoices',{branch_id:branch});
- $('supplierInvoiceList').innerHTML=(d.invoices||[]).map(x=>'<div class="listitem"><div><strong>'+esc(x.supplier_invoice_number)+' · '+esc(x.status)+'</strong><small>'+esc(x.id)+' · PO '+esc(x.purchase_order_id)+'</small><small>'+new Date(x.invoice_date).toLocaleDateString('id-ID')+' · Total Rp '+Number(x.total_idr).toLocaleString('id-ID')+'</small><small>Received '+esc(x.received_by)+' · Approved '+esc(x.approved_by||'—')+'</small></div><div><span class="pill">'+(x.procurement_invoice_match_lines||[]).filter(y=>y.match_status==='matched').length+'/'+(x.procurement_invoice_match_lines||[]).length+' matched</span>'+(x.status==='matched'&&x.received_by!==session.user.id?'<button type="button" data-approve-supplier-invoice="'+esc(x.id)+'">Approve invoice</button>':'')+'</div></div>').join('')||'<p class="muted">Belum ada invoice supplier.</p>';
+ $('supplierInvoiceList').innerHTML=(d.invoices||[]).map(x=>'<div class="listitem"><div><strong>'+esc(x.supplier_invoice_number)+' · '+esc(x.status)+'</strong><small>'+esc(x.id)+' · PO '+esc(x.purchase_order_id)+'</small><small>'+new Date(x.invoice_date).toLocaleDateString('id-ID')+' · Total Rp '+Number(x.total_idr).toLocaleString('id-ID')+'</small><small>Received '+esc(x.received_by)+' · Approved '+esc(x.approved_by||'—')+'</small></div><div><span class="pill">'+(x.procurement_invoice_match_lines||[]).filter(y=>y.match_status==='matched').length+'/'+(x.procurement_invoice_match_lines||[]).length+' matched</span>'+(isOwner()&&x.status==='matched'&&x.received_by!==session.user.id?'<button type="button" data-approve-supplier-invoice="'+esc(x.id)+'">Approve invoice</button>':'')+'</div></div>').join('')||'<p class="muted">Belum ada invoice supplier.</p>';
  document.querySelectorAll('[data-approve-supplier-invoice]').forEach(btn=>btn.onclick=async()=>{const reason=prompt('Alasan persetujuan invoice (wajib):');if(!reason||reason.trim().length<3)return;btn.disabled=true;try{await call('erp-procurement-approve-invoice',{branch_id:branch,invoice_id:btn.dataset.approveSupplierInvoice,reason:reason.trim()});await loadSupplierInvoices();note('Invoice disetujui secara independen. Pembayaran dan posting Finance belum dilakukan.')}catch(e){note(e.message,true)}finally{btn.disabled=false}});
 }
 $('loadSupplierInvoices').onclick=()=>loadSupplierInvoices().catch(e=>note(e.message,true));
@@ -626,6 +707,28 @@ async function loadSupplierLinks(){
  $('supplierLinkList').innerHTML=(d.links||[]).map(x=>'<div class="listitem"><div><strong>'+esc(x.supplier_id)+' · '+esc(x.relationship_type)+'</strong><small>'+esc(x.status)+' · dibuat '+new Date(x.created_at).toLocaleString('id-ID')+'</small></div><div class="actions">'+(x.status==='pending'&&x.created_by!==session.user.id?'<button type="button" data-approve-supplier-link="'+esc(x.id)+'">Setujui</button>':'')+'</div></div>').join('')||'<p class="muted">Belum ada relasi supplier untuk tenant ini.</p>';
  document.querySelectorAll('[data-approve-supplier-link]').forEach(btn=>btn.onclick=async()=>{if(!confirm('Setujui relasi supplier ini untuk tenant?'))return;try{await call('erp-procurement-approve-supplier-link',{tenant_id:tenant,link_id:btn.dataset.approveSupplierLink});await loadSupplierLinks();note('Relasi supplier aktif.')}catch(e){note(e.message,true)}});
 }
+$('supplierInvoiceApForm').onsubmit=async ev=>{
+ ev.preventDefault();try{const key=$('supplierApIdempotencyKey').value.trim()||crypto.randomUUID();const d=await call('erp-procurement-prepare-ap',{invoice_id:$('supplierApInvoiceId').value.trim(),fiscal_period_id:$('supplierApFiscalPeriodId').value.trim(),idempotency_key:key});if(d.posting?.posting_id)$('supplierApPostingId').value=d.posting.posting_id;await loadSupplierInvoices();note('Draft jurnal AP siap: '+d.posting.posting_id+' · '+d.posting.status+'.')}catch(e){note(e.message,true)}
+};
+$('supplierInvoiceApFinalizeForm').onsubmit=async ev=>{
+ ev.preventDefault();try{const d=await call('erp-procurement-finalize-ap',{posting_id:$('supplierApPostingId').value.trim()});await loadSupplierInvoices();note('Jurnal AP posted: '+d.posting.posting_id+' · Invoice '+d.posting.invoice_status+'.')}catch(e){note(e.message,true)}
+};
+$('supplierPaymentForm').onsubmit=async ev=>{
+ ev.preventDefault();try{const key=$('supplierPaymentIdempotencyKey').value.trim()||crypto.randomUUID();const d=await call('erp-procurement-record-payment',{invoice_id:$('supplierPaymentInvoiceId').value.trim(),ap_posting_id:$('supplierPaymentPostingId').value.trim(),payment_method:$('supplierPaymentMethod').value,amount_idr:Number($('supplierPaymentAmount').value),provider_reference:$('supplierPaymentReference').value.trim(),idempotency_key:key});if(d.payment?.payment_id)$('supplierSettlementPaymentId').value=d.payment.payment_id;await loadSupplierInvoices();note('Pembayaran supplier tercatat executed: '+d.payment.payment_id+'.')}catch(e){note(e.message,true)}
+};
+$('supplierSettlementForm').onsubmit=async ev=>{
+ ev.preventDefault();try{const key=$('supplierSettlementIdempotencyKey').value.trim()||crypto.randomUUID();const d=await call('erp-procurement-reconcile-payment',{payment_id:$('supplierSettlementPaymentId').value.trim(),evidence_sha256:$('supplierSettlementEvidenceSha').value.trim().toLowerCase(),idempotency_key:key});await loadSupplierInvoices();note('Settlement supplier '+d.settlement.status+' · Invoice '+d.settlement.invoice_status+'.')}catch(e){note(e.message,true)}
+};
+$('supplierInvoiceIntakeForm').onsubmit=async ev=>{
+ ev.preventDefault();const form=ev.currentTarget,button=$('supplierInvoiceSubmit');button.disabled=true;
+ try{const branch=branchId(),file=$('supplierInvoiceProof').files?.[0];if(!branch)throw new Error('Pilih cabang aktif sebelum menerima invoice.');if(!file)throw new Error('Pilih bukti invoice.');if(file.size<1||file.size>5*1024*1024)throw new Error('Ukuran bukti invoice harus antara 1 byte dan 5 MB.');
+ const bytes=new Uint8Array(await file.arrayBuffer()),digestBytes=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));const digest=[...digestBytes].map(byte=>byte.toString(16).padStart(2,'0')).join('');
+ const invoice={branch_id:branch,purchase_order_id:$('supplierInvoicePO').value,supplier_invoice_number:$('supplierInvoiceNumber').value.trim(),invoice_date:$('supplierInvoiceDate').value,due_date:$('supplierInvoiceDueDate').value||null,subtotal_idr:Number($('supplierInvoiceSubtotal').value),tax_idr:Number($('supplierInvoiceTax').value),mime_type:file.type,digest};
+ const fingerprint=JSON.stringify(invoice);const stateKey=`supplier-invoice-intake:${session.user.id}:${branch}`;let saved=null;const previous=sessionStorage.getItem(stateKey);if(previous)saved=JSON.parse(previous);const idempotencyKey=saved?.fingerprint===fingerprint?saved.key:crypto.randomUUID();sessionStorage.setItem(stateKey,JSON.stringify({fingerprint,key:idempotencyKey}));
+ let binary='';for(let offset=0;offset<bytes.length;offset+=0x8000)binary+=String.fromCharCode(...bytes.subarray(offset,Math.min(offset+0x8000,bytes.length)));
+ const result=await call('erp-procurement-create-invoice',{...invoice,idempotency_key:idempotencyKey,file_base64:btoa(binary)});sessionStorage.removeItem(stateKey);form.reset();await loadPO();await loadSupplierInvoices();note(`Invoice diterima: ${result.invoice.supplier_invoice_number} · Rp ${Number(result.invoice.total_idr).toLocaleString('id-ID')}.`);
+ }catch(e){note(e.message,true)}finally{button.disabled=false}
+};
 $('loadSupplierLinks').onclick=()=>loadSupplierLinks().catch(e=>note(e.message,true));
 $('supplierTenant').onchange=()=>loadSupplierLinks().catch(e=>note(e.message,true));
 $('requestSupplierLink').onclick=async()=>{try{await call('erp-procurement-create-supplier-link',{tenant_id:$('supplierTenant').value,supplier_id:$('supplierMaster').value,relationship_type:$('supplierRelationship').value});await loadSupplierLinks();note('Permintaan relasi supplier dibuat dan menunggu approval independen.')}catch(e){note(e.message,true)}};
@@ -701,11 +804,65 @@ async function loadPO(){
  });
 }
 async function loadReport(){const d=await call('erp-list-sales',{branch_id:branchId()});sales=d.sales||[];const total=sales.reduce((n,s)=>n+Number(s.total_idr||0),0);$('reportSummary').innerHTML=[['Transaksi dimuat',sales.length],['Nilai penjualan',money(total)],['Tunai',money(sales.filter(s=>s.payment_method==='cash').reduce((n,s)=>n+Number(s.total_idr||0),0))],['Non-tunai',money(sales.filter(s=>s.payment_method!=='cash').reduce((n,s)=>n+Number(s.total_idr||0),0))]].map(x=>'<div class="metric"><small>'+esc(x[0])+'</small><strong>'+esc(x[1])+'</strong></div>').join('');$('reportList').innerHTML=sales.slice(0,60).map(s=>'<div class="listitem"><div><strong>'+esc(s.transaction_code)+'</strong><small>'+new Date(s.created_at).toLocaleString('id-ID')+' · '+esc(s.payment_method)+'</small></div><strong>'+money(s.total_idr)+'</strong></div>').join('')||'<p class="muted">Belum ada penjualan.</p>'}
-async function loadActive(){if(activeView==='fulfillment'){await loadFulfillment();await loadKitchenTickets()}if(activeView==='production'){await loadInventory();await loadRecipes();await loadBatches()}if(activeView==='dashboard')await loadOverview();if(activeView==='pos'){const d=await call('list-products');products=d.products||[];renderPosItems();await loadShifts();await loadSales();await loadPosOnlineQueue()}if(activeView==='inventory'){await loadInventory();await loadStockTransfers();await loadStockCounts();}if(activeView==='purchasing'){const procurement=has('procurement');$('prForm').classList.toggle('hidden',!procurement);$('loadPR').classList.toggle('hidden',!procurement);$('poForm').classList.toggle('hidden',!procurement);if(procurement){await loadInventory();renderPRLines();await loadPR();await loadSupplierInvoices().catch(()=>{})}await loadPO();if(isOwner()){$('supplierOwnershipPanel').classList.remove('hidden');await loadTenants();fillSelect('supplierTenant',tenants,'id',x=>x.name||x.slug||x.id,'Pilih tenant');await loadSupplierLinks()}else $('supplierOwnershipPanel').classList.add('hidden')}if(activeView==='finance'){await loadExpenses();await loadSettlements();await loadFiscal();await loadReconciliations()}if(activeView==='branches'){await loadBranches();await loadPositions();await loadStaff();await loadAssignments();await loadBranchCapacity()}if(activeView==='operations'){await loadInventory();await loadShifts();await loadBranchChecklists();await loadHandovers();await loadBranchOpsWorkflows()}if(activeView==='reports')await loadReport();if(activeView==='platform'){await loadTenants();await loadIntegrations();await loadBackupRuns();await loadBranchSettings().catch(()=>{})}if(activeView==='crm'){await loadTenants();await loadCrmCustomers();await loadCrmRewards();await loadCrmEarningRules();await loadCrmCampaigns()}if(activeView==='hr'){await loadPositions();await loadHrEmployees();await loadHrAttendance();await loadHrSchedules();await loadHrLeave();await loadHrTimesheets()}if(activeView==='delivery'){await loadDeliveryDispatches()}if(activeView==='franchise'){await loadFranchiseApplications();await loadTenants();fillSelect('frRoyaltyTenant',tenants,'id',x=>x.name||x.slug||x.id,'Pilih tenant')}if(activeView==='bi'){await loadTenants();fillSelect('biTenant',tenants,'id',x=>x.name||x.slug||x.id,'Pilih tenant');await loadBiSnapshots();await loadBiReconciliations()}if(activeView==='saas'){await loadTenants();fillSelect('saasTenant',tenants,'id',x=>x.name||x.slug||x.id,'Pilih tenant');await loadSaasPlans();await loadSaasSubscriptions();await loadSaasOffboarding();await loadSaasInvoices()}if(activeView==='resellerOrders'){if(!$('resellerFulfillmentDate').value)$('resellerFulfillmentDate').value=localDateInTimezone(activeBranch()?.timezone||'Asia/Jakarta');await loadResellerOrderCatalog();await loadResellerOrderHistory()}if(activeView==='pricing'){await loadCustomerPriceView()}if(activeView==='catalog'){await loadOwnerCatalogView()}if(activeView==='executive'){await loadTenants();fillSelect('executiveTenant',tenants,'id',x=>x.name||x.slug||x.id,'Pilih tenant');fillSelect('executiveSalesBranch',branches.filter(b=>b.tenant_id===$('executiveTenant').value),'id',b=>b.code+' · '+b.name,'Semua cabang yang diizinkan');loadExecutiveBusinessCutoff().catch(()=>{});if(!$('executiveSalesEnd').value){$('executiveSalesEnd').value=executiveLocalDate();applyExecutiveSalesPeriod()}await loadExecutiveSalesMonitor().catch(e=>{$('executiveSalesFinanceStatus').textContent=e.message});await loadExecutiveApprovals().catch(e=>{$('executiveApprovalList').innerHTML='<p class="muted">'+esc(e.message)+'</p>'});await loadExecutiveAlerts();await loadExecutiveBranchKpis()}}
+const ownerDomains=[
+["Executive Command Center","Ringkasan lintas perusahaan, region, cabang, shift, transaksi"],
+["POS & Checkout","Katalog, harga server-side, pembayaran, shift, refund"],
+["Order Management","Routing, kapasitas, nomor transaksi, status, pembatalan"],
+["Kitchen & Production","KDS, SLA, BOM, batch, Finished Goods"],
+["Menu & Recipe","Katalog, ketersediaan, hierarki harga, BOM, persetujuan"],
+["Inventory & Warehouse","Ledger, bin, UOM, transfer, opname, rekonsiliasi"],
+["Procurement & Supplier","Requisition, approval, PO, penerimaan, invoice"],
+["Branch Operations","Checklist, handover, kapasitas, operasional cabang"],
+["Delivery & Fulfillment","Dispatch, kurir, tracking, bukti serah terima"],
+["CRM & Loyalty","Pelanggan, consent, poin, reward"],
+["Finance & Accounting","Payment, settlement, jurnal, buku besar, rekonsiliasi"],
+["HR & Workforce","Akun, jabatan, membership, assignment, attendance"],
+["Franchise & Expansion","Aplikasi, due diligence, ekspansi"],
+["BI & Analytics","KPI, snapshot, laporan, rekonsiliasi"],
+["Admin & Access Control","Profil, izin, audit log, akses tenant/cabang"],
+["SaaS Tenant Management","Tenant, paket, subscription, lifecycle"],
+["Integrations & Automation","Gateway, webhook, outbox, automation"],
+["Quality / Compliance / Security","RLS, tenant isolation, P01–P09, E6"]
+];
+const ownerWorkspaceTargets=[["Ringkasan","dashboard"],["Order & fulfillment","fulfillment"],["Produksi & BOM","production"],["POS","pos"],["Persediaan","inventory"],["Purchasing","purchasing"],["Keuangan","finance"],["Cabang & SDM","branches"],["Operasional cabang","operations"],["Laporan & kontrol","reports"],["CRM & Loyalty","crm"],["HR & Workforce","hr"],["Delivery","delivery"],["Franchise","franchise"],["BI & Analytics","bi"],["Pesanan Reseller","resellerOrders"],["Harga Produk","pricing"],["Katalog Publik","catalog"],["SaaS Tenant","saas"],["Executive Command Center","executive"],["Approval PO","purchaseApproval"]];
+async function loadOwnerCommandCenter(){
+ if(!isOwner())throw new Error("Pemantauan menyeluruh hanya tersedia untuk akun Platform Owner.");
+ const d=await call("owner-command-center");
+ const accounts=d.accounts||[],memberships=d.memberships||[],assignments=d.assignments||[],positions=d.positions||[],tenants=d.tenants||[],allBranches=d.branches||[];
+ const byUser=(rows,key)=>rows.reduce((map,row)=>{const id=row[key];(map[id]??=[]).push(row);return map;},{});
+ const membershipsByUser=byUser(memberships,"user_id"),assignmentsByUser=byUser(assignments,"user_id");
+ const activeAccounts=accounts.filter(a=>a.is_active===true).length,activeMemberships=memberships.filter(m=>m.status==="active").length,activeAssignments=assignments.filter(a=>a.employment_status==="active").length;
+ $("ownerMonitorGenerated").textContent="Data diperbarui: "+new Date(d.generated_at).toLocaleString("id-ID")+" · "+(d.account_source_note||"");
+ $("ownerMonitorNotice").textContent="Mode hanya-baca aktif. Data berasal dari Staging dan tidak ada perubahan akun, izin, atau penugasan yang dilakukan.";
+ $("ownerMonitorMetrics").innerHTML=[["Akun operasional",accounts.length],["Akun aktif",activeAccounts],["Membership aktif",activeMemberships],["Penugasan aktif",activeAssignments],["Jabatan",positions.length],["Tenant / cabang",tenants.length+" / "+allBranches.length]].map(x=>'<div class="metric"><small>'+esc(x[0])+'</small><strong>'+esc(x[1])+'</strong></div>').join("");
+ $("ownerAccountsTable").innerHTML='<table><thead><tr><th>Akun</th><th>Profil</th><th>Status</th><th>Membership tenant</th><th>Penugasan cabang / jabatan</th><th>Izin profil</th></tr></thead><tbody>'+accounts.map(a=>{
+  const ms=membershipsByUser[a.user_id]||[],as=assignmentsByUser[a.user_id]||[];
+  const mText=ms.map(m=>esc((m.tenants?.legal_name||m.tenants?.slug||m.tenant_id)+" · "+m.role+" · "+m.status)).join("<br>")||"Tidak ada membership";
+  const aText=as.map(x=>esc((x.branches?.code||"—")+" "+(x.branches?.name||"")+" · "+(x.job_positions?.title||"Jabatan tidak tersedia")+" · "+x.employment_status)).join("<br>")||"Belum ada penugasan";
+  return '<tr><td><strong>'+esc(a.display_name||a.username||a.user_id)+'</strong><small>'+esc(a.username||"")+'</small><small>'+esc(a.user_id)+'</small></td><td>'+esc(a.role)+'</td><td><span class="pill '+(a.is_active?"good":"warn")+'">'+(a.is_active?"Aktif":"Nonaktif")+'</span></td><td>'+mText+'</td><td>'+aText+'</td><td>'+esc(Array.isArray(a.permissions)?a.permissions.join(", "):"—")+'</td></tr>';
+ }).join("")+'</tbody></table>';
+ const deptCounts=positions.reduce((m,p)=>(m[p.department||"Lainnya"]=(m[p.department||"Lainnya"]||0)+1,m),{});
+ $("ownerPositionsSummary").innerHTML=Object.entries(deptCounts).map(([k,v])=>'<div class="metric"><small>'+esc(k)+'</small><strong>'+v+' jabatan</strong></div>').join("");
+ $("ownerAssignmentsTable").innerHTML='<table><thead><tr><th>Nama akun</th><th>Tenant</th><th>Cabang</th><th>Jabatan</th><th>Status</th><th>Masa tugas</th></tr></thead><tbody>'+assignments.map(a=>'<tr><td>'+esc(a.admin_profiles?.display_name||a.admin_profiles?.username||a.user_id)+'</td><td>'+esc(tenants.find(t=>t.id===a.branches?.tenant_id)?.legal_name||"Tidak terpetakan")+'</td><td>'+esc((a.branches?.code||"")+" · "+(a.branches?.name||""))+'</td><td>'+esc(a.job_positions?.title||"—")+'</td><td>'+esc(a.employment_status)+'</td><td>'+esc(a.starts_on||"—")+' – '+esc(a.ends_on||"Berjalan")+'</td></tr>').join("")+'</tbody></table>'||'<p class="muted">Belum ada penugasan.</p>';
+ $("ownerTenantsTable").innerHTML='<table><thead><tr><th>Tenant</th><th>Jenis</th><th>Status</th><th>Membership</th><th>Cabang</th></tr></thead><tbody>'+tenants.map(t=>{const ms=memberships.filter(m=>m.tenant_id===t.id),bs=allBranches.filter(b=>b.tenant_id===t.id);return '<tr><td><strong>'+esc(t.legal_name||t.slug)+'</strong><small>'+esc(t.slug)+'</small></td><td>'+esc(t.account_type||"—")+'</td><td>'+esc(t.status)+'</td><td>'+ms.length+' total · '+ms.filter(m=>m.status==="active").length+' aktif</td><td>'+bs.length+' total · '+bs.filter(b=>b.status==="active").length+' aktif</td></tr>'}).join("")+'</tbody></table>';
+ $("ownerWorkspaceLinks").innerHTML=ownerWorkspaceTargets.map(([label,key])=>'<button type="button" class="secondary" data-owner-workspace="'+esc(key)+'">'+esc(label)+'</button>').join("");
+ document.querySelectorAll("[data-owner-workspace]").forEach(b=>b.onclick=()=>showView(b.dataset.ownerWorkspace));
+ $("ownerDomainMatrix").innerHTML='<table><thead><tr><th>Domain</th><th>Cakupan pemeriksaan</th><th>Status</th><th>Bukti yang wajib tersedia</th></tr></thead><tbody>'+ownerDomains.map(x=>'<tr><td><strong>'+esc(x[0])+'</strong></td><td>'+esc(x[1])+'</td><td><span class="pill warn">Belum terverifikasi</span></td><td>Database + izin + alur aplikasi + pengujian + rekonsiliasi</td></tr>').join("")+'</tbody></table>';
+ const issues=[];
+ if(accounts.some(a=>!a.is_active))issues.push("Ada "+accounts.filter(a=>!a.is_active).length+" profil akun nonaktif; perlu verifikasi pemilik akun dan alasan status sebelum perubahan.");
+ if(memberships.some(m=>m.status!=="active"))issues.push("Ada "+memberships.filter(m=>m.status!=="active").length+" membership tenant nonaktif/dicabut; jangan aktifkan massal tanpa pemeriksaan scope.");
+ if(assignments.some(a=>a.employment_status!=="active"))issues.push("Ada "+assignments.filter(a=>a.employment_status!=="active").length+" penugasan staf nonaktif atau selain aktif.");
+ if(accounts.some(a=>!membershipsByUser[a.user_id]?.length))issues.push("Sebagian akun belum memiliki membership tenant yang tercatat.");
+ if(accounts.some(a=>!assignmentsByUser[a.user_id]?.length&&a.role!=="owner"))issues.push("Sebagian akun non-Owner belum memiliki penugasan cabang/jabatan yang terlihat.");
+ issues.push("Status implementasi domain belum dinilai otomatis dari bukti E2E; P01–P09 dan E6 tetap memerlukan hasil eksekusi serta rekonsiliasi yang dapat diverifikasi.");
+ $("ownerOpenIssues").innerHTML=issues.map(x=>'<div class="listitem"><div>'+esc(x)+'</div></div>').join("");
+}
+async function loadActive(){if(activeView==='ownerMonitor')await loadOwnerCommandCenter();if(activeView==='fulfillment'){await loadFulfillment();await loadKitchenTickets()}if(activeView==='production'){await loadInventory();await loadRecipes();await loadBatches()}if(activeView==='dashboard')await loadOverview();if(activeView==='pos'){const d=await call('list-products');products=d.products||[];renderPosItems();await loadShifts();await loadSales();await loadPosOnlineQueue()}if(activeView==='inventory'){await loadInventory();await loadStockTransfers();await loadStockCounts();}if(activeView==='purchasing'){const procurement=has('procurement');$('prForm').classList.toggle('hidden',!procurement);$('loadPR').classList.toggle('hidden',!procurement);$('poForm').classList.toggle('hidden',!procurement);const finance=has('finance'),owner=isOwner();if(procurement){await loadInventory();renderPRLines();await loadPR()}if(procurement||finance)await loadSupplierInvoices().catch(()=>{});$('supplierInvoiceList').classList.toggle('hidden',!(procurement||finance));$('supplierInvoiceIntakeForm').classList.toggle('hidden',!procurement);$('supplierInvoiceMatchForm').classList.toggle('hidden',!owner);['supplierInvoiceApForm','supplierInvoiceApFinalizeForm','supplierPaymentForm','supplierSettlementForm'].forEach(id=>$(id).classList.toggle('hidden',!owner));await loadPO();if(isOwner()){$('supplierOwnershipPanel').classList.remove('hidden');await loadTenants();fillSelect('supplierTenant',tenants,'id',x=>x.name||x.slug||x.id,'Pilih tenant');await loadSupplierLinks()}else $('supplierOwnershipPanel').classList.add('hidden')}if(activeView==='finance'){await loadExpenses();await loadSettlements();await loadFiscal();await loadReconciliations()}if(activeView==='branches'){await loadBranches();await loadPositions();await loadStaff();await loadAssignments();await loadBranchCapacity()}if(activeView==='operations'){await loadInventory();await loadShifts();await loadBranchChecklists();await loadHandovers();await loadBranchOpsWorkflows()}if(activeView==='reports')await loadReport();if(activeView==='platform'){await loadTenants();await loadIntegrations();await loadBackupRuns();await loadBranchSettings().catch(()=>{})}if(activeView==='crm'){await loadTenants();await loadCrmCustomers();await loadCrmRewards();await loadCrmEarningRules();await loadCrmCampaigns()}if(activeView==='hr'){await loadPositions();await loadHrEmployees();await loadHrAttendance();await loadHrSchedules();await loadHrLeave();await loadHrTimesheets()}if(activeView==='delivery'){await loadDeliveryDispatches()}if(activeView==='franchise'){await loadFranchiseApplications();await loadTenants();fillSelect('frRoyaltyTenant',tenants,'id',x=>x.name||x.slug||x.id,'Pilih tenant')}if(activeView==='bi'){await loadTenants();fillSelect('biTenant',tenants,'id',x=>x.name||x.slug||x.id,'Pilih tenant');await loadBiSnapshots();await loadBiReconciliations()}if(activeView==='saas'){await loadTenants();fillSelect('saasTenant',tenants,'id',x=>x.name||x.slug||x.id,'Pilih tenant');await loadSaasPlans();await loadSaasSubscriptions();await loadSaasOffboarding();await loadSaasInvoices()}if(activeView==='resellerOrders'){if(!$('resellerFulfillmentDate').value)$('resellerFulfillmentDate').value=localDateInTimezone(activeBranch()?.timezone||'Asia/Jakarta');await loadResellerOrderCatalog();await loadResellerOrderHistory()}if(activeView==='pricing'){await loadCustomerPriceView()}if(activeView==='catalog'){await loadOwnerCatalogView()}if(activeView==='executive'){await loadTenants();fillSelect('executiveTenant',tenants,'id',x=>x.name||x.slug||x.id,'Pilih tenant');fillSelect('executiveSalesBranch',branches.filter(b=>b.tenant_id===$('executiveTenant').value),'id',b=>b.code+' · '+b.name,'Semua cabang yang diizinkan');loadExecutiveBusinessCutoff().catch(()=>{});if(!$('executiveSalesEnd').value){$('executiveSalesEnd').value=executiveLocalDate();applyExecutiveSalesPeriod()}await loadExecutiveSalesMonitor().catch(e=>{$('executiveSalesFinanceStatus').textContent=e.message});await loadExecutiveApprovals().catch(e=>{$('executiveApprovalList').innerHTML='<p class="muted">'+esc(e.message)+'</p>'});await loadExecutiveAlerts();await loadExecutiveBranchKpis()}}
 window.addEventListener('online',()=>{refreshOfflineQueueStatus().catch(()=>{});if(session)syncOfflineSales().catch(()=>{})});window.addEventListener('offline',()=>refreshOfflineQueueStatus().catch(()=>{}));
 async function bootstrap(){try{session=(await supabase.auth.getSession()).data.session;if(!session)return;const d=await call('admin-session-info');profile={...d,permissions:d.role==='owner'?['*']:(d.permissions||[])};$('branchForm').classList.toggle('hidden',!isOwner());$('assignmentForm').classList.toggle('hidden',!isOwner());$('login').classList.add('hidden');$('app').classList.remove('hidden');$('refresh').classList.remove('hidden');$('logout').classList.remove('hidden');$('who').textContent=(d.display_name||session.user.user_metadata?.username||'Staf')+' · '+(d.role==='owner'?'Owner':d.role);buildNav();await loadBranches();await loadPositions().catch(()=>{});await refreshOfflineQueueStatus().catch(()=>{});showView(navItems.filter(allowedNav)[0]?.[0]||'dashboard')}catch(e){note(e.message,true)}}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginMsg').textContent='Memeriksa akun…';try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({action:'admin-login',username:$('username').value,password:$('password').value})});const d=await r.json().catch(()=>({error:'Respons tidak valid.'}));if(!r.ok||!d.session)throw new Error(d.error||'Login gagal.');const {data,error}=await supabase.auth.setSession({access_token:d.session.access_token,refresh_token:d.session.refresh_token});if(error||!data.session)throw new Error('Sesi gagal dibuat.');session=data.session;await bootstrap()}catch(e){$('loginMsg').textContent=e.message||'Login gagal.'}finally{$('loginBtn').disabled=false}});
 $('logout').onclick=async()=>{await supabase.auth.signOut();session=null;profile=null;$('app').classList.add('hidden');$('login').classList.remove('hidden');$('refresh').classList.add('hidden');$('logout').classList.add('hidden')};
+$("refreshOwnerMonitor").onclick=()=>loadOwnerCommandCenter().catch(e=>note(e.message,true));
 $('refresh').onclick=async()=>{try{await loadBranches();await loadActive();note('Data diperbarui.')}catch(e){note(e.message,true)}};
 $('loadView').onclick=async()=>{try{await loadBranches();await loadActive();note('Data diperbarui.')}catch(e){note(e.message,true)}};
 $('loadOverview').onclick=()=>loadOverview().then(()=>note('Ringkasan operasional diperbarui.')).catch(e=>note(e.message,true));
@@ -893,12 +1050,27 @@ function customerPriceWibIso(value){
  if(!Number.isFinite(date.getTime()))throw new Error('Tanggal berlaku tidak valid.');
  return date.toISOString();
 }
+let customerPriceProducts=[];
+let customerPriceRegions=[];
+let customerPriceBranches=[];
+let customerPriceSellerTenantId='';
+function customerPriceScopeLabel(policy){
+ if(policy.scope==='regional'){
+  const region=customerPriceRegions.find(item=>item.id===policy.regionId);
+  return 'Regional · '+(region?.name||policy.regionId||'scope tidak diketahui');
+ }
+ if(policy.scope==='branch'){
+  const branch=customerPriceBranches.find(item=>item.id===policy.branchId);
+  return 'Cabang · '+(branch?.code||branch?.name||policy.branchId||'scope tidak diketahui');
+ }
+ return 'Pusat · baseline';
+}
 function renderCustomerPricePolicies(policies){
- const productName=id=>products.find(p=>p.id===id)?.name||id;
+ const productName=id=>customerPriceProducts.find(p=>p.id===id)?.name||id;
  $('customerPricePolicyList').innerHTML=(policies||[]).map(p=>{
   const quantity=p.customerType==='standard'?'Retail · semua quantity':('Reseller · '+p.minQuantity+'–'+(p.maxQuantity??'∞')+' unit');
   const period=new Date(p.effectiveFrom).toLocaleString('id-ID')+' – '+(p.effectiveTo?new Date(p.effectiveTo).toLocaleString('id-ID'):'tanpa akhir');
-  return '<div class="listitem"><div><strong>'+esc(productName(p.productId))+' · '+esc(p.customerType==='standard'?'Pembeli biasa':'Reseller')+'</strong><small>'+esc(quantity)+' · '+money(p.unitPriceIdr)+'/unit</small><small>'+esc(p.scope)+' · v'+esc(p.version)+' · '+esc(period)+'</small></div></div>';
+  return '<div class="listitem"><div><strong>'+esc(productName(p.productId))+' · '+esc(p.customerType==='standard'?'Pembeli biasa':'Reseller')+'</strong><small>'+esc(quantity)+' · '+money(p.unitPriceIdr)+'/unit</small><small>'+esc(customerPriceScopeLabel(p))+' · v'+esc(p.version)+' · '+esc(period)+'</small></div></div>';
  }).join('')||'<p class="muted">Belum ada kebijakan harga. Tetapkan harga retail dan tier reseller pertama dari formulir di atas.</p>';
 }
 async function loadCustomerPricePolicies(){
@@ -912,13 +1084,14 @@ async function loadOwnerCatalogView(){
  ]);
  ownerCatalogTenants=tenantData.tenants||[];
  ownerCatalogBranches=branchData.branches||[];
- ownerCatalogProducts=(productData.products||[]).filter(p=>p.is_active===true&&!/^qa-/i.test(p.slug||'')&&!/^\[test only\]/i.test(p.name||''));
+ ownerCatalogProducts=(productData.products||[]).filter(p=>!/^qa-/i.test(p.slug||'')&&!/^\[test only\]/i.test(p.name||''));
+ renderOwnerProductList();
  fillSelect('ownerCatalogTenant',ownerCatalogTenants,'id',t=>(t.legal_name||t.slug)+' · '+t.slug,'Pilih tenant katalog');
  if(!$('ownerCatalogTenant').value){
   const dlice=ownerCatalogTenants.find(t=>t.slug==='dlice-default');
   if(dlice)$('ownerCatalogTenant').value=dlice.id;
  }
- $('ownerCatalogProducts').innerHTML=ownerCatalogProducts.map(p=>'<div class="listitem"><div style="flex:1;min-width:0"><strong>'+esc(p.name)+'</strong><small>SKU '+esc(p.slug)+' · Produk aktif</small><div class="field" style="margin-top:8px"><label>Referensi persetujuan Owner</label><input type="text" maxlength="240" data-owner-catalog-evidence="'+esc(p.id)+'" placeholder="ID keputusan / dokumen persetujuan Owner"></div></div><label style="display:flex;align-items:center;gap:8px;white-space:nowrap"><input type="checkbox" data-owner-catalog-product="'+esc(p.id)+'"> Pilih</label></div>').join('')||'<p class="muted">Tidak ada produk aktif non-QA yang dapat dipublikasikan.</p>';
+ $('ownerCatalogProducts').innerHTML=ownerCatalogProducts.filter(p=>p.is_active===true).map(p=>'<div class="listitem"><div style="flex:1;min-width:0"><strong>'+esc(p.name)+'</strong><small>SKU '+esc(p.slug)+' · Produk aktif</small><div class="field" style="margin-top:8px"><label>Referensi persetujuan Owner</label><input type="text" maxlength="240" data-owner-catalog-evidence="'+esc(p.id)+'" placeholder="ID keputusan / dokumen persetujuan Owner"></div></div><label style="display:flex;align-items:center;gap:8px;white-space:nowrap"><input type="checkbox" data-owner-catalog-product="'+esc(p.id)+'"> Pilih</label></div>').join('')||'<p class="muted">Tidak ada produk aktif non-QA yang dapat dipublikasikan.</p>';
  await loadOwnerCatalogTenant();
 }
 async function loadOwnerCatalogTenant(){
@@ -932,9 +1105,68 @@ async function loadOwnerCatalogTenant(){
  $('ownerCatalogBranches').innerHTML=scoped.map(b=>'<label class="listitem"><span><strong>'+esc(b.code)+' · '+esc(b.name)+'</strong><small>'+esc(b.city||'Kota belum diisi')+' · '+esc(b.timezone||'Asia/Jakarta')+'</small></span><input type="checkbox" data-owner-catalog-branch="'+esc(b.id)+'"></label>').join('')||'<p class="muted">Belum ada cabang aktif non-QA yang menerima pesanan online. Aktifkan cabang riil, alamat, online ordering, dan kapasitas melalui Master Cabang sebelum publikasi.</p>';
  $('ownerCatalogMappingList').innerHTML=ownerCatalogMappings.map(m=>'<div class="listitem"><div><strong>'+esc(m.products?.name||m.product_id)+' <span class="pill '+(m.mapping_status==='approved'&&m.is_active?'good':'warn')+'">'+esc(m.mapping_status)+'</span></strong><small>Versi '+esc(m.catalog_version)+' · '+(m.is_active?'Aktif':'Nonaktif')+' · '+esc(m.mapping_source||'')+'</small><small>Bukti: '+esc(m.mapping_evidence_reference||'—')+' · published: '+esc(m.published_at||'belum dipublikasikan')+'</small></div></div>').join('')||'<p class="muted">Belum ada mapping katalog untuk tenant ini.</p>';
 }
+function resetOwnerProductForm(){
+ ['ownerProductId','ownerProductName','ownerProductSlug','ownerProductDescription','ownerProductBadge','ownerProductPrice'].forEach(id=>$(id).value='');
+ $('ownerProductCategory').value='pastry';$('ownerProductOrder').value='0';$('ownerProductActive').checked=false;
+}
+function renderOwnerProductList(){
+ const rows=ownerCatalogProducts.slice().sort((a,b)=>a.name.localeCompare(b.name));
+ $('ownerProductList').innerHTML=rows.map(p=>'<div class="listitem"><div><strong>'+esc(p.name)+' <span class="pill '+(p.is_active?'good':'warn')+'">'+(p.is_active?'Aktif':'Nonaktif')+'</span></strong><small>'+esc(p.slug)+' · '+esc(p.category||'—')+' · '+esc(p.description||'Tanpa deskripsi')+'</small></div><div class="actions"><button type="button" class="secondary" data-edit-owner-product="'+esc(p.id)+'">Ubah</button></div></div>').join('')||'<p class="muted">Belum ada produk non-QA.</p>';
+ document.querySelectorAll('[data-edit-owner-product]').forEach(button=>button.onclick=()=>{
+  const p=ownerCatalogProducts.find(x=>x.id===button.dataset.editOwnerProduct);if(!p)return;
+  $('ownerProductId').value=p.id;$('ownerProductName').value=p.name||'';$('ownerProductSlug').value=p.slug||'';
+  $('ownerProductDescription').value=p.description||'';$('ownerProductCategory').value=p.category||'other';
+  $('ownerProductOrder').value=String(p.display_order??0);$('ownerProductBadge').value=p.badge||'';
+  $('ownerProductPrice').value=p.unit_price_idr==null?'':String(p.unit_price_idr);$('ownerProductActive').checked=p.is_active===true;
+  $('ownerProductStatus').textContent='Mode ubah produk: '+p.name;
+  $('ownerProductForm').scrollIntoView({behavior:'smooth',block:'start'});
+ });
+}
+$('resetOwnerProduct').onclick=resetOwnerProductForm;
+$('ownerProductForm').addEventListener('submit',async event=>{
+ event.preventDefault();if(!isOwner())return note('Hanya Owner yang dapat mengelola master produk.',true);
+ const button=$('saveOwnerProduct');button.disabled=true;
+ try{
+  const payload={name:$('ownerProductName').value.trim(),slug:$('ownerProductSlug').value.trim().toLowerCase(),
+   description:$('ownerProductDescription').value.trim(),category:$('ownerProductCategory').value,
+   display_order:Number($('ownerProductOrder').value),badge:$('ownerProductBadge').value.trim()||null,
+   is_active:$('ownerProductActive').checked};
+  if($('ownerProductId').value)payload.id=$('ownerProductId').value;
+  if($('ownerProductPrice').value!=='')payload.unit_price_idr=Number($('ownerProductPrice').value);
+  const result=await call('admin-save-product',payload);
+  $('ownerProductStatus').textContent='Produk tersimpan: '+result.product.name+'. Perubahan dicatat pada audit log.';
+  resetOwnerProductForm();await loadOwnerCatalogView();renderOwnerProductList();
+  note('Data produk berhasil disimpan melalui sesi Owner.');
+ }catch(error){$('ownerProductStatus').textContent=error.message;note(error.message,true)}
+ finally{button.disabled=false}
+});
+$('reloadOwnerProducts').onclick=()=>loadOwnerCatalogView().then(()=>renderOwnerProductList()).catch(e=>note(e.message,true));
 $('ownerCatalogTenant').onchange=()=>loadOwnerCatalogTenant().catch(e=>note(e.message,true));
 $('reloadOwnerCatalog').onclick=()=>loadOwnerCatalogView().then(()=>note('Data katalog diperbarui.')).catch(e=>note(e.message,true));
 $('reloadOwnerCatalogMappings').onclick=()=>loadOwnerCatalogTenant().then(()=>note('Mapping katalog diperbarui.')).catch(e=>note(e.message,true));
+$('mapResellerCatalog').addEventListener('click',async()=>{
+ const button=$('mapResellerCatalog');button.disabled=true;
+ try{
+  const tenantId=$('ownerCatalogTenant').value;
+  const tenant=ownerCatalogTenants.find(item=>item.id===tenantId);
+  if(tenant?.slug!=='dlice-default')throw new Error('Katalog reseller harus menggunakan tenant penjual D\'Lice default.');
+  const productIds=[...document.querySelectorAll('[data-owner-catalog-product]:checked')].map(x=>x.dataset.ownerCatalogProduct);
+  const selectedProducts=productIds.map(id=>{
+   const product=ownerCatalogProducts.find(p=>p.id===id);
+   const evidence=document.querySelector('[data-owner-catalog-evidence="'+id+'"]')?.value.trim()||'';
+   if(!product||evidence.length<8)throw new Error('Setiap produk terpilih wajib memiliki referensi persetujuan Owner minimal 8 karakter.');
+   return {product_id:product.id,evidence_reference:evidence};
+  });
+  if(!selectedProducts.length)throw new Error('Pilih minimal satu produk aktif non-QA untuk katalog reseller.');
+  const result=await call('erp-map-reseller-order-catalog',{seller_tenant_id:tenantId,products:selectedProducts});
+  $('ownerCatalogPublishResult').textContent='Katalog reseller memetakan '+result.catalog.mapped_count+' produk. Branch capacity publik tidak dibuat.';
+  note('Mapping katalog reseller berhasil dan tercatat pada audit log.');
+  document.querySelectorAll('[data-owner-catalog-product]').forEach(x=>x.checked=false);
+  document.querySelectorAll('[data-owner-catalog-evidence]').forEach(x=>x.value='');
+  await loadOwnerCatalogTenant();
+ }catch(error){$('ownerCatalogPublishResult').textContent=error.message;note(error.message,true)}finally{button.disabled=false}
+});
+
 $('ownerCatalogPublishForm').addEventListener('submit',async event=>{
  event.preventDefault();
  const button=$('publishOwnerCatalog');button.disabled=true;
@@ -960,9 +1192,17 @@ $('ownerCatalogPublishForm').addEventListener('submit',async event=>{
 
 async function loadCustomerPriceView(){
  if(!isOwner())throw new Error('Menu harga hanya dapat diakses Owner.');
- const d=await call('admin-list-products');
- products=d.products||[];
- fillSelect('customerPriceProduct',products,'id',p=>p.name,'Pilih produk');
+ const [productData,scopeData]=await Promise.all([
+  call('admin-list-products'),call('admin-list-price-scopes')
+ ]);
+ customerPriceProducts=(productData.products||[]).filter(p=>p.is_active===true&&!/^qa-/i.test(p.slug||'')&&!/^\[test only\]/i.test(p.name||''));
+ customerPriceRegions=scopeData.regions||[];
+ customerPriceBranches=scopeData.branches||[];
+ customerPriceSellerTenantId=scopeData.seller_tenant_id||'';
+ fillSelect('customerPriceProduct',customerPriceProducts,'id',p=>p.name,'Pilih produk aktif');
+ fillSelect('customerPriceRegion',customerPriceRegions,'id',r=>r.region_code+' · '+r.name,'Pilih region');
+ fillSelect('customerPriceBranch',customerPriceBranches,'id',b=>b.code+' · '+b.name,'Pilih cabang');
+ syncCustomerPriceScopeControls();
  await loadCustomerPricePolicies();
 }
 function syncCustomerPriceQuantityFields(){
@@ -972,21 +1212,45 @@ function syncCustomerPriceQuantityFields(){
  if(standard){$('customerPriceMinQty').value='1';$('customerPriceMaxQty').value='';}
  else if(!$('customerPriceMinQty').value||$('customerPriceMinQty').value==='1')$('customerPriceMinQty').value='1';
 }
+function syncCustomerPriceScopeControls(){
+ const reseller=$('customerPriceType').value==='reseller';
+ const scope=$('customerPriceScope');
+ if(reseller)scope.value='central';
+ scope.disabled=reseller;
+ const selected=scope.value;
+ const showRegion=!reseller&&selected==='regional';
+ const showBranch=!reseller&&selected==='branch';
+ $('customerPriceRegionWrap').classList.toggle('hidden',!showRegion);
+ $('customerPriceBranchWrap').classList.toggle('hidden',!showBranch);
+ $('customerPriceRegion').required=showRegion;
+ $('customerPriceBranch').required=showBranch;
+ $('customerPriceScopeHint').textContent=reseller
+  ? 'Harga reseller menggunakan quantity tier pada scope pusat. Regional/cabang tidak digunakan oleh resolver order reseller saat ini.'
+  : 'Hierarki harga: pusat → regional → cabang. Pusat menjadi baseline; kebijakan regional dan cabang yang cocok menjadi override lebih spesifik.';
+}
 syncCustomerPriceQuantityFields();
-$('customerPriceType').onchange=syncCustomerPriceQuantityFields;
+syncCustomerPriceScopeControls();
+$('customerPriceType').onchange=()=>{syncCustomerPriceQuantityFields();syncCustomerPriceScopeControls();};
+$('customerPriceScope').onchange=syncCustomerPriceScopeControls;
 $('customerPriceForm').addEventListener('submit',async event=>{
  event.preventDefault();
  const button=$('saveCustomerPrice');button.disabled=true;
  try{
   const customerType=$('customerPriceType').value;
+  const scope=customerType==='reseller'?'central':$('customerPriceScope').value;
+  const regionId=scope==='regional'?$('customerPriceRegion').value:null;
+  const branchId=scope==='branch'?$('customerPriceBranch').value:null;
+  if(scope==='regional'&&!regionId)throw new Error('Pilih region aktif untuk kebijakan regional.');
+  if(scope==='branch'&&!branchId)throw new Error('Pilih cabang aktif untuk kebijakan cabang.');
   const minQuantity=customerType==='standard'?1:Number($('customerPriceMinQty').value);
   const maxRaw=$('customerPriceMaxQty').value;
   const maxQuantity=customerType==='standard'||!maxRaw?null:Number(maxRaw);
   const effectiveFrom=customerPriceWibIso($('customerPriceFrom').value);
   const effectiveTo=$('customerPriceTo').value?customerPriceWibIso($('customerPriceTo').value):null;
   await call('admin-set-customer-price-tier',{
-   customer_type:customerType,scope:'central',product_id:$('customerPriceProduct').value,
-   min_quantity:minQuantity,max_quantity:maxQuantity,unit_price_idr:Number($('customerPriceUnit').value),
+   seller_tenant_id:customerPriceSellerTenantId,customer_type:customerType,scope,region_id:regionId,branch_id:branchId,
+   product_id:$('customerPriceProduct').value,min_quantity:minQuantity,max_quantity:maxQuantity,
+   unit_price_idr:Number($('customerPriceUnit').value),
    effective_from:effectiveFrom,effective_to:effectiveTo,reason:$('customerPriceReason').value.trim(),
    idempotency_key:crypto.randomUUID()
   });
@@ -995,6 +1259,52 @@ $('customerPriceForm').addEventListener('submit',async event=>{
   await loadCustomerPricePolicies();
  }catch(error){note(error.message,true)}finally{button.disabled=false}
 });
+
+const ownerResellerPriceList=[
+ {name:'Bola Salju',slug:'bola-salju',buyerPrice:100000,tiers:[[1,100000],[3,85000],[10,80000],[25,75000],[50,70000],[100,65000],[500,60000]]},
+ {name:'Nastar',slug:'nastar',buyerPrice:120000,tiers:[[1,120000],[3,105000],[10,100000],[25,95000],[50,90000],[100,85000],[500,80000]]},
+ {name:'Lidah Kucing Rainbow',slug:'lidah-kucing-rainbow',buyerPrice:115000,tiers:[[1,115000],[3,100000],[10,95000],[25,90000],[50,85000],[100,80000],[500,75000]]},
+ {name:'Rambutan Cookies',slug:'rambutan-cookies',buyerPrice:130000,tiers:[[1,130000],[3,115000],[10,110000],[25,105000],[50,100000],[100,95000],[500,90000]]},
+];
+function ownerResellerPriceEffectiveWib(value){if(!value)throw new Error('Tentukan tanggal mulai berlaku.');return customerPriceWibIso(value);}
+$('importOwnerResellerPriceList').addEventListener('click',async()=>{
+ const button=$('importOwnerResellerPriceList'),result=$('ownerResellerPriceImportResult');
+ if(!isOwner()){note('Hanya Platform Owner yang dapat mengimpor katalog dan harga reseller.',true);return;}
+ let effectiveFrom,reason;
+ try{effectiveFrom=ownerResellerPriceEffectiveWib($('ownerResellerPriceEffectiveFrom').value);reason=$('ownerResellerPriceReason').value.trim();if(reason.length<8)throw new Error('Referensi persetujuan Owner minimal 8 karakter.');}
+ catch(error){note(error.message,true);return;}
+ if(!confirm('Tambahkan 4 produk Cookies, 4 harga pembeli, dan 28 tier harga reseller ke tenant D’Lice? Harga berlaku mulai '+$('ownerResellerPriceEffectiveFrom').value+' WIB.'))return;
+ button.disabled=true;result.textContent='Menyiapkan produk…';
+ try{
+  const scope=await call('admin-list-price-scopes'),sellerTenantId=scope.seller_tenant_id;
+  if(!sellerTenantId)throw new Error('Tenant penjual D’Lice tidak ditemukan.');
+  const current=await call('admin-list-products'),bySlug=new Map((current.products||[]).map(p=>[p.slug,p])),resolved=[];
+  for(let index=0;index<ownerResellerPriceList.length;index++){
+   const item=ownerResellerPriceList[index];let product=bySlug.get(item.slug);
+   if(!product){const saved=await call('admin-save-product',{name:item.name,slug:item.slug,description:'Produk Cookies D’Lice untuk pembeli dan reseller; harga ditentukan melalui kebijakan harga Owner.',category:'pastry',display_order:200+index,unit_price_idr:null,is_active:true,badge:null,image_path:null});product=saved.product;}
+   if(!product?.id||product.is_active!==true||/^qa-/i.test(product.slug||''))throw new Error('Produk '+item.name+' belum aktif atau tidak memenuhi syarat katalog.');
+   resolved.push({...item,productId:product.id});
+  }
+  result.textContent='Memetakan 4 produk Cookies ke katalog reseller…';
+  const evidence=('owner-approved-four-Cookies-price-manifest:'+reason).slice(0,240);
+  await call('erp-map-reseller-order-catalog',{seller_tenant_id:sellerTenantId,products:resolved.map(p=>({product_id:p.productId,evidence_reference:evidence}))});
+  let savedBuyerPrices=0,savedTiers=0;
+  for(const item of resolved){
+   await call('admin-set-customer-price-tier',{seller_tenant_id:sellerTenantId,customer_type:'standard',scope:'central',region_id:null,branch_id:null,product_id:item.productId,min_quantity:1,max_quantity:null,unit_price_idr:item.buyerPrice,effective_from:effectiveFrom,effective_to:null,reason,idempotency_key:'standard-price-v1:'+item.slug+':1:'+effectiveFrom});
+   savedBuyerPrices++;
+   for(let i=0;i<item.tiers.length;i++){
+    const [minQuantity,unitPriceIdr]=item.tiers[i],maxQuantity=i+1<item.tiers.length?item.tiers[i+1][0]-1:null;
+    await call('admin-set-customer-price-tier',{seller_tenant_id:sellerTenantId,customer_type:'reseller',scope:'central',region_id:null,branch_id:null,product_id:item.productId,min_quantity:minQuantity,max_quantity:maxQuantity,unit_price_idr:unitPriceIdr,effective_from:effectiveFrom,effective_to:null,reason,idempotency_key:'reseller-pricelist-v1:'+item.slug+':'+minQuantity+':'+effectiveFrom});
+    savedTiers++;
+   }
+  }
+  result.textContent='Berhasil: 4 produk Cookies dipetakan, '+savedBuyerPrices+' harga pembeli dan '+savedTiers+' tier reseller disimpan melalui akun Owner.';
+  note('Impor harga Cookies pembeli dan reseller berhasil. Periksa riwayat kebijakan harga untuk verifikasi.');
+  await loadCustomerPriceView();await loadOwnerCatalogView();
+ }catch(error){result.textContent='Impor belum selesai: '+error.message;note(error.message,true)}
+ finally{button.disabled=false}
+});
+
 $('reloadCustomerPrices').onclick=()=>loadCustomerPriceView().then(()=>note('Kebijakan harga diperbarui.')).catch(error=>note(error.message,true));
 async function loadSaasOffboarding(){
  const tenant=$('saasTenant').value;if(!tenant){$('saasOffboardingList').innerHTML='<p class="muted">Pilih tenant.</p>';return}
@@ -1063,6 +1373,23 @@ async function loadExecutiveSalesMonitor(){
  $('executiveSalesTransactions').innerHTML=(s.transactions||[]).map(x=>'<div class="listitem"><div><strong>'+esc(x.transaction_code||x.sale_id)+' · '+esc(x.branch_code||x.branch_id)+'</strong><small>Business date '+esc(x.business_date)+' · '+esc(x.timezone)+' · shift '+esc(x.shift_id||'—')+'</small><small>Gross '+money(x.gross_idr)+' · Discount '+money(x.discount_idr)+' · Refund '+money(x.processed_refund_idr)+' · Net '+money(x.net_sales_idr)+'</small><small>Tender '+money(x.tender_allocated_idr)+' · Non-cash tender '+money(x.non_cash_tender_idr)+' · Settlement '+money(x.matched_settlement_idr)+' · Settlement '+(x.settlement_reconciled?'reconciled':'incomplete')+'</small><small>Finance journal links '+esc(x.finance_journal_entry_count||0)+'</small></div><div class="actions"><button type="button" class="secondary" data-exec-sale-id="'+esc(x.sale_id)+'" data-exec-sale-branch="'+esc(x.branch_id)+'">Drill down</button></div></div>').join('')||'<p class="muted">Tidak ada transaksi yang memenuhi business-date cutoff.</p>';
  document.querySelectorAll('[data-exec-sale-id]').forEach(btn=>btn.onclick=async()=>{try{const receipt=await call('erp-get-pos-receipt',{branch_id:btn.dataset.execSaleBranch,sale_id:btn.dataset.execSaleId});$('executiveSalesDrilldown').classList.remove('hidden');$('executiveSalesDrilldown').textContent='Receipt / transaction detail: '+JSON.stringify(receipt.receipt||receipt)}catch(e){note(e.message,true)}});
 }
+async function loadResellerOrderApprovals(){
+ const panel=$('resellerOrderApprovalPanel'),root=$('resellerOrderApprovalList');
+ if(session?.user?.app_metadata?.platform_owner!==true){panel?.classList.add('hidden');return}
+ panel?.classList.remove('hidden');root.textContent='Memuat antrean persetujuan…';
+ try{
+  const d=await call('erp-list-reseller-order-approvals',{limit:50});
+  const rows=d.approvals||[];
+  root.innerHTML=rows.map(a=>'<div class="listitem"><div><strong>RSO-'+esc(a.order_number)+' · '+esc(a.reseller_tenant)+'</strong><small>'+esc(a.branch_code)+' · '+esc(a.branch_name)+' · '+esc(a.fulfillment_date)+'</small><small>'+((a.items||[]).map(i=>esc(i.product_name)+' × '+esc(i.quantity)+' · '+money(i.line_total_idr)).join(' | '))+'</small><small>Total final: '+money(a.total_idr)+' · Diajukan '+new Date(a.requested_at||a.submitted_at).toLocaleString('id-ID')+'</small></div><div class="actions" style="min-width:240px;flex-direction:column;align-items:stretch"><input id="resellerApprovalReason_'+esc(a.order_id)+'" maxlength="1000" minlength="8" placeholder="Alasan keputusan (min. 8 karakter)"><div class="actions"><button type="button" data-reseller-approval-decision="approved" data-order-id="'+esc(a.order_id)+'">Setujui</button><button type="button" class="secondary" data-reseller-approval-decision="rejected" data-order-id="'+esc(a.order_id)+'">Tolak</button></div></div></div>').join('')||'<p class="muted">Tidak ada sales order yang menunggu persetujuan HQ.</p>';
+  root.querySelectorAll('[data-reseller-approval-decision]').forEach(btn=>btn.onclick=async()=>{
+   const orderId=btn.dataset.orderId,decision=btn.dataset.resellerApprovalDecision,reason=$('resellerApprovalReason_'+orderId)?.value.trim()||'';
+   if(reason.length<8){note('Alasan keputusan minimal 8 karakter.',true);return}
+   btn.disabled=true;
+   try{await call('erp-decide-reseller-order-approval',{order_id:orderId,decision,reason});note(decision==='approved'?'Sales order reseller disetujui.':'Sales order reseller ditolak.');await loadResellerOrderApprovals()}
+   catch(e){note(e.message,true);btn.disabled=false}
+  });
+ }catch(e){root.textContent='Antrean persetujuan belum tersedia: '+e.message}
+}
 async function loadExecutiveApprovals(){
  const tenant=$('executiveTenant').value;if(!tenant){$('executiveApprovalList').innerHTML='<p class="muted">Pilih tenant terlebih dahulu.</p>';return}
  const d=await call('erp-executive-list-pending-approvals',{tenant_id:tenant,categories:['procurement','finance','hr','branch_ops']});
@@ -1078,6 +1405,7 @@ $('saveExecutiveBusinessCutoff').onclick=async()=>{try{const branch=$('executive
 $('executiveSalesPeriod').onchange=()=>applyExecutiveSalesPeriod();
 $('executiveSalesEnd').onchange=()=>applyExecutiveSalesPeriod();
 $('loadExecutiveApprovals').onclick=()=>loadExecutiveApprovals().catch(e=>note(e.message,true));
+$('loadResellerOrderApprovals').onclick=()=>loadResellerOrderApprovals().catch(e=>note(e.message,true));
 async function loadExecutiveDelegations(){const tenant=$('executiveTenant').value;if(!tenant)return;const d=await call('erp-executive-list-approval-delegations',{tenant_id:tenant});const rows=d.delegations||[];$('executiveDelegationList').innerHTML=rows.map(x=>'<div class="listitem"><div><strong>'+esc(x.category)+' · '+esc(x.delegate_user_id)+'</strong><small>Delegator '+esc(x.delegator_user_id)+' · '+esc(x.branch_id||'all branches')+'</small><small>'+esc(x.starts_at)+' → '+esc(x.ends_at)+' · '+(x.approved_at?'approved':'awaiting owner approval')+(x.revoked_at?' · revoked':'')+'</small></div><div class="actions">'+(!x.approved_at&&!x.revoked_at?'<button type="button" data-approve-delegation="'+esc(x.id)+'">Setujui</button>':'')+(!x.revoked_at?'<button type="button" class="secondary" data-revoke-delegation="'+esc(x.id)+'">Cabut</button>':'')+'</div></div>').join('')||'<p class="muted">Belum ada delegasi.</p>';document.querySelectorAll('[data-approve-delegation]').forEach(b=>b.onclick=async()=>{try{await call('erp-executive-approve-approval-delegation',{tenant_id:tenant,delegation_id:b.dataset.approveDelegation});await loadExecutiveDelegations();note('Delegasi disetujui.')}catch(e){note(e.message,true)}});document.querySelectorAll('[data-revoke-delegation]').forEach(b=>b.onclick=async()=>{try{await call('erp-executive-revoke-approval-delegation',{tenant_id:tenant,delegation_id:b.dataset.revokeDelegation});await loadExecutiveDelegations();note('Delegasi dicabut.')}catch(e){note(e.message,true)}})}
 $('loadExecutiveDelegations').onclick=()=>loadExecutiveDelegations().catch(e=>note(e.message,true));
 $('executiveDelegationForm').onsubmit=async ev=>{ev.preventDefault();try{const start=new Date($('executiveDelegationStart').value),end=new Date($('executiveDelegationEnd').value);if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start)throw new Error('Rentang waktu delegasi tidak valid.');await call('erp-executive-create-approval-delegation',{tenant_id:$('executiveTenant').value,delegate_user_id:$('executiveDelegationUser').value.trim(),category:$('executiveDelegationCategory').value,branch_id:$('executiveDelegationBranch').value||undefined,starts_at:start.toISOString(),ends_at:end.toISOString()});await loadExecutiveDelegations();note('Delegasi dibuat dan menunggu persetujuan Tenant Owner.')}catch(e){note(e.message,true)}};

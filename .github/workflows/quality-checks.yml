@@ -33,6 +33,8 @@ jobs:
         run: node scripts/staging-release-contract-tests.mjs
       - name: Verify P0 staging QA provisioning is manual-only and explicitly confirmed
         run: node --test tests/contracts/staging-p0-http-manual-gate-contract.test.mjs
+      - name: Verify positive-path Staging mutation workflows are manual-only
+        run: node --test tests/contracts/staging-scheduled-mutation-gate.test.mjs
       - name: Run KDS POS stock and offline recovery contract
         run: node --test tests/contracts/kitchen-kds-offline-contract.test.mjs
       - name: Run POS hold/resume and immutable receipt UI contracts
@@ -200,6 +202,8 @@ jobs:
         run: node --test tests/runtime/commerce-fault-injection.test.mjs
       - name: Verify Supabase API key compatibility helper
         run: node --check tests/runtime/supabase-api-key.mjs
+      - name: Verify cross-module negative acceptance contract
+        run: node --test tests/contracts/cross-module-negative-acceptance-contract.test.mjs
       - name: Verify runtime tenant-isolation probe evidence
         run: |
           node --check tests/runtime/dlice-tenant-jwt-isolation.mjs
@@ -210,6 +214,22 @@ jobs:
         run: node --test tests/contracts/public-tenant-routing-gate-contract.test.mjs
       - name: Verify recovered migration source
         run: node --test tests/contracts/migration-source-recovery-contract.test.mjs
+      - name: Type-check authenticated Inventory Operations Edge API
+        run: deno check supabase/functions/inventory-operations/index.ts
+      - name: Run Inventory v2 bin transfer lifecycle contracts
+        run: node --test tests/contracts/inventory-bin-transfer-lifecycle.test.mjs
+      - name: Run Inventory replenishment request contracts
+        run: node --test tests/contracts/inventory-replenishment-request.test.mjs
+      - name: Run Finished Goods Inventory v2 bridge contracts
+        run: node --test tests/contracts/finished-goods-inventory-v2-bridge.test.mjs
+      - name: Run Kitchen ticket production batch link contracts
+        run: node --test tests/contracts/kitchen-ticket-production-batch-link.test.mjs
+      - name: Run procurement requisition tenant-scope contracts
+        run: node --test tests/contracts/procurement-requisition-tenant-scope.test.mjs
+      - name: Type-check supplier invoice proof verification Edge Function
+        run: deno check supabase/functions/procurement-invoice-byte-verify/index.ts
+      - name: Run supplier invoice proof validation unit tests
+        run: deno test supabase/functions/procurement-invoice-byte-verify/proof-validation_test.ts
       - name: Validate migration and documentation coverage
         shell: bash
         env:
@@ -237,3 +257,8 @@ jobs:
           fi
           echo "Migration files and release notes exist; migration changes must update release documentation."
 
+
+      - name: Type-check read-only Midtrans status audit Edge Function
+        run: deno check supabase/functions/midtrans-status-audit/index.ts
+      - name: Run read-only Midtrans status audit contract
+        run: node --test tests/contracts/midtrans-status-audit-contract.test.mjs

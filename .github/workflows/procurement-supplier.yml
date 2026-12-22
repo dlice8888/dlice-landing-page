@@ -1,0 +1,70 @@
+name: Procurement & Supplier Contracts
+
+on:
+  push:
+    branches: [staging, feat/staging-purchase-requisitions-20261023]
+    paths:
+      - "tests/staging/procurement-requisition-contract.mjs"
+      - "tests/staging/procurement-receiving-positive.mjs"
+      - "tests/contracts/procurement-receiving-contract.mjs"
+      - "supabase/migrations/20261023160257_purchase_requisitions.sql"
+      - "supabase/migrations/20261023160440_purchase_requisition_conversion_index.sql"
+      - "supabase/functions/dlice-orders/index.ts"
+      - "erp.html"
+      - ".github/workflows/procurement-requisition-contract.yml"
+      - ".github/workflows/procurement-receiving-contract.yml"
+      - ".github/workflows/procurement-supplier.yml"
+  pull_request:
+    branches: [staging]
+    paths:
+      - "tests/staging/procurement-requisition-contract.mjs"
+      - "tests/staging/procurement-receiving-positive.mjs"
+      - "tests/contracts/procurement-receiving-contract.mjs"
+      - "supabase/migrations/20261023160257_purchase_requisitions.sql"
+      - "supabase/migrations/20261023160440_purchase_requisition_conversion_index.sql"
+      - "supabase/functions/dlice-orders/index.ts"
+      - "erp.html"
+      - ".github/workflows/procurement-requisition-contract.yml"
+      - ".github/workflows/procurement-receiving-contract.yml"
+      - ".github/workflows/procurement-supplier.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: procurement-supplier-contracts
+  cancel-in-progress: false
+
+jobs:
+  requisition-contract:
+    uses: ./.github/workflows/reusable-node-contract.yml
+    with:
+      check_name: procurement-requisition-contract
+      test_command: node tests/staging/procurement-requisition-contract.mjs
+      node_version: "22"
+      timeout_minutes: 10
+      checkout_ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+  receiving-contract:
+    uses: ./.github/workflows/reusable-node-contract.yml
+    with:
+      check_name: procurement-receiving-contract
+      test_command: node tests/contracts/procurement-receiving-contract.mjs
+      node_version: "22"
+      timeout_minutes: 5
+      checkout_ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+  contract:
+    needs: [requisition-contract, receiving-contract]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Preserve the original required contract context
+        shell: bash
+        run: |
+          if [[ "${{ needs.requisition-contract.result }}" != "success" || "${{ needs.receiving-contract.result }}" != "success" ]]; then
+            echo "::error::One or more Procurement/Supplier contracts did not succeed."
+            exit 1
+          fi
+          echo "PASS: procurement requisition and receiving contracts succeeded."

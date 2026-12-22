@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - staging
+      - chore/staging-role-account-identifiers
     paths:
       - .github/workflows/staging-p0-smoke.yml
       - erp.html

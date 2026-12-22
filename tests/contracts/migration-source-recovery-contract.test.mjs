@@ -47,3 +47,22 @@ test("retired fixture activation migration is archived, not executable or pendin
   const pending = await readFile("supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql", "utf8");
   assert.ok(pending.length > 0);
 });
+
+test("canonical tenant replay fixture is present before Supabase startup in both disposable replays", async () => {
+  const workflow = await readFile(".github/workflows/disposable-migration-replay.yml", "utf8");
+  const crmWorkflow = await readFile(".github/workflows/crm-disposable-db.yml", "utf8");
+  const fixture = await readFile("tests/fixtures/canonical-tenant-replay.sql", "utf8");
+  const fixtureMigration = "20261212192429_canonical_tenant_replay_fixture.sql";
+  const mainInject = workflow.indexOf(fixtureMigration);
+  const mainStart = workflow.indexOf("supabase start");
+  const crmInject = crmWorkflow.indexOf(fixtureMigration);
+  const crmStart = crmWorkflow.indexOf("supabase start --exclude inbucket");
+  assert.ok(mainInject >= 0 && mainStart > mainInject, "main replay must inject fixture before startup");
+  assert.ok(crmInject >= 0 && crmStart > crmInject, "CRM replay must inject fixture before startup");
+  assert.ok(workflow.includes("supabase db reset --no-seed"));
+  assert.ok(crmWorkflow.includes("supabase db reset --no-seed"));
+  assert.doesNotMatch(workflow, /supabase db reset --version 20261212191158/);
+  assert.doesNotMatch(crmWorkflow, /supabase db reset --version 20261212191158/);
+  assert.match(fixture, /Disposable migration-replay fixtures only; never run against shared Staging or Production/);
+  assert.match(fixture, /CANONICAL_TENANT_REPLAY_FIXTURE_INVALID/);
+});

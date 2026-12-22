@@ -1,17 +1,17 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import { isServiceRoleKey } from "../runtime/supabase-api-key.mjs";
+import { tokenForExistingUser, revokeLocalSession } from "../runtime/staging-passwordless-auth.mjs";
 
 const base = process.env.STAGING_SUPABASE_URL?.replace(/\/$/, "");
 const publicKey = process.env.STAGING_SUPABASE_PUBLIC_KEY || process.env.STAGING_SUPABASE_ANON_KEY;
 const serviceKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
-const ownerUsername = process.env.STAGING_OWNER_USERNAME;
-const ownerPassword = process.env.STAGING_OWNER_PASSWORD;
 const ownerUserId = process.env.STAGING_OWNER_USER_ID;
-const cashierUserId = process.env.STAGING_CASHIER_USER_ID;
+const branchManagerUserId = process.env.STAGING_BRANCH_MANAGER_USER_ID;
 const runId = process.env.GITHUB_RUN_ID || String(Date.now());
 const runAttempt = process.env.GITHUB_RUN_ATTEMPT || "1";
 const artifactPath = "artifacts/hr-onboarding-e2e.json";
+let ownerSession = null;
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -57,47 +57,57 @@ function safeError(result) {
   return String(message).slice(0, 300);
 }
 
+// ACL regression: the server-side onboarding RPC reads only the minimum granted Auth identity columns.
 async function main() {
   assert(base === "https://higoadrzxnhzbbwhdbmh.supabase.co", "Refusing to run outside the approved D'Lice staging project.");
-  assert(publicKey && serviceKey && ownerUserId && ownerUsername && ownerPassword && cashierUserId, "Missing staging keys, Platform Owner credentials, or STAGING_CASHIER_USER_ID.");
+  assert(publicKey && serviceKey && ownerUserId && branchManagerUserId, "Missing staging keys, Platform Owner identity, or STAGING_BRANCH_MANAGER_USER_ID.");
   assert(isServiceRoleKey(serviceKey), "Staging service-role key format is invalid.");
 
-  assert(/^[0-9a-f-]{36}$/i.test(cashierUserId), "STAGING_CASHIER_USER_ID must be a valid UUID.");
+  assert(/^[0-9a-f-]{36}$/i.test(branchManagerUserId), "STAGING_BRANCH_MANAGER_USER_ID must be a valid UUID.");
 
-  const [cashierProfiles, cashierMemberships, cashierAssignments] = await Promise.all([
-    restRows("admin_profiles", `user_id=eq.${cashierUserId}&select=user_id,role,is_active`),
-    restRows("tenant_memberships", `user_id=eq.${cashierUserId}&status=eq.active&select=tenant_id,role,permissions,status`),
-    restRows("branch_assignments", `user_id=eq.${cashierUserId}&employment_status=eq.active&select=branch_id,job_position_id,employment_status,starts_on,ends_on`),
+  const [managerProfiles, managerMemberships, managerAssignments, cashierPositions] = await Promise.all([
+    restRows("admin_profiles", `user_id=eq.${branchManagerUserId}&select=user_id,role,is_active`),
+    restRows("tenant_memberships", `user_id=eq.${branchManagerUserId}&status=eq.active&select=tenant_id,role,permissions,status`),
+    restRows("branch_assignments", `user_id=eq.${branchManagerUserId}&employment_status=eq.active&select=branch_id,job_position_id,employment_status,starts_on,ends_on`),
+    restRows("job_positions", "code=eq.cashier&is_active=eq.true&select=id,code,title,is_active,is_head_office,default_permissions"),
   ]);
-  assert(cashierProfiles.length === 1 && cashierProfiles[0].role === "branch_worker" &&
-    cashierProfiles[0].is_active === true, "STAGING_CASHIER must have one active branch_worker profile.");
-  assert(cashierMemberships.length === 1 && cashierMemberships[0].role === "cashier" &&
-    cashierMemberships[0].status === "active", "STAGING_CASHIER must have exactly one active Cashier membership.");
+  assert(managerProfiles.length === 1 && managerProfiles[0].role === "branch_worker" &&
+    managerProfiles[0].is_active === true, "STAGING_BRANCH_MANAGER must have one active branch_worker profile.");
+  assert(managerMemberships.length === 1 && managerMemberships[0].role === "branch_manager" &&
+    managerMemberships[0].status === "active", "STAGING_BRANCH_MANAGER must have exactly one active Branch Manager membership.");
   const today = new Date().toISOString().slice(0, 10);
-  const activeCashierAssignments = cashierAssignments.filter((row) =>
+  const activeManagerAssignments = managerAssignments.filter((row) =>
     row.starts_on <= today && (!row.ends_on || row.ends_on >= today));
-  assert(activeCashierAssignments.length === 1, "STAGING_CASHIER must have exactly one effective active branch assignment.");
-  const branchId = activeCashierAssignments[0].branch_id;
-  const positionId = activeCashierAssignments[0].job_position_id;
-  const tenantId = cashierMemberships[0].tenant_id;
-  const [branchRows, positionRows] = await Promise.all([
+  assert(activeManagerAssignments.length === 1, "STAGING_BRANCH_MANAGER must have exactly one effective active branch assignment.");
+  const branchId = activeManagerAssignments[0].branch_id;
+  const tenantId = managerMemberships[0].tenant_id;
+  assert(cashierPositions.length === 1 && cashierPositions[0].code === "cashier" &&
+    cashierPositions[0].is_active === true && cashierPositions[0].is_head_office === false &&
+    JSON.stringify(cashierPositions[0].default_permissions) === JSON.stringify(["pos"]),
+    "Exactly one active non-HQ Cashier job position with POS-only default permissions is required.");
+  const positionId = cashierPositions[0].id;
+  const [branchRows, managerPositionRows] = await Promise.all([
     restRows("branches", `id=eq.${branchId}&tenant_id=eq.${tenantId}&select=id,tenant_id,status`),
-    restRows("job_positions", `id=eq.${positionId}&select=id,code,title,is_active,is_head_office,default_permissions`),
+    restRows("job_positions", `id=eq.${activeManagerAssignments[0].job_position_id}&select=id,code,is_active,is_head_office`),
   ]);
   assert(branchRows.length === 1 && branchRows[0].status === "active",
-    "STAGING_CASHIER assigned branch must exist, be active, and belong to its active membership tenant.");
-  assert(positionRows.length === 1 && positionRows[0].code === "cashier" &&
-    positionRows[0].is_active === true && positionRows[0].is_head_office === false,
-    "STAGING_CASHIER assignment must resolve to the active non-HQ Cashier job position.");
+    "STAGING_BRANCH_MANAGER assigned branch must exist, be active, and belong to its active membership tenant.");
+  assert(managerPositionRows.length === 1 && managerPositionRows[0].code === "branch_manager" &&
+    managerPositionRows[0].is_active === true && managerPositionRows[0].is_head_office === false,
+    "STAGING_BRANCH_MANAGER assignment must resolve to the active non-HQ Branch Manager job position.");
 
-  const login = await edgeAction("admin-login", {
-    username: ownerUsername,
-    password: ownerPassword,
+  ownerSession = await tokenForExistingUser({
+    baseUrl: base,
+    publicKey,
+    serviceRoleKey: serviceKey,
+    userId: ownerUserId,
   });
-  assert(login.ok && login.payload?.session?.access_token,
-    `Platform Owner authentication failed: ${safeError(login)}`);
-  const accessToken = login.payload.session.access_token;
-  assert(login.payload.session.user?.id === ownerUserId, "Authenticated staging identity does not match STAGING_OWNER_USER_ID.");
+  const ownerAuth = await request(`${base}/auth/v1/user`, {
+    headers: headers(publicKey, ownerSession.accessToken),
+  });
+  assert(ownerAuth.ok && ownerAuth.payload?.id === ownerUserId,
+    "Passwordless authenticated staging identity does not match STAGING_OWNER_USER_ID.");
+  const accessToken = ownerSession.accessToken;
 
   const unique = `${runId}-${runAttempt}`;
   const username = `hre2e${runId}a${runAttempt}`.slice(0, 32).toLowerCase();
@@ -172,6 +182,7 @@ async function main() {
     workflow_run_id: runId,
     workflow_run_attempt: runAttempt,
     cashier_identity_verified: true,
+    cashier_identity_source: "newly_onboarded_from_active_branch_manager",
     branch_id: branchId,
     tenant_id: tenantId,
     job_position_code: "cashier",
@@ -195,12 +206,21 @@ async function main() {
     },
     created_at: new Date().toISOString(),
   };
+  if (process.env.GITHUB_ENV) {
+    assert(/^[0-9a-f-]{36}$/i.test(employeeUserId), "Newly onboarded Cashier user ID must be a UUID.");
+    await appendFile(process.env.GITHUB_ENV, `STAGING_CASHIER_USER_ID=${employeeUserId}\n`);
+  }
   await mkdir("artifacts", { recursive: true });
   await writeFile(artifactPath, JSON.stringify(evidence, null, 2));
   console.log(JSON.stringify(evidence, null, 2));
+  await revokeLocalSession({ baseUrl: base, publicKey, accessToken: ownerSession.accessToken }).catch(() => false);
+  ownerSession = null;
 }
 
 main().catch(async (error) => {
+  if (ownerSession?.accessToken) {
+    await revokeLocalSession({ baseUrl: base, publicKey, accessToken: ownerSession.accessToken }).catch(() => false);
+  }
   const failure = {
     result: "FAIL",
     project_ref: "higoadrzxnhzbbwhdbmh",

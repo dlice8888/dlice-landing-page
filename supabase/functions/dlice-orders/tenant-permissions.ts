@@ -88,14 +88,31 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-list-tenant-memberships",
   "erp-list-branches",
   "erp-list-inventory",
+  // Certified read-only POS shift listing: explicit POS permission + one authorized branch.
+  "erp-list-shifts",
+  // Self-only assignment listing; non-owner queries are constrained by actor ID in the handler.
+  "erp-list-assignments",
   "erp-create-stock-transfer",
+  // Reseller order routes are certified individually: every handler requires an active
+  // membership plus an explicit assignment to the requested reseller branch.
+  "erp-list-reseller-order-catalog",
+  "erp-list-reseller-sales-orders",
+  "erp-create-reseller-sales-order",
+  "erp-edit-reseller-sales-order",
   "erp-create-purchase-requisition",
+  "erp-link-kitchen-ticket-item-production-batch",
   "erp-transition-purchase-requisition",
   "erp-list-purchase-orders",
+  // Read-only O2C fulfillment listing is branch-filtered in the Edge handler.
+  "erp-list-fulfillment-orders",
+  // Read-only settlement listing is permitted only after tenant-specific Finance HQ authorization.
+  "erp-list-settlements",
   "erp-list-purchase-order-approval-policies",
   "erp-create-purchase-order-approval-policy",
   "erp-approve-purchase-order-approval-policy",
   "erp-update-purchase-order",
+  "erp-procurement-list-invoices",
+  "erp-procurement-create-invoice",
 ]);
 
 export function isTenantSensitiveAction(action: string): boolean {

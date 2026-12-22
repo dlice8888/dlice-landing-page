@@ -179,3 +179,69 @@ Some controls cannot be enforced by repository code alone:
 - The candidate's static-check job still fails only because this required release note was absent from the PR diff; this entry addresses that documentation contract. Re-run all PR checks after the documentation commit.
 - Do not apply the pending migration to staging until the updated candidate passes all required checks and is merged. Afterward, verify the remote migration history and POS function/trigger behavior before any staging migration application. No production changes are authorized.
 - `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` remain unchanged.
+
+## 2026-12-16 — canonical migration provenance and Procurement implementation port
+
+- Migration source restoration PRs #311, #312 and #313 are merged to Staging. The canonical source filenames now match the actual recorded Staging versions, including resolver ACL version `20261215190335` and the five historical Procurement/AP versions `20261212063325`, `20261212063328`, `20261212063330`, `20261212063335`, and `20261212070155`.
+- These are provenance restorations for versions already recorded in `supabase_migrations.schema_migrations`; do not reapply them and do not edit migration history.
+- The new Procurement implementation PR ports the latest `dlice-orders` Edge Function, supplier invoice proof-byte verification Edge Function and unit tests, tenant-scoped requisition/receiving pgTAP contracts, runtime tenant-isolation fixture, and explicit Staging acceptance workflows. The five AP migration sources and the Inventory/Finished Goods/Kitchen migration sources are inherited from Staging and are not re-added.
+- The procurement receiving positive-path workflow is explicitly gated by `confirm_staging_mutations=true`. Do not run it until the required QA Finance identity, active permissions, Owner-approved QA policy, and branch receiving setup have been verified. A PR contract-test pass is not evidence that a QA account was provisioned or that a PO/receipt/stock ledger transaction was executed.
+- The PR #308 read-only tenant acceptance workflow remains a read-only probe. Do not interpret its successful contract tests as an authenticated browser E6 transaction.
+- Production remains audit-only. No manual edits to `schema_migrations`, no fabricated operational records, and no release gate changes. Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` until authenticated positive/negative E2E and source-to-ledger reconciliation pass.
+
+
+## 2026-12-17 — Finance migration source/history version parity
+
+- PR #342's Finance migration was applied to Staging by the controlled migration operation. Supabase recorded applied version `20261216191513` with recorded migration name `20261216100000_harden_historical_cash_backfill_source_evidence`.
+- PR #346 renames the repository source file to `supabase/migrations/20261216191513_harden_historical_cash_backfill_source_evidence.sql`. The SQL blob is unchanged (`096ff7715546cf97e3442e4dfd0def1b259524a8`); this is a filename/history provenance correction only, not a new migration or database mutation.
+- Require exact-head quality checks and disposable PostgreSQL migration replay before merging the rename. Never edit `schema_migrations` manually or reapply this migration.
+- The Finance migration introduced a service-role-only adjustment-posting RPC and revoked execution from the obsolete tender-backfill RPC. No historical Cash transactions were posted; Finance Controller approval and OPEN fiscal period remain prerequisites.
+
+
+## 2026-12-17 — Domain 15 default ACL canonical owner port (Staging base refresh)
+
+- Canonical owner: Admin & Access Control, issue #336, PR #348.
+- Source PRs #215 and #285 contain byte-distinct but SQL-equivalent default ACL migrations; stale candidate PRs #343 and #347 are superseded.
+- One forward-only migration, `20261216110000_admin_default_table_sequence_acl_hardening.sql`, revokes postgres-owned public-schema DEFAULT privileges on tables and sequences from PUBLIC, anon and authenticated. Existing object grants are unchanged; service_role defaults are preserved.
+- Four pgTAP assertions cover the client-role denies and service_role preservation. Require exact-head CI and disposable full migration replay before merge.
+- Staging history does not contain version `20261216110000`; do not manually edit migration history or apply source versions from #215/#285.
+
+
+## 2026-12-17 — Admin default ACL migration source/history parity
+
+- PR #348 merged the canonical Domain 15 migration and applied it to Staging. Supabase recorded applied version `20261216193020` with name `20261216110000_admin_default_table_sequence_acl_hardening`.
+- PR #351 renames the repository source to `supabase/migrations/20261216193020_admin_default_table_sequence_acl_hardening.sql` without changing SQL content (blob `874f366c23f9769795d9d160323c2a0cd664b24c`).
+- This is a filename-only provenance correction. The migration is already applied; do not reapply it or manually edit `schema_migrations`.
+- Exact-head quality checks and disposable PostgreSQL migration replay are required before merging the rename.
+
+
+## 2026-12-17 — Domain 03 Order Management canonical port
+
+- Canonical owner issue #324; fresh current-Staging owner PR #350.
+- Ported the 24-path file manifest from #344 head `ef227af88667fe7ee7744ee6127ef23411ab7f44` onto Staging head `1770fd4c5a195c178d5cdd2cb2f3211e8e4d3575`.
+- Four Order migrations are byte-identical to their #284 source predecessors; one executable source per behavior is retained under the forward `2026121612/13/14` versions.
+- Staging history does not yet contain those four versions. No Order migration was applied as part of this port.
+- Exact-head CI and disposable PostgreSQL full migration replay are mandatory before merge.
+
+
+## 2026-12-17 — Order Management migrations applied and source/history parity
+
+- Canonical Order Management owner PR #350 merged to Staging at `a483c3d2dbde965b49ba3559313bdc19c85e614c`.
+- Exact-head PR checks all passed: quality, stock transfer boundary, KDS offline, feature/Midtrans, CORS, Procurement requisition/receiving, CRM replay, and full disposable PostgreSQL migration replay.
+- QA Finance provisioning contract-tests passed but the actual `provision-qa-finance-controller` job was skipped.
+- Four Order migrations applied sequentially to Staging. Supabase history records:
+  - `20261216194403` — `order_queue_stable_keyset_cursor`
+  - `20261216194408` — `order_branch_failover_primary_preference`
+  - `20261216194411` — `atomic_online_order_idempotency_forward`
+  - `20261216194413` — `order_status_notification_outbox_enqueue`
+- PR #352 renames the four source files to those exact history versions. Each source blob is preserved byte-for-byte; SQL is not reapplied and migration history is not edited.
+- Live checks: `online_order_idempotency` has RLS enabled; anon/authenticated SELECT denied; service_role SELECT allowed. The Order RPCs deny anon/authenticated EXECUTE and allow service_role EXECUTE.
+- Staging history now has 163 rows. Migration replay and file/history parity are separate checks from authenticated P01–P09 and E6 runtime acceptance.
+
+## 2026-12-20 — Online reservation expiry migration source/history parity
+
+- Staging migration history records version `20261220161300` with name `order_reservation_expiry_and_late_payment_guard`; the hosted migration is already applied and must not be replayed against Staging.
+- Canonical repository source is `supabase/migrations/20261220161300_order_reservation_expiry_and_late_payment_guard.sql`, matching the applied history version.
+- The former source filename `20261220180000_order_reservation_expiry_and_late_payment_guard.sql` is retained byte-identically under `docs/migration-source-archive/20261208/` for provenance only; it is not a pending migration and must never be replayed.
+- The contract test verifies the canonical filename against migration history and checks the old filename as an archived duplicate pair.
+- No hosted DDL, migration-history edits, or operational data mutations are part of this source-parity correction. Exact-head quality, disposable migration replay, and CRM replay are required before merge.

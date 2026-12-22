@@ -131,12 +131,16 @@ select ok(pg_get_functiondef(to_regprocedure('public.create_production_prep_plan
 select ok(pg_get_functiondef(to_regprocedure('public.record_production_batch_output()')) ilike '%tenant_recipe_scopes%',
  'production output requires tenant-scoped recipe membership');
 
-
-select ok(not exists(
+select ok(exists(
  select 1 from pg_policies
- where schemaname='public' and tablename='products' and cmd in ('SELECT','ALL')
-  and roles && array['public','anon','authenticated']::name[]
-),'legacy global products have no direct public/anon/authenticated read policy');
+ where schemaname='public' and tablename='products'
+   and policyname='products_deny_client_roles'
+   and permissive='RESTRICTIVE'
+   and cmd='ALL'
+   and roles && array['anon','authenticated']::name[]
+   and coalesce(qual,'')='false'
+   and coalesce(with_check,'')='false'
+),'legacy global products deny policy is explicit, restrictive and applies to browser roles');
 select ok(not has_table_privilege('anon','public.products','SELECT'),'anon cannot read global products directly');
 select ok(not (has_table_privilege('anon','public.products','INSERT') or has_table_privilege('anon','public.products','UPDATE') or has_table_privilege('anon','public.products','DELETE')),'anon cannot mutate global products directly');
 select ok(not has_table_privilege('authenticated','public.products','SELECT'),'authenticated cannot read global products directly');

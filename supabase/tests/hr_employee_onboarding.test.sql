@@ -1,5 +1,5 @@
 begin;
-select plan(27);
+select plan(38);
 select ok(to_regprocedure('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)') is not null,
  'atomic employee onboarding RPC exists');
 select ok(not (select prosecdef from pg_proc where oid='public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure),
@@ -15,6 +15,8 @@ select ok(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,
 select ok(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%when ''cashier'' then ''cashier''%', 'cashier maps to its tenant membership role');
 select ok(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%when ''inventory_controller'' then ''inventory''%', 'inventory controller maps to inventory role');
 select ok(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%when ''kitchen_staff'' then ''production''%', 'kitchen staff maps to production role');
+select ok(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%permissions=''[]''::jsonb%', 'employee global admin profile permissions remain empty');
+select ok(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%values(p_tenant_id,p_employee_user_id,v_membership_role,v_permissions%', 'job position permissions are assigned only to the tenant membership');
 select ok(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%insert into public.tenant_memberships%', 'tenant membership is provisioned');
 select ok(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%insert into public.branch_assignments%', 'branch assignment is provisioned');
 select ok(lower(pg_get_functiondef('public.hr_onboard_employee_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,date,text)'::regprocedure)) like '%insert into public.hr_employee_records%', 'employee record is provisioned');
@@ -36,5 +38,45 @@ select ok(not has_function_privilege('anon','public.hr_find_employee_auth_identi
  'client roles cannot look up onboarding Auth identities');
 select ok(has_function_privilege('service_role','public.hr_find_employee_auth_identity(text,text,text)','EXECUTE'),
  'service role can resume an exact idempotent Auth identity');
+select ok(not has_table_privilege('service_role','auth.users','SELECT'),
+ 'service_role has no table-wide Auth user SELECT grant');
+select ok(has_column_privilege('service_role','auth.users','id','SELECT'),
+ 'service_role can read Auth user id');
+select ok(has_column_privilege('service_role','auth.users','email','SELECT'),
+ 'service_role can read Auth email');
+select ok(has_column_privilege('service_role','auth.users','email_confirmed_at','SELECT'),
+ 'service_role can read Auth email confirmation state');
+select ok(has_column_privilege('service_role','auth.users','raw_app_meta_data','SELECT'),
+ 'service_role can read Auth app metadata for platform-owner checks');
+select ok(has_column_privilege('service_role','auth.users','raw_user_meta_data','SELECT'),
+ 'service_role can read Auth user metadata for onboarding idempotency');
+select ok(not has_column_privilege('anon','auth.users','id','SELECT'),
+ 'anon cannot read Auth user ids');
+select ok(not has_column_privilege('authenticated','auth.users','id','SELECT'),
+ 'authenticated cannot read Auth user ids');
+select ok(not has_column_privilege('service_role','auth.users','encrypted_password','SELECT')
+ and not has_column_privilege('service_role','auth.users','phone','SELECT')
+ and not has_column_privilege('service_role','auth.users','phone_confirmed_at','SELECT')
+ and not has_column_privilege('service_role','auth.users','last_sign_in_at','SELECT'),
+ 'service_role cannot read unrelated sensitive Auth user columns');
+set local role service_role;
+do $auth_column_access$
+begin
+  perform id, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data
+  from auth.users
+  limit 0;
+end
+$auth_column_access$;
+do $auth_sensitive_column_deny$
+begin
+  begin
+    perform encrypted_password from auth.users limit 0;
+    raise exception 'service_role unexpectedly read encrypted_password';
+  exception when insufficient_privilege then
+    null;
+  end;
+end
+$auth_sensitive_column_deny$;
+reset role;
 select * from finish();
 rollback;
