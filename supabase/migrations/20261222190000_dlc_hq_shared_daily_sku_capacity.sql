@@ -17,7 +17,9 @@ GRANT SELECT ON public.branch_product_daily_capacity_policy TO service_role;
 -- Explicit business rule supplied for DLC-HQ. This is a quota policy, not the
 -- branch-wide daily_order_capacity and does not enable online ordering.
 INSERT INTO public.branch_product_daily_capacity_policy(branch_id, units_per_sku, service_timezone)
-VALUES ('a536c3f4-668d-4877-91a9-e5df2bb7f2ac', 100, 'Asia/Makassar')
+SELECT id, 100, 'Asia/Makassar'
+  FROM public.branches
+ WHERE id = 'a536c3f4-668d-4877-91a9-e5df2bb7f2ac'
 ON CONFLICT (branch_id) DO UPDATE
 SET units_per_sku = EXCLUDED.units_per_sku,
     service_timezone = EXCLUDED.service_timezone,
