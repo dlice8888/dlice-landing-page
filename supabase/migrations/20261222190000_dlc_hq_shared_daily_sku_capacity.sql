@@ -104,7 +104,8 @@ BEGIN
        AND reservation.product_id = NEW.product_id
        AND reservation.service_date = v_service_date
        AND (
-         reservation.status = 'held_for_verification'
+         reservation.status = 'consumed'
+         OR reservation.status = 'held_for_verification'
          OR (reservation.status = 'active' AND reservation.expires_at > statement_timestamp())
        )
   ), 0);
@@ -215,7 +216,8 @@ BEGIN
        AND reservation.product_id = v_item.product_id
        AND reservation.service_date = v_service_date
        AND (
-         reservation.status = 'held_for_verification'
+         reservation.status = 'consumed'
+         OR reservation.status = 'held_for_verification'
          OR (reservation.status = 'active' AND reservation.expires_at > statement_timestamp())
        );
 
@@ -514,7 +516,8 @@ BEGIN
            AND r.product_id = v_product.id
            AND r.service_date = v_requested_date
            AND (
-             r.status = 'held_for_verification'
+             r.status = 'consumed'
+             OR r.status = 'held_for_verification'
              OR (r.status = 'active' AND r.expires_at > v_now)
            )
       ), 0)
