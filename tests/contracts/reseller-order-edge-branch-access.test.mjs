@@ -66,3 +66,14 @@ test("reseller provisional edits carry a durable idempotency key end-to-end", ()
   assert.match(ui, /idempotency_key:resellerCreateIdempotency\.key/);
   assert.match(ui, /resellerCreateIdempotency=null/);
 });
+
+test("reseller order HQ approval is restricted to Platform Owner and routed through service-role RPCs", () => {
+  assert.match(edge, /erp-list-reseller-order-approvals/);
+  assert.match(edge, /erp-decide-reseller-order-approval/);
+  assert.match(edge, /resellerOrderApprovalActions\.has\(action\) && !isPlatformOwner/);
+  assert.match(edge, /admin\.rpc\("dlice_list_reseller_order_approvals"/);
+  assert.match(edge, /admin\.rpc\("dlice_decide_reseller_order_approval"/);
+  assert.match(ui, /id="resellerOrderApprovalPanel"/);
+  assert.match(ui, /call\('erp-list-reseller-order-approvals'/);
+  assert.match(ui, /call\('erp-decide-reseller-order-approval'/);
+});
