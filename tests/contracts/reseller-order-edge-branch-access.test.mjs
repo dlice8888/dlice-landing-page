@@ -8,6 +8,10 @@ const edge = readFileSync(
   new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url),
   "utf8",
 );
+const migration = readFileSync(
+  new URL("../../supabase/migrations/20261222183000_reseller_cutoff_provisional_finalization.sql", import.meta.url),
+  "utf8",
+);
 
 test("reseller tenant members can load only branches returned by their tenant/assignment scope", () => {
   assert.match(edge, /const ids=await branchIdsForActor\(\)/i);
@@ -44,19 +48,18 @@ test("reseller workspace calls authenticated Edge actions and never calls privil
   assert.doesNotMatch(ui, /supabase\.rpc\('dlice_(?:list_reseller_order_catalog|list_reseller_sales_orders|create_reseller_sales_order)'/);
 });
 
-test("due prices are finalized before reseller order listing or new order creation", () => {
+test("cutoff finalization is independent of user traffic and reseller Edge actions do not invoke the global worker", () => {
   const listStart = edge.indexOf('if (action === "erp-list-reseller-sales-orders")');
   const createStart = edge.indexOf('if (action === "erp-create-reseller-sales-order")');
-  const listPreflight = edge.indexOf('admin.rpc("dlice_list_reseller_sales_orders"', listStart);
-  const listFinalize = edge.indexOf('admin.rpc("dlice_finalize_due_reseller_sales_orders"', listStart);
-  const listQuery = edge.indexOf('admin.rpc("dlice_list_reseller_sales_orders"', listPreflight + 1);
-  const createPreflight = edge.indexOf('admin.rpc("dlice_list_reseller_sales_orders"', createStart);
-  const createFinalize = edge.indexOf('admin.rpc("dlice_finalize_due_reseller_sales_orders"', createStart);
-  const createRpc = edge.indexOf('admin.rpc("dlice_create_reseller_sales_order_provisional"', createStart);
-  assert.ok(listStart >= 0 && listPreflight > listStart && listFinalize > listPreflight && listQuery > listFinalize);
-  assert.ok(createStart >= 0 && createPreflight > createStart && createFinalize > createPreflight && createRpc > createFinalize);
-  assert.match(edge, /if \(finalizeError \|\| Number\(finalized\?\.failedCount \|\| 0\) > 0\)/);
-  assert.match(edge, /RESELLER_TIER1_RETAIL_PRICE_PARITY_REQUIRED/);
+  const listEnd = edge.indexOf('if (action === "erp-edit-reseller-sales-order")',listStart);
+  const createEnd = edge.indexOf('if (action === "erp-list-branches")',createStart);
+  assert.ok(listStart>=0 && listEnd>listStart && createStart>=0 && createEnd>createStart);
+  assert.match(edge.slice(listStart,listEnd),/admin\.rpc\("dlice_list_reseller_sales_orders"/);
+  assert.match(edge.slice(createStart,createEnd),/admin\.rpc\("dlice_create_reseller_sales_order_provisional"/);
+  assert.doesNotMatch(edge.slice(listStart,listEnd),/dlice_finalize_due_reseller_sales_orders/);
+  assert.doesNotMatch(edge.slice(createStart,createEnd),/dlice_finalize_due_reseller_sales_orders/);
+  assert.match(migration,/cron\.schedule\([\s\S]*?\* \* \* \* \*/);
+  assert.match(migration,/internal\.run_reseller_cutoff_finalizer\(100\)/);
 });
 
 test("reseller provisional edits carry a durable idempotency key end-to-end", () => {
