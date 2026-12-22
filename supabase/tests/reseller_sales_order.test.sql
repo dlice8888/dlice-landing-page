@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(53);
+SELECT plan(54);
 
 -- Deterministic fixtures; the transaction is rolled back after assertions.
 INSERT INTO public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
@@ -385,6 +385,13 @@ SELECT throws_ok(
 );
 SELECT is((SELECT result->>'pricingState' FROM reseller_provisional_created),'provisional',
  'new lifecycle creates a provisional order before cutoff');
+SELECT throws_ok(
+ $q$SELECT public.dlice_list_reseller_sales_orders(
+ 'c6000000-0000-4000-8000-000000000011',
+ 'c6000000-0000-4000-8000-000000000101',50)$q$,
+ '42501','RESELLER_BRANCH_SCOPE_DENIED',
+ 'tenant membership without branch assignment cannot list reseller order history'
+);
 SELECT is(
  (SELECT approval_status FROM public.reseller_sales_orders
   WHERE id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)),
