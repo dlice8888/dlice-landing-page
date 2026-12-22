@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "generated_at": "2026-12-22",
   "repository": "dlice8888/dlice-landing-page",
-  "source_matrix_commit": "8c137cec65949a42577cd8371cbe37350cb71226",
+  "source_matrix_commit": "70ed4aef1f3ea74508844945c5ad01fac042f1f3",
   "prd_feature_count": 189,
   "status": "MIGRATION_PARITY_177_OF_177; RLS_NO_POLICY_ZERO; COOKIES_PRICING_IMPORTED; RESELLER_CUTOFF_PR442_DRAFT; DISPOSABLE_REPLAY_PENDING; AUTHENTICATED_E2E_PENDING",
   "source_counts": {
@@ -14170,7 +14170,7 @@
       ]
     }
   },
-  "current_staging_head": "8c137cec65949a42577cd8371cbe37350cb71226",
+  "current_staging_head": "70ed4aef1f3ea74508844945c5ad01fac042f1f3",
   "implementation_candidate_pr": 442,
-  "implementation_candidate_commit": "20a717be1096b7224465baa04766f9207c6bcafb"
+  "implementation_candidate_commit": "aeb10b429b485aeec597427fbe769a68b4dcc5a3"
 }
