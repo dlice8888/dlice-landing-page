@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(9);
+SELECT plan(18);
 SELECT has_column('public','reseller_sales_orders','pricing_state','orders record provisional/finalized pricing lifecycle');
 SELECT has_column('public','reseller_sales_orders','cutoff_at','orders persist timezone-aware H-2 cutoff');
 SELECT has_column('public','reseller_sales_orders','finalized_at','orders persist finalization timestamp');
@@ -11,8 +11,28 @@ SELECT ok(NOT has_table_privilege('anon','public.reseller_sales_order_provisiona
  AND has_table_privilege('service_role','public.reseller_sales_order_provisional_items','SELECT'),'provisional items are service-role only');
 SELECT ok(has_function_privilege('service_role','public.dlice_create_reseller_sales_order_provisional(uuid,uuid,date,jsonb,text,text)','EXECUTE')
  AND NOT has_function_privilege('authenticated','public.dlice_create_reseller_sales_order_provisional(uuid,uuid,date,jsonb,text,text)','EXECUTE'),'provisional create RPC is service-role only');
+SELECT ok(has_function_privilege('service_role','public.dlice_edit_reseller_sales_order_provisional(uuid,uuid,uuid,integer,jsonb)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','public.dlice_edit_reseller_sales_order_provisional(uuid,uuid,uuid,integer,jsonb)','EXECUTE'),'provisional edit RPC is service-role only');
+SELECT ok(has_function_privilege('service_role','public.dlice_finalize_reseller_sales_order(uuid)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','public.dlice_finalize_reseller_sales_order(uuid)','EXECUTE'),'single-order finalizer is service-role only');
 SELECT ok(has_function_privilege('service_role','public.dlice_finalize_due_reseller_sales_orders(integer)','EXECUTE')
- AND NOT has_function_privilege('authenticated','public.dlice_finalize_due_reseller_sales_orders(integer)','EXECUTE'),'cutoff finalizer is service-role only');
+ AND NOT has_function_privilege('authenticated','public.dlice_finalize_due_reseller_sales_orders(integer)','EXECUTE'),'cutoff batch finalizer is service-role only');
+SELECT ok(has_function_privilege('service_role','public.dlice_list_reseller_sales_orders(uuid,uuid,integer)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','public.dlice_list_reseller_sales_orders(uuid,uuid,integer)','EXECUTE'),'reseller order list RPC is service-role only');
+SELECT ok(NOT has_function_privilege('anon','public.dlice_guard_reseller_payment_before_finalization()','EXECUTE')
+ AND NOT has_function_privilege('authenticated','public.dlice_guard_reseller_payment_before_finalization()','EXECUTE')
+ AND has_function_privilege('service_role','public.dlice_guard_reseller_payment_before_finalization()','EXECUTE'),'payment guard trigger function is not exposed to client roles');
+SELECT ok(EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='public.reseller_sales_orders'::regclass
+ AND tgname='reseller_payment_requires_finalized_price' AND NOT tgisinternal),'payment status changes are blocked before price finalization');
+SELECT ok(to_regclass('public.reseller_sales_orders_finalization_key_unique') IS NOT NULL,'finalization key is unique and retry-safe');
+SELECT ok(position('v_order.cutoff_at' in pg_get_functiondef('public.dlice_finalize_reseller_sales_order(uuid)'::regprocedure))>0
+ AND position('statement_timestamp()' in pg_get_functiondef('public.dlice_finalize_reseller_sales_order(uuid)'::regprocedure))=0,
+ 'policy effective window is resolved at the persisted cutoff instant, not delayed execution time');
+SELECT ok(position('RESELLER_TIER1_RETAIL_PRICE_PARITY_REQUIRED' in pg_get_functiondef('public.dlice_finalize_reseller_sales_order(uuid)'::regprocedure))>0
+ AND position('customer_type=''standard''' in pg_get_functiondef('public.dlice_finalize_reseller_sales_order(uuid)'::regprocedure))>0,
+ 'reseller tier 1 must equal the standard buyer retail policy at cutoff');
+SELECT ok(position('FOR UPDATE SKIP LOCKED' in pg_get_functiondef('public.dlice_finalize_due_reseller_sales_orders(integer)'::regprocedure))>0,
+ 'concurrent finalizer workers do not claim the same due order');
 SELECT is((((date '2026-12-25' - 2)::timestamp AT TIME ZONE 'Asia/Jakarta') AT TIME ZONE 'UTC')::text,
  '2026-12-22 17:00:00'::text,'H-2 cutoff is midnight in Asia/Jakarta, represented as UTC instant');
 SELECT * FROM finish();
