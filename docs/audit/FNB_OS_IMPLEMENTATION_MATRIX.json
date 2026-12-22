@@ -14644,7 +14644,7 @@
     "unscored_partial_features": 87,
     "status": "53 PARTIAL features have numeric evidence-weighted scores; 87 PARTIAL features remain unscored. 48 NOT VERIFIED and 1 BLOCKED rows are not included in PARTIAL scoring.",
     "scoring_status_counts": {
-      "NOT_SCORED_FEATURE_LEVEL": 137,
+      "NOT_SCORED_FEATURE_LEVEL": 136,
       "SCORED_PROVISIONAL": 7,
       "SCORED_WITH_EXPLICIT_PARTIAL_CREDIT": 46
     }
