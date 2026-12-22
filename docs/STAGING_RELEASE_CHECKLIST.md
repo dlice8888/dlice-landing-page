@@ -238,10 +238,24 @@ Some controls cannot be enforced by repository code alone:
 - Live checks: `online_order_idempotency` has RLS enabled; anon/authenticated SELECT denied; service_role SELECT allowed. The Order RPCs deny anon/authenticated EXECUTE and allow service_role EXECUTE.
 - Staging history now has 163 rows. Migration replay and file/history parity are separate checks from authenticated P01–P09 and E6 runtime acceptance.
 
-## 2026-12-20 — Online reservation expiry migration source/history parity
 
-- Staging migration history records version `20261220161300` with name `order_reservation_expiry_and_late_payment_guard`; the hosted migration is already applied and must not be replayed against Staging.
-- Canonical repository source is `supabase/migrations/20261220161300_order_reservation_expiry_and_late_payment_guard.sql`, matching the applied history version.
-- The former source filename `20261220180000_order_reservation_expiry_and_late_payment_guard.sql` is retained byte-identically under `docs/migration-source-archive/20261208/` for provenance only; it is not a pending migration and must never be replayed.
-- The contract test verifies the canonical filename against migration history and checks the old filename as an archived duplicate pair.
-- No hosted DDL, migration-history edits, or operational data mutations are part of this source-parity correction. Exact-head quality, disposable migration replay, and CRM replay are required before merge.
+## 2026-12-17 — Order Management Staging acceptance checkpoint
+
+- PR #350 merged; four Order migrations applied to Staging in sequence and recorded as versions `20261216194403`, `20261216194408`, `20261216194411`, `20261216194413`.
+- PR #351 merged filename-only parity; source blob SHAs unchanged and old paths removed.
+- History count: 163. Order idempotency table RLS and server-only RPC ACL checks passed.
+- Full E6, authenticated P01–P09 and actual QA Finance Controller provisioning remain open gates.
+
+
+## Evidence checkpoint — 22 December 2026 (Staging HEAD 59fb6ebe336f2f2653fabede8540bed5449f84f4)
+
+- Migration provenance: 179 source migrations = 179 applied; zero source-only and zero applied-only.
+- RLS: 0 public tables without RLS; 0 public RLS tables without a policy.
+- Authenticated P01–P09: PASS 9/9, failed 0, blocked 0, skipped 0 (run 51071024718).
+- Cross-module reads: P2P and O2C own-branch reads pass; foreign-tenant reads denied; Finance role and tenant boundaries pass.
+- Cross-module writes remain BLOCKED with expected HTTP 423 because global tenant/public-routing release gates remain false. This is not a PASS for mutation authorization and no business payloads were submitted.
+- Reseller authenticated E2E run 51067730922 PASS for provisional order creation, idempotency, H-2 rejection, cross-tenant branch denials, Owner inbox boundary and payment guard. Two QA Bola Salju orders remain provisional until cutoff 23 Dec 2026 00.00 WIB.
+- Scheduler dlice-reseller-cutoff-finalizer is active every minute. Post-cutoff immutable snapshots and Owner decision still require verification.
+- Security Advisor: constrained SECURITY DEFINER warning and leaked-password protection disabled remain open.
+- Main workflows: 18; Staging workflows: 32; open issues: 18; open PRs: 37.
+- Production remains audit-only. E6 payment/settlement/receipt/Kitchen/stock/Finance reconciliation is not accepted.
