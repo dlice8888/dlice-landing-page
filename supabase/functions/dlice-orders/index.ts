@@ -3701,18 +3701,10 @@ if(action==="erp-executive-branch-kpis"){
     }
     if (action === "erp-list-reseller-sales-orders") {
       const limit=Math.min(100,Math.max(1,Number(body.limit)||50));
-      // Authorize the actor's active branch assignment before invoking the global due-order worker.
-      const { error: scopeError } = await admin.rpc("dlice_list_reseller_sales_orders", {
-        p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId, p_limit: limit,
-      });
-      if (scopeError) return fail("Riwayat hanya tersedia untuk cabang dengan penugasan aktif.",403,origin);
-      const { data: finalized, error: finalizeError } = await admin.rpc("dlice_finalize_due_reseller_sales_orders", { p_limit: 100 });
-      if (finalizeError || Number(finalized?.failedCount || 0) > 0)
-        return fail("Finalisasi harga order setelah cutoff gagal. Tagihan belum dapat diterbitkan.", 409, origin);
       const { data, error } = await admin.rpc("dlice_list_reseller_sales_orders", {
         p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId, p_limit: limit,
       });
-      if (error) return fail("Riwayat sales order reseller gagal dimuat.", 409, origin);
+      if (error) return fail("Riwayat sales order reseller gagal dimuat. Pastikan membership aktif dan scope cabang diizinkan.", 409, origin);
       return json(data, 200, origin);
     }
     if (action === "erp-edit-reseller-sales-order") {
@@ -3741,14 +3733,6 @@ if(action==="erp-executive-branch-kpis"){
     const key = safeText(body.idempotency_key, 160);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fulfillmentDate) || !Array.isArray(items) || !key)
       return fail("Tanggal, item, dan kunci idempotensi wajib diisi.", 422, origin);
-    // Validate active branch assignment before allowing this request to trigger the global finalizer.
-    const { error: scopeError } = await admin.rpc("dlice_list_reseller_sales_orders", {
-      p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId, p_limit: 1,
-    });
-    if (scopeError) return fail("Penugasan aktif ke cabang reseller wajib tersedia.",403,origin);
-    const { data: finalized, error: finalizeError } = await admin.rpc("dlice_finalize_due_reseller_sales_orders", { p_limit: 100 });
-    if (finalizeError || Number(finalized?.failedCount || 0) > 0)
-      return fail("Finalisasi harga order setelah cutoff gagal. Pesanan baru belum dapat diproses.", 409, origin);
     const { data, error } = await admin.rpc("dlice_create_reseller_sales_order_provisional", {
       p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
       p_fulfillment_date: fulfillmentDate, p_items: items,
