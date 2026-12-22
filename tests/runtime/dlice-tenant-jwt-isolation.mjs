@@ -112,27 +112,45 @@ async function main(){
    return {profile:profile[0],branch:candidate,unassigned,tenant:activeTenants.find(t=>t.id===candidate.tenant_id),assignedIds};
   }
 
-  const resellerScope=await roleScope("reseller","orders","reseller",false);
-  const resellerCatalog=await invoke(tokens.reseller,{action:"erp-list-reseller-order-catalog",branch_id:resellerScope.branch.id});
-  const resellerOrders=await invoke(tokens.reseller,{action:"erp-list-reseller-sales-orders",branch_id:resellerScope.branch.id,limit:5});
-  const resellerForeignBranches=await rows("branches",{select:"id,tenant_id,status",status:"eq.active",limit:"1000"}); const resellerForeignBranch=resellerForeignBranches.find(b=>b.tenant_id!==resellerScope.branch.tenant_id); if(!resellerForeignBranch)throw Error("reseller_foreign_tenant_branch_fixture_required"); const resellerForeign=await invoke(tokens.reseller,{action:"erp-list-reseller-sales-orders",branch_id:resellerForeignBranch.id,limit:5});
-  const resellerPosShift=await invoke(tokens.reseller,{action:"erp-list-shifts",branch_id:resellerScope.branch.id});
-  emit("P10",resellerCatalog.status===200&&resellerOrders.status===200?"PASS":"FAIL","Reseller reads own tenant catalog and sales-order list",{catalogHttpStatus:resellerCatalog.status,salesOrdersHttpStatus:resellerOrders.status,branchIdMasked:mask(resellerScope.branch.id),tenantAccountType:resellerScope.tenant.account_type});
-  emit("P11",resellerForeign.status===403&&resellerPosShift.status===403?"PASS":"FAIL","Reseller is denied foreign-tenant sales orders and the certified read-only POS shift action",{foreignTenantHttpStatus:resellerForeign.status,posReadHttpStatus:resellerPosShift.status,foreignBranchMasked:mask(resellerForeignBranch.id)});
+  try{
+   const resellerScope=await roleScope("reseller","orders","reseller",false);
+   const resellerCatalog=await invoke(tokens.reseller,{action:"erp-list-reseller-order-catalog",branch_id:resellerScope.branch.id});
+   const resellerOrders=await invoke(tokens.reseller,{action:"erp-list-reseller-sales-orders",branch_id:resellerScope.branch.id,limit:5});
+   const resellerForeignBranches=await rows("branches",{select:"id,tenant_id,status",status:"eq.active",limit:"1000"}); const resellerForeignBranch=resellerForeignBranches.find(b=>b.tenant_id!==resellerScope.branch.tenant_id); if(!resellerForeignBranch)throw Error("reseller_foreign_tenant_branch_fixture_required"); const resellerForeign=await invoke(tokens.reseller,{action:"erp-list-reseller-sales-orders",branch_id:resellerForeignBranch.id,limit:5});
+   const resellerPosShift=await invoke(tokens.reseller,{action:"erp-list-shifts",branch_id:resellerScope.branch.id});
+   emit("P10",resellerCatalog.status===200&&resellerOrders.status===200?"PASS":"FAIL","Reseller reads own tenant catalog and sales-order list",{catalogHttpStatus:resellerCatalog.status,salesOrdersHttpStatus:resellerOrders.status,branchIdMasked:mask(resellerScope.branch.id),tenantAccountType:resellerScope.tenant.account_type});
+   emit("P11",resellerForeign.status===403&&resellerPosShift.status===403?"PASS":"FAIL","Reseller is denied foreign-tenant sales orders and the certified read-only POS shift action",{foreignTenantHttpStatus:resellerForeign.status,posReadHttpStatus:resellerPosShift.status,foreignBranchMasked:mask(resellerForeignBranch.id)});
+  }catch(e){
+   const message=e instanceof Error?e.message:"unknown_error";
+   const fixtureBlocked=message.startsWith("FIXTURE_REQUIRED:");
+   for(const id of ["P10","P11"])if(!results.some(x=>x.probeId===id))emit(id,fixtureBlocked?"BLOCKED":"FAIL",fixtureBlocked?"Required role fixture missing: "+message.slice("FIXTURE_REQUIRED:".length):"Independent reseller probe group failed",{noSecretsLogged:true,prerequisiteBlocked:fixtureBlocked});
+  }
 
-  const cashierScope=await roleScope("cashier","pos",null,true);
-  const cashierOwn=await invoke(tokens.cashier,{action:"erp-list-held-pos-orders",branch_id:cashierScope.branch.id});
-  const cashierUnassigned=await invoke(tokens.cashier,{action:"erp-list-held-pos-orders",branch_id:cashierScope.unassigned.id});
-  const cashierFinance=await invoke(tokens.cashier,{action:"erp-list-cash-reconciliations",branch_id:cashierScope.branch.id});
-  emit("P12",cashierOwn.status===200?"PASS":"FAIL","Cashier reads held POS orders in assigned branch",{httpStatus:cashierOwn.status,branchIdMasked:mask(cashierScope.branch.id)});
-  emit("P13",cashierUnassigned.status===403&&cashierFinance.status===403?"PASS":"FAIL","Cashier is denied unassigned-branch POS and Finance reconciliation",{unassignedBranchHttpStatus:cashierUnassigned.status,financeActionHttpStatus:cashierFinance.status,unassignedBranchMasked:mask(cashierScope.unassigned.id)});
+  try{
+   const cashierScope=await roleScope("cashier","pos",null,true);
+   const cashierOwn=await invoke(tokens.cashier,{action:"erp-list-held-pos-orders",branch_id:cashierScope.branch.id});
+   const cashierUnassigned=await invoke(tokens.cashier,{action:"erp-list-held-pos-orders",branch_id:cashierScope.unassigned.id});
+   const cashierFinance=await invoke(tokens.cashier,{action:"erp-list-cash-reconciliations",branch_id:cashierScope.branch.id});
+   emit("P12",cashierOwn.status===200?"PASS":"FAIL","Cashier reads held POS orders in assigned branch",{httpStatus:cashierOwn.status,branchIdMasked:mask(cashierScope.branch.id)});
+   emit("P13",cashierUnassigned.status===403&&cashierFinance.status===403?"PASS":"FAIL","Cashier is denied unassigned-branch POS and Finance reconciliation",{unassignedBranchHttpStatus:cashierUnassigned.status,financeActionHttpStatus:cashierFinance.status,unassignedBranchMasked:mask(cashierScope.unassigned.id)});
+  }catch(e){
+   const message=e instanceof Error?e.message:"unknown_error";
+   const fixtureBlocked=message.startsWith("FIXTURE_REQUIRED:");
+   for(const id of ["P12","P13"])if(!results.some(x=>x.probeId===id))emit(id,fixtureBlocked?"BLOCKED":"FAIL",fixtureBlocked?"Required role fixture missing: "+message.slice("FIXTURE_REQUIRED:".length):"Independent cashier probe group failed",{noSecretsLogged:true,prerequisiteBlocked:fixtureBlocked});
+  }
 
-  const financeScope=await roleScope("finance","finance",null,true);
-  const financeOwn=await invoke(tokens.finance,{action:"erp-list-cash-reconciliations",branch_id:financeScope.branch.id});
-  const financeUnassigned=await invoke(tokens.finance,{action:"erp-list-cash-reconciliations",branch_id:financeScope.unassigned.id});
-  const financePos=await invoke(tokens.finance,{action:"erp-list-held-pos-orders",branch_id:financeScope.branch.id});
-  emit("P14",financeOwn.status===200?"PASS":"FAIL","Finance reads cash reconciliations in assigned branch",{httpStatus:financeOwn.status,branchIdMasked:mask(financeScope.branch.id)});
-  emit("P15",financeUnassigned.status===403&&financePos.status===403?"PASS":"FAIL","Finance is denied unassigned-branch reconciliation and POS-only action",{unassignedBranchHttpStatus:financeUnassigned.status,posActionHttpStatus:financePos.status,unassignedBranchMasked:mask(financeScope.unassigned.id)});
+  try{
+   const financeScope=await roleScope("finance","finance",null,true);
+   const financeOwn=await invoke(tokens.finance,{action:"erp-list-cash-reconciliations",branch_id:financeScope.branch.id});
+   const financeUnassigned=await invoke(tokens.finance,{action:"erp-list-cash-reconciliations",branch_id:financeScope.unassigned.id});
+   const financePos=await invoke(tokens.finance,{action:"erp-list-held-pos-orders",branch_id:financeScope.branch.id});
+   emit("P14",financeOwn.status===200?"PASS":"FAIL","Finance reads cash reconciliations in assigned branch",{httpStatus:financeOwn.status,branchIdMasked:mask(financeScope.branch.id)});
+   emit("P15",financeUnassigned.status===403&&financePos.status===403?"PASS":"FAIL","Finance is denied unassigned-branch reconciliation and POS-only action",{unassignedBranchHttpStatus:financeUnassigned.status,posActionHttpStatus:financePos.status,unassignedBranchMasked:mask(financeScope.unassigned.id)});
+  }catch(e){
+   const message=e instanceof Error?e.message:"unknown_error";
+   const fixtureBlocked=message.startsWith("FIXTURE_REQUIRED:");
+   for(const id of ["P14","P15"])if(!results.some(x=>x.probeId===id))emit(id,fixtureBlocked?"BLOCKED":"FAIL",fixtureBlocked?"Required role fixture missing: "+message.slice("FIXTURE_REQUIRED:".length):"Independent finance probe group failed",{noSecretsLogged:true,prerequisiteBlocked:fixtureBlocked});
+  }
  }catch(e){const pending=specs.find(([id])=>!results.some(x=>x.probeId===id)),message=e instanceof Error?e.message:"unknown_error",fixtureBlocked=message.startsWith("FIXTURE_REQUIRED:");if(pending)emit(pending[0],fixtureBlocked?"BLOCKED":"FAIL",fixtureBlocked?"Required role fixture missing: "+message.slice("FIXTURE_REQUIRED:".length):"Probe stopped: "+message,{noSecretsLogged:true,prerequisiteBlocked:fixtureBlocked});for(const [id,role] of specs)if(!results.some(x=>x.probeId===id))emit(id,"BLOCKED","not_run_after_prior_failure",{identity:role});}
  finally{for(const token of Object.values(tokens))try{await revokeLocalSession({baseUrl:base,publicKey,accessToken:token})}catch{}}
  const requiredProbes=results.filter(x=>/^P\d\d$/.test(x.probeId));
