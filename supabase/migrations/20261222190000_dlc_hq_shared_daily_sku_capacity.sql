@@ -485,9 +485,6 @@ BEGIN
           FROM public.branch_product_daily_capacity_policy policy
          WHERE policy.branch_id = v_branch.id
         ON CONFLICT (branch_id, product_id, service_date) DO NOTHING;
-      END IF;
-  
-  
     END IF;
 
     SELECT *
