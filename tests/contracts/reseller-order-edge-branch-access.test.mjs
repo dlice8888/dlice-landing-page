@@ -62,4 +62,7 @@ test("reseller provisional edits carry a durable idempotency key end-to-end", ()
   assert.match(edge, /p_idempotency_key: idempotencyKey/);
   assert.match(ui, /idempotencyKey:crypto\.randomUUID\(\)/);
   assert.match(ui, /idempotency_key:resellerEditingOrder\.idempotencyKey/);
+  assert.match(ui, /let resellerCreateIdempotency=null/);
+  assert.match(ui, /idempotency_key:resellerCreateIdempotency\.key/);
+  assert.match(ui, /resellerCreateIdempotency=null/);
 });
