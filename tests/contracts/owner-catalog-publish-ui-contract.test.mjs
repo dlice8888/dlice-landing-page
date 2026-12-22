@@ -19,7 +19,9 @@ test("Owner pricing workspace exposes an explicit tenant catalog publishing flow
 
 test("catalog UI only offers active online-enabled non-QA branches and active non-QA products", () => {
   assert.match(html, /ownerCatalogBranches\.filter\(b=>b\.tenant_id===tenantId&&b\.status==='active'&&b\.accepts_online_orders===true/);
-  assert.match(html, /ownerCatalogProducts=\(productData\.products\|\|\[\]\)\.filter\(p=>p\.is_active===true&&!\/\^qa-\/i\.test/);
+  assert.match(html, /ownerCatalogProducts=\(productData\.products\|\|\[\]\)\.filter\(p=>!\/\^qa-\/i\.test/);
+  assert.match(html, /ownerCatalogProducts\.filter\(p=>p\.is_active===true\)\.map/);
+  assert.match(html, /renderOwnerProductList\(\)/);
   assert.match(html, /branchIds\.length/);
   assert.match(html, /selectedProducts\.length/);
   assert.match(edge, /publishableBranches\.some/);
