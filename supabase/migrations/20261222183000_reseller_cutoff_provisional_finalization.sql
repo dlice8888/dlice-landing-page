@@ -1,4 +1,5 @@
 -- Reseller provisional pricing lifecycle. Forward-only: existing finalized orders remain immutable.
+-- Policy effective windows are resolved at persisted cutoff_at; tier 1 must equal standard retail.
 ALTER TABLE public.reseller_sales_orders
   ADD COLUMN IF NOT EXISTS pricing_state text NOT NULL DEFAULT 'finalized',
   ADD COLUMN IF NOT EXISTS cutoff_at timestamptz,
