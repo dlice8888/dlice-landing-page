@@ -18,7 +18,7 @@ on:
       - "tests/runtime/hr-onboarding-local.mjs"
       - "tests/fixtures/canonical-tenant-replay.sql"
       - ".github/workflows/disposable-migration-replay.yml"
-  # Replay candidate migrations on every branch push; this uses only a disposable local database.
+  # Replay candidate migrations and isolated quota race probes on every branch push; this uses only a disposable local database.
   push:
     branches: ["**"]
     paths:
