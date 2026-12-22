@@ -43,6 +43,12 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Validate role-probe source and contract without Staging credentials
+        run: |
+          set -euo pipefail
+          node --check tests/runtime/dlice-tenant-jwt-isolation.mjs
+          node --test tests/contracts/tenant-runtime-probe-contract.test.mjs
+
       - name: Require fail-closed flags and staging credentials before read-only probes
         env:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
