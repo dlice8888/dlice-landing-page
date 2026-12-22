@@ -20,9 +20,9 @@ select set_config('request.jwt.claims','{"role":"service_role"}',true);
 insert into public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
 values ('$tenant_id','quota-race-disposable','Quota Race Disposable','active','qa','{}','standard');
 insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
-values ('$actor_id','authenticated','authenticated','quota-race@invalid.example','{}','{}',now(),now());
-insert into public.admin_profiles(user_id,role,display_name,is_active,permissions)
-values ('$actor_id','owner','Quota race disposable actor',true,'["*"]');
+values ('$actor_id','authenticated','authenticated','quota-race@invalid.example','{}','{"platform_owner":true}',now(),now());
+insert into public.admin_profiles(user_id,role,display_name,is_active)
+values ('$actor_id','owner','Quota race disposable actor',true);
 insert into public.tenant_memberships(tenant_id,user_id,role,permissions,status)
 values ('$tenant_id','$actor_id','tenant_owner','["*"]','active');
 insert into public.branches(
@@ -49,17 +49,21 @@ insert into public.customer_price_policies(
  10000,now()-interval '1 day',null,1,'quota-race-price-policy','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','$actor_id'
 );
 insert into public.branch_product_daily_capacity_policy(branch_id,units_per_sku,service_timezone,effective_from)
-values ('$branch_id',100,'Asia/Makassar','$race_date');
+values ('$branch_id',100,'Asia/Makassar',(statement_timestamp() at time zone 'Asia/Makassar')::date);
+insert into public.product_capacity(product_id,service_date,capacity)
+values ('$product_id','$race_date',100);
+insert into public.branch_product_capacity(branch_id,product_id,service_date,capacity,reserved_quantity)
+values ('$branch_id','$product_id','$race_date',100,0);
 insert into public.pos_shifts(id,branch_id,opened_by,opening_cash_idr,expected_cash_idr,status)
 values ('$shift_id','$branch_id','$actor_id',0,0,'open');
 
 -- Seed 99 committed POS units. The same production trigger under test validates this insert.
 insert into public.pos_sales(
  id,transaction_code,branch_id,shift_id,cashier_user_id,subtotal_idr,discount_idr,total_idr,
- payment_method,payment_status,customer_reference,notes,created_at
+ payment_method,payment_status,customer_reference,notes,created_at,business_date
 ) values (
  '$baseline_sale_id','POS-QUOTA-RACE-BASELINE','$branch_id','$shift_id','$actor_id',
- 990000,0,990000,'bank_transfer','pending','quota-race-baseline','Disposable baseline',statement_timestamp()
+ 990000,0,990000,'bank_transfer','paid','quota-race-baseline','Disposable baseline',statement_timestamp(),'$race_date'
 );
 insert into public.pos_sale_items(
  sale_id,product_id,product_name_snapshot,quantity,unit_price_idr,line_total_idr
