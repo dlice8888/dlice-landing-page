@@ -748,6 +748,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-list-reseller-order-catalog": "orders",
     "erp-list-reseller-sales-orders": "orders",
     "erp-create-reseller-sales-order": "orders",
+    "erp-edit-reseller-sales-order": "orders",
     "admin-list-orders": "orders",
     "admin-update-status": "orders",
     "admin-verify-payment": "orders",
@@ -842,7 +843,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const requiredPermission = permissionForAction[action];
-  const resellerOrderActions = new Set(["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order"]);
+  const resellerOrderActions = new Set(["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order","erp-edit-reseller-sales-order"]);
   if (requiredPermission && !isPlatformOwner && !actor.profile.permissions.includes("*") &&
       !actor.profile.permissions.includes(requiredPermission) && !resellerOrderActions.has(action)) {
     return fail("Akses ditolak. Pemilik belum memberikan izin untuk bagian ini.", 403, origin);
@@ -3672,11 +3673,29 @@ if(action==="erp-executive-branch-kpis"){
       return json(data, 200, origin);
     }
     if (action === "erp-list-reseller-sales-orders") {
+      const { data: finalized, error: finalizeError } = await admin.rpc("dlice_finalize_due_reseller_sales_orders", { p_limit: 100 });
+      if (finalizeError || Number(finalized?.failedCount || 0) > 0)
+        return fail("Finalisasi harga order setelah cutoff gagal. Tagihan belum dapat diterbitkan.", 409, origin);
       const { data, error } = await admin.rpc("dlice_list_reseller_sales_orders", {
         p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
         p_limit: Math.min(100, Math.max(1, Number(body.limit) || 50)),
       });
       if (error) return fail("Riwayat sales order reseller gagal dimuat.", 409, origin);
+      return json(data, 200, origin);
+    }
+    if (action === "erp-edit-reseller-sales-order") {
+      const orderId = safeText(body.order_id, 80);
+      const expectedVersion = Number(body.expected_version);
+      const items = body.items;
+      if (!orderId || !Number.isInteger(expectedVersion) || expectedVersion < 1 || !Array.isArray(items))
+        return fail("Order, versi data, dan item pesanan wajib diisi.", 422, origin);
+      const { data, error } = await admin.rpc("dlice_edit_reseller_sales_order_provisional", {
+        p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
+        p_order_id: orderId, p_expected_version: expectedVersion, p_items: items,
+      });
+      if (error) return fail(error.message?.includes("RESELLER_ORDER_NOT_EDITABLE_OR_STALE")
+        ? "Pesanan sudah melewati cutoff atau berubah. Muat ulang pesanan."
+        : "Perubahan pesanan reseller gagal disimpan.", 409, origin);
       return json(data, 200, origin);
     }
     if (action === "erp-create-reseller-sales-order") {
@@ -3688,7 +3707,10 @@ if(action==="erp-executive-branch-kpis"){
     const key = safeText(body.idempotency_key, 160);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fulfillmentDate) || !Array.isArray(items) || !key)
       return fail("Tanggal, item, dan kunci idempotensi wajib diisi.", 422, origin);
-    const { data, error } = await admin.rpc("dlice_create_reseller_sales_order", {
+    const { data: finalized, error: finalizeError } = await admin.rpc("dlice_finalize_due_reseller_sales_orders", { p_limit: 100 });
+    if (finalizeError || Number(finalized?.failedCount || 0) > 0)
+      return fail("Finalisasi harga order setelah cutoff gagal. Pesanan baru belum dapat diproses.", 409, origin);
+    const { data, error } = await admin.rpc("dlice_create_reseller_sales_order_provisional", {
       p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
       p_fulfillment_date: fulfillmentDate, p_items: items,
       p_idempotency_key: key, p_customer_reference: safeText(body.customer_reference,160) || null,
@@ -3696,6 +3718,7 @@ if(action==="erp-executive-branch-kpis"){
     if (error) {
       const message = error.message || "";
       return fail(message.includes("RESELLER_H2_CUTOFF_PASSED") ? "Cutoff pemesanan H-2 sudah lewat untuk tanggal tersebut."
+        : message.includes("RESELLER_TIER1_RETAIL_PRICE_PARITY_REQUIRED") ? "Harga tier pertama reseller harus sama dengan harga pembeli."
         : message.includes("RESELLER_PRICE_TIER_NOT_FOUND") ? "Quantity tidak memiliki tier harga reseller yang aktif."
         : message.includes("RESELLER_PRODUCT_NOT_AVAILABLE") ? "Produk tidak tersedia pada katalog D’Lice yang dipublikasikan."
         : message.includes("RESELLER_ORDER_IDEMPOTENCY_MISMATCH") ? "Kunci retry sudah terpakai untuk isi pesanan berbeda."

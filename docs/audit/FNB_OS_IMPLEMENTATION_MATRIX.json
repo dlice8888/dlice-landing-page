@@ -1982,13 +1982,13 @@
         {
           "requirement": "Hours, cutoff, menu availability, branch capacity",
           "source_status": "PARTIAL",
-          "audit_status": "NOT VERIFIED",
-          "evidence_or_gap": "Branch routing/capacity and WIB/WITA/WIT cutoff contract exist; full browser E2E still needed.",
+          "audit_status": "PARTIAL",
+          "evidence_or_gap": "Branch routing/capacity and WIB/WITA/WIT cutoff contract exist. PR #442 adds persisted Asia/Jakarta H-2 cutoff, provisional order items, pre-cutoff edit RPC, Owner-policy tier finalizer, immutable price snapshots, payment-before-finalization guard and Edge lifecycle. Draft only: disposable migration replay, pgTAP, independent scheduler, authenticated application E2E, concurrency/retry and order-to-invoice reconciliation remain NOT VERIFIED.",
           "source": {
             "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
             "line": 65
           },
-          "work_status": "GAP_REMEDIATION_REQUIRED",
+          "work_status": "IN_PROGRESS",
           "progress_status": "UNSCORED_EVIDENCE_BREAKDOWN_REQUIRED",
           "feature_id": "D03-F03",
           "progress_pct": null,
@@ -1996,23 +1996,31 @@
           "evidence_dimensions": {
             "code_ui": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Authenticated Edge create/list/edit actions; reseller workspace now exposes provisional order edits."
+              ]
             },
             "database": {
               "weight": 20,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "PR #442 migration adds provisional quantities, Jakarta H-2 cutoff and atomic price snapshot finalization; disposable replay pending."
+              ]
             },
             "authorization": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "Service-role-only RPCs validate active reseller membership/branch and Owner-authored active policy; exact-head ACL replay pending."
+              ]
             },
             "automated_tests": {
               "weight": 15,
-              "status": "UNVERIFIED",
-              "evidence": []
+              "status": "PARTIAL",
+              "evidence": [
+                "pgTAP lifecycle contract authored; exact-head replay and execution pending."
+              ]
             },
             "e2e_workflow": {
               "weight": 20,
@@ -2026,11 +2034,18 @@
             }
           },
           "crosswalk": {
-            "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-            "matched_prs": [],
-            "audit_pr": 147,
-            "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until implementation and evidence are linked.",
-            "pr_evidence": []
+            "status": "MATCHED_ACTIVE_PR",
+            "matched_prs": [
+              442
+            ],
+            "notes": "PR #442 is a draft implementation candidate. Its presence and authored tests do not establish migration/runtime acceptance. Keep E2E and reconciliation dimensions UNVERIFIED until exact-head evidence passes.",
+            "pr_evidence": [
+              {
+                "pr": 442,
+                "kind": "provisional reseller order lifecycle, H-2 cutoff finalizer, immutable price snapshot migration and Edge API",
+                "limitation": "Disposable replay/pgTAP pending; independent scheduler and authenticated E2E/reconciliation not run."
+              }
+            ]
           }
         },
         {
@@ -14571,8 +14586,8 @@
     "updated_at": "2026-11-24 after PR #136 merge; PR #137 inventory refresh"
   },
   "feature_status_counts_current": {
-    "PARTIAL": 139,
-    "NOT VERIFIED": 49,
+    "PARTIAL": 140,
+    "NOT VERIFIED": 48,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -14626,8 +14641,8 @@
     },
     "award_rule": "Award points only where repository, database, authorization and test evidence exists; missing evidence scores zero. A feature becomes DONE only when all six layers and release acceptance pass.",
     "scored_partial_features": 53,
-    "unscored_partial_features": 86,
-    "status": "53 PARTIAL features have numeric evidence-weighted scores; 86 PARTIAL features remain unscored. 49 NOT VERIFIED and 1 BLOCKED rows are not included in PARTIAL scoring.",
+    "unscored_partial_features": 87,
+    "status": "53 PARTIAL features have numeric evidence-weighted scores; 87 PARTIAL features remain unscored. 48 NOT VERIFIED and 1 BLOCKED rows are not included in PARTIAL scoring.",
     "scoring_status_counts": {
       "NOT_SCORED_FEATURE_LEVEL": 136,
       "SCORED_PROVISIONAL": 7,
@@ -16151,8 +16166,8 @@
   "audit_method": "189 PRD rows cross-checked against the canonical evidence ledger and feature-specific implementation PR/evidence. PARTIAL is assigned only where a concrete implementation path is mapped; features with no feature-specific PR or evidence remain NOT VERIFIED. BLOCKED remains explicit. No feature is DONE without complete E0-E6 acceptance.",
   "current_totals": {
     "total": 189,
-    "partial": 139,
-    "not_verified": 49,
+    "partial": 140,
+    "not_verified": 48,
     "blocked": 1,
     "done": 0
   },
@@ -16164,8 +16179,8 @@
     "validation": "All 189 matrix rows match exactly one ledger row by stable Feature ID; IDs unique; audit_status and evidence mapping reconciled to canonical ledger. Current counts: 139 PARTIAL / 49 NOT VERIFIED / 1 BLOCKED / 0 DONE."
   },
   "status_counts": {
-    "PARTIAL": 139,
-    "NOT VERIFIED": 49,
+    "PARTIAL": 140,
+    "NOT VERIFIED": 48,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -16173,8 +16188,8 @@
   "reconciliation_note": "Canonical 189-row ledger is the source of truth. As of 2026-12-04, ledger and matrix agree at 139 PARTIAL / 49 NOT VERIFIED / 1 BLOCKED / 0 DONE. The three previously mismatched rows D07-F05, D07-F06 and D10-F03 retain PARTIAL because feature-specific source modules and exact-head contract tests are mapped; database persistence, authorization, UI/runtime E2E and E6 remain unproven.",
   "feature_totals": {
     "total": 189,
-    "partial": 139,
-    "not_verified": 49,
+    "partial": 140,
+    "not_verified": 48,
     "blocked": 1,
     "done": 0
   },

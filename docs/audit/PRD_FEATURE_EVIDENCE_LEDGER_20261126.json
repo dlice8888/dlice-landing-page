@@ -2,12 +2,12 @@
   "schema_version": "1.0.0",
   "generated_at": "2026-12-22",
   "repository": "dlice8888/dlice-landing-page",
-  "source_matrix_commit": "5cd77aa5eb927485d69fa8c5d601dca244fadb92",
+  "source_matrix_commit": "70ed4aef1f3ea74508844945c5ad01fac042f1f3",
   "prd_feature_count": 189,
-  "status": "MIGRATION_PARITY_177_OF_177; RLS_NO_POLICY_ZERO; COOKIES_PRICING_IMPORTED; RESELLER_IDENTITY_FIX_MERGED; RESELLER_ACCEPTANCE_PENDING",
+  "status": "MIGRATION_PARITY_177_OF_177; RLS_NO_POLICY_ZERO; COOKIES_PRICING_IMPORTED; RESELLER_CUTOFF_PR442_DRAFT; DISPOSABLE_REPLAY_PENDING; AUTHENTICATED_E2E_PENDING",
   "source_counts": {
-    "PARTIAL": 139,
-    "NOT VERIFIED": 49,
+    "PARTIAL": 140,
+    "NOT VERIFIED": 48,
     "BLOCKED": 1,
     "DONE": 0,
     "TOTAL": 189
@@ -1932,9 +1932,9 @@
       "domain": "Order Management",
       "requirement": "Hours, cutoff, menu availability, branch capacity",
       "source_status": "PARTIAL",
-      "audit_status": "NOT VERIFIED",
-      "work_status": "GAP_REMEDIATION_REQUIRED",
-      "evidence_or_gap": "Branch routing/capacity and WIB/WITA/WIT cutoff contract exist; full browser E2E still needed.",
+      "audit_status": "PARTIAL",
+      "work_status": "IN_PROGRESS",
+      "evidence_or_gap": "Branch routing/capacity and WIB/WITA/WIT cutoff contract exist. PR #442 adds persisted Asia/Jakarta H-2 cutoff, provisional order items, pre-cutoff edit RPC, Owner-policy tier finalizer, immutable price snapshots, payment-before-finalization guard and Edge lifecycle. Draft only: disposable migration replay, pgTAP, independent scheduler, authenticated application E2E, concurrency/retry and order-to-invoice reconciliation remain NOT VERIFIED.",
       "source": {
         "file": "docs/FNB_OS_PRD_FEATURE_REGISTER_2026-10-23.md",
         "line": 65
@@ -1944,23 +1944,31 @@
       "evidence_dimensions": {
         "code_ui": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "supabase/functions/dlice-orders/index.ts: authenticated Edge create/list/edit actions; reseller UI editing controls not yet wired."
+          ]
         },
         "database": {
           "weight": 20,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "supabase/migrations/20261222183000_reseller_cutoff_provisional_finalization.sql: provisional item table, cutoff columns, finalizer and immutable snapshot creation; migration replay pending."
+          ]
         },
         "authorization": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "New RPCs are service_role-only and validate active reseller membership, branch assignment and Owner-authored effective policies; exact runtime ACL replay pending."
+          ]
         },
         "automated_tests": {
           "weight": 15,
-          "status": "UNVERIFIED",
-          "evidence": []
+          "status": "PARTIAL",
+          "evidence": [
+            "supabase/tests/reseller_cutoff_finalization.test.sql authored; exact-head disposable replay and pgTAP execution pending."
+          ]
         },
         "e2e_workflow": {
           "weight": 20,
@@ -1975,12 +1983,22 @@
       },
       "deduplication": "PENDING_ACTIVE_PR_CROSSWALK",
       "crosswalk": {
-        "status": "NO_DIRECT_ACTIVE_PR_MATCH",
-        "matched_prs": [],
-        "audit_pr": 147,
-        "notes": "No feature-specific active implementation PR or concrete six-dimension evidence is mapped. Keep NOT VERIFIED until code/schema/auth/tests/workflow evidence is linked.",
-        "pr_evidence": []
-      }
+        "status": "MATCHED_ACTIVE_PR",
+        "matched_prs": [
+          442
+        ],
+        "notes": "PR #442 is a draft implementation candidate. Its presence and authored tests do not establish migration/runtime acceptance. Keep E2E and reconciliation dimensions UNVERIFIED until exact-head evidence passes.",
+        "pr_evidence": [
+          {
+            "pr": 442,
+            "kind": "provisional reseller order lifecycle, H-2 cutoff finalizer, immutable price snapshot migration and Edge API",
+            "limitation": "Disposable replay/pgTAP pending; independent scheduler and authenticated E2E/reconciliation not run."
+          }
+        ]
+      },
+      "active_prs": [
+        442
+      ]
     },
     {
       "feature_id": "D03-F04",
@@ -14151,5 +14169,8 @@
         "Complete Finance E6 and downstream inventory, production, fulfillment reconciliation."
       ]
     }
-  }
+  },
+  "current_staging_head": "70ed4aef1f3ea74508844945c5ad01fac042f1f3",
+  "implementation_candidate_pr": 442,
+  "implementation_candidate_commit": "aeb10b429b485aeec597427fbe769a68b4dcc5a3"
 }
