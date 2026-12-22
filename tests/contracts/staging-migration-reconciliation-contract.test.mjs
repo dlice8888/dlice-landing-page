@@ -22,14 +22,14 @@ test("migration reconciliation is manual, staging-only and read-only", () => {
   assert.ok(!/INSERT\s+INTO\s+supabase_migrations\.schema_migrations|UPDATE\s+supabase_migrations\.schema_migrations|DELETE\s+FROM\s+supabase_migrations\.schema_migrations/i.test(workflow));
 });
 
-test("current Staging migration provenance is pinned to 178 sources, 177 applied, one pending", () => {
+test("current Staging migration provenance is pinned to 179 sources, 179 applied, zero pending", () => {
   for (const value of [
-    'source_count}" == "178"',
-    'applied_count}" == "177"',
-    'pending_count}" == "1"',
+    'source_count}" == "179"',
+    'applied_count}" == "179"',
+    'pending_count}" == "0"',
     'remote_only_count}" == "0"',
     "20261129133000_pos_single_cash_tender_allocation.sql",
-    "20261222183000_reseller_cutoff_provisional_finalization.sql",
+    "20261222130443_20261222183000_reseller_cutoff_provisional_finalization.sql",
     "20261129172425",
     "20261129172429",
     "20261129172431",
