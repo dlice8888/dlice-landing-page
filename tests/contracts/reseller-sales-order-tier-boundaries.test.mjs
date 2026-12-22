@@ -34,8 +34,8 @@ test("reseller SQL acceptance keeps fixtures transactional and rolls them back",
   assert.match(sql, /active tenant membership without branch assignment cannot create a reseller order/i);
   assert.match(sql, /active tenant membership without branch assignment cannot edit a reseller order/i);
   assert.match(sql, /tenant membership without branch assignment cannot list reseller order history/i);
-  assert.match(sql, /tenant owner fixture has no branch assignment and relies on tenant-wide membership scope/i);
-  assert.match(sql, /tenant Owner can list reseller orders with tenant-wide membership scope/i);
+  assert.match(sql, /tenant owner fixture has no branch assignment before negative scope test/i);
+  assert.match(sql, /tenant Owner without active branch assignment cannot list reseller orders/i);
   assert.match(sql, /payment remains blocked after cutoff until HQ approves the finalized order/i);
   assert.match(sql, /Platform Owner can approve the finalized reseller order/i);
   assert.match(sql, /same approval decision and reason replay idempotently/i);
