@@ -76,9 +76,11 @@ async function main(){
    const profile=await rows("admin_profiles",{select:"user_id,role,is_active,permissions",user_id:"eq."+userId,limit:"2"});
    if(profile.length!==1||profile[0].is_active!==true)throw new Error("FIXTURE_REQUIRED:"+role+"_exactly_one_active_operational_profile_required");
    const perms=Array.isArray(profile[0].permissions)?profile[0].permissions:[];
-   if(!perms.includes("*")&&!perms.includes(permission))throw new Error("FIXTURE_REQUIRED:"+role+"_profile_permission_"+permission+"_required");
    const memberships=await rows("tenant_memberships",{select:"tenant_id,role,permissions,status",user_id:"eq."+userId,status:"eq.active"});
    if(!memberships.length)throw new Error("FIXTURE_REQUIRED:"+role+"_active_tenant_membership_required");
+   // The Edge authorization source is active tenant_memberships, not the legacy
+   // admin_profiles.permissions field. Check the same effective grant as getAdmin().
+   if(!memberships.some(m=>Array.isArray(m.permissions)&&(m.permissions.includes("*")||m.permissions.includes(permission))))throw new Error("FIXTURE_REQUIRED:"+role+"_membership_permission_"+permission+"_required");
    if(role==="cashier"&&(profile[0].role!=="branch_worker"||JSON.stringify(perms)!==JSON.stringify(["pos"])))throw new Error("FIXTURE_REQUIRED:"+"cashier_profile_must_be_branch_worker_with_pos_only_permission");
    if(role==="cashier"&&(memberships.length!==1||memberships[0].role!=="cashier"||JSON.stringify(memberships[0].permissions)!==JSON.stringify(["pos"])))throw new Error("FIXTURE_REQUIRED:"+"cashier_membership_must_be_exactly_one_pos_only_membership");
    if(role==="finance"&&!memberships.some(m=>Array.isArray(m.permissions)&&m.permissions.includes("finance")))throw new Error("FIXTURE_REQUIRED:"+"finance_active_membership_permission_required");
