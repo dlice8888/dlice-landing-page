@@ -360,21 +360,31 @@ SELECT throws_ok(
 );
 
 
--- Tenant Owner retains tenant-wide authority; operational branch roles require an active branch assignment.
+-- Tenant Owner membership alone must not bypass the active branch-assignment boundary.
 DELETE FROM public.branch_assignments
 WHERE user_id='c6000000-0000-4000-8000-000000000010'
   AND branch_id='c6000000-0000-4000-8000-000000000101';
 SELECT ok(NOT EXISTS(SELECT 1 FROM public.branch_assignments
  WHERE user_id='c6000000-0000-4000-8000-000000000010'
    AND branch_id='c6000000-0000-4000-8000-000000000101'),
- 'tenant owner fixture has no branch assignment and relies on tenant-wide membership scope');
+ 'tenant owner fixture has no branch assignment before negative scope test');
 
-SELECT lives_ok(
+SELECT throws_ok(
  $q$SELECT public.dlice_list_reseller_sales_orders(
  'c6000000-0000-4000-8000-000000000010',
  'c6000000-0000-4000-8000-000000000101',50)$q$,
- 'tenant Owner can list reseller orders with tenant-wide membership scope'
+ '42501','RESELLER_BRANCH_SCOPE_DENIED',
+ 'tenant Owner without active branch assignment cannot list reseller orders'
 );
+
+INSERT INTO public.branch_assignments(branch_id,user_id,job_position_id,employment_status,starts_on,assigned_by,created_at,updated_at)
+SELECT 'c6000000-0000-4000-8000-000000000101','c6000000-0000-4000-8000-000000000010',
+       position.id,'active',current_date,'c6000000-0000-4000-8000-000000000010',now(),now()
+FROM public.job_positions position
+WHERE position.is_active IS TRUE
+ORDER BY position.id
+LIMIT 1
+ON CONFLICT DO NOTHING;
 
 -- New provisional lifecycle: no amount or immutable price evidence exists before cutoff.
 CREATE TEMP TABLE reseller_provisional_created AS
