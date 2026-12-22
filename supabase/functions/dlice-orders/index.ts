@@ -835,6 +835,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-executive-approval-history","erp-executive-list-approval-delegations","erp-executive-create-approval-delegation",
     "erp-executive-approve-approval-delegation","erp-executive-revoke-approval-delegation",
   ]);
+  const resellerOrderApprovalActions = new Set(["erp-list-reseller-order-approvals","erp-decide-reseller-order-approval"]);
+  if (resellerOrderApprovalActions.has(action) && !isPlatformOwner) {
+    return fail("Hanya Platform Owner yang dapat memutuskan persetujuan sales order reseller.",403,origin);
+  }
   // This broad action gate is only the first layer: the approval RPC still checks
   // tenant role, branch, category, SoD, amount limit, delegation and expiry.
   if (!isPlatformOwner && executiveApprovalActions.has(action) && !actor.profile.permissions.includes("*") &&
@@ -3671,6 +3675,29 @@ if(action==="erp-executive-branch-kpis"){
       });
       if (error) return fail("Katalog reseller belum tersedia atau akses ditolak.", 409, origin);
       return json(data, 200, origin);
+    }
+    if (action === "erp-list-reseller-order-approvals") {
+      if (!isPlatformOwner) return fail("Hanya Platform Owner.",403,origin);
+      const { data, error } = await admin.rpc("dlice_list_reseller_order_approvals", {
+        p_actor_user_id: actor.user.id, p_limit: Math.min(100,Math.max(1,Number(body.limit)||50)),
+      });
+      if (error) return fail("Antrean persetujuan reseller belum tersedia atau akses ditolak.",409,origin);
+      return json({approvals:data?.approvals||[]},200,origin);
+    }
+    if (action === "erp-decide-reseller-order-approval") {
+      if (!isPlatformOwner) return fail("Hanya Platform Owner.",403,origin);
+      const orderId=safeText(body.order_id,80),decision=safeText(body.decision,20),reason=safeText(body.reason,1000);
+      if (!/^[0-9a-f-]{36}$/i.test(orderId)||!["approved","rejected"].includes(decision)||reason.length<8)
+        return fail("Order, keputusan, dan alasan persetujuan wajib diisi dengan benar.",422,origin);
+      const { data, error } = await admin.rpc("dlice_decide_reseller_order_approval", {
+        p_actor_user_id: actor.user.id, p_order_id: orderId, p_decision: decision, p_reason: reason,
+      });
+      if (error) return fail(error.message?.includes("RESELLER_PRICE_FINALIZATION_REQUIRED")
+        ? "Harga order belum final; persetujuan baru dapat diberikan setelah cutoff."
+        : error.message?.includes("RESELLER_ORDER_APPROVAL_ALREADY_DECIDED")
+        ? "Order sudah memiliki keputusan persetujuan."
+        : "Keputusan persetujuan order reseller ditolak.",409,origin);
+      return json({decision:data},200,origin);
     }
     if (action === "erp-list-reseller-sales-orders") {
       const { data: finalized, error: finalizeError } = await admin.rpc("dlice_finalize_due_reseller_sales_orders", { p_limit: 100 });
