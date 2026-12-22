@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(41);
+SELECT plan(43);
 
 -- Deterministic fixtures; the transaction is rolled back after assertions.
 INSERT INTO public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
@@ -371,6 +371,18 @@ SELECT public.dlice_create_reseller_sales_order_provisional(
  'Cutoff lifecycle E2E'
 ) AS result;
 
+SELECT throws_ok(
+ $q$SELECT public.dlice_create_reseller_sales_order_provisional(
+ 'c6000000-0000-4000-8000-000000000011',
+ 'c6000000-0000-4000-8000-000000000101',
+ current_date+10,
+ '[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":12}]'::jsonb,
+ 'rso-provisional-unassigned-create-qa-01',
+ 'Unassigned branch actor'
+ )$q$,
+ '42501','RESELLER_BRANCH_SCOPE_DENIED',
+ 'active tenant membership without branch assignment cannot create a reseller order'
+);
 SELECT is((SELECT result->>'pricingState' FROM reseller_provisional_created),'provisional',
  'new lifecycle creates a provisional order before cutoff');
 SELECT is(
@@ -392,6 +404,18 @@ SELECT public.dlice_edit_reseller_sales_order_provisional(
  '[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":15}]'::jsonb,
  'rso-provisional-edit-qa-01'
 ) AS result;
+SELECT throws_ok(
+ $q$SELECT public.dlice_edit_reseller_sales_order_provisional(
+ 'c6000000-0000-4000-8000-000000000011',
+ 'c6000000-0000-4000-8000-000000000101',
+ (SELECT (result->>'orderId')::uuid FROM reseller_provisional_created),
+ 2,
+ '[{"product_id":"c6000000-0000-4000-8000-000000000201","quantity":15}]'::jsonb,
+ 'rso-provisional-unassigned-edit-qa-01'
+ )$q$,
+ '42501','RESELLER_BRANCH_SCOPE_DENIED',
+ 'active tenant membership without branch assignment cannot edit a reseller order'
+);
 SELECT is((SELECT (result->>'replayed')::boolean FROM reseller_provisional_edit),false,
  'first provisional edit applies the requested quantities');
 SELECT is((SELECT (result->>'stateVersion')::integer FROM reseller_provisional_edit),2,
