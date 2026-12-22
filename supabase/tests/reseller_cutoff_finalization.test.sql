@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(30);
+SELECT plan(32);
 SELECT has_column('public','reseller_sales_orders','pricing_state','orders record provisional/finalized pricing lifecycle');
 SELECT has_column('public','reseller_sales_orders','approval_status','new reseller orders carry a separate HQ approval state');
 SELECT ok(to_regprocedure('public.dlice_list_reseller_order_approvals(uuid,integer)') IS NOT NULL,
@@ -16,6 +16,12 @@ SELECT ok(EXISTS(SELECT 1 FROM pg_indexes WHERE schemaname='public'
  AND indexname='reseller_order_approvals_order_type_unique')
  AND (SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='public.reseller_order_approvals'::regclass),
  'approval records are unique per order/type and forced-RLS');
+SELECT ok(EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.reseller_order_approvals'::regclass
+ AND tgname='reseller_order_approval_immutable' AND NOT tgisinternal),
+ 'approval decisions have an immutable transition trigger');
+SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.reseller_order_approvals'::regclass
+ AND conname='reseller_order_approvals_decision_reason_check'),
+ 'approved/rejected decisions require a reason');
 SELECT has_table('internal','reseller_cutoff_finalizer_runs','internal cron execution ledger records every finalizer run');
 SELECT ok((SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='internal.reseller_cutoff_finalizer_runs'::regclass)
  AND NOT has_table_privilege('anon','internal.reseller_cutoff_finalizer_runs','SELECT')
