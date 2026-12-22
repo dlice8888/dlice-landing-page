@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const workflow = await readFile(new URL("../../.github/workflows/reseller-e6-staging.yml", import.meta.url), "utf8");
+const workflow = await readFile(new URL("../../.github/workflows/reseller-sales-pricing.yml", import.meta.url), "utf8");
 const runner = await readFile(new URL("../../scripts/qa/reseller-e6-staging.mjs", import.meta.url), "utf8");
 
 test("Reseller E6 staging is manual-only and explicitly gated", () => {
   assert.match(workflow, /workflow_dispatch:/);
-  assert.match(workflow, /confirm_staging_mutations/);
+  assert.match(workflow, /confirm_reseller_e6_mutations/);
   assert.match(workflow, /vars\.RESELLER_E6_FIXTURE_PROVISIONING_READY\s*==\s*'true'/);
-  assert.doesNotMatch(workflow, /pull_request:|push:|schedule:/);
+  assert.match(workflow, /authenticated-reseller-e6:[\s\S]*?github.event_name == 'workflow_dispatch'/);
   assert.match(workflow, /environment:\s*staging/);
 });
 

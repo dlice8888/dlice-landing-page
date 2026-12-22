@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const script = readFileSync(new URL("../../scripts/qa/reseller-cookies-order-staging.mjs", import.meta.url), "utf8");
-const workflow = readFileSync(new URL("../../.github/workflows/staging-reseller-cookies-order-e2e.yml", import.meta.url), "utf8");
+const workflow = readFileSync(new URL("../../.github/workflows/reseller-sales-pricing.yml", import.meta.url), "utf8");
 const legacyOrderScript = readFileSync(new URL("../../scripts/qa/reseller-sales-order-staging.mjs", import.meta.url), "utf8");
 const priceBoundaryScript = readFileSync(new URL("../../scripts/qa/reseller-price-boundary-staging.mjs", import.meta.url), "utf8");
 const resellerE6Script = readFileSync(new URL("../../scripts/qa/reseller-e6-staging.mjs", import.meta.url), "utf8");
@@ -11,14 +11,15 @@ const resellerOrderMigration = readFileSync(new URL("../../supabase/migrations/2
 
 test("Cookies reseller E2E is manual, Staging-only and explicitly mutation-gated", () => {
   assert.match(workflow, /workflow_dispatch:/);
-  assert.match(workflow, /confirm_staging_mutations:/);
+  assert.match(workflow, /confirm_cookies_order_mutations:/);
   assert.match(workflow, /15 successful QA orders will remain in Staging as audit evidence and are not auto-deleted/);
   assert.doesNotMatch(workflow, /disposable Cookies reseller order probes/);
-  assert.match(workflow, /inputs\.confirm_staging_mutations == true/);
+  assert.match(workflow, /cookies-reseller-order:[\s\S]*?inputs\.confirm_cookies_order_mutations == true/);
   assert.match(workflow, /refs\/heads\/staging/);
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
-  assert.doesNotMatch(workflow, /STAGING_RESELLER_USER_ID/);
+  const cookiesJob = workflow.slice(workflow.indexOf("cookies-reseller-order:"), workflow.indexOf("authenticated-reseller-order:"));
+  assert.doesNotMatch(cookiesJob, /STAGING_RESELLER_USER_ID/);
   assert.match(workflow, /CONFIRM_STAGING_MUTATIONS/);
   assert.doesNotMatch(workflow, /production/i);
 });
