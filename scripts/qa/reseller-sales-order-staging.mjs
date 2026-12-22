@@ -37,15 +37,22 @@ const rest = (path) => request(base + "/rest/v1/" + path, {
   headers: headers(service),
 });
 
-const edge = (name, accessToken, body) => request(base + "/functions/v1/" + name, {
+const edgeRaw = (name, accessToken, payload) => request(base + "/functions/v1/" + name, {
   method: "POST",
   headers: {
     apikey: anon,
     Authorization: "Bearer " + accessToken,
     "Content-Type": "application/json",
   },
-  body: JSON.stringify(body),
+  body: JSON.stringify(payload),
 });
+async function edge(name, accessToken, payload) {
+  const result = await edgeRaw(name, accessToken, payload);
+  if (result.status < 200 || result.status >= 300) {
+    throw new Error("Edge action " + name + " failed HTTP " + result.status + ": " + JSON.stringify(result.body));
+  }
+  return result.body;
+}
 
 function jakartaDatePlus(days) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -67,6 +74,23 @@ const memberships = await rest(
 assert.equal(memberships.length, 1, "Reseller fixture must have exactly one active membership.");
 assert.equal(memberships[0].tenant_id, resellerTenantId,
   "Reseller fixture membership must be scoped to the approved staging reseller tenant.");
+  const profile = await rest(
+    "admin_profiles?select=role,is_active,permissions&user_id=eq." + encodeURIComponent(resellerUserId),
+  );
+  assert.equal(profile.length, 1, "Reseller fixture must have one active application profile.");
+  assert.equal(profile[0].role, "sales_admin");
+  assert.equal(profile[0].is_active, true);
+  assert.deepEqual([...profile[0].permissions].sort(), ["catalog", "orders"]);
+
+  const assignments = await rest(
+    "branch_assignments?select=branch_id,job_position_id,employment_status,starts_on,ends_on&user_id=eq." +
+      encodeURIComponent(resellerUserId) + "&branch_id=eq." + resellerBranchId + "&employment_status=eq.active",
+  );
+  assert.equal(assignments.length, 1, "Reseller fixture must have exactly one active branch assignment.");
+  assert.equal(assignments[0].branch_id, resellerBranchId);
+  assert.ok(assignments[0].starts_on <= new Date().toISOString().slice(0, 10));
+  assert.ok(!assignments[0].ends_on || assignments[0].ends_on >= new Date().toISOString().slice(0, 10));
+
 
 const session = await tokenForExistingUser({
   baseUrl: base,
@@ -95,9 +119,9 @@ try {
     assert(quantity <= Number(selectedTier.max_quantity), "Selected tier has an invalid quantity range.");
   }
 
-  const fulfillmentDate = jakartaDatePlus(10);
-  const idempotencyKey = "qa-reseller-order-e2e-" + runKey;
-  const customerReference = "QA-RESELLER-ORDER-" + runKey;
+  const fulfillmentDate = jakartaDatePlus(3);
+  const idempotencyKey = "qa-reseller-provisional-e2e-" + runKey;
+  const customerReference = "QA-RESELLER-PROVISIONAL-" + runKey;
   const payload = {
     action: "erp-create-reseller-sales-order",
     branch_id: resellerBranchId,
@@ -110,30 +134,37 @@ try {
   const created = await edge("dlice-orders", session.accessToken, payload);
   assert(created && created.orderId, "Authenticated reseller Edge action did not return an order ID.");
   assert.equal(created.replayed, false, "First submission unexpectedly replayed an existing order.");
+  assert.equal(created.pricingState, "provisional",
+    "Order submitted before the H-2 cutoff must remain provisional.");
 
   const replayed = await edge("dlice-orders", session.accessToken, payload);
   assert.equal(replayed.orderId, created.orderId, "Idempotent retry returned a different order.");
   assert.equal(replayed.replayed, true, "Same idempotency key and payload did not replay the original order.");
+  assert.equal(replayed.pricingState, "provisional");
 
   const orderFilter = encodeURIComponent(created.orderId);
-  const [orders, items, snapshots, events, idempotency] = await Promise.all([
-    rest("reseller_sales_orders?select=id,seller_tenant_id,reseller_tenant_id,reseller_branch_id,submitted_by,order_status,payment_status,fulfillment_status,subtotal_idr,total_idr&id=eq." + orderFilter),
+  const [orders, provisionalItems, pricedItems, snapshots, events, idempotency, approvals] = await Promise.all([
+    rest("reseller_sales_orders?select=id,seller_tenant_id,reseller_tenant_id,reseller_branch_id,submitted_by,order_status,payment_status,fulfillment_status,subtotal_idr,total_idr,pricing_state,cutoff_at,approval_status,timezone&id=eq." + orderFilter),
+    rest("reseller_sales_order_provisional_items?select=id,order_id,product_id,product_name_snapshot,quantity&order_id=eq." + orderFilter),
     rest("reseller_sales_order_items?select=id,order_id,product_id,quantity,unit_price_idr,line_total_idr&order_id=eq." + orderFilter),
     rest("reseller_order_price_snapshots?select=id,order_id,order_item_id,seller_tenant_id,policy_id,policy_version,quantity,unit_price_idr,line_total_idr&order_id=eq." + orderFilter),
     rest("reseller_order_events?select=id,order_id,event_type,actor_user_id&order_id=eq." + orderFilter),
     rest("reseller_order_idempotency?select=reseller_tenant_id,actor_user_id,idempotency_key,order_id&order_id=eq." + orderFilter),
+    rest("reseller_order_approvals?select=order_id,approval_type,decision,requested_by&order_id=eq." + orderFilter),
   ]);
 
-  assert.equal(orders.length, 1, "Exactly one reseller order must be persisted.");
-  assert.equal(items.length, 1, "Exactly one reseller order item must be persisted.");
-  assert.equal(snapshots.length, 1, "Exactly one immutable price snapshot must be persisted.");
-  assert.equal(events.filter((event) => event.event_type === "order.submitted").length, 1,
-    "Exactly one order.submitted timeline event must be persisted.");
+  assert.equal(orders.length, 1, "Exactly one provisional reseller order must be persisted.");
+  assert.equal(provisionalItems.length, 1, "Exactly one provisional item must be persisted.");
+  assert.equal(pricedItems.length, 0, "No priced order item may exist before the cutoff.");
+  assert.equal(snapshots.length, 0, "No immutable price snapshot may exist before the cutoff.");
+  assert.equal(events.filter((event) => event.event_type === "order.provisional").length, 1,
+    "Exactly one order.provisional timeline event must be persisted.");
   assert.equal(idempotency.length, 1, "Exactly one idempotency record must be persisted.");
+  assert.equal(approvals.length, 1, "Exactly one HQ approval request must be persisted.");
+  assert.equal(approvals[0].decision, "pending");
 
   const order = orders[0];
-  const item = items[0];
-  const snapshot = snapshots[0];
+  const item = provisionalItems[0];
   assert.equal(order.seller_tenant_id, catalogResponse.seller_tenant_id);
   assert.equal(order.reseller_tenant_id, resellerTenantId);
   assert.equal(order.reseller_branch_id, resellerBranchId);
@@ -141,22 +172,48 @@ try {
   assert.equal(order.order_status, "submitted");
   assert.equal(order.payment_status, "unpaid");
   assert.equal(order.fulfillment_status, "unassigned");
+  assert.equal(order.pricing_state, "provisional");
+  assert.equal(order.approval_status, "pending");
+  assert.equal(order.timezone, "Asia/Jakarta");
+  assert.equal(Number(order.subtotal_idr), 0);
+  assert.equal(Number(order.total_idr), 0);
+  assert.ok(new Date(order.cutoff_at).getTime() > Date.now(),
+    "Persisted Asia/Jakarta H-2 cutoff must still be in the future.");
   assert.equal(item.product_id, selectedProduct.product_id);
   assert.equal(Number(item.quantity), quantity);
-  assert.equal(Number(item.unit_price_idr), Number(selectedTier.unit_price_idr));
-  assert.equal(Number(item.line_total_idr), quantity * Number(selectedTier.unit_price_idr));
-  assert.equal(Number(order.subtotal_idr), Number(item.line_total_idr));
-  assert.equal(Number(order.total_idr), Number(item.line_total_idr));
-  assert.equal(snapshot.seller_tenant_id, catalogResponse.seller_tenant_id);
-  assert.equal(snapshot.order_item_id, item.id);
-  assert.equal(snapshot.policy_id, selectedTier.policy_id);
-  assert.equal(Number(snapshot.policy_version), Number(selectedTier.policy_version));
-  assert.equal(Number(snapshot.quantity), quantity);
-  assert.equal(Number(snapshot.unit_price_idr), Number(selectedTier.unit_price_idr));
   assert.equal(events[0].actor_user_id, resellerUserId);
   assert.equal(idempotency[0].reseller_tenant_id, resellerTenantId);
   assert.equal(idempotency[0].actor_user_id, resellerUserId);
   assert.equal(idempotency[0].idempotency_key, idempotencyKey);
+
+  const paymentGuard = await request(base + "/rest/v1/reseller_sales_orders?id=eq." + orderFilter, {
+    method: "PATCH",
+    headers: headers(service, { "Content-Type": "application/json", Prefer: "return=representation" }),
+    body: JSON.stringify({ payment_status: "paid" }),
+  });
+  assert.notEqual(paymentGuard.status, 204,
+    "Payment must not advance while the reseller order price remains provisional.");
+  assert.match(JSON.stringify(paymentGuard.body), /RESELLER_PRICE_FINALIZATION_REQUIRED/,
+    "Payment guard must fail with the explicit provisional-price error.");
+
+  const cutoffDate = jakartaDatePlus(2);
+  const cutoffKey = "qa-reseller-h2-cutoff-" + runKey;
+  const cutoff = await edgeRaw("dlice-orders", session.accessToken, {
+    action: "erp-create-reseller-sales-order",
+    branch_id: resellerBranchId,
+    fulfillment_date: cutoffDate,
+    items: [{ product_id: selectedProduct.product_id, quantity }],
+    idempotency_key: cutoffKey,
+    customer_reference: "QA-RESELLER-H2-CUTOFF-" + runKey,
+  });
+  assert.equal(cutoff.status, 409,
+    "A new reseller order at/after the H-2 00:00 Asia/Jakarta cutoff must be rejected.");
+  assert.match(JSON.stringify(cutoff.body), /Cutoff pemesanan H-2/i);
+  const cutoffIdempotency = await rest(
+    "reseller_order_idempotency?select=idempotency_key&idempotency_key=eq." + encodeURIComponent(cutoffKey),
+  );
+  assert.equal(cutoffIdempotency.length, 0,
+    "Rejected H-2 order must not leave an idempotency record.");
 
   const history = await edge("dlice-orders", session.accessToken, {
     action: "erp-list-reseller-sales-orders",
@@ -166,27 +223,36 @@ try {
   const historyRows = Array.isArray(history.orders) ? history.orders :
     Array.isArray(history.sales_orders) ? history.sales_orders : [];
   assert(historyRows.some((row) => row.id === created.orderId || row.order_id === created.orderId),
-    "Authenticated reseller order history does not include the newly created order.");
+    "Authenticated reseller order history does not include the newly created provisional order.");
 
   const result = {
     status: "PASS",
     orderId: created.orderId,
     productId: selectedProduct.product_id,
+    productName: item.product_name_snapshot,
     quantity,
-    unitPriceIdr: Number(item.unit_price_idr),
-    lineTotalIdr: Number(item.line_total_idr),
-    policyId: snapshot.policy_id,
-    policyVersion: Number(snapshot.policy_version),
+    expectedAfterCutoffUnitPriceIdr: Number(selectedTier.unit_price_idr),
+    expectedAfterCutoffLineTotalIdr: quantity * Number(selectedTier.unit_price_idr),
+    policyId: selectedTier.policy_id,
+    policyVersion: Number(selectedTier.policy_version),
+    pricingState: "provisional",
+    cutoffAt: order.cutoff_at,
+    timezone: order.timezone,
+    approvalStatus: order.approval_status,
     evidence: {
-      order: true,
-      item: true,
-      immutablePriceSnapshot: true,
-      submittedTimelineEvent: true,
-      idempotencyRecord: true,
-      retryReplay: true,
+      authenticatedResellerSession: true,
+      activeMembership: true,
+      activeBranchAssignment: true,
+      catalogRead: true,
+      provisionalOrderPersisted: true,
+      provisionalItemPersisted: true,
+      immutablePriceSnapshotNotYetCreated: true,
+      idempotentRetry: true,
+      paymentBlockedBeforeFinalization: true,
+      h2CutoffRejected: true,
       authenticatedHistoryRead: true,
     },
-    releaseBoundary: "order-only; payment, stock, production, fulfillment and Finance E6 remain separate",
+    releaseBoundary: "provisional order-only; scheduled cutoff finalization, HQ approval, payment, stock, production, fulfillment and Finance E6 remain separate",
   };
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
 } finally {
