@@ -17,4 +17,5 @@ test("expanded workflow only runs from staging or the named probe candidate and 
 test("missing role prerequisites are recorded as BLOCKED, not a false PASS",()=>{assert.match(p,/FIXTURE_REQUIRED:/);assert.match(p,/fixtureBlocked\?"BLOCKED":"FAIL"/);assert.match(p,/prerequisiteBlocked:fixtureBlocked/);});
 
 
+test("P11 records sanitized response diagnostics for the certified POS read action",()=>{assert.match(p,/x-deno-execution-id/);assert.match(p,/sb-request-id/);assert.match(p,/posReadDiagnostics:resellerPosShift\.diagnostics/);assert.match(p,/expectedPosReadHttpStatus:403/);assert.match(p,/message:typeof p\.message==="string"\?p\.message\.slice\(0,160\)/);});
 test("P10-P15 role groups execute independently after an earlier role-group failure",()=>{assert.match(p,/try\{[\s\S]*const resellerScope/);assert.match(p,/for\(const id of \["P10","P11"\]\)/);assert.match(p,/for\(const id of \["P12","P13"\]\)/);assert.match(p,/for\(const id of \["P14","P15"\]\)/);assert.match(p,/Independent reseller probe group failed/);assert.match(p,/Independent cashier probe group failed/);assert.match(p,/Independent finance probe group failed/);});
