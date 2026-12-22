@@ -36,6 +36,38 @@ ALTER TABLE public.reseller_sales_orders
 
 CREATE UNIQUE INDEX IF NOT EXISTS reseller_order_approvals_order_type_unique
   ON public.reseller_order_approvals(order_id,approval_type);
+ALTER TABLE public.reseller_order_approvals
+  ADD CONSTRAINT reseller_order_approvals_decision_reason_check
+  CHECK (decision='pending' OR length(btrim(coalesce(decision_reason,'')))>=8) NOT VALID;
+ALTER TABLE public.reseller_order_approvals
+  VALIDATE CONSTRAINT reseller_order_approvals_decision_reason_check;
+
+CREATE OR REPLACE FUNCTION public.dlice_guard_reseller_order_approval_transition()
+RETURNS trigger LANGUAGE plpgsql SET search_path=''
+AS $approval_guard$
+BEGIN
+  IF TG_OP='DELETE' THEN
+    RAISE EXCEPTION 'RESELLER_ORDER_APPROVAL_IMMUTABLE' USING ERRCODE='55000';
+  END IF;
+  IF OLD.decision<>'pending' THEN
+    RAISE EXCEPTION 'RESELLER_ORDER_APPROVAL_IMMUTABLE' USING ERRCODE='55000';
+  END IF;
+  IF NEW.id IS DISTINCT FROM OLD.id OR NEW.order_id IS DISTINCT FROM OLD.order_id
+     OR NEW.approval_type IS DISTINCT FROM OLD.approval_type
+     OR NEW.requested_by IS DISTINCT FROM OLD.requested_by
+     OR NEW.requested_at IS DISTINCT FROM OLD.requested_at
+     OR NEW.decision NOT IN ('approved','rejected')
+     OR NEW.decided_by IS NULL OR NEW.decided_at IS NULL THEN
+    RAISE EXCEPTION 'RESELLER_ORDER_APPROVAL_TRANSITION_INVALID' USING ERRCODE='55000';
+  END IF;
+  RETURN NEW;
+END;
+$approval_guard$;
+DROP TRIGGER IF EXISTS reseller_order_approval_immutable ON public.reseller_order_approvals;
+CREATE TRIGGER reseller_order_approval_immutable
+BEFORE UPDATE OR DELETE ON public.reseller_order_approvals
+FOR EACH ROW EXECUTE FUNCTION public.dlice_guard_reseller_order_approval_transition();
+REVOKE ALL ON FUNCTION public.dlice_guard_reseller_order_approval_transition() FROM PUBLIC,anon,authenticated,service_role;
 
 CREATE TABLE IF NOT EXISTS public.reseller_sales_order_provisional_items (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -476,7 +508,7 @@ BEGIN
       'branch_code',b.code,'branch_name',b.name,
       'fulfillment_date',o.fulfillment_date,'cutoff_at',o.cutoff_at,
       'total_idr',o.total_idr,'submitted_at',o.submitted_at,
-      'requested_by',a.requested_by,
+      'requested_by',a.requested_by,'requested_at',a.requested_at,
       'items',(SELECT coalesce(jsonb_agg(jsonb_build_object(
         'product_name',i.product_name_snapshot,'quantity',i.quantity,
         'unit_price_idr',i.unit_price_idr,'line_total_idr',i.line_total_idr
