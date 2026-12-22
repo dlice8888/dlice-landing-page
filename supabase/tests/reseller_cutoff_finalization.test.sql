@@ -1,18 +1,22 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(18);
+SELECT plan(20);
 SELECT has_column('public','reseller_sales_orders','pricing_state','orders record provisional/finalized pricing lifecycle');
 SELECT has_column('public','reseller_sales_orders','cutoff_at','orders persist timezone-aware H-2 cutoff');
 SELECT has_column('public','reseller_sales_orders','finalized_at','orders persist finalization timestamp');
 SELECT has_table('public','reseller_sales_order_provisional_items','provisional quantities are stored separately from immutable priced items');
+SELECT has_table('public','reseller_sales_order_edit_idempotency','provisional edit retries have durable idempotency evidence');
+SELECT ok((SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='public.reseller_sales_order_edit_idempotency'::regclass)
+ AND NOT has_table_privilege('anon','public.reseller_sales_order_edit_idempotency','SELECT')
+ AND NOT has_table_privilege('authenticated','public.reseller_sales_order_edit_idempotency','SELECT'),'edit idempotency evidence enforces RLS and denies client access');
 SELECT ok((SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='public.reseller_sales_order_provisional_items'::regclass),'provisional items enforce RLS');
 SELECT ok(NOT has_table_privilege('anon','public.reseller_sales_order_provisional_items','SELECT')
  AND NOT has_table_privilege('authenticated','public.reseller_sales_order_provisional_items','SELECT')
  AND has_table_privilege('service_role','public.reseller_sales_order_provisional_items','SELECT'),'provisional items are service-role only');
 SELECT ok(has_function_privilege('service_role','public.dlice_create_reseller_sales_order_provisional(uuid,uuid,date,jsonb,text,text)','EXECUTE')
  AND NOT has_function_privilege('authenticated','public.dlice_create_reseller_sales_order_provisional(uuid,uuid,date,jsonb,text,text)','EXECUTE'),'provisional create RPC is service-role only');
-SELECT ok(has_function_privilege('service_role','public.dlice_edit_reseller_sales_order_provisional(uuid,uuid,uuid,integer,jsonb)','EXECUTE')
- AND NOT has_function_privilege('authenticated','public.dlice_edit_reseller_sales_order_provisional(uuid,uuid,uuid,integer,jsonb)','EXECUTE'),'provisional edit RPC is service-role only');
+SELECT ok(has_function_privilege('service_role','public.dlice_edit_reseller_sales_order_provisional(uuid,uuid,uuid,integer,jsonb,text)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','public.dlice_edit_reseller_sales_order_provisional(uuid,uuid,uuid,integer,jsonb,text)','EXECUTE'),'provisional edit RPC is service-role only');
 SELECT ok(has_function_privilege('service_role','public.dlice_finalize_reseller_sales_order(uuid)','EXECUTE')
  AND NOT has_function_privilege('authenticated','public.dlice_finalize_reseller_sales_order(uuid)','EXECUTE'),'single-order finalizer is service-role only');
 SELECT ok(has_function_privilege('service_role','public.dlice_finalize_due_reseller_sales_orders(integer)','EXECUTE')
