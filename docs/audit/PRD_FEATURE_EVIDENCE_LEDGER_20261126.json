@@ -2,9 +2,9 @@
   "schema_version": "1.0.0",
   "generated_at": "2026-12-22",
   "repository": "dlice8888/dlice-landing-page",
-  "source_matrix_commit": "ff406de61fbe271030641e5dd19ad4b9d0972d60",
+  "source_matrix_commit": "59fb6ebe336f2f2653fabede8540bed5449f84f4",
   "prd_feature_count": 189,
-  "status": "P0_SOURCE_APPLIED_MIGRATION_CROSSWALK_179_179_PASS; TARGETED_RLS_PASS; COOKIES_CATALOG_APPROVED_BUT_UNPUBLISHED; BUYER_AND_RESELLER_PRICES_PRESENT; RESELLER_CUTOFF_SCHEDULER_ACTIVE; POST_CUTOFF_QA_FINALIZATION_PENDING_2026_12_23_0000_WIB; PAYMENT_FINANCE_E6_PENDING; TWO_SECURITY_WARNINGS_OPEN; MAIN_18_WORKFLOWS_STAGING_32_OPEN_PRS_38",
+  "status": "P0_SOURCE_APPLIED_MIGRATION_CROSSWALK_179_179_PASS; PUBLIC_RLS_255_255_PASS_ZERO_TABLES_WITHOUT_POLICY; SECURITY_DEFINER_CALLPATH_REVIEW_OPEN; AUTH_LEAKED_PASSWORD_PROTECTION_OWNER_ACTION_REQUIRED; COOKIES_CATALOG_APPROVED_BUT_UNPUBLISHED_BRANCH_GATE_BLOCKED; BUYER_PRICES_4_RESELLER_TIERS_28_PRESENT; RESELLER_CUTOFF_SCHEDULER_ACTIVE_POST_CUTOFF_QA_PENDING_2026_12_23_0000_WIB; PAYMENT_FINANCE_E6_PENDING; MAIN_18_STAGING_32_OPEN_PRS_32",
   "source_counts": {
     "PARTIAL": 140,
     "NOT VERIFIED": 48,
@@ -14116,6 +14116,107 @@
       },
       "pr445": "MERGED_TO_STAGING",
       "pr447": "MERGED_TO_MAIN"
+    }
+  },
+  "live_reconciliation": {
+    "observed_at": "2026-12-22T20:45:45+07:00",
+    "staging_head_before_ledger_update": "59fb6ebe336f2f2653fabede8540bed5449f84f4",
+    "migrations": {
+      "source_files": 179,
+      "unique_source_versions": 179,
+      "applied_rows": 179,
+      "unique_applied_versions": 179,
+      "source_only": [],
+      "applied_only": [],
+      "duplicate_source_versions": [],
+      "status": "PASS"
+    },
+    "rls": {
+      "public_base_tables": 255,
+      "rls_enabled": 255,
+      "rls_enabled_without_policy": 0,
+      "status": "PASS"
+    },
+    "security": {
+      "authenticated_executable_security_definer": [
+        "public.pos_resolve_tenant_account_type(uuid)"
+      ],
+      "anon_execute": false,
+      "authenticated_execute": true,
+      "search_path": "",
+      "status": "REVIEW_REQUIRED",
+      "notes": "Reviewed constrained auth.uid()/active-membership or app_metadata.platform_owner guard. Do not revoke authenticated EXECUTE until the application call path is replaced and negative tests pass."
+    },
+    "auth": {
+      "users": 83,
+      "active_tenant_memberships": 6,
+      "active_date_valid_branch_assignments": 4,
+      "leaked_password_protection": "DISABLED_OWNER_ACTION_REQUIRED"
+    },
+    "owner_catalog": {
+      "cookies_products": 4,
+      "approved_mappings": 4,
+      "published_mappings": 0,
+      "active_standard_price_policies": 4,
+      "active_reseller_tier_policies": 28,
+      "reseller_tiers_per_product": 7,
+      "price_policy_attribution_complete": 32,
+      "eligible_active_online_order_branches": 0,
+      "active_operational_hq_branches_without_online_order_acceptance": 4,
+      "planned_branch_slots": 150,
+      "status": "PUBLICATION_BLOCKED_PENDING_OWNER_BRANCH_DESIGNATION"
+    },
+    "reseller_cutoff": {
+      "timezone": "Asia/Jakarta",
+      "cutoff_at": "2026-12-23T00:00:00+07:00",
+      "scheduler": "dlice-reseller-cutoff-finalizer",
+      "schedule": "* * * * *",
+      "qa_orders": [
+        {
+          "order_number": 16,
+          "id": "3a9d76d8-72cd-447b-9b40-9da02e2a6efc",
+          "product": "Bola Salju",
+          "quantity": 3,
+          "expected_unit_price_idr": 85000,
+          "expected_total_idr": 255000,
+          "observed_pricing_state": "provisional",
+          "observed_total_idr": 0,
+          "observed_snapshots": 0,
+          "approval_status": "pending",
+          "payment_status": "unpaid"
+        },
+        {
+          "order_number": 17,
+          "id": "db155f14-70b6-4df3-ab75-57f57f6a62d7",
+          "product": "Bola Salju",
+          "quantity": 3,
+          "expected_unit_price_idr": 85000,
+          "expected_total_idr": 255000,
+          "observed_pricing_state": "provisional",
+          "observed_total_idr": 0,
+          "observed_snapshots": 0,
+          "approval_status": "pending",
+          "payment_status": "unpaid"
+        }
+      ],
+      "post_cutoff_verification": "PENDING_FUTURE_CUTOFF"
+    },
+    "github_governance": {
+      "canonical_open_issues": 18,
+      "main_workflow_files": 18,
+      "staging_workflow_files": 32,
+      "open_pull_requests": 32,
+      "target_open_prs": 18,
+      "target_staging_workflows": 18,
+      "pr_consolidation_status": "NOT_ACHIEVED",
+      "workflow_consolidation_status": "NOT_ACHIEVED"
+    },
+    "release_gates": {
+      "tenant_isolation_released": false,
+      "public_tenant_routing_released": false,
+      "p01_p09": "NOT_ACCEPTED",
+      "authenticated_e6": "NOT_ACCEPTED",
+      "production": "AUDIT_ONLY"
     }
   }
 }
