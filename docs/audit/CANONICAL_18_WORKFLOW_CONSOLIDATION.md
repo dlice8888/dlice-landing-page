@@ -6,23 +6,23 @@ Observed workflow YAML count: 36 on Staging, 18 on main. This document is an inv
 | Canonical workflow | Existing Staging workflow files to absorb |
 |---|---|
 | 01 Executive Command Center | `executive-command-center.yml` |
-| 02 POS & Checkout | `pos-checkout.yml`, `staging-kds-pos-stock-positive-e2e.yml` |
-| 03 Order Management | `feature-acceptance-midtrans.yml`, `reseller-sales-pricing.yml` |
+| 02 POS & Checkout | `pos-checkout.yml`, `staging-cashier-pos-e6.yml` (main), `staging-kds-pos-stock-positive-e2e.yml` |
+| 03 Order Management | `feature-acceptance-midtrans.yml`, `reseller-sales-pricing.yml`, `staging-reseller-cookies-order-e2e.yml`, `staging-reseller-sales-order-e2e.yml`, `staging-reseller-price-boundaries.yml` (main) |
 | 04 Kitchen & Production | `staging-kitchen-kds-contract.yml`, `staging-kds-pos-stock-positive-e2e.yml` |
 | 05 Menu & Recipe | `staging-kds-pos-stock-positive-e2e.yml` |
-| 06 Inventory & Warehouse | `stock-transfer-tenant-boundary.yml` |
-| 07 Procurement & Supplier | `procurement-supplier.yml`, `branch-operations-disposable-replay.yml` (receiving/branch dependency only) |
+| 06 Inventory & Warehouse | `stock-transfer-tenant-boundary.yml`, `staging-pos-migration-version-reconciliation.yml` |
+| 07 Procurement & Supplier | `procurement-supplier.yml`, `staging-procurement-positive-e2e.yml`, `procurement-requisition-contract.yml` (main), `branch-operations-disposable-replay.yml` (receiving/branch dependency only) |
 | 08 Branch Operations | `branch-operations-disposable-replay.yml` |
 | 09 Delivery & Fulfillment | No dedicated workflow in the current Staging inventory; add a job to the canonical workflow when its runtime acceptance exists. |
 | 10 CRM & Loyalty | `crm-disposable-db.yml` |
-| 11 Finance & Accounting | `staging-e6-fixture-cleanup.yml` |
+| 11 Finance & Accounting | `staging-e6-fixture-cleanup.yml`, `staging-qa-finance-controller-provisioning.yml` |
 | 12 HR & Workforce | `staging-hr-onboarding-e2e.yml` |
 | 13 Franchise & Expansion | No dedicated workflow in the current Staging inventory; add a job when franchise runtime acceptance exists. |
 | 14 BI & Analytics | `executive-command-center.yml` (read-model/reporting contract only) |
-| 15 Admin & Access Control | `internal-table-deny-policy-contract.yml`, `staging-owner-auth-repair.yml`, `staging-provision-it-identity.yml` |
-| 16 SaaS Tenant Management | `staging-tenant-isolation-acceptance.yml`, `staging-rest-deny-runtime.yml`, `staging-p0-public.yml` |
+| 15 Admin & Access Control | `internal-table-deny-policy-contract.yml`, `staging-owner-auth-repair.yml`, `staging-provision-it-identity.yml`, `staging-cashier-access-acceptance.yml` (main) |
+| 16 SaaS Tenant Management | `staging-tenant-isolation-acceptance.yml`, `staging-rest-deny-runtime.yml`, `staging-p0-public.yml`, `staging-pr308-readonly-tenant-acceptance.yml` |
 | 17 Integrations & Automation | `feature-acceptance-midtrans.yml`, `staging-runtime-cors-probes.yml`, `staging-scheduled-mutation-gate.yml` |
-| 18 Quality, Compliance & Security | `quality-checks.yml`, `disposable-migration-replay.yml`, `disposable-backup-restore-drill.yml`, `staging-migration-history-repair.yml`, `staging-mutation-policy-audit.yml`, `staging-p0-smoke.yml`, `staging-pr308-readonly-tenant-acceptance.yml`, `150-branch-concurrency.yml`, `reusable-node-contract.yml`, `reusable-postgres-qa-script.yml` |
+| 18 Quality, Compliance & Security | `quality-checks.yml`, `disposable-migration-replay.yml`, `disposable-backup-restore-drill.yml`, `staging-migration-history-repair.yml`, `staging-mutation-policy-audit.yml`, `staging-p0-smoke.yml`, `150-branch-concurrency.yml`, `reusable-node-contract.yml`, `reusable-postgres-qa-script.yml`, `staging-pos-migration-version-reconciliation.yml` (cross-domain), `staging-reseller-price-boundaries.yml` (cross-domain), `verify-superpowers.yml` (main) |
 
 ## Shared workflows and duplicate candidates
 
