@@ -426,6 +426,7 @@ function showView(view){if(!navItems.some(x=>x[0]===view&&allowedNav(x)))view='d
 function branchId(){return $('branchSelect').value}function activeBranch(){return branches.find(b=>b.id===branchId())}
 let resellerCatalog=[];
 let resellerEditingOrder=null;
+let resellerCreateIdempotency=null;
 let ownerCatalogTenants=[],ownerCatalogBranches=[],ownerCatalogProducts=[],ownerCatalogMappings=[];
 function localDateInTimezone(timeZone='Asia/Jakarta'){const parts=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=k=>parts.find(p=>p.type===k)?.value||'';return get('year')+'-'+get('month')+'-'+get('day')}
 function resellerEstimate(){let total=0;for(const p of resellerCatalog){const q=Number($('resellerQty_'+p.product_id)?.value||0);if(q<1)continue;const tier=(p.tiers||[]).find(t=>q>=Number(t.min_quantity)&&(t.max_quantity===null||q<=Number(t.max_quantity)));if(tier)total+=q*Number(tier.unit_price_idr)}$('resellerOrderEstimate').textContent=money(total)}
@@ -463,6 +464,15 @@ $('submitResellerOrder')?.addEventListener('click',async()=>{
  const branch=activeBranch(),fulfillmentDate=$('resellerFulfillmentDate').value,items=resellerCatalog.map(p=>({product_id:p.product_id,quantity:Number($('resellerQty_'+p.product_id)?.value||0)})).filter(x=>x.quantity>0);
  const result=$('resellerOrderResult'),button=$('submitResellerOrder');result.textContent='';
  if(!branch?.id||!fulfillmentDate||!items.length){result.textContent='Pilih cabang, tanggal pemenuhan dan minimal satu produk.';return}
+ const customerReference=$('resellerCustomerReference').value.trim()||null;
+ const createPayload=JSON.stringify({branch_id:branch.id,fulfillment_date:fulfillmentDate,items,customer_reference:customerReference});
+ if(!resellerEditingOrder){
+  if(resellerCreateIdempotency&&resellerCreateIdempotency.payload!==createPayload){
+   result.textContent='Isi pesanan berubah setelah percobaan sebelumnya. Muat ulang workspace dan periksa riwayat pesanan sebelum membuat pesanan baru.';
+   return;
+  }
+  if(!resellerCreateIdempotency)resellerCreateIdempotency={key:crypto.randomUUID(),payload:createPayload};
+ }
  button.disabled=true;
  try{
   if(resellerEditingOrder){
@@ -470,7 +480,8 @@ $('submitResellerOrder')?.addEventListener('click',async()=>{
    result.textContent='Perubahan pesanan tersimpan. Harga final dan tagihan menunggu cutoff H-2.';
    resetResellerOrderEdit();
   }else{
-   const {data}=await call('erp-create-reseller-sales-order',{branch_id:branch.id,fulfillment_date:fulfillmentDate,items,idempotency_key:crypto.randomUUID(),customer_reference:$('resellerCustomerReference').value.trim()||null});
+   const {data}=await call('erp-create-reseller-sales-order',{branch_id:branch.id,fulfillment_date:fulfillmentDate,items,idempotency_key:resellerCreateIdempotency.key,customer_reference:customerReference});
+   resellerCreateIdempotency=null;
    result.textContent='Sales order tersimpan: RSO-'+data.orderNumber+' · Harga final menunggu cutoff H-2. Belum ada tagihan pembayaran.';
   }
   document.querySelectorAll('[data-reseller-qty]').forEach(el=>el.value='0');resellerEstimate();await loadResellerOrderHistory();
