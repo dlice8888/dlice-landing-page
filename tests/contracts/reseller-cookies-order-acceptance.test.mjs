@@ -14,11 +14,12 @@ test("Cookies reseller E2E is manual, Staging-only and explicitly mutation-gated
   assert.match(workflow, /confirm_cookies_order_mutations:/);
   assert.match(workflow, /15 successful QA orders will remain in Staging as audit evidence and are not auto-deleted/);
   assert.doesNotMatch(workflow, /disposable Cookies reseller order probes/);
-  assert.match(workflow, /inputs\.confirm_staging_mutations == true/);
+  assert.match(workflow, /cookies-reseller-order:[\s\S]*?inputs\.confirm_cookies_order_mutations == true/);
   assert.match(workflow, /refs\/heads\/staging/);
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
-  assert.doesNotMatch(workflow, /STAGING_RESELLER_USER_ID/);
+  const cookiesJob = workflow.slice(workflow.indexOf("cookies-reseller-order:"), workflow.indexOf("authenticated-reseller-order:"));
+  assert.doesNotMatch(cookiesJob, /STAGING_RESELLER_USER_ID/);
   assert.match(workflow, /CONFIRM_STAGING_MUTATIONS/);
   assert.doesNotMatch(workflow, /production/i);
 });
