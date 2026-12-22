@@ -58,14 +58,15 @@ jobs:
         run: |
           set -euo pipefail
           source_count="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
-          [[ "${source_count}" == "178" ]] || {
-            echo "::error::Expected 178 executable migration sources; found ${source_count}."
+          [[ "${source_count}" == "179" ]] || {
+            echo "::error::Expected 179 executable migration sources; found ${source_count}."
             exit 1
           }
           test -f supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql
-          test -f supabase/migrations/20261222183000_reseller_cutoff_provisional_finalization.sql
+          test -f supabase/migrations/20261222130443_20261222183000_reseller_cutoff_provisional_finalization.sql
+          test -f supabase/migrations/20261222130531_20261222183001_reseller_cutoff_service_only_rls_policies.sql
           test -f docs/migration-source-archive/20261208/20261205150000_audited_branch_manager_sales_admin_activation.sql
-          echo "PASS: 178 canonical migration sources are present."
+          echo "PASS: 179 canonical migration sources are present."
 
       - name: Read remote migration history without mutation
         env:
@@ -77,7 +78,7 @@ jobs:
           supabase --version
           supabase migration list --remote | tee /tmp/staging-migrations-readonly.txt
 
-      - name: Verify exact 177 applied, one pending, zero remote-only state
+      - name: Verify exact 179 applied, zero pending, zero remote-only state
         shell: bash
         run: |
           set -euo pipefail
@@ -98,23 +99,21 @@ jobs:
           grep -Fq "20261129133000" /tmp/staging-migrations-readonly.txt
           grep -Fq "20261211002331" /tmp/staging-migrations-readonly.txt
           grep -Fq "20261210172847" /tmp/staging-migrations-readonly.txt
-          awk -F'|' '$1 ~ /20261222183000/ && $2 !~ /20261222183000/ {found=1} END {exit !found}' /tmp/staging-migrations-readonly.txt || {
-            echo "::error::Expected 20261222183000 to be the single pending source."
-            exit 1
-          }
+          grep -Fq "20261222130443" /tmp/staging-migrations-readonly.txt
+          grep -Fq "20261222130531" /tmp/staging-migrations-readonly.txt
           applied_count="$(awk -F'|' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
           pending_count="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
           remote_only_count="$(awk -F'|' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
-          [[ "${applied_count}" == "177" && "${pending_count}" == "1" && "${remote_only_count}" == "0" ]] || {
-            echo "::error::Expected 177 applied + 1 pending + 0 remote-only; found applied=${applied_count}, pending=${pending_count}, remote_only=${remote_only_count}."
+          [[ "${applied_count}" == "179" && "${pending_count}" == "0" && "${remote_only_count}" == "0" ]] || {
+            echo "::error::Expected 179 applied + 0 pending + 0 remote-only; found applied=${applied_count}, pending=${pending_count}, remote_only=${remote_only_count}."
             exit 1
           }
           {
             echo "## Read-only Staging migration reconciliation"
             echo "- Project: higoadrzxnhzbbwhdbmh"
-            echo "- Source migration files: 178"
+            echo "- Source migration files: 179"
             echo "- Remote applied history rows: ${applied_count}"
-            echo "- Local-only pending source: 20261222183000_reseller_cutoff_provisional_finalization.sql"
+            echo "- Local-only pending source: none"
             echo "- Remote-only history rows: ${remote_only_count}"
             echo "- Supabase migration repair executed: no"
             echo "- DDL/schema mutation executed: no"

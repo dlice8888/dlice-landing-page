@@ -1,7 +1,43 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(20);
+SELECT plan(32);
 SELECT has_column('public','reseller_sales_orders','pricing_state','orders record provisional/finalized pricing lifecycle');
+SELECT has_column('public','reseller_sales_orders','approval_status','new reseller orders carry a separate HQ approval state');
+SELECT ok(to_regprocedure('public.dlice_list_reseller_order_approvals(uuid,integer)') IS NOT NULL,
+ 'Owner approval inbox RPC exists');
+SELECT ok(to_regprocedure('public.dlice_decide_reseller_order_approval(uuid,uuid,text,text)') IS NOT NULL,
+ 'Owner order decision RPC exists');
+SELECT ok(has_function_privilege('service_role','public.dlice_list_reseller_order_approvals(uuid,integer)','EXECUTE')
+ AND has_function_privilege('service_role','public.dlice_decide_reseller_order_approval(uuid,uuid,text,text)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','public.dlice_list_reseller_order_approvals(uuid,integer)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','public.dlice_decide_reseller_order_approval(uuid,uuid,text,text)','EXECUTE'),
+ 'approval RPCs are service-role-only');
+SELECT ok(EXISTS(SELECT 1 FROM pg_indexes WHERE schemaname='public'
+ AND indexname='reseller_order_approvals_order_type_unique')
+ AND (SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='public.reseller_order_approvals'::regclass),
+ 'approval records are unique per order/type and forced-RLS');
+SELECT ok(EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.reseller_order_approvals'::regclass
+ AND tgname='reseller_order_approval_immutable' AND NOT tgisinternal),
+ 'approval decisions have an immutable transition trigger');
+SELECT ok(EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.reseller_order_approvals'::regclass
+ AND conname='reseller_order_approvals_decision_reason_check'),
+ 'approved/rejected decisions require a reason');
+SELECT has_table('internal','reseller_cutoff_finalizer_runs','internal cron execution ledger records every finalizer run');
+SELECT ok((SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='internal.reseller_cutoff_finalizer_runs'::regclass)
+ AND NOT has_table_privilege('anon','internal.reseller_cutoff_finalizer_runs','SELECT')
+ AND NOT has_table_privilege('authenticated','internal.reseller_cutoff_finalizer_runs','SELECT')
+ AND NOT has_table_privilege('service_role','internal.reseller_cutoff_finalizer_runs','SELECT'),
+ 'finalizer run ledger is forced-RLS and inaccessible to API roles');
+SELECT ok(has_function_privilege('postgres','internal.run_reseller_cutoff_finalizer(integer)','EXECUTE')
+ AND NOT has_function_privilege('service_role','internal.run_reseller_cutoff_finalizer(integer)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','internal.run_reseller_cutoff_finalizer(integer)','EXECUTE'),
+ 'scheduler wrapper can only be invoked by the database owner');
+SELECT ok(EXISTS(SELECT 1 FROM cron.job WHERE jobname='dlice-reseller-cutoff-finalizer'
+ AND schedule='* * * * *' AND username='postgres' AND active),
+ 'independent Postgres cron invokes the cutoff finalizer every minute');
+SELECT ok(position('session_user<>''postgres''' in pg_get_functiondef('public.dlice_finalize_due_reseller_sales_orders(integer)'::regprocedure))>0
+ AND position('session_user<>''postgres''' in pg_get_functiondef('public.dlice_finalize_reseller_sales_order(uuid)'::regprocedure))>0,
+ 'only service-role requests or postgres scheduler context can execute finalization');
 SELECT has_column('public','reseller_sales_orders','cutoff_at','orders persist timezone-aware H-2 cutoff');
 SELECT has_column('public','reseller_sales_orders','finalized_at','orders persist finalization timestamp');
 SELECT has_table('public','reseller_sales_order_provisional_items','provisional quantities are stored separately from immutable priced items');

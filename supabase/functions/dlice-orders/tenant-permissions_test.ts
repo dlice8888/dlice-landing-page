@@ -98,13 +98,15 @@ Deno.test("inactive memberships cannot contribute permissions", () => {
   }
 });
 
-Deno.test("only individually scoped P01-P09 and PO acceptance actions are available before release", () => {
+Deno.test("only individually scoped P01-P09, PO and reseller acceptance actions are available before release", () => {
   const protectedActions = [
     "admin-list-orders",
     "admin-set-permissions",
     "erp-create-pos-sale",
     "erp-list-finance",
     "erp-accept-tenant-invite",
+    "erp-list-reseller-order-approvals",
+    "erp-decide-reseller-order-approval",
     "erp-stock-movement",
     "erp-save-inventory",
     "erp-create-purchase-order",
@@ -120,6 +122,10 @@ Deno.test("only individually scoped P01-P09 and PO acceptance actions are availa
     "erp-list-shifts",
     "erp-list-assignments",
     "erp-create-stock-transfer",
+    "erp-list-reseller-order-catalog",
+    "erp-list-reseller-sales-orders",
+    "erp-create-reseller-sales-order",
+    "erp-edit-reseller-sales-order",
     "erp-create-purchase-requisition",
     "erp-transition-purchase-requisition",
     "erp-list-purchase-orders",
@@ -129,7 +135,7 @@ Deno.test("only individually scoped P01-P09 and PO acceptance actions are availa
     "erp-update-purchase-order",
   ];
   if (scopedAcceptanceActions.some((action) => isTenantSensitiveAction(action))) {
-    throw new Error("Only certified P01-P09 and PO acceptance actions may pass the pre-release gate");
+    throw new Error("Only individually certified tenant-scoped actions may pass the pre-release gate");
   }
   const exemptActions = ["admin-login", "admin-session-info", "track-order"];
   if (exemptActions.some((action) => isTenantSensitiveAction(action))) {
@@ -239,6 +245,10 @@ Deno.test("global tenant release never bypasses per-action tenant-scope certific
     "erp-list-inventory",
     "erp-list-assignments",
     "erp-create-stock-transfer",
+    "erp-list-reseller-order-catalog",
+    "erp-list-reseller-sales-orders",
+    "erp-create-reseller-sales-order",
+    "erp-edit-reseller-sales-order",
     "erp-create-purchase-requisition",
     "erp-transition-purchase-requisition",
     "erp-list-purchase-orders",
@@ -246,6 +256,10 @@ Deno.test("global tenant release never bypasses per-action tenant-scope certific
     "erp-create-purchase-order-approval-policy",
     "erp-approve-purchase-order-approval-policy",
     "erp-update-purchase-order",
+    "erp-list-reseller-order-catalog",
+    "erp-list-reseller-sales-orders",
+    "erp-create-reseller-sales-order",
+    "erp-edit-reseller-sales-order",
     "admin-login",
     "admin-session-info",
   ];

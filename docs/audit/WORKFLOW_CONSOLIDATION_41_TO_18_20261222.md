@@ -110,9 +110,8 @@ The 41-file table above is the historical pre-consolidation baseline. Domain 01 
 - PR #435 added `.github/workflows/executive-command-center.yml` and passed exact-head contract/static/evidence checks plus the protected Staging Owner-only runtime acceptance.
 - PR #436 removed the two superseded Owner Command Center source workflow files after the replacement passed.
 - Cleanup merge: `c4c844ae8d41fc62aac843fcf97c33a4eae83d7e`.
-- Current Staging workflow YAML count: **40**.
-- Current open PR count: **45**.
-- Current open issue count: **18** (#322–#339).
-- Main workflow YAML count: **18**.
+- Latest live measurement from GitHub API (22 Dec 2026, after additional workflow/PR activity): Staging branch HEAD `8f3634bea50ee26ba11cf3e5bf2a877c643c2865`; Staging workflow YAML files **32**; main workflow YAML files **19**; open PRs **41**; open issues remain the canonical **18** (#322–#339).
+- Counts are measured from the branch trees and open-PR search, not inferred from this historical mapping table. The main branch is currently one workflow over the 18-file target; Staging is 14 over; active PRs are 23 over.
+- No workflow files or open PRs were mass-deleted as part of this update. The 18-domain ownership map is not yet a physically completed consolidation.
 
 This is a domain-level workflow consolidation result only. It does not certify Executive business E6 or the other 17 workflow domains. Continue to preserve source workflow files until each canonical replacement has passed its own acceptance gates. Production remains audit-only; tenant/public routing release flags remain false.

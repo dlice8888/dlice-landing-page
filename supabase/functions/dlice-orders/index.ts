@@ -835,6 +835,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-executive-approval-history","erp-executive-list-approval-delegations","erp-executive-create-approval-delegation",
     "erp-executive-approve-approval-delegation","erp-executive-revoke-approval-delegation",
   ]);
+  const resellerOrderApprovalActions = new Set(["erp-list-reseller-order-approvals","erp-decide-reseller-order-approval"]);
+  if (resellerOrderApprovalActions.has(action) && !isPlatformOwner) {
+    return fail("Hanya Platform Owner yang dapat memutuskan persetujuan sales order reseller.",403,origin);
+  }
   // This broad action gate is only the first layer: the approval RPC still checks
   // tenant role, branch, category, SoD, amount limit, delegation and expiry.
   if (!isPlatformOwner && executiveApprovalActions.has(action) && !actor.profile.permissions.includes("*") &&
@@ -3651,7 +3655,32 @@ if(action==="erp-executive-branch-kpis"){
     return json(result, 200, origin);
   }
 
-  if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order"].includes(action)) {
+    // Platform Owner approval inbox and decisions are global HQ actions, not branch-scoped reseller actions.
+    if (action === "erp-list-reseller-order-approvals") {
+      if (!isPlatformOwner) return fail("Hanya Platform Owner.",403,origin);
+      const { data, error } = await admin.rpc("dlice_list_reseller_order_approvals", {
+        p_actor_user_id: actor.user.id, p_limit: Math.min(100,Math.max(1,Number(body.limit)||50)),
+      });
+      if (error) return fail("Antrean persetujuan reseller belum tersedia atau akses ditolak.",409,origin);
+      return json({approvals:data?.approvals||[]},200,origin);
+    }
+    if (action === "erp-decide-reseller-order-approval") {
+      if (!isPlatformOwner) return fail("Hanya Platform Owner.",403,origin);
+      const orderId=safeText(body.order_id,80),decision=safeText(body.decision,20),reason=safeText(body.reason,1000);
+      if (!/^[0-9a-f-]{36}$/i.test(orderId)||!["approved","rejected"].includes(decision)||reason.length<8)
+        return fail("Order, keputusan, dan alasan persetujuan wajib diisi dengan benar.",422,origin);
+      const { data, error } = await admin.rpc("dlice_decide_reseller_order_approval", {
+        p_actor_user_id: actor.user.id, p_order_id: orderId, p_decision: decision, p_reason: reason,
+      });
+      if (error) return fail(error.message?.includes("RESELLER_PRICE_FINALIZATION_REQUIRED")
+        ? "Harga order belum final; persetujuan baru dapat diberikan setelah cutoff."
+        : error.message?.includes("RESELLER_ORDER_APPROVAL_ALREADY_DECIDED")
+        ? "Order sudah memiliki keputusan persetujuan."
+        : "Keputusan persetujuan order reseller ditolak.",409,origin);
+      return json({decision:data},200,origin);
+    }
+  
+if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order","erp-edit-reseller-sales-order"].includes(action)) {
     if (!actor) return fail("Sesi operasional tidak valid.", 401, origin);
     const branchId = safeText(body.branch_id, 80);
     const hasScopedBranchAccess = branchId ? await branchAccess(branchId) : false;
@@ -3673,25 +3702,24 @@ if(action==="erp-executive-branch-kpis"){
       return json(data, 200, origin);
     }
     if (action === "erp-list-reseller-sales-orders") {
-      const { data: finalized, error: finalizeError } = await admin.rpc("dlice_finalize_due_reseller_sales_orders", { p_limit: 100 });
-      if (finalizeError || Number(finalized?.failedCount || 0) > 0)
-        return fail("Finalisasi harga order setelah cutoff gagal. Tagihan belum dapat diterbitkan.", 409, origin);
+      const limit=Math.min(100,Math.max(1,Number(body.limit)||50));
       const { data, error } = await admin.rpc("dlice_list_reseller_sales_orders", {
-        p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
-        p_limit: Math.min(100, Math.max(1, Number(body.limit) || 50)),
+        p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId, p_limit: limit,
       });
-      if (error) return fail("Riwayat sales order reseller gagal dimuat.", 409, origin);
+      if (error) return fail("Riwayat sales order reseller gagal dimuat. Pastikan membership aktif dan scope cabang diizinkan.", 409, origin);
       return json(data, 200, origin);
     }
     if (action === "erp-edit-reseller-sales-order") {
       const orderId = safeText(body.order_id, 80);
       const expectedVersion = Number(body.expected_version);
       const items = body.items;
-      if (!orderId || !Number.isInteger(expectedVersion) || expectedVersion < 1 || !Array.isArray(items))
-        return fail("Order, versi data, dan item pesanan wajib diisi.", 422, origin);
+      const idempotencyKey = safeText(body.idempotency_key, 160);
+      if (!orderId || !Number.isInteger(expectedVersion) || expectedVersion < 1 || !Array.isArray(items) || !idempotencyKey)
+        return fail("Order, versi data, item pesanan, dan kunci idempotensi wajib diisi.", 422, origin);
       const { data, error } = await admin.rpc("dlice_edit_reseller_sales_order_provisional", {
         p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
         p_order_id: orderId, p_expected_version: expectedVersion, p_items: items,
+        p_idempotency_key: idempotencyKey,
       });
       if (error) return fail(error.message?.includes("RESELLER_ORDER_NOT_EDITABLE_OR_STALE")
         ? "Pesanan sudah melewati cutoff atau berubah. Muat ulang pesanan."
@@ -3707,9 +3735,6 @@ if(action==="erp-executive-branch-kpis"){
     const key = safeText(body.idempotency_key, 160);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fulfillmentDate) || !Array.isArray(items) || !key)
       return fail("Tanggal, item, dan kunci idempotensi wajib diisi.", 422, origin);
-    const { data: finalized, error: finalizeError } = await admin.rpc("dlice_finalize_due_reseller_sales_orders", { p_limit: 100 });
-    if (finalizeError || Number(finalized?.failedCount || 0) > 0)
-      return fail("Finalisasi harga order setelah cutoff gagal. Pesanan baru belum dapat diproses.", 409, origin);
     const { data, error } = await admin.rpc("dlice_create_reseller_sales_order_provisional", {
       p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
       p_fulfillment_date: fulfillmentDate, p_items: items,
