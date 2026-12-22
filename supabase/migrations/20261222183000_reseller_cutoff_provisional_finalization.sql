@@ -345,11 +345,11 @@ BEGIN
       'total_idr',CASE WHEN o.pricing_state='finalized' THEN o.total_idr ELSE NULL END,
       'currency',o.currency,'submitted_at',o.submitted_at,
       'items',CASE WHEN o.pricing_state='finalized' THEN
-        (SELECT coalesce(jsonb_agg(jsonb_build_object('product_name',i.product_name_snapshot,'quantity',i.quantity,
+        (SELECT coalesce(jsonb_agg(jsonb_build_object('product_id',i.product_id,'product_name',i.product_name_snapshot,'quantity',i.quantity,
           'unit_price_idr',i.unit_price_idr,'line_total_idr',i.line_total_idr) ORDER BY i.created_at),'[]'::jsonb)
          FROM public.reseller_sales_order_items i WHERE i.order_id=o.id)
         ELSE
-        (SELECT coalesce(jsonb_agg(jsonb_build_object('product_name',i.product_name_snapshot,'quantity',i.quantity,
+        (SELECT coalesce(jsonb_agg(jsonb_build_object('product_id',i.product_id,'product_name',i.product_name_snapshot,'quantity',i.quantity,
           'unit_price_idr',NULL,'line_total_idr',NULL) ORDER BY i.created_at),'[]'::jsonb)
          FROM public.reseller_sales_order_provisional_items i WHERE i.order_id=o.id)
       END
