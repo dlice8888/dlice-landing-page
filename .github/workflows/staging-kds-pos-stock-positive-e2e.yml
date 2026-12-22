@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_staging_mutations:
-        description: "Confirm QA-only Cashier POS/KDS/stock and cash-drawer mutations in staging; cashier assignment acceptance must already pass"
+        description: "Confirm Owner-attested Cashier/POS membership repair and QA-only POS/KDS/stock/cash-drawer mutations in D’Lice Staging only"
         required: true
         type: boolean
         default: false
@@ -63,6 +63,26 @@ jobs:
             echo "::error title=STAGING PREFLIGHT BLOCKED::Service-role key format is invalid; no business-flow mutations ran."
             exit 2
           fi
+      - name: Apply Owner-attested Cashier/POS membership through the atomic audited RPC
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+          CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+        run: |
+          set +x
+          node --check tests/staging/owner-cashier-access-attestation.mjs
+          node tests/staging/owner-cashier-access-attestation.mjs
+      - name: Verify Cashier POS-only membership and branch isolation before E6
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+        run: node tests/staging/cashier-access-positive.mjs
       - name: Run Cashier POS → payment → KDS → recipe stock → cash reconciliation → shift close E2E
         env:
           STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
