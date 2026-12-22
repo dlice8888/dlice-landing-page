@@ -1,7 +1,7 @@
 # Canonical 18 workflow consolidation map
 
-Baseline: Staging `70ed4aef1f3ea74508844945c5ad01fac042f1f3`.
-Observed workflow YAML count: 36 on Staging, 18 on main. This document is an inventory and consolidation contract; it does not delete or rename workflow files. Each source workflow must be migrated with all triggers, permissions, concurrency rules, secrets/environment gates, artifacts, and job dependencies preserved before a source file is retired.
+Baseline before this PR: Staging HEAD 8f3634bea50ee26ba11cf3e5bf2a877c643c2865; main HEAD 6f9339d2eec5cf1ab4094869c5fda8326e478e67.
+Measured workflow YAML count before this PR: 32 on Staging, 19 on main. This PR retires one stale, unsafe migration-history repair workflow on main, yielding 18 on main; Staging remains 32. The table below is a domain-level target map, not yet a complete file/job crosswalk against the current 32 Staging files. No additional workflow may be retired until its triggers, permissions, concurrency rules, secrets/environment gates, artifacts, and job dependencies are mapped and preserved.
 
 | Canonical workflow | Existing Staging workflow files to absorb |
 |---|---|
@@ -22,7 +22,7 @@ Observed workflow YAML count: 36 on Staging, 18 on main. This document is an inv
 | 15 Admin & Access Control | `internal-table-deny-policy-contract.yml`, `staging-owner-auth-repair.yml`, `staging-provision-it-identity.yml`, `staging-cashier-access-acceptance.yml` (main) |
 | 16 SaaS Tenant Management | `staging-tenant-isolation-acceptance.yml`, `staging-rest-deny-runtime.yml`, `staging-p0-public.yml`, `staging-pr308-readonly-tenant-acceptance.yml` |
 | 17 Integrations & Automation | `feature-acceptance-midtrans.yml`, `staging-runtime-cors-probes.yml`, `staging-scheduled-mutation-gate.yml` |
-| 18 Quality, Compliance & Security | `quality-checks.yml`, `disposable-migration-replay.yml`, `disposable-backup-restore-drill.yml`, `staging-migration-history-repair.yml`, `staging-mutation-policy-audit.yml`, `staging-p0-smoke.yml`, `150-branch-concurrency.yml`, `reusable-node-contract.yml`, `reusable-postgres-qa-script.yml`, `staging-pos-migration-version-reconciliation.yml` (cross-domain), `staging-reseller-price-boundaries.yml` (cross-domain), `verify-superpowers.yml` (main) |
+| 18 Quality, Compliance & Security | `quality-checks.yml`, `disposable-migration-replay.yml`, `disposable-backup-restore-drill.yml`, `staging-migration-reconciliation.yml (read-only replacement)`, `staging-mutation-policy-audit.yml`, `staging-p0-smoke.yml`, `150-branch-concurrency.yml`, `reusable-node-contract.yml`, `reusable-postgres-qa-script.yml`, `staging-pos-migration-version-reconciliation.yml` (cross-domain), `staging-reseller-price-boundaries.yml` (cross-domain), `verify-superpowers.yml` (main) |
 
 ## Shared workflows and duplicate candidates
 
