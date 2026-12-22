@@ -66,7 +66,7 @@ jobs:
           test -f supabase/migrations/20261222130443_20261222183000_reseller_cutoff_provisional_finalization.sql
           test -f supabase/migrations/20261222130531_20261222183001_reseller_cutoff_service_only_rls_policies.sql
           test -f docs/migration-source-archive/20261208/20261205150000_audited_branch_manager_sales_admin_activation.sql
-          echo "PASS: 178 canonical migration sources are present."
+          echo "PASS: 179 canonical migration sources are present."
 
       - name: Read remote migration history without mutation
         env:
