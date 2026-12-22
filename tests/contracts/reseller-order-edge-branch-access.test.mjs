@@ -9,7 +9,7 @@ const edge = readFileSync(
   "utf8",
 );
 const migration = readFileSync(
-  new URL("../../supabase/migrations/20261222183000_reseller_cutoff_provisional_finalization.sql", import.meta.url),
+  new URL("../../supabase/migrations/20261222130443_20261222183000_reseller_cutoff_provisional_finalization.sql", import.meta.url),
   "utf8",
 );
 
