@@ -28,6 +28,15 @@ on:
       - "scripts/qa/owner-reseller-pricelist-import-staging.mjs"
       - "scripts/qa/reseller-price-boundary-staging.mjs"
       - "tests/contracts/owner-reseller-staging-workflows.test.mjs"
+      - "scripts/qa/reseller-sales-order-staging.mjs"
+      - "scripts/qa/reseller-cookies-order-staging.mjs"
+      - "scripts/qa/reseller-e6-staging.mjs"
+      - "tests/contracts/reseller-authenticated-order-e2e.test.mjs"
+      - "tests/contracts/reseller-cookies-order-acceptance.test.mjs"
+      - "tests/contracts/reseller-e6-stable-fixture-contract.test.mjs"
+      - ".github/workflows/staging-reseller-sales-order-e2e.yml"
+      - ".github/workflows/staging-reseller-cookies-order-e2e.yml"
+      - ".github/workflows/reseller-e6-staging.yml"
       - ".github/workflows/reseller-sales-pricing.yml"
   workflow_dispatch:
     inputs:
