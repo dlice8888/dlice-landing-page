@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(55);
+SELECT plan(56);
 
 -- Deterministic fixtures; the transaction is rolled back after assertions.
 INSERT INTO public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
@@ -359,6 +359,15 @@ SELECT throws_ok(
  'rejects mutation of the immutable order timeline'
 );
 
+
+-- Tenant Owner retains tenant-wide authority; operational branch roles require an active branch assignment.
+DELETE FROM public.branch_assignments
+WHERE user_id='c6000000-0000-4000-8000-000000000010'
+  AND branch_id='c6000000-0000-4000-8000-000000000101';
+SELECT ok(NOT EXISTS(SELECT 1 FROM public.branch_assignments
+ WHERE user_id='c6000000-0000-4000-8000-000000000010'
+   AND branch_id='c6000000-0000-4000-8000-000000000101'),
+ 'tenant owner fixture has no branch assignment and relies on tenant-wide membership scope');
 
 -- New provisional lifecycle: no amount or immutable price evidence exists before cutoff.
 CREATE TEMP TABLE reseller_provisional_created AS
