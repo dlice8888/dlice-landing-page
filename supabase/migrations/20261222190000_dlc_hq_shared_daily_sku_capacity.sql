@@ -11,7 +11,8 @@ CREATE TABLE IF NOT EXISTS public.branch_product_daily_capacity_policy (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE public.branch_product_daily_capacity_policy ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.branch_product_daily_capacity_policy FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON public.branch_product_daily_capacity_policy FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.branch_product_daily_capacity_policy TO service_role;
 
 -- Explicit business rule supplied for DLC-HQ. This is a quota policy, not the
 -- branch-wide daily_order_capacity and does not enable online ordering.
