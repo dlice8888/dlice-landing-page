@@ -25,8 +25,9 @@ SELECT ok(NOT has_function_privilege('anon','public.dlice_guard_reseller_payment
 SELECT ok(EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='public.reseller_sales_orders'::regclass
  AND tgname='reseller_payment_requires_finalized_price' AND NOT tgisinternal),'payment status changes are blocked before price finalization');
 SELECT ok(to_regclass('public.reseller_sales_orders_finalization_key_unique') IS NOT NULL,'finalization key is unique and retry-safe');
-SELECT ok(position('v_order.cutoff_at' in pg_get_functiondef('public.dlice_finalize_reseller_sales_order(uuid)'::regprocedure))>0
- AND position('statement_timestamp()' in pg_get_functiondef('public.dlice_finalize_reseller_sales_order(uuid)'::regprocedure))=0,
+SELECT ok(position('cp.effective_from<=v_order.cutoff_at' in pg_get_functiondef('public.dlice_finalize_reseller_sales_order(uuid)'::regprocedure))>0
+ AND position('cp.effective_to>v_order.cutoff_at' in pg_get_functiondef('public.dlice_finalize_reseller_sales_order(uuid)'::regprocedure))>0
+ AND position('cp.effective_from<=statement_timestamp()' in pg_get_functiondef('public.dlice_finalize_reseller_sales_order(uuid)'::regprocedure))=0,
  'policy effective window is resolved at the persisted cutoff instant, not delayed execution time');
 SELECT ok(position('RESELLER_TIER1_RETAIL_PRICE_PARITY_REQUIRED' in pg_get_functiondef('public.dlice_finalize_reseller_sales_order(uuid)'::regprocedure))>0
  AND position('customer_type=''standard''' in pg_get_functiondef('public.dlice_finalize_reseller_sales_order(uuid)'::regprocedure))>0,
