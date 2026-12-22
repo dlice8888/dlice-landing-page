@@ -9,14 +9,14 @@ const script = readFileSync(
   "utf8",
 );
 const workflow = readFileSync(
-  new URL("../../.github/workflows/staging-reseller-sales-order-e2e.yml", import.meta.url),
+  new URL("../../.github/workflows/reseller-sales-pricing.yml", import.meta.url),
   "utf8",
 );
 
 test("reseller staging order E2E is explicitly gated and staging-environment only", () => {
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /push:\s*\n\s*branches: \[staging, chore\/staging-role-account-identifiers\]/);
-  assert.match(workflow, /confirm_staging_mutations/);
+  assert.match(workflow, /confirm_reseller_order_mutations/);
   assert.match(workflow, /inputs\.confirm_staging_mutations == true/);
   assert.match(workflow, /vars\.RESELLER_ORDER_E2E_FIXTURE_READY == 'true'/);
   assert.match(workflow, /\[run-reseller-order-e2e\]/);
