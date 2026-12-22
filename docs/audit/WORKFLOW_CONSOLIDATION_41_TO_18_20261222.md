@@ -115,3 +115,84 @@ The 41-file table above is the historical pre-consolidation baseline. Domain 01 
 - No workflow files or open PRs were mass-deleted as part of this update. The 18-domain ownership map is not yet a physically completed consolidation.
 
 This is a domain-level workflow consolidation result only. It does not certify Executive business E6 or the other 17 workflow domains. Continue to preserve source workflow files until each canonical replacement has passed its own acceptance gates. Production remains audit-only; tenant/public routing release flags remain false.
+
+
+## Live Staging inventory and exact 32 → 18 owner map — 22 Dec 2026 20:45 WIB
+
+This addendum supersedes the earlier 41-file count and historical 41→18 source table for the current Staging branch. Live GitHub API measurements at refresh:
+- Staging HEAD before the feature-ledger refresh: `59fb6ebe336f2f2653fabede8540bed5449f84f4`.
+- Staging workflow YAML files: **32** (directory listing of `.github/workflows`).
+- Main workflow YAML files: **18**.
+- Open PRs: **32** (REST `GET /pulls?state=open`, all pages returned within first 100).
+- Canonical open issues: **18**, #322–#339.
+- The feature evidence ledger was then refreshed in commit `7de6cb47b5f0e1562b127e4d4e775598eb1604ad`.
+
+### Current source workflow → canonical domain owner
+
+| Current Staging workflow | Observed events | Top-level jobs | Canonical owner |
+|---|---|---|---|
+| `150-branch-concurrency.yml` | push, pull_request, workflow_dispatch | branch-concurrency | 08 Branch Operations |
+| `branch-operations-disposable-replay.yml` | pull_request, workflow_dispatch | disposable-replay | 08 Branch Operations |
+| `crm-disposable-db.yml` | push, pull_request, workflow_dispatch | replay-and-security | 10 CRM & Loyalty |
+| `disposable-backup-restore-drill.yml` | push, pull_request, workflow_dispatch | backup-restore | 18 Quality / Compliance / Security |
+| `disposable-migration-replay.yml` | workflow_dispatch, pull_request, push | migration-replay | 18 Quality / Compliance / Security |
+| `executive-command-center.yml` | pull_request, push | reusable-contract, contract, owner-command-center-runtime | 01 Executive Command Center |
+| `feature-acceptance-midtrans.yml` | pull_request, push, workflow_dispatch | reusable-feature-evidence, feature-evidence-acceptance, reusable-midtrans-provider, midtrans-provider-contracts | 17 Integrations & Automation (POS payment adapter remains a linked contract) |
+| `internal-table-deny-policy-contract.yml` | push, pull_request | reusable-contract, contract | 15 Admin & Access Control |
+| `pos-checkout.yml` | workflow_dispatch | cashier-access-verification, cashier-pos-e6 | 02 POS & Checkout |
+| `procurement-supplier.yml` | push, pull_request | requisition-contract, receiving-contract, contract | 07 Procurement & Supplier |
+| `quality-checks.yml` | push, pull_request, workflow_dispatch | static-checks | 18 Quality / Compliance / Security |
+| `reseller-sales-pricing.yml` | pull_request, push, workflow_dispatch | contracts, owner-import, resolver-boundaries, authenticated-reseller-e6, cookies-reseller-order, authenticated-reseller-order | 03 Order Management (Owner catalog/pricing is a linked 05 Menu & Recipe acceptance) |
+| `reusable-node-contract.yml` | workflow_call | run-contract | 18 Quality / Compliance / Security |
+| `reusable-postgres-qa-script.yml` | workflow_call | postgres-qa | 18 Quality / Compliance / Security |
+| `staging-e6-fixture-cleanup.yml` | workflow_dispatch | cleanup | 18 Quality / Compliance / Security |
+| `staging-hr-onboarding-e2e.yml` | workflow_dispatch, push | hr-onboarding-e2e | 12 HR & Workforce |
+| `staging-kds-pos-stock-positive-e2e.yml` | workflow_dispatch | kds-pos-stock | 04 Kitchen & Production |
+| `staging-kitchen-kds-contract.yml` | pull_request, push | reusable-contract, kitchen-kds-offline-contract | 04 Kitchen & Production |
+| `staging-migration-reconciliation.yml` | workflow_dispatch | reconcile | 18 Quality / Compliance / Security |
+| `staging-mutation-policy-audit.yml` | workflow_dispatch, schedule, pull_request, push | policy-audit | 18 Quality / Compliance / Security |
+| `staging-owner-auth-repair.yml` | workflow_dispatch | repair-existing-owner | 15 Admin & Access Control |
+| `staging-p0-public.yml` | workflow_dispatch, push | public-p0 | 16 SaaS Tenant Management |
+| `staging-p0-smoke.yml` | workflow_dispatch, push | browser-smoke | 16 SaaS Tenant Management |
+| `staging-pr308-readonly-tenant-acceptance.yml` | push | read-only-acceptance | 16 SaaS Tenant Management |
+| `staging-procurement-positive-e2e.yml` | workflow_dispatch | purchase-to-stock | 07 Procurement & Supplier |
+| `staging-provision-it-identity.yml` | workflow_dispatch | provision | 15 Admin & Access Control |
+| `staging-qa-finance-controller-provisioning.yml` | pull_request, workflow_dispatch | contract-tests, provision-qa-finance-controller | 11 Finance & Accounting |
+| `staging-rest-deny-runtime.yml` | pull_request, push | reusable-rest-deny, rest-deny | 15 Admin & Access Control |
+| `staging-runtime-cors-probes.yml` | push, pull_request, workflow_dispatch | cors-probes | 17 Integrations & Automation |
+| `staging-scheduled-mutation-gate.yml` | pull_request, push | contract | 18 Quality / Compliance / Security |
+| `staging-tenant-isolation-acceptance.yml` | workflow_dispatch, push | tenant-isolation | 16 SaaS Tenant Management |
+| `stock-transfer-tenant-boundary.yml` | pull_request, push | boundary-regression | 06 Inventory & Warehouse |
+
+### Canonical 18 workflow targets and gaps
+
+The target file names remain:
+1. `executive-command-center.yml`
+2. `pos-checkout.yml`
+3. `order-management.yml`
+4. `kitchen-production.yml`
+5. `menu-recipe.yml`
+6. `inventory-warehouse.yml`
+7. `procurement-supplier.yml`
+8. `branch-operations.yml`
+9. `delivery-fulfillment.yml`
+10. `crm-loyalty.yml`
+11. `finance-accounting.yml`
+12. `hr-workforce.yml`
+13. `franchise-expansion.yml`
+14. `bi-analytics.yml`
+15. `admin-access-control.yml`
+16. `saas-tenant-management.yml`
+17. `integrations-automation.yml`
+18. `quality-compliance-security.yml`
+
+Current workflow inventory is a **routing plan, not a deletion authorization**. There is no dedicated Staging workflow source today for Menu & Recipe (Owner catalog/recipe contracts are partly embedded in reseller pricing), Delivery & Fulfillment, Franchise & Expansion, or BI & Analytics. Those domain contract/runtime jobs must be added to their canonical owner workflows before consolidation can be accepted. The six existing workflow families with non-canonical names must be migrated to their owner targets while preserving their event triggers, branch/path filters, secrets, environments, concurrency groups, permissions, job IDs, manual confirmation inputs and protected Staging mutation gates.
+
+### Physical consolidation acceptance
+
+- No source workflow is deleted until its complete job/step and trigger contract is ported and exact-head replacement CI passes.
+- `workflow_call` reusable jobs must be inlined or moved to repository-local composite actions outside `.github/workflows/` to reach the 18-YAML cap.
+- Manual-only Staging mutations and fixture cleanup remain manually dispatched with explicit confirmation and protected environment approval.
+- Every required job must execute; skipped, blocked, zero-job, or rate-limited checks are not PASS.
+- Current physical state remains **32 Staging workflows / 18 target**. No workflow deletion was made by this inventory update.
+- Current PR state remains **32 open / 18 target**. Do not close any PR until unique changed files, commits, migration source/history provenance, tests, workflow logic and runtime evidence have been ported or proven superseded.
