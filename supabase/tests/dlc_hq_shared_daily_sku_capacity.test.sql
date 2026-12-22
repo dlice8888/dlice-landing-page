@@ -1,0 +1,17 @@
+BEGIN;
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
+SELECT plan(12);
+SELECT has_table('public','branch_product_daily_capacity_policy','Per-branch daily SKU capacity policy exists');
+SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.branch_product_daily_capacity_policy'::regclass),'Policy table has RLS enabled');
+SELECT ok(NOT has_table_privilege('anon','public.branch_product_daily_capacity_policy','SELECT'),'anon cannot read capacity policy');
+SELECT ok(NOT has_table_privilege('authenticated','public.branch_product_daily_capacity_policy','SELECT'),'authenticated cannot read capacity policy');
+SELECT is((SELECT units_per_sku FROM public.branch_product_daily_capacity_policy WHERE branch_id='a536c3f4-668d-4877-91a9-e5df2bb7f2ac'),100,'DLC-HQ daily per-SKU quota is 100');
+SELECT has_trigger('public','pos_sale_items','pos_sale_items_daily_sku_capacity','POS item insertion enforces shared daily SKU quota');
+SELECT ok(position('branch_product_daily_capacity_policy' IN pg_get_functiondef('public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure))>0,'Online checkout lazily materializes configured branch capacity');
+SELECT ok(position('public.pos_sales' IN pg_get_functiondef('public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure))>0,'Online checkout counts POS quantities');
+SELECT ok(position('branch_capacity_policy_mismatch' IN pg_get_functiondef('public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure))>0,'Online checkout fails closed on mismatched capacity rows');
+SELECT ok(position('pos_refund_items' IN pg_get_functiondef('public.dlice_enforce_pos_daily_sku_capacity()'::regprocedure))>0,'POS quota accounts for processed item-level refunds');
+SELECT ok(position('order_reservations' IN pg_get_functiondef('public.dlice_enforce_pos_daily_sku_capacity()'::regprocedure))>0,'POS quota counts online reservations');
+SELECT ok(NOT has_function_privilege('anon','public.dlice_enforce_pos_daily_sku_capacity()','EXECUTE') AND NOT has_function_privilege('authenticated','public.dlice_enforce_pos_daily_sku_capacity()','EXECUTE'),'Trigger function is not directly executable by clients');
+SELECT * FROM finish();
+ROLLBACK;
