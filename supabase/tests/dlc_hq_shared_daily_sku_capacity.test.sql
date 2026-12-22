@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(15);
+SELECT plan(17);
 SELECT has_table('public','branch_product_daily_capacity_policy','Per-branch daily SKU capacity policy exists');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.branch_product_daily_capacity_policy'::regclass),'Policy table has RLS enabled');
 SELECT ok(NOT has_table_privilege('anon','public.branch_product_daily_capacity_policy','SELECT'),'anon cannot read capacity policy');
@@ -15,6 +15,8 @@ SELECT ok(position('public.pos_sales' IN pg_get_functiondef('public.create_order
 SELECT ok(position('branch_capacity_policy_mismatch' IN pg_get_functiondef('public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure))>0,'Online checkout fails closed on mismatched capacity rows');
 SELECT ok(position('pos_refund_items' IN pg_get_functiondef('public.dlice_enforce_pos_daily_sku_capacity()'::regprocedure))>0,'POS quota accounts for processed item-level refunds');
 SELECT ok(position('order_reservations' IN pg_get_functiondef('public.dlice_enforce_pos_daily_sku_capacity()'::regprocedure))>0,'POS quota counts online reservations');
+SELECT ok(position('reservation.status = ''consumed''' IN pg_get_functiondef('public.dlice_enforce_pos_daily_sku_capacity()'::regprocedure))>0,'POS quota retains already-paid online orders');
+SELECT ok(position('r.status = ''consumed''' IN pg_get_functiondef('public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure))>0,'Online checkout retains already-paid online orders in its quota');
 SELECT ok(NOT has_function_privilege('anon','public.dlice_enforce_pos_daily_sku_capacity()','EXECUTE') AND NOT has_function_privilege('authenticated','public.dlice_enforce_pos_daily_sku_capacity()','EXECUTE'),'Trigger function is not directly executable by clients');
 SELECT * FROM finish();
 ROLLBACK;
