@@ -39,10 +39,11 @@ test("cross-module read acceptance proves P2P, O2C and Finance tenant boundaries
   assert.ok(runtime.includes("secretValuesPrinted: false"));
 });
 
-test("protected Staging workflow supplies both existing test identities", () => {
+test("protected Staging workflow supplies the existing Branch Manager and active QA Finance Controller identities", () => {
   assert.ok(workflow.includes("node tests/runtime/dlice-cross-module-negative-acceptance.mjs"));
   assert.ok(workflow.includes("STAGING_BRANCH_MANAGER_USER_ID"));
-  assert.ok(workflow.includes("STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}"));
+  assert.ok(workflow.includes("STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_USER_ID }}"));
+  assert.ok(!workflow.includes("STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}"));
   assert.ok(runtime.includes('select: "user_id,role,is_active"'));
   assert.ok(runtime.includes('financeProfile.role !== "branch_worker"'));
   assert.ok(runtime.includes('select: "tenant_id,role,permissions,status"'));
