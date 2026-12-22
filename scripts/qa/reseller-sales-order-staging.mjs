@@ -265,7 +265,7 @@ try {
     method: "PATCH",
     headers: headers(service, { "Content-Type": "application/json", Prefer: "return=representation" }),
     body: JSON.stringify({ payment_status: "paid" }),
-  });
+  }, true);
   assert.notEqual(paymentGuard.status, 204,
     "Payment must not advance while the reseller order price remains provisional.");
   assert.match(JSON.stringify(paymentGuard.body), /RESELLER_PRICE_FINALIZATION_REQUIRED/,
