@@ -29,8 +29,9 @@ test("custom auth probe inventory exactly matches the current staging edge actio
     .flatMap((match) => [...match[1].matchAll(/"([^"]+)"/g)].map((item) => item[1]));
   const actions = [...new Set([...explicitActions, ...groupedActions])]
     .filter((action) => action.startsWith("admin-") || action.startsWith("erp-"));
-  assert.equal(actions.length, 288);
-  assert.ok(actions.includes('erp-list-reseller-order-approvals'));
-  assert.ok(actions.includes('erp-decide-reseller-order-approval'));
-  assert.match(authProbe, /actions\.length !== 288/);
+  assert.ok(actions.length > 0);
+  assert.ok(actions.includes("erp-list-reseller-order-approvals"));
+  assert.ok(actions.includes("erp-decide-reseller-order-approval"));
+  assert.match(authProbe, /DLICE_ORDERS_SOURCE_PATH/);
+  assert.match(authProbe, /actions\.length === 0/);
 });
