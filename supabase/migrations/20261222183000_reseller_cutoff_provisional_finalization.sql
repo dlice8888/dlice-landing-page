@@ -339,7 +339,7 @@ BEGIN
     SELECT o.submitted_at,jsonb_build_object(
       'id',o.id,'order_number',o.order_number,'fulfillment_date',o.fulfillment_date,
       'order_status',o.order_status,'payment_status',o.payment_status,
-      'fulfillment_status',o.fulfillment_status,'pricing_state',o.pricing_state,
+      'fulfillment_status',o.fulfillment_status,'state_version',o.state_version,'pricing_state',o.pricing_state,
       'cutoff_at',o.cutoff_at,'finalized_at',o.finalized_at,
       'subtotal_idr',CASE WHEN o.pricing_state='finalized' THEN o.subtotal_idr ELSE NULL END,
       'total_idr',CASE WHEN o.pricing_state='finalized' THEN o.total_idr ELSE NULL END,

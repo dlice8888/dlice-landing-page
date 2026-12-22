@@ -36,5 +36,6 @@ test("reseller workspace calls authenticated Edge actions and never calls privil
   assert.match(ui, /call\('erp-list-reseller-order-catalog'/);
   assert.match(ui, /call\('erp-list-reseller-sales-orders'/);
   assert.match(ui, /call\('erp-create-reseller-sales-order'/);
+  assert.match(ui, /call\('erp-edit-reseller-sales-order'/);
   assert.doesNotMatch(ui, /supabase\.rpc\('dlice_(?:list_reseller_order_catalog|list_reseller_sales_orders|create_reseller_sales_order)'/);
 });
