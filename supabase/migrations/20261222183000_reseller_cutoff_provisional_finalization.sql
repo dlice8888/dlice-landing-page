@@ -161,13 +161,28 @@ BEGIN
 END;
 $$;
 
+CREATE TABLE IF NOT EXISTS public.reseller_sales_order_edit_idempotency (
+  order_id uuid NOT NULL REFERENCES public.reseller_sales_orders(id) ON DELETE RESTRICT,
+  actor_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
+  idempotency_key text NOT NULL CHECK (length(idempotency_key) BETWEEN 8 AND 160),
+  payload_sha256 text NOT NULL,
+  state_version integer NOT NULL CHECK (state_version >= 1),
+  created_at timestamptz NOT NULL DEFAULT statement_timestamp(),
+  PRIMARY KEY(order_id,actor_user_id,idempotency_key)
+);
+ALTER TABLE public.reseller_sales_order_edit_idempotency ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.reseller_sales_order_edit_idempotency FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON public.reseller_sales_order_edit_idempotency FROM PUBLIC,anon,authenticated;
+GRANT SELECT,INSERT ON public.reseller_sales_order_edit_idempotency TO service_role;
+
 CREATE OR REPLACE FUNCTION public.dlice_edit_reseller_sales_order_provisional(
-  p_actor_user_id uuid,p_reseller_branch_id uuid,p_order_id uuid,p_expected_version integer,p_items jsonb
+  p_actor_user_id uuid,p_reseller_branch_id uuid,p_order_id uuid,p_expected_version integer,p_items jsonb,p_idempotency_key text
 ) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
 AS $$
 DECLARE v_order public.reseller_sales_orders%ROWTYPE; v_item jsonb; v_product_id uuid;
-  v_quantity integer; v_product_name text; v_count integer:=0;
+  v_quantity integer; v_product_name text; v_count integer:=0; v_payload_hash text;
+  v_existing public.reseller_sales_order_edit_idempotency%ROWTYPE;
 BEGIN
   IF coalesce(auth.jwt()->>'role','')<>'service_role' OR p_actor_user_id IS NULL THEN
     RAISE EXCEPTION 'TRUSTED_RESELLER_EDGE_CALL_REQUIRED' USING ERRCODE='42501';
@@ -175,6 +190,9 @@ BEGIN
   SELECT * INTO v_order FROM public.reseller_sales_orders
   WHERE id=p_order_id AND reseller_branch_id=p_reseller_branch_id FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'RESELLER_ORDER_NOT_FOUND' USING ERRCODE='P0002'; END IF;
+  IF length(btrim(coalesce(p_idempotency_key,''))) NOT BETWEEN 8 AND 160 THEN
+    RAISE EXCEPTION 'RESELLER_ORDER_EDIT_IDEMPOTENCY_KEY_INVALID' USING ERRCODE='22023';
+  END IF;
   IF NOT EXISTS (SELECT 1 FROM public.tenant_memberships m WHERE m.user_id=p_actor_user_id
     AND m.tenant_id=v_order.reseller_tenant_id AND m.status='active') THEN
     RAISE EXCEPTION 'ACTIVE_RESELLER_MEMBERSHIP_REQUIRED' USING ERRCODE='42501';
@@ -186,6 +204,17 @@ BEGIN
       AND a.starts_on <= (statement_timestamp() AT TIME ZONE v_order.timezone)::date
       AND (a.ends_on IS NULL OR a.ends_on >= (statement_timestamp() AT TIME ZONE v_order.timezone)::date)) THEN
     RAISE EXCEPTION 'RESELLER_BRANCH_SCOPE_DENIED' USING ERRCODE='42501';
+  END IF;
+  v_payload_hash:=encode(extensions.digest(jsonb_build_object('items',p_items,'expected_version',p_expected_version)::text,'sha256'),'hex');
+  PERFORM pg_advisory_xact_lock(hashtextextended(concat_ws(':',p_order_id,p_actor_user_id,p_idempotency_key),0));
+  SELECT * INTO v_existing FROM public.reseller_sales_order_edit_idempotency i
+  WHERE i.order_id=p_order_id AND i.actor_user_id=p_actor_user_id AND i.idempotency_key=p_idempotency_key FOR UPDATE;
+  IF FOUND THEN
+    IF v_existing.payload_sha256<>v_payload_hash THEN
+      RAISE EXCEPTION 'RESELLER_ORDER_EDIT_IDEMPOTENCY_MISMATCH' USING ERRCODE='23505';
+    END IF;
+    RETURN jsonb_build_object('orderId',p_order_id,'pricingState',v_order.pricing_state,
+      'stateVersion',v_existing.state_version,'replayed',true);
   END IF;
   IF v_order.pricing_state<>'provisional' OR statement_timestamp()>=v_order.cutoff_at
      OR v_order.state_version<>p_expected_version THEN
@@ -216,7 +245,9 @@ BEGIN
   INSERT INTO public.reseller_order_events(order_id,event_type,from_status,to_status,actor_user_id,metadata)
   VALUES(p_order_id,'order.provisional_edited','submitted','submitted',p_actor_user_id,
     jsonb_build_object('item_count',v_count,'state_version',v_order.state_version+1));
-  RETURN jsonb_build_object('orderId',p_order_id,'pricingState','provisional','stateVersion',v_order.state_version+1);
+  INSERT INTO public.reseller_sales_order_edit_idempotency(order_id,actor_user_id,idempotency_key,payload_sha256,state_version)
+  VALUES(p_order_id,p_actor_user_id,p_idempotency_key,v_payload_hash,v_order.state_version+1);
+  RETURN jsonb_build_object('orderId',p_order_id,'pricingState','provisional','stateVersion',v_order.state_version+1,'replayed',false);
 END;
 $$;
 
@@ -338,11 +369,11 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION public.dlice_create_reseller_sales_order_provisional(uuid,uuid,date,jsonb,text,text) FROM PUBLIC,anon,authenticated;
-REVOKE ALL ON FUNCTION public.dlice_edit_reseller_sales_order_provisional(uuid,uuid,uuid,integer,jsonb) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.dlice_edit_reseller_sales_order_provisional(uuid,uuid,uuid,integer,jsonb,text) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.dlice_finalize_reseller_sales_order(uuid) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.dlice_finalize_due_reseller_sales_orders(integer) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.dlice_create_reseller_sales_order_provisional(uuid,uuid,date,jsonb,text,text) TO service_role;
-GRANT EXECUTE ON FUNCTION public.dlice_edit_reseller_sales_order_provisional(uuid,uuid,uuid,integer,jsonb) TO service_role;
+GRANT EXECUTE ON FUNCTION public.dlice_edit_reseller_sales_order_provisional(uuid,uuid,uuid,integer,jsonb,text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.dlice_finalize_reseller_sales_order(uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.dlice_finalize_due_reseller_sales_orders(integer) TO service_role;
 
