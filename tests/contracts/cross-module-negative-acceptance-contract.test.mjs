@@ -54,6 +54,6 @@ test("protected Staging workflow supplies the existing Branch Manager and active
   assert.ok(workflow.includes("cross-module-negative-evidence.jsonl"));
   assert.ok(workflow.includes("CROSS_MODULE_EXIT_CODE"));
   assert.ok(workflow.includes("workflow_dispatch:"));
-  assert.doesNotMatch(workflow.slice(0, workflow.indexOf("permissions:")), /^\\s+(?:push|pull_request|schedule):/m);
+  assert.doesNotMatch(workflow.slice(0, workflow.indexOf("permissions:")), /^\s+(?:push|pull_request|schedule):/m);
   assert.ok(workflow.includes("refs/heads/test/staging-role-authorization-probes-20261215"));
 });
