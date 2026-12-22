@@ -16,6 +16,15 @@ This candidate implements the reseller order pricing lifecycle for the D'Lice Co
 - Repeated create, edit, and finalization requests replay their stored result; mismatched idempotency payloads are rejected.
 - Payment status cannot change until pricing is finalized. The reseller UI withholds final price and amount while the order remains provisional.
 
+## HQ order approval
+
+- Provisional create inserts exactly one pending `order` approval in `reseller_order_approvals`.
+- The Owner approval inbox lists orders only after their price has been finalized.
+- Only an active Platform Owner may approve/reject, with a required reason.
+- Approval decisions are idempotent for the same actor/decision/reason and immutable after the decision is recorded.
+- Payment status remains blocked until price is finalized and HQ order approval is approved.
+- Tenant Owner/Admin retain tenant-wide branch scope; branch-scoped operational roles require an active branch assignment. No operational branch member is currently assigned in the hosted reseller tenant.
+
 ## Database and Edge contract
 
 Migration: `20261222183000_reseller_cutoff_provisional_finalization.sql`.
@@ -27,11 +36,11 @@ RPCs:
 - `dlice_finalize_due_reseller_sales_orders`
 - `dlice_list_reseller_sales_orders` (updated to distinguish provisional and finalized lines)
 
-All lifecycle RPCs are service-role-only. The Edge Function remains the authenticated user boundary and passes the actor identity and branch context to the database. Provisional line data and edit-idempotency evidence have forced RLS and no direct anon/authenticated grants.
+All lifecycle and approval RPCs are service-role-only. The Edge Function remains the authenticated user boundary and passes the actor identity and branch context to the database. Provisional line data, edit-idempotency evidence, and approval records have forced RLS and no direct anon/authenticated grants.
 
 ## Operational finalization trigger
 
-The current Edge implementation processes due orders before listing reseller history or accepting a new reseller order. This is an on-demand safety net, not a verified independent scheduler. A scheduled worker/cron invocation and monitoring/alerting must be configured before the workflow is accepted for unattended operations.
+A dedicated `pg_cron` job invokes the private `internal.run_reseller_cutoff_finalizer(100)` wrapper every minute. It runs as the PostgreSQL `postgres` database session, not as an end-user JWT. The Edge Function does not invoke the global batch finalizer from reseller list/create requests, preventing a branch actor from triggering a cross-tenant batch operation. Each run is recorded in `internal.reseller_cutoff_finalizer_runs` with counts, status, and error summary; records are retained for 30 days. Alert delivery still needs to be connected before unattended operations are accepted.
 
 ## Verification gates
 
