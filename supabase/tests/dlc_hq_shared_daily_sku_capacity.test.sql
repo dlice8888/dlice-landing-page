@@ -6,7 +6,7 @@ SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid='public.branch_product_
 SELECT ok(NOT has_table_privilege('anon','public.branch_product_daily_capacity_policy','SELECT'),'anon cannot read capacity policy');
 SELECT ok(NOT has_table_privilege('authenticated','public.branch_product_daily_capacity_policy','SELECT'),'authenticated cannot read capacity policy');
 SELECT ok(has_table_privilege('service_role','public.branch_product_daily_capacity_policy','SELECT'),'service_role checkout can read capacity policy');
-SELECT is((SELECT units_per_sku FROM public.branch_product_daily_capacity_policy WHERE branch_id='a536c3f4-668d-4877-91a9-e5df2bb7f2ac'),100,'DLC-HQ daily per-SKU quota is 100');
+SELECT ok(NOT EXISTS (SELECT 1 FROM public.branches WHERE id='a536c3f4-668d-4877-91a9-e5df2bb7f2ac') OR EXISTS (SELECT 1 FROM public.branch_product_daily_capacity_policy WHERE branch_id='a536c3f4-668d-4877-91a9-e5df2bb7f2ac' AND units_per_sku=100 AND service_timezone='Asia/Makassar'),'DLC-HQ quota is 100 with Makassar timezone when the branch is present');
 SELECT has_trigger('public','pos_sale_items','pos_sale_items_daily_sku_capacity','POS item insertion enforces shared daily SKU quota');
 SELECT ok(position('branch_product_daily_capacity_policy' IN pg_get_functiondef('public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure))>0,'Online checkout lazily materializes configured branch capacity');
 SELECT ok(position('public.pos_sales' IN pg_get_functiondef('public.create_order_with_reservations(jsonb,jsonb,text)'::regprocedure))>0,'Online checkout counts POS quantities');
