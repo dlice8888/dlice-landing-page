@@ -15,9 +15,9 @@ const workflow = readFileSync(
 
 test("reseller staging order E2E is explicitly gated and staging-environment only", () => {
   assert.match(workflow, /workflow_dispatch:/);
-  assert.match(workflow, /push:\s*\n\s*branches: \[staging, chore\/staging-role-account-identifiers\]/);
+  assert.match(workflow, /push:\s*\n\s*branches: \[staging, feat\/owner-reseller-price-list-import-20261221, chore\/staging-role-account-identifiers\]/);
   assert.match(workflow, /confirm_reseller_order_mutations/);
-  assert.match(workflow, /inputs\.confirm_staging_mutations == true/);
+  assert.match(workflow, /inputs\.confirm_reseller_order_mutations == true/);
   assert.match(workflow, /vars\.RESELLER_ORDER_E2E_FIXTURE_READY == 'true'/);
   assert.match(workflow, /\[run-reseller-order-e2e\]/);
   assert.match(workflow, /\[confirm_staging_mutations=true\]/);
