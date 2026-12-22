@@ -232,6 +232,13 @@ BEGIN
   IF statement_timestamp()<v_order.cutoff_at THEN
     RAISE EXCEPTION 'RESELLER_CUTOFF_NOT_REACHED' USING ERRCODE='55000';
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.branches b JOIN public.tenants t ON t.id=b.tenant_id
+    WHERE b.id=v_order.reseller_branch_id AND b.status='active'
+      AND t.id=v_order.reseller_tenant_id AND t.account_type='reseller' AND t.status IN ('active','trial'))
+    OR NOT EXISTS (SELECT 1 FROM public.tenants s WHERE s.id=v_order.seller_tenant_id
+      AND s.account_type='standard' AND s.status IN ('active','trial')) THEN
+    RAISE EXCEPTION 'RESELLER_ORDER_TENANT_OR_BRANCH_INACTIVE' USING ERRCODE='55000';
+  END IF;
   FOR v_item IN SELECT * FROM public.reseller_sales_order_provisional_items
     WHERE order_id=p_order_id ORDER BY product_id LOOP
     SELECT cp.* INTO v_policy FROM public.customer_price_policies cp
@@ -286,10 +293,14 @@ BEGIN
   FOR v_order_id IN SELECT id FROM public.reseller_sales_orders
     WHERE pricing_state='provisional' AND cutoff_at<=statement_timestamp()
     ORDER BY cutoff_at,id LIMIT p_limit FOR UPDATE SKIP LOCKED LOOP
-    v_results:=v_results||jsonb_build_array(public.dlice_finalize_reseller_sales_order(v_order_id));
-    v_done:=v_done+1;
+    BEGIN
+      v_results:=v_results||jsonb_build_array(public.dlice_finalize_reseller_sales_order(v_order_id));
+      v_done:=v_done+1;
+    EXCEPTION WHEN OTHERS THEN
+      v_results:=v_results||jsonb_build_array(jsonb_build_object('orderId',v_order_id,'error',SQLERRM));
+    END;
   END LOOP;
-  RETURN jsonb_build_object('finalizedCount',v_done,'orders',v_results);
+  RETURN jsonb_build_object('finalizedCount',v_done,'failedCount',jsonb_array_length(v_results)-v_done,'orders',v_results);
 END;
 $$;
 

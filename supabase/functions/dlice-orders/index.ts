@@ -3673,8 +3673,9 @@ if(action==="erp-executive-branch-kpis"){
       return json(data, 200, origin);
     }
     if (action === "erp-list-reseller-sales-orders") {
-      const { error: finalizeError } = await admin.rpc("dlice_finalize_due_reseller_sales_orders", { p_limit: 100 });
-      if (finalizeError) return fail("Finalisasi harga order setelah cutoff gagal. Tagihan belum dapat diterbitkan.", 409, origin);
+      const { data: finalized, error: finalizeError } = await admin.rpc("dlice_finalize_due_reseller_sales_orders", { p_limit: 100 });
+      if (finalizeError || Number(finalized?.failedCount || 0) > 0)
+        return fail("Finalisasi harga order setelah cutoff gagal. Tagihan belum dapat diterbitkan.", 409, origin);
       const { data, error } = await admin.rpc("dlice_list_reseller_sales_orders", {
         p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
         p_limit: Math.min(100, Math.max(1, Number(body.limit) || 50)),
@@ -3706,8 +3707,9 @@ if(action==="erp-executive-branch-kpis"){
     const key = safeText(body.idempotency_key, 160);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fulfillmentDate) || !Array.isArray(items) || !key)
       return fail("Tanggal, item, dan kunci idempotensi wajib diisi.", 422, origin);
-    const { error: finalizeError } = await admin.rpc("dlice_finalize_due_reseller_sales_orders", { p_limit: 100 });
-    if (finalizeError) return fail("Finalisasi harga order setelah cutoff gagal. Pesanan baru belum dapat diproses.", 409, origin);
+    const { data: finalized, error: finalizeError } = await admin.rpc("dlice_finalize_due_reseller_sales_orders", { p_limit: 100 });
+    if (finalizeError || Number(finalized?.failedCount || 0) > 0)
+      return fail("Finalisasi harga order setelah cutoff gagal. Pesanan baru belum dapat diproses.", 409, origin);
     const { data, error } = await admin.rpc("dlice_create_reseller_sales_order_provisional", {
       p_actor_user_id: actor.user.id, p_reseller_branch_id: branchId,
       p_fulfillment_date: fulfillmentDate, p_items: items,
