@@ -470,9 +470,11 @@ BEGIN
         RAISE EXCEPTION 'capacity_exceeded' USING ERRCODE = '22023';
       END IF;
   
-      -- DLC-HQ has an Owner-approved per-SKU daily cap. Materialize its row
-      -- lazily so future service dates and newly activated SKUs share the same lock.
-      IF EXISTS (
+    END IF;
+
+    -- DLC-HQ has an Owner-approved per-SKU daily cap. Materialize its row
+    -- lazily so future service dates and newly activated SKUs share the same lock.
+    IF EXISTS (
         SELECT 1 FROM public.branch_product_daily_capacity_policy policy
          WHERE policy.branch_id = v_branch.id
       ) THEN
