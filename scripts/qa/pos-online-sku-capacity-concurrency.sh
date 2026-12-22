@@ -60,10 +60,10 @@ values ('$shift_id','$branch_id','$actor_id',0,0,'open');
 -- Seed 99 committed POS units. The same production trigger under test validates this insert.
 insert into public.pos_sales(
  id,transaction_code,branch_id,shift_id,cashier_user_id,subtotal_idr,discount_idr,total_idr,
- payment_method,payment_status,customer_reference,notes,created_at,business_date
+ payment_method,payment_status,customer_reference,notes,created_at
 ) values (
  '$baseline_sale_id','POS-QUOTA-RACE-BASELINE','$branch_id','$shift_id','$actor_id',
- 990000,0,990000,'bank_transfer','paid','quota-race-baseline','Disposable baseline',statement_timestamp(),'$race_date'
+ 990000,0,990000,'bank_transfer','paid','quota-race-baseline','Disposable baseline',statement_timestamp()
 );
 insert into public.pos_sale_items(
  sale_id,product_id,product_name_snapshot,quantity,unit_price_idr,line_total_idr
