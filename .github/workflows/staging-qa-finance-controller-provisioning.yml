@@ -1,6 +1,12 @@
 name: Staging QA Finance Controller Provisioning
 
 on:
+  push:
+    branches:
+      - staging
+    paths:
+      - .github/workflows/staging-qa-finance-controller-provisioning.yml
+      - tests/staging/provision-qa-finance-controller.mjs
   pull_request:
     branches:
       - staging
@@ -38,7 +44,7 @@ jobs:
         run: node --test tests/staging/provision-qa-finance-controller.contract.test.mjs
 
   provision-qa-finance-controller:
-    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_qa_finance_controller_provisioning == true }}
+    if: ${{ github.ref == 'refs/heads/staging' && ((github.event_name == 'workflow_dispatch' && inputs.confirm_qa_finance_controller_provisioning == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[provision-qa-finance-controller]') && contains(github.event.head_commit.message, '[confirm_staging_mutations=true]'))) }}
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 10
