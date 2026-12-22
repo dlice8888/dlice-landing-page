@@ -3,8 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const activeWorkflows = [
-  ".github/workflows/staging-cashier-access-acceptance.yml",
-  ".github/workflows/staging-cashier-pos-e6.yml",
+  ".github/workflows/pos-checkout.yml",
   ".github/workflows/staging-kds-pos-stock-positive-e2e.yml",
 ];
 
