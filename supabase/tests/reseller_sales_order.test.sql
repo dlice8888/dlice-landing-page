@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(54);
+SELECT plan(55);
 
 -- Deterministic fixtures; the transaction is rolled back after assertions.
 INSERT INTO public.tenants(id,slug,legal_name,status,plan_code,settings,account_type)
@@ -540,6 +540,13 @@ SELECT is(
   WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)
     AND approval_type='order'),
  'approved','approval record preserves the Owner decision');
+SELECT throws_ok(
+ $q$UPDATE public.reseller_order_approvals SET decision='rejected'
+   WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)
+     AND approval_type='order'$q$,
+ '55000','RESELLER_ORDER_APPROVAL_IMMUTABLE',
+ 'decided HQ approval record cannot be changed or deleted'
+);
 SELECT ok(EXISTS(
  SELECT 1 FROM public.reseller_order_events
  WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)
