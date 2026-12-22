@@ -533,6 +533,8 @@ SELECT throws_ok(
  '55000','RESELLER_ORDER_APPROVAL_REQUIRED',
  'payment remains blocked after cutoff until HQ approves the finalized order'
 );
+-- Approval RPCs are intentionally service_role-only; emulate the trusted Edge Function JWT in this isolated test transaction.
+SELECT set_config('request.jwt.claims','{"role":"service_role"}',true);
 SELECT is(
  jsonb_array_length((public.dlice_list_reseller_order_approvals(
  'c6000000-0000-4000-8000-000000000010',50)->'approvals')),
@@ -578,6 +580,7 @@ SELECT ok(EXISTS(
  WHERE order_id=(SELECT (result->>'orderId')::uuid FROM reseller_provisional_created)
    AND event_type='order.approved'
 ),'Owner decision appends an order approval audit event');
+SELECT set_config('request.jwt.claims','{}',true);
 SELECT lives_ok(
  $q$UPDATE public.reseller_sales_orders
    SET payment_status='paid'
