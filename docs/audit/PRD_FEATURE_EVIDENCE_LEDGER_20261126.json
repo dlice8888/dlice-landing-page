@@ -4,7 +4,7 @@
   "repository": "dlice8888/dlice-landing-page",
   "source_matrix_commit": "ff406de61fbe271030641e5dd19ad4b9d0972d60",
   "prd_feature_count": 189,
-  "status": "P0_STAGING_BASELINE_177_177_RECONCILED; CANDIDATE_SOURCE_178_PENDING; COOKIES_CATALOG_AND_PRICE_BASELINE_PRESENT; RESELLER_CUTOFF_APPROVAL_CANDIDATE; EXACT_HEAD_REPLAY_PENDING; AUTHENTICATED_E2E_AND_E6_NOT_ACCEPTED",
+  "status": "P0_STAGING_MIGRATIONS_179_179_RECONCILED; RLS_ZERO_GAPS; RESELLER_AUTHENTIC_ORDER_E2E_PASS_PROVISIONAL; POST_CUTOFF_FINALIZATION_PENDING; OWNER_APPROVAL_PAYMENT_FINANCE_E6_PENDING; TWO_SECURITY_ADVISOR_WARNINGS_OPEN; ISSUE_PR_WORKFLOW_CONSOLIDATION_PENDING",
   "source_counts": {
     "PARTIAL": 140,
     "NOT VERIFIED": 48,
@@ -13893,43 +13893,115 @@
   },
   "latest_implementation_checkpoint": {
     "recorded_at": "2026-12-22",
-    "staging_source_migrations": 178,
-    "staging_applied_migrations": 177,
-    "source_only_versions": [
-      "20261222183000"
-    ],
+    "staging_source_migrations": 179,
+    "staging_applied_migrations": 179,
+    "source_only_versions": [],
     "applied_only_versions": [],
-    "note": "No hosted schema/data/Auth/ACL changes. Staging reseller tenant has one active membership and zero active branch assignments. Keep release gates false until authenticated E2E and E6 reconciliation pass.",
+    "migration_crosswalk": [
+      {
+        "version": "20261222130443",
+        "name": "20261222183000_reseller_cutoff_provisional_finalization",
+        "source": "supabase/migrations/20261222130443_20261222183000_reseller_cutoff_provisional_finalization.sql"
+      },
+      {
+        "version": "20261222130531",
+        "name": "20261222183001_reseller_cutoff_service_only_rls_policies",
+        "source": "supabase/migrations/20261222130531_20261222183001_reseller_cutoff_service_only_rls_policies.sql"
+      }
+    ],
+    "rls": {
+      "public_tables_without_rls": 0,
+      "public_rls_tables_without_policy": 0
+    },
+    "security_advisor": {
+      "authenticated_security_definer_function_executable": "WARN — public.pos_resolve_tenant_account_type(uuid); constrained ACL reviewed, replacement path still needed before revoke",
+      "auth_leaked_password_protection": "WARN — disabled; Supabase MCP has no Auth password-security settings operation"
+    },
+    "reseller_fixture": {
+      "active_membership": true,
+      "membership_role": "branch_manager",
+      "profile_role": "sales_admin",
+      "active_branch_assignment": true,
+      "branch_code": "STAGING-RESELLER-01",
+      "permissions": [
+        "orders",
+        "catalog"
+      ]
+    },
     "candidate_pr": 445,
     "candidate_branch": "feat/reseller-cutoff-cron-followup-20261222",
-    "candidate_head": "9ba9c5d6a68040a04bc7203861983666d1656c84",
+    "candidate_head": "660ed3011ef1d78e2c0c16ef667fa39850e6f5c8",
     "candidate_features": [
-      "Reseller provisional order before cutoff; price and total remain null until finalization",
-      "Asia/Jakarta cutoff and H-2 validation; highest reached quantity tier per SKU",
-      "Immutable price snapshots and idempotent create/edit/finalization",
-      "pg_cron minute scheduler with internal run audit and 30-day retention",
-      "Platform Owner approval inbox; approval after final price; payment locked until approved",
-      "Immutable approval decision with reason and event history",
-      "Active branch assignment required before reseller order create/list/edit and before global finalizer trigger"
+      "Reseller order created provisional before cutoff; prices and totals remain zero until finalization",
+      "Asia/Jakarta cutoff at D-2 00:00 and H-2 validation",
+      "Highest quantity tier per SKU selected for entire SKU quantity",
+      "Immutable price snapshots after finalization",
+      "Idempotent create/edit/finalization",
+      "Minute pg_cron finalizer with internal run audit and 30-day retention",
+      "Platform Owner approval inbox and decisions routed outside reseller branch scope",
+      "Payment blocked until price finalization and Owner approval",
+      "Reseller branch actions individually tenant-scoped; global tenant release remains false"
     ],
     "exact_head_ci": {
       "static_quality": "PASS",
-      "disposable_migration_replay": "IN_PROGRESS",
-      "reseller_sales_order_pgtap": "IN_PROGRESS_AFTER_SERVICE_ROLE_TEST_HARNESS_FIX",
-      "crm_disposable_replay": "IN_PROGRESS",
-      "authenticated_identity_probes": "SKIPPED",
-      "authenticated_reseller_e2e": "BLOCKED_NO_ACTIVE_BRANCH_ASSIGNMENT",
-      "payment_settlement_finance_e6": "NOT_PROVEN"
+      "disposable_migration_replay": "PASS",
+      "crm_disposable_replay": "PASS",
+      "feature_acceptance_midtrans_contracts": "PASS",
+      "executive_command_center": "PASS",
+      "kitchen_kds_offline_contracts": "PASS",
+      "procurement_supplier_contracts": "PASS",
+      "stock_transfer_same_tenant_boundary": "PASS",
+      "staging_runtime_cors_probes": "PASS",
+      "authenticated_reseller_order_e2e_run": 51067730922,
+      "authenticated_reseller_order_e2e": "PASS — provisional order, idempotency, H-2 rejection, cross-tenant branch denials, Owner approval boundary and payment guard",
+      "qa_script_first_attempt": "Expected payment-guard exception returned HTTP 500; harness was corrected to capture the expected rejection. The first QA order remains valid and provisional."
     },
-    "staging_migration": "NOT_APPLIED",
-    "edge_function_deployment": "NOT_DEPLOYED",
+    "staging_reseller_e2e_orders": [
+      {
+        "order_number": 16,
+        "order_id": "3a9d76d8-72cd-447b-9b40-9da02e2a6efc",
+        "product": "Bola Salju",
+        "quantity": 3,
+        "expected_unit_price_idr": 85000,
+        "expected_total_idr": 255000,
+        "pricing_state": "provisional",
+        "approval_status": "pending",
+        "payment_status": "unpaid",
+        "cutoff_at": "2026-12-23T00:00:00+07:00"
+      },
+      {
+        "order_number": 17,
+        "order_id": "db155f14-70b6-4df3-ab75-57f57f6a62d7",
+        "product": "Bola Salju",
+        "quantity": 3,
+        "expected_unit_price_idr": 85000,
+        "expected_total_idr": 255000,
+        "pricing_state": "provisional",
+        "approval_status": "pending",
+        "payment_status": "unpaid",
+        "cutoff_at": "2026-12-23T00:00:00+07:00"
+      }
+    ],
+    "scheduler": {
+      "job_name": "dlice-reseller-cutoff-finalizer",
+      "schedule": "* * * * *",
+      "active": true,
+      "latest_runs": "13 consecutive succeeded; 0 failures; 0 finalized before the first due cutoff"
+    },
+    "staging_migration": "APPLIED",
+    "edge_function_deployment": "dlice-orders version 128; verify_jwt=false; application-level authentication and action-specific tenant checks retained",
+    "tenant_isolation_release": "false — global release gate intentionally remains closed; only four reseller branch-scoped actions are individually certified by negative E2E",
+    "public_tenant_routing_release": "false",
+    "authenticated_reseller_order_e2e": "PASS for provisional order path; post-cutoff snapshot/finalization still pending actual cutoff",
+    "owner_approval": "Owner inbox read without branch_id PASS; approval before finalization correctly rejected",
+    "payment_settlement_finance_e6": "NOT_PROVEN",
+    "leaked_password_protection": "NOT_ENABLED",
     "production": "AUDIT_ONLY",
-    "candidate_code_commit": "b48bbb2e0d9dd874f239aa856089b9e60098d746",
-    "candidate_head_at_code_checkpoint": "b48bbb2e0d9dd874f239aa856089b9e60098d746"
+    "note": "Staging only. Two QA provisional orders remain in the system with accurate Cookies product and quantity-tier data. Their D-2 cutoff is 2026-12-23 00:00 Asia/Jakarta; scheduler is active. Do not claim E6 until final snapshots, Owner decision, payment, settlement, receipt, Kitchen/fulfillment, stock ledger and Finance journal reconcile."
   },
-  "current_staging_head": "ff406de61fbe271030641e5dd19ad4b9d0972d60",
+  "current_staging_head": "8f3634bea50ee26ba11cf3e5bf2a877c643c2865",
   "implementation_candidate_pr": 445,
-  "implementation_candidate_commit": "9ba9c5d6a68040a04bc7203861983666d1656c84",
+  "implementation_candidate_commit": "660ed3011ef1d78e2c0c16ef667fa39850e6f5c8",
   "implementation_candidate_branch": "feat/reseller-cutoff-cron-followup-20261222",
-  "latest_candidate_head": "9ba9c5d6a68040a04bc7203861983666d1656c84"
+  "latest_candidate_head": "660ed3011ef1d78e2c0c16ef667fa39850e6f5c8"
 }
