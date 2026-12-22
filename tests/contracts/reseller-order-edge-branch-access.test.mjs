@@ -43,3 +43,16 @@ test("reseller workspace calls authenticated Edge actions and never calls privil
   assert.match(ui, /Menunggu finalisasi harga/);
   assert.doesNotMatch(ui, /supabase\.rpc\('dlice_(?:list_reseller_order_catalog|list_reseller_sales_orders|create_reseller_sales_order)'/);
 });
+
+test("due prices are finalized before reseller order listing or new order creation", () => {
+  const listStart = edge.indexOf('if (action === "erp-list-reseller-sales-orders")');
+  const createStart = edge.indexOf('if (action === "erp-create-reseller-sales-order")');
+  const listFinalize = edge.indexOf('admin.rpc("dlice_finalize_due_reseller_sales_orders"', listStart);
+  const listQuery = edge.indexOf('admin.rpc("dlice_list_reseller_sales_orders"', listStart);
+  const createFinalize = edge.indexOf('admin.rpc("dlice_finalize_due_reseller_sales_orders"', createStart);
+  const createRpc = edge.indexOf('admin.rpc("dlice_create_reseller_sales_order_provisional"', createStart);
+  assert.ok(listStart >= 0 && listFinalize > listStart && listQuery > listFinalize);
+  assert.ok(createStart >= 0 && createFinalize > createStart && createRpc > createFinalize);
+  assert.match(edge, /if \(finalizeError \|\| Number\(finalized\?\.failedCount \|\| 0\) > 0\)/);
+  assert.match(edge, /RESELLER_TIER1_RETAIL_PRICE_PARITY_REQUIRED/);
+});
