@@ -196,6 +196,23 @@
 </section>
 <section id="catalogView" class="hidden">
 <div class="panel">
+ <div class="panelhead"><div><h2>Master Produk · Owner</h2><p class="muted">Buat dan perbarui produk. Produk baru disimpan nonaktif; aktivasi dilakukan secara eksplisit setelah pemeriksaan Owner. Setiap perubahan dicatat oleh server.</p></div><button type="button" id="reloadOwnerProducts" class="secondary">Muat produk</button></div>
+ <form id="ownerProductForm" class="formgrid">
+  <input id="ownerProductId" type="hidden">
+  <div class="field"><label for="ownerProductName">Nama produk</label><input id="ownerProductName" maxlength="120" required></div>
+  <div class="field"><label for="ownerProductSlug">Kode produk (slug)</label><input id="ownerProductSlug" maxlength="80" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required></div>
+  <div class="field"><label for="ownerProductCategory">Kategori</label><select id="ownerProductCategory"><option value="pastry">Pastry / Cookies</option><option value="fresh">Fresh</option><option value="other">Lainnya</option></select></div>
+  <div class="field"><label for="ownerProductOrder">Urutan tampilan</label><input id="ownerProductOrder" type="number" min="0" step="1" value="0" required></div>
+  <div class="field full"><label for="ownerProductDescription">Deskripsi</label><textarea id="ownerProductDescription" maxlength="1000"></textarea></div>
+  <div class="field"><label for="ownerProductBadge">Label produk (opsional)</label><input id="ownerProductBadge" maxlength="60"></div>
+  <div class="field"><label for="ownerProductPrice">Harga dasar lama (opsional)</label><input id="ownerProductPrice" type="number" min="0" step="1" placeholder="Gunakan kebijakan harga untuk harga retail/reseller"></div>
+  <div class="field"><label style="display:flex;align-items:center;gap:8px"><input id="ownerProductActive" type="checkbox"> Aktifkan produk</label><small class="muted">Aktif hanya setelah pemeriksaan Owner selesai.</small></div>
+  <div class="field full"><div class="actions"><button type="submit" id="saveOwnerProduct">Simpan produk</button><button type="button" id="resetOwnerProduct" class="secondary">Batal / produk baru</button></div></div>
+ </form>
+ <div id="ownerProductStatus" class="notice" role="status">Produk baru secara default nonaktif. Persetujuan katalog reseller dilakukan melalui referensi keputusan Owner pada bagian Mapping Katalog.</div>
+ <div id="ownerProductList" class="list"></div>
+</div>
+<div class="panel">
  <div class="panelhead"><div><h2>Katalog Publik · Owner</h2><p class="muted">Publikasikan hanya produk aktif yang dipilih Owner, dengan referensi persetujuan eksplisit dan cabang aktif yang dipilih. Katalog landing page publik membaca tenant D’Lice default.</p></div><button type="button" id="reloadOwnerCatalog" class="secondary">Muat ulang</button></div>
  <form id="ownerCatalogPublishForm" class="stack">
   <div class="formgrid">
@@ -1033,7 +1050,8 @@ async function loadOwnerCatalogView(){
  ]);
  ownerCatalogTenants=tenantData.tenants||[];
  ownerCatalogBranches=branchData.branches||[];
- ownerCatalogProducts=(productData.products||[]).filter(p=>p.is_active===true&&!/^qa-/i.test(p.slug||'')&&!/^\[test only\]/i.test(p.name||''));
+ ownerCatalogProducts=(productData.products||[]).filter(p=>!/^qa-/i.test(p.slug||'')&&!/^\[test only\]/i.test(p.name||''));
+ renderOwnerProductList();
  fillSelect('ownerCatalogTenant',ownerCatalogTenants,'id',t=>(t.legal_name||t.slug)+' · '+t.slug,'Pilih tenant katalog');
  if(!$('ownerCatalogTenant').value){
   const dlice=ownerCatalogTenants.find(t=>t.slug==='dlice-default');
@@ -1053,6 +1071,42 @@ async function loadOwnerCatalogTenant(){
  $('ownerCatalogBranches').innerHTML=scoped.map(b=>'<label class="listitem"><span><strong>'+esc(b.code)+' · '+esc(b.name)+'</strong><small>'+esc(b.city||'Kota belum diisi')+' · '+esc(b.timezone||'Asia/Jakarta')+'</small></span><input type="checkbox" data-owner-catalog-branch="'+esc(b.id)+'"></label>').join('')||'<p class="muted">Belum ada cabang aktif non-QA yang menerima pesanan online. Aktifkan cabang riil, alamat, online ordering, dan kapasitas melalui Master Cabang sebelum publikasi.</p>';
  $('ownerCatalogMappingList').innerHTML=ownerCatalogMappings.map(m=>'<div class="listitem"><div><strong>'+esc(m.products?.name||m.product_id)+' <span class="pill '+(m.mapping_status==='approved'&&m.is_active?'good':'warn')+'">'+esc(m.mapping_status)+'</span></strong><small>Versi '+esc(m.catalog_version)+' · '+(m.is_active?'Aktif':'Nonaktif')+' · '+esc(m.mapping_source||'')+'</small><small>Bukti: '+esc(m.mapping_evidence_reference||'—')+' · published: '+esc(m.published_at||'belum dipublikasikan')+'</small></div></div>').join('')||'<p class="muted">Belum ada mapping katalog untuk tenant ini.</p>';
 }
+function resetOwnerProductForm(){
+ ['ownerProductId','ownerProductName','ownerProductSlug','ownerProductDescription','ownerProductBadge','ownerProductPrice'].forEach(id=>$(id).value='');
+ $('ownerProductCategory').value='pastry';$('ownerProductOrder').value='0';$('ownerProductActive').checked=false;
+}
+function renderOwnerProductList(){
+ const rows=ownerCatalogProducts.slice().sort((a,b)=>a.name.localeCompare(b.name));
+ $('ownerProductList').innerHTML=rows.map(p=>'<div class="listitem"><div><strong>'+esc(p.name)+' <span class="pill '+(p.is_active?'good':'warn')+'">'+(p.is_active?'Aktif':'Nonaktif')+'</span></strong><small>'+esc(p.slug)+' · '+esc(p.category||'—')+' · '+esc(p.description||'Tanpa deskripsi')+'</small></div><div class="actions"><button type="button" class="secondary" data-edit-owner-product="'+esc(p.id)+'">Ubah</button></div></div>').join('')||'<p class="muted">Belum ada produk non-QA.</p>';
+ document.querySelectorAll('[data-edit-owner-product]').forEach(button=>button.onclick=()=>{
+  const p=ownerCatalogProducts.find(x=>x.id===button.dataset.editOwnerProduct);if(!p)return;
+  $('ownerProductId').value=p.id;$('ownerProductName').value=p.name||'';$('ownerProductSlug').value=p.slug||'';
+  $('ownerProductDescription').value=p.description||'';$('ownerProductCategory').value=p.category||'other';
+  $('ownerProductOrder').value=String(p.display_order??0);$('ownerProductBadge').value=p.badge||'';
+  $('ownerProductPrice').value=p.unit_price_idr==null?'':String(p.unit_price_idr);$('ownerProductActive').checked=p.is_active===true;
+  $('ownerProductStatus').textContent='Mode ubah produk: '+p.name;
+  $('ownerProductForm').scrollIntoView({behavior:'smooth',block:'start'});
+ });
+}
+$('resetOwnerProduct').onclick=resetOwnerProductForm;
+$('ownerProductForm').addEventListener('submit',async event=>{
+ event.preventDefault();if(!isOwner())return note('Hanya Owner yang dapat mengelola master produk.',true);
+ const button=$('saveOwnerProduct');button.disabled=true;
+ try{
+  const payload={name:$('ownerProductName').value.trim(),slug:$('ownerProductSlug').value.trim().toLowerCase(),
+   description:$('ownerProductDescription').value.trim(),category:$('ownerProductCategory').value,
+   display_order:Number($('ownerProductOrder').value),badge:$('ownerProductBadge').value.trim()||null,
+   is_active:$('ownerProductActive').checked};
+  if($('ownerProductId').value)payload.id=$('ownerProductId').value;
+  if($('ownerProductPrice').value!=='')payload.unit_price_idr=Number($('ownerProductPrice').value);
+  const result=await call('admin-save-product',payload);
+  $('ownerProductStatus').textContent='Produk tersimpan: '+result.product.name+'. Perubahan dicatat pada audit log.';
+  resetOwnerProductForm();await loadOwnerCatalogView();renderOwnerProductList();
+  note('Data produk berhasil disimpan melalui sesi Owner.');
+ }catch(error){$('ownerProductStatus').textContent=error.message;note(error.message,true)}
+ finally{button.disabled=false}
+});
+$('reloadOwnerProducts').onclick=()=>loadOwnerCatalogView().then(()=>renderOwnerProductList()).catch(e=>note(e.message,true));
 $('ownerCatalogTenant').onchange=()=>loadOwnerCatalogTenant().catch(e=>note(e.message,true));
 $('reloadOwnerCatalog').onclick=()=>loadOwnerCatalogView().then(()=>note('Data katalog diperbarui.')).catch(e=>note(e.message,true));
 $('reloadOwnerCatalogMappings').onclick=()=>loadOwnerCatalogTenant().then(()=>note('Mapping katalog diperbarui.')).catch(e=>note(e.message,true));
