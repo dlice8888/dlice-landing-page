@@ -4,8 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const importRunner = await readFile(new URL("../../scripts/qa/owner-reseller-pricelist-import-staging.mjs", import.meta.url), "utf8");
 const boundaryRunner = await readFile(new URL("../../scripts/qa/reseller-price-boundary-staging.mjs", import.meta.url), "utf8");
-const importWorkflow = await readFile(new URL("../../.github/workflows/staging-owner-reseller-pricelist-import.yml", import.meta.url), "utf8");
-const boundaryWorkflow = await readFile(new URL("../../.github/workflows/staging-reseller-price-boundaries.yml", import.meta.url), "utf8");
+const workflow = await readFile(new URL("../../.github/workflows/reseller-sales-pricing.yml", import.meta.url), "utf8");
 
 test("Owner import uses existing authenticated Platform Owner identity and fixed Staging target", () => {
   assert.match(importRunner, /tokenForExistingUser/);
@@ -43,19 +42,33 @@ test("Reseller boundary runner covers all requested quantities and rejects inval
 });
 
 test("Manual mutation workflows are restricted to Staging and require explicit confirmation", () => {
-  assert.match(importWorkflow, /workflow_dispatch:/);
-  assert.match(importWorkflow, /github\.ref == 'refs\/heads\/staging'/);
-  assert.match(importWorkflow, /environment: staging/);
-  assert.match(importWorkflow, /confirm_staging_mutations/);
-  assert.match(boundaryWorkflow, /workflow_dispatch:/);
-  assert.match(boundaryWorkflow, /github\.ref == 'refs\/heads\/staging'/);
-  assert.match(boundaryWorkflow, /inputs\.confirm_staging_mutations == true/);
-  assert.match(boundaryWorkflow, /environment: staging/);
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /github\.ref == 'refs\/heads\/staging'/);
+  assert.match(workflow, /environment: staging/);
+  assert.match(workflow, /confirm_owner_price_import/);
+  assert.match(workflow, /confirm_reseller_price_boundaries/);
+  assert.match(workflow, /CONFIRM_STAGING_MUTATIONS/);
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /github\.ref == 'refs\/heads\/staging'/);
+  assert.match(workflow, /inputs\.confirm_reseller_price_boundaries == true/);
+  assert.match(workflow, /environment: staging/);
 });
 
 test("Owner reseller price import requires exact Owner-approved manifest checksum", () => {
   assert.match(importRunner, /RESELLER_PRICE_APPROVED_MANIFEST_SHA256/);
   assert.match(importRunner, /createHash\("sha256"\)/);
   assert.match(importRunner, /approvedManifestSha256, manifestSha256/);
-  assert.match(importWorkflow, /RESELLER_PRICE_APPROVED_MANIFEST_SHA256: \$\{\{ secrets\.RESELLER_PRICE_APPROVED_MANIFEST_SHA256 \}\}/);
+  assert.match(workflow, /RESELLER_PRICE_APPROVED_MANIFEST_SHA256: \$\{\{ secrets\.RESELLER_PRICE_APPROVED_MANIFEST_SHA256 \}\}/);
+});
+
+test("Owner import and reseller boundary mutations use separate explicit manual confirmations", () => {
+  assert.match(workflow, /confirm_owner_price_import:[\s\S]*?type: boolean[\s\S]*?default: false/);
+  assert.match(workflow, /confirm_reseller_price_boundaries:[\s\S]*?type: boolean[\s\S]*?default: false/);
+  assert.match(workflow, /owner-import:[\s\S]*?inputs\.confirm_owner_price_import == true/);
+  assert.match(workflow, /resolver-boundaries:[\s\S]*?inputs\.confirm_reseller_price_boundaries == true/);
+  assert.match(workflow, /contracts:[\s\S]*?event_name != 'workflow_dispatch'/);
+  assert.match(workflow, /STAGING_OWNER_USER_ID/);
+  assert.match(workflow, /STAGING_RESELLER_USER_ID/);
+  assert.match(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
+  assert.match(workflow, /cancel-in-progress: false/);
 });

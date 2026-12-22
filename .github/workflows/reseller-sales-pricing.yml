@@ -1,0 +1,176 @@
+name: Reseller Sales & Pricing Acceptance
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/reseller-pricelist-contracts.yml"
+      - ".github/workflows/staging-owner-reseller-pricelist-import.yml"
+      - ".github/workflows/staging-reseller-price-boundaries.yml"
+      - "scripts/qa/owner-reseller-pricelist-import-staging.mjs"
+      - "scripts/qa/reseller-price-boundary-staging.mjs"
+      - "tests/contracts/owner-reseller-staging-workflows.test.mjs"
+      - ".github/workflows/reseller-sales-pricing.yml"
+  push:
+    branches: [staging, feat/owner-reseller-price-list-import-20261221]
+    paths:
+      - ".github/workflows/reseller-pricelist-contracts.yml"
+      - ".github/workflows/staging-owner-reseller-pricelist-import.yml"
+      - ".github/workflows/staging-reseller-price-boundaries.yml"
+      - "scripts/qa/owner-reseller-pricelist-import-staging.mjs"
+      - "scripts/qa/reseller-price-boundary-staging.mjs"
+      - "tests/contracts/owner-reseller-staging-workflows.test.mjs"
+      - ".github/workflows/reseller-sales-pricing.yml"
+  workflow_dispatch:
+    inputs:
+      confirm_owner_price_import:
+        description: "Authorize the authenticated Owner import of the approved reseller price manifest in Staging only"
+        required: true
+        type: boolean
+        default: false
+      effective_from:
+        description: "Effective timestamp in ISO-8601 with timezone, e.g. 2026-12-22T00:00:00+07:00"
+        required: true
+        type: string
+      approval_reference:
+        description: "Owner approval reference for the approved pricelist"
+        required: true
+        type: string
+      confirm_reseller_price_boundaries:
+        description: "Authorize 13 disposable reseller orders and negative/tamper probes in Staging only"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: reseller-pricelist-contracts-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Syntax-check Staging acceptance runners
+        run: |
+          node --check scripts/qa/owner-reseller-pricelist-import-staging.mjs
+          node --check scripts/qa/reseller-price-boundary-staging.mjs
+      - name: Run Owner import and reseller price boundary contracts
+        run: node --test tests/contracts/owner-reseller-staging-workflows.test.mjs
+
+  owner-import:
+    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_owner_price_import == true }}
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 20
+    concurrency:
+      group: staging-owner-reseller-pricelist-import
+      cancel-in-progress: false
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      RESELLER_PRICE_APPROVED_MANIFEST_SHA256: ${{ secrets.RESELLER_PRICE_APPROVED_MANIFEST_SHA256 }}
+      RESELLER_PRICE_ACTION: import
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_owner_price_import }}
+      RESELLER_PRICE_EFFECTIVE_FROM: ${{ inputs.effective_from }}
+      RESELLER_PRICE_APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
+    steps:
+      - name: Require trusted Staging ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/staging" || {
+            echo "::error::Owner price import is restricted to the trusted Staging branch."
+            exit 1
+          }
+          test "$CONFIRM_STAGING_MUTATIONS" = "true" || {
+            echo "::error::Set confirm_owner_price_import=true before importing."
+            exit 1
+          }
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Validate protected Staging secrets without printing values
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID RESELLER_PRICE_APPROVED_MANIFEST_SHA256; do
+            test -n "${!key}" || {
+              echo "::error::Missing required GitHub Environment secret: $key"
+              exit 1
+            }
+          done
+      - name: Execute authenticated Owner reseller pricelist import
+        run: node scripts/qa/owner-reseller-pricelist-import-staging.mjs
+      - name: Upload sanitized import and reconciliation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: owner-reseller-pricelist-import-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/owner-reseller-pricelist-import.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  resolver-boundaries:
+    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_reseller_price_boundaries == true }}
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 35
+    concurrency:
+      group: staging-reseller-price-boundaries
+      cancel-in-progress: false
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_reseller_price_boundaries }}
+    steps:
+      - name: Require explicit confirmation and approved Staging target
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/staging"
+          test "$CONFIRM_STAGING_MUTATIONS" = "true"
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_RESELLER_USER_ID; do
+            test -n "${!key}" || {
+              echo "::error::Missing required GitHub Environment secret: $key"
+              exit 1
+            }
+          done
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Run authenticated 13-point resolver, invalid-quantity and browser-price-tampering acceptance
+        run: node scripts/qa/reseller-price-boundary-staging.mjs
+      - name: Upload sanitized resolver and immutable-snapshot evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reseller-price-boundaries-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/reseller-price-boundary-acceptance.json
+          if-no-files-found: warn
+          retention-days: 30
