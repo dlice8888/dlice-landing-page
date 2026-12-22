@@ -505,7 +505,7 @@ BEGIN
   IF coalesce(auth.jwt()->>'role','')<>'service_role' THEN
     RAISE EXCEPTION 'SERVICE_ROLE_REQUIRED' USING ERRCODE='42501';
   END IF;
-  IF p_actor_user_id IS NULL OR p_order_id IS NULL OR p_decision NOT IN ('approved','rejected')
+  IF p_actor_user_id IS NULL OR p_order_id IS NULL OR p_decision IS NULL OR p_decision NOT IN ('approved','rejected')
      OR length(btrim(coalesce(p_reason,'')))<8 OR length(btrim(p_reason))>1000 THEN
     RAISE EXCEPTION 'RESELLER_ORDER_APPROVAL_INPUT_INVALID' USING ERRCODE='22023';
   END IF;
