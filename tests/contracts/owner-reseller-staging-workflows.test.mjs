@@ -45,7 +45,9 @@ test("Manual mutation workflows are restricted to Staging and require explicit c
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /github\.ref == 'refs\/heads\/staging'/);
   assert.match(workflow, /environment: staging/);
-  assert.match(workflow, /confirm_staging_mutations/);
+  assert.match(workflow, /confirm_owner_price_import/);
+  assert.match(workflow, /confirm_reseller_price_boundaries/);
+  assert.match(workflow, /CONFIRM_STAGING_MUTATIONS/);
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /github\.ref == 'refs\/heads\/staging'/);
   assert.match(workflow, /inputs\.confirm_staging_mutations == true/);
