@@ -437,43 +437,53 @@ BEGIN
       RAISE EXCEPTION 'customer_price_out_of_range' USING ERRCODE = '22003';
     END IF;
 
-    SELECT *
-      INTO v_capacity
-      FROM public.product_capacity
-     WHERE product_id = v_product.id
-       AND service_date = v_requested_date
-     FOR UPDATE;
-
-    IF NOT FOUND THEN
-      RAISE EXCEPTION 'capacity_not_configured' USING ERRCODE = '22023';
-    END IF;
-
-    IF v_capacity.capacity - coalesce((
-      SELECT sum(r.quantity)
-        FROM public.order_reservations r
-       WHERE r.product_id = v_product.id
-         AND r.service_date = v_requested_date
-         AND (
-           r.status = 'held_for_verification'
-           OR (r.status = 'active' AND r.expires_at > v_now)
-         )
-    ), 0) < v_qty THEN
-      RAISE EXCEPTION 'capacity_exceeded' USING ERRCODE = '22023';
-    END IF;
-
-    -- DLC-HQ has an Owner-approved per-SKU daily cap. Materialize its row
-    -- lazily so future service dates and newly activated SKUs share the same lock.
-    IF EXISTS (
+    -- The DLC-HQ branch policy is the authoritative per-branch quota.
+    -- Retain the legacy global product cap for branches without that policy;
+    -- do not let a cross-branch aggregate cap silently lower DLC-HQ's 100-unit cap.
+    IF NOT EXISTS (
       SELECT 1 FROM public.branch_product_daily_capacity_policy policy
        WHERE policy.branch_id = v_branch.id
     ) THEN
-      INSERT INTO public.branch_product_capacity (
-        branch_id, product_id, service_date, capacity, reserved_quantity
-      )
-      SELECT v_branch.id, v_product.id, v_requested_date, policy.units_per_sku, 0
-        FROM public.branch_product_daily_capacity_policy policy
-       WHERE policy.branch_id = v_branch.id
-      ON CONFLICT (branch_id, product_id, service_date) DO NOTHING;
+      SELECT *
+        INTO v_capacity
+        FROM public.product_capacity
+       WHERE product_id = v_product.id
+         AND service_date = v_requested_date
+       FOR UPDATE;
+  
+      IF NOT FOUND THEN
+        RAISE EXCEPTION 'capacity_not_configured' USING ERRCODE = '22023';
+      END IF;
+  
+      IF v_capacity.capacity - coalesce((
+        SELECT sum(r.quantity)
+          FROM public.order_reservations r
+         WHERE r.product_id = v_product.id
+           AND r.service_date = v_requested_date
+           AND (
+             r.status = 'held_for_verification'
+             OR (r.status = 'active' AND r.expires_at > v_now)
+           )
+      ), 0) < v_qty THEN
+        RAISE EXCEPTION 'capacity_exceeded' USING ERRCODE = '22023';
+      END IF;
+  
+      -- DLC-HQ has an Owner-approved per-SKU daily cap. Materialize its row
+      -- lazily so future service dates and newly activated SKUs share the same lock.
+      IF EXISTS (
+        SELECT 1 FROM public.branch_product_daily_capacity_policy policy
+         WHERE policy.branch_id = v_branch.id
+      ) THEN
+        INSERT INTO public.branch_product_capacity (
+          branch_id, product_id, service_date, capacity, reserved_quantity
+        )
+        SELECT v_branch.id, v_product.id, v_requested_date, policy.units_per_sku, 0
+          FROM public.branch_product_daily_capacity_policy policy
+         WHERE policy.branch_id = v_branch.id
+        ON CONFLICT (branch_id, product_id, service_date) DO NOTHING;
+      END IF;
+  
+  
     END IF;
 
     SELECT *
