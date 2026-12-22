@@ -8,6 +8,8 @@ const service = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY || "";
 const resellerUserId = String(process.env.STAGING_RESELLER_USER_ID || "").trim();
 const resellerTenantId = "aa712d6a-ffc5-44c5-a15b-11054b83b26c";
 const resellerBranchId = "a4f985a5-21bd-4ec6-b3e0-627fc2c32a9a";
+const wrongTenantBranchId = "90000000-0000-4000-8000-000000000001";
+const platformOwnerUserId = "378f02bc-2719-4b07-9107-4ce94299aa27";
 const runKey = String(process.env.GITHUB_RUN_ID || Date.now()) + "-" +
   String(process.env.GITHUB_RUN_ATTEMPT || "1") + "-" + randomBytes(4).toString("hex");
 
@@ -21,21 +23,24 @@ const headers = (key = service, extra = {}) => ({
   ...extra,
 });
 
-async function request(url, options = {}) {
+async function request(url, options = {}, allowHttpError = false) {
   const response = await fetch(url, options);
   const raw = await response.text();
   let body;
   try { body = raw ? JSON.parse(raw) : null; } catch { body = raw; }
-  if (!response.ok) {
+  if (!response.ok && !allowHttpError) {
     throw new Error((options.method || "GET") + " " + url + " -> " +
       response.status + ": " + JSON.stringify(body));
   }
-  return body;
+  return { status: response.status, body };
 }
 
-const rest = (path) => request(base + "/rest/v1/" + path, {
-  headers: headers(service),
-});
+async function rest(path) {
+  const result = await request(base + "/rest/v1/" + path, { headers: headers(service) });
+  assert.equal(result.status, 200, "Read-only Staging verification failed HTTP " + result.status + ".");
+  assert.ok(Array.isArray(result.body), "Read-only Staging verification returned a non-array response.");
+  return result.body;
+}
 
 const edgeRaw = (name, accessToken, payload) => request(base + "/functions/v1/" + name, {
   method: "POST",
@@ -45,7 +50,7 @@ const edgeRaw = (name, accessToken, payload) => request(base + "/functions/v1/" 
     "Content-Type": "application/json",
   },
   body: JSON.stringify(payload),
-});
+}, true);
 async function edge(name, accessToken, payload) {
   const result = await edgeRaw(name, accessToken, payload);
   if (result.status < 200 || result.status >= 300) {
@@ -98,21 +103,44 @@ const session = await tokenForExistingUser({
   serviceRoleKey: service,
   userId: resellerUserId,
 });
+let ownerSession = null;
 
 try {
+  ownerSession = await tokenForExistingUser({
+    baseUrl: base,
+    publicKey: anon,
+    serviceRoleKey: service,
+    userId: platformOwnerUserId,
+  });
+  const ownerAuth = await request(base + "/auth/v1/user", {
+    headers: { apikey: anon, Authorization: "Bearer " + ownerSession.accessToken },
+  });
+  assert.equal(ownerAuth.status, 200, "Supabase Auth did not validate the Platform Owner session.");
+  assert.equal(ownerAuth.body.id, platformOwnerUserId, "Platform Owner identity mismatch.");
   const catalogResponse = await edge("dlice-orders", session.accessToken, {
     action: "erp-list-reseller-order-catalog",
     branch_id: resellerBranchId,
   });
   assert.equal(catalogResponse.reseller_tenant_id, resellerTenantId);
   assert.equal(catalogResponse.branch_id, resellerBranchId);
+  const wrongBranchCatalog = await edgeRaw("dlice-orders", session.accessToken, {
+    action: "erp-list-reseller-order-catalog", branch_id: wrongTenantBranchId,
+  });
+  assert.equal(wrongBranchCatalog.status, 403,
+    "A reseller member must not read the D'Lice standard tenant catalog through another tenant branch.");
+  const wrongBranchHistory = await edgeRaw("dlice-orders", session.accessToken, {
+    action: "erp-list-reseller-sales-orders", branch_id: wrongTenantBranchId, limit: 20,
+  });
+  assert.equal(wrongBranchHistory.status, 403,
+    "A reseller member must not list orders through another tenant branch.");
   const catalog = Array.isArray(catalogResponse.catalog) ? catalogResponse.catalog : [];
   assert(catalog.length > 0, "No published D'Lice reseller catalog with active quantity tiers is available.");
 
   const selectedProduct = catalog.find((product) => Array.isArray(product.tiers) && product.tiers.length > 0);
   assert(selectedProduct, "Published reseller catalog contains no active quantity price tier.");
-  const selectedTier = [...selectedProduct.tiers].sort((a, b) =>
-    Number(a.min_quantity) - Number(b.min_quantity))[0];
+  const sortedTiers = [...selectedProduct.tiers].sort((a, b) =>
+    Number(a.min_quantity) - Number(b.min_quantity));
+  const selectedTier = sortedTiers.find((tier) => Number(tier.min_quantity) === 3) || sortedTiers[0];
   const quantity = Number(selectedTier.min_quantity);
   assert(Number.isSafeInteger(quantity) && quantity > 0, "Selected tier has an invalid minimum quantity.");
   if (selectedTier.max_quantity !== null && typeof selectedTier.max_quantity !== "undefined") {
@@ -131,6 +159,18 @@ try {
     customer_reference: customerReference,
   };
 
+  const deniedCreateKey = "qa-reseller-wrong-tenant-create-" + runKey;
+  const deniedCreate = await edgeRaw("dlice-orders", session.accessToken, {
+    ...payload, branch_id: wrongTenantBranchId, idempotency_key: deniedCreateKey,
+  });
+  assert.equal(deniedCreate.status, 403,
+    "A reseller member must not create an order in a branch belonging to another tenant.");
+  const deniedCreateIdempotency = await rest(
+    "reseller_order_idempotency?select=idempotency_key&idempotency_key=eq." + encodeURIComponent(deniedCreateKey),
+  );
+  assert.equal(deniedCreateIdempotency.length, 0,
+    "Cross-tenant order creation must not leave an idempotency record.");
+
   const created = await edge("dlice-orders", session.accessToken, payload);
   assert(created && created.orderId, "Authenticated reseller Edge action did not return an order ID.");
   assert.equal(created.replayed, false, "First submission unexpectedly replayed an existing order.");
@@ -141,6 +181,17 @@ try {
   assert.equal(replayed.orderId, created.orderId, "Idempotent retry returned a different order.");
   assert.equal(replayed.replayed, true, "Same idempotency key and payload did not replay the original order.");
   assert.equal(replayed.pricingState, "provisional");
+
+  const deniedEdit = await edgeRaw("dlice-orders", session.accessToken, {
+    action: "erp-edit-reseller-sales-order",
+    branch_id: wrongTenantBranchId,
+    order_id: created.orderId,
+    expected_version: 1,
+    items: payload.items,
+    idempotency_key: "qa-reseller-wrong-tenant-edit-" + runKey,
+  });
+  assert.equal(deniedEdit.status, 403,
+    "A reseller member must not edit an order using another tenant branch context.");
 
   const orderFilter = encodeURIComponent(created.orderId);
   const [orders, provisionalItems, pricedItems, snapshots, events, idempotency, approvals] = await Promise.all([
@@ -185,6 +236,30 @@ try {
   assert.equal(idempotency[0].reseller_tenant_id, resellerTenantId);
   assert.equal(idempotency[0].actor_user_id, resellerUserId);
   assert.equal(idempotency[0].idempotency_key, idempotencyKey);
+
+  const nonOwnerApprovalInbox = await edgeRaw("dlice-orders", session.accessToken, {
+    action: "erp-list-reseller-order-approvals", limit: 50,
+  });
+  assert.equal(nonOwnerApprovalInbox.status, 423,
+    "Reseller members must not access the Platform Owner approval inbox.");
+
+  const ownerApprovalInbox = await edgeRaw("dlice-orders", ownerSession.accessToken, {
+    action: "erp-list-reseller-order-approvals", limit: 50,
+  });
+  assert.equal(ownerApprovalInbox.status, 200,
+    "Platform Owner approval inbox must work without a reseller branch_id.");
+  assert.ok(Array.isArray(ownerApprovalInbox.body.approvals),
+    "Platform Owner approval inbox must return an approvals array.");
+
+  const prematureApproval = await edgeRaw("dlice-orders", ownerSession.accessToken, {
+    action: "erp-decide-reseller-order-approval",
+    order_id: created.orderId,
+    decision: "approved",
+    reason: "QA verifies approval is blocked before cutoff finalization.",
+  });
+  assert.equal(prematureApproval.status, 409,
+    "Platform Owner must not approve a provisional order before cutoff finalization.");
+  assert.match(JSON.stringify(prematureApproval.body), /Harga order belum final/i);
 
   const paymentGuard = await request(base + "/rest/v1/reseller_sales_orders?id=eq." + orderFilter, {
     method: "PATCH",
@@ -244,10 +319,17 @@ try {
       activeMembership: true,
       activeBranchAssignment: true,
       catalogRead: true,
+      wrongTenantCatalogDenied: true,
+      wrongTenantOrderHistoryDenied: true,
+      wrongTenantCreateDenied: true,
+      wrongTenantEditDenied: true,
       provisionalOrderPersisted: true,
       provisionalItemPersisted: true,
       immutablePriceSnapshotNotYetCreated: true,
       idempotentRetry: true,
+      nonOwnerApprovalInboxDenied: true,
+      ownerApprovalInboxReadWithoutBranchContext: true,
+      ownerApprovalBlockedBeforeCutoff: true,
       paymentBlockedBeforeFinalization: true,
       h2CutoffRejected: true,
       authenticatedHistoryRead: true,
@@ -256,6 +338,13 @@ try {
   };
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
 } finally {
+  if (ownerSession?.accessToken) {
+    await revokeLocalSession({
+      baseUrl: base,
+      publicKey: anon,
+      accessToken: ownerSession.accessToken,
+    }).catch(() => false);
+  }
   await revokeLocalSession({
     baseUrl: base,
     publicKey: anon,
