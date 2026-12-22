@@ -9,7 +9,7 @@ test("Reseller E6 staging is manual-only and explicitly gated", () => {
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /confirm_reseller_e6_mutations/);
   assert.match(workflow, /vars\.RESELLER_E6_FIXTURE_PROVISIONING_READY\s*==\s*'true'/);
-  assert.match(workflow, /authenticated-reseller-e6:[\\s\\S]*?github.event_name == 'workflow_dispatch'/);
+  assert.match(workflow, /authenticated-reseller-e6:[\s\S]*?github.event_name == 'workflow_dispatch'/);
   assert.match(workflow, /environment:\s*staging/);
 });
 
