@@ -29,7 +29,7 @@ test("reseller order RPCs are invoked only by the authenticated Edge Function se
   assert.match(edge, /branchAccess\(branchId\)/);
   assert.match(edge, /account_type.*reseller/);
   assert.match(edge, /p_actor_user_id: actor\.user\.id/);
-  assert.match(edge, /admin\.rpc\("dlice_create_reseller_sales_order"/);
+  assert.match(edge, /admin\.rpc\("dlice_create_reseller_sales_order_provisional"/);\n  assert.match(edge, /admin\.rpc\("dlice_edit_reseller_sales_order_provisional"/);\n  assert.match(edge, /admin\.rpc\("dlice_finalize_due_reseller_sales_orders"/);
 });
 
 test("reseller workspace calls authenticated Edge actions and never calls privileged RPCs directly", () => {
