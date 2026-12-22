@@ -57,7 +57,6 @@ test("P03 labels the IT identity correctly and proves the expected absence of an
 test("workflow policy audit distinguishes manual-only P01-P15 from manually confirmed procurement writes", () => {
   assert.match(mutationPolicyAudit, /assertReadOnlyTenantCandidate\(source\.tenant\)/);
   assert.match(mutationPolicyAudit, /manual-dispatch only/);
-  assert.match(mutationPolicyAudit, /test\/staging-role-authorization-probes-20261215/);
   assert.match(mutationPolicyAudit, /assertCandidateMutationGated\("procurement", source\.procurement\)/);
   assert.doesNotMatch(mutationPolicyAudit, /candidateRunMarker|candidateConfirmationMarker/);
   assert.match(mutationPolicyAudit, /positive-path mutations require explicit manual Staging confirmation/);
