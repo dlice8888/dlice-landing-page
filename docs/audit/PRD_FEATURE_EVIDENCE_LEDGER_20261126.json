@@ -4,7 +4,7 @@
   "repository": "dlice8888/dlice-landing-page",
   "source_matrix_commit": "ff406de61fbe271030641e5dd19ad4b9d0972d60",
   "prd_feature_count": 189,
-  "status": "MIGRATION_PARITY_177_APPLIED_178_SOURCE; COOKIES_PRICING_IMPORTED; RESELLER_CUTOFF_HQ_APPROVAL_IMPLEMENTED; EXACT_HEAD_REPLAY_PENDING; AUTHENTICATED_E2E_PENDING",
+  "status": "P0_STAGING_BASELINE_177_177_RECONCILED; CANDIDATE_SOURCE_178_PENDING; COOKIES_CATALOG_AND_PRICE_BASELINE_PRESENT; RESELLER_CUTOFF_APPROVAL_CANDIDATE; EXACT_HEAD_REPLAY_PENDING; AUTHENTICATED_E2E_AND_E6_NOT_ACCEPTED",
   "source_counts": {
     "PARTIAL": 140,
     "NOT VERIFIED": 48,
@@ -13899,7 +13899,7 @@
       "20261222183000"
     ],
     "applied_only_versions": [],
-    "note": "Candidate migration is source-only pending exact-head replay and explicit staging migration authorization. Do not treat candidate code or disposable CI as hosted Staging acceptance.",
+    "note": "No hosted schema/data/Auth/ACL changes. Staging reseller tenant has one active membership and zero active branch assignments. Keep release gates false until authenticated E2E and E6 reconciliation pass.",
     "candidate_pr": 445,
     "candidate_branch": "feat/reseller-cutoff-cron-followup-20261222",
     "candidate_head": "9ba9c5d6a68040a04bc7203861983666d1656c84",
@@ -13914,15 +13914,18 @@
     ],
     "exact_head_ci": {
       "static_quality": "PASS",
-      "contract_tests": "IN_PROGRESS_AT_RECORDING",
-      "disposable_migration_replay": "IN_PROGRESS_AT_RECORDING",
-      "finance_qa_provisioning": "SKIPPED",
-      "authenticated_reseller_e2e": "NOT_RUN",
-      "e6_payment_settlement_finance_reconciliation": "NOT_PROVEN"
+      "disposable_migration_replay": "IN_PROGRESS",
+      "reseller_sales_order_pgtap": "IN_PROGRESS_AFTER_SERVICE_ROLE_TEST_HARNESS_FIX",
+      "crm_disposable_replay": "IN_PROGRESS",
+      "authenticated_identity_probes": "SKIPPED",
+      "authenticated_reseller_e2e": "BLOCKED_NO_ACTIVE_BRANCH_ASSIGNMENT",
+      "payment_settlement_finance_e6": "NOT_PROVEN"
     },
     "staging_migration": "NOT_APPLIED",
     "edge_function_deployment": "NOT_DEPLOYED",
-    "production": "AUDIT_ONLY"
+    "production": "AUDIT_ONLY",
+    "candidate_code_commit": "b48bbb2e0d9dd874f239aa856089b9e60098d746",
+    "candidate_head_at_code_checkpoint": "b48bbb2e0d9dd874f239aa856089b9e60098d746"
   },
   "current_staging_head": "ff406de61fbe271030641e5dd19ad4b9d0972d60",
   "implementation_candidate_pr": 445,
