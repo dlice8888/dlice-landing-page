@@ -196,3 +196,23 @@ Current workflow inventory is a **routing plan, not a deletion authorization**. 
 - Every required job must execute; skipped, blocked, zero-job, or rate-limited checks are not PASS.
 - Current physical state remains **32 Staging workflows / 18 target**. No workflow deletion was made by this inventory update.
 - Current PR state remains **32 open / 18 target**. Do not close any PR until unique changed files, commits, migration source/history provenance, tests, workflow logic and runtime evidence have been ported or proven superseded.
+
+
+## Live reconciliation refresh — 22 Dec 2026 21:00 WIB
+
+GitHub REST was re-queried after the feature ledger refresh. Current Staging HEAD before this addendum: `84c5b190cfeb47926b35868ea78fda606857b970`.
+
+| Measure | Observed | Target | Result |
+|---|---:|---:|---|
+| Canonical open issues | 18 (#322–#339) | 18 | PASS |
+| Open PRs | 32 | ≤18 | GAP: 14 over |
+| `.github/workflows` on main | 18 | ≤18 | PASS |
+| `.github/workflows` on staging | 32 | ≤18 | GAP: 14 over |
+
+The PR set contains active domain implementation, security, test and audit provenance work. No PR was closed during this refresh: the 14-PR reduction requires per-PR changed-file/commit/migration/test ownership mapping and proof that each unique change is already ported or superseded. Draft status alone is not a reason to close.
+
+The Staging workflow inventory remains the 32-file list in the preceding addendum. No workflow file was removed. In particular, reusable workflow callers, manual dispatches, mutation gates, protected environments, concurrency groups, required-check names and unique acceptance jobs must be preserved and executed on exact Staging HEAD before each source file is removed.
+
+Feature evidence ledger was refreshed in commit `84c5b190cfeb47926b35868ea78fda606857b970`. The ledger records `repository_head_at_snapshot` separately from `source_matrix_commit`: the former is the latest repository snapshot, while the latter pins the code commit used for feature source evidence. This prevents a documentation-only commit from being misrepresented as a new code/E2E validation.
+
+No business-data mutation, schema mutation, Production change, PR closure, or workflow deletion occurred in this governance refresh.
