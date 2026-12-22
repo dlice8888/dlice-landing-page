@@ -77,7 +77,7 @@ async function main(){
    if(profile.length!==1||profile[0].is_active!==true)throw new Error("FIXTURE_REQUIRED:"+role+"_exactly_one_active_operational_profile_required");
    const perms=Array.isArray(profile[0].permissions)?profile[0].permissions:[];
    if(!perms.includes("*")&&!perms.includes(permission))throw new Error("FIXTURE_REQUIRED:"+role+"_profile_permission_"+permission+"_required");
-   const memberships=await rows("tenant_memberships",{select:"tenant_id,role,status",user_id:"eq."+userId,status:"eq.active"});
+   const memberships=await rows("tenant_memberships",{select:"tenant_id,role,permissions,status",user_id:"eq."+userId,status:"eq.active"});
    if(!memberships.length)throw new Error("FIXTURE_REQUIRED:"+role+"_active_tenant_membership_required");
    if(role==="cashier"&&(profile[0].role!=="branch_worker"||JSON.stringify(perms)!==JSON.stringify(["pos"])))throw new Error("FIXTURE_REQUIRED:"+"cashier_profile_must_be_branch_worker_with_pos_only_permission");
    if(role==="cashier"&&(memberships.length!==1||memberships[0].role!=="cashier"||JSON.stringify(memberships[0].permissions)!==JSON.stringify(["pos"])))throw new Error("FIXTURE_REQUIRED:"+"cashier_membership_must_be_exactly_one_pos_only_membership");
