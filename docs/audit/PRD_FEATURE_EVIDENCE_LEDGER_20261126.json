@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-22T20:59:40+07:00",
+  "generated_at": "2026-12-22T21:03:27+07:00",
   "repository": "dlice8888/dlice-landing-page",
   "source_matrix_commit": "59fb6ebe336f2f2653fabede8540bed5449f84f4",
   "prd_feature_count": 189,
-  "status": "P0_SOURCE_APPLIED_MIGRATION_CROSSWALK_179_179_PASS; PUBLIC_RLS_255_255_PASS_ZERO_TABLES_WITHOUT_POLICY; SECURITY_DEFINER_CALLPATH_REVIEW_OPEN; AUTH_LEAKED_PASSWORD_PROTECTION_OWNER_ACTION_REQUIRED; COOKIES_CATALOG_APPROVED_BUT_UNPUBLISHED_BRANCH_GATE_BLOCKED; BUYER_PRICES_4_RESELLER_TIERS_28_PRESENT; RESELLER_CUTOFF_SCHEDULER_ACTIVE_POST_CUTOFF_QA_PENDING_2026_12_23_0000_WIB; PAYMENT_FINANCE_E6_PENDING; P01_P09_PROBE_PASS_9_OF_9_ON_59FB; CROSS_MODULE_NEGATIVE_ACCEPTANCE_BLOCKED_6_OF_11; MAIN_18_STAGING_32_OPEN_PRS_32",
+  "status": "P0_SOURCE_APPLIED_MIGRATION_CROSSWALK_179_179_PASS; PUBLIC_RLS_255_255_PASS_ZERO_TABLES_WITHOUT_POLICY; SECURITY_DEFINER_AUTHENTICATED_CALLPATH_REVIEW_OPEN; AUTH_LEAKED_PASSWORD_PROTECTION_DISABLED_OWNER_PLAN_ACTION_REQUIRED; COOKIES_CATALOG_APPROVED_BUT_UNPUBLISHED_OWNER_BRANCH_GATE_BLOCKED; BUYER_PRICES_4_RESELLER_TIERS_28_PRESENT; RESELLER_CUTOFF_SCHEDULER_ACTIVE_PRE_CUTOFF_QA_PENDING_2026_12_23_0000_WIB; PAYMENT_FINANCE_E6_PENDING; P01_P09_PASS_9_OF_9_ON_59FB; EXTENDED_CROSS_MODULE_ACCEPTANCE_BLOCKED_6_OF_11; MAIN_18_STAGING_32_OPEN_PRS_32",
   "source_counts": {
     "PARTIAL": 140,
     "NOT VERIFIED": 48,
@@ -14119,7 +14119,7 @@
     }
   },
   "live_reconciliation": {
-    "observed_at": "2026-12-22T20:45:45+07:00",
+    "observed_at": "2026-12-22T21:03:27+07:00",
     "staging_head_before_ledger_update": "59fb6ebe336f2f2653fabede8540bed5449f84f4",
     "migrations": {
       "source_files": 179,
@@ -14129,12 +14129,15 @@
       "source_only": [],
       "applied_only": [],
       "duplicate_source_versions": [],
-      "status": "PASS"
+      "duplicate_applied_versions": [],
+      "status": "PASS",
+      "verification": "Recursive staging Git tree compared to Supabase applied migration version set."
     },
     "rls": {
-      "public_base_tables": 255,
+      "public_tables": 255,
       "rls_enabled": 255,
       "rls_enabled_without_policy": 0,
+      "rls_disabled": 0,
       "status": "PASS"
     },
     "security": {
@@ -14145,13 +14148,14 @@
       "authenticated_execute": true,
       "search_path": "",
       "status": "REVIEW_REQUIRED",
-      "notes": "Reviewed constrained auth.uid()/active-membership or app_metadata.platform_owner guard. Do not revoke authenticated EXECUTE until the application call path is replaced and negative tests pass."
+      "notes": "Public SECURITY DEFINER inventory inspected; function ACL is authenticated-only and definition enforces auth.uid()/active membership or app_metadata.platform_owner. Retain until replacement call path and negative tests are complete."
     },
     "auth": {
       "users": 83,
       "active_tenant_memberships": 6,
       "active_date_valid_branch_assignments": 4,
-      "leaked_password_protection": "DISABLED_OWNER_ACTION_REQUIRED"
+      "leaked_password_protection": "DISABLED_OWNER_ACTION_REQUIRED",
+      "notes": "Auth security settings operation is not exposed through connected Supabase tools; organization plan/Owner dashboard action remains required."
     },
     "owner_catalog": {
       "cookies_products": 4,
@@ -14159,11 +14163,12 @@
       "published_mappings": 0,
       "active_standard_price_policies": 4,
       "active_reseller_tier_policies": 28,
-      "reseller_tiers_per_product": 7,
+      "price_policy_scope": "central",
+      "price_policy_version": 1,
+      "effective_from": "2026-12-22T00:00:00+07:00",
       "price_policy_attribution_complete": 32,
       "eligible_active_online_order_branches": 0,
-      "active_operational_hq_branches_without_online_order_acceptance": 4,
-      "planned_branch_slots": 150,
+      "active_operational_branches_without_online_order_acceptance": 6,
       "status": "PUBLICATION_BLOCKED_PENDING_OWNER_BRANCH_DESIGNATION"
     },
     "reseller_cutoff": {
@@ -14210,7 +14215,7 @@
       "target_staging_workflows": 18,
       "pr_consolidation_status": "NOT_ACHIEVED",
       "workflow_consolidation_status": "NOT_ACHIEVED",
-      "latest_staging_head_before_this_ledger_update": "4f8fe63fbed87038d05adac99b2e35004362b1a5"
+      "latest_staging_head": "42edd35c84d5dac01bb439455bd2ca625fe346bb"
     },
     "release_gates": {
       "tenant_isolation_released": false,
@@ -14256,16 +14261,34 @@
       "applied_history_versions_at_reconciliation": 179,
       "conclusion": "success",
       "note": "Replay was executed on the same source head that contains all 179 migration files, including the two reseller cutoff migrations. Later commits 59fb6ebe and subsequent docs-only ledger/map commits do not change migration SQL."
+    },
+    "staging_head": "42edd35c84d5dac01bb439455bd2ca625fe346bb",
+    "exact_head_ci": {
+      "head": "42edd35c84d5dac01bb439455bd2ca625fe346bb",
+      "free_quality_checks": {
+        "run_id": 51076197245,
+        "conclusion": "success"
+      },
+      "feature_acceptance_midtrans_contracts": {
+        "run_id": 51076197255,
+        "conclusion": "success"
+      },
+      "e6_fixture_cleanup": {
+        "run_id": 51076193827,
+        "conclusion": "failure",
+        "jobs_executed": 0,
+        "interpretation": "workflow_dispatch input-only workflow; no E6 tests executed"
+      }
     }
   },
-  "repository_head_at_snapshot": "865461765035026a8423c754a2ca1b04664285be",
+  "repository_head_at_snapshot": "42edd35c84d5dac01bb439455bd2ca625fe346bb",
   "governance_snapshot": {
     "open_canonical_issues": 18,
     "open_pull_requests": 32,
     "workflow_files_main": 18,
     "workflow_files_staging": 32,
-    "measured_at": "2026-12-22T20:59:40+07:00",
-    "measurement_method": "GitHub REST open pulls collection and branch .github/workflows directory contents",
-    "note": "Source matrix code evidence remains pinned to source_matrix_commit; repository_head_at_snapshot identifies current Staging HEAD. No business-code changes were introduced by this documentation refresh."
+    "measured_at": "2026-12-22T21:03:27+07:00",
+    "measurement_method": "GitHub REST pulls collection and recursive Git tree for main/staging",
+    "note": "Staging HEAD audited: 42edd35c84d5dac01bb439455bd2ca625fe346bb. No PR closures or workflow deletions; exact-head quality and feature-acceptance push runs pass on this head. E6 fixture cleanup run failed without executing jobs (0 jobs), not an E6 transaction failure."
   }
 }
