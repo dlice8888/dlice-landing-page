@@ -29,13 +29,17 @@ test("reseller order RPCs are invoked only by the authenticated Edge Function se
   assert.match(edge, /branchAccess\(branchId\)/);
   assert.match(edge, /account_type.*reseller/);
   assert.match(edge, /p_actor_user_id: actor\.user\.id/);
-  assert.match(edge, /admin\.rpc\("dlice_create_reseller_sales_order_provisional"/);\n  assert.match(edge, /admin\.rpc\("dlice_edit_reseller_sales_order_provisional"/);\n  assert.match(edge, /admin\.rpc\("dlice_finalize_due_reseller_sales_orders"/);
+  assert.match(edge, /admin\.rpc\("dlice_create_reseller_sales_order_provisional"/);
+  assert.match(edge, /admin\.rpc\("dlice_edit_reseller_sales_order_provisional"/);
+  assert.match(edge, /admin\.rpc\("dlice_finalize_due_reseller_sales_orders"/);
 });
 
 test("reseller workspace calls authenticated Edge actions and never calls privileged RPCs directly", () => {
   assert.match(ui, /call\('erp-list-reseller-order-catalog'/);
   assert.match(ui, /call\('erp-list-reseller-sales-orders'/);
   assert.match(ui, /call\('erp-create-reseller-sales-order'/);
-  assert.match(ui, /call\('erp-edit-reseller-sales-order'/);\n  assert.match(ui, /data-edit-reseller-order/);\n  assert.match(ui, /Menunggu finalisasi harga/);
+  assert.match(ui, /call\('erp-edit-reseller-sales-order'/);
+  assert.match(ui, /data-edit-reseller-order/);
+  assert.match(ui, /Menunggu finalisasi harga/);
   assert.doesNotMatch(ui, /supabase\.rpc\('dlice_(?:list_reseller_order_catalog|list_reseller_sales_orders|create_reseller_sales_order)'/);
 });
