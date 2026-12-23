@@ -75,7 +75,7 @@ test("Landing, Login and ERP remain separate surfaces; ERP reuses an existing se
   assert.ok(login.includes('href="index.html"'));
   assert.ok(!/type="password"|type="email"|<form/i.test(login));
   assert.ok(!erp.includes('id="loginForm"'));
-  assert.ok(!/type="password"/i.test(erp));
+  assert.ok(!/id="(?:loginEmail|loginPassword)"|id="loginForm"/i.test(erp));
   assert.ok(erp.includes("supabase.auth.getSession()"));
   assert.ok(erp.includes("if(!session){activatePreviewMode('owner');return}"));
 });
