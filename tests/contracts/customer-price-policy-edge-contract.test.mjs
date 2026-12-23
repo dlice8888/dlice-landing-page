@@ -60,3 +60,14 @@ test("reseller price policies fail closed outside the central quantity-tier scop
   assert.match(set, /customerType === "reseller" && scope !== "central"/);
   assert.match(set, /scope regional\/cabang belum menjadi dasar harga order reseller/);
 });
+
+test("public list-products resolves only the standard buyer price through the server policy RPC", () => {
+  const list = edge.slice(edge.indexOf('if (action === "list-products")'), edge.indexOf('if (action === "list-online-branches")'));
+  assert.match(list, /dlice_resolve_customer_product_price/);
+  assert.match(list, /p_customer_type: "standard"/);
+  assert.match(list, /p_quantity: 1/);
+  assert.match(list, /unit_price_idr: Number\(resolvedPrice\.unitPriceIdr\)/);
+  assert.doesNotMatch(list, /p_customer_type: "reseller"|customer_price_policies|reseller.*tier/i);
+  assert.match(list, /pricedProducts\.some\(\(product\) => product === null\)/);
+  assert.doesNotMatch(list, /unit_price_idr: null/);
+});
