@@ -121,9 +121,9 @@ await insert("branch_assignments", {
   job_position_id: financePositionResult.body[0].id, employment_status: "active",
   starts_on: today, assigned_by: financeActorId,
 });
-// Finance in the reseller tenant must not inherit seller-tenant Finance access.
-const foreignBranch = await request(`${rest}/branches?id=eq.${resellerBranchId}&tenant_id=eq.${resellerTenantId}&select=id&limit=1`, { headers: serviceHeaders });
-assert.ok(foreignBranch.response.ok && foreignBranch.body?.[0]?.id, "foreign reseller branch fixture is required");
+// A Reseller actor must not inherit access to the seller's HQ branch.
+const foreignBranch = hqBranchResult;
+assert.ok(foreignBranch.response.ok && foreignBranch.body?.[0]?.id, "foreign seller HQ branch fixture is required");
 const foreignFinanceActor = await createAuthUser("foreign-finance-controller");
 await insert("admin_profiles", {
   user_id: foreignFinanceActor.id, role: "branch_worker", display_name: "Foreign Tenant Finance Controller",
