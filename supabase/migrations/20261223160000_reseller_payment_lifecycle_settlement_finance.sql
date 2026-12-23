@@ -41,6 +41,8 @@ CREATE TABLE public.reseller_order_payment_records (
   CONSTRAINT reseller_order_payment_branch_tenant_fk
     FOREIGN KEY (reseller_branch_id, reseller_tenant_id)
     REFERENCES public.branches(id, tenant_id) ON DELETE RESTRICT,
+  CONSTRAINT reseller_order_payment_tenant_unique
+    UNIQUE (id, seller_tenant_id),
   CONSTRAINT reseller_order_payment_identity_unique
     UNIQUE (id, seller_tenant_id, reseller_order_id),
   CONSTRAINT reseller_order_payment_decision_consistency CHECK (
