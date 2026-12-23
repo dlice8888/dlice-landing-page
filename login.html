@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#59152b">
+<title>Login Operasional · D’Lice</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#2c0917;background:#fffaf5}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}header,footer{padding:18px max(20px,calc((100vw - 1120px)/2));background:#fffaf5;border-bottom:1px solid #ead7d8}.brand{font-weight:900;font-size:22px;letter-spacing:-.04em;color:#59152b;text-decoration:none}.brand small{display:block;font-size:10px;letter-spacing:.18em;color:#806b70;font-weight:600}main{display:grid;place-items:center;padding:32px 18px}.card{width:min(100%,520px);background:white;border:1px solid #ead7d8;border-radius:24px;padding:clamp(24px,5vw,40px);box-shadow:0 20px 60px #35101e0b}.eyebrow{text-transform:uppercase;letter-spacing:.15em;color:#59152b;font-size:10px;font-weight:800}h1{font-family:Georgia,serif;letter-spacing:-.035em;font-size:36px;margin:12px 0}.muted{color:#806b70;font-size:13px;line-height:1.7}.field{display:grid;gap:7px;margin:18px 0}.field label{font-size:12px;font-weight:700}.field input{width:100%;min-height:48px;padding:12px 14px;border:1px solid #ead7d8;border-radius:11px;font:inherit;font-size:14px;color:#2c0917;background:#fff}.field input:focus{outline:2px solid #bd7888;outline-offset:1px}button,.button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 16px;border:0;border-radius:11px;background:#59152b;color:white;text-decoration:none;font-weight:750;font-size:13px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{background:white;color:#59152b;border:1px solid #ead7d8}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.status{margin-top:14px;min-height:22px;font-size:13px;color:#806b70}.status.error{color:#a1263a}.status.success{color:#236847}footer{border-top:1px solid #ead7d8;border-bottom:0;text-align:center;font-size:11px;color:#806b70}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">D’Lice <small>LOGIN OPERASIONAL</small></a></header>
+<main><section class="card" aria-labelledby="title">
+<span class="eyebrow">Akses sesuai jabatan & penugasan</span>
+<h1 id="title">Login operasional</h1>
+<p class="muted">Masuk untuk membuka workspace Reseller, Owner, atau pekerja D’Lice. Menu dan data yang tersedia mengikuti tenant, jabatan, permission, serta penugasan cabang yang diverifikasi server.</p>
+<form id="loginForm" novalidate>
+<div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required></div>
+<div class="field"><label for="password">Kata sandi</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required></div>
+<button id="loginBtn" type="submit" style="width:100%">Masuk ke workspace</button>
+<p id="loginStatus" class="status" role="status" aria-live="polite"></p>
+</form>
+<div class="actions"><a class="button secondary" href="index.html">Kembali ke Landing Page</a></div>
+</section></main>
+<footer>© D’Lice · Akses operasional dicatat dan dibatasi sesuai kewenangan</footer>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+const PROD=["dlice.vercel.app","dlice-landing-page.vercel.app"].includes(location.hostname);
+const URL=PROD?"https://gdjlkrmlsurcdbwnmqgg.supabase.co":"https://higoadrzxnhzbbwhdbmh.supabase.co";
+const KEY=PROD?"sb_publishable_5Y2R3Z33ovSH7rC9IDImvw_hKFLdGR0":"sb_publishable_IdIMH7cyqSpQzlOttr2HNw_EA0kJOVo";
+const API=URL+"/functions/v1/dlice-orders";
+const supabase=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const form=document.getElementById("loginForm"),button=document.getElementById("loginBtn"),status=document.getElementById("loginStatus");
+const say=(message,kind="")=>{status.textContent=message;status.className="status "+kind;};
+const existing=(await supabase.auth.getSession()).data.session;
+if(existing){location.replace("erp.html");}
+form.addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(!form.reportValidity())return;
+ button.disabled=true;say("Memeriksa akun dan kewenangan…");
+ try{
+  const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY},body:JSON.stringify({action:"admin-login",username:document.getElementById("username").value.trim(),password:document.getElementById("password").value})});
+  const result=await response.json().catch(()=>({error:"Respons server tidak valid."}));
+  if(!response.ok||!result.session)throw new Error(result.error||"Login gagal.");
+  const {data,error}=await supabase.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});
+  if(error||!data.session)throw new Error("Sesi aman tidak dapat dibuat.");
+  say("Berhasil. Membuka workspace sesuai akses akun…","success");
+  location.replace("erp.html");
+ }catch(error){say(error.message||"Login gagal. Periksa username dan kata sandi.","error");}
+ finally{button.disabled=false;}
+});
+</script>
+</body>
+</html>
