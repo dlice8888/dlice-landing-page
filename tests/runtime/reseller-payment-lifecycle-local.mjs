@@ -199,11 +199,10 @@ await insert("tenant_memberships", {
   tenant_id: resellerTenantId, user_id: submitterId, role: "branch_worker",
   permissions: ["orders"], status: "active",
 });
-const resellerPositions = await request(`${rest}/job_positions?is_active=eq.true&select=id,is_head_office,default_permissions`, { headers: serviceHeaders });
+const resellerPositions = await request(`${rest}/job_positions?is_active=eq.true&select=id,is_head_office`, { headers: serviceHeaders });
 assert.ok(resellerPositions.response.ok, "active job positions must be readable for the disposable branch assignment");
-const resellerPosition = (resellerPositions.body || []).find((position) =>
-  position.is_head_office === false && Array.isArray(position.default_permissions) && position.default_permissions.includes("orders"));
-assert.ok(resellerPosition?.id, "an active non-HQ job position with orders permission is required");
+const resellerPosition = (resellerPositions.body || []).find((position) => position.is_head_office === false);
+assert.ok(resellerPosition?.id, "an active non-HQ job position is required for the explicit branch assignment");
 await insert("branch_assignments", {
   branch_id: resellerBranchId, user_id: submitterId, job_position_id: resellerPosition.id,
   employment_status: "active", starts_on: today, assigned_by: submitterId,
