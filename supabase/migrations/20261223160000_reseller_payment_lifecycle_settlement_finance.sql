@@ -173,7 +173,7 @@ RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 DECLARE
   v_settlement public.payment_settlements%rowtype;
   v_item jsonb;
@@ -392,7 +392,7 @@ BEGIN
     'fee_amount_idr',v_settlement.fee_amount_idr,'net_amount_idr',v_settlement.net_amount_idr,
     'matched_items',v_count);
 END;
-$;
+$$;
 
 REVOKE ALL ON FUNCTION public.reseller_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.reseller_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb) TO service_role;
