@@ -160,10 +160,9 @@ for (const [purpose, account] of [["bank_asset", bank], ["reseller_receivable", 
     approved_by: financeActorId, is_active: true,
   });
 }
-const orderNumber = Date.now() * 1000 + Math.floor(Math.random() * 999);
 const order = await insert("reseller_sales_orders", {
   seller_tenant_id: sellerTenantId, reseller_tenant_id: resellerTenantId,
-  reseller_branch_id: resellerBranchId, order_number: orderNumber,
+  reseller_branch_id: resellerBranchId,
   fulfillment_date: today, timezone: "Asia/Jakarta", order_status: "submitted",
   payment_status: "unpaid", fulfillment_status: "unassigned", currency: "IDR",
   subtotal_idr: 1100, total_idr: 1100, submitted_by: submitterId,
