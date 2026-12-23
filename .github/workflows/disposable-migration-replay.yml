@@ -90,17 +90,18 @@ jobs:
           tmp="$(mktemp -d)"
           function_pid=""
           cleanup() {
+            local replay_exit_code=$?
             if [[ -n "$function_pid" ]]; then
               kill "$function_pid" 2>/dev/null || true
               wait "$function_pid" 2>/dev/null || true
             fi
             (cd "$tmp" && supabase stop --no-backup) >/dev/null 2>&1 || true
             # Always emit a machine-readable manifest, including failed runs.
-            python3 - "$artifact_dir" "$GITHUB_WORKSPACE" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" <<'PY'
+            python3 - "$artifact_dir" "$GITHUB_WORKSPACE" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$replay_exit_code" <<'PY'
           import hashlib, json, os, pathlib, re, sys
           artifact = pathlib.Path(sys.argv[1])
           workspace = pathlib.Path(sys.argv[2])
-          run_id, attempt = sys.argv[3], sys.argv[4]
+          run_id, attempt, replay_exit_code = sys.argv[3], sys.argv[4], int(sys.argv[5])
           metadata = {}
           meta_path = artifact / "metadata.txt"
           if meta_path.exists():
@@ -124,15 +125,15 @@ jobs:
                   except Exception:
                       pass
           pass_lines = [re.sub(r"\\s+", " ", x.strip())[:300] for x in log.splitlines() if re.search(r"\\b(PASS|FAIL):", x)]
-          failed = bool(re.search(r"(^|\\n)(FAIL:|AssertionError|Error:|error:)", log))
-          completed = "PASS: local procurement isolation runtime probe." in log or "PASS: reseller payment decision/settlement RPC guards" in log
+          failed = replay_exit_code != 0
+          completed = replay_exit_code == 0
           manifest = {
               "schema_version": 1,
               "repository": "dlice8888/dlice-landing-page",
               "candidate_head_sha": metadata.get("candidate_head_sha"),
               "github_sha": metadata.get("github_sha"),
-              "run_id": run_id, "run_attempt": attempt,
-              "replay_status": "FAIL" if failed else ("PASS" if completed else "UNKNOWN"),
+              "run_id": run_id, "run_attempt": attempt, "process_exit_code": replay_exit_code,
+              "replay_status": "PASS" if completed else "FAIL",
               "migration_inventory": {"count": len(migrations), "files": migrations},
               "test_results": {"probes": probes, "summary_lines": pass_lines},
               "evidence_files": evidence,
@@ -319,6 +320,7 @@ jobs:
             done
             exit 1
           fi
+          echo "PASS: all disposable migration replay and runtime probes completed."
       - name: Upload disposable replay evidence
         if: always()
         uses: actions/upload-artifact@v4
