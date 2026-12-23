@@ -52,14 +52,14 @@ const actorId = randomUUID();
 const missingDecision = await rpc("reseller_decide_order_payment_atomic", {
   p_payment_id: paymentId, p_actor_user_id: actorId, p_decision: "verified", p_note: null,
 });
-assert.equal(missingDecision.response.status, 404, "payment decision RPC must execute and reject a missing source row");
+assert.equal(missingDecision.response.status, 404, `payment decision RPC must execute and reject a missing source row: HTTP ${missingDecision.response.status} ${missingDecision.text.slice(0,800)}`);
 assert.equal(missingDecision.body?.code, "P0002");
 assert.match(missingDecision.body?.message ?? "", /RESELLER_PAYMENT_NOT_FOUND/);
 
 const invalidSettlement = await rpc("reseller_reconcile_settlement_atomic", {
   p_tenant_id: randomUUID(), p_actor_user_id: actorId, p_settlement_id: randomUUID(), p_items: [],
 });
-assert.equal(invalidSettlement.response.status, 400, "settlement RPC must execute and reject an empty match set");
+assert.equal(invalidSettlement.response.status, 400, `settlement RPC must execute and reject an empty match set: HTTP ${invalidSettlement.response.status} ${invalidSettlement.text.slice(0,800)}`);
 assert.equal(invalidSettlement.body?.code, "22023");
 assert.match(invalidSettlement.body?.message ?? "", /RESELLER_SETTLEMENT_ITEMS_INVALID/);
 
