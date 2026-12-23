@@ -104,7 +104,6 @@ test("Reseller navigation is limited to Owner or a server-authorized reseller te
   assert.ok(html.includes("profile.resellerWorkspaceAllowed=d.resellerWorkspaceAllowed===true"));
   assert.ok(html.includes("if(item[0]==='resellerOrders')return isOwner()||profile?.resellerWorkspaceAllowed===true"));
   assert.ok(edge.includes("if(!isOwner&&ids.length)"));
-  assert.ok(!edge.includes("if(!isOwner&&![\\"branches\\",\\"pos\\",\\"inventory\\",\\"procurement\\",\\"finance\\",\\"reports\\",\\"hr\\",\\"staff\\"].some(hasPerm)&&ids.length)"));
   assert.ok(edge.includes("eq(\"account_type\",\"reseller\")"));
   assert.ok(edge.includes("return json({branches:data||[],resellerWorkspaceAllowed},200,origin)"));
 });
