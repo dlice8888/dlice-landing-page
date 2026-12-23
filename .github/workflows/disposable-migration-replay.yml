@@ -110,7 +110,8 @@ jobs:
                       k, v = line.split("=", 1); metadata[k] = v
           log_path = artifact / "replay.log"
           log = log_path.read_text(errors="replace") if log_path.exists() else ""
-          migrations = sorted(p.name for p in (workspace / "supabase/migrations").glob("*.sql"))
+          migration_paths = sorted((workspace / "supabase/migrations").glob("*.sql"))
+          migrations = [{"path": p.name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest(), "size_bytes": p.stat().st_size} for p in migration_paths]
           evidence = []
           for path in sorted(artifact.iterdir()):
               if path.is_file() and path.name != "manifest.json":
@@ -134,7 +135,7 @@ jobs:
               "github_sha": metadata.get("github_sha"),
               "run_id": run_id, "run_attempt": attempt, "process_exit_code": replay_exit_code,
               "replay_status": "PASS" if completed else "FAIL",
-              "migration_inventory": {"count": len(migrations), "files": migrations},
+              "migration_inventory": {"count": len(migrations), "files": migrations, "algorithm": "SHA-256"},
               "test_results": {"probes": probes, "summary_lines": pass_lines},
               "evidence_files": evidence,
               "checksums_algorithm": "SHA-256",
