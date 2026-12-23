@@ -152,7 +152,6 @@ jobs:
                   raise SystemExit("Evidence checksum validation failed: " + item["path"])
           if not loaded.get("candidate_head_sha") or len(loaded["candidate_head_sha"]) != 40:
               raise SystemExit("Manifest candidate_head_sha is missing or invalid")
-          print("PASS: replay manifest and all evidence SHA-256 checksums validated.")
           PY
             rm -rf "$tmp"
             exit "$replay_exit_code"
