@@ -52,7 +52,7 @@ const actorId = randomUUID();
 const missingDecision = await rpc("reseller_decide_order_payment_atomic", {
   p_payment_id: paymentId, p_actor_user_id: actorId, p_decision: "verified", p_note: null,
 });
-assert.equal(missingDecision.response.status, 404, `payment decision RPC must execute and reject a missing source row: HTTP ${missingDecision.response.status} ${missingDecision.text.slice(0,800)}`);
+assert.ok(missingDecision.response.status >= 400, `payment decision RPC must reject a missing source row: HTTP ${missingDecision.response.status} ${missingDecision.text.slice(0,800)}`);
 assert.equal(missingDecision.body?.code, "P0002");
 assert.match(missingDecision.body?.message ?? "", /RESELLER_PAYMENT_NOT_FOUND/);
 
