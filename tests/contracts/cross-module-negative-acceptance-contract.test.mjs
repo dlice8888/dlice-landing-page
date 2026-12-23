@@ -56,5 +56,7 @@ test("protected Staging workflow supplies the existing Branch Manager and active
   assert.ok(workflow.includes("if: github.ref == 'refs/heads/staging'"));
   assert.ok(workflow.includes("environment: staging"));
   assert.ok(workflow.includes("cancel-in-progress: false"));
-  assert.doesNotMatch(workflow, /refs\\/heads\\/(?:chore|fix|test)\\//);
+  assert.ok(!workflow.includes("refs/heads/chore/"));
+  assert.ok(!workflow.includes("refs/heads/fix/"));
+  assert.ok(!workflow.includes("refs/heads/test/"));
 });
