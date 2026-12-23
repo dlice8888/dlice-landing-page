@@ -89,7 +89,7 @@ permissions:
 
 jobs:
   contracts:
-    if: github.event_name != 'workflow_dispatch'
+    if: ${{ github.event_name != 'workflow_dispatch' && github.ref == 'refs/heads/staging' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
