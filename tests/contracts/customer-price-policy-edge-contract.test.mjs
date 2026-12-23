@@ -63,7 +63,7 @@ test("reseller price policies fail closed outside the central quantity-tier scop
 
 test("public list-products resolves only the standard buyer price through the server policy RPC", () => {
   const listStart = edge.indexOf('if (action === "list-products")');
-  const listEnd = edge.indexOf("\\n  if (action === ", listStart + 5);
+  const listEnd = edge.indexOf("\n  if (action === ", listStart + 5);
   const list = edge.slice(listStart, listEnd);
   assert.match(list, /dlice_resolve_customer_product_price/);
   assert.match(list, /p_customer_type: "standard"/);
