@@ -3775,7 +3775,7 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
   if (action === "erp-list-branches") {
     const ids=await branchIdsForActor().catch(()=>[]);
     let resellerWorkspaceAllowed=false;
-    if(!isOwner&&!["branches","pos","inventory","procurement","finance","reports","hr","staff"].some(hasPerm)&&ids.length){
+    if(!isOwner&&ids.length){
       const scopedBranches=await admin.from("branches").select("tenant_id").in("id",ids);
       const scopedTenantIds=[...new Set((scopedBranches.data||[]).map((row:any)=>row.tenant_id))];
       if(!scopedBranches.error&&scopedTenantIds.length){
@@ -3788,7 +3788,7 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
     q=ids?.length?q.in("id",ids):q.eq("id","00000000-0000-0000-0000-000000000000");
     const {data,error}=await q;
     if(error)return fail("Daftar cabang gagal dimuat.",500,origin);
-    return json({branches:data||[]},200,origin);
+    return json({branches:data||[],resellerWorkspaceAllowed},200,origin);
   }
 
   if (action === "erp-save-branch") {
