@@ -41,6 +41,8 @@ jobs:
         run: node --test tests/contracts/pos-hold-resume-receipt-ui.test.mjs
       - name: Verify Owner-controlled standard buyer catalog price resolution
         run: node --test tests/contracts/customer-price-policy-edge-contract.test.mjs
+      - name: Verify tenant-scoped reseller workspace navigation and login
+        run: node --test tests/contracts/reseller-workspace-visibility.test.mjs
       - name: Verify atomic tenant bootstrap contract
         run: node --test tests/contracts/tenant-bootstrap-atomic-contract.test.mjs
       - name: Verify Owner metadata JSON boolean and current JWT role claim contract
