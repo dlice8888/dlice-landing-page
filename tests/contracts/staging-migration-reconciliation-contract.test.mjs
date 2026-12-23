@@ -19,7 +19,7 @@ test("migration reconciliation is manual, staging-only and read-only", () => {
   assert.ok(!workflow.includes("supabase migration repair"));
   assert.ok(!workflow.includes("supabase migration up"));
   assert.ok(!workflow.includes("supabase db push"));
-  assert.ok(!/INSERT\\s+INTO\\s+supabase_migrations\\.schema_migrations|UPDATE\\s+supabase_migrations\\.schema_migrations|DELETE\\s+FROM\\s+supabase_migrations\\.schema_migrations/i.test(workflow));
+  assert.ok(!/INSERT\s+INTO\s+supabase_migrations\.schema_migrations|UPDATE\s+supabase_migrations\.schema_migrations|DELETE\s+FROM\s+supabase_migrations\.schema_migrations/i.test(workflow));
 });
 
 test("canonical Staging migration target is pinned to 181 source files and 181 applied, zero pending after approved migration", () => {
@@ -43,7 +43,7 @@ test("canonical Staging migration target is pinned to 181 source files and 181 a
 });
 
 test("migration list evidence is sanitized and retained as a workflow artifact", () => {
-  assert.match(workflow, /staging-migrations-readonly\\.txt/);
+  assert.match(workflow, /staging-migrations-readonly\.txt/);
   assert.match(workflow, /staging-migration-history-reconciliation-/);
   assert.match(workflow, /retention-days: 30/);
 });
