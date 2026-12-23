@@ -19,6 +19,9 @@ test("settlement item supports exactly one of standard payment, POS sale, or res
   assert.match(migration, /payment_settlement_items_reseller_payment_once_unique/);
   assert.match(migration, /FOREIGN KEY \(reseller_order_payment_id, reseller_payment_seller_tenant_id\)/);
   assert.match(migration, /FOREIGN KEY \(settlement_id, reseller_payment_seller_tenant_id\)/);
+  assert.match(migration, /CREATE OR REPLACE FUNCTION public\.reseller_reconcile_settlement_atomic/);
+  assert.match(migration, /RESELLER_PAYMENT_NOT_VERIFIED_OR_AMOUNT_MISMATCH/);
+  assert.match(migration, /RESELLER_SETTLEMENT_GROSS_OR_ORDER_TOTAL_MISMATCH/);
 });
 
 test("reseller Finance mapping is tenant-scoped and explicitly approved; no account defaults are invented", () => {
