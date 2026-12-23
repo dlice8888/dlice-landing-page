@@ -1,0 +1,156 @@
+{
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "batch": 2,
+  "rows": [
+    {
+      "path": ".github/workflows/staging-tenant-isolation-acceptance.yml",
+      "source_prs": [
+        111,
+        117
+      ],
+      "source_blob_sha": "39751d017ebd6941f32b3ec4b42e255b9b170c18",
+      "receiver_blob_sha": "89c1afe064a44dedd361ef3566c40da939bf7477",
+      "source_bytes": 6306,
+      "receiver_bytes": 8862,
+      "source_nonblank_lines": 110,
+      "receiver_nonblank_lines": 131,
+      "shared_lines": 65,
+      "source_coverage": 0.5909,
+      "receiver_coverage": 0.4962,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+      "source_prs": [
+        111
+      ],
+      "source_blob_sha": "691e16d6b01e73365b2bce9cb5082b3d3e12c886",
+      "receiver_blob_sha": "673677f6dc3e1c4e776282af8add2597b739ad9e",
+      "source_bytes": 9962,
+      "receiver_bytes": 3527,
+      "source_nonblank_lines": 138,
+      "receiver_nonblank_lines": 9,
+      "shared_lines": 0,
+      "source_coverage": 0,
+      "receiver_coverage": 0,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "tests/runtime/dlice-tenant-jwt-isolation.mjs",
+      "source_prs": [
+        111,
+        117
+      ],
+      "source_blob_sha": "e004e2c6d70c428f2a97a72da1dabc73c68b5d60",
+      "receiver_blob_sha": "2f4a0cf51546ef8deab2e23861689d768346780d",
+      "source_bytes": 27481,
+      "receiver_bytes": 13861,
+      "source_nonblank_lines": 431,
+      "receiver_nonblank_lines": 73,
+      "shared_lines": 2,
+      "source_coverage": 0.0046,
+      "receiver_coverage": 0.0274,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": ".github/workflows/disposable-migration-replay.yml",
+      "source_prs": [
+        117
+      ],
+      "source_blob_sha": "44a9592b67df1936ea9d1db750fe57c84eab6366",
+      "receiver_blob_sha": "399f3aad770fc86e734d5ec79ed4fff746035345",
+      "source_bytes": 1618,
+      "receiver_bytes": 8851,
+      "source_nonblank_lines": 42,
+      "receiver_nonblank_lines": 147,
+      "shared_lines": 39,
+      "source_coverage": 0.9286,
+      "receiver_coverage": 0.2653,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": ".github/workflows/internal-table-deny-policy-contract.yml",
+      "source_prs": [
+        117,
+        217
+      ],
+      "source_blob_sha": "71daf49cf9ffe2084c0da8a7e11181e3d25321cf",
+      "receiver_blob_sha": "9801cfa844c472d9c524be6f94dbdc534d05ac11",
+      "source_bytes": 942,
+      "receiver_bytes": 1336,
+      "source_nonblank_lines": 21,
+      "receiver_nonblank_lines": 33,
+      "shared_lines": 16,
+      "source_coverage": 0.7619,
+      "receiver_coverage": 0.4848,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": ".github/workflows/procurement-receiving-contract.yml",
+      "source_prs": [
+        117,
+        217
+      ],
+      "source_blob_sha": "927469f9870fd40f329254d739eb10fafd583bf5",
+      "receiver_blob_sha": "82b27d150bdadf8aaf21e9588ab34d8394fabc76",
+      "source_bytes": 1021,
+      "receiver_bytes": 1424,
+      "source_nonblank_lines": 27,
+      "receiver_nonblank_lines": 38,
+      "shared_lines": 20,
+      "source_coverage": 0.7407,
+      "receiver_coverage": 0.5263,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": ".github/workflows/procurement-requisition-contract.yml",
+      "source_prs": [
+        117,
+        217
+      ],
+      "source_blob_sha": "11a3a26355145049e2723064ff4623ae663d6b73",
+      "receiver_blob_sha": "039ef6cda655ed693a22875e9282c5e697280509",
+      "source_bytes": 1278,
+      "receiver_bytes": 1708,
+      "source_nonblank_lines": 26,
+      "receiver_nonblank_lines": 38,
+      "shared_lines": 21,
+      "source_coverage": 0.8077,
+      "receiver_coverage": 0.5526,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": ".github/workflows/quality-checks.yml",
+      "source_prs": [
+        117
+      ],
+      "source_blob_sha": "27c5fbf15d596f913fbab92552af69582e6f3dfd",
+      "receiver_blob_sha": "f89a3948ab847d1c0edcb096dbf21bca3087b9c5",
+      "source_bytes": 4366,
+      "receiver_bytes": 17701,
+      "source_nonblank_lines": 89,
+      "receiver_nonblank_lines": 251,
+      "shared_lines": 80,
+      "source_coverage": 0.8989,
+      "receiver_coverage": 0.3187,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    }
+  ],
+  "gate": "BLOCKED_REVIEW_REQUIRED"
+}

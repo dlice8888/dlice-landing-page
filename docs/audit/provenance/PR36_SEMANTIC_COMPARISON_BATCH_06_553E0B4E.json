@@ -1,0 +1,152 @@
+{
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "batch": 6,
+  "rows": [
+    {
+      "path": "tests/contracts/staging-secret-workflow-contract.test.mjs",
+      "source_prs": [
+        117
+      ],
+      "source_blob_sha": "4b1be05e83e11abd2722fd93a71429674aa68de7",
+      "receiver_blob_sha": "8303d61314b6aa306fcad01de9c9c4325fa5197a",
+      "source_bytes": 4577,
+      "receiver_bytes": 2549,
+      "source_nonblank_lines": 64,
+      "receiver_nonblank_lines": 31,
+      "shared_lines": 3,
+      "source_coverage": 0.0469,
+      "receiver_coverage": 0.0968,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "tests/contracts/tenant-bootstrap-atomic-contract.test.mjs",
+      "source_prs": [
+        117
+      ],
+      "source_blob_sha": "a4e1163c04e3a6af70a98577fa2942dbf897e120",
+      "receiver_blob_sha": "9a2826cb30267aa2100c05b8c6e8410923c94cbd",
+      "source_bytes": 4042,
+      "receiver_bytes": 4166,
+      "source_nonblank_lines": 54,
+      "receiver_nonblank_lines": 55,
+      "shared_lines": 52,
+      "source_coverage": 0.963,
+      "receiver_coverage": 0.9455,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "tests/contracts/tenant-refund-scope-contract.test.mjs",
+      "source_prs": [
+        117
+      ],
+      "source_blob_sha": "3f10663ebac189da5d9cfdf7cef7dcadda713de8",
+      "receiver_blob_sha": "2ae107e71299daef366de0b8a68f2b59956e7384",
+      "source_bytes": 5006,
+      "receiver_bytes": 5418,
+      "source_nonblank_lines": 58,
+      "receiver_nonblank_lines": 63,
+      "shared_lines": 45,
+      "source_coverage": 0.7759,
+      "receiver_coverage": 0.7143,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "tests/contracts/tenant-runtime-probe-contract.test.mjs",
+      "source_prs": [
+        117
+      ],
+      "source_blob_sha": "673a24d2f3cd515f75739f0daf101a235acc473b",
+      "receiver_blob_sha": "673677f6dc3e1c4e776282af8add2597b739ad9e",
+      "source_bytes": 9921,
+      "receiver_bytes": 3527,
+      "source_nonblank_lines": 137,
+      "receiver_nonblank_lines": 9,
+      "shared_lines": 0,
+      "source_coverage": 0,
+      "receiver_coverage": 0,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "tests/contracts/tenant-service-role-scope-contract.test.mjs",
+      "source_prs": [
+        117
+      ],
+      "source_blob_sha": "f4ac258d7dac923fafcbbcdd6824a614addeef62",
+      "receiver_blob_sha": "d0364bddebfaca8bc9318b2487b1cc47ebbabcd0",
+      "source_bytes": 4254,
+      "receiver_bytes": 5418,
+      "source_nonblank_lines": 64,
+      "receiver_nonblank_lines": 78,
+      "shared_lines": 54,
+      "source_coverage": 0.8438,
+      "receiver_coverage": 0.6923,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "tests/contracts/tenant-worker-profile-role-contract.test.mjs",
+      "source_prs": [
+        117
+      ],
+      "source_blob_sha": "5928f28a02ddfd7814ddbb792d1d3389490ea7a3",
+      "receiver_blob_sha": "917e11e7a6ea3d6f62f693b73870e0d6530fb48e",
+      "source_bytes": 2304,
+      "receiver_bytes": 4251,
+      "source_nonblank_lines": 34,
+      "receiver_nonblank_lines": 59,
+      "shared_lines": 31,
+      "source_coverage": 0.9118,
+      "receiver_coverage": 0.5254,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "tests/staging/identity-provisioning.md",
+      "source_prs": [
+        117,
+        217
+      ],
+      "source_blob_sha": "b88e2629ef3066aa5a9d061ee10a93183cb3ffc8",
+      "receiver_blob_sha": "1a38d52d4cb7f2bcc0ebc7452a244a8d321c9b4b",
+      "source_bytes": 8730,
+      "receiver_bytes": 5694,
+      "source_nonblank_lines": 93,
+      "receiver_nonblank_lines": 41,
+      "shared_lines": 0,
+      "source_coverage": 0,
+      "receiver_coverage": 0,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    },
+    {
+      "path": "tests/staging/kds-pos-stock-positive.mjs",
+      "source_prs": [
+        117
+      ],
+      "source_blob_sha": "ad7b05d33a475e1dfa1fe59aaa0430ee74c723ba",
+      "receiver_blob_sha": "0a383a09614475391bb32bed6d4e6d41dc9509d7",
+      "source_bytes": 17491,
+      "receiver_bytes": 46392,
+      "source_nonblank_lines": 272,
+      "receiver_nonblank_lines": 649,
+      "shared_lines": 196,
+      "source_coverage": 0.7206,
+      "receiver_coverage": 0.302,
+      "proposed_disposition": "REPLACE",
+      "final_disposition": "BLOCKED_REVIEW_REQUIRED",
+      "method": "Exact blob retrieval + trimmed nonblank line-set comparison; not AST or behavioral equivalence."
+    }
+  ],
+  "gate": "BLOCKED_REVIEW_REQUIRED"
+}

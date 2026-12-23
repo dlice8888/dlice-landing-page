@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "receiver_branch": "staging",
+  "generated_at": "2026-12-19",
+  "status": "BLOCKED",
+  "completed": {
+    "conflict_blob_inventory": {
+      "path": "docs/audit/provenance/PR36_CONFLICT_BLOB_INVENTORY_553E0B4E_20261219.json",
+      "verified_blob_sha": "61ecf42062e4a3a8dec241f287a141001884ec82",
+      "source_occurrences": 3245,
+      "conflict_path_groups": 196,
+      "path_blob_variants": 584,
+      "exact_receiver_variants": 184,
+      "non_receiver_variants": 400,
+      "semantic_diff_executed": 0
+    },
+    "six_hundred_one_change_ledger": {
+      "path": "docs/audit/provenance/PR36_601_CHANGE_ADJUDICATION_LEDGER_V2_553E0B4E_20261219.json",
+      "verified_blob_sha": "77ca5c8e7b3a553cb9674c8c8811aed540068afb",
+      "unique_changes": 601,
+      "split": {
+        "ABSENT": 188,
+        "PATH_PRESENT_CONTENT_DIFFERS": 375,
+        "PRESENT_UNDER_OTHER_PATH": 38
+      },
+      "occurrence_details_joined": true,
+      "semantic_diff_executed": 0,
+      "final_owner_count_in_601": 0
+    },
+    "recomputed_36_pr_disposition": {
+      "path": "docs/audit/provenance/PR36_DISPOSITION_RECOMPUTED_553E0B4E_20261219.json",
+      "verified_blob_sha": "e26f0b94646194c7c0baf5957843cd7fa085982d",
+      "pr_count": 36,
+      "decisions": {
+        "ABSORB": 1,
+        "BLOCKED": 35
+      },
+      "merge_authorized": false,
+      "owner_prs_authorized": 0
+    }
+  },
+  "correction_and_scope": {
+    "prior_29_conflicting_new_blob_count": "The previous checkpoint repeated a count of 29 without an artifact-defined membership list or reproducible selection predicate. That count is not independently substantiated by the source manifests.",
+    "evidence_backed_conflict_population": "The canonical conflict register supports 196 blob-conflict paths and 584 distinct path/new-blob variants. The 584-row inventory is the complete evidence-backed superset currently available.",
+    "no_equivalence_claim": "The 29 subset is not assumed to be any 29 of the 584 variants; exact membership must be supplied by a source PR/blob list or derived from a documented predicate."
+  },
+  "blockers": [
+    "No semantic diffs were run between the 584 source variants and their receiver blobs.",
+    "All 601 non-exact unique changes remain BLOCKED pending receiver/semantic proof.",
+    "Only 8 of 1,518 unique path/blob changes have finalized canonical owner; none of the 601 unresolved changes does.",
+    "The exact 29-blob subset has no reproducible source membership in the existing repository artifacts.",
+    "35 of 36 PRs remain BLOCKED; no workflow-owner PR can be opened."
+  ],
+  "receiver_verification": {
+    "staging_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+    "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+    "compare_status": "identical",
+    "ahead_by": 0,
+    "behind_by": 0
+  },
+  "mutations": {
+    "audit_branch_only": true,
+    "staging_mutated": false,
+    "production_mutated": false,
+    "workflow_owner_prs_created": 0,
+    "merges_performed": 0,
+    "migrations_applied": 0,
+    "e2e_or_e6_executed": false
+  },
+  "next_required_evidence": [
+    "Identify the exact 29 source blob SHAs and their source PR/path membership, or provide the reproducible predicate that selects them from the 584 variants.",
+    "Fetch and compare each source blob with its receiver blob; record semantic diff, not merely hash mismatch.",
+    "Resolve all 601 rows to exact same-path presence, documented path alias, semantic supersession, replacement, or port decision.",
+    "Finalize exactly one canonical owner for every unique change and prove the corresponding owner receiver branch contains the exact blob or reviewed equivalent.",
+    "Recompute the 36 PR dispositions only after the above evidence is complete."
+  ]
+}

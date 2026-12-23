@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "generated_at": "2026-12-19",
+  "purpose": "Reconcile stale PR36 SQL dependency validation with canonical SQL occurrence V3 and dependency graph artifacts. Audit-only; does not authorize merge or staging mutation.",
+  "authoritative_sources": [
+    {
+      "path": "docs/audit/provenance/PR36_SQL_OCCURRENCE_CANONICAL_RECONCILED_553E0B4E_20261218_V3.json",
+      "blob_sha": "d68adfff4f8bc456963eca19120297b8127a9c23"
+    },
+    {
+      "path": "docs/audit/provenance/PR36_CANONICAL_STAGING_DEPENDENCY_GRAPH_553E0B4E_20261218.json",
+      "blob_sha": "1ba8351e33e37ab536b99884a241c237a7bf8f63"
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SQL_DEPENDENCY_DAG_VALIDATION_553E0B4E_20261218.json",
+      "blob_sha": "7075c8ecfeb731215c3269c564c5c7c2988aeac2"
+    }
+  ],
+  "canonical_sql_occurrence_reconciliation": {
+    "occurrences": 614,
+    "source_identity_present": 614,
+    "exact_git_blob_fingerprint_present": 614,
+    "patch_fingerprint_present": 614,
+    "normalized_sql_fingerprint_v1_present": 61,
+    "normalized_sql_fingerprint_v1_missing": 553,
+    "normalized_sql_fingerprint_v2_present": 614,
+    "normalized_sql_fingerprint_v2_missing": 0,
+    "unique_source_blobs": 197,
+    "unique_normalized_sql_fingerprints_v2": 189,
+    "target_source_blob_present": 583,
+    "target_source_missing": 31,
+    "target_path_applied_history_matches": 583,
+    "target_path_applied_history_missing": 0,
+    "classification": {
+      "identical_to_target": 540,
+      "identical_to_renamed_target": 35,
+      "differs_from_target": 8,
+      "not_in_target": 31
+    },
+    "occurrence_dispositions": {
+      "KEEP": 541,
+      "ABSORB": 56,
+      "SUPERSEDED": 10,
+      "REPLACE": 5,
+      "DROP": 2
+    },
+    "conflict_groups": {
+      "path_groups": 9,
+      "alternate_blob_count": 11,
+      "absorb_alternates": 5,
+      "superseded_alternates": 6,
+      "all_groups_dispositioned": true
+    }
+  },
+  "canonical_target_dependency_graph": {
+    "migration_files": 163,
+    "nodes": 163,
+    "lexical_edges": 921,
+    "cycles": 0,
+    "ambiguous_creator_references": 0,
+    "missing_graph_nodes": 0,
+    "raw_lexical_unresolved_reference_occurrences": 578,
+    "classified_true_unresolved_objects": 0,
+    "deferred_runtime_forward_reference_occurrences": 5,
+    "interpretation": "Acyclic lexical dependency graph only; not PostgreSQL AST or semantic proof. Five PL/pgSQL forward references require runtime exercise after full replay."
+  },
+  "stale_validation_artifact_reconciliation": {
+    "stale_artifact": "PR36_SQL_DEPENDENCY_DAG_VALIDATION_553E0B4E_20261218.json",
+    "stale_reported_nodes": 223,
+    "stale_reported_edges": 1524,
+    "stale_reported_normalized_fingerprint_coverage": "61/614",
+    "disposition": "SUPERSEDED_FOR_CANONICAL_TARGET_MIGRATION_GRAPH_AND_V2_NORMALIZATION",
+    "explanation": [
+      "The older validation reports a union path/blob graph (223 nodes and 1,524 edges) and only v1 normalized fingerprint coverage.",
+      "The V3 occurrence artifact carries complete v2 normalization for all 614 occurrences and separately reports the canonical target graph (163 migration nodes and 921 lexical edges).",
+      "Do not combine the 223/1,524 union-graph metrics with the 163/921 canonical-target graph metrics as if they describe the same graph scope.",
+      "The 553 missing v1 fingerprints remain missing under v1; they are not missing under the newly specified v2 normalization."
+    ]
+  },
+  "applied_history_reconciliation": {
+    "source_migrations": 163,
+    "current_applied_history": 164,
+    "applied_only_version": "20261218134320",
+    "applied_only_migration": "revoke_legacy_ordering_client_grants",
+    "source_candidate_branch": "ops/staging-acl-hardening",
+    "source_file": "supabase/migrations/20261218134320_revoke_legacy_ordering_client_grants.sql",
+    "status": "SOURCE_HISTORY_DIVERGENCE_OPEN",
+    "merge_or_replay_authorized": false
+  },
+  "remaining_gates": [
+    "Canonical ownership is still not finalized for 1,518 unique path/blob changes; 917 are exact same-path receiver matches, 38 are found under another path, 375 are path-present/content-differs, and 188 are absent.",
+    "All 31 SQL occurrences whose source path is absent from target have occurrence dispositions, but five path groups still require canonical replacement/retained work before owner PRs can open.",
+    "The 18-domain owner mapping remains candidate-only; canonical owner finalized count is zero.",
+    "PR disposition remains 1 ABSORB and 35 BLOCKED; no owner PRs have been opened.",
+    "Disposable PostgreSQL exact-head replay, ACL/RLS replay verification, rollback tests, P01-P09, authenticated E2E, and E6 database reconciliation remain unexecuted."
+  ],
+  "release_decision": "HOLD",
+  "staging_mutated": false,
+  "production_mutated": false
+}

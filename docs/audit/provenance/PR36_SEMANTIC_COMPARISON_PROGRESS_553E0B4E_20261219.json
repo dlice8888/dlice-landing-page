@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.1",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "receiver_branch": "staging",
+  "generated_at": "2026-12-19",
+  "progress": {
+    "completed_pairs": 96,
+    "total_pairs_with_receiver_blob": 375,
+    "remaining_pairs": 279,
+    "source_receiver_blob_fetches": 192
+  },
+  "results": {
+    "proposed_disposition_counts": {
+      "REPLACE": 92,
+      "SUPERSEDED": 4
+    },
+    "final_disposition": "All compared pairs remain BLOCKED_REVIEW_REQUIRED",
+    "runtime_tests_executed": 0
+  },
+  "method": "Exact source and receiver Git blob contents fetched by SHA. Compared byte lengths and unique trimmed nonblank line-set overlap/coverage. Lexical structural triage only, not AST, type, control-flow, security, or behavioral equivalence.",
+  "batches": [
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_01_553E0B4E.json",
+      "blob_sha": "6f7497ae0927c273c17e8bc8d169629dbb3fd4df",
+      "rows": 8
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_02_553E0B4E.json",
+      "blob_sha": "5cf6aa08eae1b59a9f6922f0e1a0e63364277de1",
+      "rows": 8
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_03_553E0B4E.json",
+      "blob_sha": "80ea64b32ee716e6180d74db9d4c0a0b3b34dbac",
+      "rows": 8
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_04_553E0B4E.json",
+      "blob_sha": "76f00fcb198dbf3fd0e153ef3f31172db5f4e891",
+      "rows": 8
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_05_553E0B4E.json",
+      "blob_sha": "bd972fb4b38a79f35a3970163e514fffb9e946a6",
+      "rows": 8
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_06_553E0B4E.json",
+      "blob_sha": "9f778e66428eafa865b51ca32cee9208452c1439",
+      "rows": 8
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_07_553E0B4E.json",
+      "blob_sha": "7f0eaabe027ddd960b5f13d108093da182a463c7",
+      "rows": 8
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_08_553E0B4E.json",
+      "blob_sha": "96ca9bc7bdff9d35cee0fe38c683e9e1248c8b08",
+      "rows": 8
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_09_553E0B4E.json",
+      "blob_sha": "e36686327ef3ee44a505426b80f0c0f131ddc765",
+      "rows": 8
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_10_553E0B4E.json",
+      "blob_sha": "962f11dc7c0bd98c0e42c69ec5cc6cadd353bc1d",
+      "rows": 8
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_11_553E0B4E.json",
+      "blob_sha": "e8daa69dec94eb02aa089b404794014a4bc11232",
+      "rows": 8
+    },
+    {
+      "path": "docs/audit/provenance/PR36_SEMANTIC_COMPARISON_BATCH_12_553E0B4E.json",
+      "blob_sha": "4b4d4640fb469d3d58934bf7d38364965e26feba",
+      "rows": 8
+    }
+  ],
+  "caveats": [
+    "SUPERSEDED proposal means source nonblank lines are a subset of receiver lines, not proof of feature equivalence.",
+    "REPLACE is a candidate label for divergent same-path content, not permission to overwrite receiver.",
+    "No DROP decisions without dead-code/reference evidence and approved removal.",
+    "No final disposition or canonical owner is assigned from line-set overlap alone."
+  ],
+  "gate": "BLOCKED"
+}
