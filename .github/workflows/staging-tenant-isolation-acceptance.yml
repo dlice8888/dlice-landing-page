@@ -19,7 +19,7 @@ jobs:
     environment: staging
     timeout-minutes: 20
     steps:
-      - name: Require trusted staging or reviewed candidate ref
+      - name: Require trusted Staging ref
         run: |
           set -euo pipefail
           [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
@@ -222,4 +222,4 @@ jobs:
 # Exact-head read-only tenant-isolation revalidation trigger — 2026-12-21.
 # Cross-module acceptance distinguishes certified P2P scope from O2C/Finance
 # actions intentionally held behind the closed global release gate.
-# Candidate-only trigger retained until exact-head P01-P09 and E6 evidence is accepted.
+# Protected P01-P15 is manual-only on the trusted Staging ref; candidate PR code never receives Staging secrets.
