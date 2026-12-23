@@ -16,3 +16,19 @@ test("tenant inventory mapping is classified as Inventory and remains Owner-only
   assert.ok(handler.includes("branch.tenant_id"));
   assert.ok(handler.includes("evidence_reference"));
 });
+
+test("tenant inventory mapping RPC exists in the applied official migration and is service-role only",()=>{
+  const migration=readFileSync("supabase/migrations/20261129104916_20261129050000_menu_recipe_workflows.sql","utf8");
+  const start=migration.indexOf("create or replace function public.map_tenant_inventory_item");
+  const end=migration.indexOf("$map_tenant_inventory_item$;",start);
+  assert.ok(start>=0&&end>start);
+  const body=migration.slice(start,end);
+  assert.match(body,/security invoker set search_path=''/);
+  assert.match(body,/TENANT_INVENTORY_MAP_BRANCH_SCOPE_DENIED/);
+  assert.match(body,/TENANT_INVENTORY_MAP_OWNER_REQUIRED/);
+  assert.match(body,/tenant_memberships/);
+  assert.match(body,/raw_app_meta_data->'platform_owner'='true'::jsonb/);
+  assert.match(migration.slice(end,end+500),/revoke all on function public\\.map_tenant_inventory_item/);
+  assert.match(migration.slice(end,end+500),/grant execute on function public\\.map_tenant_inventory_item.*to service_role/);
+  assert.doesNotMatch(migration.slice(end,end+500),/grant execute.*authenticated/);
+});
