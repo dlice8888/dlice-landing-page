@@ -21,7 +21,7 @@ const serviceHeaders = { apikey: local.SERVICE_ROLE_KEY, authorization: `Bearer 
 const anonHeaders = { apikey: local.ANON_KEY, authorization: `Bearer ${local.ANON_KEY}`, "content-type": "application/json" };
 
 async function request(url, options = {}) {
-  const response = await fetch(url, options);
+  const response = await fetch(url, { signal: AbortSignal.timeout(20000), ...options });
   const text = await response.text();
   let body = null;
   try { body = text ? JSON.parse(text) : null; } catch { body = null; }
