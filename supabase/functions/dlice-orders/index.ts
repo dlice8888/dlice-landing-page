@@ -3916,7 +3916,7 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
       return fail("Settlement membutuhkan metode, tanggal, bruto/fee/net, referensi bank/provider, dan catatan bukti yang cocok.",422,origin);
     const {data:settlement,error}=await admin.from("payment_settlements").insert({
       tenant_id:seller.id,settlement_code:code,payment_method:method,provider_reference:providerReference,
-      settlement_date:date,gross_amount_idr:gross,fee_amount_idr:fee,net_amount_idr:gross-fee,
+      settlement_date:date,gross_amount_idr:gross,fee_amount_idr:fee,
       received_amount_idr:received,notes,
     }).select("*").single();
     if(error||!settlement){console.error("reseller_settlement_insert_failed",{code:error?.code??null,message:String(error?.message??"").slice(0,180),details:String(error?.details??"").slice(0,180)});return fail("Settlement reseller gagal dibuat; kode atau referensi mungkin sudah digunakan.",409,origin);}
@@ -5714,7 +5714,7 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
     if(["bank_transfer","qris"].includes(method)&&tenant.account_type!=="reseller")return fail("Transfer bank dan QRIS statis hanya tersedia untuk akun Reseller.",403,origin);
     const received=body.received_amount_idr==null?null:Number(body.received_amount_idr);
     if(received!==null&&(!Number.isSafeInteger(received)||received<0))return fail("Nominal dana diterima tidak valid.",422,origin);
-    const {data,error}=await admin.from("payment_settlements").insert({tenant_id:tenantId,settlement_code:code,payment_method:method,provider_reference:safeText(body.provider_reference,120)||null,settlement_date:date,gross_amount_idr:gross,fee_amount_idr:fee,net_amount_idr:gross-fee,received_amount_idr:received,notes:safeText(body.notes,500)||null}).select("*").single();
+    const {data,error}=await admin.from("payment_settlements").insert({tenant_id:tenantId,settlement_code:code,payment_method:method,provider_reference:safeText(body.provider_reference,120)||null,settlement_date:date,gross_amount_idr:gross,fee_amount_idr:fee,received_amount_idr:received,notes:safeText(body.notes,500)||null}).select("*").single();
     if(error||!data)return fail("Settlement gagal dibuat; kode mungkin sudah digunakan.",409,origin);
     return json({ok:true,settlement:data},201,origin);
   }
