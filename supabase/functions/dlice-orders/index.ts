@@ -772,6 +772,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-list-reseller-order-payments": "orders",
     "erp-decide-reseller-order-payment": "finance",
     "erp-create-reseller-settlement": "finance",
+    "erp-list-reseller-finance-account-mappings": "finance",
+    "erp-save-reseller-finance-account-mapping": "finance",
     "admin-list-orders": "orders",
     "admin-update-status": "orders",
     "admin-verify-payment": "orders",
@@ -3857,6 +3859,38 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
     });
     if(error)return fail(error.message?.includes("SELF_APPROVAL_DENIED")?"Pembuat pembayaran tidak boleh memverifikasi pembayarannya sendiri.":error.message?.includes("ALREADY_DECIDED")?"Pembayaran sudah memiliki keputusan.":"Keputusan pembayaran reseller ditolak oleh kontrol Finance.",409,origin);
     return json({decision:data},200,origin);
+  }
+
+  if (action === "erp-list-reseller-finance-account-mappings") {
+    if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
+    const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
+    if(sellerError||!seller)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
+    const {data:mappings,error}=await admin.from("reseller_finance_account_mappings")
+      .select("id,tenant_id,purpose,account_id,approved_by,approved_at,is_active,finance_chart_of_accounts(account_code,account_name,account_nature,is_active,is_postable)")
+      .eq("tenant_id",seller.id).order("purpose");
+    if(error)return fail("Pemetaan COA reseller belum tersedia.",503,origin);
+    return json({mappings:mappings||[]},200,origin);
+  }
+
+  if (action === "erp-save-reseller-finance-account-mapping") {
+    if(!isPlatformOwner)return fail("Persetujuan mapping COA hanya dapat dilakukan Platform Owner.",403,origin);
+    const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
+    if(sellerError||!seller)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
+    const purpose=safeText(body.purpose,40),accountId=safeText(body.account_id,80);
+    const expectedNature=purpose==="payment_fee_expense"?"expense":purpose==="bank_asset"||purpose==="reseller_receivable"?"asset":null;
+    if(!expectedNature||!/^[0-9a-f-]{36}$/i.test(accountId))return fail("Tujuan mapping atau akun COA tidak valid.",422,origin);
+    const {data:account,error:accountError}=await admin.from("finance_chart_of_accounts")
+      .select("id,tenant_id,account_nature,is_active,is_postable").eq("tenant_id",seller.id).eq("id",accountId).maybeSingle();
+    if(accountError)return fail("Akun COA belum dapat diverifikasi.",503,origin);
+    if(!account||account.account_nature!==expectedNature||!account.is_active||!account.is_postable)
+      return fail("Akun harus aktif, dapat diposting, dan sesuai sifat akun untuk tujuan mapping.",422,origin);
+    const {data:mapping,error}=await admin.from("reseller_finance_account_mappings").upsert({
+      tenant_id:seller.id,purpose,account_id:accountId,approved_by:actor.user.id,approved_at:new Date().toISOString(),is_active:true,
+    },{onConflict:"tenant_id,purpose"}).select("id,tenant_id,purpose,account_id,approved_by,approved_at,is_active").single();
+    if(error||!mapping)return fail("Mapping COA reseller gagal disimpan.",409,origin);
+    await admin.from("admin_audit_logs").insert({actor_user_id:actor.user.id,action:"approve_reseller_finance_account_mapping",
+      entity_type:"reseller_finance_account_mapping",entity_id:mapping.id,metadata:{tenant_id:seller.id,purpose,account_id:accountId}});
+    return json({mapping},200,origin);
   }
 
   if (action === "erp-create-reseller-settlement") {
