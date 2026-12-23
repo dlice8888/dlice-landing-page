@@ -61,6 +61,8 @@ for (const action of [
   "erp-list-reseller-order-payments",
   "erp-decide-reseller-order-payment",
   "erp-create-reseller-settlement",
+  "erp-list-reseller-finance-account-mappings",
+  "erp-save-reseller-finance-account-mapping",
   "erp-match-settlement",
 ]) {
   const result = await request(`${api}/functions/v1/dlice-orders`, {
