@@ -28,7 +28,7 @@ test("tenant inventory mapping RPC exists in the applied official migration and 
   assert.match(body,/TENANT_INVENTORY_MAP_OWNER_REQUIRED/);
   assert.match(body,/tenant_memberships/);
   assert.match(body,/raw_app_meta_data->'platform_owner'='true'::jsonb/);
-  assert.match(migration.slice(end,end+500),/revoke all on function public\\.map_tenant_inventory_item/);
-  assert.match(migration.slice(end,end+500),/grant execute on function public\\.map_tenant_inventory_item.*to service_role/);
+  assert.ok(migration.slice(end,end+500).includes("revoke all on function public.map_tenant_inventory_item"));
+  assert.ok(migration.slice(end,end+500).includes("grant execute on function public.map_tenant_inventory_item")&&migration.slice(end,end+500).includes("to service_role"));
   assert.doesNotMatch(migration.slice(end,end+500),/grant execute.*authenticated/);
 });
