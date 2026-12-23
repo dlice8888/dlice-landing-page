@@ -29,7 +29,7 @@ test("Edge Function derives the D'Lice seller tenant server-side when omitted", 
 
 test("Edge Function validates quantity, IDR price, effective dates and idempotency before RPC", () => {
   const set = edge.slice(edge.indexOf('if (action === "admin-set-customer-price-tier")'), edge.indexOf('if (action === "admin-upload-product-photo")'));
-  for (const token of ["Number.isSafeInteger(minQuantity)", "Number.isSafeInteger(unitPriceIdr)", "effectiveFrom.getTime()", "reason.length < 8", "idempotencyKey.length < 8"]) {
+  for (const token of ["Number.isSafeInteger(minQuantity)", "Number.isSafeInteger(unitPriceIdr)", "unitPriceIdr <= 0", "effectiveFrom.getTime()", "reason.length < 8", "idempotencyKey.length < 8"]) {
     assert(set.includes(token), "missing validation: " + token);
   }
   assert.match(set, /p_min_quantity: minQuantity/);
