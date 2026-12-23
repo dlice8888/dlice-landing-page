@@ -191,6 +191,21 @@ for (const [purpose, account] of [["bank_asset", bank], ["reseller_receivable", 
     approved_by: financeActorId, is_active: true,
   });
 }
+await insert("admin_profiles", {
+  user_id: submitterId, role: "branch_worker", display_name: "Disposable Reseller Submitter",
+  username: `rslsubmit${randomUUID().slice(0,8)}`, is_active: true, permissions: ["orders"],
+});
+await insert("tenant_memberships", {
+  tenant_id: resellerTenantId, user_id: submitterId, role: "tenant_owner",
+  permissions: ["orders"], status: "active",
+});
+const resellerLogin = await request(`${api}/auth/v1/token?grant_type=password`, {
+  method: "POST", headers: { apikey: local.ANON_KEY, "content-type": "application/json" },
+  body: JSON.stringify({ email: submitter.email, password: submitter.password }),
+});
+assert.ok(resellerLogin.response.ok && resellerLogin.body?.access_token,
+  `disposable Reseller actor sign-in failed: HTTP ${resellerLogin.response.status}`);
+const resellerAccessToken = resellerLogin.body.access_token;
 const order = await insert("reseller_sales_orders", {
   seller_tenant_id: sellerTenantId, reseller_tenant_id: resellerTenantId,
   reseller_branch_id: resellerBranchId,
@@ -204,14 +219,37 @@ await insert("reseller_sales_order_items", {
   product_name_snapshot: productQuery.body[0].name, quantity: 1,
   unit_price_idr: 1100, line_total_idr: 1100,
 });
-const payment = await insert("reseller_order_payment_records", {
-  seller_tenant_id: sellerTenantId, reseller_tenant_id: resellerTenantId,
-  reseller_order_id: order.id, reseller_branch_id: resellerBranchId,
-  payment_method: "bank_transfer", amount_idr: 1100,
-  proof_storage_path: `${order.id}/disposable-proof.jpg`,
-  provider_reference: `LOCAL-${randomUUID()}`, idempotency_key: `local-${randomUUID()}`,
-  status: "submitted", submitted_by: submitterId,
+const proofPath = `${order.id}/disposable-proof.jpg`;
+const proofUpload = await request(`${api}/storage/v1/object/dlice-payment-proofs/${proofPath}`, {
+  method: "POST",
+  headers: { ...serviceHeaders, "content-type": "image/jpeg", "x-upsert": "false" },
+  body: new TextEncoder().encode("disposable reseller payment proof fixture"),
 });
+assert.ok(proofUpload.response.ok,
+  `private disposable payment proof upload failed: HTTP ${proofUpload.response.status} ${proofUpload.text.slice(0,300)}`);
+const paymentPayload = {
+  action: "erp-submit-reseller-order-payment", branch_id: resellerBranchId, order_id: order.id,
+  payment_method: "bank_transfer", amount_idr: 1100, proof_storage_path: proofPath,
+  provider_reference: `LOCAL-${randomUUID()}`, idempotency_key: `local-${randomUUID()}`,
+};
+async function resellerEdge(payload) {
+  return request(`${api}/functions/v1/dlice-orders`, {
+    method: "POST",
+    headers: { apikey: local.ANON_KEY, authorization: `Bearer ${resellerAccessToken}`, "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+const paymentSubmit = await resellerEdge(paymentPayload);
+assert.equal(paymentSubmit.response.status, 201,
+  `authenticated Reseller payment submission failed: HTTP ${paymentSubmit.response.status} ${paymentSubmit.text.slice(0,500)}`);
+assert.equal(paymentSubmit.body?.payment?.status, "submitted");
+const payment = paymentSubmit.body.payment;
+const paymentRetry = await resellerEdge(paymentPayload);
+assert.equal(paymentRetry.response.status, 200, "same payment idempotency key must replay successfully");
+assert.equal(paymentRetry.body?.replayed, true);
+assert.equal(paymentRetry.body?.payment?.id, payment.id);
+const paymentKeyMismatch = await resellerEdge({ ...paymentPayload, amount_idr: 1099 });
+assert.equal(paymentKeyMismatch.response.status, 409, "same idempotency key with changed amount must be rejected");
 const foreignDecision = await foreignFinanceEdge("erp-decide-reseller-order-payment", {
   payment_id: payment.id, decision: "verified", note: "Cross-tenant denial probe",
 });
