@@ -46,7 +46,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: disposable-migration-replay-${{ github.ref }}
+  group: disposable-migration-replay-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
