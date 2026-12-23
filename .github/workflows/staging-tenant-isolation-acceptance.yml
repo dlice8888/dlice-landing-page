@@ -22,7 +22,7 @@ concurrency:
 jobs:
   tenant-isolation:
     if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers' || github.ref == 'refs/heads/fix/cross-module-423-blocked-and-pr-inventory-20261221'
-    name: Run read-only role-based P01-P09
+    name: Run read-only role-based P01-P15
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 20
@@ -100,7 +100,7 @@ jobs:
           echo "exit_code=$result" >> "$GITHUB_OUTPUT"
           exit "$result"
 
-      - name: Execute P01-P09 and tenant/RLS boundary probes
+      - name: Execute protected P01-P15 and tenant/RLS boundary probes
         id: probes
         continue-on-error: true
         shell: bash
@@ -143,7 +143,7 @@ jobs:
           echo "exit_code=$result" >> "$GITHUB_OUTPUT"
           exit "$result"
 
-      - name: Summarize P01-P09 and configuration preflight
+      - name: Summarize P01-P15 and configuration preflight
         if: always()
         env:
           PROBE_EXIT_CODE: ${{ steps.probes.outputs.exit_code }}
@@ -175,7 +175,7 @@ jobs:
             `- Commit: \`${process.env.GITHUB_SHA}\``,
             `- Workflow run: ${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`,
             `- Configuration inputs individually checked: ${preflight.length}; values were not logged`,
-            `- Counts: PASS ${summary?.pass ?? 0}, FAILED ${summary?.fail ?? 0}, BLOCKED ${summary?.blocked ?? 9}, SKIPPED ${summary?.skipped ?? 0}`,
+            `- Counts: PASS ${summary?.pass ?? 0}, FAILED ${summary?.fail ?? 0}, BLOCKED ${summary?.blocked ?? 15}, SKIPPED ${summary?.skipped ?? 0}`,
             `- Admin/ERP authentication probe exit code: ${process.env.EDGE_AUTH_EXIT_CODE ?? "not run"}`,
             `- Tenant probe exit code: ${process.env.PROBE_EXIT_CODE ?? "not run"}`,
             "",
