@@ -253,3 +253,14 @@ Some controls cannot be enforced by repository code alone:
 - Price resolution fails closed if a published product has no valid standard price.
 - The dedicated `login.html` operational entry point exchanges credentials through the existing server `admin-login` action and redirects to the authenticated ERP workspace.
 - This is a Staging PR change. Public routing and tenant-isolation release gates remain closed until protected P01–P15 and authenticated E2E acceptance are certified. No Production migration or deployment is authorized by this change.
+
+## 23 December 2026 — Reseller payment lifecycle and Finance settlement
+
+- Added a dedicated reseller_order_payment_records ledger. Reseller payments do not create synthetic rows in orders or payment_records.
+- Payment submission is scoped to the authenticated reseller branch, final approved order, exact immutable order total, proof object under the order path, and an idempotency key.
+- Payment verification/rejection is a SECURITY DEFINER atomic decision RPC with seller-tenant Finance/Owner authorization and submitter/approver separation of duties. Verification does not mark the order paid; only successful settlement reconciliation does.
+- Settlement items now support exactly one source: standard payment, POS sale, or reseller payment. Reseller settlement is matched through reseller_reconcile_settlement_atomic.
+- Finance COA mapping is tenant-scoped and requires explicit Platform Owner approval of active, postable accounts with the correct account nature. No default accounts are seeded.
+- Settlement posts balanced net cash / fee expense against reseller receivable and issues a hashed immutable receipt snapshot. Direct client access to the lifecycle tables is denied.
+- Disposable runtime probes check RPC execution/negative guards, RLS denial, and unauthenticated Edge API denial. They do not fabricate bank evidence, COA accounts, reseller payment fixtures, or claim a positive financial reconciliation.
+- Protected P01–P15 and authenticated Staging E6 remain separate release gates. Do not merge, apply the migration to hosted Staging, open tenant/public routing gates, or consolidate PR/workflows until the protected Staging runs and positive E6 reconciliation are evidenced.
