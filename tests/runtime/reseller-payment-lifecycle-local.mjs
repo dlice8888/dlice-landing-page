@@ -196,7 +196,7 @@ await insert("admin_profiles", {
   username: `rslsubmit${randomUUID().slice(0,8)}`, is_active: true, permissions: ["orders"],
 });
 await insert("tenant_memberships", {
-  tenant_id: resellerTenantId, user_id: submitterId, role: "branch_worker",
+  tenant_id: resellerTenantId, user_id: submitterId, role: "tenant_member",
   permissions: ["orders"], status: "active",
 });
 const resellerPositions = await request(`${rest}/job_positions?is_active=eq.true&select=id,is_head_office`, { headers: serviceHeaders });
