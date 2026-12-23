@@ -35,6 +35,6 @@ test("held POS orders and cash reconciliation reads are individually branch-scop
   assert.match(finance, /hasPerm\("finance"\)/);
   assert.match(finance, /hasPerm\("reports"\)/);
   assert.match(finance, /branchAccess\(branchId\)/);
-  assert.match(finance, /eq\("branch_id", branchId\)/);
+  assert.match(finance, /\.eq\("branch_id",\s*branchId\)/);
   assert.match(helper, /"erp-list-cash-reconciliations"/);
 });
