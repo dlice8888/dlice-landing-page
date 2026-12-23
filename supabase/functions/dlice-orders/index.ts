@@ -375,7 +375,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         p_quantity: 1,
         p_business_at: businessAt,
       });
-      if (priceError || !resolvedPrice || !Number.isSafeInteger(Number(resolvedPrice.unitPriceIdr))) {
+      if (priceError || !resolvedPrice || !Number.isSafeInteger(Number(resolvedPrice.unitPriceIdr)) || Number(resolvedPrice.unitPriceIdr) <= 0 || !Number.isSafeInteger(Number(resolvedPrice.policyVersion)) || Number(resolvedPrice.policyVersion) < 1) {
         logEdgeDiagnostic("public_catalog_price_resolution_failed", { productId: p.id, code: priceError?.code ?? "INVALID_PRICE" });
         return null;
       }
