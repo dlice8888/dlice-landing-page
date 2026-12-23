@@ -363,14 +363,33 @@ Deno.serve(async (req: Request): Promise<Response> => {
       .order("display_order")
       .order("name");
     if (error) return fail("Menu belum dapat dimuat.", 500, origin);
-    const products = (data ?? []).map((p) => ({
-      ...p,
-      // Checkout resolves the current Owner policy in the database. Never send a legacy
-      // global product price to the public page as if it were the buyer's final price.
-      unit_price_idr: null,
-      image_url: p.image_path ? admin.storage.from("dlice-product-photos").getPublicUrl(p.image_path).data.publicUrl : null,
+    // Resolve the standard-buyer price server-side from the Owner-controlled policy.
+    // Never return reseller tiers or trust a price supplied by the browser.
+    const businessAt = new Date().toISOString();
+    const pricedProducts = await Promise.all((data ?? []).map(async (p) => {
+      const { data: resolvedPrice, error: priceError } = await admin.rpc("dlice_resolve_customer_product_price", {
+        p_seller_tenant_id: seller.id,
+        p_customer_type: "standard",
+        p_branch_id: null,
+        p_product_id: p.id,
+        p_quantity: 1,
+        p_business_at: businessAt,
+      });
+      if (priceError || !resolvedPrice || !Number.isSafeInteger(Number(resolvedPrice.unitPriceIdr))) {
+        logEdgeDiagnostic("public_catalog_price_resolution_failed", { productId: p.id, code: priceError?.code ?? "INVALID_PRICE" });
+        return null;
+      }
+      return {
+        ...p,
+        unit_price_idr: Number(resolvedPrice.unitPriceIdr),
+        price_policy_version: Number(resolvedPrice.policyVersion),
+        image_url: p.image_path ? admin.storage.from("dlice-product-photos").getPublicUrl(p.image_path).data.publicUrl : null,
+      };
     }));
-    return json({ products }, 200, origin);
+    if (pricedProducts.some((product) => product === null)) {
+      return fail("Harga pembeli belum dapat diverifikasi. Katalog sementara tidak dapat ditampilkan.", 503, origin);
+    }
+    return json({ products: pricedProducts }, 200, origin);
   }
 
 
