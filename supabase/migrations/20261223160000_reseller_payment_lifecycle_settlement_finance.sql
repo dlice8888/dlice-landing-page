@@ -224,13 +224,6 @@ BEGIN
     RAISE EXCEPTION USING errcode='23505', message='RESELLER_SETTLEMENT_ALREADY_MATCHED';
   END IF;
 
-  SELECT m.* INTO v_bank
-  FROM public.reseller_finance_account_mappings m
-  JOIN public.finance_chart_of_accounts a ON a.id=m.account_id AND a.tenant_id=m.tenant_id
-  WHERE m.tenant_id=p_tenant_id AND m.purpose='bank_asset' AND m.is_active
-    AND a.is_active AND a.is_postable AND a.account_nature='asset';
-  IF NOT FOUND THEN RAISE EXCEPTION USING errcode='23514', message='RESELLER_BANK_COA_MAPPING_REQUIRED'; END IF;
-
   SELECT a.* INTO v_bank
   FROM public.reseller_finance_account_mappings m
   JOIN public.finance_chart_of_accounts a ON a.id=m.account_id AND a.tenant_id=m.tenant_id
