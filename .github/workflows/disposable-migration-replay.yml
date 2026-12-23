@@ -80,7 +80,13 @@ jobs:
             echo "run_id=$GITHUB_RUN_ID"
             echo "run_attempt=$GITHUB_RUN_ATTEMPT"
           } > "$artifact_dir/metadata.txt"
-          exec > >(tee "$artifact_dir/replay.log") 2>&1
+          # Sanitize credential-bearing CLI output before it reaches the artifact.
+          exec > >(sed -E \
+            -e 's/(sb_secret_|sb_publishable_)[A-Za-z0-9_-]+/[SUPABASE_KEY_REDACTED]/g' \
+            -e 's/(Bearer )[A-Za-z0-9._-]+/\\1[REDACTED]/Ig' \
+            -e 's/(password|secret|token|access_key|secret_key)([=: ]+)[^[:space:]]+/\\1\\2[REDACTED]/Ig' \
+            -e 's/eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]+/[JWT_REDACTED]/g' \
+            | tee "$artifact_dir/replay.log") 2>&1
           tmp="$(mktemp -d)"
           function_pid=""
           cleanup() {
@@ -89,6 +95,52 @@ jobs:
               wait "$function_pid" 2>/dev/null || true
             fi
             (cd "$tmp" && supabase stop --no-backup) >/dev/null 2>&1 || true
+            # Always emit a machine-readable manifest, including failed runs.
+            python3 - "$artifact_dir" "$GITHUB_WORKSPACE" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" <<'PY'
+          import hashlib, json, os, pathlib, re, sys
+          artifact = pathlib.Path(sys.argv[1])
+          workspace = pathlib.Path(sys.argv[2])
+          run_id, attempt = sys.argv[3], sys.argv[4]
+          metadata = {}
+          meta_path = artifact / "metadata.txt"
+          if meta_path.exists():
+              for line in meta_path.read_text(errors="replace").splitlines():
+                  if "=" in line:
+                      k, v = line.split("=", 1); metadata[k] = v
+          log_path = artifact / "replay.log"
+          log = log_path.read_text(errors="replace") if log_path.exists() else ""
+          migrations = sorted(p.name for p in (workspace / "supabase/migrations").glob("*.sql"))
+          evidence = []
+          for path in sorted(artifact.iterdir()):
+              if path.is_file() and path.name != "manifest.json":
+                  digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                  evidence.append({"path": path.name, "size_bytes": path.stat().st_size, "sha256": digest})
+          probes = []
+          for line in log.splitlines():
+              if '"probe"' in line and '"status"' in line:
+                  try:
+                      item = json.loads(line.strip())
+                      probes.append({"probe": item.get("probe"), "status": item.get("status")})
+                  except Exception:
+                      pass
+          pass_lines = [re.sub(r"\\s+", " ", x.strip())[:300] for x in log.splitlines() if re.search(r"\\b(PASS|FAIL):", x)]
+          failed = bool(re.search(r"(^|\\n)(FAIL:|AssertionError|Error:|error:)", log))
+          manifest = {
+              "schema_version": 1,
+              "repository": "dlice8888/dlice-landing-page",
+              "candidate_head_sha": metadata.get("candidate_head_sha"),
+              "github_sha": metadata.get("github_sha"),
+              "run_id": run_id, "run_attempt": attempt,
+              "replay_status": "FAIL" if failed else "UNKNOWN",
+              "migration_inventory": {"count": len(migrations), "files": migrations},
+              "test_results": {"probes": probes, "summary_lines": pass_lines},
+              "evidence_files": evidence,
+              "checksums_algorithm": "SHA-256",
+              "secrets_included": False
+          }
+          (artifact / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n")
+          print("Replay evidence manifest generated.")
+          PY
             rm -rf "$tmp"
           }
           trap cleanup EXIT
