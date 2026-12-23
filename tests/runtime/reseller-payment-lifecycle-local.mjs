@@ -196,8 +196,17 @@ await insert("admin_profiles", {
   username: `rslsubmit${randomUUID().slice(0,8)}`, is_active: true, permissions: ["orders"],
 });
 await insert("tenant_memberships", {
-  tenant_id: resellerTenantId, user_id: submitterId, role: "tenant_owner",
+  tenant_id: resellerTenantId, user_id: submitterId, role: "branch_worker",
   permissions: ["orders"], status: "active",
+});
+const resellerPositions = await request(`${rest}/job_positions?is_active=eq.true&select=id,is_head_office,default_permissions`, { headers: serviceHeaders });
+assert.ok(resellerPositions.response.ok, "active job positions must be readable for the disposable branch assignment");
+const resellerPosition = (resellerPositions.body || []).find((position) =>
+  position.is_head_office === false && Array.isArray(position.default_permissions) && position.default_permissions.includes("orders"));
+assert.ok(resellerPosition?.id, "an active non-HQ job position with orders permission is required");
+await insert("branch_assignments", {
+  branch_id: resellerBranchId, user_id: submitterId, job_position_id: resellerPosition.id,
+  employment_status: "active", starts_on: today, assigned_by: submitterId,
 });
 const resellerLogin = await request(`${api}/auth/v1/token?grant_type=password`, {
   method: "POST", headers: { apikey: local.ANON_KEY, "content-type": "application/json" },
@@ -239,6 +248,20 @@ async function resellerEdge(payload) {
     body: JSON.stringify(payload),
   });
 }
+// Cross-branch access must fail even when the actor has a valid membership in the reseller tenant.
+const unassignedBranchSubmit = await resellerEdge({ ...paymentPayload, branch_id: foreignBranch.body[0].id });
+assert.equal(unassignedBranchSubmit.response.status, 403, "a reseller actor must not submit payment for an unassigned branch");
+const wrongAmountSubmit = await resellerEdge({ ...paymentPayload, amount_idr: 1099, idempotency_key: `local-${randomUUID()}` });
+assert.equal(wrongAmountSubmit.response.status, 409, "payment amount must match the immutable finalized order total");
+const pendingApprovalOrder = await insert("reseller_sales_orders", {
+  seller_tenant_id: sellerTenantId, reseller_tenant_id: resellerTenantId,
+  reseller_branch_id: resellerBranchId, fulfillment_date: today, timezone: "Asia/Jakarta",
+  order_status: "submitted", payment_status: "unpaid", fulfillment_status: "unassigned",
+  currency: "IDR", subtotal_idr: 1100, total_idr: 1100, submitted_by: submitterId,
+  pricing_state: "finalized", approval_status: "pending",
+});
+const pendingApprovalSubmit = await resellerEdge({ ...paymentPayload, order_id: pendingApprovalOrder.id, proof_storage_path: `${pendingApprovalOrder.id}/disposable-proof.jpg`, idempotency_key: `local-${randomUUID()}` });
+assert.equal(pendingApprovalSubmit.response.status, 409, "payment submission must reject an order pending Owner approval");
 const paymentSubmit = await resellerEdge(paymentPayload);
 assert.equal(paymentSubmit.response.status, 201,
   `authenticated Reseller payment submission failed: HTTP ${paymentSubmit.response.status} ${paymentSubmit.text.slice(0,500)}`);
