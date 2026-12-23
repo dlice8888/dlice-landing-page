@@ -97,3 +97,12 @@ test("POS E6 never seeds raw-material inventory and requires existing balances",
   assert.doesNotMatch(posScript, /movement_id: seeded\.movement_id|cleanup_stock_compensations/);
   assert.match(posScript, /productionBatchId = batchCreated\.batch\?\.id/);
 });
+
+
+test("Cashier POS E6 relies on tenant-scoped membership permissions, not global profile grants", () => {
+  const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
+  assert.ok(edge.includes("resolveTenantScopedPermissions(memberships)"));
+  assert.ok(posScript.includes('assert.deepEqual(membershipRows[0].permissions, ["pos"]'));
+  assert.ok(posScript.includes("Global admin_profiles.permissions must not grant tenant access"));
+  assert.ok(posScript.includes("assert.deepEqual(profileRows[0].permissions, [])"));
+});
