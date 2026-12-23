@@ -44,7 +44,7 @@ async function createAuthUser(label) {
     body: JSON.stringify({ email: `${label}-${nonce}@example.test`, password: `T3st-${nonce}-Aa!`, email_confirm: true }),
   });
   assert.ok(result.response.ok && result.body?.id, `disposable Auth user creation failed: HTTP ${result.response.status}`);
-  return result.body.id;
+  return { id: result.body.id, email: ` ${label}-${nonce}@example.test`, password: `T3st-${nonce}-Aa!` };
 }
 
 const paymentId = randomUUID();
@@ -95,12 +95,45 @@ assert.ok(productQuery.response.ok && productQuery.body?.[0]?.id, "an active cat
 const sellerTenantId = sellerQuery.body[0].id;
 const resellerTenantId = "aa712d6a-ffc5-44c5-a15b-11054b83b26c";
 const resellerBranchId = "aa712d6a-ffc5-44c5-a15b-11054b83b26d";
-const submitterId = await createAuthUser("reseller-submitter");
-const financeActorId = await createAuthUser("finance-controller");
+const submitter = await createAuthUser("reseller-submitter");
+const financeActor = await createAuthUser("finance-controller");
+const submitterId = submitter.id;
+const financeActorId = financeActor.id;
+await insert("admin_profiles", {
+  user_id: financeActorId, role: "branch_worker", display_name: "Disposable Finance Controller",
+  username: `rslfin${randomUUID().slice(0,8)}`, is_active: true, permissions: ["finance"],
+});
 await insert("tenant_memberships", {
   tenant_id: sellerTenantId, user_id: financeActorId, role: "finance",
   permissions: ["finance"], status: "active",
 });
+const [hqBranchResult, financePositionResult] = await Promise.all([
+  request(`${rest}/branches?tenant_id=eq.${sellerTenantId}&code=eq.DLC-HQ&status=eq.active&select=id&limit=1`, { headers: serviceHeaders }),
+  request(`${rest}/job_positions?code=eq.finance_controller&is_active=eq.true&select=id,is_head_office,default_permissions&limit=1`, { headers: serviceHeaders }),
+]);
+assert.ok(hqBranchResult.response.ok && hqBranchResult.body?.[0]?.id, "active D'Lice HQ branch fixture is required");
+assert.ok(financePositionResult.response.ok && financePositionResult.body?.[0]?.id &&
+  financePositionResult.body[0].is_head_office === true &&
+  financePositionResult.body[0].default_permissions.includes("finance"), "active Finance Controller HQ job position fixture is required");
+await insert("branch_assignments", {
+  branch_id: hqBranchResult.body[0].id, user_id: financeActorId,
+  job_position_id: financePositionResult.body[0].id, employment_status: "active",
+  starts_on: today, assigned_by: financeActorId,
+});
+const financeLogin = await request(`${api}/auth/v1/token?grant_type=password`, {
+  method: "POST", headers: { apikey: local.ANON_KEY, "content-type": "application/json" },
+  body: JSON.stringify({ email: financeActor.email, password: financeActor.password }),
+});
+assert.ok(financeLogin.response.ok && financeLogin.body?.access_token,
+  `disposable Finance actor sign-in failed: HTTP ${financeLogin.response.status}`);
+const financeAccessToken = financeLogin.body.access_token;
+async function financeEdge(action, payload) {
+  return request(`${api}/functions/v1/dlice-orders`, {
+    method: "POST",
+    headers: { apikey: local.ANON_KEY, authorization: `Bearer ${financeAccessToken}`, "content-type": "application/json" },
+    body: JSON.stringify({ action, ...payload }),
+  });
+}
 const today = new Date().toISOString().slice(0,10);
 const period = await insert("fiscal_periods", {
   period_code: `RSL-TEST-${randomUUID().slice(0,8)}`, starts_on: "2026-01-01",
@@ -149,24 +182,27 @@ const payment = await insert("reseller_order_payment_records", {
   provider_reference: `LOCAL-${randomUUID()}`, idempotency_key: `local-${randomUUID()}`,
   status: "submitted", submitted_by: submitterId,
 });
-const decision = await rpc("reseller_decide_order_payment_atomic", {
-  p_payment_id: payment.id, p_actor_user_id: financeActorId, p_decision: "verified", p_note: "Disposable fixture verification",
+const decision = await financeEdge("erp-decide-reseller-order-payment", {
+  payment_id: payment.id, decision: "verified", note: "Disposable fixture verification",
 });
-assert.ok(decision.response.ok, `Finance payment decision failed: HTTP ${decision.response.status} ${decision.text.slice(0,500)}`);
-assert.equal(decision.body?.status, "verified");
-const settlement = await insert("payment_settlements", {
-  tenant_id: sellerTenantId, settlement_code: `RSL-LOCAL-${randomUUID().slice(0,8)}`,
-  payment_method: "bank_transfer", provider_reference: `LOCAL-BANK-${randomUUID()}`,
-  settlement_date: today, gross_amount_idr: 1100, fee_amount_idr: 100,
-  net_amount_idr: 1000, received_amount_idr: 1000, notes: "Disposable local Finance lifecycle fixture",
-  status: "pending",
+assert.ok(decision.response.ok, `authenticated Finance payment decision failed: HTTP ${decision.response.status} ${decision.text.slice(0,500)}`);
+assert.equal(decision.body?.decision?.status, "verified");
+const mappingList = await financeEdge("erp-list-reseller-finance-account-mappings", {});
+assert.ok(mappingList.response.ok && mappingList.body?.mappings?.length === 3,
+  `authenticated Finance COA mapping read failed: HTTP ${mappingList.response.status}`);
+const settlementCreate = await financeEdge("erp-create-reseller-settlement", {
+  settlement_code: `RSL-LOCAL-${randomUUID().slice(0,8)}`, payment_method: "bank_transfer",
+  settlement_date: today, gross_amount_idr: 1100, fee_amount_idr: 100, received_amount_idr: 1000,
+  provider_reference: `LOCAL-BANK-${randomUUID()}`, notes: "Disposable local Finance lifecycle fixture",
 });
-const matched = await rpc("reseller_reconcile_settlement_atomic", {
-  p_tenant_id: sellerTenantId, p_actor_user_id: financeActorId, p_settlement_id: settlement.id,
-  p_items: [{ reseller_order_payment_id: payment.id, amount_idr: 1100 }],
+assert.ok(settlementCreate.response.ok && settlementCreate.body?.settlement?.id,
+  `authenticated Finance settlement creation failed: HTTP ${settlementCreate.response.status} ${settlementCreate.text.slice(0,800)}`);
+const settlement = settlementCreate.body.settlement;
+const matched = await financeEdge("erp-match-settlement", {
+  settlement_id: settlement.id, items: [{ reseller_order_payment_id: payment.id, amount_idr: 1100 }],
 });
-assert.ok(matched.response.ok, `Finance settlement reconciliation failed: HTTP ${matched.response.status} ${matched.text.slice(0,800)}`);
-assert.equal(matched.body?.status, "matched");
+assert.ok(matched.response.ok, `authenticated Finance settlement reconciliation failed: HTTP ${matched.response.status} ${matched.text.slice(0,800)}`);
+assert.equal(matched.body?.result?.status ?? matched.body?.status, "matched");
 const [orderCheck, paymentCheck, settlementCheck, receiptCheck, journalCheck] = await Promise.all([
   request(`${rest}/reseller_sales_orders?id=eq.${order.id}&select=payment_status,total_idr`, { headers: serviceHeaders }),
   request(`${rest}/reseller_order_payment_records?id=eq.${payment.id}&select=status,settled_at`, { headers: serviceHeaders }),
@@ -193,7 +229,7 @@ console.log(JSON.stringify({
   probe: "LOCAL_RESELLER_PAYMENT_LIFECYCLE", status: "PASS",
   decision_rpc_missing_source: "PASS", settlement_rpc_rejects_empty_match: "PASS",
   service_role_table_access: "PASS", anon_table_denial: "PASS",
-  unauthenticated_edge_action_denial: "PASS", positive_fixture_reconciliation: "PASS",
+   unauthenticated_edge_action_denial: "PASS", authenticated_finance_edge_actions: "PASS", positive_fixture_reconciliation: "PASS",
   payment_verified_then_settled: "PASS", order_paid_after_settlement_only: "PASS",
   balanced_net_and_fee_finance_journals: "PASS", open_fiscal_period_link: "PASS",
   immutable_hashed_receipt: "PASS", secretsPrinted: false,
