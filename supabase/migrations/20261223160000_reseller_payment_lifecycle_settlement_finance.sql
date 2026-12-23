@@ -203,8 +203,13 @@ BEGIN
   WHERE tenant_id=p_tenant_id AND user_id=p_actor_user_id AND status='active';
   IF coalesce(v_role,'') NOT IN ('tenant_owner','tenant_admin','finance','finance_manager','finance_head')
      AND NOT EXISTS (
-       SELECT 1 FROM public.admin_profiles ap
-       WHERE ap.user_id=p_actor_user_id AND ap.is_active=true AND ap.role='owner'
+       SELECT 1
+       FROM auth.users au
+       JOIN public.admin_profiles ap ON ap.user_id=au.id
+       WHERE au.id=p_actor_user_id
+         AND ap.is_active=true
+         AND ap.role='owner'
+         AND au.raw_app_meta_data->'platform_owner'='true'::jsonb
      ) THEN
     RAISE EXCEPTION USING errcode='42501', message='RESELLER_SETTLEMENT_FINANCE_AUTHORITY_REQUIRED';
   END IF;
@@ -271,8 +276,10 @@ BEGIN
       SELECT * INTO v_order FROM public.reseller_sales_orders
       WHERE id=v_order_id AND seller_tenant_id=p_tenant_id
       FOR UPDATE;
-      IF NOT FOUND OR v_order.order_status <> 'accepted'
-         OR v_order.approval_status NOT IN ('approved','not_required') THEN
+      IF NOT FOUND OR v_order.order_status NOT IN ('submitted','accepted')
+         OR v_order.pricing_state <> 'finalized'
+         OR v_order.approval_status NOT IN ('approved','not_required')
+         OR v_order.payment_status <> 'unpaid' THEN
         RAISE EXCEPTION USING errcode='23514', message='RESELLER_ORDER_NOT_APPROVED_FOR_PAYMENT';
       END IF;
     ELSIF v_payment.reseller_order_id <> v_order_id THEN
@@ -397,5 +404,108 @@ $$;
 REVOKE ALL ON FUNCTION public.reseller_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.reseller_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb) TO service_role;
 
+-- Payment decision is atomic, tenant-scoped, auditable, and separates payment
+-- verification from settlement: verification never marks the order paid.
+CREATE OR REPLACE FUNCTION public.reseller_decide_order_payment_atomic(
+  p_payment_id uuid,
+  p_actor_user_id uuid,
+  p_decision text,
+  p_note text DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $
+DECLARE
+  v_payment public.reseller_order_payment_records%rowtype;
+  v_order public.reseller_sales_orders%rowtype;
+  v_role text;
+  v_note text := nullif(left(btrim(coalesce(p_note,'')),1000),'');
+  v_now timestamptz := statement_timestamp();
+BEGIN
+  IF coalesce(auth.jwt()->>'role','') <> 'service_role' THEN
+    RAISE EXCEPTION USING errcode='42501', message='RESELLER_PAYMENT_DECISION_SERVICE_ROLE_REQUIRED';
+  END IF;
+  IF p_payment_id IS NULL OR p_actor_user_id IS NULL
+     OR p_decision NOT IN ('verified','rejected')
+     OR (p_decision='rejected' AND length(coalesce(v_note,'')) < 8) THEN
+    RAISE EXCEPTION USING errcode='22023', message='RESELLER_PAYMENT_DECISION_INPUT_INVALID';
+  END IF;
+
+  SELECT * INTO v_payment
+  FROM public.reseller_order_payment_records
+  WHERE id=p_payment_id
+  FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION USING errcode='P0002', message='RESELLER_PAYMENT_NOT_FOUND';
+  END IF;
+
+  SELECT role INTO v_role
+  FROM public.tenant_memberships
+  WHERE tenant_id=v_payment.seller_tenant_id
+    AND user_id=p_actor_user_id
+    AND status='active';
+  IF coalesce(v_role,'') NOT IN ('tenant_owner','tenant_admin','finance','finance_manager','finance_head')
+     AND NOT EXISTS (
+       SELECT 1
+       FROM auth.users au
+       JOIN public.admin_profiles ap ON ap.user_id=au.id
+       WHERE au.id=p_actor_user_id
+         AND ap.is_active=true
+         AND ap.role='owner'
+         AND au.raw_app_meta_data->'platform_owner'='true'::jsonb
+     ) THEN
+    RAISE EXCEPTION USING errcode='42501', message='RESELLER_PAYMENT_FINANCE_AUTHORITY_REQUIRED';
+  END IF;
+  IF v_payment.submitted_by=p_actor_user_id THEN
+    RAISE EXCEPTION USING errcode='42501', message='RESELLER_PAYMENT_SELF_APPROVAL_DENIED';
+  END IF;
+
+  IF v_payment.status <> 'submitted' THEN
+    IF v_payment.status=p_decision AND v_payment.decided_by=p_actor_user_id
+       AND v_payment.decision_note IS NOT DISTINCT FROM v_note THEN
+      RETURN jsonb_build_object('ok',true,'payment_id',v_payment.id,'status',v_payment.status,'replayed',true);
+    END IF;
+    RAISE EXCEPTION USING errcode='23505', message='RESELLER_PAYMENT_ALREADY_DECIDED';
+  END IF;
+
+  SELECT * INTO v_order
+  FROM public.reseller_sales_orders
+  WHERE id=v_payment.reseller_order_id
+    AND seller_tenant_id=v_payment.seller_tenant_id
+    AND reseller_tenant_id=v_payment.reseller_tenant_id
+    AND reseller_branch_id=v_payment.reseller_branch_id
+  FOR UPDATE;
+  IF NOT FOUND OR v_order.pricing_state <> 'finalized'
+     OR v_order.order_status NOT IN ('submitted','accepted')
+     OR v_order.approval_status NOT IN ('approved','not_required')
+     OR v_order.payment_status <> 'unpaid'
+     OR v_order.total_idr <> v_payment.amount_idr THEN
+    RAISE EXCEPTION USING errcode='23514', message='RESELLER_ORDER_NOT_PAYABLE_OR_AMOUNT_MISMATCH';
+  END IF;
+
+  UPDATE public.reseller_order_payment_records
+  SET status=p_decision,decided_by=p_actor_user_id,decided_at=v_now,decision_note=v_note
+  WHERE id=v_payment.id AND status='submitted';
+
+  INSERT INTO public.reseller_order_events(order_id,event_type,from_status,to_status,actor_user_id,metadata)
+  VALUES(v_order.id,CASE WHEN p_decision='verified' THEN 'payment.verified' ELSE 'payment.rejected' END,
+    'submitted',p_decision,p_actor_user_id,
+    jsonb_build_object('payment_id',v_payment.id,'amount_idr',v_payment.amount_idr,'decision_note',v_note));
+
+  INSERT INTO public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+  VALUES(p_actor_user_id,'reseller_order_payment_'||p_decision,'reseller_order_payment',v_payment.id::text,
+    jsonb_build_object('seller_tenant_id',v_payment.seller_tenant_id,
+      'reseller_tenant_id',v_payment.reseller_tenant_id,'reseller_order_id',v_order.id,
+      'amount_idr',v_payment.amount_idr,'payment_method',v_payment.payment_method));
+
+  RETURN jsonb_build_object('ok',true,'payment_id',v_payment.id,'reseller_order_id',v_order.id,
+    'status',p_decision,'replayed',false);
+END;
+$;
+
+REVOKE ALL ON FUNCTION public.reseller_decide_order_payment_atomic(uuid,uuid,text,text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.reseller_decide_order_payment_atomic(uuid,uuid,text,text) TO service_role;
 
 COMMIT;
