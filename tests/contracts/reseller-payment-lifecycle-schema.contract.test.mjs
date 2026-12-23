@@ -47,11 +47,11 @@ test("new reseller lifecycle tables deny direct anon and authenticated access", 
   assert.match(migration, /USING \(false\) WITH CHECK \(false\)/);
 });
 test("reseller payment decision is atomic, SoD-controlled, tenant-scoped and separate from settlement", () => {
-  assert.match(migration, /CREATE OR REPLACE FUNCTION public\\.reseller_decide_order_payment_atomic/);
+  assert.match(migration, /CREATE OR REPLACE FUNCTION public\.reseller_decide_order_payment_atomic/);
   assert.match(migration, /RESELLER_PAYMENT_SELF_APPROVAL_DENIED/);
   assert.match(migration, /raw_app_meta_data->'platform_owner'='true'::jsonb/);
-  assert.match(migration, /v_order\\.order_status NOT IN \\('submitted','accepted'\\)/);
-  assert.match(migration, /v_order\\.approval_status NOT IN \\('approved','not_required'\\)/);
+  assert.match(migration, /v_order\.order_status NOT IN \('submitted','accepted'\)/);
+  assert.match(migration, /v_order\.approval_status NOT IN \('approved','not_required'\)/);
   assert.match(migration, /RESELLER_ORDER_NOT_PAYABLE_OR_AMOUNT_MISMATCH/);
-  assert.match(migration, /REVOKE ALL ON FUNCTION public\\.reseller_decide_order_payment_atomic/);
+  assert.match(migration, /REVOKE ALL ON FUNCTION public\.reseller_decide_order_payment_atomic/);
 });
