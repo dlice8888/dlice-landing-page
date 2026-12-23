@@ -49,7 +49,7 @@ test("procurement E2E resolves its active branch and item from role assignments"
 test("P03 labels the IT identity correctly and proves the expected absence of an admin profile", () => {
   assert.match(isolationProbe, /role==="it"&&profile\.length!==0/);
   assert.match(isolationProbe, /IT identity authenticated; absence of an operational profile is the expected least-privilege fixture/);
-  assert.match(isolationProbe, /adminProfileCount:profile\.length,expectedAdminProfileCount:0/);
+  assert.match(isolationProbe, /operationalProfilePresent:false,expectedOperationalProfilePresent:false/);
   assert.doesNotMatch(isolationProbe, /it Auth identity and profile verified/);
 });
 
