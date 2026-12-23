@@ -55,3 +55,11 @@ test("reseller payment decision is atomic, SoD-controlled, tenant-scoped and sep
   assert.match(migration, /RESELLER_ORDER_NOT_PAYABLE_OR_AMOUNT_MISMATCH/);
   assert.match(migration, /REVOKE ALL ON FUNCTION public\.reseller_decide_order_payment_atomic/);
 });
+
+test("reseller Finance journals require an open fiscal period and client grants are revoked", () => {
+  assert.match(migration, /RESELLER_FISCAL_PERIOD_NOT_OPEN/);
+  assert.match(migration, /fiscal_period_id,branch_id,source_type,source_id/);
+  assert.match(migration, /REVOKE ALL ON TABLE public\.reseller_order_payment_records FROM anon, authenticated/);
+  assert.match(migration, /REVOKE ALL ON TABLE public\.reseller_finance_account_mappings FROM anon, authenticated/);
+  assert.match(migration, /REVOKE ALL ON TABLE public\.reseller_order_receipts FROM anon, authenticated/);
+});
