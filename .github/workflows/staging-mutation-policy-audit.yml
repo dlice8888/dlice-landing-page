@@ -76,18 +76,14 @@ jobs:
 
           function assertReadOnlyTenantCandidate(text) {
             const block = triggerBlock("tenant", text);
-            if (!/^  workflow_dispatch:\s*$/m.test(block)) fail("tenant: manual trigger missing");
-            if (!/^  push:\s*$/m.test(block) || !/branches:\s*\[staging,\s*chore\/staging-role-account-identifiers,\s*fix\/cross-module-423-blocked-and-pr-inventory-20261221\]/.test(block)) {
-              fail("tenant: read-only push must be restricted to Staging and the two exact reviewed QA branches");
-            }
-            if (/^  (schedule|pull_request|pull_request_target):/m.test(block)) fail("tenant: schedule/PR trigger is not allowed");
-            if (!/github\.ref\s*==\s*['"]refs\/heads\/staging['"]/.test(text) ||
-                !/github\.ref\s*==\s*['"]refs\/heads\/chore\/staging-role-account-identifiers['"]/.test(text) ||
-                !/github\.ref\s*==\s*['"]refs\/heads\/fix\/cross-module-423-blocked-and-pr-inventory-20261221['"]/.test(text)) {
-              fail("tenant: read-only job must be limited to Staging and the exact QA candidate branch");
-            }
+            if (!/^  workflow_dispatch:\\s*$/m.test(block)) fail("tenant: manual-only Staging trigger missing");
+            if (/^  (push|schedule|pull_request|pull_request_target):/m.test(block)) fail("tenant: protected probes must not run automatically or from PR code");
+            if (!/github\\.ref\\s*==\\s*['"]refs\\/heads\\/staging['"]/.test(text)) fail("tenant: protected probe job must be restricted to trusted Staging");
+            if (/refs\\/heads\\/(?:chore|fix|test)\\//.test(text)) fail("tenant: candidate branches must not receive Staging secrets");
+            if (!/^\\s*environment:\\s*staging\\s*$/m.test(text)) fail("tenant: protected staging Environment is required");
+            if (!/cancel-in-progress:\\s*false/.test(text)) fail("tenant: protected acceptance must not cancel in-flight evidence");
             if (/confirm_staging_mutations|run-procurement-positive-e2e/.test(text)) fail("tenant: read-only probe must not request or rely on mutation confirmation markers");
-            else pass("tenant: read-only P01-P09 may run on Staging or the exact QA candidate branch");
+            else pass("tenant: protected P01-P15 is manual-only on trusted Staging with protected Environment");
           }
 
           function assertCandidateMutationGated(name, text) {
@@ -140,6 +136,6 @@ jobs:
             for (const item of failures) console.error("FAIL " + item);
             process.exitCode = 1;
           } else {
-            console.log("POLICY AUDIT PASS: KDS and procurement mutations are manual-only; tenant probes are read-only; scheduled workflow is policy-only.");
+            console.log("POLICY AUDIT PASS: KDS and procurement mutations are manual-only; protected P01-P15 is manual-only on trusted Staging; scheduled workflow is policy-only.");
           }
           NODE
