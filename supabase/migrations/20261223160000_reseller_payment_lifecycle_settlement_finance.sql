@@ -226,6 +226,7 @@ BEGIN
   IF v_settlement.status NOT IN ('pending','disputed')
      OR v_settlement.payment_method NOT IN ('bank_transfer','qris')
      OR v_settlement.net_amount_idr IS NULL
+     OR v_settlement.net_amount_idr <= 0
      OR v_settlement.net_amount_idr <> v_settlement.gross_amount_idr-v_settlement.fee_amount_idr
      OR v_settlement.received_amount_idr IS DISTINCT FROM v_settlement.net_amount_idr THEN
     RAISE EXCEPTION USING errcode='23514', message='RESELLER_SETTLEMENT_NOT_CONFIRMED';
