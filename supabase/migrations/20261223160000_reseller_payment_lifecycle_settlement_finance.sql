@@ -105,7 +105,7 @@ CREATE TABLE public.reseller_order_receipts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   seller_tenant_id uuid NOT NULL REFERENCES public.tenants(id) ON DELETE RESTRICT,
   reseller_order_id uuid NOT NULL,
-  payment_record_id uuid NOT NULL,
+  settlement_id uuid NOT NULL,
   receipt_number text NOT NULL UNIQUE,
   receipt_version integer NOT NULL CHECK (receipt_version >= 1),
   snapshot jsonb NOT NULL CHECK (jsonb_typeof(snapshot) = 'object'),
@@ -116,10 +116,10 @@ CREATE TABLE public.reseller_order_receipts (
     FOREIGN KEY (reseller_order_id, seller_tenant_id)
     REFERENCES public.reseller_sales_orders(id, seller_tenant_id) ON DELETE RESTRICT,
   CONSTRAINT reseller_order_receipt_version_unique UNIQUE (reseller_order_id, receipt_version),
-  CONSTRAINT reseller_order_receipt_payment_unique UNIQUE (payment_record_id),
-  CONSTRAINT reseller_order_receipt_payment_scope_fk
-    FOREIGN KEY (payment_record_id, seller_tenant_id, reseller_order_id)
-    REFERENCES public.reseller_order_payment_records(id, seller_tenant_id, reseller_order_id) ON DELETE RESTRICT
+  CONSTRAINT reseller_order_receipt_settlement_unique UNIQUE (settlement_id),
+  CONSTRAINT reseller_order_receipt_settlement_scope_fk
+    FOREIGN KEY (settlement_id, seller_tenant_id)
+    REFERENCES public.payment_settlements(id, tenant_id) ON DELETE RESTRICT
 );
 
 CREATE OR REPLACE FUNCTION public.dlice_reject_reseller_receipt_mutation()
