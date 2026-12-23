@@ -95,6 +95,7 @@ assert.ok(productQuery.response.ok && productQuery.body?.[0]?.id, "an active cat
 const sellerTenantId = sellerQuery.body[0].id;
 const resellerTenantId = "aa712d6a-ffc5-44c5-a15b-11054b83b26c";
 const resellerBranchId = "aa712d6a-ffc5-44c5-a15b-11054b83b26d";
+const today = new Date().toISOString().slice(0,10);
 const submitter = await createAuthUser("reseller-submitter");
 const financeActor = await createAuthUser("finance-controller");
 const submitterId = submitter.id;
@@ -134,7 +135,6 @@ async function financeEdge(action, payload) {
     body: JSON.stringify({ action, ...payload }),
   });
 }
-const today = new Date().toISOString().slice(0,10);
 const period = await insert("fiscal_periods", {
   period_code: `RSL-TEST-${randomUUID().slice(0,8)}`, starts_on: "2026-01-01",
   ends_on: "2026-12-31", status: "open",
