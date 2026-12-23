@@ -125,21 +125,31 @@ jobs:
                       pass
           pass_lines = [re.sub(r"\\s+", " ", x.strip())[:300] for x in log.splitlines() if re.search(r"\\b(PASS|FAIL):", x)]
           failed = bool(re.search(r"(^|\\n)(FAIL:|AssertionError|Error:|error:)", log))
+          completed = "PASS: local procurement isolation runtime probe." in log or "PASS: reseller payment decision/settlement RPC guards" in log
           manifest = {
               "schema_version": 1,
               "repository": "dlice8888/dlice-landing-page",
               "candidate_head_sha": metadata.get("candidate_head_sha"),
               "github_sha": metadata.get("github_sha"),
               "run_id": run_id, "run_attempt": attempt,
-              "replay_status": "FAIL" if failed else "UNKNOWN",
+              "replay_status": "FAIL" if failed else ("PASS" if completed else "UNKNOWN"),
               "migration_inventory": {"count": len(migrations), "files": migrations},
               "test_results": {"probes": probes, "summary_lines": pass_lines},
               "evidence_files": evidence,
               "checksums_algorithm": "SHA-256",
               "secrets_included": False
           }
-          (artifact / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n")
-          print("Replay evidence manifest generated.")
+          manifest_path = artifact / "manifest.json"
+          manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n")
+          loaded = json.loads(manifest_path.read_text())
+          for item in loaded["evidence_files"]:
+              target = artifact / item["path"]
+              actual = hashlib.sha256(target.read_bytes()).hexdigest()
+              if actual != item["sha256"] or target.stat().st_size != item["size_bytes"]:
+                  raise SystemExit("Evidence checksum validation failed: " + item["path"])
+          if not loaded.get("candidate_head_sha") or len(loaded["candidate_head_sha"]) != 40:
+              raise SystemExit("Manifest candidate_head_sha is missing or invalid")
+          print("PASS: replay manifest and all evidence SHA-256 checksums validated.")
           PY
             rm -rf "$tmp"
           }
