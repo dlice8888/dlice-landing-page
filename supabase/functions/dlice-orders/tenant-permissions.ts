@@ -103,6 +103,9 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-list-reseller-sales-orders",
   "erp-create-reseller-sales-order",
   "erp-edit-reseller-sales-order",
+  // Reseller payment submission validates active tenant membership, explicit branch assignment,
+  // order ownership/approval/final price, exact amount, private proof object and idempotency.
+  "erp-submit-reseller-order-payment",
   // Finance reseller actions require explicit seller-tenant Finance HQ checks in each handler.
   "erp-decide-reseller-order-payment",
   "erp-list-reseller-finance-account-mappings",
