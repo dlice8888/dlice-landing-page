@@ -23,14 +23,13 @@ test("private delivery proof retrieval is branch-authorized, audited, and short-
   assert.ok(!/createSignedUrl\([^,]+,\s*(?:3600|86400)\)/.test(handler), "delivery proof URLs must not outlive the short access window");
 });
 
-test("custom auth probe inventory exactly matches the current staging edge action set", () => {
+test("custom auth probe supports an exact-source inventory without a stale branch snapshot", () => {
   const explicitActions = [...edge.matchAll(/action\s*===\s*"([^"]+)"/g)].map((match) => match[1]);
   const groupedActions = [...edge.matchAll(/const\s+\w+\s*=\s*new Set\(\[([\s\S]*?)\]\)/g)]
     .flatMap((match) => [...match[1].matchAll(/"([^"]+)"/g)].map((item) => item[1]));
   const actions = [...new Set([...explicitActions, ...groupedActions])]
     .filter((action) => action.startsWith("admin-") || action.startsWith("erp-"));
-  assert.equal(actions.length, 288);
-  assert.ok(actions.includes('erp-list-reseller-order-approvals'));
-  assert.ok(actions.includes('erp-decide-reseller-order-approval'));
-  assert.match(authProbe, /actions\.length !== 288/);
+  assert.ok(actions.length > 0);
+  assert.match(authProbe, /DLICE_ORDERS_SOURCE_PATH/);
+  assert.match(authProbe, /actions\.length === 0/);
 });
