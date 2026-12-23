@@ -94,3 +94,15 @@ test("preview selector and shell have responsive, non-overlapping layout safegua
     ".mobilebar{position:relative;top:auto"
   ])assert.ok(html.includes(rule),"missing responsive safeguard: "+rule);
 });
+
+
+test("Reseller navigation is limited to Owner or a server-authorized reseller tenant",async()=>{
+  const [html,edge]=await Promise.all([
+    readFile(new URL("../../erp.html",import.meta.url),"utf8"),
+    readFile(new URL("../../supabase/functions/dlice-orders/index.ts",import.meta.url),"utf8")
+  ]);
+  assert.ok(html.includes("profile.resellerWorkspaceAllowed=d.resellerWorkspaceAllowed===true"));
+  assert.ok(html.includes("if(item[0]==='resellerOrders')return isOwner()||profile?.resellerWorkspaceAllowed===true"));
+  assert.ok(edge.includes("eq(\"account_type\",\"reseller\")"));
+  assert.ok(edge.includes("return json({branches:data||[],resellerWorkspaceAllowed},200,origin)"));
+});
