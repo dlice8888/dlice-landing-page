@@ -221,6 +221,15 @@ jobs:
             exit 1
           fi
           echo "PASS: local supplier invoice intake, idempotency and cross-tenant denial completed."
+          if ! LOCAL_SUPABASE_PROJECT_DIR="$tmp" \
+            LOCAL_SUPABASE_DISPOSABLE_CONFIRMED=yes \
+            node "$GITHUB_WORKSPACE/tests/runtime/reseller-payment-lifecycle-local.mjs"; then
+            echo "::group::Reseller payment lifecycle runtime diagnostics"
+            tail -n 160 "$tmp/dlice-orders-functions.log" || true
+            echo "::endgroup::"
+            exit 1
+          fi
+          echo "PASS: reseller payment decision/settlement RPC guards, RLS denial and authenticated Edge action gates completed."
           kill "$function_pid"
           wait "$function_pid" 2>/dev/null || true
           function_pid=""
