@@ -97,7 +97,6 @@ test("POS E6 never seeds raw-material inventory and requires existing balances",
   assert.doesNotMatch(posScript, /movement_id: seeded\.movement_id|cleanup_stock_compensations/);
   assert.match(posScript, /productionBatchId = batchCreated\.batch\?\.id/);
 });
-\n\n
 
 
 test("Cashier POS E6 relies on tenant-scoped membership permissions, not global profile grants", () => {
