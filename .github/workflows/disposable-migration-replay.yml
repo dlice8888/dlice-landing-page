@@ -13,6 +13,11 @@ on:
       - "scripts/qa/pr36-replace-migration-replay.sh"
       - "scripts/qa/pos-tenant-bom-consumption.sh"
       - "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+      - "tests/runtime/reseller-payment-lifecycle-local.mjs"
+      - "tests/contracts/reseller-payment-lifecycle-*.test.mjs"
+      - "tests/contracts/branch-checklist-audit-contract.test.mjs"
+      - "tests/contracts/delivery-proof-private-access-contract.test.mjs"
+      - "docs/STAGING_RELEASE_CHECKLIST.md"
       - "tests/runtime/procurement-supplier-invoice-intake-local.mjs"
       - "tests/runtime/hr-onboarding-local.mjs"
       - "tests/fixtures/canonical-tenant-replay.sql"
@@ -28,6 +33,11 @@ on:
       - "scripts/qa/pr36-replace-migration-replay.sh"
       - "scripts/qa/pos-tenant-bom-consumption.sh"
       - "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+      - "tests/runtime/reseller-payment-lifecycle-local.mjs"
+      - "tests/contracts/reseller-payment-lifecycle-*.test.mjs"
+      - "tests/contracts/branch-checklist-audit-contract.test.mjs"
+      - "tests/contracts/delivery-proof-private-access-contract.test.mjs"
+      - "docs/STAGING_RELEASE_CHECKLIST.md"
       - "tests/runtime/procurement-supplier-invoice-intake-local.mjs"
       - "tests/fixtures/canonical-tenant-replay.sql"
       - ".github/workflows/disposable-migration-replay.yml"
@@ -36,8 +46,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: disposable-migration-replay-${{ github.ref }}
-  cancel-in-progress: true
+  group: disposable-migration-replay-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   migration-replay:
@@ -45,6 +55,9 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Replay the immutable PR head, not GitHub's synthetic refs/pull/<n>/merge commit.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: supabase/setup-cli@v1
         with:
           version: 2.122.0
@@ -52,15 +65,103 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          artifact_dir="$GITHUB_WORKSPACE/replay-artifacts"
+          mkdir -p "$artifact_dir"
+          {
+            echo "repository=dlice8888/dlice-landing-page"
+            echo "event=$GITHUB_EVENT_NAME"
+            echo "ref=$GITHUB_REF"
+            echo "github_sha=$GITHUB_SHA"
+            if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+              echo "candidate_head_sha=$(python3 -c 'import json,os; print(json.load(open(os.environ["GITHUB_EVENT_PATH"]))["pull_request"]["head"]["sha"])')"
+            else
+              echo "candidate_head_sha=$GITHUB_SHA"
+            fi
+            echo "run_id=$GITHUB_RUN_ID"
+            echo "run_attempt=$GITHUB_RUN_ATTEMPT"
+          } > "$artifact_dir/metadata.txt"
+          # Capture to a private temporary log first. Sanitize and close it in the
+          # EXIT trap before hashing, so tee/process-substitution buffering cannot
+          # append bytes after the manifest checksum has been calculated.
           tmp="$(mktemp -d)"
+          raw_log="$tmp/replay.log.raw"
+          exec >"$raw_log" 2>&1
           function_pid=""
           cleanup() {
+            local replay_exit_code=$?
             if [[ -n "$function_pid" ]]; then
               kill "$function_pid" 2>/dev/null || true
               wait "$function_pid" 2>/dev/null || true
             fi
             (cd "$tmp" && supabase stop --no-backup) >/dev/null 2>&1 || true
+            # Redact only after all subprocess output is complete. raw_log stays
+            # outside artifact_dir and is removed before artifact upload.
+            sed -E \
+              -e 's/(sb_secret_|sb_publishable_)[A-Za-z0-9_-]+/[SUPABASE_KEY_REDACTED]/g' \
+              -e 's/(Bearer )[A-Za-z0-9._-]+/\1[REDACTED]/Ig' \
+              -e 's/(password|secret|token|access_key|secret_key)([=: ]+)[^[:space:]]+/\1\2[REDACTED]/Ig' \
+              -e '/(Access Key|Secret)/I s/.*/[SUPABASE_STORAGE_CREDENTIAL_ROW_REDACTED]/' \
+              -e 's/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/[JWT_REDACTED]/g' \
+              "$raw_log" > "$artifact_dir/replay.log"
+            rm -f "$raw_log"
+            # Always emit a machine-readable manifest, including failed runs.
+            python3 - "$artifact_dir" "$GITHUB_WORKSPACE" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$replay_exit_code" <<'PY'
+          import hashlib, json, os, pathlib, re, sys
+          artifact = pathlib.Path(sys.argv[1])
+          workspace = pathlib.Path(sys.argv[2])
+          run_id, attempt, replay_exit_code = sys.argv[3], sys.argv[4], int(sys.argv[5])
+          metadata = {}
+          meta_path = artifact / "metadata.txt"
+          if meta_path.exists():
+              for line in meta_path.read_text(errors="replace").splitlines():
+                  if "=" in line:
+                      k, v = line.split("=", 1); metadata[k] = v
+          log_path = artifact / "replay.log"
+          log = log_path.read_text(errors="replace") if log_path.exists() else ""
+          migration_paths = sorted((workspace / "supabase/migrations").glob("*.sql"))
+          migrations = [{"path": p.name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest(), "size_bytes": p.stat().st_size} for p in migration_paths]
+          evidence = []
+          for path in sorted(artifact.iterdir()):
+              if path.is_file() and path.name != "manifest.json":
+                  digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                  evidence.append({"path": path.name, "size_bytes": path.stat().st_size, "sha256": digest})
+          probes = []
+          for line in log.splitlines():
+              if '"probe"' in line and '"status"' in line:
+                  try:
+                      item = json.loads(line.strip())
+                      probes.append({"probe": item.get("probe"), "status": item.get("status")})
+                  except Exception:
+                      pass
+          pass_lines = [re.sub(r"\s+", " ", x.strip())[:300] for x in log.splitlines() if re.search(r"\b(PASS|FAIL):", x)]
+          failed = replay_exit_code != 0
+          completed = replay_exit_code == 0
+          manifest = {
+              "schema_version": 1,
+              "repository": "dlice8888/dlice-landing-page",
+              "candidate_head_sha": metadata.get("candidate_head_sha"),
+              "github_sha": metadata.get("github_sha"),
+              "run_id": run_id, "run_attempt": attempt, "process_exit_code": replay_exit_code,
+              "replay_status": "PASS" if completed else "FAIL",
+              "migration_inventory": {"count": len(migrations), "files": migrations, "algorithm": "SHA-256"},
+              "test_results": {"probes": probes, "summary_lines": pass_lines},
+              "evidence_files": evidence,
+              "checksums_algorithm": "SHA-256",
+              "secrets_included": False
+          }
+          manifest_path = artifact / "manifest.json"
+          manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+          loaded = json.loads(manifest_path.read_text())
+          for item in loaded["evidence_files"]:
+              target = artifact / item["path"]
+              actual = hashlib.sha256(target.read_bytes()).hexdigest()
+              if actual != item["sha256"] or target.stat().st_size != item["size_bytes"]:
+                  raise SystemExit("Evidence checksum validation failed: " + item["path"])
+          if not loaded.get("candidate_head_sha") or len(loaded["candidate_head_sha"]) != 40:
+              raise SystemExit("Manifest candidate_head_sha is missing or invalid")
+          PY
             rm -rf "$tmp"
+            exit "$replay_exit_code"
           }
           trap cleanup EXIT
           cd "$tmp"
@@ -105,7 +206,7 @@ jobs:
           # Inject isolated canonical tenant fixture before Supabase startup/migration replay.
           cp "$GITHUB_WORKSPACE/tests/fixtures/canonical-tenant-replay.sql" \
             supabase/migrations/20261212192429_canonical_tenant_replay_fixture.sql
-          echo "Replay commit: $GITHUB_SHA"
+          echo "Replay commit: $(git rev-parse HEAD)"
           echo "Migration files in disposable replay: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
           start_log="$tmp/supabase-start.log"
           if ! supabase start >"$start_log" 2>&1; then
@@ -165,7 +266,7 @@ jobs:
           api_port=$((base_port + 1))
           function_status="000"
           for attempt in $(seq 1 60); do
-            function_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            function_status="$(curl --silent --show-error --output "$tmp/dlice-orders-probe.body" --write-out '%{http_code}' \
               "http://127.0.0.1:${api_port}/functions/v1/dlice-orders" || true)"
             case "$function_status" in
               000|404|502|503) sleep 2 ;;
@@ -173,7 +274,7 @@ jobs:
                 # Require two consecutive non-gateway responses so a transient
                 # API gateway 404/502 cannot race the first authenticated POST.
                 sleep 2
-                stable_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+                stable_status="$(curl --silent --show-error --output "$tmp/dlice-orders-stable.body" --write-out '%{http_code}' \
                   "http://127.0.0.1:${api_port}/functions/v1/dlice-orders" || true)"
                 case "$stable_status" in
                   000|404|502|503) function_status="$stable_status"; sleep 2 ;;
@@ -187,7 +288,19 @@ jobs:
             200|400|401|403|405) ;;
             *)
               echo "::group::D'Lice Orders Edge Function startup diagnostics"
-              tail -n 120 "$tmp/dlice-orders-functions.log" || true
+              echo "Initial probe HTTP status: ${function_status}"
+              echo "Stable probe HTTP status: ${stable_status:-not-reached}"
+              for probe_body in "$tmp/dlice-orders-probe.body" "$tmp/dlice-orders-stable.body"; do
+                if [[ -s "$probe_body" ]]; then
+                  echo "--- Edge Function probe response (sanitized) ---"
+                  sed -E \
+                    -e 's/(Bearer )[A-Za-z0-9._-]+/\\1[REDACTED]/Ig' \
+                    -e 's/(sb_secret_|sb_publishable_)[A-Za-z0-9_-]+/[SUPABASE_KEY_REDACTED]/g' \
+                    -e 's/eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]+/[JWT_REDACTED]/g' \
+                    "$probe_body" | tail -n 40
+                fi
+              done
+              tail -n 160 "$tmp/dlice-orders-functions.log" || true
               echo "::endgroup::"
               echo "::error::Disposable D'Lice Orders Edge Function did not become ready; HTTP ${function_status}."
               exit 1
@@ -202,6 +315,15 @@ jobs:
             exit 1
           fi
           echo "PASS: local supplier invoice intake, idempotency and cross-tenant denial completed."
+          if ! LOCAL_SUPABASE_PROJECT_DIR="$tmp" \
+            LOCAL_SUPABASE_DISPOSABLE_CONFIRMED=yes \
+            node "$GITHUB_WORKSPACE/tests/runtime/reseller-payment-lifecycle-local.mjs"; then
+            echo "::group::Reseller payment lifecycle runtime diagnostics"
+            tail -n 160 "$tmp/dlice-orders-functions.log" || true
+            echo "::endgroup::"
+            exit 1
+          fi
+          echo "PASS: reseller payment decision/settlement RPC guards, RLS denial and authenticated Edge action gates completed."
           kill "$function_pid"
           wait "$function_pid" 2>/dev/null || true
           function_pid=""
@@ -219,3 +341,12 @@ jobs:
             done
             exit 1
           fi
+          echo "PASS: all disposable migration replay and runtime probes completed."
+      - name: Upload disposable replay evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: disposable-migration-replay-${{ github.run_id }}-${{ github.run_attempt }}
+          path: replay-artifacts/
+          if-no-files-found: error
+          retention-days: 30

@@ -13,7 +13,7 @@ const migrationWorkflow = await readFile(
 
 const checklistSection = source.slice(
   source.indexOf('if (action === "erp-list-branch-checklists")'),
-  source.indexOf('if (action === "erp-list-branches")'),
+  source.indexOf('if (action === "erp-list-reseller-order-approvals")'),
 );
 
 test("checklist mutations use the atomic database workflow", () => {
