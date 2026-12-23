@@ -69,6 +69,8 @@ test("public list-products resolves only the standard buyer price through the se
   assert.match(list, /p_customer_type: "standard"/);
   assert.match(list, /p_quantity: 1/);
   assert.match(list, /unit_price_idr: Number\(resolvedPrice\.unitPriceIdr\)/);
+  assert.match(list, /Number\(resolvedPrice\.unitPriceIdr\) <= 0/);
+  assert.match(list, /Number\(resolvedPrice\.policyVersion\) < 1/);
   assert.doesNotMatch(list, /p_customer_type: "reseller"|from\("customer_price_policies"\)|from\("reseller_sales_orders"\)/);
   assert.match(list, /pricedProducts\.some\(\(product\) => product === null\)/);
   assert.doesNotMatch(list, /unit_price_idr: null/);
