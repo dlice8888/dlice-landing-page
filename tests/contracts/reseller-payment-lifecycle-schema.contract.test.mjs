@@ -35,7 +35,8 @@ test("receipt snapshots are versioned, hashed, and immutable", () => {
   assert.match(migration, /CREATE TABLE public\.reseller_order_receipts/);
   assert.match(migration, /snapshot_sha256 text NOT NULL/);
   assert.match(migration, /UNIQUE \(reseller_order_id, receipt_version\)/);
-  assert.match(migration, /FOREIGN KEY \(payment_record_id, seller_tenant_id, reseller_order_id\)/);
+  assert.match(migration, /FOREIGN KEY \(reseller_order_id, seller_tenant_id\)/);
+  assert.match(migration, /FOREIGN KEY \(settlement_id, seller_tenant_id\)/);
   assert.match(migration, /RESELLER_RECEIPT_SNAPSHOT_IMMUTABLE/);
 });
 
