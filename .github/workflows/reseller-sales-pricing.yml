@@ -75,6 +75,11 @@ on:
         required: true
         type: boolean
         default: false
+      confirm_reseller_permission_fixture:
+        description: "Authorize the audited Owner RPC to set exactly the existing staging.reseller membership permission to orders in Staging only"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -361,3 +366,46 @@ jobs:
           fi
       - name: Run authenticated reseller sales-order E2E and database reconciliation
         run: node scripts/qa/reseller-sales-order-staging.mjs
+
+  provision-reseller-permission-fixture:
+    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_reseller_permission_fixture == true }}
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    concurrency:
+      group: staging-reseller-permission-fixture
+      cancel-in-progress: false
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+    steps:
+      - name: Require trusted Staging ref and explicit fixture confirmation
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/staging"
+          test "${{ inputs.confirm_reseller_permission_fixture }}" = "true"
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+          for key in STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_RESELLER_USER_ID; do
+            test -n "${!key}" || { echo "::error::Missing required protected Staging secret: $key"; exit 1; }
+          done
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Verify exact existing reseller fixture and apply audited Owner permission RPC
+        run: node scripts/qa/provision-reseller-permissions-staging.mjs
+      - name: Upload sanitized Owner permission audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reseller-permission-provisioning-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/reseller-permission-provisioning.json
+          if-no-files-found: warn
+          retention-days: 30
