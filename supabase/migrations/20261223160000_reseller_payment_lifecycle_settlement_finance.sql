@@ -138,6 +138,7 @@ CREATE TRIGGER reseller_order_receipts_immutable
 
 ALTER TABLE public.reseller_order_payment_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reseller_order_payment_records FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.reseller_order_payment_records FROM anon, authenticated;
 CREATE POLICY reseller_order_payment_deny_client
   ON public.reseller_order_payment_records FOR ALL TO anon, authenticated
   USING (false) WITH CHECK (false);
@@ -145,6 +146,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.reseller_order_payment_records TO
 
 ALTER TABLE public.reseller_finance_account_mappings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reseller_finance_account_mappings FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.reseller_finance_account_mappings FROM anon, authenticated;
 CREATE POLICY reseller_finance_mapping_deny_client
   ON public.reseller_finance_account_mappings FOR ALL TO anon, authenticated
   USING (false) WITH CHECK (false);
@@ -152,6 +154,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.reseller_finance_account_mappings
 
 ALTER TABLE public.reseller_order_receipts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reseller_order_receipts FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.reseller_order_receipts FROM anon, authenticated;
 CREATE POLICY reseller_order_receipt_deny_client
   ON public.reseller_order_receipts FOR ALL TO anon, authenticated
   USING (false) WITH CHECK (false);
@@ -187,6 +190,7 @@ DECLARE
   v_bank public.finance_chart_of_accounts%rowtype;
   v_receivable public.finance_chart_of_accounts%rowtype;
   v_fee public.finance_chart_of_accounts%rowtype;
+  v_fiscal_period_id uuid;
   v_snapshot jsonb;
   v_now timestamptz := statement_timestamp();
 BEGIN
@@ -228,6 +232,18 @@ BEGIN
   END IF;
   IF EXISTS (SELECT 1 FROM public.payment_settlement_items WHERE settlement_id=p_settlement_id) THEN
     RAISE EXCEPTION USING errcode='23505', message='RESELLER_SETTLEMENT_ALREADY_MATCHED';
+  END IF;
+
+  SELECT id INTO v_fiscal_period_id
+  FROM public.fiscal_periods
+  WHERE starts_on <= v_settlement.settlement_date
+    AND ends_on >= v_settlement.settlement_date
+    AND status IN ('open','reopened')
+  ORDER BY starts_on DESC
+  LIMIT 1
+  FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION USING errcode='23514', message='RESELLER_FISCAL_PERIOD_NOT_OPEN';
   END IF;
 
   SELECT a.* INTO v_bank
@@ -306,11 +322,11 @@ BEGIN
 
   -- Gross receivable is cleared by net cash received plus payment fee expense.
   INSERT INTO public.finance_journal_entries(
-    entry_code,branch_id,source_type,source_id,entry_date,debit_account,credit_account,
+    entry_code,fiscal_period_id,branch_id,source_type,source_id,entry_date,debit_account,credit_account,
     amount_idr,description,status,created_by,tenant_id,debit_account_id,credit_account_id
   ) VALUES (
     left('RSL-'||v_settlement.settlement_code||'-NET',60),
-    NULL,'reseller_payment_settlement',p_settlement_id,v_settlement.settlement_date,
+    v_fiscal_period_id,NULL,'reseller_payment_settlement',p_settlement_id,v_settlement.settlement_date,
     v_bank.account_name,v_receivable.account_name,v_settlement.net_amount_idr,
     'Reseller settlement net receipt '||v_settlement.settlement_code,'posted',
     p_actor_user_id,p_tenant_id,v_bank.id,v_receivable.id
@@ -318,11 +334,11 @@ BEGIN
 
   IF v_settlement.fee_amount_idr > 0 THEN
     INSERT INTO public.finance_journal_entries(
-      entry_code,branch_id,source_type,source_id,entry_date,debit_account,credit_account,
+      entry_code,fiscal_period_id,branch_id,source_type,source_id,entry_date,debit_account,credit_account,
       amount_idr,description,status,created_by,tenant_id,debit_account_id,credit_account_id
     ) VALUES (
       left('RSL-'||v_settlement.settlement_code||'-FEE',60),
-      NULL,'reseller_payment_settlement',p_settlement_id,v_settlement.settlement_date,
+      v_fiscal_period_id,NULL,'reseller_payment_settlement',p_settlement_id,v_settlement.settlement_date,
       v_fee.account_name,v_receivable.account_name,v_settlement.fee_amount_idr,
       'Reseller settlement fee '||v_settlement.settlement_code,'posted',
       p_actor_user_id,p_tenant_id,v_fee.id,v_receivable.id
