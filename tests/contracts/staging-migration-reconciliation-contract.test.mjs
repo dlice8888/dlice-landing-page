@@ -19,30 +19,31 @@ test("migration reconciliation is manual, staging-only and read-only", () => {
   assert.ok(!workflow.includes("supabase migration repair"));
   assert.ok(!workflow.includes("supabase migration up"));
   assert.ok(!workflow.includes("supabase db push"));
-  assert.ok(!/INSERT\s+INTO\s+supabase_migrations\.schema_migrations|UPDATE\s+supabase_migrations\.schema_migrations|DELETE\s+FROM\s+supabase_migrations\.schema_migrations/i.test(workflow));
+  assert.ok(!/INSERT\\s+INTO\\s+supabase_migrations\\.schema_migrations|UPDATE\\s+supabase_migrations\\.schema_migrations|DELETE\\s+FROM\\s+supabase_migrations\\.schema_migrations/i.test(workflow));
 });
 
-test("current Staging migration provenance is pinned to 179 sources, 179 applied, zero pending", () => {
+test("canonical Staging migration target is pinned to 181 source files and 181 applied, zero pending after approved migration", () => {
   for (const value of [
-    'source_count}" == "179"',
-    'applied_count}" == "179"',
+    'source_count}" == "181"',
+    'applied_count}" == "181"',
     'pending_count}" == "0"',
     'remote_only_count}" == "0"',
     "20261129133000_pos_single_cash_tender_allocation.sql",
     "20261222130443_20261222183000_reseller_cutoff_provisional_finalization.sql",
+    "20261223160000_reseller_payment_lifecycle_settlement_finance.sql",
     "20261129172425",
     "20261129172429",
     "20261129172431",
     "20261208141450",
     "20261208144511",
     "20261211131231",
-    "Supabase migration repair executed: no",
+    "Migration history repair executed: no",
     "DDL/schema mutation executed: no",
-  ]) assert.ok(workflow.includes(value), "missing current migration reconciliation assertion: " + value);
+  ]) assert.ok(workflow.includes(value), "missing canonical migration reconciliation assertion: " + value);
 });
 
 test("migration list evidence is sanitized and retained as a workflow artifact", () => {
-  assert.match(workflow, /staging-migrations-readonly\.txt/);
+  assert.match(workflow, /staging-migrations-readonly\\.txt/);
   assert.match(workflow, /staging-migration-history-reconciliation-/);
   assert.match(workflow, /retention-days: 30/);
 });
