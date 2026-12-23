@@ -31,3 +31,9 @@ test("reseller settlement cannot mix standard payment, POS sale and reseller pay
   assert.match(edge, /hasResellerPayments/);
   assert.match(edge, /Number\(hasPos\)\+Number\(hasPaymentRecords\)\+Number\(hasResellerPayments\)!==1/);
 });
+
+test("reseller settlement requires provider evidence reference and received net amount", () => {
+  assert.match(edge, /providerReference\.length<4/);
+  assert.match(edge, /received!==gross-fee/);
+  assert.match(edge, /notes\.length<8/);
+});
