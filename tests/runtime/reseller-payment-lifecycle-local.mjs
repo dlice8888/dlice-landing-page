@@ -38,10 +38,10 @@ async function insert(table, row) {
   return Array.isArray(result.body) ? result.body[0] : result.body;
 }
 async function createAuthUser(label) {
-  const id = randomUUID();
+  const nonce = randomUUID();
   const result = await request(`${api}/auth/v1/admin/users`, {
     method: "POST", headers: serviceHeaders,
-    body: JSON.stringify({ id, email: `${label}-${id}@example.test`, password: `T3st-${id}-Aa!`, email_confirm: true }),
+    body: JSON.stringify({ email: `${label}-${nonce}@example.test`, password: `T3st-${nonce}-Aa!`, email_confirm: true }),
   });
   assert.ok(result.response.ok && result.body?.id, `disposable Auth user creation failed: HTTP ${result.response.status}`);
   return result.body.id;
