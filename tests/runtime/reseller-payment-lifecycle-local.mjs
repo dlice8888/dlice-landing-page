@@ -121,6 +121,37 @@ await insert("branch_assignments", {
   job_position_id: financePositionResult.body[0].id, employment_status: "active",
   starts_on: today, assigned_by: financeActorId,
 });
+// Finance in the reseller tenant must not inherit seller-tenant Finance access.
+const foreignBranch = await request(`${rest}/branches?id=eq.${resellerBranchId}&tenant_id=eq.${resellerTenantId}&select=id&limit=1`, { headers: serviceHeaders });
+assert.ok(foreignBranch.response.ok && foreignBranch.body?.[0]?.id, "foreign reseller branch fixture is required");
+const foreignFinanceActor = await createAuthUser("foreign-finance-controller");
+await insert("admin_profiles", {
+  user_id: foreignFinanceActor.id, role: "branch_worker", display_name: "Foreign Tenant Finance Controller",
+  username: `rslforeign${randomUUID().slice(0,8)}`, is_active: true, permissions: ["finance"],
+});
+await insert("tenant_memberships", {
+  tenant_id: resellerTenantId, user_id: foreignFinanceActor.id, role: "finance",
+  permissions: ["finance"], status: "active",
+});
+await insert("branch_assignments", {
+  branch_id: resellerBranchId, user_id: foreignFinanceActor.id,
+  job_position_id: financePositionResult.body[0].id, employment_status: "active",
+  starts_on: today, assigned_by: foreignFinanceActor.id,
+});
+const foreignLogin = await request(`${api}/auth/v1/token?grant_type=password`, {
+  method: "POST", headers: { apikey: local.ANON_KEY, "content-type": "application/json" },
+  body: JSON.stringify({ email: foreignFinanceActor.email, password: foreignFinanceActor.password }),
+});
+assert.ok(foreignLogin.response.ok && foreignLogin.body?.access_token,
+  `foreign tenant Finance actor sign-in failed: HTTP ${foreignLogin.response.status}`);
+const foreignAccessToken = foreignLogin.body.access_token;
+async function foreignFinanceEdge(action, payload) {
+  return request(`${api}/functions/v1/dlice-orders`, {
+    method: "POST",
+    headers: { apikey: local.ANON_KEY, authorization: `Bearer ${foreignAccessToken}`, "content-type": "application/json" },
+    body: JSON.stringify({ action, ...payload }),
+  });
+}
 const financeLogin = await request(`${api}/auth/v1/token?grant_type=password`, {
   method: "POST", headers: { apikey: local.ANON_KEY, "content-type": "application/json" },
   body: JSON.stringify({ email: financeActor.email, password: financeActor.password }),
@@ -181,6 +212,12 @@ const payment = await insert("reseller_order_payment_records", {
   provider_reference: `LOCAL-${randomUUID()}`, idempotency_key: `local-${randomUUID()}`,
   status: "submitted", submitted_by: submitterId,
 });
+const foreignDecision = await foreignFinanceEdge("erp-decide-reseller-order-payment", {
+  payment_id: payment.id, decision: "verified", note: "Cross-tenant denial probe",
+});
+assert.equal(foreignDecision.response.status, 403, "Finance membership in reseller tenant must not authorize seller-tenant payment decisions");
+const foreignMappings = await foreignFinanceEdge("erp-list-reseller-finance-account-mappings", {});
+assert.equal(foreignMappings.response.status, 403, "Finance membership in reseller tenant must not read seller-tenant COA mappings");
 const decision = await financeEdge("erp-decide-reseller-order-payment", {
   payment_id: payment.id, decision: "verified", note: "Disposable fixture verification",
 });
@@ -197,6 +234,10 @@ const settlementCreate = await financeEdge("erp-create-reseller-settlement", {
 assert.ok(settlementCreate.response.ok && settlementCreate.body?.settlement?.id,
   `authenticated Finance settlement creation failed: HTTP ${settlementCreate.response.status} ${settlementCreate.text.slice(0,800)}`);
 const settlement = settlementCreate.body.settlement;
+const foreignMatch = await foreignFinanceEdge("erp-match-settlement", {
+  settlement_id: settlement.id, items: [{ reseller_order_payment_id: payment.id, amount_idr: 1100 }],
+});
+assert.equal(foreignMatch.response.status, 403, "Finance membership in reseller tenant must not reconcile seller-tenant settlement");
 const matched = await financeEdge("erp-match-settlement", {
   settlement_id: settlement.id, items: [{ reseller_order_payment_id: payment.id, amount_idr: 1100 }],
 });
