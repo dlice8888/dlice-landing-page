@@ -3919,7 +3919,7 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
       settlement_date:date,gross_amount_idr:gross,fee_amount_idr:fee,net_amount_idr:gross-fee,
       received_amount_idr:received,notes,
     }).select("*").single();
-    if(error||!settlement)return fail("Settlement reseller gagal dibuat; kode atau referensi mungkin sudah digunakan.",409,origin);
+    if(error||!settlement){console.error("reseller_settlement_insert_failed",{code:error?.code??null,message:String(error?.message??"").slice(0,180),details:String(error?.details??"").slice(0,180)});return fail("Settlement reseller gagal dibuat; kode atau referensi mungkin sudah digunakan.",409,origin);}
     await admin.from("admin_audit_logs").insert({actor_user_id:actor.user.id,action:"create_reseller_payment_settlement",
       entity_type:"payment_settlement",entity_id:settlement.id,metadata:{tenant_id:seller.id,provider_reference:providerReference,
       gross_amount_idr:gross,fee_amount_idr:fee,net_amount_idr:gross-fee}});
