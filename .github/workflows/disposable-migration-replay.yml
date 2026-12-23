@@ -154,6 +154,7 @@ jobs:
           print("PASS: replay manifest and all evidence SHA-256 checksums validated.")
           PY
             rm -rf "$tmp"
+            exit "$replay_exit_code"
           }
           trap cleanup EXIT
           cd "$tmp"
