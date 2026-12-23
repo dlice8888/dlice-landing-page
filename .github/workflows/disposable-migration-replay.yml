@@ -124,7 +124,7 @@ jobs:
                       probes.append({"probe": item.get("probe"), "status": item.get("status")})
                   except Exception:
                       pass
-          pass_lines = [re.sub(r"\\s+", " ", x.strip())[:300] for x in log.splitlines() if re.search(r"\\b(PASS|FAIL):", x)]
+          pass_lines = [re.sub(r"\s+", " ", x.strip())[:300] for x in log.splitlines() if re.search(r"\b(PASS|FAIL):", x)]
           failed = replay_exit_code != 0
           completed = replay_exit_code == 0
           manifest = {
@@ -141,7 +141,7 @@ jobs:
               "secrets_included": False
           }
           manifest_path = artifact / "manifest.json"
-          manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n")
+          manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
           loaded = json.loads(manifest_path.read_text())
           for item in loaded["evidence_files"]:
               target = artifact / item["path"]
