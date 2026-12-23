@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-18",
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "staging_head_verified": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "evidence_refs": {
+    "file_manifest_branch": "audit/file-manifest-553e0b4e",
+    "sql_ledger_branch": "audit/sql-occurrence-classification-553e0b4e-v2",
+    "ownership_branch": "audit/pr36-disposition-553e0b4e",
+    "acl_pr": 358
+  },
+  "file_manifest": {
+    "pr_count": 36,
+    "occurrences": 3257,
+    "unique_path_new_blob_changes": 1518,
+    "patch_available": 3257,
+    "patch_missing": 0,
+    "patch_fingerprint_algorithm": "FNV-1a 64-bit diagnostic; not cryptographic",
+    "statuses": {
+      "modified": 258,
+      "added": 2997,
+      "renamed": 2
+    },
+    "old_blob_sha_present": 310,
+    "old_blob_sha_missing": 2947,
+    "old_bytes_present": 310,
+    "old_bytes_missing": 2947,
+    "new_blob_sha_present": 3257,
+    "new_bytes_present": 3257,
+    "note": "For 2,947 added paths, null old_blob_sha/old_bytes is expected. 50 added rows carry prior blob metadata and require provenance-specific interpretation. Manifest fields are present, but old/new blob values are not all independently re-fetched from every PR base/head."
+  },
+  "sql_manifest": {
+    "occurrences": 614,
+    "source_identity_present": 614,
+    "exact_git_blob_sha1_present": 614,
+    "normalized_sql_fingerprint_coverage": 61,
+    "normalized_sql_fingerprint_missing": 553,
+    "patch_available": 581,
+    "patch_missing": 33,
+    "dependency_classification": {
+      "NOT_PARSED": 614
+    },
+    "duplicate_conflict_classification": {
+      "SINGLE_OCCURRENCE": 39,
+      "IDENTICAL_DUPLICATE_OCCURRENCES": 546,
+      "CONFLICTING_NEW_BLOBS": 29
+    },
+    "applied_version_matches": 548,
+    "unmatched_occurrences": 66,
+    "source_migrations_at_baseline": 163,
+    "applied_history_at_prior_crosswalk": 163,
+    "prior_crosswalk_version_matches": 163,
+    "prior_crosswalk_name_matches": 147,
+    "prior_crosswalk_name_mismatches": 16,
+    "latest_live_applied_history_count": 164,
+    "semantic_equivalence": "NOT_VERIFIED",
+    "dependency_graph": "BLOCKED_NOT_PARSED"
+  },
+  "conflict_inventory": {
+    "occurrences": 29,
+    "unique_new_blobs": 20,
+    "path_groups": 9,
+    "unresolved_semantic_path_groups": 8,
+    "normalization_equal_path_groups": 1,
+    "canonical_inventory_join_required": true
+  },
+  "dependency_evidence": {
+    "existing_lexical_graph_edges": 921,
+    "dependency_occurrences_parsed_in_614_row_ledger": 0,
+    "complete_postgresql_dependency_dag": false,
+    "unresolved_external_or_unmatched_refs": 272,
+    "merge_replay_authorized": false
+  },
+  "canonical_ownership": {
+    "unique_path_blob_changes": 1518,
+    "exact_blob_presence_on_candidate_receiver": 917,
+    "not_exact_blob_presence": 601,
+    "owner_finalized": 63,
+    "ambiguous_or_unassigned_owner_candidates": 871,
+    "unassigned_paths": 71,
+    "workflow_owner_prs_created": 0,
+    "merge_authorized": false
+  },
+  "live_staging_reconciliation": {
+    "project_ref": "higoadrzxnhzbbwhdbmh",
+    "applied_migration_count": 164,
+    "extra_migration_version": "20261218134320",
+    "extra_migration_source_branch": "ops/staging-acl-hardening",
+    "extra_migration_pr": 358,
+    "extra_migration_present_on_staging_branch": false,
+    "public_tables": 253,
+    "rls_enabled": 253,
+    "rls_disabled": 0,
+    "payment_records_without_settlement": 3,
+    "paid_pos_sales_without_tender": 7,
+    "paid_pos_sales_without_receipt": 7,
+    "paid_pos_sales_without_journal": 7,
+    "hr_employee_records": 1,
+    "production_batches": 0,
+    "production_outputs": 0,
+    "finished_goods_movements": 0,
+    "finished_goods_outbox": 0,
+    "e6_closed": false
+  },
+  "gate": "BLOCKED",
+  "blockers": [
+    "Regenerate unified normalized SQL fingerprint ledger for all 614 occurrences; exact Git blob SHA-1 is not normalized SQL fingerprint.",
+    "Recover the 33 missing SQL patch fingerprints and resolve the 553 missing normalized SQL fingerprints.",
+    "Reconcile conflict inventories by exact (PR,path,new_blob_sha); 29 occurrences / 20 blobs / 9 paths remain in review.",
+    "Parse dependencies for all 163 executable source migrations and validate object creator identity, prior-version ordering, external references and cycles.",
+    "Regenerate source/applied crosswalk for current live history count 164; explain 16 name mismatches and the additional ACL migration.",
+    "Assign one canonical owner to all 1,518 unique path/blob changes and verify exact receiver presence; 601 currently lack exact presence evidence.",
+    "Close all 36 PR dispositions at file level before creating at most 18 workflow-owner PRs.",
+    "Run authenticated P01-P09 and business E2E, then reconcile transaction-level E6.",
+    "Investigate failed staging E6 fixture cleanup workflow run 50295746875 (failed with zero jobs) and obtain safe dry-run inventory; no deletion was performed.",
+    "Exact-head disposable migration replay and CRM database replay have PASS evidence, but these local CI results do not close staging E2E or E6.",
+    "Do not treat P01-P09 unit/contract checks or in_memory_mock fault-injection evidence as authenticated staging E2E."
+  ],
+  "release_flags": {
+    "TENANT_ISOLATION_RELEASED": false,
+    "PUBLIC_TENANT_ROUTING_RELEASED": false,
+    "production_mutations_allowed": false,
+    "staging_merge_authorized": false
+  },
+  "ci_exact_head": {
+    "head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+    "disposable_migration_replay": {
+      "status": "PASS",
+      "run_id": 50295749546,
+      "workflow": ".github/workflows/disposable-migration-replay.yml",
+      "job_id": 155136920263,
+      "repo_migrations": 163,
+      "injected_test_fixture_migrations": 1,
+      "total_replay_files": 164,
+      "evidence": [
+        "supabase db reset --no-seed completed",
+        "all repository migrations applied",
+        "migration and pgTAP behavior tests passed after forward-drift repair probe",
+        "local supplier invoice intake/idempotency/cross-tenant denial probe passed"
+      ]
+    },
+    "disposable_crm_database_replay": {
+      "status": "PASS",
+      "run_id": 50295749417,
+      "job_id": 155136916746,
+      "files": 64,
+      "tests": 2437,
+      "result": "All tests successful"
+    },
+    "e6_fixture_cleanup": {
+      "status": "FAIL",
+      "run_id": 50295746875,
+      "workflow": ".github/workflows/staging-e6-fixture-cleanup.yml",
+      "jobs_returned": 0,
+      "action": "No account deletion performed; no cleanup job evidence available"
+    },
+    "limitation": "These are exact-HEAD local disposable CI runs. They do not establish staging authenticated E2E, P01-P09 completion, canonical ownership, or transaction reconciliation.",
+    "quality_checks": {
+      "status": "PASS",
+      "run_id": 50086986705,
+      "job_id": 154422689627,
+      "workflow": ".github/workflows/quality-checks.yml",
+      "note": "P01-P09 related contract tests are unit/contract checks; they require six role identities but do not execute authenticated staging probes."
+    },
+    "feature_acceptance": {
+      "status": "PASS",
+      "run_id": 50074943261,
+      "workflow": ".github/workflows/feature-acceptance-midtrans.yml",
+      "jobs": [
+        "midtrans-provider-contracts",
+        "feature-evidence-acceptance"
+      ],
+      "note": "Feature fault-injection evidence uses adapter=in_memory_mock; this is not production-like authenticated database E2E."
+    },
+    "staging_e2e_status": "NOT_VERIFIED",
+    "p01_p09_runtime_status": "NOT_EXECUTED_AUTHENTICATED_STAGING"
+  },
+  "ci_status": "PARTIAL_PASS_LOCAL_REPLAY_E6_BLOCKED"
+}

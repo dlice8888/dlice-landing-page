@@ -1,0 +1,22 @@
+{
+  "repository": "dlice8888/dlice-landing-page",
+  "target_head": "553e0b4e69da60b8de4a4d6d0d90176637a963ec",
+  "batch": 14,
+  "batch_size": 15,
+  "total_unique_blobs": 197,
+  "normalization_spec": "SHA-1 over UTF-8 bytes of D'LICE-SQL-NORM-v2\\u0000 + SQL after BOM removal, CRLF normalization, line/nested-block comment removal outside literals, dollar-quoted body/single-string/double-quoted identifier preservation, lowercasing unquoted tokens, whitespace collapse outside preserved literals, and trailing statement terminator trim.",
+  "records": [
+    {
+      "blob_sha": "faa9bca2661ac8cb4c5e83710c3b3a5fd7864cbc",
+      "source_bytes": 9472,
+      "normalized_bytes": 9450,
+      "normalized_sql_fingerprint_v2_sha1": "6c95a210b9f11c6aabdf8fa0b460c0835b5033e8"
+    },
+    {
+      "blob_sha": "fbc2a169798483c08bc3f142f064c6178b461e55",
+      "source_bytes": 8562,
+      "normalized_bytes": 8560,
+      "normalized_sql_fingerprint_v2_sha1": "94c932a3810bb313249cc219639632fdaa73f319"
+    }
+  ]
+}
