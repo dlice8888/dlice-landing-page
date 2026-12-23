@@ -201,7 +201,7 @@ BEGIN
   SELECT role INTO v_role
   FROM public.tenant_memberships
   WHERE tenant_id=p_tenant_id AND user_id=p_actor_user_id AND status='active';
-  IF coalesce(v_role,'') NOT IN ('tenant_owner','tenant_admin','finance_manager','finance_head')
+  IF coalesce(v_role,'') NOT IN ('tenant_owner','tenant_admin','finance','finance_manager','finance_head')
      AND NOT EXISTS (
        SELECT 1 FROM public.admin_profiles ap
        WHERE ap.user_id=p_actor_user_id AND ap.is_active=true AND ap.role='owner'
