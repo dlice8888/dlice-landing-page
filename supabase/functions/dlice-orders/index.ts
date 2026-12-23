@@ -772,6 +772,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-list-reseller-order-payments": "orders",
     "erp-decide-reseller-order-payment": "finance",
     "erp-create-reseller-settlement": "finance",
+    "erp-match-settlement": "finance",
     "erp-list-reseller-finance-account-mappings": "finance",
     "erp-save-reseller-finance-account-mapping": "finance",
     "admin-list-orders": "orders",
@@ -3871,8 +3872,6 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
     const financeScope=await hasHQPermissionForTenant("finance",seller.id);
     if(financeScope===null)return fail("Otorisasi Finance tenant gagal diperiksa.",503,origin);
     if(!financeScope)return fail("Akses Finance Head Office pada tenant penjual diperlukan.",403,origin);
-    const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
-    if(sellerError||!seller)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
     const {data:mappings,error}=await admin.from("reseller_finance_account_mappings")
       .select("id,tenant_id,purpose,account_id,approved_by,approved_at,is_active,finance_chart_of_accounts(account_code,account_name,account_nature,is_active,is_postable)")
       .eq("tenant_id",seller.id).order("purpose");
@@ -3907,8 +3906,6 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
     const financeScope=await hasHQPermissionForTenant("finance",seller.id);
     if(financeScope===null)return fail("Otorisasi Finance tenant gagal diperiksa.",503,origin);
     if(!financeScope)return fail("Akses Finance Head Office pada tenant penjual diperlukan.",403,origin);
-    const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
-    if(sellerError||!seller)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
     const code=safeText(body.settlement_code,60),method=safeText(body.payment_method,30);
     const date=safeText(body.settlement_date,10),gross=Number(body.gross_amount_idr),fee=Number(body.fee_amount_idr??0);
     const received=Number(body.received_amount_idr),providerReference=safeText(body.provider_reference,120);
