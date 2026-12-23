@@ -93,7 +93,7 @@ async function main() {
 
   assert.equal(branches.length, 1, "reseller_branch_not_unique");
   assert.equal(branches[0].tenant_id, TENANT_ID, "reseller_branch_cross_tenant");
-  assert.equal(branches[0].code, "STAGING-RES", "reseller_branch_code_mismatch");
+  assert.equal(branches[0].code, "STAGING-RESELLER-01", "reseller_branch_code_mismatch");
   assert.equal(branches[0].status, "active", "reseller_branch_inactive");
 
   assert.equal(memberships.length, 1, "reseller_must_have_exactly_one_active_membership");
