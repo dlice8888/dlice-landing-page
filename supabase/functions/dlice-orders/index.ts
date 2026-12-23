@@ -1251,7 +1251,7 @@ if (action === "admin-set-profile-role") {
         !["central", "regional", "branch"].includes(scope) ||
         !Number.isSafeInteger(minQuantity) || minQuantity < 1 ||
         (maxQuantity !== null && (!Number.isSafeInteger(maxQuantity) || maxQuantity < minQuantity)) ||
-        !Number.isSafeInteger(unitPriceIdr) || unitPriceIdr < 0 ||
+        !Number.isSafeInteger(unitPriceIdr) || unitPriceIdr <= 0 ||
         !Number.isFinite(effectiveFrom.getTime()) ||
         (effectiveTo && !Number.isFinite(effectiveTo.getTime())) ||
         reason.length < 8 || idempotencyKey.length < 8) {
