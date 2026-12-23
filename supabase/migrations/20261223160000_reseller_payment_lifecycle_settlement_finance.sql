@@ -427,7 +427,7 @@ BEGIN
   IF coalesce(auth.jwt()->>'role','') <> 'service_role' THEN
     RAISE EXCEPTION USING errcode='42501', message='RESELLER_PAYMENT_DECISION_SERVICE_ROLE_REQUIRED';
   END IF;
-  IF p_payment_id IS NULL OR p_actor_user_id IS NULL
+  IF p_payment_id IS NULL OR p_actor_user_id IS NULL OR p_decision IS NULL
      OR p_decision NOT IN ('verified','rejected')
      OR (p_decision='rejected' AND length(coalesce(v_note,'')) < 8) THEN
     RAISE EXCEPTION USING errcode='22023', message='RESELLER_PAYMENT_DECISION_INPUT_INVALID';
