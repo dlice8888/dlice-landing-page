@@ -4,7 +4,15 @@ BEGIN;
 -- represented by synthetic rows in public.payment_records/orders.
 ALTER TABLE public.reseller_sales_orders
   ADD CONSTRAINT reseller_sales_orders_id_seller_tenant_unique
-  UNIQUE (id, seller_tenant_id);
+  UNIQUE (id, seller_tenant_id),
+  ADD CONSTRAINT reseller_sales_orders_payment_scope_unique
+  UNIQUE (id, seller_tenant_id, reseller_tenant_id, reseller_branch_id);
+
+ALTER TABLE public.branches
+  ADD CONSTRAINT branches_id_tenant_unique UNIQUE (id, tenant_id);
+
+ALTER TABLE public.payment_settlements
+  ADD CONSTRAINT payment_settlements_id_tenant_unique UNIQUE (id, tenant_id);
 
 CREATE TABLE public.reseller_order_payment_records (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -27,9 +35,14 @@ CREATE TABLE public.reseller_order_payment_records (
   decision_note text,
   settled_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT statement_timestamp(),
-  CONSTRAINT reseller_order_payment_order_seller_fk
-    FOREIGN KEY (reseller_order_id, seller_tenant_id)
-    REFERENCES public.reseller_sales_orders(id, seller_tenant_id) ON DELETE RESTRICT,
+  CONSTRAINT reseller_order_payment_order_scope_fk
+    FOREIGN KEY (reseller_order_id, seller_tenant_id, reseller_tenant_id, reseller_branch_id)
+    REFERENCES public.reseller_sales_orders(id, seller_tenant_id, reseller_tenant_id, reseller_branch_id) ON DELETE RESTRICT,
+  CONSTRAINT reseller_order_payment_branch_tenant_fk
+    FOREIGN KEY (reseller_branch_id, reseller_tenant_id)
+    REFERENCES public.branches(id, tenant_id) ON DELETE RESTRICT,
+  CONSTRAINT reseller_order_payment_identity_unique
+    UNIQUE (id, seller_tenant_id, reseller_order_id),
   CONSTRAINT reseller_order_payment_decision_consistency CHECK (
     (status IN ('submitted') AND decided_by IS NULL AND decided_at IS NULL)
     OR
@@ -48,12 +61,18 @@ CREATE INDEX reseller_order_payment_order_history_idx
 -- A settlement item may point to exactly one commercial source.
 ALTER TABLE public.payment_settlement_items
   ADD COLUMN reseller_order_payment_id uuid,
+  ADD COLUMN reseller_payment_seller_tenant_id uuid,
   DROP CONSTRAINT payment_settlement_items_check,
   ADD CONSTRAINT payment_settlement_items_exactly_one_source_check
     CHECK (num_nonnulls(payment_record_id, pos_sale_id, reseller_order_payment_id) = 1),
-  ADD CONSTRAINT payment_settlement_items_reseller_payment_fk
-    FOREIGN KEY (reseller_order_payment_id)
-    REFERENCES public.reseller_order_payment_records(id) ON DELETE RESTRICT;
+  ADD CONSTRAINT payment_settlement_items_reseller_payment_tenant_fk
+    FOREIGN KEY (reseller_order_payment_id, reseller_payment_seller_tenant_id)
+    REFERENCES public.reseller_order_payment_records(id, seller_tenant_id) ON DELETE RESTRICT,
+  ADD CONSTRAINT payment_settlement_items_reseller_settlement_tenant_fk
+    FOREIGN KEY (settlement_id, reseller_payment_seller_tenant_id)
+    REFERENCES public.payment_settlements(id, tenant_id) ON DELETE RESTRICT,
+  ADD CONSTRAINT payment_settlement_items_reseller_tenant_required_check
+    CHECK (reseller_order_payment_id IS NULL OR reseller_payment_seller_tenant_id IS NOT NULL);
 
 CREATE UNIQUE INDEX payment_settlement_items_settlement_reseller_payment_unique
   ON public.payment_settlement_items(settlement_id, reseller_order_payment_id)
@@ -84,7 +103,7 @@ CREATE TABLE public.reseller_order_receipts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   seller_tenant_id uuid NOT NULL REFERENCES public.tenants(id) ON DELETE RESTRICT,
   reseller_order_id uuid NOT NULL,
-  payment_record_id uuid NOT NULL REFERENCES public.reseller_order_payment_records(id) ON DELETE RESTRICT,
+  payment_record_id uuid NOT NULL,
   receipt_number text NOT NULL UNIQUE,
   receipt_version integer NOT NULL CHECK (receipt_version >= 1),
   snapshot jsonb NOT NULL CHECK (jsonb_typeof(snapshot) = 'object'),
@@ -95,7 +114,10 @@ CREATE TABLE public.reseller_order_receipts (
     FOREIGN KEY (reseller_order_id, seller_tenant_id)
     REFERENCES public.reseller_sales_orders(id, seller_tenant_id) ON DELETE RESTRICT,
   CONSTRAINT reseller_order_receipt_version_unique UNIQUE (reseller_order_id, receipt_version),
-  CONSTRAINT reseller_order_receipt_payment_unique UNIQUE (payment_record_id)
+  CONSTRAINT reseller_order_receipt_payment_unique UNIQUE (payment_record_id),
+  CONSTRAINT reseller_order_receipt_payment_scope_fk
+    FOREIGN KEY (payment_record_id, seller_tenant_id, reseller_order_id)
+    REFERENCES public.reseller_order_payment_records(id, seller_tenant_id, reseller_order_id) ON DELETE RESTRICT
 );
 
 CREATE OR REPLACE FUNCTION public.dlice_reject_reseller_receipt_mutation()
