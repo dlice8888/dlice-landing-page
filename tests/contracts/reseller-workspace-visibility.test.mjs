@@ -7,7 +7,7 @@ const html = await readFile(new URL("../../erp.html", import.meta.url), "utf8");
 
 test("server grants reseller workspace only from a scoped reseller tenant", () => {
   const start = edge.indexOf('if (action === "erp-list-branches")');
-  const end = edge.indexOf("\\n  if (action === ", start + 5);
+  const end = edge.indexOf("\n  if (action === ", start + 5);
   const action = edge.slice(start, end);
   assert.match(action, /if\(!isOwner&&ids\.length\)/);
   assert.match(action, /eq\("account_type","reseller"\)/);
