@@ -44,7 +44,7 @@ async function createAuthUser(label) {
     body: JSON.stringify({ email: `${label}-${nonce}@example.test`, password: `T3st-${nonce}-Aa!`, email_confirm: true }),
   });
   assert.ok(result.response.ok && result.body?.id, `disposable Auth user creation failed: HTTP ${result.response.status}`);
-  return { id: result.body.id, email: ` ${label}-${nonce}@example.test`, password: `T3st-${nonce}-Aa!` };
+  return { id: result.body.id, email: `${label}-${nonce}@example.test`, password: `T3st-${nonce}-Aa!` };
 }
 
 const paymentId = randomUUID();
