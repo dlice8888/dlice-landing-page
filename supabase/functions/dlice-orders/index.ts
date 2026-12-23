@@ -3902,7 +3902,7 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
     const received=Number(body.received_amount_idr),providerReference=safeText(body.provider_reference,120);
     const notes=safeText(body.notes,500);
     if(!code||!["bank_transfer","qris"].includes(method)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||
-       !Number.isSafeInteger(gross)||gross<=0||!Number.isSafeInteger(fee)||fee<0||fee>gross||
+       !Number.isSafeInteger(gross)||gross<=0||!Number.isSafeInteger(fee)||fee<0||fee>=gross||
        !Number.isSafeInteger(received)||received!==gross-fee||providerReference.length<4||notes.length<8)
       return fail("Settlement membutuhkan metode, tanggal, bruto/fee/net, referensi bank/provider, dan catatan bukti yang cocok.",422,origin);
     const {data:settlement,error}=await admin.from("payment_settlements").insert({
