@@ -25,13 +25,13 @@ test("role scopes require active membership grants and effective branch assignme
   assert.match(p,/same_tenant_unassigned_branch_fixture_required/);
 });
 test("protected P01-P15 workflow is manual-only on trusted Staging",()=>{
-  assert.match(w,/workflow_dispatch:/);
-  assert.match(w,/environment:\\s*staging/);
-  assert.match(w,/github\\.ref == 'refs\\/heads\\/staging'/);
-  assert.match(w,/Run read-only role-based P01-P15/);
-  assert.match(w,/Execute protected P01-P15/);
-  assert.match(w,/Validate complete P01-P15 runner and contract without Staging credentials/);
-  assert.match(w,/summary\\?\\.blocked \\?\\? 15/);
-  assert.match(w,/cancel-in-progress:\\s*false/);
+  assert.ok(w.includes("workflow_dispatch:"));
+  assert.ok(w.includes("environment: staging"));
+  assert.ok(w.includes("github.ref == 'refs/heads/staging'"));
+  assert.ok(w.includes("Run read-only role-based P01-P15"));
+  assert.ok(w.includes("Execute protected P01-P15"));
+  assert.ok(w.includes("Validate complete P01-P15 runner and contract without Staging credentials"));
+  assert.ok(w.includes("summary?.blocked ?? 15"));
+  assert.ok(w.includes("cancel-in-progress: false"));
   assert.doesNotMatch(w,/^  (push|pull_request):/m);
 });
