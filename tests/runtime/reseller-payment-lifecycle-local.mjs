@@ -140,17 +140,17 @@ const period = await insert("fiscal_periods", {
   ends_on: "2026-12-31", status: "open",
 });
 const bank = await insert("finance_chart_of_accounts", {
-  tenant_id: sellerTenantId, account_code: `RSLBANK-${randomUUID().slice(0,8)}`,
+  tenant_id: sellerTenantId, account_code: `RSLBANK_${randomUUID().slice(0,8).toUpperCase()}`,
   account_name: "Disposable Reseller Bank", account_nature: "asset", is_active: true,
   is_postable: true, created_by: financeActorId,
 });
 const receivable = await insert("finance_chart_of_accounts", {
-  tenant_id: sellerTenantId, account_code: `RSLREC-${randomUUID().slice(0,8)}`,
+  tenant_id: sellerTenantId, account_code: `RSLREC_${randomUUID().slice(0,8).toUpperCase()}`,
   account_name: "Disposable Reseller Receivable", account_nature: "asset", is_active: true,
   is_postable: true, created_by: financeActorId,
 });
 const feeAccount = await insert("finance_chart_of_accounts", {
-  tenant_id: sellerTenantId, account_code: `RSLFEE-${randomUUID().slice(0,8)}`,
+  tenant_id: sellerTenantId, account_code: `RSLFEE_${randomUUID().slice(0,8).toUpperCase()}`,
   account_name: "Disposable Payment Fee", account_nature: "expense", is_active: true,
   is_postable: true, created_by: financeActorId,
 });
