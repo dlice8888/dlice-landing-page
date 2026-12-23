@@ -77,17 +77,17 @@ jobs:
           function assertReadOnlyTenantCandidate(text) {
             const block = triggerBlock("tenant", text);
             if (!/^  workflow_dispatch:\s*$/m.test(block)) fail("tenant: manual trigger missing");
-            if (!/^  push:\s*$/m.test(block) || !/branches:\s*\[staging,\s*chore\/staging-role-account-identifiers,\s*fix\/cross-module-423-blocked-and-pr-inventory-20261221\]/.test(block)) {
-              fail("tenant: read-only push must be restricted to Staging and the two exact reviewed QA branches");
-            }
-            if (/^  (schedule|pull_request|pull_request_target):/m.test(block)) fail("tenant: schedule/PR trigger is not allowed");
+            if (/^  (push|schedule|pull_request|pull_request_target):/m.test(block)) {
+              fail("tenant: authenticated read-only probes must remain manual-dispatch only");
+            } else pass("tenant: manual-only trigger; no automatic credentialed probes");
             if (!/github\.ref\s*==\s*['"]refs\/heads\/staging['"]/.test(text) ||
                 !/github\.ref\s*==\s*['"]refs\/heads\/chore\/staging-role-account-identifiers['"]/.test(text) ||
-                !/github\.ref\s*==\s*['"]refs\/heads\/fix\/cross-module-423-blocked-and-pr-inventory-20261221['"]/.test(text)) {
-              fail("tenant: read-only job must be limited to Staging and the exact QA candidate branch");
-            }
+                !/github\.ref\s*==\s*['"]refs\/heads\/fix\/cross-module-423-blocked-and-pr-inventory-20261221['"]/.test(text) ||
+                !/github\.ref\s*==\s*['"]refs\/heads\/test\/staging-role-authorization-probes-20261215['"]/.test(text)) {
+              fail("tenant: read-only job must be limited to Staging and the exact reviewed QA candidate refs");
+            } else pass("tenant: explicit Staging and reviewed QA candidate ref allowlist");
             if (/confirm_staging_mutations|run-procurement-positive-e2e/.test(text)) fail("tenant: read-only probe must not request or rely on mutation confirmation markers");
-            else pass("tenant: read-only P01-P09 may run on Staging or the exact QA candidate branch");
+            else pass("tenant: read-only P01-P15 probes require no mutation confirmation");
           }
 
           function assertCandidateMutationGated(name, text) {

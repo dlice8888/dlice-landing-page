@@ -90,6 +90,10 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-list-inventory",
   // Certified read-only POS shift listing: explicit POS permission + one authorized branch.
   "erp-list-shifts",
+  // POS held-order listing is read-only, branch-scoped, and restricted to the actor's own holds.
+  "erp-list-held-pos-orders",
+  // Finance reconciliation listing is read-only and filters by explicit branch or actor branch assignments.
+  "erp-list-cash-reconciliations",
   // Self-only assignment listing; non-owner queries are constrained by actor ID in the handler.
   "erp-list-assignments",
   "erp-create-stock-transfer",

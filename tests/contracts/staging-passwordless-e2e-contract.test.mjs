@@ -55,10 +55,14 @@ test("passwordless helper never creates or mutates Auth users", () => {
   assert.doesNotMatch(authHelper, /createUser|updateUserById|password:/);
 });
 
-test("P01-P09 is manual and push-triggered only on Staging or exact read-only QA branches", () => {
-  assert.match(tenantWorkflow, /workflow_dispatch:/);
-  assert.match(tenantWorkflow, /^  push:/m);
-  assert.ok(tenantWorkflow.includes("branches: [staging, chore/staging-role-account-identifiers, fix/cross-module-423-blocked-and-pr-inventory-20261221]"));
-  assert.ok(tenantWorkflow.includes("refs/heads/staging"));
-  assert.ok(tenantWorkflow.includes("refs/heads/chore/staging-role-account-identifiers"));
+test("P01-P15 tenant acceptance is manual-only on Staging or exact reviewed QA branches", () => {
+  const triggers = tenantWorkflow.slice(0, tenantWorkflow.indexOf("permissions:"));
+  assert.match(triggers, /workflow_dispatch:/);
+  assert.doesNotMatch(triggers, /^\s+(?:push|pull_request|schedule):/m);
+  for (const ref of [
+    "refs/heads/staging",
+    "refs/heads/chore/staging-role-account-identifiers",
+    "refs/heads/fix/cross-module-423-blocked-and-pr-inventory-20261221",
+    "refs/heads/test/staging-role-authorization-probes-20261215",
+  ]) assert.ok(tenantWorkflow.includes(ref));
 });
