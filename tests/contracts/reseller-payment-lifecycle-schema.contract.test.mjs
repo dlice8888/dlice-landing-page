@@ -28,6 +28,7 @@ test("reseller Finance mapping is tenant-scoped and explicitly approved; no acco
   assert.match(migration, /CREATE TABLE public\.reseller_finance_account_mappings/);
   assert.match(migration, /FOREIGN KEY \(tenant_id, account_id\)/);
   assert.match(migration, /approved_by uuid NOT NULL/);
+  assert.ok(migration.includes("'tenant_owner','tenant_admin','finance'"));
   assert.doesNotMatch(migration, /INSERT INTO public\.finance_chart_of_accounts/);
 });
 
