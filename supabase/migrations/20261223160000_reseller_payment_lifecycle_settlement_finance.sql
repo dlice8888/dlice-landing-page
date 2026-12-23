@@ -187,6 +187,7 @@ DECLARE
   v_bank public.finance_chart_of_accounts%rowtype;
   v_receivable public.finance_chart_of_accounts%rowtype;
   v_fee public.finance_chart_of_accounts%rowtype;
+  v_snapshot jsonb;
   v_now timestamptz := statement_timestamp();
 BEGIN
   IF coalesce(auth.jwt()->>'role','') <> 'service_role' THEN
@@ -328,6 +329,53 @@ BEGIN
   UPDATE public.reseller_sales_orders
   SET payment_status='paid',state_version=state_version+1,updated_at=v_now
   WHERE id=v_order_id AND seller_tenant_id=p_tenant_id;
+
+  SELECT jsonb_build_object(
+    'schema_version',1,
+    'receipt_type','reseller_sales_order_payment',
+    'seller_tenant_id',p_tenant_id,
+    'reseller_tenant_id',v_order.reseller_tenant_id,
+    'reseller_branch_id',v_order.reseller_branch_id,
+    'order_id',v_order.id,
+    'order_number',v_order.order_number,
+    'currency',v_order.currency,
+    'subtotal_idr',v_order.subtotal_idr,
+    'total_idr',v_order.total_idr,
+    'order_items',coalesce((
+      SELECT jsonb_agg(jsonb_build_object(
+        'product_id',i.product_id,'product_name',i.product_name_snapshot,
+        'quantity',i.quantity,'unit_price_idr',i.unit_price_idr,'line_total_idr',i.line_total_idr
+      ) ORDER BY i.created_at,i.id)
+      FROM public.reseller_sales_order_items i WHERE i.order_id=v_order.id
+    ),'[]'::jsonb),
+    'settlement',jsonb_build_object(
+      'settlement_id',v_settlement.id,'settlement_code',v_settlement.settlement_code,
+      'settlement_date',v_settlement.settlement_date,'payment_method',v_settlement.payment_method,
+      'gross_amount_idr',v_settlement.gross_amount_idr,'fee_amount_idr',v_settlement.fee_amount_idr,
+      'net_amount_idr',v_settlement.net_amount_idr,'status','matched'
+    ),
+    'payments',coalesce((
+      SELECT jsonb_agg(jsonb_build_object(
+        'payment_id',p.id,'amount_idr',p.amount_idr,'payment_method',p.payment_method,
+        'provider_reference',p.provider_reference,'verified_at',p.decided_at,'settled_at',p.settled_at
+      ) ORDER BY p.submitted_at,p.id)
+      FROM public.payment_settlement_items si
+      JOIN public.reseller_order_payment_records p ON p.id=si.reseller_order_payment_id
+      WHERE si.settlement_id=p_settlement_id
+    ),'[]'::jsonb),
+    'issued_at',v_now
+  ) INTO v_snapshot;
+
+  INSERT INTO public.reseller_order_receipts(
+    seller_tenant_id,reseller_order_id,settlement_id,receipt_number,
+    receipt_version,snapshot,snapshot_sha256,issued_by,issued_at
+  ) VALUES (
+    p_tenant_id,v_order.id,p_settlement_id,
+    left('RSL-'||v_order.order_number::text||'-'||v_settlement.settlement_code,120),
+    1,v_snapshot,
+    encode(extensions.digest(convert_to(v_snapshot::text,'UTF8'),'sha256'),'hex'),
+    p_actor_user_id,v_now
+  );
 
   INSERT INTO public.reseller_order_events(order_id,event_type,from_status,to_status,actor_user_id,metadata)
   VALUES(v_order_id,'payment_settled',v_order.payment_status,'paid',p_actor_user_id,
