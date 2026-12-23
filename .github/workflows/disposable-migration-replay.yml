@@ -124,7 +124,7 @@ jobs:
           # Inject isolated canonical tenant fixture before Supabase startup/migration replay.
           cp "$GITHUB_WORKSPACE/tests/fixtures/canonical-tenant-replay.sql" \
             supabase/migrations/20261212192429_canonical_tenant_replay_fixture.sql
-          echo "Replay commit: $GITHUB_SHA"
+          echo "Replay commit: $(git rev-parse HEAD)"
           echo "Migration files in disposable replay: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
           start_log="$tmp/supabase-start.log"
           if ! supabase start >"$start_log" 2>&1; then
