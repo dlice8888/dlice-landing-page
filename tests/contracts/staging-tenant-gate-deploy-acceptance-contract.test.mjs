@@ -11,11 +11,11 @@ const mutationPolicyAudit = await readFile(new URL(".github/workflows/staging-mu
 test("P01-P15 is manual-only on trusted Staging and protected from candidate branches", () => {
   const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
   assert.match(triggers, /workflow_dispatch:/);
-  assert.match(triggers, /push:/);
-  assert.match(triggers, /branches: \[staging, chore\/staging-role-account-identifiers, fix\/cross-module-423-blocked-and-pr-inventory-20261221\]/);
-  assert.match(workflow, /refs\/heads\/staging/);
-  assert.match(workflow, /refs\/heads\/chore\/staging-role-account-identifiers/);
-  assert.match(workflow, /refs\/heads\/fix\/cross-module-423-blocked-and-pr-inventory-20261221/);
+  assert.doesNotMatch(triggers, /^  (push|pull_request|schedule):/m);
+  assert.ok(workflow.includes("if: github.ref == 'refs/heads/staging'"));
+  assert.ok(!workflow.includes("refs/heads/chore/"));
+  assert.ok(!workflow.includes("refs/heads/fix/"));
+  assert.ok(!workflow.includes("refs/heads/test/"));
   assert.match(workflow, /environment:\s*staging/);
   assert.match(workflow, /TENANT_ISOLATION_RELEASED = false/);
   assert.match(workflow, /PUBLIC_TENANT_ROUTING_RELEASED = false/);
