@@ -910,8 +910,9 @@
       "new_blob_sha": "81111b6ae896356811f27c3ec0e4f05ccbc3622c",
       "old_bytes": null,
       "new_bytes": 283523,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "ba41fae9af2c9b8c",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -923,8 +924,9 @@
       "new_blob_sha": "bbc01b6e6e2c13535149a614d060cf275dc5ed24",
       "old_bytes": null,
       "new_bytes": 164267,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "660629b7ef93151b",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -936,8 +938,9 @@
       "new_blob_sha": "5120c86726c3a731aeb99b8e1768d6d294fbea51",
       "old_bytes": null,
       "new_bytes": 783891,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "62783abdb975bd52",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -1040,8 +1043,10 @@
       "new_blob_sha": "371cabbb0dd9ee9a3776588d354f59ae4d8cab0e",
       "old_bytes": 92548,
       "new_bytes": 651144,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "bc0aae53a3fba264",
+      "patch_available": true,
+      "patch_reconstruction_method": "canonical_full_file_replace_patch",
+      "canonical_patch_bytes": 762602
     },
     {
       "pr": 217,
@@ -1157,8 +1162,9 @@
       "new_blob_sha": "cafee9a5c5c859304ddab95518ee2200ffbaaf10",
       "old_bytes": null,
       "new_bytes": 210611,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "6885a4f438a56089",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -1209,8 +1215,9 @@
       "new_blob_sha": "1850f2232937bacc99ded2b5c4bede43f4263302",
       "old_bytes": null,
       "new_bytes": 514191,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "a24f9a9b610c4fb0",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -1248,8 +1255,9 @@
       "new_blob_sha": "4cdeb288cea6759519301c357dcdbe1414a2a8e6",
       "old_bytes": null,
       "new_bytes": 94813,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "5638b5aeb277eab9",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -1261,8 +1269,9 @@
       "new_blob_sha": "b8be3fb5e7a1b9fe25ea0f66387b1cf4379c854b",
       "old_bytes": null,
       "new_bytes": 10581,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "9d05948f7943c5f7",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -1274,8 +1283,9 @@
       "new_blob_sha": "624c4e5e62f0065edec4db1c4795d13ac1c11ca9",
       "old_bytes": null,
       "new_bytes": 14743,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "84ee4ebfaf2a0035",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -1287,8 +1297,9 @@
       "new_blob_sha": "72390229a2eefdb8dd40f333364c49faa81a8106",
       "old_bytes": null,
       "new_bytes": 12256,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "19d943d756c9621a",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -1300,8 +1311,9 @@
       "new_blob_sha": "5f168a354225f8e56dae2030efabafbfc86b7c73",
       "old_bytes": null,
       "new_bytes": 26099,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "39d971c141191006",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -1352,8 +1364,9 @@
       "new_blob_sha": "f78df5813ddbe7f67d1009e345dfb0c7fef9289f",
       "old_bytes": null,
       "new_bytes": 252068,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "8a719ccb7c1e128f",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -1391,8 +1404,9 @@
       "new_blob_sha": "71719abdee923f4f2d27dddaf29b29fba0e62be9",
       "old_bytes": null,
       "new_bytes": 386028,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "2001dead534dc6a0",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -2598,10 +2612,12 @@
       "status": "added",
       "old_blob_sha": null,
       "new_blob_sha": "15c4ad8cef01c115eebad8c466892cbc1d4c9d9b",
-      "old_bytes": null,
-      "new_bytes": 302982,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "old_bytes": 257300,
+      "new_bytes": 295456,
+      "patch_fingerprint_fnv1a64": "f2cf7528e9c9182d",
+      "patch_available": true,
+      "patch_reconstruction_method": "canonical_full_file_replace_patch",
+      "canonical_patch_bytes": 554591
     },
     {
       "pr": 217,
@@ -4277,8 +4293,9 @@
       "new_blob_sha": "2663d1706908bc9eaf8a6058afaee3478d53bf26",
       "old_bytes": null,
       "new_bytes": 399940,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "b4d8c95ff9646a86",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -4407,8 +4424,9 @@
       "new_blob_sha": "4e3845519222a225503a8671d6b10f63327feb83",
       "old_bytes": null,
       "new_bytes": 8679,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "99e26226d0c6f21e",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -4420,8 +4438,9 @@
       "new_blob_sha": "7069c9f2034c3838977afd8d442392667f711a90",
       "old_bytes": null,
       "new_bytes": 961,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "e67d1f2f49521396",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -5226,8 +5245,9 @@
       "new_blob_sha": "9c09d6b697224592cffb50a8c4d6235f3722052a",
       "old_bytes": null,
       "new_bytes": 106059,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "4b8040eac14e21b4",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -5239,8 +5259,9 @@
       "new_blob_sha": "4b1acff0915f25eafcb26b9fbcd088def34a3465",
       "old_bytes": null,
       "new_bytes": 112520,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "78f5228158b50b99",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6110,8 +6131,9 @@
       "new_blob_sha": "817be99571f2f21364881326cdf99c0efd98df52",
       "old_bytes": null,
       "new_bytes": 165818,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "efb4977a8e1b0d36",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6123,8 +6145,9 @@
       "new_blob_sha": "64945d8c07ea068d827aeae0114078c02c675ddf",
       "old_bytes": null,
       "new_bytes": 21916,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "c82790d9d0fb67e7",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6136,8 +6159,9 @@
       "new_blob_sha": "0b3d91107e36f6d20c3b07bd0fdb177da844aa1d",
       "old_bytes": null,
       "new_bytes": 5016,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "742613bf597df946",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6149,8 +6173,9 @@
       "new_blob_sha": "b434ce3008d3a6678c78b9cb8c377341c6d960db",
       "old_bytes": null,
       "new_bytes": 4545,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "c52362122cdf0d15",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6162,8 +6187,9 @@
       "new_blob_sha": "31c0d81a2e446544ad8b9611e4e5cc9e14c923a8",
       "old_bytes": null,
       "new_bytes": 9234,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "6e8226678aab660e",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6175,8 +6201,9 @@
       "new_blob_sha": "8290915c8b8f8c8d3d50c8acb04c617c6a23e5f2",
       "old_bytes": null,
       "new_bytes": 15532,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "3c2b8bf86528d60a",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6188,8 +6215,9 @@
       "new_blob_sha": "0d6d80ac7f6db91a2dbda7fa213dba04206a8848",
       "old_bytes": null,
       "new_bytes": 2220,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "ca21ae969933fb7c",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6201,8 +6229,9 @@
       "new_blob_sha": "970502ba385468e20cbdb6214ad5617512687620",
       "old_bytes": null,
       "new_bytes": 2703,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "dee9badce18f9f11",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6214,8 +6243,9 @@
       "new_blob_sha": "0a48cb64048fa4491a78b0473589d64552c93b63",
       "old_bytes": null,
       "new_bytes": 11016,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "fe22ef2d6be8aa96",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6227,8 +6257,9 @@
       "new_blob_sha": "cfb9b10074faffbfe9325d595970906ac21813a9",
       "old_bytes": null,
       "new_bytes": 5063,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "bf935483d173d793",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6240,8 +6271,9 @@
       "new_blob_sha": "d429cce20c1f0e17a4c684bf35e017e9ef1195db",
       "old_bytes": null,
       "new_bytes": 1438,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "df94bb0b8703d9b9",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6253,8 +6285,9 @@
       "new_blob_sha": "3aae101cadae145a48e7ad51c6fd1de29ec0fb8c",
       "old_bytes": null,
       "new_bytes": 847,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "d70fa525e870d075",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6266,8 +6299,9 @@
       "new_blob_sha": "4af8f5d27e34062a9f843bdf5e6c10ca644e35e3",
       "old_bytes": null,
       "new_bytes": 3561,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "3dc00e4bf8f56d2e",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6279,8 +6313,9 @@
       "new_blob_sha": "31d3d76f801aa1888d034855d6cf2904849537a8",
       "old_bytes": null,
       "new_bytes": 15765,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "29a7dc35da8de654",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6292,8 +6327,9 @@
       "new_blob_sha": "26ac0d43595853cd81d3c913d3cf0020e93b25ed",
       "old_bytes": null,
       "new_bytes": 8625,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "4f55a0cd0d58eed6",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6305,8 +6341,9 @@
       "new_blob_sha": "f26fda2b78fa4f7a7f1f971c482bb2c847ed01c9",
       "old_bytes": null,
       "new_bytes": 5691,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "9cc5413c99c118ea",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6318,8 +6355,9 @@
       "new_blob_sha": "d573a858f4b633f489fc2f15363f58570c2ba92c",
       "old_bytes": null,
       "new_bytes": 2219,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "bb48a5bbbfbb172f",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6331,8 +6369,9 @@
       "new_blob_sha": "9c778834a0eb5e6f0a12769f1e6a214c71130688",
       "old_bytes": null,
       "new_bytes": 7199,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "a57e96e24eb30af6",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6344,8 +6383,9 @@
       "new_blob_sha": "705549e9b902e05e3f9669cac24ecd182845fb1f",
       "old_bytes": null,
       "new_bytes": 4494,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "0ff60f799f41910c",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6357,8 +6397,9 @@
       "new_blob_sha": "b6c8cf1b73ed117db624e392787172749ebfeaa9",
       "old_bytes": null,
       "new_bytes": 6114,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "ad487a0a6409738d",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6370,8 +6411,9 @@
       "new_blob_sha": "2d18149bbcd725d15ccedc83e7630c755d3ac6da",
       "old_bytes": null,
       "new_bytes": 6981,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "e1a349488b8a4a92",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6383,8 +6425,9 @@
       "new_blob_sha": "21b0b9bebafe8cfebff8d1cb7cd903f91df8871f",
       "old_bytes": null,
       "new_bytes": 5739,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "4f0d59d8932cebb5",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6396,8 +6439,9 @@
       "new_blob_sha": "b2ee37bd3aab01fe037ad248deefdf52ac2e5690",
       "old_bytes": null,
       "new_bytes": 6353,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "bdc547e572709533",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6409,8 +6453,9 @@
       "new_blob_sha": "a41bfbef6348569a6bd19f53d6bda1e1e487651d",
       "old_bytes": null,
       "new_bytes": 6474,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "204ea677f42af483",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6422,8 +6467,9 @@
       "new_blob_sha": "4502d05833a13166f3d497d4747ae4be4273eee7",
       "old_bytes": null,
       "new_bytes": 4439,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "746fc8605e3f45ba",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6435,8 +6481,9 @@
       "new_blob_sha": "86deba9a8ab0040529a03c4a9219ac98ad498371",
       "old_bytes": null,
       "new_bytes": 4406,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "b83de83bc688aad3",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6448,8 +6495,9 @@
       "new_blob_sha": "211d3182fb52c6b914b3a0a700fc142d0591258b",
       "old_bytes": null,
       "new_bytes": 4430,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "9c557e397fcfeb22",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6461,8 +6509,9 @@
       "new_blob_sha": "fa1163c2cee308cb95760bb907528e9cb3e1e0aa",
       "old_bytes": null,
       "new_bytes": 2779,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "d0f416299891f2c7",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6474,8 +6523,9 @@
       "new_blob_sha": "c22dd6f8ee577ad31732148e312708fd1cde1239",
       "old_bytes": null,
       "new_bytes": 5376,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "fa8e9278ed589b9d",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6487,8 +6537,9 @@
       "new_blob_sha": "e82eb89b0c453f9683dbe08b3648bed65ffe9ec8",
       "old_bytes": null,
       "new_bytes": 8658,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "37dcd1d89fb42962",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
@@ -6500,8 +6551,9 @@
       "new_blob_sha": "63b8aa65638b0f4ba5b5f115d0df9fa66dc95b8c",
       "old_bytes": null,
       "new_bytes": 1046,
-      "patch_fingerprint_fnv1a64": null,
-      "patch_available": false
+      "patch_fingerprint_fnv1a64": "67ed70bf1d622180",
+      "patch_available": true,
+      "patch_reconstruction_method": "git_added_blob_unified_patch"
     },
     {
       "pr": 217,
