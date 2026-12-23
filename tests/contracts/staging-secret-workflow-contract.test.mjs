@@ -20,7 +20,7 @@ test("legacy Tenant A/B authenticated workflow is removed from active workflow p
   assert.match(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
 });
 
-test("role-based P01-P09 requires distinct Owner, Branch Manager, and Auth-only IT identities", () => {
+test("role-based P01-P15 requires distinct Owner, Branch Manager, and Auth-only IT identities", () => {
   assert.match(probe, /const ids=\{owner:process\.env\.STAGING_OWNER_USER_ID,reseller:process\.env\.STAGING_RESELLER_USER_ID,branchManager:process\.env\.STAGING_BRANCH_MANAGER_USER_ID,cashier:process\.env\.STAGING_CASHIER_USER_ID,finance:process\.env\.STAGING_FINANCE_USER_ID,it:process\.env\.STAGING_IT_USER_ID\}/);
   assert.match(probe, /new Set\(Object\.values\(ids\)\)\.size!==6/);
   assert.match(probe, /STAGING_IT_must_have_no_operational_profile/);
@@ -32,8 +32,8 @@ test("role-based P01-P09 requires distinct Owner, Branch Manager, and Auth-only 
   assert.match(edgeFunction, /const PUBLIC_TENANT_ROUTING_RELEASED = false;/);
 });
 
-test("role-based P01-P09 remains read-only and never repairs memberships or branch assignments", () => {
-  assert.match(workflow, /Run read-only role-based P01-P09/);
+test("role-based P01-P15 remains read-only and never repairs memberships or branch assignments", () => {
+  assert.match(workflow, /Run read-only role-based P01-P15/);
   assert.match(probe, /No fixture repair, membership grant, branch assignment, or business-row mutation/);
   assert.doesNotMatch(probe, /insert\(|update\(|delete\(/i);
   assert.match(probe, /revokeLocalSession/);
