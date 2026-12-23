@@ -8,3 +8,30 @@ test("temporary sessions are revoked and secrets are not logged",()=>{assert.mat
 test("missing credentials block all probes",()=>{const r=spawnSync(process.execPath,["tests/runtime/dlice-tenant-jwt-isolation.mjs"],{encoding:"utf8",env:{PATH:process.env.PATH??""}});assert.notEqual(r.status,0);const rows=(r.stdout+"\n"+r.stderr).split(/\r?\n/).flatMap(x=>{try{return[JSON.parse(x)]}catch{return[]}}),ps=rows.filter(x=>/^P\d\d$/.test(x.probeId));assert.equal(ps.length,15);assert.ok(ps.every(x=>x.status==="BLOCKED"&&x.executed===false));});
 
 test("P08 includes private Storage access denial for Branch Manager and Auth-only IT with a populated admin baseline",()=>{assert.match(p,/storage\/v1\/object\/list\/dlice-payment-proofs/);assert.match(p,/for\(const role of \["branchManager","it"\]\)/);assert.match(p,/storageBaselineVerified/);assert.match(p,/adminVisibleRows/);assert.match(p,/storageDenied/);assert.match(p,/storageBucket:"dlice-payment-proofs"/);});
+
+test("P10-P15 include independent Reseller, Cashier and Finance positive/negative probes",()=>{
+  for(const id of ["P10","P11","P12","P13","P14","P15"]) assert.ok(p.includes('"'+id+'"'));
+  for(const action of ["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-list-held-pos-orders","erp-list-shifts","erp-list-cash-reconciliations"]) assert.ok(p.includes(action));
+  assert.match(p,/Independent reseller probe group failed/);
+  assert.match(p,/Independent cashier probe group failed/);
+  assert.match(p,/Independent finance probe group failed/);
+});
+test("role scopes require active membership grants and effective branch assignments",()=>{
+  assert.match(p,/active_tenant_membership_required/);
+  assert.match(p,/membership_permission_/);
+  assert.match(p,/cashier_membership_must_be_exactly_one_pos_only_membership/);
+  assert.match(p,/finance_active_membership_permission_required/);
+  assert.match(p,/finance_active_finance_job_position_with_finance_permission_required/);
+  assert.match(p,/same_tenant_unassigned_branch_fixture_required/);
+});
+test("protected P01-P15 workflow is manual-only on trusted Staging",()=>{
+  assert.match(w,/workflow_dispatch:/);
+  assert.match(w,/environment:\\s*staging/);
+  assert.match(w,/github\\.ref == 'refs\\/heads\\/staging'/);
+  assert.match(w,/Run read-only role-based P01-P15/);
+  assert.match(w,/Execute protected P01-P15/);
+  assert.match(w,/Validate complete P01-P15 runner and contract without Staging credentials/);
+  assert.match(w,/summary\\?\\.blocked \\?\\? 15/);
+  assert.match(w,/cancel-in-progress:\\s*false/);
+  assert.doesNotMatch(w,/^  (push|pull_request):/m);
+});
