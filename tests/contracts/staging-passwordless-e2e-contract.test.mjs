@@ -55,10 +55,11 @@ test("passwordless helper never creates or mutates Auth users", () => {
   assert.doesNotMatch(authHelper, /createUser|updateUserById|password:/);
 });
 
-test("P01-P09 is manual and push-triggered only on Staging or exact read-only QA branches", () => {
+test("P01-P15 is manual-only on trusted Staging and protected from candidate branches", () => {
   assert.match(tenantWorkflow, /workflow_dispatch:/);
-  assert.match(tenantWorkflow, /^  push:/m);
-  assert.ok(tenantWorkflow.includes("branches: [staging, chore/staging-role-account-identifiers, fix/cross-module-423-blocked-and-pr-inventory-20261221]"));
-  assert.ok(tenantWorkflow.includes("refs/heads/staging"));
-  assert.ok(tenantWorkflow.includes("refs/heads/chore/staging-role-account-identifiers"));
+  assert.doesNotMatch(tenantWorkflow, /^  (push|pull_request|schedule):/m);
+  assert.ok(tenantWorkflow.includes("if: github.ref == 'refs/heads/staging'"));
+  assert.ok(tenantWorkflow.includes("environment: staging"));
+  assert.ok(tenantWorkflow.includes("cancel-in-progress: false"));
+  assert.ok(tenantWorkflow.includes("Run read-only role-based P01-P15"));
 });
