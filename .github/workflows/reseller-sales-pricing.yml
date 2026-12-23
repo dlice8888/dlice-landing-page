@@ -12,9 +12,11 @@ on:
       - "scripts/qa/reseller-sales-order-staging.mjs"
       - "scripts/qa/reseller-cookies-order-staging.mjs"
       - "scripts/qa/reseller-e6-staging.mjs"
+      - "scripts/qa/provision-reseller-permissions-staging.mjs"
       - "tests/contracts/reseller-authenticated-order-e2e.test.mjs tests/contracts/reseller-sales-workflow-consolidation.test.mjs"
       - "tests/contracts/reseller-cookies-order-acceptance.test.mjs"
       - "tests/contracts/reseller-e6-stable-fixture-contract.test.mjs"
+      - "tests/contracts/reseller-permission-provisioning-contract.test.mjs"
       - "tests/contracts/reseller-sales-workflow-consolidation.test.mjs"
       - ".github/workflows/staging-reseller-sales-order-e2e.yml"
       - ".github/workflows/staging-reseller-cookies-order-e2e.yml"
@@ -107,8 +109,9 @@ jobs:
           node --check scripts/qa/reseller-sales-order-staging.mjs
           node --check scripts/qa/reseller-cookies-order-staging.mjs
           node --check scripts/qa/reseller-e6-staging.mjs
+          node --check scripts/qa/provision-reseller-permissions-staging.mjs
       - name: Run Owner, price boundary and authenticated reseller workflow contracts
-        run: node --test tests/contracts/owner-reseller-staging-workflows.test.mjs tests/contracts/reseller-e6-stable-fixture-contract.test.mjs tests/contracts/reseller-cookies-order-acceptance.test.mjs tests/contracts/reseller-authenticated-order-e2e.test.mjs
+        run: node --test tests/contracts/owner-reseller-staging-workflows.test.mjs tests/contracts/reseller-e6-stable-fixture-contract.test.mjs tests/contracts/reseller-cookies-order-acceptance.test.mjs tests/contracts/reseller-authenticated-order-e2e.test.mjs tests/contracts/reseller-permission-provisioning-contract.test.mjs
 
   owner-import:
     if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_owner_price_import == true }}
