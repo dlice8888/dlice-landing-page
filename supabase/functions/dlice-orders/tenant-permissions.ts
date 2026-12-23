@@ -103,6 +103,11 @@ const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set([
   "erp-list-reseller-sales-orders",
   "erp-create-reseller-sales-order",
   "erp-edit-reseller-sales-order",
+  // Finance reseller actions require explicit seller-tenant Finance HQ checks in each handler.
+  "erp-decide-reseller-order-payment",
+  "erp-list-reseller-finance-account-mappings",
+  "erp-create-reseller-settlement",
+  "erp-match-settlement",
   "erp-create-purchase-requisition",
   "erp-link-kitchen-ticket-item-production-batch",
   "erp-transition-purchase-requisition",
