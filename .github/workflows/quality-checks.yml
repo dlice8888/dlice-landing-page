@@ -43,6 +43,8 @@ jobs:
         run: node --test tests/contracts/customer-price-policy-edge-contract.test.mjs
       - name: Verify tenant-scoped reseller workspace navigation and login
         run: node --test tests/contracts/reseller-workspace-visibility.test.mjs
+      - name: Verify dedicated operational login separation
+        run: node --test tests/contracts/login-operational-separation.test.mjs
       - name: Verify atomic tenant bootstrap contract
         run: node --test tests/contracts/tenant-bootstrap-atomic-contract.test.mjs
       - name: Verify Owner metadata JSON boolean and current JWT role claim contract
