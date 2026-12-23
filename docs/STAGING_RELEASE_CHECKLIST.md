@@ -245,3 +245,11 @@ Some controls cannot be enforced by repository code alone:
 - The former source filename `20261220180000_order_reservation_expiry_and_late_payment_guard.sql` is retained byte-identically under `docs/migration-source-archive/20261208/` for provenance only; it is not a pending migration and must never be replayed.
 - The contract test verifies the canonical filename against migration history and checks the old filename as an archived duplicate pair.
 - No hosted DDL, migration-history edits, or operational data mutations are part of this source-parity correction. Exact-head quality, disposable migration replay, and CRM replay are required before merge.
+
+## 23 December 2026 — Buyer catalog pricing and migration provenance
+
+- Restored `20261222144721_dlc_hq_shared_daily_sku_capacity.sql` from the applied PR #452 source so the Staging migration directory contains all 180 versions recorded in `supabase_migrations.schema_migrations`.
+- The Landing Page `list-products` action resolves only the Owner-controlled `standard` price through `dlice_resolve_customer_product_price`; it returns the resolved price and policy version, never reseller quantity tiers.
+- Price resolution fails closed if a published product has no valid standard price.
+- The dedicated `login.html` operational entry point exchanges credentials through the existing server `admin-login` action and redirects to the authenticated ERP workspace.
+- This is a Staging PR change. Public routing and tenant-isolation release gates remain closed until protected P01–P15 and authenticated E2E acceptance are certified. No Production migration or deployment is authorized by this change.
