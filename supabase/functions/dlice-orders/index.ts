@@ -3822,7 +3822,7 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
     if(order.payment_status!=="unpaid"||amount!==Number(order.total_idr))
       return fail("Nominal pembayaran harus sama dengan total order yang final dan belum lunas.",409,origin);
     const {data:existing,error:existingError}=await admin.from("reseller_order_payment_records")
-      .select("id,payment_method,amount_idr,proof_storage_path,idempotency_key,status")
+      .select("id,reseller_order_id,payment_method,amount_idr,proof_storage_path,idempotency_key,status")
       .eq("seller_tenant_id",seller.id).eq("reseller_tenant_id",branch.tenant_id)
       .eq("idempotency_key",key).maybeSingle();
     if(existingError)return fail("Idempotensi pembayaran belum dapat diverifikasi.",503,origin);
