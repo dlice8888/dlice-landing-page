@@ -98,6 +98,8 @@ test("POS E6 never seeds raw-material inventory and requires existing balances",
   assert.match(posScript, /productionBatchId = batchCreated\.batch\?\.id/);
 });
 \n\n
+
+
 test("Cashier POS E6 relies on tenant-scoped membership permissions, not global profile grants", () => {
   const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
   assert.ok(edge.includes("resolveTenantScopedPermissions(memberships)"));
