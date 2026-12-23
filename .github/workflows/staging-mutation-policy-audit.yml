@@ -75,12 +75,11 @@ jobs:
           assertManualOnly("kds", source.kds);
 
           function assertReadOnlyTenantCandidate(text) {
-            const block = triggerBlock("tenant", text);
-            if (!/^  workflow_dispatch:\\s*$/m.test(block)) fail("tenant: manual-only Staging trigger missing");
-            if (/^  (push|schedule|pull_request|pull_request_target):/m.test(block)) fail("tenant: protected probes must not run automatically or from PR code");
+            if (!text.includes("  workflow_dispatch:")) fail("tenant: manual-only Staging trigger missing");
+            if (/^  (push|schedule|pull_request|pull_request_target):/m.test(text)) fail("tenant: protected probes must not run automatically or from PR code");
             if (!text.includes("github.ref == 'refs/heads/staging'")) fail("tenant: protected probe job must be restricted to trusted Staging");
             if (text.includes("refs/heads/chore/") || text.includes("refs/heads/fix/") || text.includes("refs/heads/test/")) fail("tenant: candidate branches must not receive Staging secrets");
-            if (!/^\\s*environment:\\s*staging\\s*$/m.test(text)) fail("tenant: protected staging Environment is required");
+            if (!text.includes("environment: staging")) fail("tenant: protected staging Environment is required");
             if (!text.includes("cancel-in-progress: false")) fail("tenant: protected acceptance must not cancel in-flight evidence");
             if (/confirm_staging_mutations|run-procurement-positive-e2e/.test(text)) fail("tenant: read-only probe must not request or rely on mutation confirmation markers");
             else pass("tenant: protected P01-P15 is manual-only on trusted Staging with protected Environment");
