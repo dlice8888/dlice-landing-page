@@ -432,7 +432,7 @@ RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 DECLARE
   v_payment public.reseller_order_payment_records%rowtype;
   v_order public.reseller_sales_orders%rowtype;
@@ -519,7 +519,7 @@ BEGIN
   RETURN jsonb_build_object('ok',true,'payment_id',v_payment.id,'reseller_order_id',v_order.id,
     'status',p_decision,'replayed',false);
 END;
-$;
+$$;
 
 REVOKE ALL ON FUNCTION public.reseller_decide_order_payment_atomic(uuid,uuid,text,text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.reseller_decide_order_payment_atomic(uuid,uuid,text,text) TO service_role;
