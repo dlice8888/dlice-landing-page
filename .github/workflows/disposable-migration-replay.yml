@@ -80,15 +80,12 @@ jobs:
             echo "run_id=$GITHUB_RUN_ID"
             echo "run_attempt=$GITHUB_RUN_ATTEMPT"
           } > "$artifact_dir/metadata.txt"
-          # Sanitize credential-bearing CLI output before it reaches the artifact.
-          exec > >(sed -E \
-            -e 's/(sb_secret_|sb_publishable_)[A-Za-z0-9_-]+/[SUPABASE_KEY_REDACTED]/g' \
-            -e 's/(Bearer )[A-Za-z0-9._-]+/\1[REDACTED]/Ig' \
-            -e 's/(password|secret|token|access_key|secret_key)([=: ]+)[^[:space:]]+/\1\2[REDACTED]/Ig' \
-            -e '/(Access Key|Secret)/I s/.*/[SUPABASE_STORAGE_CREDENTIAL_ROW_REDACTED]/' \
-            -e 's/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/[JWT_REDACTED]/g' \
-            | tee "$artifact_dir/replay.log") 2>&1
+          # Capture to a private temporary log first. Sanitize and close it in the
+          # EXIT trap before hashing, so tee/process-substitution buffering cannot
+          # append bytes after the manifest checksum has been calculated.
           tmp="$(mktemp -d)"
+          raw_log="$tmp/replay.log.raw"
+          exec >"$raw_log" 2>&1
           function_pid=""
           cleanup() {
             local replay_exit_code=$?
@@ -97,6 +94,16 @@ jobs:
               wait "$function_pid" 2>/dev/null || true
             fi
             (cd "$tmp" && supabase stop --no-backup) >/dev/null 2>&1 || true
+            # Redact only after all subprocess output is complete. raw_log stays
+            # outside artifact_dir and is removed before artifact upload.
+            sed -E \
+              -e 's/(sb_secret_|sb_publishable_)[A-Za-z0-9_-]+/[SUPABASE_KEY_REDACTED]/g' \
+              -e 's/(Bearer )[A-Za-z0-9._-]+/\\1[REDACTED]/Ig' \
+              -e 's/(password|secret|token|access_key|secret_key)([=: ]+)[^[:space:]]+/\\1\\2[REDACTED]/Ig' \
+              -e '/(Access Key|Secret)/I s/.*/[SUPABASE_STORAGE_CREDENTIAL_ROW_REDACTED]/' \
+              -e 's/eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]+/[JWT_REDACTED]/g' \
+              "$raw_log" > "$artifact_dir/replay.log"
+            rm -f "$raw_log"
             # Always emit a machine-readable manifest, including failed runs.
             python3 - "$artifact_dir" "$GITHUB_WORKSPACE" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$replay_exit_code" <<'PY'
           import hashlib, json, os, pathlib, re, sys
