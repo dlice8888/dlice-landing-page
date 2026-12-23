@@ -1,6 +1,10 @@
 name: Staging Migration History Reconciliation
 
 on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - ".github/workflows/staging-migration-reconciliation.yml"
   workflow_dispatch:
     inputs:
       confirm_read_only_reconciliation:
@@ -17,8 +21,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  source-contract:
+    if: github.event_name == 'pull_request'
+    name: Validate migration source inventory (no database access)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Verify 181 source migrations and lifecycle migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_count="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
+          [[ "${source_count}" == "181" ]] || {
+            echo "::error::Expected 181 source migration files; found ${source_count}."
+            exit 1
+          }
+          test -f supabase/migrations/20261223160000_reseller_payment_lifecycle_settlement_finance.sql
+          if grep -Eq 'supabase (db push|migration up|migration repair)' .github/workflows/staging-migration-reconciliation.yml; then
+            echo "::error::Read-only reconciliation workflow must never apply or repair migrations."
+            exit 1
+          fi
+          echo "PASS: 181 source migrations, lifecycle migration present, workflow remains read-only."
+
   reconcile:
-    if: github.ref == 'refs/heads/staging' && inputs.confirm_read_only_reconciliation == true
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/staging' && inputs.confirm_read_only_reconciliation == true
     name: Verify canonical Staging migration source and remote history
     runs-on: ubuntu-latest
     environment: staging
