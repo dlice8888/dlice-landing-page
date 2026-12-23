@@ -98,10 +98,10 @@ jobs:
             # outside artifact_dir and is removed before artifact upload.
             sed -E \
               -e 's/(sb_secret_|sb_publishable_)[A-Za-z0-9_-]+/[SUPABASE_KEY_REDACTED]/g' \
-              -e 's/(Bearer )[A-Za-z0-9._-]+/\\1[REDACTED]/Ig' \
-              -e 's/(password|secret|token|access_key|secret_key)([=: ]+)[^[:space:]]+/\\1\\2[REDACTED]/Ig' \
+              -e 's/(Bearer )[A-Za-z0-9._-]+/\1[REDACTED]/Ig' \
+              -e 's/(password|secret|token|access_key|secret_key)([=: ]+)[^[:space:]]+/\1\2[REDACTED]/Ig' \
               -e '/(Access Key|Secret)/I s/.*/[SUPABASE_STORAGE_CREDENTIAL_ROW_REDACTED]/' \
-              -e 's/eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]+/[JWT_REDACTED]/g' \
+              -e 's/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/[JWT_REDACTED]/g' \
               "$raw_log" > "$artifact_dir/replay.log"
             rm -f "$raw_log"
             # Always emit a machine-readable manifest, including failed runs.
