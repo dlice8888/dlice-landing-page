@@ -85,6 +85,7 @@ jobs:
             -e 's/(sb_secret_|sb_publishable_)[A-Za-z0-9_-]+/[SUPABASE_KEY_REDACTED]/g' \
             -e 's/(Bearer )[A-Za-z0-9._-]+/\1[REDACTED]/Ig' \
             -e 's/(password|secret|token|access_key|secret_key)([=: ]+)[^[:space:]]+/\1\2[REDACTED]/Ig' \
+            -e '/(Access Key|Secret)/I s/(│)[^│]+(│)/\\1 [REDACTED] \\2/g' \\
             -e 's/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/[JWT_REDACTED]/g' \
             | tee "$artifact_dir/replay.log") 2>&1
           tmp="$(mktemp -d)"
