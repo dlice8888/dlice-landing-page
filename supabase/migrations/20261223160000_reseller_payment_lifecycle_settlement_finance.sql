@@ -164,6 +164,22 @@ REVOKE ALL ON FUNCTION public.dlice_reject_reseller_receipt_mutation() FROM PUBL
 GRANT EXECUTE ON FUNCTION public.dlice_reject_reseller_receipt_mutation() TO service_role;
 
 
+-- One reseller settlement posts two balanced journal rows (net cash and fee).
+-- Preserve one-active-source idempotency for every other journal source, while
+-- allowing exactly one active row per debit account for reseller settlements.
+DROP INDEX IF EXISTS public.finance_journal_one_active_source_idx;
+CREATE UNIQUE INDEX finance_journal_one_active_source_idx
+  ON public.finance_journal_entries(source_type, source_id)
+  WHERE source_id IS NOT NULL
+    AND status <> 'reversed'
+    AND source_type <> 'reseller_payment_settlement';
+CREATE UNIQUE INDEX finance_journal_reseller_settlement_source_debit_idx
+  ON public.finance_journal_entries(source_type, source_id, debit_account_id)
+  WHERE source_type = 'reseller_payment_settlement'
+    AND source_id IS NOT NULL
+    AND debit_account_id IS NOT NULL
+    AND status <> 'reversed';
+
 -- Atomic reseller settlement matching + Finance posting. This function only
 -- consumes payments already verified by an authorized payment decision flow.
 CREATE OR REPLACE FUNCTION public.reseller_reconcile_settlement_atomic(
