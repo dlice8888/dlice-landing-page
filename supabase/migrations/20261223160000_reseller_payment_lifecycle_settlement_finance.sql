@@ -160,4 +160,201 @@ GRANT SELECT, INSERT ON public.reseller_order_receipts TO service_role;
 REVOKE ALL ON FUNCTION public.dlice_reject_reseller_receipt_mutation() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.dlice_reject_reseller_receipt_mutation() TO service_role;
 
+
+-- Atomic reseller settlement matching + Finance posting. This function only
+-- consumes payments already verified by an authorized payment decision flow.
+CREATE OR REPLACE FUNCTION public.reseller_reconcile_settlement_atomic(
+  p_tenant_id uuid,
+  p_actor_user_id uuid,
+  p_settlement_id uuid,
+  p_items jsonb
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $
+DECLARE
+  v_settlement public.payment_settlements%rowtype;
+  v_item jsonb;
+  v_payment public.reseller_order_payment_records%rowtype;
+  v_order public.reseller_sales_orders%rowtype;
+  v_order_id uuid;
+  v_amount bigint;
+  v_total bigint := 0;
+  v_count integer := 0;
+  v_role text;
+  v_bank public.finance_chart_of_accounts%rowtype;
+  v_receivable public.finance_chart_of_accounts%rowtype;
+  v_fee public.finance_chart_of_accounts%rowtype;
+  v_now timestamptz := statement_timestamp();
+BEGIN
+  IF coalesce(auth.jwt()->>'role','') <> 'service_role' THEN
+    RAISE EXCEPTION USING errcode='42501', message='RESELLER_SETTLEMENT_SERVICE_ROLE_REQUIRED';
+  END IF;
+  IF p_items IS NULL OR jsonb_typeof(p_items) <> 'array'
+     OR jsonb_array_length(p_items) < 1 OR jsonb_array_length(p_items) > 200 THEN
+    RAISE EXCEPTION USING errcode='22023', message='RESELLER_SETTLEMENT_ITEMS_INVALID';
+  END IF;
+
+  SELECT role INTO v_role
+  FROM public.tenant_memberships
+  WHERE tenant_id=p_tenant_id AND user_id=p_actor_user_id AND status='active';
+  IF coalesce(v_role,'') NOT IN ('tenant_owner','tenant_admin','finance_manager','finance_head')
+     AND NOT EXISTS (
+       SELECT 1 FROM public.admin_profiles ap
+       WHERE ap.user_id=p_actor_user_id AND ap.is_active=true AND ap.role='owner'
+     ) THEN
+    RAISE EXCEPTION USING errcode='42501', message='RESELLER_SETTLEMENT_FINANCE_AUTHORITY_REQUIRED';
+  END IF;
+
+  SELECT * INTO v_settlement
+  FROM public.payment_settlements
+  WHERE id=p_settlement_id AND tenant_id=p_tenant_id
+  FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION USING errcode='P0002', message='RESELLER_SETTLEMENT_NOT_FOUND'; END IF;
+  IF v_settlement.status NOT IN ('pending','disputed')
+     OR v_settlement.payment_method NOT IN ('bank_transfer','qris')
+     OR v_settlement.net_amount_idr IS NULL
+     OR v_settlement.net_amount_idr <> v_settlement.gross_amount_idr-v_settlement.fee_amount_idr
+     OR v_settlement.received_amount_idr IS DISTINCT FROM v_settlement.net_amount_idr THEN
+    RAISE EXCEPTION USING errcode='23514', message='RESELLER_SETTLEMENT_NOT_CONFIRMED';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.payment_settlement_items WHERE settlement_id=p_settlement_id) THEN
+    RAISE EXCEPTION USING errcode='23505', message='RESELLER_SETTLEMENT_ALREADY_MATCHED';
+  END IF;
+
+  SELECT m.* INTO v_bank
+  FROM public.reseller_finance_account_mappings m
+  JOIN public.finance_chart_of_accounts a ON a.id=m.account_id AND a.tenant_id=m.tenant_id
+  WHERE m.tenant_id=p_tenant_id AND m.purpose='bank_asset' AND m.is_active
+    AND a.is_active AND a.is_postable AND a.account_nature='asset';
+  IF NOT FOUND THEN RAISE EXCEPTION USING errcode='23514', message='RESELLER_BANK_COA_MAPPING_REQUIRED'; END IF;
+
+  SELECT a.* INTO v_bank
+  FROM public.reseller_finance_account_mappings m
+  JOIN public.finance_chart_of_accounts a ON a.id=m.account_id AND a.tenant_id=m.tenant_id
+  WHERE m.tenant_id=p_tenant_id AND m.purpose='bank_asset' AND m.is_active
+    AND a.is_active AND a.is_postable AND a.account_nature='asset';
+  IF NOT FOUND THEN RAISE EXCEPTION USING errcode='23514', message='RESELLER_BANK_COA_MAPPING_REQUIRED'; END IF;
+
+  SELECT a.* INTO v_receivable
+  FROM public.reseller_finance_account_mappings m
+  JOIN public.finance_chart_of_accounts a ON a.id=m.account_id AND a.tenant_id=m.tenant_id
+  WHERE m.tenant_id=p_tenant_id AND m.purpose='reseller_receivable' AND m.is_active
+    AND a.is_active AND a.is_postable AND a.account_nature='asset';
+  IF NOT FOUND THEN RAISE EXCEPTION USING errcode='23514', message='RESELLER_RECEIVABLE_COA_MAPPING_REQUIRED'; END IF;
+
+  IF v_settlement.fee_amount_idr > 0 THEN
+    SELECT a.* INTO v_fee
+    FROM public.reseller_finance_account_mappings m
+    JOIN public.finance_chart_of_accounts a ON a.id=m.account_id AND a.tenant_id=m.tenant_id
+    WHERE m.tenant_id=p_tenant_id AND m.purpose='payment_fee_expense' AND m.is_active
+      AND a.is_active AND a.is_postable AND a.account_nature='expense';
+    IF NOT FOUND THEN RAISE EXCEPTION USING errcode='23514', message='RESELLER_FEE_COA_MAPPING_REQUIRED'; END IF;
+  END IF;
+
+  FOR v_item IN SELECT value FROM jsonb_array_elements(p_items) LOOP
+    IF nullif(v_item->>'reseller_order_payment_id','') IS NULL
+       OR nullif(v_item->>'amount_idr','') IS NULL THEN
+      RAISE EXCEPTION USING errcode='22023', message='RESELLER_SETTLEMENT_ITEM_INVALID';
+    END IF;
+    v_amount := (v_item->>'amount_idr')::bigint;
+    IF v_amount <= 0 THEN RAISE EXCEPTION USING errcode='22023', message='RESELLER_SETTLEMENT_AMOUNT_INVALID'; END IF;
+
+    SELECT * INTO v_payment
+    FROM public.reseller_order_payment_records
+    WHERE id=(v_item->>'reseller_order_payment_id')::uuid
+      AND seller_tenant_id=p_tenant_id
+      AND status='verified'
+      AND payment_method=v_settlement.payment_method
+      AND amount_idr=v_amount
+    FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION USING errcode='23514', message='RESELLER_PAYMENT_NOT_VERIFIED_OR_AMOUNT_MISMATCH'; END IF;
+
+    IF v_order_id IS NULL THEN
+      v_order_id := v_payment.reseller_order_id;
+      SELECT * INTO v_order FROM public.reseller_sales_orders
+      WHERE id=v_order_id AND seller_tenant_id=p_tenant_id
+      FOR UPDATE;
+      IF NOT FOUND OR v_order.order_status <> 'accepted'
+         OR v_order.approval_status NOT IN ('approved','not_required') THEN
+        RAISE EXCEPTION USING errcode='23514', message='RESELLER_ORDER_NOT_APPROVED_FOR_PAYMENT';
+      END IF;
+    ELSIF v_payment.reseller_order_id <> v_order_id THEN
+      RAISE EXCEPTION USING errcode='23514', message='RESELLER_SETTLEMENT_MUST_MATCH_ONE_ORDER';
+    END IF;
+
+    v_total := v_total + v_amount;
+    v_count := v_count + 1;
+    INSERT INTO public.payment_settlement_items(
+      settlement_id,payment_record_id,pos_sale_id,amount_idr,
+      reseller_order_payment_id,reseller_payment_seller_tenant_id
+    ) VALUES (
+      p_settlement_id,NULL,NULL,v_amount,
+      v_payment.id,p_tenant_id
+    );
+    UPDATE public.reseller_order_payment_records
+    SET status='settled',settled_at=v_now
+    WHERE id=v_payment.id AND status='verified';
+  END LOOP;
+
+  IF v_total <> v_settlement.gross_amount_idr OR v_total <> v_order.total_idr THEN
+    RAISE EXCEPTION USING errcode='23514', message='RESELLER_SETTLEMENT_GROSS_OR_ORDER_TOTAL_MISMATCH';
+  END IF;
+
+  -- Gross receivable is cleared by net cash received plus payment fee expense.
+  INSERT INTO public.finance_journal_entries(
+    entry_code,branch_id,source_type,source_id,entry_date,debit_account,credit_account,
+    amount_idr,description,status,created_by,tenant_id,debit_account_id,credit_account_id
+  ) VALUES (
+    left('RSL-'||v_settlement.settlement_code||'-NET',60),
+    NULL,'reseller_payment_settlement',p_settlement_id,v_settlement.settlement_date,
+    v_bank.account_name,v_receivable.account_name,v_settlement.net_amount_idr,
+    'Reseller settlement net receipt '||v_settlement.settlement_code,'posted',
+    p_actor_user_id,p_tenant_id,v_bank.id,v_receivable.id
+  );
+
+  IF v_settlement.fee_amount_idr > 0 THEN
+    INSERT INTO public.finance_journal_entries(
+      entry_code,branch_id,source_type,source_id,entry_date,debit_account,credit_account,
+      amount_idr,description,status,created_by,tenant_id,debit_account_id,credit_account_id
+    ) VALUES (
+      left('RSL-'||v_settlement.settlement_code||'-FEE',60),
+      NULL,'reseller_payment_settlement',p_settlement_id,v_settlement.settlement_date,
+      v_fee.account_name,v_receivable.account_name,v_settlement.fee_amount_idr,
+      'Reseller settlement fee '||v_settlement.settlement_code,'posted',
+      p_actor_user_id,p_tenant_id,v_fee.id,v_receivable.id
+    );
+  END IF;
+
+  UPDATE public.payment_settlements
+  SET status='matched',reconciled_by=p_actor_user_id,reconciled_at=v_now
+  WHERE id=p_settlement_id;
+
+  UPDATE public.reseller_sales_orders
+  SET payment_status='paid',state_version=state_version+1,updated_at=v_now
+  WHERE id=v_order_id AND seller_tenant_id=p_tenant_id;
+
+  INSERT INTO public.reseller_order_events(order_id,event_type,from_status,to_status,actor_user_id,metadata)
+  VALUES(v_order_id,'payment_settled',v_order.payment_status,'paid',p_actor_user_id,
+    jsonb_build_object('settlement_id',p_settlement_id,'gross_amount_idr',v_total,'matched_items',v_count));
+
+  INSERT INTO public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+  VALUES(p_actor_user_id,'reseller_payment_settlement_reconciled','payment_settlement',p_settlement_id::text,
+    jsonb_build_object('tenant_id',p_tenant_id,'reseller_order_id',v_order_id,
+      'gross_amount_idr',v_total,'fee_amount_idr',v_settlement.fee_amount_idr,
+      'net_amount_idr',v_settlement.net_amount_idr,'matched_items',v_count));
+
+  RETURN jsonb_build_object('ok',true,'settlement_id',p_settlement_id,
+    'reseller_order_id',v_order_id,'status','matched','gross_amount_idr',v_total,
+    'fee_amount_idr',v_settlement.fee_amount_idr,'net_amount_idr',v_settlement.net_amount_idr,
+    'matched_items',v_count);
+END;
+$;
+
+REVOKE ALL ON FUNCTION public.reseller_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.reseller_reconcile_settlement_atomic(uuid,uuid,uuid,jsonb) TO service_role;
+
+
 COMMIT;
