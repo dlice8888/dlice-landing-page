@@ -13,6 +13,11 @@ on:
       - "scripts/qa/pr36-replace-migration-replay.sh"
       - "scripts/qa/pos-tenant-bom-consumption.sh"
       - "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+      - "tests/runtime/reseller-payment-lifecycle-local.mjs"
+      - "tests/contracts/reseller-payment-lifecycle-*.test.mjs"
+      - "tests/contracts/branch-checklist-audit-contract.test.mjs"
+      - "tests/contracts/delivery-proof-private-access-contract.test.mjs"
+      - "docs/STAGING_RELEASE_CHECKLIST.md"
       - "tests/runtime/procurement-supplier-invoice-intake-local.mjs"
       - "tests/runtime/hr-onboarding-local.mjs"
       - "tests/fixtures/canonical-tenant-replay.sql"
@@ -28,6 +33,11 @@ on:
       - "scripts/qa/pr36-replace-migration-replay.sh"
       - "scripts/qa/pos-tenant-bom-consumption.sh"
       - "tests/runtime/dlice-orders-procurement-tenant-isolation.mjs"
+      - "tests/runtime/reseller-payment-lifecycle-local.mjs"
+      - "tests/contracts/reseller-payment-lifecycle-*.test.mjs"
+      - "tests/contracts/branch-checklist-audit-contract.test.mjs"
+      - "tests/contracts/delivery-proof-private-access-contract.test.mjs"
+      - "docs/STAGING_RELEASE_CHECKLIST.md"
       - "tests/runtime/procurement-supplier-invoice-intake-local.mjs"
       - "tests/fixtures/canonical-tenant-replay.sql"
       - ".github/workflows/disposable-migration-replay.yml"
@@ -37,7 +47,7 @@ permissions:
 
 concurrency:
   group: disposable-migration-replay-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   migration-replay:
@@ -45,6 +55,9 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Replay the immutable PR head, not GitHub's synthetic refs/pull/<n>/merge commit.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: supabase/setup-cli@v1
         with:
           version: 2.122.0
@@ -52,6 +65,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          artifact_dir="$GITHUB_WORKSPACE/replay-artifacts"
+          mkdir -p "$artifact_dir"
+          {
+            echo "repository=dlice8888/dlice-landing-page"
+            echo "event=$GITHUB_EVENT_NAME"
+            echo "ref=$GITHUB_REF"
+            echo "github_sha=$GITHUB_SHA"
+            if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+              echo "candidate_head_sha=$(python3 -c 'import json,os; print(json.load(open(os.environ["GITHUB_EVENT_PATH"]))["pull_request"]["head"]["sha"])')"
+            else
+              echo "candidate_head_sha=$GITHUB_SHA"
+            fi
+            echo "run_id=$GITHUB_RUN_ID"
+            echo "run_attempt=$GITHUB_RUN_ATTEMPT"
+          } > "$artifact_dir/metadata.txt"
+          exec > >(tee "$artifact_dir/replay.log") 2>&1
           tmp="$(mktemp -d)"
           function_pid=""
           cleanup() {
@@ -105,7 +134,7 @@ jobs:
           # Inject isolated canonical tenant fixture before Supabase startup/migration replay.
           cp "$GITHUB_WORKSPACE/tests/fixtures/canonical-tenant-replay.sql" \
             supabase/migrations/20261212192429_canonical_tenant_replay_fixture.sql
-          echo "Replay commit: $GITHUB_SHA"
+          echo "Replay commit: $(git rev-parse HEAD)"
           echo "Migration files in disposable replay: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
           start_log="$tmp/supabase-start.log"
           if ! supabase start >"$start_log" 2>&1; then
@@ -202,6 +231,15 @@ jobs:
             exit 1
           fi
           echo "PASS: local supplier invoice intake, idempotency and cross-tenant denial completed."
+          if ! LOCAL_SUPABASE_PROJECT_DIR="$tmp" \
+            LOCAL_SUPABASE_DISPOSABLE_CONFIRMED=yes \
+            node "$GITHUB_WORKSPACE/tests/runtime/reseller-payment-lifecycle-local.mjs"; then
+            echo "::group::Reseller payment lifecycle runtime diagnostics"
+            tail -n 160 "$tmp/dlice-orders-functions.log" || true
+            echo "::endgroup::"
+            exit 1
+          fi
+          echo "PASS: reseller payment decision/settlement RPC guards, RLS denial and authenticated Edge action gates completed."
           kill "$function_pid"
           wait "$function_pid" 2>/dev/null || true
           function_pid=""
@@ -219,3 +257,11 @@ jobs:
             done
             exit 1
           fi
+      - name: Upload disposable replay evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: disposable-migration-replay-${{ github.run_id }}-${{ github.run_attempt }}
+          path: replay-artifacts/
+          if-no-files-found: error
+          retention-days: 30

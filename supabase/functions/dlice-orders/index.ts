@@ -363,14 +363,33 @@ Deno.serve(async (req: Request): Promise<Response> => {
       .order("display_order")
       .order("name");
     if (error) return fail("Menu belum dapat dimuat.", 500, origin);
-    const products = (data ?? []).map((p) => ({
-      ...p,
-      // Checkout resolves the current Owner policy in the database. Never send a legacy
-      // global product price to the public page as if it were the buyer's final price.
-      unit_price_idr: null,
-      image_url: p.image_path ? admin.storage.from("dlice-product-photos").getPublicUrl(p.image_path).data.publicUrl : null,
+    // Resolve the standard-buyer price server-side from the Owner-controlled policy.
+    // Never return reseller tiers or trust a price supplied by the browser.
+    const businessAt = new Date().toISOString();
+    const pricedProducts = await Promise.all((data ?? []).map(async (p) => {
+      const { data: resolvedPrice, error: priceError } = await admin.rpc("dlice_resolve_customer_product_price", {
+        p_seller_tenant_id: seller.id,
+        p_customer_type: "standard",
+        p_branch_id: null,
+        p_product_id: p.id,
+        p_quantity: 1,
+        p_business_at: businessAt,
+      });
+      if (priceError || !resolvedPrice || !Number.isSafeInteger(Number(resolvedPrice.unitPriceIdr)) || Number(resolvedPrice.unitPriceIdr) <= 0 || !Number.isSafeInteger(Number(resolvedPrice.policyVersion)) || Number(resolvedPrice.policyVersion) < 1) {
+        logEdgeDiagnostic("public_catalog_price_resolution_failed", { productId: p.id, code: priceError?.code ?? "INVALID_PRICE" });
+        return null;
+      }
+      return {
+        ...p,
+        unit_price_idr: Number(resolvedPrice.unitPriceIdr),
+        price_policy_version: Number(resolvedPrice.policyVersion),
+        image_url: p.image_path ? admin.storage.from("dlice-product-photos").getPublicUrl(p.image_path).data.publicUrl : null,
+      };
     }));
-    return json({ products }, 200, origin);
+    if (pricedProducts.some((product) => product === null)) {
+      return fail("Harga pembeli belum dapat diverifikasi. Katalog sementara tidak dapat ditampilkan.", 503, origin);
+    }
+    return json({ products: pricedProducts }, 200, origin);
   }
 
 
@@ -749,6 +768,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-list-reseller-sales-orders": "orders",
     "erp-create-reseller-sales-order": "orders",
     "erp-edit-reseller-sales-order": "orders",
+    "erp-submit-reseller-order-payment": "orders",
+    "erp-list-reseller-order-payments": "orders",
+    "erp-decide-reseller-order-payment": "finance",
+    "erp-create-reseller-settlement": "finance",
+    "erp-list-reseller-finance-account-mappings": "finance",
+    "erp-save-reseller-finance-account-mapping": "finance",
     "admin-list-orders": "orders",
     "admin-update-status": "orders",
     "admin-verify-payment": "orders",
@@ -847,7 +872,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const requiredPermission = permissionForAction[action];
-  const resellerOrderActions = new Set(["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order","erp-edit-reseller-sales-order"]);
+  const resellerOrderActions = new Set(["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-create-reseller-sales-order","erp-edit-reseller-sales-order","erp-submit-reseller-order-payment","erp-list-reseller-order-payments"]);
   if (requiredPermission && !isPlatformOwner && !actor.profile.permissions.includes("*") &&
       !actor.profile.permissions.includes(requiredPermission) && !resellerOrderActions.has(action)) {
     return fail("Akses ditolak. Pemilik belum memberikan izin untuk bagian ini.", 403, origin);
@@ -1226,7 +1251,7 @@ if (action === "admin-set-profile-role") {
         !["central", "regional", "branch"].includes(scope) ||
         !Number.isSafeInteger(minQuantity) || minQuantity < 1 ||
         (maxQuantity !== null && (!Number.isSafeInteger(maxQuantity) || maxQuantity < minQuantity)) ||
-        !Number.isSafeInteger(unitPriceIdr) || unitPriceIdr < 0 ||
+        !Number.isSafeInteger(unitPriceIdr) || unitPriceIdr <= 0 ||
         !Number.isFinite(effectiveFrom.getTime()) ||
         (effectiveTo && !Number.isFinite(effectiveTo.getTime())) ||
         reason.length < 8 || idempotencyKey.length < 8) {
@@ -3753,10 +3778,149 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
     }
   }
 
+  if (["erp-submit-reseller-order-payment","erp-list-reseller-order-payments"].includes(action)) {
+    const branchId=safeText(body.branch_id,80);
+    const orderId=safeText(body.order_id,80);
+    if(!/^[0-9a-f-]{36}$/i.test(branchId)||!/^[0-9a-f-]{36}$/i.test(orderId))
+      return fail("Cabang dan order reseller wajib dipilih.",422,origin);
+    if(!await branchAccess(branchId))return fail("Akses cabang reseller tidak diizinkan.",403,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("id,tenant_id,status").eq("id",branchId).maybeSingle();
+    if(branchError)return fail("Scope cabang belum dapat diverifikasi.",503,origin);
+    if(!branch||branch.status!=="active")return fail("Cabang reseller tidak ditemukan atau tidak aktif.",404,origin);
+    const {data:resellerTenant,error:resellerTenantError}=await admin.from("tenants").select("id,account_type,status").eq("id",branch.tenant_id).maybeSingle();
+    if(resellerTenantError)return fail("Tenant reseller belum dapat diverifikasi.",503,origin);
+    if(!resellerTenant||resellerTenant.account_type!=="reseller"||!["active","trial"].includes(resellerTenant.status))
+      return fail("Workspace ini hanya tersedia untuk tenant Reseller aktif.",403,origin);
+    const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
+    if(sellerError||!seller)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
+    const {data:order,error:orderError}=await admin.from("reseller_sales_orders")
+      .select("id,seller_tenant_id,reseller_tenant_id,reseller_branch_id,order_status,approval_status,pricing_state,payment_status,total_idr")
+      .eq("id",orderId).eq("seller_tenant_id",seller.id).eq("reseller_tenant_id",branch.tenant_id)
+      .eq("reseller_branch_id",branchId).maybeSingle();
+    if(orderError)return fail("Order reseller belum dapat diverifikasi.",503,origin);
+    if(!order)return fail("Order tidak ditemukan pada cabang reseller ini.",404,origin);
+    if(action==="erp-list-reseller-order-payments"){
+      const {data:payments,error}=await admin.from("reseller_order_payment_records")
+        .select("id,payment_method,amount_idr,provider_reference,status,submitted_at,decided_at,decision_note,settled_at")
+        .eq("seller_tenant_id",seller.id).eq("reseller_tenant_id",branch.tenant_id)
+        .eq("reseller_order_id",orderId).order("submitted_at",{ascending:false});
+      if(error)return fail("Riwayat pembayaran reseller belum tersedia. Terapkan migration lifecycle terlebih dahulu.",503,origin);
+      const {data:receipts, error:receiptError}=await admin.from("reseller_order_receipts")
+        .select("id,receipt_number,receipt_version,snapshot,snapshot_sha256,issued_at")
+        .eq("seller_tenant_id",seller.id).eq("reseller_order_id",orderId).order("receipt_version",{ascending:false});
+      if(receiptError)return fail("Receipt reseller belum tersedia.",503,origin);
+      return json({payments:payments||[],receipts:receipts||[]},200,origin);
+    }
+    const method=safeText(body.payment_method,30);
+    const amount=Number(body.amount_idr);
+    const proofPath=safeText(body.proof_storage_path,512);
+    const key=safeText(body.idempotency_key,160);
+    if(!["bank_transfer","qris"].includes(method)||!Number.isSafeInteger(amount)||amount<=0||
+       !proofPath.startsWith(orderId+"/")||proofPath.includes("..")||key.length<8)
+      return fail("Metode, nominal, bukti pembayaran, dan kunci idempotensi tidak valid.",422,origin);
+    if(order.order_status!=="submitted"&&order.order_status!=="accepted")return fail("Order belum dapat dibayar pada status ini.",409,origin);
+    if(order.pricing_state!=="finalized"||!["approved","not_required"].includes(order.approval_status))
+      return fail("Order belum disetujui dan difinalisasi.",409,origin);
+    if(order.payment_status!=="unpaid"||amount!==Number(order.total_idr))
+      return fail("Nominal pembayaran harus sama dengan total order yang final dan belum lunas.",409,origin);
+    const {data:existing,error:existingError}=await admin.from("reseller_order_payment_records")
+      .select("id,reseller_order_id,payment_method,amount_idr,proof_storage_path,idempotency_key,status")
+      .eq("seller_tenant_id",seller.id).eq("reseller_tenant_id",branch.tenant_id)
+      .eq("idempotency_key",key).maybeSingle();
+    if(existingError)return fail("Idempotensi pembayaran belum dapat diverifikasi.",503,origin);
+    if(existing){
+      if(existing.reseller_order_id!==orderId||existing.payment_method!==method||Number(existing.amount_idr)!==amount||existing.proof_storage_path!==proofPath)
+        return fail("Kunci idempotensi sudah digunakan untuk pembayaran berbeda.",409,origin);
+      return json({payment:existing,replayed:true},200,origin);
+    }
+    const {data:openPayments,error:openError}=await admin.from("reseller_order_payment_records")
+      .select("id,status").eq("reseller_order_id",orderId).in("status",["submitted","verified","settled"]).limit(1);
+    if(openError)return fail("Status pembayaran sebelumnya belum dapat diperiksa.",503,origin);
+    if(openPayments?.length)return fail("Order sudah memiliki pembayaran yang sedang diproses.",409,origin);
+    const {data:signedProof,error:proofError}=await admin.storage.from("dlice-payment-proofs").createSignedUrl(proofPath,60);
+    if(proofError||!signedProof?.signedUrl)return fail("File bukti pembayaran tidak ditemukan atau tidak dapat diverifikasi.",422,origin);
+    const {data:payment,error:insertError}=await admin.from("reseller_order_payment_records").insert({
+      seller_tenant_id:seller.id,reseller_tenant_id:branch.tenant_id,reseller_order_id:orderId,
+      reseller_branch_id:branchId,payment_method:method,amount_idr:amount,proof_storage_path:proofPath,
+      provider_reference:safeText(body.provider_reference,120)||null,idempotency_key:key,
+      submitted_by:actor.user.id,status:"submitted",
+    }).select("id,payment_method,amount_idr,provider_reference,status,submitted_at").single();
+    if(insertError||!payment)return fail("Pengajuan pembayaran gagal disimpan; periksa apakah kunci sudah pernah dipakai.",409,origin);
+    return json({payment,replayed:false},201,origin);
+  }
+
+  if (action === "erp-decide-reseller-order-payment") {
+    if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan untuk memverifikasi pembayaran reseller.",403,origin);
+    const paymentId=safeText(body.payment_id,80),decision=safeText(body.decision,20),note=safeText(body.note,1000);
+    if(!/^[0-9a-f-]{36}$/i.test(paymentId)||!["verified","rejected"].includes(decision)||
+       (decision==="rejected"&&note.length<8))return fail("ID pembayaran, keputusan, dan alasan penolakan tidak valid.",422,origin);
+    const {data,error}=await admin.rpc("reseller_decide_order_payment_atomic",{
+      p_payment_id:paymentId,p_actor_user_id:actor.user.id,p_decision:decision,p_note:note||null,
+    });
+    if(error)return fail(error.message?.includes("SELF_APPROVAL_DENIED")?"Pembuat pembayaran tidak boleh memverifikasi pembayarannya sendiri.":error.message?.includes("ALREADY_DECIDED")?"Pembayaran sudah memiliki keputusan.":"Keputusan pembayaran reseller ditolak oleh kontrol Finance.",409,origin);
+    return json({decision:data},200,origin);
+  }
+
+  if (action === "erp-list-reseller-finance-account-mappings") {
+    if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
+    const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
+    if(sellerError||!seller)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
+    const {data:mappings,error}=await admin.from("reseller_finance_account_mappings")
+      .select("id,tenant_id,purpose,account_id,approved_by,approved_at,is_active,finance_chart_of_accounts(account_code,account_name,account_nature,is_active,is_postable)")
+      .eq("tenant_id",seller.id).order("purpose");
+    if(error)return fail("Pemetaan COA reseller belum tersedia.",503,origin);
+    return json({mappings:mappings||[]},200,origin);
+  }
+
+  if (action === "erp-save-reseller-finance-account-mapping") {
+    if(!isPlatformOwner)return fail("Persetujuan mapping COA hanya dapat dilakukan Platform Owner.",403,origin);
+    const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
+    if(sellerError||!seller)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
+    const purpose=safeText(body.purpose,40),accountId=safeText(body.account_id,80);
+    const expectedNature=purpose==="payment_fee_expense"?"expense":purpose==="bank_asset"||purpose==="reseller_receivable"?"asset":null;
+    if(!expectedNature||!/^[0-9a-f-]{36}$/i.test(accountId))return fail("Tujuan mapping atau akun COA tidak valid.",422,origin);
+    const {data:account,error:accountError}=await admin.from("finance_chart_of_accounts")
+      .select("id,tenant_id,account_nature,is_active,is_postable").eq("tenant_id",seller.id).eq("id",accountId).maybeSingle();
+    if(accountError)return fail("Akun COA belum dapat diverifikasi.",503,origin);
+    if(!account||account.account_nature!==expectedNature||!account.is_active||!account.is_postable)
+      return fail("Akun harus aktif, dapat diposting, dan sesuai sifat akun untuk tujuan mapping.",422,origin);
+    const {data:mapping,error}=await admin.from("reseller_finance_account_mappings").upsert({
+      tenant_id:seller.id,purpose,account_id:accountId,approved_by:actor.user.id,approved_at:new Date().toISOString(),is_active:true,
+    },{onConflict:"tenant_id,purpose"}).select("id,tenant_id,purpose,account_id,approved_by,approved_at,is_active").single();
+    if(error||!mapping)return fail("Mapping COA reseller gagal disimpan.",409,origin);
+    await admin.from("admin_audit_logs").insert({actor_user_id:actor.user.id,action:"approve_reseller_finance_account_mapping",
+      entity_type:"reseller_finance_account_mapping",entity_id:mapping.id,metadata:{tenant_id:seller.id,purpose,account_id:accountId}});
+    return json({mapping},200,origin);
+  }
+
+  if (action === "erp-create-reseller-settlement") {
+    if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan untuk membuat settlement reseller.",403,origin);
+    const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
+    if(sellerError||!seller)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
+    const code=safeText(body.settlement_code,60),method=safeText(body.payment_method,30);
+    const date=safeText(body.settlement_date,10),gross=Number(body.gross_amount_idr),fee=Number(body.fee_amount_idr??0);
+    const received=Number(body.received_amount_idr),providerReference=safeText(body.provider_reference,120);
+    const notes=safeText(body.notes,500);
+    if(!code||!["bank_transfer","qris"].includes(method)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||
+       !Number.isSafeInteger(gross)||gross<=0||!Number.isSafeInteger(fee)||fee<0||fee>=gross||
+       !Number.isSafeInteger(received)||received!==gross-fee||providerReference.length<4||notes.length<8)
+      return fail("Settlement membutuhkan metode, tanggal, bruto/fee/net, referensi bank/provider, dan catatan bukti yang cocok.",422,origin);
+    const {data:settlement,error}=await admin.from("payment_settlements").insert({
+      tenant_id:seller.id,settlement_code:code,payment_method:method,provider_reference:providerReference,
+      settlement_date:date,gross_amount_idr:gross,fee_amount_idr:fee,net_amount_idr:gross-fee,
+      received_amount_idr:received,notes,
+    }).select("*").single();
+    if(error||!settlement)return fail("Settlement reseller gagal dibuat; kode atau referensi mungkin sudah digunakan.",409,origin);
+    await admin.from("admin_audit_logs").insert({actor_user_id:actor.user.id,action:"create_reseller_payment_settlement",
+      entity_type:"payment_settlement",entity_id:settlement.id,metadata:{tenant_id:seller.id,provider_reference:providerReference,
+      gross_amount_idr:gross,fee_amount_idr:fee,net_amount_idr:gross-fee}});
+    return json({settlement},201,origin);
+  }
+
   if (action === "erp-list-branches") {
     const ids=await branchIdsForActor().catch(()=>[]);
     let resellerWorkspaceAllowed=false;
-    if(!isOwner&&!["branches","pos","inventory","procurement","finance","reports","hr","staff"].some(hasPerm)&&ids.length){
+    if(!isOwner&&ids.length){
       const scopedBranches=await admin.from("branches").select("tenant_id").in("id",ids);
       const scopedTenantIds=[...new Set((scopedBranches.data||[]).map((row:any)=>row.tenant_id))];
       if(!scopedBranches.error&&scopedTenantIds.length){
@@ -3769,7 +3933,7 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
     q=ids?.length?q.in("id",ids):q.eq("id","00000000-0000-0000-0000-000000000000");
     const {data,error}=await q;
     if(error)return fail("Daftar cabang gagal dimuat.",500,origin);
-    return json({branches:data||[]},200,origin);
+    return json({branches:data||[],resellerWorkspaceAllowed},200,origin);
   }
 
   if (action === "erp-save-branch") {
@@ -5554,12 +5718,21 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
     if(settlementError||!settlement)return fail("Settlement tidak ditemukan.",404,origin);
     const hasPos=items.some(item=>item&&typeof item.pos_sale_id==="string");
     const hasPaymentRecords=items.some(item=>item&&typeof item.payment_record_id==="string");
-    if(hasPos&&hasPaymentRecords)return fail("Satu settlement tidak boleh mencampur POS sale dan payment record.",422,origin);
+    const hasResellerPayments=items.some(item=>item&&typeof item.reseller_order_payment_id==="string");
+    if(Number(hasPos)+Number(hasPaymentRecords)+Number(hasResellerPayments)!==1)
+      return fail("Satu settlement hanya boleh memuat satu jenis sumber transaksi.",422,origin);
     let data: any = null;
     let error: { message?: string } | null = null;
     if(hasPos){
       if(!settlement.tenant_id||!items.every(item=>item&&typeof item.pos_sale_id==="string"&&Number.isSafeInteger(item.amount_idr)&&item.amount_idr>0))return fail("Item POS atau tenant settlement tidak valid.",422,origin);
       ({data,error}=await admin.rpc("pos_reconcile_settlement_atomic",{p_tenant_id:settlement.tenant_id,p_actor_user_id:actor.user.id,p_settlement_id:id,p_items:items}));
+    }else if(hasResellerPayments){
+      if(!settlement.tenant_id||!await hasFinanceHQ()||
+         !items.every(item=>item&&typeof item.reseller_order_payment_id==="string"&&Number.isSafeInteger(item.amount_idr)&&item.amount_idr>0))
+        return fail("Item pembayaran reseller atau akses Finance tidak valid.",403,origin);
+      ({data,error}=await admin.rpc("reseller_reconcile_settlement_atomic",{
+        p_tenant_id:settlement.tenant_id,p_actor_user_id:actor.user.id,p_settlement_id:id,p_items:items,
+      }));
     }else{
       ({data,error}=await admin.rpc("erp_match_payment_settlement",{p_settlement_id:id,p_items:items,p_actor_user_id:actor.user.id}));
     }
