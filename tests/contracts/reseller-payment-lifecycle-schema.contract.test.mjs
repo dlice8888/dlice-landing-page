@@ -63,3 +63,8 @@ test("reseller Finance journals require an open fiscal period and client grants 
   assert.match(migration, /REVOKE ALL ON TABLE public\.reseller_finance_account_mappings FROM anon, authenticated/);
   assert.match(migration, /REVOKE ALL ON TABLE public\.reseller_order_receipts FROM anon, authenticated/);
 });
+
+test("reseller settlement net receipt must be positive before Finance journal posting", () => {
+  assert.match(migration, /v_settlement\.net_amount_idr <= 0/);
+  assert.match(migration, /RESELLER_FISCAL_PERIOD_NOT_OPEN/);
+});
