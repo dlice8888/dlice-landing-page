@@ -46,7 +46,7 @@ jobs:
             exit 1
           }
           test -f supabase/migrations/20261223160000_reseller_payment_lifecycle_settlement_finance.sql
-          if grep -Eq 'supabase (db push|migration up|migration repair)' .github/workflows/staging-migration-reconciliation.yml; then
+          if grep -Eiq 'supabase[[:space:]]+(db[[:space:]]+push|migration[[:space:]]+up|migration[[:space:]]+repair)' .github/workflows/staging-migration-reconciliation.yml; then
             echo "::error::Read-only reconciliation workflow must never apply or repair migrations."
             exit 1
           fi
