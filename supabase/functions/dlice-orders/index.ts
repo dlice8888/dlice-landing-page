@@ -3850,7 +3850,11 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
   }
 
   if (action === "erp-decide-reseller-order-payment") {
-    if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan untuk memverifikasi pembayaran reseller.",403,origin);
+    const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
+    if(sellerError||!seller)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
+    const financeScope=await hasHQPermissionForTenant("finance",seller.id);
+    if(financeScope===null)return fail("Otorisasi Finance tenant gagal diperiksa.",503,origin);
+    if(!financeScope)return fail("Akses Finance Head Office pada tenant penjual diperlukan.",403,origin);
     const paymentId=safeText(body.payment_id,80),decision=safeText(body.decision,20),note=safeText(body.note,1000);
     if(!/^[0-9a-f-]{36}$/i.test(paymentId)||!["verified","rejected"].includes(decision)||
        (decision==="rejected"&&note.length<8))return fail("ID pembayaran, keputusan, dan alasan penolakan tidak valid.",422,origin);
@@ -3862,7 +3866,11 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
   }
 
   if (action === "erp-list-reseller-finance-account-mappings") {
-    if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
+    const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
+    if(sellerError||!seller)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
+    const financeScope=await hasHQPermissionForTenant("finance",seller.id);
+    if(financeScope===null)return fail("Otorisasi Finance tenant gagal diperiksa.",503,origin);
+    if(!financeScope)return fail("Akses Finance Head Office pada tenant penjual diperlukan.",403,origin);
     const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
     if(sellerError||!seller)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
     const {data:mappings,error}=await admin.from("reseller_finance_account_mappings")
@@ -3894,7 +3902,11 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
   }
 
   if (action === "erp-create-reseller-settlement") {
-    if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan untuk membuat settlement reseller.",403,origin);
+    const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
+    if(sellerError||!seller)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
+    const financeScope=await hasHQPermissionForTenant("finance",seller.id);
+    if(financeScope===null)return fail("Otorisasi Finance tenant gagal diperiksa.",503,origin);
+    if(!financeScope)return fail("Akses Finance Head Office pada tenant penjual diperlukan.",403,origin);
     const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
     if(sellerError||!seller)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
     const code=safeText(body.settlement_code,60),method=safeText(body.payment_method,30);
@@ -5711,11 +5723,13 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
   }
 
   if (action === "erp-match-settlement") {
-    if(!await hasFinanceHQ())return fail("Akses Finance Head Office diperlukan.",403,origin);
     const id=safeText(body.settlement_id,80),items=body.items;
     if(!id||!Array.isArray(items)||!items.length||items.length>500)return fail("Pilih transaksi untuk dicocokkan.",422,origin);
     const {data:settlement,error:settlementError}=await admin.from("payment_settlements").select("id,tenant_id,payment_method").eq("id",id).maybeSingle();
     if(settlementError||!settlement)return fail("Settlement tidak ditemukan.",404,origin);
+    const financeScope=settlement.tenant_id?await hasHQPermissionForTenant("finance",settlement.tenant_id):false;
+    if(financeScope===null)return fail("Otorisasi Finance tenant gagal diperiksa.",503,origin);
+    if(!financeScope)return fail("Akses Finance Head Office pada tenant settlement diperlukan.",403,origin);
     const hasPos=items.some(item=>item&&typeof item.pos_sale_id==="string");
     const hasPaymentRecords=items.some(item=>item&&typeof item.payment_record_id==="string");
     const hasResellerPayments=items.some(item=>item&&typeof item.reseller_order_payment_id==="string");
@@ -5727,7 +5741,7 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
       if(!settlement.tenant_id||!items.every(item=>item&&typeof item.pos_sale_id==="string"&&Number.isSafeInteger(item.amount_idr)&&item.amount_idr>0))return fail("Item POS atau tenant settlement tidak valid.",422,origin);
       ({data,error}=await admin.rpc("pos_reconcile_settlement_atomic",{p_tenant_id:settlement.tenant_id,p_actor_user_id:actor.user.id,p_settlement_id:id,p_items:items}));
     }else if(hasResellerPayments){
-      if(!settlement.tenant_id||!await hasFinanceHQ()||
+      if(!settlement.tenant_id||
          !items.every(item=>item&&typeof item.reseller_order_payment_id==="string"&&Number.isSafeInteger(item.amount_idr)&&item.amount_idr>0))
         return fail("Item pembayaran reseller atau akses Finance tidak valid.",403,origin);
       ({data,error}=await admin.rpc("reseller_reconcile_settlement_atomic",{
