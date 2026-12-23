@@ -3,14 +3,6 @@ name: Staging Tenant Isolation Acceptance
 # Manual, read-only acceptance can run against the deployed staging Edge Function from staging or this reviewed candidate branch.
 on:
   workflow_dispatch:
-  push:
-    branches: [staging, chore/staging-role-account-identifiers, fix/cross-module-423-blocked-and-pr-inventory-20261221]
-    paths:
-      - ".github/workflows/staging-tenant-isolation-acceptance.yml"
-      - "tests/runtime/dlice-tenant-jwt-isolation.mjs"
-      - "tests/runtime/dlice-orders-auth-action-probes.mjs"
-      - "tests/runtime/dlice-cross-module-negative-acceptance.mjs"
-      - "tests/contracts/cross-module-negative-acceptance-contract.test.mjs"
 
 permissions:
   contents: read
@@ -21,7 +13,7 @@ concurrency:
 
 jobs:
   tenant-isolation:
-    if: github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/chore/staging-role-account-identifiers' || github.ref == 'refs/heads/fix/cross-module-423-blocked-and-pr-inventory-20261221'
+    if: github.ref == 'refs/heads/staging'
     name: Run read-only role-based P01-P15
     runs-on: ubuntu-latest
     environment: staging
@@ -30,7 +22,7 @@ jobs:
       - name: Require trusted staging or reviewed candidate ref
         run: |
           set -euo pipefail
-          [[ "${GITHUB_REF}" == "refs/heads/staging" || "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" || "${GITHUB_REF}" == "refs/heads/fix/cross-module-423-blocked-and-pr-inventory-20261221" ]] || {
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
             echo "::error::This workflow can run only from staging or the reviewed role-identity candidate branch."
             exit 1
           }
@@ -42,6 +34,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22"
+
+      - name: Validate complete P01-P15 runner and contract without Staging credentials
+        run: |
+          set -euo pipefail
+          node --check tests/runtime/dlice-tenant-jwt-isolation.mjs
+          node --test tests/contracts/tenant-runtime-probe-contract.test.mjs
+
 
       - name: Require fail-closed flags and staging credentials before read-only probes
         env:
