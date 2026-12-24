@@ -636,6 +636,12 @@ BEGIN
      ) THEN
     RAISE EXCEPTION USING errcode='42501',message='RESELLER_FULFILLMENT_ACTOR_SCOPE_DENIED';
   END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.admin_profiles ap
+    WHERE ap.user_id=p_actor_user_id AND ap.is_active IS TRUE
+  ) THEN
+    RAISE EXCEPTION USING errcode='42501',message='RESELLER_FULFILLMENT_ADMIN_PROFILE_REQUIRED';
+  END IF;
 
   SELECT * INTO v_order
   FROM public.reseller_sales_orders
@@ -677,8 +683,7 @@ BEGIN
   v_fulfillment_date := (v_now AT TIME ZONE v_order.timezone)::date;
   SELECT id INTO v_period_id
   FROM public.fiscal_periods
-  WHERE tenant_id=p_tenant_id
-    AND starts_on <= v_fulfillment_date
+  WHERE starts_on <= v_fulfillment_date
     AND ends_on >= v_fulfillment_date
     AND status IN ('open','reopened')
   ORDER BY starts_on DESC LIMIT 1 FOR UPDATE;
