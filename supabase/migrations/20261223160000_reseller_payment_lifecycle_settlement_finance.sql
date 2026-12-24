@@ -92,6 +92,7 @@ CREATE TABLE public.reseller_finance_account_mappings (
   account_id uuid NOT NULL,
   approved_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   approved_at timestamptz NOT NULL DEFAULT statement_timestamp(),
+  idempotency_key text NOT NULL CHECK (length(btrim(idempotency_key)) BETWEEN 8 AND 160),
   is_active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT statement_timestamp(),
   CONSTRAINT reseller_finance_mapping_account_fk
@@ -759,6 +760,101 @@ END;
 $;
 REVOKE ALL ON FUNCTION public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text) TO service_role;
+
+
+
+-- Owner/Finance-controlled, tenant-scoped COA mapping with explicit account
+-- nature validation and idempotent audit history.
+CREATE OR REPLACE FUNCTION public.reseller_set_finance_account_mapping_atomic(
+  p_tenant_id uuid,
+  p_actor_user_id uuid,
+  p_purpose text,
+  p_account_id uuid,
+  p_idempotency_key text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $
+DECLARE
+  v_mapping public.reseller_finance_account_mappings%rowtype;
+  v_account public.finance_chart_of_accounts%rowtype;
+  v_membership_role text;
+  v_expected_nature text;
+  v_now timestamptz := statement_timestamp();
+BEGIN
+  IF coalesce(auth.jwt()->>'role','') <> 'service_role' THEN
+    RAISE EXCEPTION USING errcode='42501',message='RESELLER_FINANCE_MAPPING_SERVICE_ROLE_REQUIRED';
+  END IF;
+  IF p_tenant_id IS NULL OR p_actor_user_id IS NULL OR p_account_id IS NULL
+     OR p_purpose NOT IN ('bank_asset','reseller_customer_advance','reseller_sales_revenue','payment_fee_expense')
+     OR length(btrim(coalesce(p_idempotency_key,''))) NOT BETWEEN 8 AND 160 THEN
+    RAISE EXCEPTION USING errcode='22023',message='RESELLER_FINANCE_MAPPING_INPUT_INVALID';
+  END IF;
+
+  SELECT role INTO v_membership_role
+  FROM public.tenant_memberships
+  WHERE tenant_id=p_tenant_id AND user_id=p_actor_user_id AND status='active';
+  IF coalesce(v_membership_role,'') NOT IN ('tenant_owner','tenant_admin','finance')
+     AND NOT EXISTS (
+       SELECT 1 FROM auth.users au
+       JOIN public.admin_profiles ap ON ap.user_id=au.id
+       WHERE au.id=p_actor_user_id AND ap.is_active=true AND ap.role='owner'
+         AND au.raw_app_meta_data->'platform_owner'='true'::jsonb
+     ) THEN
+    RAISE EXCEPTION USING errcode='42501',message='RESELLER_FINANCE_MAPPING_OWNER_OR_FINANCE_REQUIRED';
+  END IF;
+
+  v_expected_nature := CASE p_purpose
+    WHEN 'bank_asset' THEN 'asset'
+    WHEN 'reseller_customer_advance' THEN 'liability'
+    WHEN 'reseller_sales_revenue' THEN 'revenue'
+    WHEN 'payment_fee_expense' THEN 'expense'
+  END;
+  SELECT * INTO v_account
+  FROM public.finance_chart_of_accounts
+  WHERE id=p_account_id AND tenant_id=p_tenant_id
+    AND is_active IS TRUE AND is_postable IS TRUE
+    AND account_nature=v_expected_nature;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION USING errcode='23514',message='RESELLER_FINANCE_MAPPING_ACCOUNT_SCOPE_OR_NATURE_INVALID';
+  END IF;
+
+  SELECT * INTO v_mapping
+  FROM public.reseller_finance_account_mappings
+  WHERE tenant_id=p_tenant_id AND purpose=p_purpose
+  FOR UPDATE;
+  IF FOUND AND v_mapping.idempotency_key=p_idempotency_key THEN
+    IF v_mapping.account_id=p_account_id AND v_mapping.is_active IS TRUE THEN
+      RETURN jsonb_build_object('ok',true,'mapping_id',v_mapping.id,'purpose',p_purpose,'account_id',p_account_id,'replayed',true);
+    END IF;
+    RAISE EXCEPTION USING errcode='23505',message='RESELLER_FINANCE_MAPPING_IDEMPOTENCY_CONFLICT';
+  END IF;
+
+  INSERT INTO public.reseller_finance_account_mappings(
+    tenant_id,purpose,account_id,approved_by,approved_at,idempotency_key,is_active
+  ) VALUES (
+    p_tenant_id,p_purpose,p_account_id,p_actor_user_id,v_now,btrim(p_idempotency_key),true
+  )
+  ON CONFLICT (tenant_id,purpose) DO UPDATE
+    SET account_id=EXCLUDED.account_id,approved_by=EXCLUDED.approved_by,
+        approved_at=EXCLUDED.approved_at,idempotency_key=EXCLUDED.idempotency_key,is_active=true
+  RETURNING * INTO v_mapping;
+
+  INSERT INTO public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+  VALUES(p_actor_user_id,'reseller_finance_account_mapping_set',
+    'reseller_finance_account_mapping',v_mapping.id::text,
+    jsonb_build_object('tenant_id',p_tenant_id,'purpose',p_purpose,
+      'account_id',p_account_id,'account_code',v_account.account_code,
+      'account_nature',v_expected_nature));
+
+  RETURN jsonb_build_object('ok',true,'mapping_id',v_mapping.id,
+    'purpose',p_purpose,'account_id',p_account_id,'account_nature',v_expected_nature,'replayed',false);
+END;
+$;
+REVOKE ALL ON FUNCTION public.reseller_set_finance_account_mapping_atomic(uuid,uuid,text,uuid,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.reseller_set_finance_account_mapping_atomic(uuid,uuid,text,uuid,text) TO service_role;
 
 
 COMMIT;
