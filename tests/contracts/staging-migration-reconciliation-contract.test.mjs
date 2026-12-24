@@ -54,6 +54,11 @@ test("reseller settlement posts customer advances, never premature revenue", () 
   assert.ok(migration.includes("'reseller_customer_advance'"));
   assert.ok(migration.includes("'reseller_sales_revenue'"));
   assert.ok(!migration.includes("'reseller_receivable'"));
+  assert.ok(migration.includes("CREATE OR REPLACE FUNCTION public.reseller_set_finance_account_mapping_atomic"));
+  assert.ok(migration.includes("RESELLER_FINANCE_MAPPING_OWNER_OR_FINANCE_REQUIRED"));
+  assert.ok(migration.includes("RESELLER_FINANCE_MAPPING_ACCOUNT_SCOPE_OR_NATURE_INVALID"));
+  assert.ok(migration.includes("reseller_finance_mapping_set"));
+  assert.ok(migration.includes("idempotency_key text NOT NULL CHECK"));
   assert.match(migration, /purpose='reseller_customer_advance'[\s\S]*?account_nature='liability'/);
   assert.match(migration, /purpose='payment_fee_expense'[\s\S]*?account_nature='expense'/);
   assert.match(migration, /gross_amount_idr-v_settlement\.fee_amount_idr/);
