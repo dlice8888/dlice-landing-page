@@ -615,6 +615,9 @@ DECLARE
   v_fulfillment_date date;
   v_membership_role text;
 BEGIN
+  IF coalesce(auth.role(),'') <> 'service_role' THEN
+    RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='RESELLER_FULFILLMENT_SERVICE_ROLE_REQUIRED';
+  END IF;
   -- Fail closed until reseller dispatch/POD is canonically linked to this order,
   -- fulfilled quantities are derived from immutable order items, and the
   -- authenticated actor's tenant + branch assignment is validated.
