@@ -615,9 +615,12 @@ DECLARE
   v_fulfillment_date date;
   v_membership_role text;
 BEGIN
-  IF coalesce(auth.jwt()->>'role','') <> 'service_role' THEN
-    RAISE EXCEPTION USING errcode='42501',message='RESELLER_FULFILLMENT_SERVICE_ROLE_REQUIRED';
-  END IF;
+  -- Fail closed until reseller dispatch/POD is canonically linked to this order,
+  -- fulfilled quantities are derived from immutable order items, and the
+  -- authenticated actor's tenant + branch assignment is validated.
+  RAISE EXCEPTION USING ERRCODE='55000',
+    MESSAGE='RESELLER_FULFILLMENT_RECOGNITION_BLOCKED_UNTRUSTED_EVIDENCE';
+
   IF p_tenant_id IS NULL OR p_actor_user_id IS NULL OR p_order_id IS NULL
      OR p_amount_idr IS NULL OR p_amount_idr <= 0
      OR length(btrim(coalesce(p_fulfillment_reference,''))) NOT BETWEEN 8 AND 200
@@ -759,7 +762,7 @@ BEGIN
 END;
 $$;
 REVOKE ALL ON FUNCTION public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text) FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text) TO service_role;
+REVOKE ALL ON FUNCTION public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text) FROM service_role;
 
 
 
