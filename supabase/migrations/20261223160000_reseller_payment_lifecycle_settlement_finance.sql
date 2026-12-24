@@ -787,7 +787,7 @@ BEGIN
   IF coalesce(auth.jwt()->>'role','') <> 'service_role' THEN
     RAISE EXCEPTION USING errcode='42501',message='RESELLER_FINANCE_MAPPING_SERVICE_ROLE_REQUIRED';
   END IF;
-  IF p_tenant_id IS NULL OR p_actor_user_id IS NULL OR p_account_id IS NULL
+  IF p_tenant_id IS NULL OR p_actor_user_id IS NULL OR p_account_id IS NULL OR p_purpose IS NULL
      OR p_purpose NOT IN ('bank_asset','reseller_customer_advance','reseller_sales_revenue','payment_fee_expense')
      OR length(btrim(coalesce(p_idempotency_key,''))) NOT BETWEEN 8 AND 160 THEN
     RAISE EXCEPTION USING errcode='22023',message='RESELLER_FINANCE_MAPPING_INPUT_INVALID';
