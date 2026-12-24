@@ -57,8 +57,8 @@ test("reseller settlement posts customer advances, never premature revenue", () 
   assert.match(migration, /purpose='reseller_customer_advance'[\s\S]*?account_nature='liability'/);
   assert.match(migration, /purpose='payment_fee_expense'[\s\S]*?account_nature='expense'/);
   assert.match(migration, /gross_amount_idr-v_settlement\.fee_amount_idr/);
-  assert.match(migration, /net_amount_idr,v_advance\.account_name/);
-  assert.match(migration, /fee_amount_idr,[\s\S]*?v_advance\.account_name/);
+  assert.match(migration, /v_bank\.account_name,v_advance\.account_name,v_settlement\.net_amount_idr/);
+  assert.match(migration, /v_fee\.account_name,v_advance\.account_name,v_settlement\.fee_amount_idr/);
 });
 
 test("reseller fulfillment recognition is separate, tenant-scoped and idempotent", () => {
