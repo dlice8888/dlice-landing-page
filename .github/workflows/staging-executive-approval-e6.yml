@@ -1,0 +1,90 @@
+name: Staging Executive Approval E6 Acceptance
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/staging-executive-approval-e6.yml"
+      - "tests/staging/executive-approval-positive.mjs"
+      - "tests/runtime/staging-passwordless-auth.mjs"
+      - "tests/runtime/supabase-api-key.mjs"
+  workflow_dispatch:
+    inputs:
+      confirm_staging_approval_mutation:
+        description: "Create and approve one QA-only IDR 1 requisition in dlice-staging; no PO, payment, or stock movement is created."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-executive-approval-e6
+  cancel-in-progress: false
+
+jobs:
+  validate-harness:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate staging approval script syntax
+        run: node --check tests/staging/executive-approval-positive.mjs
+
+  executive-approval-e6:
+    if: ${{ github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_approval_mutation == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: staging
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Preflight fixed staging target and credentials
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_TENANT_A_USER_ID: ${{ secrets.STAGING_TENANT_A_USER_ID }}
+        run: |
+          set +x
+          missing=0
+          for key in STAGING_SUPABASE_URL STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY; do
+            if [ -z "${!key}" ]; then
+              echo "::error title=STAGING PREFLIGHT BLOCKED::$key is missing; no approval mutation may run."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then exit 2; fi
+          if [ "$STAGING_SUPABASE_URL" != "https://higoadrzxnhzbbwhdbmh.supabase.co" ]; then
+            echo "::error title=STAGING PREFLIGHT BLOCKED::URL does not match the fixed staging project."
+            exit 2
+          fi
+          node --input-type=module <<'NODE'
+          import { isServiceRoleKey } from "./tests/runtime/supabase-api-key.mjs";
+          if (!isServiceRoleKey(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY)) process.exit(1);
+          NODE
+      - name: Run independent requester-to-Owner approval E6
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_TENANT_A_USER_ID: ${{ secrets.STAGING_TENANT_A_USER_ID }}
+        run: node tests/staging/executive-approval-positive.mjs
+      - name: Upload sanitized approval E6 evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: executive-approval-e6-${{ github.run_id }}
+          path: artifacts/executive-approval-e6.json
+          if-no-files-found: error
+          retention-days: 30
