@@ -33,6 +33,9 @@ CREATE TABLE public.reseller_order_delivery_dispatches (
     CHECK ((status='delivered') = (delivered_at IS NOT NULL))
 );
 
+ALTER TABLE public.reseller_sales_order_items
+  ADD CONSTRAINT reseller_sales_order_items_order_id_id_key UNIQUE (order_id,id);
+
 CREATE TABLE public.reseller_order_delivery_dispatch_items (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   seller_tenant_id uuid NOT NULL,
@@ -47,6 +50,9 @@ CREATE TABLE public.reseller_order_delivery_dispatch_items (
   CONSTRAINT reseller_delivery_item_order_fk
     FOREIGN KEY (seller_tenant_id,reseller_order_id)
     REFERENCES public.reseller_sales_orders(seller_tenant_id,id) ON DELETE RESTRICT,
+  CONSTRAINT reseller_delivery_item_order_line_fk
+    FOREIGN KEY (reseller_order_id,order_item_id)
+    REFERENCES public.reseller_sales_order_items(order_id,id) ON DELETE RESTRICT,
   CONSTRAINT reseller_delivery_item_dispatch_order_unique UNIQUE (dispatch_id,order_item_id)
 );
 
