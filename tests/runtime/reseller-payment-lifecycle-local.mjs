@@ -175,9 +175,9 @@ const bank = await insert("finance_chart_of_accounts", {
   account_name: "Disposable Reseller Bank", account_nature: "asset", is_active: true,
   is_postable: true, created_by: financeActorId,
 });
-const receivable = await insert("finance_chart_of_accounts", {
-  tenant_id: sellerTenantId, account_code: `RSLREC_${randomUUID().slice(0,8).toUpperCase()}`,
-  account_name: "Disposable Reseller Receivable", account_nature: "asset", is_active: true,
+const customerAdvance = await insert("finance_chart_of_accounts", {
+  tenant_id: sellerTenantId, account_code: `RSLADV_${randomUUID().slice(0,8).toUpperCase()}`,
+  account_name: "Disposable Reseller Customer Advance", account_nature: "liability", is_active: true,
   is_postable: true, created_by: financeActorId,
 });
 const feeAccount = await insert("finance_chart_of_accounts", {
@@ -185,10 +185,10 @@ const feeAccount = await insert("finance_chart_of_accounts", {
   account_name: "Disposable Payment Fee", account_nature: "expense", is_active: true,
   is_postable: true, created_by: financeActorId,
 });
-for (const [purpose, account] of [["bank_asset", bank], ["reseller_receivable", receivable], ["payment_fee_expense", feeAccount]]) {
+for (const [purpose, account] of [["bank_asset", bank], ["reseller_customer_advance", customerAdvance], ["payment_fee_expense", feeAccount]]) {
   await insert("reseller_finance_account_mappings", {
     tenant_id: sellerTenantId, purpose, account_id: account.id,
-    approved_by: financeActorId, is_active: true,
+    approved_by: financeActorId, idempotency_key: `local-${randomUUID()}`, is_active: true,
   });
 }
 await insert("admin_profiles", {
