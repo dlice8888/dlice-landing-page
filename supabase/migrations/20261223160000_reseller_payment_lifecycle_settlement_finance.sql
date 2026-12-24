@@ -88,7 +88,7 @@ CREATE UNIQUE INDEX payment_settlement_items_reseller_payment_once_unique
 CREATE TABLE public.reseller_finance_account_mappings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id uuid NOT NULL REFERENCES public.tenants(id) ON DELETE RESTRICT,
-  purpose text NOT NULL CHECK (purpose IN ('bank_asset','reseller_receivable','payment_fee_expense')),
+  purpose text NOT NULL CHECK (purpose IN ('bank_asset','reseller_customer_advance','reseller_sales_revenue','payment_fee_expense')),
   account_id uuid NOT NULL,
   approved_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   approved_at timestamptz NOT NULL DEFAULT statement_timestamp(),
@@ -204,7 +204,7 @@ DECLARE
   v_count integer := 0;
   v_role text;
   v_bank public.finance_chart_of_accounts%rowtype;
-  v_receivable public.finance_chart_of_accounts%rowtype;
+  v_advance public.finance_chart_of_accounts%rowtype;
   v_fee public.finance_chart_of_accounts%rowtype;
   v_fiscal_period_id uuid;
   v_snapshot jsonb;
@@ -270,12 +270,12 @@ BEGIN
     AND a.is_active AND a.is_postable AND a.account_nature='asset';
   IF NOT FOUND THEN RAISE EXCEPTION USING errcode='23514', message='RESELLER_BANK_COA_MAPPING_REQUIRED'; END IF;
 
-  SELECT a.* INTO v_receivable
+  SELECT a.* INTO v_advance
   FROM public.reseller_finance_account_mappings m
   JOIN public.finance_chart_of_accounts a ON a.id=m.account_id AND a.tenant_id=m.tenant_id
-  WHERE m.tenant_id=p_tenant_id AND m.purpose='reseller_receivable' AND m.is_active
-    AND a.is_active AND a.is_postable AND a.account_nature='asset';
-  IF NOT FOUND THEN RAISE EXCEPTION USING errcode='23514', message='RESELLER_RECEIVABLE_COA_MAPPING_REQUIRED'; END IF;
+  WHERE m.tenant_id=p_tenant_id AND m.purpose='reseller_customer_advance' AND m.is_active
+    AND a.is_active AND a.is_postable AND a.account_nature='liability';
+  IF NOT FOUND THEN RAISE EXCEPTION USING errcode='23514', message='RESELLER_CUSTOMER_ADVANCE_COA_MAPPING_REQUIRED'; END IF;
 
   IF v_settlement.fee_amount_idr > 0 THEN
     SELECT a.* INTO v_fee
@@ -337,16 +337,16 @@ BEGIN
     RAISE EXCEPTION USING errcode='23514', message='RESELLER_SETTLEMENT_GROSS_OR_ORDER_TOTAL_MISMATCH';
   END IF;
 
-  -- Gross receivable is cleared by net cash received plus payment fee expense.
+  -- Settlement clears cash received and fee against the customer-advance liability.
   INSERT INTO public.finance_journal_entries(
     entry_code,fiscal_period_id,branch_id,source_type,source_id,entry_date,debit_account,credit_account,
     amount_idr,description,status,created_by,tenant_id,debit_account_id,credit_account_id
   ) VALUES (
     left('RSL-'||v_settlement.settlement_code||'-NET',60),
     v_fiscal_period_id,NULL,'reseller_payment_settlement',p_settlement_id,v_settlement.settlement_date,
-    v_bank.account_name,v_receivable.account_name,v_settlement.net_amount_idr,
+    v_bank.account_name,v_advance.account_name,v_settlement.net_amount_idr,
     'Reseller settlement net receipt '||v_settlement.settlement_code,'posted',
-    p_actor_user_id,p_tenant_id,v_bank.id,v_receivable.id
+    p_actor_user_id,p_tenant_id,v_bank.id,v_advance.id
   );
 
   IF v_settlement.fee_amount_idr > 0 THEN
@@ -356,9 +356,9 @@ BEGIN
     ) VALUES (
       left('RSL-'||v_settlement.settlement_code||'-FEE',60),
       v_fiscal_period_id,NULL,'reseller_payment_settlement',p_settlement_id,v_settlement.settlement_date,
-      v_fee.account_name,v_receivable.account_name,v_settlement.fee_amount_idr,
+      v_fee.account_name,v_advance.account_name,v_settlement.fee_amount_idr,
       'Reseller settlement fee '||v_settlement.settlement_code,'posted',
-      p_actor_user_id,p_tenant_id,v_fee.id,v_receivable.id
+      p_actor_user_id,p_tenant_id,v_fee.id,v_advance.id
     );
   END IF;
 
@@ -540,5 +540,220 @@ $$;
 
 REVOKE ALL ON FUNCTION public.reseller_decide_order_payment_atomic(uuid,uuid,text,text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.reseller_decide_order_payment_atomic(uuid,uuid,text,text) TO service_role;
+
+
+-- Fulfillment is a separate accounting event: payment receipt credits a
+-- customer-advance liability; only trusted delivery evidence recognizes revenue.
+CREATE TABLE public.reseller_order_fulfillment_recognitions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  seller_tenant_id uuid NOT NULL REFERENCES public.tenants(id) ON DELETE RESTRICT,
+  reseller_order_id uuid NOT NULL,
+  idempotency_key text NOT NULL CHECK (length(btrim(idempotency_key)) BETWEEN 8 AND 160),
+  fulfillment_reference text NOT NULL CHECK (length(btrim(fulfillment_reference)) BETWEEN 8 AND 200),
+  amount_idr bigint NOT NULL CHECK (amount_idr > 0),
+  actor_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
+  fulfilled_at timestamptz NOT NULL DEFAULT statement_timestamp(),
+  created_at timestamptz NOT NULL DEFAULT statement_timestamp(),
+  CONSTRAINT reseller_fulfillment_order_seller_fk
+    FOREIGN KEY (reseller_order_id, seller_tenant_id)
+    REFERENCES public.reseller_sales_orders(id, seller_tenant_id) ON DELETE RESTRICT,
+  CONSTRAINT reseller_fulfillment_idempotency_unique
+    UNIQUE (seller_tenant_id, idempotency_key),
+  CONSTRAINT reseller_fulfillment_reference_unique
+    UNIQUE (seller_tenant_id, reseller_order_id, fulfillment_reference)
+);
+CREATE INDEX reseller_fulfillment_order_history_idx
+  ON public.reseller_order_fulfillment_recognitions(seller_tenant_id,reseller_order_id,fulfilled_at,id);
+
+ALTER TABLE public.reseller_order_fulfillment_recognitions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.reseller_order_fulfillment_recognitions FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.reseller_order_fulfillment_recognitions FROM anon, authenticated;
+CREATE POLICY reseller_fulfillment_recognition_deny_client
+  ON public.reseller_order_fulfillment_recognitions FOR ALL TO anon, authenticated
+  USING (false) WITH CHECK (false);
+GRANT SELECT, INSERT ON public.reseller_order_fulfillment_recognitions TO service_role;
+
+CREATE OR REPLACE FUNCTION public.dlice_reject_reseller_fulfillment_recognition_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $
+BEGIN
+  RAISE EXCEPTION 'RESELLER_FULFILLMENT_RECOGNITION_IMMUTABLE' USING ERRCODE='55000';
+END;
+$;
+CREATE TRIGGER reseller_fulfillment_recognitions_immutable
+  BEFORE UPDATE OR DELETE ON public.reseller_order_fulfillment_recognitions
+  FOR EACH ROW EXECUTE FUNCTION public.dlice_reject_reseller_fulfillment_recognition_mutation();
+REVOKE ALL ON FUNCTION public.dlice_reject_reseller_fulfillment_recognition_mutation() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.dlice_reject_reseller_fulfillment_recognition_mutation() TO service_role;
+
+CREATE OR REPLACE FUNCTION public.reseller_recognize_order_fulfillment_atomic(
+  p_tenant_id uuid,
+  p_actor_user_id uuid,
+  p_order_id uuid,
+  p_amount_idr bigint,
+  p_fulfillment_reference text,
+  p_idempotency_key text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $
+DECLARE
+  v_order public.reseller_sales_orders%rowtype;
+  v_existing public.reseller_order_fulfillment_recognitions%rowtype;
+  v_advance public.finance_chart_of_accounts%rowtype;
+  v_revenue public.finance_chart_of_accounts%rowtype;
+  v_period_id uuid;
+  v_recognized_before bigint := 0;
+  v_recognized_after bigint := 0;
+  v_recognition_id uuid;
+  v_now timestamptz := statement_timestamp();
+  v_fulfillment_date date;
+  v_membership_role text;
+BEGIN
+  IF coalesce(auth.jwt()->>'role','') <> 'service_role' THEN
+    RAISE EXCEPTION USING errcode='42501',message='RESELLER_FULFILLMENT_SERVICE_ROLE_REQUIRED';
+  END IF;
+  IF p_tenant_id IS NULL OR p_actor_user_id IS NULL OR p_order_id IS NULL
+     OR p_amount_idr IS NULL OR p_amount_idr <= 0
+     OR length(btrim(coalesce(p_fulfillment_reference,''))) NOT BETWEEN 8 AND 200
+     OR length(btrim(coalesce(p_idempotency_key,''))) NOT BETWEEN 8 AND 160 THEN
+    RAISE EXCEPTION USING errcode='22023',message='RESELLER_FULFILLMENT_INPUT_INVALID';
+  END IF;
+
+  SELECT role INTO v_membership_role
+  FROM public.tenant_memberships
+  WHERE tenant_id=p_tenant_id AND user_id=p_actor_user_id AND status='active';
+  IF coalesce(v_membership_role,'') NOT IN ('tenant_owner','tenant_admin','branch_manager','inventory','production')
+     AND NOT EXISTS (
+       SELECT 1 FROM auth.users au
+       JOIN public.admin_profiles ap ON ap.user_id=au.id
+       WHERE au.id=p_actor_user_id AND ap.is_active=true AND ap.role='owner'
+         AND au.raw_app_meta_data->'platform_owner'='true'::jsonb
+     ) THEN
+    RAISE EXCEPTION USING errcode='42501',message='RESELLER_FULFILLMENT_ACTOR_SCOPE_DENIED';
+  END IF;
+
+  SELECT * INTO v_order
+  FROM public.reseller_sales_orders
+  WHERE id=p_order_id AND seller_tenant_id=p_tenant_id
+  FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION USING errcode='P0002',message='RESELLER_ORDER_NOT_FOUND';
+  END IF;
+
+  SELECT * INTO v_existing
+  FROM public.reseller_order_fulfillment_recognitions
+  WHERE seller_tenant_id=p_tenant_id AND idempotency_key=p_idempotency_key;
+  IF FOUND THEN
+    IF v_existing.reseller_order_id=p_order_id
+       AND v_existing.amount_idr=p_amount_idr
+       AND v_existing.fulfillment_reference=btrim(p_fulfillment_reference) THEN
+      RETURN jsonb_build_object('ok',true,'recognition_id',v_existing.id,
+        'order_id',p_order_id,'recognized_amount_idr',v_existing.amount_idr,'replayed',true);
+    END IF;
+    RAISE EXCEPTION USING errcode='23505',message='RESELLER_FULFILLMENT_IDEMPOTENCY_CONFLICT';
+  END IF;
+
+  IF v_order.payment_status <> 'paid'
+     OR v_order.approval_status NOT IN ('approved','not_required')
+     OR v_order.pricing_state <> 'finalized'
+     OR v_order.order_status NOT IN ('submitted','accepted')
+     OR v_order.fulfillment_status NOT IN ('packed','dispatched') THEN
+    RAISE EXCEPTION USING errcode='23514',message='RESELLER_ORDER_NOT_READY_FOR_FULFILLMENT_RECOGNITION';
+  END IF;
+
+  SELECT coalesce(sum(amount_idr),0) INTO v_recognized_before
+  FROM public.reseller_order_fulfillment_recognitions
+  WHERE seller_tenant_id=p_tenant_id AND reseller_order_id=p_order_id;
+  IF v_recognized_before + p_amount_idr > v_order.total_idr THEN
+    RAISE EXCEPTION USING errcode='23514',message='RESELLER_FULFILLMENT_EXCEEDS_ORDER_TOTAL';
+  END IF;
+  v_recognized_after := v_recognized_before + p_amount_idr;
+
+  v_fulfillment_date := (v_now AT TIME ZONE v_order.timezone)::date;
+  SELECT id INTO v_period_id
+  FROM public.fiscal_periods
+  WHERE tenant_id=p_tenant_id
+    AND starts_on <= v_fulfillment_date
+    AND ends_on >= v_fulfillment_date
+    AND status IN ('open','reopened')
+  ORDER BY starts_on DESC LIMIT 1 FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION USING errcode='23514',message='RESELLER_FULFILLMENT_FISCAL_PERIOD_NOT_OPEN';
+  END IF;
+
+  SELECT a.* INTO v_advance
+  FROM public.reseller_finance_account_mappings m
+  JOIN public.finance_chart_of_accounts a ON a.id=m.account_id AND a.tenant_id=m.tenant_id
+  WHERE m.tenant_id=p_tenant_id AND m.purpose='reseller_customer_advance'
+    AND m.is_active AND a.is_active AND a.is_postable AND a.account_nature='liability';
+  IF NOT FOUND THEN
+    RAISE EXCEPTION USING errcode='23514',message='RESELLER_CUSTOMER_ADVANCE_COA_MAPPING_REQUIRED';
+  END IF;
+
+  SELECT a.* INTO v_revenue
+  FROM public.reseller_finance_account_mappings m
+  JOIN public.finance_chart_of_accounts a ON a.id=m.account_id AND a.tenant_id=m.tenant_id
+  WHERE m.tenant_id=p_tenant_id AND m.purpose='reseller_sales_revenue'
+    AND m.is_active AND a.is_active AND a.is_postable AND a.account_nature='revenue';
+  IF NOT FOUND THEN
+    RAISE EXCEPTION USING errcode='23514',message='RESELLER_SALES_REVENUE_COA_MAPPING_REQUIRED';
+  END IF;
+
+  INSERT INTO public.reseller_order_fulfillment_recognitions(
+    seller_tenant_id,reseller_order_id,idempotency_key,fulfillment_reference,
+    amount_idr,actor_user_id,fulfilled_at
+  ) VALUES (
+    p_tenant_id,p_order_id,btrim(p_idempotency_key),btrim(p_fulfillment_reference),
+    p_amount_idr,p_actor_user_id,v_now
+  ) RETURNING id INTO v_recognition_id;
+
+  INSERT INTO public.finance_journal_entries(
+    entry_code,fiscal_period_id,branch_id,source_type,source_id,entry_date,
+    debit_account,credit_account,amount_idr,description,status,created_by,
+    tenant_id,debit_account_id,credit_account_id
+  ) VALUES (
+    left('RSL-FUL-'||v_order.order_number::text||'-'||replace(v_recognition_id::text,'-',''),60),
+    v_period_id,NULL,'reseller_order_fulfillment',v_recognition_id,v_fulfillment_date,
+    v_advance.account_name,v_revenue.account_name,p_amount_idr,
+    'Reseller fulfillment revenue recognition order '||v_order.order_number::text,
+    'posted',p_actor_user_id,p_tenant_id,v_advance.id,v_revenue.id
+  );
+
+  UPDATE public.reseller_sales_orders
+  SET fulfillment_status=CASE WHEN v_recognized_after=v_order.total_idr THEN 'delivered' ELSE 'dispatched' END,
+      order_status=CASE WHEN v_recognized_after=v_order.total_idr THEN 'completed' ELSE order_status END,
+      state_version=state_version+1,updated_at=v_now
+  WHERE id=p_order_id AND seller_tenant_id=p_tenant_id;
+
+  INSERT INTO public.reseller_order_events(order_id,event_type,from_status,to_status,actor_user_id,metadata)
+  VALUES(p_order_id,'fulfillment.revenue_recognized',v_order.fulfillment_status,
+    CASE WHEN v_recognized_after=v_order.total_idr THEN 'delivered' ELSE 'dispatched' END,
+    p_actor_user_id,jsonb_build_object('recognition_id',v_recognition_id,
+      'amount_idr',p_amount_idr,'cumulative_recognized_idr',v_recognized_after,
+      'fulfillment_reference',btrim(p_fulfillment_reference)));
+
+  INSERT INTO public.admin_audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
+  VALUES(p_actor_user_id,'reseller_fulfillment_revenue_recognized',
+    'reseller_sales_order',p_order_id::text,jsonb_build_object(
+      'tenant_id',p_tenant_id,'recognition_id',v_recognition_id,
+      'amount_idr',p_amount_idr,'cumulative_recognized_idr',v_recognized_after,
+      'order_total_idr',v_order.total_idr));
+
+  RETURN jsonb_build_object('ok',true,'recognition_id',v_recognition_id,
+    'order_id',p_order_id,'recognized_amount_idr',p_amount_idr,
+    'cumulative_recognized_idr',v_recognized_after,
+    'remaining_advance_idr',v_order.total_idr-v_recognized_after,
+    'fulfillment_status',CASE WHEN v_recognized_after=v_order.total_idr THEN 'delivered' ELSE 'dispatched' END,
+    'replayed',false);
+END;
+$;
+REVOKE ALL ON FUNCTION public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text) TO service_role;
+
 
 COMMIT;
