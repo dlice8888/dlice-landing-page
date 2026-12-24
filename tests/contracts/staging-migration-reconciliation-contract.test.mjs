@@ -4,6 +4,7 @@ import test from "node:test";
 
 const workflow = await readFile(new URL("../../.github/workflows/staging-migration-reconciliation.yml", import.meta.url), "utf8");
 const migration = await readFile(new URL("../../supabase/migrations/20261223160000_reseller_payment_lifecycle_settlement_finance.sql", import.meta.url), "utf8");
+const resellerEdge = await readFile(new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url), "utf8");
 
 test("migration reconciliation is manual, staging-only and read-only", () => {
   for (const value of [
@@ -93,4 +94,14 @@ test("payment settlement and fulfillment postings use immutable source reference
   assert.match(migration, /finance_journal_reseller_settlement_source_debit_idx[\s\S]*?source_type = 'reseller_payment_settlement'/);
   assert.match(migration, /source_type,source_id,entry_date[\s\S]*?'reseller_order_fulfillment',v_recognition_id/);
   assert.match(migration, /REVOKE ALL ON FUNCTION public\.reseller_recognize_order_fulfillment_atomic[\s\S]*?FROM PUBLIC,anon,authenticated/);
+});
+
+
+test("reseller COA mapping edge action uses the audited RPC and approved account natures", () => {
+  assert.ok(resellerEdge.includes('purpose==="reseller_customer_advance"?"liability"'));
+  assert.ok(resellerEdge.includes('purpose==="reseller_sales_revenue"?"revenue"'));
+  assert.ok(resellerEdge.includes('admin.rpc("reseller_set_finance_account_mapping_atomic"'));
+  assert.ok(resellerEdge.includes("p_idempotency_key:idempotencyKey"));
+  assert.ok(!resellerEdge.includes('purpose==="reseller_receivable"'));
+  assert.ok(!/from\("reseller_finance_account_mappings"\)\s*\.upsert/.test(resellerEdge));
 });
