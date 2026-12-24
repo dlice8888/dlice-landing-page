@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const workflow = await readFile(new URL("../../.github/workflows/staging-migration-reconciliation.yml", import.meta.url), "utf8");
+const migration = await readFile(new URL("../../supabase/migrations/20261223160000_reseller_payment_lifecycle_settlement_finance.sql", import.meta.url), "utf8");
 
 test("migration reconciliation is manual, staging-only and read-only", () => {
   for (const value of [
@@ -46,4 +47,45 @@ test("migration list evidence is sanitized and retained as a workflow artifact",
   assert.match(workflow, /staging-migrations-readonly\.txt/);
   assert.match(workflow, /staging-migration-history-reconciliation-/);
   assert.match(workflow, /retention-days: 30/);
+});
+
+
+test("reseller settlement posts customer advances, never premature revenue", () => {
+  assert.ok(migration.includes("'reseller_customer_advance'"));
+  assert.ok(migration.includes("'reseller_sales_revenue'"));
+  assert.ok(!migration.includes("'reseller_receivable'"));
+  assert.match(migration, /purpose='reseller_customer_advance'[\s\S]*?account_nature='liability'/);
+  assert.match(migration, /purpose='payment_fee_expense'[\s\S]*?account_nature='expense'/);
+  assert.match(migration, /gross_amount_idr-v_settlement\.fee_amount_idr/);
+  assert.match(migration, /net_amount_idr,v_advance\.account_name/);
+  assert.match(migration, /fee_amount_idr,[\s\S]*?v_advance\.account_name/);
+});
+
+test("reseller fulfillment recognition is separate, tenant-scoped and idempotent", () => {
+  for (const value of [
+    "CREATE TABLE public.reseller_order_fulfillment_recognitions",
+    "UNIQUE (seller_tenant_id, idempotency_key)",
+    "UNIQUE (seller_tenant_id, reseller_order_id, fulfillment_reference)",
+    "CREATE OR REPLACE FUNCTION public.reseller_recognize_order_fulfillment_atomic",
+    "RESELLER_FULFILLMENT_SERVICE_ROLE_REQUIRED",
+    "RESELLER_FULFILLMENT_ACTOR_SCOPE_DENIED",
+    "RESELLER_FULFILLMENT_ADMIN_PROFILE_REQUIRED",
+    "v_order.payment_status <> 'paid'",
+    "v_order.fulfillment_status NOT IN ('packed','dispatched')",
+    "RESELLER_FULFILLMENT_EXCEEDS_ORDER_TOTAL",
+    "a.account_nature='liability'",
+    "a.account_nature='revenue'",
+    "'reseller_order_fulfillment'",
+    "'fulfillment.revenue_recognized'",
+    "reseller_fulfillment_recognitions_immutable",
+    "remaining_advance_idr",
+  ]) assert.ok(migration.includes(value), "missing fulfillment accounting guard: " + value);
+  assert.match(migration, /v_recognized_after=v_order\.total_idr THEN 'delivered' ELSE 'dispatched'/);
+});
+
+test("payment settlement and fulfillment postings use immutable source references", () => {
+  assert.match(migration, /finance_journal_one_active_source_idx[\s\S]*?source_type <> 'reseller_payment_settlement'/);
+  assert.match(migration, /finance_journal_reseller_settlement_source_debit_idx[\s\S]*?source_type = 'reseller_payment_settlement'/);
+  assert.match(migration, /source_type,source_id,entry_date[\s\S]*?'reseller_order_fulfillment',v_recognition_id/);
+  assert.match(migration, /REVOKE ALL ON FUNCTION public\.reseller_recognize_order_fulfillment_atomic[\s\S]*?FROM PUBLIC,anon,authenticated/);
 });
