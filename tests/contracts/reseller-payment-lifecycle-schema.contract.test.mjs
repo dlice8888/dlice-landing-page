@@ -68,3 +68,11 @@ test("reseller settlement net receipt must be positive before Finance journal po
   assert.match(migration, /v_settlement\.net_amount_idr <= 0/);
   assert.match(migration, /RESELLER_FISCAL_PERIOD_NOT_OPEN/);
 });
+
+
+test("reseller revenue recognition fails closed until trusted branch-scoped POD is implemented", () => {
+  assert.match(migration, /RESELLER_FULFILLMENT_RECOGNITION_BLOCKED_UNTRUSTED_EVIDENCE/);
+  assert.ok(migration.includes("REVOKE ALL ON FUNCTION public.reseller_recognize_order_fulfillment_atomic"));
+  assert.ok(!migration.includes("GRANT EXECUTE ON FUNCTION public.reseller_recognize_order_fulfillment_atomic"));
+  assert.match(migration, /RESELLER_FULFILLMENT_SERVICE_ROLE_REQUIRED/);
+});
