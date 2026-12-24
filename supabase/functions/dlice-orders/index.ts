@@ -3884,20 +3884,27 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
     const {data:seller,error:sellerError}=await admin.from("tenants").select("id").eq("slug","dlice-default").maybeSingle();
     if(sellerError||!seller)return fail("Tenant penjual D'Lice belum dapat diverifikasi.",503,origin);
     const purpose=safeText(body.purpose,40),accountId=safeText(body.account_id,80);
-    const expectedNature=purpose==="payment_fee_expense"?"expense":purpose==="bank_asset"||purpose==="reseller_receivable"?"asset":null;
+    const expectedNature=purpose==="payment_fee_expense"?"expense":
+      purpose==="bank_asset"?"asset":
+      purpose==="reseller_customer_advance"?"liability":
+      purpose==="reseller_sales_revenue"?"revenue":null;
     if(!expectedNature||!/^[0-9a-f-]{36}$/i.test(accountId))return fail("Tujuan mapping atau akun COA tidak valid.",422,origin);
     const {data:account,error:accountError}=await admin.from("finance_chart_of_accounts")
       .select("id,tenant_id,account_nature,is_active,is_postable").eq("tenant_id",seller.id).eq("id",accountId).maybeSingle();
     if(accountError)return fail("Akun COA belum dapat diverifikasi.",503,origin);
     if(!account||account.account_nature!==expectedNature||!account.is_active||!account.is_postable)
       return fail("Akun harus aktif, dapat diposting, dan sesuai sifat akun untuk tujuan mapping.",422,origin);
-    const {data:mapping,error}=await admin.from("reseller_finance_account_mappings").upsert({
-      tenant_id:seller.id,purpose,account_id:accountId,approved_by:actor.user.id,approved_at:new Date().toISOString(),is_active:true,
-    },{onConflict:"tenant_id,purpose"}).select("id,tenant_id,purpose,account_id,approved_by,approved_at,is_active").single();
-    if(error||!mapping)return fail("Mapping COA reseller gagal disimpan.",409,origin);
-    await admin.from("admin_audit_logs").insert({actor_user_id:actor.user.id,action:"approve_reseller_finance_account_mapping",
-      entity_type:"reseller_finance_account_mapping",entity_id:mapping.id,metadata:{tenant_id:seller.id,purpose,account_id:accountId}});
-    return json({mapping},200,origin);
+    const idempotencyKey=safeText(body.idempotency_key,160)||`reseller-coa:${actor.user.id}:${purpose}:${accountId}`;
+    const {data:result,error}=await admin.rpc("reseller_set_finance_account_mapping_atomic",{
+      p_tenant_id:seller.id,p_actor_user_id:actor.user.id,p_purpose:purpose,
+      p_account_id:accountId,p_idempotency_key:idempotencyKey,
+    });
+    if(error||!result?.mapping_id)return fail("Mapping COA reseller gagal disimpan melalui kontrol Owner/Finance.",409,origin);
+    const {data:mapping, error:readError}=await admin.from("reseller_finance_account_mappings")
+      .select("id,tenant_id,purpose,account_id,approved_by,approved_at,is_active,finance_chart_of_accounts(account_code,account_name,account_nature,is_active,is_postable)")
+      .eq("id",result.mapping_id).single();
+    if(readError||!mapping)return fail("Mapping tersimpan tetapi hasil baca ulang gagal; periksa audit Finance.",503,origin);
+    return json({mapping,replayed:result.replayed===true},200,origin);
   }
 
   if (action === "erp-create-reseller-settlement") {
