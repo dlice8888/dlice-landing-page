@@ -578,11 +578,11 @@ CREATE OR REPLACE FUNCTION public.dlice_reject_reseller_fulfillment_recognition_
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = ''
-AS $
+AS $$
 BEGIN
   RAISE EXCEPTION 'RESELLER_FULFILLMENT_RECOGNITION_IMMUTABLE' USING ERRCODE='55000';
 END;
-$;
+$$;
 CREATE TRIGGER reseller_fulfillment_recognitions_immutable
   BEFORE UPDATE OR DELETE ON public.reseller_order_fulfillment_recognitions
   FOR EACH ROW EXECUTE FUNCTION public.dlice_reject_reseller_fulfillment_recognition_mutation();
@@ -601,7 +601,7 @@ RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 DECLARE
   v_order public.reseller_sales_orders%rowtype;
   v_existing public.reseller_order_fulfillment_recognitions%rowtype;
@@ -757,7 +757,7 @@ BEGIN
     'fulfillment_status',CASE WHEN v_recognized_after=v_order.total_idr THEN 'delivered' ELSE 'dispatched' END,
     'replayed',false);
 END;
-$;
+$$;
 REVOKE ALL ON FUNCTION public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text) TO service_role;
 
@@ -776,7 +776,7 @@ RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 DECLARE
   v_mapping public.reseller_finance_account_mappings%rowtype;
   v_account public.finance_chart_of_accounts%rowtype;
@@ -852,7 +852,7 @@ BEGIN
   RETURN jsonb_build_object('ok',true,'mapping_id',v_mapping.id,
     'purpose',p_purpose,'account_id',p_account_id,'account_nature',v_expected_nature,'replayed',false);
 END;
-$;
+$$;
 REVOKE ALL ON FUNCTION public.reseller_set_finance_account_mapping_atomic(uuid,uuid,text,uuid,text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.reseller_set_finance_account_mapping_atomic(uuid,uuid,text,uuid,text) TO service_role;
 
