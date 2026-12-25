@@ -1,0 +1,123 @@
+# D'Lice operating-set reconciliation: 18 issues / 18 PRs / 1 workflow
+
+Audit date: 2026-12-25
+Repository: `dlice8888/dlice-landing-page`
+Target branch for this report: `chore/staging-master-acceptance-orchestrator`
+Environment boundary: Staging only; Production remains untouched.
+
+## Required operating set
+
+- Exactly 18 canonical domain issues: #322–#339.
+- Exactly 18 canonical domain PRs: one accountable integration PR per issue/domain.
+- Exactly one workflow YAML under `.github/workflows/`: the master Staging acceptance entrypoint.
+- A domain PR is not accepted merely because it exists or its static CI is green. It must have traceable source deltas, migration provenance, tests, exact-head evidence, and domain acceptance.
+
+## Canonical issue register
+
+| Domain | Canonical issue |
+|---|---:|
+| 01 Executive Command Center | #322 |
+| 02 POS & Checkout | #323 |
+| 03 Order Management | #324 |
+| 04 Kitchen & Production | #325 |
+| 05 Menu & Recipe | #326 |
+| 06 Inventory & Warehouse | #327 |
+| 07 Procurement & Supplier | #328 |
+| 08 Branch Operations | #329 |
+| 09 Delivery & Fulfillment | #330 |
+| 10 CRM & Loyalty | #331 |
+| 11 Finance & Accounting | #332 |
+| 12 HR & Workforce | #333 |
+| 13 Franchise & Expansion | #334 |
+| 14 BI & Analytics | #335 |
+| 15 Admin & Access Control | #336 |
+| 16 SaaS Tenant Management | #337 |
+| 17 Integrations & Automation | #338 |
+| 18 Quality / Compliance / Security | #339 |
+
+The three additional open issues discovered in the current inventory are routed into the canonical register; they are not separate domain owners:
+- #475 protected, backup-gated migration apply -> #339 (migration governance), with schema changes owned by the affected domain PR.
+- #476 reseller revenue recognition and balanced Finance posting -> #332.
+- #477 tenant-aware public Buyer checkout -> #323.
+
+Do not close these source issues until their complete acceptance criteria and evidence links are copied into the canonical owner issue and the dependency is represented in the owning PR.
+
+## Current Staging workflow inventory
+
+The Staging branch currently contains 32 workflow YAML files:
+
+- `150-branch-concurrency.yml`
+- `branch-operations-disposable-replay.yml`
+- `crm-disposable-db.yml`
+- `disposable-backup-restore-drill.yml`
+- `disposable-migration-replay.yml`
+- `executive-command-center.yml`
+- `feature-acceptance-midtrans.yml`
+- `internal-table-deny-policy-contract.yml`
+- `pos-checkout.yml`
+- `procurement-supplier.yml`
+- `quality-checks.yml`
+- `reseller-sales-pricing.yml`
+- `reusable-node-contract.yml`
+- `reusable-postgres-qa-script.yml`
+- `staging-e6-fixture-cleanup.yml`
+- `staging-hr-onboarding-e2e.yml`
+- `staging-kds-pos-stock-positive-e2e.yml`
+- `staging-kitchen-kds-contract.yml`
+- `staging-migration-reconciliation.yml`
+- `staging-mutation-policy-audit.yml`
+- `staging-owner-auth-repair.yml`
+- `staging-p0-public.yml`
+- `staging-p0-smoke.yml`
+- `staging-pr308-readonly-tenant-acceptance.yml`
+- `staging-procurement-positive-e2e.yml`
+- `staging-provision-it-identity.yml`
+- `staging-qa-finance-controller-provisioning.yml`
+- `staging-rest-deny-runtime.yml`
+- `staging-runtime-cors-probes.yml`
+- `staging-scheduled-mutation-gate.yml`
+- `staging-tenant-isolation-acceptance.yml`
+- `stock-transfer-tenant-boundary.yml`
+
+## Master workflow status
+
+PR #481 adds `.github/workflows/dlice-master-staging-acceptance.yml`, but it still calls reusable workflow files. Therefore it is a master orchestrator, not yet the requested literal one-workflow implementation. The child workflows still exist, and the master has not been dispatched on a single candidate SHA.
+
+GitHub documents reusable workflows as separate workflow YAML files stored in `.github/workflows/`; calling them from a master does not reduce the directory to one workflow file. See [GitHub workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) and [reusable workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows).
+
+## PR consolidation disposition
+
+The earlier 51-PR crosswalk and file manifest are historical snapshots, not a current merge authorization. Current PR candidates created after that snapshot (#452, #455, #458, #469–#481) and older multi-domain envelopes require fresh comparison against current Staging. Do not infer domain ownership from PR title, path overlap, or a prior snapshot alone.
+
+For each source PR, record:
+1. source head SHA and merge base against current Staging;
+2. unique commits and changed paths;
+3. migration filenames, blob hashes, semantic duplicates, and applied-state provenance;
+4. test/workflow logic and trigger/security boundary;
+5. canonical issue and canonical PR receiving each unique delta;
+6. exact-head CI and runtime evidence after port;
+7. disposition only after the receiving PR proves equivalence.
+
+Do not merge or close broad promotion envelopes (#451/#453), multi-domain parents, or PRs with unique unported commits merely to force the count to 18.
+
+## Release and mutation safety
+
+- Preserve protected P01–P15 PASS evidence at its certified SHA; do not overwrite or relabel it.
+- Expected fail-closed outcomes remain BLOCKED, not PASS and not authorization failure.
+- Keep all uncertified mutation probes closed.
+- Disposable migration replay and backup/restore drills must use disposable isolated databases only.
+- No business payloads, Staging migration apply, schema history repair, Production mutation, or release-gate opening is authorized by this consolidation report.
+- Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false` until their complete release criteria pass.
+
+## Exit criteria
+
+This consolidation is complete only when all are true on a recorded candidate SHA:
+- exactly 18 canonical open domain issues (#322–#339), with extra source issues safely absorbed and closed as duplicates/completed only after traceability;
+- exactly 18 canonical open domain PRs, each linked to one canonical issue, with every unique source delta either ported or explicitly retained as a documented blocker;
+- exactly one workflow YAML in `.github/workflows/`, with all triggers, jobs, dependencies, permissions, environments, secret boundaries, inputs, artifacts, and result semantics preserved;
+- full exact-head master run reviewed job-by-job and artifact-by-artifact;
+- migration source/history reconciliation, security gates, authenticated E6, and backup/restore preflight independently proven;
+- no required acceptance job silently skipped; PASS / FAIL / BLOCKED / SKIPPED classifications remain semantically correct;
+- no merge or release gate change before the required evidence is complete.
+
+Current result: **NOT COMPLETE**. This file records the verified target and current blockers; it is not a claim that 18 PRs or one workflow have already been achieved.
