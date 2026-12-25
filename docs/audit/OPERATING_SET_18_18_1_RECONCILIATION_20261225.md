@@ -159,3 +159,20 @@ The master invokes `./.github/workflows/staging-hr-onboarding-e2e.yml` via `work
 4. Re-run full CI on the resulting exact candidate SHA, then separately run protected Staging acceptance and E6 only with explicit QA mutation authorization and all prerequisites PASS.
 
 Current operating-set result remains **NOT COMPLETE: 18 issues / 45 open PRs / 32 Staging workflow YAMLs** (33 on the #481 branch).
+
+
+## Implementation tranche — hard enforcement of the one-workflow exit gate
+
+Commit `ba65e39feab6d69d5f2aea819db0c670a012fafc` adds `scripts/staging/workflow-consolidation-audit.mjs`.
+
+Commit `956d6cd25d144499208270e45c14a86b93cf4bd0` wires the audit into the master workflow's quality-contract job. The audit is designed to fail closed while:
+- the workflow directory contains anything other than exactly one YAML file;
+- the sole file is not `dlice-master-staging-acceptance.yml`;
+- any local reusable workflow reference (`uses: ./.github/workflows/...`) remains;
+- required master controls (manual dispatch, read-only permissions, concurrency, acceptance summary, and false-by-default mutation confirmation) are absent.
+
+Commit `5beb82a550eb60222dc91855955fc929c9131d3d` corrects the audit's regular-expression matching so YAML extensions, reusable workflow references, and false-by-default confirmation are detected as intended.
+
+This is an intentionally blocking acceptance guard, not a claim that consolidation has passed. Current live inventory remains 33 workflow YAMLs on the PR branch (32 on `staging`), so the expected audit outcome is **BLOCKED** until all workflow implementations are safely consolidated. No legacy workflow was deleted, and no workflow trigger, protected environment, credential, or mutation lane was silently discarded.
+
+Current PR branch head after this tranche: `5beb82a550eb60222dc91855955fc929c9131d3d`.
