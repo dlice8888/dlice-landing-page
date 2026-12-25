@@ -8,6 +8,7 @@ const passing = {
   POLICY: "success",
   TENANT: "success",
   MIGRATION: "success",
+  MIGRATION_E6_READY: "true",
   E6: "success",
   CONFIRM_READ_ONLY: "true",
   CONFIRM_MUTATIONS: "true",
@@ -21,6 +22,18 @@ test("all five acceptance gates PASS only when every job actually succeeds", () 
   assert.equal(report.candidate_sha, "candidate-sha");
   assert.equal(report.release_gates_opened, false);
   assert.equal(report.business_payloads_sent_by_orchestrator, false);
+});
+
+test("read-only reconciliation with exactly two unapplied hosted migrations is BLOCKED for E6, not FAIL", () => {
+  const report = buildAcceptanceSummary({
+    ...passing,
+    MIGRATION_E6_READY: "false",
+    E6: "skipped",
+  });
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.gates.migration_reconciliation, "BLOCKED");
+  assert.equal(report.blocked_reasons.migration_reconciliation, "hosted_migrations_pending_operator_approval");
+  assert.equal(report.gates.authenticated_e6, "BLOCKED");
 });
 
 test("a required fail-closed skipped gate is BLOCKED, not FAIL or PASS", () => {
