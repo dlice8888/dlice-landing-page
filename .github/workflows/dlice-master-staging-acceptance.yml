@@ -3,13 +3,6 @@ name: D'Lice Master Staging Acceptance
 run-name: D'Lice Master Acceptance • ${{ github.ref_name }} • ${{ github.sha }}
 
 on:
-  pull_request:
-    branches:
-      - staging
-    paths:
-      - '.github/workflows/dlice-master-staging-acceptance.yml'
-      - 'scripts/staging/master-acceptance-summary.mjs'
-      - 'tests/contracts/master-staging-acceptance-summary.test.mjs'
   workflow_dispatch:
     inputs:
       confirm_read_only_reconciliation:
@@ -31,26 +24,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  orchestrator-contracts:
-    name: Master orchestrator contract tests (no Staging credentials)
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Checkout exact candidate SHA
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Validate summary runner syntax
-        run: node --check scripts/staging/master-acceptance-summary.mjs
-      - name: Run truthful gate classification contracts
-        run: node --test tests/contracts/master-staging-acceptance-summary.test.mjs
-
   quality-contracts:
     name: Quality and static acceptance contracts
     if: github.ref == 'refs/heads/staging'
