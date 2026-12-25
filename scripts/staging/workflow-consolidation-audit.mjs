@@ -114,7 +114,7 @@ if (workflowFiles.includes(masterName)) {
   if (!master.includes("github.event.pull_request.head.sha || github.sha")) {
     failures.push("Master workflow must resolve the exact PR head SHA, falling back to github.sha");
   }
-  const lines = master.split(/\\r?\\n/);
+  const lines = master.split(/\r?\n/);
   let currentJob = "";
   for (let index = 0; index < lines.length; index++) {
     if (/^  [a-zA-Z0-9_-]+:\\s*$/.test(lines[index])) currentJob = lines[index].trim().slice(0, -1);
