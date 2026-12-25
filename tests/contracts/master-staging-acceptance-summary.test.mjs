@@ -135,6 +135,27 @@ test("disposable PostgreSQL drills retain machine-readable checksummed evidence"
   assert.ok(load.includes("150-branch-concurrency-evidence.json.sha256"));
 });
 
+test("reusable Node workflow callers are converted to checked-out composite contract jobs", async () => {
+  const action = await readFile(new URL("../../.github/actions/node-contract/action.yml", import.meta.url), "utf8");
+  assert.match(action, /using: composite/);
+  assert.match(action, /actions\/setup-node@v4/);
+  assert.match(action, /run: \${{ inputs.test_command }}/);
+  const files = [
+    "executive-command-center.yml",
+    "feature-acceptance-midtrans.yml",
+    "internal-table-deny-policy-contract.yml",
+    "procurement-supplier.yml",
+    "staging-kitchen-kds-contract.yml",
+    "staging-rest-deny-runtime.yml",
+  ];
+  for (const file of files) {
+    const workflow = await readFile(new URL("../../.github/workflows/" + file, import.meta.url), "utf8");
+    assert.ok(!workflow.includes("uses: ./.github/workflows/reusable-node-contract.yml"), file);
+    assert.ok(workflow.includes("uses: ./.github/actions/node-contract"), file);
+    assert.ok(workflow.includes("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683"), file);
+  }
+});
+
 test("master quality job is inlined and checks out the exact candidate SHA", async () => {
   const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   assert.ok(workflow.includes("ref: ${{ github.sha }}"));
