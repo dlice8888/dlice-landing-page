@@ -12,6 +12,8 @@ test("inlined authenticated E6 permits mutations only after explicit manual Stag
   assert.ok(e6Start >= 0 && e6End > e6Start);
   assert.match(master, /confirm_staging_mutations:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
   assert.match(e6Job, /github\.ref == 'refs\/heads\/staging'[\s\S]{0,100}github\.event_name == 'workflow_dispatch'[\s\S]{0,120}inputs\.confirm_staging_mutations == true/);
+  assert.ok(e6Job.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
+  assert.ok(e6Job.includes("needs.migration-reconciliation.outputs.e6_ready == 'true'"));
   assert.match(e6Job, /^\s+environment:\s*staging\s*$/m);
   assert.doesNotMatch(e6Job, /^\s{2}push:/m);
   assert.doesNotMatch(e6Job, /github\.event_name == 'schedule'/);
