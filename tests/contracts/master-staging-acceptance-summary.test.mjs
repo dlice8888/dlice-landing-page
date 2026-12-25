@@ -74,6 +74,26 @@ test("unconfirmed E6 is explicitly BLOCKED and never treated as a successful par
 });
 
 
+test("master preserves push and pull-request quality triggers through a composite action", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  const suite = await readFile(new URL("../../.github/actions/quality-suite/action.yml", import.meta.url), "utf8");
+  assert.match(workflow, /^  push:/m);
+  assert.match(workflow, /^  pull_request:/m);
+  assert.ok(workflow.includes("uses: ./.github/actions/quality-suite"));
+  assert.match(suite, /using: composite/);
+  assert.ok(suite.includes("node --test tests/contracts/*.test.mjs"));
+  assert.ok(suite.includes("deno test supabase/functions/dlice-orders/tenant-permissions_test.ts"));
+  const lines = suite.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    if (/^\s{6}run:/.test(lines[i])) {
+      let start = i - 1;
+      while (start >= 0 && !/^\s{4}-\s+name:/.test(lines[start])) start--;
+      const shells = lines.slice(start, i).filter((line) => /^\s{6}shell:/.test(line));
+      assert.equal(shells.length, 1, "every composite run step must have exactly one shell declaration");
+    }
+  }
+});
+
 test("master quality job is inlined and checks out the exact candidate SHA", async () => {
   const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   assert.ok(workflow.includes("ref: ${{ github.sha }}"));
