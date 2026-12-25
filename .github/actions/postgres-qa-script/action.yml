@@ -1,0 +1,25 @@
+name: Run disposable PostgreSQL QA script
+description: Executes a repository QA script inside a disposable PostgreSQL 17.11 client container.
+inputs:
+  script_path:
+    description: Repository-relative script path
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Run PostgreSQL QA script
+      shell: bash
+      env:
+        PGHOST: 127.0.0.1
+        PGPORT: "5432"
+        PGUSER: postgres
+        PGPASSWORD: postgres
+        QA_SCRIPT: ${{ inputs.script_path }}
+      run: |
+        set -euo pipefail
+        test -f "$QA_SCRIPT"
+        docker run --rm --network host \
+          -v "$GITHUB_WORKSPACE:/workspace" \
+          -w /workspace \
+          -e PGHOST -e PGPORT -e PGUSER -e PGPASSWORD \
+          postgres:17.11 bash "$QA_SCRIPT"
