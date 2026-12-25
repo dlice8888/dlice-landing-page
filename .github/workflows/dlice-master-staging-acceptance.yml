@@ -844,6 +844,9 @@ jobs:
       p0_public: ${{ steps.filter.outputs.p0_public }}
       p0_browser: ${{ steps.filter.outputs.p0_browser }}
       cors_probes: ${{ steps.filter.outputs.cors_probes }}
+      branch_ops: ${{ steps.filter.outputs.branch_ops }}
+      crm_disposable: ${{ steps.filter.outputs.crm_disposable }}
+      stock_transfer: ${{ steps.filter.outputs.stock_transfer }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -867,6 +870,9 @@ jobs:
             changed="$(git diff --name-only "${GITHUB_SHA}^" "${GITHUB_SHA}")"
           fi
           has_path() { grep -Eq "$1" <<<"$changed"; }
+          branch_ops_paths='^(docs/implementation/sql/BRANCH_OPERATIONS_CONCRETE_PERSISTENCE_DRAFT\.sql|supabase/migrations/20261128030033_20261128024514_branch_operations_persistence\.sql|supabase/tests/branch_operations\.test\.sql|scripts/prepare-branch-operations-migration\.sh|\.github/workflows/branch-operations-disposable-replay\.yml|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
+          crm_paths='^(supabase/.*|tests/fixtures/canonical-tenant-replay\.sql|docs/implementation/sql/CRM_LOYALTY_SCHEMA_DRAFT\.sql|docs/implementation/sql/CRM_FINANCIAL_CLOSE_REVIEW_EXTENSION_DRAFT\.sql|docs/implementation/sql/CRM_LOYALTY_ADAPTERS_EXTENSION_DRAFT\.sql|docs/implementation/sql/CRM_LOYALTY_EXPIRY_EXTENSION_DRAFT\.sql|docs/implementation/sql/CRM_LOYALTY_PGTAP_DRAFT\.sql|\.github/workflows/crm-disposable-db\.yml|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
+          stock_paths='^(supabase/functions/dlice-orders/index\.ts|supabase/migrations/20261124121046_enforce_same_tenant_stock_transfers\.sql|tests/sql/stock-transfer-tenant-boundary-20261120\.sql|tests/contracts/stock-transfer-tenant-boundary\.test\.mjs|\.github/workflows/stock-transfer-tenant-boundary\.yml|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
           p0_public_paths='^(\.github/workflows/staging-p0-public\.yml|tests/staging/p0-http-smoke\.mjs|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
           p0_browser_paths='^(\.github/workflows/staging-p0-smoke\.yml|erp\.html|supabase/functions/dlice-orders/index\.ts|scripts/staging-release-contract-tests\.mjs|tests/staging/browser-smoke\.mjs|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
           cors_paths='^(\.github/workflows/staging-runtime-cors-probes\.yml|supabase/functions/dlice-orders/index\.ts|tests/staging/procurement-requisition-contract\.mjs|tests/staging/procurement-receiving-positive\.mjs|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
@@ -885,6 +891,9 @@ jobs:
           p0_public=false
           p0_browser=false
           cors_probes=false
+          branch_ops=false
+          crm_disposable=false
+          stock_transfer=false
           if [[ "$EVENT_NAME" == "pull_request" && "$BASE_REF" == "staging" ]]; then
             # Run read-only contract/runtime-deny checks on every Staging PR.
             # This avoids silently skipping acceptance when merge-ref path comparison is incomplete.
@@ -894,6 +903,9 @@ jobs:
             kitchen=true
             rest_deny=true
             cors_probes=true
+            branch_ops=true
+            crm_disposable=true
+            stock_transfer=true
           elif [[ "$EVENT_NAME" == "push" && "$REF_NAME" == "refs/heads/staging" ]]; then
             has_path "$owner_paths" && owner_contract=true || true
             has_path "$internal_paths" && internal_table=true || true
@@ -908,6 +920,8 @@ jobs:
             feature=true
           fi
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            branch_ops=true
+            crm_disposable=true
             p0_public=true
             p0_browser=true
             cors_probes=true
@@ -932,6 +946,9 @@ jobs:
             echo "p0_public=$p0_public"
             echo "p0_browser=$p0_browser"
             echo "cors_probes=$cors_probes"
+            echo "branch_ops=$branch_ops"
+            echo "crm_disposable=$crm_disposable"
+            echo "stock_transfer=$stock_transfer"
           } >> "$GITHUB_OUTPUT"
 
   owner-command-center-contract:
@@ -2228,6 +2245,257 @@ jobs:
           path: e6-fixture-cleanup.log
           if-no-files-found: warn
           retention-days: 30
+
+  branch-operations-disposable-replay:
+    name: Branch Operations disposable migration replay
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.branch_ops == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact candidate commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+
+      - name: Initialize local Supabase config when absent
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase --version
+          if [[ ! -f supabase/config.toml ]]; then
+            supabase init --force
+          fi
+          if [[ ! -f supabase/config.toml ]]; then
+            supabase config convert --to toml
+          fi
+          test -f supabase/config.toml
+
+      - name: Verify official CLI-generated migration is present
+        shell: bash
+        run: |
+          set -euo pipefail
+          migration="supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql"
+          draft="docs/implementation/sql/BRANCH_OPERATIONS_CONCRETE_PERSISTENCE_DRAFT.sql"
+          test -s "$migration"
+          test -s "$draft"
+          cmp -s "$migration" "$draft"
+          echo "Verified committed CLI-generated migration: $migration"
+      - name: Configure isolated disposable Supabase ports
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_port="$(python3 - <<'PY'
+          import os, socket
+          seed = 30000 + (int(os.environ["GITHUB_RUN_ID"]) % 500) * 5
+          for offset in range(0, 2500, 5):
+              base = 30000 + ((seed - 30000 + offset) % 2500)
+              sockets = []
+              try:
+                  for port in range(base, base + 5):
+                      sock = socket.socket()
+                      sock.bind(("0.0.0.0", port))
+                      sockets.append(sock)
+                  print(base)
+                  break
+              except OSError:
+                  pass
+              finally:
+                  for sock in sockets:
+                      sock.close()
+          else:
+              raise SystemExit("No available isolated port block")
+          PY
+          )"
+          sed -i \
+            -e "s/^project_id = .*/project_id = \"dlice-branch-ops-${GITHUB_RUN_ID}\"/" \
+            -e "s/^port = 54321$/port = $((base_port + 1))/" \
+            -e "s/^port = 54322$/port = $((base_port + 2))/" \
+            -e "s/^shadow_port = 54320$/shadow_port = ${base_port}/" \
+            -e "s/^port = 54323$/port = $((base_port + 3))/" \
+            -e "s/^port = 54324$/port = $((base_port + 4))/" \
+            supabase/config.toml
+      - name: Start isolated disposable Supabase stack
+        run: supabase start --exclude inbucket
+
+      - name: Replay all canonical migrations
+        run: supabase db reset
+
+      - name: Run Branch Operations pgTAP and complete database suite
+        run: supabase test db
+
+      - name: Stop and discard disposable database
+        if: always()
+        run: supabase stop --no-backup
+
+
+
+  crm-disposable-replay:
+    name: CRM disposable database replay and security
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.crm_disposable == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact candidate commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+      - name: Initialize local Supabase config when absent
+        run: |
+          if [ ! -f supabase/config.toml ] && [ ! -f supabase/config.jsonc ] && [ ! -f supabase/config.json ]; then
+            supabase init --force
+          fi
+          if [ ! -f supabase/config.toml ]; then
+            supabase config convert --to toml
+          fi
+          test -f supabase/config.toml || { echo "Supabase CLI did not produce supabase/config.toml"; exit 1; }
+      - name: Configure isolated disposable Supabase ports
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_port="$(python3 - <<'PY'
+          import os, socket
+          seed = 30000 + (int(os.environ["GITHUB_RUN_ID"]) % 500) * 5
+          for offset in range(0, 2500, 5):
+              base = 30000 + ((seed - 30000 + offset) % 2500)
+              sockets = []
+              try:
+                  for port in range(base, base + 5):
+                      sock = socket.socket()
+                      sock.bind(("0.0.0.0", port))
+                      sockets.append(sock)
+                  print(base)
+                  break
+              except OSError:
+                  pass
+              finally:
+                  for sock in sockets:
+                      sock.close()
+          else:
+              raise SystemExit("No available isolated port block")
+          PY
+          )"
+          sed -i \
+            -e "s/^project_id = .*/project_id = \"dlice-crm-${GITHUB_RUN_ID}\"/" \
+            -e "s/^port = 54321$/port = $((base_port + 1))/" \
+            -e "s/^port = 54322$/port = $((base_port + 2))/" \
+            -e "s/^shadow_port = 54320$/shadow_port = ${base_port}/" \
+            -e "s/^port = 54323$/port = $((base_port + 3))/" \
+            -e "s/^port = 54324$/port = $((base_port + 4))/" \
+            supabase/config.toml
+          echo "LOCAL_DB_URL=postgresql://postgres:postgres@127.0.0.1:$((base_port + 2))/postgres" >> "$GITHUB_ENV"
+      - name: Inject isolated tenant fixture before Supabase startup
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Supabase startup applies migrations; fixture must exist before start.
+          cp tests/fixtures/canonical-tenant-replay.sql \
+            supabase/migrations/20261212192429_canonical_tenant_replay_fixture.sql
+          echo "Repository source migrations: $(find supabase/migrations -maxdepth 1 -name '*.sql' ! -name '20261212192429_canonical_tenant_replay_fixture.sql' | wc -l)"
+          echo "Disposable replay migrations including fixture: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
+      - name: Start disposable local Supabase stack
+        run: supabase start --exclude inbucket
+      - name: Replay canonical repository migrations with isolated tenant fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase db reset --no-seed
+      - name: Verify canonical CRM schema after migration replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing="$(psql "$LOCAL_DB_URL" -tA -v ON_ERROR_STOP=1 -c "select coalesce(string_agg(required.name, ',' order by required.name), '') from unnest(array['crm_customers','crm_customer_consent_events','crm_loyalty_ledger','crm_rewards','crm_reward_vouchers','crm_transaction_links','crm_marketing_campaigns','crm_campaign_recipients','crm_voucher_consumptions','crm_loyalty_earning_rules','crm_financial_close_projections','crm_campaign_outbox','crm_campaign_provider_events','crm_campaign_attributions','crm_campaign_costs','crm_campaign_provider_configs','crm_loyalty_point_allocations','crm_customer_segments','crm_customer_segment_snapshots','crm_customer_segment_memberships']) as required(name) where to_regclass('public.' || required.name) is null;")"
+          if [ -n "$missing" ]; then
+            echo "::error title=CRM schema incomplete::Missing canonical CRM tables: $missing"
+            exit 1
+          fi
+          rpc_acl="$(psql "$LOCAL_DB_URL" -tA -v ON_ERROR_STOP=1 -c "select (to_regprocedure('public.crm_refresh_customer_segment_atomic(uuid,uuid,uuid,text)') is not null)::text || ':' || has_function_privilege('service_role',to_regprocedure('public.crm_refresh_customer_segment_atomic(uuid,uuid,uuid,text)'),'EXECUTE')::text || ':' || has_function_privilege('authenticated',to_regprocedure('public.crm_refresh_customer_segment_atomic(uuid,uuid,uuid,text)'),'EXECUTE')::text;")"
+          if [ "$rpc_acl" != "true:true:false" ]; then
+            echo "::error title=CRM segmentation RPC ACL invalid::Expected RPC present, service_role execute, authenticated execute denied; got $rpc_acl"
+            exit 1
+          fi
+          echo "Verified all 20 canonical CRM tables and segmentation RPC ACL."
+      - name: Run CRM, HR and eight-domain pgTAP workflow contracts
+        run: supabase test db
+      - name: Stop and discard disposable database
+        if: always()
+        run: supabase stop --no-backup
+
+
+  stock-transfer-tenant-boundary:
+    name: Stock transfer same-tenant boundary regression
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.stock_transfer == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run API authorization contract
+        run: node --test tests/contracts/stock-transfer-tenant-boundary.test.mjs
+      - name: Run disposable PostgreSQL trigger regression
+        env:
+          PGPASSWORD: postgres
+        run: psql --host 127.0.0.1 --username postgres --dbname postgres --set ON_ERROR_STOP=1 --file tests/sql/stock-transfer-tenant-boundary-20261120.sql
+      - name: Run concurrent tenant reassignment race regression
+        env:
+          PGPASSWORD: postgres
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql --host 127.0.0.1 --username postgres --dbname postgres --set ON_ERROR_STOP=1 \
+            --command "BEGIN; UPDATE public.branches SET tenant_id = '00000000-0000-4000-8000-000000000002' WHERE id = '90000000-0000-4000-8000-000000000005'; SELECT pg_sleep(2); COMMIT" &
+          reassign_pid=$!
+          sleep 0.3
+          set +e
+          race_output=$(psql --host 127.0.0.1 --username postgres --dbname postgres --set ON_ERROR_STOP=1 \
+            --command "INSERT INTO public.stock_transfers (id, source_branch_id, destination_branch_id) VALUES ('a0000000-0000-4000-8000-000000000005', '90000000-0000-4000-8000-000000000005', '90000000-0000-4000-8000-000000000006')" 2>&1)
+          race_status=$?
+          set -e
+          wait "$reassign_pid"
+          if [ "$race_status" -eq 0 ]; then
+            echo "FAIL: concurrent cross-tenant transfer was accepted"
+            exit 1
+          fi
+          if ! grep -q "stock_transfer_cross_tenant_forbidden" <<<"$race_output"; then
+            echo "$race_output"
+            echo "FAIL: race was rejected for an unexpected reason"
+            exit 1
+          fi
+          remaining=$(psql --host 127.0.0.1 --username postgres --dbname postgres --tuples-only --no-align \
+            --command "SELECT count(*) FROM public.stock_transfers WHERE id = 'a0000000-0000-4000-8000-000000000005'")
+          test "$remaining" = "0"
+          echo "PASS: row-lock serialization rejects transfer racing with tenant reassignment."
+
 
   acceptance-summary:
     name: Consolidated acceptance status
