@@ -15,6 +15,11 @@ on:
         required: true
         type: boolean
         default: false
+      preview_url:
+        description: "Exact approved Staging Vercel Preview URL; Production is never accepted."
+        required: true
+        type: string
+        default: "https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app"
   push:
     branches:
       - "**"
@@ -716,6 +721,9 @@ jobs:
       procurement: ${{ steps.filter.outputs.procurement }}
       kitchen: ${{ steps.filter.outputs.kitchen }}
       rest_deny: ${{ steps.filter.outputs.rest_deny }}
+      p0_public: ${{ steps.filter.outputs.p0_public }}
+      p0_browser: ${{ steps.filter.outputs.p0_browser }}
+      cors_probes: ${{ steps.filter.outputs.cors_probes }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -739,6 +747,9 @@ jobs:
             changed="$(git diff --name-only "${GITHUB_SHA}^" "${GITHUB_SHA}")"
           fi
           has_path() { grep -Eq "$1" <<<"$changed"; }
+          p0_public_paths='^(\.github/workflows/staging-p0-public\.yml|tests/staging/p0-http-smoke\.mjs|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
+          p0_browser_paths='^(\.github/workflows/staging-p0-smoke\.yml|erp\.html|supabase/functions/dlice-orders/index\.ts|scripts/staging-release-contract-tests\.mjs|tests/staging/browser-smoke\.mjs|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
+          cors_paths='^(\.github/workflows/staging-runtime-cors-probes\.yml|supabase/functions/dlice-orders/index\.ts|tests/staging/procurement-requisition-contract\.mjs|tests/staging/procurement-receiving-positive\.mjs|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
           owner_paths='^(supabase/functions/dlice-orders/index\.ts|erp\.html|tests/contracts/owner-command-center-contract\.test\.mjs|tests/runtime/owner-command-center-readonly\.mjs|tests/runtime/staging-passwordless-auth\.mjs|\.github/workflows/(owner-command-center-contract|owner-command-center-runtime-acceptance|executive-command-center|dlice-master-staging-acceptance)\.yml)$'
           internal_paths='^(tests/staging/internal-table-deny-policy-contract\.mjs|supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables\.sql|\.github/workflows/(internal-table-deny-policy-contract|dlice-master-staging-acceptance)\.yml)$'
           procurement_paths='^(tests/staging/procurement-requisition-contract\.mjs|tests/staging/procurement-receiving-positive\.mjs|tests/contracts/procurement-receiving-contract\.mjs|supabase/migrations/20261023160257_purchase_requisitions\.sql|supabase/migrations/20261023160440_purchase_requisition_conversion_index\.sql|supabase/functions/dlice-orders/index\.ts|erp\.html|\.github/workflows/(procurement-requisition-contract|procurement-receiving-contract|procurement-supplier|dlice-master-staging-acceptance)\.yml)$'
@@ -751,6 +762,9 @@ jobs:
           procurement=false
           kitchen=false
           rest_deny=false
+          p0_public=false
+          p0_browser=false
+          cors_probes=false
           if [[ "$EVENT_NAME" == "pull_request" && "$BASE_REF" == "staging" ]]; then
             # Run read-only contract/runtime-deny checks on every Staging PR.
             # This avoids silently skipping acceptance when merge-ref path comparison is incomplete.
@@ -759,6 +773,7 @@ jobs:
             procurement=true
             kitchen=true
             rest_deny=true
+            cors_probes=true
           elif [[ "$EVENT_NAME" == "push" && "$REF_NAME" == "refs/heads/staging" ]]; then
             has_path "$owner_paths" && owner_contract=true || true
             has_path "$internal_paths" && internal_table=true || true
@@ -772,6 +787,20 @@ jobs:
           if [[ "$EVENT_NAME" == "pull_request" ]] || [[ "$EVENT_NAME" == "workflow_dispatch" ]] || [[ "$EVENT_NAME" == "push" && ( "$REF_NAME" == "refs/heads/staging" || "$REF_NAME" == "refs/heads/main" ) ]]; then
             feature=true
           fi
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            p0_public=true
+            p0_browser=true
+            cors_probes=true
+          elif [[ "$EVENT_NAME" == "push" && ( "$REF_NAME" == "refs/heads/staging" || "$REF_NAME" == "refs/heads/chore/staging-role-account-identifiers" ) ]]; then
+            has_path "$p0_public_paths" && p0_public=true || true
+            has_path "$p0_browser_paths" && p0_browser=true || true
+          fi
+          if [[ "$EVENT_NAME" == "pull_request" && "$BASE_REF" == "staging" ]]; then
+            cors_probes=true
+          elif [[ "$EVENT_NAME" == "push" && "$REF_NAME" == "refs/heads/staging" ]]; then
+            has_path "$cors_paths" && cors_probes=true || true
+          fi
+
           {
             echo "owner_contract=$owner_contract"
             echo "owner_runtime=$owner_runtime"
@@ -780,6 +809,9 @@ jobs:
             echo "procurement=$procurement"
             echo "kitchen=$kitchen"
             echo "rest_deny=$rest_deny"
+            echo "p0_public=$p0_public"
+            echo "p0_browser=$p0_browser"
+            echo "cors_probes=$cors_probes"
           } >> "$GITHUB_OUTPUT"
 
   owner-command-center-contract:
@@ -976,6 +1008,152 @@ jobs:
         with:
           node_version: "22"
           test_command: node tests/staging/rest-deny-policy-runtime.mjs
+
+  public-p0:
+    name: Staging public P0 HTTP checks
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.p0_public == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Staging test branch
+        uses: actions/checkout@v4
+        with:
+          ref: staging
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate exact Staging origin
+        id: preview
+        env:
+          PREVIEW_URL: ${{ inputs.preview_url || 'https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app' }}
+        run: |
+          node --input-type=module <<'NODE'
+          const u = new URL(process.env.PREVIEW_URL);
+          const expected = "https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app";
+          if (u.origin !== expected || u.protocol !== "https:") {
+            console.error("Blocked: origin is not the approved staging Preview host.");
+            process.exit(2);
+          }
+          await import("node:fs/promises").then(({ appendFile }) =>
+            appendFile(process.env.GITHUB_OUTPUT, "origin=" + u.origin + "\n"));
+          console.log("Approved staging origin validated.");
+          NODE
+      - name: Run non-mutating public P0 HTTP, CORS, and anonymous RLS checks
+        env:
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_EDGE_FUNCTION_URL: ${{ secrets.STAGING_EDGE_FUNCTION_URL }}
+          ALLOWED_PREVIEW_ORIGIN: ${{ steps.preview.outputs.origin }}
+          DISALLOWED_ORIGIN: https://dlice-p0-negative.invalid
+          P0_PUBLIC_ONLY: "true"
+        run: |
+          set -o pipefail
+          node tests/staging/p0-http-smoke.mjs 2>&1 | tee public-p0-results.log
+      - name: Upload public P0 result log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-public-p0-results-${{ github.run_id }}
+          path: public-p0-results.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  browser-smoke:
+    name: Staging browser smoke
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.p0_browser == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    permissions:
+      contents: read
+    concurrency:
+      group: staging-p0-smoke-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout Staging test branch
+        uses: actions/checkout@v4
+        with:
+          ref: staging
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run desktop and mobile browser smoke tests
+        env:
+          PREVIEW_URL: ${{ inputs.preview_url || 'https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app' }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          set -o pipefail
+          node tests/staging/browser-smoke.mjs 2>&1 | tee browser-smoke-results.log
+      - name: Upload browser result log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-browser-smoke-results-${{ github.run_id }}
+          path: browser-smoke-results.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  cors-probes:
+    name: Staging runtime CORS probes
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.cors_probes == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Probe exact allowed, denied, and absent origins
+        env:
+          FUNCTION_URL: https://higoadrzxnhzbbwhdbmh.supabase.co/functions/v1/dlice-orders
+          ALLOWED_ORIGIN: https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app
+          FOREIGN_ORIGIN: https://cors-probe-foreign.invalid
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          probe() {
+            local label="$1" origin_mode="$2" origin_value="$3"
+            local headers="$tmp/$label.headers" body="$tmp/$label.body"
+            local -a args=(-sS --max-time 25 -D "$headers" -o "$body" -w '%{http_code}' -X OPTIONS
+              "$FUNCTION_URL"
+              -H 'Access-Control-Request-Method: POST'
+              -H 'Access-Control-Request-Headers: authorization, apikey, content-type')
+            if [[ "$origin_mode" == "set" ]]; then args+=(-H "Origin: $origin_value"); fi
+            local status
+            status="$(curl "${args[@]}")"
+            local acao
+            acao="$(awk 'BEGIN{IGNORECASE=1} /^access-control-allow-origin:/ {sub(/^[^:]*:[[:space:]]*/, ""); sub(/\r$/, ""); print}' "$headers" | tail -n1)"
+            printf '%s status=%s ACAO=%s\n' "$label" "$status" "${acao:-<absent>}"
+            printf '%s' "$status" > "$tmp/$label.status"
+            printf '%s' "$acao" > "$tmp/$label.acao"
+          }
+          probe allowed set "$ALLOWED_ORIGIN"
+          probe foreign set "$FOREIGN_ORIGIN"
+          probe absent absent ''
+          allowed_status="$(cat "$tmp/allowed.status")"
+          allowed_acao="$(cat "$tmp/allowed.acao")"
+          foreign_status="$(cat "$tmp/foreign.status")"
+          foreign_acao="$(cat "$tmp/foreign.acao")"
+          absent_acao="$(cat "$tmp/absent.acao")"
+          [[ "$allowed_status" =~ ^2[0-9][0-9]$ ]] || { echo 'FAIL: registered origin did not receive an allowed HTTP status'; exit 1; }
+          [[ "$allowed_acao" == "$ALLOWED_ORIGIN" ]] || { echo 'FAIL: ACAO does not exactly match registered origin'; exit 1; }
+          [[ "$foreign_status" == "403" ]] || { echo 'FAIL: foreign origin was not rejected with HTTP 403'; exit 1; }
+          [[ -z "$foreign_acao" ]] || { echo 'FAIL: foreign origin received ACAO'; exit 1; }
+          [[ -z "$absent_acao" ]] || { echo 'FAIL: request without Origin received fallback ACAO'; exit 1; }
+          echo 'PASS: all three runtime CORS probes passed.'
 
   acceptance-summary:
     name: Consolidated acceptance status
