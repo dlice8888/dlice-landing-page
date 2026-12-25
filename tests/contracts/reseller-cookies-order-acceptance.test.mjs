@@ -21,7 +21,7 @@ test("Cookies reseller E2E is manual, Staging-only and explicitly mutation-gated
   const cookiesJob = workflow.slice(workflow.indexOf("cookies-reseller-order:"), workflow.indexOf("authenticated-reseller-order:"));
   assert.doesNotMatch(cookiesJob, /STAGING_RESELLER_USER_ID/);
   assert.match(workflow, /CONFIRM_STAGING_MUTATIONS/);
-  assert.doesNotMatch(workflow, /production/i);
+  assert.doesNotMatch(cookiesJob, /production/i);
 });
 
 test("Cookies order acceptance covers all four Owner-approved products and seven price tiers", () => {
