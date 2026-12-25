@@ -21,6 +21,24 @@ test("inlined authenticated E6 permits mutations only after explicit manual Stag
   assert.doesNotMatch(e6Job, /github\.event_name == 'schedule'/);
 });
 
+const cashierAccessStart = master.indexOf("  cashier-access-verification:");
+const cashierAccessEnd = master.indexOf("  cashier-pos-e6:", cashierAccessStart);
+const cashierAccessJob = master.slice(cashierAccessStart, cashierAccessEnd);
+const cashierPosStart = master.indexOf("  cashier-pos-e6:");
+const cashierPosEnd = master.indexOf("  procurement-positive-e2e:", cashierPosStart);
+const cashierPosJob = master.slice(cashierPosStart, cashierPosEnd);
+
+test("existing-user Cashier access and POS E6 have separate explicit confirmations", () => {
+  assert.match(master, /confirm_staging_access_verification:[\\s\\S]{0,180}required:\\s*true[\\s\\S]{0,80}default:\\s*false/);
+  assert.match(master, /confirm_staging_pos_mutations:[\\s\\S]{0,180}required:\\s*true[\\s\\S]{0,80}default:\\s*false/);
+  assert.ok(cashierAccessJob.includes("inputs.confirm_staging_access_verification == true"));
+  assert.ok(cashierAccessJob.includes("environment: staging"));
+  assert.ok(cashierPosJob.includes("inputs.confirm_staging_pos_mutations == true"));
+  assert.ok(cashierPosJob.includes("needs.cashier-access-verification.result == 'success'"));
+  assert.ok(cashierPosJob.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
+  assert.ok(cashierPosJob.includes("needs.migration-reconciliation.outputs.e6_ready == 'true'"));
+});
+
 test("Procurement positive-path mutations remain manual-only and explicitly confirmed", () => {
   assert.doesNotMatch(procurement, /github\.event_name == 'schedule'/);
   assert.ok(procurement.includes("github.event_name == 'workflow_dispatch'"));
