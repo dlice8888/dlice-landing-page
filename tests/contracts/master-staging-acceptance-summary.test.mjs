@@ -171,7 +171,7 @@ test("master consolidates Owner, Midtrans, internal-table, Procurement, Kitchen 
     "rest-deny:",
   ]) assert.ok(master.includes(job), job);
   assert.ok(!master.includes("uses: ./.github/workflows/"));
-  assert.match(master, /needs\.legacy-contract-path-filter\.outputs\.run == 'true'/);
+  assert.match(master, /needs\.legacy-contract-path-filter\.outputs\.owner_runtime == 'true'/);
   assert.match(master, /github\.ref == 'refs\/heads\/staging'/);
   assert.ok(master.includes("STAGING_SUPABASE_SERVICE_ROLE_KEY: \${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}"));
 });
