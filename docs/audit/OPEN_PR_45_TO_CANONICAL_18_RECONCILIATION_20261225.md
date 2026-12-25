@@ -150,3 +150,19 @@ Changed-file inventories captured for #378, #374, #373, #363 and #357.
 
 Changed-file inventories are now captured for 20 of 45 open PRs: #481, #480, #479, #478, #474, #473, #472, #470, #469, #458, #455, #453, #452, #451, #393, #378, #374, #373, #363 and #357. Twenty-five remain uninspected at file level. This is still a partial manifest: full commit ancestry, per-hunk semantic comparison and migration content hashes are outstanding for every candidate before final 18-PR assignment.
 
+## Fourth tranche: provenance, tenant broker and reseller permission
+
+Changed-file inventories captured for #356, #355, #352, #321 and #306.
+
+| PR | Verified evidence | Reconciliation |
+|---:|---|---|
+| #356 | Rebuilt PR36 file manifests, source-blob recovery, patch fingerprints and revalidation records. | Quality/Security provenance (#339). Preserve as historical forensic input; do not treat rebuilt manifests as proof of current live PR disposition without revalidation against current branch heads. |
+| #355 | Canonical Staging dependency graph, SQL dependency occurrence classification, normalized fingerprints, equivalence dispositions and DAG validation. | Quality/Security migration provenance (#339). This is unique evidence and must remain traceable when migration source manifests are refreshed. |
+| #352 | Canonical 18-domain owner map, PRD feature evidence ledger, exact-head disposition, workflow consolidation evidence and provenance slices. | Quality/Security governance (#339). Reconcile its older 41-to-18 assumptions against current 45-open-PR and 32-workflow inventory; do not carry stale counts forward. |
+| #321 | Adds Staging GitHub OIDC tenant session broker Edge Function, claims tests, audit migration, Supabase config and extensive tenant runtime/security contracts. | Strong SaaS Tenant Management (#337) candidate. Its workflow/tenant acceptance edits must be ported to the one master without losing branch/tenant session isolation tests. |
+| #306 | Adds reseller permission provisioning script and contracts; modifies reseller pricing workflow, tenant gates and tenant-permissions. Several contract blobs exactly match #458, but provisioning script and reseller workflow change are distinct. | Reseller authorization delta belongs with POS/Reseller (#323) or Admin (#336) by responsibility; the permission provisioning and least-privilege contracts must be retained. #306 is not a duplicate of #458 solely because several shared test blobs match. |
+
+### Updated inspected inventory count
+
+Changed-file inventories are now captured for 25 of 45 open PRs: #481, #480, #479, #478, #474, #473, #472, #470, #469, #458, #455, #453, #452, #451, #393, #378, #374, #373, #363, #357, #356, #355, #352, #321 and #306. Twenty remain uninspected at file level. Full ancestry and hunk-level review remains mandatory; this partial inventory does not authorize source PR closure.
+
