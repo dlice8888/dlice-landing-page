@@ -6,7 +6,7 @@ const root = new URL("../../", import.meta.url);
 const workflow = await readFile(new URL(".github/workflows/staging-tenant-isolation-acceptance.yml", root), "utf8");
 const procurement = await readFile(new URL("tests/staging/procurement-receiving-positive.mjs", root), "utf8");
 const isolationProbe = await readFile(new URL("tests/runtime/dlice-tenant-jwt-isolation.mjs", root), "utf8");
-const mutationPolicyAudit = await readFile(new URL(".github/workflows/staging-mutation-policy-audit.yml", root), "utf8");
+const mutationPolicyAudit = await readFile(new URL("scripts/staging/mutation-policy-audit.mjs", root), "utf8");
 
 test("P01-P15 is manual-only on trusted Staging and protected from candidate branches", () => {
   const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
