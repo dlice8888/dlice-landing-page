@@ -573,6 +573,8 @@ jobs:
           && inputs.confirm_staging_mutations == true
           && needs.quality-contracts.result == 'success'
           && needs.mutation-policy.result == 'success'
+          && needs.backup-restore.result == 'success'
+          && needs.branch-concurrency.result == 'success'
           && needs.workflow-consolidation.result == 'success'
           && needs.workflow-consolidation.outputs.complete == 'true'
           && needs.tenant-isolation.result == 'success'
@@ -590,6 +592,8 @@ jobs:
     needs:
       - quality-contracts
       - mutation-policy
+      - backup-restore
+      - branch-concurrency
       - workflow-consolidation
       - tenant-isolation
       - migration-reconciliation
@@ -703,6 +707,8 @@ jobs:
     needs:
       - quality-contracts
       - mutation-policy
+      - backup-restore
+      - branch-concurrency
       - workflow-consolidation
       - tenant-isolation
       - migration-reconciliation
@@ -722,6 +728,8 @@ jobs:
         env:
           QUALITY: ${{ needs.quality-contracts.result }}
           POLICY: ${{ needs.mutation-policy.result }}
+          BACKUP: ${{ needs.backup-restore.result }}
+          BRANCH_CONCURRENCY: ${{ needs.branch-concurrency.result }}
           WORKFLOW: ${{ needs.workflow-consolidation.result }}
           WORKFLOW_COMPLETE: ${{ needs.workflow-consolidation.outputs.complete }}
           TENANT: ${{ needs.tenant-isolation.result }}
