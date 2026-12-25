@@ -9,7 +9,7 @@ const script = readFileSync(
   "utf8",
 );
 const workflow = readFileSync(
-  new URL("../../.github/workflows/reseller-sales-pricing.yml", import.meta.url),
+  new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url),
   "utf8",
 );
 
