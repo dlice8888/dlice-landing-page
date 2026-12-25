@@ -77,6 +77,7 @@ jobs:
     secrets: inherit
 
   migration-reconciliation:
+    needs: [quality-contracts, mutation-policy]
     if: github.ref == 'refs/heads/staging' && inputs.confirm_read_only_reconciliation == true
     name: Verify canonical Staging migration source and remote history
     runs-on: ubuntu-latest
