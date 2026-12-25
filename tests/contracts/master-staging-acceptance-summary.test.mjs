@@ -160,7 +160,7 @@ test("master consolidates Owner, Midtrans, internal-table, Procurement, Kitchen 
   const master = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   for (const job of [
     "owner-command-center-contract:",
-    "owner-command-center-path-filter:",
+    "legacy-contract-path-filter:",
     "owner-command-center-runtime:",
     "feature-evidence-acceptance:",
     "midtrans-provider-contracts:",
