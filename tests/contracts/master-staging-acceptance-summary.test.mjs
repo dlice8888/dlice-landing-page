@@ -183,6 +183,7 @@ test("master consolidates Owner, Midtrans, internal-table, Procurement, Kitchen 
     "cashier-pos-e6:",
     "qa-finance-controller-provisioning:",
     "staging-it-identity-provisioning:",
+    "owner-auth-repair:",
     "kitchen-kds-offline-contract:",
     "rest-deny:",
   ]) assert.ok(master.includes(job), job);
@@ -190,6 +191,22 @@ test("master consolidates Owner, Midtrans, internal-table, Procurement, Kitchen 
   assert.match(master, /needs\.legacy-contract-path-filter\.outputs\.owner_runtime == 'true'/);
   assert.match(master, /github\.ref == 'refs\/heads\/staging'/);
   assert.ok(master.includes("STAGING_SUPABASE_SERVICE_ROLE_KEY: \${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}"));
+});
+
+test("Owner Auth metadata repair is a separate explicit Staging-only mutation", () => {
+  const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+  assert.match(master, /confirm_owner_auth_repair:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
+  const start = master.indexOf("  owner-auth-repair:");
+  const end = master.indexOf("  acceptance-summary:", start);
+  const job = master.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(job.includes("github.ref == 'refs/heads/staging'"));
+  assert.ok(job.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(job.includes("inputs.confirm_owner_auth_repair == true"));
+  assert.ok(job.includes("inputs.owner_auth_repair_user_id != ''"));
+  assert.ok(job.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
+  assert.ok(job.includes("environment: staging"));
+  assert.ok(job.includes("set-staging-platform-owner.mjs"));
 });
 
 test("STAGING_IT identity provisioning is manual, explicit and protected", () => {
