@@ -919,6 +919,13 @@ jobs:
           if [[ "$EVENT_NAME" == "pull_request" ]] || [[ "$EVENT_NAME" == "workflow_dispatch" ]] || [[ "$EVENT_NAME" == "push" && ( "$REF_NAME" == "refs/heads/staging" || "$REF_NAME" == "refs/heads/main" ) ]]; then
             feature=true
           fi
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            branch_ops=true
+            crm_disposable=true
+          fi
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            has_path "$crm_paths" && crm_disposable=true || true
+          fi
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
             branch_ops=true
             crm_disposable=true
