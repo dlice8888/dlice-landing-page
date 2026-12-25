@@ -317,8 +317,10 @@ test("P0 public, browser and runtime CORS probes are consolidated with exact Sta
 });
 
 test("master quality job is inlined and checks out the exact candidate SHA", async () => {
+  assert.ok(workflow.includes("run-name: D'Lice Master Acceptance • ${{ github.ref_name }} • ${{ github.event.pull_request.head.sha || github.sha }}"));
+
   const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
-  assert.ok(workflow.includes("ref: ${{ github.sha }}"));
+  assert.ok(workflow.includes("ref: ${{ github.event.pull_request.head.sha || github.sha }}"));
   assert.ok(workflow.includes("persist-credentials: false"));
   assert.ok(workflow.includes("uses: ./.github/actions/quality-suite"));
   const qualitySuite = await readFile(new URL("../../.github/actions/quality-suite/action.yml", import.meta.url), "utf8");
