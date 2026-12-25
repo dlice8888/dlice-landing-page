@@ -109,6 +109,21 @@ test("disposable PostgreSQL drills are inlined with isolated services and origin
   assert.match(runner, /docker run --rm --network host/);
 });
 
+test("disposable PostgreSQL drills retain machine-readable checksummed evidence", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  const backup = await readFile(new URL("../../scripts/qa/backup-restore-drill.sh", import.meta.url), "utf8");
+  const load = await readFile(new URL("../../scripts/qa/150-branch-concurrency.sh", import.meta.url), "utf8");
+  assert.ok(workflow.includes("backup-restore-drill-evidence-"));
+  assert.ok(workflow.includes("150-branch-concurrency-evidence-"));
+  assert.ok(workflow.includes("actions/upload-artifact@"));
+  assert.ok(backup.includes("backup_sha256"));
+  assert.ok(backup.includes("restored_data_checksum_md5"));
+  assert.ok(backup.includes("pre_snapshot_committed_rows_lost"));
+  assert.ok(load.includes("tenant_a_p95_latency_ms"));
+  assert.ok(load.includes("tenant_b_p99_latency_ms"));
+  assert.ok(load.includes("EVIDENCE_SHA256"));
+});
+
 test("master quality job is inlined and checks out the exact candidate SHA", async () => {
   const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   assert.ok(workflow.includes("ref: ${{ github.sha }}"));
