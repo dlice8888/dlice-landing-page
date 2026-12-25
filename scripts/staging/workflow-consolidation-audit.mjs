@@ -68,6 +68,7 @@ if (workflowFiles.includes(masterName)) {
     "provision-reseller-permission-fixture:",
     "qa-finance-controller-provisioning:",
     "staging-it-identity-provisioning:",
+    "owner-auth-repair:",
     "kitchen-kds-offline-contract:",
     "rest-deny:",
     "tenant-isolation:",
@@ -94,6 +95,7 @@ if (workflowFiles.includes(masterName)) {
     "confirm_reseller_permission_fixture",
     "confirm_qa_finance_controller_provisioning",
     "confirm_create_it_identity",
+    "confirm_owner_auth_repair",
   ];
   for (const input of confirmationInputs) {
     const pattern = new RegExp(input + ":[\\s\\S]{0,240}?required:\\s*true[\\s\\S]{0,120}?default:\\s*false");
