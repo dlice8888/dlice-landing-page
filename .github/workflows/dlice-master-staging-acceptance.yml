@@ -595,6 +595,18 @@ jobs:
           && github.event_name == 'push'
           && contains(github.event.head_commit.message, '[run-hr-onboarding-e2e]')
           && contains(github.event.head_commit.message, '[confirm_staging_mutations=true]')
+          && needs.quality-contracts.result == 'success'
+          && needs.mutation-policy.result == 'success'
+          && needs.backup-restore.result == 'success'
+          && needs.branch-concurrency.result == 'success'
+          && needs.public-p0.result == 'success'
+          && needs.browser-smoke.result == 'success'
+          && needs.cors-probes.result == 'success'
+          && needs.workflow-consolidation.result == 'success'
+          && needs.workflow-consolidation.outputs.complete == 'true'
+          && needs.tenant-isolation.result == 'success'
+          && needs.migration-reconciliation.result == 'success'
+          && needs.migration-reconciliation.outputs.e6_ready == 'true'
         )
       )
     needs:
