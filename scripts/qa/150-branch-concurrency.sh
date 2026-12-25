@@ -128,14 +128,58 @@ run_probe() {
   p99_us="$(sed -n "${p99_index}p" "$latency_file")"
   p95_ms="$(awk -v us="$p95_us" 'BEGIN { printf "%.3f", us/1000 }')"
   p99_ms="$(awk -v us="$p99_us" 'BEGIN { printf "%.3f", us/1000 }')"
+  if [[ "$tenant" == "tenant-a" ]]; then
+    TENANT_A_FAILED="$failed"
+    TENANT_A_SAMPLES="$samples"
+    TENANT_A_P95_MS="$p95_ms"
+    TENANT_A_P99_MS="$p99_ms"
+  else
+    TENANT_B_FAILED="$failed"
+    TENANT_B_SAMPLES="$samples"
+    TENANT_B_P95_MS="$p95_ms"
+    TENANT_B_P99_MS="$p99_ms"
+  fi
   printf 'tenant=%s transaction_samples=%s p95_latency_ms=%s p99_latency_ms=%s\\n' "$tenant" "$samples" "$p95_ms" "$p99_ms"
 }
 
+DRILL_START_MS="$(date +%s%3N)"
 run_probe tenant-a "$LOG_DIR/tenant-a.sql"
 run_probe tenant-b "$LOG_DIR/tenant-b.sql"
+DRILL_END_MS="$(date +%s%3N)"
+DRILL_DURATION_MS="$((DRILL_END_MS-DRILL_START_MS))"
+POSTGRES_VERSION="$(psql -qAt -d "$DB" -c 'SHOW server_version')"
+mkdir -p artifacts
+cat > artifacts/150-branch-concurrency-evidence.json <<JSON
+{
+  "result": "PASS",
+  "postgres_version": "$POSTGRES_VERSION",
+  "branch_rows": $BRANCHES,
+  "tenant_a_branches": $A_BRANCHES,
+  "tenant_b_branches": $B_BRANCHES,
+  "tenant_a_failed_transactions": $TENANT_A_FAILED,
+  "tenant_a_transaction_samples": $TENANT_A_SAMPLES,
+  "tenant_a_p95_latency_ms": $TENANT_A_P95_MS,
+  "tenant_a_p99_latency_ms": $TENANT_A_P99_MS,
+  "tenant_b_failed_transactions": $TENANT_B_FAILED,
+  "tenant_b_transaction_samples": $TENANT_B_SAMPLES,
+  "tenant_b_p95_latency_ms": $TENANT_B_P95_MS,
+  "tenant_b_p99_latency_ms": $TENANT_B_P99_MS,
+  "concurrent_clients_per_tenant": 50,
+  "threads_per_tenant": 4,
+  "duration_per_tenant_seconds": 10,
+  "total_drill_duration_ms": $DRILL_DURATION_MS,
+  "managed_application_performance_certification": false
+}
+JSON
+EVIDENCE_SHA256="$(sha256sum artifacts/150-branch-concurrency-evidence.json | awk '{print $1}')"
+
 
 printf 'BRANCH_CONCURRENCY_DRILL=PASS\n'
 printf 'postgres_version=%s\n' "$(psql -qAt -d "$DB" -c 'SHOW server_version')"
 printf 'branch_rows=%s tenant_a_branches=%s tenant_b_branches=%s\n' "$BRANCHES" "$A_BRANCHES" "$B_BRANCHES"
 printf 'concurrent_clients=50 threads=4 duration_per_tenant_seconds=10\n'
+printf 'tenant_a_samples=%s tenant_a_p95_ms=%s tenant_a_p99_ms=%s\\n' "$TENANT_A_SAMPLES" "$TENANT_A_P95_MS" "$TENANT_A_P99_MS"
+printf 'tenant_b_samples=%s tenant_b_p95_ms=%s tenant_b_p99_ms=%s\\n' "$TENANT_B_SAMPLES" "$TENANT_B_P95_MS" "$TENANT_B_P99_MS"
+printf 'evidence_sha256=%s\\n' "$EVIDENCE_SHA256"
+printf 'evidence_file=artifacts/150-branch-concurrency-evidence.json\\n'
 printf 'NOTE=This is a local database read/isolation load probe, not a full 150-branch application or API performance certification.\n'
