@@ -701,6 +701,207 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+
+  owner-command-center-contract:
+    name: owner-command-center-contract
+    if: (github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout caller commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${ghPrSha}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node tests/contracts/owner-command-center-contract.test.mjs
+
+  owner-command-center-runtime:
+    name: Owner-only read access and non-owner denial
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${ghSha}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Filter original Owner runtime paths before reading Staging credentials
+        id: filter
+        shell: bash
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only "${GITHUB_SHA}^" "${GITHUB_SHA}")"
+          if grep -Eq '^(supabase/functions/dlice-orders/index\.ts|erp\.html|tests/contracts/owner-command-center-contract\.test\.mjs|tests/runtime/owner-command-center-readonly\.mjs|tests/runtime/staging-passwordless-auth\.mjs|\.github/workflows/(owner-command-center-contract|owner-command-center-runtime-acceptance|executive-command-center)\.yml)$' <<<"$changed"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: steps.filter.outputs.run == 'true'
+        with:
+          node-version: "22"
+      - name: Verify Staging Owner-only read endpoint
+        if: steps.filter.outputs.run == 'true'
+        env:
+          STAGING_SUPABASE_URL: https://higoadrzxnhzbbwhdbmh.supabase.co
+          STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+        run: node tests/runtime/owner-command-center-readonly.mjs
+
+  feature-evidence-acceptance:
+    name: feature-evidence-acceptance
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/main')) || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${ghSha}
+          persist-credentials: false
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node scripts/verify-feature-evidence-gates.mjs
+
+  midtrans-provider-contracts:
+    name: midtrans-provider-contracts
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/main')) || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${ghSha}
+          persist-credentials: false
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node --test tests/contracts/midtrans-provider.test.mjs tests/contracts/midtrans-pos-db-adapter.test.mjs
+
+  internal-table-deny-policy-contract:
+    name: contract
+    if: (github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${ghSha}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node tests/staging/internal-table-deny-policy-contract.mjs
+
+  procurement-requisition-contract:
+    name: procurement-requisition-contract
+    if: (github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'push' && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/feat/staging-purchase-requisitions-20261023'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${ghPrSha}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node tests/staging/procurement-requisition-contract.mjs
+
+  procurement-receiving-contract:
+    name: procurement-receiving-contract
+    if: (github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'push' && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/feat/staging-purchase-requisitions-20261023'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${ghPrSha}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node tests/contracts/procurement-receiving-contract.mjs
+
+  procurement-contract:
+    name: contract
+    needs: [procurement-requisition-contract, procurement-receiving-contract]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - name: Preserve the original required contract context
+        shell: bash
+        env:
+          REQUISITION: ${{ needs.procurement-requisition-contract.result }}
+          RECEIVING: ${{ needs.procurement-receiving-contract.result }}
+        run: |
+          if [[ "$REQUISITION" != "success" || "$RECEIVING" != "success" ]]; then
+            echo "::error::One or more Procurement/Supplier contracts did not succeed."
+            exit 1
+          fi
+          echo "PASS: procurement requisition and receiving contracts succeeded."
+
+  kitchen-kds-offline-contract:
+    name: kitchen-kds-offline-contract
+    if: (github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${ghSha}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node --test tests/contracts/kitchen-kds-offline-contract.test.mjs
+
+  rest-deny:
+    name: rest-deny
+    if: (github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      STAGING_SUPABASE_URL: https://higoadrzxnhzbbwhdbmh.supabase.co
+      STAGING_SUPABASE_PUBLIC_KEY: sb_publishable_IdIMH7cyqSpQzlOttr2HNw_EA0kJOVo
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${ghSha}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node tests/staging/rest-deny-policy-runtime.mjs
+
   acceptance-summary:
     name: Consolidated acceptance status
     if: always()
