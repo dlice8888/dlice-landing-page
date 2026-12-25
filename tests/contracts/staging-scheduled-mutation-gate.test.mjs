@@ -4,9 +4,11 @@ import { readFileSync } from "node:fs";
 
 const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
 const e6Start = master.indexOf("  authenticated-e6:");
-const e6End = master.indexOf("  acceptance-summary:", e6Start);
+const e6End = master.indexOf("  legacy-contract-path-filter:", e6Start);
 const e6Job = master.slice(e6Start, e6End);
-const procurement = readFileSync(".github/workflows/staging-procurement-positive-e2e.yml", "utf8");
+const procurementStart = master.indexOf("  procurement-positive-e2e:");
+const procurementEnd = master.indexOf("  acceptance-summary:", procurementStart);
+const procurement = master.slice(procurementStart, procurementEnd);
 
 test("inlined authenticated E6 permits mutations only after explicit manual Staging confirmation", () => {
   assert.ok(e6Start >= 0 && e6End > e6Start);
@@ -20,11 +22,11 @@ test("inlined authenticated E6 permits mutations only after explicit manual Stag
 });
 
 test("Procurement positive-path mutations remain manual-only and explicitly confirmed", () => {
-  assert.doesNotMatch(procurement, /^\s{2}schedule:/m);
-  assert.match(procurement, /^\s{2}workflow_dispatch:/m);
-  assert.match(procurement, /confirm_staging_mutations:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
-  assert.match(procurement, /github\.ref == 'refs\/heads\/staging'[\s\S]{0,100}github\.event_name == 'workflow_dispatch'[\s\S]{0,100}inputs\.confirm_staging_mutations == true/);
+  assert.doesNotMatch(procurement, /github\.event_name == 'schedule'/);
+  assert.ok(procurement.includes("github.event_name == 'workflow_dispatch'"));
+  assert.match(master, /confirm_staging_procurement_mutations:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
+  assert.match(procurement, /github\.ref == 'refs\/heads\/staging'[\s\S]{0,100}github\.event_name == 'workflow_dispatch'[\s\S]{0,120}inputs\.confirm_staging_procurement_mutations == true/);
   assert.match(procurement, /^\s+environment:\s*staging\s*$/m);
-  assert.doesNotMatch(procurement, /^\s{2}push:/m);
+  assert.doesNotMatch(procurement, /github\.event_name == 'push'/);
   assert.doesNotMatch(procurement, /github\.event_name == 'schedule'/);
 });
