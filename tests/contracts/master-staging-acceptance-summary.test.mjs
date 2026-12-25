@@ -65,7 +65,7 @@ test("master quality job is inlined and checks out the exact candidate SHA", asy
 test("all master child workflows expose workflow_call and preserve their input contracts", async () => {
   const master = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   const childPaths = [...master.matchAll(/uses:\s*\.\/.github\/workflows\/([^\s]+\.yml)/g)].map((match) => match[1]);
-  assert.equal(childPaths.length, 3, "expected exactly three remaining protected child workflows after inlining mutation policy");
+  assert.equal(childPaths.length, 2, "expected only protected tenant and HR E6 child workflows to remain");
   assert.ok(!master.includes("staging-mutation-policy-audit.yml"), "mutation policy must be inlined in the master orchestrator");
   assert.match(master, /node scripts\/staging\/mutation-policy-audit\.mjs/);
   const policyScript = await readFile(new URL("../../scripts/staging/mutation-policy-audit.mjs", import.meta.url), "utf8");
@@ -76,9 +76,9 @@ test("all master child workflows expose workflow_call and preserve their input c
     const child = await readFile(new URL("../../.github/workflows/" + childPath, import.meta.url), "utf8");
     assert.match(child, /^on:\s*\r?\n[\s\S]*?^  workflow_call:/m, childPath + " must declare workflow_call");
   }
-  const migration = await readFile(new URL("../../.github/workflows/staging-migration-reconciliation.yml", import.meta.url), "utf8");
-  assert.match(migration, /source_count.*182|source_count/);
-  assert.match(migration, /== "182"/);
+  assert.match(master, /migration-reconciliation:[\\s\\S]*?source_count=.*182/);
+  assert.match(master, /applied_count.*182/);
+  assert.match(master, /needs: \\[quality-contracts, mutation-policy\\]/);
   for (const name of [
     "20261222144721_dlc_hq_shared_daily_sku_capacity.sql",
     "20261223160000_reseller_payment_lifecycle_settlement_finance.sql",
