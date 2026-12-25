@@ -96,3 +96,20 @@ The 45-PR inventory does **not** yet establish a safe one-to-one set of 18 PRs. 
 - Official Staging backup/restore preflight evidence is not yet available.
 - Protected P01–P15 evidence at SHA `85ff1fa1006483306746911fd4c22f1d052fa5df` must remain immutable and must not be represented as evidence for a different SHA.
 - PR #481 remains a draft orchestration proposal; it is not a completed one-workflow conversion.
+
+## First tranche: live changed-file collision audit
+
+Fetched current changed-file inventories from GitHub for PRs #481, #480, #479, #478, #474, #473, #472, #470, #469 and #458. This is a path/blob audit only; it is not yet a complete 45-PR commit/patch manifest.
+
+| PR pair / group | Verified overlap | Safe disposition |
+|---|---|---|
+| #481 / #480 | Both modify `.github/workflows/staging-migration-reconciliation.yml` and `tests/contracts/staging-migration-reconciliation-contract.test.mjs`. PR #481 contains the 182-source migration contract changes in its own branch. | #480 is a potential source duplicate, but retain it until #481 is integrated and exact content/ancestry plus test parity are proven. |
+| #481 / #479 / #458 | Shared tenant-isolation workflow and/or tenant gate contract paths. #481 inlines P01–P15 in its master workflow; #479 changes BLOCKED semantics and runtime probes; #458 changes broader branch-scoped auth/tenant acceptance. | Do not treat #481's inlining as replacement for #479/#458 until all distinct runtime assertions and test contracts are preserved in the master. |
+| #478 / #474 / #481 | Shared migration-reconciliation workflow and contract paths. #478 adds POD revenue-recognition migration `20261224120000...`; #474 changes reseller payment settlement migration `20261223160000...`; #481 expects both versions in its 182-source/remote-history gate. | Distinct business migrations remain domain-owned (Delivery #330 and Finance #332); shared workflow edits must be reconciled without dropping either migration contract. |
+| #472 / #473 | Both modify `disposable-migration-replay.yml`, `quality-checks.yml`, `docs/STAGING_RELEASE_CHECKLIST.md`, `erp.html`, `index.html`, `login.html`, `supabase/functions/dlice-orders/index.ts`, shared daily-capacity and reseller-settlement migrations, and several shared contract tests. Several common paths have identical blob SHAs across the two PRs, while the order handler, disposable workflow, and reseller runtime test have different blobs. #473 additionally changes `tenant-permissions.ts` and includes further auth/catalog/workspace contracts. | Strong overlap, but not proven duplicate: retain both until commit ancestry and the differing handler/migration/test hunks are reconciled. #473 is the broader candidate for POS/Order/Reseller integration; do not close #472 based on path overlap alone. |
+| #470 / #472 / #473 | ERP shell, separated login, jobdesk workspace and shared order handler overlap. #470 adds dedicated business-language/workspace modules and preview contracts; #472/#473 contain login and operational changes. | Separate UI/workspace ownership (#336) from order/tenant runtime ownership (#323/#324); verify rendered viewport and permission matrix before porting. |
+| #469 / #287 | #469 adds inventory adapter and owner-mapping contracts; #287 is the earlier inventory owner-mapping PR (full #287 file inventory not included in this tranche). | #469 remains a likely canonical Inventory (#327) candidate; verify #287 unique migrations/tests before disposition. |
+
+### Manifest completion boundary
+
+The ten PRs above have changed-file lists captured, but only the PR pairs explicitly shown have been compared for path/blob overlap. The remaining 35 open PRs still require changed-file, commit ancestry, migration hash, and test/workflow comparison. No source PR was closed by this audit.
