@@ -134,3 +134,19 @@ Fetched current changed-file inventories for PRs #455, #453, #452, #451 and #393
 4. #455 must be split into Executive UI and integration/order security hunks; do not assign the entire PR to #322.
 5. The audit now has changed-file inventories for 15 of the 45 open PRs. Thirty remain uninspected at file level; no full 18-PR mapping or safe closure authorization is claimed.
 
+## Third tranche: workspace, ERP shell, security and provenance
+
+Changed-file inventories captured for #378, #374, #373, #363 and #357.
+
+| PR | Verified evidence | Reconciliation |
+|---:|---|---|
+| #378 | Adds PRD change matrix and permission review; modifies ERP shell/login; adds workspace preview and business-language modules. The permission matrix and preview module blobs match #470 for several shared files. | #378/#470 are overlapping Admin & Access Control / HR workspace implementations, not safely countable as separate canonical PRs. #378 has additional PRD/permission review and larger UI/test changes; compare hunks and choose one receiver for Issue #336/#333. |
+| #374 | Modifies mutation/tenant/P0 workflow contracts, ERP shell, order handler, KDS offline contract, cashier E6 workflow contract, browser smoke and Finance provisioning tests. | Cross-domain acceptance delta. Route UI/KDS to #325, cashier/POS to #323, security contracts to #339, Finance provisioning to #332/#333 after hunk-level split. |
+| #373 | Large ERP shell changes, order-handler changes, POS cash reconciliation SQL, integration-config redaction, tenant probes and audit evidence. | Cross-domain integration envelope; not a single canonical PR. Preserve POS cash idempotency and security probes; split executive/workspace shell from transaction and security changes. |
+| #363 | Historical baseline import with 35 workflow entrypoints and extensive documentation/assets. Many exact workflow blobs match #451/#453 (e.g. branch concurrency, branch/CRM disposable replay, backup drill, reusable runners, procurement contracts, P0, tenant isolation, stock transfer). Some workflow versions differ. | Historical baseline/workflow envelope, not a domain PR. Its unique workflow deltas must be included in the one-file parity ledger; do not close until trigger-level parity is verified. |
+| #357 | Adds extensive PR36 provenance artifacts: canonical owner/blob ledgers, conflict inventory, disposition records, semantic comparison batches, SQL DAG reconciliation and read-only Staging evidence. | Quality/Compliance/Security (#339) provenance evidence. Preserve these artifacts as source evidence; do not overwrite them with the newer 45-PR audit or infer current live PR closure from historical PR36 adjudication. |
+
+### Updated inspected inventory count
+
+Changed-file inventories are now captured for 20 of 45 open PRs: #481, #480, #479, #478, #474, #473, #472, #470, #469, #458, #455, #453, #452, #451, #393, #378, #374, #373, #363 and #357. Twenty-five remain uninspected at file level. This is still a partial manifest: full commit ancestry, per-hunk semantic comparison and migration content hashes are outstanding for every candidate before final 18-PR assignment.
+
