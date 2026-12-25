@@ -29,6 +29,8 @@ jobs:
         run: node scripts/quality-checks.mjs
       - name: Verify feature matrix consistency
         run: node --test tests/contracts/feature-matrix-contract.test.mjs
+      - name: Verify master acceptance BLOCKED and FAIL semantics
+        run: node --check scripts/staging/master-acceptance-summary.mjs && node --test tests/contracts/master-staging-acceptance-summary.test.mjs
       - name: Run staging release contract tests
         run: node scripts/staging-release-contract-tests.mjs
       - name: Verify P0 staging QA provisioning is manual-only and explicitly confirmed
