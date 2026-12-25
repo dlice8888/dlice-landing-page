@@ -13,19 +13,23 @@ const workflow = readFileSync(
   "utf8",
 );
 
+const resellerOrderStart = workflow.indexOf("  authenticated-reseller-order:");
+const resellerOrderEnd = workflow.indexOf("  provision-reseller-permission-fixture:", resellerOrderStart);
+const resellerOrderJob = workflow.slice(resellerOrderStart, resellerOrderEnd);
+
 test("reseller staging order E2E is explicitly gated and staging-environment only", () => {
+  assert.ok(resellerOrderStart >= 0 && resellerOrderEnd > resellerOrderStart);
   assert.match(workflow, /workflow_dispatch:/);
-  assert.match(workflow, /push:\s*\n\s*branches: \[staging, feat\/owner-reseller-price-list-import-20261221, chore\/staging-role-account-identifiers\]/);
-  assert.match(workflow, /confirm_reseller_order_mutations/);
-  assert.match(workflow, /inputs\.confirm_reseller_order_mutations == true/);
-  assert.match(workflow, /vars\.RESELLER_ORDER_E2E_FIXTURE_READY == 'true'/);
-  assert.match(workflow, /\[run-reseller-order-e2e\]/);
-  assert.match(workflow, /\[confirm_staging_mutations=true\]/);
-  assert.match(workflow, /refs\/heads\/chore\/staging-role-account-identifiers/);
-  assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
-  assert.match(workflow, /environment: staging/);
-  assert.match(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
-  assert.doesNotMatch(workflow, /production/i);
+  assert.match(resellerOrderJob, /github\\.ref == 'refs\\/heads\\/staging'/);
+  assert.match(resellerOrderJob, /github\\.event_name == 'workflow_dispatch'/);
+  assert.match(resellerOrderJob, /inputs\\.confirm_reseller_order_mutations == true/);
+  assert.match(resellerOrderJob, /vars\\.RESELLER_ORDER_E2E_FIXTURE_READY == 'true'/);
+  assert.doesNotMatch(resellerOrderJob, /run-reseller-order-e2e/);
+  assert.doesNotMatch(resellerOrderJob, /refs\\/heads\\/chore\\/staging-role-account-identifiers/);
+  assert.match(resellerOrderJob, /https:\\/\\/higoadrzxnhzbbwhdbmh\\.supabase\\.co/);
+  assert.match(resellerOrderJob, /environment: staging/);
+  assert.match(resellerOrderJob, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
+  assert.doesNotMatch(resellerOrderJob, /production/i);
 });
 
 test("reseller order E2E uses authenticated Edge actions, not direct business-table writes", () => {
