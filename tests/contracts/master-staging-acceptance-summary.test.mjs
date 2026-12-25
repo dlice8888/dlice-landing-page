@@ -94,6 +94,20 @@ test("master preserves push and pull-request quality triggers through a composit
   }
 });
 
+test("disposable PostgreSQL drills are inlined with isolated services and original trigger filters", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  const runner = await readFile(new URL("../../.github/actions/postgres-qa-script/action.yml", import.meta.url), "utf8");
+  assert.ok(workflow.includes("backup-restore:"));
+  assert.ok(workflow.includes("branch-concurrency:"));
+  assert.ok(workflow.includes("scripts/qa/backup-restore-drill.sh"));
+  assert.ok(workflow.includes("scripts/qa/150-branch-concurrency.sh"));
+  assert.ok(workflow.includes("uses: ./.github/actions/postgres-qa-script"));
+  assert.ok(workflow.includes("qa/backup-restore-drill-20261125"));
+  assert.ok(workflow.includes("qa/150-branch-concurrency-20261125"));
+  assert.match(runner, /postgres:17\.11/);
+  assert.match(runner, /docker run --rm --network host/);
+});
+
 test("master quality job is inlined and checks out the exact candidate SHA", async () => {
   const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   assert.ok(workflow.includes("ref: ${{ github.sha }}"));
