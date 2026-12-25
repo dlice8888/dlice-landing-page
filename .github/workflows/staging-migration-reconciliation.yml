@@ -42,7 +42,7 @@ jobs:
           set -euo pipefail
           source_count="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
           [[ "${source_count}" == "182" ]] || {
-            echo "::error::Expected 181 source migration files; found ${source_count}."
+            echo "::error::Expected 182 source migration files; found ${source_count}."
             exit 1
           }
           test -f supabase/migrations/20261223160000_reseller_payment_lifecycle_settlement_finance.sql
@@ -104,7 +104,7 @@ jobs:
           test -f docs/migration-source-archive/20261208/20261205150000_audited_branch_manager_sales_admin_activation.sql
           test -f supabase/migrations/20261223160000_reseller_payment_lifecycle_settlement_finance.sql
           test -f supabase/migrations/20261224120000_reseller_delivery_pod_branch_revenue_recognition.sql
-          echo "PASS: 182 canonical migration sources are present, including reseller payment lifecycle."
+          echo "PASS: 182 canonical migration sources are present, including reseller payment lifecycle and POD recognition."
 
       - name: Read remote migration history without mutation
         env:
