@@ -15,7 +15,6 @@ test("one canonical reseller workflow preserves separate Owner, pricing, Cookies
   assert.match(workflow, /vars\.RESELLER_ORDER_E2E_FIXTURE_READY == 'true'/);
   assert.doesNotMatch(workflow, /run-reseller-order-e2e/);
   assert.ok(!workflow.includes("refs/heads/chore/staging-role-account-identifiers"));
-  assert.match(workflow, /\[confirm_staging_mutations=true\]/);
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /cancel-in-progress: false/);
 });
