@@ -156,6 +156,27 @@ test("reusable Node workflow callers are converted to checked-out composite cont
   }
 });
 
+test("master consolidates Owner, Midtrans, internal-table, Procurement, Kitchen and REST contract jobs", async () => {
+  const master = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  for (const job of [
+    "owner-command-center-contract:",
+    "owner-command-center-path-filter:",
+    "owner-command-center-runtime:",
+    "feature-evidence-acceptance:",
+    "midtrans-provider-contracts:",
+    "internal-table-deny-policy-contract:",
+    "procurement-requisition-contract:",
+    "procurement-receiving-contract:",
+    "procurement-contract:",
+    "kitchen-kds-offline-contract:",
+    "rest-deny:",
+  ]) assert.ok(master.includes(job), job);
+  assert.ok(!master.includes("uses: ./.github/workflows/"));
+  assert.match(master, /needs\.owner-command-center-path-filter\.outputs\.run == 'true'/);
+  assert.match(master, /github\.ref == 'refs\/heads\/staging'/);
+  assert.ok(master.includes("STAGING_SUPABASE_SERVICE_ROLE_KEY: \${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}"));
+});
+
 test("master quality job is inlined and checks out the exact candidate SHA", async () => {
   const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   assert.ok(workflow.includes("ref: ${{ github.sha }}"));
