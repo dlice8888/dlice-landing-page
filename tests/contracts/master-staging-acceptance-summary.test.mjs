@@ -138,6 +138,7 @@ test("all master child workflows expose workflow_call and preserve their input c
   assert.match(master, /node tests\/staging\/hr-onboarding-positive\.mjs/);
   assert.match(master, /node tests\/staging\/kds-pos-stock-positive\.mjs/);
   assert.match(master, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
+  assert.ok(master.includes("needs.workflow-consolidation.result == 'success'"));
   assert.ok(master.includes('source_count}" == "182"'));
   assert.ok(master.includes('applied_count}" == "180"'));
   assert.ok(master.includes('pending_count}" == "2"'));
