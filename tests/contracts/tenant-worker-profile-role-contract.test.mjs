@@ -50,7 +50,8 @@ test("branch_worker UI uses the Owner-only role action and does not grant global
 });
 
 test("quality workflow executes this contract test", () => {
-  assert.match(workflow, /node --test tests\/contracts\/tenant-worker-profile-role-contract\.test\.mjs/);
+  assert.match(workflow, /uses: \.\/\.github\/actions\/quality-suite/);
+  assert.match(qualitySuite, /node --test tests\\/contracts\\/tenant-worker-profile-role-contract\\.test\\.mjs/);
 });
 
 test("branch assignment uses a service-role-only atomic audited RPC", () => {
