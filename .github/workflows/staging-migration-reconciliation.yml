@@ -153,8 +153,8 @@ jobs:
             echo "- Project: higoadrzxnhzbbwhdbmh"
             echo "- Source migration files: 182"
             echo "- Remote applied history rows: ${applied_count}"
-            echo "- Reseller payment lifecycle migration: 20261223160000
-            echo "- Reseller POD/branch revenue recognition migration: 20261224120000""
+            echo "- Reseller payment lifecycle migration: 20261223160000"
+            echo "- Reseller POD/branch revenue recognition migration: 20261224120000"
             echo "- Local-only pending source: none"
             echo "- Remote-only history rows: ${remote_only_count}"
             echo "- Migration history repair executed: no"
