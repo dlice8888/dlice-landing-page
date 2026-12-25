@@ -112,7 +112,9 @@ test("master quality job is inlined and checks out the exact candidate SHA", asy
   const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   assert.ok(workflow.includes("ref: ${{ github.sha }}"));
   assert.ok(workflow.includes("persist-credentials: false"));
-  assert.ok(workflow.includes("node scripts/quality-checks.mjs"));
+  assert.ok(workflow.includes("uses: ./.github/actions/quality-suite"));
+  const qualitySuite = await readFile(new URL("../../.github/actions/quality-suite/action.yml", import.meta.url), "utf8");
+  assert.ok(qualitySuite.includes("node scripts/quality-checks.mjs"));
   assert.ok(!workflow.includes("uses: ./.github/workflows/reusable-node-contract.yml"));
 });
 
