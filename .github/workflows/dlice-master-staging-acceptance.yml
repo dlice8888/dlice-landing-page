@@ -104,6 +104,15 @@ jobs:
           fetch-depth: 0
       - name: Run the full repository quality suite
         uses: ./.github/actions/quality-suite
+      - name: Syntax-check Staging reseller acceptance runners
+        shell: bash
+        run: |
+          node --check scripts/qa/owner-reseller-pricelist-import-staging.mjs
+          node --check scripts/qa/reseller-price-boundary-staging.mjs
+          node --check scripts/qa/reseller-sales-order-staging.mjs
+          node --check scripts/qa/reseller-cookies-order-staging.mjs
+          node --check scripts/qa/reseller-e6-staging.mjs
+          node --check scripts/qa/provision-reseller-permissions-staging.mjs
       - name: Run master acceptance summary regression tests
         shell: bash
         run: node --test tests/contracts/master-staging-acceptance-summary.test.mjs
