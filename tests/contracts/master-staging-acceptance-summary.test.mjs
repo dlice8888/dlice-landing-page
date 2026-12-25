@@ -176,6 +176,18 @@ test("master consolidates Owner, Midtrans, internal-table, Procurement, Kitchen 
   assert.ok(master.includes("STAGING_SUPABASE_SERVICE_ROLE_KEY: \${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}"));
 });
 
+test("P0 public, browser and runtime CORS probes are consolidated with exact Staging origin gates", () => {
+  const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+  for (const job of ["public-p0:", "browser-smoke:", "cors-probes:"]) assert.ok(master.includes(job));
+  assert.ok(master.includes("preview_url:"));
+  assert.ok(master.includes("https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app"));
+  assert.ok(master.includes("P0_PUBLIC_ONLY: \\"true\\""));
+  assert.ok(master.includes("VERCEL_AUTOMATION_BYPASS_SECRET: \${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}"));
+  assert.ok(master.includes("https://cors-probe-foreign.invalid"));
+  assert.ok(master.includes("ALLOWED_PREVIEW_ORIGIN"));
+  assert.ok(master.includes("STAGING_EDGE_FUNCTION_URL"));
+});
+
 test("master quality job is inlined and checks out the exact candidate SHA", async () => {
   const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   assert.ok(workflow.includes("ref: ${{ github.sha }}"));
