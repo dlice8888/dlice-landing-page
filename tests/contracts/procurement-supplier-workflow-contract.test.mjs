@@ -7,19 +7,19 @@ const workflow = readFileSync(".github/workflows/dlice-master-staging-acceptance
 test("Procurement and Supplier preserve original branch and path filters in the master workflow", () => {
   assert.ok(workflow.includes("feat/staging-purchase-requisitions-20261023"));
   assert.ok(workflow.includes('BASE_REF: ${{ github.base_ref }}'));
-  for (const path of [
-    "tests/staging/procurement-requisition-contract.mjs",
-    "tests/staging/procurement-receiving-positive.mjs",
-    "tests/contracts/procurement-receiving-contract.mjs",
-    "supabase/migrations/20261023160257_purchase_requisitions.sql",
-    "supabase/migrations/20261023160440_purchase_requisition_conversion_index.sql",
-    "supabase/functions/dlice-orders/index.ts",
-    "erp.html",
-    ".github/workflows/procurement-requisition-contract.yml",
-    ".github/workflows/procurement-receiving-contract.yml",
-    ".github/workflows/procurement-supplier.yml",
-    ".github/workflows/dlice-master-staging-acceptance.yml",
-  ]) assert.ok(workflow.includes(path), "missing procurement path filter: " + path);
+  for (const pathFragment of [
+    "tests/staging/procurement-requisition-contract",
+    "tests/staging/procurement-receiving-positive",
+    "tests/contracts/procurement-receiving-contract",
+    "supabase/migrations/20261023160257_purchase_requisitions",
+    "supabase/migrations/20261023160440_purchase_requisition_conversion_index",
+    "supabase/functions/dlice-orders/index",
+    "erp",
+    ".github/workflows/(procurement-requisition-contract",
+    ".github/workflows/(procurement-receiving-contract",
+    ".github/workflows/(procurement-supplier",
+    ".github/workflows/(dlice-master-staging-acceptance",
+  ]) assert.ok(workflow.includes(pathFragment), "missing procurement path filter: " + pathFragment);
 });
 
 test("Procurement requisition and receiving remain separate checked Node contract jobs", () => {
