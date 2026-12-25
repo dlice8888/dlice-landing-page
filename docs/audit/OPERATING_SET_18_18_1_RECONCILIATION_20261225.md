@@ -121,3 +121,41 @@ This consolidation is complete only when all are true on a recorded candidate SH
 - no merge or release gate change before the required evidence is complete.
 
 Current result: **NOT COMPLETE**. This file records the verified target and current blockers; it is not a claim that 18 PRs or one workflow have already been achieved.
+
+
+## Live verification addendum — 2026-12-25 (fresh API read)
+
+This addendum supersedes only the corresponding live counts above where they differ; it does not authorize merges, closures, hosted mutations, or release-gate changes.
+
+### Verified repository state
+
+- Open issues: **18**, exactly #322–#339. Fresh open-issue search returned these 18 canonical domain issues and no additional open issue. Earlier references to #475–#477 as open source issues are historical and must not be treated as current open issues without a new API read.
+- Open pull requests: **45**, not 18. The current open set includes #481, #480, #479, #478, #474, #473, #472, #470, #469, #458, #455, #453, #452, #451 and older domain/baseline PRs. The 18-PR target is **not met**.
+- Workflow YAMLs on `staging`: **32**. The PR #481 head branch contains **33** workflow YAMLs because it adds `dlice-master-staging-acceptance.yml`. Therefore the PR branch does not yet meet the literal one-file requirement.
+- PR #481 remains open and Draft. Its current head at the time of this read was `739054dfea58f9c45d4670dcac9b75b7e4e9fb9d`.
+
+### Exact-head CI snapshot
+
+At least the following check-runs were queued or in progress at inspection: reusable Midtrans contracts (queued), reusable feature evidence (in progress), static checks (two runs in progress), and contract tests (in progress). The standalone mutation-policy check completed successfully. Vercel Preview check completed successfully. The QA Finance provisioning job was **skipped** on the PR event; that is not provisioning evidence and is not authenticated E6.
+
+### Newly identified workflow preservation blocker
+
+The master invokes `./.github/workflows/staging-hr-onboarding-e2e.yml` via `workflow_call`. That child file has a second trigger path: a push on `chore/staging-role-account-identifiers` can enter the HR/POS/KDS/Inventory/Finance E6 job when commit-message markers are present. It also provisions/updates a persistent QA employee/Auth identity and then runs positive-path operational E2E. This branch-specific trigger and mutation lane must be explicitly dispositioned and safely represented before deleting or inlining the child workflow. Do not broaden this lane or copy its secrets into PR jobs.
+
+### Safety disposition
+
+- No PR was merged or closed by this addendum.
+- No workflow YAML was deleted or disabled.
+- No Staging migration apply, repair, DDL, business payload, QA identity provisioning, or authenticated E6 was executed.
+- Production remains untouched.
+- P01–P15 evidence remains bound to its original certified SHA; it is not transferred to #481's head.
+- Keep `TENANT_ISOLATION_RELEASED=false` and `PUBLIC_TENANT_ROUTING_RELEASED=false`.
+
+### Required next actions
+
+1. Complete a 45-PR commit/file/migration/test/workflow provenance manifest; path overlap alone is not a safe duplicate test.
+2. Select one accountable PR per issue #322–#339 only after all unique commits and migrations are ported and exact-head tests prove equivalence.
+3. Convert all 32 Staging workflow entrypoints to one workflow file while preserving triggers, branch filters, confirmations, protected environments, permissions, secrets, concurrency, stable check contexts, artifacts, and BLOCKED semantics. Inline jobs or move reusable implementation into non-workflow scripts/composite actions; a reusable workflow YAML still counts as another workflow file.
+4. Re-run full CI on the resulting exact candidate SHA, then separately run protected Staging acceptance and E6 only with explicit QA mutation authorization and all prerequisites PASS.
+
+Current operating-set result remains **NOT COMPLETE: 18 issues / 45 open PRs / 32 Staging workflow YAMLs** (33 on the #481 branch).
