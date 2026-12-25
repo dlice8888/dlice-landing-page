@@ -181,6 +181,7 @@ test("master consolidates Owner, Midtrans, internal-table, Procurement, Kitchen 
     "procurement-positive-e2e:",
     "cashier-access-verification:",
     "cashier-pos-e6:",
+    "qa-finance-controller-provisioning:",
     "kitchen-kds-offline-contract:",
     "rest-deny:",
   ]) assert.ok(master.includes(job), job);
@@ -188,6 +189,22 @@ test("master consolidates Owner, Midtrans, internal-table, Procurement, Kitchen 
   assert.match(master, /needs\.legacy-contract-path-filter\.outputs\.owner_runtime == 'true'/);
   assert.match(master, /github\.ref == 'refs\/heads\/staging'/);
   assert.ok(master.includes("STAGING_SUPABASE_SERVICE_ROLE_KEY: \${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}"));
+});
+
+test("QA Finance Controller provisioning is a separate false-by-default Staging mutation lane", () => {
+  const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+  assert.match(master, /confirm_qa_finance_controller_provisioning:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
+  const start = master.indexOf("  qa-finance-controller-provisioning:");
+  const end = master.indexOf("  acceptance-summary:", start);
+  const job = master.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(job.includes("github.ref == 'refs/heads/staging'"));
+  assert.ok(job.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(job.includes("inputs.confirm_qa_finance_controller_provisioning == true"));
+  assert.ok(job.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
+  assert.ok(job.includes("needs.migration-reconciliation.outputs.e6_ready == 'true'"));
+  assert.ok(job.includes("environment: staging"));
+  assert.ok(job.includes("provision-qa-finance-controller-staging.mjs"));
 });
 
 test("P0 public, browser and runtime CORS probes are consolidated with exact Staging origin gates", () => {
