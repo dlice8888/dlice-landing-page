@@ -73,6 +73,11 @@ on:
         required: true
         type: boolean
         default: false
+      confirm_qa_finance_controller_provisioning:
+        description: "Authorize provisioning/updating the dedicated Staging QA Finance Controller Auth identity and branch membership."
+        required: true
+        type: boolean
+        default: false
   push:
     branches:
       - "**"
@@ -1913,6 +1918,90 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+
+
+  qa-finance-controller-provisioning:
+    name: Provision dedicated Staging QA Finance Controller
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_qa_finance_controller_provisioning == true
+      && needs.quality-contracts.result == 'success'
+      && needs.mutation-policy.result == 'success'
+      && needs.backup-restore.result == 'success'
+      && needs.branch-concurrency.result == 'success'
+      && needs.public-p0.result == 'success'
+      && needs.browser-smoke.result == 'success'
+      && needs.cors-probes.result == 'success'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.tenant-isolation.result == 'success'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Require explicit provisioning confirmation and fixed Staging target
+        env:
+          CONFIRM_QA_FINANCE_CONTROLLER_PROVISIONING: ${{ inputs.confirm_qa_finance_controller_provisioning }}
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_QA_FINANCE_CONTROLLER_EMAIL: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_EMAIL }}
+          STAGING_QA_FINANCE_CONTROLLER_PASSWORD: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_PASSWORD }}
+        run: |
+          set +x
+          set -euo pipefail
+          [[ "$CONFIRM_QA_FINANCE_CONTROLLER_PROVISIONING" == "true" ]]
+          [[ "$GITHUB_REF" == "refs/heads/staging" ]]
+          [[ "$STAGING_SUPABASE_URL" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]]
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_BRANCH_MANAGER_USER_ID STAGING_QA_FINANCE_CONTROLLER_EMAIL STAGING_QA_FINANCE_CONTROLLER_PASSWORD; do
+            [[ -n "${!key}" ]] || { echo "::error::Missing ${key}; no identity provisioning may run."; exit 1; }
+          done
+          node --input-type=module <<'NODE'
+          import { isServiceRoleKey } from "./tests/runtime/supabase-api-key.mjs";
+          if (!isServiceRoleKey(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY)) throw new Error("Staging service-role key format is invalid.");
+          NODE
+      - name: Provision the dedicated least-privilege Finance Controller through the approved script
+        env:
+          CONFIRM_QA_FINANCE_CONTROLLER_PROVISIONING: ${{ inputs.confirm_qa_finance_controller_provisioning }}
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_QA_FINANCE_CONTROLLER_EMAIL: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_EMAIL }}
+          STAGING_QA_FINANCE_CONTROLLER_PASSWORD: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_PASSWORD }}
+        run: node scripts/qa/provision-qa-finance-controller-staging.mjs
+      - name: Upload sanitized QA Finance provisioning evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-qa-finance-controller-provisioning-${{ github.run_id }}
+          path: artifacts/qa-finance-controller-provisioning.json
+          if-no-files-found: warn
+          retention-days: 30
 
   acceptance-summary:
     name: Consolidated acceptance status
