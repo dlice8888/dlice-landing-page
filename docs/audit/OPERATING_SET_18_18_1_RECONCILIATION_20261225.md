@@ -229,3 +229,19 @@ No database policy/function/Auth setting was mutated in this tranche. These requ
 At SHA `73d0d428fcf1e5a10961fe03290d20baf5e84eb9`, PR #481 remains Draft and its exact-head checks were queued/in progress at the time of capture. `provision-qa-finance-controller` was skipped on the PR event and is not authenticated E6 evidence. No P01–P15 Staging run, read-only remote reconciliation workflow run, authenticated E6, or backup/restore preflight has been completed by this tranche.
 
 No hosted migration apply/repair, database DDL, business transaction, QA identity provisioning, Production change, PR merge/closure, or legacy workflow deletion was performed.
+
+### First child workflow safely inlined and retired
+
+Commit `7e645ef4eb66d78e82d6abb8a4132534c0624307` inlines the HR onboarding → POS/KDS/Inventory/Finance E6 job into `dlice-master-staging-acceptance.yml` rather than calling a reusable child workflow.
+
+Commit `7fa79dd74e10d94cfd9ffb7456df3cd1c0269008` updates the contract test to require zero reusable child workflow references and to assert preservation of the candidate-branch commit markers, HR onboarding runner, POS/KDS E6 runner, and migration readiness gate. The contract-tests check on that exact SHA completed successfully.
+
+Commit `2f46aeba7681a0bc185f13c22a638a9a646a9201` deletes `.github/workflows/staging-hr-onboarding-e2e.yml` only after the equivalent job and candidate push lane were inlined.
+
+Commit `661e0d589ff1cdf8246f785fedf2b080390b49ad` removes the test's dependency on the deleted child YAML and asserts the inlined confirmation, protected Staging environment, 30-minute timeout, and both sanitized evidence artifacts.
+
+Live workflow inventory after this deletion: **32 YAML files on the PR branch** (previously 33), including the standalone master entrypoint. Staging branch remains at 32 until this PR is integrated. The one-workflow exit audit remains intentionally BLOCKED because 31 other workflow files still need safe inlining or conversion.
+
+The candidate push lane remains restricted to `chore/staging-role-account-identifiers`, the HR/POS E6 paths, and both explicit commit-message markers. The Staging dispatch lane additionally requires the quality, mutation-policy, P01–P15, migration, and `e6_ready=true` gates.
+
+Exact-head checks for `661e0d589ff1cdf8246f785fedf2b080390b49ad` were queued when captured; no PASS claim is made for that SHA yet.
