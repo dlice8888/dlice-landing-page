@@ -117,11 +117,13 @@ test("disposable PostgreSQL drills retain machine-readable checksummed evidence"
   assert.ok(workflow.includes("150-branch-concurrency-evidence-"));
   assert.ok(workflow.includes("actions/upload-artifact@"));
   assert.ok(backup.includes("backup_sha256"));
+  assert.ok(backup.includes("backup-restore-drill-evidence.json.sha256"));
   assert.ok(backup.includes("restored_data_checksum_md5"));
   assert.ok(backup.includes("pre_snapshot_committed_rows_lost"));
   assert.ok(load.includes("tenant_a_p95_latency_ms"));
   assert.ok(load.includes("tenant_b_p99_latency_ms"));
   assert.ok(load.includes("EVIDENCE_SHA256"));
+  assert.ok(load.includes("150-branch-concurrency-evidence.json.sha256"));
 });
 
 test("master quality job is inlined and checks out the exact candidate SHA", async () => {
