@@ -78,7 +78,7 @@ test("master quality job is inlined and checks out the exact candidate SHA", asy
 test("all master child workflows expose workflow_call and preserve their input contracts", async () => {
   const master = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   const childPaths = [...master.matchAll(/uses:\s*\.\/.github\/workflows\/([^\s]+\.yml)/g)].map((match) => match[1]);
-  assert.equal(childPaths.length, 1, "only the explicitly confirmed HR E6 workflow should remain reusable");
+  assert.equal(childPaths.length, 0, "the master workflow must be standalone with no reusable child workflow YAML");
   assert.ok(!master.includes("staging-tenant-isolation-acceptance.yml"), "P01-P15 must be inlined in master");
   assert.match(master, /environment: staging/);
   assert.match(master, /node tests\/runtime\/dlice-tenant-jwt-isolation\.mjs/);
@@ -89,10 +89,13 @@ test("all master child workflows expose workflow_call and preserve their input c
   assert.ok(policyScript.includes("staging-kds-pos-stock-positive-e2e.yml"));
   assert.ok(policyScript.includes("staging-procurement-positive-e2e.yml"));
   assert.ok(policyScript.includes("confirm_staging_mutations"));
-  for (const childPath of childPaths) {
-    const child = await readFile(new URL("../../.github/workflows/" + childPath, import.meta.url), "utf8");
-    assert.match(child, /^on:\s*\r?\n[\s\S]*?^  workflow_call:/m, childPath + " must declare workflow_call");
-  }
+  assert.match(master, /^  push:/m);
+  assert.match(master, /chore\/staging-role-account-identifiers/);
+  assert.ok(master.includes("[run-hr-onboarding-e2e]"));
+  assert.ok(master.includes("[confirm_staging_mutations=true]"));
+  assert.match(master, /node tests\/staging\/hr-onboarding-positive\.mjs/);
+  assert.match(master, /node tests\/staging\/kds-pos-stock-positive\.mjs/);
+  assert.match(master, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
   assert.ok(master.includes('source_count}" == "182"'));
   assert.ok(master.includes('applied_count}" == "180"'));
   assert.ok(master.includes('pending_count}" == "2"'));
