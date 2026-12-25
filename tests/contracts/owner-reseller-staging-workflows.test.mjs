@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const importRunner = await readFile(new URL("../../scripts/qa/owner-reseller-pricelist-import-staging.mjs", import.meta.url), "utf8");
 const boundaryRunner = await readFile(new URL("../../scripts/qa/reseller-price-boundary-staging.mjs", import.meta.url), "utf8");
-const workflow = await readFile(new URL("../../.github/workflows/reseller-sales-pricing.yml", import.meta.url), "utf8");
+const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
 
 test("Owner import uses existing authenticated Platform Owner identity and fixed Staging target", () => {
   assert.match(importRunner, /tokenForExistingUser/);
