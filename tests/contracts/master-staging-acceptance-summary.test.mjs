@@ -60,3 +60,24 @@ test("master quality job is inlined and checks out the exact candidate SHA", asy
   assert.ok(workflow.includes("node scripts/quality-checks.mjs"));
   assert.ok(!workflow.includes("uses: ./.github/workflows/reusable-node-contract.yml"));
 });
+
+
+test("all master child workflows expose workflow_call and preserve their input contracts", async () => {
+  const master = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  const childPaths = [...master.matchAll(/uses:\s*\.\/.github\/workflows\/([^\s]+\.yml)/g)].map((match) => match[1]);
+  assert.equal(childPaths.length, 4, "expected exactly four protected child workflows");
+  for (const childPath of childPaths) {
+    const child = await readFile(new URL("../../.github/workflows/" + childPath, import.meta.url), "utf8");
+    assert.match(child, /^on:\s*\r?\n[\s\S]*?^  workflow_call:/m, childPath + " must declare workflow_call");
+  }
+  const migration = await readFile(new URL("../../.github/workflows/staging-migration-reconciliation.yml", import.meta.url), "utf8");
+  assert.match(migration, /source_count.*182|source_count/);
+  assert.match(migration, /== "182"/);
+  for (const name of [
+    "20261222144721_dlc_hq_shared_daily_sku_capacity.sql",
+    "20261223160000_reseller_payment_lifecycle_settlement_finance.sql",
+    "20261224120000_reseller_delivery_pod_branch_revenue_recognition.sql",
+  ]) assert.ok(migration.includes(name), "migration contract missing " + name);
+  const hr = await readFile(new URL("../../.github/workflows/staging-hr-onboarding-e2e.yml", import.meta.url), "utf8");
+  assert.match(hr, /workflow_call:[\s\S]*?confirm_staging_mutations:[\s\S]*?required: true[\s\S]*?type: boolean/);
+});
