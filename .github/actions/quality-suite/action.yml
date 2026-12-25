@@ -311,7 +311,6 @@ runs:
       env:
         BASE_REF: ${{ github.base_ref }}
         EVENT_NAME: ${{ github.event_name }}
-      shell: bash
       run: |
         set -euo pipefail
         shopt -s nullglob
