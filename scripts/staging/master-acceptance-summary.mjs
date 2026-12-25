@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 
 function classifyResult(result) {
   if (result === "success") return "PASS";
@@ -48,8 +49,10 @@ export function buildAcceptanceSummary(env = process.env) {
   };
 }
 
-const report = buildAcceptanceSummary();
-await mkdir("artifacts", { recursive: true });
-await writeFile("artifacts/master-acceptance-summary.json", JSON.stringify(report, null, 2) + "\n");
-console.log(JSON.stringify(report, null, 2));
-if (report.status === "FAIL") process.exitCode = 1;
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const report = buildAcceptanceSummary();
+  await mkdir("artifacts", { recursive: true });
+  await writeFile("artifacts/master-acceptance-summary.json", JSON.stringify(report, null, 2) + "\n");
+  console.log(JSON.stringify(report, null, 2));
+  if (report.status === "FAIL") process.exitCode = 1;
+}
