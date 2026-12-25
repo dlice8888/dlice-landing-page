@@ -110,6 +110,23 @@ if (workflowFiles.includes(masterName)) {
     const pattern = new RegExp(input + ":[\\s\\S]{0,240}?required:\\s*true[\\s\\S]{0,120}?default:\\s*false");
     if (!pattern.test(master)) failures.push(input + " must be required and default to false");
   }
+
+  if (!master.includes("github.event.pull_request.head.sha || github.sha")) {
+    failures.push("Master workflow must resolve the exact PR head SHA, falling back to github.sha");
+  }
+  const lines = master.split(/\\r?\\n/);
+  let currentJob = "";
+  for (let index = 0; index < lines.length; index++) {
+    if (/^  [a-zA-Z0-9_-]+:\\s*$/.test(lines[index])) currentJob = lines[index].trim().slice(0, -1);
+    if (lines[index].includes("uses: actions/checkout")) {
+      const checkoutBlock = lines.slice(index, index + 6).join("\\n");
+      if (currentJob === "public-p0" || currentJob === "browser-smoke") {
+        if (!checkoutBlock.includes("ref: staging")) failures.push(currentJob + " must explicitly read the trusted Staging Preview branch");
+      } else if (!checkoutBlock.includes("github.event.pull_request.head.sha || github.sha")) {
+        failures.push(currentJob + " must checkout the exact PR head SHA");
+      }
+    }
+  }
 }
 
 const complete = blockers.length === 0 && failures.length === 0;
