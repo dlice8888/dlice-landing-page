@@ -9,6 +9,9 @@ const passing = {
   POLICY: "success",
   BACKUP: "success",
   BRANCH_CONCURRENCY: "success",
+  PUBLIC_P0: "success",
+  BROWSER_SMOKE: "success",
+  CORS: "success",
   WORKFLOW: "success",
   WORKFLOW_COMPLETE: "true",
   TENANT: "success",
@@ -38,6 +41,13 @@ test("read-only reconciliation with exactly two unapplied hosted migrations is B
   assert.equal(report.status, "BLOCKED");
   assert.equal(report.gates.migration_reconciliation, "BLOCKED");
   assert.equal(report.blocked_reasons.migration_reconciliation, "hosted_migrations_pending_operator_approval");
+  assert.equal(report.gates.authenticated_e6, "BLOCKED");
+});
+
+test("P0 public, browser and CORS checks are mandatory before Staging E6", () => {
+  const report = buildAcceptanceSummary({ ...passing, PUBLIC_P0: "skipped", E6: "skipped" });
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.gates.public_p0, "BLOCKED");
   assert.equal(report.gates.authenticated_e6, "BLOCKED");
 });
 
