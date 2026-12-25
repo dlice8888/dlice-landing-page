@@ -713,7 +713,7 @@ jobs:
       - name: Checkout caller commit
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${ghPrSha}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: true
       - uses: ./.github/actions/node-contract
         with:
@@ -731,7 +731,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${ghSha}
+          ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 2
       - name: Filter original Owner runtime paths before reading Staging credentials
@@ -769,7 +769,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${ghSha}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: ./.github/actions/node-contract
         with:
@@ -786,7 +786,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${ghSha}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: ./.github/actions/node-contract
         with:
@@ -803,7 +803,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${ghSha}
+          ref: ${{ github.sha }}
           persist-credentials: true
       - uses: ./.github/actions/node-contract
         with:
@@ -820,7 +820,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${ghPrSha}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: true
       - uses: ./.github/actions/node-contract
         with:
@@ -837,7 +837,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${ghPrSha}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: true
       - uses: ./.github/actions/node-contract
         with:
@@ -875,7 +875,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${ghSha}
+          ref: ${{ github.sha }}
           persist-credentials: true
       - uses: ./.github/actions/node-contract
         with:
@@ -895,7 +895,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${ghSha}
+          ref: ${{ github.sha }}
           persist-credentials: true
       - uses: ./.github/actions/node-contract
         with:
