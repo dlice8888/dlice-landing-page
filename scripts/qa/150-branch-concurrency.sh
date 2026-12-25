@@ -172,6 +172,7 @@ cat > artifacts/150-branch-concurrency-evidence.json <<JSON
 }
 JSON
 EVIDENCE_SHA256="$(sha256sum artifacts/150-branch-concurrency-evidence.json | awk '{print $1}')"
+printf '%s  %s\n' "$EVIDENCE_SHA256" "artifacts/150-branch-concurrency-evidence.json" > "artifacts/150-branch-concurrency-evidence.json.sha256"
 
 
 printf 'BRANCH_CONCURRENCY_DRILL=PASS\n'
