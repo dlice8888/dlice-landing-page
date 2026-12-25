@@ -6,6 +6,8 @@ import { buildAcceptanceSummary } from "../../scripts/staging/master-acceptance-
 const passing = {
   QUALITY: "success",
   POLICY: "success",
+  BACKUP: "success",
+  BRANCH_CONCURRENCY: "success",
   WORKFLOW: "success",
   WORKFLOW_COMPLETE: "true",
   TENANT: "success",
@@ -35,6 +37,13 @@ test("read-only reconciliation with exactly two unapplied hosted migrations is B
   assert.equal(report.status, "BLOCKED");
   assert.equal(report.gates.migration_reconciliation, "BLOCKED");
   assert.equal(report.blocked_reasons.migration_reconciliation, "hosted_migrations_pending_operator_approval");
+  assert.equal(report.gates.authenticated_e6, "BLOCKED");
+});
+
+test("backup/restore and branch-concurrency preflights are mandatory before Staging E6", () => {
+  const report = buildAcceptanceSummary({ ...passing, BACKUP: "skipped", E6: "skipped" });
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.gates.backup_restore_preflight, "BLOCKED");
   assert.equal(report.gates.authenticated_e6, "BLOCKED");
 });
 
@@ -159,6 +168,8 @@ test("all master child workflows expose workflow_call and preserve their input c
   assert.match(master, /node tests\/staging\/kds-pos-stock-positive\.mjs/);
   assert.match(master, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
   assert.ok(master.includes("needs.workflow-consolidation.result == 'success'"));
+  assert.ok(master.includes("needs.backup-restore.result == 'success'"));
+  assert.ok(master.includes("needs.branch-concurrency.result == 'success'"));
   assert.ok(master.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
   assert.ok(master.includes("WORKFLOW_COMPLETE: ${{ needs.workflow-consolidation.outputs.complete }}"));
   assert.ok(master.includes('source_count}" == "182"'));
