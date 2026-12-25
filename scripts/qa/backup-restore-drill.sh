@@ -173,6 +173,7 @@ cat > artifacts/backup-restore-drill-evidence.json <<JSON
 }
 JSON
 EVIDENCE_SHA256="$(sha256sum artifacts/backup-restore-drill-evidence.json | awk '{print $1}')"
+printf '%s  %s\n' "$EVIDENCE_SHA256" "artifacts/backup-restore-drill-evidence.json" > "artifacts/backup-restore-drill-evidence.json.sha256"
 
 
 printf 'BACKUP_RESTORE_DRILL=PASS\n'
