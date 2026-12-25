@@ -80,7 +80,8 @@ test("all master child workflows expose workflow_call and preserve their input c
     const child = await readFile(new URL("../../.github/workflows/" + childPath, import.meta.url), "utf8");
     assert.match(child, /^on:\s*\r?\n[\s\S]*?^  workflow_call:/m, childPath + " must declare workflow_call");
   }
-  assert.match(master, /migration-reconciliation:[\s\S]*?source_count=.*182/);
+  assert.ok(master.includes('source_count}" == "182"'));
+  assert.ok(master.includes('applied_count}" == "182"'));
   assert.match(master, /applied_count.*182/);
   assert.match(master, /needs: \[quality-contracts, mutation-policy\]/);
   for (const name of [
