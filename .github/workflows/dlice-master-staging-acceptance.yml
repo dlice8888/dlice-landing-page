@@ -702,9 +702,82 @@ jobs:
           retention-days: 30
 
 
+  legacy-contract-path-filter:
+    name: Filter consolidated domain contract paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      owner_contract: ${{ steps.filter.outputs.owner_contract }}
+      owner_runtime: ${{ steps.filter.outputs.owner_runtime }}
+      feature: ${{ steps.filter.outputs.feature }}
+      internal_table: ${{ steps.filter.outputs.internal_table }}
+      procurement: ${{ steps.filter.outputs.procurement }}
+      kitchen: ${{ steps.filter.outputs.kitchen }}
+      rest_deny: ${{ steps.filter.outputs.rest_deny }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Preserve legacy event, branch and path filters
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          changed=""
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            git fetch --no-tags origin "$BASE_REF"
+            changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
+          elif [[ "$EVENT_NAME" == "push" ]]; then
+            changed="$(git diff --name-only "${GITHUB_SHA}^" "${GITHUB_SHA}")"
+          fi
+          has_path() { grep -Eq "$1" <<<"$changed"; }
+          owner_paths='^(supabase/functions/dlice-orders/index\.ts|erp\.html|tests/contracts/owner-command-center-contract\.test\.mjs|tests/runtime/owner-command-center-readonly\.mjs|tests/runtime/staging-passwordless-auth\.mjs|\.github/workflows/(owner-command-center-contract|owner-command-center-runtime-acceptance|executive-command-center|dlice-master-staging-acceptance)\.yml)$'
+          internal_paths='^(tests/staging/internal-table-deny-policy-contract\.mjs|supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables\.sql|\.github/workflows/(internal-table-deny-policy-contract|dlice-master-staging-acceptance)\.yml)$'
+          procurement_paths='^(tests/staging/procurement-requisition-contract\.mjs|tests/staging/procurement-receiving-positive\.mjs|tests/contracts/procurement-receiving-contract\.mjs|supabase/migrations/20261023160257_purchase_requisitions\.sql|supabase/migrations/20261023160440_purchase_requisition_conversion_index\.sql|supabase/functions/dlice-orders/index\.ts|erp\.html|\.github/workflows/(procurement-requisition-contract|procurement-receiving-contract|procurement-supplier|dlice-master-staging-acceptance)\.yml)$'
+          kitchen_paths='^(supabase/migrations/.*|supabase/functions/dlice-orders/index\.ts|tests/contracts/kitchen-kds-offline-contract\.test\.mjs|\.github/workflows/(staging-kitchen-kds-contract|dlice-master-staging-acceptance)\.yml)$'
+          rest_paths='^(tests/staging/rest-deny-policy-runtime\.mjs|\.github/workflows/(staging-rest-deny-runtime|dlice-master-staging-acceptance)\.yml|supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables\.sql)$'
+          owner_contract=false
+          owner_runtime=false
+          feature=false
+          internal_table=false
+          procurement=false
+          kitchen=false
+          rest_deny=false
+          if [[ "$EVENT_NAME" == "pull_request" && "$BASE_REF" == "staging" ]] || [[ "$EVENT_NAME" == "push" && "$REF_NAME" == "refs/heads/staging" ]]; then
+            has_path "$owner_paths" && owner_contract=true || true
+            has_path "$internal_paths" && internal_table=true || true
+            has_path "$procurement_paths" && procurement=true || true
+            has_path "$kitchen_paths" && kitchen=true || true
+            has_path "$rest_paths" && rest_deny=true || true
+          fi
+          if [[ "$EVENT_NAME" == "push" && "$REF_NAME" == "refs/heads/staging" ]]; then
+            has_path "$owner_paths" && owner_runtime=true || true
+          fi
+          if [[ "$EVENT_NAME" == "pull_request" ]] || [[ "$EVENT_NAME" == "workflow_dispatch" ]] || [[ "$EVENT_NAME" == "push" && ( "$REF_NAME" == "refs/heads/staging" || "$REF_NAME" == "refs/heads/main" ) ]]; then
+            feature=true
+          fi
+          {
+            echo "owner_contract=$owner_contract"
+            echo "owner_runtime=$owner_runtime"
+            echo "feature=$feature"
+            echo "internal_table=$internal_table"
+            echo "procurement=$procurement"
+            echo "kitchen=$kitchen"
+            echo "rest_deny=$rest_deny"
+          } >> "$GITHUB_OUTPUT"
+
   owner-command-center-contract:
     name: owner-command-center-contract
-    if: (github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.owner_contract == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -720,37 +793,10 @@ jobs:
           node_version: "22"
           test_command: node tests/contracts/owner-command-center-contract.test.mjs
 
-  owner-command-center-path-filter:
-    name: Owner Command Center Staging path filter
-    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    permissions:
-      contents: read
-    outputs:
-      run: ${{ steps.filter.outputs.run }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-          fetch-depth: 2
-      - name: Filter original Owner runtime paths
-        id: filter
-        shell: bash
-        run: |
-          set -euo pipefail
-          changed="$(git diff --name-only "${GITHUB_SHA}^" "${GITHUB_SHA}")"
-          if grep -Eq '^(supabase/functions/dlice-orders/index\.ts|erp\.html|tests/contracts/owner-command-center-contract\.test\.mjs|tests/runtime/owner-command-center-readonly\.mjs|tests/runtime/staging-passwordless-auth\.mjs|\.github/workflows/(owner-command-center-contract|owner-command-center-runtime-acceptance|executive-command-center)\.yml)$' <<<"$changed"; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          fi
-
   owner-command-center-runtime:
     name: Owner-only read access and non-owner denial
-    needs: owner-command-center-path-filter
-    if: needs.owner-command-center-path-filter.outputs.run == 'true'
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.owner_runtime == 'true'
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 10
@@ -775,7 +821,8 @@ jobs:
 
   feature-evidence-acceptance:
     name: feature-evidence-acceptance
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/main')) || github.event_name == 'workflow_dispatch'
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.feature == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -792,7 +839,8 @@ jobs:
 
   midtrans-provider-contracts:
     name: midtrans-provider-contracts
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/main')) || github.event_name == 'workflow_dispatch'
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.feature == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -809,7 +857,8 @@ jobs:
 
   internal-table-deny-policy-contract:
     name: contract
-    if: (github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.internal_table == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -826,7 +875,8 @@ jobs:
 
   procurement-requisition-contract:
     name: procurement-requisition-contract
-    if: (github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'push' && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/feat/staging-purchase-requisitions-20261023'))
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.procurement == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -843,7 +893,8 @@ jobs:
 
   procurement-receiving-contract:
     name: procurement-receiving-contract
-    if: (github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'push' && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/feat/staging-purchase-requisitions-20261023'))
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.procurement == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -860,8 +911,8 @@ jobs:
 
   procurement-contract:
     name: contract
-    needs: [procurement-requisition-contract, procurement-receiving-contract]
-    if: always()
+    needs: [legacy-contract-path-filter, procurement-requisition-contract, procurement-receiving-contract]
+    if: always() && needs.legacy-contract-path-filter.outputs.procurement == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
@@ -881,7 +932,8 @@ jobs:
 
   kitchen-kds-offline-contract:
     name: kitchen-kds-offline-contract
-    if: (github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.kitchen == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -898,7 +950,8 @@ jobs:
 
   rest-deny:
     name: rest-deny
-    if: (github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.rest_deny == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
