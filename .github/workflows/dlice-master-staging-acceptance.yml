@@ -16,11 +16,9 @@ on:
         type: boolean
         default: false
   push:
-    branches: [chore/staging-role-account-identifiers]
-    paths:
-      - ".github/workflows/dlice-master-staging-acceptance.yml"
-      - "tests/staging/hr-onboarding-positive.mjs"
-      - "tests/staging/kds-pos-stock-positive.mjs"
+    branches:
+      - "**"
+  pull_request:
 
 permissions:
   contents: read
@@ -31,10 +29,30 @@ concurrency:
 
 jobs:
   quality-contracts:
-    name: Quality and static acceptance contracts
-    if: github.ref == 'refs/heads/staging'
+    name: static-checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+    concurrency:
+      group: quality-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Run the full repository quality suite
+        uses: ./.github/actions/quality-suite
+      - name: Run master acceptance summary regression tests
+        shell: bash
+        run: node --test tests/contracts/master-staging-acceptance-summary.test.mjs
+      - name: Verify master workflow and consolidation audit syntax
+        shell: bash
+        run: node --check scripts/staging/workflow-consolidation-audit.mjs
+
+  workflow-consolidation:
+    name: Enforce single-workflow exit criterion
+    needs: [quality-contracts, mutation-policy]
+    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:
@@ -43,18 +61,8 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Run quality and static acceptance contracts
-        shell: bash
-        run: >-
-          node scripts/quality-checks.mjs
-          && node --test tests/contracts/feature-matrix-contract.test.mjs
-          && node --test tests/contracts/master-staging-acceptance-summary.test.mjs
-          && node scripts/staging-release-contract-tests.mjs
-          && node scripts/staging/workflow-consolidation-audit.mjs
+      - name: Require exactly one standalone workflow YAML
+        run: node scripts/staging/workflow-consolidation-audit.mjs
 
   mutation-policy:
     name: Staging mutation policy audit
@@ -78,7 +86,7 @@ jobs:
 
   tenant-isolation:
     needs: [quality-contracts, mutation-policy]
-    if: github.ref == 'refs/heads/staging'
+    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch'
     name: Run read-only role-based P01-P15
     runs-on: ubuntu-latest
     environment: staging
@@ -288,7 +296,7 @@ jobs:
     outputs:
       e6_ready: ${{ steps.verify-history.outputs.e6_ready }}
     needs: [quality-contracts, mutation-policy]
-    if: github.ref == 'refs/heads/staging' && inputs.confirm_read_only_reconciliation == true
+    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_read_only_reconciliation == true
     name: Verify canonical Staging migration source and remote history
     runs-on: ubuntu-latest
     environment: staging
@@ -441,6 +449,7 @@ jobs:
     needs:
       - quality-contracts
       - mutation-policy
+      - workflow-consolidation
       - tenant-isolation
       - migration-reconciliation
     runs-on: ubuntu-latest
@@ -553,6 +562,7 @@ jobs:
     needs:
       - quality-contracts
       - mutation-policy
+      - workflow-consolidation
       - tenant-isolation
       - migration-reconciliation
       - authenticated-e6
@@ -571,6 +581,7 @@ jobs:
         env:
           QUALITY: ${{ needs.quality-contracts.result }}
           POLICY: ${{ needs.mutation-policy.result }}
+          WORKFLOW: ${{ needs.workflow-consolidation.result }}
           TENANT: ${{ needs.tenant-isolation.result }}
           MIGRATION: ${{ needs.migration-reconciliation.result }}
           MIGRATION_E6_READY: ${{ needs.migration-reconciliation.outputs.e6_ready }}
