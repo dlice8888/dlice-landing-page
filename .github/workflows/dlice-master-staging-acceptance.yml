@@ -35,6 +35,44 @@ on:
         required: true
         type: boolean
         default: false
+      confirm_owner_price_import:
+        description: "Authorize authenticated Owner import of the approved reseller price manifest in Staging."
+        required: true
+        type: boolean
+        default: false
+      effective_from:
+        description: "Required only for Owner price import; ISO-8601 timestamp with timezone."
+        required: false
+        type: string
+      approval_reference:
+        description: "Required only for Owner price import; Owner approval reference."
+        required: false
+        type: string
+      confirm_reseller_price_boundaries:
+        description: "Authorize 13 disposable reseller orders and negative/tamper probes in Staging."
+        required: true
+        type: boolean
+        default: false
+      confirm_reseller_e6_mutations:
+        description: "Authorize authenticated Reseller payment, approval, settlement and Finance E6 mutations."
+        required: true
+        type: boolean
+        default: false
+      confirm_cookies_order_mutations:
+        description: "Authorize 17 QA Cookies order attempts; successful QA orders remain as audit evidence."
+        required: true
+        type: boolean
+        default: false
+      confirm_reseller_order_mutations:
+        description: "Authorize one authenticated Reseller sales order and DB reconciliation in Staging."
+        required: true
+        type: boolean
+        default: false
+      confirm_reseller_permission_fixture:
+        description: "Authorize audited Owner RPC to provision the existing Staging Reseller orders permission."
+        required: true
+        type: boolean
+        default: false
   push:
     branches:
       - "**"
@@ -1462,6 +1500,410 @@ jobs:
           path: artifacts/procurement-reconciliation.json
           if-no-files-found: warn
           retention-days: 30
+
+  owner-import:
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_owner_price_import == true
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 20
+    concurrency:
+      group: staging-owner-reseller-pricelist-import
+      cancel-in-progress: false
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      RESELLER_PRICE_APPROVED_MANIFEST_SHA256: ${{ secrets.RESELLER_PRICE_APPROVED_MANIFEST_SHA256 }}
+      RESELLER_PRICE_ACTION: import
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_owner_price_import }}
+      RESELLER_PRICE_EFFECTIVE_FROM: ${{ inputs.effective_from }}
+      RESELLER_PRICE_APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
+    steps:
+      - name: Require trusted Staging ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/staging" || {
+            echo "::error::Owner price import is restricted to the trusted Staging branch."
+            exit 1
+          }
+          test "$CONFIRM_STAGING_MUTATIONS" = "true" || {
+            echo "::error::Set confirm_owner_price_import=true before importing."
+            exit 1
+          }
+          test -n "$RESELLER_PRICE_EFFECTIVE_FROM" || {
+            echo "::error::Owner price import requires effective_from."
+            exit 1
+          }
+          test -n "$RESELLER_PRICE_APPROVAL_REFERENCE" || {
+            echo "::error::Owner price import requires approval_reference."
+            exit 1
+          }
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Validate protected Staging secrets without printing values
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID RESELLER_PRICE_APPROVED_MANIFEST_SHA256; do
+            test -n "${!key}" || {
+              echo "::error::Missing required GitHub Environment secret: $key"
+              exit 1
+            }
+          done
+      - name: Execute authenticated Owner reseller pricelist import
+        run: node scripts/qa/owner-reseller-pricelist-import-staging.mjs
+      - name: Upload sanitized import and reconciliation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: owner-reseller-pricelist-import-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/owner-reseller-pricelist-import.json
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  resolver-boundaries:
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_reseller_price_boundaries == true
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 35
+    concurrency:
+      group: staging-reseller-price-boundaries
+      cancel-in-progress: false
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_reseller_price_boundaries }}
+    steps:
+      - name: Require explicit confirmation and approved Staging target
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/staging"
+          test "$CONFIRM_STAGING_MUTATIONS" = "true"
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_RESELLER_USER_ID; do
+            test -n "${!key}" || {
+              echo "::error::Missing required GitHub Environment secret: $key"
+              exit 1
+            }
+          done
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Run authenticated 13-point resolver, invalid-quantity and browser-price-tampering acceptance
+        run: node scripts/qa/reseller-price-boundary-staging.mjs
+      - name: Upload sanitized resolver and immutable-snapshot evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reseller-price-boundaries-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/reseller-price-boundary-acceptance.json
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  authenticated-reseller-e6:
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_reseller_e6_mutations == true
+      && vars.RESELLER_E6_FIXTURE_PROVISIONING_READY == 'true'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 35
+    concurrency:
+      group: reseller-e6-staging-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY || secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+      STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+      STAGING_CASHIER_EMAIL: ${{ secrets.STAGING_CASHIER_EMAIL }}
+      STAGING_CASHIER_PASSWORD: ${{ secrets.STAGING_CASHIER_PASSWORD }}
+      STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}
+      STAGING_FINANCE_EMAIL: ${{ secrets.STAGING_FINANCE_EMAIL }}
+      STAGING_FINANCE_PASSWORD: ${{ secrets.STAGING_FINANCE_PASSWORD }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_reseller_e6_mutations }}
+    steps:
+      - name: Require trusted Staging ref, explicit confirmation and fixed project
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]]
+          [[ "${CONFIRM_STAGING_MUTATIONS}" == "true" ]]
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]]
+          for key in STAGING_SUPABASE_ANON_KEY STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_RESELLER_USER_ID STAGING_CASHIER_USER_ID STAGING_CASHIER_EMAIL STAGING_CASHIER_PASSWORD STAGING_FINANCE_USER_ID STAGING_FINANCE_EMAIL STAGING_FINANCE_PASSWORD; do
+            [[ -n "${!key}" ]] || { echo "::error::Missing protected Staging secret: ${key}"; exit 1; }
+          done
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate service-role key format without printing it
+        shell: bash
+        run: |
+          set +x
+          node --input-type=module <<'NODE'
+          import { isServiceRoleKey } from "./tests/runtime/supabase-api-key.mjs";
+          if (!isServiceRoleKey(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY)) {
+            throw new Error("Staging service-role key format is invalid.");
+          }
+          NODE
+      - name: Install QA-only QR image generator and browser
+        run: |
+          python -m pip install --disable-pip-version-check "qrcode[pil]"
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run authenticated Reseller payment, approval, settlement and Finance E2E
+        run: node scripts/qa/reseller-e6-staging.mjs
+
+
+  cookies-reseller-order:
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_cookies_order_mutations == true
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 45
+    concurrency:
+      group: staging-cookies-reseller-order-acceptance
+      cancel-in-progress: false
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_cookies_order_mutations }}
+    steps:
+      - name: Validate explicit Staging authorization and approved project
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/staging"
+          test "$CONFIRM_STAGING_MUTATIONS" = "true"
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY; do
+            test -n "${!key}" || { echo "::error::Missing required GitHub Environment secret: $key"; exit 1; }
+          done
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Run authenticated 13-order Cookies tier matrix, H-2, idempotency and snapshot reconciliation
+        run: node scripts/qa/reseller-cookies-order-staging.mjs
+      - name: Upload sanitized Cookies order reconciliation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reseller-cookies-order-acceptance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/reseller-cookies-order-acceptance.json
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  authenticated-reseller-order:
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_reseller_order_mutations == true
+      && vars.RESELLER_ORDER_E2E_FIXTURE_READY == 'true'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    concurrency:
+      group: reseller-sales-order-staging-e2e
+      cancel-in-progress: false
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY || secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_reseller_order_mutations || contains(github.event.head_commit.message, '[confirm_staging_mutations=true]') }}
+      CANDIDATE_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "20"
+      - name: Validate explicit candidate authorization and fixed Staging target
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co" || { echo "::error::Refusing non-Staging Supabase URL"; exit 2; }
+          test "$CONFIRM_STAGING_MUTATIONS" = "true" || { echo "::error::Explicit Staging mutation confirmation is required"; exit 2; }
+          if [[ "$GITHUB_REF" == "refs/heads/chore/staging-role-account-identifiers" ]]; then
+            [[ "$CANDIDATE_COMMIT_MESSAGE" == *"[run-reseller-order-e2e]"* ]]
+          fi
+      - name: Run authenticated reseller sales-order E2E and database reconciliation
+        run: node scripts/qa/reseller-sales-order-staging.mjs
+
+
+  provision-reseller-permission-fixture:
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_reseller_permission_fixture == true
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    concurrency:
+      group: staging-reseller-permission-fixture
+      cancel-in-progress: false
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+    steps:
+      - name: Require trusted Staging ref and explicit fixture confirmation
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/staging"
+          test "${{ inputs.confirm_reseller_permission_fixture }}" = "true"
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+          for key in STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_RESELLER_USER_ID; do
+            test -n "${!key}" || { echo "::error::Missing required protected Staging secret: $key"; exit 1; }
+          done
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Verify exact existing reseller fixture and apply audited Owner permission RPC
+        run: node scripts/qa/provision-reseller-permissions-staging.mjs
+      - name: Upload sanitized Owner permission audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reseller-permission-provisioning-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/reseller-permission-provisioning.json
+          if-no-files-found: warn
+          retention-days: 30
+
 
   acceptance-summary:
     name: Consolidated acceptance status
