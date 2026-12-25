@@ -156,13 +156,17 @@ jobs:
           import { appendFileSync, existsSync, readFileSync } from "node:fs";
           const output = process.env.GITHUB_STEP_SUMMARY;
           const evidencePath = "staging-tenant-isolation-evidence.jsonl";
-          const records = (existsSync(evidencePath) ? readFileSync(evidencePath, "utf8") : "")
+          const crossModulePath = "cross-module-negative-evidence.jsonl";
+          const parseJsonl = (path) => (existsSync(path) ? readFileSync(path, "utf8") : "")
             .split(/\r?\n/)
             .flatMap((line) => {
               try { return [JSON.parse(line)]; } catch { return []; }
             });
+          const records = parseJsonl(evidencePath);
+          const crossRecords = parseJsonl(crossModulePath);
           const probes = records.filter((record) => /^P\d\d$/.test(record.probeId));
           const summary = records.find((record) => record.probeId === "SUMMARY");
+          const crossSummary = crossRecords.find((record) => record.probeId === "SUMMARY");
           const preflight = records.filter((record) => record.probeId === "PREFLIGHT");
           const rows = probes.map((probe) =>
             `| ${probe.probeId} | ${probe.status} | ${probe.timestamp ?? "not recorded"} | ${String(probe.actualResult ?? "No probe result").replaceAll("|", "\\|")} |`
@@ -177,6 +181,9 @@ jobs:
             `- Counts: PASS ${summary?.pass ?? 0}, FAILED ${summary?.fail ?? 0}, BLOCKED ${summary?.blocked ?? 15}, SKIPPED ${summary?.skipped ?? 0}`,
             `- Admin/ERP authentication probe exit code: ${process.env.EDGE_AUTH_EXIT_CODE ?? "not run"}`,
             `- Tenant probe exit code: ${process.env.PROBE_EXIT_CODE ?? "not run"}`,
+            `- Cross-module outcome: **${crossSummary?.status ?? "BLOCKED"}** (PASS ${crossSummary?.pass ?? 0}, FAIL ${crossSummary?.fail ?? 0}, BLOCKED ${crossSummary?.blocked ?? 0}, required ${crossSummary?.required ?? 11})`,
+            "- BLOCKED means the closed fail-closed release gate prevented authorization evaluation; it is not an authorization denial and is never counted as PASS.",
+            "- Uncertified mutation probes must remain HTTP 423 / BLOCKED until separately approved and certified. No business payloads are submitted by this acceptance workflow.",
             "",
             "| Probe | Status | Timestamp (UTC) | Result |",
             "|---|---|---|---|",
@@ -206,8 +213,12 @@ jobs:
           EDGE_AUTH_EXIT_CODE: ${{ steps.edge-auth.outputs.exit_code }}
           CROSS_MODULE_EXIT_CODE: ${{ steps.cross-module.outputs.exit_code }}
         run: |
+          if [ "${CROSS_MODULE_EXIT_CODE:-}" = "2" ]; then
+            echo "::error::ACCEPTANCE BLOCKED: closed fail-closed release gate prevented authorization evaluation for uncertified mutation probes. This is not an authorization failure and is not PASS; release readiness remains BLOCKED."
+            exit 1
+          fi
           if [ "${CROSS_MODULE_EXIT_CODE:-}" != "0" ]; then
-            echo "::error::Cross-module P2P/O2C/Finance negative acceptance failed."
+            echo "::error::Cross-module P2P/O2C/Finance acceptance contains an actual FAIL or preflight failure."
             exit 1
           fi
           if [ "${EDGE_AUTH_EXIT_CODE:-}" != "0" ]; then

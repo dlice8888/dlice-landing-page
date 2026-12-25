@@ -35,3 +35,18 @@ test("protected P01-P15 workflow is manual-only on trusted Staging",()=>{
   assert.ok(w.includes("cancel-in-progress: false"));
   assert.doesNotMatch(w,/^  (push|pull_request):/m);
 });
+
+test("expected closed release-gate probes are reported as BLOCKED, not authorization failures or PASS",()=>{
+  const cross=readFileSync("tests/runtime/dlice-cross-module-negative-acceptance.mjs","utf8");
+  assert.match(cross,/authorizationEvaluated:\s*status\s*!==\s*"BLOCKED"/);
+  assert.match(cross,/HTTP 423 is an expected BLOCKED result/);
+  assert.match(cross,/const status = ok \? "PASS" : \(fail === 0 && blocked > 0 && !preflightFailed \? "BLOCKED" : "FAIL"\)/);
+  assert.match(w,/Cross-module outcome:/);
+  assert.match(w,/BLOCKED means the closed fail-closed release gate prevented authorization evaluation/);
+  assert.match(w,/uncertified mutation probes must remain HTTP 423 \/ BLOCKED/i);
+  assert.match(w,/ACCEPTANCE BLOCKED:/);
+  assert.match(w,/This is not an authorization failure and is not PASS/);
+  assert.match(w,/TENANT_ISOLATION_RELEASED = false/);
+  assert.match(w,/PUBLIC_TENANT_ROUTING_RELEASED = false/);
+  assert.doesNotMatch(w,/continue-on-error:\s*true[\s\S]{0,250}exit 0/);
+});
