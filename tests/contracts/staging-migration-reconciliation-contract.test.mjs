@@ -22,10 +22,10 @@ test("migration reconciliation is manual, staging-only and read-only", () => {
   assert.ok(!/INSERT\s+INTO\s+supabase_migrations\.schema_migrations|UPDATE\s+supabase_migrations\.schema_migrations|DELETE\s+FROM\s+supabase_migrations\.schema_migrations/i.test(workflow));
 });
 
-test("current Staging migration provenance is pinned to 179 sources, 179 applied, zero pending", () => {
+test("current Staging migration provenance is pinned to 182 sources, 182 applied, zero pending", () => {
   for (const value of [
-    'source_count}" == "179"',
-    'applied_count}" == "179"',
+    'source_count}" == "182"',
+    'applied_count}" == "182"',
     'pending_count}" == "0"',
     'remote_only_count}" == "0"',
     "20261129133000_pos_single_cash_tender_allocation.sql",
@@ -36,6 +36,9 @@ test("current Staging migration provenance is pinned to 179 sources, 179 applied
     "20261208141450",
     "20261208144511",
     "20261211131231",
+    "20261222144721",
+    "20261223160000",
+    "20261224120000",
     "Supabase migration repair executed: no",
     "DDL/schema mutation executed: no",
   ]) assert.ok(workflow.includes(value), "missing current migration reconciliation assertion: " + value);
