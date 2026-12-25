@@ -184,6 +184,7 @@ test("master consolidates Owner, Midtrans, internal-table, Procurement, Kitchen 
     "qa-finance-controller-provisioning:",
     "staging-it-identity-provisioning:",
     "owner-auth-repair:",
+    "e6-fixture-cleanup:",
     "kitchen-kds-offline-contract:",
     "rest-deny:",
   ]) assert.ok(master.includes(job), job);
@@ -191,6 +192,23 @@ test("master consolidates Owner, Midtrans, internal-table, Procurement, Kitchen 
   assert.match(master, /needs\.legacy-contract-path-filter\.outputs\.owner_runtime == 'true'/);
   assert.match(master, /github\.ref == 'refs\/heads\/staging'/);
   assert.ok(master.includes("STAGING_SUPABASE_SERVICE_ROLE_KEY: \${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}"));
+});
+
+test("E6 fixture cleanup is opt-in, post-E6, and deletion remains fail-closed", () => {
+  const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+  const cleanupScript = readFileSync("scripts/qa/e6-fixture-cleanup.py", "utf8");
+  assert.match(master, /confirm_e6_fixture_cleanup:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
+  assert.ok(master.includes("DELETE-72-E6-STAGING"));
+  const start = master.indexOf("  e6-fixture-cleanup:");
+  const end = master.indexOf("  acceptance-summary:", start);
+  const job = master.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(job.includes("inputs.confirm_e6_fixture_cleanup == true"));
+  assert.ok(job.includes("needs.authenticated-e6.result == 'success'"));
+  assert.ok(job.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
+  assert.ok(job.includes("e6-fixture-cleanup.py"));
+  assert.ok(cleanupScript.includes("Auth deletion is intentionally disabled"));
+  assert.ok(cleanupScript.indexOf("Auth deletion is intentionally disabled") < cleanupScript.indexOf("requests.delete("));
 });
 
 test("Owner Auth metadata repair is a separate explicit Staging-only mutation", () => {
