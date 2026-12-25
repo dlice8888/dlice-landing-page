@@ -18,14 +18,23 @@ export function buildAcceptanceSummary(env = process.env) {
     authenticated_e6: env.E6,
   };
   const gates = Object.fromEntries(
-    Object.entries(raw).map(([name, result]) => [name, classifyResult(result)]),
+    Object.entries(raw).map(([name, result]) => [
+      name,
+      name === "migration_reconciliation" && result === "success" && env.MIGRATION_E6_READY !== "true"
+        ? "BLOCKED"
+        : classifyResult(result),
+    ]),
   );
   const blockedReasons = {};
   for (const [name, result] of Object.entries(raw)) {
     if (gates[name] === "BLOCKED") {
-      blockedReasons[name] = name === "authenticated_e6" && env.CONFIRM_MUTATIONS !== "true"
-        ? "mutation_confirmation_not_provided"
-        : result === "cancelled"
+      blockedReasons[name] = name === "migration_reconciliation" && result === "success" && env.MIGRATION_E6_READY === "false"
+        ? "hosted_migrations_pending_operator_approval"
+        : name === "migration_reconciliation" && result === "success" && env.MIGRATION_E6_READY !== "true"
+          ? "migration_readiness_not_proven"
+          : name === "authenticated_e6" && env.CONFIRM_MUTATIONS !== "true"
+            ? "mutation_confirmation_not_provided"
+            : result === "cancelled"
           ? "job_cancelled_before_acceptance"
           : result === "skipped"
             ? "required_gate_not_executed"
