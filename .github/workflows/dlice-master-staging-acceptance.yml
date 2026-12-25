@@ -90,6 +90,15 @@ jobs:
       - authenticated-e6
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout exact candidate SHA
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Write truthful gate summary
         env:
           QUALITY: ${{ needs.quality-contracts.result }}
@@ -100,45 +109,7 @@ jobs:
           CONFIRM_READ_ONLY: ${{ inputs.confirm_read_only_reconciliation }}
           CONFIRM_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
           CANDIDATE_SHA: ${{ github.sha }}
-        run: |
-          mkdir -p artifacts
-          node --input-type=module <<'NODE'
-          import { writeFileSync } from 'node:fs';
-          const gates = {
-            quality_contracts: process.env.QUALITY,
-            mutation_policy: process.env.POLICY,
-            tenant_isolation_p01_p15: process.env.TENANT,
-            migration_reconciliation: process.env.MIGRATION,
-            authenticated_e6: process.env.E6,
-          };
-          const normalized = Object.fromEntries(Object.entries(gates).map(([key, value]) => [
-            key,
-            value === 'success' ? 'PASS' :
-            value === 'failure' ? 'FAIL' :
-            value === 'cancelled' ? 'BLOCKED' : 'SKIPPED'
-          ]));
-          const allRequiredPass = normalized.quality_contracts === 'PASS'
-            && normalized.mutation_policy === 'PASS'
-            && normalized.tenant_isolation_p01_p15 === 'PASS'
-            && normalized.migration_reconciliation === 'PASS';
-          const report = {
-            schema_version: 1,
-            candidate_sha: process.env.CANDIDATE_SHA,
-            status: allRequiredPass
-              ? (normalized.authenticated_e6 === 'PASS' ? 'PASS' : 'PARTIAL')
-              : 'BLOCKED',
-            gates: normalized,
-            confirmations: {
-              read_only_migration_reconciliation: process.env.CONFIRM_READ_ONLY === 'true',
-              staging_mutations: process.env.CONFIRM_MUTATIONS === 'true'
-            },
-            release_gates_opened: false,
-            business_payloads_sent_by_orchestrator: false
-          };
-          writeFileSync('artifacts/master-acceptance-summary.json', JSON.stringify(report, null, 2) + '\n');
-          console.log(JSON.stringify(report, null, 2));
-          if (Object.values(normalized).includes('FAIL')) process.exitCode = 1;
-          NODE
+        run: node scripts/staging/master-acceptance-summary.mjs
       - name: Upload consolidated acceptance summary
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
