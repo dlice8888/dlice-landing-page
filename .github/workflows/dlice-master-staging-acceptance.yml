@@ -751,15 +751,23 @@ jobs:
           procurement=false
           kitchen=false
           rest_deny=false
-          if [[ "$EVENT_NAME" == "pull_request" && "$BASE_REF" == "staging" ]] || [[ "$EVENT_NAME" == "push" && "$REF_NAME" == "refs/heads/staging" ]]; then
+          if [[ "$EVENT_NAME" == "pull_request" && "$BASE_REF" == "staging" ]]; then
+            # Run read-only contract/runtime-deny checks on every Staging PR.
+            # This avoids silently skipping acceptance when merge-ref path comparison is incomplete.
+            owner_contract=true
+            internal_table=true
+            procurement=true
+            kitchen=true
+            rest_deny=true
+          elif [[ "$EVENT_NAME" == "push" && "$REF_NAME" == "refs/heads/staging" ]]; then
             has_path "$owner_paths" && owner_contract=true || true
             has_path "$internal_paths" && internal_table=true || true
             has_path "$procurement_paths" && procurement=true || true
             has_path "$kitchen_paths" && kitchen=true || true
             has_path "$rest_paths" && rest_deny=true || true
-          fi
-          if [[ "$EVENT_NAME" == "push" && "$REF_NAME" == "refs/heads/staging" ]]; then
             has_path "$owner_paths" && owner_runtime=true || true
+          elif [[ "$EVENT_NAME" == "push" && "$REF_NAME" == "refs/heads/feat/staging-purchase-requisitions-20261023" ]]; then
+            has_path "$procurement_paths" && procurement=true || true
           fi
           if [[ "$EVENT_NAME" == "pull_request" ]] || [[ "$EVENT_NAME" == "workflow_dispatch" ]] || [[ "$EVENT_NAME" == "push" && ( "$REF_NAME" == "refs/heads/staging" || "$REF_NAME" == "refs/heads/main" ) ]]; then
             feature=true
