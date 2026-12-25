@@ -33,6 +33,7 @@ jobs:
       test_command: >-
         node scripts/quality-checks.mjs
         && node --test tests/contracts/feature-matrix-contract.test.mjs
+        && node --test tests/contracts/master-staging-acceptance-summary.test.mjs
         && node scripts/staging-release-contract-tests.mjs
       node_version: '22'
       timeout_minutes: 15
