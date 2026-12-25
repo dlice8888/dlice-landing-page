@@ -279,6 +279,8 @@ jobs:
           fi
 
   migration-reconciliation:
+    outputs:
+      e6_ready: ${{ steps.verify-history.outputs.e6_ready }}
     needs: [quality-contracts, mutation-policy]
     if: github.ref == 'refs/heads/staging' && inputs.confirm_read_only_reconciliation == true
     name: Verify canonical Staging migration source and remote history
@@ -343,7 +345,8 @@ jobs:
           supabase --version
           supabase migration list --remote | tee /tmp/staging-migrations-readonly.txt
 
-      - name: Verify exact 182 applied, zero pending, zero remote-only state
+      - name: Reconcile exact source and remote migration versions without applying
+        id: verify-history
         shell: bash
         run: |
           set -euo pipefail
@@ -361,33 +364,43 @@ jobs:
               exit 1
             fi
           done
-          grep -Fq "20261129133000" /tmp/staging-migrations-readonly.txt
-          grep -Fq "20261211002331" /tmp/staging-migrations-readonly.txt
-          grep -Fq "20261210172847" /tmp/staging-migrations-readonly.txt
-          grep -Fq "20261222130443" /tmp/staging-migrations-readonly.txt
-          grep -Fq "20261222130531" /tmp/staging-migrations-readonly.txt
-          grep -Fq "20261222144721" /tmp/staging-migrations-readonly.txt
-          grep -Fq "20261223160000" /tmp/staging-migrations-readonly.txt
-          grep -Fq "20261224120000" /tmp/staging-migrations-readonly.txt
+          for version in 20261129133000 20261211002331 20261210172847 20261222130443 20261222130531 20261222144721 20261223160000 20261224120000; do
+            grep -Fq "${version}" /tmp/staging-migrations-readonly.txt || {
+              echo "::error::Required migration version ${version} is absent from source/history output."
+              exit 1
+            }
+          done
           applied_count="$(awk -F'|' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
           pending_count="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
           remote_only_count="$(awk -F'|' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
-          [[ "${applied_count}" == "182" && "${pending_count}" == "0" && "${remote_only_count}" == "0" ]] || {
-            echo "::error::Expected 182 applied + 0 pending + 0 remote-only; found applied=${applied_count}, pending=${pending_count}, remote_only=${remote_only_count}."
+          pending_versions="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {gsub(/[^0-9]/,"",$1); print $1}' /tmp/staging-migrations-readonly.txt | sort)"
+          expected_pending_versions="$(printf '%s\n' 20261223160000 20261224120000 | sort)"
+          if [[ "${applied_count}" == "182" && "${pending_count}" == "0" && "${remote_only_count}" == "0" ]]; then
+            e6_ready=true
+            reconciliation_state="fully-applied"
+          elif [[ "${applied_count}" == "180" && "${pending_count}" == "2" && "${remote_only_count}" == "0" && "${pending_versions}" == "${expected_pending_versions}" ]]; then
+            e6_ready=false
+            reconciliation_state="source-reconciled-two-hosted-migrations-pending"
+          else
+            echo "::error::Unexpected migration state: applied=${applied_count}, pending=${pending_count}, remote_only=${remote_only_count}, pending_versions=${pending_versions//$'\n'/,}."
             exit 1
-          }
+          fi
+          echo "e6_ready=${e6_ready}" >> "$GITHUB_OUTPUT"
           {
             echo "## Read-only Staging migration reconciliation"
             echo "- Project: higoadrzxnhzbbwhdbmh"
             echo "- Source migration files: 182"
             echo "- Remote applied history rows: ${applied_count}"
-            echo "- Local-only pending source: none"
+            echo "- Local-only pending source rows: ${pending_count}"
+            echo "- Pending versions: ${pending_versions//$'\n'/,}"
             echo "- Remote-only history rows: ${remote_only_count}"
+            echo "- Reconciliation state: ${reconciliation_state}"
+            echo "- Authenticated E6 eligible: ${e6_ready}"
             echo "- Supabase migration repair executed: no"
+            echo "- Hosted migration apply executed: no"
             echo "- DDL/schema mutation executed: no"
             echo "- Production access/change: none"
           } >> "${GITHUB_STEP_SUMMARY}"
-
       - name: Upload sanitized migration reconciliation evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -405,6 +418,7 @@ jobs:
       && needs.mutation-policy.result == 'success'
       && needs.tenant-isolation.result == 'success'
       && needs.migration-reconciliation.result == 'success'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
     needs:
       - quality-contracts
       - mutation-policy
@@ -441,6 +455,7 @@ jobs:
           POLICY: ${{ needs.mutation-policy.result }}
           TENANT: ${{ needs.tenant-isolation.result }}
           MIGRATION: ${{ needs.migration-reconciliation.result }}
+          MIGRATION_E6_READY: ${{ needs.migration-reconciliation.outputs.e6_ready }}
           E6: ${{ needs.authenticated-e6.result }}
           CONFIRM_READ_ONLY: ${{ inputs.confirm_read_only_reconciliation }}
           CONFIRM_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
