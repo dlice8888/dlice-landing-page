@@ -65,7 +65,11 @@ test("master quality job is inlined and checks out the exact candidate SHA", asy
 test("all master child workflows expose workflow_call and preserve their input contracts", async () => {
   const master = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   const childPaths = [...master.matchAll(/uses:\s*\.\/.github\/workflows\/([^\s]+\.yml)/g)].map((match) => match[1]);
-  assert.equal(childPaths.length, 2, "expected only protected tenant and HR E6 child workflows to remain");
+  assert.equal(childPaths.length, 1, "only the explicitly confirmed HR E6 workflow should remain reusable");
+  assert.ok(!master.includes("staging-tenant-isolation-acceptance.yml"), "P01-P15 must be inlined in master");
+  assert.match(master, /environment: staging/);
+  assert.match(master, /node tests\/runtime\/dlice-tenant-jwt-isolation\.mjs/);
+  assert.match(master, /node tests\/runtime\/dlice-cross-module-negative-acceptance\.mjs/);
   assert.ok(!master.includes("staging-mutation-policy-audit.yml"), "mutation policy must be inlined in the master orchestrator");
   assert.match(master, /node scripts\/staging\/mutation-policy-audit\.mjs/);
   const policyScript = await readFile(new URL("../../scripts/staging/mutation-policy-audit.mjs", import.meta.url), "utf8");
