@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFile } from "node:fs/promises";
 import { buildAcceptanceSummary } from "../../scripts/staging/master-acceptance-summary.mjs";
 
 const passing = {
@@ -49,4 +50,13 @@ test("unconfirmed E6 is explicitly BLOCKED and never treated as a successful par
   assert.equal(report.status, "BLOCKED");
   assert.equal(report.gates.authenticated_e6, "BLOCKED");
   assert.equal(report.blocked_reasons.authenticated_e6, "mutation_confirmation_not_provided");
+});
+
+
+test("master quality job is inlined and checks out the exact candidate SHA", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  assert.ok(workflow.includes("ref: ${{ github.sha }}"));
+  assert.ok(workflow.includes("persist-credentials: false"));
+  assert.ok(workflow.includes("node scripts/quality-checks.mjs"));
+  assert.ok(!workflow.includes("uses: ./.github/workflows/reusable-node-contract.yml"));
 });
