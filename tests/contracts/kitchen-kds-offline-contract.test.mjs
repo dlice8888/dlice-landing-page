@@ -148,8 +148,8 @@ test("manual staging E2E covers the required POS to report vertical slice", () =
   for (const unrelatedAction of ["erp-record-waste","erp-create-shift-handover","erp-acknowledge-shift-handover","erp-start-branch-checklist","erp-update-branch-checklist-item","erp-complete-branch-checklist"]) {
     assert.doesNotMatch(kdsE2E, new RegExp(unrelatedAction));
   }
-  assert.match(kdsWorkflow, /github\\.event_name == 'workflow_dispatch'/);
-  assert.match(kdsWorkflow, /github\\.ref == 'refs\\/heads\\/staging'/);
+  assert.ok(kdsWorkflow.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(kdsWorkflow.includes("github.ref == 'refs/heads/staging'"));
   assert.match(kdsWorkflow, /github\.ref\s*==\s*'refs\/heads\/staging'/);
   assert.match(kdsWorkflow, /github\.event_name\s*==\s*'workflow_dispatch'/);
   assert.match(kdsWorkflow, /confirm_staging_mutations:/);
@@ -206,7 +206,7 @@ test("staging KDS E2E uses only existing Owner-approved non-QA business records"
 test("manual POS E2E uses the existing least-privilege Cashier identity for transaction and shift mutations", () => {
   assert.match(kdsE2E, /const cashierUserId = process\.env\.STAGING_CASHIER_USER_ID/);
   assert.match(kdsE2E, /STAGING_CASHIER_USER_ID must be a valid UUID/);
-  assert.match(hrE2E, /STAGING_CASHIER_USER_ID=\\$\\{employeeUserId\\}/);
+  assert.ok(hrE2E.includes("STAGING_CASHIER_USER_ID=${employeeUserId}"));
   assert.doesNotMatch(kdsE2E, /b930897c-f8fb-443b-9056-e70c08b31446/);
   assert.match(kdsE2E, /membershipRows\[0\]\.role, "cashier"/);
   assert.match(kdsE2E, /membershipRows\[0\]\.permissions, \["pos"\]/);
@@ -228,5 +228,5 @@ test("POS E2E is gated on the existing Cashier/POS identity and never falls back
   assert.match(kdsE2E, /call\("erp-reconcile-cash-drawer",[\s\S]{0,400}cashierToken\)/);
   assert.match(kdsE2E, /call\("erp-close-shift",/);
   assert.match(kdsWorkflow, /confirm_staging_mutations/);
-  assert.match(kdsWorkflow, /POS\\/KDS\\/Inventory\\/Finance E6/);
+  assert.ok(kdsWorkflow.includes("POS/KDS/Inventory/Finance E6"));
 });
