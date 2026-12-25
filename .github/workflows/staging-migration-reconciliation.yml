@@ -8,6 +8,12 @@ on:
         required: true
         default: false
         type: boolean
+  workflow_call:
+    inputs:
+      confirm_read_only_reconciliation:
+        description: Confirm read-only Staging migration reconciliation.
+        required: true
+        type: boolean
 
 permissions:
   contents: read
