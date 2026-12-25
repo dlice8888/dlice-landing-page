@@ -6,6 +6,7 @@ import { buildAcceptanceSummary } from "../../scripts/staging/master-acceptance-
 const passing = {
   QUALITY: "success",
   POLICY: "success",
+  WORKFLOW: "success",
   TENANT: "success",
   MIGRATION: "success",
   MIGRATION_E6_READY: "true",
@@ -33,6 +34,13 @@ test("read-only reconciliation with exactly two unapplied hosted migrations is B
   assert.equal(report.status, "BLOCKED");
   assert.equal(report.gates.migration_reconciliation, "BLOCKED");
   assert.equal(report.blocked_reasons.migration_reconciliation, "hosted_migrations_pending_operator_approval");
+  assert.equal(report.gates.authenticated_e6, "BLOCKED");
+});
+
+test("a non-consolidated workflow inventory is BLOCKED and cannot authorize E6", () => {
+  const report = buildAcceptanceSummary({ ...passing, WORKFLOW: "skipped", E6: "skipped" });
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.gates.workflow_consolidation, "BLOCKED");
   assert.equal(report.gates.authenticated_e6, "BLOCKED");
 });
 
