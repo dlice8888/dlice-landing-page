@@ -48,6 +48,7 @@ jobs:
           && node --test tests/contracts/feature-matrix-contract.test.mjs
           && node --test tests/contracts/master-staging-acceptance-summary.test.mjs
           && node scripts/staging-release-contract-tests.mjs
+          && node scripts/staging/workflow-consolidation-audit.mjs
 
   mutation-policy:
     name: Staging mutation policy audit
