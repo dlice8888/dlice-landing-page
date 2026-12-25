@@ -182,3 +182,19 @@ Changed-file inventories captured for #287, #285, #284, #279 and #278.
 
 Changed-file inventories are now captured for 30 of 45 open PRs. Fifteen remain uninspected at file level. Several high-value domain candidates are now clearer (#284 Order, #279 Procurement, #287/#469 Inventory, #321 Tenant, #452 POS), but no final one-to-one 18 PR assignment is safe until full ancestry and SQL semantic migration reconciliation are complete.
 
+## Sixth tranche: Procurement, Tenant B, BI and Finance
+
+Changed-file inventories captured for #225, #222, #221, #217 and #216.
+
+| PR | Verified evidence | Reconciliation |
+|---:|---|---|
+| #225 | Adds PO approval workflow, Purchase Order adapter, procurement PO migration/tests, supplier invoice intake and three-way AP migrations/tests; order handler, ERP shell and procurement positive E2E also changed. Several migration blobs exactly match #279/#284. | Procurement (#328) candidate. Unique PO approval is not present in #279's inventory and must be retained; shared AP migration blobs must be represented once with provenance. |
+| #222 | Adds Tenant B profile activation pgTAP test only. | SaaS Tenant Management (#337) acceptance evidence. Small file count does not mean low importance; retain the Tenant B isolation/profile activation test with #321. |
+| #221 | Updates implementation matrix and PRD evidence ledger plus BI/audit report and feature-matrix contract. | BI & Analytics (#335) evidence candidate; reconcile ledger edits with #352 governance and avoid overwriting newer canonical status. |
+| #217 | Historical Finance cash workflow baseline plus broad legacy workflow and audit/documentation import. | Not a canonical Finance PR as-is. Its unique historical cash workflows and any triggers must be compared with #215/#216 and folded into Finance #332 or retained as explicitly blocked. |
+| #216 | Adds historical cash tender Finance approval gate workflow, migration, SQL tests, contract tests and staging request/backfill scripts. Migration blob exactly matches #284/#279. | Finance (#332) candidate. Keep the approval gate and test suite; ensure the single master preserves separate manual confirmation and never runs historical backfill from PR context. |
+
+### Updated inspected inventory count
+
+Changed-file inventories are now captured for 35 of 45 open PRs. Ten remain uninspected at file level. Shared migration blobs are increasingly clear across #216/#225/#279/#284; use one canonical migration source blob with exact filename/version provenance and keep every domain's independent tests. Do not infer that historical migration files with different timestamped filenames are duplicates without semantic SQL review.
+
