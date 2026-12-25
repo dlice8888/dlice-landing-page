@@ -37,22 +37,38 @@ concurrency:
 
 jobs:
   requisition-contract:
-    uses: ./.github/workflows/reusable-node-contract.yml
-    with:
-      check_name: procurement-requisition-contract
-      test_command: node tests/staging/procurement-requisition-contract.mjs
-      node_version: "22"
-      timeout_minutes: 10
-      checkout_ref: ${{ github.event.pull_request.head.sha || github.sha }}
+    name: procurement-requisition-contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout caller commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node tests/staging/procurement-requisition-contract.mjs
 
   receiving-contract:
-    uses: ./.github/workflows/reusable-node-contract.yml
-    with:
-      check_name: procurement-receiving-contract
-      test_command: node tests/contracts/procurement-receiving-contract.mjs
-      node_version: "22"
-      timeout_minutes: 5
-      checkout_ref: ${{ github.event.pull_request.head.sha || github.sha }}
+    name: procurement-receiving-contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout caller commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node tests/contracts/procurement-receiving-contract.mjs
 
   contract:
     needs: [requisition-contract, receiving-contract]
