@@ -49,6 +49,9 @@ jobs:
       - name: Run master acceptance summary regression tests
         shell: bash
         run: node --test tests/contracts/master-staging-acceptance-summary.test.mjs
+      - name: Validate disposable PostgreSQL QA script syntax
+        shell: bash
+        run: bash -n scripts/qa/backup-restore-drill.sh scripts/qa/150-branch-concurrency.sh
       - name: Verify master workflow and consolidation audit syntax
         shell: bash
         run: node --check scripts/staging/workflow-consolidation-audit.mjs
