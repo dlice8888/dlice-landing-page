@@ -76,7 +76,7 @@ test("manual Auth repair workflow is staging-environment scoped and explicitly c
   assert.match(master, /confirm_owner_auth_repair:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
   assert.match(workflow, /environment:\s*staging/);
   assert.ok(workflow.includes("github.ref == 'refs/heads/staging'"));
-  assert.ok(workflow.includes("github.ref == 'refs/heads/staging'"));
+  assert.ok(workflow.includes("inputs.confirm_owner_auth_repair == true"));
   assert.match(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY:\s*\$\{\{\s*secrets\.STAGING_SUPABASE_SERVICE_ROLE_KEY\s*\}\}/);
   assert.match(workflow, /scripts\/set-staging-platform-owner\.mjs/);
 });
