@@ -29,8 +29,8 @@ const cashierPosEnd = master.indexOf("  procurement-positive-e2e:", cashierPosSt
 const cashierPosJob = master.slice(cashierPosStart, cashierPosEnd);
 
 test("existing-user Cashier access and POS E6 have separate explicit confirmations", () => {
-  assert.match(master, /confirm_staging_access_verification:[\\s\\S]{0,180}required:\\s*true[\\s\\S]{0,80}default:\\s*false/);
-  assert.match(master, /confirm_staging_pos_mutations:[\\s\\S]{0,180}required:\\s*true[\\s\\S]{0,80}default:\\s*false/);
+  assert.match(master, /confirm_staging_access_verification:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
+  assert.match(master, /confirm_staging_pos_mutations:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
   assert.ok(cashierAccessJob.includes("inputs.confirm_staging_access_verification == true"));
   assert.ok(cashierAccessJob.includes("environment: staging"));
   assert.ok(cashierPosJob.includes("inputs.confirm_staging_pos_mutations == true"));
