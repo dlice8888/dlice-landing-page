@@ -1,0 +1,149 @@
+name: D'Lice Master Staging Acceptance
+
+run-name: D'Lice Master Acceptance • ${{ github.ref_name }} • ${{ github.sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_read_only_reconciliation:
+        description: "Confirm read-only Staging migration source/history reconciliation."
+        required: true
+        type: boolean
+        default: false
+      confirm_staging_mutations:
+        description: "Confirm QA-only HR onboarding and authenticated POS/KDS/Inventory/Finance E6 mutations. Only runs after prerequisite gates PASS."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dlice-master-staging-acceptance
+  cancel-in-progress: false
+
+jobs:
+  quality-contracts:
+    name: Quality and static acceptance contracts
+    if: github.ref == 'refs/heads/staging'
+    uses: ./.github/workflows/reusable-node-contract.yml
+    with:
+      check_name: quality-and-static-contracts
+      test_command: >-
+        node scripts/quality-checks.mjs
+        && node --test tests/contracts/feature-matrix-contract.test.mjs
+        tests/contracts/staging-release-contract.test.mjs
+      node_version: '22'
+      timeout_minutes: 15
+      persist_credentials: false
+
+  mutation-policy:
+    name: Staging mutation policy audit
+    if: github.ref == 'refs/heads/staging'
+    uses: ./.github/workflows/staging-mutation-policy-audit.yml
+    secrets: inherit
+
+  tenant-isolation:
+    name: Protected tenant isolation P01-P15
+    if: github.ref == 'refs/heads/staging'
+    needs: [quality-contracts, mutation-policy]
+    uses: ./.github/workflows/staging-tenant-isolation-acceptance.yml
+    secrets: inherit
+
+  migration-reconciliation:
+    name: Read-only migration source/history reconciliation
+    if: github.ref == 'refs/heads/staging'
+    needs: [quality-contracts, mutation-policy]
+    uses: ./.github/workflows/staging-migration-reconciliation.yml
+    with:
+      confirm_read_only_reconciliation: ${{ inputs.confirm_read_only_reconciliation }}
+    secrets: inherit
+
+  authenticated-e6:
+    name: HR onboarding → POS → KDS → Inventory → Finance E6
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && inputs.confirm_staging_mutations == true
+      && needs.quality-contracts.result == 'success'
+      && needs.mutation-policy.result == 'success'
+      && needs.tenant-isolation.result == 'success'
+      && needs.migration-reconciliation.result == 'success'
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - tenant-isolation
+      - migration-reconciliation
+    uses: ./.github/workflows/staging-hr-onboarding-e2e.yml
+    with:
+      confirm_staging_mutations: ${{ inputs.confirm_staging_mutations }}
+    secrets: inherit
+
+  acceptance-summary:
+    name: Consolidated acceptance status
+    if: always()
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - tenant-isolation
+      - migration-reconciliation
+      - authenticated-e6
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write truthful gate summary
+        env:
+          QUALITY: ${{ needs.quality-contracts.result }}
+          POLICY: ${{ needs.mutation-policy.result }}
+          TENANT: ${{ needs.tenant-isolation.result }}
+          MIGRATION: ${{ needs.migration-reconciliation.result }}
+          E6: ${{ needs.authenticated-e6.result }}
+          CONFIRM_READ_ONLY: ${{ inputs.confirm_read_only_reconciliation }}
+          CONFIRM_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+          CANDIDATE_SHA: ${{ github.sha }}
+        run: |
+          mkdir -p artifacts
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from 'node:fs';
+          const gates = {
+            quality_contracts: process.env.QUALITY,
+            mutation_policy: process.env.POLICY,
+            tenant_isolation_p01_p15: process.env.TENANT,
+            migration_reconciliation: process.env.MIGRATION,
+            authenticated_e6: process.env.E6,
+          };
+          const normalized = Object.fromEntries(Object.entries(gates).map(([key, value]) => [
+            key,
+            value === 'success' ? 'PASS' :
+            value === 'failure' ? 'FAIL' :
+            value === 'cancelled' ? 'BLOCKED' : 'SKIPPED'
+          ]));
+          const allRequiredPass = normalized.quality_contracts === 'PASS'
+            && normalized.mutation_policy === 'PASS'
+            && normalized.tenant_isolation_p01_p15 === 'PASS'
+            && normalized.migration_reconciliation === 'PASS';
+          const report = {
+            schema_version: 1,
+            candidate_sha: process.env.CANDIDATE_SHA,
+            status: allRequiredPass
+              ? (normalized.authenticated_e6 === 'PASS' ? 'PASS' : 'PARTIAL')
+              : 'BLOCKED',
+            gates: normalized,
+            confirmations: {
+              read_only_migration_reconciliation: process.env.CONFIRM_READ_ONLY === 'true',
+              staging_mutations: process.env.CONFIRM_MUTATIONS === 'true'
+            },
+            release_gates_opened: false,
+            business_payloads_sent_by_orchestrator: false
+          };
+          writeFileSync('artifacts/master-acceptance-summary.json', JSON.stringify(report, null, 2) + '\n');
+          console.log(JSON.stringify(report, null, 2));
+          if (Object.values(normalized).includes('FAIL')) process.exitCode = 1;
+          NODE
+      - name: Upload consolidated acceptance summary
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dlice-master-acceptance-summary-${{ github.run_id }}
+          path: artifacts/master-acceptance-summary.json
+          if-no-files-found: error
+          retention-days: 30
