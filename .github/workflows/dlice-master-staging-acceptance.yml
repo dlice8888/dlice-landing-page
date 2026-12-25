@@ -2310,6 +2310,16 @@ jobs:
           test -s "$draft"
           cmp -s "$migration" "$draft"
           echo "Verified committed CLI-generated migration: $migration"
+      - name: Inject canonical tenant fixtures into disposable replay only
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture="tests/fixtures/canonical-tenant-replay.sql"
+          target="supabase/migrations/20261212192429_canonical_tenant_replay_fixture.sql"
+          test -s "$fixture"
+          test ! -e "$target"
+          cp "$fixture" "$target"
+          echo "Injected canonical internal/isolation/reseller tenant fixtures into this disposable job workspace only."
       - name: Configure isolated disposable Supabase ports
         shell: bash
         run: |
