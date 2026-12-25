@@ -486,6 +486,14 @@ jobs:
         uses: ./.github/actions/postgres-qa-script
         with:
           script_path: scripts/qa/backup-restore-drill.sh
+      - name: Upload checksummed backup/restore evidence
+        if: always() && steps.filter.outputs.run == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: backup-restore-drill-evidence-${{ github.run_id }}
+          path: artifacts/backup-restore-drill-evidence.json
+          if-no-files-found: warn
+          retention-days: 30
 
   branch-concurrency:
     name: Run 150-branch tenant-scoped concurrent reads
@@ -542,6 +550,14 @@ jobs:
         uses: ./.github/actions/postgres-qa-script
         with:
           script_path: scripts/qa/150-branch-concurrency.sh
+      - name: Upload checksummed 150-branch concurrency evidence
+        if: always() && steps.filter.outputs.run == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: 150-branch-concurrency-evidence-${{ github.run_id }}
+          path: artifacts/150-branch-concurrency-evidence.json
+          if-no-files-found: warn
+          retention-days: 30
 
   authenticated-e6:
     name: HR onboarding → POS/KDS/Inventory/Finance E6
