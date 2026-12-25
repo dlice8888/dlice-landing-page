@@ -76,6 +76,7 @@ if (workflowFiles.includes(masterName)) {
     "branch-operations-disposable-replay:",
     "crm-disposable-replay:",
     "stock-transfer-tenant-boundary:",
+    "disposable-migration-replay:",
     "kitchen-kds-offline-contract:",
     "rest-deny:",
     "tenant-isolation:",
