@@ -5,15 +5,16 @@ import { readFileSync } from "node:fs";
 const workflow = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
 
 test("one canonical reseller workflow preserves separate Owner, pricing, Cookies, order and E6 jobs", () => {
-  for (const job of ["owner-import:", "resolver-boundaries:", "authenticated-reseller-e6:", "cookies-reseller-order:", "authenticated-reseller-order:"]) {
+  for (const job of ["owner-import:", "resolver-boundaries:", "authenticated-reseller-e6:", "cookies-reseller-order:", "authenticated-reseller-order:", "provision-reseller-permission-fixture:"]) {
     assert.ok(workflow.includes(job), "missing reseller workflow job: " + job);
   }
-  for (const input of ["confirm_owner_price_import:", "confirm_reseller_price_boundaries:", "confirm_reseller_e6_mutations:", "confirm_cookies_order_mutations:", "confirm_reseller_order_mutations:"]) {
+  for (const input of ["confirm_owner_price_import:", "confirm_reseller_price_boundaries:", "confirm_reseller_e6_mutations:", "confirm_cookies_order_mutations:", "confirm_reseller_order_mutations:", "confirm_reseller_permission_fixture:"]) {
     assert.ok(workflow.includes(input), "missing independent mutation confirmation: " + input);
   }
   assert.match(workflow, /vars\.RESELLER_E6_FIXTURE_PROVISIONING_READY == 'true'/);
   assert.match(workflow, /vars\.RESELLER_ORDER_E2E_FIXTURE_READY == 'true'/);
-  assert.match(workflow, /\[run-reseller-order-e2e\]/);
+  assert.doesNotMatch(workflow, /run-reseller-order-e2e/);
+  assert.ok(!workflow.includes("refs/heads/chore/staging-role-account-identifiers"));
   assert.match(workflow, /\[confirm_staging_mutations=true\]/);
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /cancel-in-progress: false/);
@@ -21,6 +22,9 @@ test("one canonical reseller workflow preserves separate Owner, pricing, Cookies
 
 test("Owner price approval metadata is required only when Owner import is explicitly confirmed", () => {
   assert.match(workflow, /confirm_owner_price_import == true/);
+  assert.match(workflow, /inputs\.confirm_reseller_permission_fixture == true/);
+  assert.ok(workflow.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
+  assert.ok(workflow.includes("needs.migration-reconciliation.outputs.e6_ready == 'true'"));
   assert.match(workflow, /RESELLER_PRICE_EFFECTIVE_FROM/);
   assert.match(workflow, /RESELLER_PRICE_APPROVAL_REFERENCE/);
   assert.match(workflow, /Owner price import requires effective_from/);
@@ -33,5 +37,8 @@ test("all reseller mutation jobs remain staging-only and independently confirmed
   assert.match(workflow, /inputs\.confirm_reseller_order_mutations == true/);
   assert.match(workflow, /inputs\.confirm_reseller_price_boundaries == true/);
   assert.match(workflow, /inputs\.confirm_owner_price_import == true/);
+  assert.match(workflow, /inputs\.confirm_reseller_permission_fixture == true/);
+  assert.ok(workflow.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
+  assert.ok(workflow.includes("needs.migration-reconciliation.outputs.e6_ready == 'true'"));
   assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
 });
