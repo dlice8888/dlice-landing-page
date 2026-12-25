@@ -198,3 +198,31 @@ Changed-file inventories captured for #225, #222, #221, #217 and #216.
 
 Changed-file inventories are now captured for 35 of 45 open PRs. Ten remain uninspected at file level. Shared migration blobs are increasingly clear across #216/#225/#279/#284; use one canonical migration source blob with exact filename/version provenance and keep every domain's independent tests. Do not infer that historical migration files with different timestamped filenames are duplicates without semantic SQL review.
 
+## Seventh tranche: remaining historical domain and provider PRs
+
+Changed-file inventories captured for #215, #181, #167, #164, #160, #150, #146, #127, #107 and #104. This completes changed-file inventory capture for all 45 currently open PRs in the live inventory.
+
+| PR | Verified evidence | Reconciliation |
+|---:|---|---|
+| #215 | Historical cash backfill and prior-period adjustment migrations, Finance COA Edge Function, protected submit/backfill workflows and tests; also procurement COA/approver migrations. | Finance (#332) candidate with procurement dependency. Keep all historical adjustment approval, materiality and fail-closed backfill behavior; merge with #216/#284 only after migration identity and version provenance checks. |
+| #181 | POS HQ manual payment, Midtrans provider/webhook and extensive POS/order/payment/refund/receipt/KDS migrations and tests; includes archived source migration copies and POS payment adapters. | POS (#323) candidate, but contains historical source-archive evidence for Executive (#322), Order (#324), Menu (#326), Kitchen (#325), Finance (#332) and Admin (#336). Decompose by domain and preserve migration archive hashes. |
+| #167 | Main-based Executive Approval E6 workflow, migration-apply workflow, passwordless runtime harness and positive Executive approval test. | Executive (#322) acceptance candidate, but base is `main`, not `staging`; port only after branch ancestry and runtime secret boundary review. Preserve E6 confirmation and do not run mutation from this PR context. |
+| #164 | Broad initial ERP implementation: Executive, POS, Order, Kitchen, Menu, Inventory, CRM, adapters, many SQL drafts, feature evidence and migration manifests. | Cross-domain parent, not one canonical PR. Its unique code/migrations must be assigned to #322–#331/#335 by module ownership and replay evidence; no wholesale merge/closure. |
+| #160 | Adds NOT_VERIFIED remediation backlog and changes order-handler auth probes plus KDS/POS stock positive E2E. | Quality/Security (#339) and POS/Kitchen (#323/#325) dependency. Preserve its explicit NOT_VERIFIED backlog and runtime probe deltas; do not convert unverified features into PASS. |
+| #150 | Adds Quality/Compliance workflows, adapters and SQL/pgTAP draft schemas; base is a disposable QA branch. | Quality/Compliance (#339) candidate, but source is draft/disposable and not verified as applied schema. Port only reviewed code/tests; SQL drafts remain non-production until approved migration lifecycle. |
+| #146 | Adds Xendit payroll payout v3, payroll Finance clearing, webhook exception and reconciliation code/tests; includes a disposable payroll DB workflow and non-staging base. | HR & Workforce (#333) candidate with Finance (#332) dependency. Preserve provider idempotency, payout reconciliation and webhook exception tests; port into Staging only after provider secret and tenant scope checks. |
+| #127 | Adds atomic customer payment proof upload, order expiry/payment lifecycle and stale payment attempt supersession migrations/tests. | POS (#323) and Order (#324) shared payment lifecycle; assign payment/tender proof to POS and order expiry/state transitions to Order, retaining atomicity and idempotency tests. |
+| #107 | Adds runtime-config endpoint and staging smoke test plus exact-origin CORS probe updates. | Integrations & Automation (#338) candidate; preserve secret redaction and origin allowlist. Runtime config must not expose service-role or private provider secrets. |
+| #104 | Adds Production CORS contract and modifies `verify-superpowers.yml`; base is `main`. | Integrations/Security dependency (#338/#339), not a Staging domain PR. Production remains untouched; port only generic safe contract logic after ensuring no Production deployment or configuration change. |
+
+### Completed changed-file inventory; outstanding semantic work
+
+All 45 open PRs now have a captured GitHub changed-file inventory. This completes path-level discovery only. It does **not** complete:
+- full commit ancestry and merge-base comparison against the current Staging target;
+- per-hunk semantic porting and patch-id deduplication;
+- migration SQL normalized fingerprints, dependency DAG and hosted applied-state reconciliation;
+- workflow trigger/permission/environment/secret/artifact parity;
+- canonical 18 PR creation/selection and exact-head domain acceptance.
+
+No PR was closed or merged by this inventory pass. No migration or business transaction was applied.
+
