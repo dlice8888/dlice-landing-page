@@ -38,7 +38,7 @@ test("protected P01-P15 workflow is manual-only on trusted Staging",()=>{
 
 test("expected closed release-gate probes are reported as BLOCKED, not authorization failures or PASS",()=>{
   const cross=readFileSync("tests/runtime/dlice-cross-module-negative-acceptance.mjs","utf8");
-  assert.match(cross,/authorizationEvaluated:status!=="BLOCKED"/);
+  assert.match(cross,/authorizationEvaluated:\s*status\s*!==\s*"BLOCKED"/);
   assert.match(cross,/const status = ok \? "PASS" : \(fail === 0 && blocked > 0 && !preflightFailed \? "BLOCKED" : "FAIL"\)/);
   assert.match(w,/Cross-module outcome:/);
   assert.match(w,/BLOCKED means the closed fail-closed release gate prevented authorization evaluation/);
