@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const script = readFileSync(new URL("../../scripts/qa/reseller-cookies-order-staging.mjs", import.meta.url), "utf8");
-const workflow = readFileSync(new URL("../../.github/workflows/reseller-sales-pricing.yml", import.meta.url), "utf8");
+const workflow = readFileSync(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
 const legacyOrderScript = readFileSync(new URL("../../scripts/qa/reseller-sales-order-staging.mjs", import.meta.url), "utf8");
 const priceBoundaryScript = readFileSync(new URL("../../scripts/qa/reseller-price-boundary-staging.mjs", import.meta.url), "utf8");
 const resellerE6Script = readFileSync(new URL("../../scripts/qa/reseller-e6-staging.mjs", import.meta.url), "utf8");
