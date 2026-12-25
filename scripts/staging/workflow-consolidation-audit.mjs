@@ -27,6 +27,8 @@ if (workflowFiles.includes(masterName)) {
   const master = readFileSync(join(workflowDir, masterName), "utf8");
   for (const required of [
     "workflow_dispatch:",
+    "schedule:",
+    "mutation-policy:",
     "permissions:",
     "concurrency:",
     "acceptance-summary:",
@@ -43,6 +45,7 @@ if (workflowFiles.includes(masterName)) {
     "confirm_qa_finance_controller_provisioning:",
     "confirm_create_it_identity:",
     "quality-contracts:",
+    "mutation-policy:",
     "legacy-contract-path-filter:",
     "backup-restore:",
     "branch-concurrency:",
