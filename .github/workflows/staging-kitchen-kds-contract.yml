@@ -20,12 +20,21 @@ permissions:
 
 jobs:
   reusable-contract:
-    uses: ./.github/workflows/reusable-node-contract.yml
-    with:
-      check_name: kitchen-kds-offline-contract
-      test_command: node --test tests/contracts/kitchen-kds-offline-contract.test.mjs
-      node_version: '22'
-      timeout_minutes: 10
+    name: kitchen-kds-offline-contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout caller commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node --test tests/contracts/kitchen-kds-offline-contract.test.mjs
 
   kitchen-kds-offline-contract:
     needs: reusable-contract
