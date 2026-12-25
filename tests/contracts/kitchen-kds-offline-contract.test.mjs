@@ -152,7 +152,8 @@ test("manual staging E2E covers the required POS to report vertical slice", () =
   assert.ok(kdsWorkflow.includes("github.ref == 'refs/heads/staging'"));
   assert.match(kdsWorkflow, /github\.ref\s*==\s*'refs\/heads\/staging'/);
   assert.match(kdsWorkflow, /github\.event_name\s*==\s*'workflow_dispatch'/);
-  assert.match(kdsWorkflow, /confirm_staging_mutations:/);
+  assert.ok(kdsWorkflow.includes("inputs.confirm_staging_mutations == true"));
+  assert.match(masterWorkflow, /confirm_staging_mutations:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
   assert.match(kdsWorkflow, /inputs\.confirm_staging_mutations\s*==\s*true/);
   assert.match(kdsWorkflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
   assert.doesNotMatch(kdsWorkflow, /STAGING_TEST_OWNER_(?:USERNAME|PASSWORD)/);
