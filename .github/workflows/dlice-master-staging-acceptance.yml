@@ -170,7 +170,7 @@ jobs:
       complete: ${{ steps.audit.outputs.complete }}
     name: Enforce single-workflow exit criterion
     needs: [quality-contracts, mutation-policy]
-    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
