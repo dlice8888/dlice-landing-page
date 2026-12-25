@@ -113,3 +113,24 @@ Fetched current changed-file inventories from GitHub for PRs #481, #480, #479, #
 ### Manifest completion boundary
 
 The ten PRs above have changed-file lists captured, but only the PR pairs explicitly shown have been compared for path/blob overlap. The remaining 35 open PRs still require changed-file, commit ancestry, migration hash, and test/workflow comparison. No source PR was closed by this audit.
+
+## Second tranche: historical baseline and domain overlap
+
+Fetched current changed-file inventories for PRs #455, #453, #452, #451 and #393.
+
+| PR | Verified changed-file evidence | Reconciliation |
+|---:|---|---|
+| #455 | `erp.html`, `supabase/functions/dlice-orders/index.ts`, and integration-config redaction contract. | Executive UI candidate (#322) is mixed with order-handler and security changes; split by file/hunk ownership before canonical assignment. |
+| #453 | Large historical baseline import: 32 workflow entrypoints plus product/docs/audit assets. | This is a workflow/baseline envelope, not a single domain PR. Its workflow payload overlaps #451. |
+| #451 | Large historical baseline import with 35 workflow entrypoints and similar docs/product assets. | #451 and #453 share many exact workflow blobs (including branch concurrency, disposable replay, CRM, backup drill, Midtrans, reusable runners, E6 cleanup, HR, KDS, kitchen, owner repair, P0, procurement, identity provisioning, REST deny, CORS, tenant isolation and stock transfer). Differences remain in workflow inventory and versions (e.g. #451 has cashier, migration-history-repair, POS migration reconciliation and reseller E2E entrypoints). Do not close either until all unique workflow behavior is mapped into the single master and trigger parity is proven. |
+| #452 | Adds DLC-HQ daily SKU shared capacity migration, SQL test and concurrency script; modifies disposable replay and KDS/POS E2E. | Strong POS & Checkout (#323) candidate. Migration `20261222144721_dlc_hq_shared_daily_sku_capacity.sql` is the same blob seen in #472/#473; preserve the single canonical migration blob and all replay/concurrency tests. |
+| #393 | Adds POS checkout lifecycle replay workflow, SQL lifecycle test and contract test. | Distinct POS lifecycle evidence for #323; its workflow entrypoint must be absorbed into the one master without losing lifecycle replay coverage. |
+
+### Revised consolidation implications
+
+1. #451/#453 are historical workflow envelopes with substantial identical blobs but non-identical inventories. They cannot be counted as two of the final 18 domain PRs.
+2. #452 is the clearest currently inspected domain PR candidate for Issue #323, subject to ancestry and exact-head CI.
+3. #393 carries separate POS lifecycle tests and must be ported into #323 before any source disposition.
+4. #455 must be split into Executive UI and integration/order security hunks; do not assign the entire PR to #322.
+5. The audit now has changed-file inventories for 15 of the 45 open PRs. Thirty remain uninspected at file level; no full 18-PR mapping or safe closure authorization is claimed.
+
