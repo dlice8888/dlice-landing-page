@@ -850,6 +850,7 @@ jobs:
       branch_ops: ${{ steps.filter.outputs.branch_ops }}
       crm_disposable: ${{ steps.filter.outputs.crm_disposable }}
       stock_transfer: ${{ steps.filter.outputs.stock_transfer }}
+      migration_replay: ${{ steps.filter.outputs.migration_replay }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -873,6 +874,7 @@ jobs:
             changed="$(git diff --name-only "${GITHUB_SHA}^" "${GITHUB_SHA}")"
           fi
           has_path() { grep -Eq "$1" <<<"$changed"; }
+          migration_replay_paths='^(supabase/migrations/.*|supabase/config\.toml|supabase/tests/.*|tests/fixtures/canonical-tenant-replay\.sql|tests/runtime/dlice-orders-procurement-tenant-isolation\.mjs|tests/runtime/dlice-orders-procurement-invoice-lifecycle\.mjs|scripts/qa/pos-cash-concurrency\.sh|scripts/qa/pr36-staging-pos-cash-transaction-lifecycle\.sh|\.github/workflows/disposable-migration-replay\.yml|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
           branch_ops_paths='^(docs/implementation/sql/BRANCH_OPERATIONS_CONCRETE_PERSISTENCE_DRAFT\.sql|supabase/migrations/20261128030033_20261128024514_branch_operations_persistence\.sql|supabase/tests/branch_operations\.test\.sql|scripts/prepare-branch-operations-migration\.sh|\.github/workflows/branch-operations-disposable-replay\.yml|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
           crm_paths='^(supabase/.*|tests/fixtures/canonical-tenant-replay\.sql|docs/implementation/sql/CRM_LOYALTY_SCHEMA_DRAFT\.sql|docs/implementation/sql/CRM_FINANCIAL_CLOSE_REVIEW_EXTENSION_DRAFT\.sql|docs/implementation/sql/CRM_LOYALTY_ADAPTERS_EXTENSION_DRAFT\.sql|docs/implementation/sql/CRM_LOYALTY_EXPIRY_EXTENSION_DRAFT\.sql|docs/implementation/sql/CRM_LOYALTY_PGTAP_DRAFT\.sql|\.github/workflows/crm-disposable-db\.yml|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
           stock_paths='^(supabase/functions/dlice-orders/index\.ts|supabase/migrations/20261124121046_enforce_same_tenant_stock_transfers\.sql|tests/sql/stock-transfer-tenant-boundary-20261120\.sql|tests/contracts/stock-transfer-tenant-boundary\.test\.mjs|\.github/workflows/stock-transfer-tenant-boundary\.yml|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
@@ -897,6 +899,7 @@ jobs:
           branch_ops=false
           crm_disposable=false
           stock_transfer=false
+          migration_replay=false
           if [[ "$EVENT_NAME" == "pull_request" && "$BASE_REF" == "staging" ]]; then
             # Run read-only contract/runtime-deny checks on every Staging PR.
             # This avoids silently skipping acceptance when merge-ref path comparison is incomplete.
@@ -909,6 +912,7 @@ jobs:
             branch_ops=true
             crm_disposable=true
             stock_transfer=true
+            migration_replay=true
           elif [[ "$EVENT_NAME" == "push" && "$REF_NAME" == "refs/heads/staging" ]]; then
             has_path "$owner_paths" && owner_contract=true || true
             has_path "$internal_paths" && internal_table=true || true
@@ -922,6 +926,9 @@ jobs:
           if [[ "$EVENT_NAME" == "pull_request" ]] || [[ "$EVENT_NAME" == "workflow_dispatch" ]] || [[ "$EVENT_NAME" == "push" && ( "$REF_NAME" == "refs/heads/staging" || "$REF_NAME" == "refs/heads/main" ) ]]; then
             feature=true
           fi
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            has_path "$migration_replay_paths" && migration_replay=true || true
+          fi
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
             branch_ops=true
             crm_disposable=true
@@ -932,6 +939,7 @@ jobs:
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
             branch_ops=true
             crm_disposable=true
+            migration_replay=true
             p0_public=true
             p0_browser=true
             cors_probes=true
@@ -959,6 +967,7 @@ jobs:
             echo "branch_ops=$branch_ops"
             echo "crm_disposable=$crm_disposable"
             echo "stock_transfer=$stock_transfer"
+            echo "migration_replay=$migration_replay"
           } >> "$GITHUB_OUTPUT"
 
   owner-command-center-contract:
@@ -2506,6 +2515,33 @@ jobs:
           test "$remaining" = "0"
           echo "PASS: row-lock serialization rejects transfer racing with tenant reassignment."
 
+
+
+  disposable-migration-replay:
+    name: Full disposable local Supabase migration replay
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.migration_replay == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    concurrency:
+      group: master-disposable-migration-replay-${{ github.ref }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact candidate SHA
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+      - name: Syntax-check disposable migration replay
+        run: bash -n scripts/qa/disposable-migration-replay.sh
+      - name: Replay full migration and runtime suite on disposable local Supabase
+        run: bash scripts/qa/disposable-migration-replay.sh
 
   acceptance-summary:
     name: Consolidated acceptance status
