@@ -78,6 +78,15 @@ on:
         required: true
         type: boolean
         default: false
+      identity_email:
+        description: "Optional unique email for explicit Auth-only STAGING_IT identity provisioning."
+        required: false
+        type: string
+      confirm_create_it_identity:
+        description: "Authorize creation of an Auth-only STAGING_IT identity in Staging."
+        required: true
+        type: boolean
+        default: false
   push:
     branches:
       - "**"
@@ -2002,6 +2011,62 @@ jobs:
           path: artifacts/qa-finance-controller-provisioning.json
           if-no-files-found: warn
           retention-days: 30
+
+
+  staging-it-identity-provisioning:
+    name: Create Auth-only STAGING_IT identity
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_create_it_identity == true
+      && inputs.identity_email != ''
+      && needs.quality-contracts.result == 'success'
+      && needs.mutation-policy.result == 'success'
+      && needs.backup-restore.result == 'success'
+      && needs.branch-concurrency.result == 'success'
+      && needs.public-p0.result == 'success'
+      && needs.browser-smoke.result == 'success'
+      && needs.cors-probes.result == 'success'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.tenant-isolation.result == 'success'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Require trusted Staging ref and explicit confirmation
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]]
+          [[ "${{ inputs.confirm_create_it_identity }}" == "true" ]]
+          [[ -n "${{ inputs.identity_email }}" ]]
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Create and verify Auth-only IT identity
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_IT_IDENTITY_EMAIL: ${{ inputs.identity_email }}
+        run: node tests/staging/provision-it-auth-only.mjs
 
   acceptance-summary:
     name: Consolidated acceptance status
