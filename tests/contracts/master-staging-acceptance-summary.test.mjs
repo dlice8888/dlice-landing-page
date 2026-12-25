@@ -178,6 +178,9 @@ test("master consolidates Owner, Midtrans, internal-table, Procurement, Kitchen 
     "procurement-requisition-contract:",
     "procurement-receiving-contract:",
     "procurement-contract:",
+    "procurement-positive-e2e:",
+    "cashier-access-verification:",
+    "cashier-pos-e6:",
     "kitchen-kds-offline-contract:",
     "rest-deny:",
   ]) assert.ok(master.includes(job), job);
