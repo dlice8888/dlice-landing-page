@@ -222,8 +222,8 @@ jobs:
           }
 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -572,8 +572,8 @@ jobs:
     steps:
       - name: Checkout exact candidate
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           fetch-depth: 0
       - name: Filter original backup/restore path contract
@@ -637,8 +637,8 @@ jobs:
     steps:
       - name: Checkout exact candidate
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           fetch-depth: 0
       - name: Filter original 150-branch path contract
@@ -2277,8 +2277,8 @@ jobs:
     steps:
       - name: Checkout exact candidate commit
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           fetch-depth: 1
 
@@ -2368,8 +2368,8 @@ jobs:
     steps:
       - name: Checkout exact candidate commit
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v1
@@ -2479,8 +2479,8 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
