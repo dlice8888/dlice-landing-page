@@ -21,7 +21,9 @@ export function buildAcceptanceSummary(env = process.env) {
   const gates = Object.fromEntries(
     Object.entries(raw).map(([name, result]) => [
       name,
-      name === "migration_reconciliation" && result === "success" && env.MIGRATION_E6_READY !== "true"
+      name === "workflow_consolidation" && result === "success" && env.WORKFLOW_COMPLETE !== "true"
+        ? "BLOCKED"
+        : name === "migration_reconciliation" && result === "success" && env.MIGRATION_E6_READY !== "true"
         ? "BLOCKED"
         : classifyResult(result),
     ]),
@@ -29,7 +31,11 @@ export function buildAcceptanceSummary(env = process.env) {
   const blockedReasons = {};
   for (const [name, result] of Object.entries(raw)) {
     if (gates[name] === "BLOCKED") {
-      blockedReasons[name] = name === "migration_reconciliation" && result === "success" && env.MIGRATION_E6_READY === "false"
+      blockedReasons[name] = name === "workflow_consolidation" && result === "success" && env.WORKFLOW_COMPLETE === "false"
+        ? "workflow_inventory_not_yet_consolidated"
+        : name === "workflow_consolidation" && result === "success" && env.WORKFLOW_COMPLETE !== "true"
+          ? "workflow_inventory_completion_not_proven"
+          : name === "migration_reconciliation" && result === "success" && env.MIGRATION_E6_READY === "false"
         ? "hosted_migrations_pending_operator_approval"
         : name === "migration_reconciliation" && result === "success" && env.MIGRATION_E6_READY !== "true"
           ? "migration_readiness_not_proven"
