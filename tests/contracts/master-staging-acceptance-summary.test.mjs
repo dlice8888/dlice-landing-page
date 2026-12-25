@@ -76,14 +76,14 @@ test("all master child workflows expose workflow_call and preserve their input c
     const child = await readFile(new URL("../../.github/workflows/" + childPath, import.meta.url), "utf8");
     assert.match(child, /^on:\s*\r?\n[\s\S]*?^  workflow_call:/m, childPath + " must declare workflow_call");
   }
-  assert.match(master, /migration-reconciliation:[\\s\\S]*?source_count=.*182/);
+  assert.match(master, /migration-reconciliation:[\s\S]*?source_count=.*182/);
   assert.match(master, /applied_count.*182/);
-  assert.match(master, /needs: \\[quality-contracts, mutation-policy\\]/);
+  assert.match(master, /needs: \[quality-contracts, mutation-policy\]/);
   for (const name of [
     "20261222144721_dlc_hq_shared_daily_sku_capacity.sql",
     "20261223160000_reseller_payment_lifecycle_settlement_finance.sql",
     "20261224120000_reseller_delivery_pod_branch_revenue_recognition.sql",
-  ]) assert.ok(migration.includes(name), "migration contract missing " + name);
+  ]) assert.ok(master.includes(name), "migration contract missing " + name);
   const hr = await readFile(new URL("../../.github/workflows/staging-hr-onboarding-e2e.yml", import.meta.url), "utf8");
   assert.match(hr, /workflow_call:[\s\S]*?confirm_staging_mutations:[\s\S]*?required: true[\s\S]*?type: boolean/);
 });
