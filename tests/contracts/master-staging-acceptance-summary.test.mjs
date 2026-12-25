@@ -19,7 +19,7 @@ const passing = {
   CANDIDATE_SHA: "candidate-sha",
 };
 
-test("all five acceptance gates PASS only when every job actually succeeds", () => {
+test("all acceptance gates PASS only when every job actually succeeds", () => {
   const report = buildAcceptanceSummary(passing);
   assert.equal(report.status, "PASS");
   assert.ok(Object.values(report.gates).every((value) => value === "PASS"));
