@@ -94,8 +94,11 @@ test("all master child workflows expose workflow_call and preserve their input c
     assert.match(child, /^on:\s*\r?\n[\s\S]*?^  workflow_call:/m, childPath + " must declare workflow_call");
   }
   assert.ok(master.includes('source_count}" == "182"'));
-  assert.ok(master.includes('applied_count}" == "182"'));
-  assert.match(master, /applied_count.*182/);
+  assert.ok(master.includes('applied_count}" == "180"'));
+  assert.ok(master.includes('pending_count}" == "2"'));
+  assert.ok(master.includes('remote_only_count}" == "0"'));
+  assert.match(master, /e6_ready=false/);
+  assert.match(master, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
   assert.match(master, /needs: \[quality-contracts, mutation-policy\]/);
   for (const name of [
     "20261222144721_dlc_hq_shared_daily_sku_capacity.sql",
