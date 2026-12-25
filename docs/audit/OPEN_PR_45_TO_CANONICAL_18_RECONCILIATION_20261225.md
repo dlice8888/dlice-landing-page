@@ -1,0 +1,98 @@
+# Open PR reconciliation — exact live inventory (2026-12-25)
+
+Repository: `dlice8888/dlice-landing-page`  
+Target: exactly 18 canonical Issues (#322–#339), 18 accountable domain PRs, and one workflow YAML in `.github/workflows/`.  
+Safety: Production untouched; Staging release flags remain closed; no business payloads or migrations applied by this reconciliation.
+
+## Live inventory
+
+Source: GitHub REST `GET /pulls?state=open&per_page=100`, fetched 2026-12-25. Result: **45 open PRs**.
+
+| PR | Base | Draft | Preliminary ownership / disposition |
+|---:|---|:---:|---|
+| #481 | staging | yes | Quality/Security + master workflow governance; umbrella change, not yet a domain PR |
+| #480 | staging | yes | Quality/Security migration gate; migration reconciliation contract to 182 |
+| #479 | staging | yes | Quality/Security; expected fail-closed BLOCKED semantics |
+| #478 | non-staging branch | yes | Delivery/Fulfillment + Finance dependency; POD-based revenue recognition; not Staging-integrated |
+| #474 | non-staging branch | yes | Finance + Quality dependency; settlement migration and reconciliation contract |
+| #473 | staging | yes | POS/Order/Reseller + migration replay; broad cross-domain integration |
+| #472 | staging | yes | POS/Order/Reseller + HR/workforce + migration provenance; broad integration |
+| #470 | staging | yes | Admin & Access Control / HR jobdesk workspaces and separated login |
+| #469 | staging | yes | Inventory & Warehouse; Owner-authorized catalog mapping |
+| #458 | staging | yes | Quality/Security + POS/Finance branch-scoped authorization probes |
+| #455 | staging | no | Executive Command Center; domain 01 candidate |
+| #453 | main | no | Historical Staging branch PR carrying broad baseline/workflow files; not a domain PR |
+| #452 | staging | yes | POS & Checkout; DLC-HQ shared daily SKU capacity |
+| #451 | main | no | Historical Staging role-account/workflow baseline; not a domain PR |
+| #393 | staging | yes | POS & Checkout; checkout lifecycle replay |
+| #378 | staging | yes | Admin/HR workspace preview; overlaps #470 |
+| #374 | staging | yes | Quality/Security + UI + POS/KDS E2E contracts |
+| #373 | staging | no | ERP shell/navigation + multiple operational and security contracts; cross-domain |
+| #363 | main | no | Historical baseline/workflow import; not a domain PR |
+| #357 | staging | yes | Quality/Security audit provenance; PR36 disposition evidence |
+| #356 | staging | yes | Quality/Security audit provenance; file manifest reconstruction |
+| #355 | staging | yes | Quality/Security audit provenance; SQL occurrence/dependency reconciliation |
+| #352 | staging | no | Quality/Security governance; canonical ownership and evidence ledger |
+| #321 | staging | no | SaaS Tenant Management; GitHub OIDC tenant session broker |
+| #306 | staging | yes | Quality/Security + reseller permission acceptance |
+| #287 | staging | no | Inventory & Warehouse; owner tenant catalog mapping |
+| #285 | staging | yes | Admin & Access Control; public default ACL hardening |
+| #284 | staging | yes | Order Management; queue, routing, idempotency, refund and related security dependencies |
+| #279 | staging | yes | Procurement & Supplier + Finance settlement/COA dependencies |
+| #278 | staging | yes | Quality/Security migration provenance; includes guarded migration apply workflow proposal |
+| #225 | staging | yes | Procurement & Supplier; PO approval, invoice intake, three-way match and settlement |
+| #222 | staging | yes | SaaS Tenant Management / Quality; Tenant B profile activation pgTAP |
+| #221 | staging | yes | BI/Analytics + Quality; feature evidence and audit ledger |
+| #217 | main | yes | Finance historical cash workflows + broad historical workflow baseline |
+| #216 | staging | yes | Finance; historical cash approval gate and tests |
+| #215 | staging | yes | Finance; historical cash backfill/adjustment workflow and migrations |
+| #181 | staging | yes | POS & Checkout; HQ manual payment / Midtrans integration |
+| #167 | main | yes | Executive Command Center E6 harness; target branch is main, not Staging |
+| #164 | staging | yes | Cross-domain initial ERP implementation (Executive, POS, Order, Kitchen, Menu, Inventory, CRM); must be decomposed by domain before canonicalization |
+| #160 | staging | yes | Quality/Security + Order/Kitchen/Stock remediation backlog and probes |
+| #150 | non-staging branch | yes | Quality/Compliance workflows; disposable QA base branch |
+| #146 | non-staging branch | yes | HR & Workforce payroll payout integration; disposable/feature base branch |
+| #127 | staging | yes | POS/Order; atomic customer payment proof and order payment lifecycle |
+| #107 | staging | yes | Integrations & Automation; environment-validated runtime config |
+| #104 | main | yes | Integrations/Security; Production CORS contract, base main |
+
+## 18-domain canonical PR ownership
+
+The 45-PR inventory does **not** yet establish a safe one-to-one set of 18 PRs. Several PRs overlap the same domain, some contain multiple domains, and some target `main` or feature branches rather than `staging`. The following are the canonical issue owners; the canonical PR number remains unassigned until code, migrations, tests, base ancestry and exact-head evidence are reconciled:
+
+| Issue | Canonical domain | Required PR ownership gate |
+|---:|---|---|
+| #322 | Executive Command Center | isolate executive UI/RPC/approval/E6 changes from cross-domain #164 |
+| #323 | POS & Checkout | reconcile #452, #393, #181, #127 and POS portions of #472/#473 |
+| #324 | Order Management | reconcile #284, #127 and order portions of #164/#472/#473 |
+| #325 | Kitchen & Production | isolate KDS/production from #164 and #373/#374 |
+| #326 | Menu & Recipe | isolate menu/recipe from #164 and verify migration provenance |
+| #327 | Inventory & Warehouse | reconcile #287/#469 and inventory portions of #164 |
+| #328 | Procurement & Supplier | reconcile #225/#279 and procurement portions of #284 |
+| #329 | Branch Operations | isolate branch operations from shared baseline and cross-module probes |
+| #330 | Delivery & Fulfillment | reconcile dispatch/POD work in #478 with verified seller branch scope |
+| #331 | CRM & Loyalty | isolate CRM work from #164 and disposable DB coverage |
+| #332 | Finance & Accounting | reconcile #215/#216/#474 and Finance dependencies in #279/#478 |
+| #333 | HR & Workforce | reconcile payroll work in #146 and workforce/jobdesk changes in #470/#472 |
+| #334 | Franchise & Expansion | no independently verified canonical PR owner yet |
+| #335 | BI & Analytics | isolate analytics/evidence reporting from #221 and executive views |
+| #336 | Admin & Access Control | reconcile ACL hardening #285 and role/workspace boundaries #470 |
+| #337 | SaaS Tenant Management | reconcile OIDC/session broker #321 and Tenant B tests #222 |
+| #338 | Integrations & Automation | reconcile runtime config #107 and payment/payroll/provider adapters |
+| #339 | Quality / Compliance / Security | consolidate security contracts, P01–P15, BLOCKED semantics, migration provenance and acceptance orchestration without absorbing domain implementation |
+
+## Safe next sequence
+
+1. Create an exact file-level manifest for every open PR, including patch IDs, base/head ancestry, overlapping paths, migration filenames, tests and workflow triggers. This document is the inventory index, not a merge/closure authorization.
+2. Select one canonical PR per issue #322–#339 only after splitting multi-domain PRs and porting unique commits/files with conflict and duplicate-migration checks.
+3. Do not close any source PR until its complete unique patch set is present and tested in its canonical PR; preserve links and provenance.
+4. Convert the 32 Staging workflow entrypoints to one inline master workflow. Do not use `workflow_call` child YAMLs under `.github/workflows/` if the requirement is literally one YAML file. Preserve every trigger, manual confirmation, environment, permission, concurrency, secret boundary, disposable DB isolation, artifact, and PASS/FAIL/BLOCKED/SKIPPED behavior.
+5. Validate the single workflow and all 18 domain PRs on exact candidate SHAs. Keep Staging migrations unapplied until reviewed and backed up; keep Production unchanged and release flags false.
+
+## Known hard blockers retained
+
+- Latest recorded Staging migration count: 180 applied vs 182 source; two migrations remain unapplied. Reconciliation contract PR #480 is not evidence of migration application.
+- Authenticated E6 is not PASS on a current candidate SHA.
+- Official Staging backup/restore preflight evidence is not yet available.
+- Protected P01–P15 evidence at SHA `85ff1fa1006483306746911fd4c22f1d052fa5df` must remain immutable and must not be represented as evidence for a different SHA.
+- PR #481 remains a draft orchestration proposal; it is not a completed one-workflow conversion.
