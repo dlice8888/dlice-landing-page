@@ -87,6 +87,15 @@ on:
         required: true
         type: boolean
         default: false
+      owner_auth_repair_user_id:
+        description: "UUID of the already-existing Staging Owner verified in Supabase Auth Users."
+        required: false
+        type: string
+      confirm_owner_auth_repair:
+        description: "Authorize updating Auth metadata for the supplied existing Staging Owner UUID."
+        required: true
+        type: boolean
+        default: false
   push:
     branches:
       - "**"
@@ -2067,6 +2076,62 @@ jobs:
           STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
           STAGING_IT_IDENTITY_EMAIL: ${{ inputs.identity_email }}
         run: node tests/staging/provision-it-auth-only.mjs
+
+
+  owner-auth-repair:
+    name: Repair existing Staging Platform Owner Auth metadata
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_owner_auth_repair == true
+      && inputs.owner_auth_repair_user_id != ''
+      && needs.quality-contracts.result == 'success'
+      && needs.mutation-policy.result == 'success'
+      && needs.backup-restore.result == 'success'
+      && needs.branch-concurrency.result == 'success'
+      && needs.public-p0.result == 'success'
+      && needs.browser-smoke.result == 'success'
+      && needs.cors-probes.result == 'success'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Require trusted Staging target and explicit Owner UUID
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]]
+          [[ "${{ inputs.confirm_owner_auth_repair }}" == "true" ]]
+          [[ "${{ inputs.owner_auth_repair_user_id }}" =~ ^[0-9a-fA-F-]{36}$ ]]
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+      - name: Update existing Owner claim through Supabase Auth Admin
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          OWNER_USER_ID: ${{ inputs.owner_auth_repair_user_id }}
+        run: |
+          set -euo pipefail
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]]
+          test -n "${STAGING_SUPABASE_SERVICE_ROLE_KEY}"
+          node scripts/set-staging-platform-owner.mjs --confirm-staging-owner-uuid "$OWNER_USER_ID"
 
   acceptance-summary:
     name: Consolidated acceptance status
