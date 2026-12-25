@@ -47,13 +47,13 @@ else pass("mutation-policy audit is read-only and has no Staging credentials");
 
 const filter = jobBlock("legacy-contract-path-filter");
 if (/secrets\.|environment:\s*staging|id-token:\s*write/.test(filter)) fail("path filter must not receive secrets, OIDC or Staging environment");
-if (!filter.includes('EVENT_NAME == "push" && REF_NAME == "refs/heads/staging"') ||
+if (!filter.includes('"$EVENT_NAME" == "push" && "$REF_NAME" == "refs/heads/staging"') ||
     !filter.includes('owner_runtime=true')) fail("Owner runtime credentials must be restricted to trusted Staging pushes");
-if (!filter.includes('EVENT_NAME == "workflow_dispatch"') ||
+if (!filter.includes('"$EVENT_NAME" == "workflow_dispatch"') ||
     !filter.includes("p0_public=true") || !filter.includes("p0_browser=true")) {
   fail("P0 public/browser jobs must be manual-dispatch or trusted-push only, never PR");
 }
-if (!filter.includes('EVENT_NAME == "pull_request" && "$BASE_REF" == "staging"') ||
+if (!filter.includes('"$EVENT_NAME" == "pull_request" && "$BASE_REF" == "staging"') ||
     !filter.includes("cors_probes=true")) fail("read-only CORS probes must retain the Staging PR acceptance path");
 else pass("path filter keeps credentials off PRs and confines protected runtime probes");
 
