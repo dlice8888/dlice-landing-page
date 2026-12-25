@@ -183,3 +183,49 @@ Current PR branch head after this tranche: `5beb82a550eb60222dc91855955fc929c913
 Commit `c7a5f5b6e5eb2933ee387e991c62ff22f1793d2a` corrects the audit implementation to use executable JavaScript string concatenation and verified regular expressions. `node --check` passed against the corrected script source. This verifies syntax only; it does not certify the workflow consolidation.
 
 Current PR branch head after the correction: `c7a5f5b6e5eb2933ee387e991c62ff22f1793d2a`.
+
+## Eighth tranche: remote migration provenance and E6 fail-closed correction
+
+Live read-only evidence captured 2026-12-25:
+
+- Supabase Staging project `higoadrzxnhzbbwhdbmh` is `ACTIVE_HEALTHY` (PostgreSQL 17.11).
+- Staging branch `staging` contains 179 executable migration source files.
+- Remote `supabase_migrations.schema_migrations` inventory contains 180 versions.
+- Exact set comparison: 179 versions are shared; there are **zero source-only versions** and one **remote-only version `20261222144721`**.
+- The remote-only version is not an unexplained unknown: its exact source file `20261222144721_dlc_hq_shared_daily_sku_capacity.sql` is present in PR #473 (`fix/staging-replay-manifest-contract-20261223`). Do not run `migration repair`; restore source provenance by integrating the reviewed PR chain.
+
+### Migration dependency chain and content identity
+
+| PR | Base | Migration effect | Required handling |
+|---:|---|---|---|
+| #473 | `staging` | Restores the already-applied `20261222144721` source and introduces payment lifecycle migration `20261223160000` | First in dependency chain; verify applied migration source exactly corresponds to the deployed version before merge. |
+| #474 | #473 branch | Revises the same `20261223160000` migration blob from 545 to 867 lines (blob SHA `bf1b3b5b...` → `bd81e5a8...`) and extends payment/finance semantics | This is a sequential source evolution, not a second migration version. Use #474's final content before the version is ever applied. Preserve customer-advance accounting and deferred fulfillment recognition logic. |
+| #478 | #474 branch | Adds `20261224120000_reseller_delivery_pod_branch_revenue_recognition.sql` | Third migration source; keep POD/fulfillment recognition fail-closed until trusted evidence is proven. |
+| #480 | `staging` | Updates migration reconciliation workflow/contracts to expect 182 source files | Integrate after #473 → #474 → #478; reconcile its overlapping workflow edits with #481 rather than merging either blindly. |
+
+After the #473 → #474 → #478 source chain is integrated, expected source inventory is 182 versions. Against the currently observed remote history (180 applied), the expected pre-apply state is exactly two local-only pending versions: `20261223160000` and `20261224120000`, with zero remote-only versions. This is a reconciled preflight state, **not permission to apply hosted migrations**.
+
+### Master workflow correction committed
+
+Commit `5266c598ac4ad120928ace7131332058d97ba7fc` changes the migration job to distinguish source/history reconciliation from E6 readiness. It accepts only either (a) 182 applied, zero pending, zero remote-only; or (b) the exact expected pre-apply state of 180 applied, the two named pending versions, and zero remote-only. Any other set/count fails closed.
+
+Commit `07134791260de6678f6e3e0802afbab68de847cc` makes the acceptance summary report the second state as **BLOCKED** for E6 with reason `hosted_migrations_pending_operator_approval`, rather than incorrectly marking it PASS or FAIL.
+
+Commit `2de7b8e1ba789fc03079508279533500f1c11148` adds a regression test for that BLOCKED state. Commit `73d0d428fcf1e5a10961fe03290d20baf5e84eb9` updates the workflow contract to assert the 182/180/2/0 preflight contract and E6 output gate.
+
+Authenticated E6 now requires both migration job success and `needs.migration-reconciliation.outputs.e6_ready == 'true'`. Therefore a successful read-only preflight with two pending migrations cannot accidentally authorize E6.
+
+### Security findings remain open
+
+Latest Supabase Security Advisor results:
+- `public.branch_product_daily_capacity_policy`: RLS enabled with no policies (INFO).
+- `public.pos_resolve_tenant_account_type(uuid)`: callable by `authenticated` as SECURITY DEFINER (WARN).
+- Supabase Auth leaked-password protection disabled (WARN).
+
+No database policy/function/Auth setting was mutated in this tranche. These require reviewed code/migration changes and their own acceptance tests; do not conceal them by changing advisor thresholds.
+
+### Exact-head validation state
+
+At SHA `73d0d428fcf1e5a10961fe03290d20baf5e84eb9`, PR #481 remains Draft and its exact-head checks were queued/in progress at the time of capture. `provision-qa-finance-controller` was skipped on the PR event and is not authenticated E6 evidence. No P01–P15 Staging run, read-only remote reconciliation workflow run, authenticated E6, or backup/restore preflight has been completed by this tranche.
+
+No hosted migration apply/repair, database DDL, business transaction, QA identity provisioning, Production change, PR merge/closure, or legacy workflow deletion was performed.
