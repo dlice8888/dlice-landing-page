@@ -29,3 +29,6 @@ jobs:
       - name: Verify master acceptance summary and consolidation contracts
         shell: bash
         run: node --test tests/contracts/master-staging-acceptance-summary.test.mjs
+      - name: Validate disposable PostgreSQL QA script syntax
+        shell: bash
+        run: bash -n scripts/qa/backup-restore-drill.sh scripts/qa/150-branch-concurrency.sh
