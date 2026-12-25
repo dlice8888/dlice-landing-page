@@ -13,6 +13,8 @@ export function buildAcceptanceSummary(env = process.env) {
   const raw = {
     quality_contracts: env.QUALITY,
     mutation_policy: env.POLICY,
+    backup_restore_preflight: env.BACKUP,
+    branch_concurrency_preflight: env.BRANCH_CONCURRENCY,
     workflow_consolidation: env.WORKFLOW,
     tenant_isolation_p01_p15: env.TENANT,
     migration_reconciliation: env.MIGRATION,
