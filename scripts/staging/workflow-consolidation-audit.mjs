@@ -80,6 +80,25 @@ if (workflowFiles.includes(masterName)) {
   if (!/confirm_staging_mutations:[\s\S]{0,240}?default:\s*false/.test(master)) {
     failures.push("Mutation confirmation must be a required boolean defaulting to false");
   }
+  const confirmationInputs = [
+    "confirm_read_only_reconciliation",
+    "confirm_staging_mutations",
+    "confirm_staging_procurement_mutations",
+    "confirm_staging_access_verification",
+    "confirm_staging_pos_mutations",
+    "confirm_owner_price_import",
+    "confirm_reseller_price_boundaries",
+    "confirm_reseller_e6_mutations",
+    "confirm_cookies_order_mutations",
+    "confirm_reseller_order_mutations",
+    "confirm_reseller_permission_fixture",
+    "confirm_qa_finance_controller_provisioning",
+    "confirm_create_it_identity",
+  ];
+  for (const input of confirmationInputs) {
+    const pattern = new RegExp(input + ":[\\s\\S]{0,240}?required:\\s*true[\\s\\S]{0,120}?default:\\s*false");
+    if (!pattern.test(master)) failures.push(input + " must be required and default to false");
+  }
 }
 
 const complete = blockers.length === 0 && failures.length === 0;
