@@ -233,6 +233,9 @@ test("all master child workflows expose workflow_call and preserve their input c
   assert.match(master, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
   assert.ok(master.includes("needs.workflow-consolidation.result == 'success'"));
   assert.ok(master.includes("needs.backup-restore.result == 'success'"));
+  assert.ok(master.includes("needs.public-p0.result == 'success'"));
+  assert.ok(master.includes("needs.browser-smoke.result == 'success'"));
+  assert.ok(master.includes("needs.cors-probes.result == 'success'"));
   assert.ok(master.includes("needs.branch-concurrency.result == 'success'"));
   assert.ok(master.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
   assert.ok(master.includes("WORKFLOW_COMPLETE: ${{ needs.workflow-consolidation.outputs.complete }}"));
