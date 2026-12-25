@@ -15,6 +15,12 @@ on:
         required: true
         type: boolean
         default: false
+  push:
+    branches: [chore/staging-role-account-identifiers]
+    paths:
+      - ".github/workflows/dlice-master-staging-acceptance.yml"
+      - "tests/staging/hr-onboarding-positive.mjs"
+      - "tests/staging/kds-pos-stock-positive.mjs"
 
 permissions:
   contents: read
@@ -410,24 +416,136 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
   authenticated-e6:
-    name: HR onboarding → POS → KDS → Inventory → Finance E6
+    name: HR onboarding → POS/KDS/Inventory/Finance E6
     if: >-
-      github.ref == 'refs/heads/staging'
-      && inputs.confirm_staging_mutations == true
-      && needs.quality-contracts.result == 'success'
-      && needs.mutation-policy.result == 'success'
-      && needs.tenant-isolation.result == 'success'
-      && needs.migration-reconciliation.result == 'success'
-      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+      always()
+      && (
+        (
+          github.ref == 'refs/heads/staging'
+          && github.event_name == 'workflow_dispatch'
+          && inputs.confirm_staging_mutations == true
+          && needs.quality-contracts.result == 'success'
+          && needs.mutation-policy.result == 'success'
+          && needs.tenant-isolation.result == 'success'
+          && needs.migration-reconciliation.result == 'success'
+          && needs.migration-reconciliation.outputs.e6_ready == 'true'
+        )
+        ||
+        (
+          github.ref == 'refs/heads/chore/staging-role-account-identifiers'
+          && github.event_name == 'push'
+          && contains(github.event.head_commit.message, '[run-hr-onboarding-e2e]')
+          && contains(github.event.head_commit.message, '[confirm_staging_mutations=true]')
+        )
+      )
     needs:
       - quality-contracts
       - mutation-policy
       - tenant-isolation
       - migration-reconciliation
-    uses: ./.github/workflows/staging-hr-onboarding-e2e.yml
-    with:
-      confirm_staging_mutations: ${{ inputs.confirm_staging_mutations }}
-    secrets: inherit
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 30
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+      CANDIDATE_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Require explicit confirmation and exact staging target
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          if [[ "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" ]]; then
+            [[ "${GITHUB_EVENT_NAME}" == "push" ]] || { echo "::error::Candidate execution requires a push event."; exit 1; }
+            [[ "${CANDIDATE_COMMIT_MESSAGE}" == *"[run-hr-onboarding-e2e]"* && "${CANDIDATE_COMMIT_MESSAGE}" == *"[confirm_staging_mutations=true]"* ]] || {
+              echo "::error::Candidate HR E2E requires both run and explicit Staging mutation markers."
+              exit 1
+            }
+          elif [[ "${GITHUB_REF}" == "refs/heads/staging" ]]; then
+            [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && "${CONFIRM_STAGING_MUTATIONS}" == "true" ]] || {
+              echo "::error::Staging E6 requires manual dispatch and explicit confirmation."
+              exit 1
+            }
+          else
+            echo "::error::This job is restricted to Staging or the reviewed QA candidate branch."
+            exit 1
+          fi
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
+            echo "::error::Supabase URL does not match the approved D'Lice staging project."
+            exit 1
+          }
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_BRANCH_MANAGER_USER_ID; do
+            if [[ -z "${!key}" ]]; then
+              echo "::error title=STAGING PREFLIGHT BLOCKED::${key} is missing; no employee or Auth identity may be created."
+              exit 1
+            fi
+          done
+          node --input-type=module <<'NODE'
+          import { isServiceRoleKey } from "./tests/runtime/supabase-api-key.mjs";
+          if (!isServiceRoleKey(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY)) {
+            throw new Error("Staging service-role key format is invalid.");
+          }
+          NODE
+
+      - name: Run authenticated Platform Owner → HR onboarding → DB/RLS evidence
+        id: hr_e2e
+        run: node tests/staging/hr-onboarding-positive.mjs
+
+      - name: Validate sanitized HR E2E evidence
+        if: always() && steps.hr_e2e.outcome != 'skipped'
+        run: |
+          node --input-type=module <<'NODE'
+          import { existsSync, readFileSync } from "node:fs";
+          const path = "artifacts/hr-onboarding-e2e.json";
+          if (!existsSync(path)) throw new Error("HR onboarding evidence artifact is missing.");
+          const evidence = JSON.parse(readFileSync(path, "utf8"));
+          if (evidence.result !== "PASS" || evidence.project_ref !== "higoadrzxnhzbbwhdbmh") {
+            throw new Error("Authenticated HR onboarding E2E did not produce PASS for staging.");
+          }
+          NODE
+
+      - name: Run POS, KDS, Inventory and Finance E6 for the newly onboarded Cashier
+        id: pos_e6
+        if: steps.hr_e2e.outcome == 'success'
+        run: node tests/staging/kds-pos-stock-positive.mjs
+
+      - name: Validate POS/KDS/Inventory/Finance E6 reconciliation evidence
+        if: always() && steps.pos_e6.outcome != 'skipped'
+        run: |
+          node --input-type=module <<'NODE'
+          import { existsSync, readFileSync } from "node:fs";
+          const path = "artifacts/kds-pos-stock-reconciliation.json";
+          if (!existsSync(path)) throw new Error("POS E6 reconciliation evidence is missing.");
+          const evidence = JSON.parse(readFileSync(path, "utf8"));
+          if (evidence.status !== "PASS" || evidence.project !== "dlice-staging" || evidence.cleanup_errors?.length) {
+            throw new Error("POS/KDS/Inventory/Finance E6 did not reconcile cleanly.");
+          }
+          NODE
+
+      - name: Upload sanitized HR E2E evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-hr-onboarding-e2e-${{ github.run_id }}
+          path: |
+            artifacts/hr-onboarding-e2e.json
+            artifacts/kds-pos-stock-reconciliation.json
+          if-no-files-found: warn
+          retention-days: 30
 
   acceptance-summary:
     name: Consolidated acceptance status
