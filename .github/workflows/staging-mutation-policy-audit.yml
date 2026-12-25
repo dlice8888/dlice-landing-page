@@ -2,6 +2,7 @@ name: Staging Workflow Mutation Policy Audit
 
 on:
   workflow_dispatch:
+  workflow_call:
   schedule:
     # Daily policy-only audit; this workflow never authenticates to staging or writes business data.
     - cron: "37 2 * * *"
