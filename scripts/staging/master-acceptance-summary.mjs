@@ -1,0 +1,63 @@
+import { mkdir, writeFile } from "node:fs/promises";
+
+const rawGates = {
+  quality_contracts: process.env.QUALITY,
+  mutation_policy: process.env.POLICY,
+  tenant_isolation_p01_p15: process.env.TENANT,
+  migration_reconciliation: process.env.MIGRATION,
+  authenticated_e6: process.env.E6,
+};
+
+function classifyResult(result) {
+  if (result === "success") return "PASS";
+  if (result === "failure") return "FAIL";
+  // A skipped/cancelled job is not an authorization failure and is never a PASS.
+  // In this acceptance chain, it means the required gate did not execute.
+  return "BLOCKED";
+}
+
+export function buildAcceptanceSummary(env = process.env) {
+  const raw = {
+    quality_contracts: env.QUALITY,
+    mutation_policy: env.POLICY,
+    tenant_isolation_p01_p15: env.TENANT,
+    migration_reconciliation: env.MIGRATION,
+    authenticated_e6: env.E6,
+  };
+  const gates = Object.fromEntries(
+    Object.entries(raw).map(([name, result]) => [name, classifyResult(result)]),
+  );
+  const blockedReasons = {};
+  for (const [name, result] of Object.entries(raw)) {
+    if (gates[name] === "BLOCKED") {
+      blockedReasons[name] = name === "authenticated_e6" && env.CONFIRM_MUTATIONS !== "true"
+        ? "mutation_confirmation_not_provided"
+        : result === "cancelled"
+          ? "job_cancelled_before_acceptance"
+          : result === "skipped"
+            ? "required_gate_not_executed"
+            : "job_result_missing_or_unrecognized";
+    }
+  }
+  const hasFailure = Object.values(gates).includes("FAIL");
+  const allPass = Object.values(gates).every((status) => status === "PASS");
+  return {
+    schema_version: 2,
+    candidate_sha: env.CANDIDATE_SHA || null,
+    status: hasFailure ? "FAIL" : allPass ? "PASS" : "BLOCKED",
+    gates,
+    blocked_reasons: blockedReasons,
+    confirmations: {
+      read_only_migration_reconciliation: env.CONFIRM_READ_ONLY === "true",
+      staging_mutations: env.CONFIRM_MUTATIONS === "true",
+    },
+    release_gates_opened: false,
+    business_payloads_sent_by_orchestrator: false,
+  };
+}
+
+const report = buildAcceptanceSummary({ ...process.env, ...Object.fromEntries(Object.entries(rawGates).map(([k,v]) => [k.toUpperCase(),v])) });
+await mkdir("artifacts", { recursive: true });
+await writeFile("artifacts/master-acceptance-summary.json", JSON.stringify(report, null, 2) + "\n");
+console.log(JSON.stringify(report, null, 2));
+if (report.status === "FAIL") process.exitCode = 1;
