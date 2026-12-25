@@ -108,6 +108,10 @@ test("all master child workflows expose workflow_call and preserve their input c
     "20261223160000_reseller_payment_lifecycle_settlement_finance.sql",
     "20261224120000_reseller_delivery_pod_branch_revenue_recognition.sql",
   ]) assert.ok(master.includes(name), "migration contract missing " + name);
-  const hr = await readFile(new URL("../../.github/workflows/staging-hr-onboarding-e2e.yml", import.meta.url), "utf8");
-  assert.match(hr, /workflow_call:[\s\S]*?confirm_staging_mutations:[\s\S]*?required: true[\s\S]*?type: boolean/);
+  assert.match(master, /confirm_staging_mutations:[\s\S]*?required: true[\s\S]*?type: boolean[\s\S]*?default: false/);
+  assert.match(master, /environment: staging/);
+  assert.match(master, /timeout-minutes: 30/);
+  assert.match(master, /name: Upload sanitized HR E2E evidence/);
+  assert.match(master, /artifacts\/hr-onboarding-e2e\.json/);
+  assert.match(master, /artifacts\/kds-pos-stock-reconciliation\.json/);
 });
