@@ -720,21 +720,22 @@ jobs:
           node_version: "22"
           test_command: node tests/contracts/owner-command-center-contract.test.mjs
 
-  owner-command-center-runtime:
-    name: Owner-only read access and non-owner denial
+  owner-command-center-path-filter:
+    name: Owner Command Center Staging path filter
     if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
     runs-on: ubuntu-latest
-    environment: staging
-    timeout-minutes: 10
+    timeout-minutes: 3
     permissions:
       contents: read
+    outputs:
+      run: ${{ steps.filter.outputs.run }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 2
-      - name: Filter original Owner runtime paths before reading Staging credentials
+      - name: Filter original Owner runtime paths
         id: filter
         shell: bash
         run: |
@@ -745,12 +746,25 @@ jobs:
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
           fi
+
+  owner-command-center-runtime:
+    name: Owner-only read access and non-owner denial
+    needs: owner-command-center-path-filter
+    if: needs.owner-command-center-path-filter.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        if: steps.filter.outputs.run == 'true'
         with:
           node-version: "22"
       - name: Verify Staging Owner-only read endpoint
-        if: steps.filter.outputs.run == 'true'
         env:
           STAGING_SUPABASE_URL: https://higoadrzxnhzbbwhdbmh.supabase.co
           STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
