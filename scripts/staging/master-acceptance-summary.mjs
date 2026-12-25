@@ -1,13 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
 
-const rawGates = {
-  quality_contracts: process.env.QUALITY,
-  mutation_policy: process.env.POLICY,
-  tenant_isolation_p01_p15: process.env.TENANT,
-  migration_reconciliation: process.env.MIGRATION,
-  authenticated_e6: process.env.E6,
-};
-
 function classifyResult(result) {
   if (result === "success") return "PASS";
   if (result === "failure") return "FAIL";
@@ -56,7 +48,7 @@ export function buildAcceptanceSummary(env = process.env) {
   };
 }
 
-const report = buildAcceptanceSummary({ ...process.env, ...Object.fromEntries(Object.entries(rawGates).map(([k,v]) => [k.toUpperCase(),v])) });
+const report = buildAcceptanceSummary();
 await mkdir("artifacts", { recursive: true });
 await writeFile("artifacts/master-acceptance-summary.json", JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(report, null, 2));
