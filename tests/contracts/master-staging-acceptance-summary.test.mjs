@@ -7,6 +7,7 @@ const passing = {
   QUALITY: "success",
   POLICY: "success",
   WORKFLOW: "success",
+  WORKFLOW_COMPLETE: "true",
   TENANT: "success",
   MIGRATION: "success",
   MIGRATION_E6_READY: "true",
@@ -38,7 +39,7 @@ test("read-only reconciliation with exactly two unapplied hosted migrations is B
 });
 
 test("a non-consolidated workflow inventory is BLOCKED and cannot authorize E6", () => {
-  const report = buildAcceptanceSummary({ ...passing, WORKFLOW: "skipped", E6: "skipped" });
+  const report = buildAcceptanceSummary({ ...passing, WORKFLOW: "success", WORKFLOW_COMPLETE: "false", E6: "skipped" });
   assert.equal(report.status, "BLOCKED");
   assert.equal(report.gates.workflow_consolidation, "BLOCKED");
   assert.equal(report.gates.authenticated_e6, "BLOCKED");
@@ -141,6 +142,8 @@ test("all master child workflows expose workflow_call and preserve their input c
   assert.match(master, /node tests\/staging\/kds-pos-stock-positive\.mjs/);
   assert.match(master, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
   assert.ok(master.includes("needs.workflow-consolidation.result == 'success'"));
+  assert.ok(master.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
+  assert.ok(master.includes("WORKFLOW_COMPLETE: ${{ needs.workflow-consolidation.outputs.complete }}"));
   assert.ok(master.includes('source_count}" == "182"'));
   assert.ok(master.includes('applied_count}" == "180"'));
   assert.ok(master.includes('pending_count}" == "2"'));
