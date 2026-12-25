@@ -24,10 +24,10 @@ test("migration reconciliation is manual, staging-only and read-only", () => {
   assert.ok(!/INSERT\s+INTO\s+supabase_migrations\.schema_migrations|UPDATE\s+supabase_migrations\.schema_migrations|DELETE\s+FROM\s+supabase_migrations\.schema_migrations/i.test(workflow));
 });
 
-test("canonical Staging migration target is pinned to 181 source files and 181 applied, zero pending after approved migration", () => {
+test("canonical Staging migration target is pinned to 182 source files and 182 applied, zero pending after approved migration", () => {
   for (const value of [
-    'source_count}" == "181"',
-    'applied_count}" == "181"',
+    'source_count}" == "182"',
+    'applied_count}" == "182"',
     'pending_count}" == "0"',
     'remote_only_count}" == "0"',
     "20261129133000_pos_single_cash_tender_allocation.sql",

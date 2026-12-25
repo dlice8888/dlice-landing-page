@@ -36,21 +36,22 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Verify 181 source migrations and lifecycle migration
+      - name: Verify 182 source migrations and lifecycle migration
         shell: bash
         run: |
           set -euo pipefail
           source_count="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
-          [[ "${source_count}" == "181" ]] || {
-            echo "::error::Expected 181 source migration files; found ${source_count}."
+          [[ "${source_count}" == "182" ]] || {
+            echo "::error::Expected 182 source migration files; found ${source_count}."
             exit 1
           }
           test -f supabase/migrations/20261223160000_reseller_payment_lifecycle_settlement_finance.sql
+          test -f supabase/migrations/20261224120000_reseller_delivery_pod_branch_revenue_recognition.sql
           if grep -Eiq 'supabase[[:space:]]+(db[[:space:]]+push|migration[[:space:]]+up|migration[[:space:]]+repair)' .github/workflows/staging-migration-reconciliation.yml; then
             echo "::error::Read-only reconciliation workflow must never apply or repair migrations."
             exit 1
           fi
-          echo "PASS: 181 source migrations, lifecycle migration present, workflow remains read-only."
+          echo "PASS: 182 source migrations, lifecycle migration present, workflow remains read-only."
 
   reconcile:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/staging' && inputs.confirm_read_only_reconciliation == true
@@ -93,8 +94,8 @@ jobs:
         run: |
           set -euo pipefail
           source_count="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
-          [[ "${source_count}" == "181" ]] || {
-            echo "::error::Expected 181 executable migration sources; found ${source_count}."
+          [[ "${source_count}" == "182" ]] || {
+            echo "::error::Expected 182 executable migration sources; found ${source_count}."
             exit 1
           }
           test -f supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql
@@ -102,7 +103,8 @@ jobs:
           test -f supabase/migrations/20261222130531_20261222183001_reseller_cutoff_service_only_rls_policies.sql
           test -f docs/migration-source-archive/20261208/20261205150000_audited_branch_manager_sales_admin_activation.sql
           test -f supabase/migrations/20261223160000_reseller_payment_lifecycle_settlement_finance.sql
-          echo "PASS: 181 canonical migration sources are present, including reseller payment lifecycle."
+          test -f supabase/migrations/20261224120000_reseller_delivery_pod_branch_revenue_recognition.sql
+          echo "PASS: 182 canonical migration sources are present, including reseller payment lifecycle and POD recognition."
 
       - name: Read remote migration history without mutation
         env:
@@ -114,7 +116,7 @@ jobs:
           supabase --version
           supabase migration list --remote | tee /tmp/staging-migrations-readonly.txt
 
-      - name: Verify exact 181 applied, zero pending, zero remote-only state
+      - name: Verify exact 182 applied, zero pending, zero remote-only state
         shell: bash
         run: |
           set -euo pipefail
@@ -138,19 +140,21 @@ jobs:
           grep -Fq "20261222130443" /tmp/staging-migrations-readonly.txt
           grep -Fq "20261222130531" /tmp/staging-migrations-readonly.txt
           grep -Fq "20261223160000" /tmp/staging-migrations-readonly.txt
+          grep -Fq "20261224120000" /tmp/staging-migrations-readonly.txt
           applied_count="$(awk -F'|' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
           pending_count="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
           remote_only_count="$(awk -F'|' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
-          [[ "${applied_count}" == "181" && "${pending_count}" == "0" && "${remote_only_count}" == "0" ]] || {
-            echo "::error::Expected 181 applied + 0 pending + 0 remote-only; found applied=${applied_count}, pending=${pending_count}, remote_only=${remote_only_count}."
+          [[ "${applied_count}" == "182" && "${pending_count}" == "0" && "${remote_only_count}" == "0" ]] || {
+            echo "::error::Expected 182 applied + 0 pending + 0 remote-only; found applied=${applied_count}, pending=${pending_count}, remote_only=${remote_only_count}."
             exit 1
           }
           {
             echo "## Read-only Staging migration reconciliation"
             echo "- Project: higoadrzxnhzbbwhdbmh"
-            echo "- Source migration files: 181"
+            echo "- Source migration files: 182"
             echo "- Remote applied history rows: ${applied_count}"
             echo "- Reseller payment lifecycle migration: 20261223160000"
+            echo "- Reseller POD/branch revenue recognition migration: 20261224120000"
             echo "- Local-only pending source: none"
             echo "- Remote-only history rows: ${remote_only_count}"
             echo "- Migration history repair executed: no"
