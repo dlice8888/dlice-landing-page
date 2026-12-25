@@ -188,6 +188,7 @@ test("master consolidates Owner, Midtrans, internal-table, Procurement, Kitchen 
     "branch-operations-disposable-replay:",
     "crm-disposable-replay:",
     "stock-transfer-tenant-boundary:",
+    "disposable-migration-replay:",
     "kitchen-kds-offline-contract:",
     "rest-deny:",
   ]) assert.ok(master.includes(job), job);
@@ -261,6 +262,26 @@ test("QA Finance Controller provisioning is a separate false-by-default Staging 
   assert.ok(job.includes("needs.migration-reconciliation.outputs.e6_ready == 'true'"));
   assert.ok(job.includes("environment: staging"));
   assert.ok(job.includes("provision-qa-finance-controller-staging.mjs"));
+});
+
+test("full migration replay is isolated to disposable local Supabase and has no hosted credentials", () => {
+  const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+  const script = readFileSync("scripts/qa/disposable-migration-replay.sh", "utf8");
+  const start = master.indexOf("  disposable-migration-replay:");
+  const end = master.indexOf("  acceptance-summary:", start);
+  const job = master.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(job.includes("needs: legacy-contract-path-filter"));
+  assert.ok(job.includes("supabase/setup-cli@v1"));
+  assert.ok(job.includes("version: 2.122.0"));
+  assert.ok(job.includes("bash -n scripts/qa/disposable-migration-replay.sh"));
+  assert.ok(job.includes("bash scripts/qa/disposable-migration-replay.sh"));
+  assert.ok(!job.includes("STAGING_SUPABASE_SERVICE_ROLE_KEY"));
+  assert.ok(script.includes("supabase start"));
+  assert.ok(script.includes("supabase db reset"));
+  assert.ok(script.includes("supabase test db"));
+  assert.ok(!script.includes("supabase link --project-ref"));
+  assert.ok(!script.includes("SUPABASE_ACCESS_TOKEN"));
 });
 
 test("Branch Operations, CRM and stock-transfer replays are disposable and credential-free", () => {
