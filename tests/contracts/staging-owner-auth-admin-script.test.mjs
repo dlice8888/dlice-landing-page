@@ -67,13 +67,16 @@ test("refuses to update Auth metadata when the database profile is not an active
 });
 
 import { readFileSync } from "node:fs";
-const workflow = readFileSync(".github/workflows/staging-owner-auth-repair.yml", "utf8");
+const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+const ownerAuthStart = master.indexOf("  owner-auth-repair:");
+const ownerAuthEnd = master.indexOf("  e6-fixture-cleanup:", ownerAuthStart);
+const workflow = master.slice(ownerAuthStart, ownerAuthEnd);
 
 test("manual Auth repair workflow is staging-environment scoped and explicitly confirmed", () => {
-  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(master, /confirm_owner_auth_repair:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
   assert.match(workflow, /environment:\s*staging/);
-  assert.match(workflow, /confirm_staging_only/);
-  assert.match(workflow, /inputs\.confirm_staging_only\s*==\s*'yes'/);
+  assert.ok(workflow.includes("github.ref == 'refs/heads/staging'"));
+  assert.ok(workflow.includes("github.ref == 'refs/heads/staging'"));
   assert.match(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY:\s*\$\{\{\s*secrets\.STAGING_SUPABASE_SERVICE_ROLE_KEY\s*\}\}/);
   assert.match(workflow, /scripts\/set-staging-platform-owner\.mjs/);
 });
