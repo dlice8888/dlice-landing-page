@@ -494,7 +494,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: backup-restore-drill-evidence-${{ github.run_id }}
-          path: artifacts/backup-restore-drill-evidence.json
+          path: artifacts/backup-restore-drill-evidence.json*
           if-no-files-found: warn
           retention-days: 30
 
@@ -558,7 +558,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: 150-branch-concurrency-evidence-${{ github.run_id }}
-          path: artifacts/150-branch-concurrency-evidence.json
+          path: artifacts/150-branch-concurrency-evidence.json*
           if-no-files-found: warn
           retention-days: 30
 
