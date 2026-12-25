@@ -53,6 +53,8 @@ jobs:
         shell: bash
         run: node --check scripts/staging/workflow-consolidation-audit.mjs
   workflow-consolidation:
+    outputs:
+      complete: ${{ steps.audit.outputs.complete }}
     name: Enforce single-workflow exit criterion
     needs: [quality-contracts, mutation-policy]
     if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch'
@@ -66,7 +68,8 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Require exactly one standalone workflow YAML
+      - name: Audit workflow inventory and master controls
+        id: audit
         run: node scripts/staging/workflow-consolidation-audit.mjs
 
   mutation-policy:
@@ -552,6 +555,7 @@ jobs:
           && needs.quality-contracts.result == 'success'
           && needs.mutation-policy.result == 'success'
           && needs.workflow-consolidation.result == 'success'
+          && needs.workflow-consolidation.outputs.complete == 'true'
           && needs.tenant-isolation.result == 'success'
           && needs.migration-reconciliation.result == 'success'
           && needs.migration-reconciliation.outputs.e6_ready == 'true'
@@ -700,6 +704,7 @@ jobs:
           QUALITY: ${{ needs.quality-contracts.result }}
           POLICY: ${{ needs.mutation-policy.result }}
           WORKFLOW: ${{ needs.workflow-consolidation.result }}
+          WORKFLOW_COMPLETE: ${{ needs.workflow-consolidation.outputs.complete }}
           TENANT: ${{ needs.tenant-isolation.result }}
           MIGRATION: ${{ needs.migration-reconciliation.result }}
           MIGRATION_E6_READY: ${{ needs.migration-reconciliation.outputs.e6_ready }}
