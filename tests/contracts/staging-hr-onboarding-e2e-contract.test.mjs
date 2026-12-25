@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const workflow = readFileSync(new URL("../../.github/workflows/staging-hr-onboarding-e2e.yml", import.meta.url), "utf8");
+const workflow = readFileSync(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
 const script = readFileSync(new URL("../staging/hr-onboarding-positive.mjs", import.meta.url), "utf8");
 
-test("HR staging E2E is manual on staging and marker-gated on the exact QA candidate branch", () => {
+test("inlined HR staging E6 is manual on staging and marker-gated on the exact QA candidate branch", () => {
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /confirm_staging_mutations:[\s\S]*?default: false/);
   assert.match(workflow, /github\.ref == 'refs\/heads\/staging'/);
@@ -14,6 +14,8 @@ test("HR staging E2E is manual on staging and marker-gated on the exact QA candi
   assert.match(workflow, /\[run-hr-onboarding-e2e\]/);
   assert.match(workflow, /\[confirm_staging_mutations=true\]/);
   assert.match(workflow, /environment: staging/);
+  assert.match(workflow, /timeout-minutes: 30/);
+  assert.match(workflow, /name: Upload sanitized HR E2E evidence/);
   assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
   assert.match(workflow, /STAGING_OWNER_USER_ID/);
   assert.match(workflow, /STAGING_BRANCH_MANAGER_USER_ID/);
@@ -49,4 +51,5 @@ test("HR E2E never writes credentials to artifacts and uses one idempotency key 
   assert.match(script, /employee_user_id/);
   assert.doesNotMatch(script, /writeFile\([^\n]*(password|serviceKey|accessToken)/i);
   assert.doesNotMatch(workflow, /echo .*STAGING_OWNER_PASSWORD/);
+  assert.ok(!workflow.includes('uses: ./.github/workflows/staging-hr-onboarding-e2e.yml'));
 });
