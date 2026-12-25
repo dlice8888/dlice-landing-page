@@ -1,6 +1,12 @@
 name: Staging Workforce + POS/KDS/Inventory/Finance E6 E2E
 
 on:
+  workflow_call:
+    inputs:
+      confirm_staging_mutations:
+        description: "Confirm QA-only authenticated Staging HR/POS/KDS/Inventory/Finance E6 mutations."
+        required: true
+        type: boolean
   workflow_dispatch:
     inputs:
       confirm_staging_mutations:
