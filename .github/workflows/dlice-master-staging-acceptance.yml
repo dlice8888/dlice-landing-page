@@ -27,17 +27,27 @@ jobs:
   quality-contracts:
     name: Quality and static acceptance contracts
     if: github.ref == 'refs/heads/staging'
-    uses: ./.github/workflows/reusable-node-contract.yml
-    with:
-      check_name: quality-and-static-contracts
-      test_command: >-
-        node scripts/quality-checks.mjs
-        && node --test tests/contracts/feature-matrix-contract.test.mjs
-        && node --test tests/contracts/master-staging-acceptance-summary.test.mjs
-        && node scripts/staging-release-contract-tests.mjs
-      node_version: '22'
-      timeout_minutes: 15
-      persist_credentials: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact candidate commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run quality and static acceptance contracts
+        shell: bash
+        run: >-
+          node scripts/quality-checks.mjs
+          && node --test tests/contracts/feature-matrix-contract.test.mjs
+          && node --test tests/contracts/master-staging-acceptance-summary.test.mjs
+          && node scripts/staging-release-contract-tests.mjs
 
   mutation-policy:
     name: Staging mutation policy audit
