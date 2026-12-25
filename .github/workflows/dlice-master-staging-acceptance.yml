@@ -38,6 +38,12 @@ jobs:
       group: quality-${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: true
     steps:
+      - name: Checkout exact candidate commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
       - name: Run the full repository quality suite
         uses: ./.github/actions/quality-suite
       - name: Run master acceptance summary regression tests
