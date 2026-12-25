@@ -166,3 +166,19 @@ Changed-file inventories captured for #356, #355, #352, #321 and #306.
 
 Changed-file inventories are now captured for 25 of 45 open PRs: #481, #480, #479, #478, #474, #473, #472, #470, #469, #458, #455, #453, #452, #451, #393, #378, #374, #373, #363, #357, #356, #355, #352, #321 and #306. Twenty remain uninspected at file level. Full ancestry and hunk-level review remains mandatory; this partial inventory does not authorize source PR closure.
 
+## Fifth tranche: Inventory, Admin ACL, Order, Procurement and migration governance
+
+Changed-file inventories captured for #287, #285, #284, #279 and #278.
+
+| PR | Verified evidence | Reconciliation |
+|---:|---|---|
+| #287 | Adds inventory catalog adapter and owner-mapping edge tests; changes order handler and auth probes. Its adapter and Supabase adapter test blobs exactly match #469, while one owner-mapping contract differs. | #287/#469 are the clearest Inventory (#327) overlap. #469 appears to be the expanded candidate, but compare contract assertions and order-handler hunks before consolidating. |
+| #285 | Adds public default ACL hardening migrations/tests, canonical tenant display names, reseller E6 fixture discovery/role-based runner and related workflow changes. | Admin & Access Control (#336) candidate with unique security migrations and reseller test harness. Must retain every migration/test blob and distinguish fixture discovery from mutating E6. |
+| #284 | Adds Order Management contract, order cancellation history, stable keyset cursor, branch failover, atomic online-order idempotency, notification outbox and historical cash/Finance migration tests; also includes procurement migrations and ACL changes. | Major Order Management (#324) candidate, but mixed with Finance (#332), Procurement (#328), Admin/security (#336/#339) dependencies. Split migrations by domain; do not port as one opaque bundle. |
+| #279 | Adds Procurement supplier invoice intake, three-way AP, settlement, tenant-scoped COA, owner approver, Finance COA and byte-verification Edge Functions; includes historical cash Finance gate and runtime tenant isolation. | Strong Procurement (#328) candidate with Finance (#332) shared dependencies. Migration blob hashes overlap #284 for supplier intake/AP/settlement and historical cash; choose one canonical migration copy and retain all tests/provenance. |
+| #278 | Adds guarded approved-migration workflow plus historical cash and procurement migrations/tests. | Migration-governance source for #339 and Finance/Procurement domain deltas. The workflow must not survive as a second YAML; preserve its typed approval, target pinning, backup/preflight and audit semantics in the single master. Its older migration filenames differ from newer #279/#284 versions, so semantic equivalence and source/history provenance are mandatory before dropping either set. |
+
+### Updated inspected inventory count
+
+Changed-file inventories are now captured for 30 of 45 open PRs. Fifteen remain uninspected at file level. Several high-value domain candidates are now clearer (#284 Order, #279 Procurement, #287/#469 Inventory, #321 Tenant, #452 POS), but no final one-to-one 18 PR assignment is safe until full ancestry and SQL semantic migration reconciliation are complete.
+
