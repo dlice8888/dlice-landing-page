@@ -580,6 +580,9 @@ jobs:
           && needs.mutation-policy.result == 'success'
           && needs.backup-restore.result == 'success'
           && needs.branch-concurrency.result == 'success'
+          && needs.public-p0.result == 'success'
+          && needs.browser-smoke.result == 'success'
+          && needs.cors-probes.result == 'success'
           && needs.workflow-consolidation.result == 'success'
           && needs.workflow-consolidation.outputs.complete == 'true'
           && needs.tenant-isolation.result == 'success'
@@ -599,6 +602,9 @@ jobs:
       - mutation-policy
       - backup-restore
       - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
       - workflow-consolidation
       - tenant-isolation
       - migration-reconciliation
@@ -1184,6 +1190,9 @@ jobs:
           POLICY: ${{ needs.mutation-policy.result }}
           BACKUP: ${{ needs.backup-restore.result }}
           BRANCH_CONCURRENCY: ${{ needs.branch-concurrency.result }}
+          PUBLIC_P0: ${{ needs.public-p0.result }}
+          BROWSER_SMOKE: ${{ needs.browser-smoke.result }}
+          CORS: ${{ needs.cors-probes.result }}
           WORKFLOW: ${{ needs.workflow-consolidation.result }}
           WORKFLOW_COMPLETE: ${{ needs.workflow-consolidation.outputs.complete }}
           TENANT: ${{ needs.tenant-isolation.result }}
