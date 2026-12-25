@@ -59,7 +59,7 @@ on:
         type: boolean
         default: false
       confirm_cookies_order_mutations:
-        description: "Authorize 17 QA Cookies order attempts; successful QA orders remain as audit evidence."
+        description: "Authorize 17 QA order attempts; 15 successful QA orders will remain in Staging as audit evidence and are not auto-deleted."
         required: true
         type: boolean
         default: false
