@@ -18,14 +18,24 @@ permissions:
 
 jobs:
   reusable-rest-deny:
-    uses: ./.github/workflows/reusable-node-contract.yml
-    with:
-      check_name: rest-deny
-      test_command: node tests/staging/rest-deny-policy-runtime.mjs
-      node_version: '22'
-      timeout_minutes: 5
-      staging_supabase_url: https://higoadrzxnhzbbwhdbmh.supabase.co
-      staging_supabase_public_key: sb_publishable_IdIMH7cyqSpQzlOttr2HNw_EA0kJOVo
+    name: rest-deny
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      STAGING_SUPABASE_URL: https://higoadrzxnhzbbwhdbmh.supabase.co
+      STAGING_SUPABASE_PUBLIC_KEY: sb_publishable_IdIMH7cyqSpQzlOttr2HNw_EA0kJOVo
+    steps:
+      - name: Checkout caller commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node tests/staging/rest-deny-policy-runtime.mjs
 
   rest-deny:
     needs: reusable-rest-deny
