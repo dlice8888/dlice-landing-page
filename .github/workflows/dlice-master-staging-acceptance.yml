@@ -434,6 +434,7 @@ jobs:
           && inputs.confirm_staging_mutations == true
           && needs.quality-contracts.result == 'success'
           && needs.mutation-policy.result == 'success'
+          && needs.workflow-consolidation.result == 'success'
           && needs.tenant-isolation.result == 'success'
           && needs.migration-reconciliation.result == 'success'
           && needs.migration-reconciliation.outputs.e6_ready == 'true'
