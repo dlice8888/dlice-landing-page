@@ -73,9 +73,9 @@ jobs:
           test -f supabase/migrations/20261222130531_20261222183001_reseller_cutoff_service_only_rls_policies.sql
           test -f docs/migration-source-archive/20261208/20261205150000_audited_branch_manager_sales_admin_activation.sql
           test -f supabase/migrations/20261222144721_dlc_hq_shared_daily_sku_capacity.sql
-test -f supabase/migrations/20261223160000_reseller_payment_lifecycle_settlement_finance.sql
-test -f supabase/migrations/20261224120000_reseller_delivery_pod_branch_revenue_recognition.sql
-echo "PASS: 182 canonical migration sources are present."
+          test -f supabase/migrations/20261223160000_reseller_payment_lifecycle_settlement_finance.sql
+          test -f supabase/migrations/20261224120000_reseller_delivery_pod_branch_revenue_recognition.sql
+          echo "PASS: 182 canonical migration sources are present."
 
       - name: Read remote migration history without mutation
         env:
@@ -110,6 +110,9 @@ echo "PASS: 182 canonical migration sources are present."
           grep -Fq "20261210172847" /tmp/staging-migrations-readonly.txt
           grep -Fq "20261222130443" /tmp/staging-migrations-readonly.txt
           grep -Fq "20261222130531" /tmp/staging-migrations-readonly.txt
+          grep -Fq "20261222144721" /tmp/staging-migrations-readonly.txt
+          grep -Fq "20261223160000" /tmp/staging-migrations-readonly.txt
+          grep -Fq "20261224120000" /tmp/staging-migrations-readonly.txt
           applied_count="$(awk -F'|' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
           pending_count="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
           remote_only_count="$(awk -F'|' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
