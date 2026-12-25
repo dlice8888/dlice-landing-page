@@ -96,6 +96,23 @@ on:
         required: true
         type: boolean
         default: false
+      e6_cleanup_action:
+        description: "Optional E6 fixture inventory only; delete_accounts remains fail-closed in the cleanup script."
+        required: false
+        type: choice
+        options:
+          - dry_run
+          - delete_accounts
+        default: dry_run
+      e6_cleanup_confirmation:
+        description: "Type DELETE-72-E6-STAGING only to exercise the guarded delete path (currently disabled)."
+        required: false
+        type: string
+      confirm_e6_fixture_cleanup:
+        description: "Authorize read-only E6 fixture inventory after authenticated E6 completes."
+        required: true
+        type: boolean
+        default: false
   push:
     branches:
       - "**"
@@ -2132,6 +2149,85 @@ jobs:
           [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]]
           test -n "${STAGING_SUPABASE_SERVICE_ROLE_KEY}"
           node scripts/set-staging-platform-owner.mjs --confirm-staging-owner-uuid "$OWNER_USER_ID"
+
+
+  e6-fixture-cleanup:
+    name: Staging E6 fixture inventory / guarded cleanup preflight
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+      - authenticated-e6
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_e6_fixture_cleanup == true
+      && (inputs.e6_cleanup_action == 'dry_run' || inputs.e6_cleanup_action == 'delete_accounts')
+      && needs.quality-contracts.result == 'success'
+      && needs.mutation-policy.result == 'success'
+      && needs.backup-restore.result == 'success'
+      && needs.branch-concurrency.result == 'success'
+      && needs.public-p0.result == 'success'
+      && needs.browser-smoke.result == 'success'
+      && needs.cors-probes.result == 'success'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.tenant-isolation.result == 'success'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+      && needs.authenticated-e6.result == 'success'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Validate action, confirmation and exact Staging target
+        env:
+          ACTION: ${{ inputs.e6_cleanup_action }}
+          CONFIRMATION: ${{ inputs.e6_cleanup_confirmation }}
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$ACTION" = "dry_run" || test "$ACTION" = "delete_accounts"
+          if [ "$ACTION" = "delete_accounts" ]; then
+            test "$CONFIRMATION" = "DELETE-72-E6-STAGING" || { echo "::error::Konfirmasi tidak cocok"; exit 1; }
+          fi
+          test -n "$STAGING_DATABASE_URL"
+          test -n "$STAGING_SUPABASE_URL"
+          test -n "$STAGING_SUPABASE_SERVICE_ROLE_KEY"
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Install cleanup preflight runtime dependencies
+        run: python -m pip install --disable-pip-version-check psycopg[binary]==3.2.9 requests==2.32.5
+      - name: Inventory allowlisted E6 accounts and fail closed on unresolved dependencies
+        env:
+          ACTION: ${{ inputs.e6_cleanup_action }}
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -o pipefail
+          python scripts/qa/e6-fixture-cleanup.py 2>&1 | tee e6-fixture-cleanup.log
+      - name: Upload E6 fixture inventory log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-e6-fixture-cleanup-${{ github.run_id }}
+          path: e6-fixture-cleanup.log
+          if-no-files-found: warn
+          retention-days: 30
 
   acceptance-summary:
     name: Consolidated acceptance status
