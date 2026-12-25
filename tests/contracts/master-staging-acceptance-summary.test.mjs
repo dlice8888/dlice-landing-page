@@ -185,6 +185,9 @@ test("master consolidates Owner, Midtrans, internal-table, Procurement, Kitchen 
     "staging-it-identity-provisioning:",
     "owner-auth-repair:",
     "e6-fixture-cleanup:",
+    "branch-operations-disposable-replay:",
+    "crm-disposable-replay:",
+    "stock-transfer-tenant-boundary:",
     "kitchen-kds-offline-contract:",
     "rest-deny:",
   ]) assert.ok(master.includes(job), job);
@@ -258,6 +261,26 @@ test("QA Finance Controller provisioning is a separate false-by-default Staging 
   assert.ok(job.includes("needs.migration-reconciliation.outputs.e6_ready == 'true'"));
   assert.ok(job.includes("environment: staging"));
   assert.ok(job.includes("provision-qa-finance-controller-staging.mjs"));
+});
+
+test("Branch Operations, CRM and stock-transfer replays are disposable and credential-free", () => {
+  const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+  const branchOps = master.slice(master.indexOf("  branch-operations-disposable-replay:"), master.indexOf("  crm-disposable-replay:"));
+  const crm = master.slice(master.indexOf("  crm-disposable-replay:"), master.indexOf("  stock-transfer-tenant-boundary:"));
+  const stock = master.slice(master.indexOf("  stock-transfer-tenant-boundary:"), master.indexOf("  acceptance-summary:"));
+  assert.ok(branchOps.includes("supabase start --exclude inbucket"));
+  assert.ok(branchOps.includes("supabase db reset"));
+  assert.ok(branchOps.includes("supabase test db"));
+  assert.ok(crm.includes("supabase start --exclude inbucket"));
+  assert.ok(crm.includes("supabase db reset --no-seed"));
+  assert.ok(crm.includes("supabase test db"));
+  assert.ok(stock.includes("services:"));
+  assert.ok(stock.includes("postgres:17"));
+  assert.ok(stock.includes("stock-transfer-tenant-boundary-20261120.sql"));
+  for (const job of [branchOps, crm, stock]) {
+    assert.ok(!job.includes("STAGING_SUPABASE_SERVICE_ROLE_KEY"));
+    assert.ok(job.includes("needs: legacy-contract-path-filter"));
+  }
 });
 
 test("P0 public, browser and runtime CORS probes are consolidated with exact Staging origin gates", () => {
