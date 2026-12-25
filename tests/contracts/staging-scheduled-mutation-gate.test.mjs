@@ -2,24 +2,27 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const files = [
-  ".github/workflows/staging-kds-pos-stock-positive-e2e.yml",
-  ".github/workflows/staging-procurement-positive-e2e.yml",
-];
+const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+const e6Start = master.indexOf("  authenticated-e6:");
+const e6End = master.indexOf("  acceptance-summary:", e6Start);
+const e6Job = master.slice(e6Start, e6End);
+const procurement = readFileSync(".github/workflows/staging-procurement-positive-e2e.yml", "utf8");
 
-for (const file of files) {
-  test(`${file} permits mutations only after explicit manual Staging confirmation`, () => {
-    const workflow = readFileSync(file, "utf8");
-    assert.doesNotMatch(workflow, /^\s{2}schedule:/m, "positive-path mutation workflow must not have a schedule trigger");
-    assert.match(workflow, /^\s{2}workflow_dispatch:/m, "manual dispatch must be available");
-    assert.match(workflow, /confirm_staging_mutations:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/,
-      "explicit confirmation must be required and default to false");
-    assert.match(workflow, /github\.ref == 'refs\/heads\/staging'[\s\S]{0,100}github\.event_name == 'workflow_dispatch'[\s\S]{0,100}inputs\.confirm_staging_mutations == true/,
-      "job condition must require the Staging ref, manual dispatch, and explicit confirmation");
-    assert.match(workflow, /^\s+environment:\s*staging\s*$/m,
-      "Staging environment protection must remain in the job");
-    assert.doesNotMatch(workflow, /^\s{2}push:/m, "push must not be an alternate trigger for positive-path mutations");
-    assert.doesNotMatch(workflow, /github\.event_name == 'schedule'/,
-      "schedule must never be an alternate authorization path");
-  });
-}
+test("inlined authenticated E6 permits mutations only after explicit manual Staging confirmation", () => {
+  assert.ok(e6Start >= 0 && e6End > e6Start);
+  assert.match(master, /confirm_staging_mutations:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
+  assert.match(e6Job, /github\.ref == 'refs\/heads\/staging'[\s\S]{0,100}github\.event_name == 'workflow_dispatch'[\s\S]{0,120}inputs\.confirm_staging_mutations == true/);
+  assert.match(e6Job, /^\s+environment:\s*staging\s*$/m);
+  assert.doesNotMatch(e6Job, /^\s{2}push:/m);
+  assert.doesNotMatch(e6Job, /github\.event_name == 'schedule'/);
+});
+
+test("Procurement positive-path mutations remain manual-only and explicitly confirmed", () => {
+  assert.doesNotMatch(procurement, /^\s{2}schedule:/m);
+  assert.match(procurement, /^\s{2}workflow_dispatch:/m);
+  assert.match(procurement, /confirm_staging_mutations:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
+  assert.match(procurement, /github\.ref == 'refs\/heads\/staging'[\s\S]{0,100}github\.event_name == 'workflow_dispatch'[\s\S]{0,100}inputs\.confirm_staging_mutations == true/);
+  assert.match(procurement, /^\s+environment:\s*staging\s*$/m);
+  assert.doesNotMatch(procurement, /^\s{2}push:/m);
+  assert.doesNotMatch(procurement, /github\.event_name == 'schedule'/);
+});
