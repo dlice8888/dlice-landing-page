@@ -1169,6 +1169,9 @@ jobs:
       - mutation-policy
       - backup-restore
       - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
       - workflow-consolidation
       - tenant-isolation
       - migration-reconciliation
