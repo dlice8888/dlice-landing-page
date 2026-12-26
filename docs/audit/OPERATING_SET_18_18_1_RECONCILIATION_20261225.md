@@ -285,3 +285,48 @@ The follow-up run at `ca507086cafe61d7577d874bc402f294583463c9` exposed a too-sp
 - P01–P15, hosted read-only migration workflow, authenticated E6, and final E6 reconciliation have not been executed on Staging from this candidate SHA. PR-triggered runs correctly skip protected Staging-only jobs.
 - Supabase Security Advisor still reports three open findings: leaked-password protection disabled; authenticated EXECUTE on public SECURITY DEFINER `pos_resolve_tenant_account_type(uuid)`; and RLS enabled without policy on `branch_product_daily_capacity_policy`.
 - Production remains untouched. No hosted migration apply/repair, Staging DDL, business payload, QA identity provisioning, or release-gate opening was performed.
+
+
+## Live verification addendum — 2026-12-26 (exact-head recheck)
+
+Candidate PR: #481  
+Candidate branch: `chore/staging-master-acceptance-orchestrator`  
+Validated candidate SHA: `971f0f12386da471e4c9182247583db4944147af`
+
+### Operating-set counts
+- Canonical open Issues: **18** (#322–#339), verified by a fresh GitHub issue search.
+- Open PRs: **42**, verified after PR #479 was closed as superseded by #481. The target of 18 canonical domain PRs is **not yet met**.
+- Workflow YAML inventory: **1** on the #481 candidate branch, verified by the workflow-consolidation audit; **32** remain on the Staging branch until #481 is reviewed and integrated.
+- #481 remains Draft/open. The branch has not been merged into Staging.
+
+### Exact-head PR-event evidence
+PR-event run #51946146258 on the exact SHA above completed successfully:
+- Static quality suite: PASS.
+- Master acceptance summary regression tests: 24/24 PASS.
+- Full disposable local Supabase migration replay: PASS.
+- PostgreSQL 17 disposable dump/restore rehearsal: PASS.
+- 150-branch tenant-scoped concurrency preflight: PASS.
+- Staging mutation-policy audit: PASS.
+- One-workflow consolidation audit: PASS.
+
+The separate push-event run on the same SHA did not execute protected/disposable jobs because its event filters skipped them; it is not used as evidence for the PASS claims above.
+
+### Hosted Staging reconciliation and protected gates
+- Source migration inventory on the candidate: **182 unique versions**.
+- Hosted Staging migration ledger: **180 applied**.
+- Pending hosted versions: `20261223160000` and `20261224120000`.
+- Remote-only versions: **0**.
+- This is the exact expected pre-apply state, not 182/182. No hosted migration apply/repair or DDL was executed.
+- Protected P01–P15, hosted read-only migration reconciliation workflow, browser/public P0/CORS checks, Staging Cashier access verification, and authenticated E6 were not executed by the PR event. They remain **BLOCKED / NOT RUN**, not PASS.
+- Tenant/public release flags remain false. No business payloads, QA identity provisioning, or Production changes were performed.
+
+### Superseded source PR disposition
+PR #479 was closed as superseded by #481 after:
+- `tests/runtime/dlice-cross-module-negative-acceptance.mjs` was verified byte-identical between source and target branches (blob SHA `e3deb3decffb8069f0350685ed38428098639841`);
+- `tests/contracts/tenant-runtime-probe-contract.test.mjs` was ported and adapted to assert the consolidated master workflow and BLOCKED semantics;
+- the exact-head PR-event run passed the contract suite.
+
+This closes only the verified superseded source PR. It does not transfer P01–P15 evidence to the candidate SHA or certify hosted Staging.
+
+### Remaining portfolio work
+The 42 remaining open PRs still require per-commit/per-file/per-hunk provenance, migration blob identity and dependency DAG, test coverage mapping, workflow trigger/security parity, and assignment to one accountable PR for each issue #322–#339. No further source PR is authorized for closure based solely on title or path overlap. The 18-PR target remains open until that reconciliation is complete.
