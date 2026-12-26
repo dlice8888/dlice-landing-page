@@ -117,9 +117,9 @@ if (workflowFiles.includes(masterName)) {
   const lines = master.split(/\r?\n/);
   let currentJob = "";
   for (let index = 0; index < lines.length; index++) {
-    if (/^  [a-zA-Z0-9_-]+:\\s*$/.test(lines[index])) currentJob = lines[index].trim().slice(0, -1);
+    if (/^  [a-zA-Z0-9_-]+:\s*$/.test(lines[index])) currentJob = lines[index].trim().slice(0, -1);
     if (lines[index].includes("uses: actions/checkout")) {
-      const checkoutBlock = lines.slice(index, index + 6).join("\\n");
+      const checkoutBlock = lines.slice(index, index + 6).join("\n");
       if (currentJob === "public-p0" || currentJob === "browser-smoke") {
         if (!checkoutBlock.includes("ref: staging")) failures.push(currentJob + " must explicitly read the trusted Staging Preview branch");
       } else if (!checkoutBlock.includes("github.event.pull_request.head.sha || github.sha")) {
