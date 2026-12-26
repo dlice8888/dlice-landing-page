@@ -2057,7 +2057,7 @@ jobs:
           STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
           STAGING_QA_FINANCE_CONTROLLER_EMAIL: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_EMAIL }}
           STAGING_QA_FINANCE_CONTROLLER_PASSWORD: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_PASSWORD }}
-        run: node scripts/qa/provision-qa-finance-controller-staging.mjs
+        run: node tests/staging/provision-qa-finance-controller.mjs
       - name: Upload sanitized QA Finance provisioning evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

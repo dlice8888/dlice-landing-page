@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const script = await readFile("tests/staging/provision-qa-finance-controller.mjs", "utf8");
-const workflow = await readFile(".github/workflows/staging-qa-finance-controller-provisioning.yml", "utf8");
+const workflow = await readFile(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
 test("provisioning is Staging-only and requires explicit confirmation", () => {
   assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /qa-finance-controller-provisioning:/);
+  assert.match(workflow, /run: node tests\/staging\/provision-qa-finance-controller\.mjs/);
   assert.match(workflow, /inputs\.confirm_qa_finance_controller_provisioning == true/);
   assert.match(workflow, /github\.ref == 'refs\/heads\/staging'/);
   assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
