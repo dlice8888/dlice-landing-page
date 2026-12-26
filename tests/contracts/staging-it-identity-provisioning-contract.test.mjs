@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const workflow = await readFile(new URL("../../.github/workflows/staging-provision-it-identity.yml", import.meta.url), "utf8");
+const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
 const script = await readFile(new URL("../staging/provision-it-auth-only.mjs", import.meta.url), "utf8");
 
 test("IT identity provisioning is manual, staging-only, and explicitly confirmed", () => {
