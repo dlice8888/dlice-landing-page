@@ -45,7 +45,8 @@ test("disposable CI runs database assertions without logging local credentials",
   assert.match(masterWorkflow, /disposable-migration-replay:\s*\n\s+name: Full disposable local Supabase migration replay/);
   assert.match(masterWorkflow, /bash scripts\/qa\/disposable-migration-replay\.sh/);
   const replayStart = masterWorkflow.indexOf("  disposable-migration-replay:");
-  const replayEnd = masterWorkflow.indexOf("\n  ", replayStart + 5);
+  const replayTailOffset = masterWorkflow.slice(replayStart + 1).search(/\n  [a-z0-9_-]+:\s*\n/);
+  const replayEnd = replayTailOffset === -1 ? -1 : replayStart + 1 + replayTailOffset;
   const replayJob = masterWorkflow.slice(replayStart, replayEnd === -1 ? undefined : replayEnd);
   assert.doesNotMatch(replayJob, /echo .*?(?:password|secret|token|authorization|bearer)/i);
   assert.doesNotMatch(replayJob, /STAGING_.*(?:PASSWORD|JWT|TOKEN|KEY)|SUPABASE_SERVICE_ROLE_KEY/i);
