@@ -42,8 +42,8 @@ test("checklist mutation RPC errors never produce success responses", () => {
 test("disposable CI runs database assertions without logging local credentials", () => {
   assert.match(masterWorkflow, /migration_replay_paths=/);
   assert.match(masterWorkflow, /migration_replay=true/);
-  assert.match(masterWorkflow, /Run full disposable migration replay/);
-  assert.match(masterWorkflow, /supabase db reset/);
+  assert.match(masterWorkflow, /disposable-migration-replay:\s*\n\s+name: Full disposable local Supabase migration replay/);
+  assert.match(masterWorkflow, /bash scripts\/qa\/disposable-migration-replay\.sh/);
   assert.doesNotMatch(masterWorkflow, /echo .*?(?:password|secret|token|authorization|bearer)/i);
 });
 
