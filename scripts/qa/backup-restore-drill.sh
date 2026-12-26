@@ -90,6 +90,7 @@ EXPECTED_CHECKSUM="$(psql -v ON_ERROR_STOP=1 -At -d "$SOURCE_DB" -c "SELECT md5(
 # The snapshot includes every committed row before this point.
 pg_dump --format=custom --no-owner --file="$BACKUP_FILE" "$SOURCE_DB"
 BACKUP_BYTES="$(wc -c < "$BACKUP_FILE" | tr -d ' ')"
+BACKUP_SHA256="$(sha256sum "$BACKUP_FILE" | awk '{print $1}')"
 
 # One committed row after the snapshot is intentionally not expected in restore.
 psql -v ON_ERROR_STOP=1 -d "$SOURCE_DB" <<'SQL'
@@ -145,6 +146,35 @@ assert_eq "$B_EVENTS" "1" "Tenant B visible events"
 assert_eq "$CROSS_TENANT" "0" "cross tenant visible events"
 assert_eq "$PRE_SNAPSHOT_LOST" "0" "pre snapshot committed rows lost"
 assert_eq "$POST_SNAPSHOT_ROWS" "1" "intentional post snapshot rows"
+POSTGRES_VERSION="$(psql -At -d "$TARGET_DB" -c 'SHOW server_version')"
+mkdir -p artifacts
+cat > artifacts/backup-restore-drill-evidence.json <<JSON
+{
+  "result": "PASS",
+  "postgres_version": "$POSTGRES_VERSION",
+  "backup_bytes": $BACKUP_BYTES,
+  "backup_sha256": "$BACKUP_SHA256",
+  "expected_data_checksum_md5": "$EXPECTED_CHECKSUM",
+  "restored_data_checksum_md5": "$RESTORED_CHECKSUM",
+  "expected_branches": $EXPECTED_BRANCHES,
+  "restored_branches": $RESTORED_BRANCHES,
+  "expected_events": $EXPECTED_EVENTS,
+  "restored_events": $RESTORED_EVENTS,
+  "restored_rls_tables": $RLS_TABLES,
+  "tenant_a_visible_branches": $A_BRANCHES,
+  "tenant_a_visible_events": $A_EVENTS,
+  "tenant_b_visible_branches": $B_BRANCHES,
+  "tenant_b_visible_events": $B_EVENTS,
+  "cross_tenant_event_rows_visible": $CROSS_TENANT,
+  "pre_snapshot_committed_rows_lost": $PRE_SNAPSHOT_LOST,
+  "post_snapshot_intentional_rows_not_restored": $POST_SNAPSHOT_ROWS,
+  "restore_drill_rto_ms": $RTO_MS,
+  "managed_backup_certification": false
+}
+JSON
+EVIDENCE_SHA256="$(sha256sum artifacts/backup-restore-drill-evidence.json | awk '{print $1}')"
+printf '%s  %s\n' "$EVIDENCE_SHA256" "artifacts/backup-restore-drill-evidence.json" > "artifacts/backup-restore-drill-evidence.json.sha256"
+
 
 printf 'BACKUP_RESTORE_DRILL=PASS\n'
 printf 'postgres_version=%s\n' "$(psql -At -d "$TARGET_DB" -c 'SHOW server_version')"
@@ -158,4 +188,7 @@ printf 'tenant_b_visible_branches=%s\n' "$B_BRANCHES"
 printf 'cross_tenant_event_rows_visible=%s\n' "$CROSS_TENANT"
 printf 'restored_rls_tables=%s\n' "$RLS_TABLES"
 printf 'restore_drill_rto_ms=%s\n' "$RTO_MS"
+printf 'backup_sha256=%s\n' "$BACKUP_SHA256"
+printf 'evidence_sha256=%s\n' "$EVIDENCE_SHA256"
+printf 'evidence_file=artifacts/backup-restore-drill-evidence.json\n'
 printf 'NOTE=This is a disposable local PostgreSQL rehearsal, not a Supabase managed-backup RPO/RTO certification.\n'

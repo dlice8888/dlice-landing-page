@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
-const workflow = readFileSync(".github/workflows/staging-runtime-cors-probes.yml", "utf8");
+const workflow = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
 
 test("CORS origin allowlist is server-configured and exact-match only", () => {
   assert.match(source, /Deno\.env\.get\("DLICE_ALLOWED_ORIGINS"\)/);

@@ -39,7 +39,7 @@ test("legacy Tenant A/B fixture scripts and workflows are not executable from ac
 });
 
 test("current identity provisioning is role-based and IT has no tenant/branch scope requirement", async () => {
-  const workflow=await readFile(path.join(root,".github/workflows/staging-provision-it-identity.yml"),"utf8");
+  const workflow=await readFile(path.join(root,".github/workflows/dlice-master-staging-acceptance.yml"),"utf8");
   const provisioner=await readFile(path.join(root,"tests/staging/provision-it-auth-only.mjs"),"utf8");
   const probe=await readFile(path.join(root,"tests/runtime/dlice-tenant-jwt-isolation.mjs"),"utf8");
   assert.match(workflow,/STAGING_IT/);

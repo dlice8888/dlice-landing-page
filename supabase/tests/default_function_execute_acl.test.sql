@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(14);
+SELECT plan(15);
 
 SELECT ok(NOT has_function_privilege('anon', 'public.erp_guard_journal_period()', 'EXECUTE'),
   'anon cannot execute journal-period trigger function');
@@ -29,6 +29,7 @@ SELECT ok(NOT EXISTS (
   WHERE n.nspname = 'public'
     AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
     AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
+    AND p.oid <> to_regprocedure('public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text)')
 ), 'authenticated cannot execute any public-schema RPC except the reviewed tenant account-type resolver');
 
 SELECT ok(
@@ -50,6 +51,7 @@ SELECT diag('Callable public functions missing service_role EXECUTE: ' || coales
     AND p.oid <> to_regprocedure('public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)')
     AND p.oid <> to_regprocedure('public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)')
     AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
+    AND p.oid <> to_regprocedure('public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text)')
     AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
 ), '(none)'));
 
@@ -66,6 +68,7 @@ SELECT ok(NOT EXISTS (
     AND p.oid <> to_regprocedure('public.saas_record_usage(uuid,text,bigint,text,text,text,jsonb,timestamptz)')
     AND p.oid <> to_regprocedure('public.pos_backfill_historical_cash_tender_atomic(uuid,uuid,uuid,uuid,text,text)')
     AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
+    AND p.oid <> to_regprocedure('public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text)')
     AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
 ), 'service_role retains EXECUTE on all callable public-schema RPCs');
 
@@ -90,6 +93,13 @@ SELECT ok(
   AND NOT has_function_privilege('anon', 'public.pos_backfill_historical_cash_tender_approved_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,uuid,date)', 'EXECUTE')
   AND NOT has_function_privilege('authenticated', 'public.pos_backfill_historical_cash_tender_approved_atomic(uuid,uuid,uuid,uuid,text,text,text,uuid,uuid,date)', 'EXECUTE'),
   'legacy historical Cash RPC is disabled and only the approved audited RPC is callable by service_role');
+
+SELECT ok(
+  to_regprocedure('public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text)') IS NOT NULL
+  AND NOT has_function_privilege('service_role', to_regprocedure('public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text)'), 'EXECUTE')
+  AND NOT has_function_privilege('anon', to_regprocedure('public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text)'), 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', to_regprocedure('public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text)'), 'EXECUTE'),
+  'legacy reseller fulfillment RPC remains present but fail-closed for every API role until verified POD and seller-branch authorization are available');
 
 SELECT ok(NOT EXISTS (
   SELECT 1

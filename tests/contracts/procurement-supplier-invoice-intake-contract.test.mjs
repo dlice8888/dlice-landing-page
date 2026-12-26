@@ -7,7 +7,8 @@ const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 const permissions = readFileSync("supabase/functions/dlice-orders/tenant-permissions.ts", "utf8");
 const ui = readFileSync("erp.html", "utf8");
 const runtimeProbe = readFileSync("tests/runtime/procurement-supplier-invoice-intake-local.mjs", "utf8");
-const replayWorkflow = readFileSync(".github/workflows/disposable-migration-replay.yml", "utf8");
+const replayWorkflow = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+const replayScript = readFileSync("scripts/qa/disposable-migration-replay.sh", "utf8");
 const apMigration = readFileSync("supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql", "utf8");
 const paymentMigration = readFileSync("supabase/migrations/20261212063330_20261211220200_procurement_supplier_payment_settlement.sql", "utf8");
 
@@ -128,9 +129,10 @@ test("runtime acceptance requires a confirmed disposable loopback stack and repo
   assert.match(runtimeProbe, /crossCreateA\.response\.status,\s*403/);
   assert.match(runtimeProbe, /crossCreateB\.response\.status,\s*403/);
   assert.match(runtimeProbe, /crossList\.response\.status,\s*403/);
-  assert.match(replayWorkflow, /supabase functions serve dlice-orders --no-verify-jwt/);
-  assert.match(replayWorkflow, /tests\/runtime\/procurement-supplier-invoice-intake-local\.mjs/);
-  assert.match(replayWorkflow, /kill "\$function_pid"/);
+  assert.match(replayScript, /supabase functions serve dlice-orders --no-verify-jwt/);
+  assert.match(replayScript, /tests\/runtime\/procurement-supplier-invoice-intake-local\.mjs/);
+  assert.match(replayScript, /kill "\$function_pid"/);
+  assert.match(replayWorkflow, /disposable-migration-replay\.sh/);
 });
 
 

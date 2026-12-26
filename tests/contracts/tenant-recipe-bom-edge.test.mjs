@@ -24,7 +24,7 @@ const pgTap = await readFile(
   "utf8",
 );
 const workflow = await readFile(
-  new URL("../../.github/workflows/disposable-migration-replay.yml", import.meta.url),
+  new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url),
   "utf8",
 );
 const bomScript = await readFile(

@@ -1,0 +1,2604 @@
+name: D'Lice Master Staging Acceptance
+
+run-name: D'Lice Master Acceptance • ${{ github.ref_name }} • ${{ github.event.pull_request.head.sha || github.sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_read_only_reconciliation:
+        description: "Confirm read-only Staging migration source/history reconciliation."
+        required: true
+        type: boolean
+        default: false
+      confirm_staging_mutations:
+        description: "Confirm QA-only HR onboarding and authenticated POS/KDS/Inventory/Finance E6 mutations. Only runs after prerequisite gates PASS."
+        required: true
+        type: boolean
+        default: false
+      preview_url:
+        description: "Exact approved Staging Vercel Preview URL; Production is never accepted."
+        required: true
+        type: string
+        default: "https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app"
+      confirm_staging_procurement_mutations:
+        description: "Separately authorize QA-prefixed Procurement P2P positive-path records. Requires every protected acceptance prerequisite."
+        required: true
+        type: boolean
+        default: false
+      confirm_staging_access_verification:
+        description: "Authorize read-only passwordless Auth and Cashier access probes in Staging."
+        required: true
+        type: boolean
+        default: false
+      confirm_staging_pos_mutations:
+        description: "Separately authorize existing-user Cashier POS E6 transaction mutations in Staging."
+        required: true
+        type: boolean
+        default: false
+      confirm_owner_price_import:
+        description: "Authorize authenticated Owner import of the approved reseller price manifest in Staging."
+        required: true
+        type: boolean
+        default: false
+      effective_from:
+        description: "Required only for Owner price import; ISO-8601 timestamp with timezone."
+        required: false
+        type: string
+      approval_reference:
+        description: "Required only for Owner price import; Owner approval reference."
+        required: false
+        type: string
+      confirm_reseller_price_boundaries:
+        description: "Authorize 13 disposable reseller orders and negative/tamper probes in Staging."
+        required: true
+        type: boolean
+        default: false
+      confirm_reseller_e6_mutations:
+        description: "Authorize authenticated Reseller payment, approval, settlement and Finance E6 mutations."
+        required: true
+        type: boolean
+        default: false
+      confirm_cookies_order_mutations:
+        description: "Authorize 17 QA order attempts; 15 successful QA orders will remain in Staging as audit evidence and are not auto-deleted."
+        required: true
+        type: boolean
+        default: false
+      confirm_reseller_order_mutations:
+        description: "Authorize one authenticated Reseller sales order and DB reconciliation in Staging."
+        required: true
+        type: boolean
+        default: false
+      confirm_reseller_permission_fixture:
+        description: "Authorize audited Owner RPC to provision the existing Staging Reseller orders permission."
+        required: true
+        type: boolean
+        default: false
+      confirm_qa_finance_controller_provisioning:
+        description: "Authorize provisioning/updating the dedicated Staging QA Finance Controller Auth identity and branch membership."
+        required: true
+        type: boolean
+        default: false
+      identity_email:
+        description: "Optional unique email for explicit Auth-only STAGING_IT identity provisioning."
+        required: false
+        type: string
+      confirm_create_it_identity:
+        description: "Authorize creation of an Auth-only STAGING_IT identity in Staging."
+        required: true
+        type: boolean
+        default: false
+      owner_auth_repair_user_id:
+        description: "UUID of the already-existing Staging Owner verified in Supabase Auth Users."
+        required: false
+        type: string
+      confirm_owner_auth_repair:
+        description: "Authorize updating Auth metadata for the supplied existing Staging Owner UUID."
+        required: true
+        type: boolean
+        default: false
+      e6_cleanup_action:
+        description: "Optional E6 fixture inventory only; delete_accounts remains fail-closed in the cleanup script."
+        required: false
+        type: choice
+        options:
+          - dry_run
+          - delete_accounts
+        default: dry_run
+      e6_cleanup_confirmation:
+        description: "Type DELETE-72-E6-STAGING only to exercise the guarded delete path (currently disabled)."
+        required: false
+        type: string
+      confirm_e6_fixture_cleanup:
+        description: "Authorize read-only E6 fixture inventory after authenticated E6 completes."
+        required: true
+        type: boolean
+        default: false
+  push:
+    branches:
+      - "**"
+  pull_request:
+  schedule:
+    - cron: "37 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dlice-master-staging-acceptance-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quality-contracts:
+    if: github.event_name != 'schedule'
+    name: static-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    concurrency:
+      group: quality-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout exact candidate commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Run the full repository quality suite
+        uses: ./.github/actions/quality-suite
+      - name: Syntax-check Staging reseller acceptance runners
+        shell: bash
+        run: |
+          node --check scripts/qa/owner-reseller-pricelist-import-staging.mjs
+          node --check scripts/qa/reseller-price-boundary-staging.mjs
+          node --check scripts/qa/reseller-sales-order-staging.mjs
+          node --check scripts/qa/reseller-cookies-order-staging.mjs
+          node --check scripts/qa/reseller-e6-staging.mjs
+          node --check scripts/qa/provision-reseller-permissions-staging.mjs
+      - name: Run master acceptance summary regression tests
+        shell: bash
+        run: node --test tests/contracts/master-staging-acceptance-summary.test.mjs
+      - name: Validate disposable PostgreSQL QA script syntax
+        shell: bash
+        run: bash -n scripts/qa/backup-restore-drill.sh scripts/qa/150-branch-concurrency.sh
+      - name: Verify master workflow and consolidation audit syntax
+        shell: bash
+        run: node --check scripts/staging/workflow-consolidation-audit.mjs
+  workflow-consolidation:
+    outputs:
+      complete: ${{ steps.audit.outputs.complete }}
+    name: Enforce single-workflow exit criterion
+    needs: [quality-contracts, mutation-policy]
+    if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact candidate commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Audit workflow inventory and master controls
+        id: audit
+        run: node scripts/staging/workflow-consolidation-audit.mjs
+
+  mutation-policy:
+    name: Staging mutation policy audit
+    if: github.event_name == 'schedule' || github.ref == 'refs/heads/staging' || (github.event_name == 'pull_request' && github.base_ref == 'staging')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact candidate commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Enforce workflow trigger, mutation and permission policy
+        run: node scripts/staging/mutation-policy-audit.mjs
+
+  tenant-isolation:
+    outputs:
+      acceptance_status: ${{ steps.acceptance-classification.outputs.status }}
+    needs: [quality-contracts, mutation-policy]
+    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch'
+    name: Run read-only role-based P01-P15
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 20
+    steps:
+      - name: Require trusted Staging ref
+        run: |
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
+            echo "::error::This workflow can run only from the trusted staging branch."
+            exit 1
+          }
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+
+      - name: Validate complete P01-P15 runner and contract without Staging credentials
+        run: |
+          set -euo pipefail
+          node --check tests/runtime/dlice-tenant-jwt-isolation.mjs
+          node --test tests/contracts/tenant-runtime-probe-contract.test.mjs
+
+
+      - name: Require fail-closed flags and staging credentials before read-only probes
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+          STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_USER_ID }} # Dedicated active QA Finance Controller at DLC-HQ
+          STAGING_IT_USER_ID: ${{ secrets.STAGING_IT_USER_ID }}
+        run: |
+          set -euo pipefail
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+          test -n "$STAGING_SUPABASE_PUBLIC_KEY"
+          test -n "$STAGING_SUPABASE_SERVICE_ROLE_KEY"
+          test -n "$STAGING_OWNER_USER_ID"
+          test -n "$STAGING_RESELLER_USER_ID"
+          test -n "$STAGING_BRANCH_MANAGER_USER_ID"
+          test -n "$STAGING_CASHIER_USER_ID"
+          test -n "$STAGING_FINANCE_USER_ID"
+          test -n "$STAGING_IT_USER_ID"
+          grep -Fq 'const TENANT_ISOLATION_RELEASED = false;' supabase/functions/dlice-orders/index.ts
+          grep -Fq 'const PUBLIC_TENANT_ROUTING_RELEASED = false;' supabase/functions/dlice-orders/index.ts
+          node --input-type=module <<'NODE'
+          const value = process.env.STAGING_SUPABASE_PUBLIC_KEY ?? "";
+          let payload = null;
+          try {
+            const parts = value.split(".");
+            if (parts.length === 3) payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+          } catch {
+            payload = null;
+          }
+          const supported = !value.startsWith("sb_secret_") &&
+            (payload?.role === "anon" || /^sb_publishable_[A-Za-z0-9_-]{20,}$/.test(value));
+          if (!supported) {
+            console.error("::error::STAGING_SUPABASE_PUBLIC_KEY must be a supported public key; no staging changes were made.");
+            process.exit(1);
+          }
+          NODE
+
+      - name: Verify missing and invalid authentication across all admin and ERP actions
+        id: edge-auth
+        continue-on-error: true
+        shell: bash
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+        run: |
+          set +e
+          node tests/runtime/dlice-orders-auth-action-probes.mjs > dlice-orders-auth-action-evidence.jsonl 2>&1
+          result=$?
+          set -e
+          cat dlice-orders-auth-action-evidence.jsonl
+          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
+          exit "$result"
+
+      - name: Execute protected P01-P15 and tenant/RLS boundary probes
+        id: probes
+        continue-on-error: true
+        shell: bash
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+          STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_USER_ID }}
+          STAGING_IT_USER_ID: ${{ secrets.STAGING_IT_USER_ID }}
+        run: |
+          set +e
+          node tests/runtime/dlice-tenant-jwt-isolation.mjs > staging-tenant-isolation-evidence.jsonl 2>&1
+          result=$?
+          set -e
+          cat staging-tenant-isolation-evidence.jsonl
+          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
+          exit "$result"
+
+
+      - name: Execute read-only cross-module P2P, O2C and Finance boundary probes
+        id: cross-module
+        continue-on-error: true
+        shell: bash
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_USER_ID }}
+        run: |
+          set +e
+          node tests/runtime/dlice-cross-module-negative-acceptance.mjs > cross-module-negative-evidence.jsonl 2>&1
+          result=$?
+          set -e
+          cat cross-module-negative-evidence.jsonl
+          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
+          exit "$result"
+
+      - name: Summarize P01-P15 and configuration preflight
+        if: always()
+        env:
+          PROBE_EXIT_CODE: ${{ steps.probes.outputs.exit_code }}
+          EDGE_AUTH_EXIT_CODE: ${{ steps.edge-auth.outputs.exit_code }}
+          CROSS_MODULE_EXIT_CODE: ${{ steps.cross-module.outputs.exit_code }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync, existsSync, readFileSync } from "node:fs";
+          const output = process.env.GITHUB_STEP_SUMMARY;
+          const evidencePath = "staging-tenant-isolation-evidence.jsonl";
+          const crossModulePath = "cross-module-negative-evidence.jsonl";
+          const parseJsonl = (path) => (existsSync(path) ? readFileSync(path, "utf8") : "")
+            .split(/\r?\n/)
+            .flatMap((line) => {
+              try { return [JSON.parse(line)]; } catch { return []; }
+            });
+          const records = parseJsonl(evidencePath);
+          const crossRecords = parseJsonl(crossModulePath);
+          const probes = records.filter((record) => /^P\d\d$/.test(record.probeId));
+          const summary = records.find((record) => record.probeId === "SUMMARY");
+          const crossSummary = crossRecords.find((record) => record.probeId === "SUMMARY");
+          const preflight = records.filter((record) => record.probeId === "PREFLIGHT");
+          const rows = probes.map((probe) =>
+            `| ${probe.probeId} | ${probe.status} | ${probe.timestamp ?? "not recorded"} | ${String(probe.actualResult ?? "No probe result").replaceAll("|", "\\|")} |`
+          );
+          appendFileSync(output, [
+            "## Staging tenant-isolation acceptance",
+            "",
+            `- Result: **${summary?.status ?? "BLOCKED"}**`,
+            `- Commit: \`${process.env.GITHUB_SHA}\``,
+            `- Workflow run: ${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`,
+            `- Configuration inputs individually checked: ${preflight.length}; values were not logged`,
+            `- Counts: PASS ${summary?.pass ?? 0}, FAILED ${summary?.fail ?? 0}, BLOCKED ${summary?.blocked ?? 15}, SKIPPED ${summary?.skipped ?? 0}`,
+            `- Admin/ERP authentication probe exit code: ${process.env.EDGE_AUTH_EXIT_CODE ?? "not run"}`,
+            `- Tenant probe exit code: ${process.env.PROBE_EXIT_CODE ?? "not run"}`,
+            `- Cross-module outcome: **${crossSummary?.status ?? "BLOCKED"}** (PASS ${crossSummary?.pass ?? 0}, FAIL ${crossSummary?.fail ?? 0}, BLOCKED ${crossSummary?.blocked ?? 0}, required ${crossSummary?.required ?? 11})`,
+            "- BLOCKED means the closed fail-closed release gate prevented authorization evaluation; it is not an authorization denial and is never counted as PASS.",
+            "- Uncertified mutation probes remain HTTP 423 / BLOCKED until separately approved and certified; no business payload is sent by this acceptance workflow.",
+            "",
+            "| Probe | Status | Timestamp (UTC) | Result |";
+            "|---|---|---|---|",
+            ...rows,
+            "",
+            "Full structured evidence is in this job's retained log under the probe step.",
+            "",
+          ].join("\n"));
+          NODE
+
+      - name: Upload sanitized tenant-isolation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: staging-tenant-isolation-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            staging-tenant-isolation-evidence.jsonl
+            dlice-orders-auth-action-evidence.jsonl
+            cross-module-negative-evidence.jsonl
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Classify P01-P15 and cross-module acceptance outcome
+        id: acceptance-classification
+        if: always()
+        env:
+          PROBE_EXIT_CODE: ${{ steps.probes.outputs.exit_code }}
+          EDGE_AUTH_EXIT_CODE: ${{ steps.edge-auth.outputs.exit_code }}
+          CROSS_MODULE_EXIT_CODE: ${{ steps.cross-module.outputs.exit_code }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${PROBE_EXIT_CODE:-}" != "0" ] || [ "${EDGE_AUTH_EXIT_CODE:-}" != "0" ]; then
+            status="failure"
+          elif [ "${CROSS_MODULE_EXIT_CODE:-}" = "2" ]; then
+            status="blocked"
+          elif [ "${CROSS_MODULE_EXIT_CODE:-}" != "0" ]; then
+            status="failure"
+          else
+            status="success"
+          fi
+          echo "status=${status}" >> "$GITHUB_OUTPUT"
+          echo "Tenant acceptance classification: ${status}"
+
+      - name: Enforce complete authentication and tenant-isolation acceptance
+        if: always()
+        env:
+          ACCEPTANCE_STATUS: ${{ steps.acceptance-classification.outputs.status }}
+        run: |
+          if [ "${ACCEPTANCE_STATUS:-}" = "blocked" ]; then
+            echo "::warning::ACCEPTANCE BLOCKED: closed fail-closed release gate prevented authorization evaluation for uncertified mutation probes. This is not an authorization failure and is not PASS; release readiness remains BLOCKED."
+            exit 0
+          fi
+          if [ "${ACCEPTANCE_STATUS:-}" != "success" ]; then
+            echo "::error::P01-P15 or cross-module acceptance contains an actual FAIL or preflight failure."
+            exit 1
+          fi
+
+  migration-reconciliation:
+    outputs:
+      e6_ready: ${{ steps.verify-history.outputs.e6_ready }}
+    needs: [quality-contracts, mutation-policy]
+    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_read_only_reconciliation == true
+    name: Verify canonical Staging migration source and remote history
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    steps:
+      - name: Require staging ref, explicit read-only confirmation, and exact project
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]]
+          [[ "${{ inputs.confirm_read_only_reconciliation }}" == "true" ]]
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]]
+          [[ -n "${SUPABASE_ACCESS_TOKEN}" ]]
+          [[ -n "${SUPABASE_DB_PASSWORD}" ]]
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520
+        with:
+          version: 3.5.0
+
+      - name: Link CLI to exact Staging project
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+        run: supabase link --project-ref higoadrzxnhzbbwhdbmh
+
+      - name: Verify exact source count and required canonical migration files
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_count="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
+          [[ "${source_count}" == "182" ]] || {
+            echo "::error::Expected 182 executable migration sources; found ${source_count}."
+            exit 1
+          }
+          test -f supabase/migrations/20261129133000_pos_single_cash_tender_allocation.sql
+          test -f supabase/migrations/20261222130443_20261222183000_reseller_cutoff_provisional_finalization.sql
+          test -f supabase/migrations/20261222130531_20261222183001_reseller_cutoff_service_only_rls_policies.sql
+          test -f docs/migration-source-archive/20261208/20261205150000_audited_branch_manager_sales_admin_activation.sql
+          test -f supabase/migrations/20261222144721_dlc_hq_shared_daily_sku_capacity.sql
+          test -f supabase/migrations/20261223160000_reseller_payment_lifecycle_settlement_finance.sql
+          test -f supabase/migrations/20261224120000_reseller_delivery_pod_branch_revenue_recognition.sql
+          echo "PASS: 182 canonical migration sources are present."
+
+      - name: Read remote migration history without mutation
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase --version
+          supabase migration list --remote | tee /tmp/staging-migrations-readonly.txt
+
+      - name: Reconcile exact source and remote migration versions without applying
+        id: verify-history
+        shell: bash
+        run: |
+          set -euo pipefail
+          versions=(
+            20261129172425
+            20261129172429
+            20261129172431
+            20261208141450
+            20261208144511
+            20261211131231
+          )
+          for version in "${versions[@]}"; do
+            if grep -Fq "${version}" /tmp/staging-migrations-readonly.txt; then
+              echo "::error::Retired/superseded migration version ${version} remains in active history."
+              exit 1
+            fi
+          done
+          for version in 20261129133000 20261211002331 20261210172847 20261222130443 20261222130531 20261222144721 20261223160000 20261224120000; do
+            grep -Fq "${version}" /tmp/staging-migrations-readonly.txt || {
+              echo "::error::Required migration version ${version} is absent from source/history output."
+              exit 1
+            }
+          done
+          applied_count="$(awk -F'|' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
+          pending_count="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
+          remote_only_count="$(awk -F'|' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
+          pending_versions="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {gsub(/[^0-9]/,"",$1); print $1}' /tmp/staging-migrations-readonly.txt | sort)"
+          expected_pending_versions="$(printf '%s\n' 20261223160000 20261224120000 | sort)"
+          if [[ "${applied_count}" == "182" && "${pending_count}" == "0" && "${remote_only_count}" == "0" ]]; then
+            e6_ready=true
+            reconciliation_state="fully-applied"
+          elif [[ "${applied_count}" == "180" && "${pending_count}" == "2" && "${remote_only_count}" == "0" && "${pending_versions}" == "${expected_pending_versions}" ]]; then
+            e6_ready=false
+            reconciliation_state="source-reconciled-two-hosted-migrations-pending"
+          else
+            echo "::error::Unexpected migration state: applied=${applied_count}, pending=${pending_count}, remote_only=${remote_only_count}, pending_versions=${pending_versions//$'\n'/,}."
+            exit 1
+          fi
+          echo "e6_ready=${e6_ready}" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Read-only Staging migration reconciliation"
+            echo "- Project: higoadrzxnhzbbwhdbmh"
+            echo "- Source migration files: 182"
+            echo "- Remote applied history rows: ${applied_count}"
+            echo "- Local-only pending source rows: ${pending_count}"
+            echo "- Pending versions: ${pending_versions//$'\n'/,}"
+            echo "- Remote-only history rows: ${remote_only_count}"
+            echo "- Reconciliation state: ${reconciliation_state}"
+            echo "- Authenticated E6 eligible: ${e6_ready}"
+            echo "- Supabase migration repair executed: no"
+            echo "- Hosted migration apply executed: no"
+            echo "- DDL/schema mutation executed: no"
+            echo "- Production access/change: none"
+          } >> "${GITHUB_STEP_SUMMARY}"
+      - name: Upload sanitized migration reconciliation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-migration-history-reconciliation-${{ github.run_id }}
+          path: /tmp/staging-migrations-readonly.txt
+          if-no-files-found: warn
+          retention-days: 30
+  backup-restore:
+    name: Run PostgreSQL 17 dump/restore rehearsal
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/qa/backup-restore-drill-20261125' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    concurrency:
+      group: backup-restore-drill-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    services:
+      postgres:
+        image: postgres:17.11
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Filter original backup/restore path contract
+        id: filter
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          should_run=false
+          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$REF_NAME" == "refs/heads/qa/backup-restore-drill-20261125" ]]; then
+            should_run=true
+          elif [[ "$EVENT_NAME" == "pull_request" ]]; then
+            git fetch --no-tags origin "$BASE_REF"
+            changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
+            if grep -Eq '^(scripts/qa/backup-restore-drill.sh|\.github/workflows/(disposable-backup-restore-drill|dlice-master-staging-acceptance)\.yml|docs/implementation/BACKUP_RESTORE_DRILL\.md)$' <<<"$changed"; then
+              should_run=true
+            fi
+          fi
+          echo "run=$should_run" >> "$GITHUB_OUTPUT"
+      - name: Run PostgreSQL 17 dump/restore rehearsal
+        if: steps.filter.outputs.run == 'true'
+        uses: ./.github/actions/postgres-qa-script
+        with:
+          script_path: scripts/qa/backup-restore-drill.sh
+      - name: Upload checksummed backup/restore evidence
+        if: always() && steps.filter.outputs.run == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: backup-restore-drill-evidence-${{ github.run_id }}
+          path: artifacts/backup-restore-drill-evidence.json*
+          if-no-files-found: warn
+          retention-days: 30
+
+  branch-concurrency:
+    name: Run 150-branch tenant-scoped concurrent reads
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/qa/150-branch-concurrency-20261125' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    concurrency:
+      group: 150-branch-concurrency-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    services:
+      postgres:
+        image: postgres:17.11
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Filter original 150-branch path contract
+        id: filter
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          should_run=false
+          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$REF_NAME" == "refs/heads/qa/150-branch-concurrency-20261125" ]]; then
+            should_run=true
+          elif [[ "$EVENT_NAME" == "pull_request" ]]; then
+            git fetch --no-tags origin "$BASE_REF"
+            changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
+            if grep -Eq '^(scripts/qa/150-branch-concurrency\.sh|\.github/workflows/(150-branch-concurrency|dlice-master-staging-acceptance)\.yml|docs/implementation/150_BRANCH_CONCURRENCY_DRILL\.md)$' <<<"$changed"; then
+              should_run=true
+            fi
+          fi
+          echo "run=$should_run" >> "$GITHUB_OUTPUT"
+      - name: Run 150-branch tenant-scoped concurrent reads
+        if: steps.filter.outputs.run == 'true'
+        uses: ./.github/actions/postgres-qa-script
+        with:
+          script_path: scripts/qa/150-branch-concurrency.sh
+      - name: Upload checksummed 150-branch concurrency evidence
+        if: always() && steps.filter.outputs.run == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: 150-branch-concurrency-evidence-${{ github.run_id }}
+          path: artifacts/150-branch-concurrency-evidence.json*
+          if-no-files-found: warn
+          retention-days: 30
+
+  authenticated-e6:
+    name: HR onboarding → POS/KDS/Inventory/Finance E6
+    if: >-
+      always()
+      && github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_staging_mutations == true
+      && needs.quality-contracts.result == 'success'
+      && needs.mutation-policy.result == 'success'
+      && needs.backup-restore.result == 'success'
+      && needs.branch-concurrency.result == 'success'
+      && needs.public-p0.result == 'success'
+      && needs.browser-smoke.result == 'success'
+      && needs.cors-probes.result == 'success'
+      && needs.workflow-consolidation.result == 'success'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.tenant-isolation.outputs.acceptance_status == 'success'
+      && needs.migration-reconciliation.result == 'success'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 30
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Require explicit confirmation and exact Staging target
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" && "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]] || {
+            echo "::error::Authenticated E6 is restricted to manual dispatch on the trusted Staging branch."
+            exit 1
+          }
+          [[ "${CONFIRM_STAGING_MUTATIONS}" == "true" ]] || {
+            echo "::error::Staging E6 requires its dedicated explicit confirmation."
+            exit 1
+          }
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
+            echo "::error::Supabase URL does not match the approved D'Lice staging project."
+            exit 1
+          }
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_BRANCH_MANAGER_USER_ID; do
+            if [[ -z "${!key}" ]]; then
+              echo "::error title=STAGING PREFLIGHT BLOCKED::${key} is missing; no employee or Auth identity may be created."
+              exit 1
+            fi
+          done
+          node --input-type=module <<'NODE'
+          import { isServiceRoleKey } from "./tests/runtime/supabase-api-key.mjs";
+          if (!isServiceRoleKey(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY)) {
+            throw new Error("Staging service-role key format is invalid.");
+          }
+          NODE
+
+      - name: Run authenticated Platform Owner → HR onboarding → DB/RLS evidence
+        id: hr_e2e
+        run: node tests/staging/hr-onboarding-positive.mjs
+
+      - name: Validate sanitized HR E2E evidence
+        if: always() && steps.hr_e2e.outcome != 'skipped'
+        run: |
+          node --input-type=module <<'NODE'
+          import { existsSync, readFileSync } from "node:fs";
+          const path = "artifacts/hr-onboarding-e2e.json";
+          if (!existsSync(path)) throw new Error("HR onboarding evidence artifact is missing.");
+          const evidence = JSON.parse(readFileSync(path, "utf8"));
+          if (evidence.result !== "PASS" || evidence.project_ref !== "higoadrzxnhzbbwhdbmh") {
+            throw new Error("Authenticated HR onboarding E2E did not produce PASS for staging.");
+          }
+          NODE
+
+      - name: Run POS, KDS, Inventory and Finance E6 for the newly onboarded Cashier
+        id: pos_e6
+        if: steps.hr_e2e.outcome == 'success'
+        run: node tests/staging/kds-pos-stock-positive.mjs
+
+      - name: Validate POS/KDS/Inventory/Finance E6 reconciliation evidence
+        if: always() && steps.pos_e6.outcome != 'skipped'
+        run: |
+          node --input-type=module <<'NODE'
+          import { existsSync, readFileSync } from "node:fs";
+          const path = "artifacts/kds-pos-stock-reconciliation.json";
+          if (!existsSync(path)) throw new Error("POS E6 reconciliation evidence is missing.");
+          const evidence = JSON.parse(readFileSync(path, "utf8"));
+          if (evidence.status !== "PASS" || evidence.project !== "dlice-staging" || evidence.cleanup_errors?.length) {
+            throw new Error("POS/KDS/Inventory/Finance E6 did not reconcile cleanly.");
+          }
+          NODE
+
+      - name: Upload sanitized HR E2E evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-hr-onboarding-e2e-${{ github.run_id }}
+          path: |
+            artifacts/hr-onboarding-e2e.json
+            artifacts/kds-pos-stock-reconciliation.json
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  legacy-contract-path-filter:
+    name: Filter consolidated domain contract paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      owner_contract: ${{ steps.filter.outputs.owner_contract }}
+      owner_runtime: ${{ steps.filter.outputs.owner_runtime }}
+      feature: ${{ steps.filter.outputs.feature }}
+      internal_table: ${{ steps.filter.outputs.internal_table }}
+      procurement: ${{ steps.filter.outputs.procurement }}
+      kitchen: ${{ steps.filter.outputs.kitchen }}
+      rest_deny: ${{ steps.filter.outputs.rest_deny }}
+      p0_public: ${{ steps.filter.outputs.p0_public }}
+      p0_browser: ${{ steps.filter.outputs.p0_browser }}
+      cors_probes: ${{ steps.filter.outputs.cors_probes }}
+      branch_ops: ${{ steps.filter.outputs.branch_ops }}
+      crm_disposable: ${{ steps.filter.outputs.crm_disposable }}
+      stock_transfer: ${{ steps.filter.outputs.stock_transfer }}
+      migration_replay: ${{ steps.filter.outputs.migration_replay }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Preserve legacy event, branch and path filters
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          changed=""
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            git fetch --no-tags origin "$BASE_REF"
+            changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
+          elif [[ "$EVENT_NAME" == "push" ]]; then
+            changed="$(git diff --name-only "${GITHUB_SHA}^" "${GITHUB_SHA}")"
+          fi
+          has_path() { grep -Eq "$1" <<<"$changed"; }
+          migration_replay_paths='^(supabase/migrations/.*|supabase/config\.toml|supabase/tests/.*|tests/fixtures/canonical-tenant-replay\.sql|tests/runtime/dlice-orders-procurement-tenant-isolation\.mjs|tests/runtime/dlice-orders-procurement-invoice-lifecycle\.mjs|scripts/qa/pos-cash-concurrency\.sh|scripts/qa/pr36-staging-pos-cash-transaction-lifecycle\.sh|\.github/workflows/disposable-migration-replay\.yml|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
+          branch_ops_paths='^(docs/implementation/sql/BRANCH_OPERATIONS_CONCRETE_PERSISTENCE_DRAFT\.sql|supabase/migrations/20261128030033_20261128024514_branch_operations_persistence\.sql|supabase/tests/branch_operations\.test\.sql|scripts/prepare-branch-operations-migration\.sh|\.github/workflows/branch-operations-disposable-replay\.yml|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
+          crm_paths='^(supabase/.*|tests/fixtures/canonical-tenant-replay\.sql|docs/implementation/sql/CRM_LOYALTY_SCHEMA_DRAFT\.sql|docs/implementation/sql/CRM_FINANCIAL_CLOSE_REVIEW_EXTENSION_DRAFT\.sql|docs/implementation/sql/CRM_LOYALTY_ADAPTERS_EXTENSION_DRAFT\.sql|docs/implementation/sql/CRM_LOYALTY_EXPIRY_EXTENSION_DRAFT\.sql|docs/implementation/sql/CRM_LOYALTY_PGTAP_DRAFT\.sql|\.github/workflows/crm-disposable-db\.yml|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
+          stock_paths='^(supabase/functions/dlice-orders/index\.ts|supabase/migrations/20261124121046_enforce_same_tenant_stock_transfers\.sql|tests/sql/stock-transfer-tenant-boundary-20261120\.sql|tests/contracts/stock-transfer-tenant-boundary\.test\.mjs|\.github/workflows/stock-transfer-tenant-boundary\.yml|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
+          p0_public_paths='^(\.github/workflows/staging-p0-public\.yml|tests/staging/p0-http-smoke\.mjs|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
+          p0_browser_paths='^(\.github/workflows/staging-p0-smoke\.yml|erp\.html|supabase/functions/dlice-orders/index\.ts|scripts/staging-release-contract-tests\.mjs|tests/staging/browser-smoke\.mjs|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
+          cors_paths='^(\.github/workflows/staging-runtime-cors-probes\.yml|supabase/functions/dlice-orders/index\.ts|tests/staging/procurement-requisition-contract\.mjs|tests/staging/procurement-receiving-positive\.mjs|\.github/workflows/dlice-master-staging-acceptance\.yml)$'
+          owner_paths='^(supabase/functions/dlice-orders/index\.ts|erp\.html|tests/contracts/owner-command-center-contract\.test\.mjs|tests/runtime/owner-command-center-readonly\.mjs|tests/runtime/staging-passwordless-auth\.mjs|\.github/workflows/(owner-command-center-contract|owner-command-center-runtime-acceptance|executive-command-center|dlice-master-staging-acceptance)\.yml)$'
+          internal_paths='^(tests/staging/internal-table-deny-policy-contract\.mjs|supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables\.sql|\.github/workflows/(internal-table-deny-policy-contract|dlice-master-staging-acceptance)\.yml)$'
+          procurement_paths='^(tests/staging/procurement-requisition-contract\.mjs|tests/staging/procurement-receiving-positive\.mjs|tests/contracts/procurement-receiving-contract\.mjs|supabase/migrations/20261023160257_purchase_requisitions\.sql|supabase/migrations/20261023160440_purchase_requisition_conversion_index\.sql|supabase/functions/dlice-orders/index\.ts|erp\.html|\.github/workflows/(procurement-requisition-contract|procurement-receiving-contract|procurement-supplier|dlice-master-staging-acceptance)\.yml)$'
+          kitchen_paths='^(supabase/migrations/.*|supabase/functions/dlice-orders/index\.ts|tests/contracts/kitchen-kds-offline-contract\.test\.mjs|\.github/workflows/(staging-kitchen-kds-contract|dlice-master-staging-acceptance)\.yml)$'
+          rest_paths='^(tests/staging/rest-deny-policy-runtime\.mjs|\.github/workflows/(staging-rest-deny-runtime|dlice-master-staging-acceptance)\.yml|supabase/migrations/20261027112330_explicit_deny_policies_server_only_tables\.sql)$'
+          owner_contract=false
+          owner_runtime=false
+          feature=false
+          internal_table=false
+          procurement=false
+          kitchen=false
+          rest_deny=false
+          p0_public=false
+          p0_browser=false
+          cors_probes=false
+          branch_ops=false
+          crm_disposable=false
+          stock_transfer=false
+          migration_replay=false
+          if [[ "$EVENT_NAME" == "pull_request" && "$BASE_REF" == "staging" ]]; then
+            # Run read-only contract/runtime-deny checks on every Staging PR.
+            # This avoids silently skipping acceptance when merge-ref path comparison is incomplete.
+            owner_contract=true
+            internal_table=true
+            procurement=true
+            kitchen=true
+            rest_deny=true
+            cors_probes=true
+            branch_ops=true
+            crm_disposable=true
+            stock_transfer=true
+            migration_replay=true
+          elif [[ "$EVENT_NAME" == "push" && "$REF_NAME" == "refs/heads/staging" ]]; then
+            has_path "$owner_paths" && owner_contract=true || true
+            has_path "$internal_paths" && internal_table=true || true
+            has_path "$procurement_paths" && procurement=true || true
+            has_path "$kitchen_paths" && kitchen=true || true
+            has_path "$rest_paths" && rest_deny=true || true
+            has_path "$owner_paths" && owner_runtime=true || true
+          elif [[ "$EVENT_NAME" == "push" && "$REF_NAME" == "refs/heads/feat/staging-purchase-requisitions-20261023" ]]; then
+            has_path "$procurement_paths" && procurement=true || true
+          fi
+          if [[ "$EVENT_NAME" == "pull_request" ]] || [[ "$EVENT_NAME" == "workflow_dispatch" ]] || [[ "$EVENT_NAME" == "push" && ( "$REF_NAME" == "refs/heads/staging" || "$REF_NAME" == "refs/heads/main" ) ]]; then
+            feature=true
+          fi
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            has_path "$migration_replay_paths" && migration_replay=true || true
+          fi
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            branch_ops=true
+            crm_disposable=true
+          fi
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            has_path "$crm_paths" && crm_disposable=true || true
+          fi
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            branch_ops=true
+            crm_disposable=true
+            migration_replay=true
+            p0_public=true
+            p0_browser=true
+            cors_probes=true
+          elif [[ "$EVENT_NAME" == "push" && ( "$REF_NAME" == "refs/heads/staging" || "$REF_NAME" == "refs/heads/chore/staging-role-account-identifiers" ) ]]; then
+            has_path "$p0_public_paths" && p0_public=true || true
+            has_path "$p0_browser_paths" && p0_browser=true || true
+          fi
+          if [[ "$EVENT_NAME" == "pull_request" && "$BASE_REF" == "staging" ]]; then
+            cors_probes=true
+          elif [[ "$EVENT_NAME" == "push" && "$REF_NAME" == "refs/heads/staging" ]]; then
+            has_path "$cors_paths" && cors_probes=true || true
+          fi
+
+          {
+            echo "owner_contract=$owner_contract"
+            echo "owner_runtime=$owner_runtime"
+            echo "feature=$feature"
+            echo "internal_table=$internal_table"
+            echo "procurement=$procurement"
+            echo "kitchen=$kitchen"
+            echo "rest_deny=$rest_deny"
+            echo "p0_public=$p0_public"
+            echo "p0_browser=$p0_browser"
+            echo "cors_probes=$cors_probes"
+            echo "branch_ops=$branch_ops"
+            echo "crm_disposable=$crm_disposable"
+            echo "stock_transfer=$stock_transfer"
+            echo "migration_replay=$migration_replay"
+          } >> "$GITHUB_OUTPUT"
+
+  owner-command-center-contract:
+    name: owner-command-center-contract
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.owner_contract == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout caller commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node tests/contracts/owner-command-center-contract.test.mjs
+
+  owner-command-center-runtime:
+    name: Owner-only read access and non-owner denial
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.owner_runtime == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Verify Staging Owner-only read endpoint
+        env:
+          STAGING_SUPABASE_URL: https://higoadrzxnhzbbwhdbmh.supabase.co
+          STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+        run: node tests/runtime/owner-command-center-readonly.mjs
+
+  feature-evidence-acceptance:
+    name: feature-evidence-acceptance
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.feature == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node scripts/verify-feature-evidence-gates.mjs
+
+  midtrans-provider-contracts:
+    name: midtrans-provider-contracts
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.feature == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node --test tests/contracts/midtrans-provider.test.mjs tests/contracts/midtrans-pos-db-adapter.test.mjs
+
+  internal-table-deny-policy-contract:
+    name: contract
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.internal_table == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node tests/staging/internal-table-deny-policy-contract.mjs
+
+  procurement-requisition-contract:
+    name: procurement-requisition-contract
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.procurement == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node tests/staging/procurement-requisition-contract.mjs
+
+  procurement-receiving-contract:
+    name: procurement-receiving-contract
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.procurement == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node tests/contracts/procurement-receiving-contract.mjs
+
+  procurement-contract:
+    name: contract
+    needs: [legacy-contract-path-filter, procurement-requisition-contract, procurement-receiving-contract]
+    if: always() && needs.legacy-contract-path-filter.outputs.procurement == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - name: Preserve the original required contract context
+        shell: bash
+        env:
+          REQUISITION: ${{ needs.procurement-requisition-contract.result }}
+          RECEIVING: ${{ needs.procurement-receiving-contract.result }}
+        run: |
+          if [[ "$REQUISITION" != "success" || "$RECEIVING" != "success" ]]; then
+            echo "::error::One or more Procurement/Supplier contracts did not succeed."
+            exit 1
+          fi
+          echo "PASS: procurement requisition and receiving contracts succeeded."
+
+  kitchen-kds-offline-contract:
+    name: kitchen-kds-offline-contract
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.kitchen == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node --test tests/contracts/kitchen-kds-offline-contract.test.mjs
+
+  rest-deny:
+    name: rest-deny
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.rest_deny == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      STAGING_SUPABASE_URL: https://higoadrzxnhzbbwhdbmh.supabase.co
+      STAGING_SUPABASE_PUBLIC_KEY: sb_publishable_IdIMH7cyqSpQzlOttr2HNw_EA0kJOVo
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: true
+      - uses: ./.github/actions/node-contract
+        with:
+          node_version: "22"
+          test_command: node tests/staging/rest-deny-policy-runtime.mjs
+
+  public-p0:
+    name: Staging public P0 HTTP checks
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.p0_public == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Staging test branch
+        uses: actions/checkout@v4
+        with:
+          ref: staging
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate exact Staging origin
+        id: preview
+        env:
+          PREVIEW_URL: ${{ inputs.preview_url || 'https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app' }}
+        run: |
+          node --input-type=module <<'NODE'
+          const u = new URL(process.env.PREVIEW_URL);
+          const expected = "https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app";
+          if (u.origin !== expected || u.protocol !== "https:") {
+            console.error("Blocked: origin is not the approved staging Preview host.");
+            process.exit(2);
+          }
+          await import("node:fs/promises").then(({ appendFile }) =>
+            appendFile(process.env.GITHUB_OUTPUT, "origin=" + u.origin + "\n"));
+          console.log("Approved staging origin validated.");
+          NODE
+      - name: Run non-mutating public P0 HTTP, CORS, and anonymous RLS checks
+        env:
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_EDGE_FUNCTION_URL: ${{ secrets.STAGING_EDGE_FUNCTION_URL }}
+          ALLOWED_PREVIEW_ORIGIN: ${{ steps.preview.outputs.origin }}
+          DISALLOWED_ORIGIN: https://dlice-p0-negative.invalid
+          P0_PUBLIC_ONLY: "true"
+        run: |
+          set -o pipefail
+          node tests/staging/p0-http-smoke.mjs 2>&1 | tee public-p0-results.log
+      - name: Upload public P0 result log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-public-p0-results-${{ github.run_id }}
+          path: public-p0-results.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  browser-smoke:
+    name: Staging browser smoke
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.p0_browser == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    permissions:
+      contents: read
+    concurrency:
+      group: staging-p0-smoke-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout Staging test branch
+        uses: actions/checkout@v4
+        with:
+          ref: staging
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run desktop and mobile browser smoke tests
+        env:
+          PREVIEW_URL: ${{ inputs.preview_url || 'https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app' }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          set -o pipefail
+          node tests/staging/browser-smoke.mjs 2>&1 | tee browser-smoke-results.log
+      - name: Upload browser result log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-browser-smoke-results-${{ github.run_id }}
+          path: browser-smoke-results.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  cors-probes:
+    name: Staging runtime CORS probes
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.cors_probes == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Probe exact allowed, denied, and absent origins
+        env:
+          FUNCTION_URL: https://higoadrzxnhzbbwhdbmh.supabase.co/functions/v1/dlice-orders
+          ALLOWED_ORIGIN: https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app
+          FOREIGN_ORIGIN: https://cors-probe-foreign.invalid
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          probe() {
+            local label="$1" origin_mode="$2" origin_value="$3"
+            local headers="$tmp/$label.headers" body="$tmp/$label.body"
+            local -a args=(-sS --max-time 25 -D "$headers" -o "$body" -w '%{http_code}' -X OPTIONS
+              "$FUNCTION_URL"
+              -H 'Access-Control-Request-Method: POST'
+              -H 'Access-Control-Request-Headers: authorization, apikey, content-type')
+            if [[ "$origin_mode" == "set" ]]; then args+=(-H "Origin: $origin_value"); fi
+            local status
+            status="$(curl "${args[@]}")"
+            local acao
+            acao="$(awk 'BEGIN{IGNORECASE=1} /^access-control-allow-origin:/ {sub(/^[^:]*:[[:space:]]*/, ""); sub(/\r$/, ""); print}' "$headers" | tail -n1)"
+            printf '%s status=%s ACAO=%s\n' "$label" "$status" "${acao:-<absent>}"
+            printf '%s' "$status" > "$tmp/$label.status"
+            printf '%s' "$acao" > "$tmp/$label.acao"
+          }
+          probe allowed set "$ALLOWED_ORIGIN"
+          probe foreign set "$FOREIGN_ORIGIN"
+          probe absent absent ''
+          allowed_status="$(cat "$tmp/allowed.status")"
+          allowed_acao="$(cat "$tmp/allowed.acao")"
+          foreign_status="$(cat "$tmp/foreign.status")"
+          foreign_acao="$(cat "$tmp/foreign.acao")"
+          absent_acao="$(cat "$tmp/absent.acao")"
+          [[ "$allowed_status" =~ ^2[0-9][0-9]$ ]] || { echo 'FAIL: registered origin did not receive an allowed HTTP status'; exit 1; }
+          [[ "$allowed_acao" == "$ALLOWED_ORIGIN" ]] || { echo 'FAIL: ACAO does not exactly match registered origin'; exit 1; }
+          [[ "$foreign_status" == "403" ]] || { echo 'FAIL: foreign origin was not rejected with HTTP 403'; exit 1; }
+          [[ -z "$foreign_acao" ]] || { echo 'FAIL: foreign origin received ACAO'; exit 1; }
+          [[ -z "$absent_acao" ]] || { echo 'FAIL: request without Origin received fallback ACAO'; exit 1; }
+          echo 'PASS: all three runtime CORS probes passed.'
+
+
+
+  cashier-access-verification:
+    name: Staging Cashier access verification
+    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_access_verification == true
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+      CONFIRM_STAGING_ACCESS_VERIFICATION: ${{ inputs.confirm_staging_access_verification }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Require explicit confirmation and exact staging identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${CONFIRM_STAGING_ACCESS_VERIFICATION}" == "true" ]]
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]]
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]]
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_CASHIER_USER_ID; do
+            [[ -n "${!key}" ]] || { echo "::error::Missing ${key}; no access probes may run."; exit 1; }
+          done
+          [[ "${STAGING_OWNER_USER_ID}" =~ ^[0-9a-fA-F-]{36}$ ]]
+          [[ "${STAGING_CASHIER_USER_ID}" =~ ^[0-9a-fA-F-]{36}$ ]]
+          [[ "${STAGING_OWNER_USER_ID}" != "${STAGING_CASHIER_USER_ID}" ]]
+          node --input-type=module <<'NODE'
+          import { isServiceRoleKey } from "./tests/runtime/supabase-api-key.mjs";
+          if (!isServiceRoleKey(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY)) throw new Error("Staging service-role key format is invalid.");
+          NODE
+      - name: Verify existing Cashier POS-only membership and branch isolation
+        run: node tests/staging/cashier-access-positive.mjs
+      - name: Upload sanitized Cashier access evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-cashier-access-evidence-${{ github.run_id }}
+          path: artifacts/cashier-access-evidence.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  cashier-pos-e6:
+    name: Existing-user Cashier POS E6
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+      - cashier-access-verification
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_staging_pos_mutations == true
+      && needs.quality-contracts.result == 'success'
+      && needs.mutation-policy.result == 'success'
+      && needs.backup-restore.result == 'success'
+      && needs.branch-concurrency.result == 'success'
+      && needs.public-p0.result == 'success'
+      && needs.browser-smoke.result == 'success'
+      && needs.cors-probes.result == 'success'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.tenant-isolation.outputs.acceptance_status == 'success'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+      && needs.cashier-access-verification.result == 'success'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_pos_mutations }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax-check the Owner-approved POS E6 runner
+        run: node --check tests/staging/kds-pos-stock-positive.mjs
+      - name: Require explicit confirmation and exact staging target
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          [[ "${CONFIRM_STAGING_MUTATIONS}" == "true" ]]
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]]
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]]
+          for key in STAGING_SUPABASE_ANON_KEY STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_CASHIER_USER_ID; do
+            if [[ -z "${!key}" ]]; then
+              echo "::error title=STAGING PREFLIGHT BLOCKED::${key} is missing; no mutations may run."
+              exit 1
+            fi
+          done
+          node --input-type=module <<'NODE'
+          import { isServiceRoleKey } from "./tests/runtime/supabase-api-key.mjs";
+          if (!isServiceRoleKey(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY)) throw new Error("Staging service-role key format is invalid.");
+          NODE
+      - name: Record Platform Owner Cashier/POS access approval
+        run: node tests/staging/owner-cashier-access-attestation.mjs
+      - name: Verify existing Cashier/POS membership and branch isolation
+        run: node tests/staging/cashier-access-positive.mjs
+      - name: Validate Cashier access acceptance evidence
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const evidence = JSON.parse(readFileSync("artifacts/cashier-access-evidence.json", "utf8"));
+          const cashierId = process.env.STAGING_CASHIER_USER_ID || "";
+          const expectedTarget = cashierId.length > 12 ? cashierId.slice(0, 8) + "…" + cashierId.slice(-4) : cashierId;
+          if (evidence.result !== "PASS" || !cashierId || evidence.target_user_id !== expectedTarget) {
+            throw new Error("Cashier access acceptance did not produce PASS for the designated existing user.");
+          }
+          NODE
+      - name: Run Owner-approved POS → offline replay → production → KDS → Finished Goods → cash reconciliation → shift close E6
+        id: cashier_pos_e2e
+        run: node tests/staging/kds-pos-stock-positive.mjs
+      - name: Validate Cashier POS E2E reconciliation evidence
+        if: always() && steps.cashier_pos_e2e.outcome != 'skipped'
+        run: |
+          node --input-type=module <<'NODE'
+          import { existsSync, readFileSync } from "node:fs";
+          const path = "artifacts/kds-pos-stock-reconciliation.json";
+          if (!existsSync(path)) throw new Error("Cashier POS reconciliation artifact is missing.");
+          const evidence = JSON.parse(readFileSync(path, "utf8"));
+          if (evidence.status !== "PASS" || !evidence.cashier_user_id || !evidence.sale_id ||
+              !evidence.ticket_id || !evidence.cash_reconciliation_id || !evidence.shift_close) {
+            throw new Error("Cashier POS E2E did not produce complete reconciliation evidence.");
+          }
+          NODE
+      - name: Upload sanitized Cashier access and Owner-approved POS E6 evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-cashier-pos-e6-${{ github.run_id }}
+          path: |
+            artifacts/cashier-access-evidence.json
+            artifacts/kds-pos-stock-reconciliation.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  procurement-positive-e2e:
+    name: Staging Procurement P2P positive E2E
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_staging_procurement_mutations == true
+      && needs.quality-contracts.result == 'success'
+      && needs.mutation-policy.result == 'success'
+      && needs.backup-restore.result == 'success'
+      && needs.branch-concurrency.result == 'success'
+      && needs.public-p0.result == 'success'
+      && needs.browser-smoke.result == 'success'
+      && needs.cors-probes.result == 'success'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.tenant-isolation.outputs.acceptance_status == 'success'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Preflight fixed staging target, requester and Finance identities
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_USER_ID }}
+          STAGING_QA_FINANCE_CONTROLLER_EMAIL: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_EMAIL }}
+          STAGING_QA_FINANCE_CONTROLLER_PASSWORD: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_PASSWORD }}
+        run: |
+          set +x
+          missing=0
+          for key in STAGING_SUPABASE_URL STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_BRANCH_MANAGER_USER_ID STAGING_FINANCE_USER_ID STAGING_QA_FINANCE_CONTROLLER_EMAIL STAGING_QA_FINANCE_CONTROLLER_PASSWORD; do
+            if [ -z "${!key}" ]; then
+              echo "::error title=STAGING PREFLIGHT BLOCKED::$key is missing; no business-flow mutations may run."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            mkdir -p artifacts
+            printf '{"schema_version":1,"result":"blocked","stage":"preflight","reason":"passwordless_staging_auth_configuration_missing","environment":"staging"}\n' > artifacts/procurement-reconciliation.json
+            exit 2
+          fi
+          if [ "$STAGING_SUPABASE_URL" != "https://higoadrzxnhzbbwhdbmh.supabase.co" ]; then
+            echo "::error title=STAGING PREFLIGHT BLOCKED::Staging URL does not match the fixed staging project."
+            mkdir -p artifacts
+            printf '{"schema_version":1,"result":"blocked","stage":"preflight","reason":"staging_target_mismatch","environment":"staging"}\n' > artifacts/procurement-reconciliation.json
+            exit 2
+          fi
+          if ! node --input-type=module <<'NODE'
+          import { isServiceRoleKey } from "./tests/runtime/supabase-api-key.mjs";
+          if (!isServiceRoleKey(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY)) process.exit(1);
+          NODE
+          then
+            mkdir -p artifacts
+            printf '{"schema_version":1,"result":"blocked","stage":"preflight","reason":"service_role_key_format_invalid","environment":"staging"}\n' > artifacts/procurement-reconciliation.json
+            echo "::error title=STAGING PREFLIGHT BLOCKED::Service-role key format is invalid; no business-flow mutations ran."
+            exit 2
+          fi
+      - name: Run positive P2P E2E with separate existing Finance identity
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_USER_ID }}
+          STAGING_QA_FINANCE_CONTROLLER_EMAIL: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_EMAIL }}
+          STAGING_QA_FINANCE_CONTROLLER_PASSWORD: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_PASSWORD }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+        run: node tests/staging/procurement-receiving-positive.mjs
+      - name: Validate reconciliation artifact even when the E2E fails
+        if: always()
+        run: |
+          mkdir -p artifacts
+          file=artifacts/procurement-reconciliation.json
+          if [ ! -s "$file" ] || ! node -e 'const fs=require("node:fs"); const x=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); if (!x || typeof x !== "object" || typeof x.result !== "string") process.exit(1)' "$file" 2>/dev/null; then
+            printf '{"schema_version":1,"result":"failed","stage":"artifact_validation","reason":"missing_or_invalid_reconciliation_artifact","environment":"staging"}\n' > "$file"
+            echo "::error title=Reconciliation artifact invalid::A missing or invalid procurement artifact was replaced with explicit failed evidence."
+            exit 1
+          fi
+      - name: Upload sanitized procurement reconciliation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: procurement-reconciliation-${{ github.run_id }}
+          path: artifacts/procurement-reconciliation.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  owner-import:
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_owner_price_import == true
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 20
+    concurrency:
+      group: staging-owner-reseller-pricelist-import
+      cancel-in-progress: false
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      RESELLER_PRICE_APPROVED_MANIFEST_SHA256: ${{ secrets.RESELLER_PRICE_APPROVED_MANIFEST_SHA256 }}
+      RESELLER_PRICE_ACTION: import
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_owner_price_import }}
+      RESELLER_PRICE_EFFECTIVE_FROM: ${{ inputs.effective_from }}
+      RESELLER_PRICE_APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
+    steps:
+      - name: Require trusted Staging ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/staging" || {
+            echo "::error::Owner price import is restricted to the trusted Staging branch."
+            exit 1
+          }
+          test "$CONFIRM_STAGING_MUTATIONS" = "true" || {
+            echo "::error::Set confirm_owner_price_import=true before importing."
+            exit 1
+          }
+          test -n "$RESELLER_PRICE_EFFECTIVE_FROM" || {
+            echo "::error::Owner price import requires effective_from."
+            exit 1
+          }
+          test -n "$RESELLER_PRICE_APPROVAL_REFERENCE" || {
+            echo "::error::Owner price import requires approval_reference."
+            exit 1
+          }
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Validate protected Staging secrets without printing values
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID RESELLER_PRICE_APPROVED_MANIFEST_SHA256; do
+            test -n "${!key}" || {
+              echo "::error::Missing required GitHub Environment secret: $key"
+              exit 1
+            }
+          done
+      - name: Execute authenticated Owner reseller pricelist import
+        run: node scripts/qa/owner-reseller-pricelist-import-staging.mjs
+      - name: Upload sanitized import and reconciliation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: owner-reseller-pricelist-import-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/owner-reseller-pricelist-import.json
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  resolver-boundaries:
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_reseller_price_boundaries == true
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 35
+    concurrency:
+      group: staging-reseller-price-boundaries
+      cancel-in-progress: false
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_reseller_price_boundaries }}
+    steps:
+      - name: Require explicit confirmation and approved Staging target
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/staging"
+          test "$CONFIRM_STAGING_MUTATIONS" = "true"
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_RESELLER_USER_ID; do
+            test -n "${!key}" || {
+              echo "::error::Missing required GitHub Environment secret: $key"
+              exit 1
+            }
+          done
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Run authenticated 13-point resolver, invalid-quantity and browser-price-tampering acceptance
+        run: node scripts/qa/reseller-price-boundary-staging.mjs
+      - name: Upload sanitized resolver and immutable-snapshot evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reseller-price-boundaries-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/reseller-price-boundary-acceptance.json
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  authenticated-reseller-e6:
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_reseller_e6_mutations == true
+      && vars.RESELLER_E6_FIXTURE_PROVISIONING_READY == 'true'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 35
+    concurrency:
+      group: reseller-e6-staging-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY || secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+      STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+      STAGING_CASHIER_EMAIL: ${{ secrets.STAGING_CASHIER_EMAIL }}
+      STAGING_CASHIER_PASSWORD: ${{ secrets.STAGING_CASHIER_PASSWORD }}
+      STAGING_FINANCE_USER_ID: ${{ secrets.STAGING_FINANCE_USER_ID }}
+      STAGING_FINANCE_EMAIL: ${{ secrets.STAGING_FINANCE_EMAIL }}
+      STAGING_FINANCE_PASSWORD: ${{ secrets.STAGING_FINANCE_PASSWORD }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_reseller_e6_mutations }}
+    steps:
+      - name: Require trusted Staging ref, explicit confirmation and fixed project
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]]
+          [[ "${CONFIRM_STAGING_MUTATIONS}" == "true" ]]
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]]
+          for key in STAGING_SUPABASE_ANON_KEY STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_RESELLER_USER_ID STAGING_CASHIER_USER_ID STAGING_CASHIER_EMAIL STAGING_CASHIER_PASSWORD STAGING_FINANCE_USER_ID STAGING_FINANCE_EMAIL STAGING_FINANCE_PASSWORD; do
+            [[ -n "${!key}" ]] || { echo "::error::Missing protected Staging secret: ${key}"; exit 1; }
+          done
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate service-role key format without printing it
+        shell: bash
+        run: |
+          set +x
+          node --input-type=module <<'NODE'
+          import { isServiceRoleKey } from "./tests/runtime/supabase-api-key.mjs";
+          if (!isServiceRoleKey(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY)) {
+            throw new Error("Staging service-role key format is invalid.");
+          }
+          NODE
+      - name: Install QA-only QR image generator and browser
+        run: |
+          python -m pip install --disable-pip-version-check "qrcode[pil]"
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run authenticated Reseller payment, approval, settlement and Finance E2E
+        run: node scripts/qa/reseller-e6-staging.mjs
+
+
+  cookies-reseller-order:
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_cookies_order_mutations == true
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 45
+    concurrency:
+      group: staging-cookies-reseller-order-acceptance
+      cancel-in-progress: false
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_cookies_order_mutations }}
+    steps:
+      - name: Validate explicit Staging authorization and approved project
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/staging"
+          test "$CONFIRM_STAGING_MUTATIONS" = "true"
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY; do
+            test -n "${!key}" || { echo "::error::Missing required GitHub Environment secret: $key"; exit 1; }
+          done
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Run authenticated 13-order Cookies tier matrix, H-2, idempotency and snapshot reconciliation
+        run: node scripts/qa/reseller-cookies-order-staging.mjs
+      - name: Upload sanitized Cookies order reconciliation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reseller-cookies-order-acceptance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/reseller-cookies-order-acceptance.json
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  authenticated-reseller-order:
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_reseller_order_mutations == true
+      && vars.RESELLER_ORDER_E2E_FIXTURE_READY == 'true'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    concurrency:
+      group: reseller-sales-order-staging-e2e
+      cancel-in-progress: false
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY || secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_reseller_order_mutations }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "20"
+      - name: Validate explicit candidate authorization and fixed Staging target
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co" || { echo "::error::Refusing non-Staging Supabase URL"; exit 2; }
+          test "$CONFIRM_STAGING_MUTATIONS" = "true" || { echo "::error::Explicit Staging mutation confirmation is required"; exit 2; }
+      - name: Run authenticated reseller sales-order E2E and database reconciliation
+        run: node scripts/qa/reseller-sales-order-staging.mjs
+
+
+  provision-reseller-permission-fixture:
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_reseller_permission_fixture == true
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    concurrency:
+      group: staging-reseller-permission-fixture
+      cancel-in-progress: false
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_RESELLER_USER_ID: ${{ secrets.STAGING_RESELLER_USER_ID }}
+    steps:
+      - name: Require trusted Staging ref and explicit fixture confirmation
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/staging"
+          test "${{ inputs.confirm_reseller_permission_fixture }}" = "true"
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+          for key in STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_RESELLER_USER_ID; do
+            test -n "${!key}" || { echo "::error::Missing required protected Staging secret: $key"; exit 1; }
+          done
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Verify exact existing reseller fixture and apply audited Owner permission RPC
+        run: node scripts/qa/provision-reseller-permissions-staging.mjs
+      - name: Upload sanitized Owner permission audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reseller-permission-provisioning-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/reseller-permission-provisioning.json
+          if-no-files-found: warn
+          retention-days: 30
+
+
+
+  qa-finance-controller-provisioning:
+    name: Provision dedicated Staging QA Finance Controller
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_qa_finance_controller_provisioning == true
+      && needs.quality-contracts.result == 'success'
+      && needs.mutation-policy.result == 'success'
+      && needs.backup-restore.result == 'success'
+      && needs.branch-concurrency.result == 'success'
+      && needs.public-p0.result == 'success'
+      && needs.browser-smoke.result == 'success'
+      && needs.cors-probes.result == 'success'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.tenant-isolation.outputs.acceptance_status == 'success'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Require explicit provisioning confirmation and fixed Staging target
+        env:
+          CONFIRM_QA_FINANCE_CONTROLLER_PROVISIONING: ${{ inputs.confirm_qa_finance_controller_provisioning }}
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_QA_FINANCE_CONTROLLER_EMAIL: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_EMAIL }}
+          STAGING_QA_FINANCE_CONTROLLER_PASSWORD: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_PASSWORD }}
+        run: |
+          set +x
+          set -euo pipefail
+          [[ "$CONFIRM_QA_FINANCE_CONTROLLER_PROVISIONING" == "true" ]]
+          [[ "$GITHUB_REF" == "refs/heads/staging" ]]
+          [[ "$STAGING_SUPABASE_URL" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]]
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_BRANCH_MANAGER_USER_ID STAGING_QA_FINANCE_CONTROLLER_EMAIL STAGING_QA_FINANCE_CONTROLLER_PASSWORD; do
+            [[ -n "${!key}" ]] || { echo "::error::Missing ${key}; no identity provisioning may run."; exit 1; }
+          done
+          node --input-type=module <<'NODE'
+          import { isServiceRoleKey } from "./tests/runtime/supabase-api-key.mjs";
+          if (!isServiceRoleKey(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY)) throw new Error("Staging service-role key format is invalid.");
+          NODE
+      - name: Provision the dedicated least-privilege Finance Controller through the approved script
+        env:
+          CONFIRM_QA_FINANCE_CONTROLLER_PROVISIONING: ${{ inputs.confirm_qa_finance_controller_provisioning }}
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+          STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
+          STAGING_QA_FINANCE_CONTROLLER_EMAIL: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_EMAIL }}
+          STAGING_QA_FINANCE_CONTROLLER_PASSWORD: ${{ secrets.STAGING_QA_FINANCE_CONTROLLER_PASSWORD }}
+        run: node scripts/qa/provision-qa-finance-controller-staging.mjs
+      - name: Upload sanitized QA Finance provisioning evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-qa-finance-controller-provisioning-${{ github.run_id }}
+          path: artifacts/qa-finance-controller-provisioning.json
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  staging-it-identity-provisioning:
+    name: Create Auth-only STAGING_IT identity
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_create_it_identity == true
+      && inputs.identity_email != ''
+      && needs.quality-contracts.result == 'success'
+      && needs.mutation-policy.result == 'success'
+      && needs.backup-restore.result == 'success'
+      && needs.branch-concurrency.result == 'success'
+      && needs.public-p0.result == 'success'
+      && needs.browser-smoke.result == 'success'
+      && needs.cors-probes.result == 'success'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.tenant-isolation.outputs.acceptance_status == 'success'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Require trusted Staging ref and explicit confirmation
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]]
+          [[ "${{ inputs.confirm_create_it_identity }}" == "true" ]]
+          [[ -n "${{ inputs.identity_email }}" ]]
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Create and verify Auth-only IT identity
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_IT_IDENTITY_EMAIL: ${{ inputs.identity_email }}
+        run: node tests/staging/provision-it-auth-only.mjs
+
+
+  owner-auth-repair:
+    name: Repair existing Staging Platform Owner Auth metadata
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_owner_auth_repair == true
+      && inputs.owner_auth_repair_user_id != ''
+      && needs.quality-contracts.result == 'success'
+      && needs.mutation-policy.result == 'success'
+      && needs.backup-restore.result == 'success'
+      && needs.branch-concurrency.result == 'success'
+      && needs.public-p0.result == 'success'
+      && needs.browser-smoke.result == 'success'
+      && needs.cors-probes.result == 'success'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Require trusted Staging target and explicit Owner UUID
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]]
+          [[ "${{ inputs.confirm_owner_auth_repair }}" == "true" ]]
+          [[ "${{ inputs.owner_auth_repair_user_id }}" =~ ^[0-9a-fA-F-]{36}$ ]]
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+      - name: Update existing Owner claim through Supabase Auth Admin
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          OWNER_USER_ID: ${{ inputs.owner_auth_repair_user_id }}
+        run: |
+          set -euo pipefail
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]]
+          test -n "${STAGING_SUPABASE_SERVICE_ROLE_KEY}"
+          node scripts/set-staging-platform-owner.mjs --confirm-staging-owner-uuid "$OWNER_USER_ID"
+
+
+  e6-fixture-cleanup:
+    name: Staging E6 fixture inventory / guarded cleanup preflight
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+      - authenticated-e6
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_e6_fixture_cleanup == true
+      && (inputs.e6_cleanup_action == 'dry_run' || inputs.e6_cleanup_action == 'delete_accounts')
+      && needs.quality-contracts.result == 'success'
+      && needs.mutation-policy.result == 'success'
+      && needs.backup-restore.result == 'success'
+      && needs.branch-concurrency.result == 'success'
+      && needs.public-p0.result == 'success'
+      && needs.browser-smoke.result == 'success'
+      && needs.cors-probes.result == 'success'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.tenant-isolation.outputs.acceptance_status == 'success'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+      && needs.authenticated-e6.result == 'success'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Validate action, confirmation and exact Staging target
+        env:
+          ACTION: ${{ inputs.e6_cleanup_action }}
+          CONFIRMATION: ${{ inputs.e6_cleanup_confirmation }}
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$ACTION" = "dry_run" || test "$ACTION" = "delete_accounts"
+          if [ "$ACTION" = "delete_accounts" ]; then
+            test "$CONFIRMATION" = "DELETE-72-E6-STAGING" || { echo "::error::Konfirmasi tidak cocok"; exit 1; }
+          fi
+          test -n "$STAGING_DATABASE_URL"
+          test -n "$STAGING_SUPABASE_URL"
+          test -n "$STAGING_SUPABASE_SERVICE_ROLE_KEY"
+          test "$STAGING_SUPABASE_URL" = "https://higoadrzxnhzbbwhdbmh.supabase.co"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install cleanup preflight runtime dependencies
+        run: python -m pip install --disable-pip-version-check psycopg[binary]==3.2.9 requests==2.32.5
+      - name: Inventory allowlisted E6 accounts and fail closed on unresolved dependencies
+        env:
+          ACTION: ${{ inputs.e6_cleanup_action }}
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -o pipefail
+          python scripts/qa/e6-fixture-cleanup.py 2>&1 | tee e6-fixture-cleanup.log
+      - name: Upload E6 fixture inventory log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-e6-fixture-cleanup-${{ github.run_id }}
+          path: e6-fixture-cleanup.log
+          if-no-files-found: warn
+          retention-days: 30
+
+  branch-operations-disposable-replay:
+    name: Branch Operations disposable migration replay
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.branch_ops == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact candidate commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+
+      - name: Initialize local Supabase config when absent
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase --version
+          if [[ ! -f supabase/config.toml ]]; then
+            supabase init --force
+          fi
+          if [[ ! -f supabase/config.toml ]]; then
+            supabase config convert --to toml
+          fi
+          test -f supabase/config.toml
+
+      - name: Verify official CLI-generated migration is present
+        shell: bash
+        run: |
+          set -euo pipefail
+          migration="supabase/migrations/20261128030033_20261128024514_branch_operations_persistence.sql"
+          draft="docs/implementation/sql/BRANCH_OPERATIONS_CONCRETE_PERSISTENCE_DRAFT.sql"
+          test -s "$migration"
+          test -s "$draft"
+          cmp -s "$migration" "$draft"
+          echo "Verified committed CLI-generated migration: $migration"
+      - name: Inject canonical tenant fixtures into disposable replay only
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture="tests/fixtures/canonical-tenant-replay.sql"
+          target="supabase/migrations/20261212192429_canonical_tenant_replay_fixture.sql"
+          test -s "$fixture"
+          test ! -e "$target"
+          cp "$fixture" "$target"
+          echo "Injected canonical internal/isolation/reseller tenant fixtures into this disposable job workspace only."
+      - name: Configure isolated disposable Supabase ports
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_port="$(python3 - <<'PY'
+          import os, socket
+          seed = 30000 + (int(os.environ["GITHUB_RUN_ID"]) % 500) * 5
+          for offset in range(0, 2500, 5):
+              base = 30000 + ((seed - 30000 + offset) % 2500)
+              sockets = []
+              try:
+                  for port in range(base, base + 5):
+                      sock = socket.socket()
+                      sock.bind(("0.0.0.0", port))
+                      sockets.append(sock)
+                  print(base)
+                  break
+              except OSError:
+                  pass
+              finally:
+                  for sock in sockets:
+                      sock.close()
+          else:
+              raise SystemExit("No available isolated port block")
+          PY
+          )"
+          sed -i \
+            -e "s/^project_id = .*/project_id = \"dlice-branch-ops-${GITHUB_RUN_ID}\"/" \
+            -e "s/^port = 54321$/port = $((base_port + 1))/" \
+            -e "s/^port = 54322$/port = $((base_port + 2))/" \
+            -e "s/^shadow_port = 54320$/shadow_port = ${base_port}/" \
+            -e "s/^port = 54323$/port = $((base_port + 3))/" \
+            -e "s/^port = 54324$/port = $((base_port + 4))/" \
+            supabase/config.toml
+      - name: Start isolated disposable Supabase stack
+        run: supabase start --exclude inbucket
+
+      - name: Replay all canonical migrations
+        run: supabase db reset
+
+      - name: Run Branch Operations pgTAP and complete database suite
+        run: supabase test db
+
+      - name: Stop and discard disposable database
+        if: always()
+        run: supabase stop --no-backup
+
+
+
+  crm-disposable-replay:
+    name: CRM disposable database replay and security
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.crm_disposable == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact candidate commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+      - name: Initialize local Supabase config when absent
+        run: |
+          if [ ! -f supabase/config.toml ] && [ ! -f supabase/config.jsonc ] && [ ! -f supabase/config.json ]; then
+            supabase init --force
+          fi
+          if [ ! -f supabase/config.toml ]; then
+            supabase config convert --to toml
+          fi
+          test -f supabase/config.toml || { echo "Supabase CLI did not produce supabase/config.toml"; exit 1; }
+      - name: Configure isolated disposable Supabase ports
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_port="$(python3 - <<'PY'
+          import os, socket
+          seed = 30000 + (int(os.environ["GITHUB_RUN_ID"]) % 500) * 5
+          for offset in range(0, 2500, 5):
+              base = 30000 + ((seed - 30000 + offset) % 2500)
+              sockets = []
+              try:
+                  for port in range(base, base + 5):
+                      sock = socket.socket()
+                      sock.bind(("0.0.0.0", port))
+                      sockets.append(sock)
+                  print(base)
+                  break
+              except OSError:
+                  pass
+              finally:
+                  for sock in sockets:
+                      sock.close()
+          else:
+              raise SystemExit("No available isolated port block")
+          PY
+          )"
+          sed -i \
+            -e "s/^project_id = .*/project_id = \"dlice-crm-${GITHUB_RUN_ID}\"/" \
+            -e "s/^port = 54321$/port = $((base_port + 1))/" \
+            -e "s/^port = 54322$/port = $((base_port + 2))/" \
+            -e "s/^shadow_port = 54320$/shadow_port = ${base_port}/" \
+            -e "s/^port = 54323$/port = $((base_port + 3))/" \
+            -e "s/^port = 54324$/port = $((base_port + 4))/" \
+            supabase/config.toml
+          echo "LOCAL_DB_URL=postgresql://postgres:postgres@127.0.0.1:$((base_port + 2))/postgres" >> "$GITHUB_ENV"
+      - name: Inject isolated tenant fixture before Supabase startup
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Supabase startup applies migrations; fixture must exist before start.
+          cp tests/fixtures/canonical-tenant-replay.sql \
+            supabase/migrations/20261212192429_canonical_tenant_replay_fixture.sql
+          echo "Repository source migrations: $(find supabase/migrations -maxdepth 1 -name '*.sql' ! -name '20261212192429_canonical_tenant_replay_fixture.sql' | wc -l)"
+          echo "Disposable replay migrations including fixture: $(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)"
+      - name: Start disposable local Supabase stack
+        run: supabase start --exclude inbucket
+      - name: Replay canonical repository migrations with isolated tenant fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase db reset --no-seed
+      - name: Verify canonical CRM schema after migration replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing="$(psql "$LOCAL_DB_URL" -tA -v ON_ERROR_STOP=1 -c "select coalesce(string_agg(required.name, ',' order by required.name), '') from unnest(array['crm_customers','crm_customer_consent_events','crm_loyalty_ledger','crm_rewards','crm_reward_vouchers','crm_transaction_links','crm_marketing_campaigns','crm_campaign_recipients','crm_voucher_consumptions','crm_loyalty_earning_rules','crm_financial_close_projections','crm_campaign_outbox','crm_campaign_provider_events','crm_campaign_attributions','crm_campaign_costs','crm_campaign_provider_configs','crm_loyalty_point_allocations','crm_customer_segments','crm_customer_segment_snapshots','crm_customer_segment_memberships']) as required(name) where to_regclass('public.' || required.name) is null;")"
+          if [ -n "$missing" ]; then
+            echo "::error title=CRM schema incomplete::Missing canonical CRM tables: $missing"
+            exit 1
+          fi
+          rpc_acl="$(psql "$LOCAL_DB_URL" -tA -v ON_ERROR_STOP=1 -c "select (to_regprocedure('public.crm_refresh_customer_segment_atomic(uuid,uuid,uuid,text)') is not null)::text || ':' || has_function_privilege('service_role',to_regprocedure('public.crm_refresh_customer_segment_atomic(uuid,uuid,uuid,text)'),'EXECUTE')::text || ':' || has_function_privilege('authenticated',to_regprocedure('public.crm_refresh_customer_segment_atomic(uuid,uuid,uuid,text)'),'EXECUTE')::text;")"
+          if [ "$rpc_acl" != "true:true:false" ]; then
+            echo "::error title=CRM segmentation RPC ACL invalid::Expected RPC present, service_role execute, authenticated execute denied; got $rpc_acl"
+            exit 1
+          fi
+          echo "Verified all 20 canonical CRM tables and segmentation RPC ACL."
+      - name: Run CRM, HR and eight-domain pgTAP workflow contracts
+        run: supabase test db
+      - name: Stop and discard disposable database
+        if: always()
+        run: supabase stop --no-backup
+
+
+  stock-transfer-tenant-boundary:
+    name: Stock transfer same-tenant boundary regression
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.stock_transfer == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run API authorization contract
+        run: node --test tests/contracts/stock-transfer-tenant-boundary.test.mjs
+      - name: Run disposable PostgreSQL trigger regression
+        env:
+          PGPASSWORD: postgres
+        run: psql --host 127.0.0.1 --username postgres --dbname postgres --set ON_ERROR_STOP=1 --file tests/sql/stock-transfer-tenant-boundary-20261120.sql
+      - name: Run concurrent tenant reassignment race regression
+        env:
+          PGPASSWORD: postgres
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql --host 127.0.0.1 --username postgres --dbname postgres --set ON_ERROR_STOP=1 \
+            --command "BEGIN; UPDATE public.branches SET tenant_id = '00000000-0000-4000-8000-000000000002' WHERE id = '90000000-0000-4000-8000-000000000005'; SELECT pg_sleep(2); COMMIT" &
+          reassign_pid=$!
+          sleep 0.3
+          set +e
+          race_output=$(psql --host 127.0.0.1 --username postgres --dbname postgres --set ON_ERROR_STOP=1 \
+            --command "INSERT INTO public.stock_transfers (id, source_branch_id, destination_branch_id) VALUES ('a0000000-0000-4000-8000-000000000005', '90000000-0000-4000-8000-000000000005', '90000000-0000-4000-8000-000000000006')" 2>&1)
+          race_status=$?
+          set -e
+          wait "$reassign_pid"
+          if [ "$race_status" -eq 0 ]; then
+            echo "FAIL: concurrent cross-tenant transfer was accepted"
+            exit 1
+          fi
+          if ! grep -q "stock_transfer_cross_tenant_forbidden" <<<"$race_output"; then
+            echo "$race_output"
+            echo "FAIL: race was rejected for an unexpected reason"
+            exit 1
+          fi
+          remaining=$(psql --host 127.0.0.1 --username postgres --dbname postgres --tuples-only --no-align \
+            --command "SELECT count(*) FROM public.stock_transfers WHERE id = 'a0000000-0000-4000-8000-000000000005'")
+          test "$remaining" = "0"
+          echo "PASS: row-lock serialization rejects transfer racing with tenant reassignment."
+
+
+
+  disposable-migration-replay:
+    name: Full disposable local Supabase migration replay
+    needs: legacy-contract-path-filter
+    if: needs.legacy-contract-path-filter.outputs.migration_replay == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    concurrency:
+      group: master-disposable-migration-replay-${{ github.ref }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact candidate SHA
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+      - name: Syntax-check disposable migration replay
+        run: bash -n scripts/qa/disposable-migration-replay.sh
+      - name: Replay full migration and runtime suite on disposable local Supabase
+        run: bash scripts/qa/disposable-migration-replay.sh
+
+  acceptance-summary:
+    name: Consolidated acceptance status
+    if: always() && github.event_name != 'schedule'
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - backup-restore
+      - branch-concurrency
+      - public-p0
+      - browser-smoke
+      - cors-probes
+      - workflow-consolidation
+      - tenant-isolation
+      - migration-reconciliation
+      - authenticated-e6
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact candidate SHA
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Write truthful gate summary
+        env:
+          QUALITY: ${{ needs.quality-contracts.result }}
+          POLICY: ${{ needs.mutation-policy.result }}
+          BACKUP: ${{ needs.backup-restore.result }}
+          BRANCH_CONCURRENCY: ${{ needs.branch-concurrency.result }}
+          PUBLIC_P0: ${{ needs.public-p0.result }}
+          BROWSER_SMOKE: ${{ needs.browser-smoke.result }}
+          CORS: ${{ needs.cors-probes.result }}
+          WORKFLOW: ${{ needs.workflow-consolidation.result }}
+          WORKFLOW_COMPLETE: ${{ needs.workflow-consolidation.outputs.complete }}
+          TENANT: ${{ needs.tenant-isolation.outputs.acceptance_status || needs.tenant-isolation.result }}
+          MIGRATION: ${{ needs.migration-reconciliation.result }}
+          MIGRATION_E6_READY: ${{ needs.migration-reconciliation.outputs.e6_ready }}
+          E6: ${{ needs.authenticated-e6.result }}
+          CONFIRM_READ_ONLY: ${{ inputs.confirm_read_only_reconciliation }}
+          CONFIRM_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/staging/master-acceptance-summary.mjs
+      - name: Upload consolidated acceptance summary
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dlice-master-acceptance-summary-${{ github.run_id }}
+          path: artifacts/master-acceptance-summary.json
+          if-no-files-found: error
+          retention-days: 30

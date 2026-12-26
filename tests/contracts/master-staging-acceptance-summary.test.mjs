@@ -1,0 +1,399 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
+import { buildAcceptanceSummary } from "../../scripts/staging/master-acceptance-summary.mjs";
+
+const passing = {
+  QUALITY: "success",
+  POLICY: "success",
+  BACKUP: "success",
+  BRANCH_CONCURRENCY: "success",
+  PUBLIC_P0: "success",
+  BROWSER_SMOKE: "success",
+  CORS: "success",
+  WORKFLOW: "success",
+  WORKFLOW_COMPLETE: "true",
+  TENANT: "success",
+  MIGRATION: "success",
+  MIGRATION_E6_READY: "true",
+  E6: "success",
+  CONFIRM_READ_ONLY: "true",
+  CONFIRM_MUTATIONS: "true",
+  CANDIDATE_SHA: "candidate-sha",
+};
+
+test("all acceptance gates PASS only when every job actually succeeds", () => {
+  const report = buildAcceptanceSummary(passing);
+  assert.equal(report.status, "PASS");
+  assert.ok(Object.values(report.gates).every((value) => value === "PASS"));
+  assert.equal(report.candidate_sha, "candidate-sha");
+  assert.equal(report.release_gates_opened, false);
+  assert.equal(report.business_payloads_sent_by_orchestrator, false);
+});
+
+test("read-only reconciliation with exactly two unapplied hosted migrations is BLOCKED for E6, not FAIL", () => {
+  const report = buildAcceptanceSummary({
+    ...passing,
+    MIGRATION_E6_READY: "false",
+    E6: "skipped",
+  });
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.gates.migration_reconciliation, "BLOCKED");
+  assert.equal(report.blocked_reasons.migration_reconciliation, "hosted_migrations_pending_operator_approval");
+  assert.equal(report.gates.authenticated_e6, "BLOCKED");
+});
+
+test("P0 public, browser and CORS checks are mandatory before Staging E6", () => {
+  const report = buildAcceptanceSummary({ ...passing, PUBLIC_P0: "skipped", E6: "skipped" });
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.gates.public_p0, "BLOCKED");
+  assert.equal(report.gates.authenticated_e6, "BLOCKED");
+});
+
+test("backup/restore and branch-concurrency preflights are mandatory before Staging E6", () => {
+  const report = buildAcceptanceSummary({ ...passing, BACKUP: "skipped", E6: "skipped" });
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.gates.backup_restore_preflight, "BLOCKED");
+  assert.equal(report.gates.authenticated_e6, "BLOCKED");
+});
+
+test("a non-consolidated workflow inventory is BLOCKED and cannot authorize E6", () => {
+  const report = buildAcceptanceSummary({ ...passing, WORKFLOW: "success", WORKFLOW_COMPLETE: "false", E6: "skipped" });
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.gates.workflow_consolidation, "BLOCKED");
+  assert.equal(report.gates.authenticated_e6, "BLOCKED");
+});
+
+test("a required fail-closed skipped gate is BLOCKED, not FAIL or PASS", () => {
+  const report = buildAcceptanceSummary({ ...passing, TENANT: "skipped", E6: "skipped" });
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.gates.tenant_isolation_p01_p15, "BLOCKED");
+  assert.equal(report.gates.authenticated_e6, "BLOCKED");
+  assert.equal(report.blocked_reasons.tenant_isolation_p01_p15, "required_gate_not_executed");
+});
+
+test("a cancelled gate is BLOCKED and remains distinct from authorization failure", () => {
+  const report = buildAcceptanceSummary({ ...passing, MIGRATION: "cancelled" });
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.gates.migration_reconciliation, "BLOCKED");
+  assert.equal(report.blocked_reasons.migration_reconciliation, "job_cancelled_before_acceptance");
+});
+
+test("an actual failed job remains FAIL even when dependent jobs are skipped", () => {
+  const report = buildAcceptanceSummary({ ...passing, POLICY: "failure", TENANT: "skipped", MIGRATION: "skipped", E6: "skipped" });
+  assert.equal(report.status, "FAIL");
+  assert.equal(report.gates.mutation_policy, "FAIL");
+  assert.equal(report.gates.tenant_isolation_p01_p15, "BLOCKED");
+});
+
+test("unconfirmed E6 is explicitly BLOCKED and never treated as a successful partial run", () => {
+  const report = buildAcceptanceSummary({ ...passing, E6: "skipped", CONFIRM_MUTATIONS: "false" });
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.gates.authenticated_e6, "BLOCKED");
+  assert.equal(report.blocked_reasons.authenticated_e6, "mutation_confirmation_not_provided");
+});
+
+
+test("new PR commits supersede stale PR checks but never cancel protected Staging runs", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  assert.ok(workflow.includes("group: dlice-master-staging-acceptance-\${{ github.ref }}-\${{ github.event_name }}"));
+  assert.ok(workflow.includes("cancel-in-progress: \${{ github.event_name == 'pull_request' }}"));
+  assert.ok(workflow.includes("github.ref == 'refs/heads/staging'"));
+  assert.ok(workflow.includes("github.event_name == 'workflow_dispatch'"));
+});
+
+test("master preserves push and pull-request quality triggers through a composite action", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  const suite = await readFile(new URL("../../.github/actions/quality-suite/action.yml", import.meta.url), "utf8");
+  assert.match(workflow, /^  push:/m);
+  assert.match(workflow, /^  pull_request:/m);
+  assert.ok(workflow.includes("uses: ./.github/actions/quality-suite"));
+  assert.match(suite, /using: composite/);
+  assert.ok(suite.includes("node --test tests/contracts/*.test.mjs"));
+  assert.ok(suite.includes("deno test supabase/functions/dlice-orders/tenant-permissions_test.ts"));
+  const lines = suite.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    if (/^\s{6}run:/.test(lines[i])) {
+      let start = i - 1;
+      while (start >= 0 && !/^\s{4}-\s+name:/.test(lines[start])) start--;
+      const shells = lines.slice(start, i).filter((line) => /^\s{6}shell:/.test(line));
+      assert.equal(shells.length, 1, "every composite run step must have exactly one shell declaration");
+    }
+  }
+});
+
+test("disposable PostgreSQL drills are inlined with isolated services and original trigger filters", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  const runner = await readFile(new URL("../../.github/actions/postgres-qa-script/action.yml", import.meta.url), "utf8");
+  assert.ok(workflow.includes("backup-restore:"));
+  assert.ok(workflow.includes("branch-concurrency:"));
+  assert.ok(workflow.includes("scripts/qa/backup-restore-drill.sh"));
+  assert.ok(workflow.includes("scripts/qa/150-branch-concurrency.sh"));
+  assert.ok(workflow.includes("uses: ./.github/actions/postgres-qa-script"));
+  assert.ok(workflow.includes("qa/backup-restore-drill-20261125"));
+  assert.ok(workflow.includes("qa/150-branch-concurrency-20261125"));
+  assert.match(runner, /postgres:17\.11/);
+  assert.match(runner, /docker run --rm --network host/);
+});
+
+test("disposable PostgreSQL drills retain machine-readable checksummed evidence", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  const backup = await readFile(new URL("../../scripts/qa/backup-restore-drill.sh", import.meta.url), "utf8");
+  const load = await readFile(new URL("../../scripts/qa/150-branch-concurrency.sh", import.meta.url), "utf8");
+  assert.ok(workflow.includes("backup-restore-drill-evidence-"));
+  assert.ok(workflow.includes("150-branch-concurrency-evidence-"));
+  assert.ok(workflow.includes("actions/upload-artifact@"));
+  assert.ok(backup.includes("backup_sha256"));
+  assert.ok(backup.includes("backup-restore-drill-evidence.json.sha256"));
+  assert.ok(backup.includes("restored_data_checksum_md5"));
+  assert.ok(backup.includes("pre_snapshot_committed_rows_lost"));
+  assert.ok(load.includes("tenant_a_p95_latency_ms"));
+  assert.ok(load.includes("tenant_b_p99_latency_ms"));
+  assert.ok(load.includes("EVIDENCE_SHA256"));
+  assert.ok(load.includes("150-branch-concurrency-evidence.json.sha256"));
+});
+
+test("reusable Node contract workflow is replaced by a master-owned composite action", async () => {
+  const action = await readFile(new URL("../../.github/actions/node-contract/action.yml", import.meta.url), "utf8");
+  const master = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  assert.match(action, /using: composite/);
+  assert.match(action, /actions\/setup-node@v4/);
+  assert.match(action, /run: \${{ inputs.test_command }}/);
+  for (const job of [
+    "owner-command-center-contract:",
+    "feature-evidence-acceptance:",
+    "midtrans-provider-contracts:",
+    "internal-table-deny-policy-contract:",
+    "procurement-requisition-contract:",
+    "procurement-receiving-contract:",
+    "kitchen-kds-offline-contract:",
+    "rest-deny:",
+  ]) assert.ok(master.includes(job), job);
+  assert.ok(master.includes("uses: ./.github/actions/node-contract"));
+  assert.ok(!master.includes("uses: ./.github/workflows/reusable-node-contract.yml"));
+});
+
+test("master consolidates Owner, Midtrans, internal-table, Procurement, Kitchen and REST contract jobs", async () => {
+  const master = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  for (const job of [
+    "owner-command-center-contract:",
+    "legacy-contract-path-filter:",
+    "owner-command-center-runtime:",
+    "feature-evidence-acceptance:",
+    "midtrans-provider-contracts:",
+    "internal-table-deny-policy-contract:",
+    "procurement-requisition-contract:",
+    "procurement-receiving-contract:",
+    "procurement-contract:",
+    "procurement-positive-e2e:",
+    "cashier-access-verification:",
+    "cashier-pos-e6:",
+    "qa-finance-controller-provisioning:",
+    "staging-it-identity-provisioning:",
+    "owner-auth-repair:",
+    "e6-fixture-cleanup:",
+    "branch-operations-disposable-replay:",
+    "crm-disposable-replay:",
+    "stock-transfer-tenant-boundary:",
+    "disposable-migration-replay:",
+    "kitchen-kds-offline-contract:",
+    "rest-deny:",
+  ]) assert.ok(master.includes(job), job);
+  assert.ok(!master.includes("uses: ./.github/workflows/"));
+  assert.match(master, /needs\.legacy-contract-path-filter\.outputs\.owner_runtime == 'true'/);
+  assert.match(master, /github\.ref == 'refs\/heads\/staging'/);
+  assert.ok(master.includes("STAGING_SUPABASE_SERVICE_ROLE_KEY: \${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}"));
+});
+
+test("E6 fixture cleanup is opt-in, post-E6, and deletion remains fail-closed", () => {
+  const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+  const cleanupScript = readFileSync("scripts/qa/e6-fixture-cleanup.py", "utf8");
+  assert.match(master, /confirm_e6_fixture_cleanup:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
+  assert.ok(master.includes("DELETE-72-E6-STAGING"));
+  const start = master.indexOf("  e6-fixture-cleanup:");
+  const end = master.indexOf("  acceptance-summary:", start);
+  const job = master.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(job.includes("inputs.confirm_e6_fixture_cleanup == true"));
+  assert.ok(job.includes("needs.authenticated-e6.result == 'success'"));
+  assert.ok(job.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
+  assert.ok(job.includes("e6-fixture-cleanup.py"));
+  assert.ok(cleanupScript.includes("Auth deletion is intentionally disabled"));
+  assert.ok(cleanupScript.indexOf("Auth deletion is intentionally disabled") < cleanupScript.indexOf("requests.delete("));
+});
+
+test("Owner Auth metadata repair is a separate explicit Staging-only mutation", () => {
+  const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+  assert.match(master, /confirm_owner_auth_repair:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
+  const start = master.indexOf("  owner-auth-repair:");
+  const end = master.indexOf("  acceptance-summary:", start);
+  const job = master.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(job.includes("github.ref == 'refs/heads/staging'"));
+  assert.ok(job.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(job.includes("inputs.confirm_owner_auth_repair == true"));
+  assert.ok(job.includes("inputs.owner_auth_repair_user_id != ''"));
+  assert.ok(job.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
+  assert.ok(job.includes("environment: staging"));
+  assert.ok(job.includes("set-staging-platform-owner.mjs"));
+});
+
+test("STAGING_IT identity provisioning is manual, explicit and protected", () => {
+  const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+  assert.match(master, /confirm_create_it_identity:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
+  const start = master.indexOf("  staging-it-identity-provisioning:");
+  const end = master.indexOf("  acceptance-summary:", start);
+  const job = master.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(job.includes("github.ref == 'refs/heads/staging'"));
+  assert.ok(job.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(job.includes("inputs.confirm_create_it_identity == true"));
+  assert.ok(job.includes("inputs.identity_email != ''"));
+  assert.ok(job.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
+  assert.ok(job.includes("needs.migration-reconciliation.outputs.e6_ready == 'true'"));
+  assert.ok(job.includes("environment: staging"));
+  assert.ok(job.includes("provision-it-auth-only.mjs"));
+});
+
+test("QA Finance Controller provisioning is a separate false-by-default Staging mutation lane", () => {
+  const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+  assert.match(master, /confirm_qa_finance_controller_provisioning:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
+  const start = master.indexOf("  qa-finance-controller-provisioning:");
+  const end = master.indexOf("  acceptance-summary:", start);
+  const job = master.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(job.includes("github.ref == 'refs/heads/staging'"));
+  assert.ok(job.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(job.includes("inputs.confirm_qa_finance_controller_provisioning == true"));
+  assert.ok(job.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
+  assert.ok(job.includes("needs.migration-reconciliation.outputs.e6_ready == 'true'"));
+  assert.ok(job.includes("environment: staging"));
+  assert.ok(job.includes("provision-qa-finance-controller-staging.mjs"));
+});
+
+test("full migration replay is isolated to disposable local Supabase and has no hosted credentials", () => {
+  const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+  const script = readFileSync("scripts/qa/disposable-migration-replay.sh", "utf8");
+  const start = master.indexOf("  disposable-migration-replay:");
+  const end = master.indexOf("  acceptance-summary:", start);
+  const job = master.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(job.includes("needs: legacy-contract-path-filter"));
+  assert.ok(job.includes("supabase/setup-cli@v1"));
+  assert.ok(job.includes("version: 2.122.0"));
+  assert.ok(job.includes("bash -n scripts/qa/disposable-migration-replay.sh"));
+  assert.ok(job.includes("bash scripts/qa/disposable-migration-replay.sh"));
+  assert.ok(!job.includes("STAGING_SUPABASE_SERVICE_ROLE_KEY"));
+  assert.ok(script.includes("supabase start"));
+  assert.ok(script.includes("supabase db reset"));
+  assert.ok(script.includes("supabase test db"));
+  assert.ok(!script.includes("supabase link --project-ref"));
+  assert.ok(!script.includes("SUPABASE_ACCESS_TOKEN"));
+});
+
+test("Branch Operations, CRM and stock-transfer replays are disposable and credential-free", () => {
+  const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+  const branchOps = master.slice(master.indexOf("  branch-operations-disposable-replay:"), master.indexOf("  crm-disposable-replay:"));
+  const crm = master.slice(master.indexOf("  crm-disposable-replay:"), master.indexOf("  stock-transfer-tenant-boundary:"));
+  const stock = master.slice(master.indexOf("  stock-transfer-tenant-boundary:"), master.indexOf("  acceptance-summary:"));
+  assert.ok(branchOps.includes("supabase start --exclude inbucket"));
+  assert.ok(branchOps.includes("supabase db reset"));
+  assert.ok(branchOps.includes("supabase test db"));
+  assert.ok(crm.includes("supabase start --exclude inbucket"));
+  assert.ok(crm.includes("supabase db reset --no-seed"));
+  assert.ok(crm.includes("supabase test db"));
+  assert.ok(stock.includes("services:"));
+  assert.ok(stock.includes("postgres:17"));
+  assert.ok(stock.includes("stock-transfer-tenant-boundary-20261120.sql"));
+  for (const job of [branchOps, crm, stock]) {
+    assert.ok(!job.includes("STAGING_SUPABASE_SERVICE_ROLE_KEY"));
+    assert.ok(job.includes("needs: legacy-contract-path-filter"));
+  }
+});
+
+test("P0 public, browser and runtime CORS probes are consolidated with exact Staging origin gates", () => {
+  const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+  for (const job of ["public-p0:", "browser-smoke:", "cors-probes:"]) assert.ok(master.includes(job));
+  assert.ok(master.includes("preview_url:"));
+  assert.ok(master.includes("https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app"));
+  assert.ok(master.includes("P0_PUBLIC_ONLY:"));
+  assert.ok(master.includes("VERCEL_AUTOMATION_BYPASS_SECRET: \${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}"));
+  assert.ok(master.includes("https://cors-probe-foreign.invalid"));
+  assert.ok(master.includes("ALLOWED_PREVIEW_ORIGIN"));
+  assert.ok(master.includes("STAGING_EDGE_FUNCTION_URL"));
+});
+
+test("master quality job is inlined and checks out the exact candidate SHA", async () => {
+
+  const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  assert.ok(workflow.includes("run-name: D'Lice Master Acceptance • ${{ github.ref_name }} • ${{ github.event.pull_request.head.sha || github.sha }}"));
+  assert.ok(workflow.includes("ref: ${{ github.event.pull_request.head.sha || github.sha }}"));
+  assert.ok(workflow.includes("persist-credentials: false"));
+  assert.ok(workflow.includes("uses: ./.github/actions/quality-suite"));
+  const qualitySuite = await readFile(new URL("../../.github/actions/quality-suite/action.yml", import.meta.url), "utf8");
+  assert.ok(qualitySuite.includes("node scripts/quality-checks.mjs"));
+  assert.ok(!workflow.includes("uses: ./.github/workflows/reusable-node-contract.yml"));
+});
+
+
+test("master workflow is standalone and preserves the inlined acceptance contracts", async () => {
+  const master = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  const childPaths = [...master.matchAll(/uses:\s*\.\/.github\/workflows\/([^\s]+\.yml)/g)].map((match) => match[1]);
+  assert.equal(childPaths.length, 0, "the master workflow must be standalone with no reusable child workflow YAML");
+  assert.ok(!master.includes("staging-tenant-isolation-acceptance.yml"), "P01-P15 must be inlined in master");
+  assert.match(master, /environment: staging/);
+  assert.match(master, /node tests\/runtime\/dlice-tenant-jwt-isolation\.mjs/);
+  assert.match(master, /node tests\/runtime\/dlice-cross-module-negative-acceptance\.mjs/);
+  assert.ok(!master.includes("staging-mutation-policy-audit.yml"), "mutation policy must be inlined in the master orchestrator");
+  assert.match(master, /node scripts\/staging\/mutation-policy-audit\.mjs/);
+  const policyScript = await readFile(new URL("../../scripts/staging/mutation-policy-audit.mjs", import.meta.url), "utf8");
+  assert.match(policyScript, /\["cashier-pos-e6", "confirm_staging_pos_mutations"\]/);
+  assert.match(policyScript, /\["procurement-positive-e2e", "confirm_staging_procurement_mutations"\]/);
+  assert.ok(master.includes("cashier-pos-e6:"));
+  assert.ok(master.includes("procurement-positive-e2e:"));
+  assert.ok(policyScript.includes("confirm_staging_mutations"));
+  assert.match(master, /^  push:/m);
+  const masterLines = master.split("\n");
+  const hrStart = masterLines.findIndex((line) => line === "  authenticated-e6:");
+  let hrEnd = hrStart + 1;
+  while (hrEnd < masterLines.length && !/^  [A-Za-z0-9_-]+:\s*$/.test(masterLines[hrEnd])) hrEnd += 1;
+  assert.ok(hrStart >= 0 && hrEnd > hrStart, "authenticated-e6 job must exist");
+  const hrJob = masterLines.slice(hrStart, hrEnd).join("\n");
+  assert.ok(hrJob.includes("github.ref == 'refs/heads/staging'"));
+  assert.ok(hrJob.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(hrJob.includes("inputs.confirm_staging_mutations == true"));
+  assert.ok(!hrJob.includes("refs/heads/chore/"));
+  assert.ok(!hrJob.includes("head_commit.message"));
+  assert.ok(!hrJob.includes("[run-hr-onboarding-e2e]"));
+  assert.ok(!hrJob.includes("[confirm_staging_mutations=true]"));
+  assert.match(master, /node tests\/staging\/hr-onboarding-positive\.mjs/);
+  assert.match(master, /node tests\/staging\/kds-pos-stock-positive\.mjs/);
+  assert.match(master, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
+  assert.ok(master.includes("needs.workflow-consolidation.result == 'success'"));
+  assert.ok(master.includes("needs.backup-restore.result == 'success'"));
+  assert.ok(master.includes("needs.public-p0.result == 'success'"));
+  assert.ok(master.includes("needs.browser-smoke.result == 'success'"));
+  assert.ok(master.includes("needs.cors-probes.result == 'success'"));
+  assert.ok(master.includes("needs.branch-concurrency.result == 'success'"));
+  assert.ok(master.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
+  assert.ok(master.includes("WORKFLOW_COMPLETE: ${{ needs.workflow-consolidation.outputs.complete }}"));
+  assert.ok(master.includes('source_count}" == "182"'));
+  assert.ok(master.includes('applied_count}" == "180"'));
+  assert.ok(master.includes('pending_count}" == "2"'));
+  assert.ok(master.includes('remote_only_count}" == "0"'));
+  assert.match(master, /e6_ready=false/);
+  assert.match(master, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
+  assert.match(master, /needs: \[quality-contracts, mutation-policy\]/);
+  for (const name of [
+    "20261222144721_dlc_hq_shared_daily_sku_capacity.sql",
+    "20261223160000_reseller_payment_lifecycle_settlement_finance.sql",
+    "20261224120000_reseller_delivery_pod_branch_revenue_recognition.sql",
+  ]) assert.ok(master.includes(name), "migration contract missing " + name);
+  assert.match(master, /confirm_staging_mutations:[\s\S]*?required: true[\s\S]*?type: boolean[\s\S]*?default: false/);
+  assert.match(master, /environment: staging/);
+  assert.match(master, /timeout-minutes: 30/);
+  assert.match(master, /name: Upload sanitized HR E2E evidence/);
+  assert.match(master, /artifacts\/hr-onboarding-e2e\.json/);
+  assert.match(master, /artifacts\/kds-pos-stock-reconciliation\.json/);
+});

@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const importRunner = await readFile(new URL("../../scripts/qa/owner-reseller-pricelist-import-staging.mjs", import.meta.url), "utf8");
 const boundaryRunner = await readFile(new URL("../../scripts/qa/reseller-price-boundary-staging.mjs", import.meta.url), "utf8");
-const workflow = await readFile(new URL("../../.github/workflows/reseller-sales-pricing.yml", import.meta.url), "utf8");
+const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
 
 test("Owner import uses existing authenticated Platform Owner identity and fixed Staging target", () => {
   assert.match(importRunner, /tokenForExistingUser/);
@@ -66,7 +66,8 @@ test("Owner import and reseller boundary mutations use separate explicit manual 
   assert.match(workflow, /confirm_reseller_price_boundaries:[\s\S]*?type: boolean[\s\S]*?default: false/);
   assert.match(workflow, /owner-import:[\s\S]*?inputs\.confirm_owner_price_import == true/);
   assert.match(workflow, /resolver-boundaries:[\s\S]*?inputs\.confirm_reseller_price_boundaries == true/);
-  assert.match(workflow, /contracts:[\s\S]*?event_name != 'workflow_dispatch'/);
+  assert.match(workflow, /quality-contracts:/);
+  assert.match(workflow, /uses: \.\/\.github\/actions\/quality-suite/);
   assert.match(workflow, /STAGING_OWNER_USER_ID/);
   assert.match(workflow, /STAGING_RESELLER_USER_ID/);
   assert.match(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);

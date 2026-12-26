@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const script = readFileSync(new URL("../../scripts/qa/reseller-cookies-order-staging.mjs", import.meta.url), "utf8");
-const workflow = readFileSync(new URL("../../.github/workflows/reseller-sales-pricing.yml", import.meta.url), "utf8");
+const workflow = readFileSync(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
 const legacyOrderScript = readFileSync(new URL("../../scripts/qa/reseller-sales-order-staging.mjs", import.meta.url), "utf8");
 const priceBoundaryScript = readFileSync(new URL("../../scripts/qa/reseller-price-boundary-staging.mjs", import.meta.url), "utf8");
 const resellerE6Script = readFileSync(new URL("../../scripts/qa/reseller-e6-staging.mjs", import.meta.url), "utf8");
@@ -21,7 +21,7 @@ test("Cookies reseller E2E is manual, Staging-only and explicitly mutation-gated
   const cookiesJob = workflow.slice(workflow.indexOf("cookies-reseller-order:"), workflow.indexOf("authenticated-reseller-order:"));
   assert.doesNotMatch(cookiesJob, /STAGING_RESELLER_USER_ID/);
   assert.match(workflow, /CONFIRM_STAGING_MUTATIONS/);
-  assert.doesNotMatch(workflow, /production/i);
+  assert.doesNotMatch(cookiesJob, /production/i);
 });
 
 test("Cookies order acceptance covers all four Owner-approved products and seven price tiers", () => {

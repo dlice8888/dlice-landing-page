@@ -6,7 +6,8 @@ const edge = await readFile("supabase/functions/dlice-orders/index.ts", "utf8");
 const permissions = await readFile("supabase/functions/dlice-orders/tenant-permissions.ts", "utf8");
 const erp = await readFile("erp.html", "utf8");
 const migration = await readFile("supabase/migrations/20261119155309_add_branch_worker_profile_role.sql", "utf8");
-const workflow = await readFile(".github/workflows/quality-checks.yml", "utf8");
+const workflow = await readFile(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+const qualitySuite = await readFile(".github/actions/quality-suite/action.yml", "utf8");
 const assignmentMigration = await readFile("supabase/migrations/20261124121124_atomic_branch_assignment_audit.sql", "utf8");
 
 test("branch_worker is a non-owner identity classification, not a permission grant", () => {
@@ -49,7 +50,8 @@ test("branch_worker UI uses the Owner-only role action and does not grant global
 });
 
 test("quality workflow executes this contract test", () => {
-  assert.match(workflow, /node --test tests\/contracts\/tenant-worker-profile-role-contract\.test\.mjs/);
+  assert.match(workflow, /uses: \.\/\.github\/actions\/quality-suite/);
+  assert.ok(qualitySuite.includes("node --test tests/contracts/tenant-worker-profile-role-contract.test.mjs"));
 });
 
 test("branch assignment uses a service-role-only atomic audited RPC", () => {

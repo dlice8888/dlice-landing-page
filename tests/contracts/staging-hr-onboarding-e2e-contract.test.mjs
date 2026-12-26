@@ -2,24 +2,36 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const workflow = readFileSync(new URL("../../.github/workflows/staging-hr-onboarding-e2e.yml", import.meta.url), "utf8");
+const workflow = readFileSync(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
 const script = readFileSync(new URL("../staging/hr-onboarding-positive.mjs", import.meta.url), "utf8");
 
-test("HR staging E2E is manual on staging and marker-gated on the exact QA candidate branch", () => {
-  assert.match(workflow, /workflow_dispatch:/);
-  assert.match(workflow, /confirm_staging_mutations:[\s\S]*?default: false/);
-  assert.match(workflow, /github\.ref == 'refs\/heads\/staging'/);
-  assert.match(workflow, /inputs\.confirm_staging_mutations == true/);
-  assert.match(workflow, /refs\/heads\/chore\/staging-role-account-identifiers/);
-  assert.match(workflow, /\[run-hr-onboarding-e2e\]/);
-  assert.match(workflow, /\[confirm_staging_mutations=true\]/);
-  assert.match(workflow, /environment: staging/);
-  assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
-  assert.match(workflow, /STAGING_OWNER_USER_ID/);
-  assert.match(workflow, /STAGING_BRANCH_MANAGER_USER_ID/);
-  assert.match(workflow, /kds-pos-stock-positive\.mjs/);
+test("inlined HR staging E6 is manual-only on trusted Staging after every prerequisite passes", () => {
+  assert.ok(workflow.slice(0, workflow.indexOf("permissions:")).includes("workflow_dispatch:"));
+  const lines = workflow.split("\n");
+  const start = lines.findIndex((line) => line === "  authenticated-e6:");
+  let end = start + 1;
+  while (end < lines.length && !/^  [A-Za-z0-9_-]+:\s*$/.test(lines[end])) end += 1;
+  assert.ok(start >= 0 && end > start, "authenticated-e6 job must exist");
+  const hrJob = lines.slice(start, end).join("\n");
+  for (const guard of [
+    "github.ref == 'refs/heads/staging'",
+    "github.event_name == 'workflow_dispatch'",
+    "inputs.confirm_staging_mutations == true",
+    "environment: staging",
+    "timeout-minutes: 30",
+    "name: Upload sanitized HR E2E evidence",
+    "https://higoadrzxnhzbbwhdbmh.supabase.co",
+    "STAGING_OWNER_USER_ID",
+    "STAGING_BRANCH_MANAGER_USER_ID",
+    "kds-pos-stock-positive.mjs",
+  ]) assert.ok(hrJob.includes(guard), "missing HR E6 guard/evidence: " + guard);
+  for (const forbidden of [
+    "refs/heads/chore/",
+    "head_commit.message",
+    "[run-hr-onboarding-e2e]",
+    "[confirm_staging_mutations=true]",
+  ]) assert.ok(!hrJob.includes(forbidden), "legacy candidate mutation bypass remains: " + forbidden);
 });
-
 test("HR E2E derives the active branch from Branch Manager and provisions a new Cashier position", () => {
   assert.match(script, /STAGING_BRANCH_MANAGER_USER_ID/);
   assert.match(script, /managerProfiles/);
@@ -49,4 +61,5 @@ test("HR E2E never writes credentials to artifacts and uses one idempotency key 
   assert.match(script, /employee_user_id/);
   assert.doesNotMatch(script, /writeFile\([^\n]*(password|serviceKey|accessToken)/i);
   assert.doesNotMatch(workflow, /echo .*STAGING_OWNER_PASSWORD/);
+  assert.ok(!workflow.includes('uses: ./.github/workflows/staging-hr-onboarding-e2e.yml'));
 });
