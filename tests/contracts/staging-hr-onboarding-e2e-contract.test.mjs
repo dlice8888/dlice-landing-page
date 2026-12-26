@@ -6,26 +6,32 @@ const workflow = readFileSync(new URL("../../.github/workflows/dlice-master-stag
 const script = readFileSync(new URL("../staging/hr-onboarding-positive.mjs", import.meta.url), "utf8");
 
 test("inlined HR staging E6 is manual-only on trusted Staging after every prerequisite passes", () => {
-  assert.match(workflow.slice(0, workflow.indexOf("permissions:")), /workflow_dispatch:/);
-  const lines = workflow.split("\\n");
+  assert.ok(workflow.slice(0, workflow.indexOf("permissions:")).includes("workflow_dispatch:"));
+  const lines = workflow.split("\n");
   const start = lines.findIndex((line) => line === "  authenticated-e6:");
   let end = start + 1;
-  while (end < lines.length && !/^  [A-Za-z0-9_-]+:\\s*$/.test(lines[end])) end += 1;
+  while (end < lines.length && !/^  [A-Za-z0-9_-]+:\s*$/.test(lines[end])) end += 1;
   assert.ok(start >= 0 && end > start, "authenticated-e6 job must exist");
-  const hrJob = lines.slice(start, end).join("\\n");
-  assert.match(hrJob, /github\\.ref == 'refs\\/heads\\/staging'/);
-  assert.match(hrJob, /github\\.event_name == 'workflow_dispatch'/);
-  assert.match(hrJob, /inputs\\.confirm_staging_mutations == true/);
-  assert.doesNotMatch(hrJob, /refs\\/heads\\/chore\\/|head_commit\\.message|run-hr-onboarding-e2e|confirm_staging_mutations=true/);
-  assert.match(hrJob, /environment: staging/);
-  assert.match(hrJob, /timeout-minutes: 30/);
-  assert.match(hrJob, /name: Upload sanitized HR E2E evidence/);
-  assert.match(hrJob, /https:\\/\\/higoadrzxnhzbbwhdbmh\\.supabase\\.co/);
-  assert.match(hrJob, /STAGING_OWNER_USER_ID/);
-  assert.match(hrJob, /STAGING_BRANCH_MANAGER_USER_ID/);
-  assert.match(hrJob, /kds-pos-stock-positive\\.mjs/);
+  const hrJob = lines.slice(start, end).join("\n");
+  for (const guard of [
+    "github.ref == 'refs/heads/staging'",
+    "github.event_name == 'workflow_dispatch'",
+    "inputs.confirm_staging_mutations == true",
+    "environment: staging",
+    "timeout-minutes: 30",
+    "name: Upload sanitized HR E2E evidence",
+    "https://higoadrzxnhzbbwhdbmh.supabase.co",
+    "STAGING_OWNER_USER_ID",
+    "STAGING_BRANCH_MANAGER_USER_ID",
+    "kds-pos-stock-positive.mjs",
+  ]) assert.ok(hrJob.includes(guard), "missing HR E6 guard/evidence: " + guard);
+  for (const forbidden of [
+    "refs/heads/chore/",
+    "head_commit.message",
+    "[run-hr-onboarding-e2e]",
+    "[confirm_staging_mutations=true]",
+  ]) assert.ok(!hrJob.includes(forbidden), "legacy candidate mutation bypass remains: " + forbidden);
 });
-
 test("HR E2E derives the active branch from Branch Manager and provisions a new Cashier position", () => {
   assert.match(script, /STAGING_BRANCH_MANAGER_USER_ID/);
   assert.match(script, /managerProfiles/);
