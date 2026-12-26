@@ -34,10 +34,12 @@ test("positive Staging workflows are explicit and branch-gated", () => {
   assert.ok(procurementJob.includes("github.event_name == 'workflow_dispatch'"));
   assert.ok(procurementJob.includes("inputs.confirm_staging_procurement_mutations == true"));
   assert.doesNotMatch(procurementWorkflow, /run-procurement-positive-e2e/);
-  const authenticatedE6Start = procurementWorkflow.indexOf("  authenticated-e6:");
-  const authenticatedE6End = procurementWorkflow.indexOf("  cashier-pos-e6:", authenticatedE6Start);
-  const authenticatedE6Job = procurementWorkflow.slice(authenticatedE6Start, authenticatedE6End);
+  const workflowLines = procurementWorkflow.split("\n");
+  const authenticatedE6Start = workflowLines.findIndex((line) => line === "  authenticated-e6:");
+  let authenticatedE6End = authenticatedE6Start + 1;
+  while (authenticatedE6End < workflowLines.length && !/^  [A-Za-z0-9_-]+:\s*$/.test(workflowLines[authenticatedE6End])) authenticatedE6End += 1;
   assert.ok(authenticatedE6Start >= 0 && authenticatedE6End > authenticatedE6Start);
+  const authenticatedE6Job = workflowLines.slice(authenticatedE6Start, authenticatedE6End).join("\n");
   for (const forbidden of ["refs/heads/chore/", "head_commit.message", "confirm_staging_mutations=true"]) {
     assert.ok(!authenticatedE6Job.includes(forbidden), "legacy authenticated E6 bypass remains: " + forbidden);
   }
