@@ -30,7 +30,7 @@ function transactionDeps(overrides = {}) {
 test("posts Finance payout clearing only after provider batch and payroll source are reconciled", async () => {
   const deps = transactionDeps({
     loadPayrollPaymentFinanceClearingSource: async () => ({
-      batch, payrollRun: { status: "reconciled" },
+      batch, payrollRun: { id: "run-a", tenantId: "tenant-a", branchId: "branch-a", status: "reconciled" },
       financePosting: { id: "posting-a", status: "reconciled" }, items,
     }),
     postPayrollPaymentFinanceClearing: async (_tx, args) => {
@@ -47,7 +47,7 @@ test("posts Finance payout clearing only after provider batch and payroll source
 test("blocks clearing if the payroll Finance posting is not reconciled", async () => {
   const deps = transactionDeps({
     loadPayrollPaymentFinanceClearingSource: async () => ({
-      batch, payrollRun: { status: "reconciled" },
+      batch, payrollRun: { id: "run-a", tenantId: "tenant-a", branchId: "branch-a", status: "reconciled" },
       financePosting: { id: "posting-a", status: "posted" }, items,
     }),
   });
@@ -175,7 +175,7 @@ test("Finance clearing SQL draft keeps payout, bank and reversal evidence servic
 test("treats database idempotency duplicates as safe no-op results", async () => {
   const postDeps = transactionDeps({
     loadPayrollPaymentFinanceClearingSource: async () => ({
-      batch, payrollRun: { status: "reconciled" },
+      batch, payrollRun: { id: "run-a", tenantId: "tenant-a", branchId: "branch-a", status: "reconciled" },
       financePosting: { id: "posting-a", status: "reconciled" }, items,
     }),
     postPayrollPaymentFinanceClearing: async () => ({
