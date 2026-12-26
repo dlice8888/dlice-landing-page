@@ -19,6 +19,8 @@ test("hosted migration apply is explicit, Staging-only, and exact-set gated", ()
   assert.match(workflow, /supabase db push --dry-run --remote/);
   assert.match(workflow, /supabase db push --yes --remote/);
   assert.match(workflow, /Post-apply Staging migration history is not identical to source/);
+  assert.match(workflow, /supabase test db --db-url "\$LOCAL_DB_URL"/);
+  assert.match(workflow, /POS fulfillment schema prerequisite/);
   assert.match(workflow, /e6_ready=true/);
 });
 

@@ -2511,8 +2511,17 @@ jobs:
             exit 1
           fi
           echo "Verified all 20 canonical CRM tables and segmentation RPC ACL."
-      - name: Run CRM, HR and eight-domain pgTAP workflow contracts
-        run: supabase test db
+      - name: Verify POS fulfillment schema prerequisite for cross-domain SQL contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          columns="$(psql "$LOCAL_DB_URL" -tA -v ON_ERROR_STOP=1 -c "select column_name from information_schema.columns where table_schema='public' and table_name='pos_sale_fulfillments' order by ordinal_position;")"
+          echo "pos_sale_fulfillments columns:"
+          printf '%s\n' "$columns"
+          grep -qx "idempotency_key" <<<"$columns" || { echo "::error::POS fulfillment idempotency_key missing after full migration replay."; exit 1; }
+          grep -qx "payload_fingerprint" <<<"$columns" || { echo "::error::POS fulfillment payload_fingerprint missing after full migration replay."; exit 1; }
+      - name: Run CRM, HR and eight-domain pgTAP workflow contracts against the verified local DB
+        run: supabase test db --db-url "$LOCAL_DB_URL"
       - name: Stop and discard disposable database
         if: always()
         run: supabase stop --no-backup
