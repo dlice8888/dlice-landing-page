@@ -10,6 +10,11 @@ on:
         required: true
         type: boolean
         default: false
+      confirm_hosted_migration_apply:
+        description: "Authorize applying only the two reviewed Staging migrations 20261223160000 and 20261224120000 after disposable replay, backup/restore, and 150-branch preflight PASS."
+        required: true
+        type: boolean
+        default: false
       confirm_staging_mutations:
         description: "Confirm QA-only HR onboarding and authenticated POS/KDS/Inventory/Finance E6 mutations. Only runs after prerequisite gates PASS."
         required: true
@@ -208,8 +213,8 @@ jobs:
   tenant-isolation:
     outputs:
       acceptance_status: ${{ steps.acceptance-classification.outputs.status }}
-    needs: [quality-contracts, mutation-policy]
-    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch'
+    needs: [quality-contracts, mutation-policy, migration-reconciliation]
+    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && needs.migration-reconciliation.outputs.e6_ready == 'true'
     name: Run read-only role-based P01-P15
     runs-on: ubuntu-latest
     environment: staging
@@ -442,7 +447,7 @@ jobs:
   migration-reconciliation:
     outputs:
       e6_ready: ${{ steps.verify-history.outputs.e6_ready }}
-    needs: [quality-contracts, mutation-policy]
+    needs: [quality-contracts, mutation-policy, disposable-migration-replay, backup-restore, branch-concurrency]
     if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_read_only_reconciliation == true
     name: Verify canonical Staging migration source and remote history
     runs-on: ubuntu-latest
@@ -487,14 +492,17 @@ jobs:
           [[ "${source_count}" -gt 0 ]] || { echo "::error::No executable migration sources found."; exit 1; }
           test -f docs/migration-source-archive/20261208/20261205150000_audited_branch_manager_sales_admin_activation.sql
           required_versions=(
+            20261124121124
             20261129133000
-            20261129180000
-            20261130121101
-            20261130121102
-            20261130121103
+            20261129171431
             20261211002331
             20261210172847
-            20261216005000
+            20261212063325
+            20261212063328
+            20261212063330
+            20261212063333
+            20261212063335
+            20261212070155
             20261222130443
             20261222130531
             20261222144721
@@ -525,12 +533,13 @@ jobs:
           supabase --version
           supabase migration list --remote | tee /tmp/staging-migrations-readonly.txt
 
-      - name: Reconcile exact source and remote migration versions without applying
+      - name: Reconcile exact source/remote versions and optionally apply approved Staging migrations
         id: verify-history
         env:
-          SOURCE_COUNT: ${{ steps.source-inventory.outputs.source_count }}
-          MISSING_REQUIRED_COUNT: ${{ steps.source-inventory.outputs.missing_required_count }}
-          MISSING_REQUIRED_CSV: ${{ steps.source-inventory.outputs.missing_required_csv }}
+          SOURCE_COUNT: \${{ steps.source-inventory.outputs.source_count }}
+          MISSING_REQUIRED_COUNT: \${{ steps.source-inventory.outputs.missing_required_count }}
+          MISSING_REQUIRED_CSV: \${{ steps.source-inventory.outputs.missing_required_csv }}
+          CONFIRM_HOSTED_MIGRATION_APPLY: \${{ inputs.confirm_hosted_migration_apply }}
         shell: bash
         run: |
           set -euo pipefail
@@ -545,47 +554,75 @@ jobs:
             20261208144511
             20261211131231
           )
-          for version in "${versions[@]}"; do
-            if grep -Fq "${version}" /tmp/staging-migrations-readonly.txt; then
-              echo "::error::Retired/superseded migration version ${version} remains in active history."
+          for version in "\${versions[@]}"; do
+            if grep -Fq "\${version}" /tmp/staging-migrations-readonly.txt; then
+              echo "::error::Retired/superseded migration version \${version} remains in active history."
               exit 1
             fi
           done
-          applied_count="$(awk -F'|' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
-          pending_count="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
-          remote_only_count="$(awk -F'|' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' /tmp/staging-migrations-readonly.txt)"
-          pending_versions="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {gsub(/[^0-9]/,"",$1); print $1}' /tmp/staging-migrations-readonly.txt | sort)"
+          count_history() {
+            local file="$1"
+            applied_count="$(awk -F'|' 'NF >= 2 && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' "$file")"
+            pending_count="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {n++} END {print n+0}' "$file")"
+            remote_only_count="$(awk -F'|' 'NF >= 2 && $1 !~ /[0-9]{14}/ && $2 ~ /[0-9]{14}/ {n++} END {print n+0}' "$file")"
+            pending_versions="$(awk -F'|' 'NF >= 2 && $1 ~ /[0-9]{14}/ && $2 !~ /[0-9]{14}/ {gsub(/[^0-9]/,"",$1); print $1}' "$file" | sort)"
+          }
+          count_history /tmp/staging-migrations-readonly.txt
+          apply_performed="no"
+          if [[ "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" ]]; then
+            expected_pending="$(printf '%s\n' 20261223160000 20261224120000 | sort)"
+            if [[ "${source_count}" != "182" || "${applied_count}" != "180" || "${pending_count}" != "2" || "${remote_only_count}" != "0" || "${missing_required_count}" != "0" || "${pending_versions}" != "${expected_pending}" ]]; then
+              echo "::error::Refusing hosted migration apply. Expected exactly source=182, remote=180, pending={20261223160000,20261224120000}, remote_only=0, missing_required=0."
+              exit 1
+            fi
+            echo "Exact pending migration set verified. Running a remote dry-run before apply."
+            supabase db push --dry-run --remote | tee /tmp/staging-migration-dry-run.txt
+            for version in 20261223160000 20261224120000; do
+              grep -Fq "$version" /tmp/staging-migration-dry-run.txt || {
+                echo "::error::Dry-run did not include expected pending version $version."
+                exit 1
+              }
+            done
+            echo "Applying only the verified two pending Staging migrations."
+            supabase db push --yes --remote
+            apply_performed="yes"
+            supabase migration list --remote | tee /tmp/staging-migrations-post-apply.txt
+            count_history /tmp/staging-migrations-post-apply.txt
+          fi
           if [[ "${source_count}" == "${applied_count}" && "${pending_count}" == "0" && "${remote_only_count}" == "0" && "${missing_required_count}" == "0" ]]; then
             e6_ready=true
             reconciliation_state="source-and-remote-history-identical"
           else
             e6_ready=false
-            if [[ "${missing_required_count}" != "0" ]]; then
+            if [[ "$missing_required_count" != "0" ]]; then
               reconciliation_state="blocked-required-source-migrations-missing"
-            elif [[ "${pending_count}" != "0" || "${remote_only_count}" != "0" ]]; then
+            elif [[ "$pending_count" != "0" || "$remote_only_count" != "0" ]]; then
               reconciliation_state="blocked-source-remote-history-divergence"
             else
               reconciliation_state="blocked-source-count-mismatch"
             fi
-            echo "::warning::Migration reconciliation BLOCKED (not a CI authorization failure): source=${source_count}, remote_applied=${applied_count}, pending=${pending_count}, remote_only=${remote_only_count}, missing_required=${missing_required_count}."
+            echo "::warning::Migration reconciliation BLOCKED (not a CI authorization failure): source=$source_count, remote_applied=$applied_count, pending=$pending_count, remote_only=$remote_only_count, missing_required=$missing_required_count."
           fi
-          echo "e6_ready=${e6_ready}" >> "$GITHUB_OUTPUT"
+          if [[ "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" && "$e6_ready" != "true" ]]; then
+            echo "::error::Post-apply Staging migration history is not identical to source."
+            exit 1
+          fi
+          echo "e6_ready=$e6_ready" >> "$GITHUB_OUTPUT"
           {
-            echo "## Read-only Staging migration reconciliation"
+            echo "## Staging migration reconciliation"
             echo "- Project: higoadrzxnhzbbwhdbmh"
-            echo "- Source migration files: ${source_count}"
-            echo "- Remote applied history rows: ${applied_count}"
-            echo "- Local-only pending source rows: ${pending_count}"
-            echo "- Pending versions: ${pending_versions//$'\n'/,}"
-            echo "- Missing required source versions: ${missing_required_csv:-none}"
-            echo "- Remote-only history rows: ${remote_only_count}"
-            echo "- Reconciliation state: ${reconciliation_state}"
-            echo "- Authenticated E6 eligible: ${e6_ready}"
-            echo "- Supabase migration repair executed: no"
-            echo "- Hosted migration apply executed: no"
-            echo "- DDL/schema mutation executed: no"
+            echo "- Source migration files: $source_count"
+            echo "- Remote applied history rows: $applied_count"
+            echo "- Local-only pending source rows: $pending_count"
+            echo "- Pending versions: \${pending_versions//$'\n'/,}"
+            echo "- Missing required source versions: \${missing_required_csv:-none}"
+            echo "- Remote-only history rows: $remote_only_count"
+            echo "- Reconciliation state: $reconciliation_state"
+            echo "- Authenticated E6 eligible: $e6_ready"
+            echo "- Hosted migration apply executed: $apply_performed"
+            echo "- Migration apply command: supabase db push --yes --remote (only after exact-set dry-run)"
             echo "- Production access/change: none"
-          } >> "${GITHUB_STEP_SUMMARY}"
+          } >> "\${GITHUB_STEP_SUMMARY}"
       - name: Upload sanitized migration reconciliation evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -2474,8 +2511,17 @@ jobs:
             exit 1
           fi
           echo "Verified all 20 canonical CRM tables and segmentation RPC ACL."
-      - name: Run CRM, HR and eight-domain pgTAP workflow contracts
-        run: supabase test db
+      - name: Verify POS fulfillment schema prerequisite for cross-domain SQL contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          columns="$(psql "$LOCAL_DB_URL" -tA -v ON_ERROR_STOP=1 -c "select column_name from information_schema.columns where table_schema='public' and table_name='pos_sale_fulfillments' order by ordinal_position;")"
+          echo "pos_sale_fulfillments columns:"
+          printf '%s\n' "$columns"
+          grep -qx "idempotency_key" <<<"$columns" || { echo "::error::POS fulfillment idempotency_key missing after full migration replay."; exit 1; }
+          grep -qx "payload_fingerprint" <<<"$columns" || { echo "::error::POS fulfillment payload_fingerprint missing after full migration replay."; exit 1; }
+      - name: Run CRM, HR and eight-domain pgTAP workflow contracts against the verified local DB
+        run: supabase test db --db-url "$LOCAL_DB_URL"
       - name: Stop and discard disposable database
         if: always()
         run: supabase stop --no-backup

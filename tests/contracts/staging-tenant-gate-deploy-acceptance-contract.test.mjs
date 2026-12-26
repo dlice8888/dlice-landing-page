@@ -29,7 +29,10 @@ test("positive procurement writes require their own explicit confirmation",()=>{
 });
 test("policy audit keeps read-only probes and positive mutation jobs separate",()=>{
  assert.match(policy,/P01-P15 must remain manual-only on trusted Staging/);
- assert.match(policy,/migration reconciliation must be explicitly confirmed and read-only/);
+ assert.match(policy,/hosted migration apply must be manual Staging-only, separately confirmed, exact-set gated, and preflight dependent/);
+ assert.match(policy,/migration apply is explicit and Staging-only/);
+ assert.match(policy,/supabase db push --dry-run --remote/);
+ assert.match(policy,/supabase db push --yes --remote/);
  assert.match(policy,/all positive-path and identity mutation jobs are manual Staging-only with dedicated confirmations/);
  assert.match(policy,/MASTER MUTATION POLICY PASS/);
 });
