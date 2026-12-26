@@ -245,3 +245,43 @@ Live workflow inventory after this deletion: **32 YAML files on the PR branch** 
 The candidate push lane remains restricted to `chore/staging-role-account-identifiers`, the HR/POS E6 paths, and both explicit commit-message markers. The Staging dispatch lane additionally requires the quality, mutation-policy, P01–P15, migration, and `e6_ready=true` gates.
 
 Exact-head checks for `661e0d589ff1cdf8246f785fedf2b080390b49ad` were queued when captured; no PASS claim is made for that SHA yet.
+
+
+## Live implementation addendum — 2026-12-26
+
+### Workflow consolidation and migration source port
+
+At candidate head `f3afc5ac5ce8647a8a4a5adbd9e51151e52e4b9c` (subsequent test-contract correction is being validated), the PR branch now contains exactly **one** workflow YAML: `.github/workflows/dlice-master-staging-acceptance.yml`. The 32 legacy workflow entrypoints have been removed from this candidate branch only after their jobs/path filters were inlined or converted into repository composite actions. The target Staging branch still has 32 workflow YAMLs until PR #481 is reviewed and integrated; no claim is made that Staging itself is already at one workflow.
+
+Three canonical migration files were ported from the final #478 dependency-chain head into the master candidate. Git blob identities were compared and match exactly:
+
+| Migration version | Final source blob SHA | Staging applied state |
+|---|---|---|
+| `20261222144721` DLC-HQ shared daily SKU capacity | `cd0b55be2fe7554b5206f57d12111b7404bcbcf3` | Applied |
+| `20261223160000` reseller payment lifecycle / settlement / Finance | `bd81e5a8b34e76c90b207e5dcab3ef22b7e77534` | Pending |
+| `20261224120000` reseller POD / branch revenue recognition | `d3463e17ccb76f14b3d1b8fa5b0cdb9ce8611805` | Pending |
+
+Live read-only comparison after the port:
+- Candidate source files: **182**; unique source versions: **182**.
+- Supabase Staging applied versions: **180**.
+- Candidate source-only pending versions: exactly `20261223160000` and `20261224120000`.
+- Hosted-only versions: **0**.
+- Duplicate source versions: **0**.
+
+This is the expected pre-apply reconciliation state. It does not authorize migration apply/repair. E6 remains BLOCKED while the two hosted migrations are pending; the migration gate must report that state distinctly from an unexpected failure.
+
+### Exact-head workflow execution evidence
+
+Run `51938047426` at head `4b2a68d1fdc7cb543295826f38840dc294de72c1` completed the disposable backup/restore rehearsal and 150-branch concurrency preflight successfully, each with an uploaded evidence artifact. The run's static suite failed because `tests/contracts/branch-checklist-audit-contract.test.mjs` still attempted to read the retired `disposable-migration-replay.yml` path. That contract was corrected to assert the inlined master job and its repository-owned replay script.
+
+The follow-up run at `ca507086cafe61d7577d874bc402f294583463c9` exposed a too-specific assertion on the replay job's display name. The test was corrected again to match the actual master job ID/name and script path. A fresh PR merge-queue validation was started for the subsequent candidate; its result is pending and is not yet a PASS claim.
+
+### Remaining release and portfolio gates
+
+- Open Issues: 18 (#322–#339), target met.
+- Open PRs: 45, target 18 not met. No duplicate PR was closed and no unique implementation was discarded.
+- Candidate branch workflow YAMLs: 1, target met on this branch only.
+- Staging workflow YAMLs: 32, target not met until candidate integration.
+- P01–P15, hosted read-only migration workflow, authenticated E6, and final E6 reconciliation have not been executed on Staging from this candidate SHA. PR-triggered runs correctly skip protected Staging-only jobs.
+- Supabase Security Advisor still reports three open findings: leaked-password protection disabled; authenticated EXECUTE on public SECURITY DEFINER `pos_resolve_tenant_account_type(uuid)`; and RLS enabled without policy on `branch_product_daily_capacity_policy`.
+- Production remains untouched. No hosted migration apply/repair, Staging DDL, business payload, QA identity provisioning, or release-gate opening was performed.
