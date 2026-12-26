@@ -396,3 +396,19 @@ test("master workflow is standalone and preserves the inlined acceptance contrac
   assert.match(master, /artifacts\/hr-onboarding-e2e\.json/);
   assert.match(master, /artifacts\/kds-pos-stock-reconciliation\.json/);
 });
+
+
+test("stacked PRs with migration or database-test changes run exact-head disposable migration replay", () => {
+  const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+  const filterStart = master.indexOf("  legacy-contract-path-filter:");
+  const filterEnd = master.indexOf("  quality-contracts:", filterStart);
+  const filter = master.slice(filterStart, filterEnd);
+  assert.ok(filterStart >= 0 && filterEnd > filterStart);
+  assert.ok(filter.includes('if [[ "$EVENT_NAME" == "pull_request" || "$EVENT_NAME" == "push" ]]'));
+  assert.ok(filter.includes('has_path "$migration_replay_paths" && migration_replay=true'));
+  const jobStart = master.indexOf("  disposable-migration-replay:");
+  const jobEnd = master.indexOf("  acceptance-summary:", jobStart);
+  const job = master.slice(jobStart, jobEnd);
+  assert.ok(job.includes("needs.legacy-contract-path-filter.outputs.migration_replay == 'true'"));
+  assert.ok(job.includes("ref: ${{ github.event.pull_request.head.sha || github.sha }}"));
+});

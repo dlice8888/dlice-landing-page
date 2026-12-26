@@ -947,7 +947,7 @@ jobs:
           if [[ "$EVENT_NAME" == "pull_request" ]] || [[ "$EVENT_NAME" == "workflow_dispatch" ]] || [[ "$EVENT_NAME" == "push" && ( "$REF_NAME" == "refs/heads/staging" || "$REF_NAME" == "refs/heads/main" ) ]]; then
             feature=true
           fi
-          if [[ "$EVENT_NAME" == "push" ]]; then
+          if [[ "$EVENT_NAME" == "pull_request" || "$EVENT_NAME" == "push" ]]; then
             has_path "$migration_replay_paths" && migration_replay=true || true
           fi
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
