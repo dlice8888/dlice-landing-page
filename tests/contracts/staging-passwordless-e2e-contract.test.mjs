@@ -6,8 +6,8 @@ const procurement=await readFile("tests/staging/procurement-receiving-positive.m
 const authHelper=await readFile("tests/runtime/staging-passwordless-auth.mjs","utf8");
 function block(id,next){const start=workflow.indexOf("  "+id+":");assert.ok(start>=0,"missing "+id);const end=next?workflow.indexOf("  "+next+":",start+1):workflow.length;assert.ok(end>start);return workflow.slice(start,end);}
 const tenant=block("tenant-isolation","migration-reconciliation");
-const procurementJob=block("procurement-positive-e2e","cashier-access-verification");
-const e6=block("authenticated-e6","acceptance-summary");
+const procurementJob=block("procurement-positive-e2e","owner-import");
+const e6=block("authenticated-e6","cashier-access-verification");
 test("positive Staging operations remain manually gated in the master workflow",()=>{
  assert.match(procurementJob,/github\.event_name == 'workflow_dispatch'/);
  assert.match(procurementJob,/inputs\.confirm_staging_procurement_mutations == true/);
