@@ -7,7 +7,7 @@ const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 const permissions = readFileSync("supabase/functions/dlice-orders/tenant-permissions.ts", "utf8");
 const ui = readFileSync("erp.html", "utf8");
 const runtimeProbe = readFileSync("tests/runtime/procurement-supplier-invoice-intake-local.mjs", "utf8");
-const replayWorkflow = readFileSync(".github/workflows/disposable-migration-replay.yml", "utf8");
+const replayWorkflow = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
 const apMigration = readFileSync("supabase/migrations/20261212063328_20261211220100_procurement_supplier_three_way_ap.sql", "utf8");
 const paymentMigration = readFileSync("supabase/migrations/20261212063330_20261211220200_procurement_supplier_payment_settlement.sql", "utf8");
 
