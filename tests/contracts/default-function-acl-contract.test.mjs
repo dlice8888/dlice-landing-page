@@ -4,7 +4,7 @@ import test from "node:test";
 
 const migration = await readFile("supabase/migrations/20261119182606_revoke_default_public_function_execute.sql", "utf8");
 const sqlTest = await readFile("supabase/tests/default_function_execute_acl.test.sql", "utf8");
-const workflow = await readFile(".github/workflows/disposable-migration-replay.yml", "utf8");
+const workflow = await readFile(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
 
 test("default function privileges deny public client EXECUTE for the application migration owner", () => {
   assert.match(migration, /ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public[\s\S]*?REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC, anon, authenticated/);
