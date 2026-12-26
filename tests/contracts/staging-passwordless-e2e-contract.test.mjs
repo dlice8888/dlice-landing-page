@@ -5,12 +5,12 @@ import test from "node:test";
 const root = new URL("../../", import.meta.url);
 const [kdsWorkflow, procurementWorkflow, kdsScript, procurementScript, authHelper, tenantWorkflow] =
   await Promise.all([
-    ".github/workflows/staging-kds-pos-stock-positive-e2e.yml",
-    ".github/workflows/staging-procurement-positive-e2e.yml",
+    ".github/workflows/dlice-master-staging-acceptance.yml",
+    ".github/workflows/dlice-master-staging-acceptance.yml",
     "tests/staging/kds-pos-stock-positive.mjs",
     "tests/staging/procurement-receiving-positive.mjs",
     "tests/runtime/staging-passwordless-auth.mjs",
-    ".github/workflows/staging-tenant-isolation-acceptance.yml",
+    ".github/workflows/dlice-master-staging-acceptance.yml",
   ].map((path) => readFile(new URL(path, root), "utf8")));
 
 test("positive Staging workflows are explicit and branch-gated", () => {
