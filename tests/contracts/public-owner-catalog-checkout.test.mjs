@@ -19,7 +19,10 @@ test("public landing catalog exposes only active Owner-approved D'Lice tenant ma
 test("public catalog never publishes the legacy global product price", () => {
   const handler = edge.slice(edge.indexOf('if (action === "list-products")'), edge.indexOf('if (action === "get-payment-instructions")'));
   assert.doesNotMatch(handler, /select\([^\n]*unit_price_idr/);
-  assert.match(handler, /unit_price_idr: null/);
+  assert.match(handler, /dlice_resolve_customer_product_price/);
+  assert.match(handler, /p_customer_type: "standard"/);
+  assert.match(handler, /unit_price_idr: Number\(resolvedPrice\.unitPriceIdr\)/);
+  assert.doesNotMatch(handler, /p_customer_type: "reseller"/);
 });
 
 test("public checkout resolves Standard price from the database policy and snapshots it atomically", () => {
