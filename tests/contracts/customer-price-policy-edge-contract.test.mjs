@@ -29,7 +29,7 @@ test("Edge Function derives the D'Lice seller tenant server-side when omitted", 
 
 test("Edge Function validates quantity, IDR price, effective dates and idempotency before RPC", () => {
   const set = edge.slice(edge.indexOf('if (action === "admin-set-customer-price-tier")'), edge.indexOf('if (action === "admin-upload-product-photo")'));
-  for (const token of ["Number.isSafeInteger(minQuantity)", "Number.isSafeInteger(unitPriceIdr)", "effectiveFrom.getTime()", "reason.length < 8", "idempotencyKey.length < 8"]) {
+  for (const token of ["Number.isSafeInteger(minQuantity)", "Number.isSafeInteger(unitPriceIdr)", "unitPriceIdr <= 0", "effectiveFrom.getTime()", "reason.length < 8", "idempotencyKey.length < 8"]) {
     assert(set.includes(token), "missing validation: " + token);
   }
   assert.match(set, /p_min_quantity: minQuantity/);
@@ -59,4 +59,19 @@ test("reseller price policies fail closed outside the central quantity-tier scop
   const set = edge.slice(edge.indexOf('if (action === "admin-set-customer-price-tier")'), edge.indexOf('if (action === "erp-map-reseller-order-catalog")'));
   assert.match(set, /customerType === "reseller" && scope !== "central"/);
   assert.match(set, /scope regional\/cabang belum menjadi dasar harga order reseller/);
+});
+
+test("public list-products resolves only the standard buyer price through the server policy RPC", () => {
+  const listStart = edge.indexOf('if (action === "list-products")');
+  const listEnd = edge.indexOf("\n  if (action === ", listStart + 5);
+  const list = edge.slice(listStart, listEnd);
+  assert.match(list, /dlice_resolve_customer_product_price/);
+  assert.match(list, /p_customer_type: "standard"/);
+  assert.match(list, /p_quantity: 1/);
+  assert.match(list, /unit_price_idr: Number\(resolvedPrice\.unitPriceIdr\)/);
+  assert.match(list, /Number\(resolvedPrice\.unitPriceIdr\) <= 0/);
+  assert.match(list, /Number\(resolvedPrice\.policyVersion\) < 1/);
+  assert.doesNotMatch(list, /p_customer_type: "reseller"|from\("customer_price_policies"\)|from\("reseller_sales_orders"\)/);
+  assert.match(list, /pricedProducts\.some\(\(product\) => product === null\)/);
+  assert.doesNotMatch(list, /unit_price_idr: null/);
 });
