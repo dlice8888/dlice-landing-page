@@ -66,7 +66,13 @@ const erpAuthorizationCoverage = () => {
 
 const checks = [
   ["CORS allowlist is sourced only from DLICE_ALLOWED_ORIGINS and compares complete origins", /const configuredOrigins = new Set\([\s\S]*?Deno\.env\.get\("DLICE_ALLOWED_ORIGINS"\)[\s\S]*?\);/.test(edge) && /const isAllowedOrigin = \(origin: string \| null\) => \{\s*if \(!origin\) return true;\s*return configuredOrigins\.has\(origin\);\s*\};/.test(edge) && !/\.endsWith\(|\.startsWith\(|new URL\(origin\)/.test(edge.match(/const isAllowedOrigin[\s\S]*?\n\};/)?.[0] || "")],
-  ["inactive or missing admin profiles cannot establish an operational session", /loginClient\.auth\.signInWithPassword\(\{\s*email:\s*usernameEmail\(username\),\s*password\s*\}\)/.test(edge) && /admin\.from\("admin_profiles"\)\.select\("is_active"\)\.eq\("user_id",\s*data\.user\.id\)\.maybeSingle\(\)/.test(edge) && /if\s*\(!profile\?\.is_active\)\s*\{[\s\S]{0,300}loginClient\.auth\.signOut\(\)/.test(edge) && /Akun tidak aktif\. Hubungi Owner\./.test(edge)],
+  ["inactive or missing admin profiles cannot establish an operational session",
+    /loginClient\.auth\.signInWithPassword\(\{\s*email:\s*usernameEmail\(username\),\s*password\s*\}\)/.test(edge) &&
+    /admin\.from\("admin_profiles"\)\.select\([^)]*is_active[^)]*\)\.eq\("user_id",\s*data\.user\.id\)\.maybeSingle\(\)/.test(edge) &&
+    /if\s*\(!profile\?\.is_active\)\s*\{[\s\S]{0,300}loginClient\.auth\.signOut\(\)/.test(edge) &&
+    /authClient\.auth\.getUser\(token\)/.test(edge) &&
+    /if \(error \|\| !profile\?\.is_active\) return null/.test(edge) &&
+    /const actor = await getAdmin\(req\);[\s\S]{0,180}if \(!actor\) return fail\("Silakan masuk (?:terlebih dahulu|dengan akun operasional yang aktif)\./.test(edge)],,
   ["CORS reflects only explicitly configured origins and never falls back to a trusted origin", /return configuredOrigins\.has\(origin\)/.test(edge) && !/const allowedOrigins = new Set/.test(edge) && /const corsHeaders = \(origin: string \| null\) => \(\{[\s\S]{0,500}origin && isAllowedOrigin\(origin\) \? \{ "Access-Control-Allow-Origin": origin \} : \{\}/.test(edge) && !/"Access-Control-Allow-Origin": origin && isAllowedOrigin\(origin\) \? origin : "https:\/\/dlice\.vercel\.app"/.test(edge)],
   ["CORS preflight and POST reject unapproved browser origins", /if \(req\.method === "OPTIONS"\)[\s\S]{0,180}if \(origin && !isAllowedOrigin\(origin\)\) return fail\("Origin tidak diizinkan\.", 403, origin\)/.test(edge) && /if \(origin && !isAllowedOrigin\(origin\)\) return fail\("Origin tidak diizinkan\.", 403, origin\)/.test(edge)],
 
