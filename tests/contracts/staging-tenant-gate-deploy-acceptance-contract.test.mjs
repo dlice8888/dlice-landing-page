@@ -10,8 +10,12 @@ const mutationPolicyAudit = await readFile(new URL("scripts/staging/mutation-pol
 
 test("P01-P15 is manual-only on trusted Staging and protected from candidate branches", () => {
   const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
+  const tenantStart = workflow.indexOf("  tenant-isolation:");
+  const tenantEnd = workflow.indexOf("  migration-reconciliation:", tenantStart);
+  const tenantJob = workflow.slice(tenantStart, tenantEnd);
   assert.match(triggers, /workflow_dispatch:/);
-  assert.doesNotMatch(triggers, /^  (push|pull_request|schedule):/m);
+  assert.ok(tenantJob.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(tenantJob.includes("github.ref == 'refs/heads/staging'"));
   assert.ok(workflow.includes("if: github.ref == 'refs/heads/staging'"));
   assert.ok(!workflow.includes("refs/heads/chore/"));
   assert.ok(!workflow.includes("refs/heads/fix/"));
