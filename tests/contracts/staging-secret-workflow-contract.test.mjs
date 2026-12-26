@@ -8,11 +8,15 @@ const probe = readFileSync("tests/runtime/dlice-tenant-jwt-isolation.mjs", "utf8
 const edgeFunction = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 
 test("legacy Tenant A/B authenticated workflow is removed from active workflow paths", () => {
-  assert.equal(existsSync(".github/workflows/dlice-master-staging-acceptance.yml"), false);
+  assert.equal(existsSync(".github/workflows/dlice-master-staging-acceptance.yml"), true);
+  assert.equal(existsSync(".github/workflows/staging-tenant-isolation-acceptance.yml"), false);
   assert.doesNotMatch(workflow, /TENANT_A|TENANT_B|qa_dlice_staging/);
   assert.match(workflow, /workflow_dispatch:/);
-  const triggers = workflow.split(/^permissions:\s*$/m, 1)[0];
-  assert.doesNotMatch(triggers, /^  (push|pull_request|schedule):/m);
+  const tenantStart = workflow.indexOf("  tenant-isolation:");
+  const tenantEnd = workflow.indexOf("  migration-reconciliation:", tenantStart);
+  const tenantJob = workflow.slice(tenantStart, tenantEnd);
+  assert.ok(tenantJob.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(tenantJob.includes("github.ref == 'refs/heads/staging'"));
   assert.ok(workflow.includes("if: github.ref == 'refs/heads/staging'"));
   assert.ok(workflow.includes("environment: staging"));
   assert.ok(workflow.includes("cancel-in-progress: false"));
