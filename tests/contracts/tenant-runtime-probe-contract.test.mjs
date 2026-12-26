@@ -25,7 +25,8 @@ test("role scopes require active membership grants and effective branch assignme
   assert.match(p,/same_tenant_unassigned_branch_fixture_required/);
 });
 test("protected P01-P15 workflow is manual-only on trusted Staging",()=>{
-  assert.ok(tenantJob.includes("workflow_dispatch:"));
+  assert.ok(w.includes("workflow_dispatch:"));
+  assert.ok(tenantJob.includes("github.event_name == 'workflow_dispatch'"));
   assert.ok(tenantJob.includes("environment: staging"));
   assert.ok(tenantJob.includes("github.ref == 'refs/heads/staging'"));
   assert.ok(tenantJob.includes("Run read-only role-based P01-P15"));
