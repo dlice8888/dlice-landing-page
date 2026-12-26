@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const workflow = readFileSync(new URL("../../.github/workflows/pos-checkout.yml", import.meta.url), "utf8");
+const workflow = readFileSync(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
 
 test("POS and Checkout acceptance is manual-only and Staging-only", () => {
   assert.match(workflow, /on:\s*\n\s+workflow_dispatch:/);
