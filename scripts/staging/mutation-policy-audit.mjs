@@ -92,7 +92,7 @@ const e6Prerequisites = [
   "needs.browser-smoke.result == 'success'",
   "needs.cors-probes.result == 'success'",
   "needs.workflow-consolidation.outputs.complete == 'true'",
-  "needs.tenant-isolation.result == 'success'",
+  "needs.tenant-isolation.outputs.acceptance_status == 'success'",
   "needs.migration-reconciliation.outputs.e6_ready == 'true'",
 ];
 for (const item of e6Prerequisites) if (!e6.includes(item)) fail("authenticated E6 is missing prerequisite: " + item);
