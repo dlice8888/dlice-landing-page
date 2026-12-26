@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const workflow = await readFile(new URL("../../.github/workflows/staging-migration-reconciliation.yml", import.meta.url), "utf8");
+const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
 
-test("migration reconciliation is manual, staging-only and read-only", () => {
+test("migration reconciliation is manual, Staging-only and read-only", () => {
   for (const value of [
     "workflow_dispatch:",
     "confirm_read_only_reconciliation:",
@@ -22,26 +22,34 @@ test("migration reconciliation is manual, staging-only and read-only", () => {
   assert.ok(!/INSERT\s+INTO\s+supabase_migrations\.schema_migrations|UPDATE\s+supabase_migrations\.schema_migrations|DELETE\s+FROM\s+supabase_migrations\.schema_migrations/i.test(workflow));
 });
 
-test("current Staging migration provenance is pinned to 179 sources, 179 applied, zero pending", () => {
+test("canonical migration inventory is dynamic and source/remote divergence blocks E6 without applying migrations", () => {
   for (const value of [
-    'source_count}" == "179"',
-    'applied_count}" == "179"',
-    'pending_count}" == "0"',
-    'remote_only_count}" == "0"',
-    "20261129133000_pos_single_cash_tender_allocation.sql",
-    "20261222130443_20261222183000_reseller_cutoff_provisional_finalization.sql",
-    "20261129172425",
-    "20261129172429",
-    "20261129172431",
-    "20261208141450",
-    "20261208144511",
-    "20261211131231",
+    '"${source_count}" == "${applied_count}"',
+    '"${pending_count}" == "0"',
+    '"${remote_only_count}" == "0"',
+    '"${missing_required_count}" == "0"',
+    "20261129133000",
+    "20261129180000",
+    "20261130121101",
+    "20261130121102",
+    "20261130121103",
+    "20261216005000",
+    "20261222130443",
+    "20261222130531",
+    "20261222144721",
+    "20261223160000",
+    "20261224120000",
+    "blocked-required-source-migrations-missing",
+    "blocked-source-remote-history-divergence",
+    "e6_ready=false",
     "Supabase migration repair executed: no",
+    "Hosted migration apply executed: no",
     "DDL/schema mutation executed: no",
-  ]) assert.ok(workflow.includes(value), "missing current migration reconciliation assertion: " + value);
+  ]) assert.ok(workflow.includes(value), "missing dynamic migration reconciliation assertion: " + value);
+  assert.doesNotMatch(workflow, /source_count.*==s*"182"|applied_count.*==s*"180"|pending_count.*==s*"2"/);
 });
 
-test("migration list evidence is sanitized and retained as a workflow artifact", () => {
+test("migration list evidence is retained as a sanitized workflow artifact", () => {
   assert.match(workflow, /staging-migrations-readonly\.txt/);
   assert.match(workflow, /staging-migration-history-reconciliation-/);
   assert.match(workflow, /retention-days: 30/);

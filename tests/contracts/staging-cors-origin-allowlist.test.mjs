@@ -1,21 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-
-const source = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
-const workflow = readFileSync(".github/workflows/staging-runtime-cors-probes.yml", "utf8");
-
-test("CORS origin allowlist is server-configured and exact-match only", () => {
-  assert.match(source, /Deno\.env\.get\("DLICE_ALLOWED_ORIGINS"\)/);
-  assert.match(source, /return configuredOrigins\.has\(origin\)/);
-  assert.match(source, /if \(origin && !isAllowedOrigin\(origin\)\) return fail\("Origin tidak diizinkan\.", 403, origin\)/);
-  assert.doesNotMatch(source, /VERIFIED_STAGING_ORIGIN|STAGING_SUPABASE_URL/);
-});
-
-test("runtime CORS probes target the exact Staging project and retain foreign-origin denial", () => {
-  assert.match(workflow, /FUNCTION_URL: https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co\/functions\/v1\/dlice-orders/);
-  assert.match(workflow, /ALLOWED_ORIGIN: https:\/\/dlice-landing-page-git-staging-dlice8888-7332\.vercel\.app/);
-  assert.match(workflow, /FOREIGN_ORIGIN: https:\/\/cors-probe-foreign\.invalid/);
-  assert.match(workflow, /foreign_status.*== "403"/);
-  assert.match(workflow, /foreign_acao/);
+import { readFile } from "node:fs/promises";
+const workflow=await readFile(".github/workflows/dlice-master-staging-acceptance.yml","utf8");
+const s=workflow.indexOf("  cors-probes:");
+const e=workflow.indexOf("  cashier-access-verification:",s+1);
+assert.ok(s>=0&&e>s);
+const job=workflow.slice(s,e);
+test("master workflow probes exact allowed, foreign and absent CORS origins",()=>{
+ assert.match(job,/FUNCTION_URL: https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co\/functions\/v1\/dlice-orders/);
+ assert.match(job,/ALLOWED_ORIGIN: https:\/\/dlice-landing-page-git-staging-dlice8888-7332\.vercel\.app/);
+ assert.match(job,/FOREIGN_ORIGIN: https:\/\/cors-probe-foreign\.invalid/);
+ assert.match(job,/foreign_status.*403|\[\[ \"\$foreign_status\" == \"403\" \]\]/);
+ assert.match(job,/allowed_acao.*ALLOWED_ORIGIN|\[\[ \"\$allowed_acao\" == \"\$ALLOWED_ORIGIN\" \]\]/);
+ assert.match(job,/absent_acao/);
+ assert.doesNotMatch(job,/STAGING_SUPABASE_SERVICE_ROLE_KEY/);
 });

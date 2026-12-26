@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const workflow = await readFile(new URL("../../.github/workflows/reseller-sales-pricing.yml", import.meta.url), "utf8");
+const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
 const runner = await readFile(new URL("../../scripts/qa/reseller-e6-staging.mjs", import.meta.url), "utf8");
 
 test("Reseller E6 staging is manual-only and explicitly gated", () => {

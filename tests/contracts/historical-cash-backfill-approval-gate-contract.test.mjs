@@ -3,8 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const activeWorkflows = [
-  ".github/workflows/pos-checkout.yml",
-  ".github/workflows/staging-kds-pos-stock-positive-e2e.yml",
+  ".github/workflows/dlice-master-staging-acceptance.yml",
 ];
 
 test("historical cash backfill is not coupled to cashier access or POS acceptance", async () => {

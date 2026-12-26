@@ -23,10 +23,6 @@ const pgTap = await readFile(
   new URL("../../supabase/tests/pos_sale_tenant_recipe_bom.test.sql", import.meta.url),
   "utf8",
 );
-const workflow = await readFile(
-  new URL("../../.github/workflows/disposable-migration-replay.yml", import.meta.url),
-  "utf8",
-);
 const bomScript = await readFile(
   new URL("../../scripts/qa/pos-tenant-bom-consumption.sh", import.meta.url),
   "utf8",

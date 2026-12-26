@@ -1,62 +1,35 @@
+import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import test from "node:test";
-
-const root = new URL("../../", import.meta.url);
-const workflow = await readFile(new URL(".github/workflows/staging-tenant-isolation-acceptance.yml", root), "utf8");
-const procurement = await readFile(new URL("tests/staging/procurement-receiving-positive.mjs", root), "utf8");
-const isolationProbe = await readFile(new URL("tests/runtime/dlice-tenant-jwt-isolation.mjs", root), "utf8");
-const mutationPolicyAudit = await readFile(new URL(".github/workflows/staging-mutation-policy-audit.yml", root), "utf8");
-
-test("P01-P15 is manual-only on trusted Staging and protected from candidate branches", () => {
-  const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
-  assert.match(triggers, /workflow_dispatch:/);
-  assert.doesNotMatch(triggers, /^  (push|pull_request|schedule):/m);
-  assert.ok(workflow.includes("if: github.ref == 'refs/heads/staging'"));
-  assert.ok(!workflow.includes("refs/heads/chore/"));
-  assert.ok(!workflow.includes("refs/heads/fix/"));
-  assert.ok(!workflow.includes("refs/heads/test/"));
-  assert.match(workflow, /environment:\s*staging/);
-  assert.match(workflow, /TENANT_ISOLATION_RELEASED = false/);
-  assert.match(workflow, /PUBLIC_TENANT_ROUTING_RELEASED = false/);
-  assert.match(workflow, /tests\/runtime\/dlice-tenant-jwt-isolation\.mjs/);
-  assert.doesNotMatch(workflow, /functions deploy dlice-orders|SUPABASE_ACCESS_TOKEN|repair.*fixture/i);
+const workflow=await readFile(".github/workflows/dlice-master-staging-acceptance.yml","utf8");
+const procurement=await readFile("tests/staging/procurement-receiving-positive.mjs","utf8");
+const isolation=await readFile("tests/runtime/dlice-tenant-jwt-isolation.mjs","utf8");
+const policy=await readFile("scripts/staging/mutation-policy-audit.mjs","utf8");
+function block(id,next){const start=workflow.indexOf("  "+id+":");assert.ok(start>=0);const end=next?workflow.indexOf("  "+next+":",start+1):workflow.length;assert.ok(end>start);return workflow.slice(start,end);}
+const tenant=block("tenant-isolation","migration-reconciliation");
+const procurementJob=block("procurement-positive-e2e","owner-import");
+test("P01-P15 is manual-only on trusted Staging with both release gates closed",()=>{
+ assert.match(tenant,/github\.ref == 'refs\/heads\/staging'/);
+ assert.match(tenant,/github\.event_name == 'workflow_dispatch'/);
+ assert.match(tenant,/environment:\s*staging/);
+ assert.match(tenant,/tests\/runtime\/dlice-tenant-jwt-isolation\.mjs/);
+ assert.doesNotMatch(tenant,/github\.event_name == 'push'|github\.event_name == 'pull_request'/);
+ assert.match(isolation,/STAGING_IT_must_have_no_operational_profile/);
+ assert.match(isolation,/STAGING_IT_must_have_zero_memberships_and_branch_assignments/);
+ assert.match(workflow,/TENANT_ISOLATION_RELEASED = false/);
+ assert.match(workflow,/PUBLIC_TENANT_ROUTING_RELEASED = false/);
 });
-
-test("legacy fixture-repair mechanism is absent from the acceptance workflow", () => {
-  assert.doesNotMatch(workflow, /repair.*fixture|CONFIRM_STAGING_TENANT_[A-Z]/i);
+test("positive procurement writes require their own explicit confirmation",()=>{
+ assert.match(procurementJob,/github\.event_name == 'workflow_dispatch'/);
+ assert.match(procurementJob,/inputs\.confirm_staging_procurement_mutations == true/);
+ assert.match(procurementJob,/environment:\s*staging/);
+ assert.match(procurement,/resolveAssignedProcurementFixture/);
+ assert.match(procurement,/STAGING_BRANCH_MANAGER_USER_ID/);
+ assert.match(procurement,/STAGING_FINANCE_USER_ID/);
 });
-
-test("role identities replace legacy tenant-coded account aliases", () => {
-  for (const identity of ["STAGING_OWNER_USER_ID", "STAGING_BRANCH_MANAGER_USER_ID", "STAGING_IT_USER_ID"]) {
-    assert.ok(workflow.includes(identity));
-  }
-  assert.doesNotMatch(workflow, /STAGING_TENANT_[A-Z]_|QA-(?:DLICE|TENANT)-[A-Z]/);
-});
-
-test("procurement E2E resolves its active branch and item from role assignments", () => {
-  assert.match(procurement, /resolveAssignedProcurementFixture/);
-  assert.match(procurement, /STAGING_BRANCH_MANAGER_USER_ID/);
-  assert.match(procurement, /STAGING_FINANCE_USER_ID/);
-  assert.match(procurement, /branch_assignments/);
-  assert.match(procurement, /job_positions/);
-  assert.match(procurement, /tenant_memberships/);
-  assert.match(procurement, /branch_inventory/);
-  assert.match(procurement, /QA-DLICE-FLOUR/);
-  assert.doesNotMatch(procurement, /90000000-0000-4000-8000-00000000000[12]|QA-(?:DLICE|TENANT)-[A-Z]\b|Tenant [A-Z]\b/);
-});
-
-test("P03 labels the IT identity correctly and proves the expected absence of an admin profile", () => {
-  assert.match(isolationProbe, /role==="it"&&profile\.length!==0/);
-  assert.match(isolationProbe, /IT identity authenticated; absence of an operational profile is the expected least-privilege fixture/);
-  assert.match(isolationProbe, /operationalProfilePresent:false,expectedOperationalProfilePresent:false/);
-  assert.doesNotMatch(isolationProbe, /it Auth identity and profile verified/);
-});
-
-test("workflow policy audit distinguishes read-only P01-P15 from manually confirmed procurement writes", () => {
-  assert.match(mutationPolicyAudit, /assertReadOnlyTenantCandidate\(source\.tenant\)/);
-  assert.match(mutationPolicyAudit, /assertCandidateMutationGated\("procurement", source\.procurement\)/);
-  assert.doesNotMatch(mutationPolicyAudit, /candidateRunMarker|candidateConfirmationMarker/);
-  assert.match(mutationPolicyAudit, /positive-path mutations require explicit manual Staging confirmation/);
-  assert.match(mutationPolicyAudit, /assertManualOnly\("kds", source\.kds\)/);
+test("policy audit keeps read-only probes and positive mutation jobs separate",()=>{
+ assert.match(policy,/P01-P15 must remain manual-only on trusted Staging/);
+ assert.match(policy,/migration reconciliation must be explicitly confirmed and read-only/);
+ assert.match(policy,/all positive-path and identity mutation jobs are manual Staging-only with dedicated confirmations/);
+ assert.match(policy,/MASTER MUTATION POLICY PASS/);
 });

@@ -6,8 +6,8 @@ const source = await readFile(
   new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url),
   "utf8",
 );
-const migrationWorkflow = await readFile(
-  new URL("../../.github/workflows/disposable-migration-replay.yml", import.meta.url),
+const masterWorkflow = await readFile(
+  new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url),
   "utf8",
 );
 
@@ -40,10 +40,15 @@ test("checklist mutation RPC errors never produce success responses", () => {
 });
 
 test("disposable CI runs database assertions without logging local credentials", () => {
-  assert.match(migrationWorkflow, /cp "\$GITHUB_WORKSPACE"\/supabase\/tests\/\*\.sql supabase\/tests\//);
-  assert.match(migrationWorkflow, /supabase test db/);
-  assert.doesNotMatch(migrationWorkflow, /STAGING_.*(?:PASSWORD|JWT|TOKEN|KEY)|SUPABASE_SERVICE_ROLE_KEY/i);
-  assert.doesNotMatch(migrationWorkflow, /echo .*?(?:password|secret|token|authorization|bearer)/i);
+  const replayJob = masterWorkflow.slice(
+    masterWorkflow.indexOf("  disposable-migration-replay:"),
+    masterWorkflow.indexOf("  acceptance-summary:"),
+  );
+  assert.notEqual(replayJob.indexOf("bash -n scripts/qa/disposable-migration-replay.sh"), -1);
+  assert.notEqual(replayJob.indexOf("bash scripts/qa/disposable-migration-replay.sh"), -1);
+  assert.match(replayJob, /persist-credentials:\s*false/);
+  assert.doesNotMatch(replayJob, /STAGING_.*(?:PASSWORD|JWT|TOKEN|KEY)|SUPABASE_SERVICE_ROLE_KEY/i);
+  assert.doesNotMatch(replayJob, /echo .*?(?:password|secret|token|authorization|bearer)/i);
 });
 
 

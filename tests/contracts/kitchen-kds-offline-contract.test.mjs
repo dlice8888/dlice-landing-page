@@ -8,7 +8,11 @@ const platform = readFileSync("supabase/migrations/20261023175514_tenant_branch_
 const tenantIntegrity = readFileSync("supabase/migrations/20261023175946_tenant_branch_integrity_constraints.sql", "utf8");
 const posDispatch = readFileSync("supabase/migrations/20261023180455_kds_pos_deferred_dispatch.sql", "utf8");
 const kdsE2E = readFileSync("tests/staging/kds-pos-stock-positive.mjs", "utf8");
-const kdsWorkflow = readFileSync(".github/workflows/staging-kds-pos-stock-positive-e2e.yml", "utf8");
+const masterWorkflow = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+const e6Start = masterWorkflow.indexOf("  authenticated-e6:");
+const e6End = masterWorkflow.indexOf("  legacy-contract-path-filter:", e6Start);
+const kdsWorkflow = masterWorkflow.slice(e6Start, e6End);
+const hrE2E = readFileSync("tests/staging/hr-onboarding-positive.mjs", "utf8");
 const ui = readFileSync("erp.html", "utf8");
 
 test("KDS tickets are branch-scoped, source-linked, versioned and idempotent", () => {
@@ -144,11 +148,12 @@ test("manual staging E2E covers the required POS to report vertical slice", () =
   for (const unrelatedAction of ["erp-record-waste","erp-create-shift-handover","erp-acknowledge-shift-handover","erp-start-branch-checklist","erp-update-branch-checklist-item","erp-complete-branch-checklist"]) {
     assert.doesNotMatch(kdsE2E, new RegExp(unrelatedAction));
   }
-  assert.match(kdsWorkflow, /workflow_dispatch:/);
-  assert.doesNotMatch(kdsWorkflow.split(/^permissions:\s*$/m, 1)[0], /^\s+(?:push|schedule):/m);
+  assert.ok(kdsWorkflow.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(kdsWorkflow.includes("github.ref == 'refs/heads/staging'"));
   assert.match(kdsWorkflow, /github\.ref\s*==\s*'refs\/heads\/staging'/);
   assert.match(kdsWorkflow, /github\.event_name\s*==\s*'workflow_dispatch'/);
-  assert.match(kdsWorkflow, /confirm_staging_mutations:/);
+  assert.ok(kdsWorkflow.includes("inputs.confirm_staging_mutations == true"));
+  assert.match(masterWorkflow, /confirm_staging_mutations:[\s\S]{0,180}required:\s*true[\s\S]{0,80}default:\s*false/);
   assert.match(kdsWorkflow, /inputs\.confirm_staging_mutations\s*==\s*true/);
   assert.match(kdsWorkflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
   assert.doesNotMatch(kdsWorkflow, /STAGING_TEST_OWNER_(?:USERNAME|PASSWORD)/);
@@ -202,7 +207,7 @@ test("staging KDS E2E uses only existing Owner-approved non-QA business records"
 test("manual POS E2E uses the existing least-privilege Cashier identity for transaction and shift mutations", () => {
   assert.match(kdsE2E, /const cashierUserId = process\.env\.STAGING_CASHIER_USER_ID/);
   assert.match(kdsE2E, /STAGING_CASHIER_USER_ID must be a valid UUID/);
-  assert.match(kdsWorkflow, /STAGING_CASHIER_USER_ID/);
+  assert.ok(hrE2E.includes("STAGING_CASHIER_USER_ID=${employeeUserId}"));
   assert.doesNotMatch(kdsE2E, /b930897c-f8fb-443b-9056-e70c08b31446/);
   assert.match(kdsE2E, /membershipRows\[0\]\.role, "cashier"/);
   assert.match(kdsE2E, /membershipRows\[0\]\.permissions, \["pos"\]/);
@@ -224,5 +229,5 @@ test("POS E2E is gated on the existing Cashier/POS identity and never falls back
   assert.match(kdsE2E, /call\("erp-reconcile-cash-drawer",[\s\S]{0,400}cashierToken\)/);
   assert.match(kdsE2E, /call\("erp-close-shift",/);
   assert.match(kdsWorkflow, /confirm_staging_mutations/);
-  assert.match(kdsWorkflow, /Cashier POS/);
+  assert.ok(kdsWorkflow.includes("POS/KDS/Inventory/Finance E6"));
 });
