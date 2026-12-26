@@ -383,9 +383,12 @@ test("master workflow is standalone and preserves the inlined acceptance contrac
   assert.ok(master.includes('"${pending_count}" == "0"'));
   assert.ok(master.includes('"${remote_only_count}" == "0"'));
   assert.ok(master.includes('"${missing_required_count}" == "0"'));
-  assert.doesNotMatch(master, /source_count.*==\s*"182"|applied_count.*==\s*"180"|pending_count.*==\s*"2"/);
+  const migrationBlock = master.slice(master.indexOf("  migration-reconciliation:"), master.indexOf("  backup-restore:"));
+  assert.ok(migrationBlock.includes('"${source_count}" != "182"'));
+  assert.ok(migrationBlock.includes('"${applied_count}" != "180"'));
+  assert.ok(migrationBlock.includes('"${pending_count}" != "2"'));
   assert.match(master, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
-  assert.match(master, /needs: \[quality-contracts, mutation-policy\]/);
+  assert.match(master, /needs: \[quality-contracts, mutation-policy, disposable-migration-replay, backup-restore, branch-concurrency\]/);
   for (const version of ["20261222144721", "20261223160000", "20261224120000"]) {
     assert.ok(master.includes(version), "required migration version must be represented in the source inventory contract: " + version);
   }
