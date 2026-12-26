@@ -36,3 +36,14 @@ test("protected P01-P15 workflow is manual-only on trusted Staging",()=>{
   assert.ok(w.includes("cancel-in-progress: false"));
   assert.doesNotMatch(tenantJob,/^  (push|pull_request):/m);
 });
+
+
+test("closed fail-closed cross-module outcome is BLOCKED, never an authorization failure or E6 prerequisite",()=>{
+  assert.match(tenantJob,/acceptance_status:\s*\$\{\{\s*steps\.acceptance-classification\.outputs\.status\s*\}\}/);
+  assert.match(tenantJob,/CROSS_MODULE_EXIT_CODE:\s*\$\{\{\s*steps\.cross-module\.outputs\.exit_code\s*\}\}/);
+  assert.match(tenantJob,/CROSS_MODULE_EXIT_CODE:-\}\s*=\s*"2"[\s\S]*?status="blocked"/);
+  assert.match(tenantJob,/ACCEPTANCE BLOCKED:[\s\S]*?not an authorization failure and is not PASS/);
+  assert.match(tenantJob,/Cross-module outcome:/);
+  assert.match(w,/needs\.tenant-isolation\.outputs\.acceptance_status == 'success'/);
+  assert.match(w,/TENANT:\s*\$\{\{\s*needs\.tenant-isolation\.outputs\.acceptance_status \|\| needs\.tenant-isolation\.result\s*\}\}/);
+});
