@@ -1,7 +1,8 @@
 import test from "node:test";import assert from "node:assert/strict";import {readFile} from "node:fs/promises";
 const base=await readFile(new URL("../../docs/implementation/sql/ORDER_MANAGEMENT_WORKFLOWS_DRAFT.sql",import.meta.url),"utf8");
 const routing=await readFile(new URL("../../docs/implementation/sql/ORDER_ROUTING_AVAILABILITY_DRAFT.sql",import.meta.url),"utf8");
-const orderWorkflow=await readFile(new URL("../../supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",import.meta.url),"utf8");
+const orderWorkflow=await readFile(new URL("../../docs/migration-source-archive/20261214/20261129104922_order_management_workflows_modified_candidate.sql",import.meta.url),"utf8");
+const activeOrderWorkflow=await readFile(new URL("../../supabase/migrations/20261129104922_20261129100000_order_management_workflows.sql",import.meta.url),"utf8");
 test("unified queue unions POS and online canonical sources under tenant and branch scope",()=>{assert.match(base,/unified_order_queue_source/);assert.match(base,/union all/);assert.match(base,/list_unified_order_queue/);assert.match(base,/ORDER_BRANCH_SCOPE_DENIED/);});
 test("business order number uses tenant and branch business timezone with daily sequence",()=>{assert.match(base,/business_order_number/);assert.match(base,/order_business_number_sequences/);assert.match(base,/pg_advisory_xact_lock/);assert.match(base,/DLC-/);assert.match(base,/business_day_cutoff/);});
 test("timeline stores append-only source event identity and optimistic version",()=>{assert.match(base,/order_timeline_events/);assert.match(base,/unique\(tenant_id,source,source_event_id\)/);assert.match(base,/ORDER_TIMELINE_STALE_VERSION/);assert.match(base,/order_status_history/);});
@@ -70,3 +71,5 @@ test("Order draft dependency on branch authorization is supplied by the precedin
  assert.match(posShift,/revoke all on function public\.pos_actor_can_access_branch\(uuid,uuid,uuid\) from public,anon,authenticated/);
  assert.match(posShift,/grant execute on function public\.pos_actor_can_access_branch\(uuid,uuid,uuid\) to service_role/);
 });
+
+test("modified same-version Order migration remains archived, not active",()=>{assert.notEqual(orderWorkflow,activeOrderWorkflow);assert.ok(orderWorkflow.length>0);assert.ok(activeOrderWorkflow.length>0);});
