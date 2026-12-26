@@ -2,13 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
-const workflowPath = ".github/workflows/staging-tenant-isolation-acceptance.yml";
+const workflowPath = ".github/workflows/dlice-master-staging-acceptance.yml";
 const workflow = readFileSync(workflowPath, "utf8");
 const probe = readFileSync("tests/runtime/dlice-tenant-jwt-isolation.mjs", "utf8");
 const edgeFunction = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 
 test("legacy Tenant A/B authenticated workflow is removed from active workflow paths", () => {
-  assert.equal(existsSync(".github/workflows/staging-auth-tenant-negative.yml"), false);
+  assert.equal(existsSync(".github/workflows/dlice-master-staging-acceptance.yml"), false);
   assert.doesNotMatch(workflow, /TENANT_A|TENANT_B|qa_dlice_staging/);
   assert.match(workflow, /workflow_dispatch:/);
   const triggers = workflow.split(/^permissions:\s*$/m, 1)[0];
