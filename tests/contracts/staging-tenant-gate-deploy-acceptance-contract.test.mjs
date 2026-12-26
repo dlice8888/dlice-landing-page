@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const root = new URL("../../", import.meta.url);
-const workflow = await readFile(new URL(".github/workflows/staging-tenant-isolation-acceptance.yml", root), "utf8");
+const workflow = await readFile(new URL(".github/workflows/dlice-master-staging-acceptance.yml", root), "utf8");
 const procurement = await readFile(new URL("tests/staging/procurement-receiving-positive.mjs", root), "utf8");
 const isolationProbe = await readFile(new URL("tests/runtime/dlice-tenant-jwt-isolation.mjs", root), "utf8");
 const mutationPolicyAudit = await readFile(new URL("scripts/staging/mutation-policy-audit.mjs", root), "utf8");
