@@ -15,7 +15,7 @@ const [kdsWorkflow, procurementWorkflow, kdsScript, procurementScript, authHelpe
 
 test("positive Staging workflows are explicit and branch-gated", () => {
   assert.match(kdsWorkflow, /workflow_dispatch:/);
-  assert.match(kdsWorkflow, /confirm_staging_mutations:/);
+  assert.match(kdsWorkflow, /confirm_staging_pos_mutations:/);
   assert.match(kdsWorkflow, /environment: staging/);
   assert.ok(kdsWorkflow.includes("refs/heads/staging"));
   const kdsStart = kdsWorkflow.indexOf("  cashier-pos-e6:");
@@ -25,7 +25,7 @@ test("positive Staging workflows are explicit and branch-gated", () => {
   assert.ok(kdsJob.includes("inputs.confirm_staging_pos_mutations == true"));
 
   assert.match(procurementWorkflow, /workflow_dispatch:/);
-  assert.match(procurementWorkflow, /confirm_staging_mutations:/);
+  assert.match(procurementWorkflow, /confirm_staging_procurement_mutations:/);
   assert.match(procurementWorkflow, /environment: staging/);
   assert.ok(procurementWorkflow.includes("refs/heads/staging"));
   const procurementStart = procurementWorkflow.indexOf("  procurement-positive-e2e:");
