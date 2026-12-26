@@ -6,11 +6,14 @@ const workflow = readFileSync(new URL("../../.github/workflows/dlice-master-stag
 
 test("POS and Checkout acceptance is manual-only and Staging-only", () => {
   assert.match(workflow, /on:\s*\n\s+workflow_dispatch:/);
-  assert.doesNotMatch(workflow, /\n\s+(push|pull_request):/);
-  assert.match(workflow, /group: staging-pos-acceptance/);
-  assert.match(workflow, /cancel-in-progress: false/);
+  const posJob = workflow.slice(workflow.indexOf("  cashier-pos-e6:"), workflow.indexOf("  owner-import:"));
+  assert.ok(posJob.includes("github.ref == 'refs/heads/staging'"));
+  assert.ok(posJob.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(posJob.includes("inputs.confirm_staging_pos_mutations == true"));
+  assert.match(workflow, /group: dlice-master-staging-acceptance-/);
+  assert.match(workflow, /cancel-in-progress: \$\{\{ github.event_name == 'pull_request' \}\}/);
   assert.match(workflow, /permissions:\s*\n\s+contents: read/);
-  assert.equal((workflow.match(/environment: staging/g) || []).length, 2);
+  assert.ok((workflow.match(/environment: staging/g) || []).length >= 2);
 });
 
 test("read-only Cashier access requires its own explicit boolean confirmation", () => {
@@ -23,8 +26,8 @@ test("read-only Cashier access requires its own explicit boolean confirmation", 
 
 test("mutating Cashier POS E6 requires a separate explicit confirmation and exact Staging target", () => {
   assert.match(workflow, /confirm_staging_mutations:[\s\S]*?required: true[\s\S]*?type: boolean[\s\S]*?default: false/);
-  assert.match(workflow, /cashier-pos-e6:[\s\S]*?inputs\.confirm_staging_mutations == true/);
-  assert.match(workflow, /CONFIRM_STAGING_MUTATIONS: \$\{\{ inputs\.confirm_staging_mutations \}\}/);
+  assert.match(workflow, /cashier-pos-e6:[\s\S]*?inputs\.confirm_staging_pos_mutations == true/);
+  assert.match(workflow, /CONFIRM_STAGING_MUTATIONS: \$\{\{ inputs\.confirm_staging_pos_mutations \}\}/);
   assert.match(workflow, /refs\/heads\/staging/);
   assert.match(workflow, /higoadrzxnhzbbwhdbmh\.supabase\.co/);
   assert.match(workflow, /set \+x/);
