@@ -7,7 +7,7 @@ const e6Start = master.indexOf("  authenticated-e6:");
 const e6End = master.indexOf("  legacy-contract-path-filter:", e6Start);
 const e6Job = master.slice(e6Start, e6End);
 const procurementStart = master.indexOf("  procurement-positive-e2e:");
-const procurementEnd = master.indexOf("  acceptance-summary:", procurementStart);
+const procurementEnd = master.indexOf("  owner-import:", procurementStart);
 const procurement = master.slice(procurementStart, procurementEnd);
 
 test("inlined authenticated E6 permits mutations only after explicit manual Staging confirmation", () => {
