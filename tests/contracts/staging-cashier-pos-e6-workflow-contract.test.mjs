@@ -29,9 +29,14 @@ test("Cashier POS E6 workflow is manual-only and requires explicit staging mutat
 });
 
 test("Cashier access acceptance must PASS before the Cashier POS transaction E2E starts", () => {
-  const accessStep = workflow.indexOf("node tests/staging/cashier-access-positive.mjs");
-  const accessValidation = workflow.indexOf("Validate Cashier access acceptance evidence");
-  const posStep = workflow.indexOf("node tests/staging/kds-pos-stock-positive.mjs");
+  const jobStart = workflow.indexOf("  cashier-pos-e6:");
+  const jobEnd = workflow.indexOf("  owner-import:", jobStart);
+  const posJob = workflow.slice(jobStart, jobEnd);
+  const accessStep = posJob.indexOf("node tests/staging/cashier-access-positive.mjs");
+  const accessValidation = posJob.indexOf("Validate Cashier access acceptance evidence");
+  const posStep = posJob.indexOf("node tests/staging/kds-pos-stock-positive.mjs");
+  assert.ok(posJob.includes("cashier-access-verification"));
+  assert.ok(posJob.includes("needs.cashier-access-verification.result == 'success'"));
   assert.ok(accessStep >= 0 && accessValidation > accessStep && posStep > accessValidation);
   assert.match(workflow, /evidence\.result !== "PASS"/);
   assert.match(workflow, /const expectedTarget = cashierId\.length > 12/);
