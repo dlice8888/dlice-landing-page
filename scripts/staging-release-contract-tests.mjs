@@ -72,7 +72,7 @@ const checks = [
     /if\s*\(!profile\?\.is_active\)\s*\{[\s\S]{0,300}loginClient\.auth\.signOut\(\)/.test(edge) &&
     /authClient\.auth\.getUser\(token\)/.test(edge) &&
     /if \(error \|\| !profile\?\.is_active\) return null/.test(edge) &&
-    /const actor = await getAdmin\(req\);[\s\S]{0,180}if \(!actor\) return fail\("Silakan masuk (?:terlebih dahulu|dengan akun operasional yang aktif)\./.test(edge)],,
+    /const actor = await getAdmin\(req\);[\s\S]{0,180}if \(!actor\) return fail\("Silakan masuk (?:terlebih dahulu|dengan akun operasional yang aktif)\./.test(edge)],
   ["CORS reflects only explicitly configured origins and never falls back to a trusted origin", /return configuredOrigins\.has\(origin\)/.test(edge) && !/const allowedOrigins = new Set/.test(edge) && /const corsHeaders = \(origin: string \| null\) => \(\{[\s\S]{0,500}origin && isAllowedOrigin\(origin\) \? \{ "Access-Control-Allow-Origin": origin \} : \{\}/.test(edge) && !/"Access-Control-Allow-Origin": origin && isAllowedOrigin\(origin\) \? origin : "https:\/\/dlice\.vercel\.app"/.test(edge)],
   ["CORS preflight and POST reject unapproved browser origins", /if \(req\.method === "OPTIONS"\)[\s\S]{0,180}if \(origin && !isAllowedOrigin\(origin\)\) return fail\("Origin tidak diizinkan\.", 403, origin\)/.test(edge) && /if \(origin && !isAllowedOrigin\(origin\)\) return fail\("Origin tidak diizinkan\.", 403, origin\)/.test(edge)],
 
