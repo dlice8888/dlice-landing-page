@@ -95,6 +95,14 @@ test("unconfirmed E6 is explicitly BLOCKED and never treated as a successful par
 });
 
 
+test("new PR commits supersede stale PR checks but never cancel protected Staging runs", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  assert.ok(workflow.includes("group: dlice-master-staging-acceptance-\${{ github.ref }}-\${{ github.event_name }}"));
+  assert.ok(workflow.includes("cancel-in-progress: \${{ github.event_name == 'pull_request' }}"));
+  assert.ok(workflow.includes("github.ref == 'refs/heads/staging'"));
+  assert.ok(workflow.includes("github.event_name == 'workflow_dispatch'"));
+});
+
 test("master preserves push and pull-request quality triggers through a composite action", async () => {
   const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   const suite = await readFile(new URL("../../.github/actions/quality-suite/action.yml", import.meta.url), "utf8");
