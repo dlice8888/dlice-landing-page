@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const workflow = await readFile(new URL("../../.github/workflows/staging-provision-it-identity.yml", import.meta.url), "utf8");
+const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
 const script = await readFile(new URL("../staging/provision-it-auth-only.mjs", import.meta.url), "utf8");
 
 test("IT identity provisioning is manual, staging-only, and explicitly confirmed", () => {
@@ -13,7 +13,13 @@ test("IT identity provisioning is manual, staging-only, and explicitly confirmed
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
   assert.match(workflow, /STAGING_IT_IDENTITY_EMAIL/);
-  assert.doesNotMatch(workflow, /push:|pull_request:|production/i);
+  const start = workflow.indexOf("  staging-it-identity-provisioning:");
+  const end = workflow.indexOf("  owner-auth-repair:", start);
+  const job = workflow.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.doesNotMatch(job, /production/i);
+  assert.match(job, /github\.event_name == 'workflow_dispatch'/);
+  assert.match(job, /github\.ref == 'refs\/heads\/staging'/);
 });
 
 test("STAGING_IT is created through Supabase Auth Admin with a boolean non-owner claim", () => {

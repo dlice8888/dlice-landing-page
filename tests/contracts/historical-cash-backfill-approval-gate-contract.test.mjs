@@ -2,16 +2,15 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const activeWorkflows = [
-  ".github/workflows/pos-checkout.yml",
-  ".github/workflows/staging-kds-pos-stock-positive-e2e.yml",
-];
+const masterPath = ".github/workflows/dlice-master-staging-acceptance.yml";
 
-test("historical cash backfill is not coupled to cashier access or POS acceptance", async () => {
-  for (const path of activeWorkflows) {
-    const workflow = await readFile(new URL("../../" + path.replace(/^\.\//, ""), import.meta.url), "utf8");
-    assert.doesNotMatch(workflow, /historical-cash-tender-backfill/);
-    assert.doesNotMatch(workflow, /historical cash tender backfill/i);
+test("historical cash backfill is not coupled to Cashier access or POS acceptance", async () => {
+  const workflow = await readFile(new URL("../../" + masterPath, import.meta.url), "utf8");
+  const cashier = workflow.slice(workflow.indexOf("  cashier-access-verification:"), workflow.indexOf("  cashier-pos-e6:"));
+  const pos = workflow.slice(workflow.indexOf("  cashier-pos-e6:"), workflow.indexOf("  owner-import:"));
+  for (const block of [cashier, pos]) {
+    assert.doesNotMatch(block, /historical-cash-tender-backfill/);
+    assert.doesNotMatch(block, /historical cash tender backfill/i);
   }
 });
 

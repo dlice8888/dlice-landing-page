@@ -1,5 +1,5 @@
 import test from"node:test";import assert from"node:assert/strict";import{readFileSync}from"node:fs";import{spawnSync}from"node:child_process";
-const w=readFileSync(".github/workflows/staging-tenant-isolation-acceptance.yml","utf8"),p=readFileSync("tests/runtime/dlice-tenant-jwt-isolation.mjs","utf8"),h=readFileSync("tests/runtime/staging-passwordless-auth.mjs","utf8");
+const w=readFileSync(".github/workflows/dlice-master-staging-acceptance.yml","utf8"),tenantJob=w.slice(w.indexOf("  tenant-isolation:"),w.indexOf("  migration-reconciliation:")),p=readFileSync("tests/runtime/dlice-tenant-jwt-isolation.mjs","utf8"),h=readFileSync("tests/runtime/staging-passwordless-auth.mjs","utf8");
 test("P01-P15 requires six unique role identities and uses role-based labels only",()=>{for(const id of["P01","P02","P03","P04","P05","P06","P07","P08","P09","P10","P11","P12","P13","P14","P15"])assert.ok(p.includes('"'+id+'"'));for(const n of["STAGING_OWNER_USER_ID","STAGING_RESELLER_USER_ID","STAGING_BRANCH_MANAGER_USER_ID","STAGING_CASHIER_USER_ID","STAGING_FINANCE_USER_ID","STAGING_IT_USER_ID"]){assert.ok(p.includes(n));assert.ok(w.includes(n));}assert.match(p,/new Set\(Object\.values\(ids\)\)\.size!==6/);assert.match(p,/for\(const \[role,userId\] of Object\.entries\(ids\)\)/);assert.match(p,/role\+"_auth_identity_not_verified"/);assert.doesNotMatch(p,/STAGING_TENANT_[A-Z]_|QA-(?:DLICE|TENANT)-[A-Z]/);assert.doesNotMatch(w,/STAGING_TENANT_[A-Z]_|QA-(?:DLICE|TENANT)-[A-Z]/);});
 test("IT remains non-member and unassigned; no fixture grants Branch Manager rights",()=>{assert.match(p,/STAGING_IT_must_have_zero_memberships_and_branch_assignments/);assert.match(p,/tenant_memberships/);assert.match(p,/branch_assignments/);assert.match(p,/erp-list-tenant-memberships/);assert.match(p,/IT operational inventory denied/);assert.doesNotMatch(w,/repair.*fixture/i);});
 test("Branch Manager proves non-empty own-branch access and denies lateral branch reads",()=>{assert.match(p,/branch_manager_active_membership_required/);assert.match(p,/branch_manager_active_assignment_required/);assert.match(p,/role!=="branch_worker"/);assert.match(p,/STAGING_IT_must_have_no_operational_profile/);assert.match(p,/\[401,403\]\.includes\(itMembership\.status\)/);assert.match(p,/balances\.length>0/);assert.match(p,/membershipTenantIds/);assert.match(p,/assignedInventory/);assert.match(p,/sameTenantUnassigned/);assert.match(p,/sameTenantCross\.status===403/);assert.match(p,/foreignCross\.status===403/);});
@@ -26,12 +26,24 @@ test("role scopes require active membership grants and effective branch assignme
 });
 test("protected P01-P15 workflow is manual-only on trusted Staging",()=>{
   assert.ok(w.includes("workflow_dispatch:"));
-  assert.ok(w.includes("environment: staging"));
-  assert.ok(w.includes("github.ref == 'refs/heads/staging'"));
-  assert.ok(w.includes("Run read-only role-based P01-P15"));
-  assert.ok(w.includes("Execute protected P01-P15"));
-  assert.ok(w.includes("Validate complete P01-P15 runner and contract without Staging credentials"));
-  assert.ok(w.includes("summary?.blocked ?? 15"));
+  assert.ok(tenantJob.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(tenantJob.includes("environment: staging"));
+  assert.ok(tenantJob.includes("github.ref == 'refs/heads/staging'"));
+  assert.ok(tenantJob.includes("Run read-only role-based P01-P15"));
+  assert.ok(tenantJob.includes("Execute protected P01-P15"));
+  assert.ok(tenantJob.includes("Validate complete P01-P15 runner and contract without Staging credentials"));
+  assert.ok(tenantJob.includes("summary?.blocked ?? 15"));
   assert.ok(w.includes("cancel-in-progress: false"));
-  assert.doesNotMatch(w,/^  (push|pull_request):/m);
+  assert.doesNotMatch(tenantJob,/^  (push|pull_request):/m);
+});
+
+
+test("closed fail-closed cross-module outcome is BLOCKED, never an authorization failure or E6 prerequisite",()=>{
+  assert.match(tenantJob,/acceptance_status:\s*\$\{\{\s*steps\.acceptance-classification\.outputs\.status\s*\}\}/);
+  assert.match(tenantJob,/CROSS_MODULE_EXIT_CODE:\s*\$\{\{\s*steps\.cross-module\.outputs\.exit_code\s*\}\}/);
+  assert.match(tenantJob,/CROSS_MODULE_EXIT_CODE:-\}"\s*=\s*"2"[\s\S]*?status="blocked"/);
+  assert.match(tenantJob,/ACCEPTANCE BLOCKED:[\s\S]*?not an authorization failure and is not PASS/);
+  assert.match(tenantJob,/Cross-module outcome:/);
+  assert.match(w,/needs\.tenant-isolation\.outputs\.acceptance_status == 'success'/);
+  assert.match(w,/TENANT:\s*\$\{\{\s*needs\.tenant-isolation\.outputs\.acceptance_status \|\| needs\.tenant-isolation\.result\s*\}\}/);
 });

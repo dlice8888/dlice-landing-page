@@ -1,6 +1,7 @@
-// Read-only cross-module negative acceptance for current Staging QA identities.
-// The create-action probes intentionally omit all required business fields; they must be
-// denied at the authorization boundary and cannot create a valid business record.
+// Read-only cross-module acceptance for current Staging QA identities.
+// Mutation probes send no valid business payload. While the global release gate is closed,
+// HTTP 423 is an expected BLOCKED result: authorization is not evaluated and no business
+// record is created. Do not label this as an authorization denial or as PASS.
 import { performance } from "node:perf_hooks";
 import { tokenForExistingUser, revokeLocalSession } from "./staging-passwordless-auth.mjs";
 import { isServiceRoleKey, serviceRoleHeaders } from "./supabase-api-key.mjs";

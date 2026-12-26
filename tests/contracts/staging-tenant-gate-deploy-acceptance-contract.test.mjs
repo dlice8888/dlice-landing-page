@@ -3,24 +3,26 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const root = new URL("../../", import.meta.url);
-const workflow = await readFile(new URL(".github/workflows/staging-tenant-isolation-acceptance.yml", root), "utf8");
+const workflow = await readFile(new URL(".github/workflows/dlice-master-staging-acceptance.yml", root), "utf8");
 const procurement = await readFile(new URL("tests/staging/procurement-receiving-positive.mjs", root), "utf8");
 const isolationProbe = await readFile(new URL("tests/runtime/dlice-tenant-jwt-isolation.mjs", root), "utf8");
-const mutationPolicyAudit = await readFile(new URL(".github/workflows/staging-mutation-policy-audit.yml", root), "utf8");
+const mutationPolicyAudit = await readFile(new URL("scripts/staging/mutation-policy-audit.mjs", root), "utf8");
 
 test("P01-P15 is manual-only on trusted Staging and protected from candidate branches", () => {
   const triggers = workflow.slice(0, workflow.indexOf("permissions:"));
+  const tenantStart = workflow.indexOf("  tenant-isolation:");
+  const tenantEnd = workflow.indexOf("  migration-reconciliation:", tenantStart);
+  const tenantJob = workflow.slice(tenantStart, tenantEnd);
   assert.match(triggers, /workflow_dispatch:/);
-  assert.doesNotMatch(triggers, /^  (push|pull_request|schedule):/m);
+  assert.ok(tenantJob.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(tenantJob.includes("github.ref == 'refs/heads/staging'"));
   assert.ok(workflow.includes("if: github.ref == 'refs/heads/staging'"));
-  assert.ok(!workflow.includes("refs/heads/chore/"));
-  assert.ok(!workflow.includes("refs/heads/fix/"));
-  assert.ok(!workflow.includes("refs/heads/test/"));
+  assert.doesNotMatch(tenantJob, /refs\/heads\/(?:chore|fix|test)\//);
   assert.match(workflow, /environment:\s*staging/);
   assert.match(workflow, /TENANT_ISOLATION_RELEASED = false/);
   assert.match(workflow, /PUBLIC_TENANT_ROUTING_RELEASED = false/);
   assert.match(workflow, /tests\/runtime\/dlice-tenant-jwt-isolation\.mjs/);
-  assert.doesNotMatch(workflow, /functions deploy dlice-orders|SUPABASE_ACCESS_TOKEN|repair.*fixture/i);
+  assert.doesNotMatch(tenantJob, /functions deploy dlice-orders|SUPABASE_ACCESS_TOKEN|repair.*fixture/i);
 });
 
 test("legacy fixture-repair mechanism is absent from the acceptance workflow", () => {
@@ -54,9 +56,11 @@ test("P03 labels the IT identity correctly and proves the expected absence of an
 });
 
 test("workflow policy audit distinguishes read-only P01-P15 from manually confirmed procurement writes", () => {
-  assert.match(mutationPolicyAudit, /assertReadOnlyTenantCandidate\(source\.tenant\)/);
-  assert.match(mutationPolicyAudit, /assertCandidateMutationGated\("procurement", source\.procurement\)/);
-  assert.doesNotMatch(mutationPolicyAudit, /candidateRunMarker|candidateConfirmationMarker/);
-  assert.match(mutationPolicyAudit, /positive-path mutations require explicit manual Staging confirmation/);
-  assert.match(mutationPolicyAudit, /assertManualOnly\("kds", source\.kds\)/);
+  assert.match(mutationPolicyAudit, /const tenant = jobBlock\("tenant-isolation"\)/);
+  assert.match(mutationPolicyAudit, /const mutationJobs = \[/);
+  assert.match(mutationPolicyAudit, /\["procurement-positive-e2e", "confirm_staging_procurement_mutations"\]/);
+  assert.match(mutationPolicyAudit, /github\.event_name == 'workflow_dispatch'/);
+  assert.match(mutationPolicyAudit, /needs\.workflow-consolidation\.outputs\.complete == 'true'/);
+  assert.match(mutationPolicyAudit, /needs\.tenant-isolation\.outputs\.acceptance_status == 'success'/);
+  assert.match(mutationPolicyAudit, /positive-path and identity mutation jobs are manual Staging-only/);
 });
