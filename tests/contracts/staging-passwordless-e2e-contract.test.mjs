@@ -38,7 +38,9 @@ test("positive Staging workflows are explicit and branch-gated", () => {
   const authenticatedE6End = procurementWorkflow.indexOf("  cashier-pos-e6:", authenticatedE6Start);
   const authenticatedE6Job = procurementWorkflow.slice(authenticatedE6Start, authenticatedE6End);
   assert.ok(authenticatedE6Start >= 0 && authenticatedE6End > authenticatedE6Start);
-  assert.doesNotMatch(authenticatedE6Job, /refs\\/heads\\/chore\\/|head_commit\\.message|confirm_staging_mutations=true/);
+  for (const forbidden of ["refs/heads/chore/", "head_commit.message", "confirm_staging_mutations=true"]) {
+    assert.ok(!authenticatedE6Job.includes(forbidden), "legacy authenticated E6 bypass remains: " + forbidden);
+  }
   assert.ok(procurementWorkflow.includes("https://higoadrzxnhzbbwhdbmh.supabase.co"));
   assert.match(procurementWorkflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY:/);
   assert.doesNotMatch(procurementWorkflow, /STAGING_TEST_OWNER_(?:USERNAME|PASSWORD)/);

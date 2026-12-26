@@ -337,7 +337,7 @@ test("master quality job is inlined and checks out the exact candidate SHA", asy
 });
 
 
-test("all master child workflows expose workflow_call and preserve their input contracts", async () => {
+test("master workflow is standalone and preserves the inlined acceptance contracts", async () => {
   const master = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   const childPaths = [...master.matchAll(/uses:\s*\.\/.github\/workflows\/([^\s]+\.yml)/g)].map((match) => match[1]);
   assert.equal(childPaths.length, 0, "the master workflow must be standalone with no reusable child workflow YAML");
@@ -354,9 +354,19 @@ test("all master child workflows expose workflow_call and preserve their input c
   assert.ok(master.includes("procurement-positive-e2e:"));
   assert.ok(policyScript.includes("confirm_staging_mutations"));
   assert.match(master, /^  push:/m);
-  assert.match(master, /chore\/staging-role-account-identifiers/);
-  assert.ok(master.includes("[run-hr-onboarding-e2e]"));
-  assert.ok(master.includes("[confirm_staging_mutations=true]"));
+  const masterLines = master.split("\n");
+  const hrStart = masterLines.findIndex((line) => line === "  authenticated-e6:");
+  let hrEnd = hrStart + 1;
+  while (hrEnd < masterLines.length && !/^  [A-Za-z0-9_-]+:\s*$/.test(masterLines[hrEnd])) hrEnd += 1;
+  assert.ok(hrStart >= 0 && hrEnd > hrStart, "authenticated-e6 job must exist");
+  const hrJob = masterLines.slice(hrStart, hrEnd).join("\n");
+  assert.ok(hrJob.includes("github.ref == 'refs/heads/staging'"));
+  assert.ok(hrJob.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(hrJob.includes("inputs.confirm_staging_mutations == true"));
+  assert.ok(!hrJob.includes("refs/heads/chore/"));
+  assert.ok(!hrJob.includes("head_commit.message"));
+  assert.ok(!hrJob.includes("[run-hr-onboarding-e2e]"));
+  assert.ok(!hrJob.includes("[confirm_staging_mutations=true]"));
   assert.match(master, /node tests\/staging\/hr-onboarding-positive\.mjs/);
   assert.match(master, /node tests\/staging\/kds-pos-stock-positive\.mjs/);
   assert.match(master, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
