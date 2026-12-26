@@ -51,5 +51,5 @@ test("local Supabase function verification is disabled only because the endpoint
 
 test("documentation does not claim that the current master workflow already invokes the broker", () => {
   assert.match(docs, /not yet wired into the master workflow/);
-  assert.match(docs, /must not be deployed until/);
+  assert.match(docs, /must remain pending until/);
 });

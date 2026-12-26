@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveTenantFixtures } from "./tenant-fixture-discovery.mjs";
+import { resolveTenantFixtures } from "../fixtures/tenant-fixture-discovery.mjs";
 
 const base = {
   userA: "user-a",
