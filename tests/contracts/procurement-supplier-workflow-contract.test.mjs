@@ -16,9 +16,9 @@ test("Procurement and Supplier preserve original branch and path filters in the 
     "supabase/functions/dlice-orders/index",
     "erp",
     ".github/workflows/(procurement-requisition-contract",
-    ".github/workflows/(procurement-receiving-contract",
-    ".github/workflows/(procurement-supplier",
-    ".github/workflows/(dlice-master-staging-acceptance",
+    ".github/workflows/(procurement-requisition-contract|procurement-receiving-contract|procurement-supplier|dlice-master-staging-acceptance)",
+    ".github/workflows/(procurement-requisition-contract|procurement-receiving-contract|procurement-supplier|dlice-master-staging-acceptance)",
+    ".github/workflows/(procurement-requisition-contract|procurement-receiving-contract|procurement-supplier|dlice-master-staging-acceptance)",
   ]) assert.ok(workflow.includes(pathFragment), "missing procurement path filter: " + pathFragment);
 });
 
