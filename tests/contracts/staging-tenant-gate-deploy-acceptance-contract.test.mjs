@@ -7,7 +7,7 @@ const isolation=await readFile("tests/runtime/dlice-tenant-jwt-isolation.mjs","u
 const policy=await readFile("scripts/staging/mutation-policy-audit.mjs","utf8");
 function block(id,next){const start=workflow.indexOf("  "+id+":");assert.ok(start>=0);const end=next?workflow.indexOf("  "+next+":",start+1):workflow.length;assert.ok(end>start);return workflow.slice(start,end);}
 const tenant=block("tenant-isolation","migration-reconciliation");
-const procurementJob=block("procurement-positive-e2e","cashier-access-verification");
+const procurementJob=block("procurement-positive-e2e","owner-import");
 test("P01-P15 is manual-only on trusted Staging with both release gates closed",()=>{
  assert.match(tenant,/github\.ref == 'refs\/heads\/staging'/);
  assert.match(tenant,/github\.event_name == 'workflow_dispatch'/);
