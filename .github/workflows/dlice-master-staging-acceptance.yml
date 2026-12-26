@@ -124,8 +124,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: dlice-master-staging-acceptance
-  cancel-in-progress: false
+  group: dlice-master-staging-acceptance-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality-contracts:
