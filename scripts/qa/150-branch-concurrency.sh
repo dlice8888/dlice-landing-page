@@ -86,6 +86,13 @@ cat > "$LOG_DIR/tenant-b.sql" <<SQL
 SELECT public.assert_branch_tenant_scope('$TENANT_B',1,'$TENANT_A');
 SQL
 
+TENANT_A_TRANSACTION_SAMPLES=0
+TENANT_A_P95_LATENCY_MS=0
+TENANT_A_P99_LATENCY_MS=0
+TENANT_B_TRANSACTION_SAMPLES=0
+TENANT_B_P95_LATENCY_MS=0
+TENANT_B_P99_LATENCY_MS=0
+
 run_probe() {
   local tenant="$1" file="$2"
   local output="$LOG_DIR/$tenant.out"
@@ -129,10 +136,30 @@ run_probe() {
   p95_ms="$(awk -v us="$p95_us" 'BEGIN { printf "%.3f", us/1000 }')"
   p99_ms="$(awk -v us="$p99_us" 'BEGIN { printf "%.3f", us/1000 }')"
   printf 'tenant=%s transaction_samples=%s p95_latency_ms=%s p99_latency_ms=%s\\n' "$tenant" "$samples" "$p95_ms" "$p99_ms"
+  if [[ "$tenant" == "tenant-a" ]]; then
+    TENANT_A_TRANSACTION_SAMPLES="$samples"
+    TENANT_A_P95_LATENCY_MS="$p95_ms"
+    TENANT_A_P99_LATENCY_MS="$p99_ms"
+  else
+    TENANT_B_TRANSACTION_SAMPLES="$samples"
+    TENANT_B_P95_LATENCY_MS="$p95_ms"
+    TENANT_B_P99_LATENCY_MS="$p99_ms"
+  fi
 }
 
 run_probe tenant-a "$LOG_DIR/tenant-a.sql"
 run_probe tenant-b "$LOG_DIR/tenant-b.sql"
+
+# Save sanitized machine-readable isolation and latency evidence.
+mkdir -p artifacts
+printf '{"schema_version":1,"result":"PASS","postgres_version":"%s","branch_rows":%s,"tenant_a_branches":%s,"tenant_b_branches":%s,"concurrent_clients":50,"threads":4,"duration_per_tenant_seconds":10,"tenant_a_transaction_samples":%s,"tenant_a_p95_latency_ms":%s,"tenant_a_p99_latency_ms":%s,"tenant_b_transaction_samples":%s,"tenant_b_p95_latency_ms":%s,"tenant_b_p99_latency_ms":%s}\n' \
+  "$(psql -qAt -d "$DB" -c 'SHOW server_version')" "$BRANCHES" "$A_BRANCHES" "$B_BRANCHES" \
+  "$TENANT_A_TRANSACTION_SAMPLES" "$TENANT_A_P95_LATENCY_MS" "$TENANT_A_P99_LATENCY_MS" \
+  "$TENANT_B_TRANSACTION_SAMPLES" "$TENANT_B_P95_LATENCY_MS" "$TENANT_B_P99_LATENCY_MS" \
+  > artifacts/150-branch-concurrency-evidence.json
+EVIDENCE_SHA256="$(sha256sum artifacts/150-branch-concurrency-evidence.json | awk '{print $1}')"
+printf '%s  %s\n' "$EVIDENCE_SHA256" "150-branch-concurrency-evidence.json" \
+  > artifacts/150-branch-concurrency-evidence.json.sha256
 
 printf 'BRANCH_CONCURRENCY_DRILL=PASS\n'
 printf 'postgres_version=%s\n' "$(psql -qAt -d "$DB" -c 'SHOW server_version')"

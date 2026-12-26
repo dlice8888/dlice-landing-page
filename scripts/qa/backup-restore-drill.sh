@@ -159,3 +159,15 @@ printf 'cross_tenant_event_rows_visible=%s\n' "$CROSS_TENANT"
 printf 'restored_rls_tables=%s\n' "$RLS_TABLES"
 printf 'restore_drill_rto_ms=%s\n' "$RTO_MS"
 printf 'NOTE=This is a disposable local PostgreSQL rehearsal, not a Supabase managed-backup RPO/RTO certification.\n'
+
+# Persist sanitized, machine-readable evidence before the EXIT trap removes the disposable dump.
+BACKUP_SHA256="$(sha256sum "$BACKUP_FILE" | awk '{print $1}')"
+mkdir -p artifacts
+printf '{"schema_version":1,"result":"PASS","postgres_version":"%s","backup_bytes":%s,"backup_sha256":"%s","restored_data_checksum_md5":"%s","pre_snapshot_committed_rows_lost":%s,"post_snapshot_intentional_rows_not_restored":%s,"tenant_a_visible_branches":%s,"tenant_b_visible_branches":%s,"cross_tenant_event_rows_visible":%s,"restored_rls_tables":%s,"restore_drill_rto_ms":%s}\n' \
+  "$(psql -At -d "$TARGET_DB" -c 'SHOW server_version')" \
+  "$BACKUP_BYTES" "$BACKUP_SHA256" "$RESTORED_CHECKSUM" \
+  "$PRE_SNAPSHOT_LOST" "$POST_SNAPSHOT_ROWS" "$A_BRANCHES" "$B_BRANCHES" \
+  "$CROSS_TENANT" "$RLS_TABLES" "$RTO_MS" \
+  > artifacts/backup-restore-drill-evidence.json
+sha256sum artifacts/backup-restore-drill-evidence.json > artifacts/backup-restore-drill-evidence.json.sha256
+

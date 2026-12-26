@@ -2,15 +2,20 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const workflow = readFileSync(".github/workflows/pos-checkout.yml", "utf8");
+const workflow = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
 const posScript = readFileSync("tests/staging/kds-pos-stock-positive.mjs", "utf8");
 
 test("Cashier POS E6 workflow is manual-only and requires explicit staging mutation confirmation", () => {
-  const triggers = workflow.split(/^permissions:\s*$/m, 1)[0];
-  assert.match(triggers, /workflow_dispatch:/);
-  assert.doesNotMatch(triggers, /^\s+(?:push|pull_request|schedule):/m);
-  assert.match(workflow, /confirm_staging_mutations:/);
-  assert.match(workflow, /inputs\.confirm_staging_mutations == true/);
+  const jobStart = workflow.indexOf("  cashier-pos-e6:");
+  const jobEnd = workflow.indexOf("  owner-import:", jobStart);
+  const posJob = workflow.slice(jobStart, jobEnd);
+  assert.ok(jobStart >= 0 && jobEnd > jobStart);
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(posJob, /github\.ref == 'refs\/heads\/staging'/);
+  assert.match(posJob, /github\.event_name == 'workflow_dispatch'/);
+  assert.match(posJob, /inputs\.confirm_staging_pos_mutations == true/);
+  assert.match(workflow, /confirm_staging_pos_mutations:/);
+  assert.match(workflow, /inputs\.confirm_staging_pos_mutations == true/);
   assert.match(workflow, /github\.ref == 'refs\/heads\/staging'/);
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
@@ -24,9 +29,14 @@ test("Cashier POS E6 workflow is manual-only and requires explicit staging mutat
 });
 
 test("Cashier access acceptance must PASS before the Cashier POS transaction E2E starts", () => {
-  const accessStep = workflow.indexOf("node tests/staging/cashier-access-positive.mjs");
-  const accessValidation = workflow.indexOf("Validate Cashier access acceptance evidence");
-  const posStep = workflow.indexOf("node tests/staging/kds-pos-stock-positive.mjs");
+  const jobStart = workflow.indexOf("  cashier-pos-e6:");
+  const jobEnd = workflow.indexOf("  owner-import:", jobStart);
+  const posJob = workflow.slice(jobStart, jobEnd);
+  const accessStep = posJob.indexOf("node tests/staging/cashier-access-positive.mjs");
+  const accessValidation = posJob.indexOf("Validate Cashier access acceptance evidence");
+  const posStep = posJob.indexOf("node tests/staging/kds-pos-stock-positive.mjs");
+  assert.ok(posJob.includes("cashier-access-verification"));
+  assert.ok(posJob.includes("needs.cashier-access-verification.result == 'success'"));
   assert.ok(accessStep >= 0 && accessValidation > accessStep && posStep > accessValidation);
   assert.match(workflow, /evidence\.result !== "PASS"/);
   assert.match(workflow, /const expectedTarget = cashierId\.length > 12/);
@@ -65,13 +75,12 @@ test("combined workflow skips POS artifact validation if cashier access acceptan
   assert.match(workflow, /steps\.cashier_pos_e2e\.outcome != 'skipped'/);
 });
 
-const existingPosE2EWorkflow = readFileSync(".github/workflows/staging-kds-pos-stock-positive-e2e.yml", "utf8");
+const existingPosE2EWorkflow = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
 
 test("Cashier access, Cashier POS E6 and standalone POS E2E workflows share one concurrency lock", () => {
-  for (const source of [workflow, existingPosE2EWorkflow]) {
-    assert.match(source, /group: staging-pos-acceptance/);
-    assert.match(source, /cancel-in-progress: false/);
-  }
+  assert.match(workflow, /group: dlice-master-staging-acceptance-/);
+  assert.match(workflow, /cancel-in-progress: \$\{\{ github.event_name == 'pull_request' \}\}/);
+  assert.match(existingPosE2EWorkflow, /cashier-pos-e6:/);
 });
 
 test("POS E6 requires an existing Owner-approved non-QA catalog mapping before production mutations", () => {

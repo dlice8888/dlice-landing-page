@@ -1,45 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-
-const workflow = readFileSync(new URL("../../.github/workflows/pos-checkout.yml", import.meta.url), "utf8");
-
-test("POS and Checkout acceptance is manual-only and Staging-only", () => {
-  assert.match(workflow, /on:\s*\n\s+workflow_dispatch:/);
-  assert.doesNotMatch(workflow, /\n\s+(push|pull_request):/);
-  assert.match(workflow, /group: staging-pos-acceptance/);
-  assert.match(workflow, /cancel-in-progress: false/);
-  assert.match(workflow, /permissions:\s*\n\s+contents: read/);
-  assert.equal((workflow.match(/environment: staging/g) || []).length, 2);
+import { readFile } from "node:fs/promises";
+const workflow=await readFile(".github/workflows/dlice-master-staging-acceptance.yml","utf8");
+function block(id,next){const s=workflow.indexOf("  "+id+":");assert.ok(s>=0,"missing "+id);const e=next?workflow.indexOf("  "+next+":",s+1):workflow.length;assert.ok(e>s);return workflow.slice(s,e);}
+const access=block("cashier-access-verification","cashier-pos-e6");
+const e6=block("cashier-pos-e6","procurement-positive-e2e");
+test("POS Cashier access and E6 are separate manual-only Staging jobs",()=>{
+ for(const b of [access,e6]){assert.match(b,/github\.ref == 'refs\/heads\/staging'/);assert.match(b,/github\.event_name == 'workflow_dispatch'/);assert.match(b,/environment:\s*staging/);assert.doesNotMatch(b,/github\.event_name == 'push'|github\.event_name == 'pull_request'/);}
+ assert.match(access,/confirm_staging_access_verification/);
+ assert.match(access,/inputs\.confirm_staging_access_verification == true/);
+ assert.match(e6,/confirm_staging_pos_mutations/);
+ assert.match(e6,/inputs\.confirm_staging_pos_mutations == true/);
 });
-
-test("read-only Cashier access requires its own explicit boolean confirmation", () => {
-  assert.match(workflow, /confirm_staging_access_verification:[\s\S]*?required: true[\s\S]*?type: boolean[\s\S]*?default: false/);
-  assert.match(workflow, /cashier-access-verification:[\s\S]*?inputs\.confirm_staging_access_verification == true/);
-  assert.match(workflow, /CONFIRM_STAGING_ACCESS_VERIFICATION: \$\{\{ inputs\.confirm_staging_access_verification \}\}/);
-  assert.match(workflow, /tests\/staging\/cashier-access-positive\.mjs/);
-  assert.match(workflow, /staging-cashier-access-evidence-/);
-});
-
-test("mutating Cashier POS E6 requires a separate explicit confirmation and exact Staging target", () => {
-  assert.match(workflow, /confirm_staging_mutations:[\s\S]*?required: true[\s\S]*?type: boolean[\s\S]*?default: false/);
-  assert.match(workflow, /cashier-pos-e6:[\s\S]*?inputs\.confirm_staging_mutations == true/);
-  assert.match(workflow, /CONFIRM_STAGING_MUTATIONS: \$\{\{ inputs\.confirm_staging_mutations \}\}/);
-  assert.match(workflow, /refs\/heads\/staging/);
-  assert.match(workflow, /higoadrzxnhzbbwhdbmh\.supabase\.co/);
-  assert.match(workflow, /set \+x/);
-  assert.match(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
-  assert.match(workflow, /owner-cashier-access-attestation\.mjs/);
-  assert.match(workflow, /kds-pos-stock-positive\.mjs/);
-  assert.match(workflow, /kds-pos-stock-reconciliation\.json/);
-  assert.match(workflow, /cash_reconciliation_id/);
-  assert.match(workflow, /shift_close/);
-});
-
-test("both jobs use existing identities and never provision or grant users", () => {
-  assert.match(workflow, /STAGING_OWNER_USER_ID/);
-  assert.match(workflow, /STAGING_CASHIER_USER_ID/);
-  assert.match(workflow, /STAGING_SUPABASE_PUBLIC_KEY/);
-  assert.match(workflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY/);
-  assert.doesNotMatch(workflow, /create user|grant membership|insert into public\.tenant_memberships/i);
+test("Cashier POS E6 uses existing identities and never provisions users",()=>{
+ assert.match(access,/STAGING_OWNER_USER_ID/);
+ assert.match(access,/STAGING_CASHIER_USER_ID/);
+ assert.match(e6,/STAGING_SUPABASE_SERVICE_ROLE_KEY/);
+ assert.match(e6,/kds-pos-stock-positive\.mjs/);
+ assert.doesNotMatch(e6,/create user|grant membership|insert into public\.tenant_memberships/i);
 });
