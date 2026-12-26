@@ -15,11 +15,15 @@ test("one canonical reseller workflow preserves separate Owner, pricing, Cookies
   assert.match(workflow, /vars\.RESELLER_ORDER_E2E_FIXTURE_READY == 'true'/);
   assert.doesNotMatch(workflow, /run-reseller-order-e2e/);
   const resellerJobs = ["owner-import:", "resolver-boundaries:", "authenticated-reseller-e6:", "cookies-reseller-order:", "authenticated-reseller-order:", "provision-reseller-permission-fixture:"];
+  const workflowLines = workflow.split("\n");
   for (const job of resellerJobs) {
-    const start = workflow.indexOf("  " + job);
-    const next = workflow.indexOf("\n  ", start + 3);
-    const block = workflow.slice(start, next < 0 ? undefined : next);
+    const start = workflowLines.findIndex((line) => line === "  " + job);
+    assert.ok(start >= 0, "missing job block: " + job);
+    let end = start + 1;
+    while (end < workflowLines.length && !/^  [A-Za-z0-9_-]+:\\s*$/.test(workflowLines[end])) end += 1;
+    const block = workflowLines.slice(start, end).join("\n");
     assert.ok(block.includes("github.ref == 'refs/heads/staging'"), job + " must be Staging-only");
+    assert.ok(block.includes("github.event_name == 'workflow_dispatch'"), job + " must be manual-only");
   }
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /cancel-in-progress: false/);
