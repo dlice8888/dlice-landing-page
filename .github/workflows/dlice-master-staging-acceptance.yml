@@ -209,7 +209,7 @@ jobs:
     outputs:
       acceptance_status: ${{ steps.acceptance-classification.outputs.status }}
     needs: [quality-contracts, mutation-policy]
-    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/staging')
+    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch'
     name: Run read-only role-based P01-P15
     runs-on: ubuntu-latest
     environment: staging
@@ -443,7 +443,7 @@ jobs:
     outputs:
       e6_ready: ${{ steps.verify-history.outputs.e6_ready }}
     needs: [quality-contracts, mutation-policy]
-    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/staging') && inputs.confirm_read_only_reconciliation == true
+    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_read_only_reconciliation == true
     name: Verify canonical Staging migration source and remote history
     runs-on: ubuntu-latest
     environment: staging
