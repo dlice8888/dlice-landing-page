@@ -58,9 +58,10 @@ test("P03 labels the IT identity correctly and proves the expected absence of an
 });
 
 test("workflow policy audit distinguishes read-only P01-P15 from manually confirmed procurement writes", () => {
-  assert.match(mutationPolicyAudit, /assertReadOnlyTenantCandidate\(source\.tenant\)/);
-  assert.match(mutationPolicyAudit, /assertCandidateMutationGated\("procurement", source\.procurement\)/);
-  assert.doesNotMatch(mutationPolicyAudit, /candidateRunMarker|candidateConfirmationMarker/);
-  assert.match(mutationPolicyAudit, /positive-path mutations require explicit manual Staging confirmation/);
-  assert.match(mutationPolicyAudit, /assertManualOnly\("kds", source\.kds\)/);
+  assert.match(mutationPolicyAudit, /const tenant = jobBlock\("tenant-isolation"\)/);
+  assert.match(mutationPolicyAudit, /const mutationJobs = \[/);
+  assert.match(mutationPolicyAudit, /\["procurement-positive-e2e", "confirm_staging_procurement_mutations"\]/);
+  assert.match(mutationPolicyAudit, /github\.event_name == 'workflow_dispatch'/);
+  assert.match(mutationPolicyAudit, /needs\.workflow-consolidation\.outputs\.complete == 'true'/);
+  assert.match(mutationPolicyAudit, /positive-path and identity mutation jobs are manual Staging-only/);
 });
