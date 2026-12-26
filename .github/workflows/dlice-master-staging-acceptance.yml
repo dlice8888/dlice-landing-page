@@ -170,7 +170,7 @@ jobs:
       complete: ${{ steps.audit.outputs.complete }}
     name: Enforce single-workflow exit criterion
     needs: [quality-contracts, mutation-policy]
-    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-single-master-workflow-clean')
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -187,7 +187,7 @@ jobs:
 
   mutation-policy:
     name: Staging mutation policy audit
-    if: github.event_name == 'schedule' || github.ref == 'refs/heads/staging' || (github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-single-master-workflow-clean')
+    if: github.event_name == 'schedule' || github.ref == 'refs/heads/staging' || (github.event_name == 'pull_request' && github.base_ref == 'staging') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -572,7 +572,7 @@ jobs:
           retention-days: 30
   backup-restore:
     name: Run PostgreSQL 17 dump/restore rehearsal
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/qa/backup-restore-drill-20261125' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-single-master-workflow-clean')
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/qa/backup-restore-drill-20261125' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -611,7 +611,7 @@ jobs:
         run: |
           set -euo pipefail
           should_run=false
-          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$REF_NAME" == "refs/heads/qa/backup-restore-drill-20261125" ]]; then
+          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$REF_NAME" == "refs/heads/qa/backup-restore-drill-20261125" || "$REF_NAME" == "refs/heads/qa/182-migration-acceptance-20261226" ]]; then
             should_run=true
           elif [[ "$EVENT_NAME" == "pull_request" ]]; then
             git fetch --no-tags origin "$BASE_REF"
@@ -637,7 +637,7 @@ jobs:
 
   branch-concurrency:
     name: Run 150-branch tenant-scoped concurrent reads
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/qa/150-branch-concurrency-20261125' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-single-master-workflow-clean')
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/qa/150-branch-concurrency-20261125' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -676,7 +676,7 @@ jobs:
         run: |
           set -euo pipefail
           should_run=false
-          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$REF_NAME" == "refs/heads/qa/150-branch-concurrency-20261125" ]]; then
+          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$REF_NAME" == "refs/heads/qa/150-branch-concurrency-20261125" || "$REF_NAME" == "refs/heads/qa/182-migration-acceptance-20261226" ]]; then
             should_run=true
           elif [[ "$EVENT_NAME" == "pull_request" ]]; then
             git fetch --no-tags origin "$BASE_REF"
@@ -2261,7 +2261,7 @@ jobs:
   branch-operations-disposable-replay:
     name: Branch Operations disposable migration replay
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.branch_ops == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-single-master-workflow-clean')
+    if: needs.legacy-contract-path-filter.outputs.branch_ops == 'true' || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226'))
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -2362,7 +2362,7 @@ jobs:
   crm-disposable-replay:
     name: CRM disposable database replay and security
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.crm_disposable == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-single-master-workflow-clean')
+    if: needs.legacy-contract-path-filter.outputs.crm_disposable == 'true' || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -2526,7 +2526,7 @@ jobs:
   disposable-migration-replay:
     name: Full disposable local Supabase migration replay
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.migration_replay == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-single-master-workflow-clean')
+    if: needs.legacy-contract-path-filter.outputs.migration_replay == 'true' || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226'))
     runs-on: ubuntu-latest
     timeout-minutes: 35
     concurrency:
