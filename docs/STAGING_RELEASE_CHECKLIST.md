@@ -245,3 +245,14 @@ Some controls cannot be enforced by repository code alone:
 - The former source filename `20261220180000_order_reservation_expiry_and_late_payment_guard.sql` is retained byte-identically under `docs/migration-source-archive/20261208/` for provenance only; it is not a pending migration and must never be replayed.
 - The contract test verifies the canonical filename against migration history and checks the old filename as an archived duplicate pair.
 - No hosted DDL, migration-history edits, or operational data mutations are part of this source-parity correction. Exact-head quality, disposable migration replay, and CRM replay are required before merge.
+
+## 2026-12-22 — DLC-HQ shared daily SKU capacity (PR #452)
+
+- Canonical owner: POS & Checkout issue #323; related Order Management #324, Kitchen & Production #325, and Branch Operations #329.
+- Candidate migration: `20261222144721_dlc_hq_shared_daily_sku_capacity.sql`; contract test: `supabase/tests/dlc_hq_shared_daily_sku_capacity.test.sql`.
+- Business rule: DLC-HQ has a shared ceiling of 100 units per SKU per service date across Standard Buyer online checkout and POS. Service timezone is `Asia/Makassar`. Reseller purchase orders are excluded from this quota and continue to use the separate H-2 / 00:00 cutoff flow.
+- The migration seeds a branch-scoped policy only when the DLC-HQ branch fixture exists, lazily creates branch/SKU/date capacity rows, serializes online and POS consumption on the same row, includes consumed online reservations, and subtracts only processed POS refund quantities. It validates POS payment-date assignment as well as item insertion.
+- It does not enable online ordering, change fulfillment flags, alter global production capacity, or mutate product/pricing data. Production remains audit-only.
+- A transaction-scoped Staging dry-run (migration + pgTAP) passed 17/17 assertions and was rolled back. This is not a persistent migration apply or authenticated E2E.
+- Before Staging apply: require exact-head disposable full migration replay, quality checks, review of any global-capacity interaction, and explicit Owner approval for any change to DLC-HQ online-ordering configuration. After apply, verify migration ledger, policy row, timezone, ACL, and trigger/RPC definitions.
+- Runtime acceptance remains open: concurrency 60 online + 40 POS + one additional unit rejected; POS pending-to-paid business-date transition; processed-refund quota release; reseller PO exclusion; and production/Finished Goods reconciliation. Do not mark DONE or merge while these gates are incomplete.
