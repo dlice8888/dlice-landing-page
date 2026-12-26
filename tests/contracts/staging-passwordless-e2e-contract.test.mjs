@@ -34,7 +34,11 @@ test("positive Staging workflows are explicit and branch-gated", () => {
   assert.ok(procurementJob.includes("github.event_name == 'workflow_dispatch'"));
   assert.ok(procurementJob.includes("inputs.confirm_staging_procurement_mutations == true"));
   assert.doesNotMatch(procurementWorkflow, /run-procurement-positive-e2e/);
-  assert.doesNotMatch(procurementWorkflow, /confirm_staging_mutations=true/);
+  const authenticatedE6Start = procurementWorkflow.indexOf("  authenticated-e6:");
+  const authenticatedE6End = procurementWorkflow.indexOf("  cashier-pos-e6:", authenticatedE6Start);
+  const authenticatedE6Job = procurementWorkflow.slice(authenticatedE6Start, authenticatedE6End);
+  assert.ok(authenticatedE6Start >= 0 && authenticatedE6End > authenticatedE6Start);
+  assert.doesNotMatch(authenticatedE6Job, /refs\\/heads\\/chore\\/|head_commit\\.message|confirm_staging_mutations=true/);
   assert.ok(procurementWorkflow.includes("https://higoadrzxnhzbbwhdbmh.supabase.co"));
   assert.match(procurementWorkflow, /STAGING_SUPABASE_SERVICE_ROLE_KEY:/);
   assert.doesNotMatch(procurementWorkflow, /STAGING_TEST_OWNER_(?:USERNAME|PASSWORD)/);
@@ -70,7 +74,7 @@ test("P01-P15 is manual-only on trusted Staging and protected from candidate bra
   const tenantJob = tenantWorkflow.slice(tenantStart, tenantEnd);
   assert.ok(tenantJob.includes("github.event_name == 'workflow_dispatch'"));
   assert.ok(tenantJob.includes("github.ref == 'refs/heads/staging'"));
-  assert.ok(tenantWorkflow.includes("if: github.ref == 'refs/heads/staging'"));
+  assert.ok(tenantJob.includes("if: github.ref == 'refs/heads/staging'"));
   assert.ok(tenantWorkflow.includes("environment: staging"));
   assert.ok(tenantWorkflow.includes("cancel-in-progress: false"));
   assert.ok(tenantWorkflow.includes("Run read-only role-based P01-P15"));
