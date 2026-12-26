@@ -43,6 +43,7 @@ test("notification order, server amount, currency and integer IDR are checked", 
 });
 test("Snap creation calls sandbox only and returns no credentials", async () => {
   let request;
+  const responseBody = JSON.stringify({ token: "snap-token", redirect_url: "https://app.sandbox.midtrans.com/snap/v2/vtweb/token" });
   const result = await createMidtransSnapTransaction({
     orderId: "DLC-20261129-00003", amountIdr: 30000, idempotencyKey: "pos-intent-0003",
     items: [{ id: "sku1", name: "QA Product", price: 10000, quantity: 3 }],
@@ -50,7 +51,7 @@ test("Snap creation calls sandbox only and returns no credentials", async () => 
     serverKey: "sandbox-server-key",
     fetchImpl: async (url, options) => {
       request = { url, options };
-      return new Response(JSON.stringify({ token: "snap-token", redirect_url: "https://app.sandbox.midtrans.com/snap/v2/vtweb/token" }), { status: 201 });
+      return new Response(responseBody, { status: 201 });
     },
   });
   assert.equal(request.url, MIDTRANS_SANDBOX.snap);
@@ -58,6 +59,7 @@ test("Snap creation calls sandbox only and returns no credentials", async () => 
   assert.equal(request.options.headers["Idempotency-Key"], "pos-intent-0003");
   assert.equal(result.environment, "sandbox");
   assert.equal(result.token, "snap-token");
+  assert.equal(result.providerResponseHash, createHash("sha256").update(responseBody).digest("hex"));
   assert.equal(JSON.stringify(result).includes("sandbox-server-key"), false);
 });
 test("Snap rejects mismatched line totals and never accepts arbitrary endpoint URLs", async () => {
