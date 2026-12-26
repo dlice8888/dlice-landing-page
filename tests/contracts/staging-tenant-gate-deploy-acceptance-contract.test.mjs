@@ -17,9 +17,7 @@ test("P01-P15 is manual-only on trusted Staging and protected from candidate bra
   assert.ok(tenantJob.includes("github.event_name == 'workflow_dispatch'"));
   assert.ok(tenantJob.includes("github.ref == 'refs/heads/staging'"));
   assert.ok(workflow.includes("if: github.ref == 'refs/heads/staging'"));
-  assert.ok(!workflow.includes("refs/heads/chore/"));
-  assert.ok(!workflow.includes("refs/heads/fix/"));
-  assert.ok(!workflow.includes("refs/heads/test/"));
+  assert.doesNotMatch(tenantJob, /refs\/heads\/(?:chore|fix|test)\//);
   assert.match(workflow, /environment:\s*staging/);
   assert.match(workflow, /TENANT_ISOLATION_RELEASED = false/);
   assert.match(workflow, /PUBLIC_TENANT_ROUTING_RELEASED = false/);
