@@ -589,7 +589,7 @@ jobs:
             supabase migration list --remote | tee /tmp/staging-migrations-post-apply.txt
             count_history /tmp/staging-migrations-post-apply.txt
           fi
-          if [[ "$source_count" == "$applied_count" && "$pending_count" == "0" && "$remote_only_count" == "0" && "$missing_required_count" == "0" ]]; then
+          if [[ "${source_count}" == "${applied_count}" && "${pending_count}" == "0" && "${remote_only_count}" == "0" && "${missing_required_count}" == "0" ]]; then
             e6_ready=true
             reconciliation_state="source-and-remote-history-identical"
           else

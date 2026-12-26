@@ -70,13 +70,21 @@ if (!tenant.includes("github.ref == 'refs/heads/staging'") ||
 const migration = jobBlock("migration-reconciliation");
 if (!migration.includes("github.event_name == 'workflow_dispatch'") ||
     !migration.includes("inputs.confirm_read_only_reconciliation == true") ||
+    !migration.includes("inputs.confirm_hosted_migration_apply") ||
     !migration.includes("supabase migration list --remote") ||
+    !migration.includes("supabase db push --dry-run --remote") ||
+    !migration.includes("supabase db push --yes --remote") ||
+    !migration.includes("if [[ \"$CONFIRM_HOSTED_MIGRATION_APPLY\" == \"true\" ]]") ||
+    !migration.includes("needs: [quality-contracts, mutation-policy, disposable-migration-replay, backup-restore, branch-concurrency]") ||
+    !migration.includes("20261223160000") ||
+    !migration.includes("20261224120000") ||
     migration.includes("supabase migration repair") ||
     migration.includes("supabase migration up") ||
-    migration.includes("supabase db push")) {
-  fail("migration reconciliation must be explicitly confirmed and read-only");
+    /INSERT\\s+INTO\\s+supabase_migrations\\.schema_migrations|UPDATE\\s+supabase_migrations\\.schema_migrations|DELETE\\s+FROM\\s+supabase_migrations\\.schema_migrations/i.test(migration) ||
+    !/confirm_hosted_migration_apply:[\\s\\S]{0,240}?required:\\s*true[\\s\\S]{0,120}?default:\\s*false/.test(master)) {
+  fail("hosted migration apply must be manual Staging-only, separately confirmed, exact-set gated, and preflight dependent");
 } else {
-  pass("migration reconciliation is read-only and cannot repair/apply hosted migrations");
+  pass("migration apply is explicit and Staging-only; exact pending set is applied only after replay, backup/restore and concurrency PASS");
 }
 
 const e6 = jobBlock("authenticated-e6");
@@ -150,5 +158,5 @@ if (failures.length) {
   for (const item of failures) console.error("FAIL " + item);
   process.exitCode = 1;
 } else {
-  console.log("MASTER MUTATION POLICY PASS: protected read-only probes, explicit Staging-only mutation confirmations, no hosted migration apply, and no Production credentials.");
+  console.log("MASTER MUTATION POLICY PASS: protected probes, explicit Staging-only mutation confirmations, exact-set migration apply after preflight, and no Production credentials.");
 }
