@@ -14,7 +14,13 @@ test("one canonical reseller workflow preserves separate Owner, pricing, Cookies
   assert.match(workflow, /vars\.RESELLER_E6_FIXTURE_PROVISIONING_READY == 'true'/);
   assert.match(workflow, /vars\.RESELLER_ORDER_E2E_FIXTURE_READY == 'true'/);
   assert.doesNotMatch(workflow, /run-reseller-order-e2e/);
-  assert.ok(!workflow.includes("refs/heads/chore/staging-role-account-identifiers"));
+  const resellerJobs = ["owner-import:", "resolver-boundaries:", "authenticated-reseller-e6:", "cookies-reseller-order:", "authenticated-reseller-order:", "provision-reseller-permission-fixture:"];
+  for (const job of resellerJobs) {
+    const start = workflow.indexOf("  " + job);
+    const next = workflow.indexOf("\n  ", start + 3);
+    const block = workflow.slice(start, next < 0 ? undefined : next);
+    assert.ok(block.includes("github.ref == 'refs/heads/staging'"), job + " must be Staging-only");
+  }
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /cancel-in-progress: false/);
 });
