@@ -269,7 +269,7 @@ test("QA Finance Controller provisioning is a separate false-by-default Staging 
   assert.ok(job.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
   assert.ok(job.includes("needs.migration-reconciliation.outputs.e6_ready == 'true'"));
   assert.ok(job.includes("environment: staging"));
-  assert.ok(job.includes("provision-qa-finance-controller-staging.mjs"));
+  assert.ok(job.includes("tests/staging/provision-qa-finance-controller.mjs"));
 });
 
 test("full migration replay is isolated to disposable local Supabase and has no hosted credentials", () => {
