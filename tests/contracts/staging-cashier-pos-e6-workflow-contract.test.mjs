@@ -14,8 +14,8 @@ test("Cashier POS E6 workflow is manual-only and requires explicit staging mutat
   assert.match(posJob, /github\.ref == 'refs\/heads\/staging'/);
   assert.match(posJob, /github\.event_name == 'workflow_dispatch'/);
   assert.match(posJob, /inputs\.confirm_staging_pos_mutations == true/);
-  assert.match(workflow, /confirm_staging_mutations:/);
-  assert.match(workflow, /inputs\.confirm_staging_mutations == true/);
+  assert.match(workflow, /confirm_staging_pos_mutations:/);
+  assert.match(workflow, /inputs\.confirm_staging_pos_mutations == true/);
   assert.match(workflow, /github\.ref == 'refs\/heads\/staging'/);
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /https:\/\/higoadrzxnhzbbwhdbmh\.supabase\.co/);
