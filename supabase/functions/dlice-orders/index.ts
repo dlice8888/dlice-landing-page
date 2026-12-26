@@ -3464,7 +3464,8 @@ if(action==="erp-executive-branch-kpis"){
     if(!tenantIds.length)return fail("Keanggotaan tenant aktif diperlukan.",403,origin);
     const {data,error}=await admin.from("integration_connections").select("id,tenant_id,provider,display_name,status,config,last_success_at,last_error_at,last_error_code,created_at,updated_at").in("tenant_id",tenantIds).order("provider");
     if(error)return fail("Daftar integrasi belum tersedia.",503,origin);
-    return json({integrations:data||[]},200,origin);
+    const integrations=(data||[]).map(({config,...row})=>({...row,has_config:!!config&&typeof config==="object"&&Object.keys(config).length>0}));
+    return json({integrations},200,origin);
   }
 
   if (action === "erp-save-integration") {
@@ -3474,10 +3475,10 @@ if(action==="erp-executive-branch-kpis"){
     const {data:membership}=await admin.from("tenant_memberships").select("role").eq("tenant_id",tenantId).eq("user_id",actor.user.id).eq("status","active").maybeSingle();
     if(!membership||!["tenant_owner","tenant_admin"].includes(String(membership.role)))return fail("Hanya Tenant Owner/Admin yang dapat mengubah integrasi.",403,origin);
     const secretReference=safeText(body.secret_reference,200)||null;
-    const {data:connection,error}=await admin.from("integration_connections").upsert({tenant_id:tenantId,provider,display_name:displayName,status,config,secret_reference:secretReference,created_by:actor.user.id,updated_at:new Date().toISOString()},{onConflict:"tenant_id,provider,display_name"}).select("id,tenant_id,provider,display_name,status,config,secret_reference,updated_at").single();
+    const {data:connection,error}=await admin.from("integration_connections").upsert({tenant_id:tenantId,provider,display_name:displayName,status,config,secret_reference:secretReference,created_by:actor.user.id,updated_at:new Date().toISOString()},{onConflict:"tenant_id,provider,display_name"}).select("id,tenant_id,provider,display_name,status,updated_at").single();
     if(error||!connection)return fail("Integrasi gagal disimpan.",409,origin);
     await admin.from("admin_audit_logs").insert({actor_user_id:actor.user.id,action:"integration_connection_saved",entity_type:"integration_connection",entity_id:connection.id,metadata:{tenant_id:tenantId,provider,status}});
-    return json({ok:true,connection},200,origin);
+    return json({ok:true,connection:{...connection,has_config:!!config&&Object.keys(config).length>0}},200,origin);
   }
 
   if (action === "erp-create-backup-restore-run") {
