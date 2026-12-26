@@ -18,13 +18,21 @@ test("positive Staging workflows are explicit and branch-gated", () => {
   assert.match(kdsWorkflow, /confirm_staging_mutations:/);
   assert.match(kdsWorkflow, /environment: staging/);
   assert.ok(kdsWorkflow.includes("refs/heads/staging"));
-  assert.doesNotMatch(kdsWorkflow, /^  push:/m);
+  const kdsStart = kdsWorkflow.indexOf("  cashier-pos-e6:");
+  const kdsEnd = kdsWorkflow.indexOf("  owner-import:", kdsStart);
+  const kdsJob = kdsWorkflow.slice(kdsStart, kdsEnd);
+  assert.ok(kdsJob.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(kdsJob.includes("inputs.confirm_staging_pos_mutations == true"));
 
   assert.match(procurementWorkflow, /workflow_dispatch:/);
   assert.match(procurementWorkflow, /confirm_staging_mutations:/);
   assert.match(procurementWorkflow, /environment: staging/);
   assert.ok(procurementWorkflow.includes("refs/heads/staging"));
-  assert.doesNotMatch(procurementWorkflow, /^  push:/m);
+  const procurementStart = procurementWorkflow.indexOf("  procurement-positive-e2e:");
+  const procurementEnd = procurementWorkflow.indexOf("  cashier-access-verification:", procurementStart);
+  const procurementJob = procurementWorkflow.slice(procurementStart, procurementEnd);
+  assert.ok(procurementJob.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(procurementJob.includes("inputs.confirm_staging_procurement_mutations == true"));
   assert.doesNotMatch(procurementWorkflow, /run-procurement-positive-e2e/);
   assert.doesNotMatch(procurementWorkflow, /confirm_staging_mutations=true/);
   assert.ok(procurementWorkflow.includes("https://higoadrzxnhzbbwhdbmh.supabase.co"));
@@ -57,7 +65,11 @@ test("passwordless helper never creates or mutates Auth users", () => {
 
 test("P01-P15 is manual-only on trusted Staging and protected from candidate branches", () => {
   assert.match(tenantWorkflow, /workflow_dispatch:/);
-  assert.doesNotMatch(tenantWorkflow, /^  (push|pull_request|schedule):/m);
+  const tenantStart = tenantWorkflow.indexOf("  tenant-isolation:");
+  const tenantEnd = tenantWorkflow.indexOf("  migration-reconciliation:", tenantStart);
+  const tenantJob = tenantWorkflow.slice(tenantStart, tenantEnd);
+  assert.ok(tenantJob.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(tenantJob.includes("github.ref == 'refs/heads/staging'"));
   assert.ok(tenantWorkflow.includes("if: github.ref == 'refs/heads/staging'"));
   assert.ok(tenantWorkflow.includes("environment: staging"));
   assert.ok(tenantWorkflow.includes("cancel-in-progress: false"));
