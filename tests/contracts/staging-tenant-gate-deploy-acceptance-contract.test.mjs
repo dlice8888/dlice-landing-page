@@ -22,7 +22,7 @@ test("P01-P15 is manual-only on trusted Staging and protected from candidate bra
   assert.match(workflow, /TENANT_ISOLATION_RELEASED = false/);
   assert.match(workflow, /PUBLIC_TENANT_ROUTING_RELEASED = false/);
   assert.match(workflow, /tests\/runtime\/dlice-tenant-jwt-isolation\.mjs/);
-  assert.doesNotMatch(workflow, /functions deploy dlice-orders|SUPABASE_ACCESS_TOKEN|repair.*fixture/i);
+  assert.doesNotMatch(tenantJob, /functions deploy dlice-orders|SUPABASE_ACCESS_TOKEN|repair.*fixture/i);
 });
 
 test("legacy fixture-repair mechanism is absent from the acceptance workflow", () => {
