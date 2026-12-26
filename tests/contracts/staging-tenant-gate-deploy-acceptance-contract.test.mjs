@@ -61,5 +61,6 @@ test("workflow policy audit distinguishes read-only P01-P15 from manually confir
   assert.match(mutationPolicyAudit, /\["procurement-positive-e2e", "confirm_staging_procurement_mutations"\]/);
   assert.match(mutationPolicyAudit, /github\.event_name == 'workflow_dispatch'/);
   assert.match(mutationPolicyAudit, /needs\.workflow-consolidation\.outputs\.complete == 'true'/);
+  assert.match(mutationPolicyAudit, /needs\.tenant-isolation\.outputs\.acceptance_status == 'success'/);
   assert.match(mutationPolicyAudit, /positive-path and identity mutation jobs are manual Staging-only/);
 });
