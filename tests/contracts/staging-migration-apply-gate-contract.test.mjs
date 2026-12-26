@@ -38,3 +38,12 @@ test("release migration set excludes unapproved POS and OIDC candidates", () => 
   assert.match(required, /20261129171431/);
   assert.doesNotMatch(required, /20261129180000|20261130121101|20261130121102|20261130121103|20261216005000/);
 });
+
+test("hosted apply compares the complete dry-run set and expands shell/GitHub variables", () => {
+  assert.match(workflow, /dry_run_versions=.*grep -oE/);
+  assert.match(workflow, /dry_run_versions.*expected_pending/);
+  assert.match(workflow, /Refusing apply: dry-run migration set differs from the exact approved set/);
+  assert.doesNotMatch(workflow, /\\\\\$\\{/);
+  assert.match(workflow, /for version in "\\$\\{versions\\[@\\]\\}"/);
+  assert.match(workflow, />> "\\$GITHUB_STEP_SUMMARY"/);
+});
