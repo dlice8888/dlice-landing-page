@@ -1058,3 +1058,315 @@ export async function issueSaasSubscriptionInvoice(input, deps) {
     });
   });
 }
+
+
+const payrollPaymentItemScope = (item, scope, batchId) => {
+  assertScope(item, scope, "payrollPaymentItem");
+  if (item.paymentBatchId !== batchId) fail("PAYROLL_PAYMENT_BATCH_SCOPE_MISMATCH", "Payment item must belong to the selected payroll batch");
+  if (!Number.isSafeInteger(item.amountIdr) || item.amountIdr <= 0) fail("PAYROLL_PAYMENT_AMOUNT_INVALID", "Each employee payout must have a positive integer IDR amount");
+};
+
+/**
+ * HR: execute an approved payroll batch as independently idempotent employee
+ * payouts. Provider calls happen outside DB transactions; each accepted result
+ * is then persisted and audited under the same tenant/branch scope.
+ */
+export async function executeApprovedPayrollPaymentBatch(input, deps) {
+  const scope = { ...scopeOf(input), action: "hr.payroll.payment_batch.execute" };
+  const paymentBatchId = required(input.paymentBatchId, "paymentBatchId");
+  const prepared = await inTenantTransaction(deps, scope, async (tx) => {
+    const batch = await adapter(deps, "loadApprovedPayrollPaymentBatchForExecution")(tx, paymentBatchId);
+    assertScope(batch, scope, "payrollPaymentBatch");
+    if (batch.id !== paymentBatchId || batch.status !== "approved") {
+      fail("PAYROLL_PAYMENT_BATCH_NOT_APPROVED", "Only an approved payroll payment batch can be executed");
+    }
+    const items = await adapter(deps, "loadPayrollPaymentItemsForExecution")(tx, paymentBatchId);
+    if (!Array.isArray(items) || items.length !== batch.itemCount) {
+      fail("PAYROLL_PAYMENT_BATCH_ITEMS_INCOMPLETE", "Persisted employee payout count must match the approved batch");
+    }
+    const pending = [];
+    let skippedCount = 0;
+    const itemIds = new Set();
+    for (const item of items) {
+      payrollPaymentItemScope(item, scope, paymentBatchId);
+      if (itemIds.has(item.id)) fail("PAYROLL_PAYMENT_ITEM_DUPLICATE", "A payroll batch cannot contain the same employee payout twice");
+      itemIds.add(item.id);
+      if (["accepted", "settled", "paid"].includes(item.status)) {
+        skippedCount += 1;
+        continue;
+      }
+      if (item.status !== "pending") fail("PAYROLL_PAYMENT_ITEM_NOT_PENDING", "Only pending employee payouts can be dispatched");
+      const providerPayload = await adapter(deps, "loadApprovedPayrollPayoutProviderPayload")(tx, {
+        paymentBatchId, paymentItemId: item.id, providerId: batch.providerId,
+        providerReferenceId: item.id, amountIdr: item.amountIdr,
+        beneficiaryReference: item.beneficiaryReference,
+      });
+      if (providerPayload?.reference_id !== item.id ||
+          providerPayload?.payout_details?.source_amount !== item.amountIdr ||
+          providerPayload?.payout_details?.source_currency !== "IDR" ||
+          providerPayload?.payout_details?.destination_currency !== "IDR" ||
+          !providerPayload?.recipient?.account_details?.account_number) {
+        fail("PAYROLL_PROVIDER_PAYLOAD_MISMATCH", "Provider payload must match the approved employee item and server-resolved beneficiary");
+      }
+      pending.push(Object.freeze({ item, providerPayload }));
+    }
+    return { batch, pending, skippedCount };
+  });
+
+  let submittedCount = 0;
+  const submissions = [];
+  for (const { item, providerPayload } of prepared.pending) {
+    const itemIdempotencyKey = `${scope.idempotencyKey}:${item.id}`;
+    const providerResult = await adapter(deps, "executePayrollPaymentProvider")({
+      providerId: prepared.batch.providerId,
+      paymentBatchId,
+      paymentItemId: item.id,
+      amountIdr: item.amountIdr,
+      providerPayload,
+      idempotencyKey: itemIdempotencyKey,
+    });
+    if (!providerResult?.accepted || !providerResult.providerReference) {
+      fail("PAYROLL_PROVIDER_ACCEPTANCE_UNVERIFIED", "Each payout requires a stable provider acceptance reference");
+    }
+    const saved = await inTenantTransaction(deps, scope, async (tx) => {
+      const result = await adapter(deps, "finalizePayrollPaymentItemSubmission")(tx, {
+        paymentBatchId, paymentItemId: item.id, providerId: prepared.batch.providerId,
+        providerResult, amountIdr: item.amountIdr, idempotencyKey: itemIdempotencyKey,
+        actorId: scope.actorId,
+      });
+      if (!result?.paymentItemId || result.paymentItemId !== item.id || result.status !== "accepted") {
+        fail("PAYROLL_PAYMENT_ITEM_FINALIZATION_FAILED", "Provider acceptance must be persisted against the same employee payout");
+      }
+      await audit(deps, tx, {
+        tenantId: scope.tenantId, branchId: scope.branchId, actorId: scope.actorId,
+        action: "hr.payroll.payment_item.submitted", entityType: "hr_payroll_payment_item",
+        entityId: item.id, idempotencyKey: itemIdempotencyKey,
+      });
+      return result;
+    });
+    submissions.push(Object.freeze({ paymentItemId: item.id, providerReference: providerResult.providerReference, status: saved.status }));
+    submittedCount += 1;
+  }
+  return Object.freeze({
+    status: "submitted_for_settlement",
+    paymentBatchId,
+    submittedCount,
+    skippedCount: prepared.skippedCount,
+    submissions: Object.freeze(submissions),
+  });
+}
+
+/** HR/Finance: reconcile every settled payout against payroll and posted Finance evidence. */
+export async function reconcileApprovedPayrollPaymentBatch(input, deps) {
+  const scope = { ...scopeOf(input), action: "hr.payroll.payment_batch.reconcile" };
+  const paymentBatchId = required(input.paymentBatchId, "paymentBatchId");
+  return inTenantTransaction(deps, scope, async (tx) => {
+    const evidence = await adapter(deps, "loadPayrollPaymentBatchSettlementEvidence")(tx, paymentBatchId);
+    const { batch, payrollRun, financePosting, items } = evidence || {};
+    assertScope(batch, scope, "payrollPaymentBatch");
+    assertScope(payrollRun, scope, "payrollRun");
+    if (batch.id !== paymentBatchId || batch.status !== "processing") {
+      fail("PAYROLL_PAYMENT_BATCH_NOT_PROCESSING", "Only a processing payroll payment batch can be reconciled");
+    }
+    if (payrollRun.status !== "reconciled" || financePosting?.status !== "reconciled") {
+      fail("PAYROLL_FINANCE_SOURCE_NOT_RECONCILED", "Payroll and Finance source postings must both be reconciled");
+    }
+    if (!Array.isArray(items) || items.length !== batch.itemCount) {
+      fail("PAYROLL_PAYMENT_BATCH_ITEMS_INCOMPLETE", "Every approved employee payout must be present for reconciliation");
+    }
+    const providerReferences = new Set();
+    let settledAmountIdr = 0;
+    for (const item of items) {
+      payrollPaymentItemScope(item, scope, paymentBatchId);
+      const ev = item.settlementEvidence;
+      if (item.status !== "settled" || !item.settledAt || ev?.authenticated !== true ||
+          ev.provider !== item.providerId || ev.providerReference !== item.providerReference ||
+          ev.referenceId !== item.providerReferenceId || ev.amountIdr !== item.amountIdr ||
+          ev.currency !== "IDR" || ev.providerStatus !== "SUCCEEDED") {
+        fail("PAYROLL_PAYMENT_ITEM_SETTLEMENT_MISMATCH", "Every payout needs authenticated exact-reference, exact-amount IDR settlement evidence");
+      }
+      if (providerReferences.has(item.providerReference)) {
+        fail("PAYROLL_PROVIDER_REFERENCE_DUPLICATE", "Provider payout references must be unique within the batch");
+      }
+      providerReferences.add(item.providerReference);
+      settledAmountIdr += item.amountIdr;
+    }
+    if (!Number.isSafeInteger(settledAmountIdr) || settledAmountIdr !== batch.amountIdr ||
+        settledAmountIdr !== payrollRun.netAmountIdr) {
+      fail("PAYROLL_PAYMENT_ITEM_SETTLEMENT_MISMATCH", "Settled payout total must equal the approved batch and reconciled payroll net");
+    }
+    const saved = await adapter(deps, "persistPayrollPaymentBatchReconciliation")(tx, {
+      batch, payrollRun, financePosting, items, settledAmountIdr,
+      itemCount: items.length, actorId: scope.actorId, idempotencyKey: scope.idempotencyKey,
+    });
+    if (!saved?.reconciliationId || saved.status !== "reconciled") {
+      fail("PAYROLL_PAYMENT_BATCH_RECONCILIATION_FAILED", "Batch settlement reconciliation must persist");
+    }
+    await audit(deps, tx, {
+      tenantId: scope.tenantId, branchId: scope.branchId, actorId: scope.actorId,
+      action: "hr.payroll.payment_batch.reconciled", entityType: "hr_payroll_payment_batch",
+      entityId: batch.id, idempotencyKey: scope.idempotencyKey,
+    });
+    return Object.freeze({
+      status: "reconciled", reconciliationId: saved.reconciliationId,
+      itemCount: items.length, settledAmountIdr,
+    });
+  });
+}
+
+/** Finance: post provider payout clearing only after payroll and Finance sources reconcile. */
+export async function postReconciledPayrollPaymentFinanceClearing(input, deps) {
+  const scope = { ...scopeOf(input), action: "hr.payroll.payment_batch.finance_clear" };
+  const paymentBatchId = required(input.paymentBatchId, "paymentBatchId");
+  return inTenantTransaction(deps, scope, async (tx) => {
+    const source = await adapter(deps, "loadPayrollPaymentFinanceClearingSource")(tx, paymentBatchId);
+    const { batch, payrollRun, financePosting, items } = source || {};
+    assertScope(batch, scope, "payrollPaymentBatch");
+    assertScope(payrollRun, scope, "payrollRun");
+    if (batch.id !== paymentBatchId || batch.status !== "reconciled" ||
+        payrollRun.status !== "reconciled" || financePosting?.status !== "reconciled" ||
+        !Array.isArray(items) || items.length !== batch.itemCount ||
+        items.some(item => item.status !== "settled" || item.tenantId !== scope.tenantId ||
+          (scope.branchId && item.branchId !== scope.branchId))) {
+      fail("PAYROLL_PROVIDER_AND_FINANCE_RECONCILIATION_REQUIRED", "Provider batch, payroll run and Finance posting must all be reconciled before clearing");
+    }
+    const saved = await adapter(deps, "postPayrollPaymentFinanceClearing")(tx, {
+      paymentBatchId, batch, payrollRun, financePosting, items,
+      actorId: scope.actorId, idempotencyKey: scope.idempotencyKey,
+    });
+    if (!saved || !["provider_cleared", "duplicate"].includes(saved.status) ||
+        saved.amountIdr !== batch.amountIdr || saved.itemCount !== batch.itemCount) {
+      fail("PAYROLL_FINANCE_CLEARING_FAILED", "Finance payout clearing must match the reconciled batch exactly");
+    }
+    if (saved.status !== "duplicate") {
+      await audit(deps, tx, {
+        tenantId: scope.tenantId, branchId: scope.branchId, actorId: scope.actorId,
+        action: "hr.payroll.payment_batch.provider_cleared",
+        entityType: "hr_payroll_payment_batch", entityId: batch.id,
+        idempotencyKey: scope.idempotencyKey,
+      });
+    }
+    return Object.freeze({
+      status: saved.status, amountIdr: saved.amountIdr, itemCount: saved.itemCount,
+      bankStatementReconciliationRequired: true,
+    });
+  });
+}
+
+/** Finance: match one provider clearing to one exact independent bank statement line. */
+export async function matchPayrollPaymentBankStatement(input, deps) {
+  const scope = { ...scopeOf(input), action: "hr.payroll.payment_batch.bank_match" };
+  const clearingId = required(input.clearingId, "clearingId");
+  const statementLineId = required(input.statementLineId, "statementLineId");
+  return inTenantTransaction(deps, scope, async (tx) => {
+    const evidence = await adapter(deps, "loadPayrollPaymentBankStatementMatch")(tx, { clearingId, statementLineId });
+    const { clearing, statementLine } = evidence || {};
+    assertScope(clearing, scope, "payrollPaymentFinanceClearing");
+    assertScope(statementLine, scope, "payrollBankStatementLine");
+    if (clearing.id !== clearingId || statementLine.id !== statementLineId ||
+        clearing.status !== "provider_cleared" ||
+        clearing.providerReference !== statementLine.providerPayoutReference ||
+        clearing.amountIdr !== statementLine.amountIdr || statementLine.currency !== "IDR") {
+      fail("PAYROLL_BANK_STATEMENT_EVIDENCE_MISMATCH", "Bank statement must exactly match the clearing provider reference, amount and currency");
+    }
+    const saved = await adapter(deps, "matchPayrollPaymentBankStatement")(tx, {
+      clearing, statementLine, actorId: scope.actorId, idempotencyKey: scope.idempotencyKey,
+    });
+    if (!saved || saved.status !== "bank_matched" || saved.amountIdr !== clearing.amountIdr) {
+      fail("PAYROLL_BANK_STATEMENT_MATCH_FAILED", "Exact bank statement match must persist");
+    }
+    await audit(deps, tx, {
+      tenantId: scope.tenantId, branchId: scope.branchId, actorId: scope.actorId,
+      action: "hr.payroll.payment_clearing.bank_matched",
+      entityType: "hr_payroll_payment_finance_clearing", entityId: clearing.id,
+      idempotencyKey: scope.idempotencyKey,
+    });
+    return Object.freeze({ status: saved.status, amountIdr: saved.amountIdr });
+  });
+}
+
+/** Finance: close a bank batch only when every provider payout has exact bank evidence. */
+export async function reconcilePayrollPaymentBankBatch(input, deps) {
+  const scope = { ...scopeOf(input), action: "hr.payroll.payment_batch.bank_reconcile" };
+  const paymentBatchId = required(input.paymentBatchId, "paymentBatchId");
+  return inTenantTransaction(deps, scope, async (tx) => {
+    const evidence = await adapter(deps, "loadPayrollPaymentBankBatchEvidence")(tx, paymentBatchId);
+    const { batch, clearings } = evidence || {};
+    assertScope(batch, scope, "payrollPaymentBatch");
+    if (batch.id !== paymentBatchId || !Array.isArray(clearings) ||
+        clearings.length !== batch.itemCount) {
+      fail("PAYROLL_BANK_CLEARING_BATCH_INCOMPLETE", "Every payout in the batch must have one bank-cleared record");
+    }
+    const refs = new Set();
+    let amountIdr = 0;
+    for (const clearing of clearings) {
+      assertScope(clearing, scope, "payrollPaymentFinanceClearing");
+      if (clearing.paymentBatchId !== paymentBatchId || clearing.status !== "bank_matched" ||
+          !clearing.statementLineId || !clearing.bankJournalEntryId ||
+          clearing.statementCurrency !== "IDR" || clearing.statementAmountIdr !== clearing.amountIdr ||
+          clearing.statementProviderReference !== clearing.providerReference) {
+        fail("PAYROLL_BANK_CLEARING_BATCH_INCOMPLETE", "Each payout must have an exact, journaled IDR bank statement match");
+      }
+      if (refs.has(clearing.providerReference)) {
+        fail("PAYROLL_PROVIDER_REFERENCE_DUPLICATE", "Bank payout references must be unique within the batch");
+      }
+      refs.add(clearing.providerReference);
+      amountIdr += clearing.amountIdr;
+    }
+    if (!Number.isSafeInteger(amountIdr) || amountIdr !== batch.amountIdr) {
+      fail("PAYROLL_BANK_CLEARING_BATCH_INCOMPLETE", "Bank-cleared total must equal the approved batch amount");
+    }
+    const saved = await adapter(deps, "reconcilePayrollPaymentBankBatch")(tx, {
+      batch, clearings, amountIdr, itemCount: clearings.length,
+      actorId: scope.actorId, idempotencyKey: scope.idempotencyKey,
+    });
+    if (!saved || !["bank_reconciled", "duplicate"].includes(saved.status) ||
+        saved.amountIdr !== amountIdr || saved.itemCount !== clearings.length || !saved.reconciliationId) {
+      fail("PAYROLL_BANK_BATCH_RECONCILIATION_FAILED", "Bank batch reconciliation must persist exact evidence");
+    }
+    if (saved.status !== "duplicate") {
+      await audit(deps, tx, {
+        tenantId: scope.tenantId, branchId: scope.branchId, actorId: scope.actorId,
+        action: "hr.payroll.payment_batch.bank_reconciled",
+        entityType: "hr_payroll_payment_batch", entityId: batch.id,
+        idempotencyKey: scope.idempotencyKey,
+      });
+    }
+    return Object.freeze({
+      status: saved.status, reconciliationId: saved.reconciliationId,
+      amountIdr: saved.amountIdr, itemCount: saved.itemCount,
+    });
+  });
+}
+
+/** Finance: quarantine a signed provider reversal as an exception; never rewrite the original clearing journal. */
+export async function quarantineReversedPayrollPaymentClearing(input, deps) {
+  const scope = { ...scopeOf(input), action: "hr.payroll.payment_clearing.reversal_quarantine" };
+  const paymentItemId = required(input.paymentItemId, "paymentItemId");
+  const providerEventId = required(input.providerEventId, "providerEventId");
+  return inTenantTransaction(deps, scope, async (tx) => {
+    const evidence = await adapter(deps, "loadPayrollPaymentReversalEvidence")(tx, { paymentItemId, providerEventId });
+    const { item, event } = evidence || {};
+    assertScope(item, scope, "payrollPaymentItem");
+    if (item.id !== paymentItemId || event?.id !== providerEventId ||
+        event.paymentItemId !== paymentItemId || event.eventKind !== "reversed" ||
+        event.signatureVerified !== true) {
+      fail("PAYROLL_PROVIDER_REVERSAL_EVIDENCE_INVALID", "A signed provider reversal event must match the employee payout");
+    }
+    const saved = await adapter(deps, "quarantineReversedPayrollPaymentClearing")(tx, {
+      item, event, actorId: scope.actorId, idempotencyKey: scope.idempotencyKey,
+    });
+    if (!saved || !["reversal_exception", "duplicate"].includes(saved.status)) {
+      fail("PAYROLL_PAYMENT_REVERSAL_QUARANTINE_FAILED", "Provider reversal must be recorded as a separate exception");
+    }
+    if (saved.status !== "duplicate") {
+      await audit(deps, tx, {
+        tenantId: scope.tenantId, branchId: scope.branchId, actorId: scope.actorId,
+        action: "hr.payroll.payment_clearing.reversal_quarantined",
+        entityType: "hr_payroll_payment_item", entityId: item.id,
+        idempotencyKey: scope.idempotencyKey,
+      });
+    }
+    return Object.freeze({ status: saved.status, bankReturnEvidenceRequired: true });
+  });
+}
