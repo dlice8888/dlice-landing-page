@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const runtime = readFileSync("tests/runtime/dlice-cross-module-negative-acceptance.mjs", "utf8");
-const workflow = readFileSync(".github/workflows/staging-tenant-isolation-acceptance.yml", "utf8");
+const workflow = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
 const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 const permissions = readFileSync("supabase/functions/dlice-orders/tenant-permissions.ts", "utf8");
 
