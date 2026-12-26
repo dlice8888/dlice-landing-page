@@ -223,7 +223,7 @@ jobs:
       - name: Require trusted Staging ref
         run: |
           set -euo pipefail
-          [[ "${GITHUB_REF}" == "refs/heads/staging" || "${GITHUB_REF}" == "refs/heads/staging" ]] || {
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]] || {
             echo "::error::This workflow can run only from the trusted staging branch."
             exit 1
           }
@@ -536,10 +536,10 @@ jobs:
       - name: Reconcile exact source/remote versions and optionally apply approved Staging migrations
         id: verify-history
         env:
-          SOURCE_COUNT: \${{ steps.source-inventory.outputs.source_count }}
-          MISSING_REQUIRED_COUNT: \${{ steps.source-inventory.outputs.missing_required_count }}
-          MISSING_REQUIRED_CSV: \${{ steps.source-inventory.outputs.missing_required_csv }}
-          CONFIRM_HOSTED_MIGRATION_APPLY: \${{ inputs.confirm_hosted_migration_apply }}
+          SOURCE_COUNT: ${{ steps.source-inventory.outputs.source_count }}
+          MISSING_REQUIRED_COUNT: ${{ steps.source-inventory.outputs.missing_required_count }}
+          MISSING_REQUIRED_CSV: ${{ steps.source-inventory.outputs.missing_required_csv }}
+          CONFIRM_HOSTED_MIGRATION_APPLY: ${{ inputs.confirm_hosted_migration_apply }}
         shell: bash
         run: |
           set -euo pipefail
@@ -554,9 +554,9 @@ jobs:
             20261208144511
             20261211131231
           )
-          for version in "\${versions[@]}"; do
-            if grep -Fq "\${version}" /tmp/staging-migrations-readonly.txt; then
-              echo "::error::Retired/superseded migration version \${version} remains in active history."
+          for version in "${versions[@]}"; do
+            if grep -Fq "${version}" /tmp/staging-migrations-readonly.txt; then
+              echo "::error::Retired/superseded migration version ${version} remains in active history."
               exit 1
             fi
           done
@@ -577,13 +577,14 @@ jobs:
             fi
             echo "Exact pending migration set verified. Running a remote dry-run before apply."
             supabase db push --dry-run --remote | tee /tmp/staging-migration-dry-run.txt
-            for version in 20261223160000 20261224120000; do
-              grep -Fq "$version" /tmp/staging-migration-dry-run.txt || {
-                echo "::error::Dry-run did not include expected pending version $version."
-                exit 1
-              }
-            done
-            echo "Applying only the verified two pending Staging migrations."
+            dry_run_versions="$(grep -oE "[0-9]{14}" /tmp/staging-migration-dry-run.txt | sort -u)"
+            if [[ "$dry_run_versions" != "$expected_pending" ]]; then
+              echo "::error::Refusing apply: dry-run migration set differs from the exact approved set."
+              echo "Expected: $expected_pending"
+              echo "Dry-run: $dry_run_versions"
+              exit 1
+            fi
+            echo "Dry-run exact pending set verified. Applying the two approved Staging migrations."
             supabase db push --yes --remote
             apply_performed="yes"
             supabase migration list --remote | tee /tmp/staging-migrations-post-apply.txt
@@ -614,15 +615,15 @@ jobs:
             echo "- Source migration files: $source_count"
             echo "- Remote applied history rows: $applied_count"
             echo "- Local-only pending source rows: $pending_count"
-            echo "- Pending versions: \${pending_versions//$'\n'/,}"
-            echo "- Missing required source versions: \${missing_required_csv:-none}"
+            echo "- Pending versions: ${pending_versions//$'\n'/,}"
+            echo "- Missing required source versions: ${missing_required_csv:-none}"
             echo "- Remote-only history rows: $remote_only_count"
             echo "- Reconciliation state: $reconciliation_state"
             echo "- Authenticated E6 eligible: $e6_ready"
             echo "- Hosted migration apply executed: $apply_performed"
             echo "- Migration apply command: supabase db push --yes --remote (only after exact-set dry-run)"
             echo "- Production access/change: none"
-          } >> "\${GITHUB_STEP_SUMMARY}"
+          } >> "${GITHUB_STEP_SUMMARY}"
       - name: Upload sanitized migration reconciliation evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
