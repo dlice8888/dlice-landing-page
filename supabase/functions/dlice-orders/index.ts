@@ -123,12 +123,42 @@ const formatTransactionCode = (orderNumber: number | string, createdAt: string, 
 };
 const getAdmin = async (req: Request) => {
   const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
-  if (!token) return null;
+  if (!token) {
+    logEdgeDiagnostic("auth.getAdmin.denied", { stage: "missing_bearer_token" });
+    return null;
+  }
   const { data: userData, error: userError } = await authClient.auth.getUser(token);
-  if (userError || !userData.user) return null;
+  if (userError || !userData.user) {
+    logEdgeDiagnostic("auth.getAdmin.denied", {
+      stage: "auth_get_user_failed",
+      errorCode: userError?.code ?? null,
+      errorStatus: userError?.status ?? null,
+    });
+    return null;
+  }
   const { data: profile, error } = await admin.from("admin_profiles").select("role,is_active,display_name,username").eq("user_id", userData.user.id).maybeSingle();
-  if (error || !profile?.is_active) return null;
-  if (isPlatformOwnerIdentity({ userId: userData.user.id, profileRole: profile.role, profileIsActive: profile.is_active, appMetadata: userData.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS })) {
+  if (error || !profile?.is_active) {
+    logEdgeDiagnostic("auth.getAdmin.denied", {
+      stage: "admin_profile_missing_or_inactive",
+      profileFound: !!profile,
+      profileActive: profile?.is_active === true,
+      profileErrorCode: error?.code ?? null,
+    });
+    return null;
+  }
+  const platformOwnerChecks = {
+    profileRoleOwner: profile.role === "owner",
+    profileActive: profile.is_active === true,
+    allowlistMatch: PLATFORM_OWNER_USER_IDS.has(userData.user.id),
+    appMetadataPlatformOwnerTrue: userData.user.app_metadata?.platform_owner === true,
+  };
+  const isPlatformOwner = isPlatformOwnerIdentity({ userId: userData.user.id, profileRole: profile.role, profileIsActive: profile.is_active, appMetadata: userData.user.app_metadata, allowlistedUserIds: PLATFORM_OWNER_USER_IDS });
+  logEdgeDiagnostic("auth.getAdmin.platform_owner_check", {
+    ...platformOwnerChecks,
+    platformOwnerAccepted: isPlatformOwner,
+    allowlistEntryCount: PLATFORM_OWNER_USER_IDS.size,
+  });
+  if (isPlatformOwner) {
     return { user: userData.user, profile: { ...profile, permissions: ["*"] } };
   }
   // Never authorize tenant actions from global admin_profiles.permissions or position defaults.
@@ -139,7 +169,14 @@ const getAdmin = async (req: Request) => {
     .select("tenant_id,role,permissions,status")
     .eq("user_id", userData.user.id)
     .eq("status", "active");
-  if (membershipError || !memberships?.length) return null;
+  if (membershipError || !memberships?.length) {
+    logEdgeDiagnostic("auth.getAdmin.denied", {
+      stage: "no_active_tenant_membership",
+      membershipCount: memberships?.length ?? 0,
+      membershipErrorCode: membershipError?.code ?? null,
+    });
+    return null;
+  }
   const permissions = resolveTenantScopedPermissions(memberships);
   return { user: userData.user, profile: { ...profile, permissions } };
 };
@@ -725,9 +762,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
   };
   const hasHQPermission = async (permission: string): Promise<boolean> => {
     if (isPlatformOwner) return true;
-    if (!actor.profile.permissions.includes(permission)) return false;
-    const { data, error } = await admin.from("branch_assignments").select("job_positions(is_head_office,default_permissions)").eq("user_id", actor.user.id).eq("employment_status", "active").lte("starts_on", todayDate()).or(`ends_on.is.null,ends_on.gte.${todayDate()}`);
-    return !error && (data || []).some((x: any) => x.job_positions?.is_head_office === true && Array.isArray(x.job_positions?.default_permissions) && x.job_positions.default_permissions.includes(permission));
+    const { data: profile, error: profileError } = await admin.from("admin_profiles")
+      .select("is_active,permissions").eq("user_id", actor.user.id).maybeSingle();
+    if (profileError || profile?.is_active !== true || !Array.isArray(profile.permissions) ||
+      !profile.permissions.includes(permission)) return false;
+    const { data, error } = await admin.from("branch_assignments")
+      .select("job_positions(is_head_office,is_active,default_permissions)")
+      .eq("user_id", actor.user.id).eq("employment_status", "active")
+      .lte("starts_on", todayDate()).or(`ends_on.is.null,ends_on.gte.${todayDate()}`);
+    return !error && (data || []).some((x: any) =>
+      x.job_positions?.is_head_office === true &&
+      x.job_positions?.is_active === true &&
+      Array.isArray(x.job_positions?.default_permissions) &&
+      x.job_positions.default_permissions.includes(permission));
   };
   const hasHQPermissionForTenant = async (permission: string, tenantId: string): Promise<boolean | null> => {
     if (isPlatformOwner) return true;
@@ -823,12 +870,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-create-pos-sale": "pos",
     "erp-transition-pos-fulfillment": "pos",
     "erp-list-held-pos-orders": "pos",
-    "erp-create-pos-sale-split": "pos",
     "erp-hold-pos-order": "pos",
     "erp-resume-pos-order": "pos",
     "erp-get-pos-receipt": "pos",
     "erp-publish-tenant-product-catalog": "production",
     "erp-map-tenant-recipe-scope": "production",
+    "erp-map-tenant-inventory-item": "inventory",
     "erp-request-recipe-change": "production",
     "erp-approve-recipe-change": "production",
     "erp-set-tenant-recipe-bom-enforcement": "production",
@@ -1524,12 +1571,7 @@ if (action === "admin-set-profile-role") {
     return [...new Set([...(owned.data||[]).map((x:any)=>x.id),...assignedInTenant])];
   };
 
-  const hasFinanceHQ = async (): Promise<boolean> => {
-    if (isOwner) return true;
-    if (!hasPerm("finance")) return false;
-    const {data,error}=await admin.from("branch_assignments").select("job_positions(is_head_office,default_permissions)").eq("user_id",actor.user.id).eq("employment_status","active");
-    return !error && (data||[]).some((x:any)=>x.job_positions?.is_head_office===true && Array.isArray(x.job_positions?.default_permissions) && x.job_positions.default_permissions.includes("finance"));
-  };
+  const hasFinanceHQ = async (): Promise<boolean> => hasHQPermission("finance");
 
 
 
@@ -4291,63 +4333,6 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
     return json({ held_orders: data || [] }, 200, origin);
   }
 
-  if (action === "erp-create-pos-sale-split") {
-    if (!hasPerm("pos")) return fail("Izin POS diperlukan untuk split tender.", 403, origin);
-    const branchId = safeText(body.branch_id, 80);
-    const shiftId = safeText(body.shift_id, 80);
-    const items = body.items;
-    const discount = Number(body.discount_idr || 0);
-    const idempotencyKey = safeText(body.idempotency_key, 120);
-    const tenders = Array.isArray(body.tenders) ? body.tenders.map((t: any) => ({
-      payment_method: safeText(t?.payment_method, 20),
-      amount_idr: t?.amount_idr,
-      reference: safeText(t?.reference, 120),
-    })) : [];
-    if (!await branchAccess(branchId)) return fail("Akses cabang tidak diizinkan.", 403, origin);
-    if (!Array.isArray(items) || !items.length || items.length > 50) return fail("Pilih minimal satu menu.", 422, origin);
-    if (!Number.isSafeInteger(discount) || discount < 0 || (!isOwner && discount > 0)) {
-      return fail("Diskon hanya dapat diberikan Owner sampai alur persetujuan diskon diaktifkan.", 403, origin);
-    }
-    if (!idempotencyKey || idempotencyKey.length < 8 || tenders.length < 2 || tenders.length > 5) {
-      return fail("Kunci idempotensi dan minimal dua metode pembayaran wajib diisi.", 422, origin);
-    }
-    const cleanItems = items.map((x: any) => ({
-      slug: safeText(x?.slug, 80),
-      quantity: Number(x?.quantity),
-      modifiers: Array.isArray(x?.modifiers) ? x.modifiers.map((m: any) => ({ code: safeText(m?.code, 40) })) : [],
-      substitutions: Array.isArray(x?.substitutions) ? x.substitutions.map((sub: any) => ({
-        recipe_ingredient_id: safeText(sub?.recipe_ingredient_id, 80),
-        substitute_inventory_item_id: safeText(sub?.substitute_inventory_item_id, 80),
-      })) : [],
-    }));
-    if (cleanItems.some((x: any) => !/^[a-z0-9-]+$/.test(x.slug) || !Number.isInteger(x.quantity) || x.quantity < 1 || x.quantity > 1000 || x.modifiers.length > 20 || x.substitutions.length > 100)) {
-      return fail("Item, modifier, substitusi, atau jumlah tidak valid.", 422, origin);
-    }
-    if (tenders.some((t: any) => !["cash", "bank_transfer", "qris"].includes(t.payment_method) ||
-      !Number.isSafeInteger(Number(t.amount_idr)) || Number(t.amount_idr) <= 0 || Number(t.amount_idr) > 1000000000)) {
-      return fail("Rincian split tender tidak valid.", 422, origin);
-    }
-    const { data, error } = await admin.rpc("erp_create_pos_sale_split_tender_idempotent", {
-      p_branch_id: branchId, p_shift_id: shiftId, p_items: cleanItems,
-      p_discount_idr: Math.round(discount),
-      p_customer_reference: safeText(body.customer_reference, 120),
-      p_notes: safeText(body.notes, 500),
-      p_actor_user_id: actor.user.id,
-      p_idempotency_key: idempotencyKey,
-      p_tenders: tenders,
-    });
-    if (error) return fail(
-      error.message.includes("idempotency_key_payload_mismatch") ? "Kunci transaksi sudah digunakan untuk isi transaksi berbeda." :
-      error.message.includes("split_tender_total_mismatch") ? "Jumlah metode pembayaran harus sama persis dengan total transaksi." :
-      error.message.includes("split_requires_distinct_methods") ? "Split tender memerlukan minimal dua metode pembayaran berbeda." :
-      error.message.includes("insufficient_stock") ? "Stok bahan tidak mencukupi; transaksi dibatalkan." :
-      error.message.includes("open_shift_required") ? "Shift kasir tidak terbuka atau bukan milik kasir ini." :
-      "Split tender gagal divalidasi; transaksi tidak disimpan.",
-      error.message.includes("service_role_required") ? 403 : 409, origin
-    );
-    return json({ ...data, idempotency_key: idempotencyKey }, data?.idempotent_replay ? 200 : 201, origin);
-  }
-
   if (action === "erp-hold-pos-order") {
     if (!hasPerm("pos")) return fail("Izin POS diperlukan untuk menahan transaksi.", 403, origin);
     const branchId = safeText(body.branch_id, 80);
@@ -4419,50 +4404,32 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
       substitutions:Array.isArray(x?.substitutions)?x.substitutions.map((sub:any)=>({recipe_ingredient_id:safeText(sub?.recipe_ingredient_id,80),substitute_inventory_item_id:safeText(sub?.substitute_inventory_item_id,80)})) : []
     }));
     if(cleanItems.some((x:any)=>!/^[a-z0-9-]+$/.test(x.slug)||!Number.isInteger(x.quantity)||x.quantity<1||x.quantity>1000||x.modifiers.length>20||x.substitutions.length>100))return fail("Item, modifier, substitusi, atau jumlah tidak valid.",422,origin);
-    // POS cashier checkout remains cash-only until provider verification is certified.
-    // Reseller bank-transfer/QRIS continues through the separate H-2 PO workflow.
     if(Array.isArray(body.tenders)&&body.tenders.length>0)
       return fail("POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED: split tender belum diaktifkan.",409,origin);
     if(method!=="cash")
       return fail("POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED: POS checkout saat ini hanya menerima tunai.",409,origin);
     const idempotencyKey=safeText(body.idempotency_key,120);
     if(!idempotencyKey||idempotencyKey.length<8)
-      return fail("POS_IDEMPOTENCY_KEY_REQUIRED: kunci idempotensi wajib diisi.",422,origin);
-    let data:any=null,error:any=null;
+      return fail("POS_IDEMPOTENCY_KEY_REQUIRED: kunci idempotensi dari pemanggil wajib diisi.",422,origin);
     const fulfillmentInput=(body.fulfillment&&typeof body.fulfillment==="object"?body.fulfillment:{}) as Record<string,unknown>;
     const fulfillment={order_type:safeText(fulfillmentInput.order_type,20)||"takeaway",
       table_code:safeText(fulfillmentInput.table_code,40),pickup_at_local:safeText(fulfillmentInput.pickup_at_local,40),
       pickup_at:safeText(fulfillmentInput.pickup_at,50),delivery_address:safeText(fulfillmentInput.delivery_address,500),
       delivery_area_id:safeText(fulfillmentInput.delivery_area_id,80)};
-    ({data,error}=await admin.rpc("pos_create_order_with_fulfillment_atomic",{
+    const {data,error}=await admin.rpc("pos_create_order_with_fulfillment_atomic",{
       p_tenant_id:tenantId,p_branch_id:branchId,p_actor_user_id:actor.user.id,p_shift_id:shiftId,
-      p_idempotency_key:idempotencyKey,p_items:cleanItems,p_payment_method:method,
+      p_idempotency_key:idempotencyKey,p_items:cleanItems,p_payment_method:"cash",
       p_discount_idr:Math.round(discount),p_customer_reference:safeText(body.customer_reference,120),
       p_notes:safeText(body.notes,500),p_tenders:null,p_fulfillment:fulfillment
-    }));
-    if(error)return fail(error.message.includes("open_shift_required")?"Buka shift kasir terlebih dahulu.":error.message.includes("product_unavailable")?"Menu tidak aktif atau harga belum ditetapkan.":error.message.includes("FINISHED_GOODS_INSUFFICIENT_STOCK")?"Stok produk jadi tidak mencukupi; selesaikan batch produksi sebelum penjualan.":error.message.includes("idempotency_key_payload_mismatch")||error.message.includes("POS_FULFILLMENT_IDEMPOTENCY_PAYLOAD_MISMATCH")?"Kunci transaksi sudah digunakan untuk isi transaksi yang berbeda.":error.message.includes("invalid_modifier")?"Modifier tidak aktif atau tidak sesuai dengan menu.":error.message.includes("invalid_recipe_substitution")?"Substitusi bahan belum disetujui untuk resep aktif.":error.message.includes("split_tender_total_mismatch")?"Total alokasi tender harus sama persis dengan total transaksi.":error.message.includes("POS_ORDER_TYPE_DETAILS_INVALID")?"Detail meja, pickup, atau delivery belum lengkap.":"Transaksi POS gagal. Periksa shift, jenis order, resep, stok, dan item.",409,origin);
+    });
+    if(error)return fail(error.message.includes("open_shift_required")?"Buka shift kasir terlebih dahulu.":error.message.includes("product_unavailable")?"Menu tidak aktif atau harga belum ditetapkan.":error.message.includes("FINISHED_GOODS_INSUFFICIENT_STOCK")?"Stok produk jadi tidak mencukupi; selesaikan batch produksi sebelum penjualan.":error.message.includes("idempotency_key_payload_mismatch")||error.message.includes("POS_FULFILLMENT_IDEMPOTENCY_PAYLOAD_MISMATCH")?"Kunci transaksi sudah digunakan untuk isi transaksi yang berbeda.":error.message.includes("invalid_modifier")?"Modifier tidak aktif atau tidak sesuai dengan menu.":error.message.includes("invalid_recipe_substitution")?"Substitusi bahan belum disetujui untuk resep aktif.":error.message.includes("POS_ORDER_TYPE_DETAILS_INVALID")?"Detail meja, pickup, atau delivery belum lengkap.":"Transaksi POS gagal. Periksa shift, jenis order, resep, stok, dan item.",409,origin);
     const saleId=safeText(data?.sale_id,80);
     if(!saleId)return fail("POS_SALE_ID_MISSING_AFTER_CREATE",500,origin);
-    let tender:any=null,receipt:any=null,paymentIntent:any=null;
-    if(method==="cash"){
-      // The atomic order RPC already allocates/finalizes cash tender, receipt,
-      // Finance journal and audit in the same transaction. Read its committed
-      // tender row here; never invoke pos_record_tender_atomic a second time.
-      const {data:tenderRow,error:tenderError}=await admin.from("pos_sale_tenders")
-        .select("id,amount_idr,payment_method,tender_sequence,reference")
-        .eq("sale_id",saleId).eq("branch_id",branchId).eq("payment_method","cash")
-        .eq("tender_sequence",1).maybeSingle();
-      if(tenderError||!tenderRow||Number(tenderRow.amount_idr)!==Number(data.total_idr))
-        return fail("POS_CASH_TENDER_ALLOCATION_FAILED",409,origin);
-      tender={tenderId:tenderRow.id,tenantId,branchId,saleId,paymentStatus:data.payment_status,
-        allocatedTotalIdr:Number(tenderRow.amount_idr),remainingIdr:0,idempotentReplay:data?.idempotent_replay===true};
-      const receiptResult=await admin.rpc("erp_get_pos_receipt",{p_branch_id:branchId,p_sale_id:saleId,p_actor_user_id:actor.user.id});
-      if(receiptResult.error||!receiptResult.data?.receipt_id)return fail("POS_IMMUTABLE_RECEIPT_REQUIRED",409,origin);
-      receipt=receiptResult.data;
-    }
-    return json({...data,tenant_id:tenantId,branch_id:branchId,tender,receipt,payment_intent:paymentIntent,idempotency_key:idempotencyKey},data?.idempotent_replay?200:201,origin);
+    if(!data?.receipt_id||!data?.receipt_snapshot||data?.receipt_immutable!==true)
+      return fail("POS_IMMUTABLE_RECEIPT_REQUIRED: struk snapshot harus tersimpan dalam transaksi yang sama.",409,origin);
+    const receipt={receipt_id:data.receipt_id,receipt_version:data.receipt_version,snapshot:data.receipt_snapshot,immutable:true};
+    return json({...data,tenant_id:tenantId,branch_id:branchId,receipt,receipt_replayed:data?.idempotent_replay===true,idempotency_key:idempotencyKey},data?.idempotent_replay?200:201,origin);
   }
-
 
   if (action === "erp-transition-pos-fulfillment") {
     if(!hasPerm("pos")&&!hasPerm("orders"))return fail("Izin fulfillment POS tidak diizinkan.",403,origin);
@@ -5509,6 +5476,21 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
     return json({ok:true,catalog:data},200,origin);
   }
 
+  if (action === "erp-map-tenant-inventory-item") {
+    if (!isOwner) return fail("Hanya Platform Owner yang dapat memetakan item inventory tenant.",403,origin);
+    const branchId=safeText(body.branch_id,80),inventoryItemId=safeText(body.inventory_item_id,80);
+    const evidence=safeText(body.evidence_reference,240);
+    if(!branchId||!inventoryItemId||!evidence)return fail("Cabang, item inventory, dan referensi bukti wajib diisi.",422,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",branchId).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",404,origin);
+    const {data,error}=await admin.rpc("map_tenant_inventory_item",{
+      p_tenant_id:branch.tenant_id,p_branch_id:branchId,p_actor_user_id:actor.user.id,
+      p_inventory_item_id:inventoryItemId,p_evidence_reference:evidence,
+    });
+    if(error||!data)return fail("Pemetaan item inventory tenant gagal; periksa item dan referensi bukti Owner.",409,origin);
+    return json({ok:true,inventory_mapping:data},200,origin);
+  }
+
   if (action === "erp-map-tenant-recipe-scope") {
     if (!isOwner) return fail("Hanya Platform Owner yang dapat memetakan scope resep tenant.",403,origin);
     const branchId=safeText(body.branch_id,80),recipeId=safeText(body.recipe_id,80),productId=safeText(body.product_id,80);
@@ -5801,20 +5783,31 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
   }
 
   if (action === "erp-create-refund") {
-    if(!hasPerm("finance"))return fail("Izin Finance diperlukan.",403,origin);
-    const orderId=safeText(body.order_id,80)||null,paymentId=safeText(body.payment_record_id,80)||null,posId=safeText(body.pos_sale_id,80)||null,amount=Number(body.amount_idr),reason=safeText(body.reason,500);
-    if([orderId,paymentId,posId].filter(Boolean).length!==1||!Number.isSafeInteger(amount)||amount<=0||!reason)return fail("Pilih tepat satu sumber transaksi, jumlah, dan alasan refund.",422,origin);
+    if(!hasPerm("finance")&&!hasPerm("orders")&&!hasPerm("pos"))return fail("Izin Order atau Finance diperlukan.",403,origin);
+    const orderId=safeText(body.order_id,80)||null,paymentId=safeText(body.payment_record_id,80)||null,
+      posId=safeText(body.pos_sale_id,80)||null,amount=Number(body.amount_idr),
+      reason=safeText(body.reason,500),idempotencyKey=safeText(body.idempotency_key,120);
+    if([orderId,paymentId,posId].filter(Boolean).length!==1||!Number.isSafeInteger(amount)||amount<=0||
+      !reason||reason.length<8||!idempotencyKey||idempotencyKey.length<8)
+      return fail("Pilih tepat satu sumber transaksi, jumlah, alasan minimal 8 karakter, dan idempotency key.",422,origin);
+    const sourceType=orderId?"order":paymentId?"payment_record":"pos_sale";
+    const sourceId=orderId||paymentId||posId;
     let sourceBranchId:string|null=null;
     if(orderId){const {data:o}=await admin.from("orders").select("id,branch_id").eq("id",orderId).maybeSingle();if(!o)return fail("Order sumber tidak ditemukan.",404,origin);sourceBranchId=o.branch_id;}
-    if(paymentId){const {data:p}=await admin.from("payment_records").select("id,order_id").eq("id",paymentId).maybeSingle();if(!p?.order_id)return fail("Payment record sumber tidak ditemukan atau bukan pembayaran order.",404,origin);if(orderId&&orderId!==p.order_id)return fail("Referensi order dan pembayaran tidak cocok.",422,origin);const {data:o}=await admin.from("orders").select("branch_id").eq("id",p.order_id).maybeSingle();sourceBranchId=o?.branch_id||null;}
+    if(paymentId){const {data:p}=await admin.from("payment_records").select("id,order_id").eq("id",paymentId).maybeSingle();if(!p?.order_id)return fail("Payment record sumber tidak ditemukan atau bukan pembayaran order.",404,origin);const {data:o}=await admin.from("orders").select("branch_id").eq("id",p.order_id).maybeSingle();sourceBranchId=o?.branch_id||null;}
     if(posId){const {data:s}=await admin.from("pos_sales").select("id,branch_id,payment_status").eq("id",posId).maybeSingle();if(!s||s.payment_status!=="paid")return fail("Penjualan POS sumber tidak ditemukan atau belum lunas.",409,origin);sourceBranchId=s.branch_id;}
     if(!sourceBranchId)return fail("Transaksi sumber belum memiliki cabang.",409,origin);
     const suppliedBranch=safeText(body.branch_id,80);if(suppliedBranch&&suppliedBranch!==sourceBranchId)return fail("Cabang refund harus sama dengan cabang transaksi sumber.",422,origin);
     if(!await hasFinanceHQ()&&!await branchAccess(sourceBranchId))return fail("Akses cabang tidak diizinkan.",403,origin);
-    const code="RFD-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+crypto.randomUUID().slice(0,8).toUpperCase();
-    const {data,error}=await admin.from("refund_records").insert({refund_code:code,order_id:orderId,payment_record_id:paymentId,pos_sale_id:posId,branch_id:sourceBranchId,amount_idr:amount,reason,status:"requested",requested_by:actor.user.id}).select("*").single();
-    if(error||!data)return fail(error?.message?.includes("refund_exceeds_remaining_balance")?"Jumlah refund melebihi sisa nilai transaksi.":"Permintaan refund gagal dibuat.",409,origin);
-    return json({ok:true,refund:data},201,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",sourceBranchId).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant cabang refund tidak dapat diverifikasi.",409,origin);
+    const {data,error}=await admin.rpc("erp_create_refund_request_atomic",{
+      p_tenant_id:branch.tenant_id,p_branch_id:sourceBranchId,p_actor_user_id:actor.user.id,
+      p_source_type:sourceType,p_source_id:sourceId,p_amount_idr:amount,
+      p_reason:reason,p_idempotency_key:idempotencyKey
+    });
+    if(error||!data?.refund)return fail(error?.message?.includes("refund_exceeds_remaining_balance")?"Jumlah refund melebihi sisa nilai transaksi.":"Permintaan refund gagal dibuat.",409,origin);
+    return json({ok:true,refund:data.refund,idempotent_replay:data.idempotentReplay===true},data.idempotentReplay?200:201,origin);
   }
 
   if (action === "erp-review-refund") {
@@ -5860,20 +5853,7 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
 
   if (action === "erp-process-refund") {
     if(!hasPerm("finance")&&!isOwner)return fail("Izin Finance diperlukan.",403,origin);
-    const id=safeText(body.refund_id,80),reference=safeText(body.external_reference,120);
-    if(!reference)return fail("Referensi refund dari penyedia pembayaran wajib diisi.",422,origin);
-    const {data:old}=await admin.from("refund_records").select("*").eq("id",id).maybeSingle();
-    if(!old)return fail("Refund tidak ditemukan.",404,origin);
-    if(old.status!=="approved")return fail("Refund harus disetujui sebelum diproses.",409,origin);
-    if(old.pos_sale_id)return fail("POS_REFUND_COMPENSATION_NOT_READY: tender reversal, Finance journal, receipt and stock return must be committed atomically before processing.",409,origin);
-    // Fail closed: a non-HQ finance actor must never process an unscoped refund.
-    const financeHQ = await hasFinanceHQ();
-    if(!old.branch_id&&!financeHQ)return fail("Refund tanpa cabang hanya dapat diproses oleh Finance Head Office.",403,origin);
-    if(old.branch_id&&!financeHQ&&!await actorCanAccessBranch(old.branch_id))return fail("Akses cabang tidak diizinkan.",403,origin);
-    if(old.requested_by===actor.user.id||old.reviewed_by===actor.user.id)return fail("Pemisahan tugas: pemohon atau penyetuju tidak boleh memproses refund sendiri.",403,origin);
-    const {data,error}=await admin.from("refund_records").update({status:"processed",processed_by:actor.user.id,processed_at:new Date().toISOString(),external_reference:reference}).eq("id",id).eq("status","approved").select("*").maybeSingle();
-    if(error||!data)return fail("Refund berubah saat diproses.",409,origin);
-    return json({ok:true,refund:data},200,origin);
+    return fail("POS_REFUND_COMPENSATION_NOT_READY: REFUND_PROCESSING_NOT_READY: provider-confirmed settlement, immutable refund ledger, tender reversal, Finance journal, receipt snapshot, and applicable stock return must be committed by the atomic refund processor before status can become processed.",409,origin);
   }
 
   if (action === "erp-create-cash-reconciliation") {
