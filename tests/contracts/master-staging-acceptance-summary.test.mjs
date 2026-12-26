@@ -348,8 +348,10 @@ test("all master child workflows expose workflow_call and preserve their input c
   assert.ok(!master.includes("staging-mutation-policy-audit.yml"), "mutation policy must be inlined in the master orchestrator");
   assert.match(master, /node scripts\/staging\/mutation-policy-audit\.mjs/);
   const policyScript = await readFile(new URL("../../scripts/staging/mutation-policy-audit.mjs", import.meta.url), "utf8");
-  assert.ok(policyScript.includes("staging-kds-pos-stock-positive-e2e.yml"));
-  assert.ok(policyScript.includes("staging-procurement-positive-e2e.yml"));
+  assert.match(policyScript, /\["cashier-pos-e6", "confirm_staging_pos_mutations"\]/);
+  assert.match(policyScript, /\["procurement-positive-e2e", "confirm_staging_procurement_mutations"\]/);
+  assert.ok(master.includes("cashier-pos-e6:"));
+  assert.ok(master.includes("procurement-positive-e2e:"));
   assert.ok(policyScript.includes("confirm_staging_mutations"));
   assert.match(master, /^  push:/m);
   assert.match(master, /chore\/staging-role-account-identifiers/);
