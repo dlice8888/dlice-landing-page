@@ -19,10 +19,16 @@ begin
   -- The full source migration already contains a cash tender write. Remove that
   -- exact source block to reproduce the older live-staging drift, then prove the
   -- narrow forward migration restores it without replacing the rest of the RPC.
-  v_old := $tender_block$    -- Record the final post-modifier cash amount exactly once in the tender ledger.
-    insert into public.pos_sale_tenders(sale_id,branch_id,tender_sequence,payment_method,amount_idr,created_by)
+  v_old := $tender_block$    -- The cash tender must reflect the final post-modifier sale total.
+    -- The sale idempotency lock prevents duplicate sale execution; the unique
+    -- (sale_id, tender_sequence) key is the final database-level duplicate guard.
+    insert into public.pos_sale_tenders(
+      sale_id,branch_id,tender_sequence,payment_method,amount_idr,created_by
+    )
     select s.id,s.branch_id,1,'cash',s.total_idr,p_actor_user_id
-    from public.pos_sales s where s.id=(result->>'sale_id')::uuid and s.branch_id=p_branch_id;$tender_block$;
+    from public.pos_sales s
+    where s.id=(result->>'sale_id')::uuid and s.branch_id=p_branch_id
+    on conflict (sale_id,tender_sequence) do nothing;$tender_block$;
 
   if position(v_old in v_def)=0 then
     raise exception 'forward_fix_fixture_expected_source_tender_block_missing';
