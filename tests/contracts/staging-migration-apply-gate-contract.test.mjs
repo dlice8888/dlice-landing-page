@@ -43,7 +43,7 @@ test("hosted apply compares the complete dry-run set and expands shell/GitHub va
   assert.match(workflow, /dry_run_versions=.*grep -oE/);
   assert.match(workflow, /dry_run_versions.*expected_pending/);
   assert.match(workflow, /Refusing apply: dry-run migration set differs from the exact approved set/);
-  assert.doesNotMatch(workflow, /\\\\\$\\{/);
+  assert.equal(workflow.includes("\\\\${"), false);
   assert.match(workflow, /for version in "\\$\\{versions\\[@\\]\\}"/);
   assert.match(workflow, />> "\\$GITHUB_STEP_SUMMARY"/);
 });
