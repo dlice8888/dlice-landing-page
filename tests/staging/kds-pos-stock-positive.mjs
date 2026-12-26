@@ -216,7 +216,8 @@ async function main() {
   assert.equal(profileRows.length, 1);
   assert.equal(profileRows[0].is_active, true);
   assert.equal(profileRows[0].role, "branch_worker");
-  assert.deepEqual(profileRows[0].permissions, ["pos"]);
+  // Tenant permissions are authoritative. Global admin_profiles.permissions must not grant tenant access.
+  assert.deepEqual(profileRows[0].permissions, []);
 
   const cashierSession = await tokenForExistingUser({
     baseUrl: base,
