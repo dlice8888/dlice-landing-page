@@ -27,7 +27,7 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
    const {data:branch,error:branchError}=await db.from("branches").select("id").eq("id",branchId).eq("tenant_id",tenantId).maybeSingle();
    if(branchError||!branch)throw Object.assign(new Error("POS branch is outside tenant scope"),{code:"POS_BRANCH_SCOPE_DENIED"});
    if(i.paymentMethod==="split"||i.tenders?.length)throw Object.assign(new Error("Split tender requires verified provider events and the atomic tender allocation workflow."),{code:"POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED"});
-   if(["bank_transfer","qris"].includes(i.paymentMethod)) await resolvePosPaymentPolicy(tenantId,i.paymentMethod,{resolveTenantAccountType});
+   if(i.paymentMethod!=="cash")throw Object.assign(new Error("POS cashier checkout is cash-only until provider verification is certified."),{code:"POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED"});
    const pItems=i.items.map(x=>({slug:x.slug,quantity:String(x.quantity),modifiers:x.modifiers,substitutions:x.substitutions}));
    const sale=await call("erp_create_pos_sale_idempotent",{p_branch_id:branchId,p_shift_id:shiftId,p_items:pItems,p_payment_method:i.paymentMethod,p_discount_idr:i.discountIdr,p_customer_reference:i.customerReference,p_notes:i.notes,p_actor_user_id:actorId,p_idempotency_key:idempotencyKey},"POS_CART_CHECKOUT_RPC_FAILED");
    const saleId=required(sale?.sale_id??sale?.saleId,"sale_id");
@@ -39,12 +39,7 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
      p_idempotency_key:idempotencyKey.slice(0,110)+"-tender",p_payment_method:"cash",p_amount_idr:Number(row.total_idr),
      p_provider_event_id:null,p_manual_approval_id:null,p_manual_approved_by:null,p_reference:null},"POS_TENDER_RPC_FAILED");
    }
-   if(i.paymentMethod==="midtrans"){
-    const paymentKey=idempotencyKey.slice(0,108)+"-payment";
-    paymentIntent=await call("pos_create_payment_intent_atomic",{p_tenant_id:tenantId,p_branch_id:branchId,p_actor_user_id:actorId,p_sale_id:saleId,p_idempotency_key:paymentKey,p_payment_method:"midtrans",p_provider_id:"midtrans"},"POS_PAYMENT_INTENT_RPC_FAILED");
-    const snap=await invoke("pos-midtrans-payment",{tenant_id:tenantId,branch_id:branchId,sale_id:saleId,idempotency_key:paymentKey},"POS_MIDTRANS_SNAP_FUNCTION_FAILED");
-    paymentIntent={...paymentIntent,snap:snap?.snap??null,clientKey:snap?.clientKey??null};
-   }
+
    const paymentStatus=tender?.paymentStatus??row.payment_status;
    let receiptId=null,receiptImmutable=false;
    if(paymentStatus==="paid"){
@@ -56,8 +51,8 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
   },
   createPosOrderAtomically:async i=>{
    if(i.paymentMethod==="split"||Array.isArray(i.tenders)&&i.tenders.length)throw Object.assign(new Error("Split tender requires verified provider events and the atomic tender allocation workflow."),{code:"POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED"});
+   if(i.paymentMethod!=="cash")throw Object.assign(new Error("POS cashier checkout is cash-only until provider verification is certified."),{code:"POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED"});
    const tenantId=required(i.tenantId,"tenantId");
-   if(["bank_transfer","qris"].includes(i.paymentMethod)) await resolvePosPaymentPolicy(tenantId,i.paymentMethod,{resolveTenantAccountType});
    const result=await call("pos_create_order_with_fulfillment_atomic",{
     p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),
     p_actor_user_id:required(i.actorId,"actorId"),p_shift_id:required(i.shiftId,"shiftId"),
@@ -66,7 +61,7 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
      delivery_address:i.fulfillment.deliveryAddress??null,delivery_area_id:i.fulfillment.deliveryAreaId??null
     },p_items:i.items,
     p_payment_method:required(i.paymentMethod,"paymentMethod"),p_discount_idr:i.discountIdr??0,
-    p_customer_reference:i.customerReference??null,p_notes:i.notes??null,p_tenders:i.tenders??null
+    p_customer_reference:i.customerReference??null,p_notes:i.notes??null,p_tenders:null
    },"POS_ORDER_CREATE_RPC_FAILED");
    const saleId=required(result?.sale_id,"sale_id");
    let paymentIntent=null,tender=null;
@@ -75,12 +70,7 @@ export function createSupabasePosWorkflowAdapter(client,options={}){
      p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:saleId,p_idempotency_key:required(i.idempotencyKey,"idempotencyKey").slice(0,110)+"-tender",
      p_payment_method:"cash",p_amount_idr:Number(result?.total_idr),p_provider_event_id:null,p_manual_approval_id:null,p_manual_approved_by:null,p_reference:null},"POS_TENDER_RPC_FAILED");
    }
-   if(i.paymentMethod==="midtrans"){
-    const paymentKey=required(i.idempotencyKey,"idempotencyKey").slice(0,108)+"-payment";
-    paymentIntent=await call("pos_create_payment_intent_atomic",{p_tenant_id:required(i.tenantId,"tenantId"),p_branch_id:required(i.branchId,"branchId"),p_actor_user_id:required(i.actorId,"actorId"),p_sale_id:saleId,p_idempotency_key:paymentKey,p_payment_method:"midtrans",p_provider_id:"midtrans"},"POS_PAYMENT_INTENT_RPC_FAILED");
-    const snap=await invoke("pos-midtrans-payment",{tenant_id:i.tenantId,branch_id:i.branchId,sale_id:saleId,idempotency_key:paymentKey},"POS_MIDTRANS_SNAP_FUNCTION_FAILED");
-    paymentIntent={...paymentIntent,snap:snap?.snap??null,clientKey:snap?.clientKey??null};
-   }
+
    return {tenantId:i.tenantId,branchId:i.branchId,orderId:result?.order_id,fulfillmentId:result?.fulfillment_id,
     orderType:result?.order_type,paymentStatus:result?.payment_status,fulfillmentStatus:result?.fulfillment_status,
     saleId,transactionCode:result?.transaction_code,totalIdr:result?.total_idr,paymentIntent,tender,
