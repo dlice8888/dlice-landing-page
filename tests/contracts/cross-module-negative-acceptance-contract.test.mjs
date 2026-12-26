@@ -63,7 +63,10 @@ test("protected Staging workflow supplies the existing Branch Manager and active
   assert.ok(workflow.includes("if: github.ref == 'refs/heads/staging'"));
   assert.ok(workflow.includes("environment: staging"));
   assert.ok(workflow.includes("cancel-in-progress: false"));
-  assert.ok(!workflow.includes("refs/heads/chore/"));
-  assert.ok(!workflow.includes("refs/heads/fix/"));
-  assert.ok(!workflow.includes("refs/heads/test/"));
+  const crossModuleJobStart = workflow.indexOf("  tenant-isolation:");
+  const crossModuleJobEnd = workflow.indexOf("  migration-reconciliation:", crossModuleJobStart);
+  const crossModuleJob = workflow.slice(crossModuleJobStart, crossModuleJobEnd);
+  assert.ok(crossModuleJob.includes("github.ref == 'refs/heads/staging'"));
+  assert.ok(crossModuleJob.includes("github.event_name == 'workflow_dispatch'"));
+  assert.doesNotMatch(crossModuleJob, /refs\/heads\/(?:chore|fix|test)\//);
 });
