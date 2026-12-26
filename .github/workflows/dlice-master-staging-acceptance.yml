@@ -679,44 +679,21 @@ jobs:
     name: HR onboarding → POS/KDS/Inventory/Finance E6
     if: >-
       always()
-      && (
-        (
-          github.ref == 'refs/heads/staging'
-          && github.event_name == 'workflow_dispatch'
-          && inputs.confirm_staging_mutations == true
-          && needs.quality-contracts.result == 'success'
-          && needs.mutation-policy.result == 'success'
-          && needs.backup-restore.result == 'success'
-          && needs.branch-concurrency.result == 'success'
-          && needs.public-p0.result == 'success'
-          && needs.browser-smoke.result == 'success'
-          && needs.cors-probes.result == 'success'
-          && needs.workflow-consolidation.result == 'success'
-          && needs.workflow-consolidation.outputs.complete == 'true'
-          && needs.tenant-isolation.result == 'success'
-          && needs.migration-reconciliation.result == 'success'
-          && needs.migration-reconciliation.outputs.e6_ready == 'true'
-        )
-        ||
-        (
-          github.ref == 'refs/heads/chore/staging-role-account-identifiers'
-          && github.event_name == 'push'
-          && contains(github.event.head_commit.message, '[run-hr-onboarding-e2e]')
-          && contains(github.event.head_commit.message, '[confirm_staging_mutations=true]')
-          && needs.quality-contracts.result == 'success'
-          && needs.mutation-policy.result == 'success'
-          && needs.backup-restore.result == 'success'
-          && needs.branch-concurrency.result == 'success'
-          && needs.public-p0.result == 'success'
-          && needs.browser-smoke.result == 'success'
-          && needs.cors-probes.result == 'success'
-          && needs.workflow-consolidation.result == 'success'
-          && needs.workflow-consolidation.outputs.complete == 'true'
-          && needs.tenant-isolation.result == 'success'
-          && needs.migration-reconciliation.result == 'success'
-          && needs.migration-reconciliation.outputs.e6_ready == 'true'
-        )
-      )
+      && github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_staging_mutations == true
+      && needs.quality-contracts.result == 'success'
+      && needs.mutation-policy.result == 'success'
+      && needs.backup-restore.result == 'success'
+      && needs.branch-concurrency.result == 'success'
+      && needs.public-p0.result == 'success'
+      && needs.browser-smoke.result == 'success'
+      && needs.cors-probes.result == 'success'
+      && needs.workflow-consolidation.result == 'success'
+      && needs.workflow-consolidation.outputs.complete == 'true'
+      && needs.tenant-isolation.result == 'success'
+      && needs.migration-reconciliation.result == 'success'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
     needs:
       - quality-contracts
       - mutation-policy
@@ -737,7 +714,6 @@ jobs:
       STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
       STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
       STAGING_BRANCH_MANAGER_USER_ID: ${{ secrets.STAGING_BRANCH_MANAGER_USER_ID }}
-      CANDIDATE_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
       CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -749,26 +725,19 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Require explicit confirmation and exact staging target
+      - name: Require explicit confirmation and exact Staging target
         shell: bash
         run: |
           set +x
           set -euo pipefail
-          if [[ "${GITHUB_REF}" == "refs/heads/chore/staging-role-account-identifiers" ]]; then
-            [[ "${GITHUB_EVENT_NAME}" == "push" ]] || { echo "::error::Candidate execution requires a push event."; exit 1; }
-            [[ "${CANDIDATE_COMMIT_MESSAGE}" == *"[run-hr-onboarding-e2e]"* && "${CANDIDATE_COMMIT_MESSAGE}" == *"[confirm_staging_mutations=true]"* ]] || {
-              echo "::error::Candidate HR E2E requires both run and explicit Staging mutation markers."
-              exit 1
-            }
-          elif [[ "${GITHUB_REF}" == "refs/heads/staging" ]]; then
-            [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && "${CONFIRM_STAGING_MUTATIONS}" == "true" ]] || {
-              echo "::error::Staging E6 requires manual dispatch and explicit confirmation."
-              exit 1
-            }
-          else
-            echo "::error::This job is restricted to Staging or the reviewed QA candidate branch."
+          [[ "${GITHUB_REF}" == "refs/heads/staging" && "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]] || {
+            echo "::error::Authenticated E6 is restricted to manual dispatch on the trusted Staging branch."
             exit 1
-          fi
+          }
+          [[ "${CONFIRM_STAGING_MUTATIONS}" == "true" ]] || {
+            echo "::error::Staging E6 requires its dedicated explicit confirmation."
+            exit 1
+          }
           [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]] || {
             echo "::error::Supabase URL does not match the approved D'Lice staging project."
             exit 1
