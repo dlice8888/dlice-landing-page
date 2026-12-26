@@ -31,9 +31,9 @@ test("finance clearing functions use invoker security and append exact reconcili
 const pgTapDraft=readFileSync(new URL("../../docs/implementation/sql/tests/payroll_payout_finance_security.draft.test.sql",import.meta.url),"utf8");
 
 test("payroll Finance pgTAP acceptance remains paired with a non-executable draft",()=>{
- assert.match(sql,/DESIGN DRAFT ONLY[\s\S]*Not a migration/i);
- assert.match(pgTapDraft,/DESIGN DRAFT TEST ONLY[\s\S]*not part of the executable Supabase migration suite/i);
- assert.match(pgTapDraft,/select plan\(7\)/);
+ assert.ok(sql.includes("DESIGN DRAFT ONLY") && sql.includes("Not a migration."));
+ assert.ok(pgTapDraft.includes("DESIGN DRAFT TEST ONLY") && pgTapDraft.includes("not part of the executable Supabase migration suite"));
+ assert.ok(pgTapDraft.includes("select plan(7);"));
  for (const table of [
   "hr_payroll_payment_finance_mappings",
   "hr_payroll_payment_finance_clearings",
