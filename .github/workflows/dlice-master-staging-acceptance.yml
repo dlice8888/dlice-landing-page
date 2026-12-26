@@ -571,7 +571,7 @@ jobs:
           apply_performed="no"
           if [[ "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" ]]; then
             expected_pending="$(printf '%s\n' 20261223160000 20261224120000 | sort)"
-            if [[ "$source_count" != "182" || "$applied_count" != "180" || "$pending_count" != "2" || "$remote_only_count" != "0" || "$missing_required_count" != "0" || "$pending_versions" != "$expected_pending" ]]; then
+            if [[ "${source_count}" != "182" || "${applied_count}" != "180" || "${pending_count}" != "2" || "${remote_only_count}" != "0" || "${missing_required_count}" != "0" || "${pending_versions}" != "${expected_pending}" ]]; then
               echo "::error::Refusing hosted migration apply. Expected exactly source=182, remote=180, pending={20261223160000,20261224120000}, remote_only=0, missing_required=0."
               exit 1
             fi
