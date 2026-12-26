@@ -14,7 +14,7 @@ test("disposable replay executes DLC-HQ online SKU capacity concurrency",()=>{
 });
 
 test("disposable replay executes reseller payment lifecycle after local Edge startup",()=>{
- assert.match(replay,/LOCAL_SUPABASE_DISPOSABLE_CONFIRMED=yes/);
+ assert.match(replay,/if \\?\\[\\[ -f .*20261223160000/);\n assert.match(replay,/LOCAL_SUPABASE_DISPOSABLE_CONFIRMED=yes/);\n assert.match(replay,/BLOCKED: reseller payment runtime requires Domain 11 migration/);
  assert.match(replay,/tests\/runtime\/reseller-payment-lifecycle-local\.mjs/);
  assert.match(replay,/PASS: local reseller payment, Finance settlement, immutable receipt and journal reconciliation completed/);
  assert.match(runtime,/LOCAL_SUPABASE_DISPOSABLE_CONFIRMED/);

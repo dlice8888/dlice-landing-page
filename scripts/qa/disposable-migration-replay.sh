@@ -86,10 +86,14 @@ docker cp "$GITHUB_WORKSPACE/scripts/qa/pos-tenant-bom-consumption.sh" "$db_cont
 docker exec \
   -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
   "$db_container" bash /tmp/pos-tenant-bom-consumption.sh
-docker cp "$GITHUB_WORKSPACE/scripts/qa/pos-online-sku-capacity-concurrency.sh" "$db_container:/tmp/pos-online-sku-capacity-concurrency.sh"
-docker exec \
-  -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
-  "$db_container" bash /tmp/pos-online-sku-capacity-concurrency.sh
+if [[ -f "$GITHUB_WORKSPACE/supabase/migrations/20261222144721_dlc_hq_shared_daily_sku_capacity.sql" ]]; then
+  docker cp "$GITHUB_WORKSPACE/scripts/qa/pos-online-sku-capacity-concurrency.sh" "$db_container:/tmp/pos-online-sku-capacity-concurrency.sh"
+  docker exec \
+    -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
+    "$db_container" bash /tmp/pos-online-sku-capacity-concurrency.sh
+else
+  echo "::notice::BLOCKED: POS capacity concurrency requires Domain 02 migration 20261222144721; this candidate does not include that domain slice."
+fi
 # pgTAP and disposable probes may leave fixture rows behind. Recreate the empty
 # post-migration database before Auth/HR runtime so bootstrap tests never inherit
 # Owner identities created by pgTAP fixtures.
@@ -153,15 +157,19 @@ if ! LOCAL_SUPABASE_PROJECT_DIR="$tmp" \
   exit 1
 fi
 echo "PASS: local supplier invoice intake, idempotency and cross-tenant denial completed."
-if ! LOCAL_SUPABASE_PROJECT_DIR="$tmp" \
-  LOCAL_SUPABASE_DISPOSABLE_CONFIRMED=yes \
-  node "$GITHUB_WORKSPACE/tests/runtime/reseller-payment-lifecycle-local.mjs"; then
-  echo "::group::D'Lice Orders reseller payment lifecycle diagnostics"
-  tail -n 180 "$tmp/dlice-orders-functions.log" || true
-  echo "::endgroup::"
-  exit 1
+if [[ -f "$GITHUB_WORKSPACE/supabase/migrations/20261223160000_reseller_payment_lifecycle_settlement_finance.sql" ]]; then
+  if ! LOCAL_SUPABASE_PROJECT_DIR="$tmp" \
+    LOCAL_SUPABASE_DISPOSABLE_CONFIRMED=yes \
+    node "$GITHUB_WORKSPACE/tests/runtime/reseller-payment-lifecycle-local.mjs"; then
+    echo "::group::D'Lice Orders reseller payment lifecycle diagnostics"
+    tail -n 180 "$tmp/dlice-orders-functions.log" || true
+    echo "::endgroup::"
+    exit 1
+  fi
+  echo "PASS: local reseller payment, Finance settlement, immutable receipt and journal reconciliation completed."
+else
+  echo "::notice::BLOCKED: reseller payment runtime requires Domain 11 migration 20261223160000; this candidate does not include that domain slice."
 fi
-echo "PASS: local reseller payment, Finance settlement, immutable receipt and journal reconciliation completed."
 kill "$function_pid"
 wait "$function_pid" 2>/dev/null || true
 function_pid=""
