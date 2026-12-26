@@ -22,13 +22,14 @@ test("reseller payment lifecycle runs only when its Domain 11 migration is prese
   assert.match(replay,/PASS: local reseller payment, Finance settlement, immutable receipt and journal reconciliation completed/);
   assert.match(runtime,/LOCAL_SUPABASE_DISPOSABLE_CONFIRMED/);
   assert.match(runtime,/LOCAL_SUPABASE_PROJECT_DIR/);
-  assert.match(runtime,/assertLedgerBalanced/);
-  assert.match(runtime,/assertNoDuplicateSettlement/);
+  assert.match(runtime,/paymentRetry\.body\?\.replayed, true/);
+  assert.match(runtime,/journalCheck\.body\?\.length, 2/);
+  assert.match(runtime,/receiptMutation\.response\.ok/);
 });
 
-test("reseller payment runtime cannot target hosted Staging or Production",()=>{
-  assert.match(runtime,/127\.0\.0\.1/);
-  assert.match(runtime,/supabase status/);
-  assert.match(runtime,/LOCAL_SUPABASE_DISPOSABLE_CONFIRMED !== "yes"/);
-  assert.match(runtime,/refusing.*hosted|non-local Supabase project/i);
+test("reseller payment runtime requires explicit disposable confirmation and loopback Supabase",()=>{
+  assert.match(runtime,/process\.env\.LOCAL_SUPABASE_DISPOSABLE_CONFIRMED !== "yes"/);
+  assert.match(runtime,/execFileSync\("npx", \["--yes", "supabase@2\.122\.0", "status"/);
+  assert.match(runtime,/\["127\.0\.0\.1", "localhost", "::1"\]/);
+  assert.match(runtime,/isServiceRoleKey\(local\.SERVICE_ROLE_KEY\)/);
 });

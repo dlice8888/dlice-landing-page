@@ -29,7 +29,7 @@ test("positive procurement writes require their own explicit confirmation",()=>{
 });
 test("policy audit keeps read-only probes and positive mutation jobs separate",()=>{
  assert.match(policy,/P01-P15 must remain manual-only on trusted Staging/);
+ assert.match(policy,/migration reconciliation must be explicitly confirmed and read-only/);
  assert.match(policy,/all positive-path and identity mutation jobs are manual Staging-only with dedicated confirmations/);
- assert.match(policy,/assertManualOnly\("kds"/);
- assert.match(policy,/assertCandidateMutationGated\("procurement"/);
+ assert.match(policy,/MASTER MUTATION POLICY PASS/);
 });
