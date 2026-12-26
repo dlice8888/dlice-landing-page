@@ -74,7 +74,8 @@ SELECT ok(NOT EXISTS (
 ), 'service_role retains EXECUTE on all callable public-schema RPCs');
 
 SELECT ok(
-  NOT has_function_privilege('service_role', 'public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text)', 'EXECUTE')
+  to_regprocedure('public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text)') IS NOT NULL
+  AND NOT has_function_privilege('service_role', 'public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text)', 'EXECUTE')
   AND NOT has_function_privilege('anon', 'public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text)', 'EXECUTE')
   AND NOT has_function_privilege('authenticated', 'public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text)', 'EXECUTE'),
   'reseller fulfillment revenue recognition stays unavailable to API roles until canonical dispatch/POD evidence and branch scope are implemented'
