@@ -26,3 +26,22 @@ test("finance clearing functions use invoker security and append exact reconcili
  assert.match(sql,/security invoker/);
  assert.doesNotMatch(sql,/security definer/i);
 });
+
+
+const pgTapDraft=readFileSync(new URL("../../docs/implementation/sql/tests/payroll_payout_finance_security.draft.test.sql",import.meta.url),"utf8");
+
+test("payroll Finance pgTAP acceptance remains paired with a non-executable draft",()=>{
+ assert.match(sql,/DESIGN DRAFT ONLY[\\s\\S]*Not a migration/i);
+ assert.match(pgTapDraft,/DESIGN DRAFT TEST ONLY[\\s\\S]*not part of the executable Supabase migration suite/i);
+ assert.match(pgTapDraft,/select plan\\(7\\)/);
+ for (const table of [
+  "hr_payroll_payment_finance_mappings",
+  "hr_payroll_payment_finance_clearings",
+  "hr_payroll_bank_statement_lines",
+  "hr_payroll_payment_bank_reconciliations",
+  "hr_payroll_payment_reversal_exceptions",
+ ]) assert.ok(pgTapDraft.includes(table), `missing deferred pgTAP coverage for ${table}`);
+ assert.match(pgTapDraft,/RLS is enabled on every payroll Finance clearing evidence table/);
+ assert.match(pgTapDraft,/anonymous and authenticated clients have no direct table reads/);
+ assert.match(pgTapDraft,/authenticated clients cannot execute privileged Finance RPCs/);
+});
