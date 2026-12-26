@@ -6,7 +6,7 @@ const base = {
   userA: "user-a",
   userB: "user-b",
   membershipsA: [{ user_id: "user-a", tenant_id: "tenant-a", role: "branch_manager", status: "active", permissions: ["inventory"], admin_profiles: { role: "sales_admin" } }],
-  membershipsB: [{ user_id: "user-b", tenant_id: "tenant-b", role: "branch_manager", status: "active", permissions: ["inventory"] }],
+  membershipsB: [{ user_id: "user-b", tenant_id: "tenant-b", role: "branch_manager", status: "active", permissions: ["inventory"], admin_profiles: { role: "sales_admin" } }],
   branchesA: [{ id: "branch-a", code: "A", tenant_id: "tenant-a", status: "active" }],
   branchesB: [{ id: "branch-b", code: "B", tenant_id: "tenant-b", status: "active" }],
   branchCodeA: "A",
