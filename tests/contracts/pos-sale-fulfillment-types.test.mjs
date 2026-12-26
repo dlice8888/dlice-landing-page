@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
 const sql=readFileSync(new URL("../../supabase/migrations/20261129104914_20261128104000_pos_sale_fulfillment_types.sql",import.meta.url),"utf8");
+const receiptSql=readFileSync(new URL("../../supabase/migrations/20261129171431_pos_cash_tender_receipt_finance_finalization.sql",import.meta.url),"utf8");
 const edge=readFileSync(new URL("../../supabase/functions/dlice-orders/index.ts",import.meta.url),"utf8");
 const ui=readFileSync(new URL("../../erp.html",import.meta.url),"utf8");
 const adapter=readFileSync(new URL("../../src/supabase-pos-workflow-adapter.mjs",import.meta.url),"utf8");
@@ -23,7 +24,6 @@ test("POS order and fulfillment creation is one service-role atomic RPC",()=>{
  assert.doesNotMatch(sql,/erp_create_pos_sale_split_tender_idempotent\(/i);
  assert.match(sql,/pg_advisory_xact_lock/i);
  assert.match(sql,/POS_FULFILLMENT_IDEMPOTENCY_PAYLOAD_MISMATCH/i);
- assert.match(sql,/grant execute on function public\.pos_create_order_with_fulfillment_atomic[\s\S]*?to service_role/i);
 });
 test("pickup time uses branch timezone and delivery data is mandatory",()=>{
  assert.match(sql,/at time zone v_branch\.timezone/i);
@@ -36,4 +36,21 @@ test("Edge, adapter and POS UI use the fulfillment workflow",()=>{
  assert.match(adapter,/createPosOrderAtomically:async/i);
  for(const id of ["posOrderType","posTableCode","posPickupAt","posDeliveryAddress","posDeliveryArea"])assert.match(ui,new RegExp(id));
  assert.match(ui,/order_type:orderType/);
+});
+
+
+test("POS sale, cash tender and fulfillment are created by the atomic service-role RPC",()=>{
+ assert.match(receiptSql,/pos_create_order_with_fulfillment_atomic/i);
+ assert.match(receiptSql,/perform public\.pos_record_tender_atomic/i);
+ assert.match(receiptSql,/insert into public\.pos_sale_fulfillments/i);
+ assert.match(receiptSql,/insert into public\.pos_sale_fulfillment_events/i);
+ assert.match(receiptSql,/if coalesce\(auth\.jwt\(\)->>'role',''\)<>'service_role'/i);
+ assert.match(receiptSql,/set search_path to ''/i);
+ const posSaleAction=edge.slice(edge.indexOf('if (action === "erp-create-pos-sale")'),
+  edge.indexOf('if (action === "erp-transition-pos-fulfillment")'));
+ assert.match(posSaleAction,/admin\.rpc\("pos_create_order_with_fulfillment_atomic"/i);
+ assert.match(posSaleAction,/method!==\"cash\"/);
+ assert.match(posSaleAction,/admin\.rpc\("erp_get_pos_receipt"/i);
+ assert.match(posSaleAction,/receipt=receiptResult\.data/);
+ assert.doesNotMatch(posSaleAction,/admin\.rpc\("pos_record_tender_atomic"/i);
 });

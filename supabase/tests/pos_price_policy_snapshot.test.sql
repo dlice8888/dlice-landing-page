@@ -188,43 +188,29 @@ SELECT is(
   'POS snapshot stores the resolved line total'
 );
 
-CREATE TEMP TABLE pos_midtrans_result AS
-SELECT public.pos_create_order_with_fulfillment_atomic(
-  'b2000000-0000-4000-8000-000000000001',
-  'b2000000-0000-4000-8000-000000000101',
-  'b2000000-0000-4000-8000-000000000010',
-  'b2000000-0000-4000-8000-000000000401',
-  'pos-price-policy-midtrans-001',
-  '[{"slug":"pos-policy-price-test","quantity":1}]'::jsonb,
-  'midtrans',0,'POS Midtrans pending test','Must remain pending until verified webhook',
-  NULL,'{"order_type":"takeaway"}'::jsonb
-) AS response;
-CREATE TEMP TABLE pos_midtrans_ids AS
-SELECT (response->>'sale_id')::uuid AS sale_id FROM pos_midtrans_result;
-
-SELECT is(
-  (SELECT payment_status FROM public.pos_sales WHERE id=(SELECT sale_id FROM pos_midtrans_ids)),
-  'pending',
-  'Midtrans POS sale remains pending until a verified provider event'
+SELECT throws_ok(
+  $$SELECT public.pos_create_order_with_fulfillment_atomic(
+    'b2000000-0000-4000-8000-000000000001',
+    'b2000000-0000-4000-8000-000000000101',
+    'b2000000-0000-4000-8000-000000000010',
+    'b2000000-0000-4000-8000-000000000401',
+    'pos-price-policy-midtrans-001',
+    '[{"slug":"pos-policy-price-test","quantity":1}]'::jsonb,
+    'midtrans',0,'POS Midtrans pending test','Must remain pending until verified webhook',
+    NULL,'{"order_type":"takeaway"}'::jsonb
+  );$$,
+  '22023','POS_PAYMENT_METHOD_DISABLED',
+  'Midtrans POS payment creation remains disabled; only verified historical webhooks are accepted'
 );
 SELECT is(
-  (SELECT count(*)::integer FROM public.pos_sale_tenders WHERE sale_id=(SELECT sale_id FROM pos_midtrans_ids)),
+  (SELECT count(*)::integer FROM public.pos_sale_fulfillments WHERE idempotency_key='pos-price-policy-midtrans-001'),
   0,
-  'Midtrans pending sale has no tender before provider verification'
+  'disabled Midtrans attempt creates no POS sale'
 );
-CREATE TEMP TABLE pos_midtrans_intent AS
-SELECT public.pos_create_payment_intent_atomic(
-  'b2000000-0000-4000-8000-000000000001',
-  'b2000000-0000-4000-8000-000000000101',
-  'b2000000-0000-4000-8000-000000000010',
-  (SELECT sale_id FROM pos_midtrans_ids),
-  'pos-price-policy-midtrans-intent-001',
-  'midtrans','midtrans'
-) AS response;
 SELECT ok(
-  (SELECT response->>'intentId' IS NOT NULL FROM pos_midtrans_intent)
-  AND (SELECT payment_status='pending' FROM public.pos_sales WHERE id=(SELECT sale_id FROM pos_midtrans_ids)),
-  'Midtrans payment intent is created while sale remains pending'
+  to_regprocedure('public.pos_create_payment_intent_atomic(uuid,uuid,uuid,uuid,text,text,text)') IS NULL
+  AND to_regprocedure('public.pos_attach_midtrans_snap_atomic(uuid,uuid,uuid,uuid,uuid,text,text,text)') IS NULL,
+  'Midtrans intent and Snap attachment RPCs remain decommissioned'
 );
 
 CREATE TEMP TABLE pos_price_receipt AS

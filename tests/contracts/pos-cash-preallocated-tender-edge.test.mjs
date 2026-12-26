@@ -12,7 +12,7 @@ const end = edge.indexOf('if (action === "erp-list-kitchen-tickets")', start);
 assert.ok(start >= 0 && end > start, "POS create-sale action must exist");
 const route = edge.slice(start, end);
 const cashStart = route.indexOf('if(method==="cash"){');
-const cashEnd = route.indexOf('}else if(method==="midtrans"){', cashStart);
+const cashEnd = route.indexOf('return json({...data', cashStart);
 assert.ok(cashStart >= 0 && cashEnd > cashStart, "cash finalization response path must exist");
 const cash = route.slice(cashStart, cashEnd);
 

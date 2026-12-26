@@ -8,7 +8,8 @@ export async function requestPosRefund(input,deps){
   saleId:req(input?.saleId,"saleId"),idempotencyKey:req(input?.idempotencyKey,"idempotencyKey"),
   amountIdr:amount(input.amountIdr,"amountIdr"),reason:req(input.reason,"reason"),items:Array.isArray(input.items)?input.items:[]};
  const result=await fn(deps,"requestRefundAtomically")(payload);
- if(!result?.refundId||result.tenantId!==payload.tenantId||result.branchId!==payload.branchId||
+ if(!result?.refundId||!result.approvalId||!Number.isSafeInteger(result.approvalVersion)||result.approvalVersion<1||
+  result.tenantId!==payload.tenantId||result.branchId!==payload.branchId||
   result.status!=="requested"||!Number.isSafeInteger(result.remainingRefundableIdr)||result.remainingRefundableIdr<0)
   fail("POS_REFUND_REQUEST_FAILED","Atomic refund request result is invalid");
  return Object.freeze(result);
