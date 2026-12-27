@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       confirm_hosted_migration_apply:
-        description: "Authorize applying exactly the four reviewed source-only Staging migrations 20261129170000, 20261223160000, 20261224120000 and 20261227162100 after disposable replay, backup/restore, and 150-branch preflight PASS."
+        description: "Authorize applying exactly the five reviewed source-only Staging migrations 20261129170000, 20261223160000, 20261224120000, 20261227162100 and 20261228120000 after disposable replay, backup/restore, and 150-branch preflight PASS."
         required: true
         type: boolean
         default: false
@@ -512,6 +512,7 @@ jobs:
             20261223160000
             20261224120000
             20261227162100
+            20261228120000
           )
           missing_required_versions=()
           for version in "${required_versions[@]}"; do
@@ -574,20 +575,20 @@ jobs:
           count_history /tmp/staging-migrations-readonly.txt
           apply_performed="no"
           if [[ "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" ]]; then
-            expected_pending="$(printf '%s\n' 20261129170000 20261223160000 20261224120000 20261227162100 | sort)"
-            if [[ "${source_count}" != "184" || "${applied_count}" != "180" || "${pending_count}" != "4" || "${remote_only_count}" != "0" || "${missing_required_count}" != "0" || "${pending_versions}" != "${expected_pending}" ]]; then
-              echo "::error::Refusing hosted migration apply. Expected exactly source=184, remote=180, pending={20261129170000,20261223160000,20261224120000,20261227162100}, remote_only=0, missing_required=0."
+            expected_pending="$(printf '%s\n' 20261129170000 20261223160000 20261224120000 20261227162100 20261228120000 | sort)"
+            if [[ "${source_count}" != "185" || "${applied_count}" != "180" || "${pending_count}" != "5" || "${remote_only_count}" != "0" || "${missing_required_count}" != "0" || "${pending_versions}" != "${expected_pending}" ]]; then
+              echo "::error::Refusing hosted migration apply. Expected exactly source=185, remote=180, pending={20261129170000,20261223160000,20261224120000,20261227162100,20261228120000}, remote_only=0, missing_required=0."
               exit 1
             fi
             echo "Exact pending migration set verified. Running a remote dry-run before apply."
             supabase db push --dry-run --remote | tee /tmp/staging-migration-dry-run.txt
-            for version in 20261129170000 20261223160000 20261224120000 20261227162100; do
+            for version in 20261129170000 20261223160000 20261224120000 20261227162100 20261228120000; do
               grep -Fq "$version" /tmp/staging-migration-dry-run.txt || {
                 echo "::error::Dry-run did not include expected pending version $version."
                 exit 1
               }
             done
-            echo "Applying only the four exact-set verified pending Staging migrations."
+            echo "Applying only the five exact-set verified pending Staging migrations."
             supabase db push --yes --remote
             apply_performed="yes"
             supabase migration list --remote | tee /tmp/staging-migrations-post-apply.txt
@@ -2401,6 +2402,7 @@ jobs:
             -e "s/^port = 54323$/port = $((base_port + 3))/" \
             -e "s/^port = 54324$/port = $((base_port + 4))/" \
             supabase/config.toml
+          sed -i '/^\[local_smtp\]/,/^\[/{s/^enabled = true$/enabled = false/;}' supabase/config.toml
       - name: Start isolated disposable Supabase stack
         run: supabase start --exclude inbucket
 
@@ -2475,6 +2477,7 @@ jobs:
             -e "s/^port = 54323$/port = $((base_port + 3))/" \
             -e "s/^port = 54324$/port = $((base_port + 4))/" \
             supabase/config.toml
+          sed -i '/^\[local_smtp\]/,/^\[/{s/^enabled = true$/enabled = false/;}' supabase/config.toml
           echo "LOCAL_DB_URL=postgresql://postgres:postgres@127.0.0.1:$((base_port + 2))/postgres" >> "$GITHUB_ENV"
       - name: Inject isolated tenant fixture before Supabase startup
         shell: bash
