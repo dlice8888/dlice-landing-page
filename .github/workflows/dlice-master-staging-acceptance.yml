@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       confirm_hosted_migration_apply:
-        description: "Authorize applying exactly the four reviewed source-only Staging migrations 20261129170000, 20261223160000, 20261224120000 and 20261227162100 after disposable replay, backup/restore, and 150-branch preflight PASS."
+        description: "Authorize applying exactly the five reviewed source-only Staging migrations 20261129170000, 20261223160000, 20261224120000, 20261227162100 and 20261228120000 after disposable replay, backup/restore, and 150-branch preflight PASS."
         required: true
         type: boolean
         default: false
@@ -512,6 +512,7 @@ jobs:
             20261223160000
             20261224120000
             20261227162100
+            20261228120000
           )
           missing_required_versions=()
           for version in "${required_versions[@]}"; do
@@ -574,20 +575,20 @@ jobs:
           count_history /tmp/staging-migrations-readonly.txt
           apply_performed="no"
           if [[ "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" ]]; then
-            expected_pending="$(printf '%s\n' 20261129170000 20261223160000 20261224120000 20261227162100 | sort)"
-            if [[ "${source_count}" != "184" || "${applied_count}" != "180" || "${pending_count}" != "4" || "${remote_only_count}" != "0" || "${missing_required_count}" != "0" || "${pending_versions}" != "${expected_pending}" ]]; then
-              echo "::error::Refusing hosted migration apply. Expected exactly source=184, remote=180, pending={20261129170000,20261223160000,20261224120000,20261227162100}, remote_only=0, missing_required=0."
+            expected_pending="$(printf '%s\n' 20261129170000 20261223160000 20261224120000 20261227162100 20261228120000 | sort)"
+            if [[ "${source_count}" != "185" || "${applied_count}" != "180" || "${pending_count}" != "5" || "${remote_only_count}" != "0" || "${missing_required_count}" != "0" || "${pending_versions}" != "${expected_pending}" ]]; then
+              echo "::error::Refusing hosted migration apply. Expected exactly source=185, remote=180, pending={20261129170000,20261223160000,20261224120000,20261227162100,20261228120000}, remote_only=0, missing_required=0."
               exit 1
             fi
             echo "Exact pending migration set verified. Running a remote dry-run before apply."
             supabase db push --dry-run --remote | tee /tmp/staging-migration-dry-run.txt
-            for version in 20261129170000 20261223160000 20261224120000 20261227162100; do
+            for version in 20261129170000 20261223160000 20261224120000 20261227162100 20261228120000; do
               grep -Fq "$version" /tmp/staging-migration-dry-run.txt || {
                 echo "::error::Dry-run did not include expected pending version $version."
                 exit 1
               }
             done
-            echo "Applying only the four exact-set verified pending Staging migrations."
+            echo "Applying only the five exact-set verified pending Staging migrations."
             supabase db push --yes --remote
             apply_performed="yes"
             supabase migration list --remote | tee /tmp/staging-migrations-post-apply.txt
@@ -639,7 +640,7 @@ jobs:
     name: Run PostgreSQL 17 dump/restore rehearsal
     outputs:
       executed: ${{ steps.filter.outputs.run }}
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/qa/backup-restore-drill-20261125' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/qa/backup-restore-drill-20261125' || github.event_name == 'pull_request' || github.ref == 'refs/heads/staging' || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -678,7 +679,7 @@ jobs:
         run: |
           set -euo pipefail
           should_run=false
-          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$EVENT_NAME" == "pull_request" || "$REF_NAME" == "refs/heads/qa/backup-restore-drill-20261125" || "$REF_NAME" == "refs/heads/qa/182-migration-acceptance-20261226" || "$REF_NAME" == "refs/heads/chore/staging-single-master-workflow-clean" || "$REF_NAME" == "refs/heads/chore/staging-master-workflow-only-20261227" ]]; then
+          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$EVENT_NAME" == "pull_request" || "$REF_NAME" == "refs/heads/staging" || "$REF_NAME" == "refs/heads/qa/backup-restore-drill-20261125" || "$REF_NAME" == "refs/heads/qa/182-migration-acceptance-20261226" || "$REF_NAME" == "refs/heads/chore/staging-single-master-workflow-clean" || "$REF_NAME" == "refs/heads/chore/staging-master-workflow-only-20261227" ]]; then
             should_run=true
           fi
           echo "run=$should_run" >> "$GITHUB_OUTPUT"
@@ -700,7 +701,7 @@ jobs:
     name: Run 150-branch tenant-scoped concurrent reads
     outputs:
       executed: ${{ steps.filter.outputs.run }}
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/qa/150-branch-concurrency-20261125' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/qa/150-branch-concurrency-20261125' || github.event_name == 'pull_request' || github.ref == 'refs/heads/staging' || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -739,7 +740,7 @@ jobs:
         run: |
           set -euo pipefail
           should_run=false
-          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$EVENT_NAME" == "pull_request" || "$REF_NAME" == "refs/heads/qa/150-branch-concurrency-20261125" || "$REF_NAME" == "refs/heads/qa/182-migration-acceptance-20261226" || "$REF_NAME" == "refs/heads/chore/staging-single-master-workflow-clean" || "$REF_NAME" == "refs/heads/chore/staging-master-workflow-only-20261227" ]]; then
+          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$EVENT_NAME" == "pull_request" || "$REF_NAME" == "refs/heads/staging" || "$REF_NAME" == "refs/heads/qa/150-branch-concurrency-20261125" || "$REF_NAME" == "refs/heads/qa/182-migration-acceptance-20261226" || "$REF_NAME" == "refs/heads/chore/staging-single-master-workflow-clean" || "$REF_NAME" == "refs/heads/chore/staging-master-workflow-only-20261227" ]]; then
             should_run=true
           fi
           echo "run=$should_run" >> "$GITHUB_OUTPUT"
@@ -2401,6 +2402,7 @@ jobs:
             -e "s/^port = 54323$/port = $((base_port + 3))/" \
             -e "s/^port = 54324$/port = $((base_port + 4))/" \
             supabase/config.toml
+          sed -i '/^\[local_smtp\]/,/^\[/{s/^enabled = true$/enabled = false/;}' supabase/config.toml
       - name: Start isolated disposable Supabase stack
         run: supabase start --exclude inbucket
 
@@ -2475,6 +2477,7 @@ jobs:
             -e "s/^port = 54323$/port = $((base_port + 3))/" \
             -e "s/^port = 54324$/port = $((base_port + 4))/" \
             supabase/config.toml
+          sed -i '/^\[local_smtp\]/,/^\[/{s/^enabled = true$/enabled = false/;}' supabase/config.toml
           echo "LOCAL_DB_URL=postgresql://postgres:postgres@127.0.0.1:$((base_port + 2))/postgres" >> "$GITHUB_ENV"
       - name: Inject isolated tenant fixture before Supabase startup
         shell: bash
@@ -2592,7 +2595,7 @@ jobs:
   disposable-migration-replay:
     name: Full disposable local Supabase migration replay
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.migration_replay == 'true' || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
+    if: needs.legacy-contract-path-filter.outputs.migration_replay == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
     runs-on: ubuntu-latest
     timeout-minutes: 35
     concurrency:
