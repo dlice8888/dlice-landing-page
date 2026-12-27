@@ -1,5 +1,5 @@
 begin;
-select plan(28);
+select plan(29);
 
 select has_table('public','procurement_supplier_payments','supplier payment table exists');
 select has_table('public','procurement_supplier_payment_settlements','supplier settlement table exists');
@@ -40,6 +40,19 @@ select has_column('public','procurement_supplier_payment_settlements','evidence_
 select ok(exists(select 1 from pg_constraint where conrelid='public.procurement_supplier_payment_settlements'::regclass
   and conname='procurement_supplier_payment_settlements_evidence_object_metadata_check'),
   'verified evidence metadata is constrained as a complete tuple');
+select ok(
+  position('evidence_mime_type IS NOT NULL' in pg_get_constraintdef((
+    select oid from pg_constraint
+    where conrelid='public.procurement_supplier_payment_settlements'::regclass
+      and conname='procurement_supplier_payment_settlements_evidence_object_metadata_check'
+  ))) > 0
+  and position('evidence_size_bytes IS NOT NULL' in pg_get_constraintdef((
+    select oid from pg_constraint
+    where conrelid='public.procurement_supplier_payment_settlements'::regclass
+      and conname='procurement_supplier_payment_settlements_evidence_object_metadata_check'
+  ))) > 0,
+  'non-null evidence object path requires non-null MIME type and byte size'
+);
 select ok(
   position('SUPPLIER_SETTLEMENT_EVIDENCE_OBJECT_SCOPE_MISMATCH' in pg_get_functiondef(
     'public.procurement_reconcile_supplier_payment_verified(uuid,bigint,text,text,text,text,bigint,text,uuid)'::regprocedure
