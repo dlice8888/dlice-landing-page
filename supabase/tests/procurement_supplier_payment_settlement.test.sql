@@ -1,8 +1,16 @@
 begin;
-select plan(27);
+select plan(28);
 
 select has_table('public','procurement_supplier_payments','supplier payment table exists');
 select has_table('public','procurement_supplier_payment_settlements','supplier settlement table exists');
+select ok(exists(
+  select 1 from storage.buckets
+  where id='dlice-supplier-invoice-proofs'
+    and name='dlice-supplier-invoice-proofs'
+    and public is false
+    and file_size_limit=5242880
+    and allowed_mime_types @> array['application/pdf','image/jpeg','image/png','image/webp']
+), 'supplier settlement evidence bucket is private, 5 MiB bounded and MIME restricted');
 select has_function('public','procurement_record_supplier_payment',array['uuid','uuid','text','bigint','text','text','uuid'],'payment RPC exists');
 select has_function('public','procurement_reconcile_supplier_payment',array['uuid','text','text','uuid'],'settlement RPC exists');
 
