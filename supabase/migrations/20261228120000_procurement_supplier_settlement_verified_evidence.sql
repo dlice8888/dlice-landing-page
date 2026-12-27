@@ -66,6 +66,7 @@ begin
      or length(btrim(coalesce(p_confirmed_provider_reference,''))) not between 1 and 180
      or p_evidence_sha256 is null or p_evidence_sha256 !~ '^[0-9a-f]{64}$'
      or p_evidence_object_path is null
+     or p_evidence_mime_type is null
      or p_evidence_mime_type not in ('application/pdf','image/jpeg','image/png','image/webp')
      or p_evidence_size_bytes is null or p_evidence_size_bytes not between 1 and 5242880
      or length(btrim(coalesce(p_idempotency_key,''))) not between 8 and 120
