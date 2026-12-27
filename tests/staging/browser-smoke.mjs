@@ -75,7 +75,10 @@ try {
     assert.equal(await mobile.locator("#previewPosition").inputValue(), "cashier");
     await mobile.locator("#previewWorkspacePanel .preview-position-meta strong").waitFor({ state: "visible" });
     const selectedPositionLabel = await mobile.locator("#previewWorkspacePanel .preview-position-meta strong").textContent();
-    assert.match(selectedPositionLabel || "", /Kasir\\s*\\/\\s*POS|Cashier\\s*\\/\\s*POS/i);
+    assert.ok(
+      (selectedPositionLabel || "").includes("Kasir / POS") || (selectedPositionLabel || "").includes("Cashier / POS"),
+      `unexpected localized position label: ${selectedPositionLabel}`,
+    );
     assert.equal(await mobile.locator("#username").count(), 0, "ERP preview must not embed the separate Login page");
     const viewport = await mobile.evaluate(() => ({ width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth }));
     assert.ok(viewport.width > 0);
