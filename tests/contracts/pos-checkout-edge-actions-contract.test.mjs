@@ -33,14 +33,14 @@ test("held-order listing is branch and actor scoped", () => {
   assert.match(route, /eq\("branch_id", branchId\).*eq\("actor_user_id", actor\.user\.id\)/s);
 });
 
-test("split tender validates caller input and invokes only the atomic RPC", () => {
+test("split tender is permission- and branch-scoped but remains disabled before provider verification", () => {
   const route = action("erp-create-pos-sale-split", "erp-hold-pos-order");
   assert.match(route, /hasPerm\("pos"\)/);
   assert.match(route, /branchAccess\(branchId\)/);
-  assert.match(route, /idempotencyKey/);
-  assert.match(route, /tenders\.length < 2 \|\| tenders\.length > 5/);
-  assert.match(route, /erp_create_pos_sale_split_tender_idempotent/);
-  assert.match(route, /p_actor_user_id: actor\.user\.id/);
+  assert.match(route, /POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED/);
+  assert.match(route, /409/);
+  assert.doesNotMatch(route, /erp_create_pos_sale_split_tender_idempotent/);
+  assert.doesNotMatch(route, /admin\.rpc\(/);
 });
 
 test("hold and resume are authenticated, branch-scoped, actor-attributed RPCs", () => {
