@@ -1,8 +1,10 @@
 -- Forward reconciliation for the Staging Owner branch-assignment function.
--- Read-only inspection on 2026-12-27 found the hosted function already uses
--- SECURITY DEFINER, empty search_path and JSON boolean platform_owner=true,
--- while the applied source migration 20261124121124 still describes an older
--- SECURITY INVOKER/string-claim definition. This forward migration makes
+-- Read-only inspection on 2026-12-27 found the hosted branch-assignment
+-- function uses SECURITY DEFINER, empty search_path and JSON boolean Owner
+-- authorization, while the applied source migration 20261124121124 still
+-- describes an older SECURITY INVOKER/string-claim definition. The same
+-- inspection found the POS tenant-account resolver still coerces the Owner
+-- claim through ->> text. This forward migration makes
 -- disposable replay reproduce the hardened Staging behavior and additionally
 -- rejects a missing assignment start date. It does not modify Auth metadata.
 -- Branch assignment mutation remains service-role-only and requires an active Platform Owner.
