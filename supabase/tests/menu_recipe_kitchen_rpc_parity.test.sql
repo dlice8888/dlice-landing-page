@@ -1,7 +1,8 @@
 begin;
-select plan(49);
+select plan(51);
 
 select ok(to_regprocedure('public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[])') is not null,'Menu RPC: publish_product_catalog');
+select ok(to_regprocedure('public.map_tenant_inventory_item(uuid,uuid,uuid,uuid,text)') is not null,'Menu RPC: map_tenant_inventory_item');
 select ok(to_regprocedure('public.set_branch_product_availability(uuid,uuid,uuid,uuid,boolean,timestamp with time zone,timestamp with time zone,text,integer)') is not null,'Menu RPC: set_branch_product_availability');
 select ok(to_regprocedure('public.resolve_effective_product_price(uuid,uuid,uuid,uuid,timestamp with time zone)') is not null,'Menu RPC: resolve_effective_product_price');
 select ok(to_regprocedure('public.request_product_price_change(uuid,uuid,text,uuid,uuid,uuid,bigint,date,text,text)') is not null,'Menu RPC: request_product_price_change');
@@ -150,6 +151,13 @@ select ok(not exists(
  where table_schema='public' and table_name='products' and grantee in ('PUBLIC','anon','authenticated')
 ),'global products have no residual public column-level privileges');
 select ok(has_table_privilege('service_role','public.products','SELECT'),'service_role retains backend product catalog access');
+
+select ok(
+ has_function_privilege('service_role',to_regprocedure('public.map_tenant_inventory_item(uuid,uuid,uuid,uuid,text)'),'EXECUTE')
+ and not has_function_privilege('anon',to_regprocedure('public.map_tenant_inventory_item(uuid,uuid,uuid,uuid,text)'),'EXECUTE')
+ and not has_function_privilege('authenticated',to_regprocedure('public.map_tenant_inventory_item(uuid,uuid,uuid,uuid,text)'),'EXECUTE'),
+ 'tenant inventory mapping RPC is service-role-only behind the authenticated Owner Edge action'
+);
 
 select * from finish();
 rollback;
