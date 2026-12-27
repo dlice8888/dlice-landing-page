@@ -5,42 +5,41 @@ import { readFileSync } from "node:fs";
 const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 
 function action(name, nextName) {
-  const start = edge.indexOf(`if (action === "${name}") {`);
+  const start = edge.indexOf(`if (action === "${name}")`);
   assert.notEqual(start, -1, `${name} route exists`);
   const end = nextName
-    ? edge.indexOf(`if (action === "${nextName}") {`, start + 1)
-    : edge.indexOf("\n  if (action ===", start + 1);
-  assert.notEqual(end, -1, `${name} route has a following boundary`);
+    ? edge.indexOf(`if (action === "${nextName}")`, start + 1)
+    : edge.indexOf("if (action ===", start + 1);
+  assert.ok(end > start, `${name} route has a following boundary`);
   return edge.slice(start, end);
 }
 
-test("POS hold/resume/receipt/split routes are permission-mapped", () => {
+test("POS hold/resume/receipt routes are permission-mapped; standalone split route stays absent", () => {
   for (const name of [
     "erp-list-held-pos-orders",
-    "erp-create-pos-sale-split",
     "erp-hold-pos-order",
     "erp-resume-pos-order",
     "erp-get-pos-receipt",
-  ]) {
-    assert.match(edge, new RegExp(`"${name}": "pos"`));
-  }
+  ]) assert.match(edge, new RegExp(`"${name}": "pos"`));
+  assert.doesNotMatch(edge, /"erp-create-pos-sale-split": "pos"/);
+  assert.doesNotMatch(edge, /if\s*\(action\s*===\s*"erp-create-pos-sale-split"\)/);
 });
 
 test("held-order listing is branch and actor scoped", () => {
-  const route = action("erp-list-held-pos-orders", "erp-create-pos-sale-split");
+  const route = action("erp-list-held-pos-orders", "erp-hold-pos-order");
   assert.match(route, /hasPerm\("pos"\)/);
   assert.match(route, /branchAccess\(branchId\)/);
   assert.match(route, /eq\("branch_id", branchId\).*eq\("actor_user_id", actor\.user\.id\)/s);
 });
 
-test("split tender validates caller input and invokes only the atomic RPC", () => {
-  const route = action("erp-create-pos-sale-split", "erp-hold-pos-order");
-  assert.match(route, /hasPerm\("pos"\)/);
-  assert.match(route, /branchAccess\(branchId\)/);
-  assert.match(route, /idempotencyKey/);
-  assert.match(route, /tenders\.length < 2 \|\| tenders\.length > 5/);
-  assert.match(route, /erp_create_pos_sale_split_tender_idempotent/);
-  assert.match(route, /p_actor_user_id: actor\.user\.id/);
+test("split tender fails closed through canonical checkout and has no alternate RPC route", () => {
+  const start = edge.indexOf('if (action === "erp-create-pos-sale")');
+  const rpc = edge.indexOf('admin.rpc("pos_create_order_with_fulfillment_atomic"', start);
+  assert.ok(start >= 0 && rpc > start);
+  const checkout = edge.slice(start, rpc);
+  assert.match(checkout, /POS_SPLIT_TENDER_PROVIDER_VERIFICATION_REQUIRED/);
+  assert.match(checkout, /POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED/);
+  assert.doesNotMatch(edge, /erp_create_pos_sale_split_tender_idempotent/);
 });
 
 test("hold and resume are authenticated, branch-scoped, actor-attributed RPCs", () => {
