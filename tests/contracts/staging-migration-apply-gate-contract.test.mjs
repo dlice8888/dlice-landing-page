@@ -13,9 +13,9 @@ test("hosted migration apply is explicit, Staging-only, and exact-set gated", ()
   assert.match(workflow, /confirm_hosted_migration_apply:[\s\S]*?default: false/);
   assert.match(workflow, /needs: \[quality-contracts, mutation-policy, disposable-migration-replay, backup-restore, branch-concurrency\]/);
   assert.match(workflow, /CONFIRM_HOSTED_MIGRATION_APPLY/);
-  assert.match(workflow, /source_count.*182/);
+  assert.match(workflow, /source_count.*184/);
   assert.match(workflow, /applied_count.*180/);
-  assert.match(workflow, /20261223160000[\s\S]*20261224120000/);
+  assert.match(workflow, /20261129170000[\s\S]*20261223160000[\s\S]*20261224120000[\s\S]*20261227162100/);
   assert.match(workflow, /supabase db push --dry-run --remote/);
   assert.match(workflow, /supabase db push --yes --remote/);
   assert.match(workflow, /Post-apply Staging migration history is not identical to source/);
@@ -24,10 +24,13 @@ test("hosted migration apply is explicit, Staging-only, and exact-set gated", ()
   assert.match(workflow, /e6_ready=true/);
 });
 
-test("protected P01-P15 waits for migration parity on the same workflow run", () => {
+test("read-only P01-P15 runs after migration reconciliation while authenticated E6 still waits for parity", () => {
   const job = workflow.slice(workflow.indexOf("  tenant-isolation:"), workflow.indexOf("  migration-reconciliation:"));
   assert.match(job, /needs: \[quality-contracts, mutation-policy, migration-reconciliation\]/);
-  assert.match(job, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
+  assert.match(job, /inputs\.confirm_read_only_reconciliation == true/);
+  assert.match(job, /needs\.migration-reconciliation\.result == 'success'/);
+  assert.doesNotMatch(job, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
+  assert.match(workflow, /authenticated-e6:[\s\S]*?needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
 });
 
 test("release migration set excludes unapproved POS and OIDC candidates", () => {
