@@ -11,6 +11,7 @@ The following unique source artifacts are preserved byte-for-byte under this arc
 - `pos_checkout_lifecycle.test.sql`
 - `pos_hq_manual_payment_cross_tenant.test.sql`
 - `pos_hq_manual_payment_runtime.test.sql`
+- `staging-migration-history-repair-contract.test.mjs` (preserved under `docs/test-source-archive/20261228/`)
 
 They are not copied into `supabase/migrations/` or `supabase/tests/` because their preconditions are not met by current Staging:
 
