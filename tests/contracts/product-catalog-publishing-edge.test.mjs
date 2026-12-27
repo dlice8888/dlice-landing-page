@@ -57,5 +57,5 @@ test("ERP remains preview-only and does not invoke live catalog publication", ()
   assert.match(erp, /Pratinjau saja/);
   assert.match(erp, /Preview UI\/UX saja/);
   assert.doesNotMatch(erp, /catalogApprovalPanel/);
-  assert.doesNotMatch(erp, /erp-publish-tenant-product-catalog/);
+  assert.match(erp, /async function call\(action,extra=\{\}\)\{if\(ERP_PREVIEW_ONLY\)throw new Error\('Mode pratinjau: API dan transaksi dinonaktifkan\.'/);
 });
