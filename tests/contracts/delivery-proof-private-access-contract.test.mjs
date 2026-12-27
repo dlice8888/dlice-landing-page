@@ -33,5 +33,5 @@ test("custom auth probe inventory exactly matches the current staging edge actio
   assert.ok(actions.includes('erp-map-tenant-inventory-item'));
   assert.ok(actions.includes('erp-list-reseller-order-approvals'));
   assert.ok(actions.includes('erp-decide-reseller-order-approval'));
-  assert.match(authProbe, /actions\.length !== 294/);
+  assert.match(authProbe, /actions\.length !== 295/);
 });
