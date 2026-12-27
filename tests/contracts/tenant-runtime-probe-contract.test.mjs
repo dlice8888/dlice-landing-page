@@ -19,3 +19,16 @@ test("missing role prerequisites are recorded as BLOCKED, not a false PASS",()=>
 
 test("P11 records sanitized response diagnostics for the certified POS read action",()=>{assert.match(p,/x-deno-execution-id/);assert.match(p,/sb-request-id/);assert.match(p,/posReadDiagnostics:resellerPosShift\.diagnostics/);assert.match(p,/expectedPosReadHttpStatus:403/);assert.match(p,/message:typeof p\.message==="string"\?p\.message\.slice\(0,160\)/);});
 test("P10-P15 role groups execute independently after an earlier role-group failure",()=>{assert.match(p,/try\{[\s\S]*const resellerScope/);assert.match(p,/for\(const id of \["P10","P11"\]\)/);assert.match(p,/for\(const id of \["P12","P13"\]\)/);assert.match(p,/for\(const id of \["P14","P15"\]\)/);assert.match(p,/Independent reseller probe group failed/);assert.match(p,/Independent cashier probe group failed/);assert.match(p,/Independent finance probe group failed/);});
+
+test("read-only P01-P15 runs after a completed migration reconciliation even when E6 readiness is BLOCKED",()=>{
+ const start=w.indexOf("  tenant-isolation:");
+ const finish=w.indexOf("  migration-reconciliation:",start);
+ const job=w.slice(start,finish);
+ assert.match(job,/inputs\.confirm_read_only_reconciliation == true/);
+ assert.match(job,/needs\.migration-reconciliation\.result == 'success'/);
+ assert.doesNotMatch(job,/needs\.migration-reconciliation\.outputs\.e6_ready/);
+ const e6Start=w.indexOf("  authenticated-e6:");
+ const e6End=w.indexOf("  ",e6Start+4);
+ const e6=w.slice(e6Start,e6End>e6Start?e6End:undefined);
+ assert.match(e6,/needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
+});
