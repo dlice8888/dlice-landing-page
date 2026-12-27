@@ -52,6 +52,8 @@ SELECT diag('Callable public functions missing service_role EXECUTE: ' || coales
     AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
     -- This RPC intentionally fails closed until canonical reseller dispatch/POD evidence exists.
     AND p.oid <> to_regprocedure('public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text)')
+    -- Legacy hash-only supplier settlement is intentionally disabled; only verified evidence reconciliation is callable.
+    AND p.oid <> to_regprocedure('public.procurement_reconcile_supplier_payment(uuid,text,text,uuid)')
     AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
 ), '(none)'));
 
@@ -70,6 +72,8 @@ SELECT ok(NOT EXISTS (
     AND p.oid <> to_regprocedure('public.pos_resolve_tenant_account_type(uuid)')
     -- This RPC intentionally fails closed until canonical reseller dispatch/POD evidence exists.
     AND p.oid <> to_regprocedure('public.reseller_recognize_order_fulfillment_atomic(uuid,uuid,uuid,bigint,text,text)')
+    -- Legacy hash-only supplier settlement is intentionally disabled; only verified evidence reconciliation is callable.
+    AND p.oid <> to_regprocedure('public.procurement_reconcile_supplier_payment(uuid,text,text,uuid)')
     AND NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
 ), 'service_role retains EXECUTE on all callable public-schema RPCs');
 
