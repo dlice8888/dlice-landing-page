@@ -118,13 +118,6 @@ BEGIN
 END
 $$;
 
-DROP POLICY IF EXISTS products_deny_client_roles ON public.products;
-CREATE POLICY products_deny_client_roles
-  ON public.products
-  AS RESTRICTIVE
-  FOR ALL
-  TO anon, authenticated
-  USING (false)
-  WITH CHECK (false);
-
+-- The explicit restrictive deny policy is created by the canonical
+-- 20261221163550_explicit_deny_client_rls_for_service_only_tables migration.
 GRANT SELECT ON TABLE public.products TO service_role;
