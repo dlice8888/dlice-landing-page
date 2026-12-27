@@ -224,4 +224,29 @@ grant execute on function public.procurement_reconcile_supplier_payment_verified
   uuid,bigint,text,text,text,text,bigint,text,uuid
 ) to service_role;
 
+
+-- Assert the intended ACL boundary in the same forward migration: the legacy
+-- caller-supplied-hash RPC is disabled for every API role, while only the
+-- byte-verified replacement remains callable by service_role.
+DO $verify_acl$
+BEGIN
+  IF has_function_privilege('service_role',
+       'public.procurement_reconcile_supplier_payment(uuid,text,text,uuid)','EXECUTE')
+     OR has_function_privilege('anon',
+       'public.procurement_reconcile_supplier_payment(uuid,text,text,uuid)','EXECUTE')
+     OR has_function_privilege('authenticated',
+       'public.procurement_reconcile_supplier_payment(uuid,text,text,uuid)','EXECUTE') THEN
+    RAISE EXCEPTION 'PROCUREMENT_LEGACY_HASH_ONLY_RPC_MUST_REMAIN_DISABLED';
+  END IF;
+  IF NOT has_function_privilege('service_role',
+       'public.procurement_reconcile_supplier_payment_verified(uuid,bigint,text,text,text,text,bigint,text,uuid)','EXECUTE')
+     OR has_function_privilege('anon',
+       'public.procurement_reconcile_supplier_payment_verified(uuid,bigint,text,text,text,text,bigint,text,uuid)','EXECUTE')
+     OR has_function_privilege('authenticated',
+       'public.procurement_reconcile_supplier_payment_verified(uuid,bigint,text,text,text,text,bigint,text,uuid)','EXECUTE') THEN
+    RAISE EXCEPTION 'PROCUREMENT_VERIFIED_SETTLEMENT_RPC_ACL_INVALID';
+  END IF;
+END
+$verify_acl$;
+
 commit;
