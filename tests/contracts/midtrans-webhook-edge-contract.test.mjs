@@ -30,7 +30,7 @@ test("Midtrans webhook is signature-authenticated, non-browser, and server-scope
   assert.match(shared, /findPaymentIntent\(normalized\.orderId\)/);
   assert.match(shared, /amountIdr:intent\.amountIdr/);
   assert.match(shared, /payloadHash/);
-  assert.match(provider, /sha512/);
+  assert.match(provider, /SHA-512/);
   assert.match(release, /verify_jwt=false/);
 });
 
