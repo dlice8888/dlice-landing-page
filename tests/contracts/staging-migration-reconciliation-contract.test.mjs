@@ -41,6 +41,7 @@ test("canonical migration inventory is dynamic and E6 unlocks only after source/
     "20261227162100",
     "20261223160000",
     "20261224120000",
+    "20261228120000",
     "blocked-required-source-migrations-missing",
     "blocked-source-remote-history-divergence",
     "e6_ready=false",
