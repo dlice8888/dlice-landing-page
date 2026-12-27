@@ -1529,7 +1529,7 @@ if (action === "admin-set-profile-role") {
     if(!hasPerm("branches"))return fail("Izin Branch Operations diperlukan untuk Task Inbox.",403,origin);
     const requestedBranch=safeText(body.branch_id,80),assignedBranchIds: string[]=await branchIdsForActor().catch((): string[]=>[]);
     if(requestedBranch&&!isPlatformOwner&&!assignedBranchIds.includes(requestedBranch))return fail("Cabang tugas di luar penugasan ditolak.",403,origin);
-    let query=admin.from("branch_ops_tasks").select("id,tenant_id,branch_id,title,description,due_at,assignee_user_id,priority,status,source_type,source_id,created_by,completed_at,created_at,updated_at,branches(code,name)").order("due_at",{ascending:true,nullsFirst:false}).limit(100);
+    let query=admin.from("branch_ops_tasks").select("id,branch_id,title,description,due_at,assignee_user_id,priority,status,source_type,source_id,created_at,branches(code,name)").order("due_at",{ascending:true,nullsFirst:false}).limit(100);
     if(requestedBranch)query=query.eq("branch_id",requestedBranch);
     else if(!isPlatformOwner)query=assignedBranchIds.length?query.in("branch_id",assignedBranchIds):query.eq("branch_id","00000000-0000-0000-0000-000000000000");
     const {data,error}=await query;
@@ -1540,12 +1540,12 @@ if (action === "admin-set-profile-role") {
     if(!hasPerm("orders"))return fail("Izin Order Management diperlukan untuk Notification Center.",403,origin);
     const requestedBranch=safeText(body.branch_id,80),assignedBranchIds: string[]=await branchIdsForActor().catch((): string[]=>[]);
     if(requestedBranch&&!isPlatformOwner&&!assignedBranchIds.includes(requestedBranch))return fail("Cabang notifikasi di luar penugasan ditolak.",403,origin);
-    let query=admin.from("order_notification_outbox").select("id,tenant_id,branch_id,order_id,channel,status,attempt_count,last_error,created_at,updated_at,branches(code,name)").order("created_at",{ascending:false}).limit(100);
+    let query=admin.from("order_notification_outbox").select("id,branch_id,order_id,channel,status,attempt_count,last_error,created_at,branches(code,name)").order("created_at",{ascending:false}).limit(100);
     if(requestedBranch)query=query.eq("branch_id",requestedBranch);
     else if(!isPlatformOwner)query=assignedBranchIds.length?query.in("branch_id",assignedBranchIds):query.eq("branch_id","00000000-0000-0000-0000-000000000000");
     const {data,error}=await query;
     if(error)return fail("Notification Center belum dapat dimuat.",503,origin);
-    return json({notifications:data||[]},200,origin);
+    return json({notifications:(data||[]).map(({last_error,...row})=>({...row,has_error:Boolean(last_error)}))},200,origin);
   }
   const hasFinanceHQ = async (): Promise<boolean> => {
     if (isOwner) return true;
