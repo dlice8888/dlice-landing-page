@@ -31,13 +31,13 @@ test("supplier quality creates quarantine and CAPA; release requires independent
 });
 
 test("Supabase adapter invokes one database RPC per operation and never composes REST writes",()=>{
- assert.match(adapter,/client\.rpc\(functionName, args\)/);
+ assert.match(adapter,/client\.rpc\(functionName,\s*args\)/);
  assert.doesNotMatch(adapter,/\.from\(/);
  assert.doesNotMatch(adapter,/withTenantTransaction/);
 });
 
 test("pgTAP draft verifies RLS, least privilege, invoker functions and append-only evidence",()=>{
- assert.match(pgtap,/select plan\(32\)/);
+ assert.match(pgtap,/select plan\(46\)/);
  assert.match(pgtap,/has_table_privilege\('anon'/);
  assert.match(pgtap,/has_function_privilege\('authenticated'/);
  assert.match(pgtap,/SECURITY INVOKER/);
