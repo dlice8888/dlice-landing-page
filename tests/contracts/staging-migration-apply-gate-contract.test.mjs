@@ -38,6 +38,7 @@ test("release migration set excludes unapproved POS and OIDC candidates", () => 
   const end = workflow.indexOf(")", start);
   const required = workflow.slice(start, end);
   assert.match(required, /20261124121124/);
-  assert.match(required, /20261129171431/);\n  assert.match(required, /20261129170000/);\n  assert.match(required, /20261227162100/);
+  assert.match(required, /20261129171431/);
+  assert.match(required, /20261129170000/);\n  assert.match(required, /20261227162100/);
   assert.doesNotMatch(required, /20261129180000|20261130121101|20261130121102|20261130121103|20261216005000/);
 });
