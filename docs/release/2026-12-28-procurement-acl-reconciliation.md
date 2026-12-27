@@ -13,20 +13,13 @@ This document records the current Staging source delta after the Domain 07 forwa
 
 ## Why the forward ACL migration is required
 
-The isolated CRM and Branch Operations disposable replays exposed a failing assertion in `default_function_execute_acl.test.sql`: `procurement_reconcile_supplier_payment(uuid,text,text,uuid)` was reported without `service_role EXECUTE`.
+The isolated CRM and Branch Operations disposable replays first exposed a mismatch between the global callable-RPC ACL test and the focused procurement settlement contract. The focused contract correctly requires the legacy hash-only `procurement_reconcile_supplier_payment(uuid,text,text,uuid)` RPC to be disabled because the replacement `procurement_reconcile_supplier_payment_verified(...)` binds a verified evidence object, MIME type, byte size, provider amount/reference, idempotency and independent Finance assignment.
 
-A read-only query against hosted Staging confirmed the live function ACL is currently correct:
-- owner: `postgres`
-- `service_role EXECUTE = true`
-- `anon EXECUTE = false`
-- `authenticated EXECUTE = false`
-- function is SECURITY INVOKER.
-
-The canonical migration `20261212063330_20261211220200_procurement_supplier_payment_settlement.sql` already grants the intended ACL. The new forward migration reasserts that same least-privilege contract after all later migrations and raises an exception if the function is absent or the ACL is not exact. It does not grant any client role and does not change the function body or business data.
+A read-only query against hosted Staging showed the legacy RPC was still executable by `service_role` (`service_role=true`, `anon=false`, `authenticated=false`). That is a real least-privilege gap, not a test to weaken. The new forward migration revokes EXECUTE from PUBLIC, anon, authenticated and service_role for the legacy hash-only RPC, while leaving the verified-evidence RPC untouched. The global ACL test now explicitly treats this legacy RPC as intentionally disabled, and the focused pgTAP test verifies that it stays disabled.
 
 ## Acceptance
 
-- Dedicated pgTAP test asserts RPC existence, service_role execution and client-role denial.
+- Dedicated pgTAP test asserts the legacy RPC remains present for audit/history but cannot be executed by service_role or client roles; the verified-evidence RPC retains its own separate ACL tests.
 - Full disposable replay must pass the global public-function ACL suite plus this focused test.
 - The change is not yet applied to hosted Staging; migration application remains a separately approved operation.
 - No supplier payment, settlement, Auth identity, tenant membership, release gate or Production data was changed.
