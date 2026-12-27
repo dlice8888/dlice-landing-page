@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const edge = await readFile(new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url), "utf8");
 const erp = await readFile(new URL("../../erp.html", import.meta.url), "utf8");
 const migration = await readFile(new URL("../../supabase/migrations/20261129170000_catalog_publication_active_product_guard.sql", import.meta.url), "utf8");
+const denyMigration = await readFile(new URL("../../supabase/migrations/20261221163550_explicit_deny_client_rls_for_service_only_tables.sql", import.meta.url), "utf8");
 
 test("tenant catalog publication is restricted to the server-authorized Platform Owner action", () => {
   const start = edge.indexOf('if (action === "erp-publish-tenant-product-catalog")');
