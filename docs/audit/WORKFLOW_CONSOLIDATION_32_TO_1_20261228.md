@@ -6,7 +6,7 @@
 - Legacy workflow source B: PR #164 head `80080ea7c21dca746915d4d2d3a6dfe08b44fffb` — **23** YAML files.
 - The two source trees share **21** workflow paths; PR #164 contributes two additional unique workflows: `staging-auth-tenant-negative.yml` and `staging-p0-http.yml`.
 - Union of distinct legacy workflow YAML paths: **32**.
-- Current Staging target: `9769ff9a104c3f09ebda3569b4ac3f65a402c832`.
+- Current Staging target: `4c3bcc12d55b1d993a7f80e32de47b8570de50c9`.
 - Current active workflow YAML count on that exact Staging tree: **1** — `.github/workflows/dlice-master-staging-acceptance.yml`.
 - Current master workflow contains **40 jobs**. The single workflow references the consolidated quality action and retains dedicated job boundaries.
 
