@@ -83,6 +83,7 @@ if (!migration.includes("github.event_name == 'workflow_dispatch'") ||
     !migration.includes("20261223160000") ||
     !migration.includes("20261224120000") ||
     !migration.includes("20261227162100") ||
+    !migration.includes("20261228120000") ||
     !applyInputBlock.includes("required: true") ||
     !applyInputBlock.includes("default: false") ||
     migration.includes("supabase migration repair") ||
