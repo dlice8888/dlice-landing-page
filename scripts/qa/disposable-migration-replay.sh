@@ -86,6 +86,16 @@ docker cp "$GITHUB_WORKSPACE/scripts/qa/pos-tenant-bom-consumption.sh" "$db_cont
 docker exec \
   -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
   "$db_container" bash /tmp/pos-tenant-bom-consumption.sh
+# Shared DLC-HQ daily SKU capacity is tested only when its canonical migration is in this source tree.
+if [[ -f "$GITHUB_WORKSPACE/supabase/migrations/20261222144721_dlc_hq_shared_daily_sku_capacity.sql" ]]; then
+  docker cp "$GITHUB_WORKSPACE/scripts/qa/pos-online-sku-capacity-concurrency.sh" "$db_container:/tmp/pos-online-sku-capacity-concurrency.sh"
+  docker exec \
+    -e LOCAL_DB_URL='postgresql://postgres:postgres@127.0.0.1:5432/postgres' \
+    "$db_container" bash /tmp/pos-online-sku-capacity-concurrency.sh
+  echo "PASS: DLC-HQ shared daily SKU capacity concurrency completed in disposable PostgreSQL."
+else
+  echo "BLOCKED: POS capacity concurrency requires Domain 02 migration 20261222144721."
+fi
 # pgTAP and disposable probes may leave fixture rows behind. Recreate the empty
 # post-migration database before Auth/HR runtime so bootstrap tests never inherit
 # Owner identities created by pgTAP fixtures.
@@ -149,6 +159,15 @@ if ! LOCAL_SUPABASE_PROJECT_DIR="$tmp" \
   exit 1
 fi
 echo "PASS: local supplier invoice intake, idempotency and cross-tenant denial completed."
+# Reseller payment, immutable receipt, settlement and Finance journal E2E stays local-only.
+if [[ -f "$GITHUB_WORKSPACE/supabase/migrations/20261223160000_reseller_payment_lifecycle_settlement_finance.sql" ]]; then
+  LOCAL_SUPABASE_PROJECT_DIR="$tmp" \
+    LOCAL_SUPABASE_DISPOSABLE_CONFIRMED=yes \
+    node "$GITHUB_WORKSPACE/tests/runtime/reseller-payment-lifecycle-local.mjs"
+  echo "PASS: local reseller payment, Finance settlement, immutable receipt and journal reconciliation completed."
+else
+  echo "BLOCKED: reseller payment runtime requires Domain 11 migration 20261223160000."
+fi
 kill "$function_pid"
 wait "$function_pid" 2>/dev/null || true
 function_pid=""
