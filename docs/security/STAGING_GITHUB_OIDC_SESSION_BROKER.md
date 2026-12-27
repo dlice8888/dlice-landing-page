@@ -27,7 +27,7 @@ Do not put these values in Git or workflow YAML. Do not create or repair identit
 
 ## Release prerequisites
 
-The migration candidate `20261216005000_staging_machine_session_issuance_audit.sql` from omnibus PR #482 is preserved byte-for-byte at `docs/migration-source-archive/20261228/20261216005000_staging_machine_session_issuance_audit.sql`; it is intentionally not in the executable `supabase/migrations/` directory or current 184-version source baseline. Do not activate it until:
+The migration candidate `20261216005000_staging_machine_session_issuance_audit.sql` from omnibus PR #482 is preserved byte-for-byte at `docs/migration-source-archive/20261228/20261216005000_staging_machine_session_issuance_audit.sql`; it is intentionally not in the executable `supabase/migrations/` directory or current 184-version source baseline. The migration must remain pending until all of the following release prerequisites are satisfied:
 1. Its dependency, RLS, ACL and replay behavior pass disposable Supabase tests.
 2. The master workflow gains a dedicated job with `id-token: write`, protected Staging environment, exact workflow identity and a read-only A/B isolation probe.
 3. The Edge Function is reviewed, configured with the four Function secrets, and deployed to Staging through an approved deployment path.
