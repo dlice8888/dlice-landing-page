@@ -33,6 +33,8 @@ test("canonical migration inventory is dynamic and E6 unlocks only after source/
     '"${pending_count}" == "0"',
     '"${remote_only_count}" == "0"',
     '"${missing_required_count}" == "0"',
+    '"$source_count" != "184"',
+    '"$source_count" != "185"',
     "20261124121124",
     "20261129133000",
     "20261129171431",
@@ -52,7 +54,7 @@ test("canonical migration inventory is dynamic and E6 unlocks only after source/
   const requiredStart = workflow.indexOf("required_versions=(");
   const requiredEnd = workflow.indexOf(")", requiredStart);
   const required = workflow.slice(requiredStart, requiredEnd);
-  assert.doesNotMatch(required, /20261129180000|20261130121101|20261130121102|20261130121103|20261216005000/);
+  assert.doesNotMatch(required, /20261129180000|20261130121101|20261130121102|20261130121103|20261216005000|20261228190000/);
   assert.match(required, /20261124121124/);
   assert.match(required, /20261129171431/);
 });
