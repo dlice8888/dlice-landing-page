@@ -23,6 +23,9 @@ test("settlement evidence is streamed, bounded, private, hashed, and recorded by
   assert.ok(edge.includes('const BUCKET="dlice-supplier-invoice-proofs"'));
   assert.ok(edge.includes('storage.upload(verified.objectPath,bytes'));
   assert.ok(edge.includes('admin.rpc("procurement_reconcile_supplier_payment_verified"'));
+  assert.ok(edge.includes('!["posted","paid"].includes(invoice.status)'));
+  assert.ok(edge.includes("database_commit_state_unconfirmed"));
+  assert.ok(edge.includes("SUPPLIER_SETTLEMENT_RECONCILIATION_UNCONFIRMED"));
   assert.ok(helper.includes("crypto.subtle.digest"));
   assert.ok(helper.includes("MAX_SETTLEMENT_PROOF_BYTES"));
   assert.ok(edge.includes('verification_method:"manual_bank_statement"'));
