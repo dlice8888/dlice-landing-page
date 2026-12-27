@@ -24,10 +24,13 @@ test("hosted migration apply is explicit, Staging-only, and exact-set gated", ()
   assert.match(workflow, /e6_ready=true/);
 });
 
-test("protected P01-P15 waits for migration parity on the same workflow run", () => {
+test("read-only P01-P15 runs after migration reconciliation while authenticated E6 still waits for parity", () => {
   const job = workflow.slice(workflow.indexOf("  tenant-isolation:"), workflow.indexOf("  migration-reconciliation:"));
   assert.match(job, /needs: \[quality-contracts, mutation-policy, migration-reconciliation\]/);
-  assert.match(job, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
+  assert.match(job, /inputs\.confirm_read_only_reconciliation == true/);
+  assert.match(job, /needs\.migration-reconciliation\.result == 'success'/);
+  assert.doesNotMatch(job, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
+  assert.match(workflow, /authenticated-e6:[\s\S]*?needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
 });
 
 test("release migration set excludes unapproved POS and OIDC candidates", () => {
