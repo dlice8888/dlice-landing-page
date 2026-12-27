@@ -32,7 +32,9 @@ begin
         (evidence_object_path is null and evidence_mime_type is null and evidence_size_bytes is null)
         or
         (evidence_object_path is not null
+          and evidence_mime_type is not null
           and evidence_mime_type in ('application/pdf','image/jpeg','image/png','image/webp')
+          and evidence_size_bytes is not null
           and evidence_size_bytes between 1 and 5242880
           and evidence_object_path ~ '^tenants/[0-9a-f-]{36}/branches/[0-9a-f-]{36}/settlement-proofs/[A-Za-z0-9_-]{8,120}-[0-9a-f]{64}\.(pdf|jpg|png|webp)$')
       );
