@@ -22,7 +22,7 @@ test("unapproved HQ manual-payment and receipt migrations are preserved but not 
   ]) assert.equal(existsSync(new URL(path, import.meta.url)), false, path + " must remain archived");
   for (const source of [receiptCandidate, manualPayment, cashFinalize, retiredAlias]) assert.ok(source.length > 100);
   assert.match(disposition, /No archived file is applied or executed/);
-  assert.match(disposition, /not part of the active 182-version baseline/);
+  assert.match(disposition, /archived only, not active/);
 });
 
 test("current cashier policy remains cash-only for Standard and manual payment remains Reseller-only", () => {
