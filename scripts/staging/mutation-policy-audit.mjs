@@ -79,8 +79,10 @@ if (!migration.includes("github.event_name == 'workflow_dispatch'") ||
     !migration.includes("supabase db push --yes --remote") ||
     !migration.includes('if [[ "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" ]]') ||
     !migration.includes("needs: [quality-contracts, mutation-policy, disposable-migration-replay, backup-restore, branch-concurrency]") ||
+    !migration.includes("20261129170000") ||
     !migration.includes("20261223160000") ||
     !migration.includes("20261224120000") ||
+    !migration.includes("20261227162100") ||
     !applyInputBlock.includes("required: true") ||
     !applyInputBlock.includes("default: false") ||
     migration.includes("supabase migration repair") ||
