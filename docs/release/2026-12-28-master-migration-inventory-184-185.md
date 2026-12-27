@@ -1,6 +1,6 @@
 # Master Staging migration inventory transition — 2026-12-28
 
-Rebased on Staging SHA `47e77489688e2af9f1889d3ac7e77100a7d4cf9f`.
+Rebased on Staging SHA `fd16ee04f6d6735ae3573f0e8cfc138db78dfe4b`.
 
 ## Recognized source/remote baselines
 
