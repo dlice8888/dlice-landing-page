@@ -8,7 +8,9 @@ const passing = {
   QUALITY: "success",
   POLICY: "success",
   BACKUP: "success",
+  BACKUP_EXECUTED: "true",
   BRANCH_CONCURRENCY: "success",
+  BRANCH_CONCURRENCY_EXECUTED: "true",
   PUBLIC_P0: "success",
   BROWSER_SMOKE: "success",
   CORS: "success",
@@ -56,6 +58,20 @@ test("backup/restore and branch-concurrency preflights are mandatory before Stag
   assert.equal(report.status, "BLOCKED");
   assert.equal(report.gates.backup_restore_preflight, "BLOCKED");
   assert.equal(report.gates.authenticated_e6, "BLOCKED");
+});
+
+test("wrapper job success with skipped backup or concurrency steps is BLOCKED, not PASS", () => {
+  const report = buildAcceptanceSummary({
+    ...passing,
+    BACKUP_EXECUTED: "false",
+    BRANCH_CONCURRENCY_EXECUTED: "false",
+    E6: "skipped",
+  });
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.gates.backup_restore_preflight, "BLOCKED");
+  assert.equal(report.blocked_reasons.backup_restore_preflight, "backup_restore_step_not_executed");
+  assert.equal(report.gates.branch_concurrency_preflight, "BLOCKED");
+  assert.equal(report.blocked_reasons.branch_concurrency_preflight, "branch_concurrency_step_not_executed");
 });
 
 test("a non-consolidated workflow inventory is BLOCKED and cannot authorize E6", () => {
@@ -376,6 +392,8 @@ test("master workflow is standalone and preserves the inlined acceptance contrac
   assert.ok(master.includes("needs.browser-smoke.result == 'success'"));
   assert.ok(master.includes("needs.cors-probes.result == 'success'"));
   assert.ok(master.includes("needs.branch-concurrency.result == 'success'"));
+  assert.ok(master.includes("BACKUP_EXECUTED: ${{ needs.backup-restore.outputs.executed }}"));
+  assert.ok(master.includes("BRANCH_CONCURRENCY_EXECUTED: ${{ needs.branch-concurrency.outputs.executed }}"));
   assert.ok(master.includes("needs.workflow-consolidation.outputs.complete == 'true'"));
   assert.ok(master.includes("WORKFLOW_COMPLETE: ${{ needs.workflow-consolidation.outputs.complete }}"));
   assert.match(master, /e6_ready=false/);

@@ -30,13 +30,21 @@ export function buildAcceptanceSummary(env = process.env) {
         ? "BLOCKED"
         : name === "migration_reconciliation" && result === "success" && env.MIGRATION_E6_READY !== "true"
         ? "BLOCKED"
+        : name === "backup_restore_preflight" && result === "success" && env.BACKUP_EXECUTED !== "true"
+        ? "BLOCKED"
+        : name === "branch_concurrency_preflight" && result === "success" && env.BRANCH_CONCURRENCY_EXECUTED !== "true"
+        ? "BLOCKED"
         : classifyResult(result),
     ]),
   );
   const blockedReasons = {};
   for (const [name, result] of Object.entries(raw)) {
     if (gates[name] === "BLOCKED") {
-      blockedReasons[name] = name === "workflow_consolidation" && result === "success" && env.WORKFLOW_COMPLETE === "false"
+      blockedReasons[name] = name === "backup_restore_preflight" && result === "success" && env.BACKUP_EXECUTED !== "true"
+        ? "backup_restore_step_not_executed"
+        : name === "branch_concurrency_preflight" && result === "success" && env.BRANCH_CONCURRENCY_EXECUTED !== "true"
+          ? "branch_concurrency_step_not_executed"
+          : name === "workflow_consolidation" && result === "success" && env.WORKFLOW_COMPLETE === "false"
         ? "workflow_inventory_not_yet_consolidated"
         : name === "workflow_consolidation" && result === "success" && env.WORKFLOW_COMPLETE !== "true"
           ? "workflow_inventory_completion_not_proven"
