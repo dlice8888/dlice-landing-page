@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const replay=readFileSync("scripts/qa/disposable-migration-replay.sh","utf8");
 const runtime=readFileSync("tests/runtime/reseller-payment-lifecycle-local.mjs","utf8");
 const capacity=readFileSync("scripts/qa/pos-online-sku-capacity-concurrency.sh","utf8");
+const workflow=readFileSync(".github/workflows/dlice-master-staging-acceptance.yml","utf8");
 
 test("DLC-HQ capacity concurrency is included but blocked when its migration is absent",()=>{
   assert.match(replay,/if \[\[ -f "\$GITHUB_WORKSPACE\/supabase\/migrations\/20261222144721_dlc_hq_shared_daily_sku_capacity\.sql" \]\]; then/);
@@ -32,4 +33,16 @@ test("reseller payment runtime requires explicit disposable confirmation and loo
   assert.match(runtime,/execFileSync\("npx", \["--yes", "supabase@2\.122\.0", "status"/);
   assert.match(runtime,/\["127\.0\.0\.1", "localhost", "::1"\]/);
   assert.match(runtime,/isServiceRoleKey\(local\.SERVICE_ROLE_KEY\)/);
+});
+
+test("CRM and Branch Operations disposable stacks disable unused fixed local SMTP/POP3 ports",()=>{
+  for(const name of ["crm-disposable-replay","branch-operations-disposable-replay"]){
+    const start=workflow.indexOf(`  ${name}:`);
+    assert.ok(start>=0,`missing ${name}`);
+    const nextMatch=/\n  [a-z0-9_-]+:/.exec(workflow.slice(start+1));
+    const end=nextMatch?start+1+nextMatch.index:workflow.length;
+    const block=workflow.slice(start,end);
+    assert.match(block,/sed -i .*local_smtp.*enabled = false/);
+    assert.match(block,/supabase start --exclude inbucket/);
+  }
 });
