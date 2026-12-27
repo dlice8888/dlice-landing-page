@@ -33,7 +33,7 @@ Read-only Staging inventory as of this archive:
 - Remote-only: 0.
 - Exact source-only set: `20261129170000`, `20261223160000`, `20261224120000`, `20261227162100`.
 
-If Domain 07 #279 merges its additional forward ACL migration `20261228190000`, the source baseline becomes 185 with five pending versions. The OIDC archive candidate `20261216005000` remains outside the executable migration directory and does not affect either count.
+If Domain 07 #279 merges its additional forward ACL migration `20261228120000`, the source baseline becomes 185 with five pending versions. The OIDC archive candidate `20261216005000` remains outside the executable migration directory and does not affect either count.
 
 ## Safety state
 
