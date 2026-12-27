@@ -98,7 +98,10 @@ Deno.serve(async(request:Request)=>{
       .eq("tenant_id",payment.tenant_id).eq("user_id",actorId),
   ]);
   if(invoiceError||postingError||membershipError)return json({error:"SETTLEMENT_AUTHORIZATION_CHECK_UNAVAILABLE"},503,origin);
-  if(!invoice||!posting||invoice.status!=="posted"||posting.status!=="posted"||
+  // A retry after a committed settlement sees invoice.status='paid'. Permit that
+  // state through to the RPC, which only returns a replay for the exact same
+  // payment, actor, evidence object and idempotency key; all other attempts fail closed.
+  if(!invoice||!posting||!["posted","paid"].includes(invoice.status)||posting.status!=="posted"||
      posting.branch_id!==payment.branch_id||posting.amount_idr!==payment.amount_idr||
      invoice.total_idr!==payment.amount_idr)return json({error:"SUPPLIER_PAYMENT_AP_SCOPE_MISMATCH"},409,origin);
 
@@ -159,12 +162,20 @@ Deno.serve(async(request:Request)=>{
     p_actor_user_id:actorId,
   });
   if(settlementError||!settlement){
-    if(uploadedHere){
+    const sqlState=typeof settlementError?.code==="string"?settlementError.code:"";
+    // Only delete an object after a deterministic SQL rejection. A transport or
+    // PostgREST failure may occur after the database committed; deleting then
+    // would leave a settlement row pointing at missing evidence. Retain the
+    // content-addressed object so the same idempotency key can safely retry.
+    if(uploadedHere&&/^[0-9A-Z]{5}$/.test(sqlState)){
       const cleanup=await storage.remove([verified.objectPath]);
       if(cleanup.error)console.error("settlement_proof_cleanup_failed",{code:cleanup.error.name??"STORAGE_REMOVE_FAILED"});
+    }else if(uploadedHere){
+      console.error("settlement_proof_cleanup_deferred",{reason:"database_commit_state_unconfirmed"});
     }
-    const code=settlementError?.message?.match(/SUPPLIER_[A-Z_]+|INDEPENDENT_[A-Z_]+/)?.[0]??"SUPPLIER_SETTLEMENT_RECONCILIATION_FAILED";
-    const status=settlementError?.code==="42501"?403:settlementError?.code==="23505"?409:422;
+    const code=settlementError?.message?.match(/SUPPLIER_[A-Z_]+|INDEPENDENT_[A-Z_]+/)?.[0]
+      ??(sqlState?"SUPPLIER_SETTLEMENT_RECONCILIATION_FAILED":"SUPPLIER_SETTLEMENT_RECONCILIATION_UNCONFIRMED");
+    const status=sqlState==="42501"?403:sqlState==="23505"?409:sqlState?422:503;
     return json({error:code},status,origin);
   }
   return json({
