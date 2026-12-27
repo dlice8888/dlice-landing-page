@@ -31,7 +31,7 @@ test("each Quality workflow delegates to exactly one atomic RPC",async()=>{
 test("adapter fails closed without an RPC client or required tenant scope",async()=>{
  assert.throws(()=>createSupabaseQualityComplianceAdapter({}),{code:"QUALITY_RPC_CLIENT_REQUIRED"});
  const adapter=createSupabaseQualityComplianceAdapter({rpc:async()=>({data:null,error:null})});
- await assert.rejects(adapter.initiateFoodRecall({branchId:"branch-a",actorId:"owner-a",lotCode:"LOT",reason:"reason",severity:"high",idempotencyKey:"quality-idem-001"}),{code:"QUALITY_INPUT_REQUIRED"});
+ assert.throws(()=>adapter.initiateFoodRecall({branchId:"branch-a",actorId:"owner-a",lotCode:"LOT",reason:"reason",severity:"high",idempotencyKey:"quality-idem-001"}),{code:"QUALITY_INPUT_REQUIRED"});
 });
 test("database errors preserve their SQLSTATE",async()=>{
  const adapter=createSupabaseQualityComplianceAdapter({rpc:async()=>({data:null,error:{code:"23514",message:"FOOD_RECALL_TRACEABILITY_INCOMPLETE"}})});
