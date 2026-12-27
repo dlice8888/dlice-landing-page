@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const edge=readFileSync("supabase/functions/procurement-settlement-byte-verify/index.ts","utf8");
-const migration=readFileSync("docs/implementation/sql/PROCUREMENT_SETTLEMENT_EVIDENCE_VERIFICATION_DRAFT.sql","utf8");
+const migration=readFileSync("supabase/migrations/20261228120000_procurement_supplier_settlement_verified_evidence.sql","utf8");
 const helper=readFileSync("supabase/functions/procurement-settlement-byte-verify/proof-validation.ts","utf8");
 
 test("settlement byte verification authenticates the caller and resolves tenant scope from payment",()=>{
@@ -39,7 +39,7 @@ test("settlement CORS is exact-origin and legacy caller-hash RPC is revoked",()=
 
 test("manual statement reconciliation is labelled honestly; no provider API is implied",()=>{
   assert.ok(migration.includes("'manual_bank_statement'"));
-  assert.ok(migration.includes("SUPPLIER_SETTLEMENT_BANK_EVIDENCE_MISMATCH"));
+  assert.ok(migration.includes("SUPPLIER_SETTLEMENT_PROVIDER_AMOUNT_OR_REFERENCE_MISMATCH"));
   assert.ok(migration.includes("p_confirmed_amount_idr"));
   assert.ok(migration.includes("p_confirmed_provider_reference"));
 });
