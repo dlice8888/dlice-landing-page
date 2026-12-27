@@ -34,7 +34,7 @@ test("all acceptance gates PASS only when every job actually succeeds", () => {
   assert.equal(report.business_payloads_sent_by_orchestrator, false);
 });
 
-test("read-only reconciliation with exactly five unapplied hosted migrations is BLOCKED for E6, not FAIL", () => {
+test("read-only reconciliation with four or five exact pending hosted migrations is BLOCKED for E6, not FAIL", () => {
   const report = buildAcceptanceSummary({
     ...passing,
     MIGRATION_E6_READY: "false",
@@ -402,12 +402,16 @@ test("master workflow is standalone and preserves the inlined acceptance contrac
   assert.ok(master.includes('"${remote_only_count}" == "0"'));
   assert.ok(master.includes('"${missing_required_count}" == "0"'));
   const migrationBlock = master.slice(master.indexOf("  migration-reconciliation:"), master.indexOf("  backup-restore:"));
-  assert.ok(migrationBlock.includes('"${source_count}" != "185"'));
+  assert.ok(migrationBlock.includes('if [[ "$source_count" != "184" && "$source_count" != "185" ]]'));
+  assert.ok(migrationBlock.includes('if [[ "$source_count" == "184" ]]'));
+  assert.ok(migrationBlock.includes('elif [[ "$source_count" == "185" ]]'));
   assert.ok(migrationBlock.includes('"${applied_count}" != "180"'));
-  assert.ok(migrationBlock.includes('"${pending_count}" != "5"'));
+  assert.ok(migrationBlock.includes('"${pending_count}" != "${expected_pending_count}"'));
+  assert.ok(migrationBlock.includes('"$source_count" != "184"'));
+  assert.ok(migrationBlock.includes('"$source_count" != "185"'));
   assert.match(master, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
   assert.match(master, /needs: \[quality-contracts, mutation-policy, disposable-migration-replay, backup-restore, branch-concurrency\]/);
-  for (const version of ["20261129170000", "20261222144721", "20261223160000", "20261224120000", "20261227162100"]) {
+  for (const version of ["20261129170000", "20261222144721", "20261223160000", "20261224120000", "20261227162100", "20261228120000"]) {
     assert.ok(master.includes(version), "required migration version must be represented in the source inventory contract: " + version);
   }
   assert.match(master, /confirm_staging_mutations:[\s\S]*?required: true[\s\S]*?type: boolean[\s\S]*?default: false/);
