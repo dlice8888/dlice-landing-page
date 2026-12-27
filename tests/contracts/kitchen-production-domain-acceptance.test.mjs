@@ -1,3 +1,4 @@
+// Rebased onto current Staging; test is a read-only source/contract assertion.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
