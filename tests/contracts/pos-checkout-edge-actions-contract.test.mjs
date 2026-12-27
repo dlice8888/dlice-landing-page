@@ -7,12 +7,11 @@ const edge = readFileSync("supabase/functions/dlice-orders/index.ts", "utf8");
 function action(name, nextName) {
   const start = edge.indexOf(`if (action === "${name}")`);
   assert.notEqual(start, -1, `${name} route exists`);
-  const nextPattern = nextName
-    ? new RegExp(`\\\\s*if \\\\(action === "${nextName}"\\\\)`)
-    : /\\n\\s*if \\(action ===/;
-  const match = nextPattern.exec(edge.slice(start + 1));
-  assert.ok(match, `${name} route has a following boundary`);
-  return edge.slice(start, start + 1 + match.index);
+  const end = nextName
+    ? edge.indexOf(`if (action === "${nextName}")`, start + 1)
+    : edge.indexOf("if (action ===", start + 1);
+  assert.ok(end > start, `${name} route has a following boundary`);
+  return edge.slice(start, end);
 }
 
 test("POS hold/resume/receipt routes are permission-mapped; standalone split route stays absent", () => {
