@@ -37,7 +37,7 @@ test("catalog publication rejects inactive, QA and cross-tenant branches before 
 
 test("atomic catalog RPC is service-role-only, invoker-secured and rejects inactive products", () => {
   assert.match(migration, /language plpgsql security invoker/);
-  assert.match(migration, /auth\.jwt\(\)->>'role'\)<>'service_role'/);
+  assert.match(migration, /coalesce\(auth\.jwt\(\)->>'role',''\)<>'service_role'/);
   assert.match(migration, /not v_product\.is_active/);
   assert.match(migration, /revoke all on function public\.publish_product_catalog[\s\S]*from public,anon,authenticated/);
   assert.match(migration, /grant execute on function public\.publish_product_catalog[\s\S]*to service_role/);
@@ -48,7 +48,7 @@ test("global products table is inaccessible directly to browser roles", () => {
   assert.match(migration, /alter table public\.products enable row level security/i);
   assert.match(migration, /revoke all on table public\.products from public, anon, authenticated/i);
   assert.match(migration, /revoke all privileges \(%s\) on table public\.products from public, anon, authenticated/i);
-  assert.match(migration, /products_deny_client_roles[\s\S]*as restrictive[\s\S]*for all[\s\S]*to anon, authenticated[\s\S]*using \(false\)[\s\S]*with check \(false\)/i);
+  assert.match(denyMigration, /products_deny_client_roles[\s\S]*as restrictive[\s\S]*for all[\s\S]*to anon, authenticated[\s\S]*using \(false\)[\s\S]*with check \(false\)/i);
 });
 
 test("ERP remains preview-only and does not invoke live catalog publication", () => {
