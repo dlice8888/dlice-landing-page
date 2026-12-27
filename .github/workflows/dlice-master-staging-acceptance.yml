@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       confirm_hosted_migration_apply:
-        description: "Authorize applying only the two reviewed Staging migrations 20261223160000 and 20261224120000 after disposable replay, backup/restore, and 150-branch preflight PASS."
+        description: "Authorize applying exactly the four reviewed source-only Staging migrations 20261129170000, 20261223160000, 20261224120000 and 20261227162100 after disposable replay, backup/restore, and 150-branch preflight PASS."
         required: true
         type: boolean
         default: false
@@ -214,7 +214,9 @@ jobs:
     outputs:
       acceptance_status: ${{ steps.acceptance-classification.outputs.status }}
     needs: [quality-contracts, mutation-policy, migration-reconciliation]
-    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    # Read-only probes may execute after successful read-only reconciliation while E6 remains BLOCKED.
+    # Authenticated E6 below still requires migration-reconciliation.outputs.e6_ready == 'true'.
+    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_read_only_reconciliation == true && needs.migration-reconciliation.result == 'success'
     name: Run read-only role-based P01-P15
     runs-on: ubuntu-latest
     environment: staging
@@ -494,6 +496,7 @@ jobs:
           required_versions=(
             20261124121124
             20261129133000
+            20261129170000
             20261129171431
             20261211002331
             20261210172847
@@ -508,6 +511,7 @@ jobs:
             20261222144721
             20261223160000
             20261224120000
+            20261227162100
           )
           missing_required_versions=()
           for version in "${required_versions[@]}"; do
@@ -570,20 +574,20 @@ jobs:
           count_history /tmp/staging-migrations-readonly.txt
           apply_performed="no"
           if [[ "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" ]]; then
-            expected_pending="$(printf '%s\n' 20261223160000 20261224120000 | sort)"
-            if [[ "${source_count}" != "182" || "${applied_count}" != "180" || "${pending_count}" != "2" || "${remote_only_count}" != "0" || "${missing_required_count}" != "0" || "${pending_versions}" != "${expected_pending}" ]]; then
-              echo "::error::Refusing hosted migration apply. Expected exactly source=182, remote=180, pending={20261223160000,20261224120000}, remote_only=0, missing_required=0."
+            expected_pending="$(printf '%s\n' 20261129170000 20261223160000 20261224120000 20261227162100 | sort)"
+            if [[ "${source_count}" != "184" || "${applied_count}" != "180" || "${pending_count}" != "4" || "${remote_only_count}" != "0" || "${missing_required_count}" != "0" || "${pending_versions}" != "${expected_pending}" ]]; then
+              echo "::error::Refusing hosted migration apply. Expected exactly source=184, remote=180, pending={20261129170000,20261223160000,20261224120000,20261227162100}, remote_only=0, missing_required=0."
               exit 1
             fi
             echo "Exact pending migration set verified. Running a remote dry-run before apply."
             supabase db push --dry-run --remote | tee /tmp/staging-migration-dry-run.txt
-            for version in 20261223160000 20261224120000; do
+            for version in 20261129170000 20261223160000 20261224120000 20261227162100; do
               grep -Fq "$version" /tmp/staging-migration-dry-run.txt || {
                 echo "::error::Dry-run did not include expected pending version $version."
                 exit 1
               }
             done
-            echo "Applying only the verified two pending Staging migrations."
+            echo "Applying only the four exact-set verified pending Staging migrations."
             supabase db push --yes --remote
             apply_performed="yes"
             supabase migration list --remote | tee /tmp/staging-migrations-post-apply.txt
