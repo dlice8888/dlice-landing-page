@@ -15,7 +15,7 @@ test("hosted migration apply is explicit, Staging-only, and exact-set gated", ()
   assert.match(workflow, /CONFIRM_HOSTED_MIGRATION_APPLY/);
   assert.match(workflow, /source_count.*184/);
   assert.match(workflow, /applied_count.*180/);
-  assert.match(workflow, /20261223160000[\s\S]*20261224120000/);
+  assert.match(workflow, /20261129170000[\s\S]*20261223160000[\s\S]*20261224120000[\s\S]*20261227162100/);
   assert.match(workflow, /supabase db push --dry-run --remote/);
   assert.match(workflow, /supabase db push --yes --remote/);
   assert.match(workflow, /Post-apply Staging migration history is not identical to source/);
