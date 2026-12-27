@@ -41,3 +41,12 @@ test("Executive workspace renders read-only task and notification panels", () =>
   assert.match(ui, /call\('erp-list-branch-tasks'/);
   assert.match(ui, /call\('erp-list-order-notifications'/);
 });
+
+test("notification errors and assignee identifiers are redacted from the Executive UI", () => {
+  const block = route("erp-list-order-notifications", "admin-session-info");
+  assert.match(block, /has_error:Boolean\(last_error\)/);
+  assert.doesNotMatch(block, /return json\(\{notifications:data/);
+  assert.doesNotMatch(ui, /esc\(x\.last_error/);
+  assert.doesNotMatch(ui, /esc\(x\.assignee_user_id/);
+  assert.match(ui, /x\.has_error\?/);
+});
