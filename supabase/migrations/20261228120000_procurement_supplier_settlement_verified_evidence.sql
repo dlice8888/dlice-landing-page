@@ -208,7 +208,7 @@ begin
       'settled_amount_idr',v_payment.amount_idr,'provider_reference',v_payment.provider_reference,
       'evidence_sha256',p_evidence_sha256,'evidence_object_path',p_evidence_object_path,
       'evidence_mime_type',p_evidence_mime_type,'evidence_size_bytes',p_evidence_size_bytes,
-      'idempotency_key',btrim(p_idempotency_key)));
+      'verification_method','manual_bank_statement','idempotency_key',btrim(p_idempotency_key)));
 
   return jsonb_build_object('settlement_id',v_settlement.id,'status',v_settlement.status,
     'invoice_status','paid','created',true,'evidence_sha256',v_settlement.evidence_sha256,
