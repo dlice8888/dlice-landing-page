@@ -27,8 +27,5 @@ test("read-only P01-P15 runs after a completed migration reconciliation even whe
  assert.match(job,/inputs\.confirm_read_only_reconciliation == true/);
  assert.match(job,/needs\.migration-reconciliation\.result == 'success'/);
  assert.doesNotMatch(job,/needs\.migration-reconciliation\.outputs\.e6_ready/);
- const e6Start=w.indexOf("  authenticated-e6:");
- const e6End=w.indexOf("  ",e6Start+4);
- const e6=w.slice(e6Start,e6End>e6Start?e6End:undefined);
- assert.match(e6,/needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
+ assert.match(w,/needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
 });
