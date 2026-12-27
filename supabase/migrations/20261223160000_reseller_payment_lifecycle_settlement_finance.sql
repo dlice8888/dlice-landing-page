@@ -863,4 +863,21 @@ REVOKE ALL ON FUNCTION public.reseller_set_finance_account_mapping_atomic(uuid,u
 GRANT EXECUTE ON FUNCTION public.reseller_set_finance_account_mapping_atomic(uuid,uuid,text,uuid,text) TO service_role;
 
 
+
+-- Pin the server-only Procurement AP settlement RPC ACL after the full
+-- migration chain. The source migration that creates this RPC grants
+-- service_role, but the disposable replay exposed an ACL drift that the
+-- global callable-RPC contract correctly rejects. Keep browser roles denied.
+DO $acl$
+BEGIN
+  IF to_regprocedure('public.procurement_reconcile_supplier_payment(uuid,text,text,uuid)') IS NULL THEN
+    RAISE EXCEPTION 'Required Procurement settlement RPC is missing';
+  END IF;
+  REVOKE ALL ON FUNCTION public.procurement_reconcile_supplier_payment(uuid,text,text,uuid)
+    FROM PUBLIC, anon, authenticated;
+  GRANT EXECUTE ON FUNCTION public.procurement_reconcile_supplier_payment(uuid,text,text,uuid)
+    TO service_role;
+END
+$acl$;
+
 COMMIT;
