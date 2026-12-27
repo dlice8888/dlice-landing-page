@@ -810,6 +810,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-list-inventory": "inventory",
     "erp-save-inventory": "inventory",
     "erp-stock-movement": "inventory",
+    "erp-map-tenant-inventory-item": "inventory",
     "erp-list-stock-transfers": "inventory",
     "erp-create-stock-transfer": "inventory",
     "erp-transition-stock-transfer": "inventory",
