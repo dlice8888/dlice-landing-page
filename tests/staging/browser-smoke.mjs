@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Staging browser smoke: desktop + mobile responsive/login shell.
+ * Staging browser smoke: desktop + mobile ERP preview shell (no authentication).
  * Does not submit credentials or mutate ERP data.
  * Required: PREVIEW_URL (must be the staging Vercel Preview, never production).
  */
@@ -51,10 +51,14 @@ try {
     assert.ok(response && response.status() < 400, `HTTP ${response?.status()}`);
     await assertNotVercelProtection(desktop);
     assert.match(await desktop.title(), /D’Lice.*Operasional.*POS/i);
-    await desktop.locator("#username").waitFor({ state: "visible", timeout: 15000 });
-    await desktop.locator("#password").waitFor({ state: "visible" });
-    assert.equal(await desktop.locator("#username").getAttribute("autocomplete"), "username");
-    assert.equal(await desktop.locator("#password").getAttribute("type"), "password");
+    await desktop.locator("#previewPosition").waitFor({ state: "visible", timeout: 15000 });
+    assert.equal(await desktop.locator("#previewPosition").isEnabled(), true);
+    assert.ok(await desktop.locator("#previewPosition option").count() >= 15, "canonical jobdesk preview options are missing");
+    assert.equal(await desktop.locator("#previewPosition").inputValue(), "owner");
+    await desktop.locator("#previewModeNotice").waitFor({ state: "visible" });
+    await desktop.locator("#previewWorkspacePanel").waitFor({ state: "visible" });
+    await desktop.getByRole("link", { name: "Halaman Login" }).waitFor({ state: "visible" });
+    assert.equal(await desktop.locator("#username").count(), 0, "ERP preview must not embed the separate Login page");
     const overflow = await desktop.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflow, false, "unexpected horizontal overflow at 1440px");
   });
@@ -65,16 +69,20 @@ try {
     const response = await mobile.goto(`${base}/erp.html`, { waitUntil: "domcontentloaded", timeout: 45000 });
     assert.ok(response && response.status() < 400, `HTTP ${response?.status()}`);
     await assertNotVercelProtection(mobile);
-    await mobile.locator("#username").waitFor({ state: "visible", timeout: 15000 });
-    await mobile.locator("#password").waitFor({ state: "visible" });
+    await mobile.locator("#previewPosition").waitFor({ state: "visible", timeout: 15000 });
+    await mobile.locator("#previewPosition").selectOption("cashier");
+    await mobile.locator("#previewWorkspacePanel").waitFor({ state: "visible" });
+    assert.equal(await mobile.locator("#previewPosition").inputValue(), "cashier");
+    await mobile.locator("#previewWorkspacePanel").getByText("Cashier / POS").waitFor({ state: "visible" });
+    assert.equal(await mobile.locator("#username").count(), 0, "ERP preview must not embed the separate Login page");
     const viewport = await mobile.evaluate(() => ({ width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth }));
     assert.ok(viewport.width > 0);
     assert.ok(viewport.scrollWidth <= viewport.width + 1, `horizontal overflow: ${JSON.stringify(viewport)}`);
-    const tapTarget = await mobile.locator("button:visible").first().evaluate((el) => {
+    const tapTarget = await mobile.locator("#previewPosition").evaluate((el) => {
       const r = el.getBoundingClientRect();
       return { width: r.width, height: r.height };
     });
-    assert.ok(tapTarget.height >= 40, `first button target too small: ${JSON.stringify(tapTarget)}`);
+    assert.ok(tapTarget.height >= 40, `jobdesk selector target too small: ${JSON.stringify(tapTarget)}`);
   });
 
   const homepage = await browser.newPage({ viewport: { width: 390, height: 844 } });
