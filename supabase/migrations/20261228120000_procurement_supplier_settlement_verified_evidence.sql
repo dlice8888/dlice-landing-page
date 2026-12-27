@@ -29,6 +29,11 @@ create unique index if not exists procurement_supplier_payment_settlements_evide
   on public.procurement_supplier_payment_settlements(evidence_object_path)
   where evidence_object_path is not null;
 
+-- Disable the legacy hash-string-only RPC. All future settlement reconciliation
+-- must pass through the authenticated byte-verification Edge Function below.
+revoke all on function public.procurement_reconcile_supplier_payment(uuid,text,text,uuid)
+  from public,anon,authenticated,service_role;
+
 create or replace function public.procurement_reconcile_supplier_payment_verified(
   p_payment_id uuid,
   p_confirmed_amount_idr bigint,
