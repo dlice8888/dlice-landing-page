@@ -73,7 +73,9 @@ try {
     await mobile.locator("#previewPosition").selectOption("cashier");
     await mobile.locator("#previewWorkspacePanel").waitFor({ state: "visible" });
     assert.equal(await mobile.locator("#previewPosition").inputValue(), "cashier");
-    await mobile.locator("#previewWorkspacePanel").getByText("Cashier / POS").waitFor({ state: "visible" });
+    await mobile.locator("#previewWorkspacePanel .preview-position-meta strong").waitFor({ state: "visible" });
+    const selectedPositionLabel = await mobile.locator("#previewWorkspacePanel .preview-position-meta strong").textContent();
+    assert.match(selectedPositionLabel || "", /Kasir\\s*\\/\\s*POS|Cashier\\s*\\/\\s*POS/i);
     assert.equal(await mobile.locator("#username").count(), 0, "ERP preview must not embed the separate Login page");
     const viewport = await mobile.evaluate(() => ({ width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth }));
     assert.ok(viewport.width > 0);
