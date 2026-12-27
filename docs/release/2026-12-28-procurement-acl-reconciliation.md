@@ -7,8 +7,8 @@ This document records the current Staging source delta after the Domain 07 forwa
 - Current Staging source before this Domain 07 patch: 184 unique migration versions.
 - Current Staging remote applied history: 180 versions.
 - Remote-only versions: 0.
-- This Domain 07 PR adds `20261228190000`, bringing source to 185 versions.
-- Exact source-only set after this PR: `20261129170000`, `20261223160000`, `20261224120000`, `20261227162100`, `20261228190000`.
+- This Domain 07 PR adds `20261228120000` (verified evidence object lifecycle) and `20261228190000` (final legacy RPC ACL pin), bringing source to 186 versions.
+- Exact source-only set after this PR: `20261129170000`, `20261223160000`, `20261224120000`, `20261227162100`, `20261228120000`, `20261228190000`.
 - DLC-HQ shared daily SKU capacity `20261222144721` remains an active source migration and is already applied remotely.
 
 ## Why the forward ACL migration is required
