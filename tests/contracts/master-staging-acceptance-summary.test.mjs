@@ -34,7 +34,7 @@ test("all acceptance gates PASS only when every job actually succeeds", () => {
   assert.equal(report.business_payloads_sent_by_orchestrator, false);
 });
 
-test("read-only reconciliation with exactly two unapplied hosted migrations is BLOCKED for E6, not FAIL", () => {
+test("read-only reconciliation with exactly five unapplied hosted migrations is BLOCKED for E6, not FAIL", () => {
   const report = buildAcceptanceSummary({
     ...passing,
     MIGRATION_E6_READY: "false",
@@ -402,9 +402,9 @@ test("master workflow is standalone and preserves the inlined acceptance contrac
   assert.ok(master.includes('"${remote_only_count}" == "0"'));
   assert.ok(master.includes('"${missing_required_count}" == "0"'));
   const migrationBlock = master.slice(master.indexOf("  migration-reconciliation:"), master.indexOf("  backup-restore:"));
-  assert.ok(migrationBlock.includes('"${source_count}" != "184"'));
+  assert.ok(migrationBlock.includes('"${source_count}" != "185"'));
   assert.ok(migrationBlock.includes('"${applied_count}" != "180"'));
-  assert.ok(migrationBlock.includes('"${pending_count}" != "4"'));
+  assert.ok(migrationBlock.includes('"${pending_count}" != "5"'));
   assert.match(master, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
   assert.match(master, /needs: \[quality-contracts, mutation-policy, disposable-migration-replay, backup-restore, branch-concurrency\]/);
   for (const version of ["20261129170000", "20261222144721", "20261223160000", "20261224120000", "20261227162100"]) {
@@ -416,4 +416,23 @@ test("master workflow is standalone and preserves the inlined acceptance contrac
   assert.match(master, /name: Upload sanitized HR E2E evidence/);
   assert.match(master, /artifacts\/hr-onboarding-e2e\.json/);
   assert.match(master, /artifacts\/kds-pos-stock-reconciliation\.json/);
+});
+
+test("final Staging push runs disposable replay, PostgreSQL backup/restore and 150-branch preflight on the exact SHA", async () => {
+  const master = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  for (const name of ["backup-restore", "branch-concurrency"]) {
+    const start = master.indexOf(`  ${name}:`);
+    const next = /\n  [a-z0-9_-]+:/.exec(master.slice(start + 1));
+    const end = next ? start + 1 + next.index : master.length;
+    const block = master.slice(start, end);
+    assert.ok(block.includes("github.ref == 'refs/heads/staging'"), name + " runs on Staging push");
+    assert.ok(block.includes('"$REF_NAME" == "refs/heads/staging"'), name + " path filter includes Staging");
+    assert.ok(block.includes("github.event.pull_request.head.sha || github.sha"), name + " checks out exact candidate SHA");
+  }
+  const replayStart = master.indexOf("  disposable-migration-replay:");
+  const replayNext = /\n  [a-z0-9_-]+:/.exec(master.slice(replayStart + 1));
+  const replayEnd = replayNext ? replayStart + 1 + replayNext.index : master.length;
+  const replay = master.slice(replayStart, replayEnd);
+  assert.ok(replay.includes("github.event_name == 'push' && github.ref == 'refs/heads/staging'"));
+  assert.ok(replay.includes("github.event.pull_request.head.sha || github.sha"));
 });
