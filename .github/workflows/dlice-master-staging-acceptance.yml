@@ -633,6 +633,8 @@ jobs:
           retention-days: 30
   backup-restore:
     name: Run PostgreSQL 17 dump/restore rehearsal
+    outputs:
+      executed: ${{ steps.filter.outputs.run }}
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/qa/backup-restore-drill-20261125' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -672,14 +674,8 @@ jobs:
         run: |
           set -euo pipefail
           should_run=false
-          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$REF_NAME" == "refs/heads/qa/backup-restore-drill-20261125" || "$REF_NAME" == "refs/heads/qa/182-migration-acceptance-20261226" || "$REF_NAME" == "refs/heads/chore/staging-single-master-workflow-clean" || "$REF_NAME" == "refs/heads/chore/staging-master-workflow-only-20261227" ]]; then
+          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$EVENT_NAME" == "pull_request" || "$REF_NAME" == "refs/heads/qa/backup-restore-drill-20261125" || "$REF_NAME" == "refs/heads/qa/182-migration-acceptance-20261226" || "$REF_NAME" == "refs/heads/chore/staging-single-master-workflow-clean" || "$REF_NAME" == "refs/heads/chore/staging-master-workflow-only-20261227" ]]; then
             should_run=true
-          elif [[ "$EVENT_NAME" == "pull_request" ]]; then
-            git fetch --no-tags origin "$BASE_REF"
-            changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
-            if grep -Eq '^(scripts/qa/backup-restore-drill.sh|\.github/workflows/(disposable-backup-restore-drill|dlice-master-staging-acceptance)\.yml|docs/implementation/BACKUP_RESTORE_DRILL\.md)$' <<<"$changed"; then
-              should_run=true
-            fi
           fi
           echo "run=$should_run" >> "$GITHUB_OUTPUT"
       - name: Run PostgreSQL 17 dump/restore rehearsal
@@ -698,6 +694,8 @@ jobs:
 
   branch-concurrency:
     name: Run 150-branch tenant-scoped concurrent reads
+    outputs:
+      executed: ${{ steps.filter.outputs.run }}
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/qa/150-branch-concurrency-20261125' || github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -737,14 +735,8 @@ jobs:
         run: |
           set -euo pipefail
           should_run=false
-          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$REF_NAME" == "refs/heads/qa/150-branch-concurrency-20261125" || "$REF_NAME" == "refs/heads/qa/182-migration-acceptance-20261226" || "$REF_NAME" == "refs/heads/chore/staging-single-master-workflow-clean" || "$REF_NAME" == "refs/heads/chore/staging-master-workflow-only-20261227" ]]; then
+          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$EVENT_NAME" == "pull_request" || "$REF_NAME" == "refs/heads/qa/150-branch-concurrency-20261125" || "$REF_NAME" == "refs/heads/qa/182-migration-acceptance-20261226" || "$REF_NAME" == "refs/heads/chore/staging-single-master-workflow-clean" || "$REF_NAME" == "refs/heads/chore/staging-master-workflow-only-20261227" ]]; then
             should_run=true
-          elif [[ "$EVENT_NAME" == "pull_request" ]]; then
-            git fetch --no-tags origin "$BASE_REF"
-            changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
-            if grep -Eq '^(scripts/qa/150-branch-concurrency\.sh|\.github/workflows/(150-branch-concurrency|dlice-master-staging-acceptance)\.yml|docs/implementation/150_BRANCH_CONCURRENCY_DRILL\.md)$' <<<"$changed"; then
-              should_run=true
-            fi
           fi
           echo "run=$should_run" >> "$GITHUB_OUTPUT"
       - name: Run 150-branch tenant-scoped concurrent reads
@@ -2650,7 +2642,9 @@ jobs:
           QUALITY: ${{ needs.quality-contracts.result }}
           POLICY: ${{ needs.mutation-policy.result }}
           BACKUP: ${{ needs.backup-restore.result }}
+          BACKUP_EXECUTED: ${{ needs.backup-restore.outputs.executed }}
           BRANCH_CONCURRENCY: ${{ needs.branch-concurrency.result }}
+          BRANCH_CONCURRENCY_EXECUTED: ${{ needs.branch-concurrency.outputs.executed }}
           PUBLIC_P0: ${{ needs.public-p0.result }}
           BROWSER_SMOKE: ${{ needs.browser-smoke.result }}
           CORS: ${{ needs.cors-probes.result }}
