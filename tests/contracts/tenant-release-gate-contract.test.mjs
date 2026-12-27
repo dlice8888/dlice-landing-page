@@ -20,7 +20,7 @@ test("tenant release flags remain fail-closed in this implementation batch", () 
 
 test("held POS orders and cash reconciliation reads are individually branch-scoped before gate exemption", () => {
   const heldStart = edge.indexOf('if (action === "erp-list-held-pos-orders")');
-  const heldEnd = edge.indexOf('if (action === "erp-hold-pos-order")', heldStart);
+  const heldEnd = edge.indexOf('if (action === "erp-create-pos-sale-split")', heldStart);
   assert.ok(heldStart >= 0 && heldEnd > heldStart);
   const held = edge.slice(heldStart, heldEnd);
   assert.match(held, /hasPerm\("pos"\)/);
