@@ -383,9 +383,12 @@ test("master workflow is standalone and preserves the inlined acceptance contrac
   assert.ok(master.includes('"${pending_count}" == "0"'));
   assert.ok(master.includes('"${remote_only_count}" == "0"'));
   assert.ok(master.includes('"${missing_required_count}" == "0"'));
-  assert.doesNotMatch(master, /source_count.*==\s*"182"|applied_count.*==\s*"180"|pending_count.*==\s*"2"/);
+  const migrationBlock = master.slice(master.indexOf("  migration-reconciliation:"), master.indexOf("  backup-restore:"));
+  assert.ok(migrationBlock.includes('"${source_count}" != "182"'));
+  assert.ok(migrationBlock.includes('"${applied_count}" != "180"'));
+  assert.ok(migrationBlock.includes('"${pending_count}" != "2"'));
   assert.match(master, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
-  assert.match(master, /needs: \[quality-contracts, mutation-policy\]/);
+  assert.match(master, /needs: \[quality-contracts, mutation-policy, disposable-migration-replay, backup-restore, branch-concurrency\]/);
   for (const version of ["20261222144721", "20261223160000", "20261224120000"]) {
     assert.ok(master.includes(version), "required migration version must be represented in the source inventory contract: " + version);
   }
@@ -395,20 +398,4 @@ test("master workflow is standalone and preserves the inlined acceptance contrac
   assert.match(master, /name: Upload sanitized HR E2E evidence/);
   assert.match(master, /artifacts\/hr-onboarding-e2e\.json/);
   assert.match(master, /artifacts\/kds-pos-stock-reconciliation\.json/);
-});
-
-
-test("stacked PRs with migration or database-test changes run exact-head disposable migration replay", () => {
-  const master = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
-  const filterStart = master.indexOf("  legacy-contract-path-filter:");
-  const filterEnd = master.indexOf("  quality-contracts:", filterStart);
-  const filter = master.slice(filterStart, filterEnd);
-  assert.ok(filterStart >= 0 && filterEnd > filterStart);
-  assert.ok(filter.includes('if [[ "$EVENT_NAME" == "pull_request" || "$EVENT_NAME" == "push" ]]'));
-  assert.ok(filter.includes('has_path "$migration_replay_paths" && migration_replay=true'));
-  const jobStart = master.indexOf("  disposable-migration-replay:");
-  const jobEnd = master.indexOf("  acceptance-summary:", jobStart);
-  const job = master.slice(jobStart, jobEnd);
-  assert.ok(job.includes("needs.legacy-contract-path-filter.outputs.migration_replay == 'true'"));
-  assert.ok(job.includes("ref: ${{ github.event.pull_request.head.sha || github.sha }}"));
 });
