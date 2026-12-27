@@ -9,7 +9,7 @@ const helper=readFileSync("supabase/functions/procurement-settlement-byte-verify
 test("settlement byte verification authenticates the caller and resolves tenant scope from payment",()=>{
   assert.ok(edge.includes("/auth/v1/user"));
   assert.ok(edge.includes("const actorId="));
-  assert.ok(edge.includes("!/^\\\\d{1,15}$/.test(confirmedAmountText)"), "confirmed amount accepts decimal digits only");
+  assert.ok(edge.includes("!/^\\d{1,15}$/.test(confirmedAmountText)"), "confirmed amount accepts decimal digits only");
   assert.ok(edge.includes('from("procurement_supplier_payments")'));
   assert.ok(edge.includes('select("id,tenant_id,branch_id,invoice_id,ap_posting_id,amount_idr,provider_reference,status,executed_by")'));
   assert.ok(!edge.includes('form.get("tenant_id")'));
