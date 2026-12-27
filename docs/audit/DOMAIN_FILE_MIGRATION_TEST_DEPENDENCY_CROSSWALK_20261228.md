@@ -1,7 +1,7 @@
 # 18-domain file, migration, test and dependency crosswalk — 2026-12-28
 
 Repository: `dlice8888/dlice-landing-page`
-Current Staging baseline for this crosswalk: `47e77489688e2af9f1889d3ac7e77100a7d4cf9f`
+Current Staging baseline for this crosswalk: `fd16ee04f6d6735ae3573f0e8cfc138db78dfe4b`
 Canonical Staging Supabase project: `higoadrzxnhzbbwhdbmh`
 Production: untouched.
 
