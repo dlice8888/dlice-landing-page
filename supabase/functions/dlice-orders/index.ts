@@ -827,6 +827,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     "erp-resume-pos-order": "pos",
     "erp-get-pos-receipt": "pos",
     "erp-publish-tenant-product-catalog": "production",
+    "erp-map-tenant-inventory-item": "inventory",
     "erp-map-tenant-recipe-scope": "production",
     "erp-request-recipe-change": "production",
     "erp-approve-recipe-change": "production",
