@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const broker = readFileSync("supabase/functions/staging-tenant-session/index.ts", "utf8");
 const claims = readFileSync("supabase/functions/staging-tenant-session/claims.ts", "utf8");
-const migration = readFileSync("supabase/migrations/20261216005000_staging_machine_session_issuance_audit.sql", "utf8");
+const migration = readFileSync("docs/migration-source-archive/2026-12-27/20261216005000_staging_machine_session_issuance_audit.sql", "utf8");
 const config = readFileSync("supabase/config.toml", "utf8");
 const docs = readFileSync("docs/security/STAGING_GITHUB_OIDC_SESSION_BROKER.md", "utf8");
 
@@ -34,7 +34,9 @@ test("broker verifies signed GitHub OIDC claims before issuing an existing-user 
   assert.match(broker, /cache-control.*no-store/);
 });
 
-test("issuance audit is RLS protected, service-role only and replay constrained", () => {
+test("issuance audit migration is preserved but not active until protected rollout approval", () => {
+  assert.equal(existsSync("supabase/migrations/20261216005000_staging_machine_session_issuance_audit.sql"), false);
+  assert.match(migration, /create table public\\.staging_machine_session_issuances/i);
   assert.match(migration, /unique \(github_run_id, github_run_attempt, tenant_slot\)/i);
   assert.match(migration, /unique \(github_jti, tenant_slot\)/i);
   assert.match(migration, /enable row level security/i);
