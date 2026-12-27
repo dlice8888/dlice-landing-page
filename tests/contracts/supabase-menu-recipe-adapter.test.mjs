@@ -72,6 +72,24 @@ test("tenant recipe scope mapping uses the Owner-authorized Edge action, not a c
   assert.deepEqual(f.calls, []);
 });
 
+test("tenant inventory mapping uses the authenticated Platform Owner Edge action, never a client RPC", async () => {
+  const f = fake();
+  const adapter = createSupabaseMenuRecipeAdapter(f.client);
+  const mapping = await adapter.mapTenantInventoryItemAtomically({
+    tenantId: "t1", branchId: "b1", actorId: "caller-controlled-id",
+    inventoryItemId: "i1", evidenceReference: "owner-approved inventory mapping",
+  });
+  assert.deepEqual(mapping, { inventoryItemId: "i1" });
+  assert.deepEqual(f.invokes[0], {
+    name: "dlice-orders",
+    body: {
+      action: "erp-map-tenant-inventory-item", tenant_id: "t1", branch_id: "b1",
+      inventory_item_id: "i1", evidence_reference: "owner-approved inventory mapping",
+    },
+  });
+  assert.deepEqual(f.calls, []);
+});
+
 test("BOM, version activation, stock quote and recipe rollout map to atomic RPCs", async () => {
   const f = fake();
   const adapter = createSupabaseMenuRecipeAdapter(f.client);
