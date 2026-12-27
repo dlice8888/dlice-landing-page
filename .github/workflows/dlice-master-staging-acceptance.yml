@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       confirm_hosted_migration_apply:
-        description: "Authorize applying exactly the five reviewed source-only Staging migrations 20261129170000, 20261223160000, 20261224120000, 20261227162100 and 20261228120000 after disposable replay, backup/restore, and 150-branch preflight PASS."
+        description: "Authorize applying only the exact pending set for the recognized Staging source baseline: four versions at source=184 or five versions at source=185 (including verified supplier settlement evidence), after disposable replay, backup/restore, and 150-branch preflight PASS."
         required: true
         type: boolean
         default: false
@@ -175,7 +175,7 @@ jobs:
       complete: ${{ steps.audit.outputs.complete }}
     name: Enforce single-workflow exit criterion
     needs: [quality-contracts, mutation-policy]
-    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -493,6 +493,10 @@ jobs:
           source_count="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
           [[ "${source_count}" -gt 0 ]] || { echo "::error::No executable migration sources found."; exit 1; }
           test -f docs/migration-source-archive/20261208/20261205150000_audited_branch_manager_sales_admin_activation.sql
+          if [[ "$source_count" != "184" && "$source_count" != "185" ]]; then
+            echo "::error::Unsupported Staging source migration count ${source_count}; expected the audited 184- or 185-version baseline."
+            exit 1
+          fi
           required_versions=(
             20261124121124
             20261129133000
@@ -512,8 +516,10 @@ jobs:
             20261223160000
             20261224120000
             20261227162100
-            20261228120000
           )
+          if [[ "$source_count" == "185" ]]; then
+            required_versions+=(20261228120000)
+          fi
           missing_required_versions=()
           for version in "${required_versions[@]}"; do
             if ! compgen -G "supabase/migrations/${version}_*.sql" >/dev/null; then
@@ -575,20 +581,29 @@ jobs:
           count_history /tmp/staging-migrations-readonly.txt
           apply_performed="no"
           if [[ "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" ]]; then
-            expected_pending="$(printf '%s\n' 20261129170000 20261223160000 20261224120000 20261227162100 20261228120000 | sort)"
-            if [[ "${source_count}" != "185" || "${applied_count}" != "180" || "${pending_count}" != "5" || "${remote_only_count}" != "0" || "${missing_required_count}" != "0" || "${pending_versions}" != "${expected_pending}" ]]; then
-              echo "::error::Refusing hosted migration apply. Expected exactly source=185, remote=180, pending={20261129170000,20261223160000,20261224120000,20261227162100,20261228120000}, remote_only=0, missing_required=0."
+            if [[ "$source_count" == "184" ]]; then
+              expected_pending_versions=(20261129170000 20261223160000 20261224120000 20261227162100)
+            elif [[ "$source_count" == "185" ]]; then
+              expected_pending_versions=(20261129170000 20261223160000 20261224120000 20261227162100 20261228120000)
+            else
+              echo "::error::Unsupported source baseline for hosted migration apply."
+              exit 1
+            fi
+            expected_pending="$(printf '%s\n' "${expected_pending_versions[@]}" | sort)"
+            expected_pending_count="${#expected_pending_versions[@]}"
+            if [[ "${applied_count}" != "180" || "${pending_count}" != "${expected_pending_count}" || "${remote_only_count}" != "0" || "${missing_required_count}" != "0" || "${pending_versions}" != "${expected_pending}" ]]; then
+              echo "::error::Refusing hosted migration apply. The exact recognized source baseline, remote=180, exact pending set, remote_only=0 and missing_required=0 are required."
               exit 1
             fi
             echo "Exact pending migration set verified. Running a remote dry-run before apply."
             supabase db push --dry-run --remote | tee /tmp/staging-migration-dry-run.txt
-            for version in 20261129170000 20261223160000 20261224120000 20261227162100 20261228120000; do
+            for version in "${expected_pending_versions[@]}"; do
               grep -Fq "$version" /tmp/staging-migration-dry-run.txt || {
                 echo "::error::Dry-run did not include expected pending version $version."
                 exit 1
               }
             done
-            echo "Applying only the five exact-set verified pending Staging migrations."
+            echo "Applying only the exact-set verified pending Staging migrations (${expected_pending_count} versions)."
             supabase db push --yes --remote
             apply_performed="yes"
             supabase migration list --remote | tee /tmp/staging-migrations-post-apply.txt
