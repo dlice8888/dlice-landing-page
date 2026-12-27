@@ -16,7 +16,7 @@ select ok(
 );
 select ok(
   lower(pg_get_functiondef('public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date)'::regprocedure))
-    ~ 'raw_app_meta_data\\s*->\\s*''platform_owner''\\s*=\\s*''true''::jsonb',
+    ~ 'raw_app_meta_data\s*->\s*''platform_owner''\s*=\s*''true''::jsonb',
   'Owner authorization requires JSON boolean true'
 );
 select ok(
