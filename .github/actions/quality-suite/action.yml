@@ -335,3 +335,10 @@ runs:
     - name: Run read-only Midtrans status audit contract
       shell: bash
       run: node --test tests/contracts/midtrans-status-audit-contract.test.mjs
+
+    - name: Type-check signed POS Midtrans webhook Edge Function
+      shell: bash
+      run: test -f supabase/functions/pos-midtrans-webhook/index.ts && deno check supabase/functions/pos-midtrans-webhook/index.ts
+    - name: Test retired Midtrans payment-creation endpoint
+      shell: bash
+      run: test -f supabase/functions/pos-midtrans-payment/index_test.ts && deno test --allow-env=DLICE_ALLOWED_ORIGINS supabase/functions/pos-midtrans-payment/index_test.ts
