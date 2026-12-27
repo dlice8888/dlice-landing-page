@@ -28,7 +28,8 @@ test("unapproved HQ manual-payment and receipt candidates are preserved outside 
   assert.match(manualPayment, /pos_submit_manual_payment_atomic/);
   assert.match(ownerAssignment, /platform_owner/);
   assert.match(cashFinalize, /pos_record_tender_atomic/);
-  assert.match(disposition, /historical, unapproved candidates/);\n  assert.match(disposition, /must not be moved back into/);
+  assert.match(disposition, /historical, unapproved candidates/);
+  assert.match(disposition, /must not be moved back into/);
 });
 
 test("manual payment Edge actions remain blocked until the shared handler is hunk-merged", () => {
