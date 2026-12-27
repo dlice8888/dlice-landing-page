@@ -29,9 +29,9 @@ test("custom auth probe inventory exactly matches the current staging edge actio
     .flatMap((match) => [...match[1].matchAll(/"([^"]+)"/g)].map((item) => item[1]));
   const actions = [...new Set([...explicitActions, ...groupedActions])]
     .filter((action) => action.startsWith("admin-") || action.startsWith("erp-"));
-  assert.equal(actions.length, 294);
+  assert.equal(actions.length, 296);
   assert.ok(actions.includes('erp-map-tenant-inventory-item'));
   assert.ok(actions.includes('erp-list-reseller-order-approvals'));
   assert.ok(actions.includes('erp-decide-reseller-order-approval'));
-  assert.match(authProbe, /actions\.length !== 294/);
+  assert.match(authProbe, /actions\.length !== 296/);
 });
