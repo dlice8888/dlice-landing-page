@@ -92,3 +92,39 @@ begin
 end $catalog$;
 revoke all on function public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[]) from public,anon,authenticated;
 grant execute on function public.publish_product_catalog(uuid,uuid,integer,jsonb,jsonb,uuid[]) to service_role;
+
+-- The global product master is server-only. Public catalog reads are served by the
+-- authorized Edge Function; browsers must never query public.products directly.
+ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.products FROM PUBLIC, anon, authenticated;
+
+DO $$
+DECLARE
+  v_columns text;
+BEGIN
+  SELECT string_agg(format('%I', attname), ', ' ORDER BY attnum)
+    INTO v_columns
+  FROM pg_attribute
+  WHERE attrelid = 'public.products'::regclass
+    AND attnum > 0
+    AND NOT attisdropped;
+
+  IF v_columns IS NOT NULL THEN
+    EXECUTE format(
+      'REVOKE ALL PRIVILEGES (%s) ON TABLE public.products FROM PUBLIC, anon, authenticated',
+      v_columns
+    );
+  END IF;
+END
+$$;
+
+DROP POLICY IF EXISTS products_deny_client_roles ON public.products;
+CREATE POLICY products_deny_client_roles
+  ON public.products
+  AS RESTRICTIVE
+  FOR ALL
+  TO anon, authenticated
+  USING (false)
+  WITH CHECK (false);
+
+GRANT SELECT ON TABLE public.products TO service_role;
