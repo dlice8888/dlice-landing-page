@@ -1,14 +1,16 @@
-# Workflow consolidation evidence: 30 standalone YAMLs to one master — 2026-12-28
+# Workflow consolidation evidence: 32 distinct standalone YAMLs to one master — 2026-12-28
 
 ## Exact source snapshots
 
-- Legacy workflow source: PR #278 head `23b28236ed42be331c134c5c763e8ff54b13ed36`.
-- Legacy workflow YAML count on that exact tree: **30**.
+- Legacy workflow source A: PR #278 head `23b28236ed42be331c134c5c763e8ff54b13ed36` — **30** YAML files.
+- Legacy workflow source B: PR #164 head `80080ea7c21dca746915d4d2d3a6dfe08b44fffb` — **23** YAML files.
+- The two source trees share **21** workflow paths; PR #164 contributes two additional unique workflows: `staging-auth-tenant-negative.yml` and `staging-p0-http.yml`.
+- Union of distinct legacy workflow YAML paths: **32**.
 - Current Staging target: `9769ff9a104c3f09ebda3569b4ac3f65a402c832`.
 - Current active workflow YAML count on that exact Staging tree: **1** — `.github/workflows/dlice-master-staging-acceptance.yml`.
 - Current master workflow contains **40 jobs**. The single workflow references the consolidated quality action and retains dedicated job boundaries.
 
-This is a verifiable 30-to-1 reduction for the PR #278 source snapshot. It does not assert 32 legacy files: only 30 YAML files exist in that exact PR tree. Any earlier 32-file snapshot must be reconciled separately against its own commit before making a 32-to-1 claim.
+This is a verifiable **32-to-1** consolidation across the two exact source snapshots: 30 files in PR #278 plus two additional unique paths in PR #164. The 23-file PR #164 snapshot overlaps PR #278 on 21 paths, so it is not double-counted.
 
 ## Workflow-to-master job map
 
@@ -43,6 +45,8 @@ This is a verifiable 30-to-1 reduction for the PR #278 source snapshot. It does 
 | `staging-rest-deny-runtime.yml` | `rest-deny` | Moved; read-only |
 | `staging-runtime-cors-probes.yml` | `cors-probes` | Moved; read-only |
 | `staging-tenant-isolation-acceptance.yml` | `tenant-isolation` | Moved; P01–P15 remain fail-closed |
+| `staging-auth-tenant-negative.yml` (PR #164 only) | `tenant-isolation` | Superseded: old push-based credential probe replaced by manual-only protected P01–P15 |
+| `staging-p0-http.yml` (PR #164 only) | `public-p0`, `browser-smoke`, and Domain 03 timezone contracts | Superseded by read-only P0 and separately gated identity provisioning |
 | `stock-transfer-tenant-boundary.yml` | `stock-transfer-tenant-boundary` | Moved |
 
 ## Security boundary preserved or strengthened
