@@ -13,7 +13,7 @@ test("hosted migration apply is explicit, Staging-only, and exact-set gated", ()
   assert.match(workflow, /confirm_hosted_migration_apply:[\s\S]*?default: false/);
   assert.match(workflow, /needs: \[quality-contracts, mutation-policy, disposable-migration-replay, backup-restore, branch-concurrency\]/);
   assert.match(workflow, /CONFIRM_HOSTED_MIGRATION_APPLY/);
-  assert.match(workflow, /source_count.*182/);
+  assert.match(workflow, /source_count.*184/);
   assert.match(workflow, /applied_count.*180/);
   assert.match(workflow, /20261223160000[\s\S]*20261224120000/);
   assert.match(workflow, /supabase db push --dry-run --remote/);
@@ -38,6 +38,6 @@ test("release migration set excludes unapproved POS and OIDC candidates", () => 
   const end = workflow.indexOf(")", start);
   const required = workflow.slice(start, end);
   assert.match(required, /20261124121124/);
-  assert.match(required, /20261129171431/);
+  assert.match(required, /20261129171431/);\n  assert.match(required, /20261129170000/);\n  assert.match(required, /20261227162100/);
   assert.doesNotMatch(required, /20261129180000|20261130121101|20261130121102|20261130121103|20261216005000/);
 });
