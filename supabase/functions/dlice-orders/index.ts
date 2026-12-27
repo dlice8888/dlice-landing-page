@@ -5524,6 +5524,22 @@ if (["erp-list-reseller-order-catalog","erp-list-reseller-sales-orders","erp-cre
     return json({ok:true,recipe_scope:data},200,origin);
   }
 
+  if (action === "erp-map-tenant-inventory-item") {
+    if (!isOwner) return fail("Hanya Platform Owner yang dapat memetakan item inventory tenant.",403,origin);
+    const tenantId=safeText(body.tenant_id,80),branchId=safeText(body.branch_id,80);
+    const inventoryItemId=safeText(body.inventory_item_id,80),evidence=safeText(body.evidence_reference,240);
+    if(!tenantId||!branchId||!inventoryItemId||!evidence)return fail("Tenant, cabang, item inventory, dan referensi bukti wajib diisi.",422,origin);
+    const {data:branch,error:branchError}=await admin.from("branches").select("tenant_id").eq("id",branchId).maybeSingle();
+    if(branchError||!branch?.tenant_id)return fail("Tenant cabang tidak dapat diverifikasi.",404,origin);
+    if(branch.tenant_id!==tenantId)return fail("Tenant tidak sesuai dengan cabang yang dipilih.",403,origin);
+    const {data,error}=await admin.rpc("map_tenant_inventory_item",{
+      p_tenant_id:tenantId,p_branch_id:branchId,p_actor_user_id:actor.user.id,
+      p_inventory_item_id:inventoryItemId,p_evidence_reference:evidence,
+    });
+    if(error||!data)return fail("Pemetaan item inventory tenant gagal; periksa scope cabang dan bukti Owner.",error?.code==="42501"?403:409,origin);
+    return json({ok:true,inventory_mapping:data},200,origin);
+  }
+
   if (action === "erp-request-recipe-change") {
     if(!isOwner)return fail("Hanya Platform Owner yang dapat mengajukan perubahan resep/BOM.",403,origin);
     const branchId=safeText(body.branch_id,80),recipeId=safeText(body.recipe_id,80);
