@@ -8,7 +8,7 @@ The candidate master workflow in PR #519 recognizes two audited exact Staging sn
 
 | Candidate source | Remote applied | Pending | Remote-only | Exact pending source-only versions |
 |---:|---:|---:|---:|---|
-| 184 | 180 | 4 | 0 | `20261129170000`, `20261223160000`, `20261224120000`, `20261227162100` |
+| 184 | 180 | 4 | 0 | `20261129170000`, `20261223160000`, `20261224120000`, `20261227162100 — Owner branch assignment + POS tenant resolver JSON-boolean forward hardening` |
 | 185 | 180 | 5 | 0 | The same four plus `20261228120000` |
 
 The 185-version candidate includes Domain 07's forward-only verified supplier-settlement evidence migration `20261228120000`. The redundant second ACL pin candidate `20261228190000` is archived outside `supabase/migrations/` and is explicitly excluded.
