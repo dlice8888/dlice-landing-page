@@ -62,8 +62,11 @@ test("POS checkout and offline replay fail closed for noncash and split tender",
   assert.match(offline, /POS_PAYMENT_PROVIDER_VERIFICATION_REQUIRED/);
 });
 
-test("no standalone split tender Edge action bypasses the canonical fail-closed checkout", () => {
-  assert.doesNotMatch(edge, /if\s*\(action\s*===\s*"erp-create-pos-sale-split"\)/);
+test("legacy split tender Edge action is explicitly blocked before any RPC or business mutation", () => {
+  const split = actionBlock("erp-create-pos-sale-split", "erp-hold-pos-order");
+  assert.match(split, /Split tender dinonaktifkan/);
+  assert.match(split, /return fail\\([^;]*423/);
+  assert.doesNotMatch(split, /admin\\.rpc\\("erp_create_pos_sale_split_tender_idempotent"/);
 });
 
 test("modifier and held-order discovery remain branch-authorized", () => {
