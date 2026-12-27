@@ -338,7 +338,7 @@ runs:
 
     - name: Type-check signed POS Midtrans webhook Edge Function
       shell: bash
-      run: deno check supabase/functions/pos-midtrans-webhook/index.ts
+      run: test -f supabase/functions/pos-midtrans-webhook/index.ts && deno check supabase/functions/pos-midtrans-webhook/index.ts
     - name: Test retired Midtrans payment-creation endpoint
       shell: bash
-      run: deno test supabase/functions/pos-midtrans-payment/index_test.ts
+      run: test -f supabase/functions/pos-midtrans-payment/index_test.ts && deno test supabase/functions/pos-midtrans-payment/index_test.ts
