@@ -15,8 +15,8 @@ select ok(
   'Owner branch assignment RPC pins an empty search_path'
 );
 select ok(
-  position('raw_app_meta_data -> ''platform_owner'' = ''true''::jsonb' in
-    pg_get_functiondef('public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date)'::regprocedure)) > 0,
+  lower(pg_get_functiondef('public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date)'::regprocedure))
+    ~ 'raw_app_meta_data\\s*->\\s*''platform_owner''\\s*=\\s*''true''::jsonb',
   'Owner authorization requires JSON boolean true'
 );
 select ok(
