@@ -42,4 +42,7 @@ test("manual statement reconciliation is labelled honestly; no provider API is i
   assert.ok(migration.includes("SUPPLIER_SETTLEMENT_PROVIDER_AMOUNT_OR_REFERENCE_MISMATCH"));
   assert.ok(migration.includes("p_confirmed_amount_idr"));
   assert.ok(migration.includes("p_confirmed_provider_reference"));
+  assert.ok(migration.includes("p_evidence_mime_type is null"));
+  assert.ok(migration.includes("p_evidence_size_bytes not between 1 and 5242880"));
+  assert.ok(migration.includes("p_evidence_object_path<>v_expected_path"));
 });
