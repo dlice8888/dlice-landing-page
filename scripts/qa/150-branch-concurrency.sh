@@ -86,9 +86,11 @@ cat > "$LOG_DIR/tenant-b.sql" <<SQL
 SELECT public.assert_branch_tenant_scope('$TENANT_B',1,'$TENANT_A');
 SQL
 
+TENANT_A_FAILED_TRANSACTIONS=0
 TENANT_A_TRANSACTION_SAMPLES=0
 TENANT_A_P95_LATENCY_MS=0
 TENANT_A_P99_LATENCY_MS=0
+TENANT_B_FAILED_TRANSACTIONS=0
 TENANT_B_TRANSACTION_SAMPLES=0
 TENANT_B_P95_LATENCY_MS=0
 TENANT_B_P99_LATENCY_MS=0
@@ -113,6 +115,11 @@ run_probe() {
   if [[ -z "$failed" || "$failed" != "0" ]]; then
     printf 'LOAD_ASSERT_FAILED tenant=%s failed_transactions=%s\n' "$tenant" "${failed:-missing}" >&2
     return 1
+  fi
+  if [[ "$tenant" == "tenant-a" ]]; then
+    TENANT_A_FAILED_TRANSACTIONS="$failed"
+  else
+    TENANT_B_FAILED_TRANSACTIONS="$failed"
   fi
   shopt -s nullglob
   local log_files=("$LOG_DIR/$tenant".[0-9]*)
@@ -147,15 +154,18 @@ run_probe() {
   fi
 }
 
+DRILL_START_MS="$(date +%s%3N)"
 run_probe tenant-a "$LOG_DIR/tenant-a.sql"
 run_probe tenant-b "$LOG_DIR/tenant-b.sql"
+DRILL_END_MS="$(date +%s%3N)"
+DRILL_DURATION_MS="$((DRILL_END_MS-DRILL_START_MS))"
 
 # Save sanitized machine-readable isolation and latency evidence.
 mkdir -p artifacts
-printf '{"schema_version":1,"result":"PASS","postgres_version":"%s","branch_rows":%s,"tenant_a_branches":%s,"tenant_b_branches":%s,"concurrent_clients":50,"threads":4,"duration_per_tenant_seconds":10,"tenant_a_transaction_samples":%s,"tenant_a_p95_latency_ms":%s,"tenant_a_p99_latency_ms":%s,"tenant_b_transaction_samples":%s,"tenant_b_p95_latency_ms":%s,"tenant_b_p99_latency_ms":%s}\n' \
+printf '{"schema_version":1,"result":"PASS","postgres_version":"%s","branch_rows":%s,"tenant_a_branches":%s,"tenant_b_branches":%s,"concurrent_clients":50,"threads":4,"duration_per_tenant_seconds":10,"tenant_a_failed_transactions":%s,"tenant_a_transaction_samples":%s,"tenant_a_p95_latency_ms":%s,"tenant_a_p99_latency_ms":%s,"tenant_b_failed_transactions":%s,"tenant_b_transaction_samples":%s,"tenant_b_p95_latency_ms":%s,"tenant_b_p99_latency_ms":%s,"total_drill_duration_ms":%s,"managed_application_performance_certification":false}\n' \
   "$(psql -qAt -d "$DB" -c 'SHOW server_version')" "$BRANCHES" "$A_BRANCHES" "$B_BRANCHES" \
-  "$TENANT_A_TRANSACTION_SAMPLES" "$TENANT_A_P95_LATENCY_MS" "$TENANT_A_P99_LATENCY_MS" \
-  "$TENANT_B_TRANSACTION_SAMPLES" "$TENANT_B_P95_LATENCY_MS" "$TENANT_B_P99_LATENCY_MS" \
+  "$TENANT_A_FAILED_TRANSACTIONS" "$TENANT_A_TRANSACTION_SAMPLES" "$TENANT_A_P95_LATENCY_MS" "$TENANT_A_P99_LATENCY_MS" \
+  "$TENANT_B_FAILED_TRANSACTIONS" "$TENANT_B_TRANSACTION_SAMPLES" "$TENANT_B_P95_LATENCY_MS" "$TENANT_B_P99_LATENCY_MS" "$DRILL_DURATION_MS" \
   > artifacts/150-branch-concurrency-evidence.json
 EVIDENCE_SHA256="$(sha256sum artifacts/150-branch-concurrency-evidence.json | awk '{print $1}')"
 printf '%s  %s\n' "$EVIDENCE_SHA256" "150-branch-concurrency-evidence.json" \
