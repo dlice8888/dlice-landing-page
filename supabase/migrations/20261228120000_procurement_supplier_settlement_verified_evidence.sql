@@ -1,5 +1,19 @@
 begin;
 
+-- Reconcile the private, size-bounded Storage bucket required by the byte verifier.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values(
+  'dlice-supplier-invoice-proofs',
+  'dlice-supplier-invoice-proofs',
+  false,
+  5242880,
+  array['application/pdf','image/jpeg','image/png','image/webp']
+)
+on conflict(id) do update
+set public=false,
+    file_size_limit=5242880,
+    allowed_mime_types=array['application/pdf','image/jpeg','image/png','image/webp'];
+
 alter table public.procurement_supplier_payment_settlements
   add column if not exists evidence_object_path text,
   add column if not exists evidence_mime_type text,
