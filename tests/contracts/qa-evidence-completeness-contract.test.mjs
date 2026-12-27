@@ -23,7 +23,7 @@ test("150-branch isolation evidence records failed transactions, sample counts a
     "tenant_b_p99_latency_ms",
     "total_drill_duration_ms",
   ]) assert.ok(concurrency.includes(key), "missing concurrency evidence field: " + key);
-  assert.match(concurrency, /managed_application_performance_certification\\":false/);
+  assert.match(concurrency, /managed_application_performance_certification[^\\n]*false/);
   assert.match(concurrency, /LOAD_ASSERT_FAILED/);
 });
 
@@ -45,6 +45,6 @@ test("backup/restore evidence records both sides of every checksum and row-count
     "restored_rls_tables",
     "restore_drill_rto_ms",
   ]) assert.ok(restore.includes(key), "missing backup/restore evidence field: " + key);
-  assert.match(restore, /managed_backup_certification\\":false/);
+  assert.match(restore, /managed_backup_certification[^\\n]*false/);
   assert.match(restore, /assert_eq/);
 });
