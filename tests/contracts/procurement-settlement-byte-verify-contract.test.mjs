@@ -35,6 +35,9 @@ test("settlement CORS is exact-origin and legacy caller-hash RPC is revoked",()=
   assert.ok(edge.includes('Deno.env.get("DLICE_ALLOWED_ORIGINS")'));
   assert.ok(edge.includes("allowedOrigins.has(origin)"));
   assert.ok(!edge.includes('"Access-Control-Allow-Origin":"*"'));
+  assert.ok(migration.includes("dlice-supplier-invoice-proofs"));
+  assert.ok(migration.includes("file_size_limit=5242880"));
+  assert.ok(migration.includes("public=false"));
   assert.ok(migration.includes("revoke all on function public.procurement_reconcile_supplier_payment(uuid,text,text,uuid)"));
   assert.ok(migration.includes("from public,anon,authenticated,service_role"));
   assert.ok(migration.includes("grant execute on function public.procurement_reconcile_supplier_payment_verified"));
