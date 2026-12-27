@@ -16,8 +16,10 @@ const retirement = readFileSync(new URL("../../supabase/functions/pos-midtrans-p
 
 test("an applied POS migration is never rewritten under its existing version", () => {
   assert.notEqual(activeAllocation, correctedAllocation);
-  assert.match(activeAllocation, /insert into public\.pos_sale_tenders/i);\n  assert.doesNotMatch(activeAllocation, /pos_record_tender_atomic/);
-  assert.doesNotMatch(correctedAllocation, /insert into public\.pos_sale_tenders/i);\n  assert.match(correctedAllocation, /pos_record_tender_atomic/);
+  assert.match(activeAllocation, /insert into public\.pos_sale_tenders/i);
+  assert.doesNotMatch(activeAllocation, /pos_record_tender_atomic/);
+  assert.doesNotMatch(correctedAllocation, /insert into public\.pos_sale_tenders/i);
+  assert.match(correctedAllocation, /pos_record_tender_atomic/);
   assert.match(disposition, /Never rewrite an applied migration under the same version/);
 });
 
