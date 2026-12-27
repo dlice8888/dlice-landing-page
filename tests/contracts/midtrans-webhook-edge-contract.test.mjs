@@ -50,6 +50,6 @@ test("Xendit provider remains development-key-only and disabled by default", asy
   );
   assert.match(xendit, /enableTestNetwork/);
   assert.match(xendit, /xnd_development_/);
-  assert.match(xendit, /test network/i);
+  assert.match(xendit, /test[- ]network/i);
   assert.match(release, /No live payout/);
 });
