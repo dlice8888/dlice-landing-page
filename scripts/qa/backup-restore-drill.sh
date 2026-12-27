@@ -163,10 +163,11 @@ printf 'NOTE=This is a disposable local PostgreSQL rehearsal, not a Supabase man
 # Persist sanitized, machine-readable evidence before the EXIT trap removes the disposable dump.
 BACKUP_SHA256="$(sha256sum "$BACKUP_FILE" | awk '{print $1}')"
 mkdir -p artifacts
-printf '{"schema_version":1,"result":"PASS","postgres_version":"%s","backup_bytes":%s,"backup_sha256":"%s","restored_data_checksum_md5":"%s","pre_snapshot_committed_rows_lost":%s,"post_snapshot_intentional_rows_not_restored":%s,"tenant_a_visible_branches":%s,"tenant_b_visible_branches":%s,"cross_tenant_event_rows_visible":%s,"restored_rls_tables":%s,"restore_drill_rto_ms":%s}\n' \
+printf '{"schema_version":1,"result":"PASS","postgres_version":"%s","backup_bytes":%s,"backup_sha256":"%s","expected_data_checksum_md5":"%s","restored_data_checksum_md5":"%s","expected_branches":%s,"restored_branches":%s,"expected_events":%s,"restored_events":%s,"pre_snapshot_committed_rows_lost":%s,"post_snapshot_intentional_rows_not_restored":%s,"tenant_a_visible_branches":%s,"tenant_a_visible_events":%s,"tenant_b_visible_branches":%s,"tenant_b_visible_events":%s,"cross_tenant_event_rows_visible":%s,"restored_rls_tables":%s,"restore_drill_rto_ms":%s,"managed_backup_certification":false}\n' \
   "$(psql -At -d "$TARGET_DB" -c 'SHOW server_version')" \
-  "$BACKUP_BYTES" "$BACKUP_SHA256" "$RESTORED_CHECKSUM" \
-  "$PRE_SNAPSHOT_LOST" "$POST_SNAPSHOT_ROWS" "$A_BRANCHES" "$B_BRANCHES" \
+  "$BACKUP_BYTES" "$BACKUP_SHA256" "$EXPECTED_CHECKSUM" "$RESTORED_CHECKSUM" \
+  "$EXPECTED_BRANCHES" "$RESTORED_BRANCHES" "$EXPECTED_EVENTS" "$RESTORED_EVENTS" \
+  "$PRE_SNAPSHOT_LOST" "$POST_SNAPSHOT_ROWS" "$A_BRANCHES" "$A_EVENTS" "$B_BRANCHES" "$B_EVENTS" \
   "$CROSS_TENANT" "$RLS_TABLES" "$RTO_MS" \
   > artifacts/backup-restore-drill-evidence.json
 sha256sum artifacts/backup-restore-drill-evidence.json > artifacts/backup-restore-drill-evidence.json.sha256
