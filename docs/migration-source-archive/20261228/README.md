@@ -13,12 +13,12 @@ This archive preserves the unique Domain 18 security/OIDC artifacts from PR #482
 
 Current Staging source baseline before the open Domain 07 PR #279: 184 unique migrations; remote applied history: 180; remote-only: 0; four exact source-only versions.
 
-If Domain 07 PR #279 merges with its forward ACL hardening migration `20261228190000`, source becomes 185 with five pending versions:
+If Domain 07 PR #279 merges with its forward ACL hardening migration `20261228120000`, source becomes 185 with five pending versions:
 - `20261129170000`
 - `20261223160000` (#474)
 - `20261224120000` (#478)
 - `20261227162100`
-- `20261228190000` (#279)
+- `20261228120000` (#279)
 
 The archived OIDC candidate `20261216005000` is intentionally not included in either active count. Do not activate it until the workflow has a dedicated, reviewed OIDC broker job, protected Environment identity, `id-token: write`, A/B isolation probes, configured pre-existing Auth fixtures, disposable RLS/ACL replay and approved Edge deployment.
 
