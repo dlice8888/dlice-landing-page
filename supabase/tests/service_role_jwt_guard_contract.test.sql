@@ -81,8 +81,13 @@ SELECT ok(
   'admin profile creation requires JSON boolean Platform Owner metadata'
 );
 SELECT ok(
-  position('raw_app_meta_data -> ''platform_owner'' = ''true''::jsonb' in
-    pg_get_functiondef('public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date)'::regprocedure)) > 0,
+  position('raw_app_meta_data->''platform_owner''=''true''::jsonb' in
+    regexp_replace(
+      pg_get_functiondef('public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date)'::regprocedure),
+      '[[:space:]]+',
+      '',
+      'g'
+    )) > 0,
   'branch assignment requires JSON boolean Platform Owner metadata'
 );
 SELECT ok(
