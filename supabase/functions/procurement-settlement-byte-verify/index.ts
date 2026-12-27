@@ -76,7 +76,7 @@ Deno.serve(async(request:Request)=>{
   const confirmedAmount=Number(confirmedAmountText);
   const confirmedReference=text(form.get("confirmed_provider_reference"),180);
   const proof=form.get("proof");
-  if(!UUID_RE.test(paymentId)||!/^[A-Za-z0-9_-]{8,120}$/.test(idempotencyKey)||
+  if(!UUID_RE.test(paymentId)||!/^\\d{1,15}$/.test(confirmedAmountText)||!/^[A-Za-z0-9_-]{8,120}$/.test(idempotencyKey)||
      !/^\\d{1,15}$/.test(confirmedAmountText)||!Number.isSafeInteger(confirmedAmount)||confirmedAmount<=0||
      !confirmedReference||!(proof instanceof File))
     return json({error:"INVALID_SETTLEMENT_REQUEST"},422,origin);
