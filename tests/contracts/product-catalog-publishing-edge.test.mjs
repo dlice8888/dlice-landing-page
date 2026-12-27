@@ -6,6 +6,7 @@ const edge = await readFile(new URL("../../supabase/functions/dlice-orders/index
 const erp = await readFile(new URL("../../erp.html", import.meta.url), "utf8");
 const migration = await readFile(new URL("../../supabase/migrations/20261129170000_catalog_publication_active_product_guard.sql", import.meta.url), "utf8");
 const denyMigration = await readFile(new URL("../../supabase/migrations/20261221163550_explicit_deny_client_rls_for_service_only_tables.sql", import.meta.url), "utf8");
+const tenantPermissions = await readFile(new URL("../../supabase/functions/dlice-orders/tenant-permissions.ts", import.meta.url), "utf8");
 
 test("tenant catalog publication is restricted to the server-authorized Platform Owner action", () => {
   const start = edge.indexOf('if (action === "erp-publish-tenant-product-catalog")');
@@ -49,6 +50,20 @@ test("global products table is inaccessible directly to browser roles", () => {
   assert.match(migration, /revoke all on table public\.products from public, anon, authenticated/i);
   assert.match(migration, /revoke all privileges \(%s\) on table public\.products from public, anon, authenticated/i);
   assert.match(denyMigration, /products_deny_client_roles[\s\S]*as restrictive[\s\S]*for all[\s\S]*to anon, authenticated[\s\S]*using \(false\)[\s\S]*with check \(false\)/i);
+});
+
+test("tenant inventory mapping is Platform Owner-only and derives actor from the authenticated session", () => {
+  const start = edge.indexOf('if (action === "erp-map-tenant-inventory-item")');
+  const end = edge.indexOf('if (action === "erp-request-recipe-change")', start);
+  assert.ok(start >= 0 && end > start);
+  const block = edge.slice(start, end);
+  assert.match(block, /if\s*\(!isOwner\)/);
+  assert.match(block, /branch\.tenant_id!==tenantId/);
+  assert.match(block, /p_tenant_id:tenantId/);
+  assert.match(block, /p_actor_user_id:actor\.user\.id/);
+  assert.match(block, /admin\.rpc\("map_tenant_inventory_item"/);
+  assert.doesNotMatch(block, /body\.actor_user_id/);
+  assert.doesNotMatch(tenantPermissions, /"erp-map-tenant-inventory-item"/);
 });
 
 test("ERP remains preview-only and does not invoke live catalog publication", () => {
