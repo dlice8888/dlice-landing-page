@@ -1,7 +1,7 @@
 # Omnibus PR #482 source disposition — 2026-12-28
 
 Source tree audited: PR #482 head `29b7b759cb3c365711c12f95489e00491a801231`.
-Comparison target: current Staging `9769ff9a104c3f09ebda3569b4ac3f65a402c832`.
+Comparison target for the original omnibus audit: Staging `9769ff9a104c3f09ebda3569b4ac3f65a402c832`; current Staging after Domain 02/03/07 integration and this archive is `4c3bcc12d55b1d993a7f80e32de47b8570de50c9`.
 
 ## Preserved, but not executable
 
@@ -15,7 +15,7 @@ The following unique source artifacts are preserved byte-for-byte under this arc
 
 They are not copied into `supabase/migrations/` or `supabase/tests/` because their preconditions are not met by current Staging:
 
-1. **OIDC session issuance audit migration** — the current broker is not wired into the master workflow as a dedicated job. Current `docs/security/STAGING_GITHUB_OIDC_SESSION_BROKER.md` requires protected Environment identity, `id-token: write`, dedicated A/B isolation probes, configured pre-existing Auth fixtures, and approved deployment before activation. The migration is retained as a deferred candidate, not part of the active 184-version source baseline.
+1. **OIDC session issuance audit migration** — the current broker is not wired into the master workflow as a dedicated job. Current `docs/security/STAGING_GITHUB_OIDC_SESSION_BROKER.md` requires protected Environment identity, `id-token: write`, dedicated A/B isolation probes, configured pre-existing Auth fixtures, and approved deployment before activation. The migration is retained as a deferred candidate, not part of the active 185-version source baseline.
 2. **POS checkout lifecycle pgTAP** — expects a live split-tender RPC and related ledger schema. Current POS policy intentionally keeps split tender fail-closed pending provider verification; the standalone split-tender Edge route was removed. Current active POS contracts assert that boundary.
 3. **HQ manual-payment cross-tenant pgTAP and runtime tests** — enable bank transfer in `payment_settings` and assert Standard/Reseller manual-payment paths that are not enabled in current payment policy. These tests are retained as historical candidate coverage, not executable acceptance evidence.
 
@@ -51,6 +51,6 @@ The old bootstrap/login helpers are not executable acceptance paths: the consoli
 
 ## Migration inventory impact
 
-No active migration version is added by this archive. Current source/remote inventory remains 184 source versions, 180 remote applied, zero remote-only, and four exact source-only migrations. The OIDC candidate is preserved outside the executable migration directory and does not change that count.
+No active migration version is added by this archive. Current source/remote inventory is 185 source versions, 180 remote applied, zero remote-only, and five exact source-only migrations: `20261129170000`, `20261223160000`, `20261224120000`, `20261227162100`, `20261228120000`. The OIDC candidate is preserved outside the executable migration directory and does not change that count.
 
 No hosted migration, Auth mutation, payment-setting mutation, Edge deployment, release-gate change, or Production action was performed.
