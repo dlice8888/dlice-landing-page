@@ -16,12 +16,12 @@ select ok(
 );
 select ok(
   lower(pg_get_functiondef('public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date)'::regprocedure))
-    ~ 'raw_app_meta_data\s*->\s*''platform_owner''\s*\)\s*=\s*''true''::jsonb',
+    ~ 'raw_app_meta_data\s*->\s*''platform_owner''\s*=\s*''true''::jsonb',
   'Owner authorization requires JSON boolean true'
 );
 select ok(
-  position('raw_app_meta_data ->> ''platform_owner''' in
-    pg_get_functiondef('public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date)'::regprocedure)) = 0,
+  lower(pg_get_functiondef('public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date)'::regprocedure))
+    !~ 'raw_app_meta_data\s*->>\s*''platform_owner''',
   'Owner authorization does not coerce string claims'
 );
 select ok(
@@ -60,12 +60,12 @@ select ok(
 );
 select ok(
   lower(pg_get_functiondef('public.pos_resolve_tenant_account_type(uuid)'::regprocedure))
-    ~ 'auth\.jwt\(\)\s*->\s*''app_metadata''\s*->\s*''platform_owner''\s*=\s*''true''::jsonb',
+    ~ 'auth\.jwt\(\)\s*->\s*''app_metadata''\s*->\s*''platform_owner''\s*\)\s*=\s*''true''::jsonb',
   'POS tenant account resolver requires JSON boolean true'
 );
 select ok(
-  position('app_metadata'' ->> ''platform_owner''' in
-    pg_get_functiondef('public.pos_resolve_tenant_account_type(uuid)'::regprocedure)) = 0,
+  lower(pg_get_functiondef('public.pos_resolve_tenant_account_type(uuid)'::regprocedure))
+    !~ 'app_metadata''\s*->>\s*''platform_owner''',
   'POS tenant account resolver does not coerce string claims'
 );
 select ok(
