@@ -18,7 +18,7 @@ test("an applied POS migration is never rewritten under its existing version", (
   assert.notEqual(activeAllocation, correctedAllocation);
   assert.match(activeAllocation, /pos_record_tender_atomic/);
   assert.match(correctedAllocation, /pos_record_tender_atomic/);
-  assert.match(disposition, /restored byte-for-byte from the Staging source baseline/);
+  assert.match(disposition, /Never rewrite an applied migration under the same version/);
 });
 
 test("unapproved HQ manual-payment and receipt candidates are preserved outside active migrations", () => {
