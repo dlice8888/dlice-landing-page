@@ -214,7 +214,9 @@ jobs:
     outputs:
       acceptance_status: ${{ steps.acceptance-classification.outputs.status }}
     needs: [quality-contracts, mutation-policy, migration-reconciliation]
-    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    # P01-P15 are read-only: run after completed read-only reconciliation even when E6 readiness remains BLOCKED.
+    # Authenticated E6 below remains gated on migration-reconciliation.outputs.e6_ready == 'true'.
+    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_read_only_reconciliation == true && needs.migration-reconciliation.result == 'success'
     name: Run read-only role-based P01-P15
     runs-on: ubuntu-latest
     environment: staging
