@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const edge = readFileSync(new URL("../../supabase/functions/dlice-orders/index.ts", import.meta.url), "utf8");
+const ui = readFileSync(new URL("../../erp.html", import.meta.url), "utf8");
 
 function route(name, next) {
   const start = edge.indexOf(`if(action==="${name}")`);
@@ -30,4 +31,13 @@ test("Notification Center is read-only, permission-gated and restricted to assig
   assert.match(block, /assignedBranchIds\.includes\(requestedBranch\)/);
   assert.match(block, /admin\.from\("order_notification_outbox"\)\.select/);
   assert.doesNotMatch(block, /\.insert\(|\.update\(|\.delete\(/);
+});
+
+test("Executive workspace renders read-only task and notification panels", () => {
+  assert.match(ui, /id="taskInboxList"/);
+  assert.match(ui, /id="notificationCenterList"/);
+  assert.match(ui, /id="refreshTaskInbox"/);
+  assert.match(ui, /id="refreshNotificationCenter"/);
+  assert.match(ui, /call\('erp-list-branch-tasks'/);
+  assert.match(ui, /call\('erp-list-order-notifications'/);
 });
