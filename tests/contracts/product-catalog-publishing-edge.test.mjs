@@ -53,7 +53,9 @@ test("global products table is inaccessible directly to browser roles", () => {
 
 test("ERP remains preview-only and does not invoke live catalog publication", () => {
   assert.match(erp, /ERP_PREVIEW_ONLY\s*=\s*true/);
-  assert.match(erp, /Preview-only mode/);
+  assert.match(erp, /DATA SINTETIS/);
+  assert.match(erp, /Pratinjau saja/);
+  assert.match(erp, /Preview UI\/UX saja/);
   assert.doesNotMatch(erp, /catalogApprovalPanel/);
   assert.doesNotMatch(erp, /erp-publish-tenant-product-catalog/);
 });
