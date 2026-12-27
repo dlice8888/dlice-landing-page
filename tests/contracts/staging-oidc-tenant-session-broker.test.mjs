@@ -36,7 +36,7 @@ test("broker verifies signed GitHub OIDC claims before issuing an existing-user 
 
 test("issuance audit migration is preserved but not active until protected rollout approval", () => {
   assert.equal(existsSync("supabase/migrations/20261216005000_staging_machine_session_issuance_audit.sql"), false);
-  assert.match(migration, /create table public\\.staging_machine_session_issuances/i);
+  assert.match(migration, /create table if not exists public\.staging_machine_session_issuances/i);
   assert.match(migration, /unique \(github_run_id, github_run_attempt, tenant_slot\)/i);
   assert.match(migration, /unique \(github_jti, tenant_slot\)/i);
   assert.match(migration, /enable row level security/i);
