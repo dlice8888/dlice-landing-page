@@ -489,7 +489,7 @@ test("domain evidence resolves YAML job IDs through needs results and keeps skip
 
 test("Staging push unconditionally executes priority domain probes and browser screenshots are retained", async () => {
   const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
-  for (const id of ["procurement-requisition-contract","procurement-receiving-contract","kitchen-kds-offline-contract","stock-transfer-tenant-boundary","owner-command-center-contract","owner-command-center-runtime","rest-deny","browser-smoke"]) {
+  for (const id of ["procurement-requisition-contract","procurement-receiving-contract","procurement-contract","kitchen-kds-offline-contract","stock-transfer-tenant-boundary","owner-command-center-contract","owner-command-center-runtime","internal-table-deny-policy-contract","rest-deny","branch-operations-disposable-replay","crm-disposable-replay","public-p0","cors-probes","browser-smoke"]) {
     const start = workflow.indexOf(`  ${id}:`);
     const next = /\n  [a-z0-9_-]+:/.exec(workflow.slice(start + 1));
     const block = workflow.slice(start, next ? start + 1 + next.index : workflow.length);
