@@ -21,8 +21,8 @@ test("migration reconciliation is manual and Staging-only; apply is a separate f
   assert.match(job, /needs: \[quality-contracts, mutation-policy, disposable-migration-replay, backup-restore, branch-concurrency\]/);
   assert.match(job, /inputs\.confirm_read_only_reconciliation == true/);
   assert.match(job, /if \[\[ "\$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" \]\]/);
-  assert.match(job, /supabase db push --dry-run --remote/);
-  assert.match(job, /supabase db push --yes --remote/);
+  assert.match(job, /supabase db push --include-all --dry-run --remote/);
+  assert.match(job, /supabase db push --include-all --yes --remote/);
   assert.doesNotMatch(job, /supabase migration repair|supabase migration up/);
   assert.doesNotMatch(job, /INSERT\s+INTO\s+supabase_migrations\.schema_migrations|UPDATE\s+supabase_migrations\.schema_migrations|DELETE\s+FROM\s+supabase_migrations\.schema_migrations/i);
 });
