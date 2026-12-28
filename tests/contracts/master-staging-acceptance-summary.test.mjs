@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
-import { buildAcceptanceSummary } from "../../scripts/staging/master-acceptance-summary.mjs";
+import { buildAcceptanceSummary, extractFirstErrorLine } from "../../scripts/staging/master-acceptance-summary.mjs";
 
 const passing = {
   QUALITY: "success",
@@ -456,6 +456,16 @@ test("final Staging push runs disposable replay, PostgreSQL backup/restore and 1
   assert.ok(replay.includes("github.event.pull_request.head.sha || github.sha"));
 });
 
+
+test("first error extraction ignores Git checkout branch names and prefers real assertion diagnostics", () => {
+  const log = [
+    "From https://github.com/dlice8888/dlice-landing-page",
+    " * [new branch] fix/finance-fixture-preflight-blocked-not-failed-20261221 -> origin/fix/finance-fixture-preflight-blocked-not-failed-20261221",
+    "AssertionError [ERR_ASSERTION]: procurement receiving contract must execute",
+    "##[error]Process completed with exit code 1.",
+  ].join(String.fromCharCode(10));
+  assert.equal(extractFirstErrorLine(log), "AssertionError [ERR_ASSERTION]: procurement receiving contract must execute");
+});
 
 test("business learning dashboard always exposes 18 domains and eight evidence layers", () => {
   const report = buildAcceptanceSummary({ CANDIDATE_SHA: "dashboard-sha", GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" });
