@@ -20,7 +20,7 @@ for (const domain of contract.domains) {
 assert.ok(contract.pass_rule.includes("SKIPPED/NOT_RUN/BLOCKED never count as PASS"));
 const workflow = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
 for (const jobId of contract.workflow_job_inventory) {
-  assert.match(workflow, new RegExp("^  " + jobId + ":\\\\s*$", "m"), "workflow job is missing: " + jobId);
+  assert.match(workflow, new RegExp("^  " + jobId + ":\\s*$", "m"), "workflow job is missing: " + jobId);
 }
 const mappedJobs = new Set(contract.domains.flatMap(domain => domain.required_layers.flatMap(layer => layer.job_ids)));
 assert.deepEqual(contract.unmapped_workflow_jobs, [], "every inventoried workflow job must map to at least one domain/layer");
