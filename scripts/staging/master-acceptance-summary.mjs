@@ -125,7 +125,7 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
     const layerStatuses = Object.values(layers).map(x=>x.status);
     const status = aggregate(layerStatuses);
     const firstFailed = Object.values(layers).flatMap(x=>x.evidence).find(x=>x.status==="FAIL");
-    return {id,name,status,layers,first_error:null,first_failure_job:firstFailed?.job || null};
+    return {id,name,status,layers,first_error:null,first_failure_job:firstFailed?.job || null,first_failure_url:firstFailed?.url || null};
   });
   const raw = Object.fromEntries(Object.entries(GATE_ENV).map(([k,v])=>[k,env[v]]));
   const gates = Object.fromEntries(Object.entries(raw).map(([name,result])=>[
@@ -180,7 +180,7 @@ async function main() {
   }
   await mkdir("artifacts",{recursive:true});
   await writeFile("artifacts/master-acceptance-summary.json",JSON.stringify(report,null,2)+"\n");
-  const rows=report.domains.map(d=>{ const links=Object.values(d.layers).flatMap(layer=>layer.artifacts).map(a=>`[${a.name}](${a.url})`); const error=clean(d.first_error||"—").replaceAll("|","\\|"); return `| ${d.id} | ${d.name} | ${d.status} | ${LAYERS.map(l=>d.layers[l].status).join(" / ")} | ${d.first_failure_job||"—"} | ${error} | ${links.join("<br>")||"—"} |`; }).join("\n");
+  const rows=report.domains.map(d=>{ const links=Object.values(d.layers).flatMap(layer=>layer.artifacts).map(a=>`[${a.name}](${a.url})`); const error=clean(d.first_error||"—").replaceAll("|","\\|"); return `| ${d.id} | ${d.name} | ${d.status} | ${LAYERS.map(l=>d.layers[l].status).join(" / ")} | ${d.first_failure_job ? `[${d.first_failure_job}](${d.first_failure_url})` : "—"} | ${error} | ${links.join("<br>")||"—"} |`; }).join("\n");
   const md=`## D’Lice Business System Acceptance & Learning Dashboard\n\n- Candidate SHA: ${report.candidate_sha||"unknown"}\n- Overall: **${report.status}**\n- Domain coverage: 18 domains × 8 layers\n- Workflow jobs mapped: ${report.coverage.workflow_jobs_mapped}/${report.workflow_job_count}; direct domain-layer evidence: ${report.coverage.domain_layers_mapped}/144; unmapped layers: ${report.coverage.domain_layers_unmapped}.\n- Business process maps and domain learning guide: ${report.learning_guide_url ? `[Open the 18-domain process maps](${report.learning_guide_url})` : "not available for this run"}.\n- Evidence is job-linked; skipped and unrun tests are never PASS.\n\n| ID | Domain | Status | DB / Process / API / Integration / Security / UI / UX / Performance | First failing job | First error | Evidence artifacts |\n|---|---|---|---|---|---|---|\n${rows}\n\n### First failure\n\n${report.domains.find(d=>d.first_error)?.first_error || "No failure annotation extracted; inspect linked job logs."}\n\n### Evidence artifacts\n\n${report.artifacts.map(a=>`- [${a.name}](${a.url})`).join("\n")||"- No artifacts published."}\n`;
   if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY,md);
   console.log(JSON.stringify(report,null,2));
