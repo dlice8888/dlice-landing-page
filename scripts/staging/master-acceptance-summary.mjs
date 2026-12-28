@@ -116,13 +116,28 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
     name==="branch_concurrency_preflight" && result==="success" && env.BRANCH_CONCURRENCY_EXECUTED!=="true" ? "BLOCKED" :
     result==="success" ? "PASS" : result==="failure" ? "FAIL" : "BLOCKED"
   ]));
+  const blockedReasons = {};
+  for (const [name, result] of Object.entries(raw)) {
+    if (gates[name] !== "BLOCKED") continue;
+    blockedReasons[name] =
+      name === "cross_module_write_boundaries" && result === "blocked" ? "release_gate_closed_before_mutation_authorization" :
+      name === "backup_restore_preflight" && result === "success" && env.BACKUP_EXECUTED !== "true" ? "backup_restore_step_not_executed" :
+      name === "branch_concurrency_preflight" && result === "success" && env.BRANCH_CONCURRENCY_EXECUTED !== "true" ? "branch_concurrency_step_not_executed" :
+      name === "workflow_consolidation" && result === "success" && env.WORKFLOW_COMPLETE === "false" ? "workflow_inventory_not_yet_consolidated" :
+      name === "workflow_consolidation" && result === "success" ? "workflow_inventory_completion_not_proven" :
+      name === "migration_reconciliation" && result === "success" && env.MIGRATION_E6_READY === "false" ? "hosted_migrations_pending_operator_approval" :
+      name === "migration_reconciliation" && result === "success" ? "migration_readiness_not_proven" :
+      name === "authenticated_e6" && env.CONFIRM_MUTATIONS !== "true" ? "mutation_confirmation_not_provided" :
+      result === "cancelled" ? "job_cancelled_before_acceptance" :
+      result === "skipped" ? "required_gate_not_executed" : "job_result_missing_or_unrecognized";
+  }
   const hasFailure = Object.values(gates).includes("FAIL") || domainRows.some(d=>d.status==="FAIL");
   const allPass = Object.values(gates).every(x=>x==="PASS") && domainRows.every(d=>d.status==="PASS");
   return {
     schema_version:3, product:"D’Lice Business System Acceptance & Learning Dashboard",
     candidate_sha:env.CANDIDATE_SHA || null, run_id:env.GITHUB_RUN_ID || null,
     run_url:runUrl, status:hasFailure?"FAIL":allPass?"PASS":"BLOCKED",
-    gates, confirmations:{read_only_migration_reconciliation:env.CONFIRM_READ_ONLY==="true",staging_mutations:env.CONFIRM_MUTATIONS==="true"},
+    gates, blocked_reasons:blockedReasons, confirmations:{read_only_migration_reconciliation:env.CONFIRM_READ_ONLY==="true",staging_mutations:env.CONFIRM_MUTATIONS==="true"},
     domain_count:18, layer_count:8, domains:domainRows,
     artifacts:artifactLinks, release_gates_opened:false, business_payloads_sent_by_orchestrator:false,
   };
