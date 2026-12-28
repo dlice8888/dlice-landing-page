@@ -17,6 +17,7 @@ const passing = {
   WORKFLOW: "success",
   WORKFLOW_COMPLETE: "true",
   TENANT: "success",
+  CROSS_MODULE: "success",
   MIGRATION: "success",
   MIGRATION_E6_READY: "true",
   E6: "success",
@@ -46,6 +47,19 @@ test("read-only reconciliation with four or five exact pending hosted migrations
   assert.equal(report.gates.authenticated_e6, "BLOCKED");
 });
 
+test("P01-P15 PASS remains distinct when cross-module write probes are safely blocked by closed release gates", () => {
+  const report = buildAcceptanceSummary({
+    ...passing,
+    CROSS_MODULE: "blocked",
+    E6: "skipped",
+    CONFIRM_MUTATIONS: "false",
+  });
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.gates.tenant_isolation_p01_p15, "PASS");
+  assert.equal(report.gates.cross_module_write_boundaries, "BLOCKED");
+  assert.equal(report.blocked_reasons.cross_module_write_boundaries, "release_gate_closed_before_mutation_authorization");
+  assert.equal(report.gates.authenticated_e6, "BLOCKED");
+});
 test("P0 public, browser and CORS checks are mandatory before Staging E6", () => {
   const report = buildAcceptanceSummary({ ...passing, PUBLIC_P0: "skipped", E6: "skipped" });
   assert.equal(report.status, "BLOCKED");
