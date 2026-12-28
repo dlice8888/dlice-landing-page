@@ -5,6 +5,7 @@
  * Required: PREVIEW_URL (must be the staging Vercel Preview, never production).
  */
 import { chromium, devices } from "playwright";
+import { mkdir } from "node:fs/promises";
 import assert from "node:assert/strict";
 
 const base = process.env.PREVIEW_URL?.replace(/\/$/, "");
@@ -21,6 +22,7 @@ if (!parsed.hostname.endsWith(".vercel.app") || ["dlice.vercel.app", "dlice-land
 const browser = await chromium.launch({ headless: true });
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const results = [];
+await mkdir("artifacts/ui-ux", { recursive: true });
 async function configurePage(page) {
   if (bypassSecret) await page.setExtraHTTPHeaders({ "x-vercel-protection-bypass": bypassSecret });
 }
@@ -57,6 +59,7 @@ try {
     assert.equal(await desktop.locator("#previewPosition").inputValue(), "owner");
     await desktop.locator("#previewModeNotice").waitFor({ state: "visible" });
     await desktop.locator("#previewWorkspacePanel").waitFor({ state: "visible" });
+    await desktop.screenshot({ path: "artifacts/ui-ux/erp-owner-desktop.png", fullPage: true });
     await desktop.getByRole("link", { name: "Halaman Login" }).waitFor({ state: "visible" });
     assert.equal(await desktop.locator("#username").count(), 0, "ERP preview must not embed the separate Login page");
     const overflow = await desktop.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -88,6 +91,7 @@ try {
       return { width: r.width, height: r.height };
     });
     assert.ok(tapTarget.height >= 40, `jobdesk selector target too small: ${JSON.stringify(tapTarget)}`);
+    await mobile.screenshot({ path: "artifacts/ui-ux/erp-cashier-mobile.png", fullPage: true });
   });
 
   const homepage = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -99,6 +103,7 @@ try {
     assert.match(await homepage.title(), /D’Lice/i);
     const overflow = await homepage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     assert.equal(overflow, false, "homepage has horizontal overflow at mobile width");
+    await homepage.screenshot({ path: "artifacts/ui-ux/landing-mobile.png", fullPage: true });
   });
 } finally {
   await browser.close();
