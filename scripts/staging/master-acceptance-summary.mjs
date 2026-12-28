@@ -1,27 +1,14 @@
 import { mkdir, writeFile, appendFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
+import { readFileSync } from "node:fs";
 
-const LAYERS = ["database","business_process","backend_api","integrations","security","ui","ux","performance"];
-const DOMAINS = [
-  ["D01","Executive Command Center",{business_process:["owner-command-center-contract"],backend_api:["owner-command-center-contract","owner-command-center-runtime"],security:["owner-command-center-runtime"],database:["disposable-migration-replay"]}],
-  ["D02","POS & Checkout",{database:["disposable-migration-replay","cashier-pos-e6"],business_process:["cashier-pos-e6","resolver-boundaries"],backend_api:["cashier-pos-e6","resolver-boundaries"],integrations:["midtrans-provider-contracts"],security:["cashier-access-verification","tenant-isolation"],ui:["browser-smoke"],ux:["browser-smoke"],performance:["branch-concurrency"]}],
-  ["D03","Order Management",{database:["disposable-migration-replay","crm-disposable-replay"],business_process:["authenticated-reseller-order","cookies-reseller-order","authenticated-reseller-e6"],backend_api:["authenticated-reseller-order","resolver-boundaries"],integrations:["midtrans-provider-contracts"],security:["tenant-isolation"],ui:["browser-smoke"],ux:["browser-smoke"],performance:["branch-concurrency"]}],
-  ["D04","Kitchen & Production",{database:["disposable-migration-replay","branch-operations-disposable-replay"],business_process:["kitchen-kds-offline-contract","cashier-pos-e6"],backend_api:["kitchen-kds-offline-contract"],security:["tenant-isolation"],ui:["browser-smoke"],ux:["browser-smoke"],performance:["branch-concurrency"]}],
-  ["D05","Menu & Recipe",{database:["disposable-migration-replay","crm-disposable-replay"],business_process:["feature-evidence-acceptance"],backend_api:["feature-evidence-acceptance"],security:["tenant-isolation"],ui:["browser-smoke"],ux:["browser-smoke"]}],
-  ["D06","Inventory & Warehouse",{database:["disposable-migration-replay","stock-transfer-tenant-boundary"],business_process:["stock-transfer-tenant-boundary","branch-operations-disposable-replay"],backend_api:["stock-transfer-tenant-boundary"],security:["stock-transfer-tenant-boundary","tenant-isolation"],performance:["branch-concurrency"]}],
-  ["D07","Procurement & Supplier",{database:["disposable-migration-replay","procurement-receiving-contract"],business_process:["procurement-requisition-contract","procurement-receiving-contract","procurement-positive-e2e"],backend_api:["procurement-requisition-contract","procurement-receiving-contract"],integrations:["feature-evidence-acceptance"],security:["tenant-isolation","procurement-positive-e2e"]}],
-  ["D08","Branch Operations",{database:["branch-operations-disposable-replay","disposable-migration-replay"],business_process:["branch-operations-disposable-replay","cashier-pos-e6"],backend_api:["branch-operations-disposable-replay"],security:["tenant-isolation"],ui:["browser-smoke"],ux:["browser-smoke"],performance:["branch-concurrency"]}],
-  ["D09","Delivery & Fulfillment",{database:["disposable-migration-replay"],business_process:["authenticated-reseller-e6","authenticated-reseller-order"],backend_api:["authenticated-reseller-e6"],integrations:["midtrans-provider-contracts"],security:["tenant-isolation"],ui:["browser-smoke"],ux:["browser-smoke"]}],
-  ["D10","CRM & Loyalty",{database:["crm-disposable-replay"],business_process:["crm-disposable-replay"],backend_api:["crm-disposable-replay"],security:["tenant-isolation"],performance:["branch-concurrency"]}],
-  ["D11","Finance & Accounting",{database:["disposable-migration-replay","cashier-pos-e6"],business_process:["cashier-pos-e6","authenticated-reseller-e6"],backend_api:["cashier-pos-e6"],integrations:["midtrans-provider-contracts"],security:["qa-finance-controller-provisioning"],performance:["branch-concurrency"]}],
-  ["D12","HR & Workforce",{database:["crm-disposable-replay"],business_process:["qa-finance-controller-provisioning","staging-it-identity-provisioning"],backend_api:["staging-it-identity-provisioning"],security:["tenant-isolation","cashier-access-verification"]}],
-  ["D13","Franchise & Expansion",{database:["disposable-migration-replay"],business_process:["feature-evidence-acceptance"],backend_api:["feature-evidence-acceptance"],security:["tenant-isolation"],performance:["branch-concurrency"]}],
-  ["D14","BI & Analytics",{database:["crm-disposable-replay"],business_process:["feature-evidence-acceptance"],backend_api:["feature-evidence-acceptance"],security:["tenant-isolation"],performance:["branch-concurrency"]}],
-  ["D15","Admin & Access Control",{database:["disposable-migration-replay"],business_process:["cashier-access-verification","owner-cashier-access-attestation"],backend_api:["rest-deny","owner-command-center-runtime"],security:["rest-deny","owner-command-center-runtime","tenant-isolation"]}],
-  ["D16","SaaS Tenant Management",{database:["disposable-migration-replay"],business_process:["tenant-isolation"],backend_api:["tenant-isolation"],security:["tenant-isolation","rest-deny"],performance:["branch-concurrency"]}],
-  ["D17","Integrations & Automation",{database:["disposable-migration-replay"],business_process:["midtrans-provider-contracts"],backend_api:["midtrans-provider-contracts"],integrations:["midtrans-provider-contracts","feature-evidence-acceptance"],security:["mutation-policy","rest-deny"]}],
-  ["D18","Quality / Compliance / Security",{database:["disposable-migration-replay","backup-restore"],business_process:["workflow-consolidation"],backend_api:["public-p0","cors-probes"],integrations:["midtrans-provider-contracts"],security:["mutation-policy","tenant-isolation","rest-deny"],ui:["browser-smoke"],ux:["browser-smoke"],performance:["branch-concurrency","backup-restore"]}],
-];
+const CONTRACT = JSON.parse(readFileSync(new URL("../../docs/acceptance/18-domain-contract.json", import.meta.url), "utf8"));
+const LAYERS = CONTRACT.domains[0].required_layers.map(layer => layer.id);
+const DOMAINS = CONTRACT.domains.map(domain => [
+  domain.id,
+  domain.name,
+  Object.fromEntries(domain.required_layers.map(layer => [layer.id, layer.job_ids || []])),
+]);
 
 const GATE_ENV = {
   quality_contracts:"QUALITY", mutation_policy:"POLICY", backup_restore_preflight:"BACKUP",
