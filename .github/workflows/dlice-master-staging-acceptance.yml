@@ -10,8 +10,13 @@ on:
         required: true
         type: boolean
         default: false
+      confirm_hosted_migration_dry_run:
+        description: "Run a read-only remote dry-run for the exact audited Staging migrations. This never applies migrations."
+        required: true
+        type: boolean
+        default: false
       confirm_hosted_migration_apply:
-        description: "Authorize applying only the exact pending set for the recognized Staging source baseline: four versions at source=184 or five versions at source=185 (including verified supplier settlement evidence), after disposable replay, backup/restore, and 150-branch preflight PASS."
+        description: "Separate explicit approval to apply exact pending Staging migrations after a reviewed dry-run and all safety preflights PASS."
         required: true
         type: boolean
         default: false
@@ -550,6 +555,7 @@ jobs:
           SOURCE_COUNT: \${{ steps.source-inventory.outputs.source_count }}
           MISSING_REQUIRED_COUNT: \${{ steps.source-inventory.outputs.missing_required_count }}
           MISSING_REQUIRED_CSV: \${{ steps.source-inventory.outputs.missing_required_csv }}
+          CONFIRM_HOSTED_MIGRATION_DRY_RUN: ${{ inputs.confirm_hosted_migration_dry_run }}
           CONFIRM_HOSTED_MIGRATION_APPLY: \${{ inputs.confirm_hosted_migration_apply }}
         shell: bash
         run: |
@@ -580,22 +586,27 @@ jobs:
           }
           count_history /tmp/staging-migrations-readonly.txt
           apply_performed="no"
-          if [[ "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" ]]; then
+          dry_run_performed="no"
+          if [[ "$CONFIRM_HOSTED_MIGRATION_DRY_RUN" == "true" || "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" ]]; then
             if [[ "$source_count" == "184" ]]; then
               expected_pending_versions=(20261129170000 20261223160000 20261224120000 20261227162100)
             elif [[ "$source_count" == "185" ]]; then
               expected_pending_versions=(20261129170000 20261223160000 20261224120000 20261227162100 20261228120000)
             else
-              echo "::error::Unsupported source baseline for hosted migration apply."
+              echo "::error::Unsupported source baseline for hosted migration dry-run/apply."
               exit 1
             fi
-            expected_pending="$(printf '%s\n' "${expected_pending_versions[@]}" | sort)"
+            expected_pending="$(printf "%s\n" "${expected_pending_versions[@]}" | sort)"
             expected_pending_count="${#expected_pending_versions[@]}"
             if [[ "${applied_count}" != "180" || "${pending_count}" != "${expected_pending_count}" || "${remote_only_count}" != "0" || "${missing_required_count}" != "0" || "${pending_versions}" != "${expected_pending}" ]]; then
-              echo "::error::Refusing hosted migration apply. The exact recognized source baseline, remote=180, exact pending set, remote_only=0 and missing_required=0 are required."
+              echo "::error::Refusing hosted migration dry-run/apply. Exact source baseline, remote=180, exact pending set, remote_only=0 and missing_required=0 are required."
               exit 1
             fi
-            echo "Exact pending migration set verified. Running a remote dry-run before apply."
+            if [[ "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" && "$CONFIRM_HOSTED_MIGRATION_DRY_RUN" != "true" ]]; then
+              echo "::error::Hosted apply requires the separate dry-run confirmation input."
+              exit 1
+            fi
+            echo "Running read-only remote dry-run for the exact pending Staging migration set."
             supabase db push --dry-run --remote | tee /tmp/staging-migration-dry-run.txt
             for version in "${expected_pending_versions[@]}"; do
               grep -Fq "$version" /tmp/staging-migration-dry-run.txt || {
@@ -603,11 +614,11 @@ jobs:
                 exit 1
               }
             done
-            echo "Applying only the exact-set verified pending Staging migrations (${expected_pending_count} versions)."
-            supabase db push --yes --remote
-            apply_performed="yes"
-            supabase migration list --remote | tee /tmp/staging-migrations-post-apply.txt
-            count_history /tmp/staging-migrations-post-apply.txt
+            dry_run_performed="yes"
+            if [[ "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" ]]; then
+              echo "::error::Hosted apply is disabled in this run. Review the dry-run artifact and request separate explicit approval before any hosted mutation."
+              exit 1
+            fi
           fi
           if [[ "${source_count}" == "${applied_count}" && "${pending_count}" == "0" && "${remote_only_count}" == "0" && "${missing_required_count}" == "0" ]]; then
             e6_ready=true
