@@ -8808,14 +8808,13 @@
     "verified_at": "2026-12-29",
     "current_refs": {
       "main": "d06f38d00c340afb184455fdd244cc3714805c39",
-      "staging": "3785dc80b68baf142c9cae743a39a4ba955d96bc"
+      "staging": "d6eaf66a07c64384c560c102b33e14e313d848e2"
     },
     "governance": {
       "open_issues": 18,
-      "open_pull_requests": 3,
+      "open_pull_requests": 2,
       "open_pull_request_numbers": [
         532,
-        535,
         537
       ],
       "staging_workflows": [
@@ -8826,31 +8825,6 @@
       ]
     },
     "changes": [
-      {
-        "kind": "draft_pull_request",
-        "number": 535,
-        "issue": 527,
-        "head": "d22b0b800bdf9bc444adbd8360fecb7e29d56458",
-        "title": "[Domain 07] Procurement & Supplier — verified settlement evidence",
-        "status": "OPEN_DRAFT",
-        "compare_to_current_staging": {
-          "ahead": 5,
-          "behind": 84,
-          "changed_files": 5
-        },
-        "ci_run": 52365898715,
-        "ci_conclusion": "success",
-        "ci_scope": "static checks passed; procurement-specific replay/E2E, P01-P15, browser, public P0, CORS and E6 skipped",
-        "vercel": "api-deployments-free-per-day",
-        "pending_migration": "20261228120000_procurement_supplier_settlement_verified_evidence",
-        "blockers": [
-          "rebase against current staging",
-          "focused pgTAP and disposable replay",
-          "Edge Function configuration and private Storage validation",
-          "Finance/AP settlement reconciliation",
-          "separate hosted migration approvals"
-        ]
-      },
       {
         "kind": "draft_pull_request",
         "number": 537,
@@ -8900,7 +8874,7 @@
         "blob_sha": "5ed93280aa68337cc1684066c4f77651eed1259a",
         "assertions": 10,
         "runtime_cases": 3,
-        "status": "COMMITTED; exact-current-head test run not yet confirmed",
+        "status": "CURRENT_STAGING_FILE_VERIFIED_PLAN_10_NOT_YET_EXECUTED",
         "cases": [
           "JSON string true cannot bypass tenant membership",
           "JSON boolean true bypasses membership but still requires active/trial tenant",
@@ -8931,6 +8905,23 @@
         "remote_only_versions": 0,
         "hosted_dry_run": false,
         "hosted_apply": false
+      },
+      {
+        "kind": "draft_pull_request",
+        "number": 535,
+        "issue": 527,
+        "status": "CLOSED_SUPERSEDED",
+        "reason": "Migration and pgTAP settlement test were byte-identical to current Staging; Edge Function difference was predicate ordering only; candidate contract test removed an existing negative assertion. Rollout note was ported to Staging.",
+        "ci_run": 52365898715,
+        "ci_conclusion": "success",
+        "ci_scope": "static-checks and consolidated summary passed; runtime/domain/migration/E6 gates skipped by docs-only push trigger"
+      },
+      {
+        "kind": "staging_documentation",
+        "commit": "d6eaf66a07c64384c560c102b33e14e313d848e2",
+        "file": "docs/implementation/PROCUREMENT_VERIFIED_SETTLEMENT_EVIDENCE.md",
+        "status": "COMMITTED",
+        "note": "Documents source-present migration 20261228120000 and rollout gates; hosted migration remains pending."
       }
     ],
     "workflow_runs": {
