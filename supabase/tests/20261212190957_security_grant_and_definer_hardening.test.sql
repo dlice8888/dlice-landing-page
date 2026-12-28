@@ -4,7 +4,7 @@
 -- or the trusted platform_owner app_metadata claim before returning account type.
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(7);
+SELECT plan(10);
 
 SELECT is((
   SELECT count(*)::integer
@@ -43,6 +43,31 @@ SELECT ok(NOT has_function_privilege('service_role','public.pos_resolve_tenant_a
 
 SELECT ok(has_function_privilege('authenticated','public.pos_resolve_tenant_account_type(uuid)','EXECUTE'),
   'authenticated can execute only the internally guarded tenant account resolver');
+
+-- Runtime regression: a JSON string "true" is not a trusted Platform Owner claim.
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000101',true);
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-000000000101","role":"authenticated","app_metadata":{"platform_owner":"true"}}',true);
+SELECT throws_ok(
+  $test$SELECT public.pos_resolve_tenant_account_type('00000000-0000-0000-0000-000000000201'::uuid)$test$,
+  '42501','POS_TENANT_MEMBERSHIP_REQUIRED',
+  'string "true" platform_owner claim cannot bypass tenant membership');
+
+-- A JSON boolean true may bypass membership, but cannot resolve an inactive/missing tenant.
+SELECT set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-000000000101","role":"authenticated","app_metadata":{"platform_owner":true}}',true);
+SELECT throws_ok(
+  $test$SELECT public.pos_resolve_tenant_account_type('00000000-0000-0000-0000-000000000201'::uuid)$test$,
+  '42501','POS_ACCOUNT_TYPE_LOOKUP_FAILED',
+  'boolean true platform_owner claim bypasses membership but still requires active tenant');
+
+-- Missing caller identity must fail before membership or tenant lookup.
+SELECT set_config('request.jwt.claim.sub','',true);
+SELECT set_config('request.jwt.claims','{"role":"authenticated","app_metadata":{"platform_owner":true}}',true);
+SELECT throws_ok(
+  $test$SELECT public.pos_resolve_tenant_account_type('00000000-0000-0000-0000-000000000201'::uuid)$test$,
+  '42501','POS_ACCOUNT_TYPE_AUTH_REQUIRED',
+  'tenant resolver rejects missing auth.uid');
 
 SELECT * FROM finish();
 ROLLBACK;
