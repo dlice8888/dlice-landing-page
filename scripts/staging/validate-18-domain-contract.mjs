@@ -12,7 +12,9 @@ for (const domain of contract.domains) {
   assert.ok(domain.name && domain.scope && domain.reference_process, domain.id + " metadata is incomplete");
   assert.deepEqual(domain.required_layers.map((x) => x.id), layers, domain.id + " layer matrix is incomplete");
   assert.ok(domain.required_layers.every((x) => x.required && x.evidence_required), domain.id + " cannot silently waive evidence");
+  assert.ok(domain.required_layers.every((x) => Array.isArray(x.job_ids) && x.job_ids.every((id) => typeof id === "string" && id.length > 0)), domain.id + " job mapping must be explicit, even when empty");
   assert.equal(domain.status, "NOT_RUN", domain.id + " must not be pre-certified");
 }
 assert.ok(contract.pass_rule.includes("SKIPPED/NOT_RUN/BLOCKED never count as PASS"));
-console.log("PASS 18-domain acceptance contract: 18 unique domains × 8 evidence-required layers; all initial statuses NOT_RUN.");
+const mappedLayers = contract.domains.reduce((n, domain) => n + domain.required_layers.filter(layer => layer.job_ids.length > 0).length, 0);
+console.log(`PASS 18-domain acceptance contract: 18 unique domains × 8 evidence-required layers; ${mappedLayers}/144 layers mapped to existing workflow jobs; initial statuses NOT_RUN.`);
