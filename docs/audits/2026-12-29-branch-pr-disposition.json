@@ -8808,7 +8808,7 @@
     "verified_at": "2026-12-29",
     "current_refs": {
       "main": "d06f38d00c340afb184455fdd244cc3714805c39",
-      "staging": "da41365c3b64054274c45ac601d002ef91d6fcca"
+      "staging": "3785dc80b68baf142c9cae743a39a4ba955d96bc"
     },
     "governance": {
       "open_issues": 18,
@@ -8831,16 +8831,22 @@
         "number": 535,
         "issue": 527,
         "head": "d22b0b800bdf9bc444adbd8360fecb7e29d56458",
-        "title": "Domain 07 Procurement & Supplier — verified settlement evidence",
+        "title": "[Domain 07] Procurement & Supplier — verified settlement evidence",
         "status": "OPEN_DRAFT",
+        "compare_to_current_staging": {
+          "ahead": 5,
+          "behind": 84,
+          "changed_files": 5
+        },
         "ci_run": 52365898715,
         "ci_conclusion": "success",
-        "ci_scope": "static-checks and consolidated summary passed; domain/runtime/migration/E6 gates skipped by docs-only push trigger",
+        "ci_scope": "static checks passed; procurement-specific replay/E2E, P01-P15, browser, public P0, CORS and E6 skipped",
+        "vercel": "api-deployments-free-per-day",
         "pending_migration": "20261228120000_procurement_supplier_settlement_verified_evidence",
         "blockers": [
           "rebase against current staging",
           "focused pgTAP and disposable replay",
-          "Edge Function config/deployment validation",
+          "Edge Function configuration and private Storage validation",
           "Finance/AP settlement reconciliation",
           "separate hosted migration approvals"
         ]
@@ -8850,44 +8856,105 @@
         "number": 537,
         "issue": 494,
         "head": "c2c9667c974774a4e5ab02aa7a86967e7bb9ba70",
-        "title": "Domain 17 Integrations & Automation — provider contracts",
+        "title": "[Domain 17] Integrations & Automation — payment and payroll provider contracts",
         "status": "OPEN_DRAFT",
+        "compare_to_current_staging": {
+          "ahead": 22,
+          "behind": 107,
+          "changed_files": 18
+        },
         "ci_run": 52077644392,
         "ci_conclusion": "success",
-        "ci_scope": "static, policy, backup/restore, 150-branch, provider, procurement, CORS, CRM replay, PostgreSQL 17 disposable replay and single-workflow gates passed; P01-P15, migration reconciliation and E6 skipped",
-        "vercel": "build-rate-limit; no deployment record",
+        "ci_scope": "static, mutation-policy, backup/restore, 150-branch concurrency, feature/provider contracts, procurement, CORS, CRM, rest-deny, stock-transfer, PostgreSQL 17 disposable replay, single-workflow gates passed; Cashier attestation, public P0, browser, P01-P15, migration reconciliation and E6 skipped",
+        "vercel": "api-deployments-free-per-day",
         "blockers": [
-          "exact-head P01-P15 and E6",
+          "rebase against current staging",
+          "exact-head P01-P15 and authenticated E6",
           "live provider credentials and payout flows remain disabled",
           "independent payroll/bank reconciliation"
+        ]
+      },
+      {
+        "kind": "promotion_pull_request",
+        "number": 532,
+        "status": "OPEN_PROMOTION_ENVELOPE",
+        "head": "3785dc80b68baf142c9cae743a39a4ba955d96bc",
+        "base": "main",
+        "blockers": [
+          "not a domain PR",
+          "broad Staging→main promotion envelope; do not merge wholesale"
         ]
       },
       {
         "kind": "draft_pull_request",
         "number": 536,
         "issue": 337,
-        "title": "Domain 16 SaaS Tenant Management — OIDC tenant session broker",
+        "title": "[Domain 16] SaaS Tenant Management — OIDC tenant session broker",
         "status": "CLOSED_SUPERSEDED",
-        "reason": "8 of 10 files byte-identical to current Staging; two remaining docs/test files contained stale migration-path assumptions. Current Staging already has the broker source/config; workflow integration and Tenant A/B runtime acceptance remain incomplete."
+        "reason": "8/10 candidate files byte-identical to current Staging; remaining docs/test paths were stale. Current Staging has broker source/config; master-workflow integration and Tenant A/B runtime acceptance remain incomplete."
       },
       {
         "kind": "security_test_update",
-        "commit": "31a51ed43a8279effa020e84c0c5f96a718861f6",
+        "commit": "9f836e3329a1ab69051304df7c370694728b2db3",
         "file": "supabase/tests/20261212190957_security_grant_and_definer_hardening.test.sql",
-        "blob_sha": "d4d40d867dec3cc6a99d2150576e392bb82f1826",
-        "assertions": 7,
-        "status": "COMMITTED_NOT_YET_EXECUTED"
+        "blob_sha": "5ed93280aa68337cc1684066c4f77651eed1259a",
+        "assertions": 10,
+        "runtime_cases": 3,
+        "status": "COMMITTED; exact-current-head test run not yet confirmed",
+        "cases": [
+          "JSON string true cannot bypass tenant membership",
+          "JSON boolean true bypasses membership but still requires active/trial tenant",
+          "missing auth.uid rejected"
+        ]
       },
       {
         "kind": "security_assessment",
         "status": "READ_ONLY_VERIFIED",
         "findings": {
-          "branch_product_daily_capacity_policy": "RLS enabled; anon/authenticated SELECT denied; service_role SELECT allowed; no policy is intentional for server-only table",
-          "pos_resolve_tenant_account_type": "SECURITY DEFINER with empty search_path; anon=false; authenticated=true; service_role=false; body validates auth.uid and active membership or trusted platform_owner app_metadata",
-          "leaked_password_protection": "DISABLED; requires Supabase Auth settings change; no settings-write capability available in this connection"
+          "branch_product_daily_capacity_policy": "RLS enabled; no policies; anon/authenticated have no table grants; service_role SELECT allowed. Default-deny/server-only posture confirmed.",
+          "pos_resolve_tenant_account_type": "Live Staging function is SECURITY DEFINER with empty search_path; anon=false, authenticated=true, service_role=false. Live body still uses text extraction `app_metadata ->> platform_owner = 'true'`, which accepts JSON string true. Pending migration 20261227162100 changes to strict JSON boolean; hosted migration not applied.",
+          "leaked_password_protection": "DISABLED; Auth settings write capability not available in this connection."
         }
+      },
+      {
+        "kind": "migration_reconciliation",
+        "status": "SOURCE_VERIFIED_HOSTED_APPLY_PENDING",
+        "source_migration_files": 185,
+        "hosted_applied_versions": 180,
+        "pending_versions": [
+          "20261129170000",
+          "20261223160000",
+          "20261224120000",
+          "20261227162100",
+          "20261228120000"
+        ],
+        "remote_only_versions": 0,
+        "hosted_dry_run": false,
+        "hosted_apply": false
       }
     ],
+    "workflow_runs": {
+      "previous_audit_run": {
+        "id": 52365378813,
+        "sha": "08222cd8af19c0ce04324fac25ecd6ae9a1a44e6",
+        "conclusion": "success"
+      },
+      "prior_inventory_run": {
+        "id": 52364721317,
+        "sha": "5c8208f2a7594cc3374cb4081287bbec07421ddf",
+        "conclusion": "success"
+      },
+      "da413_run": {
+        "id": 52365895390,
+        "sha": "da41365c3b64054274c45ac601d002ef91d6fcca",
+        "status": "in_progress"
+      },
+      "latest_current_head_run": {
+        "id": 52366255320,
+        "sha": "3785dc80b68baf142c9cae743a39a4ba955d96bc",
+        "status": "pending"
+      }
+    },
     "safety": {
       "no_branch_refs_deleted": true,
       "no_refs_force_moved": true,
