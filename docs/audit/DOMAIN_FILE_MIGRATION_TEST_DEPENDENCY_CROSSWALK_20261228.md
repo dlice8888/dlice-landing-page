@@ -121,3 +121,13 @@ A fresh read-only query against the live Staging project `higoadrzxnhzbbwhdbmh` 
 - All 185 source migration versions reconcile to 180 remote applied versions plus exactly 5 source-only pending versions; remote-only=0, source duplicate versions=0. No remote migration was applied.
 
 P01–P15 remain blocked until trusted `workflow_dispatch` on `refs/heads/staging` with `confirm_read_only_reconciliation=true`, after the master workflow is integrated. The current connector exposes no workflow-dispatch action. Authenticated E6 remains separately blocked pending explicit staging-mutation approval. Do not open tenant release flags.
+
+## Cashier Owner verification and migration inventory forward repair — 2026-12-28
+
+The earlier 185-source / 180-applied / five-pending count above is a historical read-only snapshot and is superseded for the current PR #519 candidate. The candidate adds forward migration `20261228130000_audit_idempotent_cashier_access_verification.sql`, bringing the source inventory to 186 while the last verified remote Staging history remains at 180 applied, six pending, and zero remote-only.
+
+The repair is required because `dlice_set_tenant_cashier_access_atomic` previously returned `changed=false` without a durable Owner audit event when the Cashier membership and global profile were already POS-only. The new migration appends `tenant_membership_cashier_access_verified` with `verification_only=true` on that idempotent path and returns `verified=true`; it does not rewrite the already-correct membership or profile. The existing pgTAP test now asserts both the idempotent result and the distinct verification event.
+
+The exact six pending source versions are `20261129170000`, `20261223160000`, `20261224120000`, `20261227162100`, `20261228120000`, and `20261228130000`. The master workflow now accepts the 186-source candidate only with that exact pending set. Hosted dry-run remains after exact-head CI and Staging alignment; apply and staging mutations still require separate explicit approvals.
+
+The Cashier workflow cycle is corrected by placing Owner attestation in its own job, gated by `confirm_cashier_access_attestation=true`, `confirm_staging_mutations=true`, and migration parity. Read-only Cashier verification depends on that job; POS E6 separately requires both the global mutation confirmation and its POS-specific confirmation. No Owner attestation or business transaction has been executed.
