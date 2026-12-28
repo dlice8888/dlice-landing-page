@@ -635,7 +635,7 @@ jobs:
               exit 1
             fi
             echo "Running read-only remote dry-run for the exact pending Staging migration set."
-            supabase db push --include-all --dry-run --remote | tee /tmp/staging-migration-dry-run.txt
+            supabase db push --include-all --dry-run --remote 2>&1 | tee /tmp/staging-migration-dry-run.txt
             for version in "${expected_pending_versions[@]}"; do
               grep -Fq "$version" /tmp/staging-migration-dry-run.txt || {
                 echo "::error::Dry-run did not include expected pending version $version."
@@ -1089,7 +1089,7 @@ jobs:
   owner-command-center-contract:
     name: owner-command-center-contract
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.owner_contract == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227')
+    if: needs.legacy-contract-path-filter.outputs.owner_contract == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -1108,7 +1108,7 @@ jobs:
   owner-command-center-runtime:
     name: Owner-only read access and non-owner denial
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.owner_runtime == 'true'
+    if: needs.legacy-contract-path-filter.outputs.owner_runtime == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 10
@@ -1188,7 +1188,7 @@ jobs:
   procurement-requisition-contract:
     name: procurement-requisition-contract
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.procurement == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227')
+    if: needs.legacy-contract-path-filter.outputs.procurement == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -1245,7 +1245,7 @@ jobs:
   kitchen-kds-offline-contract:
     name: kitchen-kds-offline-contract
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.kitchen == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227')
+    if: needs.legacy-contract-path-filter.outputs.kitchen == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -1263,7 +1263,7 @@ jobs:
   rest-deny:
     name: rest-deny
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.rest_deny == 'true'
+    if: needs.legacy-contract-path-filter.outputs.rest_deny == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -2367,16 +2367,45 @@ jobs:
     name: Staging E6 fixture inventory / guarded cleanup preflight
     needs:
       - quality-contracts
+      - workflow-consolidation
       - mutation-policy
+      - tenant-isolation
+      - migration-reconciliation
       - backup-restore
       - branch-concurrency
+      - authenticated-e6
+      - legacy-contract-path-filter
+      - owner-command-center-contract
+      - owner-command-center-runtime
+      - feature-evidence-acceptance
+      - midtrans-provider-contracts
+      - internal-table-deny-policy-contract
+      - procurement-requisition-contract
+      - procurement-receiving-contract
+      - procurement-contract
+      - kitchen-kds-offline-contract
+      - rest-deny
       - public-p0
       - browser-smoke
       - cors-probes
-      - workflow-consolidation
-      - tenant-isolation
-      - migration-reconciliation
-      - authenticated-e6
+      - cashier-access-verification
+      - cashier-pos-e6
+      - owner-cashier-access-attestation
+      - procurement-positive-e2e
+      - owner-import
+      - resolver-boundaries
+      - authenticated-reseller-e6
+      - cookies-reseller-order
+      - authenticated-reseller-order
+      - provision-reseller-permission-fixture
+      - qa-finance-controller-provisioning
+      - staging-it-identity-provisioning
+      - owner-auth-repair
+      - e6-fixture-cleanup
+      - branch-operations-disposable-replay
+      - crm-disposable-replay
+      - stock-transfer-tenant-boundary
+      - disposable-migration-replay
     if: >-
       github.ref == 'refs/heads/staging'
       && github.event_name == 'workflow_dispatch'
@@ -2654,7 +2683,7 @@ jobs:
   stock-transfer-tenant-boundary:
     name: Stock transfer same-tenant boundary regression
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.stock_transfer == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227')
+    if: needs.legacy-contract-path-filter.outputs.stock_transfer == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227')
     runs-on: ubuntu-latest
     timeout-minutes: 8
     services:
@@ -2759,6 +2788,9 @@ jobs:
       - migration-reconciliation
       - authenticated-e6
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
     steps:
       - name: Checkout exact candidate SHA
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -2790,6 +2822,8 @@ jobs:
           CONFIRM_READ_ONLY: ${{ inputs.confirm_read_only_reconciliation }}
           CONFIRM_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
           CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JOB_RESULTS: ${{ toJSON(needs) }}
         run: node scripts/staging/master-acceptance-summary.mjs
       - name: Upload consolidated acceptance summary
         if: always()
