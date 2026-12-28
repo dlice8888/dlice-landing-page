@@ -1338,7 +1338,7 @@ jobs:
   browser-smoke:
     name: Staging browser smoke
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.p0_browser == 'true'
+    if: needs.legacy-contract-path-filter.outputs.p0_browser == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: staging
@@ -1373,7 +1373,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: staging-browser-smoke-results-${{ github.run_id }}
-          path: browser-smoke-results.log
+          path: |
+            browser-smoke-results.log
+            artifacts/ui-ux/
           if-no-files-found: ignore
           retention-days: 14
 
