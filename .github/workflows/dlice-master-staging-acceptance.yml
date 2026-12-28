@@ -616,8 +616,11 @@ jobs:
             done
             dry_run_performed="yes"
             if [[ "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" ]]; then
-              echo "::error::Hosted apply is disabled in this run. Review the dry-run artifact and request separate explicit approval before any hosted mutation."
-              exit 1
+              echo "Separate apply approval received; applying only the exact dry-run-verified pending Staging migrations."
+              supabase db push --yes --remote
+              apply_performed="yes"
+              supabase migration list --remote | tee /tmp/staging-migrations-post-apply.txt
+              count_history /tmp/staging-migrations-post-apply.txt
             fi
           fi
           if [[ "${source_count}" == "${applied_count}" && "${pending_count}" == "0" && "${remote_only_count}" == "0" && "${missing_required_count}" == "0" ]]; then
