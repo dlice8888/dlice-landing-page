@@ -19,7 +19,7 @@ for (const domain of contract.domains) {
 }
 assert.ok(contract.pass_rule.includes("SKIPPED/NOT_RUN/BLOCKED never count as PASS"));
 const workflow = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
-const actualJobIds = [...workflow.matchAll(/^  ([a-zA-Z0-9_-]+):\\s*$/gm)]
+const actualJobIds = [...workflow.matchAll(/^  ([a-zA-Z0-9_-]+):\s*$/gm)]
   .map(match => match[1])
   .filter(id => !["workflow_dispatch","push","pull_request","schedule"].includes(id) && id !== "acceptance-summary")
   .sort();
