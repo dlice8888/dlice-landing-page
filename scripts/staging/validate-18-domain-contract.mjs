@@ -24,7 +24,7 @@ const actualJobIds = [...workflow.matchAll(/^  ([a-zA-Z0-9_-]+):\s*$/gm)]
   .filter(id => !["workflow_dispatch","push","pull_request","schedule"].includes(id) && id !== "acceptance-summary")
   .sort();
 assert.deepEqual(actualJobIds, [...contract.workflow_job_inventory].sort(), "workflow job inventory must exactly match all non-summary jobs");
-const workflowLines = workflow.split(String.fromCharCode(10));
+const workflowLines = workflow.split(String.fromCharCode(10)).map(line => line.trimEnd());
 const jobsSectionStart = workflowLines.findIndex(line => line === "jobs:");
 assert.ok(jobsSectionStart >= 0, "workflow must declare jobs");
 const jobStarts = [];
