@@ -552,11 +552,11 @@ jobs:
       - name: Reconcile exact source/remote versions and optionally apply approved Staging migrations
         id: verify-history
         env:
-          SOURCE_COUNT: \${{ steps.source-inventory.outputs.source_count }}
-          MISSING_REQUIRED_COUNT: \${{ steps.source-inventory.outputs.missing_required_count }}
-          MISSING_REQUIRED_CSV: \${{ steps.source-inventory.outputs.missing_required_csv }}
+          SOURCE_COUNT: ${{ steps.source-inventory.outputs.source_count }}
+          MISSING_REQUIRED_COUNT: ${{ steps.source-inventory.outputs.missing_required_count }}
+          MISSING_REQUIRED_CSV: ${{ steps.source-inventory.outputs.missing_required_csv }}
           CONFIRM_HOSTED_MIGRATION_DRY_RUN: ${{ inputs.confirm_hosted_migration_dry_run }}
-          CONFIRM_HOSTED_MIGRATION_APPLY: \${{ inputs.confirm_hosted_migration_apply }}
+          CONFIRM_HOSTED_MIGRATION_APPLY: ${{ inputs.confirm_hosted_migration_apply }}
         shell: bash
         run: |
           set -euo pipefail
@@ -571,9 +571,9 @@ jobs:
             20261208144511
             20261211131231
           )
-          for version in "\${versions[@]}"; do
-            if grep -Fq "\${version}" /tmp/staging-migrations-readonly.txt; then
-              echo "::error::Retired/superseded migration version \${version} remains in active history."
+          for version in "${versions[@]}"; do
+            if grep -Fq "${version}" /tmp/staging-migrations-readonly.txt; then
+              echo "::error::Retired/superseded migration version ${version} remains in active history."
               exit 1
             fi
           done
@@ -648,8 +648,8 @@ jobs:
             echo "- Source migration files: $source_count"
             echo "- Remote applied history rows: $applied_count"
             echo "- Local-only pending source rows: $pending_count"
-            echo "- Pending versions: \${pending_versions//$'\n'/,}"
-            echo "- Missing required source versions: \${missing_required_csv:-none}"
+            echo "- Pending versions: ${pending_versions//$'\n'/,}"
+            echo "- Missing required source versions: ${missing_required_csv:-none}"
             echo "- Remote-only history rows: $remote_only_count"
             echo "- Reconciliation state: $reconciliation_state"
             echo "- Authenticated E6 eligible: $e6_ready"
@@ -657,7 +657,7 @@ jobs:
             echo "- Hosted migration apply executed: $apply_performed"
             echo "- Migration apply command: supabase db push --yes --remote (only after exact-set dry-run)"
             echo "- Production access/change: none"
-          } >> "\${GITHUB_STEP_SUMMARY}"
+          } >> "${GITHUB_STEP_SUMMARY}"
       - name: Upload sanitized migration reconciliation evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
