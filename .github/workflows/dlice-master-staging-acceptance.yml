@@ -389,7 +389,7 @@ jobs:
             "- BLOCKED means the closed fail-closed release gate prevented authorization evaluation; it is not an authorization denial and is never counted as PASS.",
             "- Uncertified mutation probes remain HTTP 423 / BLOCKED until separately approved and certified; no business payload is sent by this acceptance workflow.",
             "",
-            "| Probe | Status | Timestamp (UTC) | Result |";
+            "| Probe | Status | Timestamp (UTC) | Result |",
             "|---|---|---|---|",
             ...rows,
             "",
