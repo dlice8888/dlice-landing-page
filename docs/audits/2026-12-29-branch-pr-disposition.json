@@ -8808,7 +8808,7 @@
     "verified_at": "2026-12-29",
     "current_refs": {
       "main": "d06f38d00c340afb184455fdd244cc3714805c39",
-      "staging": "d6eaf66a07c64384c560c102b33e14e313d848e2"
+      "staging": "e7fb407d6555b8ba13ee35c9e23357f1485592b5"
     },
     "governance": {
       "open_issues": 18,
@@ -8831,7 +8831,7 @@
         "issue": 494,
         "head": "c2c9667c974774a4e5ab02aa7a86967e7bb9ba70",
         "title": "[Domain 17] Integrations & Automation — payment and payroll provider contracts",
-        "status": "OPEN_DRAFT",
+        "status": "OPEN_DRAFT_STALE_BASE",
         "compare_to_current_staging": {
           "ahead": 22,
           "behind": 107,
@@ -8846,7 +8846,14 @@
           "exact-head P01-P15 and authenticated E6",
           "live provider credentials and payout flows remain disabled",
           "independent payroll/bank reconciliation"
-        ]
+        ],
+        "current_base_drift": {
+          "ahead_by": 22,
+          "behind_by": 112,
+          "changed_paths": 18,
+          "review_required": "rebase or port delta to current Staging; prior workflow success does not transfer to new SHA"
+        },
+        "workflow_run_url": "https://github.com/dlice8888/dlice-landing-page/actions/runs/52077644392"
       },
       {
         "kind": "promotion_pull_request",
