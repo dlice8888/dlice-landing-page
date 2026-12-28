@@ -19,6 +19,11 @@ for (const domain of contract.domains) {
 }
 assert.ok(contract.pass_rule.includes("SKIPPED/NOT_RUN/BLOCKED never count as PASS"));
 const workflow = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
+const actualJobIds = [...workflow.matchAll(/^  ([a-zA-Z0-9_-]+):\\s*$/gm)]
+  .map(match => match[1])
+  .filter(id => !["workflow_dispatch","push","pull_request","schedule"].includes(id) && id !== "acceptance-summary")
+  .sort();
+assert.deepEqual(actualJobIds, [...contract.workflow_job_inventory].sort(), "workflow job inventory must exactly match all non-summary jobs");
 for (const jobId of contract.workflow_job_inventory) {
   assert.match(workflow, new RegExp("^  " + jobId + ":\\s*$", "m"), "workflow job is missing: " + jobId);
 }
