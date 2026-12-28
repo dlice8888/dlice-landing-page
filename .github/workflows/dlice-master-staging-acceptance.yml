@@ -653,6 +653,7 @@ jobs:
             echo "- Remote-only history rows: $remote_only_count"
             echo "- Reconciliation state: $reconciliation_state"
             echo "- Authenticated E6 eligible: $e6_ready"
+            echo "- Remote dry-run executed: $dry_run_performed"
             echo "- Hosted migration apply executed: $apply_performed"
             echo "- Migration apply command: supabase db push --yes --remote (only after exact-set dry-run)"
             echo "- Production access/change: none"
@@ -662,7 +663,10 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: staging-migration-history-reconciliation-${{ github.run_id }}
-          path: /tmp/staging-migrations-readonly.txt
+          path: |
+            /tmp/staging-migrations-readonly.txt
+            /tmp/staging-migration-dry-run.txt
+            /tmp/staging-migrations-post-apply.txt
           if-no-files-found: warn
           retention-days: 30
   backup-restore:
