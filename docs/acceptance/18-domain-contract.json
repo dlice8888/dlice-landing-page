@@ -111,7 +111,10 @@
           "evidence_required": true,
           "job_ids": [
             "cashier-pos-e6",
-            "resolver-boundaries"
+            "resolver-boundaries",
+            "owner-import",
+            "cashier-access-verification",
+            "cookies-reseller-order"
           ]
         },
         {
@@ -120,7 +123,8 @@
           "evidence_required": true,
           "job_ids": [
             "cashier-pos-e6",
-            "resolver-boundaries"
+            "resolver-boundaries",
+            "owner-import"
           ]
         },
         {
@@ -137,7 +141,8 @@
           "evidence_required": true,
           "job_ids": [
             "cashier-access-verification",
-            "tenant-isolation"
+            "tenant-isolation",
+            "resolver-boundaries"
           ]
         },
         {
@@ -259,7 +264,8 @@
           "evidence_required": true,
           "job_ids": [
             "kitchen-kds-offline-contract",
-            "cashier-pos-e6"
+            "cashier-pos-e6",
+            "cookies-reseller-order"
           ]
         },
         {
@@ -468,7 +474,8 @@
           "job_ids": [
             "procurement-requisition-contract",
             "procurement-receiving-contract",
-            "procurement-positive-e2e"
+            "procurement-positive-e2e",
+            "procurement-contract"
           ]
         },
         {
@@ -745,7 +752,8 @@
           "evidence_required": true,
           "job_ids": [
             "cashier-pos-e6",
-            "authenticated-reseller-e6"
+            "authenticated-reseller-e6",
+            "qa-finance-controller-provisioning"
           ]
         },
         {
@@ -753,7 +761,8 @@
           "required": true,
           "evidence_required": true,
           "job_ids": [
-            "cashier-pos-e6"
+            "cashier-pos-e6",
+            "qa-finance-controller-provisioning"
           ]
         },
         {
@@ -839,7 +848,8 @@
           "evidence_required": true,
           "job_ids": [
             "tenant-isolation",
-            "cashier-access-verification"
+            "cashier-access-verification",
+            "qa-finance-controller-provisioning"
           ]
         },
         {
@@ -1021,7 +1031,9 @@
           "evidence_required": true,
           "job_ids": [
             "rest-deny",
-            "owner-command-center-runtime"
+            "owner-command-center-runtime",
+            "cashier-access-verification",
+            "internal-table-deny-policy-contract"
           ]
         },
         {
@@ -1037,20 +1049,29 @@
           "job_ids": [
             "rest-deny",
             "owner-command-center-runtime",
-            "tenant-isolation"
+            "tenant-isolation",
+            "internal-table-deny-policy-contract",
+            "provision-reseller-permission-fixture",
+            "owner-auth-repair",
+            "staging-it-identity-provisioning",
+            "qa-finance-controller-provisioning"
           ]
         },
         {
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "performance",
@@ -1104,7 +1125,8 @@
           "evidence_required": true,
           "job_ids": [
             "tenant-isolation",
-            "rest-deny"
+            "rest-deny",
+            "provision-reseller-permission-fixture"
           ]
         },
         {
@@ -1167,6 +1189,7 @@
           "evidence_required": true,
           "job_ids": [
             "midtrans-provider-contracts",
+            "cors-probes",
             "feature-evidence-acceptance"
           ]
         },
@@ -1176,7 +1199,8 @@
           "evidence_required": true,
           "job_ids": [
             "mutation-policy",
-            "rest-deny"
+            "rest-deny",
+            "cors-probes"
           ]
         },
         {
@@ -1213,7 +1237,8 @@
           "evidence_required": true,
           "job_ids": [
             "disposable-migration-replay",
-            "backup-restore"
+            "backup-restore",
+            "migration-reconciliation"
           ]
         },
         {
@@ -1221,7 +1246,11 @@
           "required": true,
           "evidence_required": true,
           "job_ids": [
-            "workflow-consolidation"
+            "workflow-consolidation",
+            "legacy-contract-path-filter",
+            "authenticated-e6",
+            "quality-contracts",
+            "feature-evidence-acceptance"
           ]
         },
         {
@@ -1230,7 +1259,8 @@
           "evidence_required": true,
           "job_ids": [
             "public-p0",
-            "cors-probes"
+            "cors-probes",
+            "rest-deny"
           ]
         },
         {
@@ -1248,7 +1278,9 @@
           "job_ids": [
             "mutation-policy",
             "tenant-isolation",
-            "rest-deny"
+            "rest-deny",
+            "quality-contracts",
+            "e6-fixture-cleanup"
           ]
         },
         {
@@ -1280,5 +1312,48 @@
       "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     }
-  ]
+  ],
+  "workflow_job_inventory": [
+    "quality-contracts",
+    "workflow-consolidation",
+    "mutation-policy",
+    "tenant-isolation",
+    "migration-reconciliation",
+    "backup-restore",
+    "branch-concurrency",
+    "authenticated-e6",
+    "legacy-contract-path-filter",
+    "owner-command-center-contract",
+    "owner-command-center-runtime",
+    "feature-evidence-acceptance",
+    "midtrans-provider-contracts",
+    "internal-table-deny-policy-contract",
+    "procurement-requisition-contract",
+    "procurement-receiving-contract",
+    "procurement-contract",
+    "kitchen-kds-offline-contract",
+    "rest-deny",
+    "public-p0",
+    "browser-smoke",
+    "cors-probes",
+    "cashier-access-verification",
+    "cashier-pos-e6",
+    "owner-cashier-access-attestation",
+    "procurement-positive-e2e",
+    "owner-import",
+    "resolver-boundaries",
+    "authenticated-reseller-e6",
+    "cookies-reseller-order",
+    "authenticated-reseller-order",
+    "provision-reseller-permission-fixture",
+    "qa-finance-controller-provisioning",
+    "staging-it-identity-provisioning",
+    "owner-auth-repair",
+    "e6-fixture-cleanup",
+    "branch-operations-disposable-replay",
+    "crm-disposable-replay",
+    "stock-transfer-tenant-boundary",
+    "disposable-migration-replay"
+  ],
+  "unmapped_workflow_jobs": []
 }
