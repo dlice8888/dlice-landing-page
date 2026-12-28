@@ -573,6 +573,8 @@ jobs:
       - name: Reconcile exact source/remote versions and optionally apply approved Staging migrations
         id: verify-history
         env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
           SOURCE_COUNT: ${{ steps.source-inventory.outputs.source_count }}
           MISSING_REQUIRED_COUNT: ${{ steps.source-inventory.outputs.missing_required_count }}
           MISSING_REQUIRED_CSV: ${{ steps.source-inventory.outputs.missing_required_csv }}
