@@ -110,7 +110,7 @@ Dashboard ringkas harus menampilkan jumlah PASS / PARTIAL / FAIL / BLOCKED / SKI
 
 ## Pemetaan job dan status coverage
 
-Kontrak machine-readable sekarang memetakan job yang sudah ada ke domain/lapisan melalui `required_layers[].job_ids`. Snapshot mapping saat ini: **104 dari 144 lapisan** memiliki minimal satu job yang dipetakan; **40 lapisan belum memiliki job langsung**. Lapisan yang belum dipetakan akan tetap `NOT_RUN`, bukan dianggap lulus melalui job global. Satu job dapat mendukung beberapa domain, tetapi URL job dan hasil aktual tetap dicatat per lapisan. Mapping menjadi satu sumber kebenaran bagi dashboard dan validator.
+Kontrak machine-readable sekarang memetakan job yang sudah ada ke domain/lapisan melalui `required_layers[].job_ids`. Snapshot mapping saat ini: **87 dari 144 lapisan** memiliki minimal satu job yang dipetakan; **57 lapisan belum memiliki job langsung**. Lapisan yang belum dipetakan akan tetap `NOT_RUN`, bukan dianggap lulus melalui job global. Satu job dapat mendukung beberapa domain, tetapi URL job dan hasil aktual tetap dicatat per lapisan. Mapping menjadi satu sumber kebenaran bagi dashboard dan validator.
 
 Coverage yang belum terpetakan menjadi backlog implementasi, terutama UI/UX khusus per domain, integrasi supplier dan delivery, serta pengukuran performa pada alur domain. Screenshot browser yang tersedia adalah bukti shell ERP dan landing page, bukan bukti bahwa seluruh 18 domain UI/UX telah lulus.
 
