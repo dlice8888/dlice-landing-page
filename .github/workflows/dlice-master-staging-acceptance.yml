@@ -118,12 +118,6 @@ on:
         required: true
         type: boolean
         default: false
-  push:
-    branches:
-      - "**"
-  pull_request:
-  schedule:
-    - cron: "37 2 * * *"
 
 
 permissions:
