@@ -492,6 +492,17 @@ test("domain evidence resolves YAML job IDs through needs results and keeps skip
   assert.notEqual(procurement.status, "PASS");
 });
 
+test("domain failures retain a direct job URL for drill-down", () => {
+  const needs = { "procurement-requisition-contract": { result: "failure", outputs: {} } };
+  const report = buildAcceptanceSummary({ JOB_RESULTS: JSON.stringify(needs) }, [
+    { id: 777, name: "procurement-requisition-contract", conclusion: "failure", status: "completed", html_url: "https://github.com/dlice8888/dlice-landing-page/actions/runs/1/job/777" },
+  ]);
+  const procurement = report.domains.find(d => d.id === "D07");
+  assert.equal(procurement.status, "FAIL");
+  assert.equal(procurement.first_failure_job, "procurement-requisition-contract");
+  assert.equal(procurement.first_failure_url, "https://github.com/dlice8888/dlice-landing-page/actions/runs/1/job/777");
+});
+
 test("Staging push unconditionally executes priority domain probes and browser screenshots are retained", async () => {
   const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   for (const id of ["procurement-requisition-contract","procurement-receiving-contract","procurement-contract","kitchen-kds-offline-contract","stock-transfer-tenant-boundary","owner-command-center-contract","owner-command-center-runtime","internal-table-deny-policy-contract","rest-deny","branch-operations-disposable-replay","crm-disposable-replay","public-p0","cors-probes","browser-smoke"]) {
