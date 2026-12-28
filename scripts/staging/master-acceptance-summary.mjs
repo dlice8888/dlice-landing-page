@@ -80,6 +80,8 @@ async function firstError(job, token, apiBase) {
 export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts = []) {
   const aliases = {
     "owner-command-center-runtime":"Owner-only read access and non-owner denial",
+    "procurement-contract":"Procurement/Supplier contract gate",
+    "internal-table-deny-policy-contract":"Internal table deny-policy contract",
     "mutation-policy":"Staging mutation policy audit",
     "legacy-contract-path-filter":"Filter consolidated domain contract paths",
     "owner-cashier-access-attestation":"Owner-audited Cashier access attestation",
