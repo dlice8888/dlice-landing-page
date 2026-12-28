@@ -1,0 +1,135 @@
+name: D'Lice Master Staging Acceptance
+
+run-name: D'Lice Master Acceptance • ${{ github.ref_name }} • ${{ github.event.pull_request.head.sha || github.sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_read_only_reconciliation:
+        description: "Confirm read-only Staging migration source/history reconciliation."
+        required: true
+        type: boolean
+        default: false
+      confirm_hosted_migration_apply:
+        description: "Authorize applying exactly the five reviewed source-only Staging migrations 20261129170000, 20261223160000, 20261224120000, 20261227162100 and 20261228120000 after disposable replay, backup/restore, and 150-branch preflight PASS."
+        required: true
+        type: boolean
+        default: false
+      confirm_staging_mutations:
+        description: "Confirm QA-only HR onboarding and authenticated POS/KDS/Inventory/Finance E6 mutations. Only runs after prerequisite gates PASS."
+        required: true
+        type: boolean
+        default: false
+      preview_url:
+        description: "Exact approved Staging Vercel Preview URL; Production is never accepted."
+        required: true
+        type: string
+        default: "https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app"
+      confirm_staging_procurement_mutations:
+        description: "Separately authorize QA-prefixed Procurement P2P positive-path records. Requires every protected acceptance prerequisite."
+        required: true
+        type: boolean
+        default: false
+      confirm_staging_access_verification:
+        description: "Authorize read-only passwordless Auth and Cashier access probes in Staging."
+        required: true
+        type: boolean
+        default: false
+      confirm_staging_pos_mutations:
+        description: "Separately authorize existing-user Cashier POS E6 transaction mutations in Staging."
+        required: true
+        type: boolean
+        default: false
+      confirm_owner_price_import:
+        description: "Authorize authenticated Owner import of the approved reseller price manifest in Staging."
+        required: true
+        type: boolean
+        default: false
+      effective_from:
+        description: "Required only for Owner price import; ISO-8601 timestamp with timezone."
+        required: false
+        type: string
+      approval_reference:
+        description: "Required only for Owner price import; Owner approval reference."
+        required: false
+        type: string
+      confirm_reseller_price_boundaries:
+        description: "Authorize 13 disposable reseller orders and negative/tamper probes in Staging."
+        required: true
+        type: boolean
+        default: false
+      confirm_reseller_e6_mutations:
+        description: "Authorize authenticated Reseller payment, approval, settlement and Finance E6 mutations."
+        required: true
+        type: boolean
+        default: false
+      confirm_cookies_order_mutations:
+        description: "Authorize 17 QA order attempts; 15 successful QA orders will remain in Staging as audit evidence and are not auto-deleted."
+        required: true
+        type: boolean
+        default: false
+      confirm_reseller_order_mutations:
+        description: "Authorize one authenticated Reseller sales order and DB reconciliation in Staging."
+        required: true
+        type: boolean
+        default: false
+      confirm_reseller_permission_fixture:
+        description: "Authorize audited Owner RPC to provision the existing Staging Reseller orders permission."
+        required: true
+        type: boolean
+        default: false
+      confirm_qa_finance_controller_provisioning:
+        description: "Authorize provisioning/updating the dedicated Staging QA Finance Controller Auth identity and branch membership."
+        required: true
+        type: boolean
+        default: false
+      identity_email:
+        description: "Optional unique email for explicit Auth-only STAGING_IT identity provisioning."
+        required: false
+        type: string
+      confirm_create_it_identity:
+        description: "Authorize creation of an Auth-only STAGING_IT identity in Staging."
+        required: true
+        type: boolean
+        default: false
+      owner_auth_repair_user_id:
+        description: "UUID of the already-existing Staging Owner verified in Supabase Auth Users."
+        required: false
+        type: string
+      confirm_owner_auth_repair:
+        description: "Authorize updating Auth metadata for the supplied existing Staging Owner UUID."
+        required: true
+        type: boolean
+        default: false
+      e6_cleanup_action:
+        description: "Optional E6 fixture inventory only; delete_accounts remains fail-closed in the cleanup script."
+        required: false
+        type: choice
+        options:
+          - dry_run
+          - delete_accounts
+        default: dry_run
+      e6_cleanup_confirmation:
+        description: "Type DELETE-72-E6-STAGING only to exercise the guarded delete path (currently disabled)."
+        required: false
+        type: string
+      confirm_e6_fixture_cleanup:
+        description: "Authorize read-only E6 fixture inventory after authenticated E6 completes."
+        required: true
+        type: boolean
+        default: false
+
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap-instructions:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain branch selection
+        run: |
+          echo "This default-branch stub only exposes the manual dispatch form."
+          echo "Select branch staging to execute the full protected D'Lice Master Staging Acceptance workflow."
+          echo "All mutation confirmations remain false by default."
