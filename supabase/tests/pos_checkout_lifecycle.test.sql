@@ -61,8 +61,16 @@ SELECT ok(NOT EXISTS (
     'public.erp_hold_pos_order(uuid,uuid,uuid,text,jsonb)'::regprocedure,
     'public.erp_resume_pos_order(uuid,uuid,uuid)'::regprocedure,
     'public.erp_get_pos_receipt(uuid,uuid,uuid)'::regprocedure
-  ) AND (p.prosecdef OR NOT (p.proconfig @> ARRAY['search_path=public']))
-), 'all new POS RPCs are SECURITY INVOKER with pinned search_path');
+  )
+  AND (
+    p.prosecdef
+    OR NOT EXISTS (
+      SELECT 1
+      FROM unnest(coalesce(p.proconfig, ARRAY[]::text[])) AS setting
+      WHERE setting IN ('search_path=public', 'search_path=""')
+    )
+  )
+), 'all new POS RPCs are SECURITY INVOKER with an explicitly pinned safe search_path');
 
 SELECT ok(NOT EXISTS (
   SELECT 1 FROM pg_proc p
