@@ -55,6 +55,7 @@ async function apiJson(url, token) {
 }
 async function firstError(job, token, apiBase) {
   if (!job || job.conclusion !== "failure") return null;
+  if (!job.id) return "Job failed; linked workflow run contains the detailed log.";
   try {
     const response = await fetch(`${apiBase}/actions/jobs/${job.id}/logs`,{headers:{Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json"}});
     if (!response.ok) return `Job failed; logs endpoint returned HTTP ${response.status}`;
@@ -98,7 +99,7 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
       const linked = ids.map(jobId => byName.get(jobId)).filter(Boolean);
       const statuses = ids.map(jobId => statusOf(byName.get(jobId)));
       const status = ids.length ? aggregate(statuses) : "NOT_RUN";
-      const evidence = linked.map(job => ({job:job.name,status:statusOf(job),url:job.html_url || (runUrl ? `${runUrl}/job/${job.id}` : runUrl)}));
+      const evidence = linked.map(job => ({job:job.name,status:statusOf(job),job_id:job.id || null,url:job.html_url || (runUrl && job.id ? `${runUrl}/job/${job.id}` : runUrl)}));
       const artifactsForLayer = artifactLinks.filter(a => ids.some(jobId => a.name.toLowerCase().includes(jobId.replaceAll("-","-")) || (jobId==="browser-smoke" && /browser|screenshot/i.test(a.name))));
       return [layer,{status,jobs:ids,evidence,artifacts:artifactsForLayer}];
     }));
@@ -153,7 +154,7 @@ async function main() {
   if (token) {
     for (const domain of report.domains) {
       const failed=Object.values(domain.layers).flatMap(x=>x.evidence).find(x=>x.status==="FAIL");
-      if (failed) { const job=byName.get(failed.job); domain.first_error=await firstError(job,token,apiBase); }
+      if (failed) { const job=jobs.find(x=>x.id===failed.job_id); domain.first_error=await firstError(job,token,apiBase); }
     }
   }
   await mkdir("artifacts",{recursive:true});
