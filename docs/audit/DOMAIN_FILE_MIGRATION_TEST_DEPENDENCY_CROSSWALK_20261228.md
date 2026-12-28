@@ -106,3 +106,18 @@ Candidate `b77589e02189cfa2d393daf5d705b541eeca8cd7` restores the #481 POS check
 
 - Domain 14: PR #489 is closed/unmerged with zero changed files. Its no-op disposition is valid because the Executive Sales Monitor implementation and migration `20261129104905` were already present in Staging and remote history. Issue #335 remains open for domain acceptance; no replacement implementation PR is justified by an empty diff.
 - Domain 16: PR #321 is superseded by merged PR #500. The OIDC Edge Function, claims validation, Deno tests, Node contract and fixture discovery are retained in #500. The machine-session audit migration remains archived and un-applied; the broker is not claimed active until its protected workflow integration, secret configuration, deployment and A/B runtime acceptance are proven.
+
+
+## Live Staging read-only security delta — 2026-12-28
+
+Candidate under review before this documentation-only commit: `67548c571a7d8ce95176636300a4debaa3631d58`.
+The exact-head master acceptance run `52193920547` completed with terminal `success`: 21 jobs succeeded, 9 skipped, 0 failed. Disposable CRM, Branch Operations and full local Supabase migration replay all passed. PostgreSQL 17 dump/restore preflight and 150-branch tenant-scoped concurrency preflight passed. The consolidated acceptance artifact remains correctly `BLOCKED` because public P0, browser smoke, P01–P15 and authenticated E6 were not executed.
+
+A fresh read-only query against the live Staging project `higoadrzxnhzbbwhdbmh` (PostgreSQL 17.11) found:
+- 256 public ordinary tables; RLS enabled on all 256; 0 RLS-disabled tables.
+- One RLS-enabled table has no policy: `public.branch_product_daily_capacity_policy`.
+- The same table grants neither SELECT nor INSERT to `anon` or `authenticated`; it grants SELECT/INSERT to `service_role` only and is owned by `postgres`. Therefore this is a server-only table with no client grants, not evidence of client-readable exposure. Keep it explicitly deny-by-grant and do not add a permissive policy merely to make the policy count nonzero.
+- Read-only scan found no SECURITY DEFINER function in `public` missing an explicit `search_path` setting.
+- All 185 source migration versions reconcile to 180 remote applied versions plus exactly 5 source-only pending versions; remote-only=0, source duplicate versions=0. No remote migration was applied.
+
+P01–P15 remain blocked until trusted `workflow_dispatch` on `refs/heads/staging` with `confirm_read_only_reconciliation=true`, after the master workflow is integrated. The current connector exposes no workflow-dispatch action. Authenticated E6 remains separately blocked pending explicit staging-mutation approval. Do not open tenant release flags.
