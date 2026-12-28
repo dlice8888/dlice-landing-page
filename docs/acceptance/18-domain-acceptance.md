@@ -108,6 +108,12 @@ Satu baris per domain, delapan subhasil per domain, dengan kolom minimum:
 
 Dashboard ringkas harus menampilkan jumlah PASS / PARTIAL / FAIL / BLOCKED / SKIPPED / NOT_RUN, lalu tabel detail 18 domain. Kegagalan harus ditautkan ke domain dan lapisan, bukan disembunyikan dalam satu status workflow global.
 
+## Pemetaan job dan status coverage
+
+Kontrak machine-readable sekarang memetakan job yang sudah ada ke domain/lapisan melalui `required_layers[].job_ids`. Snapshot mapping saat ini: **104 dari 144 lapisan** memiliki minimal satu job yang dipetakan; **40 lapisan belum memiliki job langsung**. Lapisan yang belum dipetakan akan tetap `NOT_RUN`, bukan dianggap lulus melalui job global. Satu job dapat mendukung beberapa domain, tetapi URL job dan hasil aktual tetap dicatat per lapisan. Mapping menjadi satu sumber kebenaran bagi dashboard dan validator.
+
+Coverage yang belum terpetakan menjadi backlog implementasi, terutama UI/UX khusus per domain, integrasi supplier dan delivery, serta pengukuran performa pada alur domain. Screenshot browser yang tersedia adalah bukti shell ERP dan landing page, bukan bukti bahwa seluruh 18 domain UI/UX telah lulus.
+
 ## Status implementasi saat kontrak dibuat
 
 File kontrak ini mendefinisikan target pelaporan. Ia **tidak** mengklaim semua 18 domain sudah memiliki job terpisah atau telah diuji. Integrasi berikutnya wajib memetakan job dan test yang sudah ada ke domain/lapisan, mengidentifikasi coverage yang belum ada, lalu menghasilkan status berdasarkan hasil eksekusi aktual. Jangan mengubah hasil `NOT_RUN` menjadi PASS hanya karena workflow sukses secara keseluruhan.
@@ -116,3 +122,4 @@ File kontrak ini mendefinisikan target pelaporan. Ia **tidak** mengklaim semua 1
 
 - Machine-readable contract: `docs/acceptance/18-domain-contract.json`
 - Contract validator: `scripts/staging/validate-18-domain-contract.mjs`
+- Job-to-layer mapping: `required_layers[].job_ids` di `docs/acceptance/18-domain-contract.json`
