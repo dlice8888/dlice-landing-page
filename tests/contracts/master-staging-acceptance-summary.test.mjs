@@ -28,8 +28,9 @@ const passing = {
 
 test("all acceptance gates PASS only when every job actually succeeds", () => {
   const report = buildAcceptanceSummary(passing);
-  assert.equal(report.status, "PASS");
+  assert.equal(report.status, "BLOCKED", "all CI gates passing cannot certify domains whose business-layer evidence did not run");
   assert.ok(Object.values(report.gates).every((value) => value === "PASS"));
+  assert.ok(report.domains.every((domain) => domain.status === "NOT_RUN"));
   assert.equal(report.candidate_sha, "candidate-sha");
   assert.equal(report.release_gates_opened, false);
   assert.equal(report.business_payloads_sent_by_orchestrator, false);
