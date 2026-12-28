@@ -1422,65 +1422,6 @@ jobs:
 
 
 
-  owner-cashier-access-attestation:
-    name: Owner-audited Cashier access attestation
-    needs:
-      - quality-contracts
-      - mutation-policy
-      - migration-reconciliation
-    if: >-
-      github.ref == 'refs/heads/staging'
-      && github.event_name == 'workflow_dispatch'
-      && inputs.confirm_cashier_access_attestation == true
-      && inputs.confirm_staging_mutations == true
-      && needs.quality-contracts.result == 'success'
-      && needs.mutation-policy.result == 'success'
-      && needs.migration-reconciliation.outputs.e6_ready == 'true'
-    runs-on: ubuntu-latest
-    environment: staging
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    env:
-      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
-      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
-      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
-      STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
-      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Require explicit Owner attestation approval and exact Staging target
-        shell: bash
-        run: |
-          set +x
-          set -euo pipefail
-          [[ "${CONFIRM_STAGING_MUTATIONS}" == "true" ]]
-          [[ "${GITHUB_REF}" == "refs/heads/staging" ]]
-          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]]
-          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_CASHIER_USER_ID; do
-            [[ -n "${!key}" ]] || { echo "::error::Missing ${key}; Owner attestation refused."; exit 1; }
-          done
-          [[ "${STAGING_OWNER_USER_ID}" =~ ^[0-9a-fA-F-]{36}$ ]]
-          [[ "${STAGING_CASHIER_USER_ID}" =~ ^[0-9a-fA-F-]{36}$ ]]
-          [[ "${STAGING_OWNER_USER_ID}" != "${STAGING_CASHIER_USER_ID}" ]]
-      - name: Record explicit Platform Owner Cashier access attestation
-        run: node tests/staging/owner-cashier-access-attestation.mjs
-      - name: Upload sanitized Owner attestation evidence
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: staging-cashier-owner-attestation-${{ github.run_id }}
-          path: artifacts/cashier-owner-attestation-evidence.json
-          if-no-files-found: ignore
-          retention-days: 30
-
   cashier-access-verification:
     name: Staging Cashier access verification
     needs:
@@ -1647,6 +1588,65 @@ jobs:
             artifacts/cashier-access-evidence.json
             artifacts/kds-pos-stock-reconciliation.json
           if-no-files-found: warn
+          retention-days: 30
+
+  owner-cashier-access-attestation:
+    name: Owner-audited Cashier access attestation
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - migration-reconciliation
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_cashier_access_attestation == true
+      && inputs.confirm_staging_mutations == true
+      && needs.quality-contracts.result == 'success'
+      && needs.mutation-policy.result == 'success'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Require explicit Owner attestation approval and exact Staging target
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          [[ "${CONFIRM_STAGING_MUTATIONS}" == "true" ]]
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]]
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]]
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_CASHIER_USER_ID; do
+            [[ -n "${!key}" ]] || { echo "::error::Missing ${key}; Owner attestation refused."; exit 1; }
+          done
+          [[ "${STAGING_OWNER_USER_ID}" =~ ^[0-9a-fA-F-]{36}$ ]]
+          [[ "${STAGING_CASHIER_USER_ID}" =~ ^[0-9a-fA-F-]{36}$ ]]
+          [[ "${STAGING_OWNER_USER_ID}" != "${STAGING_CASHIER_USER_ID}" ]]
+      - name: Record explicit Platform Owner Cashier access attestation
+        run: node tests/staging/owner-cashier-access-attestation.mjs
+      - name: Upload sanitized Owner attestation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-cashier-owner-attestation-${{ github.run_id }}
+          path: artifacts/cashier-owner-attestation-evidence.json
+          if-no-files-found: ignore
           retention-days: 30
 
   procurement-positive-e2e:
