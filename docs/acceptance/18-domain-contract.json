@@ -1,0 +1,927 @@
+{
+  "schema_version": 1,
+  "contract_name": "D'Lice Master Staging Acceptance — 18 Domain Contract",
+  "branch": "staging",
+  "domain_count": 18,
+  "required_layers": [
+    "database",
+    "business_process",
+    "backend_api",
+    "integrations",
+    "security",
+    "ui",
+    "ux",
+    "performance"
+  ],
+  "status_vocabulary": [
+    "PASS",
+    "PARTIAL",
+    "FAIL",
+    "BLOCKED",
+    "SKIPPED",
+    "NOT_RUN"
+  ],
+  "pass_rule": "A domain is PASS only when every applicable required layer executed, produced evidence, and passed. SKIPPED/NOT_RUN/BLOCKED never count as PASS. A layer not applicable requires an explicit rationale and owner approval; it is not silently omitted.",
+  "domains": [
+    {
+      "id": "D01",
+      "name": "Executive Command Center",
+      "scope": "KPI, alert, approval queue, drill-down, freshness",
+      "reference_process": "Owner → KPI aggregation → alert/exception → drill-down → authorized action → audit event",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D02",
+      "name": "POS & Checkout",
+      "scope": "catalog, cart, price snapshot, tax/discount, payment, receipt",
+      "reference_process": "Buyer → catalog → cart → server price resolver → order → payment → receipt",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D03",
+      "name": "Order Management",
+      "scope": "order lifecycle, idempotency, cancellation, refund, status history",
+      "reference_process": "Channel → order validation → acceptance → fulfillment → completion/cancellation → ledger",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D04",
+      "name": "Kitchen & Production",
+      "scope": "KDS, ticket routing, recipe consumption, production output",
+      "reference_process": "Paid/accepted order → production ticket → preparation → QC → finished goods → fulfillment",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D05",
+      "name": "Menu & Recipe",
+      "scope": "menu publication, recipe version, BOM, yield, costing",
+      "reference_process": "Approved ingredient → recipe version → menu mapping → publication → cost snapshot",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D06",
+      "name": "Inventory & Warehouse",
+      "scope": "stock ledger, reservation, transfer, adjustment, valuation",
+      "reference_process": "Demand → availability → reservation → movement/consumption → stock ledger → reconciliation",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D07",
+      "name": "Procurement & Supplier",
+      "scope": "requisition, PO, receiving, supplier invoice, settlement evidence",
+      "reference_process": "Reorder signal → requisition → approval → PO → receiving/QC → invoice match → settlement",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D08",
+      "name": "Branch Operations",
+      "scope": "branch master, capacity, operating hours, pickup/delivery readiness",
+      "reference_process": "Owner branch setup → capacity/channel config → readiness validation → branch operation → daily close",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D09",
+      "name": "Delivery & Fulfillment",
+      "scope": "dispatch, courier, proof of delivery, handoff, SLA",
+      "reference_process": "Ready order → dispatch → courier handoff → delivery/POD → customer confirmation → close",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D10",
+      "name": "CRM & Loyalty",
+      "scope": "customer identity, consent, points, rewards, campaign attribution",
+      "reference_process": "Customer opt-in → identity resolution → earn/burn rule → ledger → reward redemption",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D11",
+      "name": "Finance & Accounting",
+      "scope": "journal posting, settlement, receivable/payable, period close",
+      "reference_process": "Business event → accounting mapping → balanced journal → subledger reconciliation → close",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D12",
+      "name": "HR & Workforce",
+      "scope": "employee, jobdesk, branch assignment, shift, attendance, payroll boundary",
+      "reference_process": "Employee record → jobdesk/branch assignment → shift → attendance → approval → payroll export",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D13",
+      "name": "Franchise & Expansion",
+      "scope": "franchise onboarding, readiness gates, fee/royalty, branch launch",
+      "reference_process": "Lead → due diligence → agreement → branch readiness → launch approval → royalty reporting",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D14",
+      "name": "BI & Analytics",
+      "scope": "metric definitions, source lineage, filters, freshness, tenant scope",
+      "reference_process": "Operational event → curated dataset → metric calculation → tenant-scoped dashboard → drill-through",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D15",
+      "name": "Admin & Access Control",
+      "scope": "role grants, membership, branch scope, owner authorization, audit",
+      "reference_process": "Identity → membership → role/jobdesk → branch scope → policy decision → audit",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D16",
+      "name": "SaaS Tenant Management",
+      "scope": "tenant lifecycle, isolation, plan, provisioning, routing",
+      "reference_process": "Tenant request → provisioning → plan/entitlement → isolation check → activation/suspension",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D17",
+      "name": "Integrations & Automation",
+      "scope": "provider contracts, webhook signature, retries, idempotency, outbox",
+      "reference_process": "Internal event → outbox → signed provider request → callback/webhook → idempotent update → reconciliation",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D18",
+      "name": "Quality / Compliance / Security",
+      "scope": "RLS, secrets, audit trail, privacy, backup, restore, release gates",
+      "reference_process": "Change → policy/security checks → evidence capture → exception remediation → retest → release decision",
+      "required_layers": [
+        {
+          "id": "database",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "business_process",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "backend_api",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "integrations",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "security",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ui",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "ux",
+          "required": true,
+          "evidence_required": true
+        },
+        {
+          "id": "performance",
+          "required": true,
+          "evidence_required": true
+        }
+      ],
+      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "status": "NOT_RUN"
+    }
+  ]
+}
