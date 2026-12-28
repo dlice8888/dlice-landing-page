@@ -24,6 +24,50 @@ const actualJobIds = [...workflow.matchAll(/^  ([a-zA-Z0-9_-]+):\s*$/gm)]
   .filter(id => !["workflow_dispatch","push","pull_request","schedule"].includes(id) && id !== "acceptance-summary")
   .sort();
 assert.deepEqual(actualJobIds, [...contract.workflow_job_inventory].sort(), "workflow job inventory must exactly match all non-summary jobs");
+const workflowLines = workflow.split(/\\r?\\n/);
+const jobsSectionStart = workflowLines.findIndex(line => line === "jobs:");
+assert.ok(jobsSectionStart >= 0, "workflow must declare jobs");
+const jobStarts = [];
+for (let i = jobsSectionStart + 1; i < workflowLines.length; i++) {
+  if (/^  [a-zA-Z0-9_-]+:\\s*$/.test(workflowLines[i])) jobStarts.push(i);
+}
+const dependencyGraph = {};
+for (let index = 0; index < jobStarts.length; index++) {
+  const start = jobStarts[index];
+  const end = jobStarts[index + 1] ?? workflowLines.length;
+  const jobId = workflowLines[start].trim().slice(0, -1);
+  const block = workflowLines.slice(start, end);
+  const needsIndex = block.findIndex(line => /^    needs:/.test(line));
+  const dependencies = [];
+  if (needsIndex >= 0) {
+    const inline = block[needsIndex].slice("    needs:".length).trim();
+    if (inline.startsWith("[") && inline.endsWith("]")) {
+      dependencies.push(...inline.slice(1, -1).split(",").map(value => value.trim().replace(/^['"]|['"]$/g, "")).filter(Boolean));
+    } else if (inline) {
+      dependencies.push(inline.replace(/^['"]|['"]$/g, ""));
+    } else {
+      for (let cursor = needsIndex + 1; cursor < block.length && /^      - /.test(block[cursor]); cursor++) {
+        dependencies.push(block[cursor].trim().slice(2).replace(/^['"]|['"]$/g, ""));
+      }
+    }
+  }
+  dependencyGraph[jobId] = dependencies;
+}
+for (const [jobId, dependencies] of Object.entries(dependencyGraph)) {
+  for (const dependency of dependencies) assert.ok(dependencyGraph[dependency], jobId + " references missing dependency " + dependency);
+  assert.ok(!dependencies.includes(jobId), jobId + " cannot depend on itself");
+}
+const visiting = new Set();
+const visited = new Set();
+function assertAcyclic(jobId, path = []) {
+  assert.ok(!visiting.has(jobId), "workflow dependency cycle: " + [...path, jobId].join(" -> "));
+  if (visited.has(jobId)) return;
+  visiting.add(jobId);
+  for (const dependency of dependencyGraph[jobId]) assertAcyclic(dependency, [...path, jobId]);
+  visiting.delete(jobId);
+  visited.add(jobId);
+}
+for (const jobId of Object.keys(dependencyGraph)) assertAcyclic(jobId);
 for (const jobId of contract.workflow_job_inventory) {
   assert.match(workflow, new RegExp("^  " + jobId + ":\\s*$", "m"), "workflow job is missing: " + jobId);
 }
