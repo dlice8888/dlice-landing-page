@@ -1168,9 +1168,9 @@ jobs:
           test_command: node --test tests/contracts/midtrans-provider.test.mjs tests/contracts/midtrans-pos-db-adapter.test.mjs
 
   internal-table-deny-policy-contract:
-    name: contract
+    name: Internal table deny-policy contract
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.internal_table == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227')
+    if: needs.legacy-contract-path-filter.outputs.internal_table == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -1206,7 +1206,7 @@ jobs:
   procurement-receiving-contract:
     name: procurement-receiving-contract
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.procurement == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227')
+    if: needs.legacy-contract-path-filter.outputs.procurement == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -1222,9 +1222,9 @@ jobs:
           test_command: node tests/contracts/procurement-receiving-contract.mjs
 
   procurement-contract:
-    name: contract
+    name: Procurement/Supplier contract gate
     needs: [legacy-contract-path-filter, procurement-requisition-contract, procurement-receiving-contract]
-    if: always() && (needs.legacy-contract-path-filter.outputs.procurement == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
+    if: always() && (needs.legacy-contract-path-filter.outputs.procurement == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
@@ -1284,7 +1284,7 @@ jobs:
   public-p0:
     name: Staging public P0 HTTP checks
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.p0_public == 'true'
+    if: needs.legacy-contract-path-filter.outputs.p0_public == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: staging
@@ -1382,7 +1382,7 @@ jobs:
   cors-probes:
     name: Staging runtime CORS probes
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.cors_probes == 'true'
+    if: needs.legacy-contract-path-filter.outputs.cors_probes == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/staging')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -2446,7 +2446,7 @@ jobs:
   branch-operations-disposable-replay:
     name: Branch Operations disposable migration replay
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.branch_ops == 'true' || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
+    if: needs.legacy-contract-path-filter.outputs.branch_ops == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -2548,7 +2548,7 @@ jobs:
   crm-disposable-replay:
     name: CRM disposable database replay and security
     needs: legacy-contract-path-filter
-    if: needs.legacy-contract-path-filter.outputs.crm_disposable == 'true' || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
+    if: needs.legacy-contract-path-filter.outputs.crm_disposable == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
