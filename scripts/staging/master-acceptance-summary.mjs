@@ -55,6 +55,11 @@ async function firstError(job, token, apiBase) {
 export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts = []) {
   const aliases = {
     "owner-command-center-runtime":"Owner-only read access and non-owner denial",
+    "mutation-policy":"Staging mutation policy audit",
+    "legacy-contract-path-filter":"Filter consolidated domain contract paths",
+    "owner-cashier-access-attestation":"Owner-audited Cashier access attestation",
+    "qa-finance-controller-provisioning":"Provision dedicated Staging QA Finance Controller",
+    "owner-auth-repair":"Repair existing Staging Platform Owner Auth metadata",
     "stock-transfer-tenant-boundary":"Stock transfer same-tenant boundary regression",
     "branch-operations-disposable-replay":"Branch Operations disposable migration replay",
     "crm-disposable-replay":"CRM disposable database replay and security",
@@ -87,7 +92,7 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
       const statuses = ids.map(jobId => statusOf(byName.get(jobId)));
       const status = ids.length ? aggregate(statuses) : "NOT_RUN";
       const evidence = linked.map(job => ({job:job.name,status:statusOf(job),job_id:job.id || null,url:job.html_url || (runUrl && job.id ? `${runUrl}/job/${job.id}` : runUrl)}));
-      const artifactsForLayer = artifactLinks.filter(a => ids.some(jobId => a.name.toLowerCase().includes(jobId.replaceAll("-","-")) || (jobId==="browser-smoke" && /browser|screenshot/i.test(a.name))));
+      const artifactsForLayer = artifactLinks.filter(a => ids.some(jobId => a.name.toLowerCase().includes(jobId)) || (layer === "database" && /migration-history|migration-replay/i.test(a.name)) || ((layer === "ui" || layer === "ux") && /browser-smoke|screenshot/i.test(a.name)) || (layer === "performance" && /150-branch|backup-restore/i.test(a.name)));
       return [layer,{status,jobs:ids,evidence,artifacts:artifactsForLayer}];
     }));
     const layerStatuses = Object.values(layers).map(x=>x.status);
