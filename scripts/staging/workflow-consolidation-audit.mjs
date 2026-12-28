@@ -141,8 +141,9 @@ if (failures.length) {
   console.error("WORKFLOW CONSOLIDATION CONTRACT INVALID");
   process.exitCode = 1;
 } else if (blockers.length) {
-  for (const message of blockers) console.log("BLOCKED " + message);
-  console.log("WORKFLOW CONSOLIDATION NOT COMPLETE");
+  for (const message of blockers) console.error("BLOCKED " + message);
+  console.error("WORKFLOW CONSOLIDATION NOT COMPLETE");
+  process.exitCode = 1;
 } else {
   console.log("WORKFLOW CONSOLIDATION PASS");
 }
