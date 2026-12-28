@@ -462,6 +462,11 @@ test("business learning dashboard always exposes 18 domains and eight evidence l
   assert.equal(report.domain_count, 18);
   assert.equal(report.layer_count, 8);
   assert.equal(report.product, "D’Lice Business System Acceptance & Learning Dashboard");
+  assert.equal(report.workflow_job_count, 40);
+  assert.equal(report.coverage.workflow_jobs_mapped, 40);
+  assert.equal(report.coverage.domain_layers_mapped, 89);
+  assert.equal(report.coverage.domain_layers_unmapped, 55);
+  assert.match(report.learning_guide_url, /docs\/acceptance\/18-domain-acceptance\.md$/);
   assert.equal(report.domains.length, 18);
   for (const domain of report.domains) {
     assert.deepEqual(Object.keys(domain.layers), ["database","business_process","backend_api","integrations","security","ui","ux","performance"]);
