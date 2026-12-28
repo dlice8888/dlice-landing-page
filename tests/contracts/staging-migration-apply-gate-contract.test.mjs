@@ -20,8 +20,8 @@ test("hosted migration apply is explicit, Staging-only, and exact-set gated", ()
   assert.match(workflow, /expected_pending_versions=\(20261129170000 20261223160000 20261224120000 20261227162100 20261228120000\)/);
   assert.doesNotMatch(workflow, /20261228190000/);
   assert.match(workflow, /20261129170000[\s\S]*20261223160000[\s\S]*20261224120000[\s\S]*20261227162100[\s\S]*20261228120000/);
-  assert.match(workflow, /supabase db push --dry-run --remote/);
-  assert.match(workflow, /supabase db push --yes --remote/);
+  assert.match(workflow, /supabase db push --include-all --dry-run --remote/);
+  assert.match(workflow, /supabase db push --include-all --yes --remote/);
   assert.match(workflow, /Post-apply Staging migration history is not identical to source/);
   assert.match(workflow, /supabase test db --db-url "\$LOCAL_DB_URL"/);
   assert.match(workflow, /POS fulfillment schema prerequisite/);
