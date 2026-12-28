@@ -99,6 +99,8 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
     "migration-reconciliation":"Verify canonical Staging migration source and remote history",
     "acceptance-summary":"Consolidated acceptance status",
   };
+  const runUrl = env.GITHUB_SERVER_URL && env.GITHUB_REPOSITORY && env.GITHUB_RUN_ID
+    ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}` : null;
   let needsResults = {};
   try { needsResults = JSON.parse(env.JOB_RESULTS || "{}"); } catch {}
   const byName = new Map();
@@ -107,8 +109,6 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
     const detail = jobs.find(job => job.name === apiName || job.name.toLowerCase() === jobId.replaceAll("-"," ").toLowerCase() || job.name.toLowerCase().includes(jobId.replaceAll("-"," ").toLowerCase()));
     byName.set(jobId, detail ? {...detail, conclusion: result.result || detail.conclusion} : {name:apiName, conclusion:result.result, status:["success","failure","skipped","cancelled"].includes(result.result) ? "completed" : "queued", html_url:runUrl});
   }
-  const runUrl = env.GITHUB_SERVER_URL && env.GITHUB_REPOSITORY && env.GITHUB_RUN_ID
-    ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}` : null;
   const artifactLinks = artifacts.map(a => ({name:a.name,url:runUrl ? `${runUrl}/artifacts/${a.id}` : a.archive_download_url || null}));
   const domainRows = DOMAINS.map(([id,name,mapping]) => {
     const layers = Object.fromEntries(LAYERS.map(layer => {
