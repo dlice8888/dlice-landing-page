@@ -6,6 +6,7 @@ const edge = await readFile(new URL("../../supabase/functions/dlice-orders/index
 const tenantPermissions = await readFile(new URL("../../supabase/functions/dlice-orders/tenant-permissions.ts", import.meta.url), "utf8");
 const acceptance = tenantPermissions.match(/const TENANT_SCOPED_ACCEPTANCE_ACTIONS = new Set\(\[([\s\S]*?)\]\);/)?.[1] ?? "";
 const migration = await readFile(new URL("../../supabase/migrations/20261203130729_tenant_cashier_membership_access_atomic.sql", import.meta.url), "utf8");
+const verificationMigration = await readFile(new URL("../../supabase/migrations/20261228130000_audit_idempotent_cashier_access_verification.sql", import.meta.url), "utf8");
 const pgTap = await readFile(new URL("../../supabase/tests/tenant_cashier_membership_access.test.sql", import.meta.url), "utf8");
 const ui = await readFile(new URL("../../erp.html", import.meta.url), "utf8");
 const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
@@ -67,4 +68,25 @@ test("staging cashier acceptance is manual, confirmed, and restricted to the sta
  assert.match(stagingScript,/STAGING_CASHIER_USER_ID/);
  assert.match(stagingScript,/STAGING_OWNER_USER_ID/);
  assert.doesNotMatch(workflow,/historical-cash-tender-backfill/);
+});
+
+test("Owner Cashier attestation precedes read-only verification and POS E6 remains separately mutation-gated", async () => {
+ const attestation = await readFile(new URL("../staging/owner-cashier-access-attestation.mjs", import.meta.url), "utf8");
+ assert.match(workflow,/owner-cashier-access-attestation:[\s\S]*?inputs\.confirm_cashier_access_attestation == true[\s\S]*?inputs\.confirm_staging_mutations == true[\s\S]*?migration-reconciliation\.outputs\.e6_ready == 'true'/);
+ assert.match(workflow,/cashier-access-verification:[\s\S]*?needs:[\s\S]*?- owner-cashier-access-attestation[\s\S]*?needs\.owner-cashier-access-attestation\.result == 'success'/);
+ const posE6 = workflow.slice(workflow.indexOf("  cashier-pos-e6:"), workflow.indexOf("  procurement-positive-e2e:"));
+ assert.match(posE6,/inputs\.confirm_staging_pos_mutations == true/);
+ assert.match(posE6,/inputs\.confirm_staging_mutations == true/);
+ assert.doesNotMatch(posE6,/Record Platform Owner Cashier\/POS access approval/);
+ assert.match(attestation,/CONFIRM_STAGING_MUTATIONS/);
+ assert.match(attestation,/cashier-owner-attestation-evidence\.json/);
+ assert.match(attestation,/verified,true/);
+});
+
+test("idempotent Owner Cashier re-attestation writes a verification-only audit event",()=>{
+ assert.match(verificationMigration,/tenant_membership_cashier_access_verified/);
+ assert.match(verificationMigration,/verification_only',true/);
+ assert.match(verificationMigration,/'verified',true/);
+ assert.match(pgTap,/idempotent Owner re-attestation writes a distinct verification audit event/);
+ assert.match(pgTap,/verification event records the already-correct state without claiming a permission change/);
 });

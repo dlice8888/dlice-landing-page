@@ -1,6 +1,6 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(5);
+SELECT plan(6);
 
 SELECT ok(
   to_regprocedure('public.pos_resolve_tenant_account_type(uuid)') IS NOT NULL,
@@ -38,6 +38,13 @@ SELECT ok(
       AND a.grantee IN (0, 'anon'::regrole, 'service_role'::regrole)
   ),
   'POS tenant resolver is not executable by PUBLIC, anon or service_role'
+);
+
+SELECT ok(
+  (SELECT position('jsonb_typeof(auth.jwt() -> ''app_metadata'' -> ''platform_owner'') = ''boolean''' in pg_get_functiondef('public.pos_resolve_tenant_account_type(uuid)'::regprocedure)) > 0
+    AND position('''true''::jsonb' in pg_get_functiondef('public.pos_resolve_tenant_account_type(uuid)'::regprocedure)) > 0
+    AND position('->> ''platform_owner''' in pg_get_functiondef('public.pos_resolve_tenant_account_type(uuid)'::regprocedure)) = 0),
+  'POS resolver requires a JSON boolean Platform Owner claim, never text coercion'
 );
 
 SELECT * FROM finish();

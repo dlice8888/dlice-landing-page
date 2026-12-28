@@ -10,8 +10,13 @@ on:
         required: true
         type: boolean
         default: false
+      confirm_hosted_migration_dry_run:
+        description: "Run a read-only remote dry-run for the exact audited Staging migrations. This never applies migrations."
+        required: true
+        type: boolean
+        default: false
       confirm_hosted_migration_apply:
-        description: "Authorize applying exactly the five reviewed source-only Staging migrations 20261129170000, 20261223160000, 20261224120000, 20261227162100 and 20261228120000 after disposable replay, backup/restore, and 150-branch preflight PASS."
+        description: "Separate explicit approval to apply exactly six reviewed Staging migrations (20261129170000, 20261223160000, 20261224120000, 20261227162100, 20261228120000, 20261228130000) after a reviewed dry-run and all safety preflights PASS."
         required: true
         type: boolean
         default: false
@@ -37,6 +42,11 @@ on:
         default: false
       confirm_staging_pos_mutations:
         description: "Separately authorize existing-user Cashier POS E6 transaction mutations in Staging."
+        required: true
+        type: boolean
+        default: false
+      confirm_cashier_access_attestation:
+        description: "Authorize the existing Platform Owner to attest the designated Cashier's POS-only access in Staging. Requires confirm_staging_mutations=true and migration readiness."
         required: true
         type: boolean
         default: false
@@ -175,7 +185,7 @@ jobs:
       complete: ${{ steps.audit.outputs.complete }}
     name: Enforce single-workflow exit criterion
     needs: [quality-contracts, mutation-policy]
-    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && github.ref == 'refs/heads/staging') || (github.event_name == 'push' && (github.ref == 'refs/heads/chore/staging-single-master-workflow-clean' || github.ref == 'refs/heads/qa/182-migration-acceptance-20261226' || github.ref == 'refs/heads/chore/staging-master-workflow-only-20261227'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -213,6 +223,8 @@ jobs:
   tenant-isolation:
     outputs:
       acceptance_status: ${{ steps.acceptance-classification.outputs.status }}
+      p01_p15_status: ${{ steps.acceptance-classification.outputs.p01_p15_status }}
+      cross_module_status: ${{ steps.acceptance-classification.outputs.cross_module_status }}
     needs: [quality-contracts, mutation-policy, migration-reconciliation]
     # Read-only probes may execute after successful read-only reconciliation while E6 remains BLOCKED.
     # Authenticated E6 below still requires migration-reconciliation.outputs.e6_ready == 'true'.
@@ -421,16 +433,30 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${PROBE_EXIT_CODE:-}" != "0" ] || [ "${EDGE_AUTH_EXIT_CODE:-}" != "0" ]; then
-            status="failure"
-          elif [ "${CROSS_MODULE_EXIT_CODE:-}" = "2" ]; then
-            status="blocked"
+            p01_p15_status="failure"
+          else
+            p01_p15_status="success"
+          fi
+          if [ "${CROSS_MODULE_EXIT_CODE:-}" = "2" ]; then
+            cross_module_status="blocked"
           elif [ "${CROSS_MODULE_EXIT_CODE:-}" != "0" ]; then
+            cross_module_status="failure"
+          else
+            cross_module_status="success"
+          fi
+          if [ "$p01_p15_status" = "failure" ] || [ "$cross_module_status" = "failure" ]; then
             status="failure"
+          elif [ "$cross_module_status" = "blocked" ]; then
+            status="blocked"
           else
             status="success"
           fi
-          echo "status=${status}" >> "$GITHUB_OUTPUT"
-          echo "Tenant acceptance classification: ${status}"
+          {
+            echo "status=${status}"
+            echo "p01_p15_status=${p01_p15_status}"
+            echo "cross_module_status=${cross_module_status}"
+          } >> "$GITHUB_OUTPUT"
+          echo "Tenant acceptance classification: overall=${status}; P01-P15=${p01_p15_status}; cross-module=${cross_module_status}"
 
       - name: Enforce complete authentication and tenant-isolation acceptance
         if: always()
@@ -493,6 +519,10 @@ jobs:
           source_count="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l | tr -d ' ')"
           [[ "${source_count}" -gt 0 ]] || { echo "::error::No executable migration sources found."; exit 1; }
           test -f docs/migration-source-archive/20261208/20261205150000_audited_branch_manager_sales_admin_activation.sql
+          if [[ "$source_count" != "184" && "$source_count" != "185" && "$source_count" != "186" ]]; then
+            echo "::error::Unsupported Staging source migration count ${source_count}; expected the audited 184-, 185- or 186-version baseline."
+            exit 1
+          fi
           required_versions=(
             20261124121124
             20261129133000
@@ -512,8 +542,13 @@ jobs:
             20261223160000
             20261224120000
             20261227162100
-            20261228120000
           )
+          if [[ "$source_count" == "185" || "$source_count" == "186" ]]; then
+            required_versions+=(20261228120000)
+          fi
+          if [[ "$source_count" == "186" ]]; then
+            required_versions+=(20261228130000)
+          fi
           missing_required_versions=()
           for version in "${required_versions[@]}"; do
             if ! compgen -G "supabase/migrations/${version}_*.sql" >/dev/null; then
@@ -541,10 +576,11 @@ jobs:
       - name: Reconcile exact source/remote versions and optionally apply approved Staging migrations
         id: verify-history
         env:
-          SOURCE_COUNT: \${{ steps.source-inventory.outputs.source_count }}
-          MISSING_REQUIRED_COUNT: \${{ steps.source-inventory.outputs.missing_required_count }}
-          MISSING_REQUIRED_CSV: \${{ steps.source-inventory.outputs.missing_required_csv }}
-          CONFIRM_HOSTED_MIGRATION_APPLY: \${{ inputs.confirm_hosted_migration_apply }}
+          SOURCE_COUNT: ${{ steps.source-inventory.outputs.source_count }}
+          MISSING_REQUIRED_COUNT: ${{ steps.source-inventory.outputs.missing_required_count }}
+          MISSING_REQUIRED_CSV: ${{ steps.source-inventory.outputs.missing_required_csv }}
+          CONFIRM_HOSTED_MIGRATION_DRY_RUN: ${{ inputs.confirm_hosted_migration_dry_run }}
+          CONFIRM_HOSTED_MIGRATION_APPLY: ${{ inputs.confirm_hosted_migration_apply }}
         shell: bash
         run: |
           set -euo pipefail
@@ -559,9 +595,9 @@ jobs:
             20261208144511
             20261211131231
           )
-          for version in "\${versions[@]}"; do
-            if grep -Fq "\${version}" /tmp/staging-migrations-readonly.txt; then
-              echo "::error::Retired/superseded migration version \${version} remains in active history."
+          for version in "${versions[@]}"; do
+            if grep -Fq "${version}" /tmp/staging-migrations-readonly.txt; then
+              echo "::error::Retired/superseded migration version ${version} remains in active history."
               exit 1
             fi
           done
@@ -574,25 +610,44 @@ jobs:
           }
           count_history /tmp/staging-migrations-readonly.txt
           apply_performed="no"
-          if [[ "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" ]]; then
-            expected_pending="$(printf '%s\n' 20261129170000 20261223160000 20261224120000 20261227162100 20261228120000 | sort)"
-            if [[ "${source_count}" != "185" || "${applied_count}" != "180" || "${pending_count}" != "5" || "${remote_only_count}" != "0" || "${missing_required_count}" != "0" || "${pending_versions}" != "${expected_pending}" ]]; then
-              echo "::error::Refusing hosted migration apply. Expected exactly source=185, remote=180, pending={20261129170000,20261223160000,20261224120000,20261227162100,20261228120000}, remote_only=0, missing_required=0."
+          dry_run_performed="no"
+          if [[ "$CONFIRM_HOSTED_MIGRATION_DRY_RUN" == "true" || "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" ]]; then
+            if [[ "$source_count" == "184" ]]; then
+              expected_pending_versions=(20261129170000 20261223160000 20261224120000 20261227162100)
+            elif [[ "$source_count" == "185" ]]; then
+              expected_pending_versions=(20261129170000 20261223160000 20261224120000 20261227162100 20261228120000)
+            elif [[ "$source_count" == "186" ]]; then
+              expected_pending_versions=(20261129170000 20261223160000 20261224120000 20261227162100 20261228120000 20261228130000)
+            else
+              echo "::error::Unsupported source baseline for hosted migration dry-run/apply."
               exit 1
             fi
-            echo "Exact pending migration set verified. Running a remote dry-run before apply."
+            expected_pending="$(printf "%s\n" "${expected_pending_versions[@]}" | sort)"
+            expected_pending_count="${#expected_pending_versions[@]}"
+            if [[ "${applied_count}" != "180" || "${pending_count}" != "${expected_pending_count}" || "${remote_only_count}" != "0" || "${missing_required_count}" != "0" || "${pending_versions}" != "${expected_pending}" ]]; then
+              echo "::error::Refusing hosted migration dry-run/apply. Exact source baseline, remote=180, exact pending set, remote_only=0 and missing_required=0 are required."
+              exit 1
+            fi
+            if [[ "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" && "$CONFIRM_HOSTED_MIGRATION_DRY_RUN" != "true" ]]; then
+              echo "::error::Hosted apply requires the separate dry-run confirmation input."
+              exit 1
+            fi
+            echo "Running read-only remote dry-run for the exact pending Staging migration set."
             supabase db push --dry-run --remote | tee /tmp/staging-migration-dry-run.txt
-            for version in 20261129170000 20261223160000 20261224120000 20261227162100 20261228120000; do
+            for version in "${expected_pending_versions[@]}"; do
               grep -Fq "$version" /tmp/staging-migration-dry-run.txt || {
                 echo "::error::Dry-run did not include expected pending version $version."
                 exit 1
               }
             done
-            echo "Applying only the five exact-set verified pending Staging migrations."
-            supabase db push --yes --remote
-            apply_performed="yes"
-            supabase migration list --remote | tee /tmp/staging-migrations-post-apply.txt
-            count_history /tmp/staging-migrations-post-apply.txt
+            dry_run_performed="yes"
+            if [[ "$CONFIRM_HOSTED_MIGRATION_APPLY" == "true" ]]; then
+              echo "Separate apply approval received; applying only the exact dry-run-verified pending Staging migrations."
+              supabase db push --yes --remote
+              apply_performed="yes"
+              supabase migration list --remote | tee /tmp/staging-migrations-post-apply.txt
+              count_history /tmp/staging-migrations-post-apply.txt
+            fi
           fi
           if [[ "${source_count}" == "${applied_count}" && "${pending_count}" == "0" && "${remote_only_count}" == "0" && "${missing_required_count}" == "0" ]]; then
             e6_ready=true
@@ -619,21 +674,25 @@ jobs:
             echo "- Source migration files: $source_count"
             echo "- Remote applied history rows: $applied_count"
             echo "- Local-only pending source rows: $pending_count"
-            echo "- Pending versions: \${pending_versions//$'\n'/,}"
-            echo "- Missing required source versions: \${missing_required_csv:-none}"
+            echo "- Pending versions: ${pending_versions//$'\n'/,}"
+            echo "- Missing required source versions: ${missing_required_csv:-none}"
             echo "- Remote-only history rows: $remote_only_count"
             echo "- Reconciliation state: $reconciliation_state"
             echo "- Authenticated E6 eligible: $e6_ready"
+            echo "- Remote dry-run executed: $dry_run_performed"
             echo "- Hosted migration apply executed: $apply_performed"
             echo "- Migration apply command: supabase db push --yes --remote (only after exact-set dry-run)"
             echo "- Production access/change: none"
-          } >> "\${GITHUB_STEP_SUMMARY}"
+          } >> "${GITHUB_STEP_SUMMARY}"
       - name: Upload sanitized migration reconciliation evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: staging-migration-history-reconciliation-${{ github.run_id }}
-          path: /tmp/staging-migrations-readonly.txt
+          path: |
+            /tmp/staging-migrations-readonly.txt
+            /tmp/staging-migration-dry-run.txt
+            /tmp/staging-migrations-post-apply.txt
           if-no-files-found: warn
           retention-days: 30
   backup-restore:
@@ -1370,7 +1429,13 @@ jobs:
 
   cashier-access-verification:
     name: Staging Cashier access verification
-    if: github.ref == 'refs/heads/staging' && github.event_name == 'workflow_dispatch' && inputs.confirm_staging_access_verification == true
+    needs:
+      - owner-cashier-access-attestation
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_staging_access_verification == true
+      && needs.owner-cashier-access-attestation.result == 'success'
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 15
@@ -1437,6 +1502,7 @@ jobs:
       github.ref == 'refs/heads/staging'
       && github.event_name == 'workflow_dispatch'
       && inputs.confirm_staging_pos_mutations == true
+      && inputs.confirm_staging_mutations == true
       && needs.quality-contracts.result == 'success'
       && needs.mutation-policy.result == 'success'
       && needs.backup-restore.result == 'success'
@@ -1489,8 +1555,6 @@ jobs:
           import { isServiceRoleKey } from "./tests/runtime/supabase-api-key.mjs";
           if (!isServiceRoleKey(process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY)) throw new Error("Staging service-role key format is invalid.");
           NODE
-      - name: Record Platform Owner Cashier/POS access approval
-        run: node tests/staging/owner-cashier-access-attestation.mjs
       - name: Verify existing Cashier/POS membership and branch isolation
         run: node tests/staging/cashier-access-positive.mjs
       - name: Validate Cashier access acceptance evidence
@@ -1529,6 +1593,65 @@ jobs:
             artifacts/cashier-access-evidence.json
             artifacts/kds-pos-stock-reconciliation.json
           if-no-files-found: warn
+          retention-days: 30
+
+  owner-cashier-access-attestation:
+    name: Owner-audited Cashier access attestation
+    needs:
+      - quality-contracts
+      - mutation-policy
+      - migration-reconciliation
+    if: >-
+      github.ref == 'refs/heads/staging'
+      && github.event_name == 'workflow_dispatch'
+      && inputs.confirm_cashier_access_attestation == true
+      && inputs.confirm_staging_mutations == true
+      && needs.quality-contracts.result == 'success'
+      && needs.mutation-policy.result == 'success'
+      && needs.migration-reconciliation.outputs.e6_ready == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLIC_KEY }}
+      STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+      STAGING_OWNER_USER_ID: ${{ secrets.STAGING_OWNER_USER_ID }}
+      STAGING_CASHIER_USER_ID: ${{ secrets.STAGING_CASHIER_USER_ID }}
+      CONFIRM_STAGING_MUTATIONS: ${{ inputs.confirm_staging_mutations }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Require explicit Owner attestation approval and exact Staging target
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+          [[ "${CONFIRM_STAGING_MUTATIONS}" == "true" ]]
+          [[ "${GITHUB_REF}" == "refs/heads/staging" ]]
+          [[ "${STAGING_SUPABASE_URL}" == "https://higoadrzxnhzbbwhdbmh.supabase.co" ]]
+          for key in STAGING_SUPABASE_PUBLIC_KEY STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_OWNER_USER_ID STAGING_CASHIER_USER_ID; do
+            [[ -n "${!key}" ]] || { echo "::error::Missing ${key}; Owner attestation refused."; exit 1; }
+          done
+          [[ "${STAGING_OWNER_USER_ID}" =~ ^[0-9a-fA-F-]{36}$ ]]
+          [[ "${STAGING_CASHIER_USER_ID}" =~ ^[0-9a-fA-F-]{36}$ ]]
+          [[ "${STAGING_OWNER_USER_ID}" != "${STAGING_CASHIER_USER_ID}" ]]
+      - name: Record explicit Platform Owner Cashier access attestation
+        run: node tests/staging/owner-cashier-access-attestation.mjs
+      - name: Upload sanitized Owner attestation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staging-cashier-owner-attestation-${{ github.run_id }}
+          path: artifacts/cashier-owner-attestation-evidence.json
+          if-no-files-found: ignore
           retention-days: 30
 
   procurement-positive-e2e:
@@ -2657,7 +2780,8 @@ jobs:
           CORS: ${{ needs.cors-probes.result }}
           WORKFLOW: ${{ needs.workflow-consolidation.result }}
           WORKFLOW_COMPLETE: ${{ needs.workflow-consolidation.outputs.complete }}
-          TENANT: ${{ needs.tenant-isolation.outputs.acceptance_status || needs.tenant-isolation.result }}
+          TENANT: ${{ needs.tenant-isolation.outputs.p01_p15_status || needs.tenant-isolation.result }}
+          CROSS_MODULE: ${{ needs.tenant-isolation.outputs.cross_module_status }}
           MIGRATION: ${{ needs.migration-reconciliation.result }}
           MIGRATION_E6_READY: ${{ needs.migration-reconciliation.outputs.e6_ready }}
           E6: ${{ needs.authenticated-e6.result }}

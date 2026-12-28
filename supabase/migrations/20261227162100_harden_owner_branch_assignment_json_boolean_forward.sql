@@ -1,8 +1,10 @@
--- Forward reconciliation for the Staging Owner branch-assignment function.
--- Read-only inspection on 2026-12-27 found the hosted function already uses
--- SECURITY DEFINER, empty search_path and JSON boolean platform_owner=true,
--- while the applied source migration 20261124121124 still describes an older
--- SECURITY INVOKER/string-claim definition. This forward migration makes
+-- Forward reconciliation for the Staging Owner branch-assignment and POS tenant-account resolver functions.
+-- Read-only inspection on 2026-12-27 found the hosted branch-assignment
+-- function uses SECURITY DEFINER, empty search_path and JSON boolean Owner
+-- authorization, while the applied source migration 20261124121124 still
+-- describes an older SECURITY INVOKER/string-claim definition. The same
+-- inspection found the POS tenant-account resolver still coerces the Owner
+-- claim through ->> text. This forward migration makes
 -- disposable replay reproduce the hardened Staging behavior and additionally
 -- rejects a missing assignment start date. It does not modify Auth metadata.
 -- Branch assignment mutation remains service-role-only and requires an active Platform Owner.
@@ -153,3 +155,110 @@ $function$
 ;
 REVOKE ALL ON FUNCTION public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.dlice_save_branch_assignment_audited(uuid,uuid,uuid,uuid,text,date,date) TO service_role;
+
+
+-- Reproduce the hardened Staging POS tenant-account resolver in source.
+-- The applied creation migration used ->> text coercion for platform_owner;
+-- read-only inspection found Staging's live definition is SECURITY DEFINER with
+-- an empty search_path and authenticated-only ACL. Require a JSON boolean true
+-- so a JSON string "true" cannot be treated as a Platform Owner claim.
+CREATE OR REPLACE FUNCTION public.pos_resolve_tenant_account_type(p_tenant_id uuid)
+RETURNS text
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_user_id uuid;
+  v_account_type text;
+  v_platform_owner boolean;
+BEGIN
+  v_user_id := auth.uid();
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'POS_ACCOUNT_TYPE_AUTH_REQUIRED';
+  END IF;
+
+  v_platform_owner := COALESCE(
+    (auth.jwt() -> 'app_metadata' -> 'platform_owner') = 'true'::jsonb,
+    false
+  );
+
+  IF NOT v_platform_owner AND NOT EXISTS (
+    SELECT 1
+    FROM public.tenant_memberships tm
+    WHERE tm.tenant_id = p_tenant_id
+      AND tm.user_id = v_user_id
+      AND tm.status = 'active'
+  ) THEN
+    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'POS_TENANT_MEMBERSHIP_REQUIRED';
+  END IF;
+
+  SELECT t.account_type
+    INTO v_account_type
+  FROM public.tenants t
+  WHERE t.id = p_tenant_id
+    AND t.status IN ('active', 'trial');
+
+  IF NOT FOUND OR v_account_type NOT IN ('standard', 'reseller') THEN
+    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'POS_ACCOUNT_TYPE_LOOKUP_FAILED';
+  END IF;
+
+  RETURN v_account_type;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.pos_resolve_tenant_account_type(uuid)
+  FROM PUBLIC, anon, service_role;
+GRANT EXECUTE ON FUNCTION public.pos_resolve_tenant_account_type(uuid)
+  TO authenticated;
+
+
+-- Close the separate Platform Owner claim-type gap in the authenticated POS resolver.
+-- Text extraction with ->> accepts both JSON boolean true and the string "true".
+-- Only a JSON boolean true may bypass the active tenant-membership check.
+CREATE OR REPLACE FUNCTION public.pos_resolve_tenant_account_type(p_tenant_id uuid)
+RETURNS text
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_user_id uuid;
+  v_account_type text;
+  v_platform_owner boolean;
+BEGIN
+  v_user_id := auth.uid();
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'POS_ACCOUNT_TYPE_AUTH_REQUIRED';
+  END IF;
+
+  v_platform_owner := COALESCE(
+    jsonb_typeof(auth.jwt() -> 'app_metadata' -> 'platform_owner') = 'boolean'
+    AND (auth.jwt() -> 'app_metadata' -> 'platform_owner') = 'true'::jsonb,
+    false
+  );
+
+  IF NOT v_platform_owner AND NOT EXISTS (
+    SELECT 1 FROM public.tenant_memberships tm
+    WHERE tm.tenant_id = p_tenant_id
+      AND tm.user_id = v_user_id
+      AND tm.status = 'active'
+  ) THEN
+    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'POS_TENANT_MEMBERSHIP_REQUIRED';
+  END IF;
+
+  SELECT t.account_type INTO v_account_type
+  FROM public.tenants t
+  WHERE t.id = p_tenant_id AND t.status IN ('active', 'trial');
+
+  IF NOT FOUND OR v_account_type NOT IN ('standard', 'reseller') THEN
+    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = 'POS_ACCOUNT_TYPE_LOOKUP_FAILED';
+  END IF;
+  RETURN v_account_type;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.pos_resolve_tenant_account_type(uuid)
+  FROM PUBLIC, anon, service_role;
+GRANT EXECUTE ON FUNCTION public.pos_resolve_tenant_account_type(uuid)
+  TO authenticated;

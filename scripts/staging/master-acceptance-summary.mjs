@@ -20,6 +20,7 @@ export function buildAcceptanceSummary(env = process.env) {
     cors_probes: env.CORS,
     workflow_consolidation: env.WORKFLOW,
     tenant_isolation_p01_p15: env.TENANT,
+    cross_module_write_boundaries: env.CROSS_MODULE,
     migration_reconciliation: env.MIGRATION,
     authenticated_e6: env.E6,
   };
@@ -40,7 +41,9 @@ export function buildAcceptanceSummary(env = process.env) {
   const blockedReasons = {};
   for (const [name, result] of Object.entries(raw)) {
     if (gates[name] === "BLOCKED") {
-      blockedReasons[name] = name === "backup_restore_preflight" && result === "success" && env.BACKUP_EXECUTED !== "true"
+      blockedReasons[name] = name === "cross_module_write_boundaries" && result === "blocked"
+        ? "release_gate_closed_before_mutation_authorization"
+        : name === "backup_restore_preflight" && result === "success" && env.BACKUP_EXECUTED !== "true"
         ? "backup_restore_step_not_executed"
         : name === "branch_concurrency_preflight" && result === "success" && env.BRANCH_CONCURRENCY_EXECUTED !== "true"
           ? "branch_concurrency_step_not_executed"

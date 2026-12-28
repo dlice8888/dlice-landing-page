@@ -17,6 +17,7 @@ const passing = {
   WORKFLOW: "success",
   WORKFLOW_COMPLETE: "true",
   TENANT: "success",
+  CROSS_MODULE: "success",
   MIGRATION: "success",
   MIGRATION_E6_READY: "true",
   E6: "success",
@@ -34,7 +35,7 @@ test("all acceptance gates PASS only when every job actually succeeds", () => {
   assert.equal(report.business_payloads_sent_by_orchestrator, false);
 });
 
-test("read-only reconciliation with exactly five unapplied hosted migrations is BLOCKED for E6, not FAIL", () => {
+test("read-only reconciliation with four or five exact pending hosted migrations is BLOCKED for E6, not FAIL", () => {
   const report = buildAcceptanceSummary({
     ...passing,
     MIGRATION_E6_READY: "false",
@@ -46,6 +47,19 @@ test("read-only reconciliation with exactly five unapplied hosted migrations is 
   assert.equal(report.gates.authenticated_e6, "BLOCKED");
 });
 
+test("P01-P15 PASS remains distinct when cross-module write probes are safely blocked by closed release gates", () => {
+  const report = buildAcceptanceSummary({
+    ...passing,
+    CROSS_MODULE: "blocked",
+    E6: "skipped",
+    CONFIRM_MUTATIONS: "false",
+  });
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.gates.tenant_isolation_p01_p15, "PASS");
+  assert.equal(report.gates.cross_module_write_boundaries, "BLOCKED");
+  assert.equal(report.blocked_reasons.cross_module_write_boundaries, "release_gate_closed_before_mutation_authorization");
+  assert.equal(report.gates.authenticated_e6, "BLOCKED");
+});
 test("P0 public, browser and CORS checks are mandatory before Staging E6", () => {
   const report = buildAcceptanceSummary({ ...passing, PUBLIC_P0: "skipped", E6: "skipped" });
   assert.equal(report.status, "BLOCKED");
@@ -402,12 +416,18 @@ test("master workflow is standalone and preserves the inlined acceptance contrac
   assert.ok(master.includes('"${remote_only_count}" == "0"'));
   assert.ok(master.includes('"${missing_required_count}" == "0"'));
   const migrationBlock = master.slice(master.indexOf("  migration-reconciliation:"), master.indexOf("  backup-restore:"));
-  assert.ok(migrationBlock.includes('"${source_count}" != "185"'));
+  assert.ok(migrationBlock.includes('if [[ "$source_count" != "184" && "$source_count" != "185" && "$source_count" != "186" ]]'));
+  assert.ok(migrationBlock.includes('if [[ "$source_count" == "184" ]]'));
+  assert.ok(migrationBlock.includes('elif [[ "$source_count" == "185" ]]'));
+  assert.ok(migrationBlock.includes('elif [[ "$source_count" == "186" ]]'));
   assert.ok(migrationBlock.includes('"${applied_count}" != "180"'));
-  assert.ok(migrationBlock.includes('"${pending_count}" != "5"'));
+  assert.ok(migrationBlock.includes('"${pending_count}" != "${expected_pending_count}"'));
+  assert.ok(migrationBlock.includes('"$source_count" != "184"'));
+  assert.ok(migrationBlock.includes('"$source_count" != "185"'));
+  assert.ok(migrationBlock.includes('"$source_count" != "186"'));
   assert.match(master, /needs\.migration-reconciliation\.outputs\.e6_ready == 'true'/);
   assert.match(master, /needs: \[quality-contracts, mutation-policy, disposable-migration-replay, backup-restore, branch-concurrency\]/);
-  for (const version of ["20261129170000", "20261222144721", "20261223160000", "20261224120000", "20261227162100"]) {
+  for (const version of ["20261129170000", "20261222144721", "20261223160000", "20261224120000", "20261227162100", "20261228120000", "20261228130000"]) {
     assert.ok(master.includes(version), "required migration version must be represented in the source inventory contract: " + version);
   }
   assert.match(master, /confirm_staging_mutations:[\s\S]*?required: true[\s\S]*?type: boolean[\s\S]*?default: false/);
