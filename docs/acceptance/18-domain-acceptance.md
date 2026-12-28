@@ -1,0 +1,118 @@
+# D'Lice Master Staging Acceptance — 18 Domain View
+
+## Tujuan dan aturan pembacaan
+
+Satu workflow tetap menjadi orchestrator. Hasil acceptance dikelompokkan menjadi **18 domain bisnis**, bukan 18 workflow terpisah. Setiap domain memiliki delapan lapisan uji: Database, Business Process, Backend/API, Integrations, Security, UI, UX, dan Performance.
+
+Status domain hanya boleh **PASS** bila seluruh lapisan wajib telah dieksekusi, memiliki bukti, dan lulus. `BLOCKED`, `SKIPPED`, atau `NOT_RUN` tidak boleh ditampilkan sebagai PASS. `PARTIAL` berarti sebagian lapisan telah diuji; `FAIL` berarti ada assertion yang gagal. `NOT_APPLICABLE` tidak menjadi status domain dan wajib disertai alasan eksplisit untuk lapisan terkait.
+
+## 18 domain dan alur bisnis acuan
+
+| ID | Domain | Fokus pengujian | Alur bisnis acuan |
+|---|---|---|---|
+| D01 | Executive Command Center | KPI, alert, approval queue, drill-down, freshness | Owner → KPI aggregation → alert/exception → drill-down → authorized action → audit event |
+| D02 | POS & Checkout | catalog, cart, price snapshot, tax/discount, payment, receipt | Buyer → catalog → cart → server price resolver → order → payment → receipt |
+| D03 | Order Management | order lifecycle, idempotency, cancellation, refund, status history | Channel → order validation → acceptance → fulfillment → completion/cancellation → ledger |
+| D04 | Kitchen & Production | KDS, ticket routing, recipe consumption, production output | Paid/accepted order → production ticket → preparation → QC → finished goods → fulfillment |
+| D05 | Menu & Recipe | menu publication, recipe version, BOM, yield, costing | Approved ingredient → recipe version → menu mapping → publication → cost snapshot |
+| D06 | Inventory & Warehouse | stock ledger, reservation, transfer, adjustment, valuation | Demand → availability → reservation → movement/consumption → stock ledger → reconciliation |
+| D07 | Procurement & Supplier | requisition, PO, receiving, supplier invoice, settlement evidence | Reorder signal → requisition → approval → PO → receiving/QC → invoice match → settlement |
+| D08 | Branch Operations | branch master, capacity, operating hours, pickup/delivery readiness | Owner branch setup → capacity/channel config → readiness validation → branch operation → daily close |
+| D09 | Delivery & Fulfillment | dispatch, courier, proof of delivery, handoff, SLA | Ready order → dispatch → courier handoff → delivery/POD → customer confirmation → close |
+| D10 | CRM & Loyalty | customer identity, consent, points, rewards, campaign attribution | Customer opt-in → identity resolution → earn/burn rule → ledger → reward redemption |
+| D11 | Finance & Accounting | journal posting, settlement, receivable/payable, period close | Business event → accounting mapping → balanced journal → subledger reconciliation → close |
+| D12 | HR & Workforce | employee, jobdesk, branch assignment, shift, attendance, payroll boundary | Employee record → jobdesk/branch assignment → shift → attendance → approval → payroll export |
+| D13 | Franchise & Expansion | franchise onboarding, readiness gates, fee/royalty, branch launch | Lead → due diligence → agreement → branch readiness → launch approval → royalty reporting |
+| D14 | BI & Analytics | metric definitions, source lineage, filters, freshness, tenant scope | Operational event → curated dataset → metric calculation → tenant-scoped dashboard → drill-through |
+| D15 | Admin & Access Control | role grants, membership, branch scope, owner authorization, audit | Identity → membership → role/jobdesk → branch scope → policy decision → audit |
+| D16 | SaaS Tenant Management | tenant lifecycle, isolation, plan, provisioning, routing | Tenant request → provisioning → plan/entitlement → isolation check → activation/suspension |
+| D17 | Integrations & Automation | provider contracts, webhook signature, retries, idempotency, outbox | Internal event → outbox → signed provider request → callback/webhook → idempotent update → reconciliation |
+| D18 | Quality / Compliance / Security | RLS, secrets, audit trail, privacy, backup, restore, release gates | Change → policy/security checks → evidence capture → exception remediation → retest → release decision |
+
+## Matriks lapisan wajib
+
+| Lapisan | Yang harus dibuktikan | Bukti minimum |
+|---|---|---|
+| Database | schema, constraints, indexes, migrations, RLS, transaction integrity | SQL/pgTAP output, migration replay, DB assertions |
+| Business Process | transisi status, aturan bisnis, approval, exception, reconciliation | process trace, state transition assertions, ledger reconciliation |
+| Backend/API | authn/authz, validation, error contract, idempotency | API request/response, negative tests, correlation ID |
+| Integrations | provider contract, webhook, retry, timeout, outbox | contract tests, signed webhook fixture, retry evidence |
+| Security | tenant boundary, least privilege, secrets, audit trail | P01–P15 or domain-specific probes, policy assertions |
+| UI | rendering, navigation, form behavior, responsive layout | Playwright screenshots, console/network errors |
+| UX | task completion, wording, feedback, error recovery, accessibility | task-based checks, accessible names, validation feedback |
+| Performance | latency, throughput, query cost, concurrency | measured p50/p95, load profile, query plan or concurrency report |
+
+## Visual business process
+
+### Buyer → POS → Kitchen → Delivery → Finance
+
+```mermaid
+flowchart LR
+  A[Buyer / Landing Page] --> B[Catalog & Branch]
+  B --> C[Cart + Server Price Resolver]
+  C --> D[Order Created]
+  D --> E[Payment Authorization]
+  E --> F[Receipt]
+  F --> G[Kitchen Ticket / KDS]
+  G --> H[Production + QC]
+  H --> I[Finished Goods / Fulfillment]
+  I --> J[Pickup or Delivery + POD]
+  J --> K[Finance Journal]
+  K --> L[Order & Payment Reconciliation]
+```
+
+### Reseller PO H-2 → Approval → Fulfillment
+
+```mermaid
+flowchart TD
+  A[Reseller Catalog] --> B[Select Cookies + Quantity]
+  B --> C{Cutoff H-2 00:00 met?}
+  C -- No --> X[Reject / next available PO window]
+  C -- Yes --> D[Server-side Tier Price Resolution]
+  D --> E[Immutable Order Price Snapshot]
+  E --> F[Owner / Authorized Approval]
+  F --> G[Payment & Receipt]
+  G --> H[Production Planning]
+  H --> I[Finished Goods Allocation]
+  I --> J[Delivery + Proof of Delivery]
+  J --> K[Finance Settlement & Reconciliation]
+```
+
+### Procurement → Receiving → Supplier Settlement
+
+```mermaid
+flowchart LR
+  A[Stock / Reorder Signal] --> B[Requisition]
+  B --> C[Approval]
+  C --> D[Purchase Order]
+  D --> E[Supplier Delivery]
+  E --> F[Receiving + QC]
+  F --> G[Inventory Ledger]
+  F --> H[Supplier Invoice Match]
+  H --> I[Settlement Evidence]
+  I --> J[AP / Finance Reconciliation]
+```
+
+## Bentuk laporan yang harus dihasilkan workflow
+
+Satu baris per domain, delapan subhasil per domain, dengan kolom minimum:
+
+- Domain ID dan nama domain
+- Status domain dan status setiap lapisan
+- Test/job yang benar-benar dieksekusi (bukan hanya terdaftar)
+- Assertion gagal dan pesan error pertama
+- Tabel / endpoint / halaman / proses yang terdampak
+- Link artifact, log, screenshot, dan trace
+- SHA kandidat dan run ID
+- Akar masalah, prioritas, pemilik perbaikan, serta retest run
+
+Dashboard ringkas harus menampilkan jumlah PASS / PARTIAL / FAIL / BLOCKED / SKIPPED / NOT_RUN, lalu tabel detail 18 domain. Kegagalan harus ditautkan ke domain dan lapisan, bukan disembunyikan dalam satu status workflow global.
+
+## Status implementasi saat kontrak dibuat
+
+File kontrak ini mendefinisikan target pelaporan. Ia **tidak** mengklaim semua 18 domain sudah memiliki job terpisah atau telah diuji. Integrasi berikutnya wajib memetakan job dan test yang sudah ada ke domain/lapisan, mengidentifikasi coverage yang belum ada, lalu menghasilkan status berdasarkan hasil eksekusi aktual. Jangan mengubah hasil `NOT_RUN` menjadi PASS hanya karena workflow sukses secara keseluruhan.
+
+## File sumber
+
+- Machine-readable contract: `docs/acceptance/18-domain-contract.json`
+- Contract validator: `scripts/staging/validate-18-domain-contract.mjs`
