@@ -180,6 +180,11 @@ jobs:
       - name: Verify master workflow and consolidation audit syntax
         shell: bash
         run: node --check scripts/staging/workflow-consolidation-audit.mjs
+      - name: Validate 18-domain acceptance contract
+        shell: bash
+        run: |
+          node --check scripts/staging/validate-18-domain-contract.mjs
+          node scripts/staging/validate-18-domain-contract.mjs
   workflow-consolidation:
     outputs:
       complete: ${{ steps.audit.outputs.complete }}
