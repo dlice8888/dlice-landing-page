@@ -10,6 +10,11 @@ on:
         required: true
         type: boolean
         default: false
+      confirm_hosted_migration_dry_run:
+        description: "Run a read-only remote dry-run for the exact audited Staging migrations. This never applies migrations."
+        required: true
+        type: boolean
+        default: false
       confirm_hosted_migration_apply:
         description: "Authorize applying exactly the five reviewed source-only Staging migrations 20261129170000, 20261223160000, 20261224120000, 20261227162100 and 20261228120000 after disposable replay, backup/restore, and 150-branch preflight PASS."
         required: true
@@ -37,6 +42,11 @@ on:
         default: false
       confirm_staging_pos_mutations:
         description: "Separately authorize existing-user Cashier POS E6 transaction mutations in Staging."
+        required: true
+        type: boolean
+        default: false
+      confirm_cashier_access_attestation:
+        description: "Authorize the existing Platform Owner to attest the designated Cashier's POS-only access in Staging; no business transaction is created."
         required: true
         type: boolean
         default: false
