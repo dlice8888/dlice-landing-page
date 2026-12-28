@@ -61,7 +61,7 @@ async function main(){
  assert.equal(result.cashier_access?.verified,true,"Owner attestation must return verified=true.");
  evidence.result="PASS"; evidence.changed=result.cashier_access.changed===true; evidence.verified=true; evidence.completed_at=new Date().toISOString();
  await mkdir(resolve("artifacts"),{recursive:true});
- await writeFile(resolve("artifacts/cashier-owner-attestation-evidence.json"),JSON.stringify(evidence,null,2)+"\\n");
+ await writeFile(resolve("artifacts/cashier-owner-attestation-evidence.json"),JSON.stringify(evidence,null,2)+"\n");
  console.log(JSON.stringify({result:"PASS",changed:evidence.changed,verified:true,tenant_id:"masked",branch_id:"masked",cashier_user_id:"masked"}));
 }
-try{await main();}catch(error){evidence.result="FAIL";evidence.error=String(error?.message||error).slice(0,400);evidence.completed_at=new Date().toISOString();await mkdir(resolve("artifacts"),{recursive:true});await writeFile(resolve("artifacts/cashier-owner-attestation-evidence.json"),JSON.stringify(evidence,null,2)+"\\n").catch(()=>{});throw error;}finally{if(ownerSession?.accessToken){try{await revokeLocalSession({baseUrl:base,publicKey,accessToken:ownerSession.accessToken});}catch{}}}
+try{await main();}catch(error){evidence.result="FAIL";evidence.error=String(error?.message||error).slice(0,400);evidence.completed_at=new Date().toISOString();await mkdir(resolve("artifacts"),{recursive:true});await writeFile(resolve("artifacts/cashier-owner-attestation-evidence.json"),JSON.stringify(evidence,null,2)+"\n").catch(()=>{});throw error;}finally{if(ownerSession?.accessToken){try{await revokeLocalSession({baseUrl:base,publicKey,accessToken:ownerSession.accessToken});}catch{}}}
