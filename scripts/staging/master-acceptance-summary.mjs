@@ -68,6 +68,9 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
   const aliases = {
     "owner-command-center-runtime":"Owner-only read access and non-owner denial",
     "stock-transfer-tenant-boundary":"Stock transfer same-tenant boundary regression",
+    "branch-operations-disposable-replay":"Branch Operations disposable migration replay",
+    "crm-disposable-replay":"CRM disposable database replay and security",
+    "disposable-migration-replay":"Full disposable local Supabase migration replay",
     "backup-restore":"Run PostgreSQL 17 dump/restore rehearsal",
     "branch-concurrency":"Run 150-branch tenant-scoped concurrent reads",
     "quality-contracts":"static-checks",
@@ -83,12 +86,12 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
   const byName = new Map();
   for (const [jobId, result] of Object.entries(needsResults)) {
     const apiName = aliases[jobId] || jobId;
-    const detail = jobs.find(job => job.name === apiName || job.name.toLowerCase() === jobId.replaceAll("-"," ").toLowerCase());
+    const detail = jobs.find(job => job.name === apiName || job.name.toLowerCase() === jobId.replaceAll("-"," ").toLowerCase() || job.name.toLowerCase().includes(jobId.replaceAll("-"," ").toLowerCase()));
     byName.set(jobId, detail ? {...detail, conclusion: result.result || detail.conclusion} : {name:apiName, conclusion:result.result, status:["success","failure","skipped","cancelled"].includes(result.result) ? "completed" : "queued", html_url:runUrl});
   }
   const runUrl = env.GITHUB_SERVER_URL && env.GITHUB_REPOSITORY && env.GITHUB_RUN_ID
     ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}` : null;
-  const artifactLinks = artifacts.map(a => ({name:a.name,url:a.archive_download_url || (runUrl ? `${runUrl}/artifacts/${a.id}` : null)}));
+  const artifactLinks = artifacts.map(a => ({name:a.name,url:runUrl ? `${runUrl}/artifacts/${a.id}` : a.archive_download_url || null}));
   const domainRows = DOMAINS.map(([id,name,mapping]) => {
     const layers = Object.fromEntries(LAYERS.map(layer => {
       const ids = mapping[layer] || [];
@@ -135,7 +138,7 @@ async function main() {
   if (token) {
     for (const domain of report.domains) {
       const failed=Object.values(domain.layers).flatMap(x=>x.evidence).find(x=>x.status==="FAIL");
-      if (failed) { const job=byName.get(failed.job); domain.first_error=await firstError(job,token,apiBase); break; }
+      if (failed) { const job=byName.get(failed.job); domain.first_error=await firstError(job,token,apiBase); }
     }
   }
   await mkdir("artifacts",{recursive:true});
