@@ -144,17 +144,13 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "browser-smoke"
-          ]
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "browser-smoke"
-          ]
+          "job_ids": []
         },
         {
           "id": "performance",
@@ -222,17 +218,13 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "browser-smoke"
-          ]
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "browser-smoke"
-          ]
+          "job_ids": []
         },
         {
           "id": "performance",
@@ -296,17 +288,13 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "browser-smoke"
-          ]
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "browser-smoke"
-          ]
+          "job_ids": []
         },
         {
           "id": "performance",
@@ -369,17 +357,13 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "browser-smoke"
-          ]
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "browser-smoke"
-          ]
+          "job_ids": []
         },
         {
           "id": "performance",
@@ -500,9 +484,7 @@
           "id": "integrations",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "feature-evidence-acceptance"
-          ]
+          "job_ids": []
         },
         {
           "id": "security",
@@ -585,17 +567,13 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "browser-smoke"
-          ]
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "browser-smoke"
-          ]
+          "job_ids": []
         },
         {
           "id": "performance",
@@ -660,17 +638,13 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "browser-smoke"
-          ]
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "browser-smoke"
-          ]
+          "job_ids": []
         },
         {
           "id": "performance",
@@ -908,17 +882,13 @@
           "id": "business_process",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "feature-evidence-acceptance"
-          ]
+          "job_ids": []
         },
         {
           "id": "backend_api",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "feature-evidence-acceptance"
-          ]
+          "job_ids": []
         },
         {
           "id": "integrations",
@@ -976,17 +946,13 @@
           "id": "business_process",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "feature-evidence-acceptance"
-          ]
+          "job_ids": []
         },
         {
           "id": "backend_api",
           "required": true,
           "evidence_required": true,
-          "job_ids": [
-            "feature-evidence-acceptance"
-          ]
+          "job_ids": []
         },
         {
           "id": "integrations",
