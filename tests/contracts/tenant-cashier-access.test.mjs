@@ -71,13 +71,13 @@ test("staging cashier acceptance is manual, confirmed, and restricted to the sta
 
 test("Owner Cashier attestation precedes read-only verification and POS E6 remains separately mutation-gated", async () => {
  const attestation = await readFile(new URL("../staging/owner-cashier-access-attestation.mjs", import.meta.url), "utf8");
- assert.match(workflow,/owner-cashier-access-attestation:[\\s\\S]*?inputs\\.confirm_cashier_access_attestation == true[\\s\\S]*?inputs\\.confirm_staging_mutations == true[\\s\\S]*?migration-reconciliation\\.outputs\\.e6_ready == 'true'/);
- assert.match(workflow,/cashier-access-verification:[\\s\\S]*?needs:[\\s\\S]*?- owner-cashier-access-attestation[\\s\\S]*?needs\\.owner-cashier-access-attestation\\.result == 'success'/);
+ assert.match(workflow,/owner-cashier-access-attestation:[\s\S]*?inputs\.confirm_cashier_access_attestation == true[\s\S]*?inputs\.confirm_staging_mutations == true[\s\S]*?migration-reconciliation\.outputs\.e6_ready == 'true'/);
+ assert.match(workflow,/cashier-access-verification:[\s\S]*?needs:[\s\S]*?- owner-cashier-access-attestation[\s\S]*?needs\.owner-cashier-access-attestation\.result == 'success'/);
  const posE6 = workflow.slice(workflow.indexOf("  cashier-pos-e6:"), workflow.indexOf("  procurement-positive-e2e:"));
- assert.match(posE6,/inputs\\.confirm_staging_pos_mutations == true/);
- assert.match(posE6,/inputs\\.confirm_staging_mutations == true/);
- assert.doesNotMatch(posE6,/Record Platform Owner Cashier\\/POS access approval/);
+ assert.match(posE6,/inputs\.confirm_staging_pos_mutations == true/);
+ assert.match(posE6,/inputs\.confirm_staging_mutations == true/);
+ assert.doesNotMatch(posE6,/Record Platform Owner Cashier\/POS access approval/);
  assert.match(attestation,/CONFIRM_STAGING_MUTATIONS/);
- assert.match(attestation,/cashier-owner-attestation-evidence\\.json/);
+ assert.match(attestation,/cashier-owner-attestation-evidence\.json/);
  assert.match(attestation,/verified,true/);
 });
