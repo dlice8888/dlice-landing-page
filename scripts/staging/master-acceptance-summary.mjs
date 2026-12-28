@@ -19,6 +19,12 @@ const GATE_ENV = {
   migration_reconciliation:"MIGRATION", authenticated_e6:"E6",
 };
 const clean = (s) => String(s ?? "").replace(/\u001b\[[0-9;]*m/g,"").replace(/(Bearer\s+)[^\s]+/gi,"$1[REDACTED]").replace(/(token|password|secret)(\s*[:=]\s*)[^\s,;]+/gi,"$1$2[REDACTED]").slice(0,500);
+export function extractFirstErrorLine(log) {
+  const lines = String(log ?? "").split(/\\r?\\n/);
+  const detail = lines.find(line => /(?:AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|Error:|FATAL:|ERROR:)/.test(line) && !/node_modules|deprecated|warning/i.test(line));
+  const annotation = lines.find(line => /##\\[error\\]/.test(line));
+  return clean(detail || annotation || "");
+}
 function statusOf(job) {
   if (!job) return "NOT_RUN";
   if (job.conclusion === "success") return "PASS";
@@ -72,9 +78,8 @@ async function firstError(job, token, apiBase) {
     if (!response.ok) return `First failing step: ${failedStep}; logs endpoint returned HTTP ${response.status}`;
     const bytes = Buffer.from(await response.arrayBuffer());
     const log = unzipLogText(bytes) || bytes.toString("utf8");
-    const lines = log.split(/\r?\n/);
-    const line = lines.find(x => /##\[error\]|\b(error|failed|assertionerror|exception)\b/i.test(x) && !/node_modules|deprecated|warning/i.test(x));
-    return clean(line || `First failing step: ${failedStep}; inspect linked job log for the assertion detail.`);
+    const line = extractFirstErrorLine(log);
+    return line || `First failing step: ${failedStep}; inspect linked job log for the assertion detail.`;
   } catch (error) { return clean(`First failing step: ${failedStep}; ${error.message}`); }
 }
 export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts = []) {
