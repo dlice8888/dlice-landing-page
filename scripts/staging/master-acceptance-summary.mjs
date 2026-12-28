@@ -1,6 +1,7 @@
 import { mkdir, writeFile, appendFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
+import { inflateRawSync } from "node:zlib";
 
 const CONTRACT = JSON.parse(readFileSync(new URL("../../docs/acceptance/18-domain-contract.json", import.meta.url), "utf8"));
 const LAYERS = CONTRACT.domains[0].required_layers.map(layer => layer.id);
@@ -40,17 +41,41 @@ async function apiJson(url, token) {
   if (!response.ok) throw new Error(`GitHub API ${response.status} for ${url}`);
   return response.json();
 }
+function unzipLogText(bytes) {
+  const zip = Buffer.from(bytes);
+  const files = [];
+  for (let i = 0; i + 46 < zip.length; i++) {
+    if (zip.readUInt32LE(i) !== 0x02014b50) continue;
+    const method = zip.readUInt16LE(i + 10);
+    const compressedSize = zip.readUInt32LE(i + 20);
+    const nameLength = zip.readUInt16LE(i + 28);
+    const extraLength = zip.readUInt16LE(i + 30);
+    const commentLength = zip.readUInt16LE(i + 32);
+    const localOffset = zip.readUInt32LE(i + 42);
+    const name = zip.subarray(i + 46, i + 46 + nameLength).toString("utf8");
+    const localNameLength = zip.readUInt16LE(localOffset + 26);
+    const localExtraLength = zip.readUInt16LE(localOffset + 28);
+    const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+    const compressed = zip.subarray(dataStart, dataStart + compressedSize);
+    const content = method === 8 ? inflateRawSync(compressed) : method === 0 ? compressed : Buffer.alloc(0);
+    if (name.endsWith(".txt")) files.push(content.toString("utf8"));
+    i += 45 + nameLength + extraLength + commentLength;
+  }
+  return files.join("\n");
+}
 async function firstError(job, token, apiBase) {
   if (!job || job.conclusion !== "failure") return null;
   if (!job.id) return "Job failed; linked workflow run contains the detailed log.";
+  const failedStep = job.steps?.find(step => step.conclusion === "failure")?.name || "unknown step";
   try {
     const response = await fetch(`${apiBase}/actions/jobs/${job.id}/logs`,{headers:{Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json"}});
-    if (!response.ok) return `Job failed; logs endpoint returned HTTP ${response.status}`;
-    const log = await response.text();
+    if (!response.ok) return `First failing step: ${failedStep}; logs endpoint returned HTTP ${response.status}`;
+    const bytes = Buffer.from(await response.arrayBuffer());
+    const log = unzipLogText(bytes) || bytes.toString("utf8");
     const lines = log.split(/\r?\n/);
     const line = lines.find(x => /##\[error\]|\b(error|failed|assertionerror|exception)\b/i.test(x) && !/node_modules|deprecated|warning/i.test(x));
-    return clean(line || "Job failed; inspect linked job log.");
-  } catch (error) { return clean(error.message); }
+    return clean(line || `First failing step: ${failedStep}; inspect linked job log for the assertion detail.`);
+  } catch (error) { return clean(`First failing step: ${failedStep}; ${error.message}`); }
 }
 export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts = []) {
   const aliases = {
