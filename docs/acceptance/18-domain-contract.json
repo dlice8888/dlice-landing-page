@@ -32,45 +32,62 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "disposable-migration-replay"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "owner-command-center-contract"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "owner-command-center-contract",
+            "owner-command-center-runtime"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "owner-command-center-runtime"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -82,45 +99,73 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "disposable-migration-replay",
+            "cashier-pos-e6"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "cashier-pos-e6",
+            "resolver-boundaries"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "cashier-pos-e6",
+            "resolver-boundaries"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "midtrans-provider-contracts"
+          ]
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "cashier-access-verification",
+            "tenant-isolation"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "branch-concurrency"
+          ]
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -132,45 +177,73 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "disposable-migration-replay",
+            "crm-disposable-replay"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "authenticated-reseller-order",
+            "cookies-reseller-order",
+            "authenticated-reseller-e6"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "authenticated-reseller-order",
+            "resolver-boundaries"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "midtrans-provider-contracts"
+          ]
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "tenant-isolation"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "branch-concurrency"
+          ]
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -182,45 +255,69 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "disposable-migration-replay",
+            "branch-operations-disposable-replay"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "kitchen-kds-offline-contract",
+            "cashier-pos-e6"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "kitchen-kds-offline-contract"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "tenant-isolation"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "branch-concurrency"
+          ]
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -232,45 +329,66 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "disposable-migration-replay",
+            "crm-disposable-replay"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "feature-evidence-acceptance"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "feature-evidence-acceptance"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "tenant-isolation"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -282,45 +400,66 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "disposable-migration-replay",
+            "stock-transfer-tenant-boundary"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "stock-transfer-tenant-boundary",
+            "branch-operations-disposable-replay"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "stock-transfer-tenant-boundary"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "stock-transfer-tenant-boundary",
+            "tenant-isolation"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "branch-concurrency"
+          ]
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -332,45 +471,68 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "disposable-migration-replay",
+            "procurement-receiving-contract"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "procurement-requisition-contract",
+            "procurement-receiving-contract",
+            "procurement-positive-e2e"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "procurement-requisition-contract",
+            "procurement-receiving-contract"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "feature-evidence-acceptance"
+          ]
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "tenant-isolation",
+            "procurement-positive-e2e"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -382,45 +544,69 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "branch-operations-disposable-replay",
+            "disposable-migration-replay"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "branch-operations-disposable-replay",
+            "cashier-pos-e6"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "branch-operations-disposable-replay"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "tenant-isolation"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "branch-concurrency"
+          ]
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -432,45 +618,68 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "disposable-migration-replay"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "authenticated-reseller-e6",
+            "authenticated-reseller-order"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "authenticated-reseller-e6"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "midtrans-provider-contracts"
+          ]
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "tenant-isolation"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -482,45 +691,63 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "crm-disposable-replay"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "crm-disposable-replay"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "crm-disposable-replay"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "tenant-isolation"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "branch-concurrency"
+          ]
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -532,45 +759,67 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "disposable-migration-replay",
+            "cashier-pos-e6"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "cashier-pos-e6",
+            "authenticated-reseller-e6"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "cashier-pos-e6"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "midtrans-provider-contracts"
+          ]
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "qa-finance-controller-provisioning"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "branch-concurrency"
+          ]
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -582,45 +831,63 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "crm-disposable-replay"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "qa-finance-controller-provisioning",
+            "staging-it-identity-provisioning"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "staging-it-identity-provisioning"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "tenant-isolation",
+            "cashier-access-verification"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -632,45 +899,63 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "disposable-migration-replay"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "feature-evidence-acceptance"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "feature-evidence-acceptance"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "tenant-isolation"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "branch-concurrency"
+          ]
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -682,45 +967,63 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "crm-disposable-replay"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "feature-evidence-acceptance"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "feature-evidence-acceptance"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "tenant-isolation"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "branch-concurrency"
+          ]
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -732,45 +1035,65 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "disposable-migration-replay"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "cashier-access-verification",
+            "owner-cashier-access-attestation"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "rest-deny",
+            "owner-command-center-runtime"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "rest-deny",
+            "owner-command-center-runtime",
+            "tenant-isolation"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -782,45 +1105,64 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "disposable-migration-replay"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "tenant-isolation"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "tenant-isolation"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "tenant-isolation",
+            "rest-deny"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "branch-concurrency"
+          ]
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -832,45 +1174,65 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "disposable-migration-replay"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "midtrans-provider-contracts"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "midtrans-provider-contracts"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "midtrans-provider-contracts",
+            "feature-evidence-acceptance"
+          ]
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "mutation-policy",
+            "rest-deny"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": []
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     },
     {
@@ -882,45 +1244,74 @@
         {
           "id": "database",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "disposable-migration-replay",
+            "backup-restore"
+          ]
         },
         {
           "id": "business_process",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "workflow-consolidation"
+          ]
         },
         {
           "id": "backend_api",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "public-p0",
+            "cors-probes"
+          ]
         },
         {
           "id": "integrations",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "midtrans-provider-contracts"
+          ]
         },
         {
           "id": "security",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "mutation-policy",
+            "tenant-isolation",
+            "rest-deny"
+          ]
         },
         {
           "id": "ui",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "ux",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "performance",
           "required": true,
-          "evidence_required": true
+          "evidence_required": true,
+          "job_ids": [
+            "branch-concurrency",
+            "backup-restore"
+          ]
         }
       ],
-      "current_coverage": "UNMAPPED — implementation must map existing workflow jobs/tests before claiming execution",
+      "current_coverage": "JOB-MAPPED — execution status comes from exact run evidence",
       "status": "NOT_RUN"
     }
   ]
