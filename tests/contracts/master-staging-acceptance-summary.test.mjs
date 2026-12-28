@@ -491,7 +491,7 @@ test("Staging push unconditionally executes priority domain probes and browser s
   const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   for (const id of ["procurement-requisition-contract","procurement-receiving-contract","kitchen-kds-offline-contract","stock-transfer-tenant-boundary","owner-command-center-contract","owner-command-center-runtime","rest-deny","browser-smoke"]) {
     const start = workflow.indexOf(`  ${id}:`);
-    const next = /\\n  [a-z0-9_-]+:/.exec(workflow.slice(start + 1));
+    const next = /\n  [a-z0-9_-]+:/.exec(workflow.slice(start + 1));
     const block = workflow.slice(start, next ? start + 1 + next.index : workflow.length);
     assert.ok(block.includes("github.event_name == 'push' && github.ref == 'refs/heads/staging'"), id + " must run on Staging push");
   }
