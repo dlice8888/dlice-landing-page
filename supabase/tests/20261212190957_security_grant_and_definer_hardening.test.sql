@@ -1,7 +1,10 @@
 -- TAP regression contract for security_grant_and_definer_hardening.
+-- The tenant resolver is intentionally callable by authenticated users only:
+-- its SECURITY DEFINER body must enforce auth.uid(), active tenant membership,
+-- or the trusted platform_owner app_metadata claim before returning account type.
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
-SELECT plan(4);
+SELECT plan(7);
 
 SELECT is((
   SELECT count(*)::integer
@@ -20,11 +23,26 @@ SELECT ok((
   FROM pg_proc WHERE oid='public.pos_resolve_tenant_account_type(uuid)'::regprocedure
 ),'tenant account resolver has empty search_path');
 
+SELECT ok((
+  SELECT prosecdef
+  FROM pg_proc WHERE oid='public.pos_resolve_tenant_account_type(uuid)'::regprocedure
+),'tenant account resolver is SECURITY DEFINER by explicit design');
+
+SELECT ok((
+  SELECT position('auth.uid()' in prosrc) > 0
+     AND position('tenant_memberships' in prosrc) > 0
+     AND position('platform_owner' in prosrc) > 0
+  FROM pg_proc WHERE oid='public.pos_resolve_tenant_account_type(uuid)'::regprocedure
+),'definer body requires caller identity and active membership or trusted platform-owner claim');
+
 SELECT ok(NOT has_function_privilege('anon','public.pos_resolve_tenant_account_type(uuid)','EXECUTE'),
   'anon cannot execute tenant account resolver');
 
+SELECT ok(NOT has_function_privilege('service_role','public.pos_resolve_tenant_account_type(uuid)','EXECUTE'),
+  'service_role is not granted tenant account resolver execution');
+
 SELECT ok(has_function_privilege('authenticated','public.pos_resolve_tenant_account_type(uuid)','EXECUTE'),
-  'authenticated can execute the guarded tenant account resolver');
+  'authenticated can execute only the internally guarded tenant account resolver');
 
 SELECT * FROM finish();
 ROLLBACK;
