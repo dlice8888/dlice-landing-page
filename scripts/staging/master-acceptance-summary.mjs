@@ -20,9 +20,9 @@ const GATE_ENV = {
 };
 const clean = (s) => String(s ?? "").replace(/\u001b\[[0-9;]*m/g,"").replace(/(Bearer\s+)[^\s]+/gi,"$1[REDACTED]").replace(/(token|password|secret)(\s*[:=]\s*)[^\s,;]+/gi,"$1$2[REDACTED]").slice(0,500);
 export function extractFirstErrorLine(log) {
-  const lines = String(log ?? "").split(/\\r?\\n/);
+  const lines = String(log ?? "").split(String.fromCharCode(10));
   const detail = lines.find(line => /(?:AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|Error:|FATAL:|ERROR:)/.test(line) && !/node_modules|deprecated|warning/i.test(line));
-  const annotation = lines.find(line => /##\\[error\\]/.test(line));
+  const annotation = lines.find(line => line.includes("##[error]"));
   return clean(detail || annotation || "");
 }
 function statusOf(job) {
