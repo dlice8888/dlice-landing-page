@@ -454,3 +454,50 @@ test("final Staging push runs disposable replay, PostgreSQL backup/restore and 1
   assert.ok(replay.includes("github.event_name == 'push' && github.ref == 'refs/heads/staging'"));
   assert.ok(replay.includes("github.event.pull_request.head.sha || github.sha"));
 });
+
+
+test("business learning dashboard always exposes 18 domains and eight evidence layers", () => {
+  const report = buildAcceptanceSummary({ CANDIDATE_SHA: "dashboard-sha", GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" });
+  assert.equal(report.domain_count, 18);
+  assert.equal(report.layer_count, 8);
+  assert.equal(report.product, "D’Lice Business System Acceptance & Learning Dashboard");
+  assert.equal(report.domains.length, 18);
+  for (const domain of report.domains) {
+    assert.deepEqual(Object.keys(domain.layers), ["database","business_process","backend_api","integrations","security","ui","ux","performance"]);
+    assert.ok(["PASS","PARTIAL","FAIL","BLOCKED","SKIPPED","NOT_RUN","IN_PROGRESS"].includes(domain.status));
+  }
+});
+
+test("domain evidence resolves YAML job IDs through needs results and keeps skipped work out of PASS", () => {
+  const needs = {
+    "procurement-requisition-contract": { result: "success", outputs: {} },
+    "procurement-receiving-contract": { result: "skipped", outputs: {} },
+    "disposable-migration-replay": { result: "success", outputs: {} },
+  };
+  const report = buildAcceptanceSummary({ JOB_RESULTS: JSON.stringify(needs) }, [
+    { id: 11, name: "procurement-requisition-contract", conclusion: "success", status: "completed", html_url: "https://github.com/job/11" },
+    { id: 12, name: "procurement-receiving-contract", conclusion: "skipped", status: "completed", html_url: "https://github.com/job/12" },
+    { id: 13, name: "Full disposable local Supabase migration replay", conclusion: "success", status: "completed", html_url: "https://github.com/job/13" },
+  ]);
+  const procurement = report.domains.find(d => d.id === "D07");
+  assert.equal(procurement.layers.business_process.status, "PARTIAL");
+  assert.equal(procurement.layers.business_process.evidence[0].status, "PASS");
+  assert.equal(procurement.layers.business_process.evidence[1].status, "SKIPPED");
+  assert.notEqual(procurement.status, "PASS");
+});
+
+test("Staging push unconditionally executes priority domain probes and browser screenshots are retained", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  for (const id of ["procurement-requisition-contract","procurement-receiving-contract","kitchen-kds-offline-contract","stock-transfer-tenant-boundary","owner-command-center-contract","owner-command-center-runtime","rest-deny","browser-smoke"]) {
+    const start = workflow.indexOf(`  ${id}:`);
+    const next = /\\n  [a-z0-9_-]+:/.exec(workflow.slice(start + 1));
+    const block = workflow.slice(start, next ? start + 1 + next.index : workflow.length);
+    assert.ok(block.includes("github.event_name == 'push' && github.ref == 'refs/heads/staging'"), id + " must run on Staging push");
+  }
+  assert.ok(workflow.includes("artifacts/ui-ux/"));
+});
+
+test("hosted migration dry-run captures both stdout and stderr before verifying the exact pending set", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  assert.ok(workflow.includes("supabase db push --include-all --dry-run --remote 2>&1 | tee /tmp/staging-migration-dry-run.txt"));
+});
