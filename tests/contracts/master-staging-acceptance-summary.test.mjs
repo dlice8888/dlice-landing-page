@@ -620,11 +620,11 @@ test("repository test inventory is complete, domain-layer mapped, and execution 
   assert.equal(report.coverage.test_inventory_total, 263);
   assert.equal(report.coverage.test_inventory_wired, 263);
   assert.equal(report.coverage.test_inventory_not_wired, 0);
-  assert.equal(report.coverage.test_inventory_domain_layer_cells, 103);
-  assert.equal(report.coverage.domain_layers_with_any_evidence, 124);
-  assert.equal(report.coverage.domain_layers_without_any_evidence, 20);
+  assert.equal(report.coverage.test_inventory_domain_layer_cells, 104);
+  assert.equal(report.coverage.domain_layers_with_any_evidence, 125);
+  assert.equal(report.coverage.domain_layers_without_any_evidence, 19);
   assert.equal(report.coverage.test_only_domain_layers, 0);
-  assert.equal(report.coverage.job_only_domain_layers, 21);
+  assert.equal(report.coverage.job_only_domain_layers, 22);
   const franchise = report.domains.find(domain => domain.id === "D13");
   assert.ok(franchise.layers.business_process.tests.some(test => test.path === "tests/contracts/franchise-expansion-contract.test.mjs"));
   const wired = report.test_inventory.tests.find(test => test.path === "supabase/functions/staging-tenant-session/claims_test.ts");
@@ -672,8 +672,8 @@ test("business learning dashboard always exposes 18 domains and eight evidence l
   assert.equal(report.product, "D’Lice Business System Acceptance & Learning Dashboard");
   assert.equal(report.workflow_job_count, 40);
   assert.equal(report.coverage.workflow_jobs_mapped, 40);
-  assert.equal(report.coverage.domain_layers_mapped, 124);
-  assert.equal(report.coverage.domain_layers_unmapped, 20);
+  assert.equal(report.coverage.domain_layers_mapped, 125);
+  assert.equal(report.coverage.domain_layers_unmapped, 19);
   assert.equal(report.visual_capture.status, "NOT_CAPTURED");
   assert.match(report.visual_capture.validation_note, /Screenshot capture proves rendering occurred; UI\/UX PASS requires separate viewport, overflow, accessibility and interaction assertions\./);
   assert.match(report.learning_guide_url, /docs\/acceptance\/18-domain-acceptance\.md$/);
@@ -935,4 +935,14 @@ test("dashboard source loads the migration provenance artifact and renders check
   assert.match(source, /parseMigrationProvenanceManifest\(manifest\.content,checksum\.content\)/);
   assert.match(source, /Hosted migration provenance/);
   assert.match(source, /migration_provenance\.checksum\.verified/);
+});
+
+test("Franchise RPC contract is mapped to the backend API acceptance layer without claiming integrations", async () => {
+  const contract = JSON.parse(await readFile(new URL("../../docs/acceptance/18-domain-contract.json", import.meta.url), "utf8"));
+  const franchise = contract.domains.find(domain => domain.id === "D13");
+  assert.ok(franchise.required_layers.find(layer => layer.id === "backend_api").job_ids.includes("quality-contracts"));
+  const testEntry = contract.test_inventory.find(entry => entry.path === "tests/contracts/franchise-expansion-contract.test.mjs");
+  assert.ok(testEntry.layer_ids.includes("backend_api"));
+  assert.ok(!franchise.required_layers.find(layer => layer.id === "integrations").job_ids.length,
+    "Franchise royalty/partner integrations are not implemented or evidenced; keep this cell open");
 });
