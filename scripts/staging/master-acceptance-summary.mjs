@@ -10,6 +10,10 @@ const DOMAINS = CONTRACT.domains.map(domain => [
   domain.name,
   Object.fromEntries(domain.required_layers.map(layer => [layer.id, layer.job_ids || []])),
 ]);
+const CHECKS = new Map(CONTRACT.domains.map(domain => [
+  domain.id,
+  Object.fromEntries(domain.required_layers.map(layer => [layer.id, layer.check_ids || []])),
+]));
 
 const GATE_ENV = {
   quality_contracts:"QUALITY", mutation_policy:"POLICY", backup_restore_preflight:"BACKUP",
@@ -137,11 +141,11 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
       const ids = mapping[layer] || [];
       const linked = ids.map(jobId => byName.get(jobId)).filter(Boolean);
       const statuses = ids.map(jobId => statusOf(byName.get(jobId)));
-      const uiCheckNames = layer === "ui"
+      const uiCheckNames = CHECKS.get(id)?.[layer] || (layer === "ui"
         ? ["BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD"]
         : layer === "ux"
           ? ["BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD","BROWSER-MOBILE-HOMEPAGE"]
-          : [];
+          : []);
       const uiChecks = uiCheckNames.map(label => browserUiReport?.checks?.find(check => check.label === label)).filter(Boolean);
       const hasUiEvidence = (layer === "ui" || layer === "ux") && uiChecks.length === uiCheckNames.length;
       const captureOnly = (layer === "ui" || layer === "ux") && ids.length > 0 && !hasUiEvidence && ids.every(jobId => {
@@ -199,7 +203,7 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
   const mappedLayerCount = CONTRACT.domains.reduce((n, domain) => n + domain.required_layers.filter(layer => layer.job_ids.length > 0).length, 0);
   const browserArtifacts = artifactLinks.filter(a => /browser-smoke|screenshot/i.test(a.name));
   const browserJob = byName.get("browser-smoke");
-  const uiRequired = ["BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD","BROWSER-MOBILE-HOMEPAGE"];
+  const uiRequired = ["BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD","BROWSER-MOBILE-KITCHEN-WORKSPACE","BROWSER-MOBILE-INVENTORY-WORKSPACE","BROWSER-DESKTOP-PROCUREMENT-WORKSPACE","BROWSER-MOBILE-HOMEPAGE"];
   const uiChecksComplete = uiRequired.every(label => browserUiReport?.checks?.some(check => check.label === label));
   const browserValidated = uiChecksComplete && uiRequired.every(label => browserUiReport.checks.find(check => check.label === label)?.status === "PASS");
   const visualCapture = { status: !browserArtifacts.length ? "NOT_CAPTURED" : browserValidated ? "CAPTURED_AND_VALIDATED" : "CAPTURED_NOT_VISUALLY_VALIDATED", artifacts: browserArtifacts, checks: browserUiReport?.checks || [], validation_note: browserValidated ? "Desktop/mobile viewport, overflow, accessibility and interaction assertions passed; security/API probes are reported separately from UI/UX." : "Screenshot capture proves rendering occurred; UI/UX PASS requires separate viewport, overflow, accessibility and interaction assertions." };
