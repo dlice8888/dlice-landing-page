@@ -115,7 +115,11 @@ browser job conclusion remains separately visible for traceability. Screenshot c
 alone is not acceptance: viewport overflow, semantic headings, accessible role selector,
 touch target, role switching, workspace rendering, deployment protection and runtime
 diagnostics must be evaluated by assertions. The public tenant-routing 423 probe is
-reported under security/API acceptance, not UI/UX.
+reported under security/API acceptance, not UI/UX. Its individual check ID
+`BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED` is mapped to D16 SaaS Tenant Management
+and D18 Quality / Compliance / Security security-layer cells. This lets a failed
+routing gate appear as a security failure while the desktop/mobile UI cells retain
+their independently measured result.
 
 ## Bentuk laporan yang harus dihasilkan workflow
 
