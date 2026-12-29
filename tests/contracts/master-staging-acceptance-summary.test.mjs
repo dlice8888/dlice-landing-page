@@ -894,3 +894,14 @@ test("browser smoke recognizes only verified public tenant-routing 423 responses
   assert.match(source, /access-control-allow-origin/);
   assert.match(source, /runtimeDiagnostics\.http_errors\.push/);
 });
+
+
+test("hosted migration dry-run evidence is bound to ordered SHA-256 and Git blob provenance", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
+  assert.match(workflow, /Build ordered migration checksum and Git provenance manifest/);
+  assert.match(workflow, /sha256sum "\$file"/);
+  assert.match(workflow, /git rev-parse "HEAD:\$file"/);
+  assert.match(workflow, /staging-migration-provenance\.tsv\.sha256/);
+  assert.match(workflow, /Dry-run migration order differs from the canonical five-version sequence/);
+  assert.match(workflow, /20261129170000[\\s\\S]*20261223160000[\\s\\S]*20261224120000[\\s\\S]*20261227162100[\\s\\S]*20261228120000/);
+});
