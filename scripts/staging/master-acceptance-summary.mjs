@@ -141,11 +141,19 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
       const ids = mapping[layer] || [];
       const linked = ids.map(jobId => byName.get(jobId)).filter(Boolean);
       const statuses = ids.map(jobId => statusOf(byName.get(jobId)));
-      const uiCheckNames = CHECKS.get(id)?.[layer] || (layer === "ui"
-        ? ["BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD"]
+      const mappedCheckNames = CHECKS.get(id)?.[layer] || [];
+      const mappedChecks = mappedCheckNames.map(label => browserUiReport?.checks?.find(check => check.label === label)).filter(Boolean);
+      const hasMappedCheckEvidence = mappedCheckNames.length > 0 && mappedChecks.length === mappedCheckNames.length;
+      const mappedCheckStatus = hasMappedCheckEvidence
+        ? mappedChecks.some(check => check.status === "FAIL") ? "FAIL"
+          : mappedChecks.some(check => check.status === "BLOCKED") ? "BLOCKED"
+          : mappedChecks.every(check => check.status === "PASS") ? "PASS" : "PARTIAL"
+        : null;
+      const uiCheckNames = layer === "ui"
+        ? (mappedCheckNames.length ? mappedCheckNames : ["BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD"])
         : layer === "ux"
-          ? ["BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD","BROWSER-MOBILE-HOMEPAGE"]
-          : []);
+          ? (mappedCheckNames.length ? mappedCheckNames : ["BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD","BROWSER-MOBILE-HOMEPAGE"])
+          : [];
       const uiChecks = uiCheckNames.map(label => browserUiReport?.checks?.find(check => check.label === label)).filter(Boolean);
       const hasUiEvidence = (layer === "ui" || layer === "ux") && uiCheckNames.length > 0 && uiChecks.length === uiCheckNames.length;
       const captureOnly = (layer === "ui" || layer === "ux") && ids.length > 0 && !hasUiEvidence && ids.every(jobId => {
@@ -158,10 +166,10 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
           : uiChecks.some(check => check.status === "BLOCKED") ? "BLOCKED"
           : uiChecks.every(check => check.status === "PASS") ? "PASS" : "PARTIAL"
         : null;
-      const status = uiStatus || (captureOnly && rawStatus === "PASS" ? "NOT_RUN" : rawStatus);
+      const status = mappedCheckStatus || uiStatus || (captureOnly && rawStatus === "PASS" ? "NOT_RUN" : rawStatus);
       const evidence = linked.map(job => ({
-        job:job.name,status:uiStatus || statusOf(job),workflow_job_status:statusOf(job),
-        checks:hasUiEvidence ? uiChecks.map(check => ({label:check.label,status:check.status})) : undefined,
+        job:job.name,status:mappedCheckStatus || uiStatus || statusOf(job),workflow_job_status:statusOf(job),
+        checks:hasMappedCheckEvidence ? mappedChecks.map(check => ({label:check.label,status:check.status})) : undefined,
         job_id:job.id || null,url:job.html_url || (runUrl && job.id ? `${runUrl}/job/${job.id}` : runUrl)
       }));
       const artifactsForLayer = artifactLinks.filter(a => ids.some(jobId => a.name.toLowerCase().includes(jobId)) || (layer === "database" && /migration-history|migration-replay/i.test(a.name)) || ((layer === "ui" || layer === "ux") && /browser-smoke|screenshot/i.test(a.name)) || (layer === "performance" && /150-branch|backup-restore/i.test(a.name)));
