@@ -618,7 +618,8 @@ test("responsive UI/UX assertion failures remain FAIL and are not hidden as scre
 test("Vercel deployment bypass header is scoped to the Staging Preview origin only", async () => {
   const browser = await readFile(new URL("../staging/browser-smoke.mjs", import.meta.url), "utf8");
   assert.ok(browser.includes('await page.route("**/*"'));
-  assert.ok(browser.includes("requestUrl.hostname === parsed.hostname"));
+  assert.ok(browser.includes("requestUrl.origin === parsed.origin"));
+  assert.ok(browser.includes('delete headers["x-vercel-protection-bypass"]'));
   assert.ok(!browser.includes("setExtraHTTPHeaders"), "global extra headers leak the Vercel bypass header to cross-origin Supabase and font requests");
 });
 
