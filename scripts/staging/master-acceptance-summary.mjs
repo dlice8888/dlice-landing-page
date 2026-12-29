@@ -307,11 +307,13 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
     result==="success" ? "PASS" : result==="failure" ? "FAIL" : "BLOCKED"
   ]));
   gates.tenant_isolation_p01_p15 = tenantIsolationEvidence?.status || "BLOCKED";
+  gates.cross_module_write_boundaries = crossModuleEvidence?.probe_count ? crossModuleEvidence.status : "BLOCKED";
   const blockedReasons = {};
   for (const [name, result] of Object.entries(raw)) {
     if (gates[name] !== "BLOCKED") continue;
     blockedReasons[name] =
       name === "tenant_isolation_p01_p15" && !tenantIsolationEvidence ? "tenant_isolation_subsuite_artifact_missing" :
+      name === "cross_module_write_boundaries" && !crossModuleEvidence?.probe_count ? "cross_module_subsuite_artifact_missing" :
       name === "tenant_isolation_p01_p15" && tenantIsolationEvidence.status === "BLOCKED" ? "tenant_isolation_subsuite_incomplete_or_unexecuted" :
       name === "cross_module_write_boundaries" && result === "blocked" ? "release_gate_closed_before_mutation_authorization" :
       name === "cross_module_write_boundaries" && (!result || result === "skipped") && ["skipped", ""].includes(env.TENANT || "") ? "tenant_isolation_workflow_not_dispatched_on_this_event" :
