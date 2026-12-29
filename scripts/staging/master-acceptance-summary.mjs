@@ -229,8 +229,8 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
         : wiredTestEvidence.some(test => test.status === "IN_PROGRESS") ? "IN_PROGRESS" : "NOT_RUN";
       const linked = ids.map(jobId => byName.get(jobId)).filter(Boolean);
       const financeProbe = id === "D11" && ["backend_api","security"].includes(layer) ? crossModuleEvidence?.finance_own_tenant_read : null;
-      const statuses = ids.map(jobId => jobId === "tenant-isolation" && tenantIsolationEvidence
-        ? tenantIsolationEvidence.status : statusOf(byName.get(jobId)));
+      const statuses = ids.map(jobId => jobId === "tenant-isolation"
+        ? (tenantIsolationEvidence?.status || "BLOCKED") : statusOf(byName.get(jobId)));
       if (financeProbe) statuses.push(financeProbe.status);
       const mappedCheckNames = CHECKS.get(id)?.[layer] || [];
       const mappedChecks = mappedCheckNames.map(label => browserUiReport?.checks?.find(check => check.label === label)).filter(Boolean);
@@ -277,7 +277,7 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
         const job = byName.get(jobId);
         if (!job) return null;
         const subcheckStatus = hasMappedCheckEvidence && jobId === "browser-smoke" ? mappedCheckStatus : null;
-        const tenantSubcheckStatus = jobId === "tenant-isolation" && tenantIsolationEvidence ? tenantIsolationEvidence.status : null;
+        const tenantSubcheckStatus = jobId === "tenant-isolation" ? (tenantIsolationEvidence?.status || "BLOCKED") : null;
         return {
           job:job.name,status:subcheckStatus || uiStatus || tenantSubcheckStatus || statusOf(job),workflow_job_status:statusOf(job),
           checks:hasMappedCheckEvidence ? mappedChecks.map(check => ({label:check.label,status:check.status})) : undefined,
@@ -306,12 +306,13 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
     name==="branch_concurrency_preflight" && result==="success" && env.BRANCH_CONCURRENCY_EXECUTED!=="true" ? "BLOCKED" :
     result==="success" ? "PASS" : result==="failure" ? "FAIL" : "BLOCKED"
   ]));
-  if (tenantIsolationEvidence) gates.tenant_isolation_p01_p15 = tenantIsolationEvidence.status;
+  gates.tenant_isolation_p01_p15 = tenantIsolationEvidence?.status || "BLOCKED";
   const blockedReasons = {};
   for (const [name, result] of Object.entries(raw)) {
     if (gates[name] !== "BLOCKED") continue;
     blockedReasons[name] =
-      name === "tenant_isolation_p01_p15" && tenantIsolationEvidence && tenantIsolationEvidence.status === "BLOCKED" ? "tenant_isolation_subsuite_incomplete_or_unexecuted" :
+      name === "tenant_isolation_p01_p15" && !tenantIsolationEvidence ? "tenant_isolation_subsuite_artifact_missing" :
+      name === "tenant_isolation_p01_p15" && tenantIsolationEvidence.status === "BLOCKED" ? "tenant_isolation_subsuite_incomplete_or_unexecuted" :
       name === "cross_module_write_boundaries" && result === "blocked" ? "release_gate_closed_before_mutation_authorization" :
       name === "cross_module_write_boundaries" && (!result || result === "skipped") && ["skipped", ""].includes(env.TENANT || "") ? "tenant_isolation_workflow_not_dispatched_on_this_event" :
       name === "backup_restore_preflight" && result === "success" && env.BACKUP_EXECUTED !== "true" ? "backup_restore_step_not_executed" :
