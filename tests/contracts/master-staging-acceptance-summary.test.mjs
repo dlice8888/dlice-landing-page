@@ -473,6 +473,13 @@ test("first error extraction ignores Git checkout branch names and prefers real 
   assert.equal(extractFirstErrorLine(log), "AssertionError [ERR_ASSERTION]: procurement receiving contract must execute");
 });
 
+test("acceptance contract vocabulary includes every status emitted by the dashboard", async () => {
+  const contract = JSON.parse(await readFile(new URL("../../docs/acceptance/18-domain-contract.json", import.meta.url), "utf8"));
+  for (const status of ["PASS", "PARTIAL", "FAIL", "BLOCKED", "SKIPPED", "IN_PROGRESS", "NOT_RUN"]) {
+    assert.ok(contract.status_vocabulary.includes(status), `missing status vocabulary entry: ${status}`);
+  }
+});
+
 test("business learning dashboard always exposes 18 domains and eight evidence layers", () => {
   const report = buildAcceptanceSummary({ CANDIDATE_SHA: "dashboard-sha", GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" });
   assert.equal(report.domain_count, 18);
