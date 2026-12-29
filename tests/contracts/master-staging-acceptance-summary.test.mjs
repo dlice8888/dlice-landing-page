@@ -618,6 +618,19 @@ test("repository test inventory is complete, domain-layer mapped, and execution 
   assert.ok(report.domains.find(domain => domain.id === "D16").layers.security.tests.some(test => test.path === wired.path));
 });
 
+test("a direct layer PASS is downgraded when its mapped quality-suite tests are skipped", () => {
+  const report = buildAcceptanceSummary({
+    ...passing,
+    JOB_RESULTS: JSON.stringify({
+      "disposable-migration-replay": { result: "success" },
+      "quality-contracts": { result: "skipped" },
+    }),
+  });
+  const executiveDatabase = report.domains.find(domain => domain.id === "D01").layers.database;
+  assert.equal(executiveDatabase.status, "PARTIAL");
+  assert.ok(executiveDatabase.tests.some(test => test.status === "NOT_RUN"));
+});
+
 test("wired domain test evidence stays PARTIAL when only the global quality suite passes", () => {
   const report = buildAcceptanceSummary({
     ...passing,
