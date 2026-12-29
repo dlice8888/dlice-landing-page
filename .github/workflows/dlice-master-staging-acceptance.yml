@@ -688,6 +688,8 @@ jobs:
           } >> "${GITHUB_STEP_SUMMARY}"
       - name: Build ordered migration checksum and Git provenance manifest
         if: always()
+        env:
+          CONFIRM_HOSTED_MIGRATION_DRY_RUN: ${{ inputs.confirm_hosted_migration_dry_run }}
         shell: bash
         run: |
           set -euo pipefail
