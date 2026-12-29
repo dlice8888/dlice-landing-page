@@ -47,7 +47,7 @@ function walkFiles(directory) {
   });
 }
 const discoveredTests = [...walkFiles("tests"), ...walkFiles("supabase/functions")]
-  .filter(path => /^tests\\/.*\\.(test|spec)\\.[cm]?[jt]sx?$/.test(path) || /^supabase\\/functions\\/.*_test\\.ts$/.test(path))
+  .filter(path => /^tests\/.*\.(test|spec)\.[cm]?[jt]sx?$/.test(path) || /^supabase\/functions\/.*_test\.ts$/.test(path))
   .sort();
 assert.deepEqual(contract.test_inventory.map(test => test.path).sort(), discoveredTests, "test inventory must include every discovered test file exactly once");
 const wiredTests = contract.test_inventory.filter(test => test.execution_state === "WIRED");
