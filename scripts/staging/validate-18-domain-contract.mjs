@@ -18,7 +18,7 @@ for (const domain of contract.domains) {
   for (const layer of domain.required_layers) {
     assert.ok(Array.isArray(layer.check_ids || []) && (layer.check_ids || []).every(id => typeof id === "string" && id.length > 0), domain.id + " " + layer.id + " check IDs must be explicit strings");
     if (layer.check_ids?.length) {
-      assert.ok(["ui","ux"].includes(layer.id), domain.id + " check IDs are reserved for UI/UX subchecks");
+      assert.ok(["ui","ux","security"].includes(layer.id), domain.id + " check IDs are reserved for UI/UX and security subchecks");
       assert.ok(layer.job_ids.includes("browser-smoke"), domain.id + " UI/UX check IDs must map to the browser-smoke job");
     }
   }
