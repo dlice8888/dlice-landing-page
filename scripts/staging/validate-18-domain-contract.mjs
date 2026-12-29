@@ -51,8 +51,9 @@ const discoveredTests = [...walkFiles("tests"), ...walkFiles("supabase/functions
   .sort();
 assert.deepEqual(contract.test_inventory.map(test => test.path).sort(), discoveredTests, "test inventory must include every discovered test file exactly once");
 const wiredTests = contract.test_inventory.filter(test => test.execution_state === "WIRED");
-assert.ok(wiredTests.every(test => test.execution_job_ids.includes("quality-contracts") || test.execution_job_ids.some(id => id !== "quality-contracts")), "wired test inventory must have an execution job");
-assert.equal(contract.test_inventory.filter(test => test.execution_state === "NOT_WIRED").length, 3, "unwired discovered tests must remain visible as gaps");
+assert.ok(wiredTests.every(test => test.execution_job_ids.length > 0), "wired test inventory must have an execution job");
+assert.equal(contract.test_inventory.filter(test => test.execution_state === "NOT_WIRED").length, 0, "all discovered tests must be wired into the Staging quality suite");
+assert.ok(contract.test_inventory.every(test => test.execution_job_ids.includes("quality-contracts")), "every discovered test must execute under the master quality job");
 assert.ok(contract.pass_rule.includes("SKIPPED/NOT_RUN/BLOCKED never count as PASS"));
 const workflow = readFileSync(".github/workflows/dlice-master-staging-acceptance.yml", "utf8");
 const actualJobIds = [...workflow.matchAll(/^  ([a-zA-Z0-9_-]+):\s*$/gm)]
