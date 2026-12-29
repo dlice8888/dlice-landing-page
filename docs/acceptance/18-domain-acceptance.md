@@ -138,7 +138,7 @@ Dashboard ringkas harus menampilkan jumlah PASS / PARTIAL / FAIL / BLOCKED / SKI
 
 ## Pemetaan job dan status coverage
 
-Kontrak machine-readable sekarang memetakan seluruh **40 job workflow** ke domain/lapisan melalui `required_layers[].job_ids`. Snapshot mapping saat ini pada baseline dashboard terakhir: **99 dari 144 lapisan** memiliki minimal satu job yang dipetakan; **45 lapisan belum memiliki job langsung**. Lapisan yang belum dipetakan akan tetap `NOT_RUN`, bukan dianggap lulus melalui job global. Satu job dapat mendukung beberapa domain, tetapi URL job dan hasil aktual tetap dicatat per lapisan. Mapping menjadi satu sumber kebenaran bagi dashboard dan validator.
+Kontrak machine-readable sekarang memetakan seluruh **40 job workflow** ke domain/lapisan melalui `required_layers[].job_ids`. Snapshot mapping pada kontrak kandidat ini: **125 dari 144 lapisan** memiliki minimal satu job yang dipetakan; **19 lapisan belum memiliki job langsung**. Satu job lintas-domain tetap dibedakan dari bukti runtime khusus domain. Lapisan yang belum dipetakan akan tetap `NOT_RUN`, bukan dianggap lulus melalui job global. Satu job dapat mendukung beberapa domain, tetapi URL job dan hasil aktual tetap dicatat per lapisan. Mapping menjadi satu sumber kebenaran bagi dashboard dan validator.
 
 Kontrak menginventarisasi **263 file test** yang ditemukan di `tests/` dan
 `supabase/functions/`, memetakannya ke domain/lapisan, serta mencatat job eksekusi.
@@ -146,12 +146,21 @@ Seluruh **263/263 file sudah dihubungkan ke `quality-contracts`**: 255 kontrak N
 runtime fault-injection, satu kontrak Staging provisioning, serta enam unit test Deno.
 Tiga test yang sebelumnya tidak terhubung kini dijalankan eksplisit oleh quality suite:
 supplier settlement proof validation, trusted Staging OIDC claims, dan QA Finance
-Controller provisioning contract. Pemetaan file test saat ini menjangkau 103 dari 144 sel domain/lapisan. Digabungkan dengan 99 sel yang memiliki job langsung, cakupan bukti menyentuh 124/144 sel; 20 sel belum memiliki job maupun file test yang dipetakan. Sebanyak 25 sel hanya memiliki test evidence dan tetap PARTIAL sampai bukti proses/runtime yang relevan tersedia. Sel yang tidak memiliki file test tetap terlihat sebagai gap dan tidak dapat lulus hanya dari test suite global. Pemetaan file test ditampilkan pada JSON dashboard
+Controller provisioning contract. Pemetaan file test saat ini menjangkau 104 dari 144 sel domain/lapisan. Digabungkan dengan 125 sel yang memiliki job langsung, cakupan bukti menyentuh 125/144 sel; 19 sel belum memiliki job maupun file test yang dipetakan. Sebanyak 22 sel hanya memiliki pemetaan job langsung dan tetap memerlukan bukti tes/domain yang relevan. Franchise RPC contract kini dipetakan ke Backend/API melalui `quality-contracts`; integrasi royalty/partner eksternal tetap GAP karena belum ada provider contract, webhook, retry, atau settlement runtime yang bisa dibuktikan. Sel yang tidak memiliki file test tetap terlihat sebagai gap dan tidak dapat lulus hanya dari test suite global. Pemetaan file test ditampilkan pada JSON dashboard
 bersama source URL, domain, lapisan, dan job eksekusi. Lulusnya global quality suite
 hanya memberi status test-file PASS; sel domain/lapisan tetap PARTIAL jika belum ada
 bukti proses/runtime khusus domain.
 
-Coverage yang belum terpetakan menjadi backlog implementasi, terutama UI/UX khusus per domain, integrasi supplier dan delivery, serta pengukuran performa pada alur domain. Browser smoke kini memeriksa Cashier/POS, Kitchen/KDS, Inventory/Warehouse, dan Procurement/Purchasing pada desktop dan mobile dengan check ID serta screenshot terpisah. Bukti tersebut hanya berlaku untuk workspace yang benar-benar diuji; tidak menggeneralisasi kelulusan UI/UX seluruh 18 domain.
+Coverage yang belum terpetakan menjadi backlog implementasi, terutama UI/UX khusus Order Management, Branch Operations, Delivery, Finance, Franchise, dan BI; integrasi Franchise royalty/partner, supplier dan delivery; serta pengukuran performa pada alur domain. Pengukuran 150-branch saat ini adalah tenant-scoped PostgreSQL read/load probe, bukan sertifikasi performa API aplikasi. Browser smoke kini memeriksa Cashier/POS, Kitchen/KDS, Inventory/Warehouse, dan Procurement/Purchasing pada desktop dan mobile dengan check ID serta screenshot terpisah. Bukti tersebut hanya berlaku untuk workspace yang benar-benar diuji; tidak menggeneralisasi kelulusan UI/UX seluruh 18 domain.
+
+## Hosted migration provenance evidence
+
+The Staging migration job publishes an ordered TSV manifest for the five pending versions with
+sequence, filename, SHA-256, Git blob SHA, and source commit. The dashboard verifies the
+manifest sidecar checksum, exact five-version order, filename/version association, and hash
+formats before rendering the provenance table. A valid manifest proves source provenance and
+dry-run ordering only; it does not authorize or perform hosted migration apply. Hosted migration
+apply and authenticated E6 remain separately gated by explicit operator confirmations.
 
 ## Status implementasi saat kontrak dibuat
 
