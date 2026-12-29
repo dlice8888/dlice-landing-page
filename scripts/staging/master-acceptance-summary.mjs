@@ -146,6 +146,7 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
     if (gates[name] !== "BLOCKED") continue;
     blockedReasons[name] =
       name === "cross_module_write_boundaries" && result === "blocked" ? "release_gate_closed_before_mutation_authorization" :
+      name === "cross_module_write_boundaries" && (!result || result === "skipped") && ["skipped", ""].includes(env.TENANT || "") ? "tenant_isolation_workflow_not_dispatched_on_this_event" :
       name === "backup_restore_preflight" && result === "success" && env.BACKUP_EXECUTED !== "true" ? "backup_restore_step_not_executed" :
       name === "branch_concurrency_preflight" && result === "success" && env.BRANCH_CONCURRENCY_EXECUTED !== "true" ? "branch_concurrency_step_not_executed" :
       name === "workflow_consolidation" && result === "success" && env.WORKFLOW_COMPLETE === "false" ? "workflow_inventory_not_yet_consolidated" :
@@ -159,13 +160,15 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
   const hasFailure = Object.values(gates).includes("FAIL") || domainRows.some(d=>d.status==="FAIL");
   const allPass = Object.values(gates).every(x=>x==="PASS") && domainRows.every(d=>d.status==="PASS");
   const mappedLayerCount = CONTRACT.domains.reduce((n, domain) => n + domain.required_layers.filter(layer => layer.job_ids.length > 0).length, 0);
+  const browserArtifacts = artifactLinks.filter(a => /browser-smoke|screenshot/i.test(a.name));
+  const visualCapture = { status: browserArtifacts.length ? "CAPTURED_NOT_VISUALLY_VALIDATED" : "NOT_CAPTURED", artifacts: browserArtifacts, validation_note: "Screenshot capture proves rendering occurred; UI/UX PASS requires separate viewport, overflow, accessibility and interaction assertions." };
   const learningGuideUrl = env.GITHUB_SERVER_URL && env.GITHUB_REPOSITORY && env.CANDIDATE_SHA ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/blob/${env.CANDIDATE_SHA}/docs/acceptance/18-domain-acceptance.md` : null;
   return {
     schema_version:3, product:"D’Lice Business System Acceptance & Learning Dashboard",
     candidate_sha:env.CANDIDATE_SHA || null, run_id:env.GITHUB_RUN_ID || null,
     run_url:runUrl, status:hasFailure?"FAIL":allPass?"PASS":"BLOCKED",
     gates, blocked_reasons:blockedReasons, confirmations:{read_only_migration_reconciliation:env.CONFIRM_READ_ONLY==="true",staging_mutations:env.CONFIRM_MUTATIONS==="true"},
-    domain_count:18, layer_count:8, workflow_job_count:CONTRACT.workflow_job_inventory.length, coverage:{workflow_jobs_mapped:CONTRACT.workflow_job_inventory.length,domain_layers_mapped:mappedLayerCount,domain_layers_unmapped:18*8-mappedLayerCount}, learning_guide_url:learningGuideUrl, domains:domainRows,
+    domain_count:18, layer_count:8, workflow_job_count:CONTRACT.workflow_job_inventory.length, coverage:{workflow_jobs_mapped:CONTRACT.workflow_job_inventory.length,domain_layers_mapped:mappedLayerCount,domain_layers_unmapped:18*8-mappedLayerCount}, learning_guide_url:learningGuideUrl, visual_capture:visualCapture, domains:domainRows,
     artifacts:artifactLinks, release_gates_opened:false, business_payloads_sent_by_orchestrator:false,
   };
 }
@@ -186,7 +189,7 @@ async function main() {
   await mkdir("artifacts",{recursive:true});
   await writeFile("artifacts/master-acceptance-summary.json",JSON.stringify(report,null,2)+"\n");
   const rows=report.domains.map(d=>{ const links=Object.values(d.layers).flatMap(layer=>layer.artifacts).map(a=>`[${a.name}](${a.url})`); const error=clean(d.first_error||"—").replaceAll("|","\\|"); return `| ${d.id} | ${d.name} | ${d.status} | ${LAYERS.map(l=>d.layers[l].status).join(" / ")} | ${d.first_failure_job ? `[${d.first_failure_job}](${d.first_failure_url})` : "—"} | ${error} | ${links.join("<br>")||"—"} |`; }).join("\n");
-  const md=`## D’Lice Business System Acceptance & Learning Dashboard\n\n- Candidate SHA: ${report.candidate_sha||"unknown"}\n- Overall: **${report.status}**\n- Domain coverage: 18 domains × 8 layers\n- Workflow jobs mapped: ${report.coverage.workflow_jobs_mapped}/${report.workflow_job_count}; direct domain-layer evidence: ${report.coverage.domain_layers_mapped}/144; unmapped layers: ${report.coverage.domain_layers_unmapped}.\n- Business process maps and domain learning guide: ${report.learning_guide_url ? `[Open the 18-domain process maps](${report.learning_guide_url})` : "not available for this run"}.\n- Evidence is job-linked; skipped and unrun tests are never PASS.\n\n| ID | Domain | Status | DB / Process / API / Integration / Security / UI / UX / Performance | First failing job | First error | Evidence artifacts |\n|---|---|---|---|---|---|---|\n${rows}\n\n### First failure\n\n${report.domains.find(d=>d.first_error)?.first_error || "No failure annotation extracted; inspect linked job logs."}\n\n### Evidence artifacts\n\n${report.artifacts.map(a=>`- [${a.name}](${a.url})`).join("\n")||"- No artifacts published."}\n`;
+  const md=`## D’Lice Business System Acceptance & Learning Dashboard\n\n- Candidate SHA: ${report.candidate_sha||"unknown"}\n- Overall: **${report.status}**\n- Domain coverage: 18 domains × 8 layers\n- Workflow jobs mapped: ${report.coverage.workflow_jobs_mapped}/${report.workflow_job_count}; direct domain-layer evidence: ${report.coverage.domain_layers_mapped}/144; unmapped layers: ${report.coverage.domain_layers_unmapped}.\n- Business process maps and domain learning guide: ${report.learning_guide_url ? `[Open the 18-domain process maps](${report.learning_guide_url})` : "not available for this run"}.\n- Evidence is job-linked; skipped and unrun tests are never PASS.\n- Visual capture: **${report.visual_capture.status}**; screenshot files are retained, but capture alone does not certify UI/UX.\n\n| ID | Domain | Status | DB / Process / API / Integration / Security / UI / UX / Performance | First failing job | First error | Evidence artifacts |\n|---|---|---|---|---|---|---|\n${rows}\n\n### First failure\n\n${report.domains.find(d=>d.first_error)?.first_error || "No failure annotation extracted; inspect linked job logs."}\n\n### Evidence artifacts\n\n${report.artifacts.map(a=>`- [${a.name}](${a.url})`).join("\n")||"- No artifacts published."}\n`;
   if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY,md);
   console.log(JSON.stringify(report,null,2));
   if (report.status==="FAIL") process.exitCode=1;
