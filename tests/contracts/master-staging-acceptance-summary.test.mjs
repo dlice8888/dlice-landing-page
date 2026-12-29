@@ -622,7 +622,7 @@ test("repository test inventory is complete, domain-layer mapped, and execution 
   assert.equal(report.coverage.test_inventory_domain_layer_cells, 103);
   assert.equal(report.coverage.domain_layers_with_any_evidence, 124);
   assert.equal(report.coverage.domain_layers_without_any_evidence, 20);
-  assert.equal(report.coverage.test_only_domain_layers, 25);
+  assert.equal(report.coverage.test_only_domain_layers, 0);
   assert.equal(report.coverage.job_only_domain_layers, 21);
   const franchise = report.domains.find(domain => domain.id === "D13");
   assert.ok(franchise.layers.business_process.tests.some(test => test.path === "tests/contracts/franchise-expansion-contract.test.mjs"));
@@ -671,8 +671,8 @@ test("business learning dashboard always exposes 18 domains and eight evidence l
   assert.equal(report.product, "D’Lice Business System Acceptance & Learning Dashboard");
   assert.equal(report.workflow_job_count, 40);
   assert.equal(report.coverage.workflow_jobs_mapped, 40);
-  assert.equal(report.coverage.domain_layers_mapped, 99);
-  assert.equal(report.coverage.domain_layers_unmapped, 45);
+  assert.equal(report.coverage.domain_layers_mapped, 124);
+  assert.equal(report.coverage.domain_layers_unmapped, 20);
   assert.equal(report.visual_capture.status, "NOT_CAPTURED");
   assert.match(report.visual_capture.validation_note, /Screenshot capture proves rendering occurred; UI\/UX PASS requires separate viewport, overflow, accessibility and interaction assertions\./);
   assert.match(report.learning_guide_url, /docs\/acceptance\/18-domain-acceptance\.md$/);
