@@ -510,6 +510,11 @@ test("browser security probe failure does not downgrade independently passing UI
     assert.equal(domain.layers.ui.evidence[0].workflow_job_status, "FAIL", "retain the aggregate workflow job failure for traceability");
   }
   assert.equal(report.visual_capture.status, "CAPTURED_AND_VALIDATED");
+  for (const id of ["D16", "D18"]) {
+    const domain = report.domains.find(item => item.id === id);
+    assert.equal(domain.layers.security.status, "FAIL", id + " security reflects the failed public tenant-routing probe");
+    assert.equal(domain.layers.security.evidence[0].workflow_job_status, "FAIL");
+  }
 });
 
 test("domain-specific UI/UX subchecks are explicit, traceable, and mapped to browser smoke", async () => {
@@ -530,6 +535,11 @@ test("domain-specific UI/UX subchecks are explicit, traceable, and mapped to bro
       assert.ok(layer.job_ids.includes("browser-smoke"), domainId + " " + layerId + " must retain the job evidence link");
       assert.ok(checks.every(check => layer.check_ids.includes(check)), domainId + " " + layerId + " must map its actual UI checks");
     }
+  }
+  for (const domainId of ["D16", "D18"]) {
+    const security = contract.domains.find(item => item.id === domainId).required_layers.find(item => item.id === "security");
+    assert.ok(security.job_ids.includes("browser-smoke"));
+    assert.ok(security.check_ids.includes("BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED"));
   }
 });
 
