@@ -26,7 +26,8 @@ const runtimeDiagnostics = { console_errors: [], page_errors: [], failed_request
 await mkdir("artifacts/ui-ux", { recursive: true });
 async function configurePage(page) {
   page.on("console", message => { if (message.type() === "error") runtimeDiagnostics.console_errors.push(message.text().slice(0, 300)); });
-  page.on("pageerror", error => runtimeDiagnostics.page_errors.push(String(error.message).slice(0, 300)));\n  page.on("response", response => { if (response.status() >= 400) runtimeDiagnostics.http_errors.push({ status: response.status(), method: response.request().method(), url: response.url().slice(0, 500) }); });
+  page.on("pageerror", error => runtimeDiagnostics.page_errors.push(String(error.message).slice(0, 300)));
+  page.on("response", response => { if (response.status() >= 400) runtimeDiagnostics.http_errors.push({ status: response.status(), method: response.request().method(), url: response.url().slice(0, 500) }); });
   page.on("requestfailed", request => runtimeDiagnostics.failed_requests.push(`${request.method()} ${request.url()} ${request.failure()?.errorText || ""}`.slice(0, 400)));
   if (bypassSecret) {
     await page.route("**/*", async route => {
