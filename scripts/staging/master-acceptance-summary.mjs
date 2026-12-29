@@ -22,12 +22,12 @@ const clean = (s) => String(s ?? "").replace(/\u001b\[[0-9;]*m/g,"").replace(/(B
 export function extractFirstErrorLine(log) {
   const lines = String(log ?? "").split(String.fromCharCode(10));
   const isNoise = line => /node_modules|deprecated|warning/i.test(line)
-    || /"test"\\s*:\\s*"echo.*no test specified/i.test(line)
-    || /Error:\\s*no test specified/i.test(line);
+    || /"test"\s*:\s*"echo.*no test specified/i.test(line)
+    || /Error:\s*no test specified/i.test(line);
   const detail = lines.find(line => !isNoise(line) && (
     /(?:AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|FATAL:|ERROR:)/.test(line)
-    || /^\\s*(?:FAIL|BLOCKED)\\b/.test(line)
-    || /(?:^|\\s)Error:/.test(line)
+    || /^\s*(?:FAIL|BLOCKED)\b/.test(line)
+    || /(?:^|\s)Error:/.test(line)
   ));
   const annotation = lines.find(line => line.includes("##[error]") && !isNoise(line));
   return clean(detail || annotation || "");
