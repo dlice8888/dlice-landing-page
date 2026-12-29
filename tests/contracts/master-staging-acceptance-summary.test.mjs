@@ -28,7 +28,9 @@ const passing = {
 };
 
 test("all acceptance gates PASS only when every job actually succeeds", () => {
-  const report = buildAcceptanceSummary(passing);
+  const report = buildAcceptanceSummary(passing, [], [], null, null,
+    {status:"PASS",required:15,executed:15,pass:15,fail:0,blocked:0},
+    {status:"PASS",probe_count:1,counts:{pass:1,fail:0,blocked:0}});
   assert.equal(report.status, "BLOCKED", "all CI gates passing cannot certify domains whose business-layer evidence did not run");
   assert.ok(Object.values(report.gates).every((value) => value === "PASS"));
   assert.ok(report.domains.every((domain) => domain.status === "NOT_RUN"));
@@ -55,11 +57,13 @@ test("P01-P15 PASS remains distinct when cross-module write probes are safely bl
     CROSS_MODULE: "blocked",
     E6: "skipped",
     CONFIRM_MUTATIONS: "false",
-  });
+  }, [], [], null, null,
+    {status:"PASS",required:15,executed:15,pass:15,fail:0,blocked:0},
+    {status:"BLOCKED",probe_count:2,counts:{pass:0,fail:0,blocked:2}});
   assert.equal(report.status, "BLOCKED");
   assert.equal(report.gates.tenant_isolation_p01_p15, "PASS");
   assert.equal(report.gates.cross_module_write_boundaries, "BLOCKED");
-  assert.equal(report.blocked_reasons.cross_module_write_boundaries, "release_gate_closed_before_mutation_authorization");
+  assert.equal(report.blocked_reasons.cross_module_write_boundaries, "cross_module_probes_blocked_or_not_authorization_evaluated");
   assert.equal(report.gates.authenticated_e6, "BLOCKED");
 });
 test("P0 public, browser and CORS checks are mandatory before Staging E6", () => {
@@ -102,7 +106,7 @@ test("a required fail-closed skipped gate is BLOCKED, not FAIL or PASS", () => {
   assert.equal(report.status, "BLOCKED");
   assert.equal(report.gates.tenant_isolation_p01_p15, "BLOCKED");
   assert.equal(report.gates.authenticated_e6, "BLOCKED");
-  assert.equal(report.blocked_reasons.tenant_isolation_p01_p15, "required_gate_not_executed");
+  assert.equal(report.blocked_reasons.tenant_isolation_p01_p15, "tenant_isolation_subsuite_artifact_missing");
 });
 
 test("cross-module probes skipped with the parent tenant workflow are classified as not dispatched", () => {
