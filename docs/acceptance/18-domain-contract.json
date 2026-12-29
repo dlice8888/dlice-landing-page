@@ -1185,7 +1185,11 @@
           "job_ids": [
             "tenant-isolation",
             "rest-deny",
-            "provision-reseller-permission-fixture"
+            "provision-reseller-permission-fixture",
+            "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED"
           ]
         },
         {
@@ -1339,7 +1343,11 @@
             "tenant-isolation",
             "rest-deny",
             "quality-contracts",
-            "e6-fixture-cleanup"
+            "e6-fixture-cleanup",
+            "browser-smoke"
+          ],
+          "check_ids": [
+            "BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED"
           ]
         },
         {
