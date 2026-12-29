@@ -166,6 +166,10 @@ apply and authenticated E6 remain separately gated by explicit operator confirma
 
 File kontrak ini mendefinisikan target pelaporan. Ia **tidak** mengklaim semua 18 domain sudah memiliki job terpisah atau telah diuji. Integrasi berikutnya wajib memetakan job dan test yang sudah ada ke domain/lapisan, mengidentifikasi coverage yang belum ada, lalu menghasilkan status berdasarkan hasil eksekusi aktual. Jangan mengubah hasil `NOT_RUN` menjadi PASS hanya karena workflow sukses secara keseluruhan.
 
+## Gap register and critical process acceptance
+
+The executable gap register is `docs/acceptance/18-domain-gap-register.md`. It records 19 unmapped domain-layer cells plus one separately tracked critical Cookies reseller end-to-end process item. The extra process item does not inflate the 144-cell matrix or pretend a job mapping is executed evidence. All 20 items remain open until their own exact-head checks and artifacts pass.
+
 ## File sumber
 
 - Machine-readable contract: `docs/acceptance/18-domain-contract.json`

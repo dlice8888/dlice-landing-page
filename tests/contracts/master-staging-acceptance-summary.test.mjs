@@ -1027,3 +1027,19 @@ test("Franchise RPC contract is mapped to the backend API acceptance layer witho
   assert.ok(!franchise.required_layers.find(layer => layer.id === "integrations").job_ids.length,
     "Franchise royalty/partner integrations are not implemented or evidenced; keep this cell open");
 });
+
+
+test("dashboard exposes domain/layer status counts and traceable first-issue evidence", () => {
+  const report = buildAcceptanceSummary({ ...passing, CONFIRM_MUTATIONS: "false" });
+  assert.equal(Object.values(report.status_counts.domains).reduce((sum,count) => sum + count, 0), 18);
+  assert.equal(Object.values(report.status_counts.layers).reduce((sum,count) => sum + count, 0), 144);
+  assert.equal(report.domains.length, 18);
+  for (const domain of report.domains) {
+    assert.ok(domain.first_issue_detail, domain.id + " must expose its first non-PASS layer evidence");
+    assert.ok(domain.first_issue_detail.layer);
+    assert.ok(["PASS","PARTIAL","FAIL","BLOCKED","IN_PROGRESS","NOT_RUN"].includes(domain.first_issue_detail.status));
+    assert.ok(Array.isArray(domain.first_issue_detail.jobs));
+    assert.ok(Array.isArray(domain.first_issue_detail.tests));
+    assert.ok(Array.isArray(domain.first_issue_detail.artifacts));
+  }
+});
