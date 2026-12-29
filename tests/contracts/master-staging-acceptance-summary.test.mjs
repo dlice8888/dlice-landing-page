@@ -467,6 +467,7 @@ test("first error extraction ignores Git checkout branch names and prefers real 
   const log = [
     "From https://github.com/dlice8888/dlice-landing-page",
     " * [new branch] fix/finance-fixture-preflight-blocked-not-failed-20261221 -> origin/fix/finance-fixture-preflight-blocked-not-failed-20261221",
+    "2026-12-29T12:14:56Z ✔ read-only reconciliation with four or five exact pending hosted migrations is BLOCKED for E6, not FAIL (2.9ms)",
     "AssertionError [ERR_ASSERTION]: procurement receiving contract must execute",
     "##[error]Process completed with exit code 1.",
   ].join(String.fromCharCode(10));
