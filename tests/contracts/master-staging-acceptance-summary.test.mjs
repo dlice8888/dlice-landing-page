@@ -729,7 +729,11 @@ test("visual capture becomes validated only when the dedicated desktop/mobile as
     "BROWSER-MOBILE-ERP-LOAD",
     "BROWSER-MOBILE-KITCHEN-WORKSPACE",
     "BROWSER-MOBILE-INVENTORY-WORKSPACE",
+    "BROWSER-DESKTOP-CASHIER-WORKSPACE",
+    "BROWSER-DESKTOP-KITCHEN-WORKSPACE",
+    "BROWSER-DESKTOP-INVENTORY-WORKSPACE",
     "BROWSER-DESKTOP-PROCUREMENT-WORKSPACE",
+    "BROWSER-MOBILE-PROCUREMENT-WORKSPACE",
     "BROWSER-MOBILE-HOMEPAGE",
   ].map(label => ({ label, status: "PASS" })) };
   const report = buildAcceptanceSummary(base, [job], artifact, uiReport);
