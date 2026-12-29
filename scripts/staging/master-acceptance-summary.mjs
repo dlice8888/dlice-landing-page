@@ -30,7 +30,7 @@ export function extractFirstErrorLine(log) {
     || /Error:\s*no test specified/i.test(line);
   const detail = lines.find(line => !isNoise(line) && (
     /(?:AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|FATAL:|ERROR:)/.test(line)
-    || /^\s*(?:FAIL|BLOCKED)\b/.test(line)
+    || /(?:^|\s)(?:FAIL|BLOCKED)\b/.test(line)
     || /(?:^|\s)Error:/.test(line)
   ));
   const annotation = lines.find(line => line.includes("##[error]") && !isNoise(line));
