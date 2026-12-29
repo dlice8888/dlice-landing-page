@@ -534,9 +534,13 @@ test("browser security probe failure does not downgrade independently passing UI
     { label: "BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED", status: "FAIL" },
     { label: "BROWSER-MOBILE-HOMEPAGE", status: "PASS" },
   ] };
+  const qualityJob = {
+    id: 12344, name: "static-checks", status: "completed", conclusion: "success",
+    html_url: "https://github.com/dlice8888/dlice-landing-page/actions/runs/42/job/12344",
+  };
   const report = buildAcceptanceSummary(
     { ...passing, GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" },
-    [browserJob],
+    [qualityJob, browserJob],
     [{ id: 987, name: "staging-browser-smoke-results-42" }],
     uiReport,
   );
@@ -766,7 +770,8 @@ test("desktop/mobile UI/UX layer PASS requires the named responsive assertion st
     "BROWSER-DESKTOP-INVENTORY-WORKSPACE","BROWSER-DESKTOP-PROCUREMENT-WORKSPACE",
     "BROWSER-MOBILE-PROCUREMENT-WORKSPACE","BROWSER-MOBILE-HOMEPAGE",
   ].map(label => ({ label, status: "PASS" })) };
-  const report = buildAcceptanceSummary(base, [job], artifact, uiReport);
+  const qualityJob = { id: 9, name: "static-checks", conclusion: "success", status: "completed", html_url: "https://github.com/example/job/9" };
+  const report = buildAcceptanceSummary(base, [qualityJob, job], artifact, uiReport);
   for (const id of ["D01", "D02", "D04", "D06", "D07", "D15", "D18"]) {
     const domain = report.domains.find(x => x.id === id);
     assert.equal(domain.layers.ui.status, "PASS");
