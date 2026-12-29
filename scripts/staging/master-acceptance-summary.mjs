@@ -203,7 +203,8 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
       const status = baseLayerStatus === "FAIL" ? "FAIL"
         : baseLayerStatus === "BLOCKED" || testLayerStatus === "BLOCKED" ? "BLOCKED"
         : baseLayerStatus === "PASS" && testLayerStatus === "PARTIAL" ? "PARTIAL"
-        : baseLayerStatus === "NOT_RUN" && testLayerStatus ? "PARTIAL"
+        : baseLayerStatus === "NOT_RUN" && ["PASS","PARTIAL"].includes(testLayerStatus) ? "PARTIAL"
+        : baseLayerStatus === "NOT_RUN" && testLayerStatus === "IN_PROGRESS" ? "IN_PROGRESS"
         : baseLayerStatus;
       const evidence = ids.map(jobId => {
         const job = byName.get(jobId);
