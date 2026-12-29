@@ -519,7 +519,7 @@ test("browser security probe failure does not downgrade independently passing UI
   const browserJob = {
     id: 12345, name: "Staging browser smoke", status: "completed", conclusion: "failure",
     html_url: "https://github.com/dlice8888/dlice-landing-page/actions/runs/42/job/12345",
-    steps: [{ name: "Run responsive UI/UX assertions (desktop and mobile)", conclusion: "failure" }],
+    steps: [{ name: "Run responsive UI/UX assertions (desktop and mobile)", conclusion: "success" }],
   };
   const uiReport = { checks: [
     { label: "BROWSER-DESKTOP-ERP-LOAD", status: "PASS" },
@@ -596,7 +596,7 @@ test("responsive UI check IDs are unique and every mapped viewport is captured b
   for (const check of checks) {
     assert.ok(browser.includes(`"${check}"`), `browser smoke must execute ${check}`);
     const mapped = contract.domains.flatMap(domain => domain.required_layers
-      .filter(layer => ["ui", "ux"].includes(layer.id) && layer.check_ids.includes(check))
+      .filter(layer => ["ui", "ux"].includes(layer.id) && (layer.check_ids || []).includes(check))
       .map(layer => `${domain.id}:${layer.id}`));
     assert.ok(mapped.length >= 2, `${check} must be mapped to UI and UX evidence`);
   }
