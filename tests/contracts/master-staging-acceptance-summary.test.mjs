@@ -630,3 +630,13 @@ test("browser smoke scopes the Vercel bypass credential to the exact Preview ori
   assert.match(source, /requestUrl\.origin === parsed\.origin/);
   assert.match(source, /Never leak it to/);
 });
+
+
+test("browser smoke records HTTP status, method and URL for every failing response", async () => {
+  const source = await readFile(new URL("../staging/browser-smoke.mjs", import.meta.url), "utf8");
+  assert.match(source, /http_errors:\s*\[\]/);
+  assert.match(source, /page\.on\("response", response =>/);
+  assert.match(source, /status: response\.status\(\)/);
+  assert.match(source, /url: response\.url\(\)/);
+  assert.match(source, /runtimeDiagnostics\.http_errors\.length/);
+});
