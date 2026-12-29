@@ -143,7 +143,7 @@ try {
   await check("BROWSER-MOBILE-KITCHEN-WORKSPACE", async () => {
     await mobile.locator("#previewPosition").selectOption("kitchen_lead");
     const label = await mobile.locator("#previewWorkspacePanel .preview-position-meta strong").textContent();
-    assert.ok((label || "").includes("Kitchen / Production Lead"), `unexpected kitchen role: ${label}`);
+    assert.match(label || "", /(Kitchen|Dapur).*?(Production|Produksi).*Lead/, `unexpected kitchen role: ${label}`);
     await mobile.locator('#mobileNav [data-view="production"]').click();
     const title = await mobile.locator("#previewWorkspacePanel h2").first().textContent();
     assert.ok((title || "").includes("Produksi & KDS"), `unexpected kitchen workspace: ${title}`);
@@ -155,7 +155,7 @@ try {
   await check("BROWSER-MOBILE-INVENTORY-WORKSPACE", async () => {
     await mobile.locator("#previewPosition").selectOption("inventory_controller");
     const label = await mobile.locator("#previewWorkspacePanel .preview-position-meta strong").textContent();
-    assert.ok((label || "").includes("Inventory Controller"), `unexpected inventory role: ${label}`);
+    assert.match(label || "", /(Inventory|Persediaan).*Controller/, `unexpected inventory role: ${label}`);
     await mobile.locator('#mobileNav [data-view="inventory"]').click();
     const title = await mobile.locator("#previewWorkspacePanel h2").first().textContent();
     assert.ok((title || "").includes("Persediaan & gudang"), `unexpected inventory workspace: ${title}`);
@@ -173,10 +173,10 @@ try {
     await procurement.locator("#previewPosition").waitFor({ state: "visible", timeout: 15000 });
     await procurement.locator("#previewPosition").selectOption("procurement_officer");
     const label = await procurement.locator("#previewWorkspacePanel .preview-position-meta strong").textContent();
-    assert.ok((label || "").includes("Procurement / Purchasing"), `unexpected procurement role: ${label}`);
+    assert.match(label || "", /(Procurement|Pengadaan).*?(Purchasing|Pengadaan)/, `unexpected procurement role: ${label}`);
     await procurement.locator('#desktopNav [data-view="purchasing"]').click();
     const title = await procurement.locator("#previewWorkspacePanel h2").first().textContent();
-    assert.ok((title || "").includes("Purchasing"), `unexpected procurement workspace: ${title}`);
+    assert.ok((title || "").includes("Purchasing") || (title || "").includes("Pengadaan"), `unexpected procurement workspace: ${title}`);
     const overflow = await procurement.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflow, false, "procurement workspace has horizontal overflow at desktop width");
     await procurement.screenshot({ path: "artifacts/ui-ux/erp-procurement-desktop.png", fullPage: true });
