@@ -510,7 +510,7 @@ test("a passing security subcheck cannot waive other skipped tenant-security evi
 test("UI validation parser accepts valid JSON and legacy literal newline suffix", () => {
   const report = { checks: [{ label: "BROWSER-DESKTOP-ERP-LOAD", status: "PASS" }] };
   const json = JSON.stringify(report, null, 2);
-  assert.deepEqual(parseUiValidationReport(Buffer.from(json + "\\n")), report);
+  assert.deepEqual(parseUiValidationReport(Buffer.from(json + "\n")), report);
   assert.deepEqual(parseUiValidationReport(Buffer.from(json + "\n")), report);
 });
 
@@ -913,8 +913,8 @@ test("dashboard verifies ordered five-migration SHA-256 and Git provenance manif
   const rows = versions.map((version,index) => [
     String(index + 1), version, `${version}_verified_migration.sql`,
     "a".repeat(64), "b".repeat(40), "c".repeat(40),
-  ].join("\\t"));
-  const manifest = Buffer.from(["sequence\\tversion\\tfilename\\tsha256\\tgit_blob\\tcommit", ...rows, ""].join("\\n"));
+  ].join("\t"));
+  const manifest = Buffer.from(["sequence\tversion\tfilename\tsha256\tgit_blob\tcommit", ...rows, ""].join("\n"));
   const checksum = createHash("sha256").update(manifest).digest("hex");
   const report = parseMigrationProvenanceManifest(manifest, `${checksum}  staging-migration-provenance.tsv.sha256`);
   assert.equal(report.status, "PASS");
