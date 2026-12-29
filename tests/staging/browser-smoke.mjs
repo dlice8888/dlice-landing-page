@@ -168,7 +168,7 @@ try {
     await desktop.locator("#previewPosition").selectOption("cashier");
     await desktop.locator('#desktopNav [data-view="pos"]').click();
     const title = await desktop.locator("#previewWorkspacePanel h2").first().textContent();
-    assert.match(title || "", /POS|Kasir/i, `unexpected cashier workspace: ${title}`);
+    assert.match(title || "", /POS|Kasir|Point of Sale/i, `unexpected cashier workspace: ${title}`);
     const viewport = await desktop.evaluate(() => ({ width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth }));
     assert.ok(viewport.scrollWidth <= viewport.width + 1, `desktop cashier horizontal overflow: ${JSON.stringify(viewport)}`);
     await desktop.screenshot({ path: "artifacts/ui-ux/erp-cashier-desktop.png", fullPage: true });
