@@ -104,6 +104,12 @@ test("a required fail-closed skipped gate is BLOCKED, not FAIL or PASS", () => {
   assert.equal(report.blocked_reasons.tenant_isolation_p01_p15, "required_gate_not_executed");
 });
 
+test("cross-module probes skipped with the parent tenant workflow are classified as not dispatched", () => {
+  const report = buildAcceptanceSummary({ ...passing, TENANT: "skipped", CROSS_MODULE: "", E6: "skipped" });
+  assert.equal(report.gates.cross_module_write_boundaries, "BLOCKED");
+  assert.equal(report.blocked_reasons.cross_module_write_boundaries, "tenant_isolation_workflow_not_dispatched_on_this_event");
+});
+
 test("a cancelled gate is BLOCKED and remains distinct from authorization failure", () => {
   const report = buildAcceptanceSummary({ ...passing, MIGRATION: "cancelled" });
   assert.equal(report.status, "BLOCKED");
@@ -476,12 +482,25 @@ test("business learning dashboard always exposes 18 domains and eight evidence l
   assert.equal(report.coverage.workflow_jobs_mapped, 40);
   assert.equal(report.coverage.domain_layers_mapped, 89);
   assert.equal(report.coverage.domain_layers_unmapped, 55);
+  assert.equal(report.visual_capture.status, "NOT_CAPTURED");
+  assert.match(report.visual_capture.validation_note, /capture alone does not certify UI\/UX/);
   assert.match(report.learning_guide_url, /docs\/acceptance\/18-domain-acceptance\.md$/);
   assert.equal(report.domains.length, 18);
   for (const domain of report.domains) {
     assert.deepEqual(Object.keys(domain.layers), ["database","business_process","backend_api","integrations","security","ui","ux","performance"]);
     assert.ok(["PASS","PARTIAL","FAIL","BLOCKED","SKIPPED","NOT_RUN","IN_PROGRESS"].includes(domain.status));
   }
+});
+
+test("browser screenshot artifacts are reported as capture, never as UI/UX PASS", () => {
+  const report = buildAcceptanceSummary(
+    { ...passing, GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" },
+    [],
+    [{ id: 99, name: "staging-browser-smoke-results-42" }],
+  );
+  assert.equal(report.visual_capture.status, "CAPTURED_NOT_VISUALLY_VALIDATED");
+  assert.equal(report.visual_capture.artifacts[0].url, "https://github.com/dlice8888/dlice-landing-page/actions/runs/42/artifacts/99");
+  assert.ok(report.domains.every(d => d.layers.ui.status === "NOT_RUN" && d.layers.ux.status === "NOT_RUN"));
 });
 
 test("domain evidence resolves YAML job IDs through needs results and keeps skipped work out of PASS", () => {
