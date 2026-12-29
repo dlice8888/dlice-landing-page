@@ -483,7 +483,7 @@ test("business learning dashboard always exposes 18 domains and eight evidence l
   assert.equal(report.coverage.domain_layers_mapped, 89);
   assert.equal(report.coverage.domain_layers_unmapped, 55);
   assert.equal(report.visual_capture.status, "NOT_CAPTURED");
-  assert.match(report.visual_capture.validation_note, /capture alone does not certify UI\/UX/);
+  assert.match(report.visual_capture.validation_note, /Screenshot capture proves rendering occurred; UI\/UX PASS requires separate viewport, overflow, accessibility and interaction assertions\./);
   assert.match(report.learning_guide_url, /docs\/acceptance\/18-domain-acceptance\.md$/);
   assert.equal(report.domains.length, 18);
   for (const domain of report.domains) {
@@ -546,4 +546,20 @@ test("Staging push unconditionally executes priority domain probes and browser s
 test("hosted migration dry-run captures both stdout and stderr before verifying the exact pending set", async () => {
   const workflow = await readFile(new URL("../../.github/workflows/dlice-master-staging-acceptance.yml", import.meta.url), "utf8");
   assert.ok(workflow.includes("supabase db push --include-all --dry-run --remote 2>&1 | tee /tmp/staging-migration-dry-run.txt"));
+});
+
+
+test("browser screenshots never certify UI or UX layers without dedicated validation jobs", () => {
+  const jobs = [
+    { id: 10, name: "Staging browser smoke", conclusion: "success", status: "completed", html_url: "https://github.com/example/job/10" },
+  ];
+  const report = buildAcceptanceSummary({ GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" }, jobs, [{ id: 99, name: "staging-browser-smoke-results-42" }]);
+  for (const domainId of ["D15", "D18"]) {
+    const domain = report.domains.find(item => item.id === domainId);
+    assert.equal(domain.layers.ui.status, "NOT_RUN");
+    assert.equal(domain.layers.ux.status, "NOT_RUN");
+    assert.equal(domain.layers.ui.capture_only, true);
+    assert.equal(domain.layers.ux.capture_only, true);
+  }
+  assert.equal(report.visual_capture.status, "CAPTURED_NOT_VISUALLY_VALIDATED");
 });

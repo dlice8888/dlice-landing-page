@@ -122,10 +122,11 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
       const ids = mapping[layer] || [];
       const linked = ids.map(jobId => byName.get(jobId)).filter(Boolean);
       const statuses = ids.map(jobId => statusOf(byName.get(jobId)));
-      const status = ids.length ? aggregate(statuses) : "NOT_RUN";
+      const captureOnly = (layer === "ui" || layer === "ux") && ids.length > 0 && ids.every(jobId => jobId === "browser-smoke");
+      const status = captureOnly ? "NOT_RUN" : ids.length ? aggregate(statuses) : "NOT_RUN";
       const evidence = linked.map(job => ({job:job.name,status:statusOf(job),job_id:job.id || null,url:job.html_url || (runUrl && job.id ? `${runUrl}/job/${job.id}` : runUrl)}));
       const artifactsForLayer = artifactLinks.filter(a => ids.some(jobId => a.name.toLowerCase().includes(jobId)) || (layer === "database" && /migration-history|migration-replay/i.test(a.name)) || ((layer === "ui" || layer === "ux") && /browser-smoke|screenshot/i.test(a.name)) || (layer === "performance" && /150-branch|backup-restore/i.test(a.name)));
-      return [layer,{status,jobs:ids,evidence,artifacts:artifactsForLayer}];
+      return [layer,{status,jobs:ids,evidence,artifacts:artifactsForLayer,...((layer === "ui" || layer === "ux") && ids.length > 0 && ids.every(jobId => jobId === "browser-smoke") ? {capture_only:true,validation_note:"Screenshot capture is retained as visual evidence only; dedicated viewport, overflow, accessibility and interaction assertions are required for UI/UX PASS."} : {})}];
     }));
     const layerStatuses = Object.values(layers).map(x=>x.status);
     const status = aggregate(layerStatuses);
