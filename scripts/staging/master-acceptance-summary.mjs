@@ -201,7 +201,9 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
         ? checkStatus === "PASS" ? rawStatus : checkStatus
         : uiStatus || (captureOnly && rawStatus === "PASS" ? "NOT_RUN" : rawStatus);
       const responsiveLayerHasDirectEvidence = (layer === "ui" || layer === "ux") && Boolean(uiStatus);
+      const globalQualityOnly = ids.length > 0 && ids.every(jobId => jobId === "quality-contracts");
       const status = responsiveLayerHasDirectEvidence ? baseLayerStatus
+        : globalQualityOnly && testLayerStatus === "PASS" ? "PARTIAL"
         : baseLayerStatus === "FAIL" ? "FAIL"
         : baseLayerStatus === "BLOCKED" || testLayerStatus === "BLOCKED" ? "BLOCKED"
         : baseLayerStatus === "PASS" && ["PARTIAL","NOT_RUN"].includes(testLayerStatus) ? "PARTIAL"
