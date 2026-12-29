@@ -28,10 +28,14 @@ export function extractFirstErrorLine(log) {
   const isNoise = line => /node_modules|deprecated|warning/i.test(line)
     || /"test"\s*:\s*"echo.*no test specified/i.test(line)
     || /Error:\s*no test specified/i.test(line);
-  const detail = lines.find(line => !isNoise(line) && (
+  const isPassingLine = line => /(?:^|\\s)(?:✔|✓|PASS)\\s/.test(line);
+  const isExplicitFailureLine = line => /^\\s*(?:FAIL|BLOCKED)\\b/.test(line)
+    || /^\\d{4}-\\d{2}-\\d{2}T\\S+\\s+(?:FAIL|BLOCKED)\\b/.test(line)
+    || /(?:^|\\s)✖\\s/.test(line);
+  const detail = lines.find(line => !isNoise(line) && !isPassingLine(line) && (
     /(?:AssertionError|TypeError|ReferenceError|SyntaxError|RangeError|FATAL:|ERROR:)/.test(line)
-    || /(?:^|\s)(?:FAIL|BLOCKED)\b/.test(line)
-    || /(?:^|\s)Error:/.test(line)
+    || isExplicitFailureLine(line)
+    || /(?:^|\\s)Error:/.test(line)
   ));
   const annotation = lines.find(line => line.includes("##[error]") && !isNoise(line));
   return clean(detail || annotation || "");
