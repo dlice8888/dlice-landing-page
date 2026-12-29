@@ -570,7 +570,7 @@ test("domain-specific UI/UX subchecks are explicit, traceable, and mapped to bro
     for (const layerId of ["ui", "ux"]) {
       const layer = domain.required_layers.find(item => item.id === layerId);
       assert.ok(layer.job_ids.includes("browser-smoke"), domainId + " " + layerId + " must retain the job evidence link");
-      assert.ok(checks.every(check => layer.check_ids.includes(check)), domainId + " " + layerId + " must map its actual UI checks");
+      assert.ok(checks.every(check => (layer.check_ids || []).includes(check)), domainId + " " + layerId + " must map its actual UI checks");
     }
   }
   for (const domainId of ["D16", "D18"]) {
@@ -755,7 +755,14 @@ test("desktop/mobile UI/UX layer PASS requires the named responsive assertion st
   const artifact = [{ id: 100, name: "staging-browser-smoke-results-42" }];
   const base = { GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" };
   const job = { id: 10, name: "Staging browser smoke", conclusion: "success", status: "completed", html_url: "https://github.com/example/job/10", steps: [{ name: "Run responsive UI/UX assertions (desktop and mobile)", conclusion: "success" }] };
-  const report = buildAcceptanceSummary(base, [job], artifact);
+  const uiReport = { checks: [
+    "BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD",
+    "BROWSER-MOBILE-KITCHEN-WORKSPACE","BROWSER-MOBILE-INVENTORY-WORKSPACE",
+    "BROWSER-DESKTOP-CASHIER-WORKSPACE","BROWSER-DESKTOP-KITCHEN-WORKSPACE",
+    "BROWSER-DESKTOP-INVENTORY-WORKSPACE","BROWSER-DESKTOP-PROCUREMENT-WORKSPACE",
+    "BROWSER-MOBILE-PROCUREMENT-WORKSPACE","BROWSER-MOBILE-HOMEPAGE",
+  ].map(label => ({ label, status: "PASS" })) };
+  const report = buildAcceptanceSummary(base, [job], artifact, uiReport);
   for (const id of ["D01", "D02", "D04", "D06", "D07", "D15", "D18"]) {
     const domain = report.domains.find(x => x.id === id);
     assert.equal(domain.layers.ui.status, "PASS");
