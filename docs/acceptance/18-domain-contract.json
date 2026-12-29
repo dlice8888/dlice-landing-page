@@ -3017,6 +3017,20 @@
       "execution_state": "WIRED"
     },
     {
+      "path": "tests/contracts/master-staging-acceptance-summary.test.mjs",
+      "domain_ids": [
+        "D18"
+      ],
+      "layer_ids": [
+        "business_process",
+        "security"
+      ],
+      "execution_job_ids": [
+        "quality-contracts"
+      ],
+      "execution_state": "WIRED"
+    },
+    {
       "path": "tests/contracts/menu-recipe-owner-mapping-edge.test.mjs",
       "domain_ids": [
         "D05"
