@@ -165,7 +165,8 @@
             "browser-smoke"
           ],
           "check_ids": [
-            "BROWSER-MOBILE-ERP-LOAD"
+            "BROWSER-MOBILE-ERP-LOAD",
+            "BROWSER-DESKTOP-CASHIER-WORKSPACE"
           ]
         },
         {
@@ -176,7 +177,8 @@
             "browser-smoke"
           ],
           "check_ids": [
-            "BROWSER-MOBILE-ERP-LOAD"
+            "BROWSER-MOBILE-ERP-LOAD",
+            "BROWSER-DESKTOP-CASHIER-WORKSPACE"
           ]
         },
         {
@@ -320,7 +322,8 @@
             "browser-smoke"
           ],
           "check_ids": [
-            "BROWSER-MOBILE-KITCHEN-WORKSPACE"
+            "BROWSER-MOBILE-KITCHEN-WORKSPACE",
+            "BROWSER-DESKTOP-KITCHEN-WORKSPACE"
           ]
         },
         {
@@ -331,7 +334,8 @@
             "browser-smoke"
           ],
           "check_ids": [
-            "BROWSER-MOBILE-KITCHEN-WORKSPACE"
+            "BROWSER-MOBILE-KITCHEN-WORKSPACE",
+            "BROWSER-DESKTOP-KITCHEN-WORKSPACE"
           ]
         },
         {
@@ -468,7 +472,8 @@
             "browser-smoke"
           ],
           "check_ids": [
-            "BROWSER-MOBILE-INVENTORY-WORKSPACE"
+            "BROWSER-MOBILE-INVENTORY-WORKSPACE",
+            "BROWSER-DESKTOP-INVENTORY-WORKSPACE"
           ]
         },
         {
@@ -479,7 +484,8 @@
             "browser-smoke"
           ],
           "check_ids": [
-            "BROWSER-MOBILE-INVENTORY-WORKSPACE"
+            "BROWSER-MOBILE-INVENTORY-WORKSPACE",
+            "BROWSER-DESKTOP-INVENTORY-WORKSPACE"
           ]
         },
         {
@@ -552,7 +558,8 @@
             "browser-smoke"
           ],
           "check_ids": [
-            "BROWSER-DESKTOP-PROCUREMENT-WORKSPACE"
+            "BROWSER-DESKTOP-PROCUREMENT-WORKSPACE",
+            "BROWSER-MOBILE-PROCUREMENT-WORKSPACE"
           ]
         },
         {
@@ -563,7 +570,8 @@
             "browser-smoke"
           ],
           "check_ids": [
-            "BROWSER-DESKTOP-PROCUREMENT-WORKSPACE"
+            "BROWSER-DESKTOP-PROCUREMENT-WORKSPACE",
+            "BROWSER-MOBILE-PROCUREMENT-WORKSPACE"
           ]
         },
         {
