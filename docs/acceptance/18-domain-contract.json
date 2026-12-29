@@ -1580,7 +1580,9 @@
         "D14"
       ],
       "layer_ids": [
-        "business_process"
+        "business_process",
+        "backend_api",
+        "integrations"
       ],
       "execution_job_ids": [
         "quality-contracts"
@@ -1594,7 +1596,9 @@
         "D18"
       ],
       "layer_ids": [
-        "business_process"
+        "business_process",
+        "backend_api",
+        "integrations"
       ],
       "execution_job_ids": [
         "quality-contracts"
@@ -1649,7 +1653,8 @@
       "path": "tests/contracts/branch-operations-costing-integration.test.mjs",
       "domain_ids": [
         "D08",
-        "D17"
+        "D17",
+        "D06"
       ],
       "layer_ids": [
         "business_process",
@@ -1819,7 +1824,8 @@
         "D18"
       ],
       "layer_ids": [
-        "business_process"
+        "business_process",
+        "integrations"
       ],
       "execution_job_ids": [
         "quality-contracts"
@@ -2302,7 +2308,8 @@
         "D01"
       ],
       "layer_ids": [
-        "business_process"
+        "business_process",
+        "integrations"
       ],
       "execution_job_ids": [
         "quality-contracts"
@@ -2597,7 +2604,8 @@
         "D12"
       ],
       "layer_ids": [
-        "business_process"
+        "business_process",
+        "integrations"
       ],
       "execution_job_ids": [
         "quality-contracts"
@@ -2640,7 +2648,8 @@
     {
       "path": "tests/contracts/integration-config-redaction-contract.test.mjs",
       "domain_ids": [
-        "D17"
+        "D17",
+        "D15"
       ],
       "layer_ids": [
         "business_process",
@@ -2655,7 +2664,8 @@
     {
       "path": "tests/contracts/integration-config-redaction-ui-contract.test.mjs",
       "domain_ids": [
-        "D17"
+        "D17",
+        "D15"
       ],
       "layer_ids": [
         "business_process",
@@ -2673,7 +2683,9 @@
       "path": "tests/contracts/integration-connector-health-sync-workflows.test.mjs",
       "domain_ids": [
         "D17",
-        "D18"
+        "D18",
+        "D01",
+        "D14"
       ],
       "layer_ids": [
         "business_process",
@@ -2878,7 +2890,8 @@
         "D18"
       ],
       "layer_ids": [
-        "business_process"
+        "business_process",
+        "integrations"
       ],
       "execution_job_ids": [
         "quality-contracts"
@@ -2904,7 +2917,8 @@
         "D04"
       ],
       "layer_ids": [
-        "business_process"
+        "business_process",
+        "integrations"
       ],
       "execution_job_ids": [
         "quality-contracts"
@@ -2973,7 +2987,8 @@
         "D06"
       ],
       "layer_ids": [
-        "business_process"
+        "business_process",
+        "integrations"
       ],
       "execution_job_ids": [
         "quality-contracts"
@@ -3965,7 +3980,8 @@
         "D07"
       ],
       "layer_ids": [
-        "business_process"
+        "business_process",
+        "integrations"
       ],
       "execution_job_ids": [
         "quality-contracts"
@@ -4528,10 +4544,12 @@
     {
       "path": "tests/contracts/saas-billing-metering-contract.test.mjs",
       "domain_ids": [
-        "D16"
+        "D16",
+        "D17"
       ],
       "layer_ids": [
-        "business_process"
+        "business_process",
+        "integrations"
       ],
       "execution_job_ids": [
         "quality-contracts"
@@ -4849,7 +4867,8 @@
       ],
       "layer_ids": [
         "business_process",
-        "backend_api"
+        "backend_api",
+        "integrations"
       ],
       "execution_job_ids": [
         "quality-contracts"
@@ -4979,7 +4998,8 @@
       ],
       "layer_ids": [
         "business_process",
-        "backend_api"
+        "backend_api",
+        "integrations"
       ],
       "execution_job_ids": [
         "quality-contracts"
