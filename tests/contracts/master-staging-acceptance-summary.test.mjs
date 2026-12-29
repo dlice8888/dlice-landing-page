@@ -694,8 +694,8 @@ test("browser smoke recognizes only verified public tenant-routing 423 responses
   assert.match(source, /access-control-allow-origin/);
   assert.match(source, /PUBLIC_TENANT_ROUTING_RELEASED=false; deny-by-design/);
   assert.match(source, /BROWSER-PUBLIC-TENANT-ROUTING-FAIL-CLOSED/);
-  assert.match(source, /desktop\\.request\\.post/);
-  assert.match(source, /origin: parsed\\.origin/);
+  assert.match(source, /desktop\.request\.post/);
+  assert.match(source, /origin: parsed\.origin/);
   assert.match(source, /access-control-allow-origin/);
   assert.match(source, /runtimeDiagnostics\.http_errors\.push/);
 });
