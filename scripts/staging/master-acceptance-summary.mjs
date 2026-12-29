@@ -199,7 +199,8 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
         : uiStatus || (captureOnly && rawStatus === "PASS" ? "NOT_RUN" : rawStatus);
       const status = baseLayerStatus === "FAIL" ? "FAIL"
         : baseLayerStatus === "BLOCKED" || testLayerStatus === "BLOCKED" ? "BLOCKED"
-        : baseLayerStatus === "PASS" && testLayerStatus === "PARTIAL" ? "PARTIAL"
+        : baseLayerStatus === "PASS" && ["PARTIAL","NOT_RUN"].includes(testLayerStatus) ? "PARTIAL"
+        : baseLayerStatus === "PASS" && testLayerStatus === "IN_PROGRESS" ? "IN_PROGRESS"
         : baseLayerStatus === "NOT_RUN" && ["PASS","PARTIAL"].includes(testLayerStatus) ? "PARTIAL"
         : baseLayerStatus === "NOT_RUN" && testLayerStatus === "IN_PROGRESS" ? "IN_PROGRESS"
         : baseLayerStatus;
