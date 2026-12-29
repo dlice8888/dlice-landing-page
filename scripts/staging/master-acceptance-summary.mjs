@@ -145,6 +145,25 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
   const domainRows = DOMAINS.map(([id,name,mapping]) => {
     const layers = Object.fromEntries(LAYERS.map(layer => {
       const ids = mapping[layer] || [];
+      const mappedTests = (CONTRACT.test_inventory || []).filter(test => test.domain_ids.includes(id) && test.layer_ids.includes(layer));
+      const testEvidence = mappedTests.map(test => {
+        const execution = test.execution_job_ids.map(jobId => ({job_id:jobId,status:statusOf(byName.get(jobId)),job:byName.get(jobId)?.name || jobId,url:byName.get(jobId)?.html_url || runUrl}));
+        const executionStatus = !execution.length ? "NOT_RUN"
+          : execution.some(item => item.status === "FAIL") ? "PARTIAL"
+          : execution.some(item => item.status === "BLOCKED") ? "BLOCKED"
+          : execution.some(item => item.status === "SKIPPED" || item.status === "NOT_RUN") ? "NOT_RUN"
+          : execution.every(item => item.status === "PASS") ? "PASS"
+          : execution.some(item => item.status === "IN_PROGRESS") ? "IN_PROGRESS" : "PARTIAL";
+        const sourceUrl = env.GITHUB_SERVER_URL && env.GITHUB_REPOSITORY && env.CANDIDATE_SHA
+          ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/blob/${env.CANDIDATE_SHA}/${test.path}` : null;
+        return {path:test.path,domains:test.domain_ids,layers:test.layer_ids,execution_state:test.execution_state,status:executionStatus,execution,source_url:sourceUrl};
+      });
+      const wiredTestEvidence = testEvidence.filter(test => test.execution_state === "WIRED");
+      const testLayerStatus = wiredTestEvidence.length === 0 ? null
+        : wiredTestEvidence.some(test => test.status === "PARTIAL") ? "PARTIAL"
+        : wiredTestEvidence.some(test => test.status === "BLOCKED") ? "BLOCKED"
+        : wiredTestEvidence.every(test => test.status === "PASS") ? "PASS"
+        : wiredTestEvidence.some(test => test.status === "IN_PROGRESS") ? "IN_PROGRESS" : "NOT_RUN";
       const linked = ids.map(jobId => byName.get(jobId)).filter(Boolean);
       const statuses = ids.map(jobId => statusOf(byName.get(jobId)));
       const mappedCheckNames = CHECKS.get(id)?.[layer] || [];
@@ -178,9 +197,14 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
           : uiChecks.every(check => check.status === "PASS") ? "PASS" : "PARTIAL"
         : null;
       const checkStatus = mappedCheckStatus || uiStatus;
-      const status = hasMappedCheckEvidence
+      const baseLayerStatus = hasMappedCheckEvidence
         ? checkStatus === "PASS" ? rawStatus : checkStatus
         : uiStatus || (captureOnly && rawStatus === "PASS" ? "NOT_RUN" : rawStatus);
+      const status = baseLayerStatus === "FAIL" ? "FAIL"
+        : baseLayerStatus === "BLOCKED" || testLayerStatus === "BLOCKED" ? "BLOCKED"
+        : baseLayerStatus === "PASS" && testLayerStatus === "PARTIAL" ? "PARTIAL"
+        : baseLayerStatus === "NOT_RUN" && testLayerStatus ? "PARTIAL"
+        : baseLayerStatus;
       const evidence = ids.map(jobId => {
         const job = byName.get(jobId);
         if (!job) return null;
@@ -192,7 +216,7 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
         };
       }).filter(Boolean);
       const artifactsForLayer = artifactLinks.filter(a => ids.some(jobId => a.name.toLowerCase().includes(jobId)) || (layer === "database" && /migration-history|migration-replay/i.test(a.name)) || ((layer === "ui" || layer === "ux") && /browser-smoke|screenshot/i.test(a.name)) || (layer === "performance" && /150-branch|backup-restore/i.test(a.name)));
-      return [layer,{status,jobs:ids,evidence,first_error:null,artifacts:artifactsForLayer,...(captureOnly ? {capture_only:true,validation_note:"Screenshot capture is retained as visual evidence only; dedicated viewport, overflow, accessibility and interaction assertions are required for UI/UX PASS."} : {})}];
+      return [layer,{status,jobs:ids,evidence,tests:testEvidence,test_summary:{total:testEvidence.length,wired:wiredTestEvidence.length,not_wired:testEvidence.filter(test => test.execution_state === "NOT_WIRED").length,status:testLayerStatus || "NOT_RUN"},first_error:null,artifacts:artifactsForLayer,...(captureOnly ? {capture_only:true,validation_note:"Screenshot capture is retained as visual evidence only; dedicated viewport, overflow, accessibility and interaction assertions are required for UI/UX PASS."} : {})}];
     }));
     const layerStatuses = Object.values(layers).map(x=>x.status);
     const status = aggregate(layerStatuses);
@@ -228,6 +252,17 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
   const hasFailure = Object.values(gates).includes("FAIL") || domainRows.some(d=>d.status==="FAIL");
   const allPass = Object.values(gates).every(x=>x==="PASS") && domainRows.every(d=>d.status==="PASS");
   const mappedLayerCount = CONTRACT.domains.reduce((n, domain) => n + domain.required_layers.filter(layer => layer.job_ids.length > 0).length, 0);
+  const testInventorySummary = {
+    total: (CONTRACT.test_inventory || []).length,
+    wired: (CONTRACT.test_inventory || []).filter(test => test.execution_state === "WIRED").length,
+    not_wired: (CONTRACT.test_inventory || []).filter(test => test.execution_state === "NOT_WIRED").length,
+    domain_layer_cells: new Set((CONTRACT.test_inventory || []).flatMap(test => test.domain_ids.flatMap(domainId => test.layer_ids.map(layerId => `${domainId}:${layerId}`)))).size,
+    tests: (CONTRACT.test_inventory || []).map(test => ({
+      path:test.path,domains:test.domain_ids,layers:test.layer_ids,execution_job_ids:test.execution_job_ids,
+      execution_state:test.execution_state,
+      source_url:env.GITHUB_SERVER_URL && env.GITHUB_REPOSITORY && env.CANDIDATE_SHA ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/blob/${env.CANDIDATE_SHA}/${test.path}` : null,
+    })),
+  };
   const browserArtifacts = artifactLinks.filter(a => /browser-smoke|screenshot/i.test(a.name));
   const browserJob = byName.get("browser-smoke");
   const uiRequired = ["BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD","BROWSER-MOBILE-KITCHEN-WORKSPACE","BROWSER-MOBILE-INVENTORY-WORKSPACE","BROWSER-DESKTOP-CASHIER-WORKSPACE","BROWSER-DESKTOP-KITCHEN-WORKSPACE","BROWSER-DESKTOP-INVENTORY-WORKSPACE","BROWSER-DESKTOP-PROCUREMENT-WORKSPACE","BROWSER-MOBILE-PROCUREMENT-WORKSPACE","BROWSER-MOBILE-HOMEPAGE"];
@@ -240,7 +275,7 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
     candidate_sha:env.CANDIDATE_SHA || null, run_id:env.GITHUB_RUN_ID || null,
     run_url:runUrl, status:hasFailure?"FAIL":allPass?"PASS":"BLOCKED",
     gates, blocked_reasons:blockedReasons, confirmations:{read_only_migration_reconciliation:env.CONFIRM_READ_ONLY==="true",staging_mutations:env.CONFIRM_MUTATIONS==="true"},
-    domain_count:18, layer_count:8, workflow_job_count:CONTRACT.workflow_job_inventory.length, coverage:{workflow_jobs_mapped:CONTRACT.workflow_job_inventory.length,domain_layers_mapped:mappedLayerCount,domain_layers_unmapped:18*8-mappedLayerCount}, learning_guide_url:learningGuideUrl, visual_capture:visualCapture, domains:domainRows,
+    domain_count:18, layer_count:8, workflow_job_count:CONTRACT.workflow_job_inventory.length, coverage:{workflow_jobs_mapped:CONTRACT.workflow_job_inventory.length,domain_layers_mapped:mappedLayerCount,domain_layers_unmapped:18*8-mappedLayerCount,test_inventory_total:testInventorySummary.total,test_inventory_wired:testInventorySummary.wired,test_inventory_not_wired:testInventorySummary.not_wired,test_inventory_domain_layer_cells:testInventorySummary.domain_layer_cells}, learning_guide_url:learningGuideUrl, visual_capture:visualCapture, test_inventory:testInventorySummary, domains:domainRows,
     artifacts:artifactLinks, release_gates_opened:false, business_payloads_sent_by_orchestrator:false,
   };
 }
