@@ -73,13 +73,17 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "performance",
@@ -150,13 +154,17 @@
           "id": "ui",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "ux",
           "required": true,
           "evidence_required": true,
-          "job_ids": []
+          "job_ids": [
+            "browser-smoke"
+          ]
         },
         {
           "id": "performance",
