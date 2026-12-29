@@ -694,7 +694,7 @@ jobs:
         run: |
           set -euo pipefail
           manifest=/tmp/staging-migration-provenance.tsv
-          printf 'sequence\\tversion\\tfilename\\tsha256\\tgit_blob\\tcommit\\n' > "$manifest"
+          printf 'sequence\tversion\tfilename\tsha256\tgit_blob\tcommit\n' > "$manifest"
           expected=(
             20261129170000
             20261223160000
@@ -710,15 +710,15 @@ jobs:
             filename="${file##*/}"
             checksum="$(sha256sum "$file" | awk '{print $1}')"
             blob="$(git rev-parse "HEAD:$file")"
-            printf '%s\\t%s\\t%s\\t%s\\t%s\\t%s\\n' "$sequence" "$version" "$filename" "$checksum" "$blob" "$GITHUB_SHA" >> "$manifest"
+            printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$sequence" "$version" "$filename" "$checksum" "$blob" "$GITHUB_SHA" >> "$manifest"
           done
           if [[ "${CONFIRM_HOSTED_MIGRATION_DRY_RUN:-false}" == "true" ]]; then
-            mapfile -t dry_run_versions < <(sed -nE 's/^[[:space:]]*[•*-][[:space:]]*([0-9]{14})_.*$/\\1/p' /tmp/staging-migration-dry-run.txt)
-            expected_order="$(printf '%s\\n' "${expected[@]}")"
-            actual_order="$(printf '%s\\n' "${dry_run_versions[@]}")"
+            mapfile -t dry_run_versions < <(sed -nE 's/^[[:space:]]*[•*-][[:space:]]*([0-9]{14})_.*$/\1/p' /tmp/staging-migration-dry-run.txt)
+            expected_order="$(printf '%s\n' "${expected[@]}")"
+            actual_order="$(printf '%s\n' "${dry_run_versions[@]}")"
             [[ "$actual_order" == "$expected_order" ]] || {
               echo "::error::Dry-run migration order differs from the canonical five-version sequence."
-              diff -u <(printf '%s\\n' "${expected[@]}") <(printf '%s\\n' "${dry_run_versions[@]}") || true
+              diff -u <(printf '%s\n' "${expected[@]}") <(printf '%s\n' "${dry_run_versions[@]}") || true
               exit 1
             }
           fi
