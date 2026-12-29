@@ -1294,7 +1294,7 @@ jobs:
       - name: Checkout Staging test branch
         uses: actions/checkout@v4
         with:
-          ref: staging
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -1361,7 +1361,7 @@ jobs:
           npm init -y
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Run desktop and mobile browser smoke tests
+      - name: Run responsive UI/UX assertions (desktop and mobile)
         env:
           PREVIEW_URL: ${{ inputs.preview_url || 'https://dlice-landing-page-git-staging-dlice8888-7332.vercel.app' }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}

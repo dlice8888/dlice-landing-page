@@ -563,3 +563,22 @@ test("browser screenshots never certify UI or UX layers without dedicated valida
   }
   assert.equal(report.visual_capture.status, "CAPTURED_NOT_VISUALLY_VALIDATED");
 });
+
+
+test("desktop/mobile UI/UX layer PASS requires the named responsive assertion step, not screenshots alone", () => {
+  const artifact = [{ id: 100, name: "staging-browser-smoke-results-42" }];
+  const base = { GITHUB_RUN_ID: "42", GITHUB_REPOSITORY: "dlice8888/dlice-landing-page", GITHUB_SERVER_URL: "https://github.com" };
+  const job = { id: 10, name: "Staging browser smoke", conclusion: "success", status: "completed", html_url: "https://github.com/example/job/10", steps: [{ name: "Run responsive UI/UX assertions (desktop and mobile)", conclusion: "success" }] };
+  const report = buildAcceptanceSummary(base, [job], artifact);
+  for (const id of ["D15", "D18"]) {
+    const domain = report.domains.find(x => x.id === id);
+    assert.equal(domain.layers.ui.status, "PASS");
+    assert.equal(domain.layers.ux.status, "PASS");
+  }
+  const screenshotOnly = buildAcceptanceSummary(base, [{ ...job, steps: [{ name: "Upload browser result log", conclusion: "success" }] }], artifact);
+  for (const id of ["D15", "D18"]) {
+    const domain = screenshotOnly.domains.find(x => x.id === id);
+    assert.equal(domain.layers.ui.status, "NOT_RUN");
+    assert.equal(domain.layers.ux.status, "NOT_RUN");
+  }
+});

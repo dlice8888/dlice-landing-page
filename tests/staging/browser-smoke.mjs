@@ -22,8 +22,12 @@ if (!parsed.hostname.endsWith(".vercel.app") || ["dlice.vercel.app", "dlice-land
 const browser = await chromium.launch({ headless: true });
 const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const results = [];
+const runtimeDiagnostics = { console_errors: [], page_errors: [], failed_requests: [] };
 await mkdir("artifacts/ui-ux", { recursive: true });
 async function configurePage(page) {
+  page.on("console", message => { if (message.type() === "error") runtimeDiagnostics.console_errors.push(message.text().slice(0, 300)); });
+  page.on("pageerror", error => runtimeDiagnostics.page_errors.push(String(error.message).slice(0, 300)));
+  page.on("requestfailed", request => runtimeDiagnostics.failed_requests.push(`${request.method()} ${request.url()} ${request.failure()?.errorText || ""}`.slice(0, 400)));
   if (bypassSecret) await page.setExtraHTTPHeaders({ "x-vercel-protection-bypass": bypassSecret });
 }
 async function assertNotVercelProtection(page) {
@@ -55,6 +59,8 @@ try {
     assert.match(await desktop.title(), /D’Lice.*Operasional.*POS/i);
     await desktop.locator("#previewPosition").waitFor({ state: "visible", timeout: 15000 });
     assert.equal(await desktop.locator("#previewPosition").isEnabled(), true);
+    const selectorLabel = await desktop.locator("#previewPosition").evaluate(el => ({ label: el.getAttribute("aria-label"), labelledBy: el.getAttribute("aria-labelledby"), id: el.id }));
+    assert.ok(selectorLabel.label || selectorLabel.labelledBy || await desktop.locator(`label[for="${selectorLabel.id}"]`).count(), "desktop jobdesk selector must have an accessible name");
     assert.ok(await desktop.locator("#previewPosition option").count() >= 15, "canonical jobdesk preview options are missing");
     assert.equal(await desktop.locator("#previewPosition").inputValue(), "owner");
     await desktop.locator("#previewModeNotice").waitFor({ state: "visible" });
@@ -64,6 +70,8 @@ try {
     assert.equal(await desktop.locator("#username").count(), 0, "ERP preview must not embed the separate Login page");
     const overflow = await desktop.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflow, false, "unexpected horizontal overflow at 1440px");
+    const headingCount = await desktop.getByRole("heading").count();
+    assert.ok(headingCount > 0, "ERP workspace must expose semantic headings");
   });
 
   const mobile = await browser.newPage({ ...devices["Pixel 7"] });
@@ -91,6 +99,8 @@ try {
       return { width: r.width, height: r.height };
     });
     assert.ok(tapTarget.height >= 40, `jobdesk selector target too small: ${JSON.stringify(tapTarget)}`);
+    const mobileLabel = await mobile.locator("#previewPosition").evaluate(el => ({ label: el.getAttribute("aria-label"), labelledBy: el.getAttribute("aria-labelledby"), id: el.id }));
+    assert.ok(mobileLabel.label || mobileLabel.labelledBy || await mobile.locator(`label[for="${mobileLabel.id}"]`).count(), "mobile jobdesk selector must have an accessible name");
     await mobile.screenshot({ path: "artifacts/ui-ux/erp-cashier-mobile.png", fullPage: true });
   });
 
@@ -110,6 +120,9 @@ try {
 }
 
 const failed = results.filter((x) => x.status === "FAIL");
+const uiUxReport = { schema_version: 1, preview_host: parsed.hostname, checks: results, diagnostics: runtimeDiagnostics, summary: { passed: results.filter(x => x.status === "PASS").length, failed: failed.length, blocked: results.filter(x => x.status === "BLOCKED").length }, visual_validation: { desktop_viewport: "1440x900", mobile_viewports: ["Pixel 7", "390x844"], checks: ["horizontal_overflow", "semantic_headings", "accessible_jobdesk_selector_name", "mobile_touch_target", "role_switch_interaction", "http_status", "deployment_protection"] } };
+await (await import("node:fs/promises")).writeFile("artifacts/ui-ux/ui-ux-validation.json", JSON.stringify(uiUxReport, null, 2) + "\\n");
+if (runtimeDiagnostics.console_errors.length || runtimeDiagnostics.page_errors.length) { console.error("FAIL browser runtime diagnostics", JSON.stringify(runtimeDiagnostics)); process.exitCode = 1; }
 const blocked = results.filter((x) => x.status === "BLOCKED");
 console.log(`Browser summary: ${results.filter((x) => x.status === "PASS").length} PASS, ${failed.length} FAIL, ${blocked.length} BLOCKED.`);
 if (failed.length) process.exit(1);

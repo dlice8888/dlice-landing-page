@@ -122,7 +122,10 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
       const ids = mapping[layer] || [];
       const linked = ids.map(jobId => byName.get(jobId)).filter(Boolean);
       const statuses = ids.map(jobId => statusOf(byName.get(jobId)));
-      const captureOnly = (layer === "ui" || layer === "ux") && ids.length > 0 && ids.every(jobId => jobId === "browser-smoke");
+      const captureOnly = (layer === "ui" || layer === "ux") && ids.length > 0 && ids.every(jobId => {
+        const job = byName.get(jobId);
+        return jobId === "browser-smoke" && !job?.steps?.some(step => step.name === "Run responsive UI/UX assertions (desktop and mobile)" && step.conclusion === "success");
+      });
       const status = captureOnly ? "NOT_RUN" : ids.length ? aggregate(statuses) : "NOT_RUN";
       const evidence = linked.map(job => ({job:job.name,status:statusOf(job),job_id:job.id || null,url:job.html_url || (runUrl && job.id ? `${runUrl}/job/${job.id}` : runUrl)}));
       const artifactsForLayer = artifactLinks.filter(a => ids.some(jobId => a.name.toLowerCase().includes(jobId)) || (layer === "database" && /migration-history|migration-replay/i.test(a.name)) || ((layer === "ui" || layer === "ux") && /browser-smoke|screenshot/i.test(a.name)) || (layer === "performance" && /150-branch|backup-restore/i.test(a.name)));
