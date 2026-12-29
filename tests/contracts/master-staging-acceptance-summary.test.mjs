@@ -718,6 +718,26 @@ test("P01-P15 domain evidence is attributed from its own JSONL sub-suite, indepe
   assert.equal(finance.layers.security.status,"FAIL");
   assert.equal(finance.layers.security.evidence.find(item=>item.subcheck==="cross-module-negative-evidence.jsonl").http_status,500);
 });
+test("cross-module gate is attributed independently when the combined tenant job fails", () => {
+  const tenantRows = Array.from({length:15},(_,index)=>JSON.stringify({probeId:"P"+String(index+1).padStart(2,"0"),status:index===0?"FAIL":"PASS",executed:true}));
+  const tenant = parseTenantIsolationEvidence(tenantRows.join("\n"));
+  const cross = parseCrossModuleEvidence(JSON.stringify({probeId:"FINANCE-MANAGER-DENY",status:"PASS",executed:true,authorizationEvaluated:true,evidence:{httpStatus:403}}));
+  const report = buildAcceptanceSummary(
+    { ...passing, TENANT:"failure", CROSS_MODULE:"failure", JOB_RESULTS:JSON.stringify({"tenant-isolation":{result:"failure",outputs:{}}}) },
+    [{id:79,name:"Run read-only role-based P01-P15",conclusion:"failure",status:"completed"}],
+    [], null, null, tenant, cross,
+  );
+  assert.equal(report.gates.tenant_isolation_p01_p15,"FAIL");
+  assert.equal(report.gates.cross_module_write_boundaries,"PASS");
+});
+test("missing cross-module sub-suite artifact remains BLOCKED, not inherited from the combined job", () => {
+  const report = buildAcceptanceSummary(
+    { ...passing, CROSS_MODULE:"failure", JOB_RESULTS:JSON.stringify({"tenant-isolation":{result:"failure",outputs:{}}}) },
+    [{id:80,name:"Run read-only role-based P01-P15",conclusion:"failure",status:"completed"}],
+  );
+  assert.equal(report.gates.cross_module_write_boundaries,"BLOCKED");
+  assert.equal(report.blocked_reasons.cross_module_write_boundaries,"cross_module_subsuite_artifact_missing");
+});
 test("missing or unexecuted tenant probes remain BLOCKED and never inherit a parent-job PASS", () => {
   const tenant = parseTenantIsolationEvidence(JSON.stringify({probeId:"P01",status:"PASS",executed:true}));
   assert.equal(tenant.status,"BLOCKED");
