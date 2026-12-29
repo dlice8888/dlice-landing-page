@@ -180,7 +180,8 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
           ? (mappedCheckNames.length ? mappedCheckNames : ["BROWSER-DESKTOP-ERP-LOAD","BROWSER-MOBILE-ERP-LOAD","BROWSER-MOBILE-HOMEPAGE"])
           : [];
       const uiChecks = uiCheckNames.map(label => browserUiReport?.checks?.find(check => check.label === label)).filter(Boolean);
-      const hasUiEvidence = (layer === "ui" || layer === "ux") && uiCheckNames.length > 0 && uiChecks.length === uiCheckNames.length;
+      const responsiveStepPresent = (byName.get("browser-smoke")?.steps || []).some(step => step.name === "Run responsive UI/UX assertions (desktop and mobile)");
+      const hasUiEvidence = (layer === "ui" || layer === "ux") && responsiveStepPresent && uiCheckNames.length > 0 && uiChecks.length === uiCheckNames.length;
       const captureOnly = (layer === "ui" || layer === "ux") && ids.length > 0 && !hasUiEvidence;
       const baseStatuses = hasMappedCheckEvidence
         ? ids.filter(jobId => jobId !== "browser-smoke").map(jobId => statusOf(byName.get(jobId)))
@@ -197,7 +198,9 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
       const baseLayerStatus = hasMappedCheckEvidence
         ? checkStatus === "PASS" ? rawStatus : checkStatus
         : uiStatus || (captureOnly && rawStatus === "PASS" ? "NOT_RUN" : rawStatus);
-      const status = baseLayerStatus === "FAIL" ? "FAIL"
+      const responsiveLayerHasDirectEvidence = (layer === "ui" || layer === "ux") && Boolean(uiStatus);
+      const status = responsiveLayerHasDirectEvidence ? baseLayerStatus
+        : baseLayerStatus === "FAIL" ? "FAIL"
         : baseLayerStatus === "BLOCKED" || testLayerStatus === "BLOCKED" ? "BLOCKED"
         : baseLayerStatus === "PASS" && ["PARTIAL","NOT_RUN"].includes(testLayerStatus) ? "PARTIAL"
         : baseLayerStatus === "PASS" && testLayerStatus === "IN_PROGRESS" ? "IN_PROGRESS"
