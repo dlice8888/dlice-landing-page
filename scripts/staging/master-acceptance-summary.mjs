@@ -132,9 +132,9 @@ export function parseUiValidationReport(content) {
 }
 
 function parseJsonlRows(content) {
-  return String(content ?? "").split(/\\r?\\n/).filter(line => line.trim()).map((line,index) => {
+  return String(content ?? "").split(/\r?\n/).filter(line => line.trim()).map((line,index) => {
     try { return JSON.parse(line); }
-    catch (error) { throw new Error(`Invalid JSONL evidence at line ${index + 1}: ${error.message}`); }
+    catch (error) { throw new Error(\`Invalid JSONL evidence at line \${index + 1}: \${error.message}\`); }
   });
 }
 const probeStatus = row => {
@@ -146,8 +146,8 @@ const probeStatus = row => {
 };
 export function parseTenantIsolationEvidence(content) {
   const rows = parseJsonlRows(content);
-  const required = Array.from({length:15},(_,index)=>`P${String(index+1).padStart(2,"0")}`);
-  const probes = rows.filter(row => /^P\\d{2}$/.test(String(row.probeId || "")));
+  const required = Array.from({length:15},(_,index)=>\`P\${String(index+1).padStart(2,"0")}\`);
+  const probes = rows.filter(row => /^P[0-9]{2}$/.test(String(row.probeId || "")));
   const byId = new Map(probes.map(row => [row.probeId,row]));
   const missing = required.filter(id => !byId.has(id));
   const unexecuted = required.filter(id => byId.has(id) && byId.get(id).executed !== true);
@@ -164,7 +164,8 @@ export function parseCrossModuleEvidence(content) {
   const counts = {pass:probes.filter(row=>row.status==="PASS" && row.executed===true).length,fail:probes.filter(row=>row.status==="FAIL" && row.executed===true).length,blocked:probes.filter(row=>row.status==="BLOCKED" || row.status==="SKIPPED" || row.executed!==true).length};
   return {status:counts.fail?"FAIL":counts.blocked?"BLOCKED":probes.length && counts.pass===probes.length?"PASS":"NOT_RUN",counts,probe_count:probes.length,finance_own_tenant_read:finance?{probe_id:finance.probeId,status:probeStatus(finance),executed:finance.executed===true,authorization_evaluated:finance.authorizationEvaluated===true,http_status:finance.evidence?.httpStatus ?? null,expected_http_status:finance.evidence?.expectedHttpStatus ?? null,actual_result:finance.actualResult ?? null}:null,probes:probes.map(row=>({probe_id:row.probeId,status:probeStatus(row),executed:row.executed===true,authorization_evaluated:row.authorizationEvaluated===true,http_status:row.evidence?.httpStatus ?? null,actual_result:row.actualResult ?? null}))};
 }
-\nexport function buildAcceptanceSummary(env = process.env, jobs = [], artifacts = [], browserUiReport = null, migrationProvenance = null, tenantIsolationEvidence = null, crossModuleEvidence = null) {
+ 
+export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts = [], browserUiReport = null, migrationProvenance = null, tenantIsolationEvidence = null, crossModuleEvidence = null) {
   const aliases = {
     "owner-command-center-runtime":"Owner-only read access and non-owner denial",
     "procurement-contract":"Procurement/Supplier contract gate",
