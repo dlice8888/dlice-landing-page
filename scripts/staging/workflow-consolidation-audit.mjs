@@ -123,7 +123,7 @@ if (workflowFiles.includes(masterName)) {
     if (lines[index].includes("uses: actions/checkout")) {
       const checkoutBlock = lines.slice(index, index + 6).join("\n");
       if (currentJob === "public-p0" || currentJob === "browser-smoke") {
-        if (!checkoutBlock.includes("ref: staging")) failures.push(currentJob + " must explicitly read the trusted Staging Preview branch");
+        if (!checkoutBlock.includes("github.event.pull_request.head.sha || github.sha")) failures.push(currentJob + " must checkout the exact candidate SHA while targeting the trusted Staging Preview origin");
       } else if (!checkoutBlock.includes("github.event.pull_request.head.sha || github.sha")) {
         failures.push(currentJob + " must checkout the exact PR head SHA");
       }

@@ -116,6 +116,11 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
     const detail = jobs.find(job => job.name === apiName || job.name.toLowerCase() === jobId.replaceAll("-"," ").toLowerCase() || job.name.toLowerCase().includes(jobId.replaceAll("-"," ").toLowerCase()));
     byName.set(jobId, detail ? {...detail, conclusion: result.result || detail.conclusion} : {name:apiName, conclusion:result.result, status:["success","failure","skipped","cancelled"].includes(result.result) ? "completed" : "queued", html_url:runUrl});
   }
+  for (const [jobId, apiName] of Object.entries(aliases)) {
+    if (byName.has(jobId)) continue;
+    const detail = jobs.find(job => job.name === apiName);
+    if (detail) byName.set(jobId, detail);
+  }
   const artifactLinks = artifacts.map(a => ({name:a.name,url:runUrl ? `${runUrl}/artifacts/${a.id}` : a.archive_download_url || null}));
   const domainRows = DOMAINS.map(([id,name,mapping]) => {
     const layers = Object.fromEntries(LAYERS.map(layer => {
