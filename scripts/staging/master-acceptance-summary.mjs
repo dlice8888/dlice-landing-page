@@ -181,10 +181,7 @@ export function buildAcceptanceSummary(env = process.env, jobs = [], artifacts =
           : [];
       const uiChecks = uiCheckNames.map(label => browserUiReport?.checks?.find(check => check.label === label)).filter(Boolean);
       const hasUiEvidence = (layer === "ui" || layer === "ux") && uiCheckNames.length > 0 && uiChecks.length === uiCheckNames.length;
-      const captureOnly = (layer === "ui" || layer === "ux") && ids.length > 0 && !hasUiEvidence && ids.every(jobId => {
-        const job = byName.get(jobId);
-        return jobId === "browser-smoke" && !job?.steps?.some(step => step.name === "Run responsive UI/UX assertions (desktop and mobile)" && step.conclusion === "success");
-      });
+      const captureOnly = (layer === "ui" || layer === "ux") && ids.length > 0 && !hasUiEvidence;
       const baseStatuses = hasMappedCheckEvidence
         ? ids.filter(jobId => jobId !== "browser-smoke").map(jobId => statusOf(byName.get(jobId)))
         : statuses;
