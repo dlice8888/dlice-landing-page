@@ -689,13 +689,21 @@ test("business learning dashboard always exposes 18 domains and eight evidence l
   assert.equal(report.coverage.workflow_jobs_mapped, 40);
   assert.equal(report.coverage.domain_layers_mapped, 125);
   assert.equal(report.coverage.domain_layers_unmapped, 19);
+  assert.equal(report.visual_capture.status, "NOT_CAPTURED");
+  assert.match(report.visual_capture.validation_note, /Screenshot capture proves rendering occurred; UI\/UX PASS requires separate viewport, overflow, accessibility and interaction assertions\./);
+  assert.match(report.learning_guide_url, /docs\/acceptance\/18-domain-acceptance\.md$/);
+  assert.equal(report.domains.length, 18);
+  for (const domain of report.domains) {
+    assert.deepEqual(Object.keys(domain.layers), ["database","business_process","backend_api","integrations","security","ui","ux","performance"]);
+    assert.ok(["PASS","PARTIAL","FAIL","BLOCKED","SKIPPED","NOT_RUN","IN_PROGRESS"].includes(domain.status));
+  }
+});
+
 
 test("P01-P15 domain evidence is attributed from its own JSONL sub-suite, independently of the combined job failure", () => {
-  const tenantRows = Array.from({length:15},(_,index)=>JSON.stringify({probeId:`P${String(index+1).padStart(2,"0")}`,status:"PASS",executed:true}));
-  const tenant = parseTenantIsolationEvidence(tenantRows.join("\\n"));
-  const cross = parseCrossModuleEvidence([
-    JSON.stringify({probeId:"FINANCE-OWN-TENANT-READ",status:"FAIL",executed:true,authorizationEvaluated:true,evidence:{httpStatus:500}}),
-  ].join("\\n"));
+  const tenantRows = Array.from({length:15},(_,index)=>JSON.stringify({probeId:\`P\${String(index+1).padStart(2,"0")}\`,status:"PASS",executed:true}));
+  const tenant = parseTenantIsolationEvidence(tenantRows.join("\n"));
+  const cross = parseCrossModuleEvidence(JSON.stringify({probeId:"FINANCE-OWN-TENANT-READ",status:"FAIL",executed:true,authorizationEvaluated:true,evidence:{httpStatus:500}}));
   const report = buildAcceptanceSummary(
     { ...passing, JOB_RESULTS: JSON.stringify({"tenant-isolation":{result:"failure",outputs:{}}}) },
     [{id:77,name:"Run read-only role-based P01-P15",conclusion:"failure",status:"completed",html_url:"https://github.com/job/77"}],
@@ -721,15 +729,6 @@ test("cross-module Finance denial blocked before authorization is not mislabeled
   assert.equal(cross.finance_own_tenant_read.status,"BLOCKED");
   assert.equal(cross.finance_own_tenant_read.authorization_evaluated,false);
   assert.equal(cross.finance_own_tenant_read.http_status,423);
-});
-\n  assert.equal(report.visual_capture.status, "NOT_CAPTURED");
-  assert.match(report.visual_capture.validation_note, /Screenshot capture proves rendering occurred; UI\/UX PASS requires separate viewport, overflow, accessibility and interaction assertions\./);
-  assert.match(report.learning_guide_url, /docs\/acceptance\/18-domain-acceptance\.md$/);
-  assert.equal(report.domains.length, 18);
-  for (const domain of report.domains) {
-    assert.deepEqual(Object.keys(domain.layers), ["database","business_process","backend_api","integrations","security","ui","ux","performance"]);
-    assert.ok(["PASS","PARTIAL","FAIL","BLOCKED","SKIPPED","NOT_RUN","IN_PROGRESS"].includes(domain.status));
-  }
 });
 
 test("browser screenshot artifacts are reported as capture, never as UI/UX PASS", () => {
