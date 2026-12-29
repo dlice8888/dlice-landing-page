@@ -3,7 +3,7 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { buildAcceptanceSummary, extractFirstErrorLine, parseUiValidationReport, parseMigrationProvenanceManifest } from "../../scripts/staging/master-acceptance-summary.mjs";
+import { buildAcceptanceSummary, extractFirstErrorLine, parseUiValidationReport, parseMigrationProvenanceManifest, parseTenantIsolationEvidence, parseCrossModuleEvidence } from "../../scripts/staging/master-acceptance-summary.mjs";
 
 const passing = {
   QUALITY: "success",
@@ -697,6 +697,38 @@ test("business learning dashboard always exposes 18 domains and eight evidence l
     assert.deepEqual(Object.keys(domain.layers), ["database","business_process","backend_api","integrations","security","ui","ux","performance"]);
     assert.ok(["PASS","PARTIAL","FAIL","BLOCKED","SKIPPED","NOT_RUN","IN_PROGRESS"].includes(domain.status));
   }
+});
+
+
+test("P01-P15 domain evidence is attributed from its own JSONL sub-suite, independently of the combined job failure", () => {
+  const tenantRows = Array.from({length:15},(_,index)=>JSON.stringify({probeId:\`P\${String(index+1).padStart(2,"0")}\`,status:"PASS",executed:true}));
+  const tenant = parseTenantIsolationEvidence(tenantRows.join("\n"));
+  const cross = parseCrossModuleEvidence(JSON.stringify({probeId:"FINANCE-OWN-TENANT-READ",status:"FAIL",executed:true,authorizationEvaluated:true,evidence:{httpStatus:500}}));
+  const report = buildAcceptanceSummary(
+    { ...passing, JOB_RESULTS: JSON.stringify({"tenant-isolation":{result:"failure",outputs:{}}}) },
+    [{id:77,name:"Run read-only role-based P01-P15",conclusion:"failure",status:"completed",html_url:"https://github.com/job/77"}],
+    [], null, null, tenant, cross,
+  );
+  assert.equal(report.tenant_isolation_evidence.status,"PASS");
+  assert.equal(report.tenant_isolation_evidence.pass,15);
+  const tenantDomain = report.domains.find(domain=>domain.id==="D16");
+  assert.equal(tenantDomain.layers.security.evidence.find(item=>item.subcheck==="P01-P15 tenant-isolation JSONL").status,"PASS");
+  const finance = report.domains.find(domain=>domain.id==="D11");
+  assert.equal(finance.layers.backend_api.status,"FAIL");
+  assert.equal(finance.layers.security.status,"FAIL");
+  assert.equal(finance.layers.security.evidence.find(item=>item.subcheck==="cross-module-negative-evidence.jsonl").http_status,500);
+});
+test("missing or unexecuted tenant probes remain BLOCKED and never inherit a parent-job PASS", () => {
+  const tenant = parseTenantIsolationEvidence(JSON.stringify({probeId:"P01",status:"PASS",executed:true}));
+  assert.equal(tenant.status,"BLOCKED");
+  assert.equal(tenant.missing.length,14);
+  assert.equal(tenant.pass,1);
+});
+test("cross-module Finance denial blocked before authorization is not mislabeled as an authorization PASS", () => {
+  const cross = parseCrossModuleEvidence(JSON.stringify({probeId:"FINANCE-OWN-TENANT-READ",status:"BLOCKED",executed:true,authorizationEvaluated:false,evidence:{httpStatus:423}}));
+  assert.equal(cross.finance_own_tenant_read.status,"BLOCKED");
+  assert.equal(cross.finance_own_tenant_read.authorization_evaluated,false);
+  assert.equal(cross.finance_own_tenant_read.http_status,423);
 });
 
 test("browser screenshot artifacts are reported as capture, never as UI/UX PASS", () => {
