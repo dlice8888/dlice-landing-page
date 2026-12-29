@@ -554,7 +554,7 @@ test("browser security probe failure does not downgrade independently passing UI
   for (const id of ["D16", "D18"]) {
     const domain = report.domains.find(item => item.id === id);
     assert.equal(domain.layers.security.status, "FAIL", id + " security reflects the failed public tenant-routing probe");
-    assert.equal(domain.layers.security.evidence[0].workflow_job_status, "FAIL");
+    assert.equal(domain.layers.security.evidence.find(item => item.job === "Staging browser smoke")?.workflow_job_status, "FAIL");
   }
 });
 
